@@ -37,7 +37,7 @@ test('a sound file under the mic becomes the row’s take, measured and named li
   await expect(page.getByRole('button', { name: 'Record row 2 again' })).toBeVisible();
   await expect(page.locator('.take .about')).toContainText(/\d+ wpm · from narration-row2\.wav · Sam, \w{3} \d+/);
   // Cropped as a recording is: 4 s in the file, the tone and a quarter second each side play.
-  await expect(page.getByRole('button', { name: 'Play row 2' })).toContainText('▶ 0:03');
+  await expect(page.getByRole('button', { name: 'Play row 2' })).toContainText('0:03');
   const take = JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json'));
   expect(take).toMatchObject({ by: 'Sam', seconds: 4, file: 'narration-row2.wav', text: expect.any(String) });
   expect(take.from).toBeCloseTo(0.75, 1);
@@ -75,7 +75,7 @@ test('an .mp3 works too: kept as it is, cropped to its tone', async ({ page }) =
   const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: 'Use a sound file for row 2' }).click()]);
   await chooser.setFiles({ name: 'tone.mp3', mimeType: 'audio/mpeg', buffer: mp3 });
   await expect(page.locator('.take .about')).toContainText('from tone.mp3');
-  await expect(page.getByRole('button', { name: 'Play row 2' })).toContainText('▶ 0:02');
+  await expect(page.getByRole('button', { name: 'Play row 2' })).toContainText('0:02');
   const take = JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json'));
   expect(take.seconds).toBeGreaterThan(3.4);
   expect(take.from).toBeGreaterThan(0.6);

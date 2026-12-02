@@ -1,6 +1,7 @@
 // Play the script (AU-2, mock-up 14): the rows in order, each for as long as its take, with the take's sound. A row
 // with no take waits in silence for its read time, so the timing stays true (the user's choice over skipping it).
 import type { Script } from './script';
+import { claim } from './onesound';
 import { layout } from './timeline';
 import { rowLength, Sound, takeFile, type Take } from './voice.svelte';
 
@@ -24,12 +25,17 @@ export class Player {
   on = $state(false); // playing (not paused)
   elapsed = $state(0); // seconds into the step
   following = $state(true); // the page follows the row being played, until you scroll (UX-12, lib/followrow.ts)
+  only = $state(''); // a take's own ▶ (AU-13): plays just this row, then waits paused at its end
   #dir: FileSystemDirectoryHandle | null = null;
   #takes: Record<string, Take> = {};
   #sound: Sound | null = null;
   #timer: ReturnType<typeof setInterval> | undefined;
   #last = 0; // when the silent clock was last read (ms)
+  #loading = false; // a take's sound is on its way: the clock waits for it (#265: the bar stepped back)
   #turn = 0; // goes up with every step and stop, so a take that loads late is dropped
+
+  // What to play, made fresh at each start (the Editor's script, takes and speaking speed): null when nothing can.
+  source: () => { dir: FileSystemDirectoryHandle; steps: Step[]; takes: Record<string, Take> } | null = () => null;
 
   get started() { return this.i >= 0; }
   get row() { return this.steps[this.i]?.id ?? ''; }
@@ -38,33 +44,90 @@ export class Player {
   get time() { const step = this.steps[this.i]; return step ? step.start + Math.min(this.elapsed, step.seconds) : 0; }
   get at() { const step = this.steps[this.i]; return step ? Math.min(1, this.elapsed / step.seconds) : 0; }
 
-  async start(dir: FileSystemDirectoryHandle, steps: Step[], from = 0, takes: Record<string, Take> = {}) {
+  // Play from step `from` (or `time` seconds from the top). `on: false` puts the playhead there paused (AU-13: a line
+  // or the timeline picked while stopped); `only` plays just that row's step, then waits (a take's own ▶).
+  async start(dir: FileSystemDirectoryHandle, steps: Step[], from = 0, takes: Record<string, Take> = {},
+    how: { on?: boolean; only?: boolean; time?: number } = {}) {
     this.stop();
+    if (how.time !== undefined) from = Math.max(0, steps.findLastIndex((s) => s.start <= how.time!));
     if (!steps[from]) return;
     this.#dir = dir;
     this.#takes = takes;
     this.steps = steps;
-    this.on = true;
+    this.on = how.on ?? true;
+    this.only = how.only ? steps[from].id : '';
     this.following = true;
+    if (this.on) claim(this);
     this.#timer = setInterval(() => this.#tick(), TICK);
-    await this.#go(from);
+    await this.#go(from, how.time === undefined ? 0 : Math.max(0, how.time - steps[from].start));
   }
 
-  // Pause, or carry on from where it paused.
+  // Pause, or carry on from where it paused. At the end of a row played on its own, carrying on goes to the next.
+  get #ended() {
+    const step = this.steps[this.i];
+    return !this.on && !!this.only && !!step && this.elapsed >= step.seconds;
+  }
+
   toggle() {
     if (!this.started) return;
+    if (this.#ended) {
+      this.only = '';
+      this.on = true;
+      claim(this);
+      return void this.#go(this.i + 1);
+    }
     this.on = !this.on;
     this.#last = performance.now();
-    if (this.on) this.#sound?.play(this.elapsed).catch(() => this.#silent()); // part way in, if it was paused before it began
-    else this.#sound?.pause();
+    if (this.on) {
+      claim(this);
+      this.#sound?.play(this.elapsed).catch(() => this.#silent()); // part way in, if it was paused before it began
+    } else this.#sound?.pause();
   }
 
-  // Jump to `time` seconds from the top (#207: the timeline's playhead dropped there) and play from it, part way
-  // into its step; paused or not before, it plays after. The page follows the row again.
+  // The ways in (AU-13, one player): each plays through `source`, so every ▶ in the app means the same.
+  #from(how: { id?: string; time?: number; on?: boolean; only?: boolean }) {
+    const got = this.source();
+    if (!got) return;
+    const at = how.id ? got.steps.findIndex((s) => s.id === how.id) : 0;
+    if (at < 0) return; // a row with nothing to play (no take, no dialogue) isn't in the plan
+    return this.start(got.dir, got.steps, at, got.takes, how);
+  }
+  // ▶ Play and Space: from the top when stopped, else pause or carry on from the playhead.
+  playPause() {
+    return this.started ? this.toggle() : this.#from({});
+  }
+  // A row's number: from that row on. On the row it's at (playing or paused), pause or carry on instead.
+  playFrom(id: string) {
+    return this.row === id ? this.toggle() : this.#from({ id });
+  }
+  // A take's own ▶: just that row, then wait at its end. On the row it's at, pause or carry on.
+  // Pressed again once it has ended, it plays the take again.
+  playOnly(id: string) {
+    return this.row === id && !this.#ended ? this.toggle() : this.#from({ id, only: true });
+  }
+  // A line clicked: the playhead goes to its start. Playing plays on from there; paused or stopped, it waits there.
+  pick(id: string) {
+    if (!this.started) return this.#from({ id, on: false });
+    const step = this.steps.find((s) => s.id === id);
+    if (step) return this.seek(step.start);
+  }
+  // The timeline's playhead dropped (or its ruler clicked) at `time`: as `pick`, part way into a row.
+  cue(time: number) {
+    return this.started ? this.seek(time) : this.#from({ time, on: false });
+  }
+
+  // Pause (another sound started, lib/onesound.ts).
+  pause() {
+    if (this.on) this.toggle();
+  }
+
+  // Jump to `time` seconds from the top (#207: the timeline's playhead, AU-13: a line clicked) part way into its
+  // step. Playing goes on playing from there; paused stays paused (AU-13, as in video editors). The page follows the
+  // row again, and a row played on its own becomes the whole script.
   async seek(time: number) {
     if (!this.started) return;
     const i = Math.max(0, this.steps.findLastIndex((s) => s.start <= time));
-    this.on = true;
+    this.only = '';
     this.following = true;
     await this.#go(i, Math.max(0, time - this.steps[i].start));
   }
@@ -75,7 +138,20 @@ export class Player {
     this.#drop();
     this.i = -1;
     this.on = false;
+    this.only = '';
     this.elapsed = 0;
+  }
+
+  // The end of a row played on its own: wait there, paused.
+  #end(i: number) {
+    this.#drop();
+    this.on = false;
+    this.elapsed = this.steps[i].seconds;
+  }
+
+  #next(i: number) {
+    if (this.only && this.steps[i]?.id === this.only) return this.#end(i);
+    return this.#go(i + 1);
   }
 
   async #go(i: number, offset = 0) {
@@ -86,14 +162,16 @@ export class Player {
     this.i = i;
     this.elapsed = Math.min(offset, step.seconds);
     this.#last = performance.now();
+    this.#loading = step.take;
     if (!step.take) return;
     try {
       const file = await takeFile(this.#dir, step.id);
       if (turn !== this.#turn) return;
       const sound = await Sound.open(file, this.#takes[step.id] ?? { by: '', at: 0, seconds: step.seconds, text: '' });
       if (turn !== this.#turn) return sound.close();
-      sound.onended = () => turn === this.#turn && this.#go(i + 1);
+      sound.onended = () => turn === this.#turn && this.#next(i);
       this.#sound = sound;
+      this.#loading = false;
       if (this.on) await sound.play(offset);
     } catch {
       // A take that isn't there (still syncing) or can't be played: its length passes in silence.
@@ -102,6 +180,7 @@ export class Player {
   }
 
   #silent() {
+    this.#loading = false;
     this.#drop();
     this.#last = performance.now();
   }
@@ -120,8 +199,9 @@ export class Player {
       return;
     }
     const now = performance.now();
+    if (this.#loading) return void (this.#last = now);
     this.elapsed += (now - this.#last) / 1000;
     this.#last = now;
-    if (this.elapsed >= step.seconds) this.#go(this.i + 1);
+    if (this.elapsed >= step.seconds) this.#next(this.i);
   }
 }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { claimMedia } from '../lib/onesound';
   import { clock, type Preview } from '../lib/preview';
 
   // One file's preview (AP-19, mock-up 41): a picture (also a TIFF, or a PDF's page 1 with its page count), a small
@@ -39,7 +40,7 @@
   <div class="video">
     {#if started}
       <!-- svelte-ignore a11y_media_has_caption -->
-      <video src={preview.url} autoplay playsinline controls aria-label={name} onerror={onFail}></video>
+      <video src={preview.url} autoplay playsinline controls aria-label={name} onplay={claimMedia} onerror={onFail}></video>
     {:else}
       <!-- The still from the start (AP-39): the player is only made when ▶ is pressed. -->
       <img src={preview.still} alt="" />
@@ -52,7 +53,7 @@
 {:else if preview.kind === 'audio'}
   <div class="sound">
     <audio bind:this={media} src={preview.url} preload="metadata" onloadedmetadata={() => (duration = media!.duration)}
-      ontimeupdate={() => (time = media!.currentTime)} onplay={() => (playing = true)} onpause={() => (playing = false)}
+      ontimeupdate={() => (time = media!.currentTime)} onplay={(e) => ((playing = true), claimMedia(e))} onpause={() => (playing = false)}
       onended={() => (playing = false)} onerror={onFail}></audio>
     <button type="button" class="round" aria-label="{playing ? 'Pause' : 'Play'} {name}"
       onclick={() => (playing ? media?.pause() : play())}>

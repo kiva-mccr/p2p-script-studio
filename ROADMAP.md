@@ -685,6 +685,17 @@ and suggestions, keeps every version, and exports them for production.
   Settings > Voice-over, both on: clicks found as spikes a few ms long and filled in from the sound either side (de-click),
   breaths in the gaps between phrases played about 12 dB quieter, never cut. Like the crop, applied when played,
   joined or exported; the webm stays whole, so old takes get it too. No model, no download.
+- [x] **AU-13** One player for every play and pause (asked by the user, 2026-12-02: several ▶ and ❚❚ that did
+  different things). Design study agreed by the user (https://claude.ai/artifact/Phgqh8uYbjDKfe9wgawbDJ), with two
+  additions: a click on a line moves the playhead there, and the timeline's playhead moves while playing. One player
+  and one playhead: the top bar, a row's number, a take's ▶ and the timeline all play through it. ▶ shows what a click
+  does, the same drawn icons everywhere (the teleprompter's Start / Pause too). Pause keeps the place: every ▶ for it
+  carries on. A take's ▶ plays just that take through the player ("Row 3 only" in the top bar), then waits at its end;
+  carrying on goes to the next row. Space plays and pauses from the playhead, starting from the top when stopped; Esc
+  stops (■ kept). A click on a line (not in its text) puts the playhead on it: playing goes on from its start, paused
+  or stopped it waits there. Dragging the playhead or clicking the ruler keeps playing or paused, and works before
+  playing. The preview gets ▶ / ❚❚. One sound at a time: a file preview or Export's players pause the script and the
+  script pauses them. Making a video gets Cancel, so Stop means only stop playing.
 
 - [x] **RV-12** Use an attached file in the script (suggested while drawing RV-11; agreed on board 49 with the
   user's two changes: every attached file, not only images, and only in Write). In Write's Comments tab, each file on

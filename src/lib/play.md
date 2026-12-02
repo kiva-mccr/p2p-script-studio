@@ -3,6 +3,10 @@
 Play the script (AU-2, board 14): `plan` (the rows in order, each with how long it lasts and when it starts) and
 `Player` (plays a plan: the step, playing or paused, the time; start, toggle, seek, stop).
 
+One player for every ▶ (AU-13): `source` (set by the Editor) makes the plan at each start, and `playPause` (top bar,
+Space, the preview), `playFrom` (a row's number), `playOnly` (a take's ▶), `pick` (a line clicked) and `cue` (the
+timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its own.
+
 - **Used by:** `screens/Editor.svelte` (makes one), `screens/Write.svelte`, `screens/WriteRow.svelte`, `screens/Review.svelte` (AU-9). **Tests:** `tests/unit/play.test.ts`,
   `tests/e2e/play.spec.ts`.
 
@@ -21,8 +25,16 @@ Play the script (AU-2, board 14): `plan` (the rows in order, each with how long 
 - A take that can't be read or played (still syncing) passes in silence for its noted length.
 - Loading a take is awaited, and the person may stop or jump meanwhile: `#turn` goes up with every step and stop,
   and a take that arrives for an old turn is dropped.
-- `seek` (SB-12, the timeline's playhead dropped) goes part way into a step: a silent one starts its clock there, a
-  take starts its sound there (`Sound.play(offset)`, only the first time it plays). It always plays after, and sets
-  `following` again. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
+- `seek` (SB-12, the timeline's playhead dropped; AU-13, a line clicked) goes part way into a step: a silent one starts
+  its clock there, a take starts its sound there (`Sound.play(offset)`, only the first time it plays). It keeps
+  playing or paused as it was (AU-13, as in video editors; it used to always play), clears `only`, and sets
+  `following` again. `start` with `on: false` puts the playhead somewhere paused, from stopped.
+- `playFrom` and `playOnly` on the row the player is at pause and carry on, never restart (AU-13: pause keeps the
+  place). A row played `only` waits paused at its end (`#end`); carrying on goes to the next row; its take's ▶ pressed
+  then plays it again.
+- While a take's sound loads, the clock waits (`#loading`): it used to count on in silence and step back when the
+  sound arrived (the bar jumped back, seen with a take's ▶ pressed twice, #265).
+- Starting or carrying on calls `claim` (lib/onesound.ts), so a file preview playing is paused, and `pause` lets it
+  pause the script. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
 - The plan is made when Play is pressed: rows changed while it plays are picked up on the next Play.
 - Never heard with real takes here: tests play the fake WAV takes (see `voice.md`).

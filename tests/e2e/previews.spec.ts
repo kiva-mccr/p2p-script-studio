@@ -214,3 +214,14 @@ test('previews wait for their row to come near, with a grey stand-in until then'
   await expect(last.getByRole('button', { name: 'Open scan-40.tif' })).toBeVisible({ timeout: 15000 });
   await expect(last.locator('.stand-in')).toHaveCount(0);
 });
+
+// AU-13: one sound at a time. Playing the sound pauses the video playing in another row.
+test('starting one preview pauses the one playing (AU-13)', async ({ page }) => {
+  await openPreviews(page);
+  const video = page.locator('video[aria-label="clip.webm"]');
+  await page.getByRole('button', { name: 'Play clip.webm here' }).click();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused)).toBe(true);
+  await page.getByRole('button', { name: 'Play birdsong.wav' }).click();
+  await expect(page.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});

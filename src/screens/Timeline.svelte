@@ -248,8 +248,8 @@
   // makes it big, floating, moved and resized by hand (#226).
   let drag = $state<number | null>(null); // seconds from the top, while dragging
   // While the playhead is dragged (#207), the block and the picture under it.
-  const now = $derived(!player.started ? undefined
-    : drag !== null ? laid.blocks.findLast((b) => b.start <= (drag ?? 0)) ?? laid.blocks[0] : laid.blocks.find((b) => b.id === player.row));
+  const now = $derived(drag !== null ? laid.blocks.findLast((b) => b.start <= (drag ?? 0)) ?? laid.blocks[0]
+    : !player.started ? undefined : laid.blocks.find((b) => b.id === player.row));
   const into = $derived(Math.min(drag === null ? player.elapsed : drag - (now?.start ?? 0), now?.seconds ?? 0));
   const headTime = $derived(drag ?? player.time);
 
@@ -264,10 +264,14 @@
     const b = box!.getBoundingClientRect(), r = box!.firstElementChild!.getBoundingClientRect();
     return Math.min(total, Math.max(0, ((Math.min(b.right, Math.max(b.left, x)) - r.left) / r.width) * total));
   }
+  let heldStarted = false; // grabbed while playing or paused: stopping (Esc) while held drops the drag
+  let wasOn = false; // playing when grabbed: it plays on from where it's let go (AU-13)
   function grab(e: PointerEvent) {
-    if (!player.started || !box || e.button !== 0) return;
+    if (!canPlay || !box || e.button !== 0) return;
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    wasOn = player.on;
+    heldStarted = player.started;
     if (player.on) player.toggle();
     drag = timeAt((pointerX = e.clientX));
     edgeLoop = requestAnimationFrame(edge);
@@ -283,11 +287,12 @@
   function drop() {
     if (drag === null) return;
     cancelAnimationFrame(edgeLoop);
-    player.seek(drag);
+    const time = drag;
     drag = null;
+    void Promise.resolve(player.cue(time)).then(() => wasOn && !player.on && player.toggle());
   }
   $effect(() => {
-    if (!player.started && drag !== null) untrack(() => (cancelAnimationFrame(edgeLoop), (drag = null)));
+    if (!player.started && heldStarted && drag !== null) untrack(() => (cancelAnimationFrame(edgeLoop), (drag = null)));
   });
   // From the keyboard, the dot's ← and → jump 5 s.
   function nudge(e: KeyboardEvent) {
@@ -501,7 +506,7 @@
       <div class="scroll" id={tracksId} use:fit use:inView use:tracksBox>
         <div class="tracks" style:width="{zoom * 100}%">
           <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="ruler" class:grab={!!now} aria-hidden="true" onpointerdown={grab} onpointermove={move} onpointerup={drop} onpointercancel={drop}>
+          <div class="ruler" class:grab={canPlay} aria-hidden="true" onpointerdown={grab} onpointermove={move} onpointerup={drop} onpointercancel={drop}>
             {#each ticks as t (t)}<span style:left="{pct(t)}%">{clock(t)}</span>{/each}
           </div>
           <div class="lane">
@@ -657,7 +662,7 @@
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
   <TimelinePreview paths={showing.paths} {urls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag}
-    time={headTime} total={player.total} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
+    time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
 <!-- The thin strip of the whole script: in the bar when folded; open, it is the tracks' scroll bar, under them (#336),

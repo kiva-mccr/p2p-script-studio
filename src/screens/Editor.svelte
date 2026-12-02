@@ -189,14 +189,16 @@
   $effect(() => {
     if (!canPlay || voice.recording || voice.playing) untrack(() => player.stop());
   });
-  // From the top, from a row (its number in Write), or pause and carry on. Rows with no take last their read time
-  // at the speaking speed (Settings, shared with the teleprompter).
-  function play(from?: string) {
-    if (!script || !dir) return;
-    if (from === undefined && player.started) return player.toggle();
+  // One player for every ▶ (AU-13): it makes its plan from here each time it starts. Rows with no take last their
+  // read time at the speaking speed (Settings, shared with the teleprompter).
+  player.source = () => {
+    if (!script || !dir || !canPlay) return null;
     voice.stopPlaying();
-    const steps = plan(script, voice.takes, speaking.wpm);
-    player.start(dir, steps, from === undefined ? 0 : Math.max(0, steps.findIndex((s) => s.id === from)), voice.takes);
+    return { dir, steps: plan(script, voice.takes, speaking.wpm), takes: voice.takes };
+  };
+  // From the top (or pause and carry on), or from a row (its number, the timeline's Play from here).
+  function play(from?: string) {
+    return from === undefined ? player.playPause() : player.playFrom(from);
   }
   // Playing lets go of the comment being read in Write (#186): its row's highlight and the playing row's lit together.
   $effect(() => {
@@ -229,16 +231,17 @@
     if (el) bring(el);
   }
 
-  // Space pauses and Esc stops, unless you are typing (Space on a button is that button's).
+  // Space plays and pauses from the playhead, starting from the top if stopped (AU-13); Esc stops. Not while typing
+  // (Space on a button is that button's), and not in a dialog.
   function playKeys(event: KeyboardEvent) {
     const el = event.target as HTMLElement;
     // Esc while the ring fills round the mic throws the new take away (AU-4).
     if (event.key === 'Escape' && voice.cue) return void voice.cancel();
-    if (!player.started || el.closest?.('input, textarea, select')) return;
-    if (event.key === 'Escape') player.stop();
-    else if (event.key === ' ' && !el.closest?.('button, a')) {
+    if (!canPlay || prompting || crediting || exporting || printing || event.ctrlKey || event.metaKey || event.altKey || el.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"]')) return;
+    if (event.key === 'Escape' && player.started) player.stop();
+    else if (event.key === ' ' && !el.closest?.('button, a') && !voice.recording) {
       event.preventDefault();
-      player.toggle();
+      player.playPause();
     }
   }
   let finding = $state(false); // the find and replace bar in Write (AP-32)
@@ -701,7 +704,7 @@
   {/if}
 {/snippet}
 <Header folder={folder.name} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
-  play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on } : null} onPlay={() => play()} onStop={() => player.stop()}
+  play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playingNumber : 0 } : null} onPlay={() => play()} onStop={() => player.stop()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 

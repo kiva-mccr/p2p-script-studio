@@ -22,3 +22,4 @@ its label, the time, ⤢ and ✕. Its own file so Timeline.svelte doesn't grow.
   the timeline, never under the top bar.
 - The time never wraps (it ellipsizes): a wrapped bar made the small upright preview taller and ran it under the top
   bar in a short window.
+- ▶ / ❚❚ (`.pp`, AU-13) sits after the time, not at the bar's left: the big preview's bar is grabbed there to move it.
