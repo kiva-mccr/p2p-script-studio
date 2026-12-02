@@ -21,20 +21,25 @@ const BLUE = 'rgb(42, 91, 215)';
 const lit = (card: Locator) => card.evaluate((el) => getComputedStyle(el).borderColor);
 const flashing = (card: Locator) => card.evaluate((el) => el.getAnimations().length > 0);
 
-// The middle of a quote's words in a cell, as drawn.
-const middle = (cell: Locator, quote: string) => cell.evaluate((el, quote) => {
-  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-    const at = node.textContent!.indexOf(quote);
-    if (at < 0) continue;
-    const range = document.createRange();
-    range.setStart(node, at + 2);
-    range.setEnd(node, at + 3);
-    const r = range.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  }
-  throw new Error(`no "${quote}"`);
-}, quote);
+// The middle of a quote's words in a cell, as drawn. Tried again until they are: under load the cell can still be
+// (re)drawing, empty for a moment, when the highlights are already in (seen in CI).
+async function middle(cell: Locator, quote: string) {
+  let at: { x: number; y: number } | null = null;
+  await expect.poll(async () => (at = await cell.evaluate((el, quote) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const i = node.textContent!.indexOf(quote);
+      if (i < 0) continue;
+      const range = document.createRange();
+      range.setStart(node, i + 2);
+      range.setEnd(node, i + 3);
+      const r = range.getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+    }
+    return null;
+  }, quote)), { message: `no "${quote}" drawn` }).not.toBeNull();
+  return at!;
+}
 
 async function clickWords(page: Page, cell: Locator, quote: string) {
   const { x, y } = await middle(cell, quote);
