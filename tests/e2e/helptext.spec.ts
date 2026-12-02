@@ -13,7 +13,7 @@ async function openSettings(page: Page) {
 test('Hide help text (AP-43) is off by default, hides the explaining lines everywhere, and is remembered', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await page.getByRole('button', { name: /^Review/ }).click();
-  const reviewHint = page.getByText('Select any text, then press Comment');
+  const reviewHint = page.getByText('Select any text to comment');
   await expect(reviewHint).toBeVisible();
 
   await openSettings(page);

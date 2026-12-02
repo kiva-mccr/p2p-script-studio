@@ -96,7 +96,7 @@ test('in Review selecting highlighted words is a selection, not a jump', async (
   await page.mouse.down();
   await page.mouse.move(x + 20, y, { steps: 5 });
   await page.mouse.up();
-  await expect(page.getByRole('button', { name: 'Comment on the selected words' })).toBeVisible();
+  await expect(page.getByRole('form', { name: 'New comment' })).toBeVisible();
   expect(await lit(page.getByRole('article', { name: 'Comment by Ben' }))).not.toBe(BLUE);
 });
 

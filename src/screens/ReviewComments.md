@@ -42,5 +42,11 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   ResizeObserver, as the row wraps the aside when there's no room) it also leaves room for the timeline's drawer.
   Code that scrolls the list scrolls `scroller` (`.list`), never `aside` or the page; `scrollIntoView({ block: 'nearest' })` on a
   card already does.
+- Opened on selected words (RV-31): `start(t, range)` doesn't focus the box, so the words stay selected (Ctrl+C) and
+  the range is marked `comment-draft` (`app.css`) until the box closes; a typed key (`typesText`, not Space or a
+  shortcut) while no field has focus goes into the box. `blank()` is nothing written (a suggestion with the words
+  unchanged counts as blank): only a blank box closes on Esc, `dismiss` (Review, a click in the script that selects
+  nothing) or a mousedown outside the form and the script's cells (`[data-field]`, whose mouseup decides). The mark
+  is a live Range: it vanishes if the cells are redrawn meanwhile, the box stays.
 - A click on a card (`activate`) picks it and asks Review to bring its row into view (`onShow`, `bring`), as Write's
   Comments tab does; a click on its buttons, links or boxes only picks it, so a reply under the script stays put.

@@ -7,7 +7,6 @@
   import FlagIcon from './FlagIcon.svelte';
   import FoldHeads from './FoldHeads.svelte';
   import ReviewComments from './ReviewComments.svelte';
-  import SelectionComment from './SelectionComment.svelte';
   import Take from './Take.svelte';
   import Timeline from './Timeline.svelte';
   import type { Player } from '../lib/play.svelte';
@@ -21,6 +20,7 @@
   import { at } from '../lib/when';
   import { sinceReview, type Version } from '../lib/history';
   import type { Marks } from '../lib/visit';
+  import { selectedIn } from '../lib/selecting';
 
   // Review (mock-up 4): the script to read, and comments beside it. Select text in a cell, then its Comment button, to
   // comment or suggest a change, or use Comment on a row; reply and resolve comments, accept or reject suggestions.
@@ -73,8 +73,14 @@
   });
   let hideSent = $state(false); // the review note folded to a button (RV-8), until Review is left
   let comments = $state<ReviewComments>(); // the comments beside the script: `start` opens a new one
-  let picker = $state<SelectionComment>(); // the Comment button on selected words (RV-22)
   const start = (t: { row: string; field: Field; quote: string; on?: 'timeline' }) => comments?.start(t);
+  // Selecting words in a cell, by dragging or a double-click, opens the comment box on them at once (RV-31); a click
+  // that selects nothing puts away a box left blank.
+  function selecting(row: string, field: Field, cell: HTMLElement) {
+    const got = selectedIn(cell);
+    if (got) comments?.start({ row, field, quote: got.quote }, got.range);
+    else comments?.dismiss();
+  }
   let block = $state(''); // the block picked on the storyboard timeline (SB-1)
   // Open comments, for marking their quotes (the list itself is ReviewComments').
   const open = $derived(threads(notes, true, ends).filter((t) => !t.deleted && !t.resolved && !t.held));
@@ -210,7 +216,7 @@
     {:else if sent}
       <button class="sent-folded" aria-expanded="false" onclick={() => (hideSent = false)}><span data-hide>{sent.who}</span>'s note</button>
     {/if}
-    <p class="hint help">Select any text, then press Comment, to comment or suggest a change. The writer accepts or rejects each suggestion.</p>
+    <p class="hint help">Select any text to comment or suggest a change. The writer accepts or rejects each suggestion.</p>
     {#if since}
       <div class="changes" class:off={!marking} data-tour="review-changed" role="group" aria-label="What's changed">
         <label class="tick"><input type="checkbox" bind:checked={marking} onchange={() => keep('review-changes', marking ? '' : 'off')} /> What's changed</label>
@@ -262,7 +268,7 @@
             {#snippet cell()}
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
               <p class="cell {field}" aria-label="{name}, row {n}" data-row={block.id} data-field={field}
-                data-hide onmouseup={(e) => picker?.look(block.id, field, e.currentTarget)} onclick={goToQuote} onmousemove={hover}>{@html toHtml(text(block, field))}</p>
+                data-hide onmouseup={(e) => selecting(block.id, field, e.currentTarget)} onclick={goToQuote} onmousemove={hover}>{@html toHtml(text(block, field))}</p>
             {/snippet}
             {#snippet content()}
               <!-- Who says the row (#221), above its dialogue; none is the narrator. -->
@@ -305,7 +311,6 @@
         {@render removedRows(block.id)}
       {/if}
     {/each}
-    <SelectionComment bind:this={picker} script={table} onComment={start} />
     <!-- The storyboard timeline (SB-1), read only: a click on a block comments on its row. -->
     <Timeline {script} {dir} {voice} {player} {canPlay} readOnly bind:selected={block} {onPlayFrom} {onNotice}
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />

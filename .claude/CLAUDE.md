@@ -101,6 +101,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AU-11 (even out voice-over loudness and a live level while recording, board 97, the user, 2026-11-22, done).
   RV-29 (a click on a comment's highlighted words goes to its card, teammate feedback, the user, 2026-12-02, done).
   RV-30 (Review's comments scroll on their own, a user's feedback, 2026-12-02, done).
+  RV-31 (the comment box opens on selecting, replacing RV-22's button, the user, 2026-12-02, done).
   The rest (AP-8 …) waits
   for the user's next ranking; "Last" in ROADMAP.md (EX-5, CC-1) waits until everything else is done.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -262,4 +263,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - For IT (SE-8): the browser policies it lists (FileSystemRead/WriteAskForUrls, the guard settings, AudioCaptureAllowedUrls)
   were never set on a real managed Chrome or Edge here; printing it was only seen as test Chromium's page.
 - Review's own comment scroll (RV-30) with a real trackpad or touch screen in Edge: only test Chromium's wheel was used.
+- The box opening on a selection (RV-31) with a real mouse in Edge: Ctrl+C with the box open was only seen as the
+  selection kept, not read from a real clipboard; the first typed key going into the box was seen in test Chromium.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

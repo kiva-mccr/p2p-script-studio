@@ -28,7 +28,7 @@ export const TOURS: Record<Tab, Step[]> = {
   review: [
     { target: 'review-note', title: 'The note from the writer', text: 'What Sam asked when sending it for review again. The number on the Review tab was the rows changed since it was sent back.' },
     { target: 'review-changed', title: 'What\'s changed', text: 'Rows changed since the last review are marked in blue, with what they said before.' },
-    { target: 'review-row', title: 'Select text to comment', text: 'Select any words, then press Comment to comment on them or suggest new ones. Comment on a row works too.' },
+    { target: 'review-row', title: 'Select text to comment', text: 'Select any words, or double-click one, and the comment box opens on them: comment, or suggest new words. Comment on a row works too.' },
     { target: 'review-folds', title: 'Fold a column', text: '‹ folds a column you don\'t need right now; a grey dot shows a row has something in it.' },
     { target: 'review-cards', title: 'Comments and suggestions', text: 'Reply, resolve, accept a suggestion, or put a comment On hold. Sort them by line, time or type.' },
     { target: 'review-timeline', title: 'The timeline, to look at', text: 'The same timeline as Write, read only. Comment on a block and it lands on its row, "on the timeline".', unfold: true },
