@@ -626,3 +626,20 @@ test('the comments scroll on their own, beside the script and under it (RV-30)',
   await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight + 200)).toBe(true);
   expect((await aside.boundingBox())!.height).toBeLessThanOrEqual(800);
 });
+
+// A click on a card takes the script to its row (Kiva, 2026-12-02), as in Write; its buttons only pick it.
+test('a click on a comment card brings its row into view; its Reply button does not move the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 520 });
+  const rowId = example.match(/## 1 <!-- id: (\w+) -->/)![1];
+  await openReview(page, { [`${COMMENTS}/20261109T100000Z_ana00000.json`]: JSON.stringify(
+    { v: 1, id: 'ana00000', kind: 'comment', who: 'Ana', when: '2026-11-09T10:00:00Z', row: rowId, field: 'dialogue', quote: '', text: 'Slower here?' }) });
+  const card = page.getByRole('article', { name: 'Comment by Ana' });
+  await expect(card).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.getByLabel('Dialogue, row 1')).not.toBeInViewport();
+  const y = await page.evaluate(() => scrollY);
+  await card.getByRole('button', { name: 'Reply' }).click();
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  await card.getByText('Slower here?').click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeInViewport();
+});
