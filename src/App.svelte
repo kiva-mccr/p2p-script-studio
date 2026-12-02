@@ -14,13 +14,17 @@
   import DownloadSealed from './screens/DownloadSealed.svelte';
   import ForIT from './screens/ForIT.svelte';
   import SealedLinks from './screens/SealedLinks.svelte';
-  import { example as exampleAsk } from './lib/help.svelte';
+  import SealedUpdate from './screens/SealedUpdate.svelte';
+  import SealedUpdated from './screens/SealedUpdated.svelte';
+  import { example as exampleAsk, update } from './lib/help.svelte';
 
 
   let route = $state<string[]>([]);
   let review = $state(false); // a shared link: the script opens on Review (RV-10)
   let downloading = $state(false); // the Download sealed page (SE-10), from the ? menu on the website
   const DOWNLOAD = '#download-sealed';
+  let updating = $state(false); // Update… (SE-13), from the sealed app's ? menu
+  $effect(() => void (update.asked && (updating = true)));
   let forIt = $state(false); // the For IT page (SE-8), from the ? menu, on the website and in the sealed app
   function onHash() {
     downloading = !__SEALED__ && location.hash === DOWNLOAD;
@@ -220,7 +224,11 @@
 
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->
 <Feedback />
-{#if __SEALED__}<SealedLinks />{/if}
+{#if __SEALED__}
+  <SealedLinks />
+  <SealedUpdated />
+  {#if updating}<SealedUpdate onClose={() => (updating = false)} />{/if}
+{/if}
 
 <style>
   .example { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 24px; background: #eef2fb;

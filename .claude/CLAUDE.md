@@ -104,8 +104,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   RV-31 (the comment box opens on selecting, replacing RV-22's button, the user, 2026-12-02, done).
   CC-1 (subtitles from the finished video, design only so far, the user, 2026-12-02): mock-up
   https://claude.ai/artifact/VDfaUyxbwcoMPwTmT8fD21, waiting for the user's agreement; builds after the queue ahead.
-  SE-13 (an Update button in the sealed app, the user, 2026-12-02, mock-up agreed): mock-up
-  https://claude.ai/artifact/DdbuihZ2Lu6e6gPSFAhGzm, building.
+  SE-13 (an Update button in the sealed app, the user, 2026-12-02, done).
   The rest (AP-8 …) waits
   for the user's next ranking; "Last" in ROADMAP.md (EX-5, CC-1) waits until everything else is done.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -269,4 +268,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - Review's own comment scroll (RV-30) with a real trackpad or touch screen in Edge: only test Chromium's wheel was used.
 - The box opening on a selection (RV-31) with a real mouse in Edge: Ctrl+C with the box open was only seen as the
   selection kept, not read from a real clipboard; the first typed key going into the box was seen in test Chromium.
+- Update the sealed app (SE-13) in real Chrome/Edge on Windows: the Save and Open windows, Allow prompts, a remembered
+  own file and remove() were faked with private storage in tests; writing over a file:// page's own file, the reload,
+  Windows' "Unblock" and a real drop from Explorer are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

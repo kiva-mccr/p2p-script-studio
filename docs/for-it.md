@@ -45,7 +45,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 
 | Where | What |
 | --- | --- |
-| `IndexedDB script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. |
+| `IndexedDB script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
 | `IndexedDB script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
 | `IndexedDB script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
@@ -137,7 +137,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 
 | Where | What |
 | --- | --- |
-| `IndexedDB script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. |
+| `IndexedDB script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
 | `IndexedDB script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
 | `IndexedDB script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
