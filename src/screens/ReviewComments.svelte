@@ -2,6 +2,7 @@
   import { onDestroy, tick } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
   import { stepComment } from '../lib/shortcuts.svelte';
+  import { flash } from '../lib/quotehit';
   import { grow, slideAway } from '../lib/slide';
   import { quoteGone, threads, type Field, type Note, type Thread } from '../lib/comments';
   import { heading, newestResolved, sortThreads, toSort, PLAY_SORT_KEY, SORT_KEY } from '../lib/commentsort';
@@ -21,6 +22,7 @@
     rows,
     numbers,
     active = $bindable(),
+    lit = [],
     playing,
     onAdd,
     onApply,
@@ -32,6 +34,7 @@
     rows: Row[]; // the script's rows, for sorting by Line and spotting quotes that are gone
     numbers: Map<string, number>; // each row's number
     active: string; // the card picked: its quote is marked brighter in the script
+    lit?: string[]; // the cards whose words were clicked (RV-29), lit with `active`
     playing: string; // the row being played ('' when not playing): its cards are lit and the list follows it
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
@@ -88,6 +91,14 @@
     aside?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
     const row = open.find((t) => t.comment.id === id)?.comment.row;
     document.querySelector(`[data-play="${row}"]`)?.scrollIntoView({ block: 'nearest' });
+  }
+
+  // A click on a comment's words in the script (RV-29): its card is brought into view and flashes.
+  export async function show(id: string) {
+    await tick();
+    const card = aside?.querySelector(`[data-id="${id}"]`);
+    card?.scrollIntoView({ block: 'nearest' });
+    flash(card);
   }
 
   // The first card on the row being played, else on the next row with one, is brought to the top of the list.
@@ -229,7 +240,7 @@
 </aside>
 
 {#snippet card(t: Thread)}
-  <CommentCard {t} {dir} {me} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
+  <CommentCard {t} {dir} {me} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
     onActivate={() => (active = t.comment.id)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
 {/snippet}
 

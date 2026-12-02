@@ -21,6 +21,8 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 - Files on comments (RV-11): the comment, reply and edit boxes are wrapped in `AttachBox.svelte`; a suggestion
   (and its edit box) has none; switching to Suggest a change hides picked files, which come back with Comment. A comment or reply may be
   only files. Cards show them with `Attached.svelte`. Snippets in the boxes are named `typing`.
+- `show(id)` (RV-29): Review calls it after a click on a comment's words; it scrolls the card into view and flashes
+  it. `lit` are all the cards on those words, lit like `active` (open ones only).
 - Alt+N / Alt+P (AP-44, `stepComment`): a window key that picks the next open card in the order shown (through
   `active`, so Review opens a folded column) and scrolls the card and its row (`[data-play]`, Review's row) into view.
 - Sorted (RV-16): `lib/commentsort.ts`; the switch (`SortSwitch.svelte`) is beside "Open · n", sharing Write's
