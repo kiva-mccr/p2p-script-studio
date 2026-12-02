@@ -1404,6 +1404,14 @@ the team writes leaves their computers.
   depth and will be built together with other features they have in mind. Moved to the very end by the user ("subtitle syncing").
 - [ ] **CC-1** Drop in the final video; Whisper (open source, in the browser) hears it; the script's own words are
   lined up with the audio; nudge timings; download SRT or VTT for YouTube. Takes the video file, not a YouTube link. Moved to the very end by the user, with EX-5.
+  Design started (the user, 2026-12-02: "drag a video in, get the subtitles out", using both what the video really
+  says and the script, to fix typos). Mock-up: https://claude.ai/artifact/VDfaUyxbwcoMPwTmT8fD21, waiting for the
+  user. Drawn as a Subtitles (.srt) format in Export: drop the video, it is heard in the browser (the Whisper of
+  SB-8, word timings, the script as a hint), heard words lined up with the dialogue in order; the video decides what
+  was said, the script how it's spelled (sounds alike: the script's spelling; said differently, ad-libs: as said;
+  not said: left out), each difference a chip with a swap button. Cues: 2 lines of 42, 1 to 7 s, 17 letters a
+  second, split at punctuation, never across rows. Open choices: EX-5 in the same step ("Timed from the script's
+  timeline"), the hearing kept in this browser or the folder, "update the script to match the video" later.
 
 ## Decisions
 
