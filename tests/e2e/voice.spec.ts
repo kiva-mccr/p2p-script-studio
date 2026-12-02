@@ -30,7 +30,7 @@ test('record a take for a row, see its length and words a minute, and play it ba
   await expect(page.getByRole('status').filter({ hasText: 'Recording' })).toContainText('● Recording 0:0');
   await expect(page.getByRole('button', { name: 'Stop recording row 1' })).not.toHaveAttribute('title');
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
-  await expect(page.getByRole('button', { name: 'Play row 1' })).toContainText(/▶ 0:0\d/);
+  await expect(page.getByRole('button', { name: 'Play row 1' })).toContainText(/0:0\d/);
   await expect(page.locator('.take .about')).toContainText(/\d+ wpm · Sam, \w{3} \d+/);
   await expect(page.getByRole('button', { name: 'Record row 1 again' })).not.toHaveAttribute('title');
   await expect(page.locator('header .voice')).toHaveText(/^0:0\d\/0:\d\d$/);
@@ -42,12 +42,12 @@ test('record a take for a row, see its length and words a minute, and play it ba
   await expect(page.getByRole('button', { name: 'Play row 1' })).toBeVisible({ timeout: 5000 }); // played to the end
 });
 
-test('a take clicked twice while it loads plays once, and its bar only moves forward (#265)', async ({ page }) => {
+test('a take clicked twice while it loads plays once (the second click pauses, AU-13), and its bar only moves forward (#265)', async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   const play = page.getByRole('button', { name: /^(Play|Pause) row 1$/ });
-  await expect(play).toContainText('▶');
+  await expect(play).toHaveAttribute('aria-label', 'Play row 1');
   // Two clicks before the first has loaded its sound: before #265, both loads played and both kept moving the bar.
   // The first click's file comes slower than the second's, as on a busy network drive.
   await page.evaluate(() => {
@@ -59,7 +59,9 @@ test('a take clicked twice while it loads plays once, and its bar only moves for
     };
   });
   await play.dblclick();
-  await expect(play).toContainText('❚❚');
+  await expect(play).toHaveAttribute('aria-label', 'Play row 1'); // played, then paused
+  await play.click();
+  await expect(play).toHaveAttribute('aria-label', 'Pause row 1');
   // Watch the bar every frame until the take ends: it must never step back.
   const widths = await page.evaluate(() => new Promise<number[]>((done) => {
     const seen: number[] = [];
@@ -67,7 +69,7 @@ test('a take clicked twice while it loads plays once, and its bar only moves for
       const bar = document.querySelector<HTMLElement>('[data-row] .take .bar > span');
       const button = document.querySelector('[data-row] .take .play');
       seen.push(parseFloat(bar?.style.width || '0'));
-      if (button?.textContent?.includes('▶')) done(seen);
+      if (button?.getAttribute('aria-label')?.startsWith('Play')) done(seen);
       else requestAnimationFrame(look);
     };
     look();

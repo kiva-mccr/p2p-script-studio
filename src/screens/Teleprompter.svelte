@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PlayIcon from './PlayIcon.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
@@ -286,7 +287,7 @@
 
   <div class="controls">
     {#if !voice}
-      <button class="play" onclick={toggle}>{playing ? 'Pause' : 'Start'}</button>
+      <button class="play" onclick={toggle}><PlayIcon pause={playing} /> {playing ? 'Pause' : 'Start'}</button>
       <span class="group" role="group" aria-label="Speed">
         <button aria-label="Slower" onclick={() => faster(-10)}>−</button>
         <span><b>{speed}</b> words a minute</span>
@@ -326,7 +327,7 @@
     background: rgba(40, 40, 40, 0.92); font-size: 14px; color: #e6e6e6; }
   .controls button { min-width: 36px; min-height: 36px; border: 1px solid #555; border-radius: 8px; background: none; color: #eee; font-size: 14px; }
   .controls button:hover { border-color: #999; }
-  .controls .play { min-width: 88px; min-height: 40px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; }
+  .controls .play { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 88px; min-height: 40px; border: 0; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 600; }
   .group { display: inline-flex; align-items: center; gap: 8px; }
   label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
   .left { color: #9a9a9a; font-variant-numeric: tabular-nums; }

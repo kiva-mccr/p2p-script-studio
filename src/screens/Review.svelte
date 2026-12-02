@@ -7,6 +7,7 @@
   import FlagIcon from './FlagIcon.svelte';
   import FoldHeads from './FoldHeads.svelte';
   import ReviewComments from './ReviewComments.svelte';
+  import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
   import Timeline from './Timeline.svelte';
   import type { Player } from '../lib/play.svelte';
@@ -103,10 +104,18 @@
     if (t?.comment.quote) shut.open(column(t.comment.field ?? 'dialogue'));
   }
 
-  // Listening (AU-9): a take's ▶ plays it alone, or pauses and carries on the script while it plays that row.
+  // Listening (AU-9): a take's ▶ plays that take alone through the script's player (AU-13), or pauses and carries on
+  // on the row the player is at. Only when the script can't play (a clash) on its own.
   async function play(id: string) {
-    if (player.row === id) return player.toggle();
+    if (canPlay) return player.playOnly(id);
     await voice.play(dir, id).catch((e) => onNotice(problem("That take couldn't be played. If someone just recorded it, the shared folder may still be syncing.", 'playing a take', e)));
+  }
+
+  // A click on a row, not on a button or while selecting words, puts the playhead on it (AU-13), as in Write.
+  function pickLine(e: MouseEvent, id: string) {
+    if (!canPlay || e.button !== 0 || getSelection()?.toString()) return;
+    if ((e.target as HTMLElement).closest('button, a, input, textarea, select, label, [contenteditable], [role="dialog"]')) return;
+    player.pick(id);
   }
 
   // The page follows the row being played, as in Write, until you scroll yourself (UX-12).
@@ -246,13 +255,16 @@
         {@const here = player.row === block.id}
         {@const sounding = voice.playing === block.id || (here && player.on)}
         {@const by = was !== undefined ? visitBy(block.id) : undefined}
-        <div class="row grid" class:active={open.some((t) => t.comment.id === active && t.comment.row === block.id)}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div class="row grid" onclick={(e) => pickLine(e, block.id)} class:active={open.some((t) => t.comment.id === active && t.comment.row === block.id)}
           style:grid-template-columns={grid} class:changed={was !== undefined} class:visit-on={by && visit?.on === block.id} class:here data-play={block.id} data-visit={by ? block.id : undefined} data-tour="review-row" in:grow>
           <div class="num">
             {#if canPlay && here && player.on}
-              <button class="playfrom" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}>❚❚</button>
+              <button class="playfrom" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}><PlayIcon pause /></button>
             {:else if canPlay}
-              <button class="playfrom" aria-label="Play from row {n}" title="Play from here" onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go" aria-hidden="true">▶</span></button>
+              <!-- Paused on this row, ▶ carries on (AU-13); on any other row it plays from there. -->
+              <button class="playfrom" class:paused={here} aria-label={here ? `Carry on at row ${n}` : `Play from row ${n}`} title={here ? 'Carry on' : 'Play from here'}
+                onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go"><PlayIcon /></span></button>
             {:else}
               <span>{n}</span>
             {/if}
@@ -355,7 +367,8 @@
   .playfrom { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; }
   .playfrom:hover { background: #f0f0f0; color: var(--accent); }
   .playfrom .go, .row:hover .playfrom .n { display: none; }
-  .row:hover .playfrom .go { display: inline; color: var(--accent); }
+  .row:hover .playfrom .go, .playfrom.paused .go { display: inline-flex; color: var(--accent); }
+  .playfrom.paused .n { display: none; }
   .row.here .playfrom { color: var(--accent); }
   .spoken { min-width: 0; }
   .waiting { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }

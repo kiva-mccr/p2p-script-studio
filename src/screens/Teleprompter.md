@@ -28,6 +28,7 @@ voice (EX-8, `lib/listen.ts`, `lib/follow.ts`): the marker follows the words hea
   (AP-12, `speaking` in `lib/readtime.svelte.ts`), so ↑ ↓ here change Settings' speed too.
 - It asks for full screen; a refusal (tests, some browsers) is ignored. In full screen the first Esc is the
   browser's (leaves full screen), the next one closes it.
+- Start / Pause carry the same ▶ / ❚❚ as every play button (`PlayIcon`, AU-13); the words stay (it scrolls text).
 - Space would also press a focused button: the key handler prevents the default.
 - Each dialogue word is wrapped in a span (`wordSpans`, after `{@html}`), numbered like `read`, so the words
   already said are greyed out one by one (asked by the user); only the ones that change are touched each frame.

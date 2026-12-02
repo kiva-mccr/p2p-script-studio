@@ -1,5 +1,6 @@
 <script lang="ts">
   import { clock } from '../lib/readtime.svelte';
+  import PlayIcon from './PlayIcon.svelte';
   import { span } from '../lib/cleanup.svelte';
   import { outdated, wpm, type Take } from '../lib/voice.svelte';
 
@@ -19,7 +20,7 @@
 <div class="take">
   <button class="play" aria-label="{sounding ? 'Pause' : 'Play'} row {n}" onclick={onPlay}
     title={part.cut ? `${clock(part.seconds)} after cropping ${part.cut} s of silence` : undefined}>
-    {sounding ? '❚❚' : '▶'} {clock(part.seconds)}
+    <PlayIcon pause={sounding} /> {clock(part.seconds)}
   </button>
   <span class="bar"><span style:width="{at * 100}%"></span></span>
   {#if outdated(take, dialogue)}<span class="old" title="The line has changed since this take">Outdated{#if onCurrent}<button

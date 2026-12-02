@@ -1,7 +1,8 @@
 <script lang="ts">
   // The video export's preview (SB-3, board 70): one moment of the video, drawn by the same code that makes the file
   // (lib/video.ts `frame`), with the picture track's clips underneath to pick the moment. Once a video is made, it
-  // plays here; a click on a clip goes back to the stills. While making: the progress and Stop.
+  // plays here; a click on a clip goes back to the stills. While making: the progress and Cancel (AU-13: Stop is only for playing).
+  import { claimMedia } from '../lib/onesound';
   import type { Plan } from '../lib/editxml';
   import { assetFile } from '../lib/folder';
   import { makePreview, revokePreview } from '../lib/preview';
@@ -96,7 +97,7 @@
   <div class="screen" style:aspect-ratio="{size.width} / {size.height}" style:width="min(100%, 720px, {Math.round((427 * size.width) / size.height)}px)">
     {#if made && watching}
       <!-- svelte-ignore a11y_media_has_caption (the captions, if any, are in the picture) -->
-      <video src={made.url} controls></video>
+      <video src={made.url} controls onplay={claimMedia}></video>
     {:else}
       <canvas bind:this={canvas} aria-label="Preview of the video at {clock(items[shown]?.start ?? 0)}"></canvas>
     {/if}
@@ -117,7 +118,7 @@
 </div>
 {#if progress !== null}
   <div class="making" role="status">
-    <div class="line"><b>Making the video… {Math.round(progress * 100)}%</b><button class="outline" onclick={onStop}>Stop</button></div>
+    <div class="line"><b>Making the video… {Math.round(progress * 100)}%</b><button class="outline" onclick={onStop}>Cancel</button></div>
     <div class="bar"><span style:width="{progress * 100}%"></span></div>
     <p class="help">Faster than playing it. You can keep working in another tab.</p>
   </div>

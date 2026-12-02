@@ -52,7 +52,7 @@ test('the mic records at once, a ring fills for a second, then ■ is the cue; t
   expect(take.gain).toBeGreaterThan(0);
   expect(take.ride.length).toBeGreaterThan(0); // AU-11: the level inside the take, a step every half second
   expect(take.seconds).toBeGreaterThan(1.2); // the whole recording, as timed
-  await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText('▶ 0:01');
+  await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText(/^\s*0:01\s*$/);
   // The crop is the take's timed length less the part kept: the timing grows when the machine is busy (seen at 1 s).
   const cut = Math.round((take.seconds - (take.to - take.from)) * 10) / 10;
   await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveAttribute('title', `0:01 after cropping ${cut} s of silence`);
@@ -94,10 +94,10 @@ test('Settings switches the clean-up: crop off plays the whole take, noise reduc
   await page.waitForTimeout(1100);
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   expect(await page.evaluate(() => (window as unknown as { noise: boolean }).noise)).toBe(false);
-  await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText('▶ 0:01');
+  await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText(/^\s*0:01\s*$/);
   await (await settings(page)).getByLabel('Crop the silence at the start and end').uncheck();
   await page.getByRole('button', { name: 'Done' }).click();
-  await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText(/^▶ 0:0[23]$/); // the whole take, as timed
+  await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText(/^\s*0:0[23]\s*$/); // the whole take, as timed
   await expect(page.getByRole('button', { name: 'Play row 1' })).not.toHaveAttribute('title', /.+/);
   // Kept in this browser.
   await page.reload();

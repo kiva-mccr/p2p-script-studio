@@ -634,6 +634,40 @@ test('playing: the playhead drags to another place and plays from there (#207)',
   await expect(dot).toHaveCount(0);
 });
 
+// AU-13 (one player): the playhead keeps playing or paused when it's moved, and can be put down before playing; the
+// preview has its own ▶ / ❚❚.
+test('the playhead keeps playing or paused when moved, and can be set before playing (AU-13)', async ({ page }) => {
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible(); // the take is in: there is something to play
+  const t = timeline(page);
+  // Stopped: a press on the ruler puts the playhead there, paused.
+  // Measured each time: the docked preview narrows the tracks once there's a playhead.
+  const at = async (row: number) => {
+    const ruler = (await t.locator('.ruler').boundingBox())!, block = (await t.getByRole('button', { name: new RegExp(`^Row ${row} · `) }).boundingBox())!;
+    await page.mouse.click(block.x + block.width / 2, ruler.y + ruler.height / 2);
+  };
+  await at(4);
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
+  // Paused, dropped elsewhere: still paused.
+  await at(2);
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  // The preview's ▶ plays, ❚❚ pauses.
+  await t.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  // Playing, dropped elsewhere: plays on from there.
+  await at(4);
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await t.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await page.keyboard.press('Escape');
+});
+
 // #225 (board 80): ✕ closes the preview; it stays closed while playing, in this browser, until Show preview.
 test('the preview closes with ✕ and stays closed until Show preview', async ({ page }) => {
   await fakeTake(page);

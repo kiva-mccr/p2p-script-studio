@@ -37,8 +37,12 @@ flag's note.
 - Play the script (AU-2): the Editor's `Player` says which row is playing; that row is tinted (`.here`), scrolled
   to (by Write), and its take's bar fills (a row with no take shows a grey bar and "No take yet"). A row's number is a button
   ("Play from row n") only while there is something to play (`canPlay`). It shows ▶ while the mouse is anywhere on
-  the row (AU-7, CSS only: `.n` and `.go`), and ❚❚ ("Pause at row n", pauses) on the row playing. A row's own ▶ pauses the script when it
-  is the row being played, so its name is "Pause row n" then: tests tell it from the top bar's "Pause the script".
+  the row (AU-7, CSS only: `.n` and `.go`), and ❚❚ ("Pause at row n", pauses) on the row playing; paused there, ▶ stays shown ("Carry on at row n",
+  `.paused`, AU-13). A take's ▶ plays that take alone through the player (`playOnly`); on the row being played its
+  name is "Pause row n": tests tell it from the top bar's "Pause the script". Only during a clash (`canPlay` false)
+  does it play through `voice.play`.
+- A click on the row outside its fields and buttons (`pickLine`, AU-13) puts the playhead on it; never a click into
+  the text (that is for typing) or with words selected.
 - Flags (AP-9, mock-up 22): the flag button sits in the third slot of the row tools' top line (left 50px, clear of
   the mic), seen on hover and focus and always once flagged. A new flag puts the cursor in its note; the note is
   written on blur or Enter (`onchange`), not per key. "Needs a source" is offered while the note is empty. ‹ › above

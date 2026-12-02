@@ -53,4 +53,6 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
   block opens a comment on its row "on the timeline" (`on: 'timeline'` in the note).
 - The review note and each row grow in (`in:grow`, issue #214): a row only when it's shown again (Only changed rows
   off), since transitions are local. Never `out:` (see `lib/slide.md`).
+- A take's ▶ plays through the player (`playOnly`, AU-13), and a click on a row outside its buttons, with no words
+  selected, puts the playhead on it (`pickLine`); paused on a row, its number shows ▶ "Carry on at row n".
 - Starting Play clears `active` (#186), so the picked card's row and the playing row are never lit together.
