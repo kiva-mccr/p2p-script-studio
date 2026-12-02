@@ -2,6 +2,7 @@
   import { onDestroy, tick, untrack } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
   import { stepComment } from '../lib/shortcuts.svelte';
+  import { flash } from '../lib/quotehit';
   import { grow, slideAway } from '../lib/slide';
   import { quoteGone, threads, type Attachment, type Field, type Note } from '../lib/comments';
   import type { Version } from '../lib/history';
@@ -27,6 +28,7 @@
     looks = 0,
     active = $bindable(),
     goTo = 0,
+    lit = [],
     onAdd,
     onApply,
     onShow,
@@ -41,6 +43,7 @@
     looks?: number; // the Editor's rounds that looked inside the script: the notes' ticks are read again then
     active: string; // the card being read; its quote is marked darker in Write
     goTo?: number; // bumped each time Write asks for `active` (a bubble or a quote), even the same one again (RV-17)
+    lit?: string[]; // the cards whose quote was clicked in Write (RV-29), lit with `active`
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
     onShow: (row: string) => void;
@@ -93,7 +96,7 @@
   }
 
   // A bubble or a quote in Write picked a card: bring it into view in the panel, every time it is asked for, even
-  // when it is already the one being read (RV-17), and flash its outline so the eye finds it (RV-20).
+  // when it is already the one being read (RV-17), and flash it so the eye finds it (RV-20; filled yellow, RV-29).
   let list = $state<HTMLElement>();
   $effect(() => {
     void goTo;
@@ -102,8 +105,7 @@
       const card = list?.querySelector<HTMLElement>(`[data-id="${id}"]`);
       if (!card) return;
       card.scrollIntoView({ block: 'nearest' });
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        card.animate([{ boxShadow: '0 0 0 1px #2a5bd7, 0 0 0 10px #b9cbf5' }, {}], { duration: 700, easing: 'ease-out' });
+      flash(card);
     });
   });
 
@@ -143,7 +145,7 @@
   {#each shown as t, i (t.comment.id)}
     {#if heading(shown, i, sort)}<h3 class="kind">{heading(shown, i, sort)}</h3>{/if}
     <div class="slot" out:slideAway>
-      <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
+      <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || lit.includes(t.comment.id)}
         recent={recent.has(t.comment.id)} undoResolve use={t.resolved ? undefined : use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
         {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)}
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />

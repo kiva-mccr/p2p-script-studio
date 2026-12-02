@@ -40,6 +40,10 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - Changed since you last looked (RV-15): with no `reviewedAt` the Editor passes `visit`, and its marks are drawn as
   RV-4's (`marks`), plus who and ✓ Seen under the tag. Show the edits then follows the Editor's bar (`edits`), not
   Review's own tick. The bar itself is the Editor's (`VisitBar.svelte`), so the RV-4 bar and it never show together.
+- A click on a comment's highlighted words (RV-29, `lib/quotehit.md`) goes to its card: `quotes` keeps each cell's
+  marks from the highlights effect; `lit` is every card on the clicked words, `active` the one gone to
+  (`ReviewComments`' `show` scrolls and flashes it). `pick` (a card picked there) clears `lit`. The hand is
+  `.quoted`, set by `mousemove`, so it is `:global` in the style.
 - The comment box is opened through `ReviewComments`' `start` (a row's Comment, or `SelectionComment`'s button);
   `active` is bound both ways, since a card picked there brightens its quote here. The open comments for the
   highlights are worked out here from `notes` too (leaving out deleted, resolved and held ones), not taken from it.

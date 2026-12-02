@@ -95,7 +95,7 @@ Status: a first working version. What it does today:
 - **Comments in Write:** in Write the same panel has a second tab, Comments, so the writer works through review
   comments while rewriting: reply, resolve (Undo for 5 seconds, then it slides away into Resolved), and accept or reject suggestions. Rows
   with something open show a small blue speech bubble with the count under the row number, and the quoted words are
-  marked yellow; click either to open that card (click the bubble again to unselect it), and click a card to go to its row. New comments are still started
+  marked yellow; click either to open that card, which flashes yellow (click the bubble again to unselect it), and click a card to go to its row. New comments are still started
   in Review. After a send back, Write opens on Comments with the reviewers' notes at the top, formatted, and the writer can tick their tick boxes. A file on a comment
   can go straight into the script: "Use in script" under it copies it into assets/ and adds it to that comment's row.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
@@ -193,7 +193,7 @@ Status: a first working version. What it does today:
   change (a double-click only selects a word; what you type is kept when you switch between the two or pick other
   words, until Cancel; a suggestion can carry a reason, "+ Add a reason", shown folded to one line on its card until
   clicked), or comment on a
-  whole row; reply, resolve, reopen; accept or reject suggestions (accepting changes the script, Undo puts it
+  whole row; click a comment's yellow words to go to its card (when several share the words, all are lit and each click goes to the next); reply, resolve, reopen; accept or reject suggestions (accepting changes the script, Undo puts it
   back). Deleting a row resolves its comments ("Resolved when Sam deleted the row"), keeping the row's words on the
   card and, if reopened, the card where the row was; replacing the words a comment is on resolves it with the old and new words.
   Undo brings them back open. What opens (the comment box, a reply box, On hold, Resolved, the review note, rows shown again) grows into

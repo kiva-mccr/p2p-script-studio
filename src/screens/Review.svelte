@@ -13,6 +13,7 @@
   import type { Player } from '../lib/play.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
   import { plain, rangeOf, renderMath, toHtml } from '../lib/format';
+  import { nextOf, onWords } from '../lib/quotehit';
   import { parseScript, type Row, type Script } from '../lib/script';
   import { keep, recall } from '../lib/remember';
   import { Folds, type Column } from '../lib/folds.svelte';
@@ -65,9 +66,10 @@
   const FIELDS: [Field, string][] = [['dialogue', 'Dialogue'], ['on_screen', 'On screen'], ['files', 'Images & files']];
 
   let active = $state(''); // the card picked: its quote is marked brighter
+  let lit = $state<string[]>([]); // the cards whose words were clicked (RV-29): all lit, `active` the one gone to
   // Playing lets go of the card picked (#186), so only the playing row is lit.
   $effect(() => {
-    if (player.on) untrack(() => (active = ''));
+    if (player.on) untrack(() => ((active = ''), (lit = [])));
   });
   let hideSent = $state(false); // the review note folded to a button (RV-8), until Review is left
   let comments = $state<ReviewComments>(); // the comments beside the script: `start` opens a new one
@@ -90,6 +92,7 @@
   // Picking a card whose words are in a folded column opens that column, so you see what it is about.
   function pick(id: string) {
     active = id;
+    lit = [];
     const t = open.find((t) => t.comment.id === id);
     if (t?.comment.quote) shut.open(column(t.comment.field ?? 'dialogue'));
   }
@@ -152,6 +155,23 @@
     return { label, skip };
   });
 
+  // A click on a comment's highlighted words goes to its card (RV-29): `quotes` are the marks, by cell.
+  let quotes = new Map<HTMLElement, { id: string; range: Range }[]>();
+  const under = (cell: HTMLElement, e: MouseEvent) => (quotes.get(cell) ?? []).filter((q) => onWords(q.range, e.clientX, e.clientY)).map((q) => q.id);
+  function hover(e: MouseEvent & { currentTarget: HTMLElement }) {
+    const on = under(e.currentTarget, e).length > 0;
+    e.currentTarget.classList.toggle('quoted', on);
+    e.currentTarget.title = on ? 'Go to the comment' : '';
+  }
+  function goToQuote(e: MouseEvent & { currentTarget: HTMLElement }) {
+    if (getSelection()?.isCollapsed === false) return; // selecting words, for the Comment button
+    const ids = under(e.currentTarget, e);
+    if (!ids.length) return;
+    active = nextOf(ids, active);
+    lit = ids;
+    comments?.show(active);
+  }
+
   // Each open comment's quote is marked in its cell with the browser's highlights (CSS.highlights), which can
   // cross bold, links and so on without changing the page.
   $effect(() => {
@@ -162,11 +182,15 @@
       if (!table) return;
       await renderMath(table);
       const marks: Record<string, Range[]> = { comment: [], 'comment-on': [], suggestion: [] };
+      const found = new Map<HTMLElement, { id: string; range: Range }[]>();
       for (const t of list) {
         const cell = table.querySelector<HTMLElement>(`[data-row="${t.comment.row}"][data-field="${t.comment.field}"]`);
         const range = cell && t.comment.quote ? rangeOf(cell, t.comment.quote) : null;
-        if (range) marks[t.comment.id === on ? 'comment-on' : t.comment.kind === 'suggestion' ? 'suggestion' : 'comment'].push(range);
+        if (!range) continue;
+        marks[t.comment.id === on ? 'comment-on' : t.comment.kind === 'suggestion' ? 'suggestion' : 'comment'].push(range);
+        found.set(cell!, [...(found.get(cell!) ?? []), { id: t.comment.id, range }]);
       }
+      quotes = found;
       for (const [name, ranges] of Object.entries(marks)) CSS.highlights.set(name, new Highlight(...ranges));
     });
     return () => ['comment', 'comment-on', 'suggestion'].forEach((name) => CSS.highlights.delete(name));
@@ -236,9 +260,9 @@
           </div>
           {#each FIELDS as [field, name] (field)}
             {#snippet cell()}
-              <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+              <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
               <p class="cell {field}" aria-label="{name}, row {n}" data-row={block.id} data-field={field}
-                data-hide onmouseup={(e) => picker?.look(block.id, field, e.currentTarget)}>{@html toHtml(text(block, field))}</p>
+                data-hide onmouseup={(e) => picker?.look(block.id, field, e.currentTarget)} onclick={goToQuote} onmousemove={hover}>{@html toHtml(text(block, field))}</p>
             {/snippet}
             {#snippet content()}
               <!-- Who says the row (#221), above its dialogue; none is the narrator. -->
@@ -287,7 +311,7 @@
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} bind:active={() => active, pick} playing={player.started ? player.row : ''} {dir} {notes} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply} />
+  <ReviewComments bind:this={comments} bind:active={() => active, pick} {lit} playing={player.started ? player.row : ''} {dir} {notes} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply} />
 </div>
 
 <!-- Rows removed since the last review (RV-4): one grey struck line each, where they were. -->
@@ -361,6 +385,7 @@
   .row:hover .add, .add:focus { opacity: 1; }
   .add:hover { background: #f0f0f0; color: var(--ink); }
   .cell { margin: 0; line-height: 1.55; white-space: pre-wrap; }
+  .cell:global(.quoted) { cursor: pointer; } /* over a comment's words: a click goes to its card (RV-29) */
   .dialogue { font-size: 17px; }
   .who { margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .on_screen { font-size: 15px; color: #3d3d3d; }
