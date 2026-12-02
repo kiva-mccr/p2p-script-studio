@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './base';
-import { SEALED_FILE } from '../../src/lib/sealedfile';
+import { SEALED_FILE, updateFileName } from '../../src/lib/sealedfile';
 import { UPDATE_LINK } from '../../src/lib/selfupdate';
 
 // Update the sealed app from inside it (SE-13). The sealed file is served from the test site (a folder can't be picked
@@ -149,4 +149,14 @@ test('the website has no Update… (it updates itself)', async ({ page }) => {
   await page.getByRole('button', { name: 'Help and version' }).click();
   await expect(page.getByRole('menuitem', { name: 'Download sealed' })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Update…' })).toHaveCount(0);
+});
+
+test("Update's link opens Download sealed with the download named for the update", async ({ page }) => {
+  await page.goto('./' + new URL(UPDATE_LINK).hash);
+  await expect(page.getByRole('heading', { name: 'Download the sealed app' })).toBeVisible();
+  await expect(page.getByText(/For your update: this download is named/)).toBeVisible();
+  // A test build has no version, so its name is the plain one; a live build's is script-studio-sealed-<date>-pr<n>.html.
+  await expect(page.getByRole('link', { name: 'Download the app' })).toHaveAttribute('download', updateFileName(null));
+  await page.goto('./#download-sealed');
+  await expect(page.getByText(/For your update/)).toHaveCount(0);
 });

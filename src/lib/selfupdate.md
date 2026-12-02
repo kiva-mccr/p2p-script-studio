@@ -20,4 +20,6 @@ downloaded copy, and the note that carries "updated" across the reload.
 - The written file replaces the old one in place, so its path, shortcuts and pins stay; the reload then opens the new
   build. Properties stored on the file itself (created date, Windows' "Unblock") start fresh: a page can't keep them.
 - "Updated" lives in sessionStorage, which the reload keeps, and is removed as it is read (the card shows once).
-- The copied link is the Download sealed page (`UPDATE_LINK`), never the .html itself, which would open as a page.
+- The copied link is the Download sealed page as `#update-sealed` (`UPDATE_LINK`), never the .html itself, which would
+  open as a page. There the download is named with its version (`updateFileName`, script-studio-sealed-2026-12-02-pr383.html):
+  with the plain name it landed on top of the app in Downloads (the user, 2026-12-02). The first install keeps the plain name.
