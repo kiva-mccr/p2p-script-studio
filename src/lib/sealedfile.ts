@@ -6,6 +6,9 @@ export const SEALED_FILE = 'script-studio-sealed.html';
 /** Beside it: its SHA-256 (hex, upper case, as PowerShell's Get-FileHash shows it), size and policy. */
 export const SEALED_FACTS = 'script-studio-sealed.json';
 
+/** The <meta> name whose content says which build a sealed file is ("392 2026-12-02T13:29:44Z", or "dev"). */
+export const SEALED_STAMP = 'sealed-build';
+
 export type SealedFacts = { sha256: string; bytes: number; policy: string };
 
 /** A page's policy, read back from its <meta> tag. */

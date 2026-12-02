@@ -29,7 +29,8 @@ describe('the sealed file', () => {
       '</head><body></body></html>',
     ].join('\n');
     const files: Record<string, string> = { 'assets/index-A.js': 'let a = "</script>";', 'assets/style-B.css': 'p{color:red}' };
-    const page = sealPage(html, (path) => files[path]);
+    const page = sealPage(html, (path) => files[path], '392 2026-12-02T13:29:44Z');
+    expect(page).toContain('<meta name="sealed-build" content="392 2026-12-02T13:29:44Z" />'); // SE-13
     expect(page).toContain('<script type="module">let a = "<\\/script>";</script>');
     expect(page).toContain('<style>p{color:red}</style>');
     expect(page).not.toMatch(/\s(src|href)="\.\//);

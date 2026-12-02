@@ -22,7 +22,7 @@ Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desk
 
 **Or download it sealed:** ? › Download sealed gives you the whole app as one file to open in Chrome or Edge, with no
 install. It can reach nothing but the folder you pick: no internet, no other address (its links are copied instead of
-opened, and Feedback is copied to pass on). It never updates itself; download it again for a new version. The page
+opened, and Feedback is copied to pass on). For a new version, ? › Update… copies the download page's link, takes the downloaded file and puts it in place of the old one (one Save or Allow in Chrome), then reopens. The page
 lists five standard checks IT can run: its SHA-256 fingerprint, GitHub's signed build attestation, its security
 policy, watching its network traffic, and a malware scan. The sealed file has the example too, kept inside the browser. For Follow my voice and
 cuts timed from the take, pick "The app and the speech models" and add `speech-models.zip` once: the app offers it

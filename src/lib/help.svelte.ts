@@ -5,3 +5,6 @@ export const feedback = $state<{ asked: number; tour: 'menu' | 'feedback' | null
 // See the example in the ? menu (issue #239, board 87): App.svelte watches `asked` and opens the example, and sets
 // `open` while it is shown, which hides the item.
 export const example = $state<{ asked: number; open: boolean }>({ asked: 0, open: false });
+
+// Update… in the sealed app's ? menu (SE-13): App.svelte watches `asked` and opens SealedUpdate.
+export const update = $state<{ asked: number }>({ asked: 0 });
