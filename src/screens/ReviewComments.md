@@ -33,5 +33,10 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 - Playing (#210, with #226, board 85): `playing` is the row being played (Review passes it only while
   `player.started`). The list sorts by `playSort` (`comment-sort-playing`, Line unless changed while playing; the
   switch shows and keeps it meanwhile), the playing row's cards are `.slot.now`, and the first of them (else the next
-  row's) is scrolled to the top of the aside, which is its own scroll box (`.follow`) only while playing. Stopped,
-  the class goes, so the list is back where the page has it, and the sort is the remembered one again.
+  row's) is scrolled to the top of `.list`. Stopped, the sort is the remembered one again.
+- Its own scroll (RV-30): the aside is as tall as the window under the top bar; `.top` (the new comment box,
+  "Open · n", the sort switch) is pinned and `.list` (the cards, On hold, Resolved) is the scroll box, beside the
+  script and under it too (the user's pick). Under it (`under`: not `beside`, measured against the `.review` row by a
+  ResizeObserver, as the row wraps the aside when there's no room) it also leaves room for the timeline's drawer.
+  Code that scrolls the list scrolls `scroller` (`.list`), never `aside` or the page; `scrollIntoView({ block: 'nearest' })` on a
+  card already does.

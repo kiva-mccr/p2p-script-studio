@@ -97,9 +97,11 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   contacts, done). Board 90: #304 (AP-54, paste a picture into a row, done). Board 87: #219, #239, #232 (AP-56, the ? menu everywhere, done). #230 (AP-57, how long in the status, done). Board 85: #209 (AP-58, file names over previews, done). Board 86: #255 (EX-25, numbered files folded, done), #217 (EX-26, your own frame rate and size, done), #227 (EX-27, placeholders say what's still to find, done). Board 87: #234 (EX-28, the link and a Teams preview in Share, done). Board 90: #241 (AP-59, the ring round the mic, done). Board 88: #211 (AS-2, who finds each missing shot, done). Board 85: #228 (AU-10, a sound file as a take, done). Board 86: #237 (EX-29, voice-over rows lit, waveforms, .mp3, done). Board 84: #248 (RV-28, notes from several reviewers, ticked in Write, done). Board 85: #226 (SB-15, the preview beside the tracks, big to move and resize; Review's comments follow Play, done). Board 87: #240 (AP-60, versions named r, w, ap; Approve makes one, done). Board 88: #221 + #222 (AP-61, a speaker per row; the example in two natural voices, done), #213 (AP-62, more people in the example, done). #335 (SB-16, only the moving highlight while playing, done). #334 (AP-63, Cover hides section titles, not times, done). #333 (SB-17, Show preview like Fold, board 92, done). #328 (AP-64, the tour lights the outlined row, board 92, done). #336 (SB-18, the strip is the timeline's scroll bar, board 92, done). #332 (SB-19, section names pinned left, board 92, done). #327 (SE-11, the speech models offered on the sealed app's first open, board 92, done). AP-65 (Feedback's Cover as an allow-list, the user, 2026-11-20, done). #354 (AP-66, Feedback's Use the page toggle instead of Shift, board 94, done). #361 (AP-67, the folded Speaker column shows only the dot, board 95, done).
   #365 (For IT printed blank pages, fixed).
   AU-11 (even out voice-over loudness and a live level while recording, board 97, the user, 2026-11-22, done).
+  RV-30 (Review's comments scroll on their own, a user's feedback, 2026-12-02, done).
   The rest (AP-8 …) waits
   for the user's next ranking; "Last" in ROADMAP.md (EX-5, CC-1) waits until everything else is done.
-- Mock-ups (one board per design, numbered): https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
+- Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
+  feature's mock-up is its own artifact (the user's rule).
 
 ## Rules learnt from earlier steps
 - Test Chromium crashes reading a folder handle back from IndexedDB: e2e tests fake it (`tests/e2e/folder.ts`),
@@ -256,4 +258,5 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   (a permission check that never answers); which call hung on Kiva's Chrome is unseen.
 - For IT (SE-8): the browser policies it lists (FileSystemRead/WriteAskForUrls, the guard settings, AudioCaptureAllowedUrls)
   were never set on a real managed Chrome or Edge here; printing it was only seen as test Chromium's page.
+- Review's own comment scroll (RV-30) with a real trackpad or touch screen in Edge: only test Chromium's wheel was used.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

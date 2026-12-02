@@ -881,6 +881,10 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-30** Review's comments scroll on their own (a user's feedback, 2026-12-02, mock-up agreed by the user:
+  https://claude.ai/artifact/M6KN7FaUfLbzxpMrYWWFjt): beside the script the comment column fills the window under the
+  top bar and only its cards scroll; the new comment box, "Open · n" and the sort switch stay at its top. Under the
+  script (a narrow window, or Planning open) they scroll on their own too (the user's pick). Built 2026-12-02.
 - [x] **RV-28** Notes for the writer from several reviewers (issue #248, board 84 agreed by the user): the send back's
   note has the planning notes' formatting (bold, italic, lists, tick boxes, links). Any reviewer can "Add my note" in
   Send back without sending; the notes added since the last Send for review gather there, and whoever sends it back
