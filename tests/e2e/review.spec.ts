@@ -33,42 +33,58 @@ async function selectText(page: Page, cell: string, text: string) {
   }, text)).toBe(true);
 }
 
-// Selecting only shows the small Comment button (RV-22); pressing it opens the box.
-const pickButton = (page: Page) => page.getByRole('button', { name: 'Comment on the selected words' });
+// Selecting words opens the comment box on them at once (RV-31).
+const newComment = (page: Page) => page.getByRole('form', { name: 'New comment' });
 async function commentOn(page: Page, cell: string, text: string) {
   await selectText(page, cell, text);
-  await pickButton(page).click();
+  await expect(newComment(page).locator('blockquote')).toHaveText(text);
 }
+const drafted = (page: Page) => page.evaluate(() => [...(CSS.highlights.get('comment-draft') ?? [])].map((r) => (r as Range).toString()));
 
-test('selecting words shows a Comment button, and only pressing it opens the box (RV-22)', async ({ page }) => {
+test('selecting words opens the box at once; a blank one goes away and is never saved (RV-31)', async ({ page }) => {
   await openReview(page);
-  const form = page.getByRole('form', { name: 'New comment' });
+  const box = newComment(page).getByLabel('Comment', { exact: true });
   await selectText(page, 'Dialogue, row 1', 'tiny factory');
-  await expect(pickButton(page)).toBeVisible();
-  await expect(form).toHaveCount(0);
-  // It sits just above the selection.
-  const [b, w] = await Promise.all([pickButton(page).boundingBox(), page.evaluate(() => {
-    const r = getSelection()!.getRangeAt(0).getBoundingClientRect();
-    return { top: r.top, left: r.left, right: r.right };
-  })]);
-  expect(b!.y + b!.height).toBeLessThanOrEqual(w.top);
-  expect(b!.y + b!.height).toBeGreaterThan(w.top - 20);
-  // Esc puts it away; so does selecting nothing.
+  await expect(newComment(page)).toContainText('Comment on row 1 · Dialogue');
+  await expect(newComment(page).locator('blockquote')).toHaveText('tiny factory');
+  // The words stay selected, so Ctrl+C still copies them, and they are marked while the box is open.
+  expect(await page.evaluate(() => getSelection()!.toString())).toBe('tiny factory');
+  await expect(box).not.toBeFocused();
+  await expect.poll(() => drafted(page)).toEqual(['tiny factory']);
+  // Esc puts a blank box away; so does a click in the script that selects nothing, or anywhere else.
   await page.keyboard.press('Escape');
-  await expect(pickButton(page)).toHaveCount(0);
+  await expect(newComment(page)).toHaveCount(0);
+  await expect.poll(() => drafted(page)).toEqual([]);
   await selectText(page, 'Dialogue, row 1', 'tiny factory');
-  await expect(pickButton(page)).toBeVisible();
-  await page.evaluate(() => getSelection()!.removeAllRanges());
-  await expect(pickButton(page)).toHaveCount(0);
-  // A double-click only selects the word: the button shows, nothing opens.
+  await page.getByLabel('Dialogue, row 2').click();
+  await expect(newComment(page)).toHaveCount(0);
+  await selectText(page, 'Dialogue, row 1', 'tiny factory');
+  await page.getByRole('heading', { name: 'Open · 0' }).click();
+  await expect(newComment(page)).toHaveCount(0);
+  // A double-click selects a word and opens the box on it too.
   await page.getByLabel('Dialogue, row 1').getByText(/tiny factory/).dblclick({ position: { x: 5, y: 5 } });
-  await expect(pickButton(page)).toBeVisible();
-  await expect(form).toHaveCount(0);
-  expect(await page.evaluate(() => getSelection()!.toString().trim())).not.toBe('');
-  await pickButton(page).click();
-  await expect(form).toContainText('Comment on row 1 · Dialogue');
-  await expect(pickButton(page)).toHaveCount(0);
-  // A selection across two cells shows no button.
+  await expect(newComment(page)).toContainText('Comment on row 1 · Dialogue');
+  await expect(newComment(page).locator('blockquote')).toHaveText('Every');
+  // The first letter typed goes into the box; with words in it, it stays through Esc and clicks elsewhere.
+  await page.keyboard.type('Nice');
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue('Nice');
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Dialogue, row 2').click();
+  await page.getByRole('heading', { name: 'Open · 0' }).click();
+  await expect(box).toHaveValue('Nice');
+  // Selecting other words moves it to them, keeping what was typed.
+  await selectText(page, 'On screen, row 1', 'sunlit leaf');
+  await expect(newComment(page)).toContainText('Comment on row 1 · On screen');
+  await expect(box).toHaveValue('Nice');
+  await expect.poll(() => drafted(page)).toEqual(['sunlit leaf']);
+  await newComment(page).getByRole('button', { name: 'Cancel' }).click();
+  // Suggest a change with the words left as they are is blank too.
+  await selectText(page, 'Dialogue, row 1', 'tiny factory');
+  await newComment(page).getByRole('button', { name: 'Suggest a change' }).click();
+  await page.getByRole('heading', { name: 'Open · 0' }).click();
+  await expect(newComment(page)).toHaveCount(0);
+  // A selection across two cells opens nothing.
   await page.evaluate(() => {
     const [a, b] = [document.querySelector('[aria-label="Dialogue, row 1"]')!, document.querySelector('[aria-label="On screen, row 1"]')!];
     const range = document.createRange();
@@ -78,7 +94,8 @@ test('selecting words shows a Comment button, and only pressing it opens the box
     getSelection()!.addRange(range);
     a.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
   });
-  await expect(pickButton(page)).toHaveCount(0);
+  await expect(newComment(page)).toHaveCount(0);
+  expect(await readJsonFiles(page, COMMENTS)).toEqual([]);
 });
 
 test('select text to comment on it; the comment is saved as its own file', async ({ page }) => {
@@ -625,4 +642,21 @@ test('the comments scroll on their own, beside the script and under it (RV-30)',
   await aside.scrollIntoViewIfNeeded();
   await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight + 200)).toBe(true);
   expect((await aside.boundingBox())!.height).toBeLessThanOrEqual(800);
+});
+
+// A click on a card takes the script to its row (Kiva, 2026-12-02), as in Write; its buttons only pick it.
+test('a click on a comment card brings its row into view; its Reply button does not move the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 520 });
+  const rowId = example.match(/## 1 <!-- id: (\w+) -->/)![1];
+  await openReview(page, { [`${COMMENTS}/20261109T100000Z_ana00000.json`]: JSON.stringify(
+    { v: 1, id: 'ana00000', kind: 'comment', who: 'Ana', when: '2026-11-09T10:00:00Z', row: rowId, field: 'dialogue', quote: '', text: 'Slower here?' }) });
+  const card = page.getByRole('article', { name: 'Comment by Ana' });
+  await expect(card).toBeVisible();
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  await expect(page.getByLabel('Dialogue, row 1')).not.toBeInViewport();
+  const y = await page.evaluate(() => scrollY);
+  await card.getByRole('button', { name: 'Reply' }).click();
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  await card.getByText('Slower here?').click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeInViewport();
 });

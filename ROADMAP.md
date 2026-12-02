@@ -747,7 +747,7 @@ and suggestions, keeps every version, and exports them for production.
   clears its number; after that it counts only what is new since you last had it open (kept per script in this
   browser, like RV-15). The tab you're on never shows one. The open count stays on the Comments panel's tab and in
   the check before Approve. `lib/tabcounts.ts`.
-- [x] **RV-22** A Comment button on selected words (asked by the user): in Review, selecting words today opens the
+- [x] **RV-22** (replaced by RV-31) A Comment button on selected words (asked by the user): in Review, selecting words today opens the
   comment box straight away (so a double-click on a word opens it too). Instead, selecting words shows a small Comment
   button beside them, and the box opens only when it is clicked, so selecting to read or copy doesn't start a
   comment. The user: "Remove the whole double click thing": a double-click never opens a comment, it only selects
@@ -881,10 +881,17 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-31** A comment opens the moment you select (the user, 2026-12-02, mock-up agreed by the user:
+  https://claude.ai/artifact/F8o9NibPJPLqyaXi22yN57). Replaces RV-22's Comment button: selecting words in Review, or
+  double-clicking one (the user's pick, reversing RV-22's rule), opens the comment box on them at once. A box with
+  nothing written is never saved: it goes away on Esc, a click elsewhere, or a click in the script that selects
+  nothing; with words in it, it stays until Add or Cancel. The words stay selected (Ctrl+C copies them) and are marked
+  while the box is open; the first key typed goes into the box. Built 2026-12-02.
 - [x] **RV-30** Review's comments scroll on their own (a user's feedback, 2026-12-02, mock-up agreed by the user:
   https://claude.ai/artifact/M6KN7FaUfLbzxpMrYWWFjt): beside the script the comment column fills the window under the
   top bar and only its cards scroll; the new comment box, "Open · n" and the sort switch stay at its top. Under the
   script (a narrow window, or Planning open) they scroll on their own too (the user's pick). Built 2026-12-02.
+  Then (the user): a click on a card in Review brings its row into view, as in Write (its buttons don't).
 - [x] **RV-29** A click on a comment's highlighted words goes to its comment (feedback from a teammate, mock-up agreed
   by the user, 2026-12-02): in Review the yellow words now pick their card, and the comments panel brings it into view
   (Write already did). A hand and "Go to the comment" over the words. When several comments share the words, all their
@@ -1402,6 +1409,14 @@ the team writes leaves their computers.
   depth and will be built together with other features they have in mind. Moved to the very end by the user ("subtitle syncing").
 - [ ] **CC-1** Drop in the final video; Whisper (open source, in the browser) hears it; the script's own words are
   lined up with the audio; nudge timings; download SRT or VTT for YouTube. Takes the video file, not a YouTube link. Moved to the very end by the user, with EX-5.
+  Design started (the user, 2026-12-02: "drag a video in, get the subtitles out", using both what the video really
+  says and the script, to fix typos). Mock-up: https://claude.ai/artifact/VDfaUyxbwcoMPwTmT8fD21, waiting for the
+  user. Drawn as a Subtitles (.srt) format in Export: drop the video, it is heard in the browser (the Whisper of
+  SB-8, word timings, the script as a hint), heard words lined up with the dialogue in order; the video decides what
+  was said, the script how it's spelled (sounds alike: the script's spelling; said differently, ad-libs: as said;
+  not said: left out), each difference a chip with a swap button. Cues: 2 lines of 42, 1 to 7 s, 17 letters a
+  second, split at punctuation, never across rows. Open choices: EX-5 in the same step ("Timed from the script's
+  timeline"), the hearing kept in this browser or the folder, "update the script to match the video" later.
 
 ## Decisions
 
