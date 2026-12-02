@@ -58,7 +58,7 @@ offers its pictures, Sequence or Collage, + Add a picture (only for the timeline
   it) and as `--drawer`, which lifts Undo (App) and the messages (Editor) above it; code that scrolls only "when not in view" compares with `floor()` (`lib/floor.ts`), not `innerHeight`.
 - Recording (SB-14, #251, board 84): the row being recorded lasts as long as it has been recording (`lengths`, a
   200 ms clock from `voice.started`), so its take shows red (`.vo.rec`) and grows, and the rows after it move right.
-  Its old waveform isn't shown meanwhile, and it is left out of `toHear` (no take file yet to hear).
+  Its old waveform isn't shown meanwhile.
 - Folded, pictures are not made, except while playing (for the preview); waveforms only open.
 - Playing (or paused, `player.started`), the picked block and its row (Write's `lit`) don't light up (#335): only
   the playing row and block move. The pick is kept, so the panel comes back when it stops.
@@ -105,6 +105,5 @@ offers its pictures, Sequence or Collage, + Add a picture (only for the timeline
   "↑ Go to the row" went with it.
 - `selected` is shared with Write's bars (`TimelineBar.svelte`): picking a hold on the timeline opens its bar's
   editor in the script too.
-- SB-8: in Write (not `readOnly`), the takes of rows cut on a word that have no heard `words` yet are handed to
-  `voice.hearAll` (`toHear`). The cut panel's `.timed` line says where the cut times come from (`timedBy`): heard in
+- SB-8: every take is heard in Write by the Editor since AU-14 (`toHear` there), cut on a word or not. The cut panel's `.timed` line says where the cut times come from (`timedBy`): heard in
   the take, or estimated (no take, not heard yet, being heard, couldn't be heard). Status, so not `help`.

@@ -108,26 +108,16 @@ export function estimateWords(dialogue: string, seconds: number): Words {
 // (seconds from the recording's start); `from` is where the row's take starts playing (the crop) and `seconds` how
 // long it plays. Each dialogue word the model heard takes its time; the words between (misheard, or numbers said
 // as words) share the time between them by letters, as `estimateWords`. Null when none of the words were heard.
-export function heardWords(dialogue: string, heard: [string, number][], from: number, seconds: number): Words | null {
+export function heardWords(dialogue: string, heard: Heard, from: number, seconds: number): Words | null {
   const said = [...plainText(dialogue).matchAll(/\S+/g)].map((w) => w[0]);
-  const a = said.map(plain);
-  const b = heard.map((h) => plain(h[0]));
-  const n = a.length, m = b.length;
-  if (!n || !m) return null;
-  // The longest run of the same words in the same order (both lists are short: a row's line).
-  const lcs = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-  for (let i = n - 1; i >= 0; i--)
-    for (let j = m - 1; j >= 0; j--) lcs[i][j] = a[i] && a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const n = said.length;
   const at: (number | null)[] = Array(n).fill(null);
   let last = 0;
-  for (let i = 0, j = 0; i < n && j < m; ) {
-    if (a[i] && a[i] === b[j]) {
-      last = Math.min(seconds, Math.max(last, heard[j][1] - from)); // never before an earlier word, nor past the end
-      at[i++] = last;
-      j++;
-    } else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++;
-    else j++;
-  }
+  matchHeard(said, heard).forEach((j, i) => {
+    if (j === null) return;
+    last = Math.min(seconds, Math.max(last, heard[j][1] - from)); // never before an earlier word, nor past the end
+    at[i] = last;
+  });
   if (at.every((t) => t === null)) return null;
   const letters = said.map((w) => Math.max(1, plain(w).length));
   const before = [0];
@@ -143,6 +133,30 @@ export function heardWords(dialogue: string, heard: [string, number][], from: nu
   }
   return said.map((word, i) => ({ word, start: at[i]! }));
 }
+
+// Which heard word each of the dialogue's words is (an index into `heard`), or null for a word the model didn't hear
+// (misheard, or a number said as words): the longest run of the same words in the same order. Shared by cuts on a word
+// (`heardWords`) and the words lit as they're spoken (AU-14, lib/spoken.ts).
+export function matchHeard(said: string[], heard: Heard): (number | null)[] {
+  const a = said.map(plain);
+  const b = heard.map((h) => plain(h[0]));
+  const n = a.length, m = b.length;
+  const match: (number | null)[] = Array(n).fill(null);
+  if (!n || !m) return match;
+  const lcs = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--)
+    for (let j = m - 1; j >= 0; j--) lcs[i][j] = a[i] && a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  for (let i = 0, j = 0; i < n && j < m; ) {
+    if (a[i] && a[i] === b[j]) match[i++] = j++;
+    else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++;
+    else j++;
+  }
+  return match;
+}
+
+// What the speech model heard (SB-8): each word, when it starts and (since AU-14) when it ends, in seconds from the
+// recording's start. Takes heard before AU-14 have no end.
+export type Heard = [string, number, number?][];
 
 // The dialogue's words as said, marks taken out (bold, links, equations' dollars).
 export function dialogueWords(dialogue: string): string[] {

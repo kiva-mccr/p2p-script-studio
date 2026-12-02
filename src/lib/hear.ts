@@ -2,8 +2,9 @@
 // where the word is really said. The model is downloaded once from Hugging Face and kept by the browser; no sound
 // leaves the computer. One worker for the page, made the first time a take is heard.
 import { decoder } from './voiceexport';
+import type { Heard } from './timeline';
 
-export type Heard = [string, number][]; // each word, with when it starts (seconds from the recording's start)
+export type { Heard };
 
 let worker: Worker | null = null;
 let busy: Promise<unknown> = Promise.resolve();

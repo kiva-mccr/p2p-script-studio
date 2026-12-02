@@ -1,0 +1,86 @@
+import { expect, test, type Page } from './base';
+import { readFileSync } from 'node:fs';
+import { readFile, setUp } from './folder';
+
+// AU-14: the word being said lit while the script plays, from the times the speech model heard in the take. A
+// stand-in hears (`window.studioHear`); the take is the fake microphone's WAV, as in play.spec.ts: 1.5 s with a tone
+// from 0.2 s to 1.3 s, so the crop plays about that second.
+const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
+const words = 'Every leaf you have ever seen is running a tiny factory.'.split(' ');
+
+async function openAndRecord(page: Page, hear: 'words' | 'fail') {
+  await page.addInitScript((how) => {
+    const w = window as unknown as Record<string, unknown>;
+    const wav = () => {
+      const rate = 8000, n = rate * 1.5, buf = new DataView(new ArrayBuffer(44 + n * 2));
+      const text = (at: number, s: string) => [...s].forEach((c, i) => buf.setUint8(at + i, c.charCodeAt(0)));
+      text(0, 'RIFF'); buf.setUint32(4, 36 + n * 2, true); text(8, 'WAVEfmt '); buf.setUint32(16, 16, true);
+      buf.setUint16(20, 1, true); buf.setUint16(22, 1, true); buf.setUint32(24, rate, true); buf.setUint32(28, rate * 2, true);
+      buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); text(36, 'data'); buf.setUint32(40, n * 2, true);
+      for (let i = 0.2 * rate; i < 1.3 * rate; i++) buf.setInt16(44 + i * 2, Math.round(8000 * Math.sin(i / 3)), true);
+      return new Blob([buf], { type: 'audio/wav' });
+    };
+    w.studioRecord = async () => ({ stop: async () => wav() });
+    // Each word a tenth of a second, from 0.22 s; "running" (the 8th) not heard, as a mishearing.
+    const said = 'Every leaf you have ever seen is runny a tiny factory.'.split(' ');
+    w.studioHear = async () => {
+      if (how === 'fail') throw new Error('no model');
+      return said.map((word, i) => [word, 0.22 + i * 0.1, 0.3 + i * 0.1]);
+    };
+    // Every word lit while playing, in order, as the page saw it each frame.
+    const seen: string[] = [];
+    w.litSeen = seen;
+    const look = () => {
+      const mark = CSS.highlights.get('spoken');
+      const r = mark && [...mark][0];
+      if (r) {
+        const range = document.createRange();
+        range.setStart(r.startContainer, r.startOffset);
+        range.setEnd(r.endContainer, r.endOffset);
+        if (seen.at(-1) !== range.toString()) seen.push(range.toString());
+      }
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  }, hear);
+  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+}
+
+const seen = (page: Page) => page.evaluate(() => (window as unknown as { litSeen: string[] }).litSeen.splice(0));
+
+test('a take is heard once recorded, and its words light one by one as it plays, in Write and Review', async ({ page }) => {
+  await openAndRecord(page, 'words');
+  // Heard right away, though row 1 isn't cut on a word, and kept with the take.
+  await expect(page.locator('[data-row="k3f9a"]').getByText('Words timed from the take')).toBeVisible();
+  const take = JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'));
+  expect(take.words).toHaveLength(11);
+  expect(take.words[0]).toEqual(['Every', 0.22, 0.3]);
+  await seen(page);
+
+  await page.getByRole('button', { name: 'Play row 1' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { litSeen: string[] }).litSeen.length), { timeout: 10_000 }).toBeGreaterThan(4);
+  await expect.poll(() => page.evaluate(() => CSS.highlights.has('spoken'))).toBe(false); // nothing lit once it ends
+  const write = await seen(page);
+  // In order, only words of the line, never "running" (not heard), and full stops left out.
+  const at = write.map((w) => words.indexOf(w === 'factory' ? 'factory.' : w));
+  expect(at).not.toContain(-1);
+  expect(at).toEqual([...at].sort((a, b) => a - b));
+  expect(write).not.toContain('running');
+
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await page.getByRole('button', { name: 'Play row 1' }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { litSeen: string[] }).litSeen.length), { timeout: 10_000 }).toBeGreaterThan(4);
+});
+
+test('a take the model couldn\'t hear lights nothing, and says why', async ({ page }) => {
+  await openAndRecord(page, 'fail');
+  await expect(page.locator('[data-row="k3f9a"]').getByText('Words aren\'t lit: the speech model couldn\'t be used.')).toBeVisible();
+  await page.getByRole('button', { name: 'Play row 1' }).click();
+  await expect(page.locator('.row.here')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(await seen(page)).toEqual([]);
+});

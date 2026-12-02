@@ -37,7 +37,8 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
   every play and stop, and a sound that arrives for an old turn is closed. Without it, a double-click on a slow drive
   left two 100 ms clocks writing `at`, one stuck on a closed sound, and the bar flickered back and forth (#265).
 - SB-8: `words` in a take's JSON are what the speech model heard (`lib/hear.ts`), each word with its start in the
-  whole recording (before the crop). `hearAll` hears the takes the timeline asks for (rows cut on a word, Write only),
+  whole recording (before the crop), and since AU-14 its end (`[word, start, end]`; older ones have no end, and older
+  apps keep the third number). `hearAll` hears the takes the Editor hands it (every take not heard yet, Write only, AU-14),
   one at a time; it writes them only if the take wasn't recorded again meanwhile (same `at`). `[]` means heard with
   no words, and is not heard again. One failure stops it until the script is opened again (`failed`).
   `readTake` keeps only the fields it knows: a new field in the JSON must be read there too (`words` once wasn't, so a

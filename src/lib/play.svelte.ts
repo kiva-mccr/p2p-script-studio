@@ -42,6 +42,8 @@ export class Player {
   get total() { const last = this.steps.at(-1); return last ? last.start + last.seconds : 0; }
   // Seconds from the top, and how far through the row (0 to 1).
   get time() { const step = this.steps[this.i]; return step ? step.start + Math.min(this.elapsed, step.seconds) : 0; }
+  // Seconds into the step now, read from the sound itself rather than the 100 ms clock (AU-14: the word lit keeps up).
+  get now() { return this.on && this.#sound ? this.#sound.time : this.elapsed; }
   get at() { const step = this.steps[this.i]; return step ? Math.min(1, this.elapsed / step.seconds) : 0; }
 
   // Play from step `from` (or `time` seconds from the top). `on: false` puts the playhead there paused (AU-13: a line

@@ -1,6 +1,6 @@
 # `src/lib/hear.ts` and `src/lib/hear.worker.ts`
 
-Hearing a take's words for cuts on a word (SB-8): `hear` decodes a take to 16 kHz and asks a worker running Whisper
+Hearing a take's words for cuts on a word (SB-8) and the word lit as it's spoken (AU-14): `hear` decodes a take to 16 kHz and asks a worker running Whisper
 (`onnx-community/whisper-base_timestamped`, through transformers.js, `return_timestamps: 'word'`) when each word
 starts. On the graphics card (WebGPU) where there is one, otherwise on WebAssembly.
 
@@ -9,6 +9,9 @@ starts. On the graphics card (WebGPU) where there is one, otherwise on WebAssemb
 
 ## Rules and pitfalls
 
+- Each word comes with its start and (AU-14) its end, rounded to 1/100 s. Run on the example's takes (the made-up
+  Kokoro voice) in Node with the deploy's pinned files, 2026-12-02: every word heard, ends within a few hundredths of
+  the next start except at commas and full stops (the pauses). Those timings are the example's `words`.
 - Whisper's decoder is q8 on WebGPU and WebAssembly (SE-5): its q4 is 124 MB, over GitHub Pages' 100 MB a file, so
   the app can't serve it (`lib/models.md`).
 
