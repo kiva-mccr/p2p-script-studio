@@ -122,7 +122,7 @@ Status: a first working version. What it does today:
 - **The top bar** of a script stays at the top of the window as you scroll.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over and Resolve / Premiere; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings > Hide
+  Voice-over, Resolve / Premiere, Video and Subtitles; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the app.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
@@ -171,6 +171,16 @@ Status: a first working version. What it does today:
   silent for their read time or left out, videos' own sound kept under the voice, and placeholders (and rows with no
   picture) saying what their row still has to find or film, from Assets. The preview shows any moment
   (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early.
+- **Subtitles:** drop the finished video (.mp4, .mov, .webm) onto Export › Subtitles and it is heard on this computer
+  by the same speech model as cuts on a word (nothing is uploaded). What was heard is lined up with the script's
+  dialogue: the video decides what was said, the script how it's spelled. A word that sounds like the script's
+  ("chlorophyl", "3") takes the script's spelling; reworded words and ad-libs stay as said; script words not said are
+  left out. Each difference is a chip under its subtitle with a button to swap it. Subtitles are cut at up to 2 lines
+  of 42 letters, 1 to 7 seconds, never across rows, split at a full stop or comma; one read faster than 17 letters a
+  second says "fast". Click a time to play from it, nudge a start or end by a tenth of a second, or click the words to
+  type over them. What was heard and the changes are kept in this browser, so the same video isn't heard again.
+  With no video yet, "Timed from: the script's timeline" makes them from the script's words, timed like the timeline.
+  Saves .srt (YouTube, Resolve, Premiere) or .vtt (web players).
 - **Read time:** each section shows how long its dialogue takes to read aloud, and the top bar the whole script
   beside the save status ("Saved · 2:05"; with takes, "Saved · 0:14/2:05": recorded so far / the whole script, where
   rows with a take count their take). The speaking speed is set in

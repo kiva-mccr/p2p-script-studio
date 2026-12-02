@@ -141,6 +141,14 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
     await page.getByRole('button', { name: 'Back to the script' }).click();
     await expect(page.getByRole('button', { name: 'Export / Share' })).toBeVisible();
   }
+  // Subtitles (CC-1, EX-5): the drop area, then the script's words as subtitles timed like the timeline.
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Subtitles (.srt, .vtt)' }).click();
+  await check(page, 'Export, Subtitles');
+  await page.getByLabel("The script's timeline (no video yet)").check();
+  await expect(page.getByRole('list', { name: 'Subtitles' })).toBeVisible();
+  await check(page, 'Export, Subtitles from the timeline');
+  await page.getByRole('button', { name: 'Back to the script' }).click();
 
   await page.getByRole('button', { name: /^Write/ }).first().click();
   await more(page, 'Credits');
