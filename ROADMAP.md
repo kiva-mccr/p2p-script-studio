@@ -1398,6 +1398,9 @@ the team writes leaves their computers.
   version is open and offers to remove the downloaded copy. The page can't tell it's out of date (no network), close
   its own tab, or keep properties stored on the file itself; shortcuts, pins and icons keep working as the path stays.
   `lib/selfupdate.ts`, `screens/SealedUpdate.svelte`, `screens/SealedUpdated.svelte`.
+  Then (the user, 2026-12-02, after the new download landed on top of the app): Update's link opens Download sealed
+  as `#update-sealed`, whose download is named with its version (script-studio-sealed-2026-12-02-pr383.html); a first
+  install keeps script-studio-sealed.html.
 
 ## Last (the user's order: these wait until everything above is done)
 

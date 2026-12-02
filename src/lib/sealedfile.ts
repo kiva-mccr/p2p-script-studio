@@ -3,6 +3,15 @@
 
 /** The sealed file, in the website's own folder. */
 export const SEALED_FILE = 'script-studio-sealed.html';
+/** Download sealed reached from the sealed app's Update… (SE-13): the same page, the download named with its version. */
+export const UPDATE_HASH = '#update-sealed';
+
+/** An update's download: "script-studio-sealed-2026-12-02-pr383.html", so it never lands on top of the app's own
+ *  script-studio-sealed.html (the user, 2026-12-02). The date is the deploy's own, as written in `at`. */
+export function updateFileName(v: { pr: number; at: string } | null): string {
+  return v ? SEALED_FILE.replace(/\.html$/, `-${v.at.slice(0, 10)}-pr${v.pr}.html`) : SEALED_FILE;
+}
+
 /** Beside it: its SHA-256 (hex, upper case, as PowerShell's Get-FileHash shows it), size and policy. */
 export const SEALED_FACTS = 'script-studio-sealed.json';
 

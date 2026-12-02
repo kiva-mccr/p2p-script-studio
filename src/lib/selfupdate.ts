@@ -3,14 +3,14 @@
 // tab reloads. Chrome lets a page write only to a file the person picked or allowed, so that step is theirs.
 import { SITE } from './headers';
 import { askFile } from './remember';
-import { SEALED_STAMP } from './sealedfile';
+import { SEALED_STAMP, UPDATE_HASH } from './sealedfile';
 
 /** A build: its pull request and when it went live, or 'dev' for one built on a computer. */
 export type Stamp = { pr: number; at: string } | 'dev';
 
-/** Copied by Update…: the website's Download sealed page, which shows the newest version. A link straight to the
- *  .html would open it as a page instead of saving it. */
-export const UPDATE_LINK = `${SITE}#download-sealed`;
+/** Copied by Update…: the website's Download sealed page, which shows the newest version and names its download with
+ *  that version, so it can't replace the app. A link straight to the .html would open it as a page instead. */
+export const UPDATE_LINK = `${SITE}${UPDATE_HASH}`;
 
 /** The stamp in a sealed file's first bytes, or null when it isn't one. */
 export function readStamp(head: string): Stamp | null {

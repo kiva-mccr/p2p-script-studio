@@ -44,7 +44,7 @@
     reading = true;
     try {
       const stamp = await stampOf(file);
-      if (!stamp) problem = `${file.name} isn't the sealed Script Studio. Choose the script-studio-sealed.html you downloaded.`;
+      if (!stamp) problem = `${file.name} isn't the sealed Script Studio. Choose the file you downloaded from the link (script-studio-sealed-….html).`;
       else next = { file, name: file.name, stamp, fp: await fingerprint(file), handle };
     } catch {
       problem = `${file.name} couldn't be read. Try choosing it again.`;
@@ -142,7 +142,7 @@
                 {#if standing === 'newer'}✓ Newer than this one{:else if standing === 'same'}· The same version as this one{:else if standing === 'older'}· Older than this one: you can still use it to go back{:else}· Its version can't be compared with this one{/if}</span>
               <span class="fp">Fingerprint {next.fp.slice(0, 4)}…{next.fp.slice(-4)}: compare it with the Download page's.</span>
             {:else}
-              <span class="muted">Drop script-studio-sealed.html here</span>
+              <span class="muted">Drop the downloaded script-studio-sealed-….html here</span>
             {/if}
             <button class="outline small" onclick={choose}>Choose…</button>
           </div>
