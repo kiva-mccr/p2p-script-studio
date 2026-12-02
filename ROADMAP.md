@@ -1381,6 +1381,11 @@ the team writes leaves their computers.
   to stay on 3 for now (2026-11-20): tests only use stand-ins for the real models, so an upgrade needs Follow my voice,
   cuts timed from the take and the example's voices checked with the real models, and the pins (SE-5) redone if the
   model files change. Dependabot skips its major versions until then.
+- [ ] **SE-13** Update the sealed app from inside it (asked by the user 2026-12-02, queued; mock-up first, its own
+  artifact). ? › Update… (sealed only): copy the Download sealed page's link, drop the downloaded file in (checked:
+  the sealed Script Studio, its version), then the app writes it over its own file (same name and place, so shortcuts,
+  pins and icons keep working) and reloads. Chrome needs one pick or Allow for the write; the app can't tell it's out of
+  date (no network) or close its own tab.
 
 ## Last (the user's order: these wait until everything above is done)
 
