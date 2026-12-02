@@ -5,7 +5,7 @@ One sound at a time (AU-13): `claim(who)` pauses whatever was playing before `wh
 
 - **Used by:** `lib/play.svelte.ts` (the script's player, on start and carry on), `screens/Preview.svelte` (file
   previews), `screens/VoicePreview.svelte` and `screens/VideoPreview.svelte` (Export). **Tests:** `tests/unit/onesound.test.ts`,
-  `tests/e2e/play.spec.ts`.
+  `tests/e2e/previews.spec.ts`.
 
 ## Rules and pitfalls
 
