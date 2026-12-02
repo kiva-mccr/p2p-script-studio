@@ -14,7 +14,8 @@ A free, minimalist web app for writing, reviewing and producing educational vide
   from the folder downloads rather than opening inside the app.
 - **Every version kept:** see who changed what, and restore any earlier version.
 - **Review:** comments and suggestions that writers accept or reject. The comments scroll on their own, with the new
-  comment box and "Open · n" kept at the top, beside the script or under it.
+  comment box and "Open · n" kept at the top, beside the script or under it. Click a card to go to its words in the
+  script, or the highlighted words to go to their card.
 - **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
 
 Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desktop computer).

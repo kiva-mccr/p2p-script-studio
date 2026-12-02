@@ -27,6 +27,7 @@
     playing,
     onAdd,
     onApply,
+    onShow,
   }: {
     dir: FileSystemDirectoryHandle; // files on comments (RV-11) are read from it
     notes: Note[];
@@ -39,6 +40,7 @@
     playing: string; // the row being played ('' when not playing): its cards are lit and the list follows it
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
+    onShow: (row: string) => void; // a card clicked: the script goes to its row
   } = $props();
 
   const LABELS: Record<Field, string> = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' };
@@ -216,6 +218,13 @@
     if (await onAdd({ kind: 'comment', row, field, quote, ...(on ? { on } : {}), text: draft.trim() }, draftFiles)) close();
   }
 
+  // A click on a card picks it and takes the script to its words, as in Write (Kiva, 2026-12-02); a click on one of its
+  // buttons or boxes only picks it, so replying under the script doesn't move the page away.
+  function activate(t: Thread, e: MouseEvent) {
+    active = t.comment.id;
+    if (t.comment.row && !(e.target as HTMLElement).closest('button, a, input, textarea, select, label')) onShow(t.comment.row);
+  }
+
   // Deleted ones stay in place as "… deleted. Undo" while their id is in `gone` (RV-7).
   const setGone = (id: string, deleted: boolean) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id));
 </script>
@@ -298,7 +307,7 @@
 
 {#snippet card(t: Thread)}
   <CommentCard {t} {dir} {me} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
-    onActivate={() => (active = t.comment.id)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
+    onActivate={(e) => activate(t, e)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
 {/snippet}
 
 <style>

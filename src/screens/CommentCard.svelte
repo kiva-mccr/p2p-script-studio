@@ -35,7 +35,7 @@
     // Write only (RV-12): "Use in script" on its files copies one into its row (number and Files lines); `from` is
     // "Sam's comment" or "Ana's reply", shown under the new chip.
     use?: { row: number; lines: string[]; add: (item: Attachment, from: string) => Promise<boolean> };
-    onActivate: () => void;
+    onActivate: (e: MouseEvent) => void; // any click on the card
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
     onDecided: (id: string) => void; // accepted, rejected (or resolved, with undoResolve)

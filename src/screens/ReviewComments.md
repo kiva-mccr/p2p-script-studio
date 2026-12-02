@@ -48,3 +48,5 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   unchanged counts as blank): only a blank box closes on Esc, `dismiss` (Review, a click in the script that selects
   nothing) or a mousedown outside the form and the script's cells (`[data-field]`, whose mouseup decides). The mark
   is a live Range: it vanishes if the cells are redrawn meanwhile, the box stays.
+- A click on a card (`activate`) picks it and asks Review to bring its row into view (`onShow`, `bring`), as Write's
+  Comments tab does; a click on its buttons, links or boxes only picks it, so a reply under the script stays put.
