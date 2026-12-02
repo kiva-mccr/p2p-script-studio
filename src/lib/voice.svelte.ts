@@ -8,16 +8,16 @@ import { decoder } from './voiceexport';
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
-import { heardWords } from './timeline';
+import { heardWords, type Heard } from './timeline';
 import { hear } from './hear';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
 // it was recorded; a take from before, or with nothing heard, has none and plays whole.
-// words: each word the speech model heard, with when it starts (seconds from the recording's start), for cuts on a
-// word (SB-8); a take not heard yet has none.
+// words: each word the speech model heard, with when it starts and ends (seconds from the recording's start), for cuts
+// on a word (SB-8) and the word lit as it's spoken (AU-14); a take not heard yet has none.
 // file: the sound file it came from, when it was brought in rather than recorded (#228).
-export type Take = { by: string; at: number; seconds: number; text: string; words?: [string, number][]; file?: string } & Partial<Measure>;
+export type Take = { by: string; at: number; seconds: number; text: string; words?: Heard; file?: string } & Partial<Measure>;
 export type Held = { take: Take; sound: Blob }; // a take kept in memory for Undo (UX-1, UX-2)
 // fellBack: the mic picked in Settings wasn't there, so the default is recording (AU-3). level: how loud the mic is
 // right now, in dBFS (its loudest sample of the last moment), for the live level (AU-11).

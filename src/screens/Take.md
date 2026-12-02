@@ -11,4 +11,6 @@ listens (AU-9).
 - `about` joins words a minute, "from <file>" for a take made from a sound file (#228) and who and when, with " · ".
 - Tests find it by its classes (`.take .about`, `.old`): keep them.
 - The delete × shows on hover of the row (`:global(.row:hover)`), so the parent's row must have the class `row`.
+- `note` (AU-14, `lib/spoken.ts` `timingNote`): a line under the take on its words: "Words timed from the take" (help
+  text), "Timing the words…" with a spinner, or why they aren't lit. Nothing while a take waits its turn.
 - `at` (0 to 1) is the parent's choice: the script's place when Play the script is on that row, else the take's own.

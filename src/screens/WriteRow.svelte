@@ -22,6 +22,7 @@
   import FlagIcon from './FlagIcon.svelte';
   import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
+  import { timingNote } from '../lib/spoken';
   import TextField from './TextField.svelte';
   import { shortcuts } from '../lib/shortcuts.svelte';
 
@@ -224,7 +225,7 @@
       {:else}<p class="take rec"><span role="status">● Recording {block.speaker ? `${block.speaker}, ` : ''}{clock((now - voice.started) / 1000)} · ■ stops</span>
         <LevelMeter level={() => voice.level()} /></p>{/if}
     {:else if take}
-      <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
+      <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
         onPlay={play}
         onCurrent={() => voice.current(dir, block.id, block.dialogue).catch((e) => onNotice(problem("Outdated couldn't be hidden.", 'hiding Outdated on a take', e)))}
         onDrop={dropTake} />

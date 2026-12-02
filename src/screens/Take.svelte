@@ -3,12 +3,14 @@
   import PlayIcon from './PlayIcon.svelte';
   import { span } from '../lib/cleanup.svelte';
   import { outdated, wpm, type Take } from '../lib/voice.svelte';
+  import type { Note } from '../lib/spoken';
 
   // A row's take under its dialogue (AU-1): ▶ and its length, the bar, Outdated, words a minute, who and when.
   // sounding: it is playing (alone or in Play the script); at: how far, 0 to 1.
   // onCurrent and onDrop are Write's (hide Outdated, delete the take); Review leaves them out and only listens (AU-9).
-  let { take, dialogue, n, sounding, at, onPlay, onCurrent, onDrop }: {
-    take: Take; dialogue: string; n: number; sounding: boolean; at: number; onPlay: () => void;
+  // note: the line under it on its words being timed (AU-14, lib/spoken.ts `timingNote`).
+  let { take, dialogue, n, sounding, at, note = null, onPlay, onCurrent, onDrop }: {
+    take: Take; dialogue: string; n: number; sounding: boolean; at: number; note?: Note | null; onPlay: () => void;
     onCurrent?: () => void; onDrop?: () => void;
   } = $props();
 
@@ -29,6 +31,7 @@
   <!-- Words a minute, the sound file it came from (#228), who and when; the file and who are covered in Feedback's picture. -->
   <span class="about">{#if rate}{rate} wpm{/if}{#if take.file}{rate ? ' · ' : ''}from <span data-hide>{take.file}</span>{/if}{#if take.by}{rate || take.file ? ' · ' : ''}<span data-hide>{take.by}</span>{`, ${day(take.at)}`}{/if}</span>
   {#if onDrop}<button class="drop" aria-label="Delete the take of row {n}" title="Delete the take" onclick={onDrop}>×</button>{/if}
+  {#if note}<span class="timing" class:help={note.help}>{#if note.busy}<span class="spin" aria-hidden="true"></span>{/if}{note.text}</span>{/if}
 </div>
 
 <style>
@@ -43,6 +46,11 @@
     border-radius: 999px; background: #eef2fb; color: var(--accent); font-size: 13px; font-weight: 500; }
   .bar { flex: 0 1 72px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--accent); }
+  .timing { flex-basis: 100%; display: flex; align-items: center; gap: 6px; font-size: 12px; }
+  .spin { width: 8px; height: 8px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
+    animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
   .drop { min-height: 28px; padding: 0 6px; border: 0; background: none; color: #8a8a8a; font-size: 15px; opacity: 0; }
   /* Seen while the mouse is on the row (Write's .row) or the button has the keyboard. */
   :global(.row:hover) .drop, .drop:focus-visible { opacity: 1; }

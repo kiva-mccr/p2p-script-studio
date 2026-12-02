@@ -9,6 +9,7 @@
   import ReviewComments from './ReviewComments.svelte';
   import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
+  import { timingNote } from '../lib/spoken';
   import Timeline from './Timeline.svelte';
   import type { Player } from '../lib/play.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
@@ -22,6 +23,7 @@
   import { sinceReview, type Version } from '../lib/history';
   import type { Marks } from '../lib/visit';
   import { selectedIn } from '../lib/selecting';
+  import { SpokenMark } from '../lib/spoken';
 
   // Review (mock-up 4): the script to read, and comments beside it. Select text in a cell, then its Comment button, to
   // comment or suggest a change, or use Comment on a row; reply and resolve comments, accept or reject suggestions.
@@ -86,6 +88,14 @@
   // Open comments, for marking their quotes (the list itself is ReviewComments').
   const open = $derived(threads(notes, true, ends).filter((t) => !t.deleted && !t.resolved && !t.held));
   const rowList = $derived(script.blocks.filter((b): b is Row => b.type === 'row'));
+  // The word being said lit while the script plays (AU-14, lib/spoken.ts), as in Write.
+  const spoken = new SpokenMark(() => player, () => voice.takes, (id) => rowList.find((r) => r.id === id)?.dialogue ?? '',
+    (id) => table?.querySelector<HTMLElement>(`[data-row="${id}"][data-field="dialogue"]`) ?? null);
+  $effect(() => {
+    if (player.started) spoken.run();
+    else spoken.stop();
+  });
+  $effect(() => () => spoken.stop());
 
   const words = $derived(sectionWords(script)); // each section's read time (AP-12)
   const numbers = $derived(new Map(rowList.map((row, i) => [row.id, i + 1])));
@@ -302,7 +312,7 @@
               <div class="spoken">
                 {@render content()}
                 {#if take}
-                  <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
+                  <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
                     onPlay={() => play(block.id)} />
                 {:else}
                   <p class="waiting" role="status">

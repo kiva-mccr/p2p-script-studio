@@ -166,12 +166,6 @@
   });
   const laid = $derived(layout(script, lengths));
   const total = $derived(laid.total);
-  // SB-8: the takes of rows cut on a word are heard once (Write only), so their cuts fall where the words are said.
-  const toHear = $derived(laid.blocks.filter((b) => b.kind === 'row' && b.take && b.id !== voice.recording && b.shots.length > 1 && !voice.takes[b.id]?.words
-    && readChoices(byId.get(b.id)?.timeline ?? '').cuts.length).map((b) => b.id).join(' '));
-  $effect(() => {
-    if (!readOnly && toHear) voice.hearAll(dir, toHear.split(' '));
-  });
   const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
   const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
   const pct = (seconds: number) => (total ? (seconds / total) * 100 : 0);

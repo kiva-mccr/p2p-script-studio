@@ -10,6 +10,7 @@
   import { bring } from '../lib/followrow';
   import { plain } from '../lib/format';
   import { QuoteMarks } from '../lib/quotemarks';
+  import { SpokenMark } from '../lib/spoken';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
   import type { Flag, Thread } from '../lib/comments';
@@ -218,6 +219,14 @@
     untrack(() => quotes.paint());
   });
   $effect(() => () => quotes.stop());
+  // The word being said lit while the script plays (AU-14, lib/spoken.ts).
+  const spoken = new SpokenMark(() => player, () => voice.takes, (id) => rowsById.get(id)?.dialogue ?? '',
+    (id) => table?.querySelector<HTMLElement>(`[data-row="${id}"] .dialogue .shown`) ?? null);
+  $effect(() => {
+    if (player.started) spoken.run();
+    else spoken.stop();
+  });
+  $effect(() => () => spoken.stop());
 
   function move(i: number, by: number) {
     const j = i + by;

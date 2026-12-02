@@ -189,6 +189,12 @@
   $effect(() => {
     if (!canPlay || voice.recording || voice.playing) untrack(() => player.stop());
   });
+  // Words lit as they're spoken (AU-14): every take is heard once, in Write, as soon as it is there (just recorded, or
+  // never heard), so Play only reads the times kept with it. Takes for cuts on a word (SB-8) are among them.
+  const toHear = $derived(mode === 'write' && !clash ? taken.filter((row) => !voice.takes[row.id].words && row.id !== voice.recording).map((row) => row.id).join(' ') : '');
+  $effect(() => {
+    if (toHear && dir) voice.hearAll(dir, toHear.split(' '));
+  });
   // One player for every ▶ (AU-13): it makes its plan from here each time it starts. Rows with no take last their
   // read time at the speaking speed (Settings, shared with the teleprompter).
   player.source = () => {

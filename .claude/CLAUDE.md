@@ -106,6 +106,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   CC-1 (subtitles from the finished video, design only so far, the user, 2026-12-02): mock-up
   https://claude.ai/artifact/VDfaUyxbwcoMPwTmT8fD21, waiting for the user's agreement; builds after the queue ahead.
   SE-13 (an Update button in the sealed app, the user, 2026-12-02, done).
+  AU-14 (the word being said lit as it plays, never by estimate, mock-up agreed by the user, 2026-12-02, done).
   The rest (AP-8 …) waits
   for the user's next ranking; "Last" in ROADMAP.md (EX-5, CC-1) waits until everything else is done.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -219,9 +220,9 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - The storyboard timeline (SB-1) with real takes and camera files: waveforms and the preview were only seen with
   the fake WAV take and made-up SVGs; cut-on-a-word timing without a heard take is an estimate, never checked against a
   real voice; the drawer (SB-4) and its preview on a small real screen are unseen.
-- Cuts timed from the take (SB-8): Whisper (`whisper-base_timestamped`) was never downloaded or run here (no Hugging
-  Face); tests use a stand-in. Its word timings on a real voice, WebGPU vs WebAssembly, and the 150 MB download are unseen.
-  Since SE-5 it's q8 on WebGPU too, served from the site (the deploy's pinned copies): speed on WebGPU unseen.
+- Cuts timed from the take (SB-8) and words lit (AU-14): Whisper ran here once, in Node on the live site's pinned files,
+  on the example's made-up Kokoro takes (good timings); in the browser tests use a stand-in. A real human voice, WebGPU
+  vs WebAssembly in real Chrome, and the 150 MB download now made by everyone who records are unseen.
 - Resolve / Premiere export (EX-19): the FCP7 XML was never opened in real Resolve or Premiere (neither runs here);
   only its tags, frames and the zip's files were checked. Relative media paths may need one relink; the mp4 in the
   test isn't measured (test Chromium has no H.264), so a real camera video's scale and length in the XML are unseen.

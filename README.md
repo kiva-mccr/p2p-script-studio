@@ -272,7 +272,8 @@ Status: a first working version. What it does today:
   for its read time. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
   there; a take's own ▶ plays just that take and waits at its end (the top bar says "Row 3 only"); click a line (not
   in its text) or the timeline's ruler to move the playhead there, playing or not. ▶ always shows what a click does:
-  paused, every ▶ for that place carries on. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
+  paused, every ▶ for that place carries on. The word being said is lit light blue in Write and Review as it plays,
+  from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
   one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
   in Review, where each line also shows its take to listen to, without the mic or delete.
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, the script laid out in time:
@@ -292,8 +293,9 @@ Status: a first working version. What it does today:
   remove it (with Undo). In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
   with the picture's number marks the cut, and with every cut used a click
   moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
-  browser, about 150 MB downloaded once per computer) hears each take of a row cut on a word once and keeps the word
-  timings with the take; until then, and for rows with no take, they are estimated. The row's panel says which.
+  browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any
+  take never heard when the script opens), and keeps the word timings with the take, so no other computer hears it again
+  ("Words timed from the take" under it); until then, and for rows with no take, they are estimated. The row's panel says which.
   While the script plays, a playhead runs along it (along the strip when folded), and a small preview shows the
   picture of the moment, cutting from one to the next without a flicker: inside the open drawer, right of the tracks,
   or above the folded drawer's right end. ⤢ makes it big, floating over the script: drag its bar to move it and its

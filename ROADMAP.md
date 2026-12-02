@@ -696,6 +696,14 @@ and suggestions, keeps every version, and exports them for production.
   or stopped it waits there. Dragging the playhead or clicking the ruler keeps playing or paused, and works before
   playing. The preview gets ▶ / ❚❚. One sound at a time: a file preview or Export's players pause the script and the
   script pauses them. Making a video gets Cancel, so Stop means only stop playing.
+- [x] **AU-14** The word being said lit as the script plays (asked by the user, 2026-12-02: "using the speech model to
+  highlight the words in the text as they are spoken in the audio, preprocessed to prevent lag"). Mock-up agreed
+  (https://claude.ai/artifact/3RmFNEMBtwjVTLar2ZGiWf, option B: only the word, a light blue tint and underline); the
+  user added "Do not light by estimate". Every take is heard once in Write, right after it is recorded (and takes never
+  heard when the script opens), by the speech model of SB-8; each word's start and end are kept with the take, so Play
+  only reads them and no other computer hears it again. In Write and Review, the whole script or one take. A take not
+  heard, a word not heard and the pauses light nothing. A line under each take: "Words timed from the take" (help
+  text), "Timing the words…", or why they aren't lit. The example's takes carry their words, heard by the real model.
 
 - [x] **RV-12** Use an attached file in the script (suggested while drawing RV-11; agreed on board 49 with the
   user's two changes: every attached file, not only images, and only in Write). In Write's Comments tab, each file on
