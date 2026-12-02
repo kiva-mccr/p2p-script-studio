@@ -469,7 +469,7 @@
         <label><input type="checkbox" bind:checked={voiceHow.gap} /> Half a second between takes</label>
         <label><input type="checkbox" bind:checked={voiceHow.silence} /> Silence for rows with no take</label>
       {/if}
-      {#if credits.length && format !== 'voice' && format !== 'edit' && format !== 'video'}
+      {#if credits.length && format !== 'voice' && format !== 'edit' && format !== 'video' && format !== 'subtitles'}
         <label><input type="checkbox" bind:checked={printing.credits} /> {format === 'print' ? 'Credits after the rows' : 'Credits on the title page'}</label>
       {/if}
       <p class="kept">Remembered on this computer for next time.</p>

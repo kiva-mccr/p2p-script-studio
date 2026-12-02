@@ -224,7 +224,7 @@
         <li class:on={i === current || i === atTime}>
           <span class="n">{i + 1}</span>
           <span class="times">
-            <span class="at"><button class="time" onclick={() => play(i)} aria-label="Play subtitle {i + 1}">{exact(s.cue.start)}</button>
+            <span class="at">{#if fromVideo}<button class="time" onclick={() => play(i)} aria-label="Play subtitle {i + 1}">{exact(s.cue.start)}</button>{:else}<span class="time">{exact(s.cue.start)}</span>{/if}
               {#if fromVideo}<span class="nudge"><button aria-label="Start earlier" onclick={() => nudge(s.cue, false, -0.1)}>−</button><button aria-label="Start later" onclick={() => nudge(s.cue, false, 0.1)}>+</button></span>{/if}</span>
             <span class="at"><span class="time">{exact(s.cue.end)}</span>
               {#if fromVideo}<span class="nudge"><button aria-label="End earlier" onclick={() => nudge(s.cue, true, -0.1)}>−</button><button aria-label="End later" onclick={() => nudge(s.cue, true, 0.1)}>+</button></span>{/if}</span>

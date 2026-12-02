@@ -96,6 +96,9 @@ test("with no video yet, the subtitles come from the script's timeline, as .vtt"
   await page.getByLabel('.vtt (web players)').check();
   await expect(list(page)).toContainText('Every leaf you have ever seen');
   await expect(page.getByRole('button', { name: /heard/ })).toHaveCount(0);
+  // Nothing to play or to credit: no video, and subtitles have no title page.
+  await expect(page.getByRole('button', { name: 'Play subtitle 1' })).toHaveCount(0);
+  await expect(page.getByLabel('Credits on the title page')).toHaveCount(0);
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .vtt' }).click()]);
   const vtt = readFileSync(await download.path(), 'utf8');
   expect(vtt).toMatch(/^WEBVTT\n\n00:00:00\.000 --> /);
