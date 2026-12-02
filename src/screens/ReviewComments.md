@@ -42,3 +42,5 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   ResizeObserver, as the row wraps the aside when there's no room) it also leaves room for the timeline's drawer.
   Code that scrolls the list scrolls `scroller` (`.list`), never `aside` or the page; `scrollIntoView({ block: 'nearest' })` on a
   card already does.
+- A click on a card (`activate`) picks it and asks Review to bring its row into view (`onShow`, `bring`), as Write's
+  Comments tab does; a click on its buttons, links or boxes only picks it, so a reply under the script stays put.
