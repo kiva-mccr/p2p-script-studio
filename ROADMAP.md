@@ -885,6 +885,12 @@ and suggestions, keeps every version, and exports them for production.
   https://claude.ai/artifact/M6KN7FaUfLbzxpMrYWWFjt): beside the script the comment column fills the window under the
   top bar and only its cards scroll; the new comment box, "Open · n" and the sort switch stay at its top. Under the
   script (a narrow window, or Planning open) they scroll on their own too (the user's pick). Built 2026-12-02.
+- [x] **RV-29** A click on a comment's highlighted words goes to its comment (feedback from a teammate, mock-up agreed
+  by the user, 2026-12-02): in Review the yellow words now pick their card, and the comments panel brings it into view
+  (Write already did). A hand and "Go to the comment" over the words. When several comments share the words, all their
+  cards are lit and each click goes to the next; only the card gone to flashes, filled yellow for under a second (the
+  user's choice, in place of RV-20's blue ring, in Write too). Selecting words is still a selection, never a jump.
+  Built 2026-12-02.
 - [x] **RV-28** Notes for the writer from several reviewers (issue #248, board 84 agreed by the user): the send back's
   note has the planning notes' formatting (bold, italic, lists, tick boxes, links). Any reviewer can "Add my note" in
   Send back without sending; the notes added since the last Send for review gather there, and whoever sends it back

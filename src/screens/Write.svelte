@@ -34,7 +34,8 @@
   // flagged: the flagged rows (AP-9), in row order; onFlag flags a row with a note, or clears it (null).
   // root and folderName: the picked folder and this script's folder name, for "Reuse a file…" (AS-1, #262).
   // talk: the open comments and suggestions (RV-13): a bubble on their rows, their quotes marked; talking is the one
-  // read in the Comments tab; onTalk opens the tab at one (from a bubble, or a click on its quote).
+  // read in the Comments tab; onTalk opens the tab at one (from a bubble), or at the next of those whose quote was
+  // clicked, all of them lit (RV-29).
   // finding: the find and replace bar is open (AP-32; Ctrl+F, or ⋯ in the top bar).
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
@@ -42,7 +43,7 @@
   let { script = $bindable(), finding = $bindable(), dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
     script: Script; finding: boolean; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
-    talk: Thread[]; talking: string; onTalk: (id: string) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
+    talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
     onChange: (apart?: boolean) => void; onPlayFrom: (id: string) => void;
     onDeleted: (before: Block[], what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;

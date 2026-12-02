@@ -10,7 +10,8 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 ## Rules and pitfalls
 
 - `active` is bound to the Editor (`talking`): a bubble or a quote in Write sets it and bumps `goTo`, and this
-  scrolls that card into view and flashes it. The scroll follows `goTo`, not `active`, so asking for the card that is
+  scrolls that card into view and flashes it (`flash` in `lib/quotehit.ts`, yellow since RV-29). `lit` (from the
+  Editor) are all the cards on a clicked quote's words, lit with `active`; picking a card here clears it. The scroll follows `goTo`, not `active`, so asking for the card that is
   already selected scrolls back to it (RV-17; a quote now, since the bubble of the chosen row unselects it, issue #235); clicking a card sets it and asks the Editor to scroll Write to its
   row (`onShow`).
 - Decided, resolved and held cards stay in place with Undo (`recent`, a `Linger`) for 5 seconds, each on its own

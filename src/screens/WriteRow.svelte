@@ -8,7 +8,8 @@
   import { clock } from '../lib/readtime.svelte';
   import LevelMeter from './LevelMeter.svelte';
   import type { Row } from '../lib/script';
-  import { toHtml } from '../lib/format';
+  import { rangeOf, toHtml } from '../lib/format';
+  import { onWords } from '../lib/quotehit';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
   import { at as when } from '../lib/when';
@@ -41,7 +42,7 @@
     said: Thread[]; talking: boolean; visit: Marks | null; came: { row: string; line: string; from: string } | null;
     start: Words | undefined; onPutBack: (field: 'dialogue' | 'onScreen') => void;
     onChange: (apart?: boolean) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void; onPlayFrom: (id: string) => void;
-    onFlag: (row: string, note: string | null) => Promise<boolean>; onTalk: (id: string) => void;
+    onFlag: (row: string, note: string | null) => Promise<boolean>; onTalk: (id: string | string[]) => void;
     onMove: (by: number) => void; onInsert: () => void; onRemove: () => void; onToSection: () => void; onToggleFlag: () => void; onMic: () => void;
     onSoundFile: (file: File) => void;
     onPaste: (lines: string[], head: string, tail: string) => void;
@@ -99,15 +100,28 @@
     if (flag && box.value.trim() !== flag.text) onFlag(block.id, box.value.trim());
   }
 
-  // A click in a field, on a quote's words, opens the Comments tab at it.
+  // A click in a field, on a quote's words, opens the Comments tab at it: all the comments on those words (RV-29).
   function clickQuote(field: 'dialogue' | 'on_screen', box: HTMLTextAreaElement) {
     const at = box.selectionStart;
     if (box.selectionEnd !== at) return;
-    const hit = said.find((t) => {
+    const hits = said.filter((t) => {
       const start = t.comment.field === field && t.comment.quote ? box.value.indexOf(t.comment.quote) : -1;
       return start >= 0 && at >= start && at <= start + t.comment.quote!.length;
     });
-    if (hit) onTalk(hit.comment.id);
+    if (hits.length) onTalk(hits.map((t) => t.comment.id));
+  }
+
+  // A hand over a quote's marked words, while the field isn't being typed in (RV-29).
+  function hover(field: 'dialogue' | 'on_screen', e: MouseEvent & { currentTarget: HTMLElement }) {
+    const box = e.currentTarget.querySelector('textarea');
+    const shown = e.currentTarget.querySelector<HTMLElement>('.shown');
+    if (!box || !shown) return;
+    const on = document.activeElement !== box && said.some((t) => {
+      const range = t.comment.field === field && t.comment.quote ? rangeOf(shown, t.comment.quote) : null;
+      return range && onWords(range, e.clientX, e.clientY);
+    });
+    box.style.cursor = on ? 'pointer' : '';
+    box.title = on ? 'Go to the comment' : '';
   }
 </script>
 
@@ -189,7 +203,7 @@
     {#if block.note}<p class="note" data-hide>{block.note}</p>{/if}
     {#if visit?.edits && was && was.dialogue !== block.dialogue}{@render before(was.dialogue, 'Dialogue', n)}{/if}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="dialogue" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('dialogue', e.target)}><TextField bind:value={block.dialogue} oninput={onChange} label="Dialogue, row {n}" placeholder="What is said"
+    <div class="dialogue" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('dialogue', e.target)} onmousemove={(e) => said.length && hover('dialogue', e)}><TextField bind:value={block.dialogue} oninput={onChange} label="Dialogue, row {n}" placeholder="What is said"
       onparagraphs={onPaste} /></div>
     {@render started('dialogue', 'Dialogue')}
     {#if recording}
@@ -213,7 +227,7 @@
     <div>
       {#if visit?.edits && was && was.onScreen !== block.onScreen}{@render before(was.onScreen, 'On screen', n)}{/if}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)}><TextField bind:value={block.onScreen} oninput={onChange} label="On screen, row {n}" placeholder="What the viewer sees" /></div>
+      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)} onmousemove={(e) => said.length && hover('on_screen', e)}><TextField bind:value={block.onScreen} oninput={onChange} label="On screen, row {n}" placeholder="What the viewer sees" /></div>
       {@render started('onScreen', 'On screen')}
     </div>
   {/if}

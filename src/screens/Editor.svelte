@@ -34,6 +34,7 @@
   import { sinceVisit, visitKey, type Marks, type Visit } from '../lib/visit';
   import { reviewCount, seenKey, stamp, writeCount } from '../lib/tabcounts';
   import { addNote, flags, listNotes, threads, type Attachment, type Field, type Note } from '../lib/comments';
+  import { nextOf } from '../lib/quotehit';
   import { autoResolve } from '../lib/autoresolve';
   import { News } from '../lib/news';
   import { Away } from '../lib/away';
@@ -134,9 +135,12 @@
   let sideTab = $state<'planning' | 'comments'>(recall('side-tab') === 'comments' ? 'comments' : 'planning');
   let talking = $state(''); // the comment being read in Write's Comments tab
   let goTo = $state(0); // bumped on every bubble or quote click, so the same card is scrolled to again (RV-17)
+  let talkLit = $state<string[]>([]); // the cards whose quote was clicked in Write (RV-29): all lit
   // A bubble or a quote in Write: the panel opens on Comments at that card. '' (the bubble of the row already chosen,
-  // clicked again) lets go of it (issue #235).
-  function showComment(id: string) {
+  // clicked again) lets go of it (issue #235). A quote gives all the comments on its words: the next one is shown.
+  function showComment(to: string | string[]) {
+    const id = typeof to === 'string' ? to : nextOf(to, talking);
+    talkLit = typeof to === 'string' ? [] : to;
     talking = id;
     if (!id) return;
     goTo++;
@@ -735,7 +739,7 @@
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} />{/if}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} {script} {notes} {ends} me={name} {back} {looks} bind:active={talking} {goTo} onAdd={note} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} {script} {notes} {ends} me={name} {back} {looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={note} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>
