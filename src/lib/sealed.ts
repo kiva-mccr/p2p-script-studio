@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
-import { policyOf, SEALED_FACTS, type SealedFacts } from './sealedfile';
+import { policyOf, SEALED_FACTS, SEALED_STAMP, type SealedFacts } from './sealedfile';
 
 export { SEALED_FILE } from './sealedfile';
 
@@ -66,20 +66,21 @@ export function embeddable(text: string, tag: 'script' | 'style'): string {
   return text.replace(new RegExp(`</(${tag})`, 'gi'), '<\\/$1').replace(/<!--/g, '<\\!--');
 }
 
-/** The built index.html with its one script and one stylesheet put inside it, and the sealed policy first in <head>. */
-export function sealPage(html: string, read: (path: string) => string): string {
+/** The built index.html with its one script and one stylesheet put inside it, and the sealed policy first in <head>.
+ *  `stamp` (lib/selfupdate.ts) names the build, so a sealed app can tell its next version from any other file (SE-13). */
+export function sealPage(html: string, read: (path: string) => string, stamp = 'dev'): string {
   let script = '';
   let style = '';
   let page = html
     .replace(/<script type="module" crossorigin src="\.\/([^"]+)"><\/script>/, (_, path) => `<script type="module">${(script = embeddable(read(path), 'script'))}</script>`)
     .replace(/<link rel="stylesheet" crossorigin href="\.\/([^"]+)">/, (_, path) => `<style>${(style = embeddable(read(path), 'style'))}</style>`);
   if (!script || !style || /\s(?:src|href)="\.\//.test(page)) throw new Error('sealed: index.html still names a file beside it');
-  page = page.replace(/(<meta charset="utf-8" \/>)/, `$1\n    <meta http-equiv="Content-Security-Policy" content="${sealedPolicy(script, style)}" />\n    <meta name="referrer" content="no-referrer" />`);
+  page = page.replace(/(<meta charset="utf-8" \/>)/, `$1\n    <meta http-equiv="Content-Security-Policy" content="${sealedPolicy(script, style)}" />\n    <meta name="referrer" content="no-referrer" />\n    <meta name="${SEALED_STAMP}" content="${stamp}" />`);
   return page;
 }
 
 /** Build only, in the sealed mode: writes the one file to `out` once the build is on disk. */
-export function sealed(out: string): Plugin {
+export function sealed(out: string, stamp = 'dev'): Plugin {
   let dir = '';
   return {
     name: 'studio-sealed',
@@ -88,7 +89,7 @@ export function sealed(out: string): Plugin {
     configResolved: (c) => void (dir = c.build.outDir),
     transform: (code, id) => (/\/src\/lib\/(?!sealed)[\w.-]+\.ts$/.test(id) ? inlineWorkers(code) : null),
     closeBundle() {
-      const page = sealPage(readFileSync(join(dir, 'index.html'), 'utf8'), (path) => readFileSync(join(dir, path), 'utf8'));
+      const page = sealPage(readFileSync(join(dir, 'index.html'), 'utf8'), (path) => readFileSync(join(dir, path), 'utf8'), stamp);
       mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, page);
       writeFileSync(join(dirname(out), SEALED_FACTS), JSON.stringify(factsOf(page)));

@@ -44,7 +44,7 @@
 <main>
   <h2 class="title">Download the sealed app</h2>
   <p class="lead">One file you open in Chrome or Edge, with no install. It can't reach the internet or any other address, only the
-    folder you pick. It never updates itself: for a new version, come back here.</p>
+    folder you pick. For a new version, ? › Update… in the app brings you back here and puts the new file in place of the old one.</p>
 
   <fieldset>
     <legend>What to download</legend>
