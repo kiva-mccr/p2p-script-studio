@@ -29,9 +29,8 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   remembered choice. By Type, an `h3.kind` heading starts each kind in the open list.
 - A suggestion's reason (RV-27): "+ Add a reason" opens "Why (optional)" (focused); it is sent as `text` only when
   not blank, and Cancel or sending clears and folds it again.
-- What is typed is kept (UX-9): `said` holds the comment while suggesting, `changed` the new words while back on
-  Comment. `start` (other words picked) keeps an unsent comment and its files; a suggestion starts from the new words.
-  Only Cancel and a sent comment clear the draft (`close`), so never set `target = null` alone.
+- What is typed is kept (UX-9): a draft's `said` holds the comment while suggesting, `changed` the new words while back
+  on Comment. Since RV-32 other words open a fresh draft instead of taking the typed one along.
 - Playing (#210, with #226, board 85): `playing` is the row being played (Review passes it only while
   `player.started`). The list sorts by `playSort` (`comment-sort-playing`, Line unless changed while playing; the
   switch shows and keeps it meanwhile), the playing row's cards are `.slot.now`, and the first of them (else the next
@@ -42,11 +41,16 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   ResizeObserver, as the row wraps the aside when there's no room) it also leaves room for the timeline's drawer.
   Code that scrolls the list scrolls `scroller` (`.list`), never `aside` or the page; `scrollIntoView({ block: 'nearest' })` on a
   card already does.
-- Opened on selected words (RV-31): `start(t, range)` doesn't focus the box, so the words stay selected (Ctrl+C) and
-  the range is marked `comment-draft` (`app.css`) until the box closes; a typed key (`typesText`, not Space or a
+- Drafts (RV-32, `lib/drafts.ts`): the box is the open draft of `drafts` (bound with Review, which keeps them and marks
+  their words); the others fold to one line each (`.folded-draft`, Continue = `go`). `start` on new words moves a blank
+  open box, else opens a fresh one and the started one folds; `go` folds or drops the box you were in. Sending a
+  draft (`finish`) removes that one even if the box moved on meanwhile. Never set `openDraft = ''` without `leave`
+  or `close`, or a blank draft stays in the list.
+- Opened on selected words (RV-31): `start(t, true)` doesn't focus the box, so the words stay selected (Ctrl+C); a
+  typed key (`typesText`, not Space or a
   shortcut) while no field has focus goes into the box. `blank()` is nothing written (a suggestion with the words
   unchanged counts as blank): only a blank box closes on Esc, `dismiss` (Review, a click in the script that selects
-  nothing) or a mousedown outside the form and the script's cells (`[data-field]`, whose mouseup decides). The mark
-  is a live Range: it vanishes if the cells are redrawn meanwhile, the box stays.
+  nothing) or a mousedown outside the form, the folded drafts and the script's cells (`[data-field]`, whose mouseup
+  decides).
 - A click on a card (`activate`) picks it and asks Review to bring its row into view (`onShow`, `bring`), as Write's
   Comments tab does; a click on its buttons, links or boxes only picks it, so a reply under the script stays put.

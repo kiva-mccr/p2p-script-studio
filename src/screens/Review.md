@@ -18,7 +18,10 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - Read only: editing happens in Write. Comments come from `Editor.svelte`, which reloads them every 5 s.
 - A selection counts only if it starts and ends inside one cell (`mouseup` on the cell, `selecting`, through
   `lib/selecting.ts`). It opens the box at once (RV-31, replacing RV-22's Comment button), a double-click's word too;
-  a mouseup that selects nothing calls `dismiss`, which puts away a blank box. A click on a quote (RV-29) is a mouseup
+  a mouseup that selects nothing calls `dismiss`, which puts away a blank box. Your drafts (RV-32, `lib/drafts.ts`)
+  live here (`drafts`, `openDraft`, bound to ReviewComments): read from the browser on mount, kept 0.3 s after a
+  change and on leaving, emptied on `FORGOTTEN`. Their words are marked `comment-draft` (the open one) and `draft`
+  (folded, `app.css`); a plain click on a folded draft's words goes back to it, ahead of a comment's (RV-29). A click on a quote (RV-29) is a mouseup
   with nothing selected, so it does both.
 - Images & files shows names, as Write does, so a quote there is of the name.
 - Cells show formatting (`lib/format.ts`), so a quote is of the text as it reads, marks taken out. Quotes are

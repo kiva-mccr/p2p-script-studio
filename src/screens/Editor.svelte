@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
@@ -485,6 +486,8 @@
   });
   async function setStatus(to: 'draft' | 'in review' | 'approved', note: string, message = '', sentNotes: SentNote[] = []) {
     await file.setStatus(to, note, message, sentNotes);
+    // Sent back or approved: your unsent drafts in Review are over (RV-32, the user's rule).
+    if (dir && (to === 'approved' || note === 'Sent back to writer')) await forgetDrafts(dir);
   }
   // Send back (#248): your note, kept while the page is open, and the round's start, after which others' notes count.
   let backDraft = $state('');

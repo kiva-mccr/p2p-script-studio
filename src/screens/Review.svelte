@@ -2,7 +2,7 @@
   import { bring } from '../lib/followrow';
   import { problem } from '../lib/problems';
   import { grow } from '../lib/slide';
-  import { tick, untrack } from 'svelte';
+  import { onDestroy, tick, untrack } from 'svelte';
   import { fieldText as text, threads, type Field, type Flag, type Note } from '../lib/comments';
   import FlagIcon from './FlagIcon.svelte';
   import FoldHeads from './FoldHeads.svelte';
@@ -23,6 +23,7 @@
   import { sinceReview, type Version } from '../lib/history';
   import type { Marks } from '../lib/visit';
   import { selectedIn } from '../lib/selecting';
+  import { FORGOTTEN, keepDrafts, recallDrafts, type Draft } from '../lib/drafts';
   import { SpokenMark } from '../lib/spoken';
 
   // Review (mock-up 4): the script to read, and comments beside it. Select text in a cell, then its Comment button, to
@@ -79,9 +80,35 @@
   const start = (t: { row: string; field: Field; quote: string; on?: 'timeline' }) => comments?.start(t);
   // Selecting words in a cell, by dragging or a double-click, opens the comment box on them at once (RV-31); a click
   // that selects nothing puts away a box left blank.
+  // Comments started and not sent (RV-32): kept in this browser per script until it's sent back or approved.
+  let drafts = $state<Draft[]>([]);
+  let openDraft = $state('');
+  let draftsRead = false;
+  recallDrafts(untrack(() => dir)).then((kept) => {
+    draftsRead = true;
+    if (kept.length) drafts = [...drafts, ...kept];
+  });
+  $effect(() => {
+    const forgotten = (e: Event) => (e as CustomEvent<string>).detail === dir.name && ((drafts = []), (openDraft = ''));
+    window.addEventListener(FORGOTTEN, forgotten);
+    return () => window.removeEventListener(FORGOTTEN, forgotten);
+  });
+  // Kept 0.3 s after the last change (each keep writes the files again), and at once when Review is left.
+  let pending: Draft[] | null = null;
+  let wait: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => (clearTimeout(wait), pending && keepDrafts(dir, pending), (pending = null));
+  $effect(() => {
+    const list = $state.snapshot(drafts) as Draft[];
+    if (!untrack(() => draftsRead)) return;
+    pending = list;
+    clearTimeout(wait);
+    wait = setTimeout(flush, 300);
+  });
+  onDestroy(flush);
+
   function selecting(row: string, field: Field, cell: HTMLElement) {
     const got = selectedIn(cell);
-    if (got) comments?.start({ row, field, quote: got.quote }, got.range);
+    if (got) comments?.start({ row, field, quote: got.quote }, true);
     else comments?.dismiss();
   }
   let block = $state(''); // the block picked on the storyboard timeline (SB-1)
@@ -182,20 +209,47 @@
 
   // A click on a comment's highlighted words goes to its card (RV-29): `quotes` are the marks, by cell.
   let quotes = new Map<HTMLElement, { id: string; range: Range }[]>();
+  let draftQuotes = new Map<HTMLElement, { id: string; range: Range }[]>(); // your drafts' words (RV-32)
   const under = (cell: HTMLElement, e: MouseEvent) => (quotes.get(cell) ?? []).filter((q) => onWords(q.range, e.clientX, e.clientY)).map((q) => q.id);
   function hover(e: MouseEvent & { currentTarget: HTMLElement }) {
     const on = under(e.currentTarget, e).length > 0;
-    e.currentTarget.classList.toggle('quoted', on);
-    e.currentTarget.title = on ? 'Go to the comment' : '';
+    const draft = !on && onDraft(e.currentTarget, e);
+    e.currentTarget.classList.toggle('quoted', on || !!draft);
+    e.currentTarget.title = on ? 'Go to the comment' : draft ? 'Back to your draft' : '';
   }
+  const onDraft = (cell: HTMLElement, e: MouseEvent) => (draftQuotes.get(cell) ?? []).find((q) => q.id !== openDraft && onWords(q.range, e.clientX, e.clientY))?.id;
   function goToQuote(e: MouseEvent & { currentTarget: HTMLElement }) {
-    if (getSelection()?.isCollapsed === false) return; // selecting words, for the Comment button
+    if (getSelection()?.isCollapsed === false) return; // selecting words opens a box instead
     const ids = under(e.currentTarget, e);
+    const draft = !ids.length && onDraft(e.currentTarget, e);
+    if (draft) return comments?.go(draft);
     if (!ids.length) return;
     active = nextOf(ids, active);
     lit = ids;
     comments?.show(active);
   }
+
+  // Your drafts' words (RV-32): the open one's marked like a picked comment's, the folded ones lighter.
+  $effect(() => {
+    const list = drafts.map((d) => ({ id: d.id, row: d.row, field: d.field, quote: d.quote }));
+    const on = openDraft;
+    void [script, marks, edits, onlyChanged, shut.folded]; // each redraws the cells
+    tick().then(() => {
+      if (!table) return;
+      const found = new Map<HTMLElement, { id: string; range: Range }[]>();
+      const marked: Record<string, Range[]> = { 'comment-draft': [], draft: [] };
+      for (const d of list) {
+        const cell = table.querySelector<HTMLElement>(`[data-row="${d.row}"][data-field="${d.field}"]`);
+        const range = cell && d.quote ? rangeOf(cell, d.quote) : null;
+        if (!range) continue;
+        marked[d.id === on ? 'comment-draft' : 'draft'].push(range);
+        found.set(cell!, [...(found.get(cell!) ?? []), { id: d.id, range }]);
+      }
+      draftQuotes = found;
+      for (const [name, ranges] of Object.entries(marked)) CSS.highlights.set(name, new Highlight(...ranges));
+    });
+    return () => ['comment-draft', 'draft'].forEach((name) => CSS.highlights.delete(name));
+  });
 
   // Each open comment's quote is marked in its cell with the browser's highlights (CSS.highlights), which can
   // cross bold, links and so on without changing the page.
@@ -338,7 +392,7 @@
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} bind:active={() => active, pick} {lit} playing={player.started ? player.row : ''} {dir} {notes} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
+  <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.started ? player.row : ''} {dir} {notes} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
     onShow={(row) => { const el = table?.querySelector(`[data-play="${row}"]`); if (el) bring(el); }} />
 </div>
 
