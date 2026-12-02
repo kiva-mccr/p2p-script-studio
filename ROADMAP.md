@@ -515,6 +515,16 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **SB-19** Section names stay pinned left in the timeline (issue #332, board 92 agreed by the user): scrolled
   sideways, a section's name and length stay at the left edge of the view while any part of it is in view, and slide
   out with its end, so they never run into the next section. Done 2026-11-19.
+- [ ] **SB-20** A clip longer than its row's voice-over (asked by the user, 2026-12-02): today a row lasts as long as
+  its take (or its read time), and a video clip in it is cut off when the row ends (the timeline, Play, the video and
+  the Resolve / Premiere export all follow `layout`). Let a clip run its full length instead. Waits for the user's
+  ranking; mock-up first. Open questions for the mock-up:
+  - Where the extra time goes: the row grows and the voice-over stops for the rest of the clip (a hold to the clip's
+    end), or the clip carries on under the next row(s) while their voice-over plays (B-roll over the next lines).
+  - Automatic or chosen: every video plays to its end, or only when asked (on its timeline block, kept in the row's
+    `Timeline:` line, docs/script-format.md); and whether to pick the part used (start and end in the clip).
+  - In a sequence or collage with other pictures, and whether the clip's own sound plays in the extra time.
+  - The same timing in the timeline, Play, the preview, the video export (SB-3) and the XML (EX-19).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
