@@ -517,8 +517,8 @@ and suggestions, keeps every version, and exports them for production.
   out with its end, so they never run into the next section. Done 2026-11-19.
 - [ ] **SB-20** A clip longer than its row's voice-over (asked by the user, 2026-12-02): today a row lasts as long as
   its take (or its read time), and a video clip in it is cut off when the row ends (the timeline, Play, the video and
-  the Resolve / Premiere export all follow `layout`). Let a clip run its full length instead. Waits for the user's
-  ranking; mock-up first. Open questions for the mock-up:
+  the Resolve / Premiere export all follow `layout`). Let a clip run its full length instead. Queued by the user
+  (2026-12-02); mock-up first. Open questions for the mock-up:
   - Where the extra time goes: the row grows and the voice-over stops for the rest of the clip (a hold to the clip's
     end), or the clip carries on under the next row(s) while their voice-over plays (B-roll over the next lines).
   - Automatic or chosen: every video plays to its end, or only when asked (on its timeline block, kept in the row's

@@ -107,6 +107,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   CC-2, update the script to match the video, a maybe).
   SE-13 (an Update button in the sealed app, the user, 2026-12-02, done).
   AU-14 (the word being said lit as it plays, never by estimate, mock-up agreed by the user, 2026-12-02, done).
+  SB-20 (a clip longer than its row's voice-over, queued by the user, 2026-12-02): mock-up first, then build.
   The rest (AP-8 …) waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
