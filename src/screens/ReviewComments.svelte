@@ -81,8 +81,23 @@
   const held = $derived(sorted.filter((t) => !t.resolved && t.held && !holding.has(t.comment.id)));
   const resolved = $derived(newestResolved(all.filter((t) => t.resolved && !recent.includes(t.comment.id))));
 
-  // Next and previous comment (AP-44): pick it as a click would, and bring its card and its row into view.
+  // The comments scroll on their own (RV-30): the new comment box and "Open · n" stay at the top of the column and
+  // the cards scroll under them. Under the script (a narrow window, or Planning open) the column also leaves room for
+  // the timeline's drawer, which can cover its bottom there.
   let aside = $state<HTMLElement>();
+  let scroller = $state<HTMLElement>();
+  let beside = $state(false);
+  $effect(() => {
+    const row = aside?.parentElement;
+    if (!aside || !row) return;
+    const look = () => (beside = aside!.getBoundingClientRect().left - row.getBoundingClientRect().left > 100);
+    const seen = new ResizeObserver(look);
+    seen.observe(row);
+    look();
+    return () => seen.disconnect();
+  });
+
+  // Next and previous comment (AP-44): pick it as a click would, and bring its card and its row into view.
   async function stepKeys(e: KeyboardEvent) {
     const id = stepComment(e, sorted.filter((t) => !t.deleted && !t.resolved && !t.held).map((t) => t.comment.id), active);
     if (!id) return;
@@ -104,13 +119,13 @@
   // The first card on the row being played, else on the next row with one, is brought to the top of the list.
   $effect(() => {
     const row = playing, list = shown;
-    if (!row || !aside) return;
+    if (!row || !scroller) return;
     const at = numbers.get(row) ?? 0;
     const first = list.find((t) => t.comment.row === row) ?? list.find((t) => (numbers.get(t.comment.row ?? '') ?? 0) > at);
     if (!first) return;
     tick().then(() => {
-      const card = aside?.querySelector(`[data-id="${first.comment.id}"]`);
-      if (aside && card) aside.scrollTo({ top: card.getBoundingClientRect().top - aside.getBoundingClientRect().top + aside.scrollTop - 8 });
+      const card = scroller?.querySelector(`[data-id="${first.comment.id}"]`);
+      if (scroller && card) scroller.scrollTo({ top: card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8 });
     });
   });
 
@@ -170,7 +185,8 @@
 </script>
 
 <svelte:window onkeydown={stepKeys} />
-<aside aria-label="Comments" data-tour="review-cards" class:follow={!!playing} bind:this={aside}>
+<aside aria-label="Comments" data-tour="review-cards" class:under={!beside} bind:this={aside}>
+  <div class="top">
   {#if target}
     <form class="card compose" aria-label="New comment" novalidate onsubmit={send} in:grow>
       <div class="who">{suggesting ? 'Suggest a change to' : 'Comment on'} row {numbers.get(target.row)}{target.quote ? ` · ${LABELS[target.field]}` : target.on === 'timeline' ? ', on the timeline' : ''}</div>
@@ -209,6 +225,9 @@
       {#if playing}<SortSwitch bind:sort={playSort} key={PLAY_SORT_KEY} />{:else}<SortSwitch bind:sort />{/if}
     {/if}
   </div>
+  </div>
+
+  <div class="list" bind:this={scroller}>
   {#each shown as t, i (t.comment.id)}
     {@const kind = heading(shown, i, playing ? playSort : sort)}
     {#if kind}<h3 class="kind">{kind}</h3>{/if}
@@ -237,6 +256,7 @@
       <div class="group" in:grow><p class="quiet help">Newest resolved first.</p>{#each resolved as t (t.comment.id)}<div class="slot" out:slideAway>{@render card(t)}</div>{/each}</div>
     {/if}
   {/if}
+  </div>
 </aside>
 
 {#snippet card(t: Thread)}
@@ -245,7 +265,14 @@
 {/snippet}
 
 <style>
-  aside { flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--bar-h, 0px) + 16px); }
+  /* Its own scroll: the column fills the window under the top bar; only the cards scroll. The list's padding keeps
+     the lit cards' rings from being cut at its edges. */
+  aside { flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--bar-h, 0px) + 16px);
+    max-height: calc(100vh - var(--bar-h, 0px) - 32px); }
+  aside.under { max-height: calc(100vh - var(--bar-h, 0px) - var(--drawer, 0px) - 32px); }
+  .top, .list { display: flex; flex-direction: column; gap: 12px; }
+  .top { flex: none; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -12px -4px 0; padding: 12px 4px 4px; }
   h2 { margin: 0; font-size: 14px; font-weight: 600; }
   .open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
   .kind { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -264,8 +291,7 @@
   .missing { margin: 0; font-size: 13px; color: var(--danger); }
   .quiet { margin: 0; font-size: 13px; color: var(--muted); }
   .slot { display: flex; flex-direction: column; }
-  /* Playing: the list scrolls by itself in the room above the drawer, and the playing row's cards are lit as its row. */
-  aside.follow { max-height: calc(100vh - var(--bar-h, 0px) - var(--drawer, 0px) - 32px); overflow-y: auto; }
+  /* Playing: the playing row's cards are lit as its row (under the script too, the list then scrolls on its own). */
   .slot.now { border-radius: 10px; box-shadow: 0 0 0 3px #c9d7f2; }
   .group { display: flex; flex-direction: column; gap: inherit; }
 </style>

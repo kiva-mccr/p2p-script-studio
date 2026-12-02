@@ -881,6 +881,10 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-30** Review's comments scroll on their own (a user's feedback, 2026-12-02, mock-up agreed by the user:
+  https://claude.ai/artifact/M6KN7FaUfLbzxpMrYWWFjt): beside the script the comment column fills the window under the
+  top bar and only its cards scroll; the new comment box, "Open · n" and the sort switch stay at its top. Under the
+  script (a narrow window, or Planning open) they scroll on their own too (the user's pick). Built 2026-12-02.
 - [x] **RV-29** A click on a comment's highlighted words goes to its comment (feedback from a teammate, mock-up agreed
   by the user, 2026-12-02): in Review the yellow words now pick their card, and the comments panel brings it into view
   (Write already did). A hand and "Go to the comment" over the words. When several comments share the words, all their

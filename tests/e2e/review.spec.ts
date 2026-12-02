@@ -580,3 +580,49 @@ test('what opens grows into place instead of jumping in, unless motion is reduce
   const still = await growth(page, 'Comment on row 3', 'form[aria-label="New comment"]');
   expect(still[0]).toBe(still.at(-1));
 });
+
+// RV-30: the comments scroll on their own, under a pinned new comment box and "Open · n", beside the script and
+// under it (Planning open, no room beside it) too.
+test('the comments scroll on their own, beside the script and under it (RV-30)', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  const rowId = example.match(/## 3 <!-- id: (\w+) -->/)![1];
+  const notes: Record<string, string> = {};
+  for (let i = 0; i < 12; i++) {
+    const id = `ana${String(i).padStart(5, '0')}`, when = `2026-11-09T10:${String(i).padStart(2, '0')}:00Z`;
+    notes[`${COMMENTS}/${when.replace(/[-:]/g, '')}_${id}.json`] = JSON.stringify(
+      { v: 1, id, kind: 'comment', who: 'Ana', when, row: rowId, field: 'dialogue', quote: '', text: `Note ${i + 1}: ${'a longer thought about this line, '.repeat(3)}` });
+  }
+  await openReview(page, notes);
+  const aside = page.getByRole('complementary', { name: 'Comments' });
+  const heading = aside.getByRole('heading', { name: 'Open · 12' });
+  const list = aside.locator('.list');
+  await expect(heading).toBeVisible();
+  // The column ends inside the window, and only its list scrolls.
+  const box = (await aside.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(800);
+  await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight + 200)).toBe(true);
+  // The wheel over the cards scrolls them, not the page; "Open · 12" stays.
+  const at = (await list.boundingBox())!;
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.wheel(0, 5000);
+  await expect.poll(() => list.evaluate((el) => el.scrollTop)).toBeGreaterThan(200);
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(aside.getByRole('article').last()).toBeInViewport();
+  await expect(heading).toBeInViewport();
+  // The wheel over the script scrolls the page; the column stays in view.
+  await page.getByLabel('Dialogue, row 1').hover();
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  await expect(heading).toBeInViewport();
+  // A new comment opens pinned above the scrolled list.
+  await page.getByRole('button', { name: 'Comment on row 3' }).click();
+  await expect(aside.getByRole('form', { name: 'New comment' })).toBeInViewport();
+  await expect(heading).toBeInViewport();
+  await aside.getByRole('button', { name: 'Cancel' }).click();
+  // Planning open: no room beside the script, so the comments go under it, and still scroll on their own.
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  await expect.poll(async () => (await aside.boundingBox())!.x).toBeLessThan(100);
+  await aside.scrollIntoViewIfNeeded();
+  await expect.poll(() => list.evaluate((el) => el.scrollHeight > el.clientHeight + 200)).toBe(true);
+  expect((await aside.boundingBox())!.height).toBeLessThanOrEqual(800);
+});

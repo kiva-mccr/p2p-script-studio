@@ -100,9 +100,11 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   #365 (For IT printed blank pages, fixed).
   AU-11 (even out voice-over loudness and a live level while recording, board 97, the user, 2026-11-22, done).
   RV-29 (a click on a comment's highlighted words goes to its card, teammate feedback, the user, 2026-12-02, done).
+  RV-30 (Review's comments scroll on their own, a user's feedback, 2026-12-02, done).
   The rest (AP-8 …) waits
   for the user's next ranking; "Last" in ROADMAP.md (EX-5, CC-1) waits until everything else is done.
-- Mock-ups (one board per design, numbered): https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
+- Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
+  feature's mock-up is its own artifact (the user's rule).
 
 ## Rules learnt from earlier steps
 - Test Chromium crashes reading a folder handle back from IndexedDB: e2e tests fake it (`tests/e2e/folder.ts`),
@@ -259,4 +261,5 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   (a permission check that never answers); which call hung on Kiva's Chrome is unseen.
 - For IT (SE-8): the browser policies it lists (FileSystemRead/WriteAskForUrls, the guard settings, AudioCaptureAllowedUrls)
   were never set on a real managed Chrome or Edge here; printing it was only seen as test Chromium's page.
+- Review's own comment scroll (RV-30) with a real trackpad or touch screen in Edge: only test Chromium's wheel was used.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

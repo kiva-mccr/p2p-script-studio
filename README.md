@@ -13,7 +13,8 @@ A free, minimalist web app for writing, reviewing and producing educational vide
   Script files are treated as untrusted: tests try to sneak a script in through every part of one, and a page or SVG
   from the folder downloads rather than opening inside the app.
 - **Every version kept:** see who changed what, and restore any earlier version.
-- **Review:** comments and suggestions that writers accept or reject.
+- **Review:** comments and suggestions that writers accept or reject. The comments scroll on their own, with the new
+  comment box and "Open · n" kept at the top, beside the script or under it.
 - **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
 
 Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desktop computer).
