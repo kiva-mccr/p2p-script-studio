@@ -73,10 +73,11 @@ test('selecting words opens the box at once; a blank one goes away and is never 
   await page.getByLabel('Dialogue, row 2').click();
   await page.getByRole('heading', { name: 'Open · 0' }).click();
   await expect(box).toHaveValue('Nice');
-  // Selecting other words moves it to them, keeping what was typed.
+  // Selecting other words opens a fresh box; the started one folds (RV-32, tested below). A blank box moves instead.
+  await newComment(page).getByRole('button', { name: 'Cancel' }).click();
+  await selectText(page, 'Dialogue, row 1', 'tiny factory');
   await selectText(page, 'On screen, row 1', 'sunlit leaf');
   await expect(newComment(page)).toContainText('Comment on row 1 · On screen');
-  await expect(box).toHaveValue('Nice');
   await expect.poll(() => drafted(page)).toEqual(['sunlit leaf']);
   await newComment(page).getByRole('button', { name: 'Cancel' }).click();
   // Suggest a change with the words left as they are is blank too.
@@ -162,15 +163,18 @@ test('what you type is kept: Comment ↔ Suggest a change, and selecting other w
   await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('Too technical?');
   await form.getByRole('button', { name: 'Suggest a change' }).click();
   await expect(form.getByLabel('Replace with')).toHaveValue('grab');
-  // Other words: the unsent comment comes along; a suggestion starts from the new words.
-  await commentOn(page, 'Dialogue, row 1', 'tiny factory');
-  await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('Too technical?');
-  await form.getByRole('button', { name: 'Suggest a change' }).click();
-  await expect(form.getByLabel('Replace with')).toHaveValue('tiny factory');
-  await form.getByRole('button', { name: 'Cancel' }).click();
+  // Other words: a fresh box (RV-32); the started one keeps both, back through Continue.
   await commentOn(page, 'Dialogue, row 1', 'tiny factory');
   await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('');
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('group', { name: 'Your draft, row 3' }).getByRole('button', { name: 'Continue' }).click();
+  await expect(form.getByLabel('Replace with')).toHaveValue('grab');
+  await form.getByRole('button', { name: 'Comment', exact: true }).click();
+  await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('Too technical?');
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await expect(page.getByRole('group', { name: /^Your draft/ })).toHaveCount(0);
   // Sent: the next comment starts empty.
+  await commentOn(page, 'Dialogue, row 1', 'tiny factory');
   await form.getByLabel('Comment', { exact: true }).fill('Nice.');
   await form.getByRole('button', { name: 'Add comment' }).click();
   await expect(form).toHaveCount(0);

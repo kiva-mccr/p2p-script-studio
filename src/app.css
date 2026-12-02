@@ -44,6 +44,7 @@ button { font: inherit; cursor: pointer; }
 ::highlight(comment-on) { background: #ffe38a; text-decoration: underline 2px #e0b100; }
 ::highlight(spoken) { background: #d6e2fb; color: #1b44a8; text-decoration: underline 2px #2457d6; } /* the word being said (AU-14) */
 ::highlight(comment-draft) { background: #ffe38a; } /* the words a new comment is on, while its box is open (RV-31) */
+::highlight(draft) { background: #fff1c2; text-decoration: underline dashed 1px #e0b100; } /* your folded drafts' words (RV-32) */
 /* Find and replace (AP-32): every match, and the one you're on. */
 ::highlight(find) { background: #ffd43b; } /* stronger than a comment's #fff1c2, so a match in a quote shows (#215) */
 ::highlight(find-on) { background: #ffb547; }

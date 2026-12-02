@@ -203,7 +203,9 @@ Status: a first working version. What it does today:
   last, open comments and voice-over progress. It is a snapshot of when you copied it, and doesn't update.
 - **Review:** Write · Review · History. Select any text, or double-click a word, and the comment box opens on it at once to
   comment or suggest a change (the words stay selected for copying and the first key typed goes into the box; a box
-  left blank goes away on Esc or a click elsewhere and is never saved; what you type is kept when you switch between the two or pick other
+  left blank goes away on Esc or a click elsewhere and is never saved; a comment you've started stays on its words
+  when you select others, folded to a line with Continue, and is kept on this computer until you send the script back
+  or approve it; what you type is kept when you switch between the two or pick other
   words, until Cancel; a suggestion can carry a reason, "+ Add a reason", shown folded to one line on its card until
   clicked), or comment on a
   whole row; click a comment's yellow words to go to its card (when several share the words, all are lit and each click goes to the next); reply, resolve, reopen; accept or reject suggestions (accepting changes the script, Undo puts it

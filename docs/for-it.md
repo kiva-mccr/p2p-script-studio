@@ -49,6 +49,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `IndexedDB script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
 | `IndexedDB script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
+| `IndexedDB script-studio-drafts` | Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on. |
 | `IndexedDB script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
 | Private file storage | The example's made-up script, while you try it. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
@@ -142,6 +143,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `IndexedDB script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
 | `IndexedDB script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
+| `IndexedDB script-studio-drafts` | Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on. |
 | `IndexedDB script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
 | `IndexedDB script-studio-models` | The speech models, if you added them in Settings, checked against their pinned SHA-256. |
 | `IndexedDB script-studio-example` | The example's made-up script, while you try it. |

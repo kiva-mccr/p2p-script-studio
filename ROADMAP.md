@@ -910,6 +910,12 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-32** A started comment stays open (the user, 2026-12-02, mock-up agreed by the user:
+  https://claude.ai/artifact/AUXiB4FZuBeJW4z8KdGioy). In Review a comment with anything written keeps its own words:
+  selecting other words opens a fresh box, and the started one folds to a line under it ("Your draft · row 1 · …"
+  with Continue), its words still marked. Continue or a click on its words goes back; the box you were in folds, or
+  goes if blank. Several at once. The user's pick: drafts are kept in this browser when you leave Review or the
+  script, and dropped only when you send the script back (or approve it). Built 2026-12-02.
 - [x] **RV-31** A comment opens the moment you select (the user, 2026-12-02, mock-up agreed by the user:
   https://claude.ai/artifact/F8o9NibPJPLqyaXi22yN57). Replaces RV-22's Comment button: selecting words in Review, or
   double-clicking one (the user's pick, reversing RV-22's rule), opens the comment box on them at once. A box with

@@ -102,6 +102,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   RV-29 (a click on a comment's highlighted words goes to its card, teammate feedback, the user, 2026-12-02, done).
   RV-30 (Review's comments scroll on their own, a user's feedback, 2026-12-02, done).
   RV-31 (the comment box opens on selecting, replacing RV-22's button, the user, 2026-12-02, done).
+  RV-32 (a started comment stays on its words and is kept until sent back, mock-up agreed by the user, 2026-12-02, done).
   AU-13 (one player for every play and pause, study agreed by the user, 2026-12-02, done).
   CC-1 + EX-5 (subtitles from the finished video or the timeline, mock-up agreed by the user, 2026-12-02, done;
   CC-2, update the script to match the video, a maybe).
@@ -278,4 +279,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   Windows' "Unblock" and a real drop from Explorer are unseen.
 - Subtitles from the video (CC-1): only a stand-in hearing a made-up webm was seen; a real video (an .mp4's AAC, which
   test Chromium can't decode) through real Whisper, the 30 s pieces' joins, a long video's memory and speed are unseen.
+- Drafts kept (RV-32) in real Chrome/Edge: kept across a reload in test Chromium only; big files on a draft (written
+  again on each keep) and a private window (nothing kept) are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
