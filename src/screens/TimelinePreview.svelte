@@ -2,17 +2,19 @@
   import { fitBox, readBox, startBox, type Box } from '../lib/floatbox';
   import { clock } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
+  import PlayIcon from './PlayIcon.svelte';
   import PreviewShot from './PreviewShot.svelte';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, urls, card, placeholder, tag, time, total, upright, docked, drawer, end, big = $bindable(), onClose,
+    paths, urls, card, placeholder, tag, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
     time: number; total: number; upright: boolean;
+    on: boolean; onPlay: () => void; // ▶ / ❚❚ beside the time (AU-13), the script's own
     docked: boolean; // in the open drawer, beside the tracks
     drawer: number; // the drawer's height, px: big stays above it
     end: () => number; // the drawer's right end, px from the window's left: big starts above it
@@ -67,6 +69,7 @@
 
 {#snippet buttons()}
   <span class="time">{clock(time)} / {clock(total)}</span>
+  <button class="pp" aria-label={on ? 'Pause' : 'Play'} title={on ? 'Pause' : 'Play'} onclick={onPlay}><PlayIcon pause={on} /></button>
   <button aria-label={big ? 'Make the preview small' : 'Make the preview big'} title={big ? 'Make the preview small' : 'Make the preview big'} onclick={() => (big = !big)}>{big ? '⤡' : '⤢'}</button>
   <button aria-label="Close the preview" title="Close the preview" onclick={onClose}>✕</button>
 {/snippet}
@@ -115,6 +118,7 @@
   .time { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .pbar button { flex: none; min-width: 32px; height: 28px; padding: 0; line-height: 1; border: 1px solid #555; border-radius: 6px; background: none; color: #eee; font-size: 12px; }
   .docked .pbar { gap: 4px; padding: 4px 6px; }
+  .pbar .pp { display: inline-flex; align-items: center; justify-content: center; }
   .docked .pbar button { min-width: 28px; height: 26px; }
   .pbar .grip { border: 0; font-size: 15px; cursor: move; }
   /* The resize corner: a 24 px target in the bottom right, drawn as two short lines. */

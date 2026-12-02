@@ -22,7 +22,7 @@ Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desk
 
 **Or download it sealed:** ? › Download sealed gives you the whole app as one file to open in Chrome or Edge, with no
 install. It can reach nothing but the folder you pick: no internet, no other address (its links are copied instead of
-opened, and Feedback is copied to pass on). It never updates itself; download it again for a new version. The page
+opened, and Feedback is copied to pass on). For a new version, ? › Update… copies the download page's link (that download is named with its version, so it never replaces the app), takes the downloaded file and puts it in place of the old one (one Save or Allow in Chrome), then reopens. The page
 lists five standard checks IT can run: its SHA-256 fingerprint, GitHub's signed build attestation, its security
 policy, watching its network traffic, and a malware scan. The sealed file has the example too, kept inside the browser. For Follow my voice and
 cuts timed from the take, pick "The app and the speech models" and add `speech-models.zip` once: the app offers it
@@ -269,8 +269,12 @@ Status: a first working version. What it does today:
 - **Play the script:** once a row has a take, ▶ Play in the top bar goes through the script line by line and plays
   each take in time; the line being spoken is tinted and the page follows it, until you scroll yourself: then a
   "↓ Back to row 6" button under the top bar takes you back and follows again. A row with no take waits in silence
-  for its read time. With the mouse on a row, its number becomes ▶: click it to play from there (the row playing shows ❚❚); pause with the same button or Space, stop with ■ or
-  Esc. It works the same in Review, where each line also shows its take to listen to, without the mic or delete.
+  for its read time. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
+  there; a take's own ▶ plays just that take and waits at its end (the top bar says "Row 3 only"); click a line (not
+  in its text) or the timeline's ruler to move the playhead there, playing or not. ▶ always shows what a click does:
+  paused, every ▶ for that place carries on. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
+  one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
+  in Review, where each line also shows its take to listen to, without the mic or delete.
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, the script laid out in time:
   sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
   a collage; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out

@@ -72,10 +72,12 @@ offers its pictures, Sequence or Collage, + Add a picture (only for the timeline
   `PreviewShot.svelte`, which keeps the old shot until the next is decoded (issue #260).
 - The playhead drags (SB-12, #207, board 80), playing or paused (`player.started`): its dot (`.grip`, a 32 × 26 button
   round a 14 px dot) sits in the ruler's top band, above its times (the user: never on them); the ruler is 32 px for it.
-  A press on the dot or the ruler grabs it (pointer capture), pausing; `drag` holds the time meanwhile, and `now`,
+  A press on the dot or the ruler grabs it (pointer capture), pausing while held; it works stopped too (AU-13, the
+  player then waits there, paused, `player.cue`); `drag` holds the time meanwhile, and `now`,
   `into` and `headTime` follow it, so the preview shows what's under it. Near the box's sides (`EDGE`) a rAF loop
   scrolls the tracks; the time is taken from the pointer clamped to the box, so the head stays at the edge. Let go:
-  `player.seek` plays from there. Stopping while held drops the drag.
+  `player.cue` moves there, and it plays on only if it was playing when grabbed (AU-13; it used to always play).
+  Stopping while held (`heldStarted`) drops the drag.
 - Playing, the tracks follow the playhead a page at a time, unless scrolled by hand in the last `OWN` ms: only a
   wheel or touch on the box, or the strip and ◀ ▶ under it (#336), count, never a scroll event (focusing the dot
   scrolls too). `ownAt` starts at -Infinity: `performance.now()` counts from the page's load, so 0 blocked following for the

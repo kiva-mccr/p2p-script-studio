@@ -94,8 +94,9 @@ version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what
   the 5 s check (not while recording), so someone else's take appears.
 - `player` (a `Player`, `lib/play.svelte.ts`) plays the script (AU-2): the top bar's Play, and a row's number in
   Write plays from that row. It is offered in Write and Review (AU-9) with at least one take (`canPlay`), and stops when that
-  ends, when a recording or a single take starts, and when the teleprompter opens. Space pauses and Esc stops, but
-  not from a text field (and Space on a button stays that button's, or Play would toggle twice).
+  ends, when a recording or a single take starts, and when the teleprompter opens. Space plays and pauses (AU-13: from the
+  top when stopped) and Esc stops, but not from a text field, a dialog, the teleprompter, Credits, Export or print
+  (and Space on a button stays that button's, or Play would toggle twice). `player.source` gives the player its plan.
 - The teleprompter opens at the block the cursor was last in (`cursorBlock`, from `focusin` on `[data-block]`), else
   the first one on screen (AU-7, `whereAmI`). The cursor's block counts even off screen: ⋯ is at the top of the page
   (the top bar is sticky only while playing), so reaching it scrolls back up and "on screen" would always be the top.

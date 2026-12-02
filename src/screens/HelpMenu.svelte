@@ -1,10 +1,10 @@
 <script lang="ts">
-  import { example, feedback } from '../lib/help.svelte';
+  import { example, feedback, update } from '../lib/help.svelte';
   import { REPO, versionLabel, versionTip, type Version } from '../lib/version';
 
   // The ? at the right end of every top bar (SB-5, board 77): Feedback, GitHub and the live version, which used to
   // float in the bottom corners and got in the way of the timeline's drawer. On the website, Download sealed (SE-10);
-  // the sealed app itself has no GitHub link and its version is plain text (it opens no website). For IT (SE-8) on both.
+  // the sealed app itself has no GitHub link and its version is plain text (it opens no website), and has Update… (SE-13). For IT (SE-8) on both.
   // On every screen (issue #219): main where it's a screen's own (the list, the first screen), dim where it sits behind
   // a script's buttons (a touch dimmer until hovered), dark on the Teleprompter's black, where it opens upwards.
   let { tone = 'main' }: { tone?: 'main' | 'dim' | 'dark' } = $props();
@@ -26,6 +26,7 @@
       {#if !example.open}<button role="menuitem" onclick={() => ((open = false), example.asked++)}>See the example</button>{/if}
       {#if __SEALED__}
         <a role="menuitem" href="#for-it" onclick={() => (open = false)}>For IT</a>
+        <button role="menuitem" onclick={() => ((open = false), update.asked++)}>Update…</button>
         <hr />
         <span class="version" title={versionTip(version)}>Version: {versionLabel(version)} · sealed</span>
       {:else}

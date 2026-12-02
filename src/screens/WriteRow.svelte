@@ -20,6 +20,7 @@
   import type { Offer } from '../lib/undo.svelte';
   import FilesCell from './FilesCell.svelte';
   import FlagIcon from './FlagIcon.svelte';
+  import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
   import TextField from './TextField.svelte';
   import { shortcuts } from '../lib/shortcuts.svelte';
@@ -89,10 +90,19 @@
     return () => clearInterval(tick);
   });
 
-  // A row's own ▶: while the script is playing that row, it pauses and carries on.
+  // A take's own ▶ (AU-13): that take alone, through the script's player (Space pauses it, the top bar shows it);
+  // on the row the player is at, it pauses and carries on. Only when the script can't play (a clash) on its own.
   async function play() {
-    if (here) return player.toggle();
+    if (canPlay) return player.playOnly(block.id);
     await voice.play(dir, block.id).catch((e) => onNotice(problem("That take couldn't be played. If someone just recorded it, the shared folder may still be syncing.", 'playing a take', e)));
+  }
+
+  // A click on the row, not in its fields or on a button, puts the playhead on it (AU-13): playing plays on from its
+  // start; paused or stopped, ▶ and Space play from there. Clicking into the text to type never moves it.
+  function pickLine(e: MouseEvent) {
+    if (!canPlay || e.button !== 0 || getSelection()?.toString()) return;
+    if ((e.target as HTMLElement).closest('button, a, input, textarea, select, label, [contenteditable], [role="menu"], [role="dialog"]')) return;
+    player.pick(block.id);
   }
 
   // A note is written when the box is left or Enter is pressed, not on every key.
@@ -125,15 +135,18 @@
   }
 </script>
 
-<div class="row grid" style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
   data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
     {#if canPlay}
       {#if here && player.on}
-        <button class="from" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}>❚❚</button>
+        <button class="from" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}><PlayIcon pause /></button>
       {:else}
-        <button class="from" aria-label="Play from row {n}" title="Play from here" onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go" aria-hidden="true">▶</span></button>
+        <!-- Paused on this row, ▶ carries on (AU-13); on any other row it plays from there. -->
+        <button class="from" class:paused={here} aria-label={here ? `Carry on at row ${n}` : `Play from row ${n}`} title={here ? 'Carry on' : 'Play from here'}
+          onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go"><PlayIcon /></span></button>
       {/if}
     {:else}
       <span>{n}</span>
@@ -304,7 +317,8 @@
   .from:hover { background: #f0f0f0; color: var(--accent); }
   /* The number turns into ▶ while the mouse is anywhere on the row (AU-7), so playing from here can be found. */
   .from .go, .row:hover .from .n { display: none; }
-  .row:hover .from .go { display: inline; color: var(--accent); }
+  .row:hover .from .go, .from.paused .go { display: inline-flex; color: var(--accent); }
+  .from.paused .n { display: none; }
   .row.here .from { color: var(--accent); }
   .num { position: relative; font-size: 13px; color: var(--muted); padding-top: 3px; }
   /* Row tools sit over the gutter below the number, so they never make a row taller. */

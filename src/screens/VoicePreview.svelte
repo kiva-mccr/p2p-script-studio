@@ -1,6 +1,7 @@
 <script lang="ts">
   // Export > Voice-over's preview (EX-11, #237 on board 86): the joined file's player, and every row with its take's
   // waveform. While it plays, the row being heard is lit, scrolled into view, and its waveform fills in.
+  import { claimMedia } from '../lib/onesound';
   import { clock } from '../lib/readtime.svelte';
   import type { Row } from '../lib/script';
   import type { Clip } from '../lib/voiceexport';
@@ -62,7 +63,7 @@
 </script>
 
 <div class="voice">
-  <audio bind:this={audio} src={sound} controls></audio>
+  <audio bind:this={audio} src={sound} controls onplay={claimMedia}></audio>
   <ol bind:this={list}>
     {#each rows as row, r (row.id)}
       {@const i = lined.findIndex((c) => c.row === r + 1)}

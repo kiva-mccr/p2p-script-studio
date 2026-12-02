@@ -21,7 +21,7 @@ export const HOST = new URL(SITE).host;
 
 /** Every IndexedDB database the app opens, and what's in it (the test checks this against the code). */
 export const DATABASES: Record<string, { what: string; sealed?: true }> = {
-  'script-studio': { what: "The picked folder's handle, so the app can ask for it again next time. Not the files." },
+  'script-studio': { what: "The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's." },
   'script-studio-history': { what: 'Copies of older versions already read from the folder, so History opens quickly. Script text.' },
   'script-studio-chapters': { what: "Copies of History's packed chapters already read from the folder. Script text." },
   'script-studio-comments': { what: 'Comments already read from the folder, so a script opens quickly. Comment text.' },

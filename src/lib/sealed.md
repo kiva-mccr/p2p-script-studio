@@ -20,5 +20,7 @@ sealed page. `npm run build` makes the website, then this; the deploy signs it w
 - Chrome gives a file opened from the computer no private storage (OPFS): the example is left out of the sealed app.
 - `</script` and `<!--` inside the inlined code are escaped (`<\/script`, `<\!--`), which is the same text in JS strings
   and regexes; a `String.raw` holding them would change (none does today).
+- The page carries `<meta name="sealed-build">` with the build's stamp (`stampText`, lib/version.ts), so Update…
+  (SE-13, lib/selfupdate.md) can tell a sealed file and its version from the first 16 KB.
 - `__SEALED__` (vite.config.ts) is true only in this build: the ? menu, Feedback, links (`screens/SealedLinks.svelte`)
   and the first screen change with it.

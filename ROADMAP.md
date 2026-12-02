@@ -515,6 +515,16 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **SB-19** Section names stay pinned left in the timeline (issue #332, board 92 agreed by the user): scrolled
   sideways, a section's name and length stay at the left edge of the view while any part of it is in view, and slide
   out with its end, so they never run into the next section. Done 2026-11-19.
+- [ ] **SB-20** A clip longer than its row's voice-over (asked by the user, 2026-12-02): today a row lasts as long as
+  its take (or its read time), and a video clip in it is cut off when the row ends (the timeline, Play, the video and
+  the Resolve / Premiere export all follow `layout`). Let a clip run its full length instead. Waits for the user's
+  ranking; mock-up first. Open questions for the mock-up:
+  - Where the extra time goes: the row grows and the voice-over stops for the rest of the clip (a hold to the clip's
+    end), or the clip carries on under the next row(s) while their voice-over plays (B-roll over the next lines).
+  - Automatic or chosen: every video plays to its end, or only when asked (on its timeline block, kept in the row's
+    `Timeline:` line, docs/script-format.md); and whether to pick the part used (start and end in the clip).
+  - In a sequence or collage with other pictures, and whether the clip's own sound plays in the extra time.
+  - The same timing in the timeline, Play, the preview, the video export (SB-3) and the XML (EX-19).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
@@ -675,6 +685,17 @@ and suggestions, keeps every version, and exports them for production.
   Settings > Voice-over, both on: clicks found as spikes a few ms long and filled in from the sound either side (de-click),
   breaths in the gaps between phrases played about 12 dB quieter, never cut. Like the crop, applied when played,
   joined or exported; the webm stays whole, so old takes get it too. No model, no download.
+- [x] **AU-13** One player for every play and pause (asked by the user, 2026-12-02: several ▶ and ❚❚ that did
+  different things). Design study agreed by the user (https://claude.ai/artifact/Phgqh8uYbjDKfe9wgawbDJ), with two
+  additions: a click on a line moves the playhead there, and the timeline's playhead moves while playing. One player
+  and one playhead: the top bar, a row's number, a take's ▶ and the timeline all play through it. ▶ shows what a click
+  does, the same drawn icons everywhere (the teleprompter's Start / Pause too). Pause keeps the place: every ▶ for it
+  carries on. A take's ▶ plays just that take through the player ("Row 3 only" in the top bar), then waits at its end;
+  carrying on goes to the next row. Space plays and pauses from the playhead, starting from the top when stopped; Esc
+  stops (■ kept). A click on a line (not in its text) puts the playhead on it: playing goes on from its start, paused
+  or stopped it waits there. Dragging the playhead or clicking the ruler keeps playing or paused, and works before
+  playing. The preview gets ▶ / ❚❚. One sound at a time: a file preview or Export's players pause the script and the
+  script pauses them. Making a video gets Cancel, so Stop means only stop playing.
 
 - [x] **RV-12** Use an attached file in the script (suggested while drawing RV-11; agreed on board 49 with the
   user's two changes: every attached file, not only images, and only in Write). In Write's Comments tab, each file on
@@ -1388,6 +1409,19 @@ the team writes leaves their computers.
   to stay on 3 for now (2026-11-20): tests only use stand-ins for the real models, so an upgrade needs Follow my voice,
   cuts timed from the take and the example's voices checked with the real models, and the pins (SE-5) redone if the
   model files change. Dependabot skips its major versions until then.
+- [x] **SE-13** Update the sealed app from inside it (asked by the user 2026-12-02; mock-up
+  https://claude.ai/artifact/DdbuihZ2Lu6e6gPSFAhGzm, the four recommendations agreed). Done 2026-12-02: ? › Update…
+  (sealed only) opens a window: Copy the Download sealed page's link (a link to the .html would open it as a page);
+  drop the downloaded file in or Choose… it, and the app checks it's the sealed app (`<meta name="sealed-build">`,
+  written by the build) and says whether it's newer, the same or older (older allowed, with a warning), with its
+  fingerprint; Put it in place of this one writes it over the app's own file (Chrome's Save window the first time,
+  checked to be this tab's file and build; remembered after, so one Allow) and reloads. A card then says which
+  version is open and offers to remove the downloaded copy. The page can't tell it's out of date (no network), close
+  its own tab, or keep properties stored on the file itself; shortcuts, pins and icons keep working as the path stays.
+  `lib/selfupdate.ts`, `screens/SealedUpdate.svelte`, `screens/SealedUpdated.svelte`.
+  Then (the user, 2026-12-02, after the new download landed on top of the app): Update's link opens Download sealed
+  as `#update-sealed`, whose download is named with its version (script-studio-sealed-2026-12-02-pr383.html); a first
+  install keeps script-studio-sealed.html.
 
 ## Last (the user's order: these wait until everything above is done)
 

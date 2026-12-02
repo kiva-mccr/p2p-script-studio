@@ -9,6 +9,9 @@ CSP Evaluator), watching it (DevTools Network, Process Monitor, Wireshark), and 
 
 ## Rules and pitfalls
 
+- Reached as `#update-sealed` (the sealed app's Update…, SE-13), the download is named with its version
+  (`updateFileName`, lib/sealedfile.ts) and a line says so; `#download-sealed` keeps the plain name for a first install.
+
 - The fingerprint, size and policy are read from `script-studio-sealed.json` at run time: the website is built before
   the sealed file, so it can't know them at build time. Missing (a dev build), the page says so in red.
 - The page's own `a` colour would turn the blue Download button's text blue: `.get .primary` keeps it white.

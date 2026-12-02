@@ -50,7 +50,7 @@ test('Play goes through the rows in order: a take is heard, a row with none wait
   await openWithTakes(page, [1, 3]);
   await page.getByRole('button', { name: 'Play the script' }).click();
   await expect(playing(page).getByLabel('Dialogue, row 1')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Pause the script' })).toHaveText(/❚❚ 0:0\d \/ 0:\d\d/);
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toHaveText(/^\s*0:0\d \/ 0:\d\d\s*$/);
   await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
   await expect(playing(page).getByLabel('Dialogue, row 2')).toBeVisible();
   await expect(playing(page).getByRole('status')).toContainText('No take yet · waiting its read time, 0:0');
@@ -125,10 +125,14 @@ test('a row number turns into ▶ under the mouse, and shows ❚❚ while its ro
   await from.click();
   await expect(playing(page).getByLabel('Dialogue, row 3')).toBeVisible();
   const pause = page.getByRole('button', { name: 'Pause at row 3' });
-  await expect(pause).toHaveText('❚❚');
   await pause.click();
   await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Play from row 3' })).toBeVisible();
+  // Paused on its row, its number carries on (AU-13), shown without the mouse on it.
+  const carry = page.getByRole('button', { name: 'Carry on at row 3' });
+  await expect(carry.locator('.go')).toBeVisible();
+  await carry.click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await expect(playing(page).getByLabel('Dialogue, row 3')).toBeVisible();
 });
 
 test('Review plays the takes without the recording tools (AU-9)', async ({ page }) => {
@@ -152,7 +156,7 @@ test('Review plays the takes without the recording tools (AU-9)', async ({ page 
   await from.click();
   await expect(page.locator('.row.here').getByLabel('Dialogue, row 2')).toBeVisible();
   await expect(page.locator('.row.here').getByRole('status')).toContainText('No take yet · waiting its read time, 0:0');
-  await expect(page.getByRole('button', { name: 'Pause at row 2' })).toHaveText('❚❚');
+  await expect(page.getByRole('button', { name: 'Pause at row 2' })).toBeVisible();
   await page.getByRole('button', { name: 'Pause the script' }).click();
   await page.getByRole('button', { name: 'Stop playing' }).click();
   await expect(page.locator('.row.here')).toHaveCount(0);
@@ -220,4 +224,51 @@ test('playing in Review, the comments follow the row in Line order, then go back
   await expect(sort.getByRole('button', { name: 'Time' })).toHaveAttribute('aria-pressed', 'true');
   await expect(comments.locator('.slot.now')).toHaveCount(0);
   expect(await page.evaluate(() => [localStorage.getItem('comment-sort'), localStorage.getItem('comment-sort-playing')])).toEqual(['time', null]);
+});
+
+// AU-13 (one player): a take's ▶ plays that take alone through the script's player, shown in the top bar; at its
+// end it waits paused, and carrying on goes to the next row.
+test("a take's ▶ plays just that row through the one player, then waits (AU-13)", async ({ page }) => {
+  await openWithTakes(page, [1]);
+  await page.getByRole('button', { name: 'Play row 1' }).click();
+  const top = page.getByRole('button', { name: 'Pause the script' });
+  await expect(top).toContainText('Row 1 only');
+  await expect(playing(page).getByLabel('Dialogue, row 1')).toBeVisible();
+  // The end of the take: paused there, still on row 1.
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible({ timeout: 5000 });
+  await expect(playing(page).getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press(' ');
+  await expect(playing(page).getByLabel('Dialogue, row 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).not.toContainText('only');
+  await page.keyboard.press('Escape');
+});
+
+test('Space starts playing from the top when stopped (AU-13)', async ({ page }) => {
+  await openWithTakes(page, [1]);
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await expect(playing(page).getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible();
+});
+
+// AU-13: a click on a line (not in its text) puts the playhead there: stopped or paused it waits there, playing it
+// plays on from that line's start. Clicking into the text to type doesn't move it.
+test('a click on a line moves the playhead there, playing or not (AU-13)', async ({ page }) => {
+  await openWithTakes(page, [1]);
+  const line = (n: number) => page.locator('.row').filter({ has: page.getByLabel(`Dialogue, row ${n}`) });
+  await line(3).click({ position: { x: 4, y: 4 } });
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await expect(playing(page).getByLabel('Dialogue, row 3')).toBeVisible();
+  await page.getByRole('button', { name: 'Carry on playing the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await line(4).click({ position: { x: 4, y: 4 } });
+  await expect(playing(page).getByLabel('Dialogue, row 4')).toBeVisible();
+  await page.getByRole('button', { name: 'Pause the script' }).click(); // it was still playing
+  await page.getByLabel('Dialogue, row 2').click();
+  await expect(playing(page).getByLabel('Dialogue, row 4')).toBeVisible(); // typing there doesn't move it
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press('Escape');
 });

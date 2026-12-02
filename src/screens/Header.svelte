@@ -8,6 +8,7 @@
   import { exampleBar } from '../lib/examplebar.svelte';
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
+  import PlayIcon from './PlayIcon.svelte';
   import { SAVE_FAILED } from '../lib/saving.svelte';
   import type { Seen } from '../lib/editing';
   import type { Format } from './Export.svelte';
@@ -25,7 +26,7 @@
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
-    play: { time: string; on: boolean } | null; onPlay: () => void; onStop: () => void;
+    play: { time: string; on: boolean; only: number } | null; onPlay: () => void; onStop: () => void;
     status: keyof typeof statusText;
     seen?: Seen[]; // who else has been here, newest first: "Sam was here 12 min ago" when nobody is editing (AP-37)
     folding?: string; // whose changes are being folded in now: a small spinner beside "… is editing" (FX-2)
@@ -221,7 +222,7 @@
       {#if play}
         <button class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
-          {play.on ? '❚❚' : '▶'} {play.time || 'Play'}
+          <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}
         </button>
         {#if play.time}<button class="outline stop" aria-label="Stop playing" title="Stop" onclick={onStop}>■</button>{/if}
       {/if}
@@ -312,7 +313,9 @@
   .voice::before { content: '· '; } /* drawn, so the length's text stays just the time */
   .status.bad { color: var(--danger); }
   .allow { flex: none; min-height: 36px; margin-left: 4px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
-  .play { font-variant-numeric: tabular-nums; }
+  .play { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  /* A take played on its own (AU-13). */
+  .only { font-size: 12px; font-weight: 600; }
   .play.started { border-color: var(--accent); background: #eef2fb; color: var(--accent); }
   .stop { min-width: 44px; padding: 0; font-size: 12px; }
   .more { position: relative; }
