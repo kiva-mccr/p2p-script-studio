@@ -3,7 +3,7 @@
   // Print's choices: a Notes column on each row, Notes lines on every page (how many), the text size in %, the columns that
   // print (EX-16), the page turned sideways (EX-18), and the credits after the rows (AP-31).
   export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean };
-  export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video';
+  export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video' | 'subtitles';
 </script>
 
 <script lang="ts">
@@ -36,6 +36,8 @@
   import VideoPreview from './VideoPreview.svelte';
   import { VIDEO, makeVideo, videoFps, videoFrame } from '../lib/video';
   import { readTakes, rowLength, type Take } from '../lib/voice.svelte';
+  import Subtitles from './Subtitles.svelte';
+  import { HOW } from '../lib/subtitles';
 
   // version: "r3", or "" for a draft (Editor's `version()`, which saved what was waiting).
   // missing: the script's files not in the folder (Editor's check), for what placeholders still need (#227).
@@ -51,6 +53,7 @@
     { id: 'voice', name: 'Voice-over (.mp3, .wav)', action: 'Save .mp3' },
     { id: 'edit', name: 'Resolve / Premiere (.zip)', action: 'Save .zip' },
     { id: 'video', name: 'Video (.mp4)', action: 'Save video' },
+    { id: 'subtitles', name: 'Subtitles (.srt, .vtt)', action: 'Save .srt' },
   ];
   // svelte-ignore state_referenced_locally (the screen opens on `start`; the list on the left changes it)
   let format = $state<Format>(start);
@@ -68,6 +71,8 @@
   let voiceHow = $state(load('export-voice', { gap: false, silence: false, mp3: true }));
   let edit = $state(load('export-edit', EDIT));
   let video = $state(load('export-video', VIDEO));
+  let subs = $state(load('export-subtitles', HOW));
+  let subsOut = $state<{ text: string; count: number } | null>(null);
   $effect(() => {
     keep('print-notes', printing.column ? '1' : '');
     keep('print-lines', printing.lines ? '1' : '');
@@ -81,6 +86,7 @@
     keep('export-voice', JSON.stringify(voiceHow));
     keep('export-edit', JSON.stringify(edit));
     keep('export-video', JSON.stringify(video));
+    keep('export-subtitles', JSON.stringify(subs));
   });
   // Ticks a column on or off; the hidden ones stay in the order they were unticked (their room goes in turns).
   function setLines(on: boolean, count = lineCount) {
@@ -173,7 +179,7 @@
   // as the timeline under the script times it.
   let takes = $state<Record<string, Take> | null>(null);
   $effect(() => {
-    if ((format === 'edit' || format === 'video') && !takes) readTakes(dir).then((t) => (takes = t));
+    if ((format === 'edit' || format === 'video' || format === 'subtitles') && !takes) readTakes(dir).then((t) => (takes = t));
   });
   const laid = $derived(takes ? layout(script, rowLength(takes, speaking.wpm)) : null);
   const edited = $derived(laid ? editPlan(script, laid, edit) : null);
@@ -236,6 +242,7 @@
   });
 
   function save() {
+    if (format === 'subtitles') return subsOut && download(`${name}.${subs.file}`, subsOut.text);
     if (format === 'video') return saveVideo();
     if (format === 'edit') return saveEdit();
     if (format === 'print') return onPrint($state.snapshot(printing));
@@ -349,6 +356,8 @@
       {:else}
         <p class="message">Reading the takes…</p>
       {/if}
+    {:else if format === 'subtitles'}
+      <Subtitles {script} {dir} how={subs} {takes} bind:out={subsOut} />
     {:else}
       <p class="caption"><span data-hide>{name}</span> voice-over.{voiceHow.mp3 ? `mp3 · 48 kHz mono · ${KBPS} kbps` : 'wav · 48 kHz mono'}{saved ? ` · ${sizeText(saved.size)}` : ''}</p>
       {#if failed}
@@ -432,6 +441,25 @@
         </fieldset>
         <label><input type="checkbox" bind:checked={video.sound} /> Keep videos' own sound, under the voice</label>
         <label><input type="checkbox" bind:checked={video.find} /> Say what's still to find on placeholders</label>
+      {:else if format === 'subtitles'}
+        <fieldset>
+          <legend>Timed from</legend>
+          <label><input type="radio" name="subsfrom" checked={subs.from === 'video'} onchange={() => (subs.from = 'video')} /> The finished video</label>
+          <label><input type="radio" name="subsfrom" checked={subs.from === 'timeline'} onchange={() => (subs.from = 'timeline')} /> The script's timeline (no video yet)</label>
+        </fieldset>
+        <fieldset>
+          <legend>Each subtitle</legend>
+          <label class="number"><input type="number" min="1" max="2" bind:value={subs.lines} /> lines at most</label>
+          <label class="number"><input type="number" min="20" max="60" bind:value={subs.perLine} /> letters a line</label>
+          <label class="number"><input type="number" min="10" max="30" bind:value={subs.cps} /> letters a second to read</label>
+        </fieldset>
+        {#if subs.from === 'video'}<label><input type="checkbox" bind:checked={subs.spell} /> Spell words as the script does where they sound the same</label>{/if}
+        <fieldset class="plain">
+          <legend>File</legend>
+          <label><input type="radio" name="substype" checked={subs.file === 'srt'} onchange={() => (subs.file = 'srt')} /> .srt (YouTube, Resolve, Premiere)</label>
+          <label><input type="radio" name="substype" checked={subs.file === 'vtt'} onchange={() => (subs.file = 'vtt')} /> .vtt (web players)</label>
+        </fieldset>
+        {#if subs.from === 'video'}<p class="kept help">Heard on this computer: the video never leaves it. What was heard and your changes are kept in this browser.</p>{/if}
       {:else}
         <fieldset class="plain">
           <legend>File type</legend>
@@ -445,7 +473,8 @@
         <label><input type="checkbox" bind:checked={printing.credits} /> {format === 'print' ? 'Credits after the rows' : 'Credits on the title page'}</label>
       {/if}
       <p class="kept">Remembered on this computer for next time.</p>
-      <button class="primary" disabled={(format === 'voice' && !saved) || (format === 'edit' && (!edited?.total || making || !editReady)) || (format === 'video' && (!videoPlan?.total || progress !== null || !videoReady))} onclick={save}>{format === 'edit' && making ? 'Making the .zip…' : format === 'video' && progress !== null ? 'Making the video…' : format === 'voice' ? (clips?.length && !saved ? `Making the .${voiceHow.mp3 ? 'mp3' : 'wav'}…` : `Save .${voiceHow.mp3 ? 'mp3' : 'wav'}`) : FORMATS.find((f) => f.id === format)?.action}</button>
+      <button class="primary" disabled={(format === 'voice' && !saved) || (format === 'edit' && (!edited?.total || making || !editReady)) || (format === 'video' && (!videoPlan?.total || progress !== null || !videoReady)) || (format === 'subtitles' && !subsOut)} onclick={save}>{format === 'edit' && making ? 'Making the .zip…' : format === 'video' && progress !== null ? 'Making the video…' 
+        : format === 'subtitles' ? `Save .${subs.file}` : format === 'voice' ? (clips?.length && !saved ? `Making the .${voiceHow.mp3 ? 'mp3' : 'wav'}…` : `Save .${voiceHow.mp3 ? 'mp3' : 'wav'}`) : FORMATS.find((f) => f.id === format)?.action}</button>
       {#if format === 'print'}
         <p class="kept help">If words can't be selected in the PDF, choose "Microsoft Print to PDF" instead of "Adobe PDF".</p>
       {/if}
@@ -492,6 +521,7 @@
   label.text { flex-direction: column; align-items: stretch; gap: 4px; }
   label.text input { min-height: 40px; padding: 0 10px; border: 1px solid #d6d6d6; border-radius: 6px; font: inherit; }
   .size input { flex: 1; min-width: 0; }
+  label.number input { width: 64px; min-height: 32px; padding: 0 6px; border: 1px solid #d6d6d6; border-radius: 6px; font: inherit; }
   .turns { display: flex; gap: 8px; }
   .turns label { flex: 1; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; cursor: pointer; }
   .turns label:has(input:checked) { border-color: var(--accent); background: #f3f6fd; }

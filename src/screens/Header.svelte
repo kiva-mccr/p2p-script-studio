@@ -255,6 +255,7 @@
             <button onclick={() => ((menu = ''), onExport('voice'))}>Voice-over (.mp3, .wav)</button>
             <button onclick={() => ((menu = ''), onExport('edit'))}>Resolve / Premiere (.zip)</button>
             <button onclick={() => ((menu = ''), onExport('video'))}>Video (.mp4)</button>
+            <button onclick={() => ((menu = ''), onExport('subtitles'))}>Subtitles (.srt, .vtt)</button>
           </div>
         {/if}
       </span>

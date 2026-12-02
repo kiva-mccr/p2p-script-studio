@@ -4,7 +4,7 @@ Hearing a take's words for cuts on a word (SB-8) and the word lit as it's spoken
 (`onnx-community/whisper-base_timestamped`, through transformers.js, `return_timestamps: 'word'`) when each word
 starts. On the graphics card (WebGPU) where there is one, otherwise on WebAssembly.
 
-- **Used by:** `lib/voice.svelte.ts` (`VoiceOver.hearAll`). **Tests:** `tests/e2e/heard.spec.ts` (with a stand-in),
+- **Used by:** `lib/voice.svelte.ts` (`VoiceOver.hearAll`), `screens/Subtitles.svelte` (`hearVideo`, CC-1). **Tests:** `tests/e2e/heard.spec.ts` (with a stand-in),
   `tests/unit/timeline.test.ts` (`heardWords`).
 
 ## Rules and pitfalls
@@ -22,3 +22,7 @@ starts. On the graphics card (WebGPU) where there is one, otherwise on WebAssemb
 - One take at a time (`busy`); the worker is kept for the page. Takes over 30 s are heard in 30 s pieces.
 - Tests can't download the model (no Hugging Face here): `window.studioHear`, when a test sets it, stands in for it.
   The real model and its timings on a real voice were never seen here.
+- `hearVideo` (CC-1) hears a whole video: its sound decoded at 16 kHz, cut by `pieces` about every 30 s at the
+  quietest tenth of a second in the 5 s before (so no word is cut in two), each piece asked in turn through `busy`
+  (takes being heard share the one worker, which answers one at a time), times moved by where the piece starts.
+  The stand-in `window.studioHear` gets the whole video. A real video through real Whisper was never heard here.

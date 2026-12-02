@@ -1,12 +1,12 @@
 # `src/screens/Export.svelte`
 
 The export screen (EX-9, board 27): opened from an item under Export in Export / Share, in place of the script.
-Formats on the left (Print / PDF, Fountain, Final Draft, Voice-over, Resolve / Premiere, Video), the real result in the middle, settings and
+Formats on the left (Print / PDF, Fountain, Final Draft, Voice-over, Resolve / Premiere, Video, Subtitles), the real result in the middle, settings and
 Print… or Save on the right. Back to the script, the title in the breadcrumb, or Esc returns.
 
 - **Used by:** `screens/Editor.svelte` (`openExport`, which saves what is waiting and works out the version first).
   **Tests:** `tests/e2e/export.spec.ts`, `print.spec.ts`, `editor.spec.ts`, `voice.spec.ts`, `editexport.spec.ts`.
-  Voice-over's preview is `VoicePreview.svelte`.
+  Voice-over's preview is `VoicePreview.svelte`; Subtitles' middle is `Subtitles.svelte`.
 
 ## Rules and pitfalls
 

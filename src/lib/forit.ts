@@ -25,6 +25,7 @@ export const DATABASES: Record<string, { what: string; sealed?: true }> = {
   'script-studio-history': { what: 'Copies of older versions already read from the folder, so History opens quickly. Script text.' },
   'script-studio-chapters': { what: "Copies of History's packed chapters already read from the folder. Script text." },
   'script-studio-comments': { what: 'Comments already read from the folder, so a script opens quickly. Comment text.' },
+  'script-studio-subtitles': { what: "What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video." },
   'script-studio-models': { what: 'The speech models, if you added them in Settings, checked against their pinned SHA-256.', sealed: true },
   'script-studio-example': { what: "The example's made-up script, while you try it.", sealed: true },
 };

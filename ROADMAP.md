@@ -1442,9 +1442,9 @@ the team writes leaves their computers.
     "To find" notes are left out. "Copied from …" shows under the new chip.
   - [x] **AS-1b** A Files button on the script list: the same window, "Files in every script", browse only (a file
     or link opens in a new tab, a script's name opens that script).
-- [ ] **EX-5** SRT subtitles from the dialogue (DaVinci Resolve imports them). Shelved by the user: it needs more
+- [x] **EX-5** SRT subtitles from the dialogue (DaVinci Resolve imports them). Shelved by the user: it needs more
   depth and will be built together with other features they have in mind. Moved to the very end by the user ("subtitle syncing").
-- [ ] **CC-1** Drop in the final video; Whisper (open source, in the browser) hears it; the script's own words are
+- [x] **CC-1** Drop in the final video; Whisper (open source, in the browser) hears it; the script's own words are
   lined up with the audio; nudge timings; download SRT or VTT for YouTube. Takes the video file, not a YouTube link. Moved to the very end by the user, with EX-5.
   Design started (the user, 2026-12-02: "drag a video in, get the subtitles out", using both what the video really
   says and the script, to fix typos). Mock-up: https://claude.ai/artifact/VDfaUyxbwcoMPwTmT8fD21, agreed by the
@@ -1455,7 +1455,9 @@ the team writes leaves their computers.
   second, split at punctuation, never across rows. Open choices: EX-5 in the same step ("Timed from the script's
   timeline"), the hearing kept in this browser or the folder, "update the script to match the video" later.
   Agreed: EX-5 is built in the same step (Timed from: the script's timeline); the hearing and edits are kept in this
-  browser, matched to the video's name and size; it lives in Export beside Video. Waits its turn in the queue.
+  browser, matched to the video's name and size; it lives in Export beside Video. Built 2026-12-02 (lib/subtitles.ts,
+  screens/Subtitles.svelte, `hearVideo` in lib/hear.ts): the video heard in pieces of about 30 s cut at a quiet
+  moment; a cue list with chips, nudges and typing over; .srt or .vtt. Tested with a stand-in for the model.
 - [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the
   differences CC-1 found (said differently, ad-libs, not said) as a new version of the script, so the script stays
   the record of what was said. To talk through after CC-1.
