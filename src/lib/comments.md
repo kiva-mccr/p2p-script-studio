@@ -42,6 +42,6 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   note written in the same second sort at random by name; a test caught this). Flags are not threads.
 - `listNotes` keeps what it read per script folder (in memory, by file name) and opens only new names (PF-1): notes
   are never changed. A file that can't be read yet isn't kept, so it is read again next time.
-- Notes are kept in this browser too (PF-9, IndexedDB `script-studio-comments`, through `browserStore` in
+- Notes are kept in this browser too (PF-9, IndexedDB `p2p-script-studio-comments`, through `browserStore` in
   `lib/versioncache.ts`), keyed by script folder and file name (`nameKey`), so a later visit (and the list's flags)
   opens only new files. A file that isn't a note is kept as null, so it isn't opened again either.

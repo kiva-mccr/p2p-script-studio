@@ -11,7 +11,7 @@ it gives Export the file to save through `out`.
 
 - The video never leaves the computer: `hearVideo` (lib/hear.ts) decodes its sound and hears it in pieces in the
   speech worker. The page is left mid-hearing: it stops after the piece it is on.
-- Kept in this browser (the user's choice B), in IndexedDB `script-studio-subtitles`, by script folder, file name
+- Kept in this browser (the user's choice B), in IndexedDB `p2p-script-studio-subtitles`, by script folder, file name
   and size: what was heard, the chips swapped and the subtitles nudged or typed over. Choosing the same video again
   isn't heard again. Listed in For IT (lib/forit.ts).
 - Script and video words go in `data-hide` (Feedback's Cover); the chips' own words don't.

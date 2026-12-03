@@ -2,6 +2,7 @@
 // selecting other words opens a fresh box and the started one folds to a line, ready to go back to. Kept in this
 // browser per script until you send it back or approve it.
 
+import { dbName } from '../appname';
 import type { Field } from './comments';
 import { browserStore } from './versioncache';
 
@@ -42,7 +43,7 @@ export function opening(list: Draft[], open: string, t: Target): { list: Draft[]
 }
 
 // Kept per script folder. Files are kept too (IndexedDB holds them); a private window keeps nothing.
-const kept = browserStore<Draft[]>('script-studio-drafts', 1);
+const kept = browserStore<Draft[]>(dbName('drafts'), 1);
 
 export async function recallDrafts(dir: FileSystemDirectoryHandle): Promise<Draft[]> {
   return (await kept.recall([dir.name])).get(dir.name) ?? [];

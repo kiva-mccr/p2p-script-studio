@@ -2,7 +2,7 @@
 
 History files are written once and never changed, so `listVersions` (lib/history.ts) reads each one only once
 (HI-3): kept in memory for this visit (per script folder, by file name) and in this browser's IndexedDB
-(`script-studio-history`) for later visits. Nothing is written to the shared folder.
+(`p2p-script-studio-history`) for later visits. Nothing is written to the shared folder.
 
 `browserStore(name, version)` is the store itself; comments keep their notes in one too (PF-9, `lib/comments.ts`).
 

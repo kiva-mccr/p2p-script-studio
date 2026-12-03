@@ -1,8 +1,9 @@
 // What the browser remembers between visits: your name (localStorage) and the picked folder (IndexedDB, because
 // a folder handle cannot be turned into text), and in the sealed app its own file (SE-13). Nothing here is ever written into the shared folder.
 
+import { dbName } from '../appname';
 const NAME_KEY = 'studio.name';
-const DB = 'script-studio';
+const DB = dbName();
 const STORE = 'remembered';
 const MODE = { mode: 'readwrite' } as const;
 

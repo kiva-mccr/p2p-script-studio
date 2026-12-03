@@ -3,6 +3,7 @@
 // facts that change with the code (the address, the policy, the refused permissions) are read from the code;
 // tests/unit/forit.test.ts fails when the code keeps something in the browser that the page doesn't list.
 
+import { APP_NAME, dbName } from '../appname';
 import { POLICY } from './csp';
 import { HEADERS, SITE } from './headers';
 import { REPO } from './version';
@@ -21,14 +22,14 @@ export const HOST = new URL(SITE).host;
 
 /** Every IndexedDB database the app opens, and what's in it (the test checks this against the code). */
 export const DATABASES: Record<string, { what: string; sealed?: true }> = {
-  'script-studio': { what: "The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's." },
-  'script-studio-history': { what: 'Copies of older versions already read from the folder, so History opens quickly. Script text.' },
-  'script-studio-chapters': { what: "Copies of History's packed chapters already read from the folder. Script text." },
-  'script-studio-comments': { what: 'Comments already read from the folder, so a script opens quickly. Comment text.' },
-  'script-studio-drafts': { what: "Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on." },
-  'script-studio-subtitles': { what: "What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video." },
-  'script-studio-models': { what: 'The speech models, if you added them in Settings, checked against their pinned SHA-256.', sealed: true },
-  'script-studio-example': { what: "The example's made-up script, while you try it.", sealed: true },
+  [dbName()]: { what: "The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's." },
+  [dbName('history')]: { what: 'Copies of older versions already read from the folder, so History opens quickly. Script text.' },
+  [dbName('chapters')]: { what: "Copies of History's packed chapters already read from the folder. Script text." },
+  [dbName('comments')]: { what: 'Comments already read from the folder, so a script opens quickly. Comment text.' },
+  [dbName('drafts')]: { what: "Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on." },
+  [dbName('subtitles')]: { what: "What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video." },
+  [dbName('models')]: { what: 'The speech models, if you added them in Settings, checked against their pinned SHA-256.', sealed: true },
+  [dbName('example')]: { what: "The example's made-up script, while you try it.", sealed: true },
 };
 
 /** The kinds of keys the app keeps in localStorage that name or hold a script (the rest are settings). */
@@ -201,7 +202,7 @@ export function forItMarkdown(): string {
   return [
     '# For IT',
     '<!-- Made from src/lib/forit.ts: change it there, then run UPDATE_DOCS=1 npx vitest run forit -->',
-    `P2P Script Studio: what it does on a computer, and how to check it yourself. The same page is in the app (? › For IT), for the version you're using.`,
+    `${APP_NAME}: what it does on a computer, and how to check it yourself. The same page is in the app (? › For IT), for the version you're using.`,
     ...site.map((s) => section(s, false, '##')),
     '## The sealed file',
     `The sealed file (${code(SEALED_FILE)}, from ? › Download sealed) carries its own copy of this page. Where it differs:`,

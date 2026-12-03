@@ -366,6 +366,9 @@ and clicking opens it on GitHub.
 
 ## For developers
 
+The app's name is set once, in `src/appname.ts`: the tab title, the text, the sealed file's name and the browser's
+saved data all follow it.
+
 `npm ci`, then `npm run dev`. Checks: `npm run check`, `npm test`, `npm run e2e`. `npm run build` makes the website in
 `dist/`, then the sealed file beside it (`vite build --mode sealed`, `src/lib/sealed.ts`). The deploy also puts the
 speech models pinned in `src/lib/models.lock.json` beside the site, and their zip in a release (`scripts/models.ts`;

@@ -1,9 +1,9 @@
 # `src/lib/sealed.ts`
 
 The sealed app (SE-10, board 89, asked by the user 2026-11-18): a Vite plugin for `vite build --mode sealed` that turns
-the app into one HTML file, `dist/script-studio-sealed.html`, opened from the computer in Chrome or Edge. Its policy
+the app into one HTML file, `dist/p2p-script-studio-sealed.html` (the name from src/appname.ts), opened from the computer in Chrome or Edge. Its policy
 (first tag in the file) allows no http or https source at all: its script and stylesheet only by SHA-256, and blob: and
-data: for its own pieces. It writes `script-studio-sealed.json` beside it (fingerprint, size, policy) for the Download
+data: for its own pieces. It writes `p2p-script-studio-sealed.json` beside it (fingerprint, size, policy) for the Download
 sealed page. `npm run build` makes the website, then this; the deploy signs it with a build attestation.
 
 - **Used by:** `vite.config.ts` (the `sealed` mode). **Tests:** `tests/unit/sealed.test.ts`, `tests/e2e/sealed.spec.ts`,

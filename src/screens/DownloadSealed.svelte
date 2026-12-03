@@ -6,7 +6,7 @@
 
   // Download sealed (SE-10, board 89): the website's page for the sealed app, reached from the ? menu (#download-sealed).
   // What to download, and the standard checks IT can run to see that the file is sealed. The file's fingerprint, size and
-  // policy come from the deploy (script-studio-sealed.json beside it). The speech models' zip (SE-5) is the second
+  // policy come from the deploy (p2p-script-studio-sealed.json beside it). The speech models' zip (SE-5) is the second
   // download, a GitHub release asset (too big for this site); its facts are in speech-models.json beside the page.
   let { onBack, forUpdate = false }: { onBack: () => void; forUpdate?: boolean } = $props();
 

@@ -1,6 +1,7 @@
 # `src/main.ts` and `src/app.css`
 
-`main.ts` applies Hide help text (`lib/helptext.ts`, AP-43) and mounts `App.svelte`. `app.css` holds the page basics, the colour variables (`--ink`, `--muted`,
+`main.ts` applies Hide help text (`lib/helptext.ts`, AP-43), drops saved data under the app's earlier names
+(`lib/formernames.ts`, AP-70) and mounts `App.svelte`. `app.css` holds the page basics, the colour variables (`--ink`, `--muted`,
 `--line`, `--accent`, …, taken from the mock-ups) and the two buttons used everywhere (`.primary`, `.link`).
 
 ## Rules and pitfalls

@@ -35,15 +35,15 @@ describe('the sealed file\'s stamp', () => {
 
 describe('the open file', () => {
   it('is named from the tab\'s address, its folder written as Windows writes it', () => {
-    expect(ownFile('file:///C:/Users/Sam/Desktop/Script%20Studio/script-studio-sealed.html'))
-      .toEqual({ name: 'script-studio-sealed.html', folder: 'C:\\Users\\Sam\\Desktop\\Script Studio' });
+    expect(ownFile('file:///C:/Users/Sam/Desktop/Script%20Studio/p2p-script-studio-sealed.html'))
+      .toEqual({ name: 'p2p-script-studio-sealed.html', folder: 'C:\\Users\\Sam\\Desktop\\Script Studio' });
     expect(ownFile('file:///home/sam/apps/studio.html')).toEqual({ name: 'studio.html', folder: '/home/sam/apps' });
   });
 
   it('is updated from the Download sealed page, not the .html itself (which would open as a page)', () => {
     expect(UPDATE_LINK).toBe('https://p2p-script-studio.kivamccr.xyz/#update-sealed');
     // Named with its version, so it never lands on top of the app's own file (the user, 2026-12-02).
-    expect(updateFileName({ pr: 383, at: '2026-12-02T09:17:14-05:00' })).toBe('script-studio-sealed-2026-12-02-pr383.html');
-    expect(updateFileName(null)).toBe('script-studio-sealed.html');
+    expect(updateFileName({ pr: 383, at: '2026-12-02T09:17:14-05:00' })).toBe('p2p-script-studio-sealed-2026-12-02-pr383.html');
+    expect(updateFileName(null)).toBe('p2p-script-studio-sealed.html');
   });
 });

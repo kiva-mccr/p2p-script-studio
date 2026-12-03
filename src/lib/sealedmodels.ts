@@ -2,13 +2,14 @@
 // (IndexedDB: Chrome gives a file opened from the computer no other storage), checked file by file against the
 // SHA-256 pinned in models.lock.json. The zip stores its files as they are, so each one is a slice of it: nothing is
 // unpacked or copied, and the speech workers read their slices (lib/sealedruntime.ts, lib/models.ts).
+import { dbName } from '../appname';
 import lock from './models.lock.json';
 import { MODELS_ZIP, type ModelsLock } from './modelfiles';
 
 export type ModelsZipIndex = Record<string, [number, number]>; // "<model>/<path>": where its data starts, and its size
 export type KeptModels = { blob: Blob; index: ModelsZipIndex };
 
-const DB = 'script-studio-models';
+const DB = dbName('models');
 const STORE = 'models';
 const KEY = 'zip';
 

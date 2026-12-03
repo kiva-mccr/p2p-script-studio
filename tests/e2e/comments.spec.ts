@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
+import { dbName } from '../../src/appname';
 
 // Review comments in Write (RV-13, board 37 idea A): a Comments tab beside Planning, bubbles on rows, quotes marked.
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
@@ -77,13 +78,13 @@ test('rows with open comments get a bubble; it opens the Comments tab at that ca
 test('comments are kept in this browser, so a later visit opens only new comment files (PF-9)', async ({ page }) => {
   await open(page, [ANA, SUGGEST]);
   await expect(page.getByRole('button', { name: 'Open comments, 2 open' })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('script-studio-comments');
+  await expect.poll(() => page.evaluate((db) => new Promise<number>((resolve) => {
+    const open = indexedDB.open(db);
     open.onsuccess = () => {
       const count = open.result.transaction('versions').objectStore('versions').count();
       count.onsuccess = () => resolve(count.result);
     };
-  }))).toBe(2);
+  }), dbName('comments'))).toBe(2);
   // Ben comments while Sam is away; the next visit opens his file and no other.
   await writeFile(page, BEN[0], BEN[1]);
   await page.addInitScript(() => {

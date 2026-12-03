@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATABASES, LOCAL_KEYS, forIt, forItMarkdown, otherHosts, pieces, refused } from '../../src/lib/forit';
 import { HEADERS } from '../../src/lib/headers';
+import { APP_SLUG, dbName } from '../../src/appname';
 
 // The For IT page (SE-8) has to say what the code does: these fail when the code and the page disagree.
 
@@ -18,14 +19,16 @@ const text = (sealed: boolean) => JSON.stringify(forIt(sealed));
 
 describe('the For IT page', () => {
   it('lists every IndexedDB database the app opens', () => {
-    // Database names are 'script-studio' or 'script-studio-<word>' ('script-studio-sealed.html' doesn't match).
-    const named = new Set([...all.matchAll(/'(script-studio(?:-[a-z]+)?)'/g)].map((m) => m[1]));
+    // Database names are made by dbName() or dbName('<word>') (src/appname.ts), never written out.
+    const named = new Set([...all.matchAll(/\bdbName\((?:'([a-z]+)')?\)/g)].map((m) => dbName(m[1])));
+    expect(named.size).toBeGreaterThan(5);
+    expect(all).not.toMatch(new RegExp(`'${APP_SLUG}(-[a-z]+)?'`));
     expect([...named].sort()).toEqual(Object.keys(DATABASES).sort());
     for (const name of named) expect(text(true)).toContain(`IndexedDB ${name}`);
   });
 
   it('lists the website-only and sealed-only stores where they are used', () => {
-    expect(text(false)).not.toContain('IndexedDB script-studio-models');
+    expect(text(false)).not.toContain(`IndexedDB ${dbName('models')}`);
     expect(text(false)).toContain('Private file storage');
     expect(text(true)).not.toContain('Private file storage');
   });

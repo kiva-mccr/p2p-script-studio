@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from './base';
 import { policyOf, SEALED_FILE, unsealed } from '../../src/lib/sealedfile';
+import { dbName } from '../../src/appname';
 
 // The sealed app (SE-10): the website offers it on Download sealed, with what IT needs to check it, and the file opened
 // from the computer works with no network address at all.
@@ -77,15 +78,15 @@ test('the sealed app keeps its example inside the browser, and its Settings take
   await page.getByText('How Photosynthesis Works').click();
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await page.getByLabel('Dialogue, row 1').fill('Plants make food from light.');
-  await expect.poll(() => page.evaluate(async () => {
+  await expect.poll(() => page.evaluate(async (name) => {
     const opfs: string[] = [];
     for await (const name of (await navigator.storage.getDirectory() as unknown as { keys(): AsyncIterable<string> }).keys()) opfs.push(name);
-    const db = await new Promise<IDBDatabase>((r) => (indexedDB.open('script-studio-example').onsuccess = (e) => r((e.target as IDBOpenDBRequest).result)));
+    const db = await new Promise<IDBDatabase>((r) => (indexedDB.open(name).onsuccess = (e) => r((e.target as IDBOpenDBRequest).result)));
     const text = await new Promise<string>((r) => (db.transaction('files').objectStore('files').get('Example/Episode 03 - How Photosynthesis Works/script.md').onsuccess =
       (e) => (e.target as IDBRequest<{ blob: Blob }>).result.blob.text().then(r)));
     db.close();
     return { opfs, saved: text.includes('Plants make food from light.') };
-  }), { timeout: 10000 }).toEqual({ opfs: [], saved: true }); // nothing in the browser's private storage, as if opened from disk
+  }, dbName('example')), { timeout: 10000 }).toEqual({ opfs: [], saved: true }); // nothing in the browser's private storage, as if opened from disk
 
   await page.reload(); // it comes back as it was left
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Plants make food from light.');
@@ -127,15 +128,15 @@ test('the sealed app offers the speech models once, on its first open (#327)', a
 
 test('the sealed app doesn\'t offer the speech models when they are already added (#327)', async ({ page }) => {
   await page.goto('./'); // the same site, so the same browser storage as the sealed file served beside it
-  await page.evaluate(() => new Promise<void>((done) => {
-    const open = indexedDB.open('script-studio-models', 1);
+  await page.evaluate((name) => new Promise<void>((done) => {
+    const open = indexedDB.open(name, 1);
     open.onupgradeneeded = () => open.result.createObjectStore('models');
     open.onsuccess = () => {
       const t = open.result.transaction('models', 'readwrite');
       t.objectStore('models').put({ blob: new Blob(['zip']), index: {}, lock: '' }, 'zip');
       t.oncomplete = () => (open.result.close(), done());
     };
-  }));
+  }), dbName('models'));
   await page.goto(`./${SEALED_FILE}`);
   await expect(page.getByRole('heading', { name: 'Open your scripts folder' })).toBeVisible();
   await page.waitForTimeout(500);

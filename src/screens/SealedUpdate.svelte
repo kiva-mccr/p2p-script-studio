@@ -2,6 +2,7 @@
   // Update… (SE-13, mock-up agreed 2026-12-02), in the sealed app's ? menu: copy the Download sealed page's link, drop
   // the downloaded file in (checked: the sealed app, which version), then the app writes it over its own file and
   // reloads. The write needs Chrome's Save window the first time, then only its Allow (the file is remembered).
+  import { APP_NAME, APP_SLUG } from '../appname';
   import { onMount } from 'svelte';
   import { loadFile, saveFile, askFile } from '../lib/remember';
   import { compare, fingerprint, markUpdated, ownFile, replaceSelf, stampLabel, stampOf, UPDATE_LINK, type Stamp } from '../lib/selfupdate';
@@ -44,7 +45,7 @@
     reading = true;
     try {
       const stamp = await stampOf(file);
-      if (!stamp) problem = `${file.name} isn't the sealed Script Studio. Choose the file you downloaded from the link (script-studio-sealed-….html).`;
+      if (!stamp) problem = `${file.name} isn't the sealed ${APP_NAME}. Choose the file you downloaded from the link (${APP_SLUG}-sealed-….html).`;
       else next = { file, name: file.name, stamp, fp: await fingerprint(file), handle };
     } catch {
       problem = `${file.name} couldn't be read. Try choosing it again.`;
@@ -138,11 +139,11 @@
               <span role="status">Checking the file…</span>
             {:else if next}
               <b><span data-hide>{next.name}</span> · {stampLabel(next.stamp)} · {(next.file.size / 1e6).toFixed(1)} MB</b>
-              <span>✓ It's the sealed Script Studio
+              <span>✓ It's the sealed {APP_NAME}
                 {#if standing === 'newer'}✓ Newer than this one{:else if standing === 'same'}· The same version as this one{:else if standing === 'older'}· Older than this one: you can still use it to go back{:else}· Its version can't be compared with this one{/if}</span>
               <span class="fp">Fingerprint {next.fp.slice(0, 4)}…{next.fp.slice(-4)}: compare it with the Download page's.</span>
             {:else}
-              <span class="muted">Drop the downloaded script-studio-sealed-….html here</span>
+              <span class="muted">Drop the downloaded {APP_SLUG}-sealed-….html here</span>
             {/if}
             <button class="outline small" onclick={choose}>Choose…</button>
           </div>

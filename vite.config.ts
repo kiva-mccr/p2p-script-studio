@@ -7,6 +7,8 @@ import { csp } from './src/lib/csp';
 import { sri } from './src/lib/sri';
 import { sealed, sealedWorker, SEALED_FILE } from './src/lib/sealed';
 import { fileURLToPath } from 'node:url';
+import type { Plugin } from 'vite';
+import { APP_NAME } from './src/appname';
 
 // The live version (AP-28): only the deploy build (LIVE_BUILD, set in deploy.yml) reads the merge commit.
 function liveVersion() {
@@ -14,6 +16,9 @@ function liveVersion() {
   const [message, at] = execSync('git log -1 --format=%B%x00%cI', { encoding: 'utf8' }).split('\0');
   return parseMerge(message, at.trim());
 }
+
+// The tab's title is the app's name (AP-70, src/appname.ts).
+const titled = (): Plugin => ({ name: 'studio-title', transformIndexHtml: (html) => html.replace('%APP_NAME%', APP_NAME) });
 
 // Served at https://p2p-script-studio.kivamccr.xyz/ (custom domain) and, until that redirects, at
 // https://kiva-mccr.github.io/Internal-Script-Studio/. Relative paths work at both.
@@ -25,7 +30,7 @@ export default defineConfig(({ mode }) => {
   if (mode === 'sealed') {
     return {
       base: './',
-      plugins: [sealed(`dist/${SEALED_FILE}`, stampText(version)), marks(), svelte()],
+      plugins: [titled(), sealed(`dist/${SEALED_FILE}`, stampText(version)), marks(), svelte()],
       define,
       build: {
         outDir: 'node_modules/.sealed',
@@ -41,7 +46,7 @@ export default defineConfig(({ mode }) => {
   }
   return {
     base: './',
-    plugins: [marks(), svelte(), csp(), sri()], // marks: each element names its .svelte file, for feedback (AP-48)
+    plugins: [titled(), marks(), svelte(), csp(), sri()], // marks: each element names its .svelte file, for feedback (AP-48)
     define,
     test: { include: ['tests/unit/**/*.test.ts'] },
   };

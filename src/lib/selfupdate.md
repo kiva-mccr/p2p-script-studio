@@ -10,8 +10,7 @@ downloaded copy, and the note that carries "updated" across the reload.
 ## Rules and pitfalls
 
 - The stamp is `<meta name="sealed-build" content="392 2026-12-02T13:29:44Z">` (or `dev`), written by `sealPage`
-  (lib/sealed.ts) from the same version as the ? menu's. Only the first 16 KB are read. Its name must not start with
-  `script-studio-`: the For IT test reads every such string as an IndexedDB database's name.
+  (lib/sealed.ts) from the same version as the ? menu's. Only the first 16 KB are read.
 - Builds compare by when they went live, not the PR number. A dev build compares with nothing ("can't be compared"),
   but can still be placed: tests run on dev builds.
 - `replaceSelf` writes only over a file with this tab's own name *and* this build's stamp, and never over the
@@ -21,5 +20,5 @@ downloaded copy, and the note that carries "updated" across the reload.
   build. Properties stored on the file itself (created date, Windows' "Unblock") start fresh: a page can't keep them.
 - "Updated" lives in sessionStorage, which the reload keeps, and is removed as it is read (the card shows once).
 - The copied link is the Download sealed page as `#update-sealed` (`UPDATE_LINK`), never the .html itself, which would
-  open as a page. There the download is named with its version (`updateFileName`, script-studio-sealed-2026-12-02-pr383.html):
+  open as a page. There the download is named with its version (`updateFileName`, p2p-script-studio-sealed-2026-12-02-pr383.html):
   with the plain name it landed on top of the app in Downloads (the user, 2026-12-02). The first install keeps the plain name.

@@ -11,7 +11,7 @@ import { policyOf, SEALED_FACTS, SEALED_STAMP, type SealedFacts } from './sealed
 
 export { SEALED_FILE } from './sealedfile';
 
-/** The sealed file's fingerprint, size and policy (script-studio-sealed.json, for the Download sealed page). */
+/** The sealed file's fingerprint, size and policy (p2p-script-studio-sealed.json, for the Download sealed page). */
 export function factsOf(page: string): SealedFacts {
   const bytes = Buffer.from(page, 'utf8');
   return { sha256: createHash('sha256').update(bytes).digest('hex').toUpperCase(), bytes: bytes.length, policy: policyOf(page) };

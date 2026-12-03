@@ -2,7 +2,7 @@
 
 Update… in the sealed app's ? menu (SE-13, mock-up agreed 2026-12-02): a window in the page with three steps. Copy the
 Download sealed page's link; drop the downloaded file in, or Choose… (Chrome's Open window, starting in Downloads),
-which is checked (the sealed Script Studio, newer, same, older or can't be compared, its fingerprint); then Put it in
+which is checked (the sealed P2P Script Studio, newer, same, older or can't be compared, its fingerprint); then Put it in
 place of this one writes it over the app's own file and reloads the tab.
 
 - **Used by:** `App.svelte` (when `__SEALED__`, on `update.asked` from `HelpMenu.svelte`). **Tests:**
