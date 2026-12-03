@@ -6,6 +6,8 @@
   import { closing } from '../lib/leaving';
   import { assetList, missingFiles } from '../lib/assets';
   import { Player, plan } from '../lib/play.svelte';
+  import { readClipLengths } from '../lib/cliplength.svelte';
+  import { pictureFiles } from '../lib/timeline';
   import { clock, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
   import { takeLength, takesSpeed, VoiceOver } from '../lib/voice.svelte';
@@ -192,6 +194,12 @@
   });
   // Words lit as they're spoken (AU-14): every take is heard once, in Write, as soon as it is there (just recorded, or
   // never heard), so Play only reads the times kept with it. Takes for cuts on a word (SB-8) are among them.
+  // A clip longer than its row runs on (SB-20): the script's videos' lengths, read once each while it is open, for
+  // the timeline, Play and the exports. Read again only when the script's list of videos changes.
+  const videos = $derived(script ? [...new Set(rows(script).flatMap((r) => pictureFiles(r).filter((p) => p.video).map((p) => p.path)))].join('\n') : '');
+  $effect(() => {
+    if (videos && dir) untrack(() => readClipLengths(dir!, script!));
+  });
   const toHear = $derived(mode === 'write' && !clash ? taken.filter((row) => !voice.takes[row.id].words && row.id !== voice.recording).map((row) => row.id).join(' ') : '');
   $effect(() => {
     if (toHear && dir) voice.hearAll(dir, toHear.split(' '));

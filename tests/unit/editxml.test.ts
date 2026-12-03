@@ -190,3 +190,31 @@ class DOMParserLike {
     if (stack.length) this.ok = false;
   }
 }
+
+describe('a clip longer than its row (SB-20)', () => {
+  const clip = (path: string) => (path === 'assets/push-in.mp4' ? 5 : undefined);
+  it('runs on under what follows: one longer clip, the hold under it, the collage after it', () => {
+    const p = plan(script, layout(script, (row: Row) => lengths[row.id], clip), EDIT);
+    expect(p.total).toBe(16);
+    expect(p.video[0]).toEqual([
+      { name: 'leaf.jpg', start: 0, seconds: 2 },
+      { name: 'push-in.mp4', start: 2, seconds: 5 }, // 2 s in its row, then under the hold and 1 s of row 2
+      { name: 'row-2-collage.png', start: 7, seconds: 4 },
+      { name: 'card-placeholder-2.png', start: 11, seconds: 3 },
+      { name: 'card-row-3.png', start: 14, seconds: 2 },
+    ]);
+    expect(p.audio.map((a) => [a.start, a.seconds])).toEqual([[0, 4], [14, 2]]); // the voice-over doesn't move
+  });
+  it('or the row waits for it, and the hold after holds its last frame', () => {
+    const waits = parseScript(source.replace('Timeline: then hold 2 s', 'Timeline: clip waits, then hold 2 s'));
+    const p = plan(waits, layout(waits, (row: Row) => lengths[row.id], clip), EDIT);
+    expect(p.total).toBe(19);
+    expect(p.video[0].slice(0, 4)).toEqual([
+      { name: 'leaf.jpg', start: 0, seconds: 2 },
+      { name: 'push-in.mp4', start: 2, seconds: 5 },
+      { name: 'push-in-last-frame.png', start: 7, seconds: 2 },
+      { name: 'row-2-collage.png', start: 9, seconds: 5 },
+    ]);
+    expect(p.audio[0]).toMatchObject({ start: 0, seconds: 4 });
+  });
+});

@@ -115,6 +115,8 @@ by commas:
 | `collage` | all the pictures at once, side by side, for the whole row (`sequence`, the default, is not written) |
 | `without assets/old.png` | leave this picture out (one part per picture) |
 | `cuts at "water" "carbon"` | the second picture starts on the word "water", the third on "carbon" (timed from the take). A word said more than once is followed by the words that tell it apart: `cuts at "the sea"` cuts on the "the" just before "sea" |
+| `clip waits` | the row's last picture is a video longer than the row: the row waits for it, in silence, until it ends (SB-20). By default (never written) it runs on under the next row while the voice-over carries on, and the next row's pictures start when it ends |
+| `clip stops` | that video stops at the row's end instead |
 | `then hold 2 s` | after the row, the last picture stays on screen, in silence |
 | `then placeholder 3 s "Drone shot"` | after the row, a placeholder of that length, with what goes there |
 

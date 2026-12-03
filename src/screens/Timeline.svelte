@@ -7,7 +7,8 @@
   import { clock, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
   import { markTimelineOnly, rows, type Row, type Script } from '../lib/script';
-  import { changeChoices, cutPositions, cutWords, dialogueWords, fitZoom, heardWords, isVideo, layout, pictureFiles, readChoices, shapeOf, ZOOM_MAX, type After, type Shape, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, overrun, cutPositions, cutWords, dialogueWords, fitZoom, heardWords, isVideo, layout, pictureFiles, readChoices, shapeOf, ZOOM_MAX, type After, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
+  import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { rowLength, type VoiceOver } from '../lib/voice.svelte';
   import { waveform, wavePath } from '../lib/waveform';
@@ -164,7 +165,20 @@
     const seconds = Math.max(0.1, (recNow - voice.started) / 1000);
     return (row: Row) => (row.id === id ? { seconds, take: true, words: null } : base(row));
   });
-  const laid = $derived(layout(script, lengths));
+  const laid = $derived(layout(script, lengths, clipSeconds));
+  // SB-20: where each row's clip runs on past its row, under what follows.
+  const runsOn = $derived(laid.blocks.flatMap((b) => {
+    const last = b.kind === 'row' ? b.shots.at(-1) : undefined;
+    const over = b.kind === 'row' && last ? last.start + last.seconds - b.seconds : 0;
+    return over > 0.001 ? [{ from: b.id, start: b.start + b.seconds, seconds: over }] : [];
+  }));
+  // A row whose last picture is a video longer than the row (SB-20): by how much, and the video.
+  function longClip(b: TimeBlock & { kind: 'row' }): { path: string; over: number } | null {
+    const last = b.shots.at(-1);
+    if (!last || b.collage || !isVideo(last.path)) return null;
+    const over = overrun({ ...last, seconds: 0 }, b.seconds, clipSeconds(last.path));
+    return over ? { path: last.path, over } : null;
+  }
   const total = $derived(laid.total);
   const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
   const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
@@ -371,6 +385,9 @@
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it.
   const showing = $derived.by((): { paths: string[]; card: string; tag: string } => {
     if (!now) return { paths: [], card: '', tag: '' };
+    // SB-20: a video running on from an earlier row (or its row waiting for it) stays on screen.
+    if (now.kind === 'hold' && now.clip) return { paths: [now.clip], card: '', tag: `Row ${numbers.get(now.after)} · clip plays on` };
+    if (now.covered && into < now.covered.seconds) return { paths: [now.covered.path], card: '', tag: `Row ${numbers.get(now.covered.from)} · clip runs on` };
     if (now.kind !== 'row') {
       if (now.kind === 'placeholder') return { paths: [], card: `Placeholder${now.label ? `: ${now.label}` : ''}`, tag: 'Placeholder' };
       const before = laid.blocks.slice(0, laid.blocks.indexOf(now)).findLast((b) => b.kind === 'row');
@@ -413,12 +430,14 @@
 
   function pick(b: TimeBlock) {
     if (readOnly) return onComment(b.kind === 'row' ? b.id : b.after);
-    selected = selected === b.id ? '' : b.id;
+    const id = b.kind === 'hold' && b.clip ? b.after : b.id; // a row waiting for its clip (SB-20) is the row's choice
+    selected = selected === id ? '' : id;
     // The drawer never leaves the screen, so a click brings its row into view while the panel stays at hand.
     if (selected) onShow(b.kind === 'row' ? b.id : b.after);
   }
 
   const tip = (b: TimeBlock) => {
+    if (b.kind === 'hold' && b.clip) return `Row ${numbers.get(b.after)} waits · its clip plays on ${secs(b.seconds)}, in silence`;
     if (b.kind === 'hold') return `Hold · ${secs(b.seconds)} on the last picture`;
     if (b.kind === 'placeholder') return `Placeholder · ${secs(b.seconds)}${b.label ? ` — ${b.label}` : ''}`;
     const row = byId.get(b.id);
@@ -432,6 +451,7 @@
       c.without = c.without.includes(path) ? c.without.filter((p) => p !== path) : [...c.without, path];
     }));
   }
+  const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
   const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));
   function addAfter(row: Row, kind: After['kind']) {
     onTimeline(row.id, changeChoices(row, (c) => (c.after = kind === 'hold' ? { kind, seconds: 2 } : { kind, seconds: 3, label: '' })));
@@ -526,12 +546,14 @@
                   {:else}
                     <span class="seq">
                       {#each b.shots as shot (shot.path)}
-                        <span class="shot" style:width="{(shot.seconds / b.seconds) * 100}%">{@render picture(shot.path)}</span>
+                        <span class="shot" style:width="{(Math.min(shot.seconds, b.seconds - shot.start) / b.seconds) * 100}%">{@render picture(shot.path)}</span>
                       {/each}
                     </span>
                   {/if}
                   <span class="n">{numbers.get(b.id)}</span>
                   {#if b.picks.length > 1}<span class="mode">{b.collage ? 'Collage' : `Sequence · ${b.picks.length}`}</span>{/if}
+                {:else if b.kind === 'hold' && b.clip}
+                  <span class="hold-in clip">▶ Clip plays on<small>{secs(b.seconds)}</small></span>
                 {:else if b.kind === 'hold'}
                   <span class="hold-in">❚❚ Hold<small>{secs(b.seconds)}</small></span>
                 {:else}
@@ -539,6 +561,10 @@
                 {/if}
                 {#if tipFor === b.id}<span class="tip" class:end={tipEnd} aria-hidden="true" data-hide>{tip(b)}</span>{/if}
               </button>
+            {/each}
+            <!-- SB-20: a row's clip running on under what follows, as a band over the blocks it covers. -->
+            {#each runsOn as r (r.from)}
+              <span class="runs" style:left="{pct(r.start)}%" style:width="{pct(r.seconds)}%" title="Row {numbers.get(r.from)}’s clip runs on {secs(r.seconds)}">▶ runs on · {secs(r.seconds)}</span>
             {/each}
           </div>
           {#if now}
@@ -578,6 +604,7 @@
       {:else if selRow && block?.kind === 'row'}
         {@const files = pictureFiles(selRow)}
         {@const c = readChoices(selRow.timeline)}
+        {@const long = longClip(block)}
         <div class="panel">
           <div class="line">
             <strong>Row {numbers.get(selRow.id)} · {secs(block.seconds)}</strong>
@@ -618,6 +645,17 @@
               </span>
               <span class="help">{block.picks.length} pictures: up to {block.picks.length - 1} cuts. Each starts the next picture just before its word; without them they share the time equally.</span>
               <span class="timed">{timedBy(selRow)}</span>
+            </div>
+          {/if}
+          {#if long}
+            <div class="line" role="group" aria-label="The clip is longer than the row">
+              <span class="muted"><span data-hide>{long.path.split('/').at(-1)}</span> is {secs(long.over)} longer than this row:</span>
+              <span class="segs">
+                <button aria-pressed={c.clip === 'runs'} class:on={c.clip === 'runs'} onclick={() => setClip(selRow, 'runs')}>Run on under the next row</button>
+                <button aria-pressed={c.clip === 'waits'} class:on={c.clip === 'waits'} onclick={() => setClip(selRow, 'waits')}>The row waits for it</button>
+                <button aria-pressed={c.clip === 'stops'} class:on={c.clip === 'stops'} onclick={() => setClip(selRow, 'stops')}>Stop at the row’s end</button>
+              </span>
+              <span class="help">{c.clip === 'runs' ? 'The voice-over carries on; the next row’s pictures start when the clip ends.' : c.clip === 'waits' ? 'The take plays, then the row holds in silence until the clip ends.' : 'The rest of the clip isn’t shown.'}</span>
             </div>
           {/if}
           <p class="foot">
@@ -774,6 +812,10 @@
   .card .none .halo { stroke: #f4f4f4; stroke-width: 4; }
   .hold-in, .ph-in { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; font-size: 11px; font-weight: 500; color: #3d3d3d; text-align: center; }
   .hold-in { background: repeating-linear-gradient(135deg, #f4f4f4 0 6px, #eaeaea 6px 12px); }
+  .hold-in.clip { background: #3d3d3d; color: #fff; }
+  .hold-in.clip small { color: #e4e4e4; }
+  /* SB-20: a clip running on, a dark band along the foot of the blocks it covers; clicks go through to them. */
+  .runs { position: absolute; bottom: 3px; height: 18px; box-sizing: border-box; padding: 0 6px; border-radius: 0 5px 5px 0; background: rgba(40, 40, 40, 0.82); color: #fff; font-size: 11px; line-height: 18px; white-space: nowrap; overflow: hidden; pointer-events: none; z-index: 1; }
   .ph-in { border: 1px dashed #9a9a9a; background: #fafafa; }
   small { font-size: 11px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
   .n, .mode { position: absolute; top: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.92); font-size: 11px; }

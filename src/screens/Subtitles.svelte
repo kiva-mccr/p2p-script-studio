@@ -9,6 +9,7 @@
   import { hearVideo, type Heard } from '../lib/hear';
   import { rows, type Script } from '../lib/script';
   import { dialogueWords, estimateWords, layout } from '../lib/timeline';
+  import { clipSeconds } from '../lib/cliplength.svelte';
   import { browserStore } from '../lib/versioncache';
   import { speaking } from '../lib/readtime.svelte';
   import { rowLength, type Take } from '../lib/voice.svelte';
@@ -78,7 +79,7 @@
     const length = rowLength(takes, speaking.wpm);
     const all = rows(script);
     const number = new Map(all.map((r, i) => [r.id, i + 1]));
-    return layout(script, length).blocks.flatMap((b) => {
+    return layout(script, length, clipSeconds).blocks.flatMap((b) => {
       if (b.kind !== 'row') return [];
       const row = all.find((r) => r.id === b.id)!;
       const words = length(row).words ?? estimateWords(row.dialogue, b.seconds);
