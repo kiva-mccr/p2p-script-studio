@@ -108,7 +108,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   CC-2, update the script to match the video, a maybe).
   SE-13 (an Update button in the sealed app, the user, 2026-12-02, done).
   AU-14 (the word being said lit as it plays, never by estimate, mock-up agreed by the user, 2026-12-02, done).
-  SB-20 (a clip longer than its row's voice-over, queued by the user, 2026-12-02): mock-up first, then build.
+  SB-20 (a clip longer than its row's voice-over runs on under the next row, or the row waits, mock-up agreed by the user, 2026-12-03, done).
   The rest (AP-8 …) waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -281,4 +281,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   test Chromium can't decode) through real Whisper, the 30 s pieces' joins, a long video's memory and speed are unseen.
 - Drafts kept (RV-32) in real Chrome/Edge: kept across a reload in test Chromium only; big files on a draft (written
   again on each keep) and a private window (nothing kept) are unseen.
+- A clip longer than its row (SB-20) with real camera .mp4/.mov files in real Chrome/Edge: lengths were only read from
+  test Chromium's recorded webm (no H.264 here, so the example's .mp4 stops at its row in tests); the preview playing on
+  across rows was not seen playing, only its timing unit-tested.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

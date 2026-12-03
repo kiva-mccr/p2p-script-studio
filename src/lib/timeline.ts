@@ -16,11 +16,15 @@ export function withShape(front: string | null, shape: Shape): string | null {
 }
 
 export type After = { kind: 'hold'; seconds: number } | { kind: 'placeholder'; seconds: number; label: string };
+// SB-20: a video that is the row's last picture and outlasts the row runs on under the next row (the default, never
+// written), makes the row wait for it (a hold in silence until it ends), or stops at the row's end.
+export type Clip = 'runs' | 'waits' | 'stops';
 export type Choices = {
   collage: boolean; // all the pictures at once, side by side (else one after another)
   without: string[]; // image paths left out
   cuts: string[]; // words in the dialogue where the next picture starts, in order
   after: After | null; // a hold or placeholder after the row
+  clip: Clip; // what a last picture that is a video longer than the row does (SB-20)
   rest: string[]; // parts the app doesn't understand, kept as typed
 };
 
@@ -29,12 +33,13 @@ const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
 
 export function readChoices(line: string): Choices {
-  const choices: Choices = { collage: false, without: [], cuts: [], after: null, rest: [] };
+  const choices: Choices = { collage: false, without: [], cuts: [], after: null, clip: 'runs', rest: [] };
   for (const part of split(line)) {
     let m: RegExpMatchArray | null;
     if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
     else if ((m = part.match(/^without (.+)$/i))) choices.without.push(m[1].trim());
     else if ((m = part.match(/^cuts? at ((?:"[^"]+"\s*)+)$/i))) choices.cuts.push(...[...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1]));
+    else if ((m = part.match(/^clip (waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -47,6 +52,7 @@ export function writeChoices(c: Choices): string {
   if (c.collage) parts.push('collage');
   for (const path of c.without) parts.push(`without ${path}`);
   if (c.cuts.length) parts.push(`cuts at ${c.cuts.map((w) => `"${unquote(w)}"`).join(' ')}`);
+  if (c.clip !== 'runs') parts.push(`clip ${c.clip}`);
   parts.push(...c.rest);
   if (c.after?.kind === 'hold') parts.push(`then hold ${round(c.after.seconds)} s`);
   if (c.after?.kind === 'placeholder') {
@@ -82,9 +88,13 @@ export function picks(row: Row): string[] {
 }
 
 export type Shot = { path: string; start: number; seconds: number }; // one picture's turn in a sequence, in seconds from the row's start
+// SB-20: the start of a block that an earlier row's video still covers as it runs on: for how long (seconds from the
+// block's start), which video, and the row it belongs to.
+export type Covered = { seconds: number; path: string; from: string };
 export type TimeBlock =
-  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; picks: string[] }
-  | { kind: 'hold' | 'placeholder'; id: string; start: number; seconds: number; label: string; after: string };
+  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; picks: string[]; covered?: Covered }
+  | { kind: 'hold' | 'placeholder'; id: string; start: number; seconds: number; label: string; after: string; covered?: Covered; clip?: string };
+// A hold with `clip` (id "wait:<row id>") is SB-20's: the row's video playing on to its end, in silence.
 export type Lane = { title: string; start: number; seconds: number; first: string }; // a section's span, and its first row
 
 // When each word of a row is said (seconds from the row's start), to place cuts on a word.
@@ -164,16 +174,22 @@ export function dialogueWords(dialogue: string): string[] {
 }
 
 // The whole script in time: rows (take length, or read time without one; a row with neither is left out) and the
-// holds and placeholders after them. Matches Play the script (lib/play.svelte.ts plan).
+// holds and placeholders after them. Matches Play the script (lib/play.svelte.ts plan). `clip` gives a video's
+// length when known (lib/cliplength.svelte.ts): a row's last picture that is a video longer than the row runs on
+// under what follows (SB-20), or the row waits for it, as its Timeline line says. Unknown, it stops at the row's end.
 export function layout(
   script: Script,
   length: (row: Row) => { seconds: number; take: boolean; words?: Words | null },
+  clip: (path: string) => number | undefined = () => undefined,
   words: (row: Row, seconds: number) => Words | null = (row, seconds) => estimateWords(row.dialogue, seconds),
 ): { blocks: TimeBlock[]; lanes: Lane[]; total: number } {
   const blocks: TimeBlock[] = [];
   const lanes: Lane[] = [];
   let t = 0;
   let lane: Lane | null = null;
+  let running: { end: number; path: string; from: string } | null = null; // a video running on past its row
+  const cover = (start: number, seconds: number): Covered | undefined =>
+    running && running.end > start + 0.001 ? { seconds: Math.min(seconds, running.end - start), path: running.path, from: running.from } : undefined;
   for (const block of script.blocks) {
     if (block.type === 'section') {
       lane = { title: block.title, start: t, seconds: 0, first: '' };
@@ -184,18 +200,50 @@ export function layout(
     const c = readChoices(block.timeline);
     if (seconds > 0) {
       const shown = picks(block);
-      blocks.push({ kind: 'row', id: block.id, start: t, seconds, take, collage: c.collage && shown.length > 1, shots: shots(shown, seconds, c, heard ?? words(block, seconds)), picks: shown });
+      const collage = c.collage && shown.length > 1;
+      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: shots(shown, seconds, c, heard ?? words(block, seconds)), picks: shown };
+      const covered = cover(t, seconds);
+      if (covered) row.covered = covered;
+      blocks.push(row);
       if (lane && !lane.first) lane.first = block.id;
+      const last = row.shots.at(-1);
+      const over = last && !collage && isVideo(last.path) && c.clip !== 'stops' && (covered?.seconds ?? 0) < seconds ? overrun(last, seconds, clip(last.path)) : 0;
       t += seconds;
+      if (over && c.clip === 'waits') {
+        blocks.push({ kind: 'hold', id: `wait:${block.id}`, start: t, seconds: over, label: '', after: block.id, clip: last!.path });
+        t += over;
+      } else if (over) {
+        last!.seconds += over;
+        running = { end: t + over, path: last!.path, from: block.id };
+      }
     }
     if (c.after && c.after.seconds > 0) {
       const label = c.after.kind === 'placeholder' ? c.after.label : '';
-      blocks.push({ kind: c.after.kind, id: `${c.after.kind}:${block.id}`, start: t, seconds: c.after.seconds, label, after: block.id });
+      const after: TimeBlock = { kind: c.after.kind, id: `${c.after.kind}:${block.id}`, start: t, seconds: c.after.seconds, label, after: block.id };
+      const covered = cover(t, c.after.seconds);
+      if (covered) after.covered = covered;
+      blocks.push(after);
       t += c.after.seconds;
     }
     if (lane) lane.seconds = t - lane.start;
   }
+  // A video still running at the end plays on to its end, in silence, as if its row waited for it.
+  if (running && running.end > t + 0.05) {
+    const row = blocks.find((b) => b.kind === 'row' && b.id === running!.from) as Extract<TimeBlock, { kind: 'row' }>;
+    row.shots.at(-1)!.seconds -= running.end - t;
+    blocks.push({ kind: 'hold', id: `wait:${running.from}`, start: t, seconds: running.end - t, label: '', after: running.from, clip: running.path });
+    t = running.end;
+    if (lane) lane.seconds = t - lane.start;
+  }
   return { blocks, lanes: lanes.filter((l) => l.seconds > 0), total: t };
+}
+
+// How far a row's last picture, a video of `length` seconds, outlasts the row (SB-20); 0 when it doesn't (by more
+// than a twentieth of a second) or its length isn't known.
+export function overrun(last: Shot, seconds: number, length: number | undefined): number {
+  if (!length || !Number.isFinite(length)) return 0;
+  const over = last.start + length - seconds;
+  return over > 0.05 ? over : 0;
 }
 
 // Each picture's turn in a sequence: from a cut word to the next, or equal shares without cuts (or without word

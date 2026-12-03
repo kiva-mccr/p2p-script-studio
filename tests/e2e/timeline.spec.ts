@@ -717,3 +717,35 @@ test('in Review the timeline is read only, and a click on a block comments on it
   await expect(page.getByRole('article', { name: 'Comment by Sam' })).toContainText('Sam commented · row 2, on the timeline');
   expect(await readJsonFiles(page, 'Episode 03/.studio/comments')).toMatchObject([{ kind: 'comment', row: 'p8x2m', on: 'timeline', quote: '' }]);
 });
+
+test('a clip longer than its row runs on under the next row, or the row waits, or it stops (SB-20)', async ({ page }) => {
+  const clip = await webm(page, 3000);
+  const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf, close up, with the light coming through it from behind.\n\nFiles:\n- assets/leaf.svg\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
+  const t = timeline(page);
+  const file = () => expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 });
+  // By default it runs on under row 2: a band over row 2's start, and the voice-over doesn't move.
+  await expect(t.locator('.runs')).toHaveText(/^▶ runs on · /);
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  const choice = t.getByRole('group', { name: 'The clip is longer than the row' });
+  await expect(choice).toContainText(/clip\.webm is [\d.]+ s longer than this row/);
+  await expect(choice.getByRole('button', { name: 'Run on under the next row' })).toHaveAttribute('aria-pressed', 'true');
+  // The row waits for it: a block of the clip playing on, in silence, and nothing runs under row 2.
+  await choice.getByRole('button', { name: 'The row waits for it' }).click();
+  await file().toContain('Timeline: clip waits');
+  await expect(t.getByRole('button', { name: /^Row 1 waits · its clip plays on/ })).toBeVisible();
+  await expect(t.locator('.runs')).toHaveCount(0);
+  // Clicking that block picks row 1, whose choice it is.
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
+  await t.getByRole('button', { name: /^Row 1 waits/ }).click();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
+  await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
+  await file().toContain('Timeline: clip stops');
+  await expect(t.getByRole('button', { name: /^Row 1 waits/ })).toHaveCount(0);
+  await expect(t.locator('.runs')).toHaveCount(0);
+  // Back to the default: no line at all.
+  await choice.getByRole('button', { name: 'Run on under the next row' }).click();
+  await file().not.toContain('Timeline:');
+  await expect(t.locator('.runs')).toBeVisible();
+});

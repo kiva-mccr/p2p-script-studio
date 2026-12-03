@@ -106,14 +106,22 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       const row = byId.get(b.id)!;
       const n = number.get(b.id)!;
       const isVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
-      if (!b.picks.length) {
-        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(plainText(row.onScreen) || `Row ${n}`, row)), start: b.start, seconds: b.seconds })];
+      // SB-20: an earlier row's video running on covers the start of this one; its pictures start after it.
+      const from = b.covered?.seconds ?? 0;
+      const start = b.start + from, seconds = b.seconds - from;
+      if (seconds <= 0.001) {
+        // wholly covered: the running video stays on screen
+      } else if (!b.picks.length) {
+        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(plainText(row.onScreen) || `Row ${n}`, row)), start, seconds })];
       } else if (b.collage && !how.stacked) {
-        last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start: b.start, seconds: b.seconds })];
+        last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start, seconds })];
       } else if (b.collage) {
-        last = b.picks.map((path, i) => put(i, { name: picture(path, isVideo(path)), start: b.start, seconds: b.seconds }));
+        last = b.picks.map((path, i) => put(i, { name: picture(path, isVideo(path)), start, seconds }));
       } else {
-        const shots = b.shots.map((s) => put(0, { name: picture(s.path, isVideo(s.path)), start: b.start + s.start, seconds: s.seconds }));
+        const shots = b.shots.flatMap((s) => {
+          const at = Math.max(s.start, from), end = s.start + s.seconds;
+          return end - at > 0.001 ? [put(0, { name: picture(s.path, isVideo(s.path)), start: b.start + at, seconds: end - at })] : [];
+        });
         last = shots.slice(-1);
       }
       if (b.take) audio.push({ name: file(`take-${n}.wav`, { kind: 'take', id: b.id }), start: b.start, seconds: b.seconds });
@@ -126,21 +134,28 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const notIn = linked.map((l) => (l.label === l.target ? l.target : `${l.label} (${l.target})`));
         markers.push({ start: b.start, name: `Row ${n}${section ? ` · ${section}` : ''}`, comment: [text, ...notIn.map((l) => `Not in the zip: ${l}`)].filter(Boolean).join('\n') });
       }
+    } else if (b.kind === 'hold' && b.clip) {
+      // SB-20: the row waits while its video plays on to its end.
+      for (const { item } of last) item.seconds += b.seconds;
     } else if (b.kind === 'hold') {
-      // The picture before stays on screen: a still is held longer; a video holds on its last frame.
-      if (!last.length) last = [put(0, { name: file('card-hold.png', { kind: 'card', text: 'Hold' }), start: b.start, seconds: 0 })];
+      // The picture before stays on screen: a still is held longer; a video holds on its last frame. A video running
+      // on (SB-20) covers the hold's start, and the holding starts where it ends.
+      const start = b.start + (b.covered?.seconds ?? 0), seconds = b.start + b.seconds - start;
+      if (seconds <= 0.001) continue;
+      if (!last.length) last = [put(0, { name: file('card-hold.png', { kind: 'card', text: 'Hold' }), start, seconds: 0 })];
       last = last.map(({ track, item }) => {
         const source = media.get(item.name)!;
-        if (item.start + item.seconds < b.start - 0.001) return put(track, { ...item, start: b.start, seconds: b.seconds });
+        if (item.start + item.seconds < start - 0.001) return put(track, { ...item, start, seconds });
         if (source.kind === 'copy' && source.video) {
-          return put(track, { name: file(base(source.path).replace(/\.[^.]+$/, '-last-frame.png'), { kind: 'last', path: source.path }), start: b.start, seconds: b.seconds });
+          return put(track, { name: file(base(source.path).replace(/\.[^.]+$/, '-last-frame.png'), { kind: 'last', path: source.path }), start, seconds });
         }
-        item.seconds += b.seconds;
+        item.seconds += seconds;
         return { track, item };
       });
     } else {
       const n = number.get(b.after) ?? 0;
-      last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after))), start: b.start, seconds: b.seconds })];
+      const start = b.start + (b.covered?.seconds ?? 0), seconds = b.start + b.seconds - start;
+      if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after))), start, seconds })];
     }
   }
   const sections = how.markers ? laid.lanes.filter((l) => l.title && l.seconds > 0).map((l) => ({ start: l.start, seconds: l.seconds, title: l.title, row: number.get(l.first) ?? 0 })) : [];

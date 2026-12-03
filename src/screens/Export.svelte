@@ -33,6 +33,7 @@
   import FrameChoices from './FrameChoices.svelte';
   import { editZip } from '../lib/editmedia';
   import { layout, shapeOf } from '../lib/timeline';
+  import { clipSeconds } from '../lib/cliplength.svelte';
   import VideoPreview from './VideoPreview.svelte';
   import { VIDEO, makeVideo, videoFps, videoFrame } from '../lib/video';
   import { readTakes, rowLength, type Take } from '../lib/voice.svelte';
@@ -181,7 +182,7 @@
   $effect(() => {
     if ((format === 'edit' || format === 'video' || format === 'subtitles') && !takes) readTakes(dir).then((t) => (takes = t));
   });
-  const laid = $derived(takes ? layout(script, rowLength(takes, speaking.wpm)) : null);
+  const laid = $derived(takes ? layout(script, rowLength(takes, speaking.wpm), clipSeconds) : null);
   const edited = $derived(laid ? editPlan(script, laid, edit) : null);
   let making = $state(false);
   let leftOut = $state<string[]>([]);
@@ -206,7 +207,7 @@
   const videoLaid = $derived.by(() => {
     if (!takes) return null;
     const length = rowLength(takes, speaking.wpm);
-    return layout(script, video.skip ? (row) => (takes![row.id] ? length(row) : { seconds: 0, take: false }) : length);
+    return layout(script, video.skip ? (row) => (takes![row.id] ? length(row) : { seconds: 0, take: false }) : length, clipSeconds);
   });
   const videoPlan = $derived(videoLaid ? editPlan(script, videoLaid, { ...EDIT, stacked: false, markers: false, captions: video.captions }, video.find ? (row) => stillToFind(row, lostFiles) : undefined) : null);
   const VIDEO_SIZES = [{ id: '720', name: '720p' }, { id: '1080', name: '1080p' }];

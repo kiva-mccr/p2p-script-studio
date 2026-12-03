@@ -302,7 +302,10 @@ Status: a first working version. What it does today:
   pictures, switch Sequence or Collage, or add a picture just for the timeline (Files shows those
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
-  remove it (with Undo). In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
+  remove it (with Undo). A video longer than its row (the row's last picture) runs on under the next row while the
+  voice-over carries on, shown as a dark "runs on" band, and the next row's pictures start when it ends; in its row's
+  panel, "The row waits for it" holds the row in silence until the clip ends instead, and "Stop at the row's end" cuts
+  it there. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
   with the picture's number marks the cut, and with every cut used a click
   moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
   browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any
