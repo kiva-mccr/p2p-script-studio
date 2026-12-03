@@ -307,7 +307,7 @@ test('Export / Share shows the link itself and the Teams message as it will look
   const preview = page.getByLabel('How it looks in Teams');
   await expect(preview.locator('a b')).toHaveText('How Photosynthesis Works');
   await expect(preview).toContainText(/In review · \d+ rows · \d+:\d\d read aloud/);
-  await expect(preview.getByText('Open in Script Studio')).toBeVisible();
+  await expect(preview.getByText('Open in P2P Script Studio')).toBeVisible();
   // A picture of the message: its links can't be followed or tabbed to from here.
   await expect(preview).toHaveAttribute('inert', '');
   // Long lines (the credits) wrap inside the box: the bar's nowrap once ran them out of it on the live site.
@@ -357,7 +357,7 @@ test('Copy for Teams puts the title, status and facts on the clipboard, formatte
   });
   expect(html).toMatch(/<a href="[^"]*#\/Episode%2003\?review"><b>How Photosynthesis Works<\/b><\/a>/);
   expect(html).toContain('<b>In review</b>');
-  expect(html).toContain('Open in Script Studio</a>');
+  expect(html).toContain('Open in P2P Script Studio</a>');
   const lines = text.split('\n');
   expect(lines[0]).toBe('How Photosynthesis Works');
   expect(lines[1]).toMatch(/^In review · \d+ rows · \d+:\d\d read aloud$/);

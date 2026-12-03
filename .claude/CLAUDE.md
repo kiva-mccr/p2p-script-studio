@@ -109,12 +109,15 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   SE-13 (an Update button in the sealed app, the user, 2026-12-02, done).
   AU-14 (the word being said lit as it plays, never by estimate, mock-up agreed by the user, 2026-12-02, done).
   SB-20 (a clip longer than its row's voice-over runs on under the next row, or the row waits, mock-up agreed by the user, 2026-12-03, done).
+  AP-70 (the name P2P Script Studio, set once in src/appname.ts, the user, 2026-12-03, done).
   The rest (AP-8 …) waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
   feature's mock-up is its own artifact (the user's rule).
 
 ## Rules learnt from earlier steps
+- The app's name and slug come from `src/appname.ts` (AP-70): never write "Script Studio", a sealed file name or an
+  IndexedDB name out; use `APP_NAME`, `SEALED_FILE` or `dbName('…')`.
 - Test Chromium crashes reading a folder handle back from IndexedDB: e2e tests fake it (`tests/e2e/folder.ts`),
   with a real folder handle from the browser's private storage standing in for the picked folder.
 - e2e tests run as "Sam": use other names for other people's versions and editing files. Someone else's save is a

@@ -2,6 +2,7 @@ import { expect, test, type Page } from './base';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
+import { dbName } from '../../src/appname';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const SCRIPT = 'Episode 03/script.md';
@@ -304,13 +305,13 @@ test('a long History shows the newest 50, then older ones as you scroll, and is 
   await expect(versions(page).last()).toContainText('History starts here');
   await expect(page.getByText(/Showing the newest/)).toHaveCount(0);
   // Kept in this browser, so the next visit reads only new files.
-  const kept = await page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('script-studio-history');
+  const kept = await page.evaluate((db) => new Promise<number>((resolve) => {
+    const open = indexedDB.open(db);
     open.onsuccess = () => {
       const count = open.result.transaction('versions').objectStore('versions').count();
       count.onsuccess = () => resolve(count.result);
     };
-  }));
+  }), dbName('history'));
   expect(kept).toBe(120);
 
   // A later visit finds them by name (PF-2): no version file is opened, not even to look at its size and time.

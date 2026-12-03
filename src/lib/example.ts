@@ -3,6 +3,7 @@
 // (SE-10) has no private storage (Chrome gives a file opened from the computer none): its example is a folder of the
 // app's own in IndexedDB (lib/memfolder.ts), never one on the computer (the user, 2026-11-19).
 
+import { dbName } from '../appname';
 import { addNote } from './comments';
 import { newId, writeBackNote } from './backnotes';
 import { writeEditing } from './editing';
@@ -47,7 +48,7 @@ export function foldExample(folded: boolean): void {
 }
 
 let sealedHome: Promise<FileSystemDirectoryHandle> | null = null;
-const home = () => (__SEALED__ ? (sealedHome ??= memFolder('script-studio-example')) : navigator.storage.getDirectory());
+const home = () => (__SEALED__ ? (sealedHome ??= memFolder(dbName('example'))) : navigator.storage.getDirectory());
 
 // The example folder, made the first time; later visits get it back as they left it.
 export async function openExample(): Promise<FileSystemDirectoryHandle> {

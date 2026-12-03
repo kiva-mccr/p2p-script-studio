@@ -1,5 +1,6 @@
 // Copy details (AP-41): what went wrong behind a message, kept so the small copy icon beside it can copy it.
 
+import { APP_NAME } from '../appname';
 import { versionLabel, type Version } from './version';
 
 interface Problem { doing: string; error: unknown; at: Date }
@@ -49,7 +50,7 @@ export function problemDetails(message: string, env: { page: string; version: Ve
   if (error) lines.push(`Error: ${error}`);
   if (folderName) lines.push(`Folder: ${folderName}`);
   lines.push(`Page: ${safeDecode(env.page) || '#/'}`);
-  lines.push(`App: P2P Script Studio, ${env.version ? `${versionLabel(env.version)} (${env.version.title})` : 'dev build'}`);
+  lines.push(`App: ${APP_NAME}, ${env.version ? `${versionLabel(env.version)} (${env.version.title})` : 'dev build'}`);
   lines.push(`Browser: ${browserName(env.ua)}`);
   const at = p?.at ?? new Date();
   lines.push(`Time: ${at.toISOString()}`);

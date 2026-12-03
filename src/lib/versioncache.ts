@@ -1,9 +1,10 @@
 // History files are written once and never changed (docs/studio-folder.md), so a file read once need not be read
 // again (HI-3): kept in memory for this visit, and in this browser (IndexedDB) for the next ones.
 
+import { dbName } from '../appname';
 import type { Version } from './history';
 
-const DB = 'script-studio-history';
+const DB = dbName('history');
 const STORE = 'versions'; // every browserStore's one object store
 
 // This visit's: per script folder, by file name. Repeated reads of the same script then only list the folder.

@@ -4,6 +4,7 @@
   // check: each difference from the script is a chip with a button to swap it, times can be nudged, text typed over.
   // Or, with no video, the script's own words timed like the timeline (EX-5). The settings are Export's; this gives
   // Export the file to save (`out`).
+  import { dbName } from '../appname';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { hearVideo, type Heard } from '../lib/hear';
@@ -22,7 +23,7 @@
   // Kept in this browser (choice B), by script and video, so a video is heard once: what was heard, the chips
   // swapped, and the subtitles nudged or typed over (by which pieces they hold).
   type Kept = { heard: Heard; uses: Record<string, Use>; edits: Record<string, { text?: string; start?: number; end?: number }> };
-  const store = browserStore<Kept>('script-studio-subtitles', 1);
+  const store = browserStore<Kept>(dbName('subtitles'), 1);
 
   let video = $state<File | null>(null);
   let url = $state('');

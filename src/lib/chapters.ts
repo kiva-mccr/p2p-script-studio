@@ -1,6 +1,7 @@
 // History in chapters (PF-13, docs/studio-folder.md): every 100 older versions packed into one compressed file in a
 // script's `.studio/chapters/`, written once by one keeper. The single files stay a few days, then go (lib/pack.ts).
 
+import { dbName } from '../appname';
 import type { Version } from './history';
 import { patiently } from './files';
 import { browserStore, nameKey } from './versioncache';
@@ -55,7 +56,7 @@ export async function contents(
   return got;
 }
 const memory = new WeakMap<FileSystemDirectoryHandle, Map<string, Contents>>();
-const store = browserStore<Contents>('script-studio-chapters', 1);
+const store = browserStore<Contents>(dbName('chapters'), 1);
 
 // The whole chapter, or null if it can't be read whole. Only versions whose id matches their name are kept.
 export async function readChapter(dir: FileSystemDirectoryHandle, name: string): Promise<Chapter | null> {

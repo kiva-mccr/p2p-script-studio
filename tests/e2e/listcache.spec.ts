@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { listFiles, setUp, writeFile } from './folder';
+import { dbName } from '../../src/appname';
 
 // The script list reads only what it needs (AP-40): counts are remembered in the browser, and a script is read again
 // only when its files changed.
@@ -73,13 +74,13 @@ test('scripts added, renamed or removed elsewhere show when you come back to the
 
 // A computer new to the folder (PF-12): this browser forgets the list and its caches, keeping only the folder.
 async function newComputer(page: Page, name: string) {
-  await page.evaluate(async (name) => {
+  await page.evaluate(async ([name, folder]) => {
     for (const key of Object.keys(localStorage)) if (key.startsWith('script-list:')) localStorage.removeItem(key);
     localStorage.setItem('studio.name', name);
     for (const db of await indexedDB.databases()) {
-      if (db.name && db.name !== 'script-studio') indexedDB.deleteDatabase(db.name);
+      if (db.name && db.name !== folder) indexedDB.deleteDatabase(db.name);
     }
-  }, name);
+  }, [name, dbName()]);
   await page.reload();
 }
 

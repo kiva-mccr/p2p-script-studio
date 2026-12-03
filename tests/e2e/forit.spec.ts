@@ -12,7 +12,7 @@ test('For IT: the ? menu opens it, and its contents stay put, jump to a section 
   const nav = page.getByRole('navigation', { name: 'On this page' });
   await expect(nav.getByRole('button', { name: 'In short' })).toHaveAttribute('aria-current', 'location');
   await expect(page.getByRole('cell', { name: 'p2p-script-studio.kivamccr.xyz', exact: true })).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'IndexedDB script-studio-history' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'IndexedDB p2p-script-studio-history' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeVisible();
   // The ASVS table's Status column is the narrow one, its How column the wide one.
   const status = (await page.getByRole('columnheader', { name: 'Status' }).boundingBox())!;
@@ -46,7 +46,7 @@ test("For IT in the sealed app: its own copy, with no address and the sealed fil
   await page.getByRole('button', { name: 'Help and version' }).click();
   await page.getByRole('menuitem', { name: 'For IT' }).click();
   await expect(page.getByText(/^None\. The sealed file's policy names no address/)).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'IndexedDB script-studio-models' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'IndexedDB p2p-script-studio-models' })).toBeVisible();
   await expect(page.getByRole('heading', { name: "1. It's the file we published" })).toBeVisible();
   await expect(page.getByText(/ · sealed · this page changes with the code/)).toBeVisible();
 });

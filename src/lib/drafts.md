@@ -3,7 +3,7 @@
 Comments started in Review and not sent yet (RV-32, the user's mock-up, 2026-12-02). Each draft keeps its own words,
 text, files, Comment or Suggest choice and reason; `opening` decides what a new selection does (a blank open box moves
 to it, else a fresh draft opens and the started one folds), `leave` drops a blank open box, `wrote` says whether
-anything was written. Kept in this browser (IndexedDB `script-studio-drafts`, by the script folder's name) until the
+anything was written. Kept in this browser (IndexedDB `p2p-script-studio-drafts`, by the script folder's name) until the
 script is sent back or approved (`forgetDrafts`, from Editor's `setStatus`).
 
 - **Used by:** `screens/Review.svelte` (holds the list, keeps it, marks the words), `screens/ReviewComments.svelte`

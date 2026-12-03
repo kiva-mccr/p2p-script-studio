@@ -31,8 +31,8 @@ async function fakeFiles(page: Page, files: Record<string, string>) {
       })();
     }
     // Chrome's Save window: the file named in sessionStorage 'test-save-as' (the app's own file unless a test says).
-    w.showSaveFilePicker = async () => handle(sessionStorage.getItem('test-save-as') ?? 'script-studio-sealed.html', true);
-    w.showOpenFilePicker = async () => [await handle('Downloads/script-studio-sealed.html')];
+    w.showSaveFilePicker = async () => handle(sessionStorage.getItem('test-save-as') ?? 'p2p-script-studio-sealed.html', true);
+    w.showOpenFilePicker = async () => [await handle('Downloads/p2p-script-studio-sealed.html')];
     // Test Chromium crashes reading a file handle back from IndexedDB (tests/e2e/folder.ts): kept by path instead.
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
@@ -72,7 +72,7 @@ async function openUpdate(page: Page) {
 
 test('Update…: copy the link, choose the download, put it in place, reload, remove the download', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
-  await fakeFiles(page, { 'script-studio-sealed.html': `<!doctype html><html><head>${DEV}</head><body>The old version</body></html>`, 'Downloads/script-studio-sealed.html': NEW });
+  await fakeFiles(page, { 'p2p-script-studio-sealed.html': `<!doctype html><html><head>${DEV}</head><body>The old version</body></html>`, 'Downloads/p2p-script-studio-sealed.html': NEW });
   const update = await openUpdate(page);
   await expect(update.getByText('This is a dev build.', { exact: false })).toBeVisible();
   await expect(update.getByText(/Windows' Save window opens/)).toBeVisible(); // nothing remembered yet
@@ -83,18 +83,18 @@ test('Update…: copy the link, choose the download, put it in place, reload, re
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(UPDATE_LINK);
 
   await update.getByRole('button', { name: 'Choose…' }).click();
-  await expect(update.getByText("✓ It's the sealed Script Studio")).toBeVisible();
+  await expect(update.getByText("✓ It's the sealed P2P Script Studio")).toBeVisible();
   await expect(update.getByText(/Its version can't be compared/)).toBeVisible(); // a dev build against a dev build
   await expect(update.getByText(/Fingerprint [0-9A-F]{4}…[0-9A-F]{4}/)).toBeVisible();
 
   await update.getByRole('button', { name: 'Put it in place of this one…' }).click();
   await page.waitForEvent('load');
-  expect(await read(page, 'script-studio-sealed.html')).toBe(NEW);
+  expect(await read(page, 'p2p-script-studio-sealed.html')).toBe(NEW);
   const card = page.getByRole('status', { name: 'Update' });
   await expect(card.getByText('Updated to a dev build')).toBeVisible();
   await card.getByRole('button', { name: 'Remove the downloaded copy' }).click();
   await expect(card.getByText('The downloaded copy is removed.')).toBeVisible();
-  await expect.poll(() => read(page, 'Downloads/script-studio-sealed.html').then(() => 'there', () => 'gone')).toBe('gone');
+  await expect.poll(() => read(page, 'Downloads/p2p-script-studio-sealed.html').then(() => 'there', () => 'gone')).toBe('gone');
   await card.getByRole('button', { name: 'Close' }).click();
   await expect(card).toHaveCount(0);
 
@@ -108,10 +108,10 @@ test('Update…: copy the link, choose the download, put it in place, reload, re
 
 test('Update… refuses a file that is not the sealed app, and a place that is not this app\'s file', async ({ page }) => {
   await fakeFiles(page, {
-    'script-studio-sealed.html': `<html><head>${DEV}</head></html>`,
+    'p2p-script-studio-sealed.html': `<html><head>${DEV}</head></html>`,
     'notes.html': '<p>My notes</p>',
-    'Old/script-studio-sealed.html': '<html><head><meta name="sealed-build" content="380 2026-12-01T10:00:00Z" /></head></html>',
-    'Downloads/script-studio-sealed.html': NEW,
+    'Old/p2p-script-studio-sealed.html': '<html><head><meta name="sealed-build" content="380 2026-12-01T10:00:00Z" /></head></html>',
+    'Downloads/p2p-script-studio-sealed.html': NEW,
   });
   const update = await openUpdate(page);
   const drop = (name: string, text: string) =>
@@ -122,23 +122,23 @@ test('Update… refuses a file that is not the sealed app, and a place that is n
     }, [name, text]);
 
   await drop('notes.txt', 'Just notes');
-  await expect(update.getByRole('alert')).toHaveText(/notes.txt isn't the sealed Script Studio/);
+  await expect(update.getByRole('alert')).toHaveText(/notes.txt isn't the sealed P2P Script Studio/);
   await expect(update.getByRole('button', { name: 'Put it in place of this one…' })).toBeDisabled();
-  await drop('script-studio-sealed.html', NEW);
-  await expect(update.getByText("✓ It's the sealed Script Studio")).toBeVisible();
+  await drop('p2p-script-studio-sealed.html', NEW);
+  await expect(update.getByText("✓ It's the sealed P2P Script Studio")).toBeVisible();
 
   const placeAt = async (path: string, problem: RegExp) => {
     await page.evaluate((path) => sessionStorage.setItem('test-save-as', path), path);
     await update.getByRole('button', { name: 'Put it in place of this one…' }).click();
     await expect(update.getByRole('alert')).toHaveText(problem);
   };
-  await placeAt('notes.html', /That's notes.html, not this app's file \(script-studio-sealed.html\)/);
+  await placeAt('notes.html', /That's notes.html, not this app's file \(p2p-script-studio-sealed.html\)/);
   expect(await read(page, 'notes.html')).toBe('<p>My notes</p>');
-  await placeAt('Old/script-studio-sealed.html', /isn't the app open in this tab/); // another version's copy
-  expect(await read(page, 'Old/script-studio-sealed.html')).toContain('380 2026-12-01');
+  await placeAt('Old/p2p-script-studio-sealed.html', /isn't the app open in this tab/); // another version's copy
+  expect(await read(page, 'Old/p2p-script-studio-sealed.html')).toContain('380 2026-12-01');
   await placeAt('Fresh.html', /That's Fresh.html/);
   await expect.poll(() => read(page, 'Fresh.html').then(() => 'there', () => 'gone')).toBe('gone'); // the empty file Save made is taken away
-  expect(await read(page, 'script-studio-sealed.html')).not.toBe(NEW);
+  expect(await read(page, 'p2p-script-studio-sealed.html')).not.toBe(NEW);
 
   await update.getByRole('button', { name: 'Cancel' }).click();
   await expect(update).toHaveCount(0);
@@ -155,7 +155,7 @@ test("Update's link opens Download sealed with the download named for the update
   await page.goto('./' + new URL(UPDATE_LINK).hash);
   await expect(page.getByRole('heading', { name: 'Download the sealed app' })).toBeVisible();
   await expect(page.getByText(/For your update: this download is named/)).toBeVisible();
-  // A test build has no version, so its name is the plain one; a live build's is script-studio-sealed-<date>-pr<n>.html.
+  // A test build has no version, so its name is the plain one; a live build's is p2p-script-studio-sealed-<date>-pr<n>.html.
   await expect(page.getByRole('link', { name: 'Download the app' })).toHaveAttribute('download', updateFileName(null));
   await page.goto('./#download-sealed');
   await expect(page.getByText(/For your update/)).toHaveCount(0);

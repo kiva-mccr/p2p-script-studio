@@ -1,5 +1,7 @@
 # P2P Script Studio
 
+<img src="docs/logo.png" alt="P2P Script Studio logo" width="128" />
+
 A free, minimalist web app for writing, reviewing and producing educational video scripts.
 
 - **Three columns:** dialogue, what's on screen, and images and files, one row per shot.
@@ -365,6 +367,9 @@ example: after a refresh it tells you whether a new version is live, hovering sh
 and clicking opens it on GitHub.
 
 ## For developers
+
+The app's name is set once, in `src/appname.ts`: the tab title, the text, the sealed file's name and the browser's
+saved data all follow it.
 
 `npm ci`, then `npm run dev`. Checks: `npm run check`, `npm test`, `npm run e2e`. `npm run build` makes the website in
 `dist/`, then the sealed file beside it (`vite build --mode sealed`, `src/lib/sealed.ts`). The deploy also puts the

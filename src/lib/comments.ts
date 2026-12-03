@@ -8,6 +8,7 @@
 // Files on comments (RV-11): a comment's or reply's attached files are kept in .studio/files/<its id>/, written once;
 // an edit lists the files it keeps and adds its own new ones under its own id.
 
+import { dbName } from '../appname';
 import { safeName } from './folder';
 import { plain } from './format';
 import { readFileRef, type Row } from './script';
@@ -63,7 +64,7 @@ export type Flag = { row: string; text: string; who: string; when: string };
 // (half-synced) is left out, so it is tried again. Kept in this browser too (PF-9), by script folder and file name
 // (as History is, HI-3), so a later visit opens only notes written since.
 const read = new WeakMap<FileSystemDirectoryHandle, Map<string, Note | null>>();
-const kept = browserStore<Note | null>('script-studio-comments', 1);
+const kept = browserStore<Note | null>(dbName('comments'), 1);
 
 export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]> {
   const folder = await commentsFolder(dir, false);

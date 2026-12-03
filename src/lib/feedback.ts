@@ -2,6 +2,7 @@
 // on straight away: the part's name, the .svelte file it is written in (`data-c`, lib/marks.ts), a selector, the row
 // and column, the screen, the live version, the browser and window size. Nothing from the script unless allowed.
 
+import { APP_NAME } from '../appname';
 import { browserName } from './problems';
 import { versionLabel, type Version } from './version';
 
@@ -161,7 +162,7 @@ export function issueBody(note: string, part: Part, env: Env, picture: boolean):
     ...rows.filter(([, v]) => v).map(([k, v]) => `| ${k} | ${cell(v)} |`),
     '',
     ...(picture ? ['**Picture**', '', '<!-- Paste the picture here: Ctrl+V -->', ''] : []),
-    '_Sent with Feedback in P2P Script Studio (AP-48)._',
+    `_Sent with Feedback in ${APP_NAME} (AP-48)._`,
   ].join('\n');
 }
 

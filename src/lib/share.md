@@ -3,7 +3,7 @@
 Copy for Teams (EX-10): turns the script and a few facts into a short message, as HTML (Teams keeps the bold and the
 links when it is pasted) and as plain text (Notepad, a text message): the title (a link), the status, the version
 (only when official), rows, read-aloud time, who edited last and when, open comments, voice-over progress, and an
-"Open in Script Studio" link.
+"Open in P2P Script Studio" (the name from src/appname.ts) link.
 
 - **Used by:** `screens/Editor.svelte` (the facts), `screens/Header.svelte` (shows the HTML as a preview in Export /
   Share, #234, and puts it on the clipboard).
