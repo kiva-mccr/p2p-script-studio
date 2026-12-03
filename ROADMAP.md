@@ -535,7 +535,8 @@ and suggestions, keeps every version, and exports them for production.
   in src/appname.ts gives the tab title, every sentence that names the app (start page, Share's "Open in …" link, the
   sealed app's Update), the sealed file (p2p-script-studio-sealed.html; updates p2p-script-studio-sealed-<date>-pr<n>.html)
   and this browser's saved data (p2p-script-studio-…). The user chose not to keep the old saved-data names: data under
-  earlier names is removed on start, so everyone picks their folder once more. Done 2026-12-03.
+  earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
+  (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
 - [x] **AP-66** Feedback's Use the page toggle (issue #354, board 94 agreed by the user, 2026-11-20): holding Shift to
   use the page (AP-49) took Shift+click (a new tab) away from links. A Use the page button beside Stop, and U, pause
   picking: the strip turns grey, the crosshair goes and the page works as usual; Pick (or U) goes back. U is a letter

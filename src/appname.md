@@ -6,6 +6,10 @@ and its update downloads, and this browser's IndexedDB names (`dbName('history')
 
 - **Used by:** most of `src/`, vite.config.ts. **Tests:** `tests/unit/appname.test.ts`, `tests/e2e/formernames.spec.ts`.
 
+The logo (the user's drawing, cropped, outside made see-through) is `src/icon.png` (64 px, the tab's icon, put in the
+page as data: by vite.config.ts so the sealed file has it too) and `docs/logo.png` (512 px, the README). It is not shown
+inside the app (the user's wish).
+
 ## Rules and pitfalls
 
 - To rename: change `APP_NAME`, and add the old slug to `FORMER_SLUGS` so each browser drops the old saved data

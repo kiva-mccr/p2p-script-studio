@@ -1,5 +1,7 @@
 # P2P Script Studio
 
+<img src="docs/logo.png" alt="P2P Script Studio logo" width="128" />
+
 A free, minimalist web app for writing, reviewing and producing educational video scripts.
 
 - **Three columns:** dialogue, what's on screen, and images and files, one row per shot.

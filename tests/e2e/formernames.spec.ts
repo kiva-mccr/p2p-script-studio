@@ -14,7 +14,8 @@ test("the earlier name's saved data is removed on start", async ({ page }) => {
     .toEqual(['another-app', dbName('history')].sort());
 });
 
-test("the tab's title is the app's name", async ({ page }) => {
+test("the tab's title is the app's name, and its icon the logo", async ({ page }) => {
   await page.goto('./');
   await expect(page).toHaveTitle(APP_NAME);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', /^data:image\/png;base64,/);
 });

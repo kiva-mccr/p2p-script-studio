@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { execSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { parseMerge, stampText } from './src/lib/version';
 import { marks } from './src/lib/marks';
 import { csp } from './src/lib/csp';
@@ -17,8 +18,10 @@ function liveVersion() {
   return parseMerge(message, at.trim());
 }
 
-// The tab's title is the app's name (AP-70, src/appname.ts).
-const titled = (): Plugin => ({ name: 'studio-title', transformIndexHtml: (html) => html.replace('%APP_NAME%', APP_NAME) });
+// The tab's title is the app's name (AP-70, src/appname.ts), and its icon the logo (src/icon.png), inside the page as
+// data: so the sealed file carries it too.
+const icon = `data:image/png;base64,${readFileSync(new URL('./src/icon.png', import.meta.url)).toString('base64')}`;
+const titled = (): Plugin => ({ name: 'studio-title', transformIndexHtml: (html) => html.replace('%APP_NAME%', APP_NAME).replace('%APP_ICON%', icon) });
 
 // Served at https://p2p-script-studio.kivamccr.xyz/ (custom domain) and, until that redirects, at
 // https://kiva-mccr.github.io/Internal-Script-Studio/. Relative paths work at both.
