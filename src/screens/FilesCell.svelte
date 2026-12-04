@@ -138,24 +138,17 @@
 
   // Files dropped from Explorer (#262): while files are over the page every cell has a dashed outline
   // (`fileDrag`), and this one turns solid under the pointer; dropped, they are copied in as Choose a file… does.
-  let hover = $state(false);
-  $effect(() => {
-    if (!fileDrag.on) hover = false;
-  });
+  let cell = $state<HTMLElement>();
+  const hover = $derived(fileDrag.on && !!fileDrag.at && !!cell?.contains(fileDrag.at));
   const carriesFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
   function dragover(e: DragEvent) {
     if (!carriesFiles(e)) return;
     e.preventDefault();
     e.dataTransfer!.dropEffect = 'copy';
-    hover = true;
-  }
-  function dragleave(e: DragEvent) {
-    if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) hover = false;
   }
   function dropped(e: DragEvent) {
     if (!carriesFiles(e)) return;
     e.preventDefault();
-    hover = false;
     addFiles(Array.from(e.dataTransfer!.files));
   }
 
@@ -209,7 +202,7 @@
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="files" class:target={fileDrag.on} class:over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
-  role="group" aria-label="Images and files, row {row}" ondragover={dragover} ondragleave={dragleave} ondrop={dropped} onpaste={pasted}>
+  role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{/if}
   {#each files as line, i (i + line)}
     {#if extras || !timelineOnly(line)}
@@ -298,7 +291,7 @@
   .credit-pop { position: relative; z-index: 4; }
   .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 6px; }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */
-  .files.target { min-height: 44px; outline: 2px dashed #9db0e0; outline-offset: 4px; }
+  .files.target { outline: 2px dashed #9db0e0; outline-offset: 4px; }
   .files.over { outline: 2px solid var(--accent); }
   .drop-here { position: absolute; inset: -4px; z-index: 2; display: flex; align-items: center; justify-content: center;
     padding: 8px; border-radius: 8px; background: rgba(238, 242, 251, 0.94); color: var(--accent); font-size: 13px;
