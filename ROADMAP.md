@@ -1290,6 +1290,10 @@ and suggestions, keeps every version, and exports them for production.
   a locked box (no folder, no internet, no saving; needs its own sandboxed origin under SE-1's policy, and the sealed
   app's case). The shared asset browser (AS-1) gets a Wiki group first and opens from wiki pages. Built after the
   checkbox feature and AP-8.
+- [ ] **CU-1** A cleanup round (asked by the user, 2026-12-03), after the wiki (AP-69) ships, in its own thread. In the
+  user's words: remove orphaned code; find code that is reused and turn it into helper functions; split long files
+  into smaller dedicated ones to reduce token usage and increase specificity; update the documentation, the tour and
+  the example file as relevant; and make sure work since the last cleanup has not broken settled features or code.
 
 ### UI audit (asked by the user, 2026-11-15)
 
