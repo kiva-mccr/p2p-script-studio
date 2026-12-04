@@ -1,20 +1,20 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
-  import { problem } from '../lib/problems';
-  import { addAsset, assetFile } from '../lib/folder';
+  import { assetFile } from '../lib/folder';
   import { plain } from '../lib/format';
   import { clock, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
-  import { markTimelineOnly, rows, type Row, type Script } from '../lib/script';
-  import { changeChoices, overrun, cutPositions, cutWords, dialogueWords, fitZoom, heardWords, isVideo, layout, pictureFiles, readChoices, shapeOf, ZOOM_MAX, type After, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
+  import { rows, type Row, type Script } from '../lib/script';
+  import { fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { rowLength, type VoiceOver } from '../lib/voice.svelte';
   import { waveform, wavePath } from '../lib/waveform';
-  import AfterEditor from './AfterEditor.svelte';
+  import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
   import { near } from '../lib/near';
+  import { watchPushes } from '../lib/drawerpush';
   import { makePreview, revokePreview, type Preview } from '../lib/preview';
 
   // The storyboard timeline (SB-1, board 63), in a drawer at the bottom of the screen (SB-4, board 76): sections, rows with their pictures, and
@@ -48,58 +48,16 @@
     addEventListener('tour-drawer', tour);
     return () => removeEventListener('tour-drawer', tour);
   });
-  // SB-5 (board 77): folded, a push past the bottom of the page (scrolling down again once there) unfolds it, and
-  // scrolling up folds it again, but only if it opened so: opened with its bar, it stays. Neither is remembered.
-  // Not while playing (Play moves the page itself). Only reaching the bottom does nothing, so the page's height
-  // changing as it opens can't make it flicker: the push must start once the page has been at the bottom a moment
-  // (wheel events are passive, so the one that scrolls to the bottom can arrive after that scroll; and a flick's
-  // momentum keeps sending them, which counts as the same push).
+  // SB-5 (board 77): folded, a push past the bottom of the page (scrolling down again once there, lib/drawerpush.ts)
+  // unfolds it, and scrolling up folds it again, but only if it opened so: opened with its bar, it stays. Neither is
+  // remembered. Not while playing (Play moves the page itself), nor for a push inside the drawer.
   let auto = $state(false);
   let section = $state<HTMLElement>();
-  const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-  let bottomSince = 0; // when the page reached the bottom, 0 while it isn't there
-  let lastPush = 0; // the last wheel, key or touch: a gap of more than PAUSE starts a new push
-  let pushFromBottom = false; // this push started with the page already at the bottom for a moment
-  const PAUSE = 200;
-  function scrolled(down: boolean, target: EventTarget | null) {
-    const now = performance.now();
-    if (now - lastPush > PAUSE) pushFromBottom = bottomSince > 0 && now - bottomSince > PAUSE;
-    lastPush = now;
+  $effect(() => watchPushes((down, pastBottom, target) => {
     if (player.started || (target instanceof Node && section?.contains(target))) return;
-    if (down && hidden && pushFromBottom && atBottom()) (hidden = false), (auto = true);
+    if (down && hidden && pastBottom) (hidden = false), (auto = true);
     else if (!down && auto) (hidden = true), (auto = false);
-  }
-  const onScroll = () => (bottomSince = atBottom() ? bottomSince || performance.now() : 0);
-  const DOWN = new Set(['PageDown', 'End', 'ArrowDown', ' ']);
-  const UP = new Set(['PageUp', 'Home', 'ArrowUp']);
-  let touchY = 0;
-  $effect(() => {
-    const wheel = (e: WheelEvent) => {
-      if (e.deltaY && !(e.target as Element).closest?.('aside')) scrolled(e.deltaY > 0, e.target); // the side panel scrolls itself
-    };
-    const key = (e: KeyboardEvent) => {
-      if ((e.target as Element).closest?.('input, textarea, select, button, [contenteditable]')) return;
-      if (DOWN.has(e.key) || UP.has(e.key)) scrolled(DOWN.has(e.key), e.target);
-    };
-    const touchStart = (e: TouchEvent) => (touchY = e.touches[0]?.clientY ?? 0);
-    const touchMove = (e: TouchEvent) => {
-      const y = e.touches[0]?.clientY ?? touchY;
-      if (Math.abs(y - touchY) > 24) scrolled(y < touchY, e.target), (touchY = y); // finger up: the page goes down
-    };
-    onScroll();
-    addEventListener('scroll', onScroll, { passive: true });
-    addEventListener('wheel', wheel, { passive: true });
-    addEventListener('keydown', key);
-    addEventListener('touchstart', touchStart, { passive: true });
-    addEventListener('touchmove', touchMove, { passive: true });
-    return () => {
-      removeEventListener('scroll', onScroll);
-      removeEventListener('wheel', wheel);
-      removeEventListener('keydown', key);
-      removeEventListener('touchstart', touchStart);
-      removeEventListener('touchmove', touchMove);
-    };
-  });
+  }));
   let zoom = $state(1);
   // Issue #243: the timeline opens at the zoom that shows the most rows with room to read them (fitZoom), measured
   // the first time it opens with something on it; once zoomed by hand, it stays where it was put.
@@ -139,15 +97,6 @@
     return { destroy: () => { seen.disconnect(); html.style.scrollPaddingBottom = ''; html.style.removeProperty('--drawer'); } };
   }
 
-  // Where a row's cut times come from (SB-8): heard in its take, or estimated from the line.
-  function timedBy(row: Row) {
-    const take = voice.takes[row.id];
-    if (!take) return 'Cuts estimated (no take).';
-    if (take.words) return heardWords(row.dialogue, take.words, 0, take.seconds) ? 'Cuts timed from the take.' : 'Cuts estimated: the take’s words weren’t heard.';
-    if (voice.hearing === row.id) return 'Cuts estimated until the take is heard…';
-    return voice.failed ? 'Cuts estimated: the take couldn’t be heard.' : 'Cuts estimated until the take is heard.';
-  }
-
   // Each row lasts its take, or its read time without one, as Play the script times it.
   const upright = $derived(shapeOf(script.front) === 'upright');
   // #251 (board 84): the row being recorded lasts as long as it has been recording, so its take grows red on the
@@ -172,18 +121,10 @@
     const over = b.kind === 'row' && last ? last.start + last.seconds - b.seconds : 0;
     return over > 0.001 ? [{ from: b.id, start: b.start + b.seconds, seconds: over }] : [];
   }));
-  // A row whose last picture is a video longer than the row (SB-20): by how much, and the video.
-  function longClip(b: TimeBlock & { kind: 'row' }): { path: string; over: number } | null {
-    const last = b.shots.at(-1);
-    if (!last || b.collage || !isVideo(last.path)) return null;
-    const over = overrun({ ...last, seconds: 0 }, b.seconds, clipSeconds(last.path));
-    return over ? { path: last.path, over } : null;
-  }
   const total = $derived(laid.total);
   const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
   const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
   const pct = (seconds: number) => (total ? (seconds / total) * 100 : 0);
-  const secs = (s: number) => `${Math.round(s * 10) / 10} s`;
 
   // Ruler marks: a round step giving about 12 marks across the width (more when zoomed in).
   const ticks = $derived.by(() => {
@@ -248,8 +189,6 @@
   });
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
-  const selRow = $derived(block?.kind === 'row' ? byId.get(block.id) : undefined);
-  const selAfter = $derived(block && block.kind !== 'row' ? readChoices(byId.get(block.after)?.timeline ?? '').after : null);
 
   // Playing (PR 3): a playhead runs along the timeline (along the thin strip when folded) and a preview shows the
   // picture of the moment (TimelinePreview.svelte): beside the tracks open, above the drawer's right end folded, and ⤢
@@ -401,22 +340,6 @@
     return { paths: [now.shots[i].path], card: '', tag: `Row ${n}${now.shots.length > 1 ? ` · ${i + 1} of ${now.shots.length}` : ''}` };
   });
 
-  // Cut on a word (the user's pick on board 63): in a sequence, a click on a word starts the next picture just
-  // before it (board 78). With every cut used, a click moves the nearest cut there; the first word takes none.
-  function toggleCut(row: Row, at: number, room: number) {
-    if (at === 0) return;
-    const words = dialogueWords(row.dialogue);
-    const c = readChoices(row.timeline);
-    const on = cutPositions(words, c.cuts);
-    let next = on.includes(at) ? on.filter((i) => i !== at) : [...on, at];
-    if (next.length > room) {
-      const near = on.reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
-      next = next.filter((i) => i !== near);
-    }
-    next.sort((a, b) => a - b);
-    onTimeline(row.id, changeChoices(row, (x) => (x.cuts = cutWords(words, next))));
-  }
-
   let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
   let tipEnd = $state(false); // the block is near the timeline's right edge: its text lines up with the block's right (UX-8)
   function showTip(b: TimeBlock, e: Event) {
@@ -426,7 +349,6 @@
     tipEnd = !!box && el.getBoundingClientRect().left + TIP > Math.min(box.right, innerWidth);
   }
   const TIP = 280; // the hover text's width, padding included
-  let quiet = $state(-1); // the word just clicked: no "a cut would go here" line until the pointer leaves it
 
   function pick(b: TimeBlock) {
     if (readOnly) return onComment(b.kind === 'row' ? b.id : b.after);
@@ -445,35 +367,6 @@
     return `Row ${numbers.get(b.id)} · ${secs(b.seconds)}${none}${row?.dialogue.trim() ? ` — “${plain(row.dialogue).trim()}”` : ''}`;
   };
 
-  // The row panel's choices.
-  function toggle(row: Row, path: string) {
-    onTimeline(row.id, changeChoices(row, (c) => {
-      c.without = c.without.includes(path) ? c.without.filter((p) => p !== path) : [...c.without, path];
-    }));
-  }
-  const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
-  const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));
-  function addAfter(row: Row, kind: After['kind']) {
-    onTimeline(row.id, changeChoices(row, (c) => (c.after = kind === 'hold' ? { kind, seconds: 2 } : { kind, seconds: 3, label: '' })));
-    selected = `${kind}:${row.id}`;
-  }
-  const setAfter = (id: string, after: After) => {
-    const row = byId.get(id);
-    if (row) onTimeline(id, changeChoices(row, (c) => (c.after = after)));
-  };
-
-  let picker = $state<HTMLInputElement>();
-  async function addPictures(row: Row) {
-    const chosen = Array.from(picker?.files ?? []);
-    if (picker) picker.value = '';
-    try {
-      const added: string[] = [];
-      for (const file of chosen) added.push(markTimelineOnly(await addAsset(dir, file)));
-      if (added.length) onFiles(row.id, [...row.files, ...added]);
-    } catch (e) {
-      onNotice(problem("The picture couldn't be copied into the script's folder.", 'adding a picture to the timeline', e));
-    }
-  }
 </script>
 
 <section class="timeline" class:folded={hidden} aria-label="Timeline" data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room>
@@ -601,77 +494,8 @@
 
       {#if player.started || readOnly}
         <!-- While playing (and in Review), only the tracks: the panel comes back when it stops. -->
-      {:else if selRow && block?.kind === 'row'}
-        {@const files = pictureFiles(selRow)}
-        {@const c = readChoices(selRow.timeline)}
-        {@const long = longClip(block)}
-        <div class="panel">
-          <div class="line">
-            <strong>Row {numbers.get(selRow.id)} · {secs(block.seconds)}</strong>
-            <span class="muted">{block.take ? 'from its take' : 'read time (no take yet)'}</span>
-          </div>
-          <div class="line">
-            {#each files as f (f.path)}
-              {@const on = !c.without.includes(f.path)}
-              <button class="pick" class:off={!on} aria-pressed={on} onclick={() => toggle(selRow, f.path)}>
-                <span class="mini">{@render picture(f.path)}</span><span>{on ? '✓' : '○'} <span data-hide>{f.path.split('/').at(-1)}</span></span>{#if f.timelineOnly}<span class="muted"> · timeline only</span>{/if}
-              </button>
-            {/each}
-            <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>
-            <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
-            <span class="grow"></span>
-            {#if block.picks.length > 1}
-              <span class="segs" role="group" aria-label="How the pictures show">
-                <button aria-pressed={!c.collage} class:on={!c.collage} onclick={() => setCollage(selRow, false)}>Sequence</button>
-                <button aria-pressed={c.collage} class:on={c.collage} onclick={() => setCollage(selRow, true)}>Collage</button>
-              </span>
-            {/if}
-            {#if canPlay}<button class="play" onclick={() => onPlayFrom(selRow.id)}>▶ Play from here</button>{/if}
-          </div>
-          {#if block.picks.length > 1 && !c.collage}
-            {@const words = dialogueWords(selRow.dialogue)}
-            {@const cuts = cutPositions(words, c.cuts)}
-            <div class="line words" role="group" aria-label="Cut on a word">
-              <span class="muted">Cut on a word:</span>
-              <span class="said">
-                {#each words as w, i (i)}
-                  {@const n = cuts.filter((x) => x <= i).length}
-                  {#if cuts.includes(i)}<span class="mark" aria-hidden="true"><span class="num">{n + 1}</span></span>{/if}
-                  <button class="word" class:cut={cuts.includes(i)} class:quiet={quiet === i} onmouseleave={() => (quiet = -1)}
-                    aria-pressed={cuts.includes(i)} disabled={i === 0}
-                    title={i === 0 ? 'Picture 1 starts here' : cuts.includes(i) ? `Picture ${n + 1} starts just before “${w}”: click to take the cut off` : `Cut just before “${w}”`}
-                    onclick={() => { quiet = i; toggleCut(selRow, i, block.picks.length - 1); }}><span data-hide>{w}</span></button>
-                {/each}
-              </span>
-              <span class="help">{block.picks.length} pictures: up to {block.picks.length - 1} cuts. Each starts the next picture just before its word; without them they share the time equally.</span>
-              <span class="timed">{timedBy(selRow)}</span>
-            </div>
-          {/if}
-          {#if long}
-            <div class="line" role="group" aria-label="The clip is longer than the row">
-              <span class="muted"><span data-hide>{long.path.split('/').at(-1)}</span> is {secs(long.over)} longer than this row:</span>
-              <span class="segs">
-                <button aria-pressed={c.clip === 'runs'} class:on={c.clip === 'runs'} onclick={() => setClip(selRow, 'runs')}>Run on under the next row</button>
-                <button aria-pressed={c.clip === 'waits'} class:on={c.clip === 'waits'} onclick={() => setClip(selRow, 'waits')}>The row waits for it</button>
-                <button aria-pressed={c.clip === 'stops'} class:on={c.clip === 'stops'} onclick={() => setClip(selRow, 'stops')}>Stop at the row’s end</button>
-              </span>
-              <span class="help">{c.clip === 'runs' ? 'The voice-over carries on; the next row’s pictures start when the clip ends.' : c.clip === 'waits' ? 'The take plays, then the row holds in silence until the clip ends.' : 'The rest of the clip isn’t shown.'}</span>
-            </div>
-          {/if}
-          <p class="foot">
-            {#if !c.after}After this row: <button class="link" onclick={() => addAfter(selRow, 'hold')}>+ Hold</button> · <button class="link" onclick={() => addAfter(selRow, 'placeholder')}>+ Placeholder</button> · {/if}
-            <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? 'Collage: all at once, side by side, for the whole row.' : 'Sequence: one after another, sharing the row’s time.'}</span>
-          </p>
-        </div>
-      {:else if selAfter && block && block.kind !== 'row'}
-        <div class="panel">
-          <div class="line">
-            <strong>{block.kind === 'hold' ? 'Hold' : 'Placeholder'} after row {numbers.get(block.after)}</strong>
-            <AfterEditor after={selAfter} n={numbers.get(block.after) ?? 0} onSet={(a) => setAfter(block.after, a)} />
-            <span class="grow"></span>
-            <button class="remove" onclick={() => { onRemoveAfter(block.after); selected = block.after; }}>✕ Remove</button>
-          </div>
-        </div>
+      {:else if block}
+        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onPlayFrom} {onNotice} />
       {/if}
     {/if}
   </div>
@@ -758,18 +582,6 @@
   .beside { display: flex; gap: 14px; align-items: flex-start; }
   .lanes { flex: 1 1 auto; min-width: 0; }
   .shape button { min-height: 28px; padding: 0 10px; font-size: 12px; }
-  .words { gap: 4px; }
-  .said { display: flex; flex-wrap: wrap; align-items: center; row-gap: 6px; }
-  /* A cut is a line with the next picture's number before its word (board 78, option B). */
-  .said { gap: 6px 4px; }
-  .word { position: relative; min-height: 28px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: #fff; font-size: 13px; color: inherit; }
-  .word.cut { border-color: var(--accent); background: #eef2fb; color: var(--accent); }
-  .word:disabled { cursor: default; opacity: 1; }
-  .word:not(:disabled):not([aria-pressed='true']):not(.quiet):hover::before { content: ''; position: absolute; left: -2px; top: -3px; bottom: -3px; border-left: 2px dashed var(--accent); }
-  .mark { display: inline-flex; align-items: center; align-self: stretch; gap: 3px; margin-left: 4px; }
-  .mark::before { content: ''; align-self: stretch; width: 2px; border-radius: 1px; background: var(--accent); }
-  .num { min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
-  .words .help, .words .timed { flex-basis: 100%; font-size: 12px; color: var(--muted); }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 2px 0; }
   .timeline:not(.folded) .top { margin-bottom: 6px; }
   .sum { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -830,24 +642,12 @@
   .vo svg { width: 100%; height: 30px; }
   .vo path { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
   .read { width: calc(100% - 12px); padding: 3px 0; border: 1px dashed #a8a8a8; border-radius: 4px; color: var(--muted); font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .panel { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #f7f7f7; display: flex; flex-direction: column; gap: 10px; }
-  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
-  .muted { color: var(--muted); }
-  .pick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border: 1px solid var(--accent); border-radius: 8px; background: #fff; font-size: 13px; }
-  .pick.off { border-color: var(--line-strong); opacity: 0.65; }
-  .mini { display: inline-flex; width: 28px; height: 28px; border-radius: 4px; overflow: hidden; background: #e4e4e4; }
-  .mini img, .mini .vid, .mini .still { width: 100%; height: 100%; object-fit: cover; }
   /* A video's still (#205), with a small ▶ so it reads as a clip. */
   .still { position: relative; display: inline-block; overflow: hidden; }
   .still img { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; display: block; }
   .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 9px; line-height: 14px; }
   .collage .still img { width: auto; }
-  .mini .still .badge { display: none; }
-  .add { min-height: 40px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: 8px; background: none; font-size: 13px; color: #3d3d3d; }
   .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #e8e8e8; }
   .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 500; }
   .segs button.on { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
-  .play, .remove { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; font-size: 13px; font-weight: 500; }
-  .foot { margin: 0; font-size: 12px; color: var(--muted); }
-  .foot .link { font-size: 12px; }
 </style>

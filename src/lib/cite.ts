@@ -29,7 +29,7 @@ export const STYLES: { style: Style; name: string }[] = [
 ];
 
 // A tag with the space before it (the mark is drawn against the word: "factory.[1]").
-export const CITE = / ?\[@([^\]\n]+)\]/g;
+const CITE = / ?\[@([^\]\n]+)\]/g;
 export const tag = (key: string) => `[@${key}]`;
 export const isPage = (key: string) => key.startsWith('wiki/');
 

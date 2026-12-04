@@ -6,7 +6,7 @@ the toast), and a newer offer replaces it. Write's deletes, pastes and section c
 recorded again, a file removed from a row, and Restore in History all go through the Editor's `Undo`; the People
 window has its own.
 
-- **Used by:** `screens/Editor.svelte` (the toast), `screens/Write.svelte`, `screens/WriteRow.svelte`,
+- **Used by:** `screens/Editor.svelte` (the toast is `screens/Toasts.svelte`), `screens/Write.svelte`, `screens/WriteRow.svelte`,
   `screens/People.svelte`. **Tests:** `tests/unit/undo.test.ts`, `tests/e2e/undo.spec.ts`.
 
 ## Rules and pitfalls

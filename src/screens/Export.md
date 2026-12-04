@@ -17,8 +17,8 @@ Print… or Save on the right. Back to the script, the title in the breadcrumb, 
   `print-line-count` (EX-15, 2 to 8, kept while the lines are off), `print-scale`, `print-hide` for EX-16's hidden columns, in the order they were unticked, and `print-page`, "landscape" or empty (EX-18)); the others are JSON (`export-fountain`, `export-fdx`, `export-voice`), merged over the defaults so a
   setting added later gets its default. Defaults are what the exports did before EX-9.
 - Final Draft's one checkbox, "Row numbers and files", sets both `numbers` and `files` (board 27 drew one).
-- Voice-over takes are decoded once, the first time the format is picked; the settings only line them up again
-  (`lineUp`, `wavFile`), so ticking a box doesn't decode again. The file is made a slice at a time (PF-6); Save
+- Voice-over (`lib/voicejoin.svelte.ts`): takes are decoded once, the first time the format is picked; the settings
+  only line them up again (`lineUp`, `wavFile`), so ticking a box doesn't decode again. The file is made a slice at a time (PF-6); Save
   stays greyed until it's ready, and a newer setting drops a file still being made. Silence for a row lasts its read time at the speaking
   speed (Settings). A row in the list plays the file from where that row starts.
 - Voice-over saves an .mp3 by default (#237, `voiceHow.mp3`, kept in `export-voice`; an older saved setting without it

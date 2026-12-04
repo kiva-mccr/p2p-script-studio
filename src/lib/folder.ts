@@ -2,7 +2,7 @@
 // See docs/script-format.md for the layout.
 
 import { addVersion, lastEditor } from './history';
-import { patiently, writeText } from './files';
+import { patiently, writeFile, writeText } from './files';
 import { frontValue, parseScript, readFileRef, rows, writeScript, type Block } from './script';
 import { announce } from './news';
 import { known, subdir, subpath } from './dirs';
@@ -98,23 +98,15 @@ async function copyAssets(from: FileSystemDirectoryHandle, to: FileSystemDirecto
     if (!file) continue;
     const parts = path.split('/').filter((p) => p && p !== '.' && p !== '..');
     const at = await subpath(to, parts.slice(0, -1), true);
-    const writable = await (await at.getFileHandle(parts.at(-1)!, { create: true })).createWritable();
-    await writable.write(file);
-    await writable.close();
+    await writeFile(at, parts.at(-1)!, file);
   }
 }
 
 // Copies a file the person picked into the script's assets/ folder. Returns its path for the Files column.
 export async function addAsset(dir: FileSystemDirectoryHandle, file: File): Promise<string> {
   const assets = await subdir(dir, 'assets', true);
-  const dot = file.name.lastIndexOf('.');
-  const stem = safeName(dot > 0 ? file.name.slice(0, dot) : file.name) || 'file';
-  const ext = dot > 0 ? file.name.slice(dot) : '';
-  let name = stem + ext;
-  for (let n = 2; await exists(assets, name); n++) name = `${stem} ${n}${ext}`;
-  const writable = await (await assets.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(file);
-  await writable.close();
+  const name = await freeName(file.name, (name) => exists(assets, name));
+  await writeFile(assets, name, file);
   await announce(dir, 'file');
   return `assets/${name}`;
 }
@@ -122,9 +114,7 @@ export async function addAsset(dir: FileSystemDirectoryHandle, file: File): Prom
 // Whether a Files line is a copy of a file named `name` made by addAsset: assets/ plus its safe name, or that name
 // with " 2", " 3" … (RV-12: "Use in script" shows "In row" while such a line is in the row).
 export function isCopyOf(line: string, name: string): boolean {
-  const dot = name.lastIndexOf('.');
-  const stem = safeName(dot > 0 ? name.slice(0, dot) : name) || 'file';
-  const ext = dot > 0 ? name.slice(dot) : '';
+  const { stem, ext } = nameParts(name);
   if (!line.startsWith('assets/') || !line.endsWith(ext)) return false;
   const rest = line.slice(7, line.length - ext.length);
   return rest === stem || (rest.startsWith(stem + ' ') && /^[1-9]\d*$/.test(rest.slice(stem.length + 1)));
@@ -143,6 +133,22 @@ export async function assetFile(dir: FileSystemDirectoryHandle, path: string): P
 
 export function safeName(name: string): string {
   return name.replace(BAD_NAME, ' ').replace(/\s+/g, ' ').trim().replace(/^\.+/, '').slice(0, 120);
+}
+
+// A file's name, safe for the shared folder, and its extension.
+function nameParts(fileName: string): { stem: string; ext: string } {
+  const dot = fileName.lastIndexOf('.');
+  const stem = safeName(dot > 0 ? fileName.slice(0, dot) : fileName) || 'file';
+  return { stem, ext: dot > 0 ? fileName.slice(dot).replace(/[\\/:*?"<>|\s]/g, '') : '' };
+}
+
+// A free name for a copy of a file: OneDrive's refused characters gone, then " 2", " 3" … before the extension while
+// `taken` says the name is used.
+export async function freeName(fileName: string, taken: (name: string) => boolean | Promise<boolean>): Promise<string> {
+  const { stem, ext } = nameParts(fileName);
+  let name = stem + ext;
+  for (let n = 2; await taken(name); n++) name = `${stem} ${n}${ext}`;
+  return name;
 }
 
 export async function fileIn(dir: FileSystemDirectoryHandle, name: string): Promise<File | null> {

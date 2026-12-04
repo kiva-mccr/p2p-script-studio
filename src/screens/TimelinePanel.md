@@ -1,0 +1,28 @@
+# `src/screens/TimelinePanel.svelte`
+
+The panel under the storyboard timeline's tracks (SB-1) for the block picked: a row's pictures (✓ / ○ each),
++ Add a picture (only for the timeline), Sequence or Collage, ▶ Play from here, cut on a word (SB-6), what a clip
+longer than the row does (SB-20: runs on, the row waits, or stops), and + Hold or + Placeholder; for a hold or
+placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split out of `Timeline.svelte` (CU-1).
+
+- **Used by:** `screens/Timeline.svelte` (Write only: Review is read only and has no panel; hidden while playing).
+  **Tests:** `tests/e2e/timeline.spec.ts`.
+
+## Rules and pitfalls
+
+- Every choice goes into the row's `Timeline:` line through `onTimeline` (`changeChoices`, `lib/timeline.ts`), or
+  its Files through `onFiles`, as everything on the timeline: never keep its state here.
+- + Hold and + Placeholder pick the new block (`selected`), so its editor opens at once; ✕ Remove picks the row.
+- A picture added here is copied into `assets/` and marked timeline only (`markTimelineOnly`); a failed copy is a
+  message (`onNotice`), never a raw error.
+- The small pictures come from Timeline's `picture` snippet and keep its styles; `.mini` only sizes them (`:global`).
+- Feedback's Cover: the pictures' names and the cut words are the script's, in `data-hide`.
+- Cut on a word: the dialogue's words as buttons; a click toggles a cut there (at most one fewer than the
+  pictures). Saved as the words (`cuts at "water"`), matched again in order; a repeated word is saved with the
+  words after it that tell it apart (`cutWords`), never as the word alone, which would land on its first time.
+  The look (board 78, option B): a blue line with the next picture's number before each cut word, the word outlined,
+  a dashed line on hover where a cut would go. With every
+  cut used, a click moves the nearest cut; the first word takes none. The word just clicked shows no hover line
+  until the pointer leaves it (`quiet`): taking a cut off left the dashed line behind, which looked like a cut.
+- SB-8: every take is heard in Write by the Editor since AU-14 (`toHear` there), cut on a word or not. The cut panel's `.timed` line says where the cut times come from (`timedBy`): heard in
+  the take, or estimated (no take, not heard yet, being heard, couldn't be heard). Status, so not `help`.

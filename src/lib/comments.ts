@@ -9,13 +9,14 @@
 // an edit lists the files it keeps and adds its own new ones under its own id.
 
 import { dbName } from '../appname';
-import { safeName } from './folder';
+import { freeName } from './folder';
 import { plain } from './format';
 import { readFileRef, type Row } from './script';
 import { announce } from './news';
 import { browserStore, nameKey } from './versioncache';
 import { eachAtOnce } from './atonce';
-import { subdir, subpath } from './dirs';
+import { studioFolder, subdir, subpath } from './dirs';
+import { randomId, writeFile } from './files';
 
 export type Field = 'dialogue' | 'on_screen' | 'files';
 // An attached file (RV-11): `path` is inside the script's folder, `.studio/files/<note id>/<name>`.
@@ -119,9 +120,7 @@ export async function addNote(
   if (attach.length) note.files = [...(entry.files ?? []), ...(await saveFiles(dir, note.id, attach))];
   const folder = (await commentsFolder(dir, true))!;
   const name = `${when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${note.id}.json`;
-  const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(JSON.stringify(note, null, 2) + '\n');
-  await writable.close();
+  await writeFile(folder, name, JSON.stringify(note, null, 2) + '\n');
   await announce(dir, 'comment');
   return note;
 }
@@ -223,15 +222,9 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
   const taken = new Set<string>();
   const saved: Attachment[] = [];
   for (const file of files) {
-    const dot = file.name.lastIndexOf('.');
-    const stem = safeName(dot > 0 ? file.name.slice(0, dot) : file.name) || 'file';
-    const ext = dot > 0 ? file.name.slice(dot).replace(/[\\/:*?"<>|\s]/g, '') : '';
-    let name = stem + ext;
-    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem} ${n}${ext}`;
+    const name = await freeName(file.name, (name) => taken.has(name.toLowerCase()));
     taken.add(name.toLowerCase());
-    const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-    await writable.write(file);
-    await writable.close();
+    await writeFile(folder, name, file);
     saved.push({ name, path: `.studio/files/${id}/${name}`, size: file.size });
   }
   return saved;
@@ -239,15 +232,4 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
 
 const byTime = (notes: Note[]) => [...notes].sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
 
-async function commentsFolder(dir: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    return await subpath(dir, ['.studio', 'comments'], create);
-  } catch {
-    return null;
-  }
-}
-
-function randomId(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => chars[b % 36]).join('');
-}
+const commentsFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'comments', create);

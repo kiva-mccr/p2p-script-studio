@@ -23,7 +23,7 @@ export const HOW: How = { lines: 2, perLine: 42, cps: 17, file: 'srt', from: 'vi
 export type Cue = { from: number; to: number; start: number; end: number; text?: string };
 
 export const MIN = 1; // a subtitle stays at least a second
-export const MAX = 7; // and at most seven
+const MAX = 7; // and at most seven
 export const GAP = 0.08; // two frames between subtitles
 const PAUSE = 1.5; // a silence this long ends a subtitle
 

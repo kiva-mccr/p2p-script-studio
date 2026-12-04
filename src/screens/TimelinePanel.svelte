@@ -1,0 +1,190 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { problem } from '../lib/problems';
+  import { addAsset } from '../lib/folder';
+  import { markTimelineOnly, type Row } from '../lib/script';
+  import { changeChoices, cutPositions, cutWords, dialogueWords, heardWords, isVideo, overrun, pictureFiles, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { clipSeconds } from '../lib/cliplength.svelte';
+  import type { VoiceOver } from '../lib/voice.svelte';
+  import AfterEditor from './AfterEditor.svelte';
+
+  // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
+  // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
+  // Every choice goes into the row's Timeline line (onTimeline) or its Files (onFiles), as in Timeline.svelte.
+  // picture: Timeline's small picture of a file (a still, a stand-in), drawn with its styles.
+  let { block, byId, numbers, dir, voice, canPlay, picture, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onPlayFrom, onNotice }: {
+    block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; voice: VoiceOver; canPlay: boolean;
+    picture: Snippet<[string]>; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[]) => void;
+    onRemoveAfter: (id: string) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+  } = $props();
+
+  const selRow = $derived(block.kind === 'row' ? byId.get(block.id) : undefined);
+  const selAfter = $derived(block.kind !== 'row' ? readChoices(byId.get(block.after)?.timeline ?? '').after : null);
+
+  // Where a row's cut times come from (SB-8): heard in its take, or estimated from the line.
+  function timedBy(row: Row) {
+    const take = voice.takes[row.id];
+    if (!take) return 'Cuts estimated (no take).';
+    if (take.words) return heardWords(row.dialogue, take.words, 0, take.seconds) ? 'Cuts timed from the take.' : 'Cuts estimated: the take’s words weren’t heard.';
+    if (voice.hearing === row.id) return 'Cuts estimated until the take is heard…';
+    return voice.failed ? 'Cuts estimated: the take couldn’t be heard.' : 'Cuts estimated until the take is heard.';
+  }
+
+  // A row whose last picture is a video longer than the row (SB-20): by how much, and the video.
+  function longClip(b: TimeBlock & { kind: 'row' }): { path: string; over: number } | null {
+    const last = b.shots.at(-1);
+    if (!last || b.collage || !isVideo(last.path)) return null;
+    const over = overrun({ ...last, seconds: 0 }, b.seconds, clipSeconds(last.path));
+    return over ? { path: last.path, over } : null;
+  }
+
+  // Cut on a word (the user's pick on board 63): in a sequence, a click on a word starts the next picture just
+  // before it (board 78). With every cut used, a click moves the nearest cut there; the first word takes none.
+  function toggleCut(row: Row, at: number, room: number) {
+    if (at === 0) return;
+    const words = dialogueWords(row.dialogue);
+    const c = readChoices(row.timeline);
+    const on = cutPositions(words, c.cuts);
+    let next = on.includes(at) ? on.filter((i) => i !== at) : [...on, at];
+    if (next.length > room) {
+      const near = on.reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
+      next = next.filter((i) => i !== near);
+    }
+    next.sort((a, b) => a - b);
+    onTimeline(row.id, changeChoices(row, (x) => (x.cuts = cutWords(words, next))));
+  }
+  let quiet = $state(-1); // the word just clicked: no "a cut would go here" line until the pointer leaves it
+
+  function toggle(row: Row, path: string) {
+    onTimeline(row.id, changeChoices(row, (c) => {
+      c.without = c.without.includes(path) ? c.without.filter((p) => p !== path) : [...c.without, path];
+    }));
+  }
+  const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
+  const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));
+  function addAfter(row: Row, kind: After['kind']) {
+    onTimeline(row.id, changeChoices(row, (c) => (c.after = kind === 'hold' ? { kind, seconds: 2 } : { kind, seconds: 3, label: '' })));
+    selected = `${kind}:${row.id}`;
+  }
+  const setAfter = (id: string, after: After) => {
+    const row = byId.get(id);
+    if (row) onTimeline(id, changeChoices(row, (c) => (c.after = after)));
+  };
+
+  let picker = $state<HTMLInputElement>();
+  async function addPictures(row: Row) {
+    const chosen = Array.from(picker?.files ?? []);
+    if (picker) picker.value = '';
+    try {
+      const added: string[] = [];
+      for (const file of chosen) added.push(markTimelineOnly(await addAsset(dir, file)));
+      if (added.length) onFiles(row.id, [...row.files, ...added]);
+    } catch (e) {
+      onNotice(problem("The picture couldn't be copied into the script's folder.", 'adding a picture to the timeline', e));
+    }
+  }
+</script>
+
+{#if selRow && block.kind === 'row'}
+  {@const files = pictureFiles(selRow)}
+  {@const c = readChoices(selRow.timeline)}
+  {@const long = longClip(block)}
+  <div class="panel">
+    <div class="line">
+      <strong>Row {numbers.get(selRow.id)} · {secs(block.seconds)}</strong>
+      <span class="muted">{block.take ? 'from its take' : 'read time (no take yet)'}</span>
+    </div>
+    <div class="line">
+      {#each files as f (f.path)}
+        {@const on = !c.without.includes(f.path)}
+        <button class="pick" class:off={!on} aria-pressed={on} onclick={() => toggle(selRow, f.path)}>
+          <span class="mini">{@render picture(f.path)}</span><span>{on ? '✓' : '○'} <span data-hide>{f.path.split('/').at(-1)}</span></span>{#if f.timelineOnly}<span class="muted"> · timeline only</span>{/if}
+        </button>
+      {/each}
+      <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>
+      <input type="file" accept="image/*,video/*" multiple hidden bind:this={picker} onchange={() => addPictures(selRow)} />
+      <span class="grow"></span>
+      {#if block.picks.length > 1}
+        <span class="segs" role="group" aria-label="How the pictures show">
+          <button aria-pressed={!c.collage} class:on={!c.collage} onclick={() => setCollage(selRow, false)}>Sequence</button>
+          <button aria-pressed={c.collage} class:on={c.collage} onclick={() => setCollage(selRow, true)}>Collage</button>
+        </span>
+      {/if}
+      {#if canPlay}<button class="play" onclick={() => onPlayFrom(selRow.id)}>▶ Play from here</button>{/if}
+    </div>
+    {#if block.picks.length > 1 && !c.collage}
+      {@const words = dialogueWords(selRow.dialogue)}
+      {@const cuts = cutPositions(words, c.cuts)}
+      <div class="line words" role="group" aria-label="Cut on a word">
+        <span class="muted">Cut on a word:</span>
+        <span class="said">
+          {#each words as w, i (i)}
+            {@const n = cuts.filter((x) => x <= i).length}
+            {#if cuts.includes(i)}<span class="mark" aria-hidden="true"><span class="num">{n + 1}</span></span>{/if}
+            <button class="word" class:cut={cuts.includes(i)} class:quiet={quiet === i} onmouseleave={() => (quiet = -1)}
+              aria-pressed={cuts.includes(i)} disabled={i === 0}
+              title={i === 0 ? 'Picture 1 starts here' : cuts.includes(i) ? `Picture ${n + 1} starts just before “${w}”: click to take the cut off` : `Cut just before “${w}”`}
+              onclick={() => { quiet = i; toggleCut(selRow, i, block.picks.length - 1); }}><span data-hide>{w}</span></button>
+          {/each}
+        </span>
+        <span class="help">{block.picks.length} pictures: up to {block.picks.length - 1} cuts. Each starts the next picture just before its word; without them they share the time equally.</span>
+        <span class="timed">{timedBy(selRow)}</span>
+      </div>
+    {/if}
+    {#if long}
+      <div class="line" role="group" aria-label="The clip is longer than the row">
+        <span class="muted"><span data-hide>{long.path.split('/').at(-1)}</span> is {secs(long.over)} longer than this row:</span>
+        <span class="segs">
+          <button aria-pressed={c.clip === 'runs'} class:on={c.clip === 'runs'} onclick={() => setClip(selRow, 'runs')}>Run on under the next row</button>
+          <button aria-pressed={c.clip === 'waits'} class:on={c.clip === 'waits'} onclick={() => setClip(selRow, 'waits')}>The row waits for it</button>
+          <button aria-pressed={c.clip === 'stops'} class:on={c.clip === 'stops'} onclick={() => setClip(selRow, 'stops')}>Stop at the row’s end</button>
+        </span>
+        <span class="help">{c.clip === 'runs' ? 'The voice-over carries on; the next row’s pictures start when the clip ends.' : c.clip === 'waits' ? 'The take plays, then the row holds in silence until the clip ends.' : 'The rest of the clip isn’t shown.'}</span>
+      </div>
+    {/if}
+    <p class="foot">
+      {#if !c.after}After this row: <button class="link" onclick={() => addAfter(selRow, 'hold')}>+ Hold</button> · <button class="link" onclick={() => addAfter(selRow, 'placeholder')}>+ Placeholder</button> · {/if}
+      <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? 'Collage: all at once, side by side, for the whole row.' : 'Sequence: one after another, sharing the row’s time.'}</span>
+    </p>
+  </div>
+{:else if selAfter && block.kind !== 'row'}
+  <div class="panel">
+    <div class="line">
+      <strong>{block.kind === 'hold' ? 'Hold' : 'Placeholder'} after row {numbers.get(block.after)}</strong>
+      <AfterEditor after={selAfter} n={numbers.get(block.after) ?? 0} onSet={(a) => setAfter(block.after, a)} />
+      <span class="grow"></span>
+      <button class="remove" onclick={() => { onRemoveAfter(block.after); selected = block.after; }}>✕ Remove</button>
+    </div>
+  </div>
+{/if}
+
+<style>
+  .panel { margin-top: 14px; padding: 12px 14px; border-radius: 10px; background: #f7f7f7; display: flex; flex-direction: column; gap: 10px; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
+  .muted { color: var(--muted); }
+  .grow { flex: 1; }
+  .pick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border: 1px solid var(--accent); border-radius: 8px; background: #fff; font-size: 13px; }
+  .pick.off { border-color: var(--line-strong); opacity: 0.65; }
+  /* The picture comes from Timeline's snippet, so it carries Timeline's styles: only its size is set here. */
+  .mini { display: inline-flex; width: 28px; height: 28px; border-radius: 4px; overflow: hidden; background: #e4e4e4; }
+  .mini :global(img), .mini :global(.vid), .mini :global(.still) { width: 100%; height: 100%; object-fit: cover; }
+  .mini :global(.still .badge) { display: none; }
+  .add { min-height: 40px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: 8px; background: none; font-size: 13px; color: #3d3d3d; }
+  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #e8e8e8; }
+  .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 500; }
+  .segs button.on { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .play, .remove { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; font-size: 13px; font-weight: 500; }
+  .words { gap: 4px; }
+  /* A cut is a line with the next picture's number before its word (board 78, option B). */
+  .said { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
+  .word { position: relative; min-height: 28px; padding: 2px 6px; border: 1px solid transparent; border-radius: 6px; background: #fff; font-size: 13px; color: inherit; }
+  .word.cut { border-color: var(--accent); background: #eef2fb; color: var(--accent); }
+  .word:disabled { cursor: default; opacity: 1; }
+  .word:not(:disabled):not([aria-pressed='true']):not(.quiet):hover::before { content: ''; position: absolute; left: -2px; top: -3px; bottom: -3px; border-left: 2px dashed var(--accent); }
+  .mark { display: inline-flex; align-items: center; align-self: stretch; gap: 3px; margin-left: 4px; }
+  .mark::before { content: ''; align-self: stretch; width: 2px; border-radius: 1px; background: var(--accent); }
+  .num { min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+  .words .help, .words .timed { flex-basis: 100%; font-size: 12px; color: var(--muted); }
+  .foot { margin: 0; font-size: 12px; color: var(--muted); }
+  .foot .link { font-size: 12px; }
+</style>

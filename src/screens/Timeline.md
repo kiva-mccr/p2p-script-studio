@@ -3,11 +3,12 @@
 The storyboard timeline (SB-1, board 63), in a drawer at the bottom of the screen (SB-4, board 76) in Write and Review: a ruler, the sections, the rows with their
 pictures (sequence or collage, or the On screen words on a grey card), holds and placeholders, and the voice-over as
 a waveform (a dashed "no take" bar for read time). A click picks a block: its row lights up and the panel below
-offers its pictures, Sequence or Collage, + Add a picture (only for the timeline), + Hold or + Placeholder, and
+(`TimelinePanel.svelte`) offers its pictures, Sequence or Collage, + Add a picture (only for the timeline), + Hold or + Placeholder, and
 ▶ Play from here; a hold or placeholder gets its seconds and words, and ✕ Remove.
 
 - **Used by:** `screens/Write.svelte`, `screens/Review.svelte` (read only). The playing preview is
-  `TimelinePreview.svelte`. **Tests:** `tests/e2e/timeline.spec.ts`.
+  `TimelinePreview.svelte`, the picked block's panel `TimelinePanel.svelte`, and the push past the bottom that opens
+  the drawer `lib/drawerpush.ts` (SB-5). **Tests:** `tests/e2e/timeline.spec.ts`.
 
 ## Rules and pitfalls
 
@@ -87,13 +88,6 @@ offers its pictures, Sequence or Collage, + Add a picture (only for the timeline
   like Fold, #333).
   Folded with it closed, no pictures are made. The time in its bar never wraps (it ellipsizes): with ✕ the bar of the
   small upright preview wrapped, made it taller and ran it under the top bar in a short window.
-- Cut on a word: the dialogue's words as buttons; a click toggles a cut there (at most one fewer than the
-  pictures). Saved as the words (`cuts at "water"`), matched again in order; a repeated word is saved with the
-  words after it that tell it apart (`cutWords`), never as the word alone, which would land on its first time.
-  The look (board 78, option B): a blue line with the next picture's number before each cut word, the word outlined,
-  a dashed line on hover where a cut would go. With every
-  cut used, a click moves the nearest cut; the first word takes none. The word just clicked shows no hover line
-  until the pointer leaves it (`quiet`): taking a cut off left the dashed line behind, which looked like a cut.
 - `readOnly` (Review): no panel and no choices; a click on a block comments on its row (`onComment`; a hold or
   placeholder on the row before), saved with `on: 'timeline'`.
 - Wide / Upright (SB-3) is the script's (front matter `shape`, through `onShape`), not this browser's: the video export
@@ -105,5 +99,5 @@ offers its pictures, Sequence or Collage, + Add a picture (only for the timeline
   "↑ Go to the row" went with it.
 - `selected` is shared with Write's bars (`TimelineBar.svelte`): picking a hold on the timeline opens its bar's
   editor in the script too.
-- SB-8: every take is heard in Write by the Editor since AU-14 (`toHear` there), cut on a word or not. The cut panel's `.timed` line says where the cut times come from (`timedBy`): heard in
-  the take, or estimated (no take, not heard yet, being heard, couldn't be heard). Status, so not `help`.
+- The panel's small pictures are this file's `picture` snippet, passed to `TimelinePanel.svelte`, so they keep this
+  file's styles (stills, the ▶ chip, the grey stand-in); the panel only sizes them, with `:global` under `.mini`.

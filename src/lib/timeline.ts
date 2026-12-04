@@ -3,10 +3,13 @@
 // sharing the row's time equally, with nothing after it.
 
 import { clearMarks } from './format';
-import { frontValue, rows, readFileRef, setFrontValue, timelineOnly, type Row, type Script } from './script';
+import { frontValue, readFileRef, setFrontValue, timelineOnly, type Row, type Script } from './script';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
 export type Shape = 'wide' | 'upright';
+// A length in seconds as the timeline shows it: "2.5 s".
+export const secs = (s: number) => `${Math.round(s * 10) / 10} s`;
+
 export const shapeOf = (front: string | null): Shape => (frontValue(front, 'shape') === 'upright' ? 'upright' : 'wide');
 // Wide is the default, so it is written as no line at all.
 // A front matter left empty is none at all (null).
@@ -19,7 +22,7 @@ export type After = { kind: 'hold'; seconds: number } | { kind: 'placeholder'; s
 // SB-20: a video that is the row's last picture and outlasts the row runs on under the next row (the default, never
 // written), makes the row wait for it (a hold in silence until it ends), or stops at the row's end.
 export type Clip = 'runs' | 'waits' | 'stops';
-export type Choices = {
+type Choices = {
   collage: boolean; // all the pictures at once, side by side (else one after another)
   without: string[]; // image paths left out
   cuts: string[]; // words in the dialogue where the next picture starts, in order
@@ -90,7 +93,7 @@ export function picks(row: Row): string[] {
 export type Shot = { path: string; start: number; seconds: number }; // one picture's turn in a sequence, in seconds from the row's start
 // SB-20: the start of a block that an earlier row's video still covers as it runs on: for how long (seconds from the
 // block's start), which video, and the row it belongs to.
-export type Covered = { seconds: number; path: string; from: string };
+type Covered = { seconds: number; path: string; from: string };
 export type TimeBlock =
   | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; picks: string[]; covered?: Covered }
   | { kind: 'hold' | 'placeholder'; id: string; start: number; seconds: number; label: string; after: string; covered?: Covered; clip?: string };
@@ -331,10 +334,6 @@ function findFrom(said: string[], want: string[], from: number): number {
 
 const plainText = (text: string) => clearMarks(text);
 export const plain = (word: string): string => word.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
-
-export function rowById(script: Script, id: string): Row | undefined {
-  return rows(script).find((r) => r.id === id);
-}
 
 // Commas split parts, except inside quotes.
 function split(line: string): string[] {

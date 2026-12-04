@@ -11,6 +11,7 @@ import { subdir } from './dirs';
 import { heardWords, type Heard } from './timeline';
 import { hear } from './hear';
 import { uncite } from './cite';
+import { writeFile } from './files';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
@@ -295,7 +296,7 @@ export class VoiceOver {
         const now = this.takes[id];
         if (!found || !now || now.at !== take.at) continue;
         const next = { ...now, ...found };
-        await write(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
+        await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
         await announce(dir, 'take');
         this.takes = { ...this.takes, [id]: next };
       }
@@ -368,8 +369,8 @@ export class VoiceOver {
   // Writes a new take's sound and note, and tells the others.
   async #keep(dir: FileSystemDirectoryHandle, id: string, sound: Blob, take: Take) {
     const voice = await subdir(dir, FOLDER, true);
-    await write(voice, `row-${id}.webm`, sound);
-    await write(voice, `row-${id}.json`, JSON.stringify(take));
+    await writeFile(voice, `row-${id}.webm`, sound);
+    await writeFile(voice, `row-${id}.json`, JSON.stringify(take));
     await announce(dir, 'take');
     this.takes = { ...this.takes, [id]: take };
   }
@@ -409,7 +410,7 @@ export class VoiceOver {
     const take = this.takes[id];
     if (!take) return;
     const next = { ...take, text };
-    await write(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
+    await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
     await announce(dir, 'take');
     this.takes = { ...this.takes, [id]: next };
   }
@@ -436,7 +437,7 @@ export class VoiceOver {
       const now = this.takes[id];
       if (now && now.at === take.at) {
         const next = { ...now, words };
-        await write(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
+        await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
         await announce(dir, 'take');
         this.takes = { ...this.takes, [id]: next };
       }
@@ -466,8 +467,8 @@ export class VoiceOver {
   async putBack(dir: FileSystemDirectoryHandle, id: string, held: Held) {
     if (this.playing === id) this.stopPlaying();
     const voice = await subdir(dir, FOLDER, true);
-    await write(voice, `row-${id}.webm`, held.sound);
-    await write(voice, `row-${id}.json`, JSON.stringify(held.take));
+    await writeFile(voice, `row-${id}.webm`, held.sound);
+    await writeFile(voice, `row-${id}.json`, JSON.stringify(held.take));
     await announce(dir, 'take');
     this.takes = { ...this.takes, [id]: held.take };
   }
@@ -482,8 +483,3 @@ export class VoiceOver {
   }
 }
 
-async function write(dir: FileSystemDirectoryHandle, name: string, data: Blob | string) {
-  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(data);
-  await writable.close();
-}

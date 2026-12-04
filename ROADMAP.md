@@ -1314,10 +1314,19 @@ and suggestions, keeps every version, and exports them for production.
   allowed by the app's `frame-src 'self'` and a second Cloudflare header rule for that path; the sealed app shows a
   note instead. Sources open as pages and are edited in place (no major versions for sources). The example has a
   small wiki (docs/example/wiki/).
-- [ ] **CU-1** A cleanup round (asked by the user, 2026-12-03), after the wiki (AP-69) ships, in its own thread. In the
+- [x] **CU-1** A cleanup round (asked by the user, 2026-12-03), after the wiki (AP-69) ships, in its own thread. In the
   user's words: remove orphaned code; find code that is reused and turn it into helper functions; split long files
   into smaller dedicated ones to reduce token usage and increase specificity; update the documentation, the tour and
   the example file as relevant; and make sure work since the last cleanup has not broken settled features or code.
+  Done 2026-12-04; nothing on screen changed apart from the example and the tour. Every browser test (394) and unit test (574) passed
+  on main first. Orphans: unused imports and a prop, `rowById`, and 40 exports nothing outside their file used;
+  `noUnusedLocals` is now on, so `npm run check` catches the next one. Helpers: `writeFile` (14 copies of a file
+  write, now aborted when it fails), `randomId` (9 copies), `studioFolder` (7), `freeName` (3: assets, the wiki's
+  files, a comment's files). Splits: Timeline's row panel (`TimelinePanel.svelte`) and its push past the bottom
+  (`lib/drawerpush.ts`), 853 → 653 lines; the Editor's messages (`Toasts.svelte`) and RV-15's marks
+  (`lib/visitmarks.svelte.ts`), 801 → 762; Export's voice-over (`lib/voicejoin.svelte.ts`), 553 → 506. Left whole:
+  `saving.svelte.ts` (605, one class at the heart of FX-2 saving, not worth the risk), Write (582) and Review (503).
+  The example's row 5 now cites its wiki source, and the tour's side panel step names the Wiki and Cite.
 
 ### UI audit (asked by the user, 2026-11-15)
 

@@ -7,7 +7,7 @@ export type Voice = number[];
 
 export const MIN_GAP = 0.08; // a missing row's gap is at least this share of the ring, so one short row still shows
 
-export type Ring = {
+type Ring = {
   arcs: [number, number][]; // the recorded runs, as shares of the ring from 12 o'clock (0 to 1)
   done: number; // rows recorded
   of: number; // rows that need a take

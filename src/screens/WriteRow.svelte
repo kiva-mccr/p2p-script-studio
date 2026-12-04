@@ -15,7 +15,6 @@
   import { at as when } from '../lib/when';
   import type { Flag, Thread } from '../lib/comments';
   import type { Player } from '../lib/play.svelte';
-  import { chosenMic } from '../lib/mic';
   import type { VoiceOver } from '../lib/voice.svelte';
   import type { Offer } from '../lib/undo.svelte';
   import FilesCell from './FilesCell.svelte';
@@ -37,10 +36,10 @@
   // onMove, onInsert, onRemove, onToSection and onToggleFlag are Write's (they change the blocks round it);
   // onMic: the mic (Write stops a take on another row first). onSoundFile: a sound file picked as the take (#228).
   // onPaste: two or more paragraphs pasted into Dialogue (AP-13).
-  let { block = $bindable(), i, n, columns, cite, folded, cast = null, dir, root, folderName, voice, player, canPlay, name, lit = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
+  let { block = $bindable(), i, n, columns, cite, folded, cast = null, dir, root, folderName, voice, player, canPlay, lit = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
     onChange, onPutBack, onUndo, onNotice, onPlayFrom, onFlag, onTalk, onMove, onInsert, onRemove, onToSection, onToggleFlag, onMic, onSoundFile, onPaste }: {
     block: Row; i: number; n: number | undefined; columns: string; cite: CiteKit; folded: Set<string>; cast?: string[] | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle;
-    folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string; lit?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
+    folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; lit?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
     onStepFlag: (by: number) => void; stepped: boolean;
     said: Thread[]; talking: boolean; visit: Marks | null; came: { row: string; line: string; from: string } | null;
     start: Words | undefined; onPutBack: (field: 'dialogue' | 'onScreen') => void;

@@ -2,14 +2,14 @@
 // leaves its title, status and counts in `.studio/summary/`, with a fingerprint of the files they came from. A
 // computer new to the folder uses it while the script's files still match, instead of reading History and comments.
 
-import { jsonNames, readJson, stamp, writeText } from './files';
+import { jsonNames, randomId, readJson, stamp, writeText } from './files';
 import type { ForAll } from './forme';
 import { sha256 } from './history';
 import type { ScriptInfo } from './folder';
 import { subpath } from './dirs';
 import type { Voice } from './micring';
 
-export type Summary = {
+type Summary = {
   v: 1;
   print: string; // sha256 of the fingerprint the counts were read under, your name left out
   head: Omit<ScriptInfo, 'path'>;
@@ -52,7 +52,7 @@ export async function writeSummary(dir: FileSystemDirectoryHandle, summary: Omit
     const at = await folder(dir, true);
     if (!at) return false;
     const now = new Date();
-    const name = `${stamp(now)}_${Math.random().toString(36).slice(2, 8)}.json`;
+    const name = `${stamp(now)}_${randomId(6)}.json`;
     await writeText(at, name, JSON.stringify({ v: 1, ...summary, when: now.toISOString() }));
     const old = stamp(new Date(now.getTime() - OLD_AFTER));
     for (const other of await jsonNames(at)) {

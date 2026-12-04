@@ -111,13 +111,16 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   SB-20 (a clip longer than its row's voice-over runs on under the next row, or the row waits, mock-up agreed by the user, 2026-12-03, done).
   AP-70 (the name P2P Script Studio, set once in src/appname.ts, the user, 2026-12-03, done).
   AP-71 (Write's plan shown with tick boxes you click, click the words to edit, issue #395, the user, 2026-12-04, done).
-  AP-8 (citations, mock-up agreed by the user, 2026-12-04, done). AP-69 (the wiki, done). Next: CU-1 (cleanup, its own thread).
+  AP-8 (citations, mock-up agreed by the user, 2026-12-04, done). AP-69 (the wiki, done). CU-1 (cleanup, done 2026-12-04).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
   feature's mock-up is its own artifact (the user's rule).
 
 ## Rules learnt from earlier steps
+- Shared helpers (CU-1): write a file with `writeText`/`writeFile` (lib/files.ts), open `.studio/<name>` with
+  `studioFolder` (lib/dirs.ts), name new files and ids with `randomId`, copies with `freeName` (lib/folder.ts).
+  `noUnusedLocals` is on: an unused import or variable fails `npm run check`.
 - The app's name and slug come from `src/appname.ts` (AP-70): never write "Script Studio", a sealed file name or an
   IndexedDB name out; use `APP_NAME`, `SEALED_FILE` or `dbName('…')`.
 - Test Chromium crashes reading a folder handle back from IndexedDB: e2e tests fake it (`tests/e2e/folder.ts`),

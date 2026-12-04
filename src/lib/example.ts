@@ -12,6 +12,7 @@ import { creditData, savePerson, type Credit } from './people';
 import { writePlan } from './planning';
 import { memFolder } from './memfolder';
 import { keep, recall } from './remember';
+import { writeFile } from './files';
 
 const SCRIPT = 'Episode 03 - How Photosynthesis Works';
 const TEMPLATE = 'Template - Science explainer';
@@ -111,13 +112,13 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
     const [sub, name] = path.split('/').slice(-2);
     const blob = await (await fetch(url as string)).blob();
     blobs.set(name, blob);
-    await write(await dir.getDirectoryHandle(sub, { create: true }), name, blob);
+    await writeFile(await dir.getDirectoryHandle(sub, { create: true }), name, blob);
   }
   for (const [path, text] of Object.entries(wikiFiles)) {
     const parts = path.split('/docs/example/wiki/')[1].split('/');
     let at = await folder.getDirectoryHandle('wiki', { create: true });
     for (const part of parts.slice(0, -1)) at = await at.getDirectoryHandle(part, { create: true });
-    await write(at, parts.at(-1)!, text as string);
+    await writeFile(at, parts.at(-1)!, text as string);
   }
   const people: Credit[] = [];
   for (const [i, person] of PEOPLE.entries()) {
@@ -169,10 +170,10 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
   const left = new Date(now.getTime() - 3 * 60 * 60 * 1000).toISOString();
   const came = new Date(now.getTime() - 3.5 * 60 * 60 * 1000).toISOString();
   await writeEditing(dir, { v: 1, who: 'Ana', since: came, seen: left, last_written: '', left });
-  await write(dir, 'script.md', text);
+  await writeFile(dir, 'script.md', text);
   // A template to start new scripts from (AP-15), crediting who usually works on one.
   const template = await folder.getDirectoryHandle(TEMPLATE, { create: true });
-  await write(template, 'script.md', credited(raw(TEMPLATE, 'script.md'), people.filter((p) => ['Kiva', 'Ana'].includes(p.name))));
+  await writeFile(template, 'script.md', credited(raw(TEMPLATE, 'script.md'), people.filter((p) => ['Kiva', 'Ana'].includes(p.name))));
   return folder;
 }
 
@@ -191,15 +192,10 @@ async function removeWhenFree(root: FileSystemDirectoryHandle, name: string) {
   }
 }
 
-async function write(dir: FileSystemDirectoryHandle, name: string, data: Blob | string) {
-  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(data);
-  await writable.close();
-}
 
 async function copy(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle) {
   for await (const [name, handle] of from.entries()) {
     if (handle.kind === 'directory') await copy(handle as FileSystemDirectoryHandle, await to.getDirectoryHandle(name, { create: true }));
-    else await write(to, name, await (handle as FileSystemFileHandle).getFile());
+    else await writeFile(to, name, await (handle as FileSystemFileHandle).getFile());
   }
 }

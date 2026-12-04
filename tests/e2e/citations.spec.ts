@@ -44,7 +44,7 @@ test('select words, Cite, pick a source from the wiki: a tag in script.md, [1] i
   await page.keyboard.press('Enter');
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Every leaf you have ever seen is running a tiny factory [@how-leaves-make-food].');
   await page.getByLabel('On screen, row 1').click();
-  await expect(page.locator('sup.cite')).toHaveText('[1]');
+  await expect(page.locator('sup.cite').first()).toHaveText('[1]'); // row 5 of the example cites it too
   await expect.poll(() => readFile(page, SCRIPT)).toContain('tiny factory [@how-leaves-make-food].');
 
   // The caret in the tag shows its card; Remove takes it out.
@@ -119,7 +119,7 @@ test('Print: marks and a Sources page, as options; plain wiki pages are left out
   await page.getByRole('button', { name: 'Export' }).click();
   await page.getByRole('button', { name: 'Print…' }).click();
   const sheet = page.locator('.sheet');
-  await expect(sheet.locator('sup.cite')).toHaveText(['[1]']); // the wiki page's mark is left out
+  await expect(sheet.locator('sup.cite')).toHaveText(['[1]', '[1]']); // rows 1 and 5; the wiki page's mark is left out
   await expect(sheet.locator('.sources')).toContainText('Sources 1. Lima, A. (2023). How Leaves Make Food. Green Science Press. https://example.com/leaves');
   await page.getByLabel('Sources page at the end').uncheck();
   await expect(sheet.locator('.sources')).toHaveCount(0);

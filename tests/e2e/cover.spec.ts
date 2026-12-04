@@ -44,7 +44,11 @@ const giveaways = (text: string) => [
 ];
 // A hidden piece is the script's when it gives something away or is a piece of what the example wrote (a quote cut
 // short ends in …); one or two characters are pieces of a formula (KaTeX draws each on its own).
-const theScripts = (text: string) => giveaways(text).length > 0 || text.length <= 2 || corpus.includes(text.replace(/…$/, '').trim().toLowerCase());
+// The example's citations (AP-8) are the script's too: a mark ([1], or an author and year) and a reference in a Sources
+// list, written out by the app from the source's author.
+const authors = wiki.flatMap((t) => /^author: (.+)$/m.exec(t)?.[1].split(/,| and /) ?? []).map((a) => a.trim().split(' ').at(-1)!).filter(Boolean);
+const cited = (text: string) => /^\[[^\]]+\]$/.test(text.trim()) || authors.some((a) => text.includes(a));
+const theScripts = (text: string) => giveaways(text).length > 0 || text.length <= 2 || cited(text) || corpus.includes(text.replace(/…$/, '').trim().toLowerCase());
 
 test.use({ actionTimeout: 5000 });
 

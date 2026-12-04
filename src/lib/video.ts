@@ -11,7 +11,7 @@ import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
 import type { Shape } from './timeline';
 
-export type VideoSize = '720' | '1080';
+type VideoSize = '720' | '1080';
 // The video's settings: its size (its shape comes from the script, unless a size of your own is set, #217) and frame
 // rate (30 unless chosen), captions, rows with no take, videos' own sound.
 // `find` (#227): placeholders' cards list what their row still has to find or film.

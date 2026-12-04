@@ -2,7 +2,6 @@
   import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { closing } from '../lib/leaving';
   import { assetList, missingFiles } from '../lib/assets';
@@ -37,7 +36,9 @@
   import Tour from './Tour.svelte';
   import Write from './Write.svelte';
   import VisitBar from './VisitBar.svelte';
-  import { sinceVisit, visitKey, type Marks, type Visit } from '../lib/visit';
+  import Toasts from './Toasts.svelte';
+  import { sinceVisit, visitKey, type Marks } from '../lib/visit';
+  import { VisitMarks } from '../lib/visitmarks.svelte';
   import { reviewCount, seenKey, stamp, writeCount } from '../lib/tabcounts';
   import { addNote, flags, listNotes, threads, type Attachment, type Field, type Note } from '../lib/comments';
   import { nextOf } from '../lib/quotehit';
@@ -276,29 +277,9 @@
   }
   let finding = $state(false); // the find and replace bar in Write (AP-32)
 
-
-  // What changed since you last looked (RV-15, board 45): worked out once on opening, from History and the time
-  // this browser last opened the script. Seen marks and Got it last until the script is left.
-  let visit = $state<Visit | null>(null);
-  let visitSeen = $state(new Set<string>());
-  let visitOn = $state(''); // the changed row stepped to
-  let visitEdits = $state(!!recall('review-edits')); // Show the edits, shared with Review's (RV-4)
-  $effect(() => keep('review-edits', visitEdits ? '1' : ''));
-  const marks = $derived.by((): Marks | null => {
-    if (!visit || !script) return null;
-    const here = new Set(rows(script).map((row) => row.id));
-    const changed = new Map([...visit.changed].filter(([id]) => here.has(id) && !visitSeen.has(id)));
-    if (!changed.size && !visit.removed.length) return null;
-    return { ...visit, changed, on: visitOn, edits: visitEdits, onSeen: (id) => (visitSeen = new Set([...visitSeen, id])) };
-  });
-  const visitIds = $derived(script && marks ? rows(script).map((row) => row.id).filter((id) => marks.changed.has(id)) : []);
-  function stepVisit(by: number) {
-    const count = visitIds.length;
-    if (!count) return;
-    const at = visitIds.indexOf(visitOn);
-    visitOn = visitIds[at < 0 ? (by > 0 ? 0 : count - 1) : (at + by + count) % count];
-    document.querySelector(`[data-visit="${visitOn}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }
+  // What changed since you last looked (RV-15, board 45, lib/visitmarks.svelte.ts): worked out once on opening.
+  const visits = new VisitMarks(() => script);
+  const marks = $derived(visits.marks);
 
   const title = $derived(script ? frontValue(script.front, 'title') || path.at(-1) : path.at(-1));
 
@@ -310,7 +291,7 @@
       const key = visitKey(folder.name, path);
       const before = recall(key);
       keep(key, opened);
-      if (file.dir && file.script) visit = sinceVisit(await recentVersions(file.dir, before).catch(() => []), file.script, before, name);
+      if (file.dir && file.script) visits.visit = sinceVisit(await recentVersions(file.dir, before).catch(() => []), file.script, before, name);
       if (file.dir) notes = await listNotes(file.dir).catch(() => []);
       await readCounts();
       if (file.dir) await voice.load(file.dir);
@@ -710,21 +691,7 @@
   <!-- Under the top bar, clear of the timeline drawer and the messages at the bottom (UX-12, board 74). -->
   <button class="back-to-row" onclick={backToPlaying}>{playingAway === 'up' ? '↑' : '↓'} Back to row {playingNumber}</button>
 {/if}
-<!-- Messages sit at the bottom of the window, so they are seen wherever you have scrolled to. -->
-<div class="toasts">
-  {#if undo.shown}
-    <div class="banner quiet" aria-live="polite" data-undo>
-      <p>{#if undo.shown.name}<span data-hide>{undo.shown.name}</span>{/if}{undo.shown.what}</p>
-      <button class="outline" onclick={undoNow}>{undo.shown.label ?? 'Undo'}</button>
-    </div>
-  {/if}
-  {#if notice}
-    <div class="banner" role="alert">
-      <p>{notice}<CopyDetails message={notice} /></p>
-      <button class="link" onclick={() => (notice = '')}>OK</button>
-    </div>
-  {/if}
-</div>
+<Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
   <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} onPrint={print} onBack={() => (exporting = null)} />
@@ -765,8 +732,8 @@
   {/if}
 </main>
 {#snippet visitBar(shown: Marks)}
-  <VisitBar visit={shown} left={visitSeen.size > 0} at={visitIds.indexOf(visitOn)} bind:edits={visitEdits} onStep={stepVisit}
-    onDone={() => ((visit = null), (visitOn = ''))} />
+  <VisitBar visit={shown} left={visits.seen.size > 0} at={visits.ids.indexOf(visits.on)} bind:edits={visits.edits} onStep={(by) => visits.step(by)}
+    onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || mode === 'review')}
   <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={openCount} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
@@ -784,12 +751,6 @@
   .back-to-row { position: fixed; z-index: 6; left: 50%; top: calc(var(--bar-h, 0px) + 12px); transform: translateX(-50%); min-height: 40px;
     padding: 0 16px; border: 1px solid #d6e0f7; border-radius: 999px; background: var(--ground); color: var(--accent); font-size: 14px;
     font-weight: 500; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); }
-  .toasts { position: fixed; z-index: 10; left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
-    display: flex; flex-direction: column; gap: 8px; }
-  .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-radius: 10px;
-    background: #fff7ed; border: 1px solid #f5d9b5; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
-  .banner.quiet { background: var(--ground); border-color: var(--line); }
-  .banner p { margin: 0; flex: 1 1 300px; font-size: 14px; }
   .page { display: flex; }
   main { flex: 1; max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
   /* With the timeline's drawer (Write, Review), the drawer is the end of the page: no room below it, or scrolled to

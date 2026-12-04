@@ -6,8 +6,8 @@ import { dbName } from '../appname';
 import lock from './models.lock.json';
 import { MODELS_ZIP, type ModelsLock } from './modelfiles';
 
-export type ModelsZipIndex = Record<string, [number, number]>; // "<model>/<path>": where its data starts, and its size
-export type KeptModels = { blob: Blob; index: ModelsZipIndex };
+type ModelsZipIndex = Record<string, [number, number]>; // "<model>/<path>": where its data starts, and its size
+type KeptModels = { blob: Blob; index: ModelsZipIndex };
 
 const DB = dbName('models');
 const STORE = 'models';
@@ -84,7 +84,7 @@ export async function outdatedModels(): Promise<boolean> {
   return !!kept && kept.lock !== JSON.stringify(lock);
 }
 
-export const keepModels = (m: KeptModels) => store('readwrite', (s) => s.put({ ...m, lock: JSON.stringify(lock) }, KEY));
+const keepModels = (m: KeptModels) => store('readwrite', (s) => s.put({ ...m, lock: JSON.stringify(lock) }, KEY));
 export const forgetModels = () => store('readwrite', (s) => s.delete(KEY));
 
 /** Checks a picked zip file by file and keeps it. What's wrong with it, for the page; '' when it was kept. */
