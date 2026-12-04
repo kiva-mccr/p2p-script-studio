@@ -1341,8 +1341,8 @@ and suggestions, keeps every version, and exports them for production.
   meta data they shouldn't be added at all"): adding a file (Choose a file, drop, paste, From other scripts) that is
   already in the script's assets/ uses the file that's there instead of copying it as "name 2". Same bytes, or for
   JPEG and PNG the same picture data with only the metadata (EXIF, XMP, text chunks) different. Only files of a
-  matching kind and close size are read, so it stays quick on the network drive. Open: also merge duplicates already
-  in assets/.
+  matching kind and close size are read, so it stays quick on the network drive. The user's pick (2026-12-04): stop
+  new duplicates only; ones already in assets/ stay (AS-3's prune sweeps up copies no row uses). Built after AS-3.
 
 ### UI audit (asked by the user, 2026-11-15)
 
