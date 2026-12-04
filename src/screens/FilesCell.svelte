@@ -201,7 +201,7 @@
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="files" class:target={fileDrag.on} class:over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
+<div class="files" class:target={fileDrag.on} class:drop-over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{/if}
   {#each files as line, i (i + line)}
@@ -292,7 +292,7 @@
   .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 6px; }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */
   .files.target { outline: 2px dashed #9db0e0; outline-offset: 4px; }
-  .files.over { outline: 2px solid var(--accent); }
+  .files.drop-over { outline: 2px solid var(--accent); }
   .drop-here { position: absolute; inset: -4px; z-index: 2; display: flex; align-items: center; justify-content: center;
     padding: 8px; border-radius: 8px; background: rgba(238, 242, 251, 0.94); color: var(--accent); font-size: 13px;
     font-weight: 500; text-align: center; pointer-events: none; }
