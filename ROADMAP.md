@@ -1329,6 +1329,10 @@ and suggestions, keeps every version, and exports them for production.
   `saving.svelte.ts` (605, one class at the heart of FX-2 saving, not worth the risk), Write (582) and Review (503).
   The example's row 5 now cites its wiki source, and the tour's side panel step names the Wiki and Cite.
 
+- [ ] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
+  row"): find the files in a script's assets/ that no row's Files or Timeline line names, list them for a check, and
+  take them out in one go. Waiting on the user's answers and a mock-up before it is built.
+
 ### UI audit (asked by the user, 2026-11-15)
 
 Things that move the page, hide or lose work, or surprise, found by reading the code and trying the example on the
