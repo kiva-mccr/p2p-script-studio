@@ -1277,9 +1277,19 @@ and suggestions, keeps every version, and exports them for production.
   iPhone (Safari) may clear a PWA's storage after weeks without use, so work kept only in OPFS can be lost there.
   Mock-ups and what it does on a phone (read and comment, or write too) come first. Follow my voice on a Pixel 8
   (issue #24) is a related shelved bug.
-- [ ] **AP-69** A wiki feature (asked by the user, 2026-11-23): not described yet. What it holds (for example the team's
-  shared notes, style guide and how-tos, beside the scripts) and where it lives (the shared folder, so nothing goes in
-  this public repo) are to be agreed with the user, then a mock-up, before it's built.
+- [ ] **AP-69** A wiki (asked by the user, 2026-11-23): the team's notes, sources, citations and small HTML
+  calculators or simulations, beside the scripts. Mock-up: https://claude.ai/artifact/U3HJuHU3DPxYkYLKzYmRrP, agreed
+  by the user (2026-12-03, "everything looks good" once linking and citing were one). Agreed: a `wiki/` folder in the
+  shared folder (never this repo), one Markdown file per page named by its title, pictures in `wiki/assets/`, sources
+  as `wiki/sources/<short-name>.md` (front matter: title, author or publisher, link, date; shared with AP-8). Anyone
+  edits any page; no comments, never shown in Review. No History for every save, only major versions (a "Save as a
+  major version" button; Versions lists those). A Wiki tab on Write's right edge under Planning and Comments, a panel
+  that can open wide, and a Wiki button on the script list. A row points at a page only by citing it (AP-8's Cite,
+  one picker for sources and pages, the same [1] mark and card; tag `[@wiki/Page#Heading]`; print leaves plain pages
+  out); `[[Page]]` links only between wiki pages. Every page and source lists where it's cited. `.html` files run in
+  a locked box (no folder, no internet, no saving; needs its own sandboxed origin under SE-1's policy, and the sealed
+  app's case). The shared asset browser (AS-1) gets a Wiki group first and opens from wiki pages. Built after the
+  checkbox feature and AP-8.
 
 ### UI audit (asked by the user, 2026-11-15)
 
