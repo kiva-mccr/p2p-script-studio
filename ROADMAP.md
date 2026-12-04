@@ -541,10 +541,11 @@ and suggestions, keeps every version, and exports them for production.
   Play, the preview, the video and the Resolve / Premiere export share them. Done 2026-12-03.
 - [ ] **SB-21** The timeline always plays, with placeholders (asked by the user, 2026-12-04): Play shows only once a row
   has a take, and a row with no take and no dialogue lasts 0 s, so it is left out of the timeline and Play (AU-2's
-  rule) and its pictures never show. Instead: Play from the start, with no takes at all; a row with no take waits in
-  silence for its read time (as now); a row with no dialogue gets a default length and shows its picture, or its On
-  screen words, or the "No picture" card, in silence. The timeline, Play, the preview and the exports share it
-  (`layout`). Mock-up: https://claude.ai/artifact/HePg9yoTVRjTfngxRvXYhR (waiting for the user).
+  rule) and its pictures never show. Instead: Play from the start, with no takes at all. Lengths (the user,
+  2026-12-04): dialogue with no take, its speaking time (as now); only On screen words, their reading time; only a
+  picture, 3 s; nothing at all, skipped. Proposed, to confirm: reading at 200 words a minute, at least 3 s; a video
+  plays its own length; a picture with On screen words lasts the longer. All in silence. The timeline, Play, the
+  preview and the exports share it (`layout`). Mock-up: https://claude.ai/artifact/HePg9yoTVRjTfngxRvXYhR.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
