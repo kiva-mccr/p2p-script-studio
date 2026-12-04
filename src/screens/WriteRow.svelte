@@ -284,16 +284,16 @@
 {/snippet}
 
 <!-- Before you started (AP-38, board 54): under a cell you changed, its words as they were when the script was opened,
-     plain, in a grey box under the box you type in, with Put it back. -->
+     plain, in a grey box under the box you type in, with Put it back. None when the cell was empty: nothing to go back to. -->
 {#snippet started(field: 'dialogue' | 'onScreen', name: string)}
-  {#if start && start[field] !== block[field]}
+  {#if start?.[field].trim() && start[field] !== block[field]}
     <div class="start">
       <button class="open" aria-expanded={opened[field]} aria-label="Before you started: row {n} {name}" onclick={() => (opened[field] = !opened[field])}>
         {opened[field] ? '▾' : '▸'} Before you started
       </button>
       {#if opened[field]}
         <button class="back" aria-label="Put back row {n} {name}" onclick={() => onPutBack(field)}>Put it back</button>
-        <p class="old" class:big={field === 'dialogue'} aria-label="Row {n} {name} as it was">{@html toHtml(start[field]) || '(empty)'}</p>
+        <p class="old" class:big={field === 'dialogue'} aria-label="Row {n} {name} as it was">{@html toHtml(start[field])}</p>
       {/if}
     </div>
   {/if}

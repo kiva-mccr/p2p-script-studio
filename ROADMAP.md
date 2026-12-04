@@ -817,7 +817,8 @@ and suggestions, keeps every version, and exports them for production.
   under each changed Dialogue or On screen cell, closed at first, open while you type; the old words plain in a grey
   box under yours; Put it back through the Undo bar; only your own changes, only in Write. Built so: `lib/started.ts`
   (a `Started` kept by `Saving`) takes each row's words on opening and moves a row along when someone else's change
-  file (or an edit outside the app) changes it; rows you add have none.
+  file (or an edit outside the app) changes it; rows you add have none. Later (the user, 2026-12-04): a cell that was
+  empty when you started (a new or blank row) shows none either.
 - [x] **RV-19** Put a comment on hold (asked by the user): a comment that isn't resolved but is shelved for later can
   be put On hold, which moves it out of the open list without losing it. Agreed with the user: the list shows how many
   are on hold, and held comments come back into view when the script is sent for review or a version is made, so they

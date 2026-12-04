@@ -14,4 +14,6 @@ the script was opened, so Write can show them under a cell you have changed ("â–
   `shared` (a change file in `sync`, an edit outside the app in the keeper's work): a field they changed takes their
   words; a row they added starts with their words. Your own saves never go through it, so they never move "before".
 - Rows you add have no entry, so they show no "Before you started". Leaving the script (or reloading) starts afresh.
+- A cell that was empty (or only spaces) when you started shows none either (Write hides it, the user, 2026-12-04):
+  there is nothing to put back, and a new row reopened or added by someone else is often blank.
 - `rows` is a `SvelteMap`, so Write follows a change made by `follow`.
