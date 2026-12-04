@@ -1,9 +1,10 @@
 <script lang="ts">
   import { type Source, type WikiPage } from '../lib/cite';
   import { pictureUrl } from '../lib/sources.svelte';
+  import { openInWiki, wikiNav } from '../lib/wikinav.svelte';
 
   // A citation's card (AP-8, board 2): the source's details and excerpt, or a wiki page's first words. In Write it
-  // also offers Change source and Remove citation; Review shows it without them.
+  // also offers Change source and Remove citation, and Open in the wiki (AP-69); Review shows it without them.
   let { key, label, found, root, onChange, onRemove }: {
     key: string; label: string; found: Source | WikiPage | undefined; root: FileSystemDirectoryHandle | null;
     onChange?: () => void; onRemove?: () => void;
@@ -38,6 +39,7 @@
   {/if}
   <div class="acts">
     {#if link}<a href={link} target="_blank" rel="noopener">Open link ↗</a>{/if}
+    {#if found && wikiNav.here}<button onmousedown={(e) => e.preventDefault()} onclick={() => openInWiki(key)}>Open in the wiki</button>{/if}
     {#if onChange}<button onmousedown={(e) => e.preventDefault()} onclick={onChange}>Change source</button>{/if}
     {#if onRemove}<button class="remove" onmousedown={(e) => e.preventDefault()} onclick={onRemove}>Remove citation</button>{/if}
   </div>

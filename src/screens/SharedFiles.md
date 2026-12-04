@@ -20,3 +20,5 @@ listed, a file or link opens in a new tab, and a script's name opens that script
 - A picture linked from another site is never shown (SE-1, the user's pick): only its link. See lib/csp.md.
 - A file opens through `openFile` (lib/openfile.md, SE-3), never its own blob: tab: an `.html` or `.svg` from the
   folder would run as a page of the app. Links are only http(s) (`readFileRef`).
+- The Wiki group comes first (AP-69). With `wiki` it adds to a wiki page: a picked file is copied into wiki/assets
+  (`addWikiFile`; the wiki's own file is used as it is), onAdd gets its name, and links are left out.

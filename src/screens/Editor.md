@@ -124,3 +124,4 @@ version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what
   does (the effect reads `player.on` alone), so picking a card while it plays still works.
 - AU-14: `toHear` hands `voice.hearAll` every take of the script not heard yet, in Write only (not Review, not during a
   clash, not the row being recorded), so its words are timed before anyone presses Play (`lib/spoken.md`).
+- Write's side panel has the Wiki (AP-69): `wikiNav` opens it from a citation card.

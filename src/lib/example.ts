@@ -22,6 +22,8 @@ const FOLDED = 'studio.example-folded';
 const files = import.meta.glob(['../../docs/example/*/script.md', '../../docs/example/*/plan.md'], { query: '?raw', import: 'default', eager: true });
 // The drawings and other made-up files (one of each kind the app previews), and the voice-over takes (AU-1).
 const assets = import.meta.glob(['../../docs/example/*/assets/*', '../../docs/example/*/voice/*'], { query: '?url', import: 'default', eager: true });
+// The team's wiki (AP-69): two pages, a source and a calculator, in the folder's wiki/.
+const wikiFiles = import.meta.glob('../../docs/example/wiki/**/*', { query: '?raw', import: 'default', eager: true });
 const raw = (script: string, name: string) => Object.entries(files).find(([path]) => path.endsWith(`/${script}/${name}`))![1] as string;
 
 // The folder's people (AP-31): made-up contacts at example.org, and what each did on the episode.
@@ -110,6 +112,12 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
     const blob = await (await fetch(url as string)).blob();
     blobs.set(name, blob);
     await write(await dir.getDirectoryHandle(sub, { create: true }), name, blob);
+  }
+  for (const [path, text] of Object.entries(wikiFiles)) {
+    const parts = path.split('/docs/example/wiki/')[1].split('/');
+    let at = await folder.getDirectoryHandle('wiki', { create: true });
+    for (const part of parts.slice(0, -1)) at = await at.getDirectoryHandle(part, { create: true });
+    await write(at, parts.at(-1)!, text as string);
   }
   const people: Credit[] = [];
   for (const [i, person] of PEOPLE.entries()) {

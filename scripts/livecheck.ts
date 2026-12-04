@@ -4,7 +4,7 @@
 // file against sha256sums.txt (SE-7). Run daily and after each deploy by
 // .github/workflows/live.yml; locally: node --experimental-strip-types scripts/livecheck.ts
 import { createHash } from 'node:crypto';
-import { HEADERS, headerProblems, SITE, strangerScripts, unhashed } from '../src/lib/headers.ts';
+import { HEADERS, headerProblems, SANDBOX_HEADERS, SANDBOX_PAGE, SITE, strangerScripts, unhashed } from '../src/lib/headers.ts';
 import { policyOf, SEALED_FACTS, SEALED_FILE, unsealed, type SealedFacts } from '../src/lib/sealedfile.ts';
 import { modelsTag, type ModelsLock, type ModelsZip } from '../src/lib/modelfiles.ts';
 import { fetched, HASHES_FILE, modelProblems, readHashList } from '../src/lib/livehashes.ts';
@@ -20,6 +20,10 @@ if (res.status === 200) {
   problems.push(...strangerScripts(html).map((tag) => `a script that isn't the app's: ${tag}`));
   problems.push(...unhashed(html).map((tag) => `a file of the app with no integrity hash: ${tag}`));
 }
+
+// The wiki's locked box (AP-69) has headers of its own.
+const sandbox = await fetch(SITE + SANDBOX_PAGE, { headers: { 'user-agent': UA } });
+problems.push(...(sandbox.ok ? headerProblems(sandbox.headers, SANDBOX_HEADERS) : [`${SANDBOX_PAGE} answered ${sandbox.status}`]).map((p) => `${SANDBOX_PAGE}: ${p}`));
 
 const factsRes = await fetch(SITE + SEALED_FACTS);
 const fileRes = await fetch(SITE + SEALED_FILE);

@@ -261,6 +261,14 @@ Status: a first working version. What it does today:
   [1] or Author and year [Lima, 2023], and the Sources list's style (APA 7, MLA 9, Chicago or Plain). Print can show
   the marks and a Sources page; nothing else exports them, and they're never read aloud or counted. A "Needs a
   source" flag clears itself once its row cites something. Format: [docs/wiki.md](docs/wiki.md).
+- **Wiki:** the team's shared pages, sources and small calculators, in the shared folder's `wiki/` (one Markdown file
+  per page). Open it from the Wiki tab beside Planning and Comments in Write (it can open wide), or the Wiki button on
+  the script list. Search every page, make a page, edit it in Markdown (saved as you type), link pages with
+  `[[Page]]`, show a picture or run a calculator with `![[file]]` on its own line. A calculator is an HTML file that
+  runs in a locked box: no folder, no internet. Each page and source lists the scripts and rows citing it; a row
+  points at a page by citing it, and the card's "Open in the wiki" goes there. No History for every save: "Save as a
+  major version" keeps one, and Versions can bring it back. The asset browser shows the wiki's files first. Never in
+  Review, no comments.
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an
   optional note such as "Needs a source". Step through flagged rows with ‹ › above the table or on any flag's note ("2 of 4"), and Clear each one.
   Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. Flags never change the

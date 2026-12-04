@@ -4,7 +4,7 @@
   import { onDestroy, onMount, tick, untrack, type Snippet } from 'svelte';
   import { caretAt } from '../lib/caret';
   import { combinePlans, flipTick, placeIn, planLines, readPlan, writePlan } from '../lib/planning';
-  import { keep } from '../lib/remember';
+  import { keep, recall } from '../lib/remember';
   import TextField from './TextField.svelte';
   import NoteText from './NoteText.svelte';
 
@@ -15,17 +15,19 @@
   // The plan is shown (#233, board 82; in Write too since AP-71, #395): its tick boxes tick with a click, a click elsewhere
   // opens the text box right where it landed (#395: the user found double-click awkward), and Esc or a click outside
   // the box shows the plan again.
+  // And a third, the Wiki (AP-69): `wiki` is its content; it can open wide (720 px) for long pages.
   let {
     dir,
     comments,
+    wiki,
     count = 0,
     looks = 0,
     review = false,
     open = $bindable(),
     tab = $bindable(),
   }: {
-    dir: FileSystemDirectoryHandle; comments?: Snippet; count?: number; looks?: number; review?: boolean;
-    open: boolean; tab: 'planning' | 'comments';
+    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number; looks?: number; review?: boolean;
+    open: boolean; tab: 'planning' | 'comments' | 'wiki';
   } = $props();
 
   const SAVE_AFTER = 1500; // ms after the last change, as the script
@@ -65,9 +67,11 @@
 
   // Kept in this browser, like folded columns.
   $effect(() => keep('planning-open', open ? '1' : ''));
-  $effect(() => keep('side-tab', tab === 'comments' ? 'comments' : ''));
-  const showing = $derived(comments && tab === 'comments' ? 'comments' : 'planning');
-  const show = (to: 'planning' | 'comments') => ((tab = to), (open = true));
+  $effect(() => keep('side-tab', tab === 'planning' ? '' : tab));
+  const showing = $derived(comments && tab === 'comments' ? 'comments' : wiki && tab === 'wiki' ? 'wiki' : 'planning');
+  const show = (to: 'planning' | 'comments' | 'wiki') => ((tab = to), (open = true));
+  let wide = $state(recall('wiki-wide') === '1');
+  $effect(() => keep('wiki-wide', wide ? '1' : ''));
 
   // The plan is shown until it is clicked, and starts shown again on each switch between Write and Review.
   // An empty plan is the text box straight away; typing in it counts as editing, so it stays the box.
@@ -168,20 +172,28 @@
 <svelte:document onvisibilitychange={() => document.hidden && status === 'waiting' && save()} />
 
 {#if open}
-  <aside class="panel" data-tour="side" aria-label={showing === 'comments' ? 'Comments' : 'Planning'} bind:this={panel} style:height={height ? `${height}px` : null}>
+  <aside class="panel" class:wide={showing === 'wiki' && wide} data-tour="side" aria-label={showing === 'comments' ? 'Comments' : showing === 'wiki' ? 'Wiki' : 'Planning'} bind:this={panel} style:height={height ? `${height}px` : null}>
     <div class="top">
       {#if comments}
         <div class="tabs" role="group" aria-label="Panel">
           <button aria-pressed={showing === 'planning'} onclick={() => (tab = 'planning')}>Planning</button>
           <button aria-pressed={showing === 'comments'} onclick={() => (tab = 'comments')}>Comments · {count}</button>
+          {#if wiki}<button aria-pressed={showing === 'wiki'} onclick={() => (tab = 'wiki')}>Wiki</button>{/if}
         </div>
       {:else}
         <h2>Planning</h2>
       {/if}
-      <button class="close" aria-label="Close {showing}" title="Close" onclick={() => (open = false)}>›</button>
+      <span class="right">
+        {#if showing === 'wiki'}
+          <button class="close" aria-label={wide ? 'Narrow the wiki' : 'Open the wiki wide'} title={wide ? 'Narrow' : 'Open wide'} aria-pressed={wide} onclick={() => (wide = !wide)}>{wide ? '⤡' : '⤢'}</button>
+        {/if}
+        <button class="close" aria-label="Close {showing}" title="Close" onclick={() => (open = false)}>›</button>
+      </span>
     </div>
     {#if showing === 'comments'}
       <div class="body">{@render comments?.()}</div>
+    {:else if showing === 'wiki'}
+      <div class="body">{@render wiki?.()}</div>
     {:else}
       <div class="body plan">
         {#if ready && !typing}
@@ -214,6 +226,11 @@
         <span aria-hidden="true">‹</span><span class="word">Comments · {count}</span>
       </button>
     {/if}
+    {#if wiki}
+      <button class="tab" aria-label="Open the wiki" title="Open the wiki" onclick={() => show('wiki')}>
+        <span aria-hidden="true">‹</span><span class="word">Wiki</span>
+      </button>
+    {/if}
   </aside>
 {/if}
 
@@ -226,6 +243,9 @@
   .tab.talk { border-color: #c9d6f5; background: #eef2fb; color: var(--accent); }
   .tab span:first-child { font-size: 16px; line-height: 1; }
   .word { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.02em; }
+  .right { display: flex; }
+  /* Wide, it keeps its 380 px place and lies over the columns' right side, which can't get any narrower. */
+  .panel.wide { width: min(720px, 60vw); margin-left: calc(380px - min(720px, 60vw)); z-index: 5; /* over the timeline's drawer (4) too */ background: #fff; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08); }
   .panel { width: 380px; box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #fcfcfc; }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-bottom: 1px solid #eee; }
   .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #f2f2f2; }

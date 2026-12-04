@@ -111,7 +111,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   SB-20 (a clip longer than its row's voice-over runs on under the next row, or the row waits, mock-up agreed by the user, 2026-12-03, done).
   AP-70 (the name P2P Script Studio, set once in src/appname.ts, the user, 2026-12-03, done).
   AP-71 (Write's plan shown with tick boxes you click, click the words to edit, issue #395, the user, 2026-12-04, done).
-  AP-8 (citations, mock-up agreed by the user, 2026-12-04, done). Next: AP-69 (the wiki, its own thread), then CU-1.
+  AP-8 (citations, mock-up agreed by the user, 2026-12-04, done). AP-69 (the wiki, done). Next: CU-1 (cleanup, its own thread).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -163,6 +163,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   `untrusted.spec.ts` / `untrusted.test.ts` hold the attacks: a new place script text is shown gets a line there.
 - For IT (SE-8) is made from `lib/forit.ts`: a new IndexedDB database, a script-naming storage key or a new address goes
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
+- The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;
+  its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
 
@@ -297,4 +299,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - Citations (AP-8) with two real computers on the network drive: a source saved by one shows on the other only when
   its picker opens again (re-read then); two people saving the same source at once is unseen; real Snipping Tool
   pictures pasted as excerpts and the Sources page on paper (only Chromium's print preview) are unseen.
+- The wiki (AP-69) with two real computers on the network drive: a page saved by both at once is combined only as
+  simulated (plan.md's rule); the list re-reads only on opening or going back. Calculators were seen only with
+  made-up HTML in test Chromium; real vibe-coded files (CDN libraries won't load) and the live sandbox headers in real
+  Chrome/Edge are unseen until the user tries them.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

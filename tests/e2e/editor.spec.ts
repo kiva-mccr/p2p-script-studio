@@ -318,7 +318,7 @@ test('Export / Share shows the link itself and the Teams message as it will look
   await page.getByRole('button', { name: 'Copy for Teams' }).click();
   await expect(page.getByRole('button', { name: 'Copied, paste it in Teams' })).toBeVisible();
   const html = await page.evaluate(async () => (await (await navigator.clipboard.read())[0].getType('text/html')).text());
-  expect(shown).toContain(html.replace(/^<meta[^>]*>/, ''));
+  expect(shown.replaceAll(' data-hide=""', '').replace(/<span>(.*?)<\/span>/g, '$1')).toContain(html.replace(/^<meta[^>]*>/, '')); // the preview marks the script's parts for Cover
   // The link's Copy says Copied, and copies what the field shows.
   await expect(page.locator('.menu')).toHaveCount(0);
   await page.getByRole('button', { name: 'Export / Share' }).click();

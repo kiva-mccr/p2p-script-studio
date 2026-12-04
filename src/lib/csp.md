@@ -32,3 +32,4 @@ site. No other site at all: the speech models are served from it too (SE-5, `lib
   in the team's folder). "Consider requiring Trusted Types": would mean rewriting every `{@html}`, Svelte's own
   templates, the workers and the speech runtime, to guard against an injected script that `script-src` (no
   `'unsafe-inline'`) already refuses. Run it again after a change here.
+- `frame-src 'self'` is for the wiki's locked box (AP-69, lib/sandbox.md), which has its own `SANDBOX_POLICY`.

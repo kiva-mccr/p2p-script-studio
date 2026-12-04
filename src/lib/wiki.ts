@@ -1,0 +1,219 @@
+// The wiki's files (AP-69, docs/wiki.md): pages (`wiki/**/*.md`, a page's path is its title), the pictures and
+// calculators they show (`wiki/assets/`), major versions (`wiki/.versions/<page>/<when> <who>.md`, written once) and
+// where a page or source is cited. Sources and citations.json are `lib/sources.svelte.ts` (AP-8).
+
+import { citedIn } from './cite';
+import { subdir, subpath } from './dirs';
+import { listScripts, readScript, safeName } from './folder';
+import { parseScript } from './script';
+const WIKI = 'wiki'; // as lib/sources.svelte.ts
+
+export const ASSETS = 'assets';
+const SOURCES = 'sources';
+const VERSIONS = '.versions';
+
+// path: "Style guide", or "Guides/Recording" for a page in a folder of the wiki.
+export type Page = { path: string; title: string; text: string; edited: number };
+export type Version = { name: string; when: Date; who: string };
+export type Citing = { folder: string; title: string; rows: number[] };
+
+/** What's wrong with a new page's title, or '' (a file name in every system the team uses). */
+export function badTitle(title: string, taken: string[]): string {
+  const t = title.trim();
+  if (!t) return 'Give the page a title.';
+  if (/[\\/:*?"<>|]/.test(t)) return 'A title can’t have \\ / : * ? " < > or |.';
+  if (t.startsWith('.')) return 'A title can’t start with a dot.';
+  if (t.length > 120) return 'That title is too long.';
+  if (taken.some((p) => p.toLowerCase() === t.toLowerCase())) return 'There is a page with that title already.';
+  return '';
+}
+
+/** The page cited by a key (`wiki/Style guide#Numbers` → "Style guide"), or null for a source's key. */
+export function pageOf(key: string): string | null {
+  return key.startsWith(`${WIKI}/`) ? key.slice(WIKI.length + 1).replace(/#.*$/, '') : null;
+}
+
+const parts = (path: string) => path.split('/').filter((p) => p && p !== '.' && p !== '..');
+
+async function wikiDir(root: FileSystemDirectoryHandle, create = false): Promise<FileSystemDirectoryHandle | null> {
+  try {
+    return await subdir(root, WIKI, create);
+  } catch {
+    return null;
+  }
+}
+
+async function text(dir: FileSystemDirectoryHandle, name: string): Promise<{ text: string; edited: number } | null> {
+  try {
+    const file = await (await dir.getFileHandle(name)).getFile();
+    return { text: await file.text(), edited: file.lastModified };
+  } catch {
+    return null; // gone, or still being brought in by the shared folder
+  }
+}
+
+async function write(dir: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
+  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
+  await writable.write(data);
+  await writable.close();
+}
+
+/** Every page, by title. Sources, assets and versions are not pages. */
+export async function listPages(root: FileSystemDirectoryHandle): Promise<Page[]> {
+  const wiki = await wikiDir(root);
+  if (!wiki) return [];
+  const pages: Page[] = [];
+  const walk = async (dir: FileSystemDirectoryHandle, path: string[]) => {
+    const reads: Promise<void>[] = [];
+    for await (const entry of dir.values()) {
+      if (entry.name.startsWith('.')) continue;
+      if (entry.kind === 'directory') {
+        if (!path.length && (entry.name === SOURCES || entry.name === ASSETS)) continue;
+        reads.push(walk(entry as FileSystemDirectoryHandle, [...path, entry.name]));
+      } else if (entry.name.endsWith('.md')) {
+        reads.push(text(dir, entry.name).then((got) => {
+          const title = entry.name.slice(0, -3);
+          if (got) pages.push({ path: [...path, title].join('/'), title, text: got.text, edited: got.edited });
+        }));
+      }
+    }
+    await Promise.all(reads);
+  };
+  await walk(wiki, []);
+  return pages.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/** A page's text, or null when it isn't there (or can't be read yet). */
+export async function readPage(root: FileSystemDirectoryHandle, path: string): Promise<string | null> {
+  const p = parts(path);
+  try {
+    const dir = await subpath(root, [WIKI, ...p.slice(0, -1)]);
+    return (await text(dir, `${p.at(-1)}.md`))?.text ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Writes a page over (a page is edited like script.md, not written once). */
+export async function writePage(root: FileSystemDirectoryHandle, path: string, body: string): Promise<void> {
+  const p = parts(path);
+  const dir = await subpath(root, [WIKI, ...p.slice(0, -1)], true);
+  await write(dir, `${p.at(-1)}.md`, body);
+}
+
+/** A major version's file name: when (sortable, safe on Windows) and who. */
+export function versionName(when: Date, who: string): string {
+  return `${when.toISOString().replace(/:/g, '-').replace(/\.\d+Z$/, 'Z')} ${safeName(who) || 'Someone'}.md`;
+}
+
+/** A version file's name read back; null for anything else. */
+export function readVersionName(name: string): Version | null {
+  const m = /^(\d{4}-\d\d-\d\dT\d\d)-(\d\d)-(\d\d)Z (.+)\.md$/.exec(name);
+  if (!m) return null;
+  const when = new Date(`${m[1]}:${m[2]}:${m[3]}Z`);
+  return isNaN(+when) ? null : { name, when, who: m[4] };
+}
+
+const versionsOf = (root: FileSystemDirectoryHandle, path: string, create = false) => subpath(root, [WIKI, VERSIONS, ...parts(path)], create);
+
+/** Keeps the page as it is now as a major version ("Save as a major version"). Written once, never over. */
+export async function saveVersion(root: FileSystemDirectoryHandle, path: string, body: string, who: string, when = new Date()): Promise<Version> {
+  const dir = await versionsOf(root, path, true);
+  const name = versionName(when, who);
+  await write(dir, name, body);
+  return readVersionName(name)!;
+}
+
+/** The page's major versions, newest first. */
+export async function listVersions(root: FileSystemDirectoryHandle, path: string): Promise<Version[]> {
+  try {
+    const dir = await versionsOf(root, path);
+    const found: Version[] = [];
+    for await (const name of dir.keys()) {
+      const v = readVersionName(name);
+      if (v) found.push(v);
+    }
+    return found.sort((a, b) => +b.when - +a.when);
+  } catch {
+    return [];
+  }
+}
+
+export async function readVersion(root: FileSystemDirectoryHandle, path: string, name: string): Promise<string | null> {
+  try {
+    return (await text(await versionsOf(root, path), name))?.text ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** The files in wiki/assets, by name. */
+export async function listAssets(root: FileSystemDirectoryHandle): Promise<string[]> {
+  try {
+    const dir = await subpath(root, [WIKI, ASSETS]);
+    const names: string[] = [];
+    for await (const entry of dir.values()) if (entry.kind === 'file' && !entry.name.startsWith('.') && !entry.name.endsWith('.crswap')) names.push(entry.name);
+    return names.sort((a, b) => a.localeCompare(b));
+  } catch {
+    return [];
+  }
+}
+
+/** A file a page shows, by its name: from wiki/assets, else beside the pages. Null when there's none. */
+export async function wikiFile(root: FileSystemDirectoryHandle, name: string): Promise<File | null> {
+  if (!name || /[\\/]/.test(name) || name.startsWith('.')) return null;
+  for (const at of [[WIKI, ASSETS], [WIKI]]) {
+    try {
+      return await (await (await subpath(root, at)).getFileHandle(name)).getFile();
+    } catch {
+      // not here
+    }
+  }
+  return null;
+}
+
+/** Copies a file into wiki/assets (a name there already gets " 2"; nothing is overwritten). Returns its name. */
+export async function addWikiFile(root: FileSystemDirectoryHandle, file: File): Promise<string> {
+  const dir = await subpath(root, [WIKI, ASSETS], true);
+  const taken = new Set<string>();
+  for await (const key of dir.keys()) taken.add(key.toLowerCase());
+  const dot = file.name.lastIndexOf('.');
+  const stem = safeName(dot > 0 ? file.name.slice(0, dot) : file.name) || 'file';
+  const ext = dot > 0 ? file.name.slice(dot) : '';
+  let name = stem + ext;
+  for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem} ${n}${ext}`;
+  await write(dir, name, file);
+  return name;
+}
+
+/** Makes the wiki folder if there is none, so a first page can be added. */
+export async function ensureWiki(root: FileSystemDirectoryHandle): Promise<void> {
+  await wikiDir(root, true);
+}
+
+/** A citation's key as the wiki counts it: a page without its heading, a source as it is. */
+export const citeTarget = (key: string) => (pageOf(key) !== null ? `${WIKI}/${pageOf(key)}` : key);
+
+/** Every citation in the folder's scripts: for each source or page (`citeTarget`), the scripts and rows citing it. */
+export async function allCitations(root: FileSystemDirectoryHandle): Promise<Map<string, Citing[]>> {
+  const found = new Map<string, Citing[]>();
+  await Promise.all((await listScripts(root)).map(async (info) => {
+    try {
+      const script = parseScript(await readScript(await subpath(root, info.path)));
+      const rows = new Map<string, number[]>();
+      let n = 0;
+      for (const b of script.blocks) {
+        if (b.type !== 'row') continue;
+        n++;
+        for (const key of new Set(citedIn([b.dialogue, b.onScreen, ...b.files].join('\n')).map(citeTarget))) {
+          rows.set(key, [...(rows.get(key) ?? []), n]);
+        }
+      }
+      for (const [key, r] of rows) found.set(key, [...(found.get(key) ?? []), { folder: info.path.join('/'), title: info.title, rows: r }]);
+    } catch {
+      // still syncing or unreadable: skip it
+    }
+  }));
+  for (const list of found.values()) list.sort((a, b) => a.title.localeCompare(b.title));
+  return found;
+}

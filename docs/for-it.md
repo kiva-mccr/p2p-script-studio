@@ -10,6 +10,7 @@ P2P Script Studio: what it does on a computer, and how to check it yourself. The
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
 - The page connects to one address, its own. It sends nothing there: it only downloads the app and the speech models.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
+- Calculators the team keeps in its wiki (HTML files) run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and can't reach any address.
 
 ## Where the data goes
 
@@ -111,6 +112,7 @@ The sealed file (`p2p-script-studio-sealed.html`, from ? › Download sealed) ca
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
 - The sealed file connects to nothing at all: its policy allows no address.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
+- Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note.
 
 ### Where the data goes
 

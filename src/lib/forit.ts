@@ -83,6 +83,9 @@ export function forIt(sealed: boolean): Section[] {
         ? 'The sealed file connects to nothing at all: its policy allows no address.'
         : 'The page connects to one address, its own. It sends nothing there: it only downloads the app and the speech models.',
       "The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.",
+      sealed
+        ? "Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note."
+        : "Calculators the team keeps in its wiki (HTML files) run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and can't reach any address.",
     ] }] },
     { id: 'data', title: 'Where the data goes', blocks: [{ flow: true }, { p: sealed
       ? 'The file opens from the computer, and the app talks only to the folder you pick. There is nothing to connect to.'
