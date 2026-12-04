@@ -1337,6 +1337,12 @@ and suggestions, keeps every version, and exports them for production.
   older version named; one button moves the ticked files into the script's removed/ folder (the drive has no Recycle
   Bin), Undo for 5 s, emptied by hand in Explorer. Used = any row's Files or Timeline line, teammates' unsaved change
   files included. Takes, wiki files, citation pictures and comment files are outside assets/ and never touched.
+- [ ] **AS-4** No duplicate files (asked by the user, 2026-12-04: "if two files are the EXACT same aside from maybe
+  meta data they shouldn't be added at all"): adding a file (Choose a file, drop, paste, From other scripts) that is
+  already in the script's assets/ uses the file that's there instead of copying it as "name 2". Same bytes, or for
+  JPEG and PNG the same picture data with only the metadata (EXIF, XMP, text chunks) different. Only files of a
+  matching kind and close size are read, so it stays quick on the network drive. Open: also merge duplicates already
+  in assets/.
 
 ### UI audit (asked by the user, 2026-11-15)
 
