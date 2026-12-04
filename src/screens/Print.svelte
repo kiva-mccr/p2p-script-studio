@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { assetFile } from '../lib/folder';
   import { renderMath, toHtml } from '../lib/format';
+  import { citedIn, citeOrder, entry, isPage, markFor, type Source } from '../lib/cite';
+  import { cites, findCite } from '../lib/sources.svelte';
   import type { Credit } from '../lib/people';
   import { COLUMNS, widths, type Column } from '../lib/printcolumns';
   import { frontList, frontValue, readFileRef, type Script } from '../lib/script';
@@ -13,10 +15,23 @@
   // credits: listed after the rows, names and blurbs only (AP-31; none when the export's Credits switch is off).
   // onReady: called once images and equations are in, so the print window shows the whole page.
   // onScreen: drawn on screen as the export screen's preview (EX-9), never printed.
-  let { script, dir, title, version, column, lines, scale, hidden, landscape = false, credits = [], onScreen = false, onReady = () => {} }: {
+  let { script, dir, title, version, column, lines, scale, hidden, landscape = false, credits = [], citeMarks = true, citeSources = true, onScreen = false, onReady = () => {} }: {
     script: Script; dir: FileSystemDirectoryHandle; title: string; version: string; column: boolean; lines: number; scale: number; hidden: Column[]; landscape?: boolean; credits?: Credit[];
+    citeMarks?: boolean; citeSources?: boolean; // citations (AP-8): their marks, and the Sources page after the rows
     onScreen?: boolean; onReady?: () => void;
   } = $props();
+
+  // Citations (AP-8): only sources print; a plain wiki page is the team's own, so its mark is left out and the rest
+  // are numbered without it. The Sources list: in the order cited with numbers, alphabetical with author and year.
+  const printed = $derived(citeOrder(script, (key) => !isPage(key) && !!findCite(key)));
+  const label = $derived.by(() => {
+    const settings = cites.settings;
+    return (key: string) => (printed.includes(key) ? markFor(key, printed, settings, findCite) : null);
+  });
+  const sources = $derived.by(() => {
+    const list = printed.map((key, i) => ({ n: i + 1, source: findCite(key) as Source }));
+    return cites.settings.mark === 'number' ? list : list.sort((a, b) => entry(a.source, cites.settings.style).replace(/<[^>]+>/g, '').localeCompare(entry(b.source, cites.settings.style).replace(/<[^>]+>/g, '')));
+  });
 
   const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
   const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -106,16 +121,16 @@
                   {#if k === 0 && block.note}<p class="note" data-hide>{block.note}</p>{/if}
                   {#if c.id === 'dialogue'}
                     {#if block.speaker}<p class="who" data-hide>{block.speaker}</p>{/if}
-                    <div class="text" data-hide>{@html toHtml(block.dialogue)}</div>
+                    <div class="text" data-hide>{@html toHtml(block.dialogue, citeMarks ? label : undefined)}</div>
                   {:else if c.id === 'screen'}
-                    <div class="text" data-hide>{@html toHtml(block.onScreen)}</div>
+                    <div class="text" data-hide>{@html toHtml(block.onScreen, citeMarks ? label : undefined)}</div>
                   {:else}
                     {#each block.files as line, j (j + line)}
                       {@const ref = readFileRef(line)}
                       {@const src = preview(line)}
                       <div class:words={ref.kind === 'words'}>
                         {#if src}<img {src} alt="" />{/if}
-                        {#if ref.kind === 'words'}{'To find: '}{/if}<span data-hide>{ref.label}</span>
+                        {#if ref.kind === 'words'}{'To find: '}{/if}<span data-hide>{ref.label}</span>{#if citeMarks && citedIn(line)[0] && label(citedIn(line)[0])}<sup class="cite">{label(citedIn(line)[0])}</sup>{/if}
                         {#if ref.kind === 'link' && ref.label !== ref.target}<span class="target" data-hide>{ref.target}</span>{/if}
                       </div>
                     {/each}
@@ -128,6 +143,14 @@
         {/each}
       </tbody>
     </table>
+    {#if citeSources && sources.length}
+      <section class="sources">
+        <h2>Sources</h2>
+        {#each sources as { n, source } (source.key)}
+          <p data-hide>{#if cites.settings.mark === 'number'}{`${n}. `}{/if}{@html entry(source, cites.settings.style)}</p>
+        {/each}
+      </section>
+    {/if}
     {#if credits.length}
       <section class="credits">
         <h2>Credits</h2>
@@ -190,6 +213,10 @@
   h2 { margin: 0; font-size: 1.1em; line-height: 1.6; font-weight: 600; }
   .line { height: 8mm; border-bottom: 1px solid #cfcfcf; }
   .sheet :global(a) { color: inherit; }
+  .sources { padding-top: 1.2em; }
+  .sources p { margin: 0.3em 0 0; padding-left: 1.6em; text-indent: -1.6em; overflow-wrap: anywhere; }
+  .sources :global(a) { color: inherit; }
+  .sheet :global(sup.cite) { font-size: 0.7em; }
   .credits { padding-top: 1.2em; break-inside: avoid; }
   .credits p { display: grid; grid-template-columns: 30% 1fr; gap: 1em; margin: 0.3em 0 0; }
   .credits .role { color: #3d3d3d; }

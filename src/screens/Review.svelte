@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { citeOrder } from '../lib/cite';
+  import { citeKit } from '../lib/sources.svelte';
+  import CiteCard from './CiteCard.svelte';
   import { bring } from '../lib/followrow';
   import { problem } from '../lib/problems';
   import { grow } from '../lib/slide';
@@ -30,6 +33,7 @@
   // comment or suggest a change, or use Comment on a row; reply and resolve comments, accept or reject suggestions.
   let {
     dir,
+    root,
     script,
     notes,
     ends,
@@ -47,6 +51,7 @@
     onNotice,
   }: {
     dir: FileSystemDirectoryHandle; // the script's folder: files on comments (RV-11) are read from it
+    root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8)
     script: Script;
     notes: Note[];
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
@@ -218,7 +223,18 @@
     e.currentTarget.title = on ? 'Go to the comment' : draft ? 'Back to your draft' : '';
   }
   const onDraft = (cell: HTMLElement, e: MouseEvent) => (draftQuotes.get(cell) ?? []).find((q) => q.id !== openDraft && onWords(q.range, e.clientX, e.clientY))?.id;
+  // Citations (AP-8): drawn as Write draws them; a click on one shows its card, without Write's buttons.
+  const citing = $derived(citeOrder(script).join('\n'));
+  const kit = $derived(citeKit(citing, root));
+  let card = $state<{ key: string; x: number; y: number } | null>(null);
+  function showCite(sup: HTMLElement) {
+    const r = sup.getBoundingClientRect();
+    card = { key: sup.dataset.cite ?? '', x: Math.min(r.left, innerWidth - 376), y: r.bottom + 6 };
+  }
+
   function goToQuote(e: MouseEvent & { currentTarget: HTMLElement }) {
+    const sup = (e.target as Element).closest?.<HTMLElement>('sup.cite');
+    if (sup) return showCite(sup);
     if (getSelection()?.isCollapsed === false) return; // selecting words opens a box instead
     const ids = under(e.currentTarget, e);
     const draft = !ids.length && onDraft(e.currentTarget, e);
@@ -344,7 +360,7 @@
             {#snippet cell()}
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
               <p class="cell {field}" aria-label="{name}, row {n}" data-row={block.id} data-field={field}
-                data-hide onmouseup={(e) => selecting(block.id, field, e.currentTarget)} onclick={goToQuote} onmousemove={hover}>{@html toHtml(text(block, field))}</p>
+                data-hide onmouseup={(e) => selecting(block.id, field, e.currentTarget)} onclick={goToQuote} onmousemove={hover}>{@html toHtml(text(block, field), kit.label)}</p>
             {/snippet}
             {#snippet content()}
               <!-- Who says the row (#221), above its dialogue; none is the narrator. -->
@@ -395,6 +411,13 @@
   <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.started ? player.row : ''} {dir} {notes} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
     onShow={(row) => { const el = table?.querySelector(`[data-play="${row}"]`); if (el) bring(el); }} />
 </div>
+{#if card}
+  <div class="cite-card" style:left="{card.x}px" style:top="{card.y}px">
+    <CiteCard key={card.key} label={kit.label(card.key) ?? '[?]'} found={kit.find(card.key)} {root} />
+  </div>
+{/if}
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (card = null)} onscroll={() => (card = null)}
+  onpointerdown={(e) => card && !(e.target as Element).closest?.('.cite-card, sup.cite') && (card = null)} />
 
 <!-- Rows removed since the last review (RV-4): one grey struck line each, where they were. -->
 {#snippet removedRows(after: string)}
@@ -404,6 +427,8 @@
 {/snippet}
 
 <style>
+  .cite-card { position: fixed; z-index: 20; }
+  .cell :global(sup.cite) { color: var(--accent); font-size: 0.72em; font-weight: 600; padding: 0 1px; cursor: pointer; }
   .sent { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 16px; border: 1px solid #d6e0f7;
     border-radius: 10px; background: #f5f8fe; }
   .sent > div { flex: 1; min-width: 0; }

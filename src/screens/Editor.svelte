@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -52,6 +53,9 @@
   // tour (AP-34), a count that goes up when Take the tour is clicked.
   let { folder, path, name, review = false, tour }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number } =
     $props();
+
+  // The wiki's sources and pages, for citations (AP-8, lib/sources.svelte.ts).
+  $effect(() => void loadCites(folder));
 
   const CHECK_EVERY = 5000; // ms between looks for someone else's save (in the news folder, PF-15)
   // ms between looks while nobody else has the script open (PF-16): 5 s only matters when someone else is in it.
@@ -688,7 +692,7 @@
 {/if}
 
 {#if printing && script && dir}
-  <Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} onReady={() => window.print()} />
+  <Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />
 {/if}
 
 {#if player.started && !player.following && playingAway && playingNumber}
@@ -720,7 +724,7 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
+<Header folder={folder.name} root={folder} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playingNumber : 0 } : null} onPlay={() => play()} onStop={() => player.stop()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
@@ -738,7 +742,7 @@
       theirsLabel={clash.theirsLabel} combined={clash.combined} name={clash.name} onSave={(picks) => file.resolve(picks)} />
   {:else if script && dir && mode === 'review'}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Review {dir} {script} {notes} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} />
+    <Review {dir} root={folder} {script} {notes} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} />
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} />
   {:else if script && dir && mode === 'history'}

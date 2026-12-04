@@ -55,3 +55,4 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
   with no ride (from before), once a visit, and writes their JSON only if the take wasn't recorded again meanwhile.
 - AU-11: `record` hangs an AnalyserNode on the mic for the live level (`level`, the loudest sample of the last
   ~40 ms in dBFS); its AudioContext closes with the recording. Tests' fake recordings may give their own `level`.
+- `outdated` compares the line without its citations (AP-8): citing a sentence doesn't make its take outdated.

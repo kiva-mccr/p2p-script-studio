@@ -21,8 +21,8 @@
   import { seriesOf } from '../lib/history';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, onStop, nextVersion, backMenu }: {
-    folder: string; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
+  let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, onStop, nextVersion, backMenu }: {
+    folder: string; root?: FileSystemDirectoryHandle; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
@@ -275,7 +275,7 @@
   {/if}
 </header>
 
-{#if settings}<Settings {voiceWpm} onClose={() => (settings = false)} />{/if}
+{#if settings}<Settings {voiceWpm} {root} onClose={() => (settings = false)} />{/if}
 
 <style>
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); }

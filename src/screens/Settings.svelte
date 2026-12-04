@@ -7,9 +7,11 @@
   import { setSpeed, speaking } from '../lib/readtime.svelte';
   import { helpHidden, hideHelp } from '../lib/helptext';
   import Shortcuts from './Shortcuts.svelte';
+  import CiteSettings from './CiteSettings.svelte';
   import SealedModels from './SealedModels.svelte';
 
-  let { voiceWpm = 0, onClose }: { voiceWpm?: number; onClose: () => void } = $props();
+  // root: the picked folder, for the team's citation settings (AP-8); none outside a script.
+  let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
 
   let mics = $state<Mic[]>([]);
   let mic = $state(chosenMic());
@@ -134,6 +136,7 @@
         <p class="hint takes">Your takes average {voiceWpm} words a minute.
           <button class="outline use" onclick={() => setSpeed(voiceWpm)}>Use {voiceWpm}</button></p>
       {/if}
+      {#if root}<CiteSettings {root} />{/if}
       <Shortcuts />
       {#if __SEALED__}<SealedModels />{/if}
     </div>

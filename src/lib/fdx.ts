@@ -5,6 +5,7 @@
 import { creditLine, SCREENPLAY, speakerName, type Screenplay } from './fountain';
 import type { Credit } from './people';
 import { frontList, type Script } from './script';
+import { uncite } from './cite';
 
 // `stand`: the version and status ("ap1 · Approved"). `date`: "Nov 10, 2026". Both go on the title page.
 // `how`: the export screen's settings (EX-9). With `scenes` off a section is a General paragraph.
@@ -49,7 +50,7 @@ function paragraph(type: string, inner: string): string {
 // The app's marks as Final Draft's styled runs: **bold**, *italic*, <u>underline</u>. Strike becomes plain text,
 // a link "words (address)", and $tex$ its TeX.
 export function runs(text: string): string {
-  const plain = text
+  const plain = uncite(text) // citations stay in the app (AP-8)
     .replace(/~~(.+?)~~/g, '$1')
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1 ($2)')
     .replace(/\$([^$\n]+)\$/g, '$1');

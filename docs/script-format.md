@@ -104,7 +104,27 @@ Each row has three fields, each starting with its label at the start of a line, 
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 
-### The storyboard timeline (SB-1, optional)
+### Citations (AP-8)
+
+A citation is a tag right after the words it backs, in Dialogue or On screen: `[@key]` for a source in the team's
+wiki (`wiki/sources/key.md`), `[@wiki/Style guide]` for a wiki page. See [the wiki folder](wiki.md).
+
+```markdown
+Dialogue:
+Every leaf you have ever seen is running a tiny factory [@how-leaves-make-food].
+
+Files:
+- assets/leaf-closeup.jpg [@okafor-leaf-photo]
+```
+
+- The app draws each as a mark against the word before it: `[1]`, numbered in order of first use through the
+  script (Dialogue, On screen, then Files, row by row), or `[Lima, 2023]` (the team's setting).
+- On a Files line it is the picture's credit, after the file and before ` (timeline)`.
+- Citations are never read aloud, counted, timed or exported: the teleprompter, subtitles, the video, Resolve /
+  Premiere, Fountain and Final Draft leave them out. Print shows them as an option, with a Sources list at the end;
+  plain wiki pages are left out of print (they are the team's own).
+
+
 
 A row may end with one `Timeline:` line, after Files, holding only what differs from the default (a sequence of
 every image and video in the row's Files, sharing the row's time equally, nothing after it). Its parts, separated

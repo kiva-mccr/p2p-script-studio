@@ -161,11 +161,13 @@ export type FileRef = { kind: 'path' | 'link' | 'words'; label: string; target: 
 
 // A file added only for the storyboard timeline (SB-1) ends " (timeline)"; Files shows it minimised.
 const TIMELINE_ONLY = /\s+\(timeline\)$/;
-export const timelineOnly = (line: string): boolean => TIMELINE_ONLY.test(line);
+// A picture's credit (AP-8): a citation's tag after the file, before " (timeline)": `- assets/leaf.jpg [@okafor-leaf]`.
+const CREDIT = / ?\[@[^\]\n]+\]/g;
+export const timelineOnly = (line: string): boolean => TIMELINE_ONLY.test(line.replace(CREDIT, ''));
 export const markTimelineOnly = (line: string): string => (timelineOnly(line) ? line : `${line} (timeline)`);
 
 export function readFileRef(line: string): FileRef {
-  line = line.replace(TIMELINE_ONLY, '');
+  line = line.replace(CREDIT, '').replace(TIMELINE_ONLY, '').trim();
   // Only web addresses are links (SE-3): javascript:, data: and the like stay words, never a link that runs.
   const link = line.match(/^\[([^\]]*)\]\((https?:\/\/\S+)\)$/i);
   if (link) return { kind: 'link', label: link[1] || link[2], target: link[2] };

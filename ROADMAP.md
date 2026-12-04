@@ -77,7 +77,7 @@ and suggestions, keeps every version, and exports them for production.
   on saving over someone's change, two newest versions on opening, and a OneDrive copy beside script.md (removed
   once combined). "Sam is editing" shows in the header from `.studio/editing/`; a closed laptop's last save is
   credited to its owner. Picks are per field (dialogue, on screen, files), finer than per row.
-- [ ] **AP-8** Citations (asked by the user): attach a source to what a row says or shows (title, author or
+- [x] **AP-8** Citations (asked by the user): attach a source to what a row says or shows (title, author or
   publisher, link, date), numbered in the row and gathered into a Sources list at the end of the script; exports
   carry them (print, the video description). The format change (SF-1) and the look are agreed before building.
   When built, a "Needs a source" flag (AP-9) clears itself once its row gets a source.
@@ -88,6 +88,13 @@ and suggestions, keeps every version, and exports them for production.
   author and year `[Lima, 2023]`; the Sources list's style is a setting too, APA 7 by default (MLA, Chicago, Plain).
   Print (PDF) has them as an option; subtitles, teleprompter, the video and other exports, and on-screen text leave
   them out. The video description's Sources list is shelved for now.
+  Built (2026-12-04) as drawn: Cite on the formatting toolbar (Dialogue, On screen) opens one picker for the wiki
+  (Sources, then Wiki pages; + New source saves `wiki/sources/<key>.md` and cites it); the tag `[@key]` (a page:
+  `[@wiki/Page#Heading]`) goes after the selected words; the caret in a tag shows its card (Open link, Change source,
+  Remove citation); Review shows the marks and the card without buttons. A file's credit: © beside its ×, then
+  "Credit [1]". Settings › Citations (inside a script) saves `wiki/citations.json` for the team. Print: "Citation
+  marks in the text" and "Sources page at the end", both on by default; plain wiki pages left out of print.
+  Citations are left out of everything read, counted, timed or exported. Format: docs/wiki.md, docs/script-format.md.
 - [x] **AP-9** Flags (asked by the user): a writer flags a row to come back to, with an optional note ("check this
   fact"); flagged rows are marked in the editor, counted in the list, and can be stepped through and cleared. Where
   a flag is stored (in `script.md` or `.studio/`) and the look are agreed before building. Refined (the user

@@ -71,3 +71,6 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   longer than its box and scrolled sideways while typing can drift; Find's marks are for reading, not typing.
 - The Speaker column (#221) shows once the credits have a short name ("Speaks as") or a row still names someone, so
   scripts with one voice look as before. It sits between the mic and Dialogue.
+- Citations (AP-8): the kit for its fields (`citeKit`) is derived from the citation order as a string, so typing
+  doesn't redraw every cell. A "Needs a source" flag clears itself once its row cites something (an effect that
+  calls `onFlag(row, null)` once per row).

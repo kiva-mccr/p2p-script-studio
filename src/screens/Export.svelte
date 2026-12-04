@@ -2,11 +2,13 @@
   import type { Column } from '../lib/printcolumns';
   // Print's choices: a Notes column on each row, Notes lines on every page (how many), the text size in %, the columns that
   // print (EX-16), the page turned sideways (EX-18), and the credits after the rows (AP-31).
-  export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean };
+  export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean;
+    citeMarks: boolean; citeSources: boolean }; // citations (AP-8): the marks, and the Sources page at the end
   export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video' | 'subtitles';
 </script>
 
 <script lang="ts">
+  import { citeOrder } from '../lib/cite';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
@@ -65,7 +67,8 @@
   const savedCount = Math.min(8, Math.max(2, Number(recall('print-line-count')) || 4));
   let lineCount = $state(savedCount);
   let printing = $state<PrintChoices>({ column: !!recall('print-notes'), lines: recall('print-lines') ? savedCount : 0, scale: Number(recall('print-scale')) || 100,
-    hidden: readHidden(recall('print-hide')), landscape: recall('print-page') === 'landscape', credits: recall('export-credits') !== 'off' });
+    hidden: readHidden(recall('print-hide')), landscape: recall('print-page') === 'landscape', credits: recall('export-credits') !== 'off',
+    citeMarks: recall('print-cite-marks') !== 'off', citeSources: recall('print-cite-sources') !== 'off' });
   let fountain = $state<Screenplay>(load('export-fountain', SCREENPLAY));
   let fdx = $state<Screenplay>(load('export-fdx', SCREENPLAY));
   // .mp3 by default (#237): about a tenth the size; .wav for full quality.
@@ -82,6 +85,8 @@
     keep('print-hide', printing.hidden.join(','));
     keep('print-page', printing.landscape ? 'landscape' : '');
     keep('export-credits', printing.credits ? '' : 'off');
+    keep('print-cite-marks', printing.citeMarks ? '' : 'off');
+    keep('print-cite-sources', printing.citeSources ? '' : 'off');
     keep('export-fountain', JSON.stringify(fountain));
     keep('export-fdx', JSON.stringify(fdx));
     keep('export-voice', JSON.stringify(voiceHow));
@@ -120,6 +125,7 @@
   // The script's credits (AP-31), in every export that has them unless the Credits switch (one for all of them) is off.
   const credits = $derived(shownCredits(script.front));
   const creditsShown = $derived(printing.credits ? credits : []);
+  const cited = $derived(citeOrder(script).length > 0); // the citation choices show only for a script with some (AP-8)
   const fountainText = $derived(toFountain(script, title, stand, date, fountain, creditsShown));
   const numbers = $derived.by(() => {
     let n = 0;
@@ -327,7 +333,7 @@
         <!-- A page drawn at the paper's size and shrunk to fit: the rows scroll in what the Notes lines leave of it. -->
         <div class="page" style:width="{paper.w * fit}px" style:height="{paper.h * fit}px">
           <div class="paper" style:width="{paper.w}px" style:height="{paper.h}px" style:zoom={fit}>
-            <Print {script} {dir} {title} {version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={creditsShown} onScreen />
+            <Print {script} {dir} {title} {version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={creditsShown} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onScreen />
           </div>
         </div>
       </div>
@@ -403,6 +409,10 @@
             <span aria-live="polite">{lineCount}</span>
             <button type="button" aria-label="More lines" disabled={lineCount >= 8} onclick={() => setLines(true, lineCount + 1)}>+</button>
           </div>
+        {/if}
+        {#if cited}
+          <label><input type="checkbox" bind:checked={printing.citeMarks} /> Citation marks in the text</label>
+          <label><input type="checkbox" bind:checked={printing.citeSources} /> Sources page at the end</label>
         {/if}
         <label class="size">Text size <input type="range" min="60" max="140" step="5" bind:value={printing.scale} /> <span>{printing.scale}%</span></label>
       {:else if format === 'fountain' || format === 'fdx'}

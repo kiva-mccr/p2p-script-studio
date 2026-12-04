@@ -23,6 +23,8 @@
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
   import WriteRow from './WriteRow.svelte';
+  import { citeKit } from '../lib/sources.svelte';
+  import { citeOrder, rowCites } from '../lib/cite';
   import FoldHeads from './FoldHeads.svelte';
   import Timeline from './Timeline.svelte';
   import TimelineBar from './TimelineBar.svelte';
@@ -53,6 +55,8 @@
 
   const words = $derived(sectionWords(script)); // each section's read time (AP-12)
   const wordCount = $derived(dialogueWords(script)); // the word count by + Add row (#253)
+  const citing = $derived(citeOrder(script).join('\n')); // the citations' order (AP-8): the kit changes only with it
+  const kit = $derived(citeKit(citing, root));
   const numbers = $derived.by(() => {
     const map = new Map<Block, number>();
     let n = 0;
@@ -168,6 +172,17 @@
   let current = $state(''); // the flag stepped to
   const flagIds = $derived([...flagged.keys()]);
   const at = $derived(flagIds.indexOf(current));
+
+  // A "Needs a source" flag clears itself once its row cites something (AP-8, with AP-9).
+  const NEEDS = 'Needs a source';
+  const clearing = new Set<string>();
+  $effect(() => {
+    for (const block of script.blocks) {
+      if (block.type !== 'row' || flagged.get(block.id)?.text !== NEEDS || !rowCites(block) || clearing.has(block.id)) continue;
+      clearing.add(block.id);
+      untrack(() => onFlag(block.id, null)).finally(() => clearing.delete(block.id));
+    }
+  });
 
   async function toggleFlag(id: string) {
     if (flagged.has(id)) return void onFlag(id, null);
@@ -492,7 +507,7 @@
         </span>
       </div>
     {:else}
-      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay} {name}
+      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} cite={kit} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay} {name}
         lit={chosen === block.id && !player.started} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
         onStepFlag={(by) => stepFrom(block.id, by)} stepped={current === block.id} said={talkByRow.get(block.id) ?? []} talking={talkRow === block.id} {visit}
         came={came?.row === block.id ? came : null} start={started.get(block.id)} onPutBack={(field) => putBack(block, field)} {onChange} {onUndo} {onNotice} {onPlayFrom} {onFlag} {onTalk}

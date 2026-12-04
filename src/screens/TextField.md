@@ -32,3 +32,6 @@ Backspace just after a mark takes it off, and numbered lists renumber after ever
   two presses after a delete: numbers first, then the line.
 - `put` types over only the stretch that differs (`changed`), not the whole box, so the box doesn't jump.
 - `value` is read back from the box at the start of `input`, so renumbering never works on a stale copy.
+- Cite (AP-8, with `cite`): a toolbar button opens `CitePicker.svelte` under the selection; the tag goes after the
+  selected words, its own Ctrl+Z step (`apart`). The caret in a tag (nothing selected) shows `CiteCard.svelte` under
+  the field, with Change source and Remove citation. The picker takes the focus, so `citing` keeps where the tag goes.
