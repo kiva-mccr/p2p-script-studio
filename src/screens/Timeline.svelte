@@ -453,7 +453,7 @@
                   <span class="n">{numbers.get(b.id)}</span>
                   {#if b.picks.length > 1}<span class="mode">{b.collage ? 'Collage' : `Sequence · ${b.picks.length}`}</span>{/if}
                 {:else if b.kind === 'hold' && b.clip}
-                  <span class="hold-in clip">{#if stills[b.clip]}<img src={stills[b.clip]} alt="" />{/if}</span>
+                  <span class="hold-in clip">{#if small[b.clip]}<img src={small[b.clip]} alt="" />{/if}</span>
                 {:else if b.kind === 'hold'}
                   <span class="hold-in">❚❚ Hold<small>{secs(b.seconds)}</small></span>
                 {:else}
@@ -464,7 +464,7 @@
             {/each}
             <!-- SB-21: a row's clip longer than the row, as a bar on its own tile (and a tail over what follows). -->
             {#each bars as bar (bar.id)}
-              <ClipBar {bar} {pct} still={stills[bar.path]} on={selected === bar.id && !player.started} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
+              <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.started} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
             {/each}
           </div>
           {#if now}
