@@ -27,7 +27,7 @@ export const POLICY: Record<string, string[]> = {
  * no reaching the app), and nothing at all from the network. public/sandbox.html carries it as a meta tag. */
 export const SANDBOX_POLICY: Record<string, string[]> = {
   'default-src': ["'none'"],
-  'script-src': ["'self'", "'unsafe-inline'", "'unsafe-eval'"], // a calculator is inline script; nothing it can reach
+  'script-src': ["'unsafe-inline'", "'unsafe-eval'"], // a calculator is inline script; nothing it can reach
   'style-src': ["'unsafe-inline'"],
   'img-src': ['data:', 'blob:'],
   'media-src': ['data:', 'blob:'],
