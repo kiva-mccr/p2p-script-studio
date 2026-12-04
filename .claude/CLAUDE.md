@@ -307,3 +307,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   made-up HTML in test Chromium; real vibe-coded files (CDN libraries won't load) and the live sandbox headers in real
   Chrome/Edge are unseen until the user tries them.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
+
+## Shared preferences
+Before starting work, read Kiva's cross-project preferences at https://raw.githubusercontent.com/kiva-mccr/claude-preferences/main/PREFERENCES.md (or the kiva-mccr/claude-preferences repo if private) and follow them unless this file says otherwise.
