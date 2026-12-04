@@ -48,7 +48,7 @@ export function share(facts: Facts, script: Script, now = Date.now()): Shared {
     `<a href="${link}">Open in ${APP_NAME}</a>`,
   ].join('<br>');
   const text = [title, [status, ...facts1].join(' · '), ...(facts2.length ? [facts2.join(' · ')] : []), ...(credits ? [`Credits: ${credits}`] : []), facts.link].join('\n');
-  return { html: `<p>${html.replaceAll(' data-hide', '')}</p>`, text, shown: `<p>${html}</p>` };
+  return { html: `<p>${html.replace(/<span data-hide>(.*?)<\/span>/g, '$1').replaceAll(' data-hide', '')}</p>`, text, shown: `<p>${html}</p>` };
 }
 
 // "Nov 10" (and the year if not this one).
