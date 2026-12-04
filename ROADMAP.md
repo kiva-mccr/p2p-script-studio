@@ -551,6 +551,11 @@ and suggestions, keeps every version, and exports them for production.
   and this browser's saved data (p2p-script-studio-…). The user chose not to keep the old saved-data names: data under
   earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
   (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
+- [ ] **AP-72** Adding a video shows up at once (the user, 2026-12-04, mock-up "Adding a video, at once" agreed): a
+  tile appears in the row the moment a file is chosen, dropped or pasted, with its still or picture made from the
+  picked file, a bar while it copies in pieces ("Copying · 4.0 MB of 9.0 MB") and × to stop (the half-copied file is
+  taken away). The line joins the script once the copy is whole; a failed copy says so on its tile, with Try again.
+  The add menu closes at once, and only the new file's preview is made (the row used to remake every preview).
 - [x] **AP-71** Tick boxes you can click in Write's planning notes too (issue #395, mock-up agreed by the user,
   2026-12-04): the plan is shown in Write as in Review (RV-26), its boxes tick with one click (only the box, not its
   words). A click on the words opens the text box with the caret right where it landed (built first as a double-click
