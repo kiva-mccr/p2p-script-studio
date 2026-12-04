@@ -10,10 +10,13 @@
   import { assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { routeHash } from '../lib/route';
-  import { copyShared, scriptFiles, sharedFiles, type SharedFile, type SharedScript } from '../lib/shared';
+  import { copyShared, scriptFiles, sharedFiles, wikiGroup, type SharedFile, type SharedScript } from '../lib/shared';
+  import { addWikiFile } from '../lib/wiki';
 
-  let { root, here = '', dir, row = 0, onAdd, onClose }: {
-    root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number;
+  // The wiki's files come first (AP-69). `wiki`: adding to a wiki page, so a picked file goes into wiki/assets and
+  // onAdd gets its name (links are left out: a page links with Markdown).
+  let { root, here = '', dir, row = 0, wiki = false, onAdd, onClose }: {
+    root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; wiki?: boolean;
     onAdd?: (line: string, from: string) => void; onClose: () => void;
   } = $props();
 
@@ -31,9 +34,11 @@
     find?.focus();
     // Adding to a row, this script's own files come first (#262).
     const mine = onAdd && dir ? scriptFiles(dir).catch(() => []) : Promise.resolve([]);
-    Promise.all([mine, sharedFiles(root, here)]).then(async ([own, others]) => {
+    Promise.all([mine, sharedFiles(root, here), wikiGroup(root).catch(() => null)]).then(async ([own, others, theWiki]) => {
       if (gone) return;
-      const found = own.length ? [{ folder: here, title: 'In this script', status: '', files: own, here: true }, ...others] : others;
+      let found: SharedScript[] = own.length ? [{ folder: here, title: 'In this script', status: '', files: own, here: true }, ...others] : others;
+      if (theWiki) found = [theWiki, ...found];
+      if (wiki) found = found.map((g) => ({ ...g, files: g.files.filter((f) => f.kind === 'path') })).filter((g) => g.files.length);
       groups = found;
       // Thumbnails of the images in other scripts' folders, as blob URLs revoked when the window closes.
       for (const g of found) {
@@ -61,10 +66,11 @@
   const count = $derived((groups ?? []).reduce((n, g) => n + g.files.length, 0));
 
   // This script's folder is the one open (it may be the example's, not under root).
-  const folderOf = (g: SharedScript) => (g.here && dir ? Promise.resolve(dir) : subdir(root, g.folder));
+  const folderOf = (g: SharedScript) => (g.here && dir ? Promise.resolve(dir) : subdir(root, g.folder)); // the wiki's is wiki/
 
   // Under a tile: the rows using it in this script ("Rows 3, 5"), how many in another.
   function usesOf(g: SharedScript, f: SharedFile): string {
+    if (g.wiki) return 'In the wiki';
     if (!f.uses) return 'Not in any row';
     if (g.here) return `${f.rows.length === 1 ? 'Row' : 'Rows'} ${f.rows.join(', ')}`;
     return `In ${f.uses} ${f.uses === 1 ? 'row' : 'rows'}`;
@@ -90,9 +96,17 @@
   }
 
   async function add() {
-    if (!picked || adding || !onAdd || !dir) return;
+    if (!picked || adding || !onAdd || (!dir && !wiki)) return;
     adding = true;
     try {
+      if (wiki) {
+        // Into a wiki page: the wiki's own file as it is, another script's copied into wiki/assets first.
+        if (picked.group.wiki) return onAdd(picked.file.name, '');
+        const file = await assetFile(await folderOf(picked.group), picked.file.target);
+        if (!file) throw new Error('gone');
+        return onAdd(await addWikiFile(root, file), picked.group.title);
+      }
+      if (!dir) return;
       // This script's own file or link is used as it is; another script's file is copied in first.
       if (picked.group.here) onAdd(picked.file.line, '');
       else onAdd(await copyShared(root, picked.group.folder, picked.file, dir), picked.group.title);
@@ -108,7 +122,7 @@
 <div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="shared-title" tabindex="-1">
     <div class="top">
-      <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script'}</h2>
+      <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>
       {#if groups}<span class="sum">{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}</span>{/if}
       <label class="find">Find <input bind:this={find} bind:value={query} placeholder="file name" /></label>
       <button class="close" aria-label="Close" onclick={onClose}>×</button>
@@ -123,7 +137,7 @@
       {/if}
       {#each shown as g (g.folder)}
         <section aria-label={g.title}>
-          <h3>{#if onAdd}{@render title(g)}{:else}<a href={routeHash([g.folder])} onclick={onClose}>{@render title(g)}</a>{/if}{#if !g.here}{' '}<span>· {g.status === 'in review' ? 'In review' : g.status[0].toUpperCase() + g.status.slice(1)}</span>{/if}</h3>
+          <h3>{#if onAdd || g.wiki}{@render title(g)}{:else}<a href={routeHash([g.folder])} onclick={onClose}>{@render title(g)}</a>{/if}{#if !g.here && !g.wiki}{' '}<span>· {g.status === 'in review' ? 'In review' : g.status[0].toUpperCase() + g.status.slice(1)}</span>{/if}</h3>
           <div class="grid">
             {#each g.files as f (f.kind + f.target)}
               {@const src = thumb(g, f)}
@@ -143,17 +157,18 @@
       <span>
         {#if failed && groups}{failed}<CopyDetails message={failed} />
         {:else if !onAdd}Click a file to open it, or a script's name to open the script.
-        {:else if picked}{picked.group.here ? `${picked.file.name} is already in this script: the row uses the same ${picked.file.kind === 'link' ? 'link' : 'file'}.` : picked.file.kind === 'link' ? `${picked.file.name} is a link: it is added as the same link.` : `${picked.file.name} will be copied into this script's assets folder.`}
+        {:else if picked && wiki}{picked.group.wiki ? `${picked.file.name} is already in the wiki.` : `${picked.file.name} will be copied into the wiki's assets folder.`}
+        {:else if picked}{picked.group.wiki ? `${picked.file.name} will be copied from the wiki into this script's assets folder.` : picked.group.here ? `${picked.file.name} is already in this script: the row uses the same ${picked.file.kind === 'link' ? 'link' : 'file'}.` : picked.file.kind === 'link' ? `${picked.file.name} is a link: it is added as the same link.` : `${picked.file.name} will be copied into this script's assets folder.`}
         {:else}Pick a file.{/if}
       </span>
-      {#if onAdd}<button class="dark" disabled={!picked || adding} onclick={add}>Add to row {row}</button>{/if}
+      {#if onAdd}<button class="dark" disabled={!picked || adding} onclick={add}>{wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
     </div>
   </div>
 </div>
 
 
 <!-- A script's title is covered in Feedback's picture; "In this script" is the app's. -->
-{#snippet title(g: SharedScript)}{#if g.here}{g.title}{:else}<span data-hide>{g.title}</span>{/if}{/snippet}
+{#snippet title(g: SharedScript)}{#if g.here || g.wiki}{g.title}{:else}<span data-hide>{g.title}</span>{/if}{/snippet}
 
 <style>
   .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;

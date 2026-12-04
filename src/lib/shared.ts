@@ -4,11 +4,20 @@ import { assetList } from './assets';
 import { addAsset, assetFile, listScripts, readScript } from './folder';
 import { parseScript } from './script';
 import { subdir } from './dirs';
+import { listAssets } from './wiki';
 
 // line: a link's line as its script has it, so it is added the same. rows: the rows that use it.
 export type SharedFile = { kind: 'path' | 'link'; name: string; target: string; line: string; uses: number; rows: number[] };
-// here: this script itself, listed first by "Reuse a file…" (#262).
-export type SharedScript = { folder: string; title: string; status: string; files: SharedFile[]; here?: boolean };
+// here: this script itself, listed first by "Reuse a file…" (#262). wiki: the wiki's own files (AP-69), first of all.
+export type SharedScript = { folder: string; title: string; status: string; files: SharedFile[]; here?: boolean; wiki?: boolean };
+
+/** The wiki's files (wiki/assets, AP-69) as a group of the asset browser, or null when it has none. */
+export async function wikiGroup(root: FileSystemDirectoryHandle): Promise<SharedScript | null> {
+  const names = await listAssets(root);
+  if (!names.length) return null;
+  const files = names.map((name): SharedFile => ({ kind: 'path', name, target: `assets/${name}`, line: `assets/${name}`, uses: 0, rows: [] }));
+  return { folder: 'wiki', title: 'Wiki', status: '', files, wiki: true };
+}
 
 // Every script but `except` (its folder name) that has files, newest edited first: the files in its assets/ folder
 // by name, then the links its rows use. A script that can't be read is left out.

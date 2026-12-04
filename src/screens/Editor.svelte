@@ -29,6 +29,8 @@
   import Header, { type Loose } from './Header.svelte';
   import History from './History.svelte';
   import Planning from './Planning.svelte';
+  import Wiki from './Wiki.svelte';
+  import { wikiNav } from '../lib/wikinav.svelte';
   import Print from './Print.svelte';
   import Teleprompter from './Teleprompter.svelte';
   import Review from './Review.svelte';
@@ -139,7 +141,16 @@
   const openCount = $derived(openThreads.length);
   // The side panel (Planning, and in Write Comments, RV-13): open or closed and its tab are this browser's.
   let sideOpen = $state(recall('planning-open') === '1');
-  let sideTab = $state<'planning' | 'comments'>(recall('side-tab') === 'comments' ? 'comments' : 'planning');
+  const tabs = ['comments', 'wiki'] as const;
+  let sideTab = $state<'planning' | 'comments' | 'wiki'>(tabs.find((t) => t === recall('side-tab')) ?? 'planning');
+  // A citation's card opens the wiki at its page (AP-69), in Write's side panel.
+  $effect(() => {
+    wikiNav.here = mode === 'write';
+    return () => (wikiNav.here = false);
+  });
+  $effect(() => {
+    if (wikiNav.seq) untrack(() => ((sideTab = 'wiki'), (sideOpen = true)));
+  });
   let talking = $state(''); // the comment being read in Write's Comments tab
   let goTo = $state(0); // bumped on every bubble or quote click, so the same card is scrolled to again (RV-17)
   let talkLit = $state<string[]>([]); // the cards whose quote was clicked in Write (RV-29): all lit
@@ -758,9 +769,10 @@
     onDone={() => ((visit = null), (visitOn = ''))} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || mode === 'review')}
-  <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={openCount} comments={mode === 'write' ? comments : undefined} />
+  <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={openCount} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} />{/if}
+{#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
 {#snippet comments()}
   {#if script && dir}
     <Comments {dir} {script} {notes} {ends} me={name} {back} {looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={note} onApply={apply} onShow={showRow} onUse={useFile} />

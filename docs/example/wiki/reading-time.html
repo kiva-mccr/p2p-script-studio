@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  body { margin: 0; padding: 16px 18px; font: 14px/1.5 system-ui, sans-serif; color: #141414; }
+  label { display: block; margin-bottom: 10px; }
+  input { width: 100%; accent-color: #2a5bd7; }
+  output { font-size: 28px; font-weight: 600; }
+</style>
+</head>
+<body>
+<label>Words: <b id="words-shown">420</b><input id="words" type="range" min="50" max="1500" step="10" value="420"></label>
+<label>Words a minute: <b id="pace-shown">150</b><input id="pace" type="range" min="100" max="200" step="5" value="150"></label>
+<output id="time">2:48</output>
+<script>
+  const words = document.getElementById('words');
+  const pace = document.getElementById('pace');
+  function show() {
+    const secs = Math.round((words.value / pace.value) * 60);
+    document.getElementById('words-shown').textContent = words.value;
+    document.getElementById('pace-shown').textContent = pace.value;
+    document.getElementById('time').textContent = Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0');
+  }
+  words.addEventListener('input', show);
+  pace.addEventListener('input', show);
+  show();
+</script>
+</body>
+</html>

@@ -5,6 +5,7 @@
   import CopyDetails from './CopyDetails.svelte';
   import People from './People.svelte';
   import SharedFiles from './SharedFiles.svelte';
+  import WikiWindow from './WikiWindow.svelte';
   import { onMount } from 'svelte';
   import { waiting } from '../lib/forme';
   import { keep, recall } from '../lib/remember';
@@ -93,6 +94,7 @@
   }
 
   let browsing = $state(false); // Files in every script (AS-1b)
+  let reading = $state(false); // the wiki (AP-69)
   let meeting = $state(false); // People in the folder (AP-31)
   const label: Record<string, string> = { draft: 'Draft', 'in review': 'In review', approved: 'Approved' };
 </script>
@@ -102,6 +104,7 @@
 <header>
   <span class="folder" data-hide>{folder.name}</span>
   <button class="link" onclick={onChangeFolder}>Change folder</button>
+  <button class="outline small" onclick={() => (reading = true)}>Wiki</button>
   <button class="outline small" onclick={() => (browsing = true)}>Files</button>
   <button class="outline small" onclick={() => (meeting = true)}>People</button>
   <span class="split">
@@ -127,6 +130,7 @@
   <HelpMenu />
 </header>
 {#if __SEALED__}<ModelsOffer />{/if}
+{#if reading}<WikiWindow root={folder} me={name} onClose={() => (reading = false)} />{/if}
 {#if browsing}<SharedFiles root={folder} onClose={() => (browsing = false)} />{/if}
 {#if meeting}<People root={folder} me={name} onClose={() => (meeting = false)} />{/if}
 

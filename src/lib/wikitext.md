@@ -1,0 +1,18 @@
+# `src/lib/wikitext.ts`
+
+A wiki page's Markdown shown (AP-69): `pageChunks` (HTML pieces, and the files the page shows on lines of their own),
+`pageHtml`, `inline` (the field marks of lib/format.ts plus `[[Page]]`, `[[Page#Heading]]`, `[[Page|words]]`),
+`linksOf`, `embedsOf`, `headingsOf`, `searchText`, `withoutTitle`, `bodyOf`.
+
+- **Used by:** `screens/Wiki.svelte`, `WikiPage.svelte`, `WikiSource.svelte`, `WikiFile.svelte`.
+  **Tests:** `tests/unit/wikitext.test.ts`.
+
+## Rules and pitfalls
+
+- Wiki files are untrusted (SE-3): every word goes through `toHtml` or `esc`; links are only `http(s)` (toHtml's
+  rule) or `a.page` with the page's name in `data-page`, which the Wiki follows itself.
+- A file is shown only from `![[name]]` or `![words](assets/name)` alone on a line, and only by a plain name (no
+  path), so a page can't reach outside the wiki's folders.
+- Headings drop one level (`#` becomes `h2`, `##` `h3`…), under the page title the Wiki shows;
+  `withoutTitle` drops a first `# Title` that only repeats the page's name.
+- Citation tags in a page (`[@key]`) show nothing (no `cite` label is given).
