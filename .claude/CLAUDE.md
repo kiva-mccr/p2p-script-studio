@@ -116,7 +116,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AP-72 (adding a file shows a tile at once, with a bar while it copies, the user, 2026-12-04, done).
   PF-19 (the timeline's photos as small copies, scrolling lagged, the user, 2026-12-04, done).
   AS-3 (move files no row uses to removed/, broom C, mock-up agreed by the user, 2026-12-04, done), then AS-4 (no new
-  duplicate files, the user's pick: new only).
+  duplicate files, the user's pick: new only, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -315,4 +315,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   test Chromium were measured (decoding), where dropped frames were too noisy to compare.
 - Files no row uses (AS-3) on the real network drive: `FileSystemHandle.move` was only seen in test Chromium's private
   storage; whether real Chrome/Edge move on an SMB drive (else a copy and delete, slow for big videos) is unseen.
+- No duplicate files (AS-4) with real camera JPEGs and Lightroom exports: only made-up PNGs and byte-built JPEG
+  segments were compared; a real photo whose metadata differs by more than 1 MB is treated as a new file.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

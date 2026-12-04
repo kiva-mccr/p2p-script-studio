@@ -2,7 +2,7 @@
   import type { Snippet } from 'svelte';
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
-  import { markTimelineOnly, type Row } from '../lib/script';
+  import { markTimelineOnly, withLine, type Row } from '../lib/script';
   import { changeChoices, cutPositions, cutWords, dialogueWords, heardWords, isVideo, overrun, pictureFiles, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
@@ -76,9 +76,9 @@
     const chosen = Array.from(picker?.files ?? []);
     if (picker) picker.value = '';
     try {
-      const added: string[] = [];
-      for (const file of chosen) added.push(markTimelineOnly(await addAsset(dir, file)));
-      if (added.length) onFiles(row.id, [...row.files, ...added]);
+      let files = row.files;
+      for (const file of chosen) files = withLine(files, markTimelineOnly(await addAsset(dir, file)));
+      if (files !== row.files) onFiles(row.id, files);
     } catch (e) {
       onNotice(problem("The picture couldn't be copied into the script's folder.", 'adding a picture to the timeline', e));
     }

@@ -10,7 +10,7 @@
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
   import { sizeText } from '../lib/comments';
-  import { readFileRef, timelineOnly } from '../lib/script';
+  import { readFileRef, timelineOnly, withLine } from '../lib/script';
   import { near } from '../lib/near';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { pastedName } from '../lib/pasted';
@@ -213,7 +213,7 @@
       const path = await addAsset(dir, copy.file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
       if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, copy.file.size);
       copies = copies.filter((c) => c.id !== id);
-      onChange([...files, path]);
+      onChange(withLine(files, path));
     } catch (e) {
       if (copy.stop.signal.aborted) return;
       copy.error = problem("Couldn't copy it into the script's folder.", 'copying a file into the script', e);
@@ -240,7 +240,7 @@
     p?.kind === 'video' ? p.still : p && (p.kind === 'image' || p.kind === 'tif' || p.kind === 'pdf') ? p.url : '';
 
   function addShared(line: string, from: string) {
-    onChange([...files, line]);
+    onChange(withLine(files, line));
     copied = from ? { line, from } : null; // this script's own file: nothing was copied
     browsing = adding = false;
   }

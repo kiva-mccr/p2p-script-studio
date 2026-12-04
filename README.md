@@ -69,7 +69,7 @@ Status: a first working version. What it does today:
   between Write, Review and History. Add section puts a new section right after the box you are typing in (or at the end); a section
   left with no title is removed once you click out of it. A row's § (hover it) turns it into a section heading right
   where it is, and a section's ¶ turns it back into a row. Paste a draft (from Word, say) into a Dialogue box and
-  each paragraph gets its own row; Undo at the bottom puts it back. Taking a file out of a row with × has Undo too. Add a file (copied into the script's `assets` folder), a link, or a note of something to find.
+  each paragraph gets its own row; Undo at the bottom puts it back. Taking a file out of a row with × has Undo too. Add a file (copied into the script's `assets` folder; a file already there, the same bytes or the same picture with other metadata, is used instead of a second copy), a link, or a note of something to find.
   "Reuse a file…" lists this script's own files first, then the files and links of every other script in the folder:
   pick one and it is added (copied in from another script). Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline while you drag, and the one under the pointer turns solid.

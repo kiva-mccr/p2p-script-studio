@@ -42,7 +42,7 @@ test('a video shows a tile with its still the moment it is picked, and its previ
   const before = await oldStill.getAttribute('src');
 
   await page.evaluate(() => ((window as unknown as { held: boolean }).held = true));
-  await choose(page, [{ name: 'new clip.webm', mimeType: 'video/webm', buffer: bytes(video) }]);
+  await choose(page, [{ name: 'new clip.webm', mimeType: 'video/webm', buffer: Buffer.concat([bytes(video), Buffer.alloc(16)]) }]); // not old.webm's bytes: that one isn't copied again (AS-4)
   const tile = page.getByRole('status', { name: 'Copying new clip.webm' });
   await expect(tile).toContainText('Copying');
   await expect(page.getByRole('button', { name: 'Choose a file…' })).toHaveCount(0); // the menu closed at once

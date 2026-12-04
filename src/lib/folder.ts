@@ -1,6 +1,7 @@
 // Reading and writing inside the picked folder: the scripts in it, one script's script.md, and its assets.
 // See docs/script-format.md for the layout.
 
+import { findSame } from './samefile';
 import { addVersion, lastEditor } from './history';
 import { patiently, writeFile, writeText } from './files';
 import { frontValue, parseScript, readFileRef, rows, writeScript, type Block } from './script';
@@ -105,11 +106,14 @@ async function copyAssets(from: FileSystemDirectoryHandle, to: FileSystemDirecto
 // Copies a file the person picked into the script's assets/ folder. Returns its path for the Files column.
 export type Copying = { onProgress?: (done: number) => void; signal?: AbortSignal };
 
-// A copy of `file` in the script's assets/ folder, under a free name; its Files line. With `onProgress`, the file is
+// A copy of `file` in the script's assets/ folder, under a free name; its Files line. A file already there that is
+// the same (AS-4: same bytes, or the same picture with other metadata) is used instead, and nothing is copied. With `onProgress`, the file is
 // written in pieces and the bytes written so far are reported after each one; with `signal`, the copy can be stopped,
 // and the half-written file is taken away.
 export async function addAsset(dir: FileSystemDirectoryHandle, file: File, copying: Copying = {}): Promise<string> {
   const assets = await subdir(dir, 'assets', true);
+  const same = await findSame(assets, file);
+  if (same) return `assets/${same}`;
   const name = await freeName(file.name, (name) => exists(assets, name));
   if (copying.onProgress || copying.signal) await writeInPieces(assets, name, file, copying);
   else await writeFile(assets, name, file);

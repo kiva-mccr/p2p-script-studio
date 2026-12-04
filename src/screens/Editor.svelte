@@ -15,7 +15,7 @@
   import { addAsset, assetFile } from '../lib/folder';
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
-  import { frontValue, rows, type Block } from '../lib/script';
+  import { frontValue, rows, withLine, type Block } from '../lib/script';
   import { backNote, holdEnds, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Saving } from '../lib/saving.svelte';
   import Assets from './Assets.svelte';
@@ -416,7 +416,7 @@
     }
     try {
       const line = await addAsset(dir, new File([file], item.name, { type: file.type }));
-      block.files = [...block.files, line];
+      block.files = withLine(block.files, line);
       came = { row, line, from };
       changed();
       return true;
