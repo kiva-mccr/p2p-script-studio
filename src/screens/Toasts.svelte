@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Offer } from '../lib/undo.svelte';
+  import BroomIcon from './BroomIcon.svelte';
   import CopyDetails from './CopyDetails.svelte';
 
   // The script's messages, at the bottom of the window so they are seen wherever you have scrolled to, above the
@@ -10,7 +11,7 @@
 <div class="toasts">
   {#if undoShown}
     <div class="banner quiet" aria-live="polite" data-undo>
-      <p>{#if undoShown.name}<span data-hide>{undoShown.name}</span>{/if}{undoShown.what}</p>
+      <p>{#if undoShown.icon === 'broom'}<BroomIcon />{' '}{/if}{#if undoShown.name}<span data-hide>{undoShown.name}</span>{/if}{undoShown.what}</p>
       <button class="outline" onclick={onUndo}>{undoShown.label ?? 'Undo'}</button>
     </div>
   {/if}

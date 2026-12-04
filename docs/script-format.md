@@ -12,6 +12,7 @@ Video Scripts/                       the shared folder each person picks once
     plan.md                          the planning panel's notes (AP-24): plain Markdown, not part of the script
     assets/                          images and small files the script uses
     voice/                           voice-over takes, one per row: row-<id>.webm and row-<id>.json
+    removed/                         files no row used, moved out from Assets (AS-3); emptied by hand
     .studio/                         history, comments, "is editing": see studio-folder.md
 ```
 
