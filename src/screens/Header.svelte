@@ -243,7 +243,7 @@
               <span class="label">Teams message</span>
               <!-- inert: its links are only a picture of the message, not to be followed or tabbed to here. -->
               <div class="teams" aria-label="How it looks in Teams" inert>
-                {#if preview}<div data-hide>{@html preview.html}</div>{:else}<p class="waiting">…</p>{/if}
+                {#if preview}<div>{@html preview.shown}</div>{:else}<p class="waiting">…</p>{/if}
               </div>
               <button class="outline small teams-copy" onclick={copyTeams}>{copied === 'teams' ? 'Copied, paste it in Teams' : 'Copy for Teams'}</button>
             </div>

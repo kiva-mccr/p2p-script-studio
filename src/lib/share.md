@@ -19,3 +19,4 @@ links when it is pasted) and as plain text (Notepad, a text message): the title 
   The status and version were once left out of it: a `status:` of `<img onerror=…>` reached the preview and the
   copied message (found by SE-3's tests, tests/unit/untrusted.test.ts).
 - The credits (AP-31) are one line, "Credits: Kiva, Writer · Sam, Narrator": names and blurbs, never contact details.
+- `shown` is the html with its script parts (title, names, credits) marked `data-hide`, for Export / Share's preview, so Feedback's picture shows the app's words; the copied `html` has no marks. (The cover test failed whenever the preview loaded in time.)

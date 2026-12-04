@@ -244,7 +244,8 @@
   .tab span:first-child { font-size: 16px; line-height: 1; }
   .word { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.02em; }
   .right { display: flex; }
-  .panel.wide { width: min(720px, 60vw); }
+  /* Wide, it keeps its 380 px place and lies over the columns' right side, which can't get any narrower. */
+  .panel.wide { width: min(720px, 60vw); margin-left: calc(380px - min(720px, 60vw)); z-index: 5; /* over the timeline's drawer (4) too */ background: #fff; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08); }
   .panel { width: 380px; box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #fcfcfc; }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-bottom: 1px solid #eee; }
   .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #f2f2f2; }

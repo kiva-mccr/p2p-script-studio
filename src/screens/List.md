@@ -28,3 +28,4 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   templates, then New template. Templates sort last, show "Template" as their status and are left out of For me.
   The menu closes on Escape or a click outside it. **Tests:** `tests/e2e/templates.spec.ts`.
 - People (AP-31) opens `People.svelte`, beside Files.
+- Wiki (AP-69) opens `WikiWindow.svelte` over the list.

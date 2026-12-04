@@ -25,6 +25,7 @@ describe('share', () => {
     expect(html).toContain('<a href="https://example.com/#/Leaves"><b>Leaves &amp; &lt;Light&gt;</b></a>');
     expect(html).toContain('<b>Approved</b> · v3');
     expect(html).toContain('>Open in P2P Script Studio</a>');
+    expect(html).not.toContain('data-hide');
   });
 
   it('leaves out what there is none of', () => {

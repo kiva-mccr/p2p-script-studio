@@ -48,3 +48,4 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
 - Ana must stay the newest visit (the tour and tests name "Ana · 3 h ago"); Leo's is a day earlier. The park shot's
   people are added to the text as first sent, so they are no change in Review; the real leaf is Sam's (row 1, which
   Sam's version already changes, so Review still counts four rows).
+- The example's wiki (AP-69) is `docs/example/wiki/` (two pages, a source, a calculator), copied to the folder's wiki/.

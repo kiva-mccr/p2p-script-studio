@@ -177,7 +177,7 @@
       <span aria-live="polite">{status === 'failed' ? failed : status === 'saving' ? 'Saving…' : status === 'waiting' ? 'Editing…' : 'Saved'}</span>
       · <span class="help">Markdown: # heading, **bold**, - list, [[Page]] links, ![[file]] on its own line shows a picture or runs a calculator.</span>
     {:else}
-      {#if edited}Edited {ago(edited)} · {/if}<button class="link" onclick={keepVersion}>Save as a major version</button>
+      {#if edited}Edited {ago(edited)} ·{' '}{/if}<button class="link" onclick={keepVersion}>Save as a major version</button>
       {#if kept}<span aria-live="polite"> · {kept}</span>{/if}
     {/if}
   </p>
