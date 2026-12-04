@@ -4,6 +4,7 @@
 // Files and row numbers are kept as [[notes]], which those apps keep but don't print.
 import type { Credit } from './people';
 import { frontList, type Script } from './script';
+import { uncite } from './cite';
 
 export const SPEAKER = 'NARRATOR';
 
@@ -43,7 +44,7 @@ export function toFountain(script: Script, title: string, stand: string, date: s
 
 // The app's marks as Fountain's: bold and italic are the same, underline is _x_; the rest become plain text.
 export function marks(text: string): string {
-  return text
+  return uncite(text) // citations stay in the app (AP-8)
     .replace(/<u>(.+?)<\/u>/gs, '_$1_')
     .replace(/~~(.+?)~~/gs, '$1')
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1 ($2)')

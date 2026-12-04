@@ -111,6 +111,13 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.waitForTimeout(500);
   await check(page, 'Write, reuse a file', false);
   await page.keyboard.press('Escape');
+  await page.getByLabel('Dialogue, row 1').click();
+  await page.getByLabel('Dialogue, row 1').evaluate((el: HTMLTextAreaElement) => (el.setSelectionRange(0, 5), el.dispatchEvent(new Event('select'))));
+  await page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name: 'Cite' }).click();
+  await page.getByRole('button', { name: '+ New source' }).click();
+  await check(page, 'Write, cite a new source', false);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: /^Review/ }).click();
   await check(page, 'Review');

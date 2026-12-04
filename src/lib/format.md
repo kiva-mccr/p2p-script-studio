@@ -23,3 +23,6 @@ with Enter (or splits a line), `unlist` takes a mark off with Backspace, and `re
 - `renumber`: numbered lines that touch are one list, counted from its first line's number (so a list started at 5
   stays 5, 6, 7); a blank or plain line ends it. Backspace on a middle item leaves the list after it as its own list,
   which keeps its number (1, b, 3), like Word.
+- Citations (AP-8): `toHtml(text, cite)` draws `[@key]` as `cite` labels it (a `sup.cite` with `data-cite`), and
+  leaves it out without one (the teleprompter, History, exports); `clearMarks` takes citations out too, except
+  `keepCites` (Clear formatting, which isn't meant to drop a citation).

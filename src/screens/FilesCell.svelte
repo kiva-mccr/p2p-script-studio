@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { citedIn, tag, type CiteKit } from '../lib/cite';
+  import CitePicker from './CitePicker.svelte';
+  import CiteCard from './CiteCard.svelte';
   import { problem } from '../lib/problems';
   import Preview from './Preview.svelte';
   import SharedFiles from './SharedFiles.svelte';
@@ -24,6 +27,7 @@
     onChange,
     onRemoved = () => {},
     onNotice,
+    cite,
   }: {
     files: string[];
     came?: { line: string; from: string } | null;
@@ -34,7 +38,21 @@
     onChange: (files: string[]) => void;
     onRemoved?: (label: string, before: string[]) => void; // a line taken out with ×, and the list before (Undo, UX-10)
     onNotice: (message: string) => void;
+    cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
   } = $props();
+
+  // Credits (AP-8): © beside a file's × cites where it came from; a credited file shows "Credit [3]", which opens its card.
+  let crediting = $state<{ i: number; pick: boolean } | null>(null);
+  const creditOf = (line: string) => citedIn(line)[0] ?? '';
+  function setCredit(i: number, key: string | null) {
+    crediting = null;
+    const line = files[i];
+    const bare = line.replace(/ ?\[@[^\]\n]+\]/g, '');
+    const timeline = timelineOnly(bare);
+    const base = bare.replace(/\s+\(timeline\)$/, '');
+    const next = (key ? `${base} ${tag(key)}` : base) + (timeline ? ' (timeline)' : '');
+    onChange(files.map((l, j) => (j === i ? next : l)));
+  }
 
   let adding = $state(false);
   let browsing = $state(false);
@@ -177,8 +195,13 @@
   }
 </script>
 
-<svelte:window onpointerdown={away} />
+<svelte:window onpointerdown={(e) => (away(e), crediting && !(e.target as Element).closest?.('.credit-pop, .credit, .credit-add') && (crediting = null))} />
 
+{#snippet credit(label: string, i: number)}
+  {#if cite && !creditOf(files[i]) && readFileRef(files[i]).kind !== 'words'}
+    <button class="remove credit-add" aria-label="Credit for {label}" title="Cite where this came from" onclick={() => (crediting = { i, pick: true })}>©</button>
+  {/if}
+{/snippet}
 {#snippet remove(label: string, i: number)}
   <button class="remove" aria-label="Remove {label}" onclick={() => { const before = [...files]; onChange(files.filter((_, j) => j !== i)); onRemoved(label, before); }}>×</button>
 {/snippet}
@@ -199,6 +222,7 @@
       <span class="shot">
         <Preview {preview} name={ref.label} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
+          {@render credit(ref.label, i)}
           <span class="name" title={ref.target} data-hide>{ref.label}</span>
           {@render remove(ref.label, i)}
         </span>
@@ -218,9 +242,25 @@
       {:else}
         <span class="words" data-hide>{ref.label}</span>
       {/if}
+      {@render credit(ref.label, i)}
       {@render remove(ref.label, i)}
     </span>
     {/if}
+    {/if}
+    {#if cite && creditOf(line)}
+      <button class="credit" onclick={() => (crediting = { i, pick: false })}>Credit <span class="mark">{cite.label(creditOf(line)) ?? '[?]'}</span></button>
+    {/if}
+    {#if cite && crediting?.i === i}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="credit-pop" onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (crediting = null))}>
+        {#if crediting.pick}
+          <CitePicker root={cite.root} onPick={(key) => setCredit(i, key)} onClose={() => (crediting = null)} />
+        {:else}
+          {@const key = creditOf(line)}
+          <CiteCard {key} label={cite.label(key) ?? '[?]'} found={cite.find(key)} root={cite.root}
+            onChange={() => (crediting = { i, pick: true })} onRemove={() => setCredit(i, null)} />
+        {/if}
+      </div>
     {/if}
     {#if copied?.line === line}<span class="copied">Copied from <span data-hide>{copied.from}</span></span>
     {:else if came?.line === line}<span class="copied">From {came.from}</span>{/if}
@@ -253,6 +293,9 @@
 </div>
 
 <style>
+  .credit { padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .credit .mark { color: var(--accent); font-weight: 600; }
+  .credit-pop { position: relative; z-index: 4; }
   .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 6px; }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */
   .files.target { min-height: 44px; outline: 2px dashed #9db0e0; outline-offset: 4px; }
@@ -286,6 +329,10 @@
   .shot:hover .over, .shot:focus-within .over { opacity: 1; }
   .over .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .over .remove { color: #fff; opacity: 1; pointer-events: auto; }
+  /* © (AP-8) only takes clicks while the strip shows, at its left, so a small preview's middle still opens it. */
+  .credit-add { padding: 4px; font-size: 13px; }
+  .over .credit-add { pointer-events: none; }
+  .shot:hover .over .credit-add, .shot:focus-within .over .credit-add { pointer-events: auto; }
   .over .remove:hover { color: #ffb4ab; }
   /* A video being played has its controls at the bottom: the name goes to the top instead. */
   .shot:has(:global(video)) .over { top: 0; bottom: auto; padding: 4px 2px 18px 8px; border-radius: 6px 6px 0 0;

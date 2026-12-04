@@ -36,3 +36,6 @@ printing (the browser's print window makes the PDF, "Save as PDF"), and with `on
 - Tests replace `window.print` and look at the page with `emulateMedia({ media: 'print' })`.
 - The credits (AP-31, `credits`) follow the rows, names and blurbs only; the export's Credits switch passes none.
 - A picture linked from another site is never shown (SE-1, the user's pick): only its link. See lib/csp.md.
+- Citations (AP-8): marks and a Sources page after the rows, each an option (`citeMarks`, `citeSources`, on by
+  default, remembered). Only sources print: a plain wiki page's mark is left out and the rest are numbered without
+  it. With author and year the list is alphabetical (by first author's surname, else publisher or title; sorted from the fields, never by stripping tags from the HTML, which CodeQL flags).

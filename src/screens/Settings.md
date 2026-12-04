@@ -21,3 +21,5 @@ A choice takes effect at once and is kept in this browser only.
 - Keyboard shortcuts (AP-44) is the last part, `Shortcuts.svelte`, with its own rules.
 - The speed box sets the speed on change (leaving the box or Enter), then shows the speed as kept (60 to 400).
 - The line under Hide help text is never marked `help`, so it can be found again; the other hints here are.
+- Citations (AP-8, `CiteSettings.svelte`) show only inside a script (`root`, passed from the Header): they are the
+  team's, kept in the wiki, not this browser's.

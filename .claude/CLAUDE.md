@@ -111,7 +111,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   SB-20 (a clip longer than its row's voice-over runs on under the next row, or the row waits, mock-up agreed by the user, 2026-12-03, done).
   AP-70 (the name P2P Script Studio, set once in src/appname.ts, the user, 2026-12-03, done).
   AP-71 (Write's plan shown with tick boxes you click, click the words to edit, issue #395, the user, 2026-12-04, done).
-  The rest (AP-8 …) waits
+  AP-8 (citations, mock-up agreed by the user, 2026-12-04, done). Next: AP-69 (the wiki, its own thread), then CU-1.
+  The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
   feature's mock-up is its own artifact (the user's rule).
@@ -151,6 +152,9 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   (lib/listen.md).
 - Actions are pinned to commit hashes (SE-2; `tests/unit/supplychain.test.ts`), and Tests runs `npm audit --omit=dev`:
   a new advisory fails every PR (fix: update, or `overrides` for a Node-only package; docs/security.md).
+- Citations (AP-8, lib/cite.md): a tag `[@key]` in a field is left out of anything read aloud, counted, timed or
+  exported. A new place that reads or exports script text goes through `clearMarks`/`uncite` (or `toHtml` without a
+  labeller), never the raw field.
 - Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name
   or a person's name goes in `data-hide`, else it shows in the picture; `cover.spec.ts` sweeps every screen. A new
   screen or panel gets a step there.
@@ -290,4 +294,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   across rows was not seen playing, only its timing unit-tested.
 - The plan's click to edit (AP-71) with a real mouse in Edge: the caret's place was only seen in test Chromium
   (`caretPositionFromPoint`), on plain words and bold; a click on an equation lands at the line's end.
+- Citations (AP-8) with two real computers on the network drive: a source saved by one shows on the other only when
+  its picker opens again (re-read then); two people saving the same source at once is unseen; real Snipping Tool
+  pictures pasted as excerpts and the Sources page on paper (only Chromium's print preview) are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

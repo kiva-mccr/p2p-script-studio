@@ -10,6 +10,7 @@ import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
 import { heardWords, type Heard } from './timeline';
 import { hear } from './hear';
+import { uncite } from './cite';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
@@ -74,7 +75,7 @@ export async function record(): Promise<Recording> {
 
 // A take is outdated once its row's dialogue no longer reads as it did (spaces at the ends don't count).
 export function outdated(take: Take, dialogue: string): boolean {
-  return take.text.trim() !== dialogue.trim();
+  return uncite(take.text).trim() !== uncite(dialogue).trim(); // a citation added isn't a new line (AP-8)
 }
 
 // Words a minute of a take: the words it read (its `text`), not the row as it reads now, so editing the line

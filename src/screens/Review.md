@@ -59,3 +59,5 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - A take's ▶ plays through the player (`playOnly`, AU-13), and a click on a row outside its buttons, with no words
   selected, puts the playhead on it (`pickLine`); paused on a row, its number shows ▶ "Carry on at row n".
 - Starting Play clears `active` (#186), so the picked card's row and the playing row are never lit together.
+- Citations (AP-8): drawn as in Write; a click on a mark shows its card (no buttons), closed by Esc, a scroll or a
+  click elsewhere. Files' credits aren't drawn here (the files cell shows only names).

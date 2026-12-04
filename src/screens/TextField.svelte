@@ -2,6 +2,9 @@
   import { changed, clearMarks, continueList, renderMath, renumber, showLists, toggleList, toHtml, toggle, unlist, type List, type Mark } from '../lib/format';
   import { paragraphs } from '../lib/script';
   import { caretAt } from '../lib/caret';
+  import { tag, type CiteKit } from '../lib/cite';
+  import CitePicker from './CitePicker.svelte';
+  import CiteCard from './CiteCard.svelte';
 
   // A Write cell (mock-up 8): while typing you see the marks (**bold**); elsewhere they show as formatting. Selecting
   // text shows a toolbar; Ctrl+B, I, U and K work too.
@@ -12,6 +15,7 @@
     oninput,
     onparagraphs,
     lists = false,
+    cite,
   }: {
     // `apart`: a change of formatting, its own step for Write's Ctrl+Z rather than part of the typing (lib/steps.ts).
     value: string; label: string; placeholder: string; oninput: (apart?: boolean) => void;
@@ -20,13 +24,16 @@
     lists?: boolean;
     // Pasting two or more paragraphs hands them over, with the text before and after the selection (AP-13).
     onparagraphs?: (lines: string[], head: string, tail: string) => void;
+    // Citations (AP-8): a Cite button on the toolbar, the marks drawn as `cite.label` says, and a card for the one the
+    // caret is in. Write's Dialogue and On screen.
+    cite?: CiteKit;
   } = $props();
 
   let box = $state<HTMLTextAreaElement>();
   let apart = false; // a formatting button or key is putting its change in
   let focused = $state(false);
   let selecting = $state(false);
-  const html = $derived(toHtml(lists ? showLists(value) : value));
+  const html = $derived(toHtml(lists ? showLists(value) : value, cite?.label));
 
   const TOOLS: { mark: Mark | 'clear'; text: string; name: string; keys?: string }[] = [
     { mark: 'bold', text: 'B', name: 'Bold', keys: 'Ctrl+B' },
@@ -51,6 +58,7 @@
 
   function look() {
     selecting = !!box && box.selectionStart !== box.selectionEnd;
+    caret = box && !selecting ? box.selectionStart : -1;
     if (selecting) place();
   }
 
@@ -85,7 +93,7 @@
       ? toggleList(value, start, end, mark)
       : mark === 'clear'
       ? (() => {
-          const cleared = clearMarks(value.slice(start, end));
+          const cleared = clearMarks(value.slice(start, end), true); // citations aren't formatting
           return { text: value.slice(0, start) + cleared + value.slice(end), start, end: start + cleared.length };
         })()
       : toggle(value, start, end, mark);
@@ -131,6 +139,43 @@
     onparagraphs(lines, value.slice(0, box.selectionStart), value.slice(box.selectionEnd));
   }
 
+  // Citations (AP-8). `citing`: where the picked source's tag goes (after the selected words), or the tag it replaces.
+  let citing = $state<{ at: number; end: number; x: number; y: number } | null>(null);
+  let caret = $state(-1); // where the caret is while nothing is selected, for the card
+  const CITE_ONE = / ?\[@([^\]\n]+)\]/g;
+  const onTag = $derived.by(() => {
+    if (!cite || caret < 0) return null;
+    for (const m of value.matchAll(CITE_ONE)) {
+      const start = m.index + (m[0].startsWith(' ') ? 1 : 0);
+      if (caret > start && caret < m.index + m[0].length) return { key: m[1].trim(), start: m.index, end: m.index + m[0].length };
+    }
+    return null;
+  });
+  function startCite(replace?: { start: number; end: number }) {
+    if (!box) return;
+    const end = replace ? replace.end : box.selectionEnd;
+    const spot = caretAt(box, end);
+    citing = { at: replace ? replace.start : end, end, x: Math.max(0, Math.min(spot.left, box.clientWidth - 200)), y: spot.top + spot.height + GAP };
+  }
+  function putCite(key: string) {
+    if (!box || !citing) return;
+    const { at, end } = citing;
+    citing = null;
+    const put1 = (at > 0 && !/\s/.test(value[at - 1]) ? ' ' : '') + tag(key);
+    box.focus();
+    apart = true;
+    put(value.slice(0, at) + put1 + value.slice(end), at + put1.length);
+    apart = false;
+    look();
+  }
+  function dropCite() {
+    if (!box || !onTag) return;
+    apart = true;
+    put(value.slice(0, onTag.start) + value.slice(onTag.end), onTag.start);
+    apart = false;
+    look();
+  }
+
   function keydown(e: KeyboardEvent) {
     const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
     if (box && plain && (e.key === 'Enter' || e.key === 'Backspace') && box.selectionStart === box.selectionEnd) {
@@ -163,6 +208,17 @@
         <button class="tool {tool.mark}" aria-label={tool.name} title={tool.keys ? `${tool.name} (${tool.keys})` : tool.name}
           onmousedown={(e) => e.preventDefault()} onclick={() => apply(tool.mark)}>{tool.text}</button>
       {/each}
+      {#if cite}<button class="tool cite" title="Cite a source or wiki page" onmousedown={(e) => e.preventDefault()} onclick={() => startCite()}>Cite</button>{/if}
+    </div>
+  {/if}
+  {#if cite && citing}
+    <div class="pop" style:left="{citing.x}px" style:top="{citing.y}px">
+      <CitePicker root={cite.root} onPick={putCite} onClose={() => ((citing = null), box?.focus())} />
+    </div>
+  {:else if cite && focused && onTag}
+    <div class="pop under">
+      <CiteCard key={onTag.key} label={cite.label(onTag.key) ?? '[?]'} found={cite.find(onTag.key)} root={cite.root}
+        onChange={() => startCite(onTag!)} onRemove={dropCite} />
     </div>
   {/if}
   <textarea bind:this={box} bind:value aria-label={label} {placeholder} oninput={input} onkeydown={keydown} onpaste={paste}
@@ -197,4 +253,8 @@
   .equation { font-style: italic; font-family: Georgia, serif; }
   .clear { color: var(--muted); }
   .equation, .clear { margin-left: 6px; }
+  .cite { font-size: 13px; margin-left: 6px; color: var(--accent); font-weight: 500; }
+  .shown :global(sup.cite) { color: var(--accent); font-size: 0.72em; font-weight: 600; padding: 0 1px; }
+  .pop { position: absolute; z-index: 4; }
+  .pop.under { top: 100%; left: 0; margin-top: 8px; }
 </style>

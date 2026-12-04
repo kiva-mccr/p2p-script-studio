@@ -1,0 +1,18 @@
+# `src/lib/sources.svelte.ts`
+
+The team's sources and wiki pages for citations (AP-8): `loadCites` reads `wiki/sources/*.md`, every other
+`wiki/**/*.md` page and `wiki/citations.json` into `cites`; `saveSource`, `saveSettings`, `pictureUrl` (an excerpt
+picture), `findCite`, and `citeKit` (what a field needs to draw and add citations). Format: docs/wiki.md.
+
+- **Used by:** `screens/Editor.svelte` (loads on open), `Write.svelte`, `Review.svelte`, `Print.svelte`,
+  `CitePicker.svelte`, `SourceForm.svelte`, `CiteCard.svelte`, `CiteSettings.svelte`. **Tests:**
+  `tests/e2e/citations.spec.ts`.
+
+## Rules and pitfalls
+
+- The wiki is outside `.studio/`, so a source is written over when saved again (not written once): it is a page
+  people edit, like script.md. A file that can't be read (half-synced, empty while being written) is skipped.
+- The picker loads again each time it opens, so a source someone else added shows without reopening the script.
+- `citeKit` takes the citation order as one string: Write and Review derive it from the script, so typing that
+  doesn't change the order keeps the same kit and no other cell redraws (PF-5's concern).
+- `pictureUrl` only opens a plain file name in `wiki/sources/` (no `/`, no leading dot).

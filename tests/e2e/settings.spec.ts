@@ -50,7 +50,7 @@ test('Settings picks the microphone, takes record with it, and the browser remem
   // AU-5: no "Default" entry, the default mic is marked "(default)" on its row and picked until another is.
   await expect(field(page)).toHaveText('MacBook Pro Microphone (default)');
   await field(page).click();
-  await expect(page.getByRole('option')).toHaveText(['Blue Yeti', '✓MacBook Pro Microphone (default)']);
+  await expect(page.getByRole('listbox', { name: 'Microphone' }).getByRole('option')).toHaveText(['Blue Yeti', '✓MacBook Pro Microphone (default)']);
   await expect(page.getByRole('option', { name: 'MacBook Pro Microphone (default)' })).toHaveAttribute('aria-selected', 'true');
   await page.getByRole('option', { name: 'Blue Yeti' }).click();
   await expect(page.getByRole('listbox')).toHaveCount(0);
@@ -94,7 +94,7 @@ test('before Chrome may use the mic, one row stands for the default, with why', 
   await openSettings(page);
   await expect(field(page)).toHaveText("Computer's microphone (default)");
   await field(page).click();
-  await expect(page.getByRole('option')).toHaveText(["✓Computer's microphone (default)"]);
+  await expect(page.getByRole('listbox', { name: 'Microphone' }).getByRole('option')).toHaveText(["✓Computer's microphone (default)"]);
   await expect(page.getByRole('dialog')).toContainText('The names of your microphones show once Chrome may use the mic');
   await page.getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
@@ -117,5 +117,5 @@ test('a picked mic that is unplugged stays in the list, marked "(unplugged)"', a
   await openSettings(page);
   await expect(field(page)).toHaveText('Rode NT-USB (unplugged)');
   await field(page).click();
-  await expect(page.getByRole('option')).toHaveText(['Blue Yeti', 'MacBook Pro Microphone (default)', '✓Rode NT-USB (unplugged)']);
+  await expect(page.getByRole('listbox', { name: 'Microphone' }).getByRole('option')).toHaveText(['Blue Yeti', 'MacBook Pro Microphone (default)', '✓Rode NT-USB (unplugged)']);
 });
