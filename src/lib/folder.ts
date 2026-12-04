@@ -103,12 +103,37 @@ async function copyAssets(from: FileSystemDirectoryHandle, to: FileSystemDirecto
 }
 
 // Copies a file the person picked into the script's assets/ folder. Returns its path for the Files column.
-export async function addAsset(dir: FileSystemDirectoryHandle, file: File): Promise<string> {
+export type Copying = { onProgress?: (done: number) => void; signal?: AbortSignal };
+
+// A copy of `file` in the script's assets/ folder, under a free name; its Files line. With `onProgress`, the file is
+// written in pieces and the bytes written so far are reported after each one; with `signal`, the copy can be stopped,
+// and the half-written file is taken away.
+export async function addAsset(dir: FileSystemDirectoryHandle, file: File, copying: Copying = {}): Promise<string> {
   const assets = await subdir(dir, 'assets', true);
   const name = await freeName(file.name, (name) => exists(assets, name));
-  await writeFile(assets, name, file);
+  if (copying.onProgress || copying.signal) await writeInPieces(assets, name, file, copying);
+  else await writeFile(assets, name, file);
   await announce(dir, 'file');
   return `assets/${name}`;
+}
+
+const PIECE = 4 * 1024 * 1024;
+
+async function writeInPieces(folder: FileSystemDirectoryHandle, name: string, file: File, { onProgress, signal }: Copying) {
+  const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
+  try {
+    for (let at = 0; at < file.size; at += PIECE) {
+      signal?.throwIfAborted();
+      await writable.write(file.slice(at, at + PIECE));
+      onProgress?.(Math.min(file.size, at + PIECE));
+    }
+    signal?.throwIfAborted();
+    await writable.close();
+  } catch (e) {
+    await writable.abort().catch(() => {});
+    await folder.removeEntry(name).catch(() => {}); // the empty file under its real name, there from the start
+    throw e;
+  }
 }
 
 // Whether a Files line is a copy of a file named `name` made by addAsset: assets/ plus its safe name, or that name
