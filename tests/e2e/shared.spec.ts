@@ -40,15 +40,15 @@ test('Reuse a file lists this script\'s files first, then every other script wit
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/leaf 2.svg');
 });
 
-test('a file of this script is reused as the same file, not copied', async ({ page }) => {
+test('a file of this script is reused as the same file, not copied, and a row that has it gets nothing new (AS-4)', async ({ page }) => {
   const box = await openBrowser(page);
   await box.getByRole('region', { name: 'In this script' }).getByRole('button', { name: /leaf\.svg/ }).click();
   await expect(box.locator('.foot')).toContainText('leaf.svg is already in this script: the row uses the same file.');
   await box.getByRole('button', { name: 'Add to row 1' }).click();
   await expect(box).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true })).toHaveCount(1);
   await expect(page.getByText(/Copied from/)).toHaveCount(0);
-  await expect.poll(async () => (await readFile(page, 'Trailer/script.md')).match(/- assets\/leaf\.svg/g)?.length).toBe(2);
+  expect((await readFile(page, 'Trailer/script.md')).match(/- assets\/leaf\.svg/g)?.length).toBe(1);
   expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
 });
 
