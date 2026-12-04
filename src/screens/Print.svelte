@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
   import { assetFile } from '../lib/folder';
   import { renderMath, toHtml } from '../lib/format';
-  import { citedIn, citeOrder, entry, isPage, markFor, type Source } from '../lib/cite';
+  import { authors as people, citedIn, citeOrder, entry, isPage, markFor, type Source } from '../lib/cite';
   import { cites, findCite } from '../lib/sources.svelte';
   import type { Credit } from '../lib/people';
   import { COLUMNS, widths, type Column } from '../lib/printcolumns';
@@ -30,7 +30,8 @@
   });
   const sources = $derived.by(() => {
     const list = printed.map((key, i) => ({ n: i + 1, source: findCite(key) as Source }));
-    return cites.settings.mark === 'number' ? list : list.sort((a, b) => entry(a.source, cites.settings.style).replace(/<[^>]+>/g, '').localeCompare(entry(b.source, cites.settings.style).replace(/<[^>]+>/g, '')));
+    const by = (s: Source) => `${people(s.author)[0]?.last ?? (s.publisher || s.title)} ${s.date} ${s.title}`;
+    return cites.settings.mark === 'number' ? list : list.sort((a, b) => by(a.source).localeCompare(by(b.source)));
   });
 
   const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;

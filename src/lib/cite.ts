@@ -111,7 +111,12 @@ export function entry(s: Source, style: Style): string {
   const link = /^https?:\/\//i.test(s.link) ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link)}</a>` : esc(s.link);
   const y = year(s.date);
   const join = (parts: string[], sep: string) => parts.filter(Boolean).join(sep);
-  const dot = (t: string) => (t && !/[.?!]$/.test(t.replace(/<[^>]+>/g, '')) ? `${t}.` : t);
+  // A full stop after a part unless it already ends in one (looked for inside a closing </i> or </a>).
+  const dot = (t: string) => {
+    let end = t;
+    while (end.endsWith('</i>') || end.endsWith('</a>')) end = end.slice(0, -4);
+    return t && !/[.?!]$/.test(end) ? `${t}.` : t;
+  };
   if (style === 'apa') {
     const who = people.length
       ? esc(listed(people.slice(0, 20).map((p) => (p.first ? `${p.last}, ${initials(p.first)}` : p.last)), '&'))
