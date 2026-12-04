@@ -2,7 +2,7 @@
 // this browser, but always shown inside the room between the top bar and the timeline's drawer.
 
 export type Box = { x: number; y: number; w: number }; // its top-left corner and width, in px
-export type Room = { left: number; top: number; right: number; bottom: number };
+type Room = { left: number; top: number; right: number; bottom: number };
 
 // ratio: the picture's height over its width; extra: the bar's height. The width is never more than fits the room,
 // and at least `min` when that fits; then the box is moved back inside it.

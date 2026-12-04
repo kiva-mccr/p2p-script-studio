@@ -4,6 +4,7 @@
 
 import { DEFAULT_SETTINGS, keyFor, markFor, readSource, writeSource, type CiteKit, type CiteSettings, type Source, type WikiPage } from './cite';
 import { subdir } from './dirs';
+import { writeFile } from './files';
 
 export const WIKI = 'wiki';
 const SOURCES = 'sources';
@@ -34,11 +35,6 @@ async function text(dir: FileSystemDirectoryHandle, name: string): Promise<strin
   }
 }
 
-async function write(dir: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
-  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(data);
-  await writable.close();
-}
 
 // Reads the wiki's sources, pages and settings into `cites`. A folder with no wiki has none (and the defaults).
 export async function loadCites(root: FileSystemDirectoryHandle): Promise<void> {
@@ -98,7 +94,7 @@ async function readSettings(wiki: FileSystemDirectoryHandle): Promise<CiteSettin
 export async function saveSettings(root: FileSystemDirectoryHandle, settings: CiteSettings): Promise<void> {
   cites.settings = { ...settings };
   const wiki = (await folder(root, [WIKI], true))!;
-  await write(wiki, SETTINGS, JSON.stringify(settings, null, 2) + '\n');
+  await writeFile(wiki, SETTINGS, JSON.stringify(settings, null, 2) + '\n');
 }
 
 // Saves a source: a new one (no key) gets one from its title. `picture`: a new excerpt picture, saved beside it.
@@ -108,9 +104,9 @@ export async function saveSource(root: FileSystemDirectoryHandle, source: Source
   if (picture) {
     const ext = (picture.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] ?? picture.type.split('/')[1] ?? 'png').toLowerCase();
     saved.picture = `${saved.key}.${ext}`;
-    await write(dir, saved.picture, picture);
+    await writeFile(dir, saved.picture, picture);
   }
-  await write(dir, `${saved.key}.md`, writeSource(saved));
+  await writeFile(dir, `${saved.key}.md`, writeSource(saved));
   cites.sources = [...cites.sources.filter((s) => s.key !== saved.key), saved].sort((a, b) => (a.title || a.key).localeCompare(b.title || b.key));
   return saved;
 }

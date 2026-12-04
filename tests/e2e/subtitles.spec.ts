@@ -5,7 +5,8 @@ import { setUp } from './folder';
 // CC-1 + EX-5: subtitles from the finished video, heard by a stand-in for the speech model (`window.studioHear`), and
 // from the script's timeline. tests/e2e/fixtures/finished.webm: 12 s of green with a tone (made with ffmpeg).
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
-const lines = [...example.matchAll(/Dialogue:\n([\s\S]*?)\n\n(?:On screen|Files)/g)].map((m) => m[1].replace(/\n+/g, ' '));
+// A citation's tag (AP-8) is never said.
+const lines = [...example.matchAll(/Dialogue:\n([\s\S]*?)\n\n(?:On screen|Files)/g)].map((m) => m[1].replace(/\n+/g, ' ').replace(/ \[@[^\]]+\]/g, ''));
 // What the stand-in hears: the dialogue as said, with a contraction, a number as digits, a misspelling, a word left
 // out and an ad-lib.
 const said = lines.join(' ')

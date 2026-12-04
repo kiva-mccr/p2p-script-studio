@@ -28,7 +28,7 @@ export function inline(text: string): string {
 }
 
 /** The front matter (a source's fields) taken off. */
-export function bodyOf(text: string): string {
+function bodyOf(text: string): string {
   return text.replace(/\r\n?/g, '\n').replace(/^---\n[\s\S]*?\n---\n?/, '');
 }
 

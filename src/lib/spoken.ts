@@ -21,7 +21,7 @@ export function timingNote(take: Take, id: string, voice: { hearing: string; fai
 // The dialogue's words the model heard: which word (its place in the dialogue), and when it is said, in seconds from
 // where the take starts playing (after the crop). A word ends where the model says it ends; a take heard before
 // AU-14 has no ends, so a word lasts until the next heard word starts.
-export type Spoken = { i: number; start: number; end: number }[];
+type Spoken = { i: number; start: number; end: number }[];
 
 export function spokenTimes(dialogue: string, take: Take): Spoken {
   const heard = take.words;
@@ -44,7 +44,7 @@ export function spokenAt(times: Spoken, t: number): number {
 
 // The `i`-th word of the dialogue in its drawn cell: the same word (by its letters) as often seen before it, so bold,
 // links and other marks in between don't matter. Only its letters and digits, not the comma or full stop after it.
-export function wordRange(cell: HTMLElement, dialogue: string, i: number): Range | null {
+function wordRange(cell: HTMLElement, dialogue: string, i: number): Range | null {
   const said = dialogueWords(dialogue).map(plain);
   const want = said[i];
   if (!want) return null;

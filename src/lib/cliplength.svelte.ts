@@ -34,7 +34,7 @@ export async function readClipLengths(dir: FileSystemDirectoryHandle, script: Sc
 
 // A video file's length, or null when the browser can't read it. A recording made in the browser (webm) says it has
 // no end (Infinity) until asked for a time past it, so it is asked for one.
-export async function videoSeconds(file: Blob): Promise<number | null> {
+async function videoSeconds(file: Blob): Promise<number | null> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
   video.muted = true;

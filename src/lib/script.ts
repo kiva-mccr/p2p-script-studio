@@ -1,5 +1,6 @@
 // Reads script.md into rows and writes it back (docs/script-format.md). What the format does not describe is kept
 // as a note and written back as it was.
+import { randomId } from './files';
 
 export type Row = {
   type: 'row';
@@ -120,9 +121,8 @@ export function paragraphs(text: string): string[] {
 
 // Five lower-case letters and digits, unique in the script.
 export function newId(used: Set<string>): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
   for (;;) {
-    const id = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => chars[b % 36]).join('');
+    const id = randomId(5);
     if (!used.has(id)) return id;
   }
 }

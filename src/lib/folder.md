@@ -13,7 +13,9 @@ and the files in its `assets/`.
 - Names are checked case-blind (Windows and OneDrive treat `Trailer` and `trailer` as the same folder) and lose
   the characters OneDrive refuses (`safeName`).
 - `isCopyOf` tells whether a Files line is a copy `addAsset` made of a file of that name (RV-12's "In row").
-- A file picked for a row is copied into `assets/`, never moved; a name already there gets " 2", " 3" …
+- A file picked for a row is copied into `assets/`, never moved; a name already there gets " 2", " 3" … (`freeName`,
+  also used for the wiki's files and a comment's files, so all three name copies the same way; `isCopyOf` reads them
+  back with the same `nameParts`).
 - `createScript` with `from` (AP-15) copies the template's intro, sections and rows with new row ids, and the
   `assets/` files its rows use (a missing one is skipped); never History, comments, takes, plan.md or credits. The
   copy is written before script.md, so the list never shows it with missing files. `template` adds `template: true`.

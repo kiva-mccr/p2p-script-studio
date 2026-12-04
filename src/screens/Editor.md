@@ -4,14 +4,15 @@ One script: its tabs, comments, flags, takes and messages. Opening, saving, Hist
 saves made at the same time are `lib/saving.svelte.ts` (a `Saving`, `file` here); a clash is shown with
 `Conflict.svelte`. The screens themselves are separate files: the bar at the top
 (`Header.svelte`), Write (`Write.svelte`), Review (`Review.svelte`), History (`History.svelte`), Assets (`Assets.svelte`), the print
-version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what is waiting first).
+version (`Print.svelte`), the teleprompter (`Teleprompter.svelte`, saves what is waiting first) and the messages at the
+bottom (`Toasts.svelte`).
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `history.spec.ts`, `conflict.spec.ts`, `print.spec.ts`,
   `teleprompter.spec.ts`, `assets.spec.ts`.
 
 ## Rules and pitfalls
 
-- The bottom message shows `CopyDetails` (AP-41): it appears only for messages given to `problem()`, so hints
+- The bottom message (`Toasts.svelte`) shows `CopyDetails` (AP-41): it appears only for messages given to `problem()`, so hints
   shown there get no icon.
 - "Use in script" (RV-12, `useFile`) copies a comment's file through `addAsset` (never overwrites), adds the line
   to the row and saves as any edit; a file still syncing gives a plain message.
@@ -109,9 +110,8 @@ version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what
   (`seen-back` in this browser), and never for your own.
 - Changed since you last looked (RV-15): on opening (after History is started and clashes are combined, so their
   entries count) the time this browser last opened the script is read and replaced by this opening's
-  (`visitKey`, localStorage), and `sinceVisit` works out the marks once. Seen (`visitSeen`), the stepped row
-  (`visitOn`) and Got it last until the script is left. `marks` drops rows that are no longer there. Show the edits is
-  `review-edits`, the same choice as Review's. The bar (`VisitBar.svelte`) is above Write, and above Review only when
+  (`visitKey`, localStorage), and `sinceVisit` works out the marks once, kept in `visits` (`lib/visitmarks.svelte.ts`:
+  Seen, the stepped row, Got it and Show the edits). The bar (`VisitBar.svelte`) is above Write, and above Review only when
   that has no `reviewedAt` (`showVisit`).
 - The Credits window (`Credits.svelte`, AP-31) is mounted here (`crediting`) and changes `script.front` through
   `bind:script`, then `changed()`, so credits save like any edit. Print gets the credits only when the export's

@@ -109,7 +109,7 @@ async function takeDates(dir: FileSystemDirectoryHandle): Promise<string> {
 
 // A script's fingerprint, apart from the folders its files are in: script.md's size and date, the names in History
 // and comments (written once, never changed: docs/studio-folder.md) and the takes. Null when there's no script.md.
-export async function basePrint(dir: FileSystemDirectoryHandle): Promise<string | null> {
+async function basePrint(dir: FileSystemDirectoryHandle): Promise<string | null> {
   const [file, versions, comments, takes] = await Promise.all([
     fileIn(dir, 'script.md'),
     names(dir, ['.studio', 'versions']),
@@ -120,7 +120,7 @@ export async function basePrint(dir: FileSystemDirectoryHandle): Promise<string 
 }
 
 // The names in the folders the Files column points into, for the missing count.
-export async function dirsPrint(dir: FileSystemDirectoryHandle, dirs: string[]): Promise<string> {
+async function dirsPrint(dir: FileSystemDirectoryHandle, dirs: string[]): Promise<string> {
   return (await Promise.all(dirs.map((d) => names(dir, parts(d))))).join('\n');
 }
 

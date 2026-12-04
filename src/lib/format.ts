@@ -4,7 +4,7 @@
 export type Mark = 'bold' | 'italic' | 'underline' | 'strike' | 'link' | 'equation';
 
 // A citation's mark (AP-8, lib/cite.ts): the label `cite` gives for its key, or nothing (taken out) without one.
-export type CiteLabel = (key: string) => string | null;
+type CiteLabel = (key: string) => string | null;
 
 const patterns = (cite?: CiteLabel): [RegExp, (m: RegExpExecArray) => string][] => [
   [/\*\*(.+?)\*\*(?!\*)/s, (m) => `<strong>${toHtml(m[1], cite)}</strong>`],

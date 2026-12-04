@@ -2,10 +2,10 @@
 // file each, and the keeper's notes of which of them script.md already holds.
 
 import type { Delta } from './changes';
-import { jsonNames, readJson, stamp, writeText } from './files';
+import { jsonNames, randomId, readJson, stamp, writeText } from './files';
 import { fileName } from './editing';
 import { announce } from './news';
-import { subpath } from './dirs';
+import { studioFolder } from './dirs';
 
 export type Change = { v: 1; id: string; who: string; when: string; delta: Delta };
 // Written by the keeper with each script.md it writes: the changes in it, and its fingerprint (sha256).
@@ -16,7 +16,7 @@ const FOLDED = /^folded_\d{8}T\d+Z\.json$/;
 
 // Writes one change as a new file; returns its name.
 export async function writeChange(dir: FileSystemDirectoryHandle, who: string, delta: Delta, at = new Date()): Promise<string> {
-  const id = randomId();
+  const id = randomId(6);
   const name = `${stamp(at)}_${id}_${fileName(who)}`;
   const change: Change = { v: 1, id, who, when: at.toISOString(), delta };
   await writeText((await changesFolder(dir, true))!, name, JSON.stringify(change) + '\n');
@@ -61,14 +61,4 @@ export async function writeFolded(dir: FileSystemDirectoryHandle, folded: Omit<F
   for (const old of await jsonNames(folder)) if (FOLDED.test(old) && old < name) await folder.removeEntry(old).catch(() => {});
 }
 
-async function changesFolder(dir: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    return await subpath(dir, ['.studio', 'changes'], create);
-  } catch {
-    return null;
-  }
-}
-
-function randomId(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(6)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
-}
+const changesFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'changes', create);

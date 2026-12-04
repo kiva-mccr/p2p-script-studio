@@ -74,7 +74,7 @@ export async function loadFolder(): Promise<FileSystemDirectoryHandle | null> {
 
 // The sealed app's own file and the downloaded copy it was updated from (SE-13, lib/selfupdate.ts): kept so the
 // next update is one Allow, and so the copy can be removed after the reload. Null removes one.
-export type KeptFile = 'self' | 'download';
+type KeptFile = 'self' | 'download';
 
 export async function saveFile(key: KeptFile, file: FileSystemFileHandle | null): Promise<void> {
   const s = await store('readwrite');

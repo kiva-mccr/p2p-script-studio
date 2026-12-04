@@ -31,7 +31,7 @@ export const SANDBOX_HEADERS: Record<string, string> = {
 
 // Headers the site must not send. GitHub Pages sends `Access-Control-Allow-Origin: *`, which lets any site read the
 // app's files with fetch; nothing needs that, so the Cloudflare rule removes it (a Medium finding in a ZAP scan, 2026-11-20).
-export const ABSENT = ['access-control-allow-origin'];
+const ABSENT = ['access-control-allow-origin'];
 
 /** What's wrong with a response's headers, one line each; none when they match. */
 export function headerProblems(got: Headers, want: Record<string, string> = HEADERS): string[] {

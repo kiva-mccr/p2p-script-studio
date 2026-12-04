@@ -15,7 +15,7 @@ the line; runs on is the default and never written). `overrun` is by how much.
 
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 
-- **Used by:** `screens/Timeline.svelte`, `screens/Write.svelte`, `screens/Export.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
+- **Used by:** `screens/Timeline.svelte`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `screens/Export.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
 
 ## Rules and pitfalls
 

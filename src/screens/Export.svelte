@@ -24,7 +24,7 @@
   import { COLUMNS, readHidden } from '../lib/printcolumns';
   import { keep, recall } from '../lib/remember';
   import { frontValue, rows, type Script } from '../lib/script';
-  import { lineUp, mp3File, readClips, wavFile, type Clip } from '../lib/voiceexport';
+  import { RATE, VOICE_FAILED, VoiceJoin } from '../lib/voicejoin.svelte';
   import { KBPS } from '../lib/mp3';
   import { sizeText } from '../lib/comments';
   import VoicePreview from './VoicePreview.svelte';
@@ -132,55 +132,8 @@
     return script.blocks.map((b) => (b.type === 'row' ? ++n : 0));
   });
 
-  // Voice-over: the takes are decoded once, when the format is first picked; the settings only line them up again.
-  const RATE = 48000;
-  const GAP = 0.5;
-  let clips = $state<Clip[] | null>(null);
-  let failed = $state(false);
-  const VOICE_FAILED = "The voice-over couldn't be put together. If the shared folder is still syncing the takes, wait a moment and try again.";
-  $effect(() => {
-    if (format !== 'voice' || clips || failed) return;
-    readClips(dir, script, RATE).then((c) => (clips = c), (e) => (problem(VOICE_FAILED, 'putting the voice-over together', e), (failed = true)));
-  });
-  const reads = $derived(rows(script).map((row) => (countWords(row.dialogue) / speaking.wpm) * 60));
-  const lined = $derived(clips ? lineUp(clips, reads, RATE, voiceHow.silence) : []);
-  const gap = $derived(voiceHow.gap ? GAP : 0);
-  // The joined file is made a slice at a time (PF-6), again when the settings change; Save waits for it.
-  let file = $state<Blob | null>(null);
-  $effect(() => {
-    const clipsNow = lined;
-    const gapNow = gap;
-    file = null;
-    if (!clips?.length) return;
-    let stale = false;
-    wavFile(clipsNow, RATE, gapNow, () => stale).then((made) => {
-      if (!stale) file = made;
-    });
-    return () => (stale = true);
-  });
-  let sound = $state('');
-  $effect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    sound = url;
-    return () => URL.revokeObjectURL(url);
-  });
-  // The .mp3 (#237) is encoded from the same clips in a worker; the preview plays the WAV meanwhile, and Save waits.
-  let mp3 = $state<Blob | null>(null);
-  $effect(() => {
-    const clipsNow = lined;
-    const gapNow = gap;
-    mp3 = null;
-    if (!voiceHow.mp3 || !clipsNow.length) return;
-    let stale = false;
-    mp3File(clipsNow, RATE, gapNow, () => stale).then(
-      (made) => !stale && (mp3 = made),
-      (e) => !stale && (problem(VOICE_FAILED, 'making the voice-over .mp3', e), (failed = true)),
-    );
-    return () => (stale = true);
-  });
-  const saved = $derived(voiceHow.mp3 ? mp3 : file);
-  const missing = $derived(clips ? rows(script).length - clips.length : 0);
+  // Voice-over (lib/voicejoin.svelte.ts): the takes decoded once, when the format is first picked.
+  const voice = new VoiceJoin(() => ({ active: format === 'voice', dir, script, how: voiceHow }));
 
   // Resolve / Premiere (EX-19): the storyboard timeline's layout, with each row's take length (read once) or read time,
   // as the timeline under the script times it.
@@ -255,7 +208,7 @@
     if (format === 'print') return onPrint($state.snapshot(printing));
     if (format === 'fountain') return download(`${name}.fountain`, fountainText);
     if (format === 'fdx') return download(`${name}.fdx`, toFdx(script, title, stand, date, fdx, creditsShown));
-    if (saved) download(`${name} voice-over.${voiceHow.mp3 ? 'mp3' : 'wav'}`, saved);
+    if (voice.saved) download(`${name} voice-over.${voiceHow.mp3 ? 'mp3' : 'wav'}`, voice.saved);
   }
 
   function download(fileName: string, data: string | Blob) {
@@ -366,16 +319,16 @@
     {:else if format === 'subtitles'}
       <Subtitles {script} {dir} how={subs} {takes} bind:out={subsOut} />
     {:else}
-      <p class="caption"><span data-hide>{name}</span> voice-over.{voiceHow.mp3 ? `mp3 · 48 kHz mono · ${KBPS} kbps` : 'wav · 48 kHz mono'}{saved ? ` · ${sizeText(saved.size)}` : ''}</p>
-      {#if failed}
+      <p class="caption"><span data-hide>{name}</span> voice-over.{voiceHow.mp3 ? `mp3 · 48 kHz mono · ${KBPS} kbps` : 'wav · 48 kHz mono'}{voice.saved ? ` · ${sizeText(voice.saved.size)}` : ''}</p>
+      {#if voice.failed}
         <p class="message" role="alert">{VOICE_FAILED}<CopyDetails message={VOICE_FAILED} /></p>
-      {:else if !clips}
+      {:else if !voice.clips}
         <p class="message">Putting the takes together…</p>
-      {:else if !clips.length}
+      {:else if !voice.clips.length}
         <p class="message" role="alert">No voice-over has been recorded yet. Record a take with the mic beside a row first.</p>
       {:else}
-        <VoicePreview rows={rows(script)} {lined} {gap} rate={RATE} {sound} />
-        <p class="caption">{clips.length} of {rows(script).length} rows have a take{missing ? `; the other ${missing === 1 ? 'is' : `${missing} are`} ${voiceHow.silence ? 'silent for their read time' : 'left out'}` : ''}. Click a row to hear it.</p>
+        <VoicePreview rows={rows(script)} lined={voice.lined} gap={voice.gap} rate={RATE} sound={voice.sound} />
+        <p class="caption">{voice.clips.length} of {rows(script).length} rows have a take{voice.missing ? `; the other ${voice.missing === 1 ? 'is' : `${voice.missing} are`} ${voiceHow.silence ? 'silent for their read time' : 'left out'}` : ''}. Click a row to hear it.</p>
       {/if}
     {/if}
   </section>
@@ -484,8 +437,8 @@
         <label><input type="checkbox" bind:checked={printing.credits} /> {format === 'print' ? 'Credits after the rows' : 'Credits on the title page'}</label>
       {/if}
       <p class="kept">Remembered on this computer for next time.</p>
-      <button class="primary" disabled={(format === 'voice' && !saved) || (format === 'edit' && (!edited?.total || making || !editReady)) || (format === 'video' && (!videoPlan?.total || progress !== null || !videoReady)) || (format === 'subtitles' && !subsOut)} onclick={save}>{format === 'edit' && making ? 'Making the .zip…' : format === 'video' && progress !== null ? 'Making the video…' 
-        : format === 'subtitles' ? `Save .${subs.file}` : format === 'voice' ? (clips?.length && !saved ? `Making the .${voiceHow.mp3 ? 'mp3' : 'wav'}…` : `Save .${voiceHow.mp3 ? 'mp3' : 'wav'}`) : FORMATS.find((f) => f.id === format)?.action}</button>
+      <button class="primary" disabled={(format === 'voice' && !voice.saved) || (format === 'edit' && (!edited?.total || making || !editReady)) || (format === 'video' && (!videoPlan?.total || progress !== null || !videoReady)) || (format === 'subtitles' && !subsOut)} onclick={save}>{format === 'edit' && making ? 'Making the .zip…' : format === 'video' && progress !== null ? 'Making the video…' 
+        : format === 'subtitles' ? `Save .${subs.file}` : format === 'voice' ? (voice.clips?.length && !voice.saved ? `Making the .${voiceHow.mp3 ? 'mp3' : 'wav'}…` : `Save .${voiceHow.mp3 ? 'mp3' : 'wav'}`) : FORMATS.find((f) => f.id === format)?.action}</button>
       {#if format === 'print'}
         <p class="kept help">If words can't be selected in the PDF, choose "Microsoft Print to PDF" instead of "Adobe PDF".</p>
       {/if}

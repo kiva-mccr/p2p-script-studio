@@ -2,7 +2,7 @@
 // one every 60 s and removes their own older ones; on leaving, a last one marked `left` stays ("Sam was here", AP-37).
 import { jsonNames, readJson, stamp, writeText } from './files';
 import { ago, at } from './when';
-import { subpath } from './dirs';
+import { studioFolder } from './dirs';
 
 // left: when the person left the script (their last file, AP-37); never editing then.
 export type Editing = { v: 1; who: string; since: string; seen: string; last_written: string; left?: string };
@@ -10,7 +10,7 @@ export type Editing = { v: 1; who: string; since: string; seen: string; last_wri
 const FRESH_FOR = 3 * 60 * 1000; // older than this, the person has gone (closed laptop): 3 heartbeats (PF-18)
 const QUIET_FOR = 2 * 60 * 60 * 1000; // gone without leaving: "last seen" (amber) until this old, then "was here"
 const BAR_FOR = 7 * 24 * 60 * 60 * 1000; // the top bar names the last person here up to this far back
-export const KEEP_FOR = 30 * 24 * 60 * 60 * 1000; // older editing files are removed, and not listed
+const KEEP_FOR = 30 * 24 * 60 * 60 * 1000; // older editing files are removed, and not listed
 
 export function fileName(who: string): string {
   return (who.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'someone') + '.json';
@@ -96,13 +96,7 @@ export function editingWords(names: string[]): { text: string; name?: true }[] {
     { text: i < names.length - 2 ? ', ' : i === names.length - 2 ? ' and ' : ` ${names.length === 1 ? 'is' : 'are'} editing` }]);
 }
 
-async function editingFolder(dir: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    return await subpath(dir, ['.studio', 'editing'], create);
-  } catch {
-    return null;
-  }
-}
+const editingFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'editing', create);
 
 // Who wrote a script.md that no version matches: the person whose last save it is, or else the one other person
 // editing it right now (their editing file can lag behind on a shared folder); '' if no one.

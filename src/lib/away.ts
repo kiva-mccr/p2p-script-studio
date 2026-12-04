@@ -3,7 +3,7 @@
 // calls `onBack` to catch up. No timer: being away is worked out when asked.
 
 /** Away after this long without a touch. Tests shorten it (`away-after` in this browser's storage). */
-export const AWAY_AFTER = (() => {
+const AWAY_AFTER = (() => {
   try {
     return Number(localStorage.getItem('away-after')) || 2 * 60 * 1000;
   } catch {

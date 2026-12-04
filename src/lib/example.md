@@ -49,3 +49,6 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
   people are added to the text as first sent, so they are no change in Review; the real leaf is Sam's (row 1, which
   Sam's version already changes, so Review still counts four rows).
 - The example's wiki (AP-69) is `docs/example/wiki/` (two pages, a source, a calculator), copied to the folder's wiki/.
+  Row 5's dialogue cites its source (`[@how-leaves-make-food]`, AP-8, added in CU-1), so the example shows a mark,
+  its card and a Sources page. Tests that rebuild the example's words from script.md drop the tag (subtitles.spec),
+  and Cover counts the marks and references as the script's (cover.spec).

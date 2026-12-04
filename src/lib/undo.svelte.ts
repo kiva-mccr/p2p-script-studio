@@ -13,7 +13,7 @@ export type Offer = {
 };
 
 /** How long the toast stays. Tests lengthen it (`undo-for` in this browser's storage), so a slow save can't hide it. */
-export function undoFor() {
+function undoFor() {
   try {
     return Number(localStorage.getItem('undo-for')) || 5000;
   } catch {

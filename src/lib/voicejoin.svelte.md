@@ -1,0 +1,15 @@
+# `src/lib/voicejoin.svelte.ts`
+
+Export > Voice-over while the export screen is open (EX-11, #237): `VoiceJoin` decodes the takes once (the first time
+the format is picked), lines them up with the settings (a gap between rows, silence for rows with no take), and makes
+the joined .wav (a slice at a time, PF-6) and the .mp3 (in a worker) again whenever the settings change. Split out of
+`Export.svelte` (CU-1); the decoding and joining themselves are `lib/voiceexport.ts`.
+
+- **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/export.spec.ts`, `tests/e2e/voice.spec.ts`.
+
+## Rules and pitfalls
+
+- Made in a component's setup: its constructor starts `$effect`s.
+- A file being made when the settings change is dropped (`stale`), so Save never gets an old one; Save waits for
+  `saved`, the .mp3 or the .wav as picked.
+- A failure is `failed` with `VOICE_FAILED` shown in the page (and logged by `problem`), never a raw error.

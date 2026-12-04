@@ -6,7 +6,7 @@ import type { Credit } from './people';
 import { frontList, type Script } from './script';
 import { uncite } from './cite';
 
-export const SPEAKER = 'NARRATOR';
+const SPEAKER = 'NARRATOR';
 
 // The export screen's settings (EX-9, board 27), shared with Final Draft: who speaks the dialogue, sections as scene
 // headings (or Fountain sections, which apps hide when printing), and row numbers and files kept as notes.

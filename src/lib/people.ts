@@ -5,7 +5,8 @@
 
 import { findScript, listScripts, readScript, type ScriptInfo } from './folder';
 import { frontValue, parseScript, setFrontValue } from './script';
-import { subdir } from './dirs';
+import { studioFolder } from './dirs';
+import { randomId, writeFile } from './files';
 
 export type Person = { id: string; name: string; role: string; email: string; linkedin: string };
 // One credit on a script. `name` is kept too, so the script reads on its own (exports, a text editor). `as` (#221):
@@ -45,9 +46,7 @@ export async function savePerson(root: FileSystemDirectoryHandle, person: Omit<P
   const entry: Entry = { v: 1, ...saved, who, when: now.toISOString(), ...(removed ? { removed: true } : {}) };
   const folder = (await peopleFolder(root, true))!;
   const name = `${entry.when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${saved.id}_${randomId()}.json`;
-  const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(JSON.stringify(entry, null, 2) + '\n');
-  await writable.close();
+  await writeFile(folder, name, JSON.stringify(entry, null, 2) + '\n');
   return saved;
 }
 
@@ -142,16 +141,4 @@ export async function creditedOn(root: FileSystemDirectoryHandle): Promise<Map<s
   return on;
 }
 
-async function peopleFolder(root: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    const studio = await subdir(root, '.studio', create);
-    return await subdir(studio, 'people', create);
-  } catch {
-    return null;
-  }
-}
-
-function randomId(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => chars[b % 36]).join('');
-}
+const peopleFolder = (root: FileSystemDirectoryHandle, create: boolean) => studioFolder(root, 'people', create);

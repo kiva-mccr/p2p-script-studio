@@ -7,7 +7,7 @@ import { readFileRef, rows, type Row, type Script } from './script';
 import type { Lane, TimeBlock } from './timeline';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 
-export type FrameSize = '1920x1080' | '3840x2160' | '1080x1920';
+type FrameSize = '1920x1080' | '3840x2160' | '1080x1920';
 export type Fps = '24' | '25' | '29.97' | '30';
 // The export's settings: frame size and rate (or "custom", your own, #217), collages as one picture or one track per
 // picture, markers, captions.
@@ -43,8 +43,8 @@ export type Source =
   | { kind: 'take'; id: string }; // a row's voice-over take, as WAV
 
 export type Item = { name: string; start: number; seconds: number }; // one clip on a track: a media file's name, in seconds
-export type Marker = { start: number; name: string; comment: string };
-export type Caption = { start: number; seconds: number; text: string };
+type Marker = { start: number; name: string; comment: string };
+type Caption = { start: number; seconds: number; text: string };
 export type Link = { row: number; label: string; target: string };
 export type Section = { start: number; seconds: number; title: string; row: number }; // a named section's span, for the preview
 export type Plan = {

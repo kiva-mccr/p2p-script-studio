@@ -4,11 +4,12 @@
 
 import { citedIn } from './cite';
 import { subdir, subpath } from './dirs';
-import { listScripts, readScript, safeName } from './folder';
+import { freeName, listScripts, readScript, safeName } from './folder';
 import { parseScript } from './script';
+import { writeFile } from './files';
 const WIKI = 'wiki'; // as lib/sources.svelte.ts
 
-export const ASSETS = 'assets';
+const ASSETS = 'assets';
 const SOURCES = 'sources';
 const VERSIONS = '.versions';
 
@@ -52,11 +53,6 @@ async function text(dir: FileSystemDirectoryHandle, name: string): Promise<{ tex
   }
 }
 
-async function write(dir: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
-  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(data);
-  await writable.close();
-}
 
 /** Every page, by title. Sources, assets and versions are not pages. */
 export async function listPages(root: FileSystemDirectoryHandle): Promise<Page[]> {
@@ -98,7 +94,7 @@ export async function readPage(root: FileSystemDirectoryHandle, path: string): P
 export async function writePage(root: FileSystemDirectoryHandle, path: string, body: string): Promise<void> {
   const p = parts(path);
   const dir = await subpath(root, [WIKI, ...p.slice(0, -1)], true);
-  await write(dir, `${p.at(-1)}.md`, body);
+  await writeFile(dir, `${p.at(-1)}.md`, body);
 }
 
 /** A major version's file name: when (sortable, safe on Windows) and who. */
@@ -120,7 +116,7 @@ const versionsOf = (root: FileSystemDirectoryHandle, path: string, create = fals
 export async function saveVersion(root: FileSystemDirectoryHandle, path: string, body: string, who: string, when = new Date()): Promise<Version> {
   const dir = await versionsOf(root, path, true);
   const name = versionName(when, who);
-  await write(dir, name, body);
+  await writeFile(dir, name, body);
   return readVersionName(name)!;
 }
 
@@ -177,12 +173,8 @@ export async function addWikiFile(root: FileSystemDirectoryHandle, file: File): 
   const dir = await subpath(root, [WIKI, ASSETS], true);
   const taken = new Set<string>();
   for await (const key of dir.keys()) taken.add(key.toLowerCase());
-  const dot = file.name.lastIndexOf('.');
-  const stem = safeName(dot > 0 ? file.name.slice(0, dot) : file.name) || 'file';
-  const ext = dot > 0 ? file.name.slice(dot) : '';
-  let name = stem + ext;
-  for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem} ${n}${ext}`;
-  await write(dir, name, file);
+  const name = await freeName(file.name, (name) => taken.has(name.toLowerCase()));
+  await writeFile(dir, name, file);
   return name;
 }
 

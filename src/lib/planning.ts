@@ -1,6 +1,7 @@
 // The planning panel's notes (AP-24): plan.md, a plain Markdown file beside script.md (docs/script-format.md).
 
 import { announce } from './news';
+import { writeFile } from './files';
 
 const PLAN = 'plan.md';
 
@@ -15,9 +16,7 @@ export async function readPlan(dir: FileSystemDirectoryHandle): Promise<string> 
 }
 
 export async function writePlan(dir: FileSystemDirectoryHandle, text: string): Promise<void> {
-  const writable = await (await dir.getFileHandle(PLAN, { create: true })).createWritable();
-  await writable.write(text);
-  await writable.close();
+  await writeFile(dir, PLAN, text);
   await announce(dir, 'plan');
 }
 
@@ -32,7 +31,7 @@ export function combinePlans(base: string, mine: string, theirs: string): string
 }
 
 // The plan as Review shows it (#233, board 82): one entry per line, a tick box line with its tick and its words.
-export type PlanLine = { text: string; tick?: boolean };
+type PlanLine = { text: string; tick?: boolean };
 const TICK = /^- \[([ xX])\] /;
 
 export function planLines(text: string): PlanLine[] {

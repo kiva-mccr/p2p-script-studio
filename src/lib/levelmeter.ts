@@ -1,5 +1,5 @@
 // The live level while recording (AU-11, board 97): where the mic's level sits on the bar, and which zone that is.
-export const FLOOR = -60; // dBFS at the bar's left end
+const FLOOR = -60; // dBFS at the bar's left end
 export const QUIET = -30; // under this the voice is too quiet (grey)
 export const LOUD = -6; // over this it is close to clipping (red)
 export const HOLD = 1000; // ms the tick holds the loudest moment
