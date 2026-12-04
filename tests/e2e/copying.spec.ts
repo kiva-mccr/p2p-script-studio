@@ -7,10 +7,8 @@ import { listFiles, readFile, setUp, webm } from './folder';
 
 const SCRIPT = `---\ntitle: Clips\nstatus: draft\n---\n\n# Clips\n\n## 1\nDialogue:\nLine 1.\n\nOn screen:\nShot 1.\n\nFiles:\n- assets/old.webm\n`;
 
-// Returns a second video, not the same as old.webm (a file already in assets/ isn't copied again, AS-4).
 async function openClips(page: Page): Promise<string> {
   const video = await webm(page);
-  const other = await webm(page, 900);
   await page.addInitScript(() => {
     const w = window as unknown as { held: boolean; slow: number };
     const write = FileSystemWritableFileStream.prototype.write;
@@ -24,7 +22,7 @@ async function openClips(page: Page): Promise<string> {
   });
   await setUp(page, '#/Clips', { 'Clips/script.md': SCRIPT, 'Clips/assets/old.webm': video });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  return other;
+  return video;
 }
 
 async function choose(page: Page, files: { name: string; mimeType: string; buffer: Buffer }[]) {
@@ -44,7 +42,7 @@ test('a video shows a tile with its still the moment it is picked, and its previ
   const before = await oldStill.getAttribute('src');
 
   await page.evaluate(() => ((window as unknown as { held: boolean }).held = true));
-  await choose(page, [{ name: 'new clip.webm', mimeType: 'video/webm', buffer: bytes(video) }]);
+  await choose(page, [{ name: 'new clip.webm', mimeType: 'video/webm', buffer: Buffer.concat([bytes(video), Buffer.alloc(16)]) }]); // not old.webm's bytes: that one isn't copied again (AS-4)
   const tile = page.getByRole('status', { name: 'Copying new clip.webm' });
   await expect(tile).toContainText('Copying');
   await expect(page.getByRole('button', { name: 'Choose a file…' })).toHaveCount(0); // the menu closed at once
