@@ -51,3 +51,22 @@ export function flipTick(text: string, index: number): string {
   lines[index] = line.replace(TICK, (_, mark) => (mark === ' ' ? '- [x] ' : '- [ ] '));
   return lines.join('\n');
 }
+
+// Where in the plan's text a click on its shown line `index` lands (AP-71): `shown` is the line's shown words
+// up to the click. The shown words lack the marks (**, links, a tick box's "- [ ] "), so they are matched against the
+// line's own text a letter at a time, skipping what isn't shown; a bullet's • stands for its "- ".
+export function placeIn(text: string, index: number, shown: string): number {
+  const lines = text.split('\n');
+  const start = lines.slice(0, index).reduce((n, line) => n + line.length + 1, 0);
+  const line = lines[index];
+  if (line === undefined) return text.length;
+  const tick = TICK.exec(line);
+  let i = tick ? tick[0].length : 0;
+  const want = tick ? shown : shown.replace(/^• /, '- ');
+  for (const letter of want) {
+    while (i < line.length && line[i] !== letter) i++;
+    if (i >= line.length) break;
+    i++;
+  }
+  return start + i;
+}

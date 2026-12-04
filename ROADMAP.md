@@ -537,6 +537,12 @@ and suggestions, keeps every version, and exports them for production.
   and this browser's saved data (p2p-script-studio-…). The user chose not to keep the old saved-data names: data under
   earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
   (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
+- [x] **AP-71** Tick boxes you can click in Write's planning notes too (issue #395, mock-up agreed by the user,
+  2026-12-04): the plan is shown in Write as in Review (RV-26), its boxes tick with one click (only the box, not its
+  words). A click on the words opens the text box with the caret right where it landed (built first as a double-click
+  with a "Double-click to edit" hint; the user didn't like it and picked one click, no hint); Esc or a click outside
+  the box shows the plan again. No Edit button. Selecting words to copy doesn't open it. The same in Review.
+  An empty plan is the text box straight away. Enter on the focused plan opens it from the keyboard. Done 2026-12-04.
 - [x] **AP-66** Feedback's Use the page toggle (issue #354, board 94 agreed by the user, 2026-11-20): holding Shift to
   use the page (AP-49) took Shift+click (a new tab) away from links. A Use the page button beside Stop, and U, pause
   picking: the strip turns grey, the crosshair goes and the page works as usual; Pick (or U) goes back. U is a letter

@@ -61,7 +61,7 @@ test('rows with open comments get a bubble; it opens the Comments tab at that ca
 
   // Planning is the other tab of the same panel; closing keeps the choice after a reload.
   await panel.getByRole('button', { name: 'Planning' }).click();
-  await expect(page.getByLabel('Planning notes')).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Planning' })).toBeVisible();
   await page.getByRole('complementary', { name: 'Planning' }).getByRole('button', { name: /^Comments/ }).click();
   await page.reload();
   await expect(page.getByRole('complementary', { name: 'Comments' })).toBeVisible();
