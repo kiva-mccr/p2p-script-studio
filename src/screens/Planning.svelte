@@ -2,7 +2,8 @@
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onDestroy, onMount, tick, untrack, type Snippet } from 'svelte';
-  import { combinePlans, flipTick, planLines, readPlan, writePlan } from '../lib/planning';
+  import { caretAt } from '../lib/caret';
+  import { combinePlans, flipTick, placeIn, planLines, readPlan, writePlan } from '../lib/planning';
   import { keep } from '../lib/remember';
   import TextField from './TextField.svelte';
   import NoteText from './NoteText.svelte';
@@ -11,7 +12,8 @@
   // the script's learning goals, kept in plan.md beside script.md. It saves on its own, like the script.
   // In Write the same panel has a second tab, Comments (RV-13, board 37): `comments` is its content, `count` the open ones.
   // Open or closed, and which tab, are this browser's (the Editor opens it on Comments after a send back).
-  // In Review (`review`, #233, board 82) the plan is shown, its tick boxes tick with a click, and Edit opens the text box.
+  // The plan is shown (#233, board 82; in Write too since AP-71, #395): its tick boxes tick with a click, a double-click
+  // opens the text box right where it landed, and Esc or a click outside the box shows the plan again.
   let {
     dir,
     comments,
@@ -66,17 +68,53 @@
   const showing = $derived(comments && tab === 'comments' ? 'comments' : 'planning');
   const show = (to: 'planning' | 'comments') => ((tab = to), (open = true));
 
-  // Review shows the plan until Edit is pressed; it starts shown again each time Review opens.
+  // The plan is shown until it is double-clicked, and starts shown again on each switch between Write and Review.
+  // An empty plan is the text box straight away; typing in it counts as editing, so it stays the box.
   let editing = $state(false);
   $effect(() => {
-    if (!review) untrack(() => (editing = false));
+    void review;
+    untrack(() => (editing = false));
   });
-  const typing = $derived(!review || editing);
   const lines = $derived(planLines(text));
-  async function flipEdit() {
-    editing = !editing;
+  const typing = $derived(editing || !lines.length);
+  let shown = $state<HTMLElement>();
+
+  // A double-click puts the caret where it landed (`placeIn` matches the shown words against plan.md's line), at the
+  // same height in the window, so nothing seems to move; with no line under it, at the end.
+  async function edit(e?: MouseEvent) {
+    let at = text.length;
+    const word = e && (e.target as Element).closest?.('[data-line]');
+    if (e && word) {
+      const index = Number(word.getAttribute('data-line'));
+      const place = document.caretPositionFromPoint?.(e.clientX, e.clientY);
+      const words = word.classList.contains('words') ? word : word.querySelector('.words');
+      let before = '';
+      if (place && words?.contains(place.offsetNode)) {
+        const range = document.createRange();
+        range.setStart(words, 0);
+        range.setEnd(place.offsetNode, place.offset);
+        before = range.toString();
+      } else if (words) before = words.textContent ?? '';
+      at = placeIn(text, index, before);
+    }
+    getSelection()?.removeAllRanges();
+    editing = true;
     await tick();
-    if (editing) panel?.querySelector<HTMLTextAreaElement>('.plan textarea')?.focus();
+    const box = panel?.querySelector<HTMLTextAreaElement>('.plan textarea');
+    if (!box) return;
+    box.focus({ preventScroll: true });
+    box.setSelectionRange(at, at);
+    const body = box.closest<HTMLElement>('.body');
+    if (e && body) body.scrollTop += box.getBoundingClientRect().top + caretAt(box, at).top - e.clientY + 10;
+  }
+  async function done() {
+    editing = false;
+    await tick();
+    shown?.focus();
+  }
+  // Esc, or a press anywhere but the box and its list buttons.
+  function away(e: PointerEvent) {
+    if (editing && !(e.target as Element).closest?.('.plan .typing')) editing = false;
   }
   // A tick saves as typing does.
   function flip(index: number) {
@@ -125,7 +163,7 @@
   }
 </script>
 
-<svelte:window onscroll={fit} onresize={fit} />
+<svelte:window onscroll={fit} onresize={fit} onpointerdown={away} />
 <svelte:document onvisibilitychange={() => document.hidden && status === 'waiting' && save()} />
 
 {#if open}
@@ -138,10 +176,8 @@
         </div>
       {:else}
         <h2>Planning</h2>
-        {#if review && ready}
-          <button class="edit" onclick={flipEdit}>{editing ? 'Done' : 'Edit'}</button>
-        {/if}
       {/if}
+      {#if showing === 'planning' && ready && !typing}<span class="help hint">Double-click to edit</span>{/if}
       <button class="close" aria-label="Close {showing}" title="Close" onclick={() => (open = false)}>›</button>
     </div>
     {#if showing === 'comments'}
@@ -149,15 +185,18 @@
     {:else}
       <div class="body plan">
         {#if ready && !typing}
-          {#if lines.length}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (Enter edits; its boxes are its own) -->
+          <div class="notes" role="group" aria-label="The plan, double-click or Enter to edit" tabindex="0" bind:this={shown}
+            ondblclick={edit} onmousedown={(e) => e.detail > 1 && e.preventDefault()}
+            onkeydown={(e) => e.key === 'Enter' && e.target === shown && (e.preventDefault(), edit())}>
             <NoteText text={text} onflip={flip} />
-            {#if lines.some((l) => l.tick !== undefined)}<p class="help hint">Click a box to tick it. Edit to change the notes.</p>{/if}
-          {:else}
-            <p class="none">No planning notes yet.</p>
-          {/if}
+          </div>
         {:else if ready}
-          <TextField bind:value={text} oninput={changed} lists label="Planning notes"
-            placeholder="Learning goals, an outline, notes… anything that helps you plan this video. Not part of the script." />
+          <!-- svelte-ignore a11y_no_static_element_interactions (Esc in the box inside) -->
+          <div class="typing" onfocusin={() => (editing = true)} onkeydown={(e) => e.key === 'Escape' && lines.length && (e.stopPropagation(), done())}>
+            <TextField bind:value={text} oninput={changed} lists label="Planning notes"
+              placeholder="Learning goals, an outline, notes… anything that helps you plan this video. Not part of the script." />
+          </div>
         {/if}
       </div>
       <p class="foot" aria-live="polite">
@@ -193,14 +232,12 @@
   .tabs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; font-weight: 500; }
   .tabs button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
   h2 { margin: 0 0 0 8px; font-size: 15px; font-weight: 600; }
-  .edit { margin-left: auto; margin-right: 4px; min-height: 32px; padding: 0 12px; border: 1px solid #c9c9c9; border-radius: 6px;
-    background: #fff; color: var(--ink); font-size: 13px; }
-  .edit:hover { background: #f0f3fc; color: var(--accent); }
   .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: #3d3d3d; font-size: 18px; }
   .close:hover { background: #f0f0f0; }
   .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: 14px; }
   .plan :global(textarea) { min-height: 50vh; }
-  .hint, .none { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-  .none { font-size: 14px; margin: 0; }
+  .hint { margin: 0 4px 0 auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .notes { min-height: 50vh; cursor: text; border-radius: 4px; }
+  .notes:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
   .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid #f0f0f0; font-size: 12px; color: var(--muted); }
 </style>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { combinePlans, flipTick, planLines } from '../../src/lib/planning';
+import { combinePlans, flipTick, placeIn, planLines } from '../../src/lib/planning';
 import { changed, continueList, renumber, showLists, toggleList, unlist } from '../../src/lib/format';
 
 describe('combinePlans', () => {
@@ -109,5 +109,20 @@ describe('Review\'s tick boxes (#233)', () => {
     expect(flipTick('- [X] Done', 0)).toBe('- [ ] Done');
     expect(flipTick(plan, 0)).toBe(plan);
     expect(flipTick(plan, 99)).toBe(plan);
+  });
+});
+
+describe('placeIn (AP-71)', () => {
+  const plan = 'Goals\n- [x] Ask **Ana** about [the river](https://example.com)\n- A bullet\n1. Hook';
+  it('finds where the shown words end in the line, past marks that are not shown', () => {
+    expect(plan.slice(0, placeIn(plan, 1, 'Ask An'))).toBe('Goals\n- [x] Ask **An');
+    expect(plan.slice(0, placeIn(plan, 1, 'Ask Ana about the r'))).toBe('Goals\n- [x] Ask **Ana** about [the r');
+    expect(plan.slice(0, placeIn(plan, 2, '• A b'))).toBe('Goals\n- [x] Ask **Ana** about [the river](https://example.com)\n- A b');
+    expect(plan.slice(0, placeIn(plan, 3, '1. Ho'))).toMatch(/\n1\. Ho$/);
+  });
+  it('puts the caret at the line start for nothing before it, and at the end past the last line', () => {
+    expect(placeIn(plan, 0, '')).toBe(0);
+    expect(placeIn(plan, 1, '')).toBe('Goals\n- [x] '.length);
+    expect(placeIn(plan, 9, 'x')).toBe(plan.length);
   });
 });

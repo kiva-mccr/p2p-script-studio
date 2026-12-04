@@ -110,6 +110,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AU-14 (the word being said lit as it plays, never by estimate, mock-up agreed by the user, 2026-12-02, done).
   SB-20 (a clip longer than its row's voice-over runs on under the next row, or the row waits, mock-up agreed by the user, 2026-12-03, done).
   AP-70 (the name P2P Script Studio, set once in src/appname.ts, the user, 2026-12-03, done).
+  AP-71 (Write's plan shown with tick boxes you click, double-click to edit, issue #395, the user, 2026-12-04, done).
   The rest (AP-8 …) waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -287,4 +288,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - A clip longer than its row (SB-20) with real camera .mp4/.mov files in real Chrome/Edge: lengths were only read from
   test Chromium's recorded webm (no H.264 here, so the example's .mp4 stops at its row in tests); the preview playing on
   across rows was not seen playing, only its timing unit-tested.
+- The plan's double-click (AP-71) with a real mouse in Edge: the caret's place was only seen in test Chromium
+  (`caretPositionFromPoint`), on plain words and bold; a double-click on an equation lands at the line's end.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
