@@ -44,3 +44,11 @@ preview's bottom on hover or focus (#209, AP-58).
 - A picture's credit (AP-8, with `cite`): © beside × (in the strip over a preview, at its left, taking clicks only
   while the strip shows, so a small preview's middle still opens it) cites where the file came from; the line
   gains ` [@key]` before ` (timeline)`. A credited file shows "Credit [1]", which opens its card.
+- Adding a file (AP-72): `addFiles` closes the menu and shows a `.copying` tile at once, with the still or picture
+  made from the picked file (never the copy on the network drive) and a bar fed by `addAsset`'s `onProgress`. Copies
+  run one at a time; × aborts (the half file is removed); a failure stays on the tile with Try again. The line joins
+  the row only when the copy is whole, and the preview made from the picked file is handed over (`keep`), so it isn't
+  made again. Leaving the script mid-copy stops the copy.
+- Previews are kept by path in `made` while their line is in the row: a new line makes only its own (the row used to
+  remake all of them, and revoked the shown ones' blob URLs first, so pictures blinked). A file that wasn't there is
+  looked for again when the row's files change.
