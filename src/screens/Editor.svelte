@@ -5,6 +5,7 @@
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { closing } from '../lib/leaving';
   import { assetList, missingFiles } from '../lib/assets';
+  import { bringBack } from '../lib/prune';
   import { Player, plan } from '../lib/play.svelte';
   import { readClipLengths } from '../lib/cliplength.svelte';
   import { pictureFiles } from '../lib/timeline';
@@ -505,7 +506,10 @@
 
   async function checkFiles() {
     if (!dir || !script) return;
-    const lost = await missingFiles(dir, assetList(script)).catch(() => lostFiles);
+    let lost = await missingFiles(dir, assetList(script)).catch(() => lostFiles);
+    // A file moved out to removed/ (AS-3) that a row names again (a teammate's row saved after, a row brought back)
+    // goes back to assets/ on its own.
+    if (lost.size && (await bringBack(dir, lost).catch(() => false))) lost = await missingFiles(dir, assetList(script)).catch(() => lost);
     if ([...lost].join('\n') !== [...lostFiles].join('\n')) lostFiles = lost;
   }
 
@@ -747,7 +751,7 @@
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Review {dir} root={folder} {script} {notes} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} />
   {:else if script && dir && mode === 'assets'}
-    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} />
+    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     <History {dir} {notes} onRestore={restore} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}

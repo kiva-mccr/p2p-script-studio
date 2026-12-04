@@ -349,6 +349,10 @@ Status: a first working version. What it does today:
   saves, merges and shows in History like any edit.
   Beside each file in the folder or linked, the start of its row's words (its dialogue, or its On screen words), so
   you can tell what it is for. The tab and the script list show how many files are missing. A row number goes to that row.
+  At the bottom, "Not used in any row" lists the files in the script's assets/ that no row names, all ticked, with
+  their size and the last version that used them; the broom button moves the ticked ones into the script's removed/
+  folder (Undo for a few seconds; empty removed/ in Explorer when you're sure). A moved file that a row names again
+  goes back to assets/ by itself.
 - **Two people:** the top of a script says who else is editing it, with a small spinner while their changes come in.
   When nobody else is, it says who was last here ("Sam · 12 min ago"), with an amber ring
   when Sam's computer went quiet without leaving (asleep, or off the drive), so their last typing may not be in yet.

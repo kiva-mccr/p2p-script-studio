@@ -1347,7 +1347,7 @@ and suggestions, keeps every version, and exports them for production.
   `saving.svelte.ts` (605, one class at the heart of FX-2 saving, not worth the risk), Write (582) and Review (503).
   The example's row 5 now cites its wiki source, and the tour's side panel step names the Wiki and Cite.
 
-- [ ] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
+- [x] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
   row"): find the files in a script's assets/ that no row's Files or Timeline line names, list them for a check, and
   take them out in one go. Mock-up: https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq, agreed by the user (2026-12-04,
   with broom C of board C on the button and the Undo toast; no "added in the last hour" exception). A "Not used in any row"
@@ -1355,6 +1355,9 @@ and suggestions, keeps every version, and exports them for production.
   older version named; one button moves the ticked files into the script's removed/ folder (the drive has no Recycle
   Bin), Undo for 5 s, emptied by hand in Explorer. Used = any row's Files or Timeline line, teammates' unsaved change
   files included. Takes, wiki files, citation pictures and comment files are outside assets/ and never touched.
+  Built 2026-12-04 (lib/prune.ts, screens/Prune.svelte, screens/BroomIcon.svelte): instead of the hour's grace, a file
+  in removed/ that a row names again (a teammate's row saved after the move, a deleted row brought back) is moved back
+  to assets/ by the missing-files check. Moves use the browser's move where it has one, else copy and delete.
 - [ ] **AS-4** No duplicate files (asked by the user, 2026-12-04: "if two files are the EXACT same aside from maybe
   meta data they shouldn't be added at all"): adding a file (Choose a file, drop, paste, From other scripts) that is
   already in the script's assets/ uses the file that's there instead of copying it as "name 2". Same bytes, or for

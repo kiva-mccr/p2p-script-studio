@@ -6,6 +6,8 @@
   import { listPeople, type Person } from '../lib/people';
   import { readFileRef } from '../lib/script';
   import Finders from './Finders.svelte';
+  import Prune from './Prune.svelte';
+  import type { Offer } from '../lib/undo.svelte';
   import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
   import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
@@ -13,9 +15,9 @@
   // The Assets tab (EX-6, mock-up 12). `missing`: the paths not in the folder, worked out by the Editor so the tab's
   // count and this list always agree. onJump: go to a row in Write. Giving a missing shot to people (#211) changes
   // the script's Files lines and calls onChange, so it saves, merges and gets History like any edit.
-  let { script = $bindable(), dir, root, missing, onJump, onNotice, onChange }: {
+  let { script = $bindable(), dir, root, missing, onJump, onNotice, onChange, onUndo }: {
     script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; onJump: (row: number) => void;
-    onNotice: (message: string) => void; onChange: () => void;
+    onNotice: (message: string) => void; onChange: () => void; onUndo: (offer: Offer) => void;
   } = $props();
 
   // The folder's people (Credits), read the first time + Who is clicked, not on opening the tab.
@@ -163,6 +165,7 @@
     </div>
   {/if}
   <p class="hint help">A row number goes to that row in Write. Links are listed but not checked online.</p>
+  <Prune {script} {dir} {onUndo} {onNotice} />
 </section>
 
 <style>

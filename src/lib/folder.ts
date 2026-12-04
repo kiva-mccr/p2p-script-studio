@@ -184,7 +184,7 @@ export async function fileIn(dir: FileSystemDirectoryHandle, name: string): Prom
   }
 }
 
-async function exists(dir: FileSystemDirectoryHandle, name: string): Promise<boolean> {
+export async function exists(dir: FileSystemDirectoryHandle, name: string): Promise<boolean> {
   for await (const key of dir.keys()) if (key.toLowerCase() === name.toLowerCase()) return true;
   return false;
 }
