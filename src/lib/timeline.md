@@ -11,7 +11,8 @@ gives the median row `readable` (120) pixels.
 A clip longer than its row (SB-20): `layout` takes each video's length (`clip`, from lib/cliplength.svelte.ts). A row's
 last picture that is a video outlasting the row runs on (its shot is longer than the row, and the blocks it covers carry
 `covered`), or the row waits for it (a hold with `clip`, id `wait:<row id>`), or stops (`clip waits` / `clip stops` in
-the line; runs on is the default and never written). `overrun` is by how much.
+the line; runs on is the default and never written). `overrun` is by how much. `clipBars` (SB-21) says how each such
+clip is drawn on its own tile (screens/ClipBar.svelte), from `layout`'s blocks.
 
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 

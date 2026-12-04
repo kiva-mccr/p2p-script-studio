@@ -112,6 +112,9 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AP-70 (the name P2P Script Studio, set once in src/appname.ts, the user, 2026-12-03, done).
   AP-71 (Write's plan shown with tick boxes you click, click the words to edit, issue #395, the user, 2026-12-04, done).
   AP-8 (citations, mock-up agreed by the user, 2026-12-04, done). AP-69 (the wiki, done). CU-1 (cleanup, done 2026-12-04).
+  SB-21 (run-on drawn on the video's own tile, choices from a click on its bar, mock-up agreed by the user, 2026-12-04, done).
+  AP-72 (adding a file shows a tile at once, with a bar while it copies, the user, 2026-12-04, done).
+  PF-19 (the timeline's photos as small copies, scrolling lagged, the user, 2026-12-04, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -306,4 +309,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   simulated (plan.md's rule); the list re-reads only on opening or going back. Calculators were seen only with
   made-up HTML in test Chromium; real vibe-coded files (CDN libraries won't load) and the live sandbox headers in real
   Chrome/Edge are unseen until the user tries them.
+- The timeline's small copies (PF-19) with real camera photos in Chrome/Edge: only made-up 4000 × 3000 JPEGs in headless
+  test Chromium were measured (decoding), where dropped frames were too noisy to compare.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

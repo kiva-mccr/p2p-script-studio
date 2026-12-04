@@ -74,7 +74,7 @@ Status: a first working version. What it does today:
   pick one and it is added (copied in from another script). Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline while you drag, and the one under the pointer turns solid.
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
-  date time.png").
+  date time.png"). A file being added shows at once as a tile with its first frame and a bar while it copies; × stops it.
   The script list's Files button shows the files of every script, to browse.
   Files show a small preview: a picture (also .tif, and a PDF's first page with its page count), a video that plays
   in place, a slim player for sound, or the first lines of a Word, text, Markdown or CSV file. Other kinds
@@ -309,7 +309,7 @@ Status: a first working version. What it does today:
   in Review, where each line also shows its take to listen to, without the mic or delete.
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, the script laid out in time:
   sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
-  a collage; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out
+  a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out
   picture), then the voice-over as a waveform (a row with no take gets its read time; the row being recorded shows red and grows as you speak, pushing the rows after it right). Click its bar, or Fold at its far right, to fold or
   unfold it, playing or not; folded, it is one slim bar with a thin strip of the blocks; open, the strip is the timeline's scroll bar,
   under the tracks: grey sections above the blue rows, a box around the part in view and the picked row lit. Click it,
@@ -322,9 +322,10 @@ Status: a first working version. What it does today:
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
   remove it (with Undo). A video longer than its row (the row's last picture) runs on under the next row while the
-  voice-over carries on, shown as a dark "runs on" band, and the next row's pictures start when it ends; in its row's
-  panel, "The row waits for it" holds the row in silence until the clip ends instead, and "Stop at the row's end" cuts
-  it there. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
+  voice-over carries on, and the next row's pictures start when it ends. It shows on the video's own tile: its ▶ grows
+  into a bar to where the clip ends, over a faded tail of the video, finished by a white box saying what it does
+  ("under next", "waits" or "cut", with its length). Click the bar (or use the row's panel) to choose: "The row waits
+  for it" holds the row in silence until the clip ends (the tile grows), and "Stop at the row's end" cuts it there. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
   with the picture's number marks the cut, and with every cut used a click
   moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
   browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any

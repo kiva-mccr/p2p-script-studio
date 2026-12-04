@@ -12,6 +12,8 @@ and the files in its `assets/`.
   Only the keeper writes script.md (FX-2, `lib/saving.svelte.ts`).
 - Names are checked case-blind (Windows and OneDrive treat `Trailer` and `trailer` as the same folder) and lose
   the characters OneDrive refuses (`safeName`).
+- `addAsset` with `onProgress` or `signal` (AP-72) writes in 4 MB pieces, reporting the bytes written; an abort or a
+  failure removes the half-written file (its real name is there, empty, from the start).
 - `isCopyOf` tells whether a Files line is a copy `addAsset` made of a file of that name (RV-12's "In row").
 - A file picked for a row is copied into `assets/`, never moved; a name already there gets " 2", " 3" … (`freeName`,
   also used for the wiki's files and a comment's files, so all three name copies the same way; `isCopyOf` reads them

@@ -175,6 +175,20 @@ test('a video in the timeline shows a still from it, not a chip', async ({ page 
   await expect(row1.locator('.vid')).toHaveCount(0);
 });
 
+// A photo's block shows its small copy, as Write's previews do (AP-39): camera photos shown as themselves were decoded
+// again each time they scrolled back into view, which made scrolling the timeline lag.
+test('a big photo on the timeline is shown from a small copy', async ({ page }) => {
+  const width = 800, height = 600, rowBytes = width * 3, bmp = Buffer.alloc(54 + rowBytes * height).fill(0x80, 54);
+  bmp.write('BM', 0); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(width, 18); bmp.writeInt32LE(height, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('icons-ingredients.svg', 'photo.bmp'),
+    'Episode 03/assets/photo.bmp': 'base64:' + bmp.toString('base64') });
+  // Its shot is the first of row 2's two; a grey stand-in until the small copy is made.
+  const photo = timeline(page).getByRole('button', { name: /^Row 2 · / }).locator('.shot').first().locator('img');
+  await expect(photo).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([320, 240]);
+});
+
 test('a click on a block brings its row into view above the drawer, and the panel stays at hand', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
@@ -718,34 +732,52 @@ test('in Review the timeline is read only, and a click on a block comments on it
   expect(await readJsonFiles(page, 'Episode 03/.studio/comments')).toMatchObject([{ kind: 'comment', row: 'p8x2m', on: 'timeline', quote: '' }]);
 });
 
-test('a clip longer than its row runs on under the next row, or the row waits, or it stops (SB-20)', async ({ page }) => {
+test('a clip longer than its row runs on under the next row, or the row waits, or it stops (SB-20, SB-21)', async ({ page }) => {
   const clip = await webm(page, 3000);
   const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf, close up, with the light coming through it from behind.\n\nFiles:\n- assets/leaf.svg\n';
   await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
   const t = timeline(page);
   const file = () => expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 });
-  // By default it runs on under row 2: a band over row 2's start, and the voice-over doesn't move.
-  await expect(t.locator('.runs')).toHaveText(/^▶ runs on · /);
+  // SB-21: by default it runs on under row 2, drawn on row 1's own tile: its bar runs past the tile over a faded tail.
+  const bar = t.getByRole('button', { name: /^Row 1’s clip: / });
+  await expect(bar).toHaveAccessibleName(/^Row 1’s clip: under next, [\d.]+ s past the row$/);
+  await expect(bar).toContainText(/under next · [\d.]+ s/);
+  await expect(t.locator('.tail')).toHaveCount(1);
+  const [row1, row2, box] = [await t.getByRole('button', { name: /^Row 1 · / }).boundingBox(), await t.getByRole('button', { name: /^Row 2 · / }).boundingBox(), await bar.boundingBox()];
+  expect(box!.x).toBeLessThan(row1!.x + 10); // it starts on row 1's tile…
+  expect(box!.x + box!.width).toBeGreaterThan(row2!.x + 5); // …and ends over row 2's start
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   const choice = t.getByRole('group', { name: 'The clip is longer than the row' });
   await expect(choice).toContainText(/clip\.webm is [\d.]+ s longer than this row/);
   await expect(choice.getByRole('button', { name: 'Run on under the next row' })).toHaveAttribute('aria-pressed', 'true');
-  // The row waits for it: a block of the clip playing on, in silence, and nothing runs under row 2.
-  await choice.getByRole('button', { name: 'The row waits for it' }).click();
+  // A click on the bar offers the three choices there. The row waits: its tile carries on, in silence; no tail.
+  await bar.click();
+  const menu = page.getByRole('menu', { name: 'Row 1’s clip' });
+  await expect(menu.getByRole('menuitemradio', { name: 'Run on under the next row' })).toHaveAttribute('aria-checked', 'true');
+  await menu.getByRole('menuitemradio', { name: 'The row waits for it' }).click();
+  await expect(menu).toHaveCount(0);
   await file().toContain('Timeline: clip waits');
+  await expect(bar).toHaveAccessibleName(/^Row 1’s clip: waits, /);
   await expect(t.getByRole('button', { name: /^Row 1 waits · its clip plays on/ })).toBeVisible();
-  await expect(t.locator('.runs')).toHaveCount(0);
-  // Clicking that block picks row 1, whose choice it is.
+  await expect(t.locator('.tail')).toHaveCount(0);
+  await expect(choice.getByRole('button', { name: 'The row waits for it' })).toHaveAttribute('aria-pressed', 'true');
+  // Clicking the waiting part picks row 1, whose choice it is.
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
   await t.getByRole('button', { name: /^Row 1 waits/ }).click();
   await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
+  // Escape closes the menu without a change; Stop at the row's end, from the panel, shows a cut.
+  await bar.click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
   await file().toContain('Timeline: clip stops');
   await expect(t.getByRole('button', { name: /^Row 1 waits/ })).toHaveCount(0);
-  await expect(t.locator('.runs')).toHaveCount(0);
-  // Back to the default: no line at all.
-  await choice.getByRole('button', { name: 'Run on under the next row' }).click();
+  await expect(bar).toContainText(/cut · [\d.]+ s/);
+  await expect(t.locator('.cut')).toHaveCount(1);
+  // Back to the default from the bar: no line at all.
+  await bar.click();
+  await menu.getByRole('menuitemradio', { name: 'Run on under the next row' }).click();
   await file().not.toContain('Timeline:');
-  await expect(t.locator('.runs')).toBeVisible();
+  await expect(t.locator('.tail')).toHaveCount(1);
 });

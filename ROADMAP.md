@@ -539,6 +539,12 @@ and suggestions, keeps every version, and exports them for production.
   written). Only a sequence's last picture, never a collage; always from the clip's start, no trimming; a clip still
   running at the end plays out. The lengths are read from the files (lib/cliplength.svelte.ts), and the timeline,
   Play, the preview, the video and the Resolve / Premiere export share them. Done 2026-12-03.
+- [x] **SB-21** Run-on shown on the video's own tile (asked by the user, 2026-12-04; mock-up
+  https://claude.ai/artifact/VC9NDzfzvKSZQX4MQrtGUj agreed): SB-20's "runs on" band sat on the next row and read as
+  its clip. Now the video's ▶ grows into a see-through dark bar on its own tile, to where the clip ends, finished by a
+  white box with an icon and a word ("under next", "waits", "cut" · its length); running on, a faded, hatched tail of
+  the video lies over what follows; the row waiting is its tile carried on (no separate "Clip plays on" block); a stop
+  is a red dashed cut. A click on the bar opens the three choices there (the panel keeps them too). Done 2026-12-04.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
@@ -551,6 +557,11 @@ and suggestions, keeps every version, and exports them for production.
   and this browser's saved data (p2p-script-studio-…). The user chose not to keep the old saved-data names: data under
   earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
   (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
+- [x] **AP-72** Adding a video shows up at once (the user, 2026-12-04, mock-up "Adding a video, at once" agreed): a
+  tile appears in the row the moment a file is chosen, dropped or pasted, with its still or picture made from the
+  picked file, a bar while it copies in pieces ("Copying · 4.0 MB of 9.0 MB") and × to stop (the half-copied file is
+  taken away). The line joins the script once the copy is whole; a failed copy says so on its tile, with Try again. Done 2026-12-04.
+  The add menu closes at once, and only the new file's preview is made (the row used to remake every preview).
 - [x] **AP-71** Tick boxes you can click in Write's planning notes too (issue #395, mock-up agreed by the user,
   2026-12-04): the plan is shown in Write as in Review (RV-26), its boxes tick with one click (only the box, not its
   words). A click on the words opens the text box with the caret right where it landed (built first as a double-click
@@ -1283,6 +1294,13 @@ and suggestions, keeps every version, and exports them for production.
   and a removal), with "gone" after 3 minutes instead of 2. Half the heartbeat traffic. Trade-off: a closed laptop
   shows as editing up to a minute longer, and the keeper hands over a minute later. Built 2026-11-15 as specified
   (`HERE_EVERY`, `FRESH_FOR`); measured in perf/pf-18 of the project files.
+- [x] **PF-19** The timeline scrolls smoothly with many photos (the user, 2026-12-04; a fix, nothing visible, no
+  mock-up): its blocks showed each photo as the file itself, so Chrome decoded every camera photo again each time it
+  scrolled back into view. Now they show the small copies Write's previews use (AP-39, at most 240 px tall); the
+  playing preview still shows the photo itself. Measured with 60 made-up 4000 × 3000 photos, zoomed in, one pass back
+  and forth with the wheel in test Chromium: photo decoding 21–23 s → 0.02–0.06 s. Dropped frames in headless Chromium
+  were too noisy to compare (1,000–2,000 either way). Probe in perf/timeline-photos of the project files. Not seen for
+  real: real camera photos in Chrome/Edge on the user's computer.
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):
