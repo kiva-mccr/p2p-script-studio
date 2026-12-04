@@ -166,6 +166,14 @@ const CREDIT = / ?\[@[^\]\n]+\]/g;
 export const timelineOnly = (line: string): boolean => TIMELINE_ONLY.test(line.replace(CREDIT, ''));
 export const markTimelineOnly = (line: string): string => (timelineOnly(line) ? line : `${line} (timeline)`);
 
+// A row's Files with `line` added, unless the row already has that file or link (AS-4: adding a file already in
+// assets/ gives its line, which the row may have).
+export function withLine(files: string[], line: string): string[] {
+  const ref = readFileRef(line.trim());
+  const same = (l: string) => { const r = readFileRef(l.trim()); return r.kind === ref.kind && r.kind !== 'words' && r.target === ref.target; };
+  return files.some(same) ? files : [...files, line];
+}
+
 export function readFileRef(line: string): FileRef {
   line = line.replace(CREDIT, '').replace(TIMELINE_ONLY, '').trim();
   // Only web addresses are links (SE-3): javascript:, data: and the like stay words, never a link that runs.

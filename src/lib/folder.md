@@ -8,6 +8,8 @@ and the files in its `assets/`.
 
 ## Rules and pitfalls
 
+- `addAsset` copies nothing when assets/ already has the same file (AS-4, `lib/samefile.ts`): it returns that file's
+  line, which the row may already have, so callers add it with `withLine` (lib/script.ts), never `[...files, line]`.
 - `readScript` and `writeScriptFile` try again quietly for about 5.5 s (`patiently`, `lib/files.ts`) before throwing.
   Only the keeper writes script.md (FX-2, `lib/saving.svelte.ts`).
 - Names are checked case-blind (Windows and OneDrive treat `Trailer` and `trailer` as the same folder) and lose

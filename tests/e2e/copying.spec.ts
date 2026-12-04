@@ -7,8 +7,10 @@ import { listFiles, readFile, setUp, webm } from './folder';
 
 const SCRIPT = `---\ntitle: Clips\nstatus: draft\n---\n\n# Clips\n\n## 1\nDialogue:\nLine 1.\n\nOn screen:\nShot 1.\n\nFiles:\n- assets/old.webm\n`;
 
+// Returns a second video, not the same as old.webm (a file already in assets/ isn't copied again, AS-4).
 async function openClips(page: Page): Promise<string> {
   const video = await webm(page);
+  const other = await webm(page, 900);
   await page.addInitScript(() => {
     const w = window as unknown as { held: boolean; slow: number };
     const write = FileSystemWritableFileStream.prototype.write;
@@ -22,7 +24,7 @@ async function openClips(page: Page): Promise<string> {
   });
   await setUp(page, '#/Clips', { 'Clips/script.md': SCRIPT, 'Clips/assets/old.webm': video });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  return video;
+  return other;
 }
 
 async function choose(page: Page, files: { name: string; mimeType: string; buffer: Buffer }[]) {
