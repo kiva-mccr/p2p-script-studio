@@ -1331,7 +1331,7 @@ and suggestions, keeps every version, and exports them for production.
 
 - [ ] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
   row"): find the files in a script's assets/ that no row's Files or Timeline line names, list them for a check, and
-  take them out in one go. Waiting on the user's answers and a mock-up before it is built.
+  take them out in one go. Mock-up: https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq (waiting on the user).
 
 ### UI audit (asked by the user, 2026-11-15)
 
