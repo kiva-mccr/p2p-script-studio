@@ -99,5 +99,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   "↑ Go to the row" went with it.
 - `selected` is shared with Write's bars (`TimelineBar.svelte`): picking a hold on the timeline opens its bar's
   editor in the script too.
+- A row's clip longer than the row (SB-20) is drawn by `ClipBar.svelte` on the video's own tile (SB-21): never a band
+  on the next row (it read as that row's clip). The row waiting for it is the hold block with `clip`, drawn as the
+  video's still, faded and hatched; a click on it picks the row.
 - The panel's small pictures are this file's `picture` snippet, passed to `TimelinePanel.svelte`, so they keep this
   file's styles (stills, the ▶ chip, the grey stand-in); the panel only sizes them, with `:global` under `.mini`.

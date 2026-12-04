@@ -6,11 +6,12 @@
   import { clock, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Shape, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, clipBars, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { rowLength, type VoiceOver } from '../lib/voice.svelte';
   import { waveform, wavePath } from '../lib/waveform';
+  import ClipBar from './ClipBar.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
   import { near } from '../lib/near';
@@ -115,15 +116,13 @@
     return (row: Row) => (row.id === id ? { seconds, take: true, words: null } : base(row));
   });
   const laid = $derived(layout(script, lengths, clipSeconds));
-  // SB-20: where each row's clip runs on past its row, under what follows.
-  const runsOn = $derived(laid.blocks.flatMap((b) => {
-    const last = b.kind === 'row' ? b.shots.at(-1) : undefined;
-    const over = b.kind === 'row' && last ? last.start + last.seconds - b.seconds : 0;
-    return over > 0.001 ? [{ from: b.id, start: b.start + b.seconds, seconds: over }] : [];
-  }));
   const total = $derived(laid.total);
   const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
   const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
+  // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
+  const bars = $derived(clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipSeconds));
+  const barred = $derived(new Set(bars.map((b) => b.id)));
+  const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
   const pct = (seconds: number) => (total ? (seconds / total) * 100 : 0);
 
   // Ruler marks: a round step giving about 12 marks across the width (more when zoomed in).
@@ -425,7 +424,7 @@
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
-              <button class="blk {b.kind}" class:on={selected === b.id && !player.started} class:now={now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"
+              <button class="blk {b.kind}" class:on={(selected === b.id || (b.kind === 'hold' && !!b.clip && selected === b.after)) && !player.started} class:barred={barred.has(b.id)} class:wait={b.kind === 'hold' && !!b.clip} class:now={now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"
                 aria-label={tip(b)} aria-pressed={selected === b.id} onclick={() => pick(b)}
                 onmouseenter={(e) => showTip(b, e)} onmouseleave={() => (tipFor = '')} onfocus={(e) => showTip(b, e)} onblur={() => (tipFor = '')}>
                 {#if b.kind === 'row'}
@@ -446,7 +445,7 @@
                   <span class="n">{numbers.get(b.id)}</span>
                   {#if b.picks.length > 1}<span class="mode">{b.collage ? 'Collage' : `Sequence · ${b.picks.length}`}</span>{/if}
                 {:else if b.kind === 'hold' && b.clip}
-                  <span class="hold-in clip">▶ Clip plays on<small>{secs(b.seconds)}</small></span>
+                  <span class="hold-in clip">{#if stills[b.clip]}<img src={stills[b.clip]} alt="" />{/if}</span>
                 {:else if b.kind === 'hold'}
                   <span class="hold-in">❚❚ Hold<small>{secs(b.seconds)}</small></span>
                 {:else}
@@ -455,9 +454,9 @@
                 {#if tipFor === b.id}<span class="tip" class:end={tipEnd} aria-hidden="true" data-hide>{tip(b)}</span>{/if}
               </button>
             {/each}
-            <!-- SB-20: a row's clip running on under what follows, as a band over the blocks it covers. -->
-            {#each runsOn as r (r.from)}
-              <span class="runs" style:left="{pct(r.start)}%" style:width="{pct(r.seconds)}%" title="Row {numbers.get(r.from)}’s clip runs on {secs(r.seconds)}">▶ runs on · {secs(r.seconds)}</span>
+            <!-- SB-21: a row's clip longer than the row, as a bar on its own tile (and a tail over what follows). -->
+            {#each bars as bar (bar.id)}
+              <ClipBar {bar} {pct} still={stills[bar.path]} on={selected === bar.id && !player.started} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
             {/each}
           </div>
           {#if now}
@@ -624,10 +623,12 @@
   .card .none .halo { stroke: #f4f4f4; stroke-width: 4; }
   .hold-in, .ph-in { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; font-size: 11px; font-weight: 500; color: #3d3d3d; text-align: center; }
   .hold-in { background: repeating-linear-gradient(135deg, #f4f4f4 0 6px, #eaeaea 6px 12px); }
-  .hold-in.clip { background: #3d3d3d; color: #fff; }
-  .hold-in.clip small { color: #e4e4e4; }
+  /* SB-21: the row waiting for its clip is the video's tile carried on: its still, faded and hatched. */
+  .hold-in.clip { padding: 0; background: #3d3d3d; }
+  .hold-in.clip img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); }
+  .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); }
+  .blk.barred .shot:last-child .badge { display: none; }
   /* SB-20: a clip running on, a dark band along the foot of the blocks it covers; clicks go through to them. */
-  .runs { position: absolute; bottom: 3px; height: 18px; box-sizing: border-box; padding: 0 6px; border-radius: 0 5px 5px 0; background: rgba(40, 40, 40, 0.82); color: #fff; font-size: 11px; line-height: 18px; white-space: nowrap; overflow: hidden; pointer-events: none; z-index: 1; }
   .ph-in { border: 1px dashed #9a9a9a; background: #fafafa; }
   small { font-size: 11px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
   .n, .mode { position: absolute; top: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.92); font-size: 11px; }

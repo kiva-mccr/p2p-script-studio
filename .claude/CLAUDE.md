@@ -112,6 +112,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AP-70 (the name P2P Script Studio, set once in src/appname.ts, the user, 2026-12-03, done).
   AP-71 (Write's plan shown with tick boxes you click, click the words to edit, issue #395, the user, 2026-12-04, done).
   AP-8 (citations, mock-up agreed by the user, 2026-12-04, done). AP-69 (the wiki, done). CU-1 (cleanup, done 2026-12-04).
+  SB-21 (run-on drawn on the video's own tile, choices from a click on its bar, mock-up agreed by the user, 2026-12-04, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each

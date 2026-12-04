@@ -539,6 +539,12 @@ and suggestions, keeps every version, and exports them for production.
   written). Only a sequence's last picture, never a collage; always from the clip's start, no trimming; a clip still
   running at the end plays out. The lengths are read from the files (lib/cliplength.svelte.ts), and the timeline,
   Play, the preview, the video and the Resolve / Premiere export share them. Done 2026-12-03.
+- [x] **SB-21** Run-on shown on the video's own tile (asked by the user, 2026-12-04; mock-up
+  https://claude.ai/artifact/VC9NDzfzvKSZQX4MQrtGUj agreed): SB-20's "runs on" band sat on the next row and read as
+  its clip. Now the video's ▶ grows into a see-through dark bar on its own tile, to where the clip ends, finished by a
+  white box with an icon and a word ("under next", "waits", "cut" · its length); running on, a faded, hatched tail of
+  the video lies over what follows; the row waiting is its tile carried on (no separate "Clip plays on" block); a stop
+  is a red dashed cut. A click on the bar opens the three choices there (the panel keeps them too). Done 2026-12-04.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

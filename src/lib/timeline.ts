@@ -365,3 +365,31 @@ export function fitZoom(seconds: number[], total: number, width: number, readabl
   while (zoom < ZOOM_MAX && (median / total) * width * zoom < readable) zoom *= 2;
   return zoom;
 }
+
+// A row's clip that is longer than the row, as the timeline draws it (SB-21): a bar from the video's ▶ to where it
+// ends, on the video's own tile. `how` is what's drawn: runs on under what follows, the row waits (also a clip still
+// running at the script's end), or it stops at the row's end. `from` is the bar's start, `end` its end, `row` the
+// row's end, `over` the seconds past it, `under` those drawn over the blocks after it (the faded tail); `choice` is
+// the row's own Clip, for the menu's tick.
+export type ClipBar = { id: string; path: string; how: Clip; choice: Clip; from: number; row: number; end: number; over: number; under: number };
+export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, clip: (path: string) => number | undefined): ClipBar[] {
+  const bars: ClipBar[] = [];
+  for (const b of blocks) {
+    if (b.kind !== 'row' || b.collage) continue;
+    const last = b.shots.at(-1);
+    if (!last || !isVideo(last.path)) continue;
+    const choice = readChoices(timeline(b.id)).clip;
+    const row = b.start + b.seconds;
+    const from = b.start + last.start;
+    const wait = blocks.find((w) => w.kind === 'hold' && w.clip && w.after === b.id);
+    const ranOn = last.start + last.seconds - b.seconds;
+    let how: Clip, end: number;
+    if (wait) [how, end] = ['waits', wait.start + wait.seconds];
+    else if (ranOn > 0.001) [how, end] = ['runs', row + ranOn];
+    else if (choice === 'stops' && overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path))) [how, end] = ['stops', row];
+    else continue;
+    const over = how === 'stops' ? overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path)) : wait ? wait.seconds + Math.max(0, ranOn) : ranOn;
+    bars.push({ id: b.id, path: last.path, how, choice, from, row, end, over, under: Math.max(0, ranOn) });
+  }
+  return bars;
+}

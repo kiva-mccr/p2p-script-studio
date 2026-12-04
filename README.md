@@ -322,9 +322,10 @@ Status: a first working version. What it does today:
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
   remove it (with Undo). A video longer than its row (the row's last picture) runs on under the next row while the
-  voice-over carries on, shown as a dark "runs on" band, and the next row's pictures start when it ends; in its row's
-  panel, "The row waits for it" holds the row in silence until the clip ends instead, and "Stop at the row's end" cuts
-  it there. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
+  voice-over carries on, and the next row's pictures start when it ends. It shows on the video's own tile: its ▶ grows
+  into a bar to where the clip ends, over a faded tail of the video, finished by a white box saying what it does
+  ("under next", "waits" or "cut", with its length). Click the bar (or use the row's panel) to choose: "The row waits
+  for it" holds the row in silence until the clip ends (the tile grows), and "Stop at the row's end" cuts it there. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
   with the picture's number marks the cut, and with every cut used a click
   moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
   browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any
