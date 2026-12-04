@@ -137,10 +137,11 @@
   // The pictures, as blob URLs from the script's folder, made while the timeline is open and freed after. Like the
   // previews (AP-39), only once it comes near the screen: opening a script doesn't wait on the timeline's work.
   let shown = $state(false);
-  // A video's block shows a still from its start (#205: it was a dark chip with its name, which looked unloaded),
-  // made as Assets' thumbnails are (lib/preview.ts); the preview while playing plays the video itself.
+  // urls: the files themselves, for the playing preview. small: what the blocks show, made as Assets' thumbnails are
+  // (lib/preview.ts): a photo's small copy (camera photos shown as themselves were decoded again and again while
+  // scrolling, which made it lag), a video's still from its start (#205: a dark chip with its name looked unloaded).
   let urls = $state<Record<string, string>>({});
-  let stills = $state<Record<string, string>>({});
+  let small = $state<Record<string, string>>({});
   const paths = $derived([...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n'));
   $effect(() => {
     const list = paths ? paths.split('\n') : [];
@@ -155,24 +156,31 @@
         const file = await assetFile(dir, path);
         if (gone) return;
         if (file) made.push((next[path] = URL.createObjectURL(file)));
-        if (file && isVideo(path)) files.push([path, file]);
+        if (file) files.push([path, file]);
       }
       urls = next;
-      const still: Record<string, string> = {};
+      const smalls: Record<string, string> = {};
       for (const [path, file] of files) {
         const preview = await makePreview(file, path);
         if (gone) return revokePreview(preview);
-        if (preview?.kind !== 'video') continue;
-        previews.push(preview);
-        URL.revokeObjectURL(preview.url); // only the still is used here
-        still[path] = preview.still;
-        stills = { ...still };
+        if (preview?.kind === 'video') {
+          URL.revokeObjectURL(preview.url); // only the still is used here
+          previews.push(preview);
+          smalls[path] = preview.still;
+        } else if (preview?.kind === 'image') {
+          previews.push(preview);
+          smalls[path] = preview.url;
+        } else {
+          revokePreview(preview);
+          continue;
+        }
+        small = { ...smalls };
       }
     })();
     return () => {
       gone = true;
       made.forEach((u) => URL.revokeObjectURL(u));
-      previews.forEach((p) => p.kind === 'video' && URL.revokeObjectURL(p.still));
+      previews.forEach(revokePreview);
     };
   });
 
@@ -502,12 +510,12 @@
 </section>
 
 {#snippet picture(path: string)}
-  {#if isVideo(path) && stills[path]}
-    <span class="still"><img src={stills[path]} alt="" /><span class="badge" aria-hidden="true">▶</span></span>
+  {#if isVideo(path) && small[path]}
+    <span class="still"><img src={small[path]} alt="" /><span class="badge" aria-hidden="true">▶</span></span>
   {:else if isVideo(path)}
     <span class="vid" aria-hidden="true"><span>▶ <span data-hide>{path.split('/').at(-1)}</span></span></span>
-  {:else if urls[path]}
-    <img src={urls[path]} alt="" />
+  {:else if small[path]}
+    <img src={small[path]} alt="" />
   {:else}
     <span class="gap" aria-hidden="true"></span>
   {/if}

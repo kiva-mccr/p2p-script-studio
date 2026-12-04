@@ -175,6 +175,20 @@ test('a video in the timeline shows a still from it, not a chip', async ({ page 
   await expect(row1.locator('.vid')).toHaveCount(0);
 });
 
+// A photo's block shows its small copy, as Write's previews do (AP-39): camera photos shown as themselves were decoded
+// again each time they scrolled back into view, which made scrolling the timeline lag.
+test('a big photo on the timeline is shown from a small copy', async ({ page }) => {
+  const width = 800, height = 600, rowBytes = width * 3, bmp = Buffer.alloc(54 + rowBytes * height).fill(0x80, 54);
+  bmp.write('BM', 0); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(width, 18); bmp.writeInt32LE(height, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('icons-ingredients.svg', 'photo.bmp'),
+    'Episode 03/assets/photo.bmp': 'base64:' + bmp.toString('base64') });
+  // Its shot is the first of row 2's two; a grey stand-in until the small copy is made.
+  const photo = timeline(page).getByRole('button', { name: /^Row 2 · / }).locator('.shot').first().locator('img');
+  await expect(photo).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([320, 240]);
+});
+
 test('a click on a block brings its row into view above the drawer, and the panel stays at hand', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);

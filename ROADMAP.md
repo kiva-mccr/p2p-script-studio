@@ -1294,6 +1294,13 @@ and suggestions, keeps every version, and exports them for production.
   and a removal), with "gone" after 3 minutes instead of 2. Half the heartbeat traffic. Trade-off: a closed laptop
   shows as editing up to a minute longer, and the keeper hands over a minute later. Built 2026-11-15 as specified
   (`HERE_EVERY`, `FRESH_FOR`); measured in perf/pf-18 of the project files.
+- [x] **PF-19** The timeline scrolls smoothly with many photos (the user, 2026-12-04; a fix, nothing visible, no
+  mock-up): its blocks showed each photo as the file itself, so Chrome decoded every camera photo again each time it
+  scrolled back into view. Now they show the small copies Write's previews use (AP-39, at most 240 px tall); the
+  playing preview still shows the photo itself. Measured with 60 made-up 4000 × 3000 photos, zoomed in, one pass back
+  and forth with the wheel in test Chromium: photo decoding 21–23 s → 0.02–0.06 s. Dropped frames in headless Chromium
+  were too noisy to compare (1,000–2,000 either way). Probe in perf/timeline-photos of the project files. Not seen for
+  real: real camera photos in Chrome/Edge on the user's computer.
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):
