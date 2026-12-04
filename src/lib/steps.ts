@@ -69,6 +69,11 @@ export class Steps {
     return !!top && 'act' in top && top.act === act;
   }
 
+  // The newest step, as a mark: the Undo toast keeps it to know its delete is still the next thing Ctrl+Z would undo.
+  get top(): object | undefined {
+    return this.#undo.at(-1);
+  }
+
   get canUndo() {
     return this.#undo.length > 0;
   }

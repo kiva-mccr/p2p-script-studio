@@ -24,4 +24,8 @@ window has its own.
   Undo; the 5 s test in editor.spec removes it.
 - Ctrl+Z in Write is `lib/steps.ts`, not this toast; undoing a step there clears the toast. An offer with `again` (a
   take) is also a Ctrl+Z step: the Editor's `offer` pushes it and its button undoes it through the steps.
+- Deletes in a row (Write's deletes, pastes, section changes, Replace all) are undone one after another from the toast
+  (the user, 2026-12-04; before, only the newest could be): the Editor keeps each delete with its Ctrl+Z step as a
+  mark (`Steps.top`), Undo takes that step back through the steps and offers the one before it, but only while each is
+  the next step back. If anything else was done between, Undo falls back to the blocks as they were and the run ends.
 - Comment cards keep their own Undo on the card (RV-7, RV-19, the user's earlier boards); they don't use this.

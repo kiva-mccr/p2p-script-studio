@@ -171,6 +171,28 @@ test('a delete can be undone, without any browser dialog', async ({ page }) => {
   expect(await readFile(page, SCRIPT)).toBe(example);
 });
 
+test('every delete in a row of them can be undone from the toast, newest first', async ({ page }) => {
+  await openExample(page);
+  const firsts: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    firsts.push(await page.getByLabel('Dialogue, row 1').inputValue());
+    await page.getByRole('button', { name: 'Delete row 1' }).click();
+    await expect(page.locator('.toasts [data-undo]')).toContainText('Row 1 deleted.');
+  }
+  for (const first of firsts.reverse()) {
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByLabel('Dialogue, row 1')).toHaveValue(first);
+  }
+  await expect(page.locator('.toasts [data-undo]')).toHaveCount(0);
+  await saved(page);
+  expect(await readFile(page, SCRIPT)).toBe(example);
+  // Ctrl+Z still goes one step at a time: the first delete again, undone by the keys.
+  await page.getByRole('button', { name: 'Delete row 1' }).click();
+  await page.getByLabel('Dialogue, row 1').click();
+  await page.keyboard.press('Control+z');
+  await expect(page.getByLabel('Dialogue, row 1')).toHaveValue(firsts.at(-1)!);
+});
+
 test('the Undo toast goes after 5 seconds, or at once when you carry on', async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem('undo-for')); // the real 5 seconds
   await page.clock.install();
