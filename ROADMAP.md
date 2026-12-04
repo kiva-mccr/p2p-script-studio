@@ -81,6 +81,13 @@ and suggestions, keeps every version, and exports them for production.
   publisher, link, date), numbered in the row and gathered into a Sources list at the end of the script; exports
   carry them (print, the video description). The format change (SF-1) and the look are agreed before building.
   When built, a "Needs a source" flag (AP-9) clears itself once its row gets a source.
+  Mock-up (its own artifact, https://claude.ai/artifact/BGPFAJqbJ4MWWPTWMyQZPz), the user's answers (2026-12-04):
+  cite words or a whole row; a source holds title, author, publisher, link, date, an excerpt (text or a picture) and
+  an optional note; sources live in the shared wiki (AP-69, one page each under `wiki/sources/`) and are reused
+  across rows and scripts; picture credits are sources too. The mark is a team setting, numbers `[1]` by default or
+  author and year `[Lima, 2023]`; the Sources list's style is a setting too, APA 7 by default (MLA, Chicago, Plain).
+  Print (PDF) has them as an option; subtitles, teleprompter, the video and other exports, and on-screen text leave
+  them out. The video description's Sources list is shelved for now.
 - [x] **AP-9** Flags (asked by the user): a writer flags a row to come back to, with an optional note ("check this
   fact"); flagged rows are marked in the editor, counted in the list, and can be stepped through and cleared. Where
   a flag is stored (in `script.md` or `.studio/`) and the look are agreed before building. Refined (the user
