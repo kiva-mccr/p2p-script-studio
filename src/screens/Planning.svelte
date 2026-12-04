@@ -12,8 +12,9 @@
   // the script's learning goals, kept in plan.md beside script.md. It saves on its own, like the script.
   // In Write the same panel has a second tab, Comments (RV-13, board 37): `comments` is its content, `count` the open ones.
   // Open or closed, and which tab, are this browser's (the Editor opens it on Comments after a send back).
-  // The plan is shown (#233, board 82; in Write too since AP-71, #395): its tick boxes tick with a click, a double-click
-  // opens the text box right where it landed, and Esc or a click outside the box shows the plan again.
+  // The plan is shown (#233, board 82; in Write too since AP-71, #395): its tick boxes tick with a click, a click elsewhere
+  // opens the text box right where it landed (#395: the user found double-click awkward), and Esc or a click outside
+  // the box shows the plan again.
   let {
     dir,
     comments,
@@ -68,7 +69,7 @@
   const showing = $derived(comments && tab === 'comments' ? 'comments' : 'planning');
   const show = (to: 'planning' | 'comments') => ((tab = to), (open = true));
 
-  // The plan is shown until it is double-clicked, and starts shown again on each switch between Write and Review.
+  // The plan is shown until it is clicked, and starts shown again on each switch between Write and Review.
   // An empty plan is the text box straight away; typing in it counts as editing, so it stays the box.
   let editing = $state(false);
   $effect(() => {
@@ -79,7 +80,7 @@
   const typing = $derived(editing || !lines.length);
   let shown = $state<HTMLElement>();
 
-  // A double-click puts the caret where it landed (`placeIn` matches the shown words against plan.md's line), at the
+  // A click puts the caret where it landed (`placeIn` matches the shown words against plan.md's line), at the
   // same height in the window, so nothing seems to move; with no line under it, at the end.
   async function edit(e?: MouseEvent) {
     let at = text.length;
@@ -177,7 +178,6 @@
       {:else}
         <h2>Planning</h2>
       {/if}
-      {#if showing === 'planning' && ready && !typing}<span class="help hint">Double-click to edit</span>{/if}
       <button class="close" aria-label="Close {showing}" title="Close" onclick={() => (open = false)}>›</button>
     </div>
     {#if showing === 'comments'}
@@ -186,8 +186,8 @@
       <div class="body plan">
         {#if ready && !typing}
           <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (Enter edits; its boxes are its own) -->
-          <div class="notes" role="group" aria-label="The plan, double-click or Enter to edit" tabindex="0" bind:this={shown}
-            ondblclick={edit} onmousedown={(e) => e.detail > 1 && e.preventDefault()}
+          <div class="notes" role="group" aria-label="The plan, click or Enter to edit" tabindex="0" bind:this={shown}
+            onclick={(e) => !(e.target as Element).closest('input, a') && getSelection()?.isCollapsed !== false && edit(e)}
             onkeydown={(e) => e.key === 'Enter' && e.target === shown && (e.preventDefault(), edit())}>
             <NoteText text={text} onflip={flip} />
           </div>
@@ -236,7 +236,6 @@
   .close:hover { background: #f0f0f0; }
   .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: 14px; }
   .plan :global(textarea) { min-height: 50vh; }
-  .hint { margin: 0 4px 0 auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
   .notes { min-height: 50vh; cursor: text; border-radius: 4px; }
   .notes:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
   .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid #f0f0f0; font-size: 12px; color: var(--muted); }

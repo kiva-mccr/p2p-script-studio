@@ -50,7 +50,7 @@ test('someone else\'s plan shows quietly, and saves at the same time are combine
   await expect(plan).toContainText('2. Ingredients', { timeout: 10000 });
 
   // You type while they save: both are kept.
-  await plan.getByText('Outline').dblclick();
+  await plan.getByText('Outline').click();
   const notes = page.getByLabel('Planning notes');
   await expect(notes).toHaveValue('Outline\n1. Hook\n2. Ingredients\n');
   await notes.fill('Outline\n1. Hook\n2. Ingredients\nNotes: keep it short\n');
@@ -67,7 +67,7 @@ test('not on History', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Open planning' })).toHaveCount(0);
 });
 
-test('in Review the plan is shown: tick boxes tick with a click and save, and a double-click opens the text box (#233)', async ({ page }) => {
+test('in Review the plan is shown: tick boxes tick with a click and save, and a click on the words opens the text box (#233, AP-71)', async ({ page }) => {
   await openExample(page, { [PLAN]: 'Before filming\n- [x] Check the river shot with **Ana**\n- [ ] Book the drone\n- A bullet\n' });
   await page.getByRole('button', { name: /^Review/ }).click();
   await page.getByRole('button', { name: 'Open planning' }).click();
@@ -89,10 +89,9 @@ test('in Review the plan is shown: tick boxes tick with a click and save, and a 
   await expect.poll(() => readFile(page, PLAN), { timeout: 10000 })
     .toBe('Before filming\n- [ ] Check the river shot with **Ana**\n- [x] Book the drone\n- A bullet\n');
 
-  // A double-click opens the same text box as Write (AP-71); Esc shows the plan again.
-  await expect(panel.getByText('Double-click to edit')).toBeVisible();
+  // A click on the words opens the same text box as Write (AP-71); Esc shows the plan again.
   await expect(panel.getByRole('button', { name: 'Edit' })).toHaveCount(0);
-  await panel.getByText('A bullet').dblclick();
+  await panel.getByText('A bullet').click();
   const notes = page.getByLabel('Planning notes');
   await expect(notes).toBeFocused();
   await notes.press('Control+End');
@@ -109,28 +108,29 @@ test('an empty plan is the text box straight away, and stays it while you type',
   await page.getByRole('button', { name: 'Open planning' }).click();
   const notes = page.getByLabel('Planning notes');
   await expect(notes).toBeVisible();
-  await expect(page.getByText('Double-click to edit')).toHaveCount(0);
   await notes.click();
   await notes.pressSequentially('Goals');
   await expect(notes).toBeFocused();
   await expect(notes).toHaveValue('Goals');
 });
 
-test('in Write the plan is shown too: only the box ticks, a double-click edits right there, Esc or a click outside ends it (AP-71)', async ({ page }) => {
+test('in Write the plan is shown too: only the box ticks, a click on the words edits right there, Esc or a click outside ends it (AP-71)', async ({ page }) => {
   await openExample(page, { [PLAN]: 'Before filming\n- [ ] Book the drone for **Tuesday**\n- A bullet\n' });
   await page.getByRole('button', { name: 'Open planning' }).click();
   const panel = page.getByRole('complementary', { name: 'Planning' });
   const drone = panel.getByRole('checkbox', { name: 'Book the drone for Tuesday' });
-  await expect(panel.getByText('Double-click to edit')).toBeVisible();
 
-  // The box ticks with one click; its words don't.
+  // The box ticks with one click, and stays shown.
   await drone.click();
   await expect(drone).toBeChecked();
+  await expect(page.getByLabel('Planning notes')).toHaveCount(0);
   await expect.poll(() => readFile(page, PLAN), { timeout: 10000 }).toBe('Before filming\n- [x] Book the drone for **Tuesday**\n- A bullet\n');
-  await panel.getByText('Book the drone').click();
-  await expect(drone).toBeChecked();
 
-  // A double-click on "drone" puts the caret in that word, past the marks that aren't shown.
+  // Selecting words to copy them doesn't open the box.
+  await panel.getByText('A bullet').selectText();
+  await expect(page.getByLabel('Planning notes')).toHaveCount(0);
+
+  // A click on "drone" puts the caret in that word, past the marks that aren't shown.
   const word = panel.locator('.words', { hasText: 'Book the drone' });
   const box = (await word.boundingBox())!;
   const at = await word.evaluate((el) => {
@@ -142,7 +142,7 @@ test('in Write the plan is shown too: only the box ticks, a double-click edits r
     return { x: r.left + 1, y: r.top + r.height / 2 };
   });
   expect(at.x).toBeGreaterThan(box.x);
-  await page.mouse.dblclick(at.x, at.y);
+  await page.mouse.click(at.x, at.y);
   const notes = page.getByLabel('Planning notes');
   await expect(notes).toBeFocused();
   const caret = await notes.evaluate((el: HTMLTextAreaElement) => el.value.slice(0, el.selectionStart));

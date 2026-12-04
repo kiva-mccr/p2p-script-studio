@@ -9,9 +9,9 @@ when closed, and a Planning · Comments switch when open. Review keeps only Plan
 script already).
 
 The plan is shown (`NoteText.svelte`), not typed in, in Review (RV-26, board 82) and Write (AP-71, #395): its tick boxes
-are real check boxes that tick with a click and save as typing does. A double-click swaps in the `TextField` with the
-caret where it landed; Esc or a press outside the box goes back. Grey "Double-click to edit" (help text) sits in the
-top right; there is no Edit button (the user's choice). Enter on the focused plan opens it from the keyboard.
+are real check boxes that tick with a click and save as typing does. A click on the words swaps in the `TextField` with
+the caret where it landed; Esc or a press outside the box goes back. No Edit button and no hint (the user tried
+double-click with a hint and chose one click). Enter on the focused plan opens it from the keyboard.
 
 - **Used by:** `Editor.svelte`. **Tests:** `tests/e2e/planning.spec.ts`, `comments.spec.ts`, `tests/unit/planning.test.ts`.
 
@@ -34,9 +34,10 @@ top right; there is no Edit button (the user's choice). Enter on the focused pla
   lines come from `planLines`; a tick goes through `flipTick` and `changed`, so it saves and combines like typing.
 - An empty plan is the text box at once (`typing` is `editing || !lines.length`); focus in the box sets `editing`, or
   the first typed letter would swap it for the shown plan.
-- The caret after a double-click: `caretPositionFromPoint` gives the shown words before it, and `placeIn` matches
+- A click on a box or a link doesn't open the box, nor does a click that ends a selection (copying words).
+- The caret after a click: `caretPositionFromPoint` gives the shown words before it, and `placeIn` matches
   them against plan.md's line, skipping marks that aren't shown (**, links, "- [ ] "). An equation's shown text
-  doesn't match its source, so a double-click on one can land at the line's end. The panel body then scrolls so the
+  doesn't match its source, so a click on one can land at the line's end. The panel body then scrolls so the
   caret sits at the height of the click.
 - Leaving: a window `pointerdown` outside `.typing` (the box and its list buttons), or Esc in it (not for an empty
   plan, which has nothing to show).

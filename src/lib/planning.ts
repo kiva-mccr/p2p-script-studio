@@ -52,7 +52,7 @@ export function flipTick(text: string, index: number): string {
   return lines.join('\n');
 }
 
-// Where in the plan's text a double-click on its shown line `index` lands (AP-71): `shown` is the line's shown words
+// Where in the plan's text a click on its shown line `index` lands (AP-71): `shown` is the line's shown words
 // up to the click. The shown words lack the marks (**, links, a tick box's "- [ ] "), so they are matched against the
 // line's own text a letter at a time, skipping what isn't shown; a bullet's • stands for its "- ".
 export function placeIn(text: string, index: number, shown: string): number {

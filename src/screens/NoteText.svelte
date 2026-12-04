@@ -4,8 +4,8 @@
 
   // Notes shown with their formatting, one line each, tick box lines as real check boxes (RV-26, #248): the plan
   // (AP-71), and the notes for the writer. Without `onflip` the boxes only show. Only the box ticks, not its words, so
-  // a double-click on the words (the plan's way to edit) never ticks it. `data-line` and `.words` let the plan find
-  // where a double-click landed.
+  // a click on the words (the plan's way to edit) never ticks it. `data-line` and `.words` let the plan find
+  // where a click landed.
   let { text, onflip }: { text: string; onflip?: (line: number) => void } = $props();
 
   const id = $props.id();
