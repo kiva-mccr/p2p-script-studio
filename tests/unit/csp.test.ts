@@ -35,4 +35,9 @@ describe('sandbox.html (AP-69)', () => {
     expect(SANDBOX_POLICY['connect-src']).toBeUndefined();
     expect(SANDBOX_POLICY['default-src']).toEqual(["'none'"]);
   });
+
+  it('loads no file: framed with no origin, the site\'s Cross-Origin-Resource-Policy would refuse it', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('public/sandbox.html', 'utf8')).not.toMatch(/\s(src|href)=/);
+  });
 });
