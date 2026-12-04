@@ -585,14 +585,39 @@
 
   // A row or section was deleted in Write (or a paste made rows): the blocks as they were, for Undo.
   // Saved at once, so a deleted row's comments are resolved (RV-24) as it goes, and reopened as Undo brings it back.
+  // Each delete in a row of them can be undone in turn (the user, 2026-12-04): Undo takes back the newest through the
+  // Ctrl+Z steps, then offers the one before it, for as long as each is the next step back (nothing else done between).
+  let deletes: { what: string; blocks: Block[]; mark?: object }[] = [];
   function deleted(blocks: Block[], what: string) {
-    undo.offer({ what, back: () => {
+    const was = file.steps.top;
+    const entry: (typeof deletes)[number] = { what, blocks };
+    deletes = [...deletes.slice(-299), entry];
+    offerDelete(entry);
+    // Write notes the step (onChange) just after telling us; its mark is the newest step then, if one was made.
+    queueMicrotask(() => {
+      const top = file.steps.top;
+      if (top !== was) entry.mark = top;
+      void save();
+    });
+  }
+
+  function offerDelete(entry: (typeof deletes)[number]) {
+    undo.offer({ what: entry.what, back: async () => {
       if (!script) return;
-      script.blocks = blocks;
-      changed();
+      deletes = deletes.filter((d) => d !== entry);
+      if (entry.mark && file.steps.top === entry.mark) {
+        await step(true);
+        const before = deletes.at(-1);
+        if (before?.mark && file.steps.top === before.mark) offerDelete(before);
+        else deletes = [];
+      } else {
+        // Something else was done since (or the step was already undone): the blocks as they were, as before.
+        deletes = [];
+        script.blocks = entry.blocks;
+        changed();
+      }
       void save();
     } });
-    queueMicrotask(save);
   }
 
   // Ctrl+Z or Ctrl+Y in Write: the toast's Undo would now put back the wrong thing, so it goes. A take or a flag
