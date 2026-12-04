@@ -1332,7 +1332,7 @@ and suggestions, keeps every version, and exports them for production.
 - [ ] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
   row"): find the files in a script's assets/ that no row's Files or Timeline line names, list them for a check, and
   take them out in one go. Mock-up: https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq, agreed by the user (2026-12-04,
-  with a broom icon on the button and the Undo toast; no "added in the last hour" exception). A "Not used in any row"
+  with broom C of board C on the button and the Undo toast; no "added in the last hour" exception). A "Not used in any row"
   group at the bottom of Assets: thumbnails, sizes, tick boxes (all ticked), "last in version r9" for a file only an
   older version named; one button moves the ticked files into the script's removed/ folder (the drive has no Recycle
   Bin), Undo for 5 s, emptied by hand in Explorer. Used = any row's Files or Timeline line, teammates' unsaved change
