@@ -2,7 +2,8 @@
 // calculators they show (`wiki/assets/`), major versions (`wiki/.versions/<page>/<when> <who>.md`, written once) and
 // where a page or source is cited. Sources and citations.json are `lib/sources.svelte.ts` (AP-8).
 
-import { citedIn } from './cite';
+import { citedIn, keyFor } from './cite';
+import { titleOf } from './wikitext';
 import { subdir, subpath } from './dirs';
 import { freeName, listScripts, readScript, safeName } from './folder';
 import { parseScript } from './script';
@@ -13,32 +14,24 @@ const ASSETS = 'assets';
 const SOURCES = 'sources';
 const VERSIONS = '.versions';
 
-// path: "Style guide", or "Guides/Recording" for a page in a folder of the wiki: its files' names (`pageName`), so a
-// title's own "/" is "／" there. title: as typed (`pageTitle`).
+// path: its file's names, "style-guide", or "Guides/recording" for a page in a folder of the wiki. title: its first
+// line's `# heading` (`titleOf`), else its file's name.
 export type Page = { path: string; title: string; text: string; edited: number };
 export type Version = { name: string; when: Date; who: string };
 export type Citing = { folder: string; title: string; rows: number[] };
 
-// A title may have any character; the nine Windows refuses in a file name are kept as their full-width look-alikes
-// in the page's file ("Pros/cons?" is `Pros／cons？.md`), so Explorer still shows the title, and turned back on reading.
-const NOT_IN_NAMES = '\\/:*?"<>|';
-const LOOK_ALIKES = '＼／：＊？＂＜＞｜';
-const swap = (s: string, from: string, to: string) => [...s].map((c) => (from.includes(c) ? to[from.indexOf(c)] : c)).join('');
+/** A new page's file name (without `.md`): a short slug of its title, as a source's key ("Pros/cons: A or B?" →
+ *  `pros-cons-a-or-b`), never one of `taken` (the pages' paths). The title itself is the page's `# heading`. */
+export const newPageName = (title: string, taken: string[]) => keyFor(title, new Set(taken.map((p) => p.toLowerCase())), 'page');
+/** A page as shown: its folders and its title ("Guides/Pros/cons: A or B?"). */
+export const shownPath = (page: { path: string; title: string }) => [...page.path.split('/').slice(0, -1), page.title].join('/');
 
-/** A page's file name (without `.md`) for its title. */
-export const pageName = (title: string) => swap(title, NOT_IN_NAMES, LOOK_ALIKES);
-/** A page's title from its file name (without `.md`). */
-export const pageTitle = (name: string) => swap(name, LOOK_ALIKES, NOT_IN_NAMES);
-/** A page's path as shown: each part's title, joined by "/" ("Guides/Pros/cons?"). */
-export const shownPath = (path: string) => path.split('/').map(pageTitle).join('/');
-
-/** What's wrong with a new page's title, or ''. `taken`: the pages' paths. */
+/** What's wrong with a new page's title, or ''. `taken`: the titles of the pages at the top of the wiki. */
 export function badTitle(title: string, taken: string[]): string {
   const t = title.trim();
   if (!t) return 'Give the page a title.';
-  if (t.startsWith('.')) return 'A title can’t start with a dot.';
   if (t.length > 120) return 'That title is too long.';
-  if (taken.some((p) => p.toLowerCase() === pageName(t).toLowerCase())) return 'There is a page with that title already.';
+  if (taken.some((p) => p.toLowerCase() === t.toLowerCase())) return 'There is a page with that title already.';
   return '';
 }
 
@@ -82,7 +75,7 @@ export async function listPages(root: FileSystemDirectoryHandle): Promise<Page[]
       } else if (entry.name.endsWith('.md')) {
         reads.push(text(dir, entry.name).then((got) => {
           const name = entry.name.slice(0, -3);
-          if (got) pages.push({ path: [...path, name].join('/'), title: pageTitle(name), text: got.text, edited: got.edited });
+          if (got) pages.push({ path: [...path, name].join('/'), title: titleOf(got.text, name), text: got.text, edited: got.edited });
         }));
       }
     }

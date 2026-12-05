@@ -108,7 +108,7 @@ Each row has three fields, each starting with its label at the start of a line, 
 ### Citations (AP-8)
 
 A citation is a tag right after the words it backs, in Dialogue or On screen: `[@key]` for a source in the team's
-wiki (`wiki/sources/key.md`), `[@wiki/Style guide]` for a wiki page. See [the wiki folder](wiki.md).
+wiki (`wiki/sources/key.md`), `[@wiki/style-guide]` for a wiki page. See [the wiki folder](wiki.md).
 
 ```markdown
 Dialogue:

@@ -118,7 +118,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AS-3 (move files no row uses to removed/, broom C, mock-up agreed by the user, 2026-12-04, done), then AS-4 (no new
   duplicate files, the user's pick: new only, done).
   SB-22 (the timeline always plays, placeholder lengths for rows with no dialogue, mock-up agreed by the user, 2026-12-04, done).
-  AP-73 (any character in a wiki title, look-alikes in its file name, the user, 2026-12-05, done).
+  AP-73 (any character in a wiki title: the file a short slug, the title its # heading, the user's pick, 2026-12-05, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -319,6 +319,4 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   storage; whether real Chrome/Edge move on an SMB drive (else a copy and delete, slow for big videos) is unseen.
 - No duplicate files (AS-4) with real camera JPEGs and Lightroom exports: only made-up PNGs and byte-built JPEG
   segments were compared; a real photo whose metadata differs by more than 1 MB is treated as a new file.
-- Wiki titles with any character (AP-73): full-width file names (`Pros／cons？.md`) were only seen in test Chromium's
-  private storage; on the real SMB drive and in Explorer they are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

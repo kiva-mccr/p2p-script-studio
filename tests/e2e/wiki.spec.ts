@@ -80,33 +80,33 @@ test('a new page is written to wiki/, saved as you type; a major version is kept
 
   await wiki.getByRole('button', { name: 'Edit' }).click();
   await wiki.getByLabel('The page, in Markdown').fill('# How to record\n\nFind a quiet room.\n');
-  await expect.poll(() => readFile(page, 'wiki/How to record.md')).toBe('# How to record\n\nFind a quiet room.\n');
+  await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toBe('# How to record\n\nFind a quiet room.\n');
   await wiki.getByRole('button', { name: 'Done' }).click();
   await expect(wiki.getByText('Find a quiet room.')).toBeVisible();
 
   await wiki.getByRole('button', { name: 'Save as a major version' }).click();
   await expect(wiki.getByText(/Kept as a major version/)).toBeVisible();
-  await expect.poll(async () => (await listFiles(page, 'wiki/.versions/How to record')).filter((n) => n.endsWith(' Sam.md')).length).toBe(1);
+  await expect.poll(async () => (await listFiles(page, 'wiki/.versions/how-to-record')).filter((n) => n.endsWith(' Sam.md')).length).toBe(1);
 
   await wiki.getByRole('button', { name: 'Edit' }).click();
   await wiki.getByLabel('The page, in Markdown').fill('# How to record\n\nAnywhere will do.\n');
-  await expect.poll(() => readFile(page, 'wiki/How to record.md')).toContain('Anywhere will do.');
+  await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toContain('Anywhere will do.');
   await wiki.getByRole('button', { name: 'Done' }).click();
   await wiki.getByRole('button', { name: 'Versions · 1' }).click();
   await wiki.getByRole('button', { name: /Sam$/ }).click();
   await expect(wiki.getByText('Find a quiet room.')).toBeVisible();
   await wiki.getByRole('button', { name: 'Bring this version back' }).click();
-  await expect.poll(() => readFile(page, 'wiki/How to record.md')).toContain('Find a quiet room.');
+  await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toContain('Find a quiet room.');
   await expect(wiki.getByRole('button', { name: 'Versions · 2' })).toBeVisible(); // the page before was kept too
 });
 
-test('a title may have any character: the file uses look-alikes, links find it by its title', async ({ page }) => {
+test('a title may have any character: the file is a short slug, the title its heading, links find it by title', async ({ page }) => {
   const wiki = await openWiki(page, { 'wiki/Index.md': '# Index\n\nSee [[Pros/cons: "A" or B?]].\n' });
   await wiki.getByRole('button', { name: '+ New page' }).click();
   await wiki.getByLabel('Title of the new page').fill('Pros/cons: "A" or B?');
   await wiki.getByRole('button', { name: 'Make the page' }).click();
   await expect(wiki.getByRole('heading', { name: 'Pros/cons: "A" or B?', level: 2 })).toBeVisible();
-  await expect.poll(() => readFile(page, 'wiki/Pros／cons： ＂A＂ or B？.md')).toBe('# Pros/cons: "A" or B?\n\n');
+  await expect.poll(() => readFile(page, 'wiki/pros-cons-a-or-b.md')).toBe('# Pros/cons: "A" or B?\n\n');
   await expect(wiki.getByText(/Linked from:\s*Index/)).toBeVisible();
 
   await wiki.getByRole('button', { name: '‹ Wiki' }).click();
