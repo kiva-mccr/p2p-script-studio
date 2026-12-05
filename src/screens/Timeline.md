@@ -30,9 +30,13 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Pictures and waveforms are only made once the timeline comes near the screen (`use:near`, as AP-39): made at
   once, they slowed opening a script enough to fail tests under load.
 - Pictures are blob URLs from the script's folder, made while the timeline is shown and revoked after; a missing
-  file is a grey stand-in. A video's block shows a still from its start (`stills`, made by `makePreview` as Assets'
-  thumbnails, two at a time; never a `<video>` per block, AP-39); while it's being made, or if the browser can't play
-  it, the dark "▶ name" chip. That chip alone looked unloaded (issue #205). The playing preview plays the video itself. Waveforms come from `lib/waveform.ts`, made once per take.
+  file, or one whose small copy isn't made yet, is a grey stand-in. Blocks never show the file itself: a photo shows
+  its small copy (`small`, made by `makePreview` as Assets' thumbnails, two at a time, at most 240 px tall). Camera
+  photos shown as themselves were decoded again each time they scrolled back into view: 60 of them spent about 21 s
+  decoding and dropped about 1,800 frames on one pass back and forth. A video's block shows a still from its start
+  (never a `<video>` per block, AP-39); while it's being made, or if the browser can't play it, the dark "▶ name" chip.
+  That chip alone looked unloaded (issue #205). The playing preview uses the files themselves (`urls`): a photo, or
+  the video playing. Waveforms come from `lib/waveform.ts`, made once per take.
 - The drawer (SB-4): the section is always `position: sticky; bottom: 0`, so it stays at the bottom of the screen and,
   scrolled to the end, rests under the last row (the last row is never behind it). Its bar (`.foldbar`, not `.bar`:
   that is TimelineBar's class, which tests look for) folds and unfolds it, playing or not; folded, a thin `.strip` of
@@ -99,5 +103,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   "↑ Go to the row" went with it.
 - `selected` is shared with Write's bars (`TimelineBar.svelte`): picking a hold on the timeline opens its bar's
   editor in the script too.
+- A row's clip longer than the row (SB-20) is drawn by `ClipBar.svelte` on the video's own tile (SB-21): never a band
+  on the next row (it read as that row's clip). The row waiting for it is the hold block with `clip`, drawn as the
+  video's still, faded and hatched; a click on it picks the row.
 - The panel's small pictures are this file's `picture` snippet, passed to `TimelinePanel.svelte`, so they keep this
   file's styles (stills, the ▶ chip, the grey stand-in); the panel only sizes them, with `:global` under `.mini`.

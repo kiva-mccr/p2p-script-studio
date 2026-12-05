@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, readChoices, shots, writeChoices } from '../../src/lib/timeline';
+import { changeChoices, clipBars, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, readChoices, shots, writeChoices } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -312,6 +312,19 @@ Files:
     expect(blocks.at(-1)).toMatchObject({ kind: 'hold', id: 'wait:ccccc', start: 13, seconds: 2, clip: 'assets/end.mp4' });
     const row = blocks[2];
     expect(row.kind === 'row' && row.shots[0].seconds).toBe(4);
+  });
+
+  it('draws each long clip as a bar on its own tile (SB-21): runs on, waits, stops, or plays out at the end', () => {
+    const bars = (script: ReturnType<typeof parseScript>, length: (path: string) => number | undefined = clip) => {
+      const ids = new Map(script.blocks.flatMap((b) => (b.type === 'section' ? [] : [[b.id, b.timeline] as const])));
+      return clipBars(layout(script, len, length).blocks, (id) => ids.get(id) ?? '', length);
+    };
+    expect(bars(parseScript(three))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', how: 'runs', choice: 'runs', from: 0, row: 4, end: 9, over: 5, under: 5 }]);
+    expect(bars(withLine('clip waits'))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', how: 'waits', choice: 'waits', from: 0, row: 4, end: 9, over: 5, under: 0 }]);
+    expect(bars(withLine('clip stops'))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', how: 'stops', choice: 'stops', from: 0, row: 4, end: 4, over: 5, under: 0 }]);
+    expect(bars(parseScript(three), () => undefined)).toEqual([]); // length not known: nothing to show
+    const end = parseScript(three.replace('- assets/end.png', '- assets/end.mp4'));
+    expect(bars(end, (p) => (p === 'assets/end.mp4' ? 6 : undefined))).toEqual([{ id: 'ccccc', path: 'assets/end.mp4', how: 'waits', choice: 'runs', from: 9, row: 13, end: 15, over: 2, under: 0 }]);
   });
 
   it('only a sequence’s last picture runs on, never a collage', () => {

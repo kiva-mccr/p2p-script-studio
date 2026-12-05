@@ -40,15 +40,15 @@ test('Reuse a file lists this script\'s files first, then every other script wit
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/leaf 2.svg');
 });
 
-test('a file of this script is reused as the same file, not copied', async ({ page }) => {
+test('a file of this script is reused as the same file, not copied, and a row that has it gets nothing new (AS-4)', async ({ page }) => {
   const box = await openBrowser(page);
   await box.getByRole('region', { name: 'In this script' }).getByRole('button', { name: /leaf\.svg/ }).click();
   await expect(box.locator('.foot')).toContainText('leaf.svg is already in this script: the row uses the same file.');
   await box.getByRole('button', { name: 'Add to row 1' }).click();
   await expect(box).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true })).toHaveCount(1);
   await expect(page.getByText(/Copied from/)).toHaveCount(0);
-  await expect.poll(async () => (await readFile(page, 'Trailer/script.md')).match(/- assets\/leaf\.svg/g)?.length).toBe(2);
+  expect((await readFile(page, 'Trailer/script.md')).match(/- assets\/leaf\.svg/g)?.length).toBe(1);
   expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
 });
 
@@ -70,10 +70,10 @@ test('files dropped on a row are copied in; while dragging, every row is outline
       cell.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
     };
   });
-  await expect(first).toHaveClass(/over/);
+  await expect(first).toHaveClass(/drop-over/);
   await expect(first.getByText('Drop to add to row 1')).toBeVisible();
   await expect(second).toHaveClass(/target/);
-  await expect(second).not.toHaveClass(/over/);
+  await expect(second).not.toHaveClass(/drop-over/);
   await page.evaluate(() => (window as unknown as { dropIt: () => void }).dropIt());
   await expect(first.getByRole('button', { name: 'Open sun.txt', exact: true })).toBeVisible();
   await expect(second).not.toHaveClass(/target/);
@@ -96,16 +96,19 @@ test('a file held still over a row keeps the outlines steady, nothing moves, and
     cell.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: data }));
     cell.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
   });
-  await expect(first).toHaveClass(/over/);
+  await expect(first).toHaveClass(/drop-over/);
   await page.waitForTimeout(1000);
-  await expect(first).toHaveClass(/over/);
+  await expect(first).toHaveClass(/drop-over/);
   await expect(second).toHaveClass(/target/);
   expect(await second.boundingBox()).toEqual(before);
+  // The cell under the pointer stays where it is and visible (its class once shared a name with a preview's
+  // hidden, absolutely placed name strip, so the whole cell vanished, 2026-12-04).
+  expect(await first.evaluate((cell) => [getComputedStyle(cell).position, getComputedStyle(cell).opacity])).toEqual(['relative', '1']);
   await first.evaluate((cell) => {
     const data = (window as unknown as { data: DataTransfer }).data;
     cell.dispatchEvent(new DragEvent('dragleave', { bubbles: true, cancelable: true, dataTransfer: data }));
   });
-  await expect(first).not.toHaveClass(/over/);
+  await expect(first).not.toHaveClass(/drop-over/);
   await expect(second).not.toHaveClass(/target/);
   // A drop beside the rows, with no dragover first, is refused rather than opened in a tab of its own.
   expect(await page.evaluate(() => {

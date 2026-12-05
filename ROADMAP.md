@@ -539,11 +539,17 @@ and suggestions, keeps every version, and exports them for production.
   written). Only a sequence's last picture, never a collage; always from the clip's start, no trimming; a clip still
   running at the end plays out. The lengths are read from the files (lib/cliplength.svelte.ts), and the timeline,
   Play, the preview, the video and the Resolve / Premiere export share them. Done 2026-12-03.
-- [ ] **SB-21** The timeline always plays, with placeholders (asked by the user, 2026-12-04): Play shows only once a row
+- [x] **SB-21** Run-on shown on the video's own tile (asked by the user, 2026-12-04; mock-up
+  https://claude.ai/artifact/VC9NDzfzvKSZQX4MQrtGUj agreed): SB-20's "runs on" band sat on the next row and read as
+  its clip. Now the video's ▶ grows into a see-through dark bar on its own tile, to where the clip ends, finished by a
+  white box with an icon and a word ("under next", "waits", "cut" · its length); running on, a faded, hatched tail of
+  the video lies over what follows; the row waiting is its tile carried on (no separate "Clip plays on" block); a stop
+  is a red dashed cut. A click on the bar opens the three choices there (the panel keeps them too). Done 2026-12-04.
+- [ ] **SB-22** The timeline always plays, with placeholders (asked by the user, 2026-12-04): Play shows only once a row
   has a take, and a row with no take and no dialogue lasts 0 s, so it is left out of the timeline and Play (AU-2's
   rule) and its pictures never show. Instead: Play from the start, with no takes at all. Lengths (the user,
   2026-12-04): dialogue with no take, its speaking time (as now); only On screen words, their reading time; only a
-  picture, 3 s; nothing at all, skipped. Proposed, to confirm: reading at 200 words a minute, at least 3 s; a video
+  picture, 3 s; nothing at all, skipped. Agreed ("looks good"): reading at 200 words a minute, at least 3 s; a video
   plays its own length; a picture with On screen words lasts the longer. All in silence. The timeline, Play, the
   preview and the exports share it (`layout`). Mock-up: https://claude.ai/artifact/HePg9yoTVRjTfngxRvXYhR.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
@@ -558,6 +564,11 @@ and suggestions, keeps every version, and exports them for production.
   and this browser's saved data (p2p-script-studio-…). The user chose not to keep the old saved-data names: data under
   earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
   (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
+- [x] **AP-72** Adding a video shows up at once (the user, 2026-12-04, mock-up "Adding a video, at once" agreed): a
+  tile appears in the row the moment a file is chosen, dropped or pasted, with its still or picture made from the
+  picked file, a bar while it copies in pieces ("Copying · 4.0 MB of 9.0 MB") and × to stop (the half-copied file is
+  taken away). The line joins the script once the copy is whole; a failed copy says so on its tile, with Try again. Done 2026-12-04.
+  The add menu closes at once, and only the new file's preview is made (the row used to remake every preview).
 - [x] **AP-71** Tick boxes you can click in Write's planning notes too (issue #395, mock-up agreed by the user,
   2026-12-04): the plan is shown in Write as in Review (RV-26), its boxes tick with one click (only the box, not its
   words). A click on the words opens the text box with the caret right where it landed (built first as a double-click
@@ -1290,6 +1301,13 @@ and suggestions, keeps every version, and exports them for production.
   and a removal), with "gone" after 3 minutes instead of 2. Half the heartbeat traffic. Trade-off: a closed laptop
   shows as editing up to a minute longer, and the keeper hands over a minute later. Built 2026-11-15 as specified
   (`HERE_EVERY`, `FRESH_FOR`); measured in perf/pf-18 of the project files.
+- [x] **PF-19** The timeline scrolls smoothly with many photos (the user, 2026-12-04; a fix, nothing visible, no
+  mock-up): its blocks showed each photo as the file itself, so Chrome decoded every camera photo again each time it
+  scrolled back into view. Now they show the small copies Write's previews use (AP-39, at most 240 px tall); the
+  playing preview still shows the photo itself. Measured with 60 made-up 4000 × 3000 photos, zoomed in, one pass back
+  and forth with the wheel in test Chromium: photo decoding 21–23 s → 0.02–0.06 s. Dropped frames in headless Chromium
+  were too noisy to compare (1,000–2,000 either way). Probe in perf/timeline-photos of the project files. Not seen for
+  real: real camera photos in Chrome/Edge on the user's computer.
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):
@@ -1335,6 +1353,26 @@ and suggestions, keeps every version, and exports them for production.
   (`lib/visitmarks.svelte.ts`), 801 → 762; Export's voice-over (`lib/voicejoin.svelte.ts`), 553 → 506. Left whole:
   `saving.svelte.ts` (605, one class at the heart of FX-2 saving, not worth the risk), Write (582) and Review (503).
   The example's row 5 now cites its wiki source, and the tour's side panel step names the Wiki and Cite.
+
+- [x] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
+  row"): find the files in a script's assets/ that no row's Files or Timeline line names, list them for a check, and
+  take them out in one go. Mock-up: https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq, agreed by the user (2026-12-04,
+  with broom C of board C on the button and the Undo toast; no "added in the last hour" exception). A "Not used in any row"
+  group at the bottom of Assets: thumbnails, sizes, tick boxes (all ticked), "last in version r9" for a file only an
+  older version named; one button moves the ticked files into the script's removed/ folder (the drive has no Recycle
+  Bin), Undo for 5 s, emptied by hand in Explorer. Used = any row's Files or Timeline line, teammates' unsaved change
+  files included. Takes, wiki files, citation pictures and comment files are outside assets/ and never touched.
+  Built 2026-12-04 (lib/prune.ts, screens/Prune.svelte, screens/BroomIcon.svelte): instead of the hour's grace, a file
+  in removed/ that a row names again (a teammate's row saved after the move, a deleted row brought back) is moved back
+  to assets/ by the missing-files check. Moves use the browser's move where it has one, else copy and delete.
+- [x] **AS-4** No duplicate files (asked by the user, 2026-12-04: "if two files are the EXACT same aside from maybe
+  meta data they shouldn't be added at all"): adding a file (Choose a file, drop, paste, From other scripts) that is
+  already in the script's assets/ uses the file that's there instead of copying it as "name 2". Same bytes, or for
+  JPEG and PNG the same picture data with only the metadata (EXIF, XMP, text chunks) different. Only files of a
+  matching kind and close size are read, so it stays quick on the network drive. The user's pick (2026-12-04): stop
+  new duplicates only; ones already in assets/ stay (AS-3's prune sweeps up copies no row uses). Built 2026-12-04
+  (lib/samefile.ts, in `addAsset`, so Choose a file, drop, paste, the timeline's pictures, From other scripts and Use in
+  script all get it); a row that already has the file gets nothing new (`withLine`).
 
 ### UI audit (asked by the user, 2026-11-15)
 

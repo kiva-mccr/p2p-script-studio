@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte';
   import { citedIn, tag, type CiteKit } from '../lib/cite';
   import CitePicker from './CitePicker.svelte';
   import CiteCard from './CiteCard.svelte';
@@ -9,7 +10,7 @@
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
   import { sizeText } from '../lib/comments';
-  import { readFileRef, timelineOnly } from '../lib/script';
+  import { readFileRef, timelineOnly, withLine } from '../lib/script';
   import { near } from '../lib/near';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { pastedName } from '../lib/pasted';
@@ -82,32 +83,52 @@
   let shown = $state(false);
   let tried = $state<Set<string>>(new Set());
 
+  // Each file's preview is made once and kept while its line is in the row: a new line makes only its own, so the
+  // others don't blink or load again (2026-12-04). A copy just made hands over the preview it made from the picked file.
+  const made = new Map<string, Made | null>();
+  let wanted = new Set<string>();
+  const again = new Set<string>();
   $effect(() => {
     const paths = files.map(readFileRef).filter((ref) => ref.kind === 'path').map((ref) => ref.target);
     if (!shown) return;
-    let gone = false;
-    const made: Made[] = [];
-    (async () => {
-      const next: Record<string, Made | null> = {};
-      const found: Record<string, number> = {};
-      for (const path of paths) {
-        const file = await assetFile(dir, path);
-        if (!file) continue;
-        found[path] = file.size;
-        const preview = await makePreview(file, path);
-        if (gone) revokePreview(preview);
-        else {
-          if (preview) made.push(preview);
-          next[path] = preview; // null: no preview after all, so its chip says its kind and size
-        }
-      }
-      if (!gone) [previews, sizes, tried] = [next, found, new Set(paths)];
-    })();
-    return () => {
-      gone = true;
-      made.forEach(revokePreview);
-    };
+    wanted = new Set(paths);
+    for (const [path, preview] of made) if (!wanted.has(path)) (revokePreview(preview), made.delete(path));
+    // A file that wasn't there is looked for again whenever the row's files change (it may have synced since).
+    untrack(() => paths.forEach((path) => tried.has(path) && !made.has(path) && again.add(path)));
+    void untrack(fill);
   });
+  onDestroy(() => {
+    copies.forEach((copy) => copy.stop.abort()); // left mid-copy: the half-written file is taken away
+    copies.forEach((copy) => revokePreview(copy.preview));
+    wanted = new Set();
+    made.forEach(revokePreview);
+    made.clear();
+  });
+  let filling = false;
+  async function fill() {
+    if (filling) return;
+    filling = true;
+    try {
+      const next = () => [...wanted].find((p) => !made.has(p) && (!tried.has(p) || again.has(p)));
+      for (let path; (path = next()); ) {
+        again.delete(path);
+        const file = await assetFile(dir, path);
+        const preview = file ? await makePreview(file, path) : null;
+        if (!wanted.has(path) || made.has(path)) revokePreview(preview);
+        else keep(path, file ? preview : undefined, file?.size);
+      }
+    } finally {
+      filling = false;
+    }
+  }
+  // undefined: the file isn't there (yet), so only its chip shows; null: no preview after all, so its chip says its
+  // kind and size.
+  function keep(path: string, preview: Made | null | undefined, size: number | undefined) {
+    if (preview !== undefined) made.set(path, preview);
+    previews = { ...previews, [path]: preview ?? null };
+    if (size !== undefined) sizes = { ...sizes, [path]: size };
+    tried = new Set([...tried, path]);
+  }
 
   // A video or sound the browser can't play after all: back to a chip with its kind and size.
   function failed(path: string) {
@@ -161,20 +182,65 @@
     addFiles(pictures.map((file) => new File([file], pastedName(file, new Date()), { type: file.type })));
   }
 
-  async function addFiles(chosen: File[]) {
+  // Files being copied into the script's folder: each shows a tile at once (with its still or picture, made from the
+  // picked file, not the copy), a bar while it copies, and × to stop. Its line joins the row once the copy is whole.
+  type Copy = { id: number; file: File; done: number; preview?: Made | null; error?: string; stop: AbortController };
+  let copies = $state<Copy[]>([]);
+  let copyId = 0;
+  let line = Promise.resolve(); // one copy at a time, in the order chosen
+  const copyOf = (id: number) => copies.find((c) => c.id === id);
+
+  function addFiles(chosen: File[]) {
     if (!chosen.length) return;
-    try {
-      const paths = [];
-      for (const file of chosen) paths.push(await addAsset(dir, file));
-      onChange([...files, ...paths]);
-      adding = false;
-    } catch (e) {
-      onNotice(problem("The file couldn't be copied into the script's folder.", 'copying a file into the script', e));
+    adding = false;
+    for (const file of chosen) {
+      const id = ++copyId;
+      copies.push({ id, file, done: 0, stop: new AbortController() });
+      if (previewKind(file.name))
+        void makePreview(file).then((preview) => {
+          const copy = copyOf(id);
+          if (copy) copy.preview = preview;
+          else revokePreview(preview);
+        });
+      line = line.then(() => copyIn(id));
     }
   }
 
+  async function copyIn(id: number) {
+    const copy = copyOf(id);
+    if (!copy) return; // stopped while it waited
+    try {
+      const path = await addAsset(dir, copy.file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
+      if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, copy.file.size);
+      copies = copies.filter((c) => c.id !== id);
+      onChange(withLine(files, path));
+    } catch (e) {
+      if (copy.stop.signal.aborted) return;
+      copy.error = problem("Couldn't copy it into the script's folder.", 'copying a file into the script', e);
+    }
+  }
+
+  function stopCopy(id: number) {
+    const copy = copyOf(id);
+    if (!copy) return;
+    copy.stop.abort();
+    if (copy.preview) revokePreview(copy.preview);
+    copies = copies.filter((c) => c.id !== id);
+  }
+
+  function copyAgain(id: number) {
+    const copy = copyOf(id);
+    if (!copy) return;
+    [copy.error, copy.done, copy.stop] = [undefined, 0, new AbortController()];
+    line = line.then(() => copyIn(id));
+  }
+
+  // The picture a copy's tile shows while it copies: a video's still, a picture, a PDF's page.
+  const tilePicture = (p: Made | null | undefined) =>
+    p?.kind === 'video' ? p.still : p && (p.kind === 'image' || p.kind === 'tif' || p.kind === 'pdf') ? p.url : '';
+
   function addShared(line: string, from: string) {
-    onChange([...files, line]);
+    onChange(withLine(files, line));
     copied = from ? { line, from } : null; // this script's own file: nothing was copied
     browsing = adding = false;
   }
@@ -201,7 +267,7 @@
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="files" class:target={fileDrag.on} class:over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
+<div class="files" class:target={fileDrag.on} class:drop-over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{/if}
   {#each files as line, i (i + line)}
@@ -264,6 +330,21 @@
       onclick={() => (extras = !extras)}>{extras ? 'Fold the timeline’s files' : `+${extraCount} for the timeline`}</button>
   {/if}
 
+  {#each copies as copy (copy.id)}
+    {@const picture = tilePicture(copy.preview)}
+    <span class="copying" class:failed={copy.error} role="status" aria-label="Copying {copy.file.name}">
+      {#if picture && !copy.error}<img src={picture} alt="" />{/if}
+      {#if copy.error}
+        <span class="say" role="alert">{copy.error}</span>
+        <button class="again" onclick={() => copyAgain(copy.id)}>Try again</button>
+      {:else}
+        <span class="bar"><i style="width: {copy.file.size ? (100 * copy.done) / copy.file.size : 0}%"></i></span>
+        <span class="say"><span data-hide>{copy.file.name}</span> · {copy.done ? `Copying · ${sizeText(copy.done)} of ${sizeText(copy.file.size)}` : 'Copying…'}</span>
+      {/if}
+      <button class="remove" aria-label="{copy.error ? 'Remove' : 'Stop copying'} {copy.file.name}" onclick={() => stopCopy(copy.id)}>×</button>
+    </span>
+  {/each}
+
   {#if adding}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form class="add-form" bind:this={form} onsubmit={addTyped} onkeydown={escape}>
@@ -292,7 +373,7 @@
   .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 6px; }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */
   .files.target { outline: 2px dashed #9db0e0; outline-offset: 4px; }
-  .files.over { outline: 2px solid var(--accent); }
+  .files.drop-over { outline: 2px solid var(--accent); }
   .drop-here { position: absolute; inset: -4px; z-index: 2; display: flex; align-items: center; justify-content: center;
     padding: 8px; border-radius: 8px; background: rgba(238, 242, 251, 0.94); color: var(--accent); font-size: 13px;
     font-weight: 500; text-align: center; pointer-events: none; }
@@ -302,6 +383,21 @@
   .stand-in.pdf { width: 86px; height: 112px; border-radius: 3px; }
   .stand-in.audio { width: 220px; height: 42px; border-radius: 22px; }
   .stand-in.text, .stand-in.word { width: 260px; height: 92px; }
+  /* A file being copied in: a tile the size of a video's preview, its still dimmed under a bar (mock-up, 2026-12-04). */
+  .copying { position: relative; display: block; width: 213px; max-width: 100%; height: 120px; overflow: hidden;
+    border-radius: 6px; background: #ededed; }
+  .copying img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+  .copying .bar { position: absolute; left: 10px; right: 10px; bottom: 30px; height: 5px; overflow: hidden;
+    border-radius: 3px; background: rgba(0, 0, 0, 0.15); }
+  .copying .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.25s linear; }
+  .copying .say { position: absolute; left: 10px; right: 30px; bottom: 7px; overflow: hidden; font-size: 12px;
+    color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+  .copying .remove { position: absolute; right: 0; bottom: 0; opacity: 1; }
+  .copying.failed { background: #fbeeed; }
+  .copying.failed .say { bottom: 36px; right: 10px; color: var(--danger); white-space: normal; }
+  .copying .again { position: absolute; left: 10px; bottom: 8px; padding: 2px 8px; border: 1px solid var(--line-strong);
+    border-radius: 6px; background: #fff; font-size: 12px; }
+  @media (prefers-reduced-motion: reduce) { .copying .bar i { transition: none; } }
   .chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: 6px; background: #f5f5f5; font-size: 13px; }
   .chip > a, .open, .words { padding: 6px 4px 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
   .chip > a { text-decoration: underline; text-decoration-color: var(--line-strong); }
