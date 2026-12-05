@@ -13,19 +13,32 @@ const ASSETS = 'assets';
 const SOURCES = 'sources';
 const VERSIONS = '.versions';
 
-// path: "Style guide", or "Guides/Recording" for a page in a folder of the wiki.
+// path: "Style guide", or "Guides/Recording" for a page in a folder of the wiki: its files' names (`pageName`), so a
+// title's own "/" is "／" there. title: as typed (`pageTitle`).
 export type Page = { path: string; title: string; text: string; edited: number };
 export type Version = { name: string; when: Date; who: string };
 export type Citing = { folder: string; title: string; rows: number[] };
 
-/** What's wrong with a new page's title, or '' (a file name in every system the team uses). */
+// A title may have any character; the nine Windows refuses in a file name are kept as their full-width look-alikes
+// in the page's file ("Pros/cons?" is `Pros／cons？.md`), so Explorer still shows the title, and turned back on reading.
+const NOT_IN_NAMES = '\\/:*?"<>|';
+const LOOK_ALIKES = '＼／：＊？＂＜＞｜';
+const swap = (s: string, from: string, to: string) => [...s].map((c) => (from.includes(c) ? to[from.indexOf(c)] : c)).join('');
+
+/** A page's file name (without `.md`) for its title. */
+export const pageName = (title: string) => swap(title, NOT_IN_NAMES, LOOK_ALIKES);
+/** A page's title from its file name (without `.md`). */
+export const pageTitle = (name: string) => swap(name, LOOK_ALIKES, NOT_IN_NAMES);
+/** A page's path as shown: each part's title, joined by "/" ("Guides/Pros/cons?"). */
+export const shownPath = (path: string) => path.split('/').map(pageTitle).join('/');
+
+/** What's wrong with a new page's title, or ''. `taken`: the pages' paths. */
 export function badTitle(title: string, taken: string[]): string {
   const t = title.trim();
   if (!t) return 'Give the page a title.';
-  if (/[\\/:*?"<>|]/.test(t)) return 'A title can’t have \\ / : * ? " < > or |.';
   if (t.startsWith('.')) return 'A title can’t start with a dot.';
   if (t.length > 120) return 'That title is too long.';
-  if (taken.some((p) => p.toLowerCase() === t.toLowerCase())) return 'There is a page with that title already.';
+  if (taken.some((p) => p.toLowerCase() === pageName(t).toLowerCase())) return 'There is a page with that title already.';
   return '';
 }
 
@@ -68,8 +81,8 @@ export async function listPages(root: FileSystemDirectoryHandle): Promise<Page[]
         reads.push(walk(entry as FileSystemDirectoryHandle, [...path, entry.name]));
       } else if (entry.name.endsWith('.md')) {
         reads.push(text(dir, entry.name).then((got) => {
-          const title = entry.name.slice(0, -3);
-          if (got) pages.push({ path: [...path, title].join('/'), title, text: got.text, edited: got.edited });
+          const name = entry.name.slice(0, -3);
+          if (got) pages.push({ path: [...path, name].join('/'), title: pageTitle(name), text: got.text, edited: got.edited });
         }));
       }
     }

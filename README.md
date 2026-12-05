@@ -264,8 +264,8 @@ Status: a first working version. What it does today:
   source" flag clears itself once its row cites something. Format: [docs/wiki.md](docs/wiki.md).
 - **Wiki:** the team's shared pages, sources and small calculators, in the shared folder's `wiki/` (one Markdown file
   per page). Open it from the Wiki tab beside Planning and Comments in Write (it can open wide), or the Wiki button on
-  the script list. Search every page, make a page, edit it in Markdown (saved as you type), link pages with
-  `[[Page]]`, show a picture or run a calculator with `![[file]]` on its own line. A calculator is an HTML file that
+  the script list. Search every page, make a page (any title, even with `/ : ? "`), edit it in Markdown (saved as you
+  type), link pages with `[[Page]]`, show a picture or run a calculator with `![[file]]` on its own line. A calculator is an HTML file that
   runs in a locked box: no folder, no internet. Each page and source lists the scripts and rows citing it; a row
   points at a page by citing it, and the card's "Open in the wiki" goes there. No History for every save: "Save as a
   major version" keeps one, and Versions can bring it back. The asset browser shows the wiki's files first. Never in

@@ -100,6 +100,27 @@ test('a new page is written to wiki/, saved as you type; a major version is kept
   await expect(wiki.getByRole('button', { name: 'Versions · 2' })).toBeVisible(); // the page before was kept too
 });
 
+test('a title may have any character: the file uses look-alikes, links find it by its title', async ({ page }) => {
+  const wiki = await openWiki(page, { 'wiki/Index.md': '# Index\n\nSee [[Pros/cons: "A" or B?]].\n' });
+  await wiki.getByRole('button', { name: '+ New page' }).click();
+  await wiki.getByLabel('Title of the new page').fill('Pros/cons: "A" or B?');
+  await wiki.getByRole('button', { name: 'Make the page' }).click();
+  await expect(wiki.getByRole('heading', { name: 'Pros/cons: "A" or B?', level: 2 })).toBeVisible();
+  await expect.poll(() => readFile(page, 'wiki/Pros／cons： ＂A＂ or B？.md')).toBe('# Pros/cons: "A" or B?\n\n');
+  await expect(wiki.getByText(/Linked from:\s*Index/)).toBeVisible();
+
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await expect(wiki.getByRole('button', { name: 'Pros/cons: "A" or B?' })).toBeVisible();
+  await wiki.getByRole('button', { name: 'Index' }).click();
+  await wiki.getByRole('link', { name: 'Pros/cons: "A" or B?' }).click();
+  await expect(wiki.getByRole('heading', { name: 'Pros/cons: "A" or B?', level: 2 })).toBeVisible();
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await wiki.getByRole('button', { name: '+ New page' }).click();
+  await wiki.getByLabel('Title of the new page').fill('pros/cons: "a" or b?');
+  await wiki.getByRole('button', { name: 'Make the page' }).click();
+  await expect(wiki.getByRole('alert')).toHaveText('There is a page with that title already.');
+});
+
 test('a calculator runs in a locked box: its script works, the app is out of reach', async ({ page }) => {
   const wiki = await openWiki(page, { 'wiki/Reading time.md': '# Reading time\n\n![[calc.html]]\n', 'wiki/assets/calc.html': CALC });
   await expect(wiki.getByRole('button', { name: /Reading time\s*runs/ })).toBeVisible();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { embedsOf, headingsOf, linksOf, pageChunks, pageHtml, searchText, withoutTitle } from '../../src/lib/wikitext';
-import { badTitle, citeTarget, pageOf, readVersionName, versionName } from '../../src/lib/wiki';
+import { badTitle, citeTarget, pageName, pageOf, pageTitle, readVersionName, shownPath, versionName } from '../../src/lib/wiki';
 
 // The wiki (AP-69): a page's Markdown as HTML, its links, files and headings; titles and version names.
 describe('pageHtml', () => {
@@ -43,9 +43,16 @@ describe('pageHtml', () => {
 });
 
 describe('wiki files', () => {
+  it('keeps the characters of a title Windows refuses as look-alikes in its file name', () => {
+    expect(pageName('a\\b/c:d*e?f"g<h>i|j')).toBe('a＼b／c：d＊e？f＂g＜h＞i｜j');
+    expect(pageTitle(pageName('Pros/cons: "A" or B?'))).toBe('Pros/cons: "A" or B?');
+    expect(shownPath('Guides/Pros／cons？')).toBe('Guides/Pros/cons?');
+  });
+
   it('checks a new title', () => {
     expect(badTitle(' ', [])).toBe('Give the page a title.');
-    expect(badTitle('a/b', [])).toMatch(/can’t have/);
+    expect(badTitle('a/b: "c" * d? <e> | f\\g', [])).toBe('');
+    expect(badTitle('a/b?', ['A／B？'])).toMatch(/already/);
     expect(badTitle('.hidden', [])).toMatch(/dot/);
     expect(badTitle('style guide', ['Style guide'])).toMatch(/already/);
     expect(badTitle('How to record', ['Style guide'])).toBe('');

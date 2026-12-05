@@ -2,7 +2,7 @@
   import { onDestroy, tick } from 'svelte';
   import { combinePlans } from '../lib/planning';
   import { pageChunks, withoutTitle } from '../lib/wikitext';
-  import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
+  import { addWikiFile, listVersions, pageTitle, readPage, readVersion, saveVersion, shownPath, writePage, type Citing, type Version } from '../lib/wiki';
   import { renderMath } from '../lib/format';
   import { routeHash } from '../lib/route';
   import { ago, at } from '../lib/when';
@@ -48,7 +48,7 @@
   });
   onDestroy(() => (clearTimeout(timer), status === 'waiting' && save()));
 
-  const title = $derived(path.split('/').at(-1) ?? path);
+  const title = $derived(pageTitle(path.split('/').at(-1) ?? path));
   const chunks = $derived(text === null ? [] : pageChunks(withoutTitle(text, title)));
 
   async function scrollToHeading() {
@@ -220,7 +220,7 @@
       {/if}
       {#if linkedFrom.length}
         <p>Linked from:
-          {#each linkedFrom as p, i (p)}{i ? ', ' : ' '}<button class="to" onclick={() => onPage(p)}><span data-hide>{p}</span></button>{/each}
+          {#each linkedFrom as p, i (p)}{i ? ', ' : ' '}<button class="to" onclick={() => onPage(p)}><span data-hide>{shownPath(p)}</span></button>{/each}
         </p>
       {/if}
     </footer>
