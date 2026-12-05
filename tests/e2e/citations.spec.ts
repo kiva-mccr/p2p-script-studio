@@ -141,16 +141,25 @@ test('"Needs a source" clears itself once its row cites something', async ({ pag
   await expect(page.getByRole('group', { name: 'Flags' })).toHaveCount(0);
 });
 
-test('a picture\'s credit: © beside the file cites its source, "Credit [1]" opens the card', async ({ page }) => {
+test('a picture\'s credit: the quotes beside the file cite its source, then show a check; "Credit [1]" opens the card', async ({ page }) => {
   await open(page, { [LEAVES]: leaves });
   const row = page.locator('[data-row]').first();
   await row.hover();
-  const credit = row.getByRole('button', { name: /^Credit for / }).first();
-  await credit.click();
+  const add = row.getByRole('button', { name: /^Add a credit for / }).first();
+  const name = (await add.getAttribute('aria-label'))!.replace('Add a credit for ', '');
+  await expect(add.locator('.badge.x')).toHaveCount(1);
+  await add.click();
   await page.getByRole('dialog', { name: 'Cite' }).getByRole('button', { name: /How Leaves Make Food/ }).click();
   await expect(row.getByRole('button', { name: 'Credit [1]' })).toBeVisible();
   await expect.poll(() => readFile(page, SCRIPT)).toMatch(/\n- [^\n]+ \[@how-leaves-make-food\]\n/);
+  await row.hover();
+  const done = row.getByRole('button', { name: `Credit for ${name}`, exact: true });
+  await expect(done.locator('.badge.check')).toHaveCount(1);
+  await done.click();
+  await expect(page.getByRole('group', { name: 'Citation [1]' })).toBeVisible();
+  await page.keyboard.press('Escape');
   await row.getByRole('button', { name: 'Credit [1]' }).click();
   await page.getByRole('group', { name: 'Citation [1]' }).getByRole('button', { name: 'Remove citation' }).click();
   await expect(row.getByRole('button', { name: 'Credit [1]' })).toHaveCount(0);
+  await expect(row.getByRole('button', { name: `Add a credit for ${name}`, exact: true })).toBeVisible();
 });
