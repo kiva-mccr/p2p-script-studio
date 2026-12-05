@@ -117,6 +117,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   PF-19 (the timeline's photos as small copies, scrolling lagged, the user, 2026-12-04, done).
   AS-3 (move files no row uses to removed/, broom C, mock-up agreed by the user, 2026-12-04, done), then AS-4 (no new
   duplicate files, the user's pick: new only, done).
+  SB-22 (the timeline always plays, placeholder lengths for rows with no dialogue, mock-up agreed by the user, 2026-12-04, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each

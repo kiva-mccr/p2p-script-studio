@@ -91,10 +91,12 @@ test('Space pauses and Esc stops, but not while typing', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible();
 });
 
-test('Play is offered in Write and Review once a row has a take; recording stops it', async ({ page }) => {
+test('Play is offered in Write and Review before any take (SB-22); recording stops it', async ({ page }) => {
   await openWithTakes(page, []);
-  await expect(page.getByRole('button', { name: 'Play the script' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Play from row 1' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible();
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  await expect(playing(page)).toHaveCount(1);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   await page.getByRole('button', { name: 'Play from row 2' }).click();

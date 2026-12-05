@@ -11,8 +11,8 @@ import { rowLength, Sound, takeFile, type Take } from './voice.svelte';
 export type Step = { id: string; seconds: number; take: boolean; start: number };
 
 // What plays, in order: the storyboard timeline's blocks (lib/timeline.ts layout), so the two always agree. A row
-// with no take lasts its dialogue's read time at `speed` words a minute; a row with no take and no dialogue is
-// skipped. No gap between rows, like the exported voice-over.
+// with no take lasts its dialogue's read time at `speed` words a minute; a row with no take and no dialogue lasts a
+// placeholder length (SB-22, `placeholderLength`), and one with nothing to show is skipped. No gap between rows.
 export function plan(script: Script, takes: Record<string, Take>, speed: number): Step[] {
   return layout(script, rowLength(takes, speed), clipSeconds).blocks.map((b) => ({ id: b.id, seconds: b.seconds, take: b.kind === 'row' && b.take, start: b.start }));
 }

@@ -50,6 +50,23 @@ test('the timeline lays out the rows; a click lights up the row and opens its pi
   await expect(t.getByRole('button', { name: /sun\.svg · timeline only/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
+test('rows with no dialogue get a placeholder length; an empty row is skipped; Play works with no takes (SB-22)', async ({ page }) => {
+  const words = Array.from({ length: 20 }, (_, i) => `word${i}`).join(' ');
+  const quiet = `# Quiet\n\n## 1 <!-- id: q1 -->\nDialogue:\nOne two three four five.\n\n## 2 <!-- id: q2 -->\nFiles:\n- assets/sun.svg\n\n## 3 <!-- id: q3 -->\n\n## 4 <!-- id: q4 -->\nOn screen:\n${words}\n`;
+  await setUp(page, '#/Quiet', { 'Quiet/script.md': quiet, 'Quiet/assets/sun.svg': svg('#b5651d') });
+  const t = timeline(page);
+  await expect(t.getByRole('button', { name: /^Row 1 · 2 s/ })).toBeVisible();
+  await expect(t.getByRole('button', { name: /^Row 2 · 3 s$/ })).toBeVisible(); // a picture: 3 s
+  await expect(t.getByRole('button', { name: /^Row 3 · / })).toHaveCount(0); // nothing in it: skipped
+  await expect(t.getByRole('button', { name: /^Row 4 · 6 s/ })).toBeVisible(); // 20 On screen words at 200 a minute
+  await expect(t.getByText('no words · 3 s')).toBeVisible();
+  await expect(page.getByText('0:11', { exact: true })).toBeVisible(); // the top bar's whole length
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(t.locator('.panel')).toContainText('a picture’s time (no dialogue)');
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+});
+
 // #205: a video showed as a dark chip with its name, which looked unloaded; now its block shows a still of it.
 test('a long timeline opens zoomed in to where its rows can be read; a short one opens whole (#243)', async ({ page }) => {
   const long = '# Long\n\n' + Array.from({ length: 150 }, (_, i) => `## ${i + 1} <!-- id: r${i} -->\nDialogue:\nA short line for row ${i + 1}, said in a few seconds.\n\nOn screen:\nCard ${i + 1}.\n`).join('\n');

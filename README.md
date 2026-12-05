@@ -297,10 +297,11 @@ Status: a first working version. What it does today:
   silence, the browser's noise reduction, and evening out the loudness (every take at -16 LUFS, and the end of a take
   as loud as its start, moved at most 2x and slowly, pauses never raised; takes from before are measured again when the
   script opens). The recording itself is kept whole, so turning crop or loudness off brings it back.
-- **Play the script:** once a row has a take, ▶ Play in the top bar goes through the script line by line and plays
+- **Play the script:** ▶ Play in the top bar, with or without takes, goes through the script line by line and plays
   each take in time; the line being spoken is tinted and the page follows it, until you scroll yourself: then a
   "↓ Back to row 6" button under the top bar takes you back and follows again. A row with no take waits in silence
-  for its read time. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
+  for its read time; a row with no dialogue shows for its On screen words' reading time (200 words a minute, at
+  least 3 s), 3 s for a picture or a video's own length, whichever is longest; a row with nothing in it is skipped. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
   there; a take's own ▶ plays just that take and waits at its end (the top bar says "Row 3 only"); click a line (not
   in its text) or the timeline's ruler to move the playhead there, playing or not. ▶ always shows what a click does:
   paused, every ▶ for that place carries on. The word being said is lit light blue in Write and Review as it plays,
@@ -310,7 +311,7 @@ Status: a first working version. What it does today:
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, the script laid out in time:
   sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
   a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out
-  picture), then the voice-over as a waveform (a row with no take gets its read time; the row being recorded shows red and grows as you speak, pushing the rows after it right). Click its bar, or Fold at its far right, to fold or
+  picture), then the voice-over as a waveform (a row with no take gets its read time, a row with no dialogue "no words" and its placeholder length; the row being recorded shows red and grows as you speak, pushing the rows after it right). Click its bar, or Fold at its far right, to fold or
   unfold it, playing or not; folded, it is one slim bar with a thin strip of the blocks; open, the strip is the timeline's scroll bar,
   under the tracks: grey sections above the blue rows, a box around the part in view and the picked row lit. Click it,
   drag its box or use ◀ ▶ at its ends to scroll the timeline, and the script follows to the row in the middle; a section's name and length stay

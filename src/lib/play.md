@@ -17,8 +17,10 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
 - `plan` is the storyboard timeline's `layout` (SB-1): holds and placeholders are silent steps after their row
   (ids `hold:<row>`, `placeholder:<row>`), so the timeline and Play always agree.
 - A row with no take waits in silence for its read time (its words at the teleprompter's speed), so the timing
-  stays true: the user's choice over skipping it. A row with no take and no dialogue is skipped. No gap between
-  rows. An outdated take still plays.
+  stays true: the user's choice over skipping it. A row with no dialogue either lasts a placeholder length in silence
+  (SB-22: On screen words' reading time, a picture 3 s, a video its length; `placeholderLength` in lib/timeline.ts);
+  only a row with nothing to show is skipped. No gap between rows. An outdated take still plays.
+- Play is there with no takes at all (SB-22): the Editor's `canPlay` asks for a plan with any step, not a take.
 - A take plays as `Sound` (cropped, at its gain, AU-4) and lasts `takeLength`; `start` is handed the takes for that.
 - A take ends when its sound ends (`onended`), not when its noted length is up: the length in the JSON is timed
   by the clock while recording and can be a little off. The time shown is capped at the noted length meanwhile.

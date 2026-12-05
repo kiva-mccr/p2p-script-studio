@@ -3,7 +3,7 @@
   import { slide } from 'svelte/transition';
   import { assetFile } from '../lib/folder';
   import { plain } from '../lib/format';
-  import { clock, speaking } from '../lib/readtime.svelte';
+  import { clock, countWords, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
   import { changeChoices, clipBars, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
@@ -480,6 +480,8 @@
                     <span class="recording" role="img" aria-label="Recording, {secs(b.seconds)}"></span>
                   {:else if b.take && waves[b.id]}
                     <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(b.seconds)}"><path d={waves[b.id]} /></svg>
+                  {:else if !b.take && !countWords(byId.get(b.id)?.dialogue ?? '')}
+                    <span class="read">no words · {secs(b.seconds)}</span>
                   {:else if !b.take}
                     <span class="read">no take · read time {secs(b.seconds)}</span>
                   {/if}
