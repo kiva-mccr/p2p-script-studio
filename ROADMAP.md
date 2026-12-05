@@ -91,8 +91,8 @@ and suggestions, keeps every version, and exports them for production.
   Built (2026-12-04) as drawn: Cite on the formatting toolbar (Dialogue, On screen) opens one picker for the wiki
   (Sources, then Wiki pages; + New source saves `wiki/sources/<key>.md` and cites it); the tag `[@key]` (a page:
   `[@wiki/Page#Heading]`) goes after the selected words; the caret in a tag shows its card (Open link, Change source,
-  Remove citation); Review shows the marks and the card without buttons. A file's credit: © beside its ×, then
-  "Credit [1]". Settings › Citations (inside a script) saves `wiki/citations.json` for the team. Print: "Citation
+  Remove citation); Review shows the marks and the card without buttons. A file's credit: solid quotes beside its × (a red X
+  until credited, then a blue check; replaced © on 2026-12-05, the user's pick), then "Credit [1]". Settings › Citations (inside a script) saves `wiki/citations.json` for the team. Print: "Citation
   marks in the text" and "Sources page at the end", both on by default; plain wiki pages left out of print.
   Citations are left out of everything read, counted, timed or exported. Format: docs/wiki.md, docs/script-format.md.
 - [x] **AP-9** Flags (asked by the user): a writer flags a row to come back to, with an optional note ("check this

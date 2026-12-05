@@ -41,9 +41,11 @@ preview's bottom on hover or focus (#209, AP-58).
 - A picture linked from another site is never shown (SE-1, the user's pick): only its link. See lib/csp.md.
 - A file opens through `openFile` (lib/openfile.md, SE-3), never its own blob: tab: an `.html` or `.svg` from the
   folder would run as a page of the app. Links are only http(s) (`readFileRef`).
-- A picture's credit (AP-8, with `cite`): © beside × (in the strip over a preview, at its left, taking clicks only
-  while the strip shows, so a small preview's middle still opens it) cites where the file came from; the line
-  gains ` [@key]` before ` (timeline)`. A credited file shows "Credit [1]", which opens its card.
+- A picture's credit (AP-8, with `cite`): solid quotes beside × cite where the file came from: a red X while
+  uncredited, a blue check once credited (the user's pick over ©, which read as copyright). Always shown on a chip;
+  in the strip over a preview at its left, taking clicks only while the strip shows, so a small preview's middle
+  still opens it; the line
+  gains ` [@key]` before ` (timeline)`. A credited file shows "Credit [1]"; it and the checked quotes open its card.
 - Adding a file (AP-72): `addFiles` closes the menu and shows a `.copying` tile at once, with the still or picture
   made from the picked file (never the copy on the network drive) and a bar fed by `addAsset`'s `onProgress`. Copies
   run one at a time; × aborts (the half file is removed); a failure stays on the tile with Try again. The line joins
