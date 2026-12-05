@@ -26,6 +26,10 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   earlier clip doesn't start its own. A clip still running when the script ends plays out as a wait at the end. A video
   whose length isn't known (not read yet, or one the browser can't decode) stops at the row's end, as before SB-20.
   Every caller of `layout` passes `clipSeconds`, or the timeline, Play and the exports would disagree.
+- A row with no take and no dialogue (SB-22) lasts `placeholderLength`: On screen words read at `READ_WPM` (200, at
+  least `STILL`, 3 s), a picture 3 s, a video (a sequence's last picture) its own length once read (3 s until then);
+  the longest. A row with nothing to show (no words, no picture shown) is 0 s and left out, as before. It comes
+  through `rowLength`, so the video export's "leave out rows with no take" still drops these rows. Subtitles skip them.
 - Lengths come from one place, `rowLength` (`lib/voice.svelte.ts`), shared by the timeline, Play the script and the
   Resolve / Premiere export (EX-19), so the playhead and the exported timeline never drift.
 - Word timings (SB-8): heard in the take when it has been (`heardWords`, from the take's `words`, through

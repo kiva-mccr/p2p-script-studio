@@ -90,6 +90,20 @@ export function picks(row: Row): string[] {
   return pictureFiles(row).map((p) => p.path).filter((p) => !without.has(p));
 }
 
+// A row with no take and no dialogue (SB-22, the user's lengths): its On screen words' reading time (`READ_WPM`, at
+// least `STILL` s), a picture `STILL` s, a video (a sequence's last picture) its own length once known; the longer of
+// these. 0 for a row with nothing to show, so it is skipped.
+export const READ_WPM = 200;
+export const STILL = 3;
+export function placeholderLength(row: Row, clip: (path: string) => number | undefined): number {
+  const words = clearMarks(row.onScreen).split(/\s+/).filter(Boolean).length; // as countWords (no runes here: e2e specs import this file)
+  const reading = words ? Math.max(STILL, (words / READ_WPM) * 60) : 0;
+  const shown = picks(row);
+  const last = shown.at(-1);
+  const video = last && isVideo(last) ? clip(last) ?? 0 : 0;
+  return Math.max(reading, shown.length ? video || STILL : 0);
+}
+
 export type Shot = { path: string; start: number; seconds: number }; // one picture's turn in a sequence, in seconds from the row's start
 // SB-20: the start of a block that an earlier row's video still covers as it runs on: for how long (seconds from the
 // block's start), which video, and the row it belongs to.

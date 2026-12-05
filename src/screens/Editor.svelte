@@ -195,17 +195,18 @@
   // The top bar's length (AP-12), beside Saved: "0:04/13:42", the takes so far and the whole script (takes, plus read
   // time for rows with none, as Play times it). With no take yet, only the whole: "13:42". No "1 of 6" (the user's call).
   const taken = $derived(script ? rows(script).filter((row) => voice.takes[row.id]) : []);
+  const planned = $derived(script ? plan(script, voice.takes, speaking.wpm) : []);
   const voiceText = $derived.by(() => {
     if (!script) return '';
-    const steps = plan(script, voice.takes, speaking.wpm);
-    const total = steps.reduce((sum, step) => sum + step.seconds, 0);
+    const total = planned.reduce((sum, step) => sum + step.seconds, 0);
     if (!taken.length) return total ? clock(total) : '';
     const seconds = taken.reduce((sum, row) => sum + takeLength(voice.takes[row.id]), 0);
     return `${clock(seconds)}/${clock(total)}`;
   });
-  // Play the script (AU-2): the rows in order with their takes. In Write and Review (AU-9), once a row has a take.
+  // Play the script (AU-2): the rows in order with their takes. In Write and Review (AU-9), with or without takes
+  // (SB-22): rows with none wait in silence for their read time or placeholder length.
   const player = new Player();
-  const canPlay = $derived((mode === 'write' || mode === 'review') && !clash && taken.length > 0);
+  const canPlay = $derived((mode === 'write' || mode === 'review') && !clash && planned.length > 0);
   $effect(() => {
     if (!canPlay || voice.recording || voice.playing) untrack(() => player.stop());
   });
@@ -226,7 +227,7 @@
   player.source = () => {
     if (!script || !dir || !canPlay) return null;
     voice.stopPlaying();
-    return { dir, steps: plan(script, voice.takes, speaking.wpm), takes: voice.takes };
+    return { dir, steps: planned, takes: voice.takes };
   };
   // From the top (or pause and carry on), or from a row (its number, the timeline's Play from here).
   function play(from?: string) {
