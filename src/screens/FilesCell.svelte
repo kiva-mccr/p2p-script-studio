@@ -42,7 +42,7 @@
     cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
   } = $props();
 
-  // Credits (AP-8): © beside a file's × cites where it came from; a credited file shows "Credit [3]", which opens its card.
+  // Credits (AP-8): quotes beside a file's × (an X until credited, a check after) cite where it came from; a credited file shows "Credit [3]", which opens its card.
   let crediting = $state<{ i: number; pick: boolean } | null>(null);
   const creditOf = (line: string) => citedIn(line)[0] ?? '';
   function setCredit(i: number, key: string | null) {
@@ -257,8 +257,21 @@
 <svelte:window onpointerdown={(e) => (away(e), crediting && !(e.target as Element).closest?.('.credit-pop, .credit, .credit-add') && (crediting = null))} />
 
 {#snippet credit(label: string, i: number)}
-  {#if cite && !creditOf(files[i]) && readFileRef(files[i]).kind !== 'words'}
-    <button class="remove credit-add" aria-label="Credit for {label}" title="Cite where this came from" onclick={() => (crediting = { i, pick: true })}>©</button>
+  {#if cite && readFileRef(files[i]).kind !== 'words'}
+    {@const done = !!creditOf(files[i])}
+    <!-- Solid quotes (the user's pick, replacing ©): a red X while the file has no credit, a blue check once it has. -->
+    <button class="remove credit-add" class:done aria-label={done ? `Credit for ${label}` : `Add a credit for ${label}`}
+      title={done ? 'Credited: see its source' : 'No credit yet: cite where this came from'}
+      onclick={() => (crediting = { i, pick: !done })}>
+      <svg width="18" height="18" viewBox="-1 -1 27 27" aria-hidden="true">
+        <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" fill="currentColor" /><path transform="translate(11 0)" d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" fill="currentColor" />
+        {#if done}
+          <circle class="badge check" cx="19" cy="19" r="6" /><path d="M16.3 19.1l1.9 1.9 3.5-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        {:else}
+          <circle class="badge x" cx="19" cy="19" r="6" /><path d="M16.8 16.8l4.4 4.4M21.2 16.8l-4.4 4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+        {/if}
+      </svg>
+    </button>
   {/if}
 {/snippet}
 {#snippet remove(label: string, i: number)}
@@ -418,8 +431,15 @@
   .shot:hover .over, .shot:focus-within .over { opacity: 1; }
   .over .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .over .remove { color: #fff; opacity: 1; pointer-events: auto; }
-  /* © (AP-8) only takes clicks while the strip shows, at its left, so a small preview's middle still opens it. */
-  .credit-add { padding: 4px; font-size: 13px; }
+  /* The credit quotes (AP-8) only take clicks while the strip shows, at its left, so a small preview's middle still
+     opens it. On a chip they always show, so a file still needing a credit is seen without hovering. */
+  .credit-add { display: inline-flex; padding: 3px; opacity: 1; }
+  .credit-add:hover { color: var(--ink); }
+  .credit-add .badge { stroke: #f5f5f5; stroke-width: 2; }
+  .credit-add .x { fill: var(--danger); }
+  .credit-add .check { fill: var(--accent); }
+  .over .credit-add:hover { color: #fff; }
+  .over .credit-add .badge { stroke: #3a3a3a; }
   .over .credit-add { pointer-events: none; }
   .shot:hover .over .credit-add, .shot:focus-within .over .credit-add { pointer-events: auto; }
   .over .remove:hover { color: #ffb4ab; }

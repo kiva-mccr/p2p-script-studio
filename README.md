@@ -258,10 +258,11 @@ Status: a first working version. What it does today:
   sources and wiki pages, or adds a new source (title, author, publisher, link, date, an excerpt as words or a
   picture, and a note). The source is kept once in the shared folder's `wiki/sources/`, so every script can reuse
   it. A small [1] marks the words; put the caret in it to see the source, change it or remove it, and click it in
-  Review. © beside a file credits where a picture came from. Settings › Citations sets, for the whole team, Numbers
-  [1] or Author and year [Lima, 2023], and the Sources list's style (APA 7, MLA 9, Chicago or Plain). Print can show
-  the marks and a Sources page; nothing else exports them, and they're never read aloud or counted. A "Needs a
-  source" flag clears itself once its row cites something. Format: [docs/wiki.md](docs/wiki.md).
+  Review. Quote marks beside a file credit where a picture came from (a red X until credited, then a check).
+  Settings › Citations sets, for the whole team, Numbers [1] or Author and year [Lima, 2023], and the Sources
+  list's style (APA 7, MLA 9, Chicago or Plain). Print can show the marks and a Sources page; nothing else exports
+  them, and they're never read aloud or counted. A "Needs a source" flag clears itself once its row cites
+  something. Format: [docs/wiki.md](docs/wiki.md).
 - **Wiki:** the team's shared pages, sources and small calculators, in the shared folder's `wiki/` (one Markdown file
   per page). Open it from the Wiki tab beside Planning and Comments in Write (it can open wide), or the Wiki button on
   the script list. Search every page, make a page (any title, even with `/ : ? "`), edit it in Markdown (saved as you
