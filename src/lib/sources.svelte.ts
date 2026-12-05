@@ -5,6 +5,7 @@
 import { DEFAULT_SETTINGS, keyFor, markFor, readSource, writeSource, type CiteKit, type CiteSettings, type Source, type WikiPage } from './cite';
 import { subdir } from './dirs';
 import { writeFile } from './files';
+import { pageTitle, shownPath } from './wiki';
 
 export const WIKI = 'wiki';
 const SOURCES = 'sources';
@@ -65,8 +66,8 @@ async function readPages(dir: FileSystemDirectoryHandle, path: string[]): Promis
       pages.push(...(await readPages(entry as FileSystemDirectoryHandle, [...path, entry.name])));
     } else if (entry.name.endsWith('.md')) {
       const body = (await text(dir, entry.name)) ?? '';
-      const title = entry.name.slice(0, -3);
-      pages.push({ key: [WIKI, ...path, title].join('/'), title, start: startOf(body) });
+      const name = entry.name.slice(0, -3);
+      pages.push({ key: [WIKI, ...path, name].join('/'), title: pageTitle(name), start: startOf(body) });
     }
   }
   return pages.sort((a, b) => a.title.localeCompare(b.title));
@@ -122,10 +123,11 @@ export async function pictureUrl(root: FileSystemDirectoryHandle, name: string):
   }
 }
 
-// A source or page by its key; a page's key may name a heading in it (`wiki/Style guide#Formulas`).
+// A source or page by its key; a page's key may name a heading in it (`wiki/Style guide#Formulas`), and may be typed
+// with the title's own characters (`wiki/Pros/cons?` for the file `Pros／cons？.md`).
 export function findCite(key: string): Source | WikiPage | undefined {
   const page = key.replace(/#.*$/, '');
-  return cites.sources.find((s) => s.key === key) ?? cites.pages.find((p) => p.key === page);
+  return cites.sources.find((s) => s.key === key) ?? cites.pages.find((p) => p.key === page) ?? cites.pages.find((p) => shownPath(p.key) === page);
 }
 
 // What Write and Review draw for a script's citations: numbered in order of first use (`citeOrder`). Made from the

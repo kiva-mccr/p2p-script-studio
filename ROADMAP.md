@@ -567,6 +567,10 @@ and suggestions, keeps every version, and exports them for production.
   and this browser's saved data (p2p-script-studio-…). The user chose not to keep the old saved-data names: data under
   earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
   (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
+- [x] **AP-73** Any character in a wiki page's title (the user, 2026-12-05: "A title can't have \\ / : * ? " < > or |"
+  is gone): the title shows as typed; in its file the nine characters Windows refuses are full-width look-alikes
+  (`Pros／cons？.md`), so Explorer still reads it. `[[Pros/cons?]]` links and a hand-typed `[@wiki/Pros/cons?]` find
+  it. A title still can't start with a dot. Done 2026-12-05.
 - [x] **AP-72** Adding a video shows up at once (the user, 2026-12-04, mock-up "Adding a video, at once" agreed): a
   tile appears in the row the moment a file is chosen, dropped or pasted, with its still or picture made from the
   picked file, a bar while it copies in pieces ("Copying · 4.0 MB of 9.0 MB") and × to stop (the half-copied file is

@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { cites, loadCites } from '../lib/sources.svelte';
   import { search, type Source } from '../lib/cite';
-  import { allCitations, badTitle, citeTarget, ensureWiki, listPages, pageOf, writePage, type Citing, type Page } from '../lib/wiki';
+  import { allCitations, badTitle, citeTarget, ensureWiki, listPages, pageName, pageOf, shownPath, writePage, type Citing, type Page } from '../lib/wiki';
   import { embedsOf, linksOf, RUNS, searchText } from '../lib/wikitext';
   import { wikiNav } from '../lib/wikinav.svelte';
   import { ago } from '../lib/when';
@@ -46,14 +46,15 @@
     untrack(() => {
       wikiNav.done = wikiNav.seq;
       const page = pageOf(key);
-      view = page !== null ? { kind: 'page', path: page, heading: key.includes('#') ? key.slice(key.indexOf('#') + 1) : undefined } : { kind: 'source', key };
+      if (page !== null) toPage(page, key.includes('#') ? key.slice(key.indexOf('#') + 1) : undefined);
+      else view = { kind: 'source', key };
     });
   });
 
-  // A [[link]] names a page by its path or its title.
+  // A [[link]] names a page by its path (as shown, or as its files are named) or its title.
   function toPage(name: string, heading?: string) {
     const n = name.trim().toLowerCase();
-    const hit = pages?.find((p) => p.path.toLowerCase() === n) ?? pages?.find((p) => p.title.toLowerCase() === n);
+    const hit = pages?.find((p) => [p.path, shownPath(p.path)].some((a) => a.toLowerCase() === n)) ?? pages?.find((p) => p.title.toLowerCase() === n);
     view = { kind: 'page', path: hit?.path ?? name.trim(), heading };
   }
   const home = () => ((view = { kind: 'home' }), load());
@@ -68,9 +69,9 @@
   const here = $derived(openPath ? pages?.find((p) => p.path === openPath) : undefined);
   const linkedFrom = $derived.by(() => {
     if (!openPath) return [];
-    const path = openPath.toLowerCase();
-    const name = path.split('/').at(-1);
-    return (pages ?? []).filter((p) => p.path !== openPath && linksOf(p.text).some((l) => [path, name].includes(l.toLowerCase()))).map((p) => p.path);
+    const shown = shownPath(openPath);
+    const names = [openPath, shown, shown.split('/').at(-1), here?.title].map((n) => n?.toLowerCase());
+    return (pages ?? []).filter((p) => p.path !== openPath && linksOf(p.text).some((l) => names.includes(l.toLowerCase()))).map((p) => p.path);
   });
 
   async function makePage(e: SubmitEvent) {
@@ -79,8 +80,8 @@
     if (failed) return;
     try {
       await ensureWiki(root);
-      const path = title.trim();
-      await writePage(root, path, `# ${path}\n\n`);
+      const path = pageName(title.trim());
+      await writePage(root, path, `# ${title.trim()}\n\n`);
       title = '';
       await load();
       view = { kind: 'page', path };
@@ -109,7 +110,7 @@
     <ul>
       {#each shownPages as p (p.path)}
         <li><button class="item" onclick={() => (view = { kind: 'page', path: p.path })}>
-          <span class="name"><span data-hide>{p.path}</span>{#if runs(p)} <span class="runs">runs</span>{/if}</span>
+          <span class="name"><span data-hide>{shownPath(p.path)}</span>{#if runs(p)} <span class="runs">runs</span>{/if}</span>
           <span class="when">{ago(p.edited)}</span>
         </button></li>
       {/each}

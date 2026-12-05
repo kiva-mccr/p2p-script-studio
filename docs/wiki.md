@@ -10,6 +10,7 @@ Video Scripts/
     citations.json                   the team's citation settings
     Style guide.md                   a page: any Markdown file, its name is its title
     Guides/Recording.md              a page in a folder: "Guides/Recording"
+    Pros／cons？.md                  "Pros/cons?": \ / : * ? " < > | are full-width look-alikes in a file name
     assets/
       reading-time.html              a calculator a page runs: ![[reading-time.html]]
       leaf.png                       a picture a page shows: ![[leaf.png]]
