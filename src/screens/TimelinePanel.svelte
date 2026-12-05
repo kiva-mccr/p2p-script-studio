@@ -5,6 +5,7 @@
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
   import { changeChoices, cutPositions, cutWords, dialogueWords, heardWords, isVideo, overrun, pictureFiles, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
+  import { countWords } from '../lib/readtime.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
   import AfterEditor from './AfterEditor.svelte';
 
@@ -92,7 +93,7 @@
   <div class="panel">
     <div class="line">
       <strong>Row {numbers.get(selRow.id)} · {secs(block.seconds)}</strong>
-      <span class="muted">{block.take ? 'from its take' : 'read time (no take yet)'}</span>
+      <span class="muted">{block.take ? 'from its take' : countWords(selRow.dialogue) ? 'read time (no take yet)' : countWords(selRow.onScreen) ? 'On screen words’ reading time (no dialogue)' : 'a picture’s time (no dialogue)'}</span>
     </div>
     <div class="line">
       {#each files as f (f.path)}

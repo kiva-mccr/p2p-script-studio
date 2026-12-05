@@ -117,6 +117,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   PF-19 (the timeline's photos as small copies, scrolling lagged, the user, 2026-12-04, done).
   AS-3 (move files no row uses to removed/, broom C, mock-up agreed by the user, 2026-12-04, done), then AS-4 (no new
   duplicate files, the user's pick: new only, done).
+  SB-22 (the timeline always plays, placeholder lengths for rows with no dialogue, mock-up agreed by the user, 2026-12-04, done).
   AP-73 (any character in a wiki title, look-alikes in its file name, the user, 2026-12-05, done).
   The rest waits
   for the user's next ranking.

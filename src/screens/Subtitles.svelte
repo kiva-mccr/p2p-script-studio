@@ -84,6 +84,7 @@
       if (b.kind !== 'row') return [];
       const row = all.find((r) => r.id === b.id)!;
       const words = length(row).words ?? estimateWords(row.dialogue, b.seconds);
+      if (!words.length) return []; // a row with no dialogue (SB-22) is a silent placeholder: no subtitle
       return [{ row: number.get(b.id)!, words: words.map((w) => ({ word: w.word, start: b.start + w.start })), end: b.start + b.seconds }];
     });
   });

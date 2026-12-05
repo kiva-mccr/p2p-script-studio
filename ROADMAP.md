@@ -545,6 +545,16 @@ and suggestions, keeps every version, and exports them for production.
   white box with an icon and a word ("under next", "waits", "cut" · its length); running on, a faded, hatched tail of
   the video lies over what follows; the row waiting is its tile carried on (no separate "Clip plays on" block); a stop
   is a red dashed cut. A click on the bar opens the three choices there (the panel keeps them too). Done 2026-12-04.
+- [x] **SB-22** The timeline always plays, with placeholders (asked by the user, 2026-12-04): Play shows only once a row
+  has a take, and a row with no take and no dialogue lasts 0 s, so it is left out of the timeline and Play (AU-2's
+  rule) and its pictures never show. Instead: Play from the start, with no takes at all. Lengths (the user,
+  2026-12-04): dialogue with no take, its speaking time (as now); only On screen words, their reading time; only a
+  picture, 3 s; nothing at all, skipped. Agreed ("looks good"): reading at 200 words a minute, at least 3 s; a video
+  plays its own length; a picture with On screen words lasts the longer. All in silence. The timeline, Play, the
+  preview and the exports share it (`layout`, through `rowLength`'s `placeholderLength`). Mock-up:
+  https://claude.ai/artifact/HePg9yoTVRjTfngxRvXYhR. Built: Play from the start; such rows show "no words"
+  on the voice-over track; the video export's "leave out rows with no take" still drops them; subtitles skip them;
+  the script list's length still counts only the dialogue. Done 2026-12-05.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

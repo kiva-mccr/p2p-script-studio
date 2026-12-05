@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, clipBars, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, readChoices, shots, writeChoices } from '../../src/lib/timeline';
+import { changeChoices, clipBars, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, placeholderLength, readChoices, shots, writeChoices } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -173,6 +173,30 @@ describe('layout', () => {
   it('leaves out a row with no time but keeps its hold', () => {
     const { blocks } = layout(parseScript(source), () => ({ seconds: 0, take: false }));
     expect(blocks.map((b) => b.kind)).toEqual(['hold', 'placeholder']);
+  });
+});
+
+describe('placeholderLength (SB-22)', () => {
+  const r = (onScreen: string, files: string[] = [], timeline = ''): Row => ({ type: 'row', id: 'r', speaker: '', dialogue: '', onScreen, files, timeline, note: '' });
+  const none = () => undefined;
+  it('skips a row with nothing to show', () => {
+    expect(placeholderLength(r(''), none)).toBe(0);
+    expect(placeholderLength(r('', ['notes.pdf']), none)).toBe(0); // no picture
+    expect(placeholderLength(r('', ['assets/a.png'], 'without assets/a.png'), none)).toBe(0); // its one picture left out
+  });
+  it('gives a picture 3 s, and a video its own length once known', () => {
+    expect(placeholderLength(r('', ['assets/a.png']), none)).toBe(3);
+    expect(placeholderLength(r('', ['assets/a.png', 'assets/b.png']), none)).toBe(3);
+    expect(placeholderLength(r('', ['assets/clip.mp4']), none)).toBe(3); // not read yet
+    expect(placeholderLength(r('', ['assets/clip.mp4']), () => 8.5)).toBe(8.5);
+    expect(placeholderLength(r('', ['assets/clip.mp4']), () => 1.2)).toBe(1.2);
+  });
+  it('reads On screen words at 200 a minute, at least 3 s, and takes the longer with a picture', () => {
+    expect(placeholderLength(r('Title'), none)).toBe(3);
+    const twenty = Array(20).fill('word').join(' ');
+    expect(placeholderLength(r(twenty), none)).toBe(6);
+    expect(placeholderLength(r(twenty, ['assets/a.png']), none)).toBe(6);
+    expect(placeholderLength(r('Title', ['assets/clip.mp4']), () => 10)).toBe(10);
   });
 });
 

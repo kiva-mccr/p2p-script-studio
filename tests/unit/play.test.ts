@@ -17,8 +17,16 @@ describe('plan', () => {
       { id: 'd', seconds: 1.5, take: true, start: 6 }, // a take with no dialogue still plays
     ]);
   });
-  it('skips a row with no take and no dialogue', () => {
+  it('skips a row with no take, no dialogue and nothing to show', () => {
     expect(plan(script, {}, 150).map((s) => s.id)).toEqual(['a', 'b']);
+  });
+  it('plays a row with no dialogue for a placeholder length, in silence (SB-22)', () => {
+    const s: Script = { front: null, intro: '', blocks: [{ ...row('a', ''), files: ['assets/a.png'] }, { ...row('b', ''), onScreen: 'Title card' }, row('c', 'one two three four five')] };
+    expect(plan(s, {}, 150)).toEqual([
+      { id: 'a', seconds: 3, take: false, start: 0 },
+      { id: 'b', seconds: 3, take: false, start: 3 },
+      { id: 'c', seconds: 2, take: false, start: 6 },
+    ]);
   });
 });
 

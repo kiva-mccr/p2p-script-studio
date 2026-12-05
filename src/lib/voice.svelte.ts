@@ -8,7 +8,9 @@ import { decoder } from './voiceexport';
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
-import { heardWords, type Heard } from './timeline';
+import { heardWords, placeholderLength, type Heard } from './timeline';
+import { clipSeconds } from './cliplength.svelte';
+import type { Row } from './script';
 import { hear } from './hear';
 import { uncite } from './cite';
 import { writeFile } from './files';
@@ -93,10 +95,12 @@ export const takeLength = (take: Take): number => span(take).seconds;
 
 // How long a row lasts on the timeline, in Play and in the Resolve / Premiere export: its take, or without one its
 // dialogue's read time at `wpm` words a minute. With a heard take, also when each word is said (SB-8).
-export function rowLength(takes: Record<string, Take>, wpm: number) {
-  return (row: { id: string; dialogue: string }) => {
+export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path: string) => number | undefined = clipSeconds) {
+  return (row: Row) => {
     const take = takes[row.id];
-    if (!take) return { seconds: (countWords(row.dialogue) / wpm) * 60, take: false };
+    const words = countWords(row.dialogue);
+    // No take: the dialogue's read time; with no dialogue either, a placeholder length (SB-22), in silence.
+    if (!take) return { seconds: words ? (words / wpm) * 60 : placeholderLength(row, clip), take: false };
     const { from, seconds } = span(take);
     // Where each word falls, as heard in the take (SB-8); else the timeline estimates it.
     return { seconds, take: true, words: take.words ? heardWords(row.dialogue, take.words, from, seconds) : null };
