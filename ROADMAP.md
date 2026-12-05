@@ -568,9 +568,11 @@ and suggestions, keeps every version, and exports them for production.
   earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
   (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
 - [x] **AP-73** Any character in a wiki page's title (the user, 2026-12-05: "A title can't have \\ / : * ? " < > or |"
-  is gone): the title shows as typed; in its file the nine characters Windows refuses are full-width look-alikes
-  (`Pros／cons？.md`), so Explorer still reads it. `[[Pros/cons?]]` links and a hand-typed `[@wiki/Pros/cons?]` find
-  it. A title still can't start with a dot. Done 2026-12-05.
+  is gone). A new page's file is a short slug of its title, as a source's key ("Pros/cons: A or B?" →
+  `pros-cons-a-or-b.md`, the user's pick over look-alike characters in the name), and its title is the page's first
+  `# heading` (a page with none is titled by its file's name, so pages made in Explorer still work). `[[Pros/cons: A or
+  B?]]` links and a hand-typed `[@wiki/Pros/cons: A or B?]` find it by title. Editing the heading renames the page in
+  the app; the file keeps its name. Done 2026-12-05.
 - [x] **AP-72** Adding a video shows up at once (the user, 2026-12-04, mock-up "Adding a video, at once" agreed): a
   tile appears in the row the moment a file is chosen, dropped or pasted, with its still or picture made from the
   picked file, a bar while it copies in pieces ("Copying · 4.0 MB of 9.0 MB") and × to stop (the half-copied file is

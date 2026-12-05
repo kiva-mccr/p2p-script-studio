@@ -138,6 +138,11 @@ export function linksOf(text: string): string[] {
   return [...new Set([...bodyOf(text).matchAll(LINK)].map((m) => m[1].trim()))];
 }
 
+/** A page's title: its first line's `# heading`, else its file's name (a page written outside the app). */
+export function titleOf(text: string, name: string): string {
+  return /^\s*#\s+(.+?)\s*#*\s*(?:\n|$)/.exec(bodyOf(text))?.[1].trim() || name;
+}
+
 /** The page without a first "# Title" that only repeats its title (the panel shows the title already). */
 export function withoutTitle(text: string, title: string): string {
   const body = bodyOf(text);

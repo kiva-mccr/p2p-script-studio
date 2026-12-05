@@ -172,8 +172,8 @@ export function writeSource(s: Source): string {
 }
 
 // A new source's key from its title: "How Leaves Make Food" → "how-leaves-make-food"; never one already used.
-export function keyFor(title: string, used: Set<string>): string {
-  const base = title.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 'source';
+export function keyFor(title: string, used: Set<string>, none = 'source'): string {
+  const base = title.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || none;
   let key = base;
   for (let n = 2; used.has(key); n++) key = `${base}-${n}`;
   return key;

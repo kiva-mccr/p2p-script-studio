@@ -8,9 +8,8 @@ The team's shared pages sit in a `wiki/` folder at the top of the picked folder,
 Video Scripts/
   wiki/
     citations.json                   the team's citation settings
-    Style guide.md                   a page: any Markdown file, its name is its title
-    Guides/Recording.md              a page in a folder: "Guides/Recording"
-    Pros／cons？.md                  "Pros/cons?": \ / : * ? " < > | are full-width look-alikes in a file name
+    style-guide.md                   a page: any Markdown file, titled by its first "# heading"
+    Guides/Recording.md              a page in a folder, made in Explorer: no heading, so titled "Recording"
     assets/
       reading-time.html              a calculator a page runs: ![[reading-time.html]]
       leaf.png                       a picture a page shows: ![[leaf.png]]
@@ -68,8 +67,8 @@ in the scripts.
 
 ## Citing
 
-A script cites a source with `[@key]` after the words it backs, and a wiki page with `[@wiki/Style guide]` (the
-page's path under `wiki/`, without `.md`); see [the script format](script-format.md#citations-ap-8).
+A script cites a source with `[@key]` after the words it backs, and a wiki page with `[@wiki/style-guide]` (the
+page's path under `wiki/`, without `.md`; its title works too); see [the script format](script-format.md#citations-ap-8).
 
 ## A page
 

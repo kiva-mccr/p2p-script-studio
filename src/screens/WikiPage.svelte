@@ -1,8 +1,8 @@
 <script lang="ts">
   import { onDestroy, tick } from 'svelte';
   import { combinePlans } from '../lib/planning';
-  import { pageChunks, withoutTitle } from '../lib/wikitext';
-  import { addWikiFile, listVersions, pageTitle, readPage, readVersion, saveVersion, shownPath, writePage, type Citing, type Version } from '../lib/wiki';
+  import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
+  import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
   import { renderMath } from '../lib/format';
   import { routeHash } from '../lib/route';
   import { ago, at } from '../lib/when';
@@ -15,7 +15,7 @@
   // combined, as the plan's is). No History for every save: "Save as a major version" keeps one, and Versions lists them.
   let { root, path, heading = '', me, edited = 0, citing = [], linkedFrom = [], onPage, onSaved }: {
     root: FileSystemDirectoryHandle; path: string; heading?: string; me: string; edited?: number;
-    citing?: Citing[]; linkedFrom?: string[]; onPage: (path: string, heading?: string) => void; onSaved: () => void;
+    citing?: Citing[]; linkedFrom?: { path: string; name: string }[]; onPage: (path: string, heading?: string) => void; onSaved: () => void;
   } = $props();
 
   const SAVE_AFTER = 1500;
@@ -48,7 +48,7 @@
   });
   onDestroy(() => (clearTimeout(timer), status === 'waiting' && save()));
 
-  const title = $derived(pageTitle(path.split('/').at(-1) ?? path));
+  const title = $derived(titleOf(text ?? '', path.split('/').at(-1) ?? path));
   const chunks = $derived(text === null ? [] : pageChunks(withoutTitle(text, title)));
 
   async function scrollToHeading() {
@@ -220,7 +220,7 @@
       {/if}
       {#if linkedFrom.length}
         <p>Linked from:
-          {#each linkedFrom as p, i (p)}{i ? ', ' : ' '}<button class="to" onclick={() => onPage(p)}><span data-hide>{shownPath(p)}</span></button>{/each}
+          {#each linkedFrom as p, i (p.path)}{i ? ', ' : ' '}<button class="to" onclick={() => onPage(p.path)}><span data-hide>{p.name}</span></button>{/each}
         </p>
       {/if}
     </footer>

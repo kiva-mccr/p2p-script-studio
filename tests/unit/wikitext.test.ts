@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { embedsOf, headingsOf, linksOf, pageChunks, pageHtml, searchText, withoutTitle } from '../../src/lib/wikitext';
-import { badTitle, citeTarget, pageName, pageOf, pageTitle, readVersionName, shownPath, versionName } from '../../src/lib/wiki';
+import { embedsOf, headingsOf, linksOf, pageChunks, pageHtml, searchText, titleOf, withoutTitle } from '../../src/lib/wikitext';
+import { badTitle, citeTarget, newPageName, pageOf, readVersionName, shownPath, versionName } from '../../src/lib/wiki';
 
 // The wiki (AP-69): a page's Markdown as HTML, its links, files and headings; titles and version names.
 describe('pageHtml', () => {
@@ -43,17 +43,20 @@ describe('pageHtml', () => {
 });
 
 describe('wiki files', () => {
-  it('keeps the characters of a title Windows refuses as look-alikes in its file name', () => {
-    expect(pageName('a\\b/c:d*e?f"g<h>i|j')).toBe('a＼b／c：d＊e？f＂g＜h＞i｜j');
-    expect(pageTitle(pageName('Pros/cons: "A" or B?'))).toBe('Pros/cons: "A" or B?');
-    expect(shownPath('Guides/Pros／cons？')).toBe('Guides/Pros/cons?');
+  it('names a page file with a short slug and reads its title from its heading', () => {
+    expect(newPageName('Pros/cons: "A" or B?', [])).toBe('pros-cons-a-or-b');
+    expect(newPageName('Pros/cons: A or B', ['Pros-cons-a-or-b'])).toBe('pros-cons-a-or-b-2');
+    expect(newPageName('???', [])).toBe('page');
+    expect(titleOf('# Pros/cons: "A" or B?\n\nText', 'pros-cons-a-or-b')).toBe('Pros/cons: "A" or B?');
+    expect(titleOf('Just text', 'Style guide')).toBe('Style guide');
+    expect(shownPath({ path: 'Guides/pros-cons', title: 'Pros/cons?' })).toBe('Guides/Pros/cons?');
   });
 
   it('checks a new title', () => {
     expect(badTitle(' ', [])).toBe('Give the page a title.');
     expect(badTitle('a/b: "c" * d? <e> | f\\g', [])).toBe('');
-    expect(badTitle('a/b?', ['A／B？'])).toMatch(/already/);
-    expect(badTitle('.hidden', [])).toMatch(/dot/);
+    expect(badTitle('a/b?', ['A/B?'])).toMatch(/already/);
+    expect(badTitle('.hidden', [])).toBe('');
     expect(badTitle('style guide', ['Style guide'])).toMatch(/already/);
     expect(badTitle('How to record', ['Style guide'])).toBe('');
   });
