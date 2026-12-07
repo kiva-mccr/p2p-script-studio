@@ -56,6 +56,8 @@ test("dragging the comments' scroll bar glides there over a few frames, as the w
   await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + 5);
   await page.mouse.down();
   await page.mouse.move(thumb.x + thumb.width / 2, thumb.y + 305);
+  // The thumb is under the cursor at once, never trailing behind it on a fast drag (Kiva); the list glides after it.
+  expect(Math.abs((await track.locator('.glide-thumb').boundingBox())!.y - (thumb.y + 300))).toBeLessThan(2);
   await page.mouse.up();
   const end = await list.evaluate((el) => el.scrollHeight - el.clientHeight);
   const goal = Math.min(end, (300 / (t.height - thumb.height)) * end);

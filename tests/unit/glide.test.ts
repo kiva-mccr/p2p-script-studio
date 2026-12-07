@@ -18,13 +18,21 @@ describe('gliding scroll bars (UX-17)', () => {
     expect(scrollFor(900, 500, 1000, 400, size)).toBe(500);
   });
 
-  it('glides a third of the way each frame and lands exactly', () => {
-    expect(ease(0, 300)).toBe(100);
-    expect(ease(300, 0)).toBe(200);
-    expect(ease(98, 100)).toBe(100); // under 3 px: there
+  it('glides a third of the way each frame when close, and lands exactly', () => {
+    expect(ease(0, 30, 900)).toBeCloseTo(10.5, 0); // a third, and a little more
+    expect(ease(98, 100, 900)).toBe(100); // under 3 px: there
     let at = 0, frames = 0;
-    while (at !== 1000 && frames < 100) { at = ease(Math.round(at), 1000); frames++; }
-    expect(at).toBe(1000);
-    expect(frames).toBeLessThan(20); // about a quarter of a second at 60 frames a second
+    while (at !== 100 && frames < 100) { at = ease(Math.round(at), 100, 900); frames++; }
+    expect(at).toBe(100);
+    expect(frames).toBeLessThan(12); // a fifth of a second at 60 frames a second
+  });
+
+  it('speeds up to catch a fast drag: most of the way when a screenful or more behind', () => {
+    expect(ease(0, 3000, 900)).toBeCloseTo(0.85 * 3000);
+    expect(ease(3000, 0, 900)).toBeCloseTo(3000 - 0.85 * 3000);
+    expect(ease(0, 450, 900) / 450).toBeCloseTo(1 / 3 + 0.25); // half a screen behind
+    let at = 0, frames = 0;
+    while (at !== 10000 && frames < 100) { at = ease(Math.round(at), 10000, 900); frames++; }
+    expect(frames).toBeLessThan(16); // a quarter of a second, for 11 screens
   });
 });

@@ -26,11 +26,13 @@ export function scrollFor(at: number, view: number, content: number, track: numb
   return Math.min(room, Math.max(0, (at / free) * room));
 }
 
-/** One frame of the glide: a third of the way that's left, then the rest once it's under 3 px (a whole-pixel scroll
- *  would never get there by thirds). */
-export function ease(now: number, target: number): number {
+/** One frame of the glide: a third of the way that's left, more when it's far behind (a fast drag, Kiva: "speed up to
+ *  match your cursor"), up to 85% once it's a box's height (`view`) away; the rest once it's under 3 px (a whole-pixel
+ *  scroll would never get there by thirds). */
+export function ease(now: number, target: number, view: number): number {
   const left = target - now;
-  return Math.abs(left) < 3 ? target : now + left / 3;
+  if (Math.abs(left) < 3) return target;
+  return now + left * Math.min(0.85, 1 / 3 + Math.abs(left) / (2 * Math.max(view, 1)));
 }
 
 type Axis = 'y' | 'x';
@@ -112,7 +114,11 @@ class Bar {
     }
     const length = this.length, size = thumbSize(this.view, this.content, length);
     this.thumb.style[y ? 'height' : 'width'] = `${size}px`;
-    this.thumb.style[y ? 'top' : 'left'] = `${thumbAt(this.scroll, this.view, this.content, length, size)}px`;
+    this.place(length, size);
+  }
+  /** The thumb is where the list is going: under the cursor while dragged, never lagging behind it. */
+  private place(length = this.length, size = thumbSize(this.view, this.content, length)) {
+    this.thumb.style[this.axis === 'y' ? 'top' : 'left'] = `${thumbAt(this.target ?? this.scroll, this.view, this.content, length, size)}px`;
   }
 
   /** The thumb under the mouse is held where it was grabbed; a press on the empty track brings its middle there. */
@@ -137,12 +143,13 @@ class Bar {
     const length = this.length, size = thumbSize(this.view, this.content, length);
     this.target = scrollFor(at - this.grab, this.view, this.content, length, size);
     if (still()) { this.scroll = this.target; this.target = null; return; }
+    this.place(length, size);
     this.frame ||= requestAnimationFrame(this.step);
   }
   private step = () => {
     this.frame = 0;
     if (this.target === null) return;
-    const next = ease(this.scroll, this.target);
+    const next = ease(this.scroll, this.target, this.view);
     this.scroll = next;
     if (next === this.target || Math.abs(this.scroll - next) > 2) this.target = null; // there, or the box can't go further
     else this.frame = requestAnimationFrame(this.step);
