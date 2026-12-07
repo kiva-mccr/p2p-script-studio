@@ -411,3 +411,33 @@ test('comments are in line order, or sorted by time or type; the choice is kept 
   await expect.poll(() => names(aside.getByRole('article'))).toEqual(['Comment by Ana', 'Suggestion by Ana', 'Comment by Ben']);
   await expect(aside.getByRole('heading', { name: /^Suggestions/ })).toHaveCount(0);
 });
+
+test('a reply answers without listing the comments folder again; others still hear of it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { commentLists: number };
+    w.commentLists = 0;
+    const D = FileSystemDirectoryHandle.prototype as unknown as Record<string, (this: FileSystemDirectoryHandle) => unknown>;
+    for (const name of ['keys', 'entries', 'values']) {
+      const orig = D[name];
+      D[name] = function () {
+        if (this.name === 'comments') w.commentLists++;
+        return orig.call(this);
+      };
+    }
+  });
+  await open(page, [ANA]);
+  await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
+  const ana = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ana' });
+  await ana.getByRole('button', { name: 'Reply' }).click();
+  await ana.getByLabel('Reply').fill('We can, next week.');
+  const lists = () => page.evaluate(() => (window as unknown as { commentLists: number }).commentLists);
+  const before = await lists();
+  await ana.getByRole('button', { name: 'Reply' }).click();
+  await expect(ana).toContainText('We can, next week.');
+  expect(await lists()).toBe(before);
+  expect(await readJsonFiles(page, COMMENTS)).toHaveLength(2);
+  await expect.poll(async () => (await listFiles(page, '.studio/news')).length).toBeGreaterThan(0);
+  // The next check lists the folder and keeps the reply, read from memory.
+  await expect.poll(lists, { timeout: 15000 }).toBeGreaterThan(before);
+  await expect(ana).toContainText('We can, next week.');
+});

@@ -123,6 +123,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   2026-12-07, done).
   AP-74 (the example shows the newest features: wiki page in a folder, a major version, cited page and picture credit,
   a "Needs a source" flag, an unused photo, a clip that runs on; the tour's Wiki step, the user, 2026-12-07, done).
+  PF-20 (saving a comment answers without listing the comments folder again, Kiva's VPN report, 2026-12-07, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -323,6 +324,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   storage; whether real Chrome/Edge move on an SMB drive (else a copy and delete, slow for big videos) is unseen.
 - No duplicate files (AS-4) with real camera JPEGs and Lightroom exports: only made-up PNGs and byte-built JPEG
   segments were compared; a real photo whose metadata differs by more than 1 MB is treated as a new file.
+- Saving a comment sooner (PF-20) over Kiva's VPN: only counted folder listings in test Chromium; the real wait is unseen.
 - A take kept and tried again (FX-3): Kiva's NoModificationAllowedError on Chrome/Linux was only faked in tests; its real
   cause (a file open elsewhere, or permissions) is unconfirmed.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
