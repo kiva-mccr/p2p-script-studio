@@ -8,7 +8,8 @@ value; a double-click on the value turns it into a box to type any speed from 0.
 ## Rules and pitfalls
 
 - The slider is `step="any"` so a typed speed between two stops sits between them; `oninput` snaps to the nearest
-  stop.
+  stop and puts the thumb back on it at once. Svelte sets `value` only when the speed changes, so without that the
+  thumb followed the mouse between stops and jumped only on a new stop: a jittery drag (issue #422).
 - Held (pointer down) the top bar's badge waits; `change`, `pointerup` or blur let go (`release`).
 - A typed speed: Enter, Tab or a click away keeps it, Esc doesn't; a wrong one goes to the page's notice
   (`onNotice`), never a browser dialog.
