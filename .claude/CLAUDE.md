@@ -123,6 +123,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   2026-12-07, done).
   AP-74 (the example shows the newest features: wiki page in a folder, a major version, cited page and picture credit,
   a "Needs a source" flag, an unused photo, a clip that runs on; the tour's Wiki step, the user, 2026-12-07, done).
+  PF-20 (saving a comment answers without listing the comments folder again, Kiva's VPN report, 2026-12-07, done).
   AU-15 (playback speed: a slider on the timeline's bar, a typed value, takes stretched at their pitch, mock-up agreed
   by the user, 2026-12-07, done).
   The rest waits
@@ -325,6 +326,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   storage; whether real Chrome/Edge move on an SMB drive (else a copy and delete, slow for big videos) is unseen.
 - No duplicate files (AS-4) with real camera JPEGs and Lightroom exports: only made-up PNGs and byte-built JPEG
   segments were compared; a real photo whose metadata differs by more than 1 MB is treated as a new file.
+- Saving a comment sooner (PF-20) over Kiva's VPN: only counted folder listings in test Chromium; the real wait is unseen.
 - A take kept and tried again (FX-3): Kiva's NoModificationAllowedError on Chrome/Linux was only faked in tests; its real
   cause (a file open elsewhere, or permissions) is unconfirmed.
 - Playback speed (AU-15) with a real voice: the stretch (lib/stretch.ts) was only checked on tones (length, pitch,
