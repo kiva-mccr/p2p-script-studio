@@ -19,7 +19,7 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   // Feedback's Cover (AP-65) hides the file's name, the window's only words from the script (the example's .mp4 has no
   // preview in test Chromium, so cover.spec can't reach this window).
   await expect(window.locator('[data-hide]')).toHaveText(['clip.webm']);
-  await expect(window.getByText(/of 0:0[23]/)).toBeVisible({ timeout: 10000 }); // the file's length, once read
+  await expect(window.getByText(/ of [23]\.\d s ·/)).toBeVisible({ timeout: 10000 }); // the file's length, once read
 
   // The cut, typed; a time past the end is refused in the page.
   await window.getByLabel('Cut from').fill('0:01');
@@ -41,11 +41,16 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await expect(window.getByRole('button', { name: /Crop’s .* corner/ })).toHaveCount(4);
   // A corner moved with the keys: 1% a press.
   await window.getByRole('button', { name: 'Crop’s top left corner' }).press('ArrowRight');
-  await expect(window.getByRole('status')).toContainText('On the timeline: 0.8 s');
+  await expect(window.getByRole('status')).toContainText('On the timeline: 0.8 sThe whole video is');
 
   // Played as edited: the edited player shows in the stage.
   await window.getByRole('button', { name: 'Play as edited' }).click();
   await expect(window.getByLabel('clip.webm, as edited')).toBeAttached();
+  // A red bar follows it along the filmstrip, backwards from the cut's end; stopped, it goes.
+  const bar = window.locator('.film .playing');
+  await expect(bar).toBeVisible();
+  await window.getByRole('button', { name: 'Stop' }).click();
+  await expect(bar).toHaveCount(0);
 
   await window.getByRole('button', { name: 'Done' }).click();
   await expect(window).toBeHidden();

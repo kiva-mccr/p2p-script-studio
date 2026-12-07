@@ -16,3 +16,6 @@ Reverse), the edited length, ▶ to play it as edited, Reset and Done.
 - The filmstrip's stills come from a second, hidden copy of the file, drawn on canvases (no image URLs).
 - The file's name is in `data-hide` (Feedback's Cover); cover.spec can't reach this window (the example's .mp4 has no
   preview in test Chromium), so clipedit.spec checks it.
+- Playing as edited, a red bar on the filmstrip follows the file's moment shown (backwards too); stopped, it goes and
+  the blue mark is where it was left (the user, 2026-12-07). The lengths always show one decimal in even-width digits,
+  and the whole video's length sits on its own line, so nothing rewraps while the cut is dragged (Kiva's report).
