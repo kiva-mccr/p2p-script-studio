@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, badges, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, withoutEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
+import { apply, badges, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, withoutEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
 import { flatten } from '../../src/lib/warp';
 import { parseScript, readFileRef, timelineOnly, type Row } from '../../src/lib/script';
 import { clipBars, editedClip, layout } from '../../src/lib/timeline';
@@ -61,6 +61,21 @@ describe('the edit on a Files line (AS-5)', () => {
 });
 
 describe('crops (AS-5)', () => {
+  it('a rectangle snaps to parts of the picture, and says which', () => {
+    // the right edge dragged near half way: half the width
+    expect(snapRect({ kind: 'rect', x: 0, y: 0, w: 0.49, h: 1 }, 1)).toEqual({ kind: 'rect', x: 0, y: 0, w: 0.5, h: 1 });
+    // a corner dragged so the width is near a third from a left edge at 0.2: the size snaps, not only the lines
+    const r = snapRect({ kind: 'rect', x: 0.2, y: 0.2, w: 0.34, h: 0.3 }, 2);
+    expect(r.w).toBeCloseTo(1 / 3, 9);
+    expect(r.y).toBe(0.2);
+    expect(sizeName(r)).toBe('⅓ width');
+    // the box moved near the middle: its left edge comes to half
+    expect(snapRect({ kind: 'rect', x: 0.51, y: 0.3, w: 0.25, h: 0.25 }, -1)).toMatchObject({ x: 0.5, w: 0.25 });
+    // far from any part: left as it is
+    expect(snapRect({ kind: 'rect', x: 0.1, y: 0.1, w: 0.4, h: 0.4 }, 2)).toEqual({ kind: 'rect', x: 0.1, y: 0.1, w: 0.4, h: 0.4 });
+    expect(sizeName({ kind: 'rect', x: 0, y: 0, w: 0.5, h: 0.5 })).toBe('½ width · ½ height');
+  });
+
   it('maps the unit square onto the corners, and back', () => {
     const q: [number, number][] = [[10, 20], [300, 40], [280, 200], [30, 180]];
     const m = squareToQuad(q as never);
