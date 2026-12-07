@@ -110,3 +110,19 @@ test("a take plays at the speed (stretched, at the voice's pitch): at 2× it's o
   const fast = await takeTime(6); // 2×
   expect(fast).toBeLessThan(slow * 0.5);
 });
+
+test('dragged with the mouse, the slider sits only on its stops, never jumping between the mouse and a stop (issue #422)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const box = (await slider(page).boundingBox())!;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + 7 + (box.width - 14) * 3 / 8, y); // on the 1× thumb
+  await page.mouse.down();
+  const places: number[] = [];
+  for (let x = box.x + box.width * 0.37; x < box.x + box.width * 0.9; x += 3) {
+    await page.mouse.move(x, y);
+    places.push(await slider(page).evaluate((el: HTMLInputElement) => Number(el.value)));
+  }
+  await page.mouse.up();
+  expect(places.filter((p) => !Number.isInteger(p))).toEqual([]);
+  expect(new Set(places).size).toBeGreaterThan(3); // it moved through several stops
+});

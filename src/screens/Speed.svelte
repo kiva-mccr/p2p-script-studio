@@ -8,8 +8,12 @@
   let held = false; // the slider is being dragged: the top bar's badge waits for the release
   let editing = $state(false);
 
+  // The thumb is put on the stop at once (issue #422): left where the mouse is, it followed the mouse between stops
+  // and jumped to one only when the speed changed, so a drag jittered.
   function slide(e: Event & { currentTarget: HTMLInputElement }) {
-    setRate(stopAt(Number(e.currentTarget.value)), held);
+    const rate = stopAt(Number(e.currentTarget.value));
+    e.currentTarget.value = String(placeOf(rate));
+    setRate(rate, held);
   }
   function letGo() {
     if (!held) return;
