@@ -16,9 +16,12 @@
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
   import Speed from './Speed.svelte';
+  import PreviewText from './PreviewText.svelte';
   import { near } from '../lib/near';
   import { watchPushes } from '../lib/drawerpush';
   import { makePreview, revokePreview, type Preview } from '../lib/preview';
+  import { captionOf, dialogueShown, onScreenShown, type Caption } from '../lib/caption';
+  import { spokenTimes } from '../lib/spoken';
 
   // The storyboard timeline (SB-1, board 63), in a drawer at the bottom of the screen (SB-4, board 76): sections, rows with their pictures, and
   // the voice-over, laid out in time. Mostly a view of the script; the only choices are the pictures and the holds
@@ -27,11 +30,12 @@
   // Files; onRemoveAfter removes the hold or placeholder after a row (with Undo); onShow scrolls to a row.
   // readOnly (Review): no choices; a click on a block comments on its row (onComment), a hold or placeholder on the
   // row before it. onShape sets the video's shape (SB-3), wide or upright, for the preview, its collages and the export.
+  // onCaption sets the text over the preview (SB-23): in Write and Review, kept in the script for everyone.
   let { script, dir, voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow = () => {}, onComment = () => {}, onShape = () => {}, onPlayFrom, onNotice }: {
+    onRemoveAfter = () => {}, onShow = () => {}, onComment = () => {}, onShape = () => {}, onCaption = () => {}, onPlayFrom, onNotice }: {
     script: Script; dir: FileSystemDirectoryHandle; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[]) => void; onRemoveAfter?: (id: string) => void;
-    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
 
   // The drawer (SB-4): folded or open at any time, playing or not; this browser remembers it for every script. It
@@ -102,6 +106,7 @@
 
   // Each row lasts its take, or its read time without one, as Play the script times it.
   const upright = $derived(shapeOf(script.front) === 'upright');
+  const caption = $derived(captionOf(script.front));
   // #251 (board 84): the row being recorded lasts as long as it has been recording, so its take grows red on the
   // timeline as you speak and pushes the rows after it right. It moves every frame, and the scale stays as it was when
   // recording started (the tracks widen instead): a 200 ms clock rescaling everything made it grow in steps and the
@@ -340,6 +345,29 @@
   const PREVIEW = 'timeline-preview';
   let previewOn = $state(recall(PREVIEW) !== 'closed');
   const showPreview = (on: boolean) => keep(PREVIEW, (previewOn = on) ? '' : 'closed');
+  // The text over the preview (SB-23): the row being said's dialogue (the sentence of the word heard, lit, when its take
+  // has heard times) or its on-screen text; none on a hold or placeholder, nor On screen where the card already shows it.
+  // Read every frame from the sound's own clock while the dialogue shows, as the script's lit word (AU-14): the
+  // player's 100 ms tick skipped short words, more so on a busy computer.
+  let soundAt = $state(0);
+  $effect(() => {
+    if (caption !== 'dialogue' || !player.started) return;
+    let frame = requestAnimationFrame(function look() {
+      soundAt = player.now;
+      frame = requestAnimationFrame(look);
+    });
+    return () => cancelAnimationFrame(frame);
+  });
+  const words = $derived.by(() => {
+    if (caption === 'off' || now?.kind !== 'row') return null;
+    const row = byId.get(now.id);
+    if (!row) return null;
+    if (caption === 'onscreen') return now.picks.length ? onScreenShown(row.onScreen) || null : null;
+    const take = voice.takes[now.id];
+    const t = drag === null && player.started && player.row === now.id ? soundAt : into;
+    const shown = dialogueShown(row.dialogue, take ? spokenTimes(row.dialogue, take) : [], t);
+    return shown.words.length ? shown : null;
+  });
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it.
   const showing = $derived.by((): { paths: string[]; card: string; tag: string } => {
     if (!now) return { paths: [], card: '', tag: '' };
@@ -414,6 +442,7 @@
       </span>
     {/if}
     {#if !hidden && total}
+      <PreviewText {caption} {onCaption} />
       <span class="zoom" role="group" aria-label="Zoom">
         <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}>−</button>
         <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}>+</button>
@@ -539,7 +568,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview paths={showing.paths} {urls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag}
+  <TimelinePreview paths={showing.paths} {urls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
     time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
@@ -571,6 +600,8 @@
   .timeline { position: sticky; bottom: 0; z-index: 4; margin-top: 32px; padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--ground); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08); }
   .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+  /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
+  .timeline:not(.folded) .foldbar { flex-basis: 260px; }
   .chev { flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); }
   .folded .chev { transform: none; }
   .title { font-size: 14px; font-weight: 600; }

@@ -129,6 +129,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AP-75 (loading signs: a spinner where something is still read or written, mock-up agreed by the user, pick A,
   2026-12-07, done).
   UX-17 (every scroll bar glides when dragged, the app's own bar, mock-up agreed by Kiva, 2026-12-07, done).
+  SB-23 (the dialogue or On screen text over the timeline's preview, kept in the script, mock-up agreed by the user,
+  2026-12-07, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each

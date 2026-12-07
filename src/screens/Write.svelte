@@ -29,6 +29,7 @@
   import Timeline from './Timeline.svelte';
   import TimelineBar from './TimelineBar.svelte';
   import { changeChoices, readChoices, shapeOf, withShape, type After, type Shape } from '../lib/timeline';
+  import { withCaption, type Caption } from '../lib/caption';
 
   // onChange: something was edited (the Editor saves). onDeleted: a row or section was deleted, or a paste made rows,
   // with the blocks as they were before, so the Editor can offer Undo. onNotice: a message for the person.
@@ -440,6 +441,10 @@
     script.front = withShape(script.front, shape);
     onChange();
   }
+  function setCaption(caption: Caption) {
+    script.front = withCaption(script.front, caption);
+    onChange();
+  }
   function setFiles(id: string, files: string[]) {
     const row = rowOf(id);
     if (!row) return;
@@ -536,7 +541,7 @@
     <span class="count" title="The dialogue. Equations aren't counted.">{wordCount.toLocaleString('en')} {wordCount === 1 ? 'word' : 'words'}</span>
   </div>
 </div>
-<Timeline {script} {dir} {voice} {player} {canPlay} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape}
+<Timeline {script} {dir} {voice} {player} {canPlay} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
   onShow={showRow} {onPlayFrom} {onNotice} />
 
 {#snippet removedRows(after: string)}

@@ -96,3 +96,29 @@ test('a take the model couldn\'t hear lights nothing, and says why', async ({ pa
   await page.waitForTimeout(1500);
   expect(await seen(page)).toEqual([]);
 });
+
+// SB-23: with Text set to Dialogue, the timeline's preview shows the sentence as a caption, the word heard lit in it.
+test('the timeline preview\'s caption lights the word being said, never one not heard', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await openAndRecord(page, 'words', { 'Episode 03/script.md': example.replace('authors: [Kiva, Sam]\n', 'authors: [Kiva, Sam]\npreview text: dialogue\n') });
+  await expect(page.locator('[data-row="k3f9a"]').getByText('Words timed from the take')).toBeVisible();
+  await page.evaluate(() => {
+    const w = window as unknown as { capSeen: string[] };
+    w.capSeen = [];
+    const look = () => {
+      const lit = document.querySelector('.preview .cap .lit')?.textContent;
+      if (lit && w.capSeen.at(-1) !== lit) w.capSeen.push(lit);
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.getByRole('button', { name: 'Play from row 1' }).click();
+  const cap = page.locator('.preview .cap');
+  await expect(cap).toHaveText('Every leaf you have ever seen is running a tiny factory.');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { capSeen: string[] }).capSeen.length), { timeout: 10_000 }).toBeGreaterThan(4);
+  const lit = await page.evaluate(() => (window as unknown as { capSeen: string[] }).capSeen);
+  const at = lit.map((w) => words.indexOf(w));
+  expect(at).not.toContain(-1);
+  expect(at).toEqual([...at].sort((a, b) => a - b));
+  expect(lit).not.toContain('running');
+});
