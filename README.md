@@ -132,6 +132,7 @@ Status: a first working version. What it does today:
   it's done ("Adding…", "Resolving…", "Sending…") and can't be pressed twice; Review and History turn on their tab
   while what you typed is saved first.
 - **The top bar** of a script stays at the top of the window as you scroll.
+- **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
   Voice-over, Resolve / Premiere, Video and Subtitles; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings > Hide

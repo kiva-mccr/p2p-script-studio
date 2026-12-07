@@ -8,5 +8,6 @@
 
 - `html` keeps the scrollbar's room (`scrollbar-gutter: stable`, asked by the user), so the top bar doesn't shift
   sideways when a tab is too short to scroll. Headless Chromium hides scrollbars, so `tests/e2e/scrollbar.spec.ts`
-  turns them back on to measure it.
+  turns them back on to measure it. Since UX-17 `glidePage` (lib/glide.ts) takes the browser's page bar away and keeps
+  its room as `padding-right` on `html`, always, so the same holds.
 - `:root.help-off .help` hides help text (AP-43); see `lib/helptext.md` for what counts as help.

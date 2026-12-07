@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { cites, pictureUrl, saveSource } from '../lib/sources.svelte';
   import type { Source } from '../lib/cite';
   import type { Citing } from '../lib/wiki';
@@ -49,8 +50,8 @@
       {#each FIELDS as [f, label] (f)}
         <label>{label}<input bind:value={draft[f]} data-hide /></label>
       {/each}
-      <label>Excerpt<textarea rows="3" bind:value={draft.excerpt} data-hide></textarea></label>
-      <label>Notes<textarea rows="5" bind:value={draft.body} data-hide></textarea></label>
+      <label>Excerpt<textarea {@attach glide} rows="3" bind:value={draft.excerpt} data-hide></textarea></label>
+      <label>Notes<textarea {@attach glide} rows="5" bind:value={draft.body} data-hide></textarea></label>
       {#if failed}<p class="problem" role="alert">{failed}</p>{/if}
       <div class="acts">
         <button type="button" class="outline small" onclick={() => ((draft = null), (failed = ''))}>Cancel</button>

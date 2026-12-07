@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { search, type Source, type WikiPage } from '../lib/cite';
   import { cites, loadCites } from '../lib/sources.svelte';
   import SourceForm from './SourceForm.svelte';
@@ -40,7 +41,7 @@
     <label for="cite-search">Cite from the wiki: sources and pages</label>
     <input id="cite-search" bind:this={input} bind:value={query} onkeydown={key} placeholder="Search" autocomplete="off"
       oninput={() => (active = 0)} />
-    <div class="list">
+    <div {@attach glide} class="list">
       {#if sources.length}
         <div class="group">Sources</div>
         {#each sources as s, i (s.key)}

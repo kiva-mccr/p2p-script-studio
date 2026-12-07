@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { assetFile } from '../lib/folder';
@@ -423,7 +424,7 @@
   </div>
 
   {#if !hidden}
-  <div class="body" transition:slide={{ duration: 150 }}>
+  <div {@attach glide} class="body" transition:slide={{ duration: 150 }}>
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}

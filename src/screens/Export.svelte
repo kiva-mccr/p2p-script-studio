@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { citeOrder } from '../lib/cite';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -242,7 +243,7 @@
 {#snippet look(how: Screenplay, notes: boolean)}
   <!-- Roughly how a screenplay app shows the file. Fountain's [[notes]] and sections are hidden there; Final Draft
        shows its General paragraphs. -->
-  <div class="screenplay">
+  <div {@attach glide} class="screenplay">
     {#each script.blocks as block, i (block)}
       {#if block.type === 'section'}
         {#if how.scenes}<p class="scene" data-hide>{block.title.toUpperCase()}</p>{:else if notes}<p data-hide>{block.title}</p>{/if}
@@ -293,7 +294,7 @@
     {:else if format === 'fountain'}
       <p class="caption"><span data-hide>{name}</span>.fountain</p>
       <div class="pair">
-        <pre class="file" data-hide>{fountainText}</pre>
+        <pre {@attach glide} class="file" data-hide>{fountainText}</pre>
         {@render look(fountain, false)}
       </div>
       <p class="caption">Left: the file as saved. Right: roughly how a screenplay app (Trelby, Highland) shows it.</p>

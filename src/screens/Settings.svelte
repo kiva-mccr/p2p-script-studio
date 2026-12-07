@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   // Settings (AU-3, mock-up 19; the mic list AU-5, board 33): a window in the page, opened from ⋯. Each kind of setting has its own small heading,
   // so more can be added later: Screen (Hide help text, AP-43, board 64), Voice-over (the microphone and the clean-up of takes, AU-4), then Read time (the speaking speed, AP-12), then Keyboard shortcuts (AP-44, `Shortcuts.svelte`), and in the sealed app Speech models (SE-5, `SealedModels.svelte`). A choice
   // takes effect at once. voiceWpm: the script's takes' speed together, offered as the speed (0 with no takes).
@@ -75,7 +76,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && onClose()} />
 
-<div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
     <div class="top">
       <h2 id="settings-title">Settings</h2>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
   import { problem } from '../lib/problems';
@@ -175,7 +176,7 @@
         <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show(false)}>Show all {scripts.length}</button></p>
       </div>
     {:else}
-    <div class="scroll">
+    <div {@attach glide} class="scroll">
       <div class="table" aria-busy={list.busy}>
         <div class="head"><span>Script</span><span>Status</span><span>Length</span><span>Last edited</span></div>
         {#each shown as script (script.path.join('/'))}

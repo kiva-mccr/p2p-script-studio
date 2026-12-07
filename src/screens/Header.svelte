@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { exampleBar } from '../lib/examplebar.svelte';
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
@@ -185,7 +186,7 @@
           {#if menu === 'approve'}
             <div class="menu approve-menu" role="region" aria-label="Still open">
               <p class="lead">{loose.length} {loose.length === 1 ? 'thing is' : 'things are'} still open</p>
-              <div class="loose">
+              <div {@attach glide} class="loose">
                 {#each loose as item (item.id)}
                   <button onclick={() => ((menu = ''), onLoose(item.id))}><b>{item.head}{#if item.who}{' · '}<span data-hide>{item.who}</span>{/if}{item.after ?? ''}</b><span>{#if item.own}<span data-hide>{item.text}</span>{:else}{item.text}{/if}</span></button>
                 {/each}
@@ -207,7 +208,7 @@
           {#if menu === 'send'}
             <div class="menu approve-menu" role="region" aria-label="Send for review">
               <label class="lead" for="send-note">A note for the reviewers</label>
-              <textarea id="send-note" rows="4" bind:value={sendNote} {@attach (el) => el.focus()} placeholder="What should they look at? (optional)"></textarea>
+              <textarea {@attach glide} id="send-note" rows="4" bind:value={sendNote} {@attach (el) => el.focus()} placeholder="What should they look at? (optional)"></textarea>
               {#if sendMakes}
                 <p class="makes"><span class="version-tag {seriesOf(sendMakes.name)}">{sendMakes.name}</span>{sendMakes.still ? `Still ${sendMakes.name}: nothing has changed since it.` : `It becomes ${sendMakes.name} in History.`}</p>
               {/if}

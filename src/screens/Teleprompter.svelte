@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide as glideBar } from '../lib/glide';
   import PlayIcon from './PlayIcon.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -260,7 +261,7 @@
 <svelte:window onkeydown={key} />
 
 <div class="prompter" role="dialog" aria-modal="true" aria-label="Teleprompter" tabindex="-1" bind:this={root}>
-  <div class="scroller" bind:this={scroller} onscroll={scrolled}>
+  <div {@attach glideBar} data-glide="dark" class="scroller" bind:this={scroller} onscroll={scrolled}>
     <div class="text" class:mirror style:font-size="{size}px">
       {#each script.blocks as block, i (block)}
         {#if block.type === 'section'}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import type { Source } from '../lib/cite';
   import { saveSource } from '../lib/sources.svelte';
 
@@ -47,7 +48,7 @@
     <label>Link<input bind:value={s.link} placeholder="https://" /></label>
     <label>Date<input bind:value={s.date} placeholder="2023" /></label>
   </div>
-  <label>Excerpt (the words that back the claim)<textarea rows="3" bind:value={s.excerpt}></textarea></label>
+  <label>Excerpt (the words that back the claim)<textarea {@attach glide} rows="3" bind:value={s.excerpt}></textarea></label>
   <label class="drop">
     <input type="file" accept="image/*" onchange={(e) => (picture = e.currentTarget.files?.[0] ?? null)} />
     {#if picture}<span data-hide>{picture.name || 'Pasted picture'}</span>{:else}Or an excerpt as a picture: pick one, or paste a screenshot{/if}

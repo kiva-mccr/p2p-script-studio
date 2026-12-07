@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { onDestroy, tick } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
   import { stepComment } from '../lib/shortcuts.svelte';
@@ -241,7 +242,7 @@
       {/if}
       {#if cur.quote}<blockquote data-hide>{cur.quote}</blockquote>{/if}
       {#snippet typing()}
-        <textarea bind:this={box} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label={cur!.suggesting ? 'Replace with' : 'Comment'} rows="3"></textarea>
+        <textarea {@attach glide} bind:this={box} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label={cur!.suggesting ? 'Replace with' : 'Comment'} rows="3"></textarea>
         {#if draftMissing}<p class="missing" role="alert">{draftMissing}</p>{/if}
       {/snippet}
       {#snippet buttons()}
@@ -251,7 +252,7 @@
       {#if cur.suggesting}
         {@render typing()}
         {#if cur.whyOpen}
-          <label class="why">Why (optional)<textarea bind:this={whyBox} bind:value={cur.why} rows="2"></textarea></label>
+          <label class="why">Why (optional)<textarea {@attach glide} bind:this={whyBox} bind:value={cur.why} rows="2"></textarea></label>
         {:else}
           <button class="link add-why" type="button" onclick={() => ((cur!.whyOpen = true), queueMicrotask(() => whyBox?.focus()))}>+ Add a reason</button>
         {/if}
@@ -276,7 +277,7 @@
   </div>
   </div>
 
-  <div class="list" bind:this={scroller}>
+  <div {@attach glide} class="list" bind:this={scroller}>
   {#each shown as t, i (t.comment.id)}
     {@const kind = heading(shown, i, playing ? playSort : sort)}
     {#if kind}<h3 class="kind">{kind}</h3>{/if}

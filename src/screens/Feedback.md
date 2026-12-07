@@ -22,7 +22,9 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
 - A scroll bar (the timeline's, issue #252) is dragged by the browser whatever `preventDefault` says, and no click
   follows a press on it: so a press on one (`onScrollbar` in lib/feedback.ts) picks at once, and the box is scrolled
   back to where it was until the button is let go (`keepScroll`). The page's own scroll bar still scrolls. Paused, a
-  bar drags as usual.
+  bar drags as usual. Since UX-17 every bar is the app's own (lib/glide.ts), an element: a press on one is held like
+  any other part and picked as "Scroll bar"; the page's (`.glide-page`) is let through (`left`). `onScrollbar` stays
+  for any box still showing the browser's bar.
 - Open on GitHub copies the picture first, then opens the issue page: Chrome lets a page open a tab a few seconds
   after a click, so the await is fine, but the other way round the clipboard fails once the new tab has the focus.
 - The panel is placed by its measured size (`placePanel` in lib/feedback.ts): below the part, else above, else

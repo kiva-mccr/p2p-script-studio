@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   // Update… (SE-13, mock-up agreed 2026-12-02), in the sealed app's ? menu: copy the Download sealed page's link, drop
   // the downloaded file in (checked: the sealed app, which version), then the app writes it over its own file and
   // reloads. The write needs Chrome's Save window the first time, then only its Allow (the file is remembered).
@@ -111,7 +112,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && !busy && onClose()} />
 
-<div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && !busy && onClose()}>
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && !busy && onClose()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="update-title" tabindex="-1">
     <div class="top">
       <h2 id="update-title">Update the sealed app</h2>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide, glideInside } from '../lib/glide';
   import { onDestroy, tick } from 'svelte';
   import { combinePlans } from '../lib/planning';
   import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
@@ -193,7 +194,7 @@
       {#if old}
         <div class="old">
           <p class="meta">As it was {at(+old.v.when)}. <button class="link" onclick={bringBack}>Bring this version back</button></p>
-          <div class="shown" use:math={old.text}>
+          <div class="shown" {@attach glideInside('pre')} use:math={old.text}>
             {#each pageChunks(withoutTitle(old.text, title)) as c, i (i)}{#if 'html' in c}<div data-hide>{@html c.html}</div>{:else}<WikiFile {root} name={c.file} alt={c.alt} />{/if}{/each}
           </div>
         </div>
@@ -202,10 +203,10 @@
   {:else if text === null}
     <p class="help">Opening…</p>
   {:else if editing}
-    <textarea bind:this={box} bind:value={text} oninput={changed} aria-label="The page, in Markdown" spellcheck="true" data-hide></textarea>
+    <textarea {@attach glide} bind:this={box} bind:value={text} oninput={changed} aria-label="The page, in Markdown" spellcheck="true" data-hide></textarea>
   {:else}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the links inside are real links) -->
-    <div class="shown" bind:this={shown} onclick={clicked} use:math={chunks}>
+    <div class="shown" {@attach glideInside('pre')} bind:this={shown} onclick={clicked} use:math={chunks}>
       {#if !withoutTitle(text, title).trim()}<p class="help">This page is empty. Press Edit to write it.</p>{/if}
       {#each chunks as c, i (i)}{#if 'html' in c}<div data-hide>{@html c.html}</div>{:else}<WikiFile {root} name={c.file} alt={c.alt} />{/if}{/each}
     </div>
