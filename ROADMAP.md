@@ -545,6 +545,13 @@ and suggestions, keeps every version, and exports them for production.
   white box with an icon and a word ("under next", "waits", "cut" · its length); running on, a faded, hatched tail of
   the video lies over what follows; the row waiting is its tile carried on (no separate "Clip plays on" block); a stop
   is a red dashed cut. A click on the bar opens the three choices there (the panel keeps them too). Done 2026-12-04.
+- [x] **SB-23** Text on the timeline's preview (asked by the user, 2026-12-07: "a toggle option to add either the dialogue
+  or on-screen text to the image timeline preview"). Mock-up agreed (https://claude.ai/artifact/DuD7jsG8SEj5qDVxtUFct2):
+  a Text switch, Off / Dialogue / On screen, on the timeline's bar beside Wide / Upright; one setting for everyone in the
+  script (the user's ask), kept in its front matter as `preview text:`; in Write and Review (the user, after first
+  saying Write only). Dialogue shows the sentence being said, its word lit from the take's heard times (AU-14); with no
+  heard times, the whole line, nothing lit (never by estimate). Preview only: exports unchanged (Subtitles make
+  captions). Nothing on holds and placeholders; On screen not repeated where the card already shows those words.
 - [x] **SB-22** The timeline always plays, with placeholders (asked by the user, 2026-12-04): Play shows only once a row
   has a take, and a row with no take and no dialogue lasts 0 s, so it is left out of the timeline and Play (AU-2's
   rule) and its pictures never show. Instead: Play from the start, with no takes at all. Lengths (the user,

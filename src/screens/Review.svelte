@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Caption } from '../lib/caption';
   import { citeOrder } from '../lib/cite';
   import { citeKit } from '../lib/sources.svelte';
   import CiteCard from './CiteCard.svelte';
@@ -48,6 +49,7 @@
     canPlay,
     onAdd,
     onApply,
+    onCaption,
     onPlayFrom,
     onNotice,
   }: {
@@ -66,6 +68,8 @@
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     // Replaces `from` with `to` in a row's field (Write's text); false if `from` is no longer there.
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
+    // The text over the timeline's preview (SB-23): a setting kept in the script, saved as Write's text is.
+    onCaption: (caption: Caption) => void;
     // Takes and Play the script (AU-9), kept by the Editor as for Write, only listened to here.
     voice: VoiceOver;
     player: Player;
@@ -406,7 +410,7 @@
       {/if}
     {/each}
     <!-- The storyboard timeline (SB-1), read only: a click on a block comments on its row. -->
-    <Timeline {script} {dir} {voice} {player} {canPlay} readOnly bind:selected={block} {onPlayFrom} {onNotice}
+    <Timeline {script} {dir} {voice} {player} {canPlay} readOnly bind:selected={block} {onCaption} {onPlayFrom} {onNotice}
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 

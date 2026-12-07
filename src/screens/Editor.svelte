@@ -35,6 +35,7 @@
   import Print from './Print.svelte';
   import Teleprompter from './Teleprompter.svelte';
   import Review from './Review.svelte';
+  import { withCaption, type Caption } from '../lib/caption';
   import Tour from './Tour.svelte';
   import Write from './Write.svelte';
   import VisitBar from './VisitBar.svelte';
@@ -430,6 +431,13 @@
     return true;
   }
 
+  // The text over the timeline's preview (SB-23), from Review: kept in the script's front matter, saved as usual.
+  function setCaption(caption: Caption) {
+    if (!script) return;
+    script.front = withCaption(script.front, caption);
+    changed();
+  }
+
   // "Use in script" (RV-12, board 49): a file on a comment is copied from .studio/files/ into assets/ (a name already
   // there gets " 2") and added under the row's files, saved as usual. `came` names where it came from, under its chip.
   let came = $state<{ row: string; line: string; from: string } | null>(null);
@@ -777,7 +785,7 @@
       theirsLabel={clash.theirsLabel} combined={clash.combined} name={clash.name} onSave={(picks) => file.resolve(picks)} />
   {:else if script && dir && mode === 'review'}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Review {dir} root={folder} {script} {notes} {notesRead} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} />
+    <Review {dir} root={folder} {script} {notes} {notesRead} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} onCaption={setCaption} />
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
   {:else if script && dir && mode === 'history'}

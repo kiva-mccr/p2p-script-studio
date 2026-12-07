@@ -112,3 +112,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   video's still, faded and hatched; a click on it picks the row.
 - The panel's small pictures are this file's `picture` snippet, passed to `TimelinePanel.svelte`, so they keep this
   file's styles (stills, the ▶ chip, the grey stand-in); the panel only sizes them, with `:global` under `.mini`.
+- SB-23: the Text switch (`PreviewText.svelte`) shows in Write and Review alike (unlike Wide / Upright); the caption's
+  words come from `words` here, read every frame from `player.now` (`soundAt`) while that row plays, else `into`;
+  the 100 ms tick missed short words under load. Open, the bar's left part starts at 260 px so Fold stays on the line
+  at 1280 px.
