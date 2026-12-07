@@ -552,6 +552,11 @@ and suggestions, keeps every version, and exports them for production.
   saying Write only). Dialogue shows the sentence being said, its word lit from the take's heard times (AU-14); with no
   heard times, the whole line, nothing lit (never by estimate). Preview only: exports unchanged (Subtitles make
   captions). Nothing on holds and placeholders; On screen not repeated where the card already shows those words.
+- [x] **SB-24** Fold the timeline bar's rarely used controls (asked by the user, 2026-12-07: "lets collapse alot of the
+  controls that are used rarely on the timeline to clean things up"). Mock-up agreed, pick A
+  (https://claude.ai/artifact/Emyfr9hFPcAGYvg5D2TCuz): one View button after zoom holds Speed, Text and Wide / Upright
+  (not in Review) in a small panel that opens upwards; closed, it names what isn't at its usual setting
+  ("View · 1.50× · Upright"). Zoom, Fold and Show preview stay on the bar. Done 2026-12-07.
 - [x] **SB-22** The timeline always plays, with placeholders (asked by the user, 2026-12-04): Play shows only once a row
   has a take, and a row with no take and no dialogue lasts 0 s, so it is left out of the timeline and Play (AU-2's
   rule) and its pictures never show. Instead: Play from the start, with no takes at all. Lengths (the user,

@@ -8,7 +8,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 
 - **Used by:** `screens/Write.svelte`, `screens/Review.svelte` (read only). The playing preview is
   `TimelinePreview.svelte`, the picked block's panel `TimelinePanel.svelte`, and the push past the bottom that opens
-  the drawer `lib/drawerpush.ts` (SB-5); the speed slider on its bar `Speed.svelte` (AU-15). **Tests:** `tests/e2e/timeline.spec.ts`.
+  the drawer `lib/drawerpush.ts` (SB-5); its View button `TimelineView.svelte` (SB-24: Speed, Text, Wide / Upright). **Tests:** `tests/e2e/timeline.spec.ts`.
 
 ## Rules and pitfalls
 
@@ -41,7 +41,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   scrolled to the end, rests under the last row (the last row is never behind it). Its bar (`.foldbar`, not `.bar`:
   that is TimelineBar's class, which tests look for) folds and unfolds it, playing or not; folded, a thin `.strip` of
   the blocks and the playhead. Fold / Unfold is its own button (`.fold`), the last in `.top`, so it sits at the far
-  right after Wide / Upright and zoom (SB-10, #238); never put it back inside `.foldbar`. Remembered in this browser for every script (`timeline-open`, '1' open); it starts
+  right after zoom and View (SB-10, #238, SB-24); never put it back inside `.foldbar`. Remembered in this browser for every script (`timeline-open`, '1' open); it starts
   folded. It replaced SB-2's Unpin / Pin and the old Hide (`timeline-hidden`, `timeline-unpinned` are no longer read).
 - A section's name and length (`.name`) are `position: sticky` inside its button (#332, board 92): they stay at the
   view's left while the section is in it and leave with its end. That needs the button to be `overflow: clip`; with
@@ -114,5 +114,4 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   file's styles (stills, the ▶ chip, the grey stand-in); the panel only sizes them, with `:global` under `.mini`.
 - SB-23: the Text switch (`PreviewText.svelte`) shows in Write and Review alike (unlike Wide / Upright); the caption's
   words come from `words` here, read every frame from `player.now` (`soundAt`) while that row plays, else `into`;
-  the 100 ms tick missed short words under load. Open, the bar's left part starts at 260 px so Fold stays on the line
-  at 1280 px.
+  the 100 ms tick missed short words under load. Since SB-24 it sits in the View panel (`TimelineView.svelte`).

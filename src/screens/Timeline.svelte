@@ -15,8 +15,7 @@
   import ClipBar from './ClipBar.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
-  import Speed from './Speed.svelte';
-  import PreviewText from './PreviewText.svelte';
+  import TimelineView from './TimelineView.svelte';
   import { near } from '../lib/near';
   import { watchPushes } from '../lib/drawerpush';
   import { makePreview, revokePreview, type Preview } from '../lib/preview';
@@ -434,21 +433,14 @@
       <!-- Blue text with a small picture, like Fold (#333, board 92). -->
       <button class="show" onclick={() => showPreview(true)}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /></svg>Show preview</button>
     {/if}
-    {#if !hidden && total && canPlay}<Speed {onNotice} />{/if}
-    {#if !hidden && total && !readOnly}
-      <span class="segs shape" role="group" aria-label="Video shape" title="The shape of the preview, its collages and the exported video">
-        <button aria-pressed={!upright} class:on={!upright} onclick={() => onShape('wide')}>Wide</button>
-        <button aria-pressed={upright} class:on={upright} onclick={() => onShape('upright')}>Upright</button>
-      </span>
-    {/if}
     {#if !hidden && total}
-      <PreviewText {caption} {onCaption} />
       <span class="zoom" role="group" aria-label="Zoom">
         <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}>−</button>
         <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}>+</button>
       </span>
+      <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
     {/if}
-    <!-- Fold sits at the far right, after Wide / Upright and zoom (#238, board 80); the bar still folds too. -->
+    <!-- Fold sits at the far right, after zoom and View (#238, board 80); the bar still folds too. -->
     <button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>
   </div>
 
@@ -601,7 +593,6 @@
   .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
-  .timeline:not(.folded) .foldbar { flex-basis: 260px; }
   .chev { flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); }
   .folded .chev { transform: none; }
   .title { font-size: 14px; font-weight: 600; }
@@ -634,7 +625,6 @@
   /* Open, the preview sits right of the tracks (#226); the strip and tracks take the rest. */
   .beside { display: flex; gap: 14px; align-items: flex-start; }
   .lanes { flex: 1 1 auto; min-width: 0; }
-  .shape button { min-height: 28px; padding: 0 10px; font-size: 12px; }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 2px 0; }
   .timeline:not(.folded) .top { margin-bottom: 6px; }
   .sum { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -702,7 +692,4 @@
   .still img { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; display: block; }
   .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 9px; line-height: 14px; }
   .collage .still img { width: auto; }
-  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #e8e8e8; }
-  .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 500; }
-  .segs button.on { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
 </style>

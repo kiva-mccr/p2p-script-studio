@@ -322,12 +322,12 @@ Status: a first working version. What it does today:
   from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
   one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
   in Review, where each line also shows its take to listen to, without the mic or delete.
-- **Playback speed:** the timeline's bar has a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
+- **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times
   shown stay the script's own. When it isn't 1×, the top bar's Play shows the speed too. Exports and the
   teleprompter don't change. This browser remembers it.
-- **Text on the preview:** the timeline's bar has a Text switch, Off / Dialogue / On screen, in Write and Review. It
+- **Text on the preview:** View on the timeline's bar also has a Text switch, Off / Dialogue / On screen, in Write and Review. It
   lays the playing row's dialogue, or its On screen words, over the preview like a caption. Dialogue shows the sentence
   being said with its word lit when the take's words are timed, else the whole line. It is kept in the script
   (`preview text:`), so everyone sees the same; exports don't change.
@@ -362,7 +362,9 @@ Status: a first working version. What it does today:
   always between the top bar and the drawer. ✕ closes it until you click Show preview in the drawer's bar; this browser
   remembers it. Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
-  playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read; − and + zoom. Wide / Upright sets the video's
+  playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read; − and + zoom. View holds what's set
+  once in a while (Speed, Text, Wide / Upright) in a small panel; closed, it names anything not at its usual setting
+  ("View · 1.50× · Upright"). Wide / Upright sets the video's
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the
   other, here and in the exports.
   Review shows the same timeline, read only: click a block to comment on its row ("row 2, on the timeline"). Kept in the row's `Timeline:` line in script.md.
