@@ -31,3 +31,7 @@ are still the browser's.
 - Play's following stops on a press on the page's bar (`lib/followrow.ts` looks for `.glide-track`).
 - A glide stops when the wheel, a touch or a key takes over; with reduced motion the drag jumps, as Chrome's did.
 - Thirds would never reach a whole-pixel target: the last 3 px are one step (`ease`).
+- A fast drag (Kiva, 2026-12-07: "speed up to match your cursor"): the thumb is drawn where the list is going
+  (`target`), so it stays under the cursor, and `ease` takes a bigger share of the way the further behind the list is
+  (up to 85% a frame once it's a box's height away). Never ease the thumb's place in CSS (`transition` on `top`/`left`,
+  or `inset`): that alone made it trail the cursor by 0.15 s.

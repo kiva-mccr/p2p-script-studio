@@ -1508,7 +1508,8 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   wheel turn but moves the box straight to the mouse while its own bar is dragged (about 10 px of a long comment list
   per pixel of mouse), and a page can't change that. Fix (mock-up agreed, then "every single scrollbar in the app"):
   every scroll bar is the app's own thin grey bar that glides to where it's dragged, as the wheel does; the browser's
-  bar keeps its room, so nothing moves (lib/glide.md). Done 2026-12-07.
+  bar keeps its room, so nothing moves (lib/glide.md). Done 2026-12-07. Then (Kiva: the glide lagged on a fast drag)
+  the thumb stays under the cursor and the list catches up faster the further behind it is.
 
 ### Security (asked by the user, 2026-11-18, issue #267)
 

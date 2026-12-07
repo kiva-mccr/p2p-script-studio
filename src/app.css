@@ -63,9 +63,10 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 /* Scroll bars of the app's own (UX-17, lib/glide.ts): a thin grey rounded thumb over the browser's see-through bar,
    darker while hovered or held. */
 .glide-track { position: absolute; box-sizing: border-box; touch-action: none; }
-.glide-thumb { position: absolute; border-radius: 6px; background: #c1c1c1; transition: background 0.15s, inset 0.15s; }
-.glide-y .glide-thumb { left: 3px; right: 3px; }
-.glide-x .glide-thumb { top: 3px; bottom: 3px; }
+/* Only its colour and width ease: easing its place too made it trail the cursor (Kiva). */
+.glide-thumb { position: absolute; border-radius: 6px; background: #c1c1c1; }
+.glide-y .glide-thumb { left: 3px; right: 3px; transition: background 0.15s, left 0.15s, right 0.15s; }
+.glide-x .glide-thumb { top: 3px; bottom: 3px; transition: background 0.15s, top 0.15s, bottom 0.15s; }
 .glide-y:hover .glide-thumb, .glide-y.held .glide-thumb { left: 2px; right: 2px; }
 .glide-x:hover .glide-thumb, .glide-x.held .glide-thumb { top: 2px; bottom: 2px; }
 .glide-track:hover .glide-thumb, .glide-track.held .glide-thumb { background: #8e8e8e; }
