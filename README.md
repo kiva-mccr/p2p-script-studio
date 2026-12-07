@@ -314,6 +314,11 @@ Status: a first working version. What it does today:
   from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
   one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
   in Review, where each line also shows its take to listen to, without the mic or delete.
+- **Playback speed:** the timeline's bar has a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
+  and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
+  voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times
+  shown stay the script's own. When it isn't 1×, the top bar's Play shows the speed too. Exports and the
+  teleprompter don't change. This browser remembers it.
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, the script laid out in time:
   sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
   a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out

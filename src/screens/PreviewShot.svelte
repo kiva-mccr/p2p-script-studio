@@ -1,6 +1,7 @@
 <script lang="ts">
   import { untrack } from 'svelte';
   import { isVideo } from '../lib/timeline';
+  import { playback } from '../lib/speed.svelte';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
@@ -50,13 +51,20 @@
     const late = setTimeout(finish, 1000);
     return { destroy: () => { done = true; clearTimeout(late); } };
   }
+
+  // A clip plays at the script's speed (AU-15), and follows a change while it plays.
+  function speed(node: HTMLVideoElement) {
+    $effect(() => {
+      node.defaultPlaybackRate = node.playbackRate = playback.rate;
+    });
+  }
 </script>
 
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:upright data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && urls[path]}
-        <video src={urls[path]} autoplay muted playsinline use:ready={layer.id}></video>
+        <video src={urls[path]} autoplay muted playsinline use:ready={layer.id} use:speed></video>
       {:else if urls[path]}
         <img src={urls[path]} alt="" use:ready={layer.id} />
       {:else}

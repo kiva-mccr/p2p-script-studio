@@ -33,6 +33,11 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
   when they change (PF-1). The 5 s check and the script list both call it.
 - `Sound` plays through Web Audio (its own AudioContext), not an <audio>: the crop is exact and the gain can go over 1.
   Pause suspends that context.
+- Playback speed (AU-15): at a speed other than 1× `Sound` plays a stretched copy of the rest of the take
+  (`lib/stretch.ts`), never the source's `playbackRate`, which would change the voice's pitch. `time` stays in the
+  take's own seconds (`skip` + the context's time × rate), so the lit words and the playhead need nothing new. Setting
+  `rate` starts a new source from the same moment, playing or paused; the old one's `onended` is taken off first, or
+  it would end the row. The ride's points come at their time ÷ rate.
 - `play` awaits loading the take, and a second click (or a stop, a recording) can come meanwhile: `#turn` goes up with
   every play and stop, and a sound that arrives for an old turn is closed. Without it, a double-click on a slow drive
   left two 100 ms clocks writing `at`, one stuck on a closed sound, and the bar flickered back and forth (#265).

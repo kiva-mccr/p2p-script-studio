@@ -56,7 +56,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |
-| localStorage, other keys | Settings: hide help text, the timeline open, print and teleprompter choices, the microphone picked, the tour seen. |
+| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 | Browser cache | The app's files and the speech models, as for any website. |
 
@@ -152,7 +152,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |
-| localStorage, other keys | Settings: hide help text, the timeline open, print and teleprompter choices, the microphone picked, the tour seen. |
+| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 
 ### How to check it

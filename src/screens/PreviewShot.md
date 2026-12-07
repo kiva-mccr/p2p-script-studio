@@ -14,4 +14,6 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
 - A picture that can't be decoded counts as ready, and none keeps the old shot for more than a second (`late`).
 - A layer with no blob URLs (no pictures, or a missing file's name chip) shows at once. The card (`.pcard`, a row
   with no pictures or a placeholder) and the tag are Timeline's, drawn above the layers (`.pcard` is `relative`).
+- A video plays at the script's speed (AU-15): `use:speed` sets its `playbackRate` (and follows a change); it's muted,
+  so the pitch doesn't matter.
 - The layer's key is its paths with their URLs: the same picture over a cut (a hold after its row) keeps its layer.

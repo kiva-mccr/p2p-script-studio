@@ -1,0 +1,14 @@
+# `src/screens/Speed.svelte`
+
+The playback speed on the timeline's bar (AU-15, mock-up agreed by the user): a slider stopping at 0.25 to 4, and the
+value; a double-click on the value turns it into a box to type any speed from 0.25 to 4.
+
+- **Used by:** `screens/Timeline.svelte` (open, with something to play). **Tests:** `tests/e2e/speed.spec.ts`.
+
+## Rules and pitfalls
+
+- The slider is `step="any"` so a typed speed between two stops sits between them; `oninput` snaps to the nearest
+  stop.
+- Held (pointer down) the top bar's badge waits; `change`, `pointerup` or blur let go (`release`).
+- A typed speed: Enter, Tab or a click away keeps it, Esc doesn't; a wrong one goes to the page's notice
+  (`onNotice`), never a browser dialog.

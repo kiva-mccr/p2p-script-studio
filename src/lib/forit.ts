@@ -115,7 +115,7 @@ export function forIt(sealed: boolean): Section[] {
         ...dbs.map(([name, d]) => [code('IndexedDB ' + name), d.what]),
         ...(sealed ? [] : [['Private file storage', "The example's made-up script, while you try it."]]),
         ...Object.entries(LOCAL_KEYS).map(([key, what]) => [code('localStorage ' + key + (key.endsWith(':') || key.endsWith('-') ? '…' : '')), what]),
-        ['localStorage, other keys', 'Settings: hide help text, the timeline open, print and teleprompter choices, the microphone picked, the tour seen.'],
+        ['localStorage, other keys', 'Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen.'],
         [code('sessionStorage studio.example'), 'Whether this tab is in the example. Gone when the tab closes.'],
         ...(sealed ? [] : [['Browser cache', "The app's files and the speech models, as for any website."]]),
       ] } },

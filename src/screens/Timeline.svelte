@@ -14,6 +14,7 @@
   import ClipBar from './ClipBar.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
+  import Speed from './Speed.svelte';
   import { near } from '../lib/near';
   import { watchPushes } from '../lib/drawerpush';
   import { makePreview, revokePreview, type Preview } from '../lib/preview';
@@ -404,6 +405,7 @@
       <!-- Blue text with a small picture, like Fold (#333, board 92). -->
       <button class="show" onclick={() => showPreview(true)}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /></svg>Show preview</button>
     {/if}
+    {#if !hidden && total && canPlay}<Speed {onNotice} />{/if}
     {#if !hidden && total && !readOnly}
       <span class="segs shape" role="group" aria-label="Video shape" title="The shape of the preview, its collages and the exported video">
         <button aria-pressed={!upright} class:on={!upright} onclick={() => onShape('wide')}>Wide</button>

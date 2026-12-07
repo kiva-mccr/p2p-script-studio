@@ -769,6 +769,14 @@ and suggestions, keeps every version, and exports them for production.
   only reads them and no other computer hears it again. In Write and Review, the whole script or one take. A take not
   heard, a word not heard and the pauses light nothing. A line under each take: "Words timed from the take" (help
   text), "Timing the words…", or why they aren't lit. The example's takes carry their words, heard by the real model.
+- [x] **AU-15** Playback speed (asked by the user, 2026-12-07: "an option to playback faster or slower, like 2x").
+  Mock-up agreed (https://claude.ai/artifact/Wqt3eNG4ZGwUB4tA3N2uCR): of five controls the user picked a slider on the
+  timeline's bar, with stops at 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3 and 4; a double-click on the value types any speed
+  from 0.25 to 4 (Enter keeps it, Esc cancels, a wrong one says why); the value always has two places (pick A), so it
+  never moves. The top bar's Play shows the speed when it isn't 1×, and holds it while the slider is dragged (the
+  user's ask). One speed for every ▶: takes stretched at the voice's own pitch (WSOLA, lib/stretch.ts), silent rows,
+  lit words, the playhead and the preview's clips. The times shown are the script's. Kept in this browser; exports and
+  the teleprompter unchanged.
 
 - [x] **RV-12** Use an attached file in the script (suggested while drawing RV-11; agreed on board 49 with the
   user's two changes: every attached file, not only images, and only in Write). In Write's Comments tab, each file on
