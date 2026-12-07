@@ -689,7 +689,9 @@ test('the playhead keeps playing or paused when moved, and can be set before pla
   await setUp(page, '#/Episode%2003', files);
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
-  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible(); // the take is in: there is something to play
+  // The take is in (Play the script shows without one since SB-22): until then row 2 keeps its recorded length (FX-3),
+  // so blocks measured earlier move under the click.
+  await expect(page.getByRole('button', { name: 'Play row 2' })).toBeVisible();
   const t = timeline(page);
   // Stopped: a press on the ruler puts the playhead there, paused.
   // Measured each time: the docked preview narrows the tracks once there's a playhead.
