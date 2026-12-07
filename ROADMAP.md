@@ -573,6 +573,18 @@ and suggestions, keeps every version, and exports them for production.
   `# heading` (a page with none is titled by its file's name, so pages made in Explorer still work). `[[Pros/cons: A or
   B?]]` links and a hand-typed `[@wiki/Pros/cons: A or B?]` find it by title. Editing the heading renames the page in
   the app; the file keeps its name. Done 2026-12-05.
+- [x] **AP-74** The example shows the newest features (the user, 2026-12-07; mock-up
+  https://claude.ai/artifact/AEWLghRaaiEfA25evR5RNM, "I agree with all"): a third wiki page in a folder, "Recording: tips
+  & checks" (AP-73's slug file, a picture from wiki/assets/), a major version of the Style guide, row 4 citing a wiki
+  page and row 3's micrograph credited to a second source (marks [1] [2] [3]), a "Needs a source" flag on row 1, a reason
+  on Ana's suggestion, an old photo no row uses (AS-3) and a 6 s clip that runs on under row 2 (SB-20). The tour's Wiki
+  step opens the Wiki tab; Assets' tour points at files no row uses. Left out: a row with no dialogue (SB-22), which
+  would renumber rows. Spoken words unchanged, so no take is Outdated. The flag went on row 1, not row 2 as drawn: a flag
+  makes a row taller, and the tour's Feedback step needs a short row. With it, the tour fixes Kiva found on the live site:
+  Play, share and export (and Review's Approve or send back) ringed round the buttons only, not the bar's empty middle;
+  no blue flash going to the Feedback step; no scrolling while the tour shows; and the Feedback step played through
+  (Kiva's pick, "One step, animated": a pointer moves to a row and clicks, the outline comes on, and a sample Feedback box
+  opens beside it). Done 2026-12-07.
 - [x] **AP-72** Adding a video shows up at once (the user, 2026-12-04, mock-up "Adding a video, at once" agreed): a
   tile appears in the row the moment a file is chosen, dropped or pasted, with its still or picture made from the
   picked file, a bar while it copies in pieces ("Copying · 4.0 MB of 9.0 MB") and × to stop (the half-copied file is

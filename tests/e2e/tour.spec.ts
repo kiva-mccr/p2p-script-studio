@@ -107,6 +107,29 @@ test('the timeline step unfolds the drawer, and folds it again after', async ({ 
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
 });
 
+// The wiki's step shows the side panel's Wiki tab, and leaving it puts the panel back as it was.
+test('the wiki step shows the Wiki tab, and puts the panel back after', async ({ page }) => {
+  await openExample(page);
+  const steps = TOURS.write;
+  const at = steps.findIndex((s) => s.wiki);
+  await expect(card(page)).toContainText('Write · 1 of');
+  const wasOpen = await page.getByRole('complementary', { name: 'Wiki' }).count();
+  expect(wasOpen).toBe(0);
+  for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
+  await expect(card(page).getByRole('heading', { name: steps[at].title })).toBeVisible();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await expect(wiki).toHaveClass(/tour-on/);
+  await expect(wiki.getByText('Recording: tips & checks')).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(card(page).getByRole('heading', { name: steps[at + 1].title })).toBeVisible();
+  await expect(wiki).toHaveCount(0);
+  await page.keyboard.press('ArrowLeft');
+  await expect(wiki).toBeVisible();
+  // Skipping on the step puts it back too.
+  await page.keyboard.press('Escape');
+  await expect(wiki).toHaveCount(0);
+});
+
 // Issue #202: Write's tour ends by opening the ? menu, then showing Feedback mode in use (its strip, and the orange
 // outline on a row), so everyone knows it's there. Both go when the step is left, and the tour's keys keep working.
 test('the last steps open the ? menu, then show Feedback mode, and put both away after', async ({ page }) => {
@@ -184,10 +207,14 @@ test('the ring sits round each part, inside the window, and follows a part that 
     return [r.left, r.top, r.right, r.bottom].map(Math.round);
   });
   const part = () => page.evaluate(() => {
-    const all = [...document.querySelectorAll('.tour-on')].map((el) => el.getBoundingClientRect());
+    // A part marked data-tour-pieces is ringed round its pieces only; Feedback's outline with no room round it.
+    const on = [...document.querySelectorAll('.tour-on')];
+    const all = (on.length > 1 ? on.filter((el) => !el.hasAttribute('data-tour-pieces')) : on).map((el) => el.getBoundingClientRect());
+    const plain = !!document.querySelector('.tour .hole.plain');
+    const pad = plain ? 0 : 6, e = plain ? 0 : 3;
     const v = document.documentElement;
-    return [Math.max(Math.min(...all.map((r) => r.left)) - 6, 3), Math.max(Math.min(...all.map((r) => r.top)) - 6, 3),
-      Math.min(Math.max(...all.map((r) => r.right)) + 6, v.clientWidth - 3), Math.min(Math.max(...all.map((r) => r.bottom)) + 6, v.clientHeight - 3)].map(Math.round);
+    return [Math.max(Math.min(...all.map((r) => r.left)) - pad, e), Math.max(Math.min(...all.map((r) => r.top)) - pad, e),
+      Math.min(Math.max(...all.map((r) => r.right)) + pad, v.clientWidth - e), Math.min(Math.max(...all.map((r) => r.bottom)) + pad, v.clientHeight - e)].map(Math.round);
   });
   const steps = TOURS.write;
   for (const [i, step] of steps.entries()) {
@@ -204,4 +231,83 @@ test('the ring sits round each part, inside the window, and follows a part that 
     }
     await card(page).getByRole('button', { name: 'Next' }).click();
   }
+});
+
+// Kiva: the ring round Play, share and export (and Review's Approve or send back) was as wide as the bar's empty middle.
+test('the actions step rings only the buttons, in Write and in Review', async ({ page }) => {
+  await openExample(page);
+  for (const tab of ['write', 'review'] as Tab[]) {
+    if (tab === 'review') {
+      await page.getByRole('button', { name: /^Review/ }).first().click();
+      await page.getByRole('button', { name: 'Take the tour' }).click(); // Esc on Write's tour skipped them all
+    }
+    const at = TOURS[tab].findIndex((s) => s.target === 'actions');
+    await expect(card(page)).toContainText(`${TABS[tab]} · 1 of`);
+    for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
+    await expect(card(page).getByRole('heading', { name: TOURS[tab][at].title })).toBeVisible();
+    await page.waitForTimeout(400); // the ring slides 0.2 s
+    const hole = (await page.locator('.tour .hole').boundingBox())!;
+    const pieces = await page.locator('[data-tour="actions"] > [data-tour-piece]').evaluateAll((els) => {
+      const rs = els.map((el) => el.getBoundingClientRect());
+      return { left: Math.min(...rs.map((r) => r.left)), right: Math.max(...rs.map((r) => r.right)) };
+    });
+    expect(hole.x).toBeGreaterThan(pieces.left - 10);
+    expect(hole.x + hole.width).toBeLessThan(pieces.right + 10);
+    // Who was here is outside it (the ring's 6 px of room may touch its edge).
+    const presence = (await page.getByRole('button', { name: 'Ana · 3 h ago' }).boundingBox())!;
+    expect(presence.x + presence.width).toBeLessThan(hole.x + 7);
+    await page.keyboard.press('Escape');
+  }
+});
+
+// Kiva: scrolling while the tour showed caused lots of issues. The tour scrolls each part into view itself.
+test('the page does not scroll while the tour shows, and does again after', async ({ page }) => {
+  await openExample(page);
+  await expect(card(page)).toContainText('Write · 1 of');
+  await page.waitForTimeout(400);
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.move(400, 400);
+  await page.mouse.wheel(0, 600);
+  await page.keyboard.press('PageDown');
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
+  await page.keyboard.press('Escape');
+  await page.mouse.wheel(0, 600);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+});
+
+// Kiva saw a blue flash over the whole window going from the ? step to Feedback's: the ring's shadow, losing its blue
+// part, grew to fill the window as it slid. It keeps both parts now (the blue see-through) and only the box slides.
+test('the Feedback step keeps the same shadow parts, so nothing flashes, and lights its outline edge to edge', async ({ page }) => {
+  await openExample(page);
+  const steps = TOURS.write;
+  const at = steps.findIndex((s) => s.show === 'feedback');
+  await expect(card(page)).toContainText('Write · 1 of');
+  for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
+  await expect(card(page).getByRole('heading', { name: steps[at].title })).toBeVisible();
+  const hole = page.locator('.tour .hole');
+  await expect(hole).toHaveClass(/plain/);
+  const { shadow, transition } = await hole.evaluate((el) => {
+    el.classList.add('glide'); // as while it slides from the step before
+    const css = getComputedStyle(el);
+    return { shadow: css.boxShadow, transition: css.transitionProperty };
+  });
+  expect(shadow.split(/,(?![^(]*\))/)).toHaveLength(2);
+  expect(shadow).toContain('rgba(0, 0, 0, 0)');
+  expect(transition).not.toContain('all');
+  expect(transition).not.toContain('box-shadow');
+  await page.waitForTimeout(400);
+  const ring = (await page.locator('[data-tour="feedback"]').boundingBox())!;
+  const box = (await hole.boundingBox())!;
+  expect(Math.abs(box.y - ring.y)).toBeLessThanOrEqual(3); // no 6 px of white room round it
+  expect(Math.abs(box.height - ring.height)).toBeLessThanOrEqual(6);
+  // The step plays through: the pointer lands on the row, then the sample Feedback box shows beside it.
+  await expect(page.getByRole('region', { name: 'Feedback, a sample' })).toHaveClass(/shown/);
+  const pointer = (await page.locator('svg.pointer').boundingBox())!;
+  expect(pointer.y).toBeGreaterThan(ring.y);
+  expect(pointer.y).toBeLessThan(ring.y + ring.height);
+  // The tour's card stays clear of it.
+  const sample = (await page.getByRole('region', { name: 'Feedback, a sample' }).boundingBox())!;
+  const c = (await card(page).boundingBox())!;
+  expect(c.x + c.width <= sample.x || c.x >= sample.x + sample.width || c.y + c.height <= sample.y || c.y >= sample.y + sample.height).toBe(true);
 });

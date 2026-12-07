@@ -119,6 +119,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   duplicate files, the user's pick: new only, done).
   SB-22 (the timeline always plays, placeholder lengths for rows with no dialogue, mock-up agreed by the user, 2026-12-04, done).
   AP-73 (any character in a wiki title: the file a short slug, the title its # heading, the user's pick, 2026-12-05, done).
+  AP-74 (the example shows the newest features: wiki page in a folder, a major version, cited page and picture credit,
+  a "Needs a source" flag, an unused photo, a clip that runs on; the tour's Wiki step, the user, 2026-12-07, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each

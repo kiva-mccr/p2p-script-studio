@@ -13,3 +13,4 @@ removed/ and offers Undo (lib/prune.md).
 - File names are in `data-hide` (Feedback's Cover); the dates and sizes are not the script's words.
 - Shown in both orders of the tab, below the list. When every file is used, only a line saying how many files
   removed/ holds (none when it is empty); the browser can't open Explorer, so it says what to do there.
+- Marked `data-tour="assets-unused"`: the Assets tour points at it (the example has one unused photo).

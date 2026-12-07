@@ -6,7 +6,8 @@ import { keep, recall } from './remember';
 export type Tab = 'write' | 'review' | 'history' | 'assets';
 // unfold: the timeline's drawer opens for the step and folds again after it, if it was folded (Tour.svelte).
 // show: the ? menu held open, or Feedback mode shown in use, for the step only (issue #202, lib/help.svelte.ts).
-export type Step = { target: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback' };
+// wiki: the side panel shows its Wiki tab for the step, and goes back as it was after it (Planning.svelte).
+export type Step = { target: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback'; wiki?: true };
 
 export const TABS: Record<Tab, string> = { write: 'Write', review: 'Review', history: 'History', assets: 'Assets' };
 
@@ -18,8 +19,9 @@ export const TOURS: Record<Tab, Step[]> = {
     { target: 'take', title: 'Record the voice-over', text: 'The microphone records a take of this line. This example has takes already: Play in the top bar plays the whole script with them.' },
     { target: 'files', title: 'Pictures and files', text: 'Drop a file here, paste a link, note something still to find, or pick a file from another script. Click one to preview it.' },
     { target: 'timeline-bar', title: 'Holds and placeholders', text: 'A bar between rows: hold the last picture 2 s, or keep 3 s for a shot still to come. Click it to change the seconds or the words.' },
-    { target: 'side', title: 'Planning, comments and the wiki', text: 'Planning holds the goals and an outline with tick boxes; Comments lists what reviewers asked for, to sort or put On hold. The Wiki keeps the team\'s pages and sources: Cite, on a box\'s toolbar, adds a source to a line, like the [1] in row 5.' },
-    { target: 'timeline', title: 'The storyboard timeline', text: 'The video in rough: every row\'s pictures in order, timed by its take. It folds away at the bottom of the screen: click its bar, or scroll past the bottom, to open it. Click a block to pick its pictures or cut on a word. While the script plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize.', unfold: true },
+    { target: 'side', title: 'Planning and comments', text: 'Planning holds the goals and an outline with tick boxes; Comments lists what reviewers asked for, to sort or put On hold.' },
+    { target: 'side', title: 'The team\'s wiki', text: 'Pages, sources and small calculators the whole team shares. Cite, on a box\'s toolbar, adds a source or a page to a line, like the [3] in row 5; a "Needs a source" flag clears once its row has one.', wiki: true },
+    { target: 'timeline', title: 'The storyboard timeline', text: 'The video in rough: every row\'s pictures in order, timed by its take. It folds away at the bottom of the screen: click its bar, or scroll past the bottom, to open it. Click a block to pick its pictures or cut on a word; a video longer than its row runs on under the next. While the script plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize.', unfold: true },
     { target: 'presence', title: 'Saved, and who was here', text: 'Every change saves as you type, beside how long the script runs. "Ana · 3 h ago" is who was here last: click it to see everyone who opened the script.' },
     { target: 'actions', title: 'Play, share and export', text: 'Play the script, copy a link, print, or export. ⋯ has Find and replace, Teleprompter, Credits and Settings, where you can change the keyboard shortcuts or hide help text like this.' },
     { target: 'help', title: 'Tell us what you think', text: '? holds Feedback… and the app\'s version. Anything odd, missing or confusing, or an idea: we want to hear it, from everyone who uses the app.', show: 'menu' },
@@ -43,6 +45,7 @@ export const TOURS: Record<Tab, Step[]> = {
     { target: 'assets-list', title: 'Everything the video needs', text: 'Every file, link and "still to find" note in the script, grouped by what needs doing.' },
     { target: 'assets-jump', title: 'Go to the row', text: 'A row number takes you to that row in Write. A name opens the file or link.' },
     { target: 'assets-order', title: 'Two ways to list', text: 'By what needs doing, or row by row under the section names.' },
+    { target: 'assets-unused', title: 'Files no row uses', text: 'Files left in assets/ that no row names gather here. Move them out to removed/ in one go; Undo brings them back.' },
   ],
 };
 

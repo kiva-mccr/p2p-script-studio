@@ -70,6 +70,18 @@
   $effect(() => keep('side-tab', tab === 'planning' ? '' : tab));
   const showing = $derived(comments && tab === 'comments' ? 'comments' : wiki && tab === 'wiki' ? 'wiki' : 'planning');
   const show = (to: 'planning' | 'comments' | 'wiki') => ((tab = to), (open = true));
+  // The tour's Wiki step (Tour.svelte) shows the Wiki tab, then puts the panel back as it was. Neither is remembered
+  // beyond what the panel always keeps.
+  $effect(() => {
+    let before: { open: boolean; tab: typeof tab } | null = null;
+    const tour = (e: Event) => {
+      if ((e as CustomEvent<boolean>).detail) {
+        if (wiki && !before) (before = { open, tab }), show('wiki');
+      } else if (before) ((open = before.open), (tab = before.tab), (before = null));
+    };
+    addEventListener('tour-wiki', tour);
+    return () => removeEventListener('tour-wiki', tour);
+  });
   let wide = $state(recall('wiki-wide') === '1');
   $effect(() => keep('wiki-wide', wide ? '1' : ''));
 

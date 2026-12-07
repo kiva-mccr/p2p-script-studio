@@ -23,8 +23,20 @@ ending on "Your turn". → and ← step, Esc skips. The steps are `lib/tour.ts`.
   html's bottom scroll padding (its own height), so it always looked off screen and was scrolled for nothing.
 - `unfold` steps open the drawer (`drawer()` sends `tour-drawer`); `finish` folds it, so every way out of the tour
   (Skip, Esc, Start playing) puts it back.
+- `wiki` steps show the side panel's Wiki tab (`wikiTab()` sends `tour-wiki`, Planning.svelte opens it and puts the
+  panel back as it was, open or shut, on its old tab); `finish` sends it too. The step is measured 150 ms after, once
+  the wiki's list is read.
 - The ring follows its part every frame while a step shows (issue #208): watching only the page's size and the window's
   scroll missed a part that moves without either (the top bar, the drawer, a panel scrolling). It slides only from
   one step to the next (`glide`, 0.25 s); a part that moves is followed at once, or the ring trailed behind a scroll.
 - The ring is kept inside the window (`clientWidth`/`clientHeight`, not counting a scroll bar), so all of it shows:
   the drawer touches the window's foot, and its ring's lower edge was drawn off screen.
+- A part marked `data-tour-pieces` is ringed round its children marked `data-tour-piece` only (the top bar's buttons:
+  `.right` stretches over the bar's empty middle, so Play, share and export and Review's Approve or send back were
+  ringed far too wide, Kiva, 2026-12-07); the part itself still gets `tour-on`.
+- The page doesn't scroll while a tour shows (wheel, touch, scroll keys stopped; Kiva: scrolling broke steps): the
+  tour scrolls each part into view itself. Space still presses a focused button.
+- The hole's shadow keeps two parts on Feedback's step (the blue one see-through) and only its box transitions:
+  `transition: all` from two shadows to one grew the blue ring over the whole window (a blue flash, Kiva). That step's
+  hole has no padding, so the dim meets the orange outline.
+- The card skips a place over a part marked `data-tour-avoid` (Feedback's sample box).

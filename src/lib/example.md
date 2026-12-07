@@ -48,7 +48,16 @@ Start over and its Undo, and whether the offer on the first-time screen is folde
 - Ana must stay the newest visit (the tour and tests name "Ana · 3 h ago"); Leo's is a day earlier. The park shot's
   people are added to the text as first sent, so they are no change in Review; the real leaf is Sam's (row 1, which
   Sam's version already changes, so Review still counts four rows).
-- The example's wiki (AP-69) is `docs/example/wiki/` (two pages, a source, a calculator), copied to the folder's wiki/.
+- The example's wiki (AP-69) is `docs/example/wiki/` (three pages, one of them `Guides/recording-tips-checks.md`
+  titled "Recording: tips & checks" (AP-73), a picture in `wiki/assets/`, two sources, a calculator), copied to the
+  folder's wiki/, plus a major version of the Style guide by Ana (`saveVersion`, made from the page's text before
+  "## How long": keep that heading). The assets glob leaves `docs/example/wiki/` out (`*/assets/*` matched its assets/
+  and copied its picture into the episode, where it showed as a file no row uses).
+- Since the example update (2026-12-07): row 3's micrograph is credited to `plant-cell-atlas` and row 4's equation
+  cites `[@wiki/Style guide#Chemical formulas]` (both in `samsVersion`), so marks run [1] row 3, [2] row 4, [3] row 5;
+  a second flag, "Needs a source", on row 1 (not row 2: the tour's Feedback step needs a short row); Ana's suggestion has a reason (RV-27); `assets/leaf-closeup-old.jpg` is
+  named by no row (AS-3's "Not used in any row" has one file); `leaf-push-in.mp4` is 6 s, longer than row 1's take, so
+  it runs on under row 2 (SB-20), seen only in real Chrome (test Chromium has no H.264).
   Row 5's dialogue cites its source (`[@how-leaves-make-food]`, AP-8, added in CU-1), so the example shows a mark,
   its card and a Sources page. Tests that rebuild the example's words from script.md drop the tag (subtitles.spec),
   and Cover counts the marks and references as the script's (cover.spec).

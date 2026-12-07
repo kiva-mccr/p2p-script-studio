@@ -40,3 +40,8 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
 - In that step the outline is the tour's part (`data-tour="feedback"`, issue #328): drawn under the tour (z-index 29)
   so the tour's card covers it, never the other way round, and lit by the tour's hole. The strip is `data-tour-clear`:
   the card keeps above it.
+- The tour's Feedback step plays through (Kiva's pick, 2026-12-07): a drawn pointer moves from the strip to the row
+  (0.9 s), the outline comes on, it clicks, and a sample box (`.panel.demo`, inert, marked `data-tour-avoid` so the
+  tour's card sits clear of it) fades in at the row's right, above the strip. Reduced motion shows the end at once.
+  The outline is in the page from the start (faint), since the tour measures it to light the row. The effect's `place`
+  is untracked: reading `demoPart` in it made the effect restart itself, and the pointer never moved.
