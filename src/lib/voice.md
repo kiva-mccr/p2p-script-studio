@@ -56,3 +56,10 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
 - AU-11: `record` hangs an AnalyserNode on the mic for the live level (`level`, the loudest sample of the last
   ~40 ms in dBFS); its AudioContext closes with the recording. Tests' fake recordings may give their own `level`.
 - `outdated` compares the line without its citations (AP-8): citing a sentence doesn't make its take outdated.
+- FX-3: `#keep` writes each take file through `patiently`; still refused, the take is kept in memory (`#kept`) and
+  tried every 10 s (`#again`) until it goes in, then `onLate` (the Editor's message). It throws `TakeKept` (the file
+  and the browser's error) so Write says so. A newer take or a delete for the row drops the kept one. Kiva saw
+  NoModificationAllowedError on Chrome/Linux: Chrome's name for the system's "access denied" (a file open elsewhere on
+  a share, or no write permission); only faked in tests (`voice.spec.ts`).
+- `saving` (FX-3) holds a stopped take's row and length (from the cue) while it is measured and written, so the
+  timeline doesn't flick back to the old take meanwhile. `CUE` is exported for the timeline.
