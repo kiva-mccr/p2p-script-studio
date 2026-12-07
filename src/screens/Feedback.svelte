@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { tick, untrack } from 'svelte';
   import { feedback } from '../lib/help.svelte';
   import { describe, onScrollbar, partOf, placePanel, ringBox, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
@@ -37,6 +38,8 @@
   });
 
   const ours = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-feedback-ui]');
+  // The page's own scroll bar (lib/glide.ts) still scrolls while picking; a box's bar is picked.
+  const left = (t: EventTarget | null) => ours(t) || (t instanceof Element && !!t.closest('.glide-page'));
 
   function start() {
     if (mode !== 'off') return stop();
@@ -84,10 +87,10 @@
   $effect(() => {
     if (mode !== 'picking') return;
     const move = (e: PointerEvent) => {
-      hover = e.target instanceof Element && !ours(e.target) ? partOf(e.target).getBoundingClientRect() : null;
+      hover = e.target instanceof Element && !left(e.target) ? partOf(e.target).getBoundingClientRect() : null;
     };
     const hold = (e: Event) => {
-      if (ours(e.target)) return;
+      if (left(e.target)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       const m = e as MouseEvent;
@@ -97,7 +100,7 @@
       }
     };
     const click = (e: MouseEvent) => {
-      if (ours(e.target)) return;
+      if (left(e.target)) return;
       hold(e);
       if (e.target instanceof Element) pick(partOf(e.target));
     };
@@ -360,14 +363,14 @@
 {#if mode === 'open' && part}
   {#if rect}{@render ring(rect)}{/if}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <section class="panel" aria-label="Feedback" data-feedback-ui style={panelStyle} bind:offsetWidth={panelW} bind:offsetHeight={panelH}
+  <section {@attach glide} class="panel" aria-label="Feedback" data-feedback-ui style={panelStyle} bind:offsetWidth={panelW} bind:offsetHeight={panelH}
     onkeydown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); stop(); } }}>
     <div class="top">
       <h2>Feedback on: {part.label}{part.row ? `, row ${part.row}` : ''}</h2>
       <button type="button" class="again" onclick={again}>Pick again</button>
     </div>
     <label class="note">What's wrong, or what could be better?
-      <textarea rows="3" bind:value={note} bind:this={box}></textarea>
+      <textarea {@attach glide} rows="3" bind:value={note} bind:this={box}></textarea>
     </label>
     <div class="extras">
       {#if withPicture}

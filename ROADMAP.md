@@ -1504,6 +1504,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   long"). Fix: 5 seconds, and it goes at once when you carry on (a key or a click anywhere but the toast; Tab and a
   lone Shift, Ctrl or Alt don't count, so Undo can still be reached by keyboard). Done 2026-11-16.
 
+- [x] **UX-17** Dragging a scroll bar felt far less smooth than the wheel (Kiva, 2026-12-07). Cause: Chrome eases a
+  wheel turn but moves the box straight to the mouse while its own bar is dragged (about 10 px of a long comment list
+  per pixel of mouse), and a page can't change that. Fix (mock-up agreed, then "every single scrollbar in the app"):
+  every scroll bar is the app's own thin grey bar that glides to where it's dragged, as the wheel does; the browser's
+  bar keeps its room, so nothing moves (lib/glide.md). Done 2026-12-07.
+
 ### Security (asked by the user, 2026-11-18, issue #267)
 
 The goal: 100/100 on MDN's HTTP Observatory, OWASP's checks, and an easy way for the team's IT to see that nothing

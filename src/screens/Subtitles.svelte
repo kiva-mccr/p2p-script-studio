@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   // Subtitles (CC-1, EX-5; mock-up agreed 2026-12-02): Export's middle for the Subtitles format. Drop the finished video:
   // it is heard here (Whisper, lib/hear.ts), lined up with the script (lib/subtitles.ts) and cut into subtitles to
   // check: each difference from the script is a chip with a button to swap it, times can be nudged, text typed over.
@@ -219,7 +220,7 @@
       <label><input type="checkbox" bind:checked={only} /> Only subtitles with changes ({changed})</label>
     </div>
   {/if}
-  <ol class="cues" aria-label="Subtitles">
+  <ol {@attach glide} class="cues" aria-label="Subtitles">
     {#each shown as s, i (i)}
       {@const list = changes(s.cue)}
       {#if !only || list.length || s.cue.text !== undefined}
@@ -235,7 +236,7 @@
           <div class="body">
             {#if editing === i}
               <!-- svelte-ignore a11y_autofocus (opened by a click on the text, to type) -->
-              <textarea data-hide aria-label="Subtitle {i + 1}" rows={Math.max(2, s.lines.length)} autofocus value={s.lines.join('\n')}
+              <textarea {@attach glide} data-hide aria-label="Subtitle {i + 1}" rows={Math.max(2, s.lines.length)} autofocus value={s.lines.join('\n')}
                 onblur={(e) => { const v = e.currentTarget.value.trim(); if (v && v !== s.lines.join('\n')) edit(s.cue, { text: v }); editing = -1; }}
                 onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (editing = -1))}></textarea>
             {:else}

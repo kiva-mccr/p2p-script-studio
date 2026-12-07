@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   // Credits (AP-31, board 50): a window in the page, opened from ⋯ in a script. The script's credits pick from the
@@ -144,7 +145,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && close()} />
 
-<div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && close()}>
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && close()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="credits-title" tabindex="-1">
     <div class="top">
       <h2 id="credits-title">Credits</h2>
@@ -193,7 +194,7 @@
             <label>Find <input bind:value={query} placeholder="name or role" autofocus /></label>
             <button class="outline small" onclick={() => ((adding = false), (query = ''), (newName = ''))}>Cancel</button>
           </div>
-          <ul aria-label="People in the folder">
+          <ul {@attach glide} aria-label="People in the folder">
             {#each pickable as person (person.id)}
               <li><button onclick={() => add(person)}>
                 <b data-hide>{person.name}</b><span class="role" data-hide>{person.role}</span><span class="on">On {scripts(person.id)}</span>

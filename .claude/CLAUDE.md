@@ -128,6 +128,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   by the user, 2026-12-07, done).
   AP-75 (loading signs: a spinner where something is still read or written, mock-up agreed by the user, pick A,
   2026-12-07, done).
+  UX-17 (every scroll bar glides when dragged, the app's own bar, mock-up agreed by Kiva, 2026-12-07, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -184,6 +185,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
 - The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
+- Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
 
@@ -335,4 +337,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   loudness) and a fake WAV take played in test Chromium; how a voice sounds at 3× and 4×, or 0.25×, is unheard.
 - Loading signs (AP-75) on the real VPN and network drive: only reads held back on purpose in test Chromium were seen;
   how often they show for real (over half a second) is unseen.
+- Gliding scroll bars (UX-17) with a real mouse in Edge on Windows: only test Chromium's mouse was used; the feel of
+  the glide, the bar's width on a real screen (measured from the browser's) and a touch screen are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

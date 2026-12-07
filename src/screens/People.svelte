@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   // People (AP-31, board 50): everyone in the folder and how to reach them, from the script list's People button, so
@@ -74,7 +75,7 @@
 <svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && close()}
   onkeydowncapture={(e) => undo.carryOn(e)} onclickcapture={(e) => undo.carryOn(e)} />
 
-<div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && close()}>
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && close()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="people-title" tabindex="-1">
     <div class="top">
       <h2 id="people-title">People</h2>

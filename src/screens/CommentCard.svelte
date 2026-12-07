@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import type { Attachment, Field, Note, Thread } from '../lib/comments';
   import { grow } from '../lib/slide';
   import { ago } from '../lib/when';
@@ -189,7 +190,7 @@
         <button disabled={!!busy} class:busy={busy === 'reply'} class="primary small" type="submit">{@render act('reply', 'Reply', 'Sending…')}</button>
         <button class="link" type="button" onclick={() => (replying = false)}>Cancel</button>
       {/snippet}
-      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><textarea bind:value={reply} aria-label="Reply" rows="2"></textarea></AttachBox>
+      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><textarea {@attach glide} bind:value={reply} aria-label="Reply" rows="2"></textarea></AttachBox>
     </form>
   {:else}
     {#if t.held && !recent}<p class="quiet">On hold · <span data-hide>{t.held.who}</span>, {ago(Date.parse(t.held.when))}</p>{/if}
@@ -246,7 +247,7 @@
   <form class="reply-form" novalidate onsubmit={(e) => saveEdit(e, n)}>
     {#snippet typing()}
       <!-- svelte-ignore a11y_autofocus -->
-      <textarea bind:value={edit} oninput={() => (editMissing = '')} onkeydown={(e) => e.key === 'Escape' && (editing = '')}
+      <textarea {@attach glide} bind:value={edit} oninput={() => (editMissing = '')} onkeydown={(e) => e.key === 'Escape' && (editing = '')}
         aria-label={name} rows={n.kind === 'reply' ? 2 : 3} autofocus></textarea>
       {#if editMissing}<p class="missing" role="alert">{editMissing}</p>{/if}
     {/snippet}

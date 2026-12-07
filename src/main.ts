@@ -3,8 +3,10 @@ import App from './App.svelte';
 import './app.css';
 import { applyHelp } from './lib/helptext';
 import { dropFormerNames } from './lib/formernames';
+import { glidePage } from './lib/glide';
 
 applyHelp();
+glidePage();
 void dropFormerNames();
 
 mount(App, { target: document.getElementById('app')! });

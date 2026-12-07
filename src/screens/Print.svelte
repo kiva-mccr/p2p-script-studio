@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { onMount } from 'svelte';
   import { assetFile } from '../lib/folder';
   import { renderMath, toHtml } from '../lib/format';
@@ -94,7 +95,7 @@
 
 
 <div class="sheet" class:print-view={!onScreen} class:on-screen={onScreen} bind:this={page} style:font-size="{10 * scale}pt" style:--lines={lines}>
-  <div class="rows" class:room={lines && !onScreen}>
+  <div {@attach glide} class="rows" class:room={lines && !onScreen}>
     <div class="top">
       <div>
         <h1 data-hide>{title}</h1>

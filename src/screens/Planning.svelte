@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onDestroy, onMount, tick, untrack, type Snippet } from 'svelte';
@@ -205,9 +206,9 @@
       </span>
     </div>
     {#if showing === 'comments'}
-      <div class="body">{@render comments?.()}</div>
+      <div {@attach glide} class="body">{@render comments?.()}</div>
     {:else if showing === 'wiki'}
-      <div class="body">{@render wiki?.()}</div>
+      <div {@attach glide} class="body">{@render wiki?.()}</div>
     {:else}
       <div class="body plan">
         {#if ready && !typing}

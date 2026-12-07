@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { subdir } from '../lib/dirs';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -119,7 +120,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && onClose()} />
 
-<div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="shared-title" tabindex="-1">
     <div class="top">
       <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>
@@ -127,7 +128,7 @@
       <label class="find">Find <input bind:this={find} bind:value={query} placeholder="file name" /></label>
       <button class="close" aria-label="Close" onclick={onClose}>×</button>
     </div>
-    <div class="body">
+    <div {@attach glide} class="body">
       {#if !groups}
         <p class="empty">{failed || 'Looking through the scripts…'}<CopyDetails message={failed} /></p>
       {:else if !groups.length}

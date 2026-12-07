@@ -44,7 +44,7 @@ test("in feedback mode, a scroll bar is picked, not dragged, unless Use the page
   await page.getByRole('menuitem', { name: 'Feedback…' }).click();
   await drag();
   const panel = page.getByRole('region', { name: 'Feedback' });
-  await expect(panel.getByRole('heading')).toHaveText('Feedback on: div');
+  await expect(panel.getByRole('heading')).toHaveText('Feedback on: div "Scroll bar"'); // the app's own bar (UX-17)
   expect(await top()).toBe(0);
   // Paused, the page is used as usual, scroll bars too.
   await panel.getByRole('button', { name: 'Pick again' }).click();

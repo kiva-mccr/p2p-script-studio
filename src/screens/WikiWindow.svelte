@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import Wiki from './Wiki.svelte';
 
   // The wiki from the script list (AP-69): the same Wiki as Write's panel, in a wide window over the list, so it
@@ -8,7 +9,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && !(e.target as Element).closest?.('textarea, input') && onClose()} />
 
-<div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="wiki-title" tabindex="-1">
     <div class="top">
       <h2 id="wiki-title">Wiki</h2>
