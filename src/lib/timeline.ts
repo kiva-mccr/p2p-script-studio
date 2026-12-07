@@ -3,6 +3,7 @@
 // sharing the row's time equally, with nothing after it.
 
 import { clearMarks } from './format';
+import { editIn, editedLength } from './clipedit';
 import { frontValue, readFileRef, setFrontValue, timelineOnly, type Row, type Script } from './script';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
@@ -84,6 +85,12 @@ export function pictureFiles(row: Row): { path: string; timelineOnly: boolean; v
     .map(({ ref, only }) => ({ path: ref.target, timelineOnly: only, video: VIDEO.test(ref.target) }));
 }
 
+// A video's length as a row's Files line edits it (AS-5: the cut and the speed), from the file's own length.
+export function editedClip(row: Row, path: string, clip: (path: string) => number | undefined): number | undefined {
+  const raw = clip(path);
+  return raw === undefined ? undefined : editedLength(editIn(row.files, path), raw);
+}
+
 // The pictures a row shows on the timeline: its pictures less the ones left out.
 export function picks(row: Row): string[] {
   const without = new Set(readChoices(row.timeline).without);
@@ -100,7 +107,7 @@ export function placeholderLength(row: Row, clip: (path: string) => number | und
   const reading = words ? Math.max(STILL, (words / READ_WPM) * 60) : 0;
   const shown = picks(row);
   const last = shown.at(-1);
-  const video = last && isVideo(last) ? clip(last) ?? 0 : 0;
+  const video = last && isVideo(last) ? editedClip(row, last, clip) ?? 0 : 0;
   return Math.max(reading, shown.length ? video || STILL : 0);
 }
 
@@ -224,7 +231,7 @@ export function layout(
       blocks.push(row);
       if (lane && !lane.first) lane.first = block.id;
       const last = row.shots.at(-1);
-      const over = last && !collage && isVideo(last.path) && c.clip !== 'stops' && (covered?.seconds ?? 0) < seconds ? overrun(last, seconds, clip(last.path)) : 0;
+      const over = last && !collage && isVideo(last.path) && c.clip !== 'stops' && (covered?.seconds ?? 0) < seconds ? overrun(last, seconds, editedClip(block, last.path, clip)) : 0;
       t += seconds;
       if (over && c.clip === 'waits') {
         blocks.push({ kind: 'hold', id: `wait:${block.id}`, start: t, seconds: over, label: '', after: block.id, clip: last!.path });
@@ -386,7 +393,7 @@ export function fitZoom(seconds: number[], total: number, width: number, readabl
 // row's end, `over` the seconds past it, `under` those drawn over the blocks after it (the faded tail); `choice` is
 // the row's own Clip, for the menu's tick.
 export type ClipBar = { id: string; path: string; how: Clip; choice: Clip; from: number; row: number; end: number; over: number; under: number };
-export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, clip: (path: string) => number | undefined): ClipBar[] {
+export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, clip: (path: string, id: string) => number | undefined): ClipBar[] {
   const bars: ClipBar[] = [];
   for (const b of blocks) {
     if (b.kind !== 'row' || b.collage) continue;
@@ -400,9 +407,9 @@ export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, 
     let how: Clip, end: number;
     if (wait) [how, end] = ['waits', wait.start + wait.seconds];
     else if (ranOn > 0.001) [how, end] = ['runs', row + ranOn];
-    else if (choice === 'stops' && overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path))) [how, end] = ['stops', row];
+    else if (choice === 'stops' && overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path, b.id))) [how, end] = ['stops', row];
     else continue;
-    const over = how === 'stops' ? overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path)) : wait ? wait.seconds + Math.max(0, ranOn) : ranOn;
+    const over = how === 'stops' ? overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path, b.id)) : wait ? wait.seconds + Math.max(0, ranOn) : ranOn;
     bars.push({ id: b.id, path: last.path, how, choice, from, row, end, over, under: Math.max(0, ranOn) });
   }
   return bars;

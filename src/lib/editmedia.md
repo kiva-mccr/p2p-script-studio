@@ -20,3 +20,5 @@ hold, turns takes into WAV, measures them for the XML, and zips the .xml (and .s
   drawing helpers (`fit`, `card`, `collage`, `picture`) are shared with the video export (lib/video.ts).
 - Cards use the page's font at 1/16 of the frame's short side, at most eight lines; what's still to find (#227)
   under them in grey at 0.6 of that, at most four lines, the whole block centred.
+- `picture` takes a video's edit (AS-5): its first or last frame as edited (the cut, backwards), cropped as a canvas;
+  a hold's last frame (`last`) carries the edit, so an edited and an unedited hold are two files.

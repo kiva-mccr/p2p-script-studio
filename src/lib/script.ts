@@ -163,6 +163,7 @@ export type FileRef = { kind: 'path' | 'link' | 'words'; label: string; target: 
 const TIMELINE_ONLY = /\s+\(timeline\)$/;
 // A picture's credit (AP-8): a citation's tag after the file, before " (timeline)": `- assets/leaf.jpg [@okafor-leaf]`.
 const CREDIT = / ?\[@[^\]\n]+\]/g;
+const EDIT = / \(edit: [^)\n]*\)/; // a video's edit (AS-5, lib/clipedit.ts)
 export const timelineOnly = (line: string): boolean => TIMELINE_ONLY.test(line.replace(CREDIT, ''));
 export const markTimelineOnly = (line: string): string => (timelineOnly(line) ? line : `${line} (timeline)`);
 
@@ -175,7 +176,7 @@ export function withLine(files: string[], line: string): string[] {
 }
 
 export function readFileRef(line: string): FileRef {
-  line = line.replace(CREDIT, '').replace(TIMELINE_ONLY, '').trim();
+  line = line.replace(CREDIT, '').replace(TIMELINE_ONLY, '').replace(EDIT, '').trim();
   // Only web addresses are links (SE-3): javascript:, data: and the like stay words, never a link that runs.
   const link = line.match(/^\[([^\]]*)\]\((https?:\/\/\S+)\)$/i);
   if (link) return { kind: 'link', label: link[1] || link[2], target: link[2] };

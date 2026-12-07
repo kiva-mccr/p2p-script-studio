@@ -1,13 +1,17 @@
 <script lang="ts">
   import { claimMedia } from '../lib/onesound';
   import { clock, type Preview } from '../lib/preview';
+  import { badges, editedLength, type ClipEdit } from '../lib/clipedit';
+  import EditedVideo from './EditedVideo.svelte';
 
   // One file's preview (AP-19, mock-up 41): a picture (also a TIFF, or a PDF's page 1 with its page count), a small
   // video that plays in place, a slim sound player, or the first lines of a text or Word file. onOpen opens the file;
   // onFail is called when the browser can't play a video or sound after all; a picture
   // that won't draw just hides.
-  let { preview, name, onOpen, onFail }: { preview: Preview; name: string; onOpen: () => void; onFail: () => void } =
+  // edit: a video's edit (AS-5), played as it says, with its badges and its edited length.
+  let { preview, name, onOpen, onFail, edit = null }: { preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null } =
     $props();
+  let paused = $state(false);
 
   let media = $state<HTMLMediaElement>();
   let started = $state(false);
@@ -36,6 +40,19 @@
     <img src={preview.url} alt="" />
     <span>Page 1 of {preview.pages}</span>
   </button>
+{:else if preview.kind === 'video' && edit}
+  <div class="video edited">
+    <EditedVideo url={preview.url} {edit} poster={preview.still} playing={started && !paused} label={name} onEnded={() => (started = false)} />
+    {#if started && !paused}
+      <button type="button" class="play-over" aria-label="Pause {name}" onclick={() => (paused = true)}></button>
+    {:else}
+      <button type="button" class="play-over" aria-label="Play {name} here, as edited" onclick={() => ((started = true), (paused = false))}>
+        <span class="disc"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L13 8 L4 14 Z" fill="#fff"></path></svg></span>
+      </button>
+    {/if}
+    <span class="badges">{#each badges(edit) as b (b)}<span>{b}</span>{/each}</span>
+    {#if Number.isFinite(preview.duration)}<span class="length">{clock(editedLength(edit, preview.duration))}</span>{/if}
+  </div>
 {:else if preview.kind === 'video'}
   <div class="video">
     {#if started}
@@ -84,6 +101,9 @@
   .pdf img { display: block; height: 112px; border: 1px solid var(--line-strong); border-radius: 3px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
   .video { position: relative; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; line-height: 0; }
   .video video, .video img { display: block; max-width: 100%; width: 213px; max-height: 120px; object-fit: contain; }
+  .video.edited { width: 213px; height: 120px; }
+  .badges { position: absolute; left: 5px; bottom: 5px; right: 52px; display: flex; flex-wrap: wrap-reverse; gap: 3px; pointer-events: none; }
+  .badges span { padding: 1px 5px; border-radius: 4px; background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 11px; line-height: 1.4; white-space: nowrap; }
   .play-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; background: none; }
   .disc, .length { background: rgba(20, 20, 20, 0.72); color: #fff; }
   .disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }

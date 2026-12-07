@@ -1449,6 +1449,19 @@ live site. Ranked by how much they could hurt; the user picks which to fix (mock
 Mock-ups agreed by the user (2026-11-15): board 72 (Undo toasts, but the × in Outdated stays as it is), 73, 74, 75.
 Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
 
+- [x] **AS-5** Edit a video: cut, speed, mute, reverse, crop (asked by the user, 2026-12-07: "cutting, speeding up, and
+  muting a video file to the per asset controls", "like alil edit button", "also add reversing", "cropping both
+  regular rectangular and a dynamic rectangular crop like the type used for documents to flatten them out"; mock-up
+  https://claude.ai/artifact/YVPwriHjoQVMXmHD9dquki agreed, with the mute toggle redone as the app's segmented switch).
+  Built so: ✎ Edit in a video tile's strip opens a window: the cut on a filmstrip (yellow ends, keys, or times typed),
+  Crop (None / Rectangle / Flatten, four corners straightened like a document scanner), Speed (the timeline's slider),
+  Sound (On / Muted), Direction (Forward / Reverse), the edited length, ▶ as edited, Reset. Kept on the file's line
+  (`(edit: …)`, docs/script-format.md); the file is never changed. The tile shows badges and plays as edited; the
+  timeline times and plays it (run-on uses the edited length); the video export picks, crops and straightens its
+  frames and cuts or leaves out its sound; Resolve / Premiere get the in point, a Time Remap and a Crop filter, and a
+  marker with a flattened crop's corners. Reversed plays without sound. Videos only for now (the user, 2026-12-07).
+- [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
+  Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

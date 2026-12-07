@@ -7,7 +7,7 @@
   import { clock, countWords, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { changeChoices, clipBars, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, clipBars, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
@@ -15,6 +15,7 @@
   import ClipBar from './ClipBar.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
+  import { editIn, type ClipEdit } from '../lib/clipedit';
   import TimelineView from './TimelineView.svelte';
   import { near } from '../lib/near';
   import { watchPushes } from '../lib/drawerpush';
@@ -131,7 +132,7 @@
   const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
   const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
   // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
-  const bars = $derived(clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipSeconds));
+  const bars = $derived(clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); }));
   const barred = $derived(new Set(bars.map((b) => b.id)));
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
@@ -368,22 +369,33 @@
     return shown.words.length ? shown : null;
   });
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it.
-  const showing = $derived.by((): { paths: string[]; card: string; tag: string } => {
+  // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
+  // the row whose Files hold them, for a video's edit (AS-5).
+  const onScreen = $derived.by((): { paths: string[]; card: string; tag: string; from?: string } => {
     if (!now) return { paths: [], card: '', tag: '' };
     // SB-20: a video running on from an earlier row (or its row waiting for it) stays on screen.
-    if (now.kind === 'hold' && now.clip) return { paths: [now.clip], card: '', tag: `Row ${numbers.get(now.after)} · clip plays on` };
-    if (now.covered && into < now.covered.seconds) return { paths: [now.covered.path], card: '', tag: `Row ${numbers.get(now.covered.from)} · clip runs on` };
+    if (now.kind === 'hold' && now.clip) return { paths: [now.clip], card: '', tag: `Row ${numbers.get(now.after)} · clip plays on`, from: now.after };
+    if (now.covered && into < now.covered.seconds) return { paths: [now.covered.path], card: '', tag: `Row ${numbers.get(now.covered.from)} · clip runs on`, from: now.covered.from };
     if (now.kind !== 'row') {
       if (now.kind === 'placeholder') return { paths: [], card: `Placeholder${now.label ? `: ${now.label}` : ''}`, tag: 'Placeholder' };
       const before = laid.blocks.slice(0, laid.blocks.indexOf(now)).findLast((b) => b.kind === 'row');
       const last = before?.kind === 'row' ? (before.collage ? before.picks : before.shots.slice(-1).map((s) => s.path)) : [];
-      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold' };
+      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id };
     }
     const n = numbers.get(now.id);
     if (!now.picks.length) return { paths: [], card: plain(byId.get(now.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };
-    if (now.collage) return { paths: now.picks, card: '', tag: `Row ${n} · collage` };
+    if (now.collage) return { paths: now.picks, card: '', tag: `Row ${n} · collage`, from: now.id };
     const i = Math.max(0, now.shots.findLastIndex((s) => s.start <= into));
-    return { paths: [now.shots[i].path], card: '', tag: `Row ${n}${now.shots.length > 1 ? ` · ${i + 1} of ${now.shots.length}` : ''}` };
+    return { paths: [now.shots[i].path], card: '', tag: `Row ${n}${now.shots.length > 1 ? ` · ${i + 1} of ${now.shots.length}` : ''}`, from: now.id };
+  });
+  // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
+  const showingKey = $derived.by(() => {
+    const files = onScreen.from ? byId.get(onScreen.from)?.files ?? [] : [];
+    return JSON.stringify([onScreen.paths, onScreen.card, onScreen.tag, onScreen.paths.map((p) => (isVideo(p) ? editIn(files, p) : null))]);
+  });
+  const showing = $derived.by(() => {
+    const [paths, card, tag, edits] = JSON.parse(showingKey) as [string[], string, string, (ClipEdit | null)[]];
+    return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null> };
   });
 
   let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
@@ -560,7 +572,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview paths={showing.paths} {urls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
+  <TimelinePreview paths={showing.paths} edits={showing.edits} {urls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
     time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
