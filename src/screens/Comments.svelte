@@ -15,6 +15,7 @@
   import { readBackNotes, writeBackNote, type BackNote, type SentNote } from '../lib/backnotes';
   import { flipTick } from '../lib/planning';
   import NoteText from './NoteText.svelte';
+  import Loading from './Loading.svelte';
 
   // Write's Comments tab (RV-13, board 37 idea A): the writer replies, resolves and accepts or rejects suggestions
   // beside the text. New comments are started in Review. A card takes you to its row (onShow).
@@ -22,6 +23,7 @@
     dir,
     script,
     notes,
+    ready = true,
     ends,
     me,
     back,
@@ -37,6 +39,7 @@
     dir: FileSystemDirectoryHandle;
     script: Script;
     notes: Note[];
+    ready?: boolean; // false while the comments are still being read (AP-75)
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
     me: string;
     back?: Version; // the send back (its notes at the top), while the script is a draft again
@@ -151,7 +154,7 @@
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />
     </div>
   {:else}
-    <p class="quiet">No open comments.</p>
+    {#if ready}<p class="quiet">No open comments.</p>{:else}<Loading text="Reading comments…" />{/if}
   {/each}
   {#if held.length}
     <button class="link" aria-expanded={showHeld} onclick={() => (showHeld = !showHeld)}>

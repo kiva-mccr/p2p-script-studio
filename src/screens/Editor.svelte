@@ -39,6 +39,7 @@
   import Write from './Write.svelte';
   import VisitBar from './VisitBar.svelte';
   import Toasts from './Toasts.svelte';
+  import Loading from './Loading.svelte';
   import { sinceVisit, visitKey, type Marks } from '../lib/visit';
   import { VisitMarks } from '../lib/visitmarks.svelte';
   import { reviewCount, seenKey, stamp, writeCount } from '../lib/tabcounts';
@@ -97,6 +98,9 @@
   };
   const save = () => file.save();
   let missing = $state(false);
+  let openFailed = $state(false); // "Opening the script…" stops (AP-75); the message says why
+  let notesRead = $state(false); // the comments read once: till then the panels say "Reading comments…", not "No open comments"
+  let filesChecked = $state(false); // missing files looked for once (on opening, AP-75)
   let notice = $state('');
   // The last delete (and other undoable steps, UX-1), offered 5 seconds (or until you carry on) so it can be undone.
   const undo = new Undo();
@@ -300,17 +304,24 @@
       const key = visitKey(folder.name, path);
       const before = recall(key);
       keep(key, opened);
-      if (file.dir && file.script) visits.visit = sinceVisit(await recentVersions(file.dir, before).catch(() => []), file.script, before, name);
-      if (file.dir) notes = await listNotes(file.dir).catch(() => []);
+      // Comments, takes and missing files are read at once; each place shows a spinner till its own is in (AP-75).
+      const d = file.dir;
+      const reading = d ? listNotes(d).catch(() => []) : Promise.resolve([]);
+      const takes = d ? voice.load(d) : Promise.resolve();
+      void checkFiles().finally(() => (filesChecked = true));
+      if (d && file.script) visits.visit = sinceVisit(await recentVersions(d, before).catch(() => []), file.script, before, name);
+      notes = await reading;
+      notesRead = true;
       await readCounts();
-      if (file.dir) await voice.load(file.dir);
-      if (file.dir) void voice.levelAll(file.dir); // takes from before AU-11 even out too
+      await takes;
+      if (d) void voice.levelAll(d); // takes from before AU-11 even out too
       takesAt = Date.now();
       // Half a tick of slack: roundAt is set a moment after its tick, so `>= ALONE_EVERY` alone would skip one more tick.
       checker = setInterval(() => (file.editors.length || Date.now() - roundAt >= ALONE_EVERY - CHECK_EVERY / 2) && checkOutside(), CHECK_EVERY);
       heartbeat = setInterval(() => away.away || file.here(), HERE_EVERY);
       unlisten = away.listen();
     } catch (e) {
+      openFailed = true;
       notice = problem("The script couldn't be opened. If the shared folder is still syncing, wait a moment and reload.", 'opening the script', e);
     }
   });
@@ -331,19 +342,22 @@
   // The newest mode asked for: Review or History, shown only once what is waiting is saved, never replaces a mode
   // picked meanwhile (History then straight to Write stayed on History).
   let asked = 0;
+  let going = $state<'' | 'review' | 'history'>(''); // the tab asked for while that save is written: its spinner (AP-75)
   function switchMode(to: typeof mode) {
     if (to === 'review') return showReview();
     if (to === 'history') return showHistory();
     asked++;
+    going = '';
     mode = to;
     if (to === 'assets') checkFiles();
   }
 
   async function showHistory() {
     const ask = ++asked;
+    going = 'history';
     await file.leave();
     if (dir) notes = await listNotes(dir).catch(() => notes);
-    if (ask === asked) mode = 'history';
+    if (ask === asked) (mode = 'history'), (going = '');
   }
 
   // From History (RV-6): a still-open comment, in Review.
@@ -513,8 +527,9 @@
 
   async function showReview() {
     const ask = ++asked;
+    going = 'review';
     await file.leave();
-    if (ask === asked) mode = 'review';
+    if (ask === asked) (mode = 'review'), (going = '');
   }
 
   async function checkFiles() {
@@ -744,13 +759,13 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} root={folder} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
+<Header folder={folder.name} root={folder} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {filesChecked} {going} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playingNumber : 0 } : null} onPlay={() => play()} onStop={() => player.stop()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 
 <div class="page">
-<main>
+<main aria-busy={!!script && (!notesRead || !voice.read)}>
   {#if missing}
     <div class="empty">
       <h1>No script called "<span data-hide>{path.join(' / ')}</span>"</h1>
@@ -762,15 +777,17 @@
       theirsLabel={clash.theirsLabel} combined={clash.combined} name={clash.name} onSave={(picks) => file.resolve(picks)} />
   {:else if script && dir && mode === 'review'}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Review {dir} root={folder} {script} {notes} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} />
+    <Review {dir} root={folder} {script} {notes} {notesRead} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} />
   {:else if script && dir && mode === 'assets'}
-    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
+    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     <History {dir} {notes} onRestore={restore} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
       talk={openThreads} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
+  {:else if !openFailed}
+    <Loading text="Opening the script…" big />
   {/if}
 </main>
 {#snippet visitBar(shown: Marks)}
@@ -778,13 +795,13 @@
     onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || mode === 'review')}
-  <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={openCount} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
+  <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={notesRead ? openCount : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} />{/if}
 {#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} {script} {notes} {ends} me={name} {back} {looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={note} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} {script} {notes} ready={notesRead} {ends} me={name} {back} {looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={note} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>

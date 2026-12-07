@@ -68,3 +68,4 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
   a share, or no write permission); only faked in tests (`voice.spec.ts`).
 - `saving` (FX-3) holds a stopped take's row and length (from the cue) while it is measured and written, so the
   timeline doesn't flick back to the old take meanwhile. `CUE` is exported for the timeline.
+- `read` turns true after the first `load` (even a failed one): rows show "Reading the take…" until then (AP-75).

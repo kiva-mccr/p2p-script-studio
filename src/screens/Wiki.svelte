@@ -10,6 +10,7 @@
   import WikiPage from './WikiPage.svelte';
   import WikiSource from './WikiSource.svelte';
   import SourceForm from './SourceForm.svelte';
+  import Loading from './Loading.svelte';
 
   // The team's wiki (AP-69, mock-up agreed by the user): pages, sources and the calculators they show, all in the
   // shared folder's wiki/ (docs/wiki.md). The same screen sits in Write's side panel and opens from the script list.
@@ -97,7 +98,7 @@
 
   {#if view.kind === 'home'}
     <div class="top">
-      <span class="sum">{pages ? `${pages.length} ${pages.length === 1 ? 'page' : 'pages'} · ${cites.sources.length} ${cites.sources.length === 1 ? 'source' : 'sources'}` : 'Opening the wiki…'}</span>
+      {#if pages}<span class="sum">{`${pages.length} ${pages.length === 1 ? 'page' : 'pages'} · ${cites.sources.length} ${cites.sources.length === 1 ? 'source' : 'sources'}`}</span>{:else}<Loading text="Reading the wiki…" />{/if}
     </div>
     <label class="find">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -115,7 +116,7 @@
       {/each}
     </ul>
     <h3>Sources · {cites.sources.length}</h3>
-    {#if !shownSources.length}<p class="help">{q ? `No source has "${query.trim()}".` : 'No sources yet. A source added here or with Cite is kept once for every script.'}</p>{/if}
+    {#if pages && !shownSources.length}<p class="help">{q ? `No source has "${query.trim()}".` : 'No sources yet. A source added here or with Cite is kept once for every script.'}</p>{/if}
     <ul>
       {#each shownSources as s (s.key)}
         {@const n = rowsCiting(s.key)}

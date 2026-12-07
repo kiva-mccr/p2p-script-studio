@@ -26,3 +26,6 @@ the same card.
 - A suggestion's reason (`text`, RV-27) is a button, folded to one line with an ellipsis until clicked (`aria-expanded`);
   Edit changes only the new words, not the reason.
 - `active` is a solid blue outline, ring and tint (RV-20): a pale border alone was too hard to see.
+- Every button that writes goes through `add(what, …)` (AP-75): `busy` names the one being written, which shows a
+  spinner and "Resolving…" (the `act` snippet), and every button on the card is disabled meanwhile, so a slow drive
+  can't take a second click. A new button that writes uses `add` too.

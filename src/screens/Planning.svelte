@@ -7,10 +7,12 @@
   import { keep, recall } from '../lib/remember';
   import TextField from './TextField.svelte';
   import NoteText from './NoteText.svelte';
+  import Spin from './Spin.svelte';
 
   // The planning panel (AP-24, mock-up 23): a tab on the right edge of Write and Review opens notes, an outline and
   // the script's learning goals, kept in plan.md beside script.md. It saves on its own, like the script.
-  // In Write the same panel has a second tab, Comments (RV-13, board 37): `comments` is its content, `count` the open ones.
+  // In Write the same panel has a second tab, Comments (RV-13, board 37): `comments` is its content, `count` the open ones
+  // (null while they are still being read: a spinner, AP-75).
   // Open or closed, and which tab, are this browser's (the Editor opens it on Comments after a send back).
   // The plan is shown (#233, board 82; in Write too since AP-71, #395): its tick boxes tick with a click, a click elsewhere
   // opens the text box right where it landed (#395: the user found double-click awkward), and Esc or a click outside
@@ -26,7 +28,7 @@
     open = $bindable(),
     tab = $bindable(),
   }: {
-    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number; looks?: number; review?: boolean;
+    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number | null; looks?: number; review?: boolean;
     open: boolean; tab: 'planning' | 'comments' | 'wiki';
   } = $props();
 
@@ -189,7 +191,7 @@
       {#if comments}
         <div class="tabs" role="group" aria-label="Panel">
           <button aria-pressed={showing === 'planning'} onclick={() => (tab = 'planning')}>Planning</button>
-          <button aria-pressed={showing === 'comments'} onclick={() => (tab = 'comments')}>Comments · {count}</button>
+          <button aria-pressed={showing === 'comments'} onclick={() => (tab = 'comments')}>Comments · {#if count === null}<Spin after={500} />{:else}{count}{/if}</button>
           {#if wiki}<button aria-pressed={showing === 'wiki'} onclick={() => (tab = 'wiki')}>Wiki</button>{/if}
         </div>
       {:else}
@@ -234,8 +236,8 @@
       <span aria-hidden="true">‹</span><span class="word">Planning</span>
     </button>
     {#if comments}
-      <button class="tab talk" aria-label="Open comments, {count} open" title="Open comments" onclick={() => show('comments')}>
-        <span aria-hidden="true">‹</span><span class="word">Comments · {count}</span>
+      <button class="tab talk" aria-label={count === null ? 'Open comments, still reading them' : `Open comments, ${count} open`} title="Open comments" onclick={() => show('comments')}>
+        <span aria-hidden="true">‹</span><span class="word">Comments · {#if count === null}<Spin after={500} />{:else}{count}{/if}</span>
       </button>
     {/if}
     {#if wiki}

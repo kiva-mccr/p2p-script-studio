@@ -343,6 +343,7 @@ test('folded, a push past the bottom unfolds it and scrolling up folds it; opene
   await setUp(page, '#/Episode%2003', files);
   const bar = timeline(page).getByRole('button', { name: /^Timeline/ });
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false'); // no "Reading the take…" lines to come or go (AP-75)
   await page.mouse.move(640, 300);
   // Reaching the bottom does nothing; a push past it unfolds the drawer.
   await page.mouse.wheel(0, 100000);

@@ -36,6 +36,7 @@
     root,
     script,
     notes,
+    notesRead = true,
     ends,
     flagged,
     me,
@@ -54,6 +55,7 @@
     root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8)
     script: Script;
     notes: Note[];
+    notesRead?: boolean; // false while the comments are still being read (AP-75)
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
     flagged: Map<string, Flag>; // flagged rows (AP-9): shown with their note, cleared only in Write
     me: string; // this person's name: Edit and Delete show on what they wrote (RV-7)
@@ -408,7 +410,7 @@
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.started ? player.row : ''} {dir} {notes} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
+  <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.started ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
     onShow={(row) => { const el = table?.querySelector(`[data-play="${row}"]`); if (el) bring(el); }} />
 </div>
 {#if card}

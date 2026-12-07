@@ -126,3 +126,6 @@ bottom (`Toasts.svelte`).
 - AU-14: `toHear` hands `voice.hearAll` every take of the script not heard yet, in Write only (not Review, not during a
   clash, not the row being recorded), so its words are timed before anyone presses Play (`lib/spoken.md`).
 - Write's side panel has the Wiki (AP-69): `wikiNav` opens it from a citation card.
+- Loading signs (AP-75): on opening, comments, takes and the missing-files check start together; `notesRead` and
+  `filesChecked` turn the panels' and tabs' spinners off (`voice.read` for the takes). "Opening the script…" shows until
+  the script is read, or `openFailed`. `going` spins the Review or History tab while `file.leave()` saves first.

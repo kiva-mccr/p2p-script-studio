@@ -66,3 +66,5 @@ flag's note.
   The flag's note starts at grid column 4 with it (`--notes-from`), 3 without.
 - Folded (#361, board 95 B), the Speaker column keeps a row's coloured initial only, no outline: the same button (same
   name, a click to the next speaker), the name in its title. A narrator row is empty. The initial keeps `data-hide`.
+- Until the takes are read once (`voice.read`), a line with dialogue says "Reading the take…" (AP-75); the mic still
+  works meanwhile.

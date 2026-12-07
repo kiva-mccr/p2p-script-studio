@@ -87,3 +87,5 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   share the room either side. Change one and change the other, or the tabs drift off centre.
 - Play's speed badge (AU-15) shows `playback.shown`, which waits while the timeline's slider is held. While it shows,
   the review state's age goes below 1360 px wide, or the bar would wrap at 1280.
+- Spinners (AP-75): on Assets until `filesChecked`, on Review or History while `going` (saving first). They carry no
+  label, so the tabs keep their names; the title says why.

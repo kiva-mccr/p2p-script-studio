@@ -46,3 +46,5 @@ double-click with a hint and chose one click). Enter on the focused plan opens i
   can open wide (`wiki-wide`, 720 px or 60% of the window); wide, it keeps its 380 px place and lies over the columns' right side (their least width leaves no room to push them).
 - The tour's Wiki step (Tour.svelte) sends `tour-wiki`: true opens the Wiki tab, false puts back `open` and `tab` as
   they were before it (only if the tour changed them).
+- `count` null: the comments aren't read yet; the tab shows a spinner and the edge tab is named "Open comments, still
+  reading them" (AP-75).

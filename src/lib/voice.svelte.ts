@@ -333,9 +333,14 @@ export class VoiceOver {
   #sound: Sound | null = null;
   #cue: ReturnType<typeof setTimeout> | undefined;
 
+  read = $state(false); // the takes have been read once (AP-75): till then a row can't say it has none
   async load(dir: FileSystemDirectoryHandle) {
-    const next = await readTakes(dir);
-    if (JSON.stringify(next) !== JSON.stringify(this.takes)) this.takes = next;
+    try {
+      const next = await readTakes(dir);
+      if (JSON.stringify(next) !== JSON.stringify(this.takes)) this.takes = next;
+    } finally {
+      this.read = true;
+    }
   }
 
   // How loud the mic is right now while recording, in dBFS (AU-11); null when not known (or not recording).

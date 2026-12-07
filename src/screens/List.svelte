@@ -16,6 +16,7 @@
   import { length, ScriptList, type Entry } from '../lib/scriptlist.svelte';
   import { routeHash } from '../lib/route';
   import { ago } from '../lib/when';
+  import Loading from './Loading.svelte';
 
   let { folder, name, onChangeFolder }: { folder: FileSystemDirectoryHandle; name: string; onChangeFolder: () => void } =
     $props();
@@ -151,6 +152,8 @@
 
   {#if error}
     <p class="error" role="alert">{error}<CopyDetails message={error} /></p>
+  {:else if !scripts}
+    <Loading text="Reading the scripts…" big />
   {:else if scripts && scripts.length === 0}
     <div class="empty">
       {#if isOneScript}
@@ -193,6 +196,7 @@
         {/each}
       </div>
     </div>
+    {#if list.busy}<Loading text="Checking the scripts for changes…" />{/if}
     {/if}
   {/if}
 </main>

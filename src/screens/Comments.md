@@ -25,3 +25,4 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 - Where a card is: "row 3, Dialogue", or "row 3" for a comment on the whole row.
 - Sorted (RV-16): `lib/commentsort.ts`; the switch (`SortSwitch.svelte`) sits at the top once there are any comments,
   sharing Review's remembered choice. By Type, an `h3.kind` heading starts each kind in the open list.
+- `ready` false (the Editor hasn't read the comments yet): "Reading comments…" in place of "No open comments." (AP-75).

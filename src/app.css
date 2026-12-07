@@ -34,6 +34,8 @@ button { font: inherit; cursor: pointer; }
   font-size: 14px; font-weight: 500;
 }
 .outline:hover { border-color: var(--accent); }
+/* A button whose action is still being written (AP-75): a spinner and "Adding…"; it can't be pressed again meanwhile. */
+button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progress; }
 
 /* The part the example's tour is showing (AP-34): shown even if it only shows on hover, such as a row's tools. */
 .tour-on { opacity: 1 !important; }
