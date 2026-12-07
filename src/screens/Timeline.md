@@ -64,6 +64,10 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Recording (SB-14, #251, board 84): the row being recorded lasts as long as it has been recording (`lengths`, a
   200 ms clock from `voice.started`), so its take shows red (`.vo.rec`) and grows, and the rows after it move right.
   Its old waveform isn't shown meanwhile.
+  FX-3: the clock is a requestAnimationFrame loop (a 200 ms one made it grow in steps), counted from the cue (■), and
+  until the take is saved (`voice.saving`) the row keeps its recorded length. The scale stays (`span`, `widen`):
+  `pct` divides by the length before recording, and the tracks widen once the recording outgrows it. Anything that
+  maps a position to seconds uses `span`, not `total`.
 - Folded, pictures are not made, except while playing (for the preview); waveforms only open.
 - Playing (or paused, `player.started`), the picked block and its row (Write's `lit`) don't light up (#335): only
   the playing row and block move. The pick is kept, so the panel comes back when it stops.

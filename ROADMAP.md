@@ -1162,6 +1162,13 @@ and suggestions, keeps every version, and exports them for production.
   the next to open; a keeper closed between script.md and its note causes no false clash. Two newest History entries
   are no longer combined on opening. Messages say "the shared folder", not OneDrive (the user's ask). Not seen for
   real: two computers on the network drive.
+- [x] **FX-3** Takes not saved, and the timeline jumpy while recording (Kiva's report, 2026-12-07: NoModificationAllowedError
+  writing a take, Chrome on Linux). Unconfirmed cause: Chrome turns the system's "access denied" into that error; a
+  take is rewritten in place, so a share refuses it while the old take is open elsewhere (as FX-1 for script.md).
+  Fixed so: each take file is tried again (0.3 to 3 s), then the take is kept on the page and tried every 10 s until
+  it goes in, with a message when it does; the report names the file that failed. Timeline: the recording row grows
+  every frame (was every 0.2 s), from the cue (■) rather than the click, at the scale it had when recording started
+  (everything used to shrink a little on each tick), and keeps its length while the take is saved.
 - [x] **PF-1** The 5 s check stops rereading everything (fix 1 of 7 from the speed check, asked by the user,
   2026-11-14): it opened every comment file, every take's note and every picture's file each time, so on a slow
   network drive one round took longer than 5 s and the folder never went quiet. Now comment files are opened only

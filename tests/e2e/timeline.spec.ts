@@ -519,7 +519,24 @@ test('recording: the take shows red on the timeline and grows, pushing the next 
   expect(await rec.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(240, 68, 56)');
   const left = async () => (await row3.boundingBox())!.x;
   const before = await left(); // row 2 starts at nothing, then lasts as long as it has been recording
+  // It doesn't grow while getting ready (the ring before ■): row 3 stays put, sampled while the ring still shows.
+  const ready = await page.evaluate(() => new Promise<number[]>((done) => {
+    const xs: number[] = [];
+    const look = () => {
+      if (!document.querySelector('.mic.cue')) return done(xs);
+      xs.push(document.querySelector<HTMLElement>('.blk[aria-label^="Row 3 · "]')!.getBoundingClientRect().x);
+      requestAnimationFrame(look);
+    };
+    look();
+  }));
+  expect(ready.length).toBeGreaterThan(0);
+  expect(Math.max(...ready) - Math.min(...ready)).toBeLessThan(1);
+  // Then it grows at the scale the timeline had (the tracks widen): row 1 keeps its width, rather than everything
+  // shrinking a little on every tick (it grew in steps and the timeline twitched).
+  const row1 = t.getByRole('button', { name: /^Row 1 · / });
+  const width = (await row1.boundingBox())!.width;
   await expect.poll(left, { timeout: 10000 }).toBeGreaterThan(before + 20);
+  expect(Math.abs((await row1.boundingBox())!.width - width)).toBeLessThan(0.5);
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
   await expect(t.locator('.vo.rec')).toHaveCount(0);
   await expect(t.getByRole('img', { name: /^Take, / })).toBeVisible();
@@ -672,7 +689,9 @@ test('the playhead keeps playing or paused when moved, and can be set before pla
   await setUp(page, '#/Episode%2003', files);
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
-  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible(); // the take is in: there is something to play
+  // The take is in (Play the script shows without one since SB-22): until then row 2 keeps its recorded length (FX-3),
+  // so blocks measured earlier move under the click.
+  await expect(page.getByRole('button', { name: 'Play row 2' })).toBeVisible();
   const t = timeline(page);
   // Stopped: a press on the ruler puts the playhead there, paused.
   // Measured each time: the docked preview narrows the tracks once there's a playhead.

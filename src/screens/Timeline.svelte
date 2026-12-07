@@ -9,7 +9,7 @@
   import { changeChoices, clipBars, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
-  import { rowLength, type VoiceOver } from '../lib/voice.svelte';
+  import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
   import { waveform, wavePath } from '../lib/waveform';
   import ClipBar from './ClipBar.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
@@ -101,18 +101,23 @@
   // Each row lasts its take, or its read time without one, as Play the script times it.
   const upright = $derived(shapeOf(script.front) === 'upright');
   // #251 (board 84): the row being recorded lasts as long as it has been recording, so its take grows red on the
-  // timeline as you speak and pushes the rows after it right.
+  // timeline as you speak and pushes the rows after it right. It moves every frame, and the scale stays as it was when
+  // recording started (the tracks widen instead): a 200 ms clock rescaling everything made it grow in steps and the
+  // whole timeline twitch. Until the take is saved, the row keeps the length it was recorded for.
   let recNow = $state(Date.now());
   $effect(() => {
     if (!voice.recording) return;
-    recNow = Date.now();
-    const tick = setInterval(() => (recNow = Date.now()), 200);
-    return () => clearInterval(tick);
+    let frame = 0;
+    const run = () => ((recNow = Date.now()), (frame = requestAnimationFrame(run)));
+    run();
+    return () => cancelAnimationFrame(frame);
   });
+  const live = $derived(voice.recording || voice.saving?.id || '');
   const lengths = $derived.by(() => {
-    const base = rowLength(voice.takes, speaking.wpm), id = voice.recording;
+    const base = rowLength(voice.takes, speaking.wpm), id = live;
     if (!id) return base;
-    const seconds = Math.max(0.1, (recNow - voice.started) / 1000);
+    // Counted from the cue to read (■), not the click: the ring's second before it is cropped off anyway.
+    const seconds = voice.recording ? Math.max(0.1, (recNow - voice.started - CUE) / 1000) : voice.saving!.seconds;
     return (row: Row) => (row.id === id ? { seconds, take: true, words: null } : base(row));
   });
   const laid = $derived(layout(script, lengths, clipSeconds));
@@ -123,14 +128,19 @@
   const bars = $derived(clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipSeconds));
   const barred = $derived(new Set(bars.map((b) => b.id)));
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
-  const pct = (seconds: number) => (total ? (seconds / total) * 100 : 0);
+  // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
+  // more once the recording outgrows it, the tracks then widening by as much.
+  let idle = 0;
+  const span = $derived.by(() => (live ? Math.max(total, idle) : (idle = total)));
+  const widen = $derived(live && idle ? span / idle : 1);
+  const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
 
   // Ruler marks: a round step giving about 12 marks across the width (more when zoomed in).
   const ticks = $derived.by(() => {
     const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
-    const step = steps.find((s) => total / s <= 12 * zoom) ?? 600;
+    const step = steps.find((s) => span / widen / s <= 12 * zoom) ?? 600;
     const list: number[] = [];
-    for (let t = 0; t < total - step / 3; t += step) list.push(t); // none squeezed in at the right end
+    for (let t = 0; t < span - step / 3; t += step) list.push(t); // none squeezed in at the right end
     return list;
   });
 
@@ -216,7 +226,7 @@
   const EDGE = 40; // px from the box's sides where the tracks scroll
   function timeAt(x: number) {
     const b = box!.getBoundingClientRect(), r = box!.firstElementChild!.getBoundingClientRect();
-    return Math.min(total, Math.max(0, ((Math.min(b.right, Math.max(b.left, x)) - r.left) / r.width) * total));
+    return Math.min(total, Math.max(0, ((Math.min(b.right, Math.max(b.left, x)) - r.left) / r.width) * span));
   }
   let heldStarted = false; // grabbed while playing or paused: stopping (Esc) while held drops the drag
   let wasOn = false; // playing when grabbed: it plays on from where it's let go (AU-13)
@@ -304,7 +314,7 @@
   }
   function showMiddle() {
     if (!box || player.started) return;
-    const t = ((box.scrollLeft + box.clientWidth / 2) / (box.scrollWidth || 1)) * total;
+    const t = ((box.scrollLeft + box.clientWidth / 2) / (box.scrollWidth || 1)) * span;
     const b = laid.blocks.findLast((x) => x.start <= t) ?? laid.blocks[0];
     if (b) onShow(b.kind === 'row' ? b.id : b.after);
   }
@@ -418,7 +428,7 @@
       <div class="beside">
       <div class="lanes">
       <div class="scroll" id={tracksId} use:fit use:inView use:tracksBox>
-        <div class="tracks" style:width="{zoom * 100}%">
+        <div class="tracks" style:width="{zoom * widen * 100}%">
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="ruler" class:grab={canPlay} aria-hidden="true" onpointerdown={grab} onpointermove={move} onpointerup={drop} onpointercancel={drop}>
             {#each ticks as t (t)}<span style:left="{pct(t)}%">{clock(t)}</span>{/each}

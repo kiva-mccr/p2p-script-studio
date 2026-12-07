@@ -18,7 +18,7 @@
   import { Folds } from '../lib/folds.svelte';
   import { speakers } from '../lib/people';
   import { chosenMic } from '../lib/mic';
-  import { NotSound, type VoiceOver } from '../lib/voice.svelte';
+  import { NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
@@ -141,7 +141,7 @@
     } catch (e) {
       onNotice(e instanceof NotSound
         ? `${file.name} couldn't be read as sound. Use a .wav, .mp3, .m4a or .webm file.`
-        : problem("The take couldn't be saved in the script's folder. If the shared folder is still syncing, wait a moment and try again.", 'using a sound file as a take', e));
+        : notSaved('using a sound file as a take', e));
     }
   }
 
@@ -155,10 +155,17 @@
       }
     } catch (e) {
       const blocked = e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'NotFoundError');
-      onNotice(problem(blocked
-        ? 'The microphone is blocked or missing. Allow it in the address bar (the camera and mic icon), then try again.'
-        : "The take couldn't be saved in the script's folder. If the shared folder is still syncing, wait a moment and try again.", 'recording a take', e));
+      onNotice(blocked
+        ? problem('The microphone is blocked or missing. Allow it in the address bar (the camera and mic icon), then try again.', 'recording a take', e)
+        : notSaved('recording a take', e));
     }
+  }
+
+  // A take the folder refused even after a few tries is kept on the page and tried again every 10 s (TakeKept).
+  function notSaved(doing: string, e: unknown) {
+    if (!(e instanceof TakeKept)) return problem("The take couldn't be saved in the script's folder. If the shared folder is still syncing, wait a moment and try again.", doing, e);
+    return problem("The take couldn't be saved in the script's folder yet, so it's kept here and tried again every 10 seconds. Keep this page open until it says the take is saved.",
+      `${doing} (writing voice/${e.file || ''})`, e.error);
   }
 
   // The page follows the row being played, until you scroll yourself (UX-12).
