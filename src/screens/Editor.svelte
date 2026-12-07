@@ -192,6 +192,7 @@
   });
   // Voice-over takes (AU-1): read with the script and with the 5 s check, so others' takes appear.
   const voice = new VoiceOver();
+  voice.onLate = () => (notice = 'The take that was kept on this page is saved in the script’s folder now.');
   // The top bar's length (AP-12), beside Saved: "0:04/13:42", the takes so far and the whole script (takes, plus read
   // time for rows with none, as Play times it). With no take yet, only the whole: "13:42". No "1 of 6" (the user's call).
   const taken = $derived(script ? rows(script).filter((row) => voice.takes[row.id]) : []);
@@ -311,6 +312,7 @@
   onDestroy(() => {
     lookAt(mode);
     voice.stopPlaying();
+    voice.onLate = undefined; // a kept take is still tried again after leaving, without a message
     player.stop();
     clearInterval(checker);
     clearInterval(heartbeat);

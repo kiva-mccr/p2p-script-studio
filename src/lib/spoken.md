@@ -18,6 +18,8 @@ under a take).
 - Looked at every animation frame from `player.now` (the sound's own clock), not the player's 100 ms `elapsed`.
 - The word in the cell is found by its letters and how often it came before (`plain`), so formatting marks and links
   between don't shift it; only its letters and digits are lit, not the comma after.
+- A citation's mark (`<sup class="cite">`) sits against its word with no space, so its text is left out of the walk;
+  read in, "factory¹" was "factory1" and the cited word was never lit.
 - The highlight has `priority` 1, over a comment's yellow. A row being typed in hides its drawn text, so nothing shows
   there while typing.
 - A re-drawn cell (typing elsewhere, `{@html}` again) leaves the old range out of the page: `#range.isConnected` is

@@ -284,6 +284,8 @@ Status: a first working version. What it does today:
   and the next edit shows Outdated again). The small file button under the mic (on the row's hover) uses a sound file
   instead (.wav, .mp3, .m4a or .webm): it is copied in as the row's take, cropped and timed like a recording, and its
   take says which file it came from ("from narration.mp3"). Takes are kept in the script's `voice/` folder, so OneDrive shares them.
+  If the shared folder won't take a new take (someone has it open, or it is syncing), it is tried again for a few
+  seconds, then kept on the page and tried every 10 seconds until it goes in; the page says when it has.
   The top bar shows the takes' length and the whole script's length beside the save status ("0:14/2:05").
   Export > Voice-over joins every row's take, in row order, into one file for the edit: an .mp3 by default (made in
   the browser, about a tenth the size), or a .wav for full quality. Its preview plays the file and lists the rows,
@@ -293,7 +295,8 @@ Status: a first working version. What it does today:
   is marked "(default)" and is used until you pick another. If the picked one is unplugged, the take is recorded with
   the default microphone and the page says so.
   Clicking the mic records at once: a red ring fills round it for a second, then it turns into ■, your cue to read
-  (Esc while the ring fills throws the new take away). While you read, a small bar beside "● Recording" shows the
+  (Esc while the ring fills throws the new take away). On the timeline the row grows smoothly from the cue, and the rows
+  after it slide right without the rest changing size. While you read, a small bar beside "● Recording" shows the
   mic's level: grey too quiet, green good, red too loud. The mic records without the browser's automatic gain, which
   made takes start loud and fade. The silence before your first word and after your last, and the click of the
   mouse, are cropped off; hover a take's ▶ to see how much. Settings > Voice-over switches the clean-up: crop the

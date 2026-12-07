@@ -8,7 +8,7 @@ import { readFile, setUp } from './folder';
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const words = 'Every leaf you have ever seen is running a tiny factory.'.split(' ');
 
-async function openAndRecord(page: Page, hear: 'words' | 'fail') {
+async function openAndRecord(page: Page, hear: 'words' | 'fail', files: Record<string, string> = { 'Episode 03/script.md': example }) {
   await page.addInitScript((how) => {
     const w = window as unknown as Record<string, unknown>;
     const wav = () => {
@@ -43,7 +43,7 @@ async function openAndRecord(page: Page, hear: 'words' | 'fail') {
     };
     requestAnimationFrame(look);
   }, hear);
-  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
+  await setUp(page, '#/Episode%2003', files);
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
@@ -74,6 +74,18 @@ test('a take is heard once recorded, and its words light one by one as it plays,
   await page.getByRole('button', { name: /^Review/ }).click();
   await page.getByRole('button', { name: 'Play row 1' }).click();
   await expect.poll(() => page.evaluate(() => (window as unknown as { litSeen: string[] }).litSeen.length), { timeout: 10_000 }).toBeGreaterThan(4);
+});
+
+test('a cited word is lit too, its citation mark left out', async ({ page }) => {
+  // "factory.¹": the mark is drawn against the word, so the cell's text read "factory.1" and it was never lit.
+  const cited = example.replace('a tiny factory.', 'a tiny factory.[@how-leaves-make-food]');
+  const source = readFileSync('docs/example/wiki/sources/how-leaves-make-food.md', 'utf8');
+  await openAndRecord(page, 'words', { 'Episode 03/script.md': cited, 'wiki/sources/how-leaves-make-food.md': source });
+  await expect(page.locator('[data-row="k3f9a"] sup.cite')).toBeVisible();
+  await expect(page.locator('[data-row="k3f9a"]').getByText('Words timed from the take')).toBeVisible();
+  await seen(page);
+  await page.getByRole('button', { name: 'Play row 1' }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { litSeen: string[] }).litSeen.includes('factory')), { timeout: 10_000 }).toBe(true);
 });
 
 test('a take the model couldn\'t hear lights nothing, and says why', async ({ page }) => {

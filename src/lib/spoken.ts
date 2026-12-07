@@ -49,7 +49,10 @@ function wordRange(cell: HTMLElement, dialogue: string, i: number): Range | null
   const want = said[i];
   if (!want) return null;
   let seen = said.slice(0, i).filter((w) => w === want).length;
-  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT);
+  // A citation's mark (`<sup class="cite">`, AP-8) is drawn against the word ("factory¹"): left out, as it isn't said.
+  const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.parentElement?.closest('.cite') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
+  });
   const nodes: Text[] = [];
   let text = '';
   for (let n = walker.nextNode(); n; n = walker.nextNode()) nodes.push(n as Text), (text += (n as Text).data);

@@ -13,7 +13,7 @@ import { clipSeconds } from './cliplength.svelte';
 import type { Row } from './script';
 import { hear } from './hear';
 import { uncite } from './cite';
-import { writeFile } from './files';
+import { patiently, writeFile } from './files';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
@@ -28,7 +28,7 @@ export type Held = { take: Take; sound: Blob }; // a take kept in memory for Und
 export type Recording = { stop: () => Promise<Blob>; fellBack?: boolean; level?: () => number };
 
 const FOLDER = 'voice';
-const CUE = 1000; // ms the ring takes to fill before the cue to read
+export const CUE = 1000; // ms the ring takes to fill before the cue to read
 const MEASURE_RATE = 16000; // takes are decoded at this rate to find the speech and its loudness
 
 // A file picked as a take that the browser can't read as sound (#228).
@@ -38,6 +38,16 @@ export class NotSound extends Error {
     this.name = 'NotSound';
   }
 }
+
+// A new take the folder wouldn't take, even after trying again for a few seconds: kept in memory and tried again
+// every `RETRY` ms until it goes in (VoiceOver.#keep). file: the one that failed; error: the browser's own.
+export class TakeKept extends Error {
+  constructor(readonly file: string, readonly error: unknown) {
+    super(`voice/${file} couldn't be written`);
+    this.name = 'TakeKept';
+  }
+}
+const RETRY = 10_000;
 
 // A recording from the microphone picked in Settings (or the default). Tests stand in for it, and are handed the
 // picked mic's id (tests/e2e/voice.spec.ts, settings.spec.ts).
@@ -268,6 +278,8 @@ export class VoiceOver {
   started = $state(0); // when it started (ms), for the running clock
   cue = $state(false); // the first second of a take, before the cue to read (AU-4)
   playing = $state(''); // the row being played
+  saving = $state<{ id: string; seconds: number } | null>(null); // a take just stopped, while it is measured and written
+  onLate?: () => void; // a kept take went in at last
   at = $state(0); // how far it has played, 0 to 1
   #take: Recording | null = null;
   #sound: Sound | null = null;
@@ -343,14 +355,23 @@ export class VoiceOver {
   async stop(dir: FileSystemDirectoryHandle, by: string, text: string) {
     const id = this.recording;
     if (!id || !this.#take) return;
-    const seconds = Math.max(0.1, (Date.now() - this.started) / 1000);
-    const blob = await this.#take.stop();
-    this.#take = null;
-    this.#end();
-    const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
-    const found = await measureTake(blob);
-    if (found) Object.assign(take, found);
-    await this.#keep(dir, id, blob, take);
+    const now = Date.now();
+    const seconds = Math.max(0.1, (now - this.started) / 1000);
+    // The timeline keeps the row at the length it was recorded for (from the cue) until the take is in.
+    this.saving = { id, seconds: Math.max(0.1, (now - this.started - CUE) / 1000) };
+    try {
+      const blob = await this.#take.stop();
+      this.#take = null;
+      this.#end();
+      const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
+      const found = await measureTake(blob);
+      if (found) Object.assign(take, found);
+      await this.#keep(dir, id, blob, take);
+    } finally {
+      this.#take = null;
+      this.#end();
+      this.saving = null;
+    }
   }
 
   // A sound file used as a row's take (#228, board 85): copied in like a recording, measured for the clean-up and
@@ -370,13 +391,55 @@ export class VoiceOver {
     await this.#keep(dir, id, file, take);
   }
 
-  // Writes a new take's sound and note, and tells the others.
+  // Writes a new take's sound and note, and tells the others. Each file is tried again for a few seconds (a shared
+  // folder can refuse a file someone has open, or one being synced); if it still won't go in, the take is kept here
+  // and tried again every 10 s, so a recording is never lost to a busy folder (TakeKept).
+  #kept = new Map<string, { dir: FileSystemDirectoryHandle; sound: Blob; take: Take }>();
+  #retry: ReturnType<typeof setInterval> | undefined;
   async #keep(dir: FileSystemDirectoryHandle, id: string, sound: Blob, take: Take) {
-    const voice = await subdir(dir, FOLDER, true);
-    await writeFile(voice, `row-${id}.webm`, sound);
-    await writeFile(voice, `row-${id}.json`, JSON.stringify(take));
-    await announce(dir, 'take');
+    this.#forget(id); // a newer take for the row replaces one still waiting
+    try {
+      await this.#write(dir, id, sound, take);
+    } catch (e) {
+      this.#kept.set(id, { dir, sound, take });
+      this.#retry ??= setInterval(() => void this.#again(), RETRY);
+      throw e;
+    }
+  }
+
+  async #write(dir: FileSystemDirectoryHandle, id: string, sound: Blob, take: Take, waits?: number[]) {
+    const voice = await patiently(() => subdir(dir, FOLDER, true), waits).catch((e) => Promise.reject(new TakeKept('', e)));
+    for (const [name, data] of [[`row-${id}.webm`, sound], [`row-${id}.json`, JSON.stringify(take)]] as const) {
+      await patiently(() => writeFile(voice, name, data), waits).catch((e) => Promise.reject(new TakeKept(name, e)));
+    }
+    await announce(dir, 'take').catch(() => {}); // the take is in; others' full look finds it without the note
     this.takes = { ...this.takes, [id]: take };
+  }
+
+  #forget(id: string) {
+    if (!this.#kept.delete(id)) return;
+    if (!this.#kept.size) this.#retry = void clearInterval(this.#retry);
+  }
+
+  #trying = false;
+  async #again() {
+    if (this.#trying) return;
+    this.#trying = true;
+    try {
+      for (const [id, kept] of [...this.#kept]) {
+        if (this.#kept.get(id) !== kept) continue;
+        try {
+          await this.#write(kept.dir, id, kept.sound, kept.take, []);
+        } catch {
+          continue;
+        }
+        if (this.#kept.get(id) !== kept) continue; // recorded again meanwhile: that one is written instead
+        this.#forget(id);
+        this.onLate?.();
+      }
+    } finally {
+      this.#trying = false;
+    }
   }
 
   async play(dir: FileSystemDirectoryHandle, id: string) {
@@ -479,6 +542,7 @@ export class VoiceOver {
 
   async remove(dir: FileSystemDirectoryHandle, id: string) {
     if (this.playing === id) this.stopPlaying();
+    this.#forget(id);
     const voice = await subdir(dir, FOLDER);
     for (const name of [`row-${id}.webm`, `row-${id}.json`]) await voice.removeEntry(name).catch(() => {});
     await announce(dir, 'take');
