@@ -164,10 +164,11 @@
         Assets{#if missingCount}<span class="count bad" aria-label="{missingCount} missing">{missingCount}</span>{/if}
       </button>
     </nav>
-    <div class="right" data-tour="actions">
+    <!-- The tour rings only its buttons (data-tour-piece), not who was here, the state or ?, nor the space before them. -->
+    <div class="right" data-tour="actions" data-tour-pieces>
       <Presence {editors} {folding} {seen} />
       {#if reviewStatus === 'in review' && mode === 'review'}
-        <span class="more" bind:this={backEl}>
+        <span class="more" bind:this={backEl} data-tour-piece>
           <button class="outline" aria-label="Send back to writer" aria-expanded={menu === 'back'} onclick={() => (menu = menu === 'back' ? '' : 'back')}>Send back</button>
           {#if menu === 'back'}
             <div class="menu approve-menu" role="region" aria-label="Send back to writer">
@@ -175,7 +176,7 @@
             </div>
           {/if}
         </span>
-        <span class="more" bind:this={approveEl}>
+        <span class="more" bind:this={approveEl} data-tour-piece>
           <button class="dark" aria-expanded={loose.length ? menu === 'approve' : undefined} onclick={() => approve()}
             onpointerenter={knowApprove} onfocus={knowApprove} title={approveMakes ? `It becomes ${approveMakes} in History.` : undefined}>Approve</button>
           {#if menu === 'approve'}
@@ -198,7 +199,7 @@
           {/if}
         </span>
       {:else if reviewStatus !== 'in review' && mode === 'write'}
-        <span class="more" bind:this={sendEl}>
+        <span class="more" bind:this={sendEl} data-tour-piece>
           <button class="outline" aria-expanded={menu === 'send'} onclick={openSend}>Send for review</button>
           {#if menu === 'send'}
             <div class="menu approve-menu" role="region" aria-label="Send for review">
@@ -220,13 +221,13 @@
       {/if}
       {#if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
       {#if play}
-        <button class="outline play" class:started={play.time} onclick={onPlay}
+        <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
           <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}
         </button>
-        {#if play.time}<button class="outline stop" aria-label="Stop playing" title="Stop" onclick={onStop}>■</button>{/if}
+        {#if play.time}<button data-tour-piece class="outline stop" aria-label="Stop playing" title="Stop" onclick={onStop}>■</button>{/if}
       {/if}
-      <span class="more" bind:this={exportEl}>
+      <span class="more" bind:this={exportEl} data-tour-piece>
         <button class="outline" aria-expanded={menu === 'export'} onclick={openShare}>Export / Share</button>
         {#if menu === 'export'}
           <div class="menu share-menu">
@@ -259,7 +260,7 @@
           </div>
         {/if}
       </span>
-      <span class="more" bind:this={moreEl}>
+      <span class="more" bind:this={moreEl} data-tour-piece>
         <button class="outline dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}>⋯</button>
         {#if menu === 'more'}
           <div class="menu">

@@ -100,7 +100,7 @@
 </script>
 
 {#if unused.length}
-  <section class="prune" aria-label="Not used in any row">
+  <section class="prune" aria-label="Not used in any row" data-tour="assets-unused">
     <h2>Not used in any row <span class="count">{unused.length} {unused.length === 1 ? 'file' : 'files'} · {size(total)} in assets/</span></h2>
     <p class="help">No row's Files names these. Moving them out puts them in the script's removed/ folder, so the drive keeps them until someone empties it.</p>
     <ul>

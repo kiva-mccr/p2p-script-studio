@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" font-family="system-ui, sans-serif" font-size="13">
+  <rect width="320" height="180" fill="#f4f7ff"/>
+  <circle cx="70" cy="80" r="30" fill="#c9d6f5"/>
+  <rect x="45" y="112" width="50" height="50" rx="14" fill="#c9d6f5"/>
+  <rect x="188" y="58" width="22" height="40" rx="11" fill="#2a5bd7"/>
+  <path d="M182 82 a17 17 0 0 0 34 0" fill="none" stroke="#2a5bd7" stroke-width="3"/>
+  <line x1="199" y1="99" x2="199" y2="150" stroke="#2a5bd7" stroke-width="3"/>
+  <line x1="180" y1="150" x2="218" y2="150" stroke="#2a5bd7" stroke-width="3"/>
+  <line x1="104" y1="70" x2="180" y2="70" stroke="#141414" stroke-dasharray="4 4"/>
+  <text x="142" y="62" text-anchor="middle" fill="#141414">a hand's width</text>
+  <text x="160" y="172" text-anchor="middle" fill="#5f5f5f">Made up for the example</text>
+</svg>

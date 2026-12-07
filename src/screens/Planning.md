@@ -44,3 +44,5 @@ double-click with a hint and chose one click). Enter on the focused plan opens i
 - Its footer is `aria-live`, not `role="status"`: tests find the script's save status by that role.
 - Write's panel has a third tab, Wiki (AP-69): `wiki` is its content (`Wiki.svelte`), never in Review. Only the wiki
   can open wide (`wiki-wide`, 720 px or 60% of the window); wide, it keeps its 380 px place and lies over the columns' right side (their least width leaves no room to push them).
+- The tour's Wiki step (Tour.svelte) sends `tour-wiki`: true opens the Wiki tab, false puts back `open` and `tab` as
+  they were before it (only if the tour changed them).

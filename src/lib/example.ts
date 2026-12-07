@@ -13,6 +13,7 @@ import { writePlan } from './planning';
 import { memFolder } from './memfolder';
 import { keep, recall } from './remember';
 import { writeFile } from './files';
+import { saveVersion } from './wiki';
 
 const SCRIPT = 'Episode 03 - How Photosynthesis Works';
 const TEMPLATE = 'Template - Science explainer';
@@ -21,9 +22,11 @@ const BEFORE = 'Example before start over'; // the copy kept for Undo
 const FOLDED = 'studio.example-folded';
 
 const files = import.meta.glob(['../../docs/example/*/script.md', '../../docs/example/*/plan.md'], { query: '?raw', import: 'default', eager: true });
-// The drawings and other made-up files (one of each kind the app previews), and the voice-over takes (AU-1).
-const assets = import.meta.glob(['../../docs/example/*/assets/*', '../../docs/example/*/voice/*'], { query: '?url', import: 'default', eager: true });
-// The team's wiki (AP-69): two pages, a source and a calculator, in the folder's wiki/.
+// The drawings and other made-up files (one of each kind the app previews, an old photo no row uses for AS-3, and a
+// 6 s clip that runs on past row 1's take, SB-20), and the voice-over takes (AU-1).
+const assets = import.meta.glob(['../../docs/example/*/assets/*', '../../docs/example/*/voice/*', '!../../docs/example/wiki/**'], { query: '?url', import: 'default', eager: true });
+// The team's wiki (AP-69): three pages (one in a folder, titled with characters a file name can't hold, AP-73), a
+// picture, two sources and a calculator, in the folder's wiki/.
 const wikiFiles = import.meta.glob('../../docs/example/wiki/**/*', { query: '?raw', import: 'default', eager: true });
 const raw = (script: string, name: string) => Object.entries(files).find(([path]) => path.endsWith(`/${script}/${name}`))![1] as string;
 
@@ -82,15 +85,16 @@ export async function startOver(): Promise<{ folder: FileSystemDirectoryHandle; 
 }
 
 // Sam's changes after Ana sent the script back (AP-47): a slower zoom in row 3, the photosynthesis equation in row 4,
-// a second speaker on row 4 (#221), the real leaf Ana asked for, to film by Jordan alone (#213), and the storyboard timeline's lines (a cut on a word, a hold, a picture only for the timeline, a placeholder). docs/example keeps the text as first
+// a second speaker on row 4 (#221), the real leaf Ana asked for, to film by Jordan alone (#213), and the storyboard timeline's lines (a cut on a word, a hold, a picture only for the timeline, a placeholder), a
+// picture credited to a source (row 3) and a wiki page cited (row 4, AP-8). docs/example keeps the text as first
 // sent for review, which many tests read; the example opens on this one. Dialogue is unchanged, so no take is Outdated.
 export function samsVersion(text: string): string {
   const edits: [string, string][] = [
     ['- assets/leaf-push-in.mp4\n', '- assets/leaf-push-in.mp4\n- A real leaf in sunlight (to film: Jordan)\n\nTimeline: cuts at "running"\n'],
     ['- assets/music-bed.mp3\n', '- assets/music-bed.mp3\n\nTimeline: then hold 2 s\n'],
     ['Animated zoom: leaf to cell to chloroplast.', 'Slow animated zoom: leaf to cell to chloroplast, a few seconds on *each*.'],
-    ['- assets/cell-micrograph.tif\n', '- assets/cell-micrograph.tif\n- assets/zoom-sketch.svg (timeline)\n'],
-    ['labelled **C₆H₁₂O₆**.', 'labelled **C₆H₁₂O₆**, then the whole recipe: $6\\,\\mathrm{CO_2} + 6\\,\\mathrm{H_2O} \\rightarrow \\mathrm{C_6H_{12}O_6} + 6\\,\\mathrm{O_2}$'],
+    ['- assets/cell-micrograph.tif\n', '- assets/cell-micrograph.tif [@plant-cell-atlas]\n- assets/zoom-sketch.svg (timeline)\n'],
+    ['labelled **C₆H₁₂O₆**.', 'labelled **C₆H₁₂O₆**, then the whole recipe: $6\\,\\mathrm{CO_2} + 6\\,\\mathrm{H_2O} \\rightarrow \\mathrm{C_6H_{12}O_6} + 6\\,\\mathrm{O_2}$ [@wiki/Style guide#Chemical formulas]'],
     ['## 4 <!-- id: b6n0w -->\nDialogue:', '## 4 <!-- id: b6n0w -->\nSpeaker: Ana\n\nDialogue:'],
     ['- assets/glucose-notes.docx\n', '- assets/glucose-notes.docx\n\nTimeline: then placeholder 3 s "Time-lapse of a seedling growing"\n'],
   ];
@@ -103,7 +107,7 @@ export function samsVersion(text: string): string {
 
 // The script, its files, takes and plan, the folder's people with their contacts and the script's credits, a History
 // with a send back and a second send (so Review has a count and What's changed), comments of each kind (one with a
-// file, one resolved, one on hold), a flag, Ana's last visit and a template, so every tab and the top bar have
+// file, one resolved, one on hold, a suggestion with a reason), two flags (one "Needs a source"), a wiki major version, Ana's last visit and a template, so every tab and the top bar have
 // something to show. Made relative to `now` where it ages: the top bar names someone who was here only up to 7 days back.
 async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promise<FileSystemDirectoryHandle> {
   const dir = await folder.getDirectoryHandle(SCRIPT, { create: true });
@@ -120,6 +124,9 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
     for (const part of parts.slice(0, -1)) at = await at.getDirectoryHandle(part, { create: true });
     await writeFile(at, parts.at(-1)!, text as string);
   }
+  // Ana saved the Style guide as a major version before its "How long" section was added, so Versions has one.
+  const guide = wikiFiles['../../docs/example/wiki/Style guide.md'] as string;
+  await saveVersion(folder, 'Style guide', guide.slice(0, guide.indexOf('## How long')).trimEnd() + '\n', 'Ana', new Date('2026-11-10T16:00:00Z'));
   const people: Credit[] = [];
   for (const [i, person] of PEOPLE.entries()) {
     people.push(await savePerson(folder, { ...person, linkedin: '' }, 'Kiva', new Date(Date.parse('2026-11-09T14:00:00Z') + i * 1000)));
@@ -139,7 +146,7 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
   await addNote(dir, { kind: 'comment', who: 'Ana', row: 'k3f9a', field: 'on_screen', quote: 'Slow push-in on a sunlit leaf.',
     text: 'Could we shoot a real leaf for this instead of stock footage?' }, at('2026-11-09T15:02:00Z'), [leaf]);
   await addNote(dir, { kind: 'suggestion', who: 'Ana', row: 'p8x2m', field: 'dialogue', quote: 'simple', replace: 'everyday',
-    text: '' }, at('2026-11-09T15:04:00Z'));
+    text: 'Students hear "simple" as "easy".' }, at('2026-11-09T15:04:00Z'));
   await addNote(dir, { kind: 'comment', who: 'Ana', row: 't1q7c', field: 'dialogue', quote: 'chloroplasts',
     text: 'Could the narrator slow down here? It\'s a new word for most students.' }, at('2026-11-09T15:07:00Z'));
   const zoom = await addNote(dir, { kind: 'comment', who: 'Ana', row: 't1q7c', field: 'on_screen', quote: 'leaf to cell to chloroplast',
@@ -155,6 +162,9 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: zoom.id }, at('2026-11-10T15:13:30Z'));
   await addNote(dir, { kind: 'flag', who: 'Sam', row: 'z4r5e', text: 'Park shot still to film: Jordan is waiting for a dry morning.' },
     at('2026-11-10T15:20:00Z'));
+  // A fact to check (AP-9 with AP-8): citing a source on row 1 clears it. Not on row 2: the tour's Feedback step needs a
+  // row short enough to leave room for its card in a 720 px window, and a flag makes a row taller.
+  await addNote(dir, { kind: 'flag', who: 'Sam', row: 'k3f9a', text: 'Needs a source' }, at('2026-11-10T15:21:00Z'));
   await addVersion(dir, { parents: [edit.id], who: 'Sam', kind: 'review', text, note: 'Sent for review',
     message: 'Zoom slowed down, and there\'s a timeline under the script for the filmmakers.' }, at('2026-11-11T09:10:00Z'));
   const quiz = await addNote(dir, { kind: 'comment', who: 'Leo', row: 'z4r5e', field: 'dialogue', quote: '',
