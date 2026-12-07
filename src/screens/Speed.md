@@ -3,7 +3,7 @@
 The playback speed on the timeline's bar (AU-15, mock-up agreed by the user): a slider stopping at 0.25 to 4, and the
 value; a double-click on the value turns it into a box to type any speed from 0.25 to 4.
 
-- **Used by:** `screens/Timeline.svelte` (open, with something to play). **Tests:** `tests/e2e/speed.spec.ts`.
+- **Used by:** `screens/TimelineView.svelte`, the timeline bar's View panel (SB-24), with something to play. **Tests:** `tests/e2e/speed.spec.ts`.
 
 ## Rules and pitfalls
 

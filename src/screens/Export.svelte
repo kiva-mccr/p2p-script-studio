@@ -395,7 +395,7 @@
       {:else if format === 'video'}
         <FrameChoices bind:how={video} sizes={VIDEO_SIZES} rates={RATES} group="video">
           {#snippet underSize()}
-            {#if video.size !== 'custom'}<p class="kept help">{shape === 'upright' ? 'Upright' : 'Wide'}, as set on the timeline at the bottom of Write.</p>{/if}
+            {#if video.size !== 'custom'}<p class="kept help">{shape === 'upright' ? 'Upright' : 'Wide'}, as set under View on the timeline at the bottom of Write.</p>{/if}
           {/snippet}
         </FrameChoices>
         <label><input type="checkbox" bind:checked={video.captions} /> Dialogue as captions on the picture</label>

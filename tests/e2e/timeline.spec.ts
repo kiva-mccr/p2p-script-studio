@@ -16,6 +16,7 @@ const files = {
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
 
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
+const openView = (page: Page) => timeline(page).getByRole('button', { name: /^View/ }).click();
 const saved = (page: Page) => expect.poll(() => readFile(page, 'Episode 03/script.md'), { timeout: 15000 });
 
 // A made-up take: recording gives a 1.5 s WAV.
@@ -318,13 +319,19 @@ test('the drawer starts folded, folds and unfolds, and is remembered', async ({ 
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
   // Open, it takes at most about half the screen.
   expect((await t.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height / 2 + 4);
-  // Fold is the last control of the bar, right of Wide / Upright and zoom (SB-10, #238), and folds and unfolds it too.
+  // Fold is the last control of the bar, right of zoom and View (SB-10, #238, SB-24), and folds and unfolds it too.
   const foldButton = t.getByRole('button', { name: 'Fold', exact: true });
-  const zoomIn = await t.getByRole('button', { name: 'Zoom in' }).boundingBox();
-  const upright = await t.getByRole('button', { name: 'Upright' }).boundingBox();
+  const zoomIn = (await t.getByRole('button', { name: 'Zoom in' }).boundingBox())!;
+  const viewButton = (await t.getByRole('button', { name: /^View/ }).boundingBox())!;
   const fb = (await foldButton.boundingBox())!;
-  expect(fb.x).toBeGreaterThan(zoomIn!.x + zoomIn!.width);
-  expect(fb.x).toBeGreaterThan(upright!.x + upright!.width);
+  expect(viewButton.x).toBeGreaterThan(zoomIn.x + zoomIn.width);
+  expect(fb.x).toBeGreaterThan(viewButton.x + viewButton.width);
+  // All on the bar's one line. Both read at once: the bar still rises while the drawer slides open.
+  const lineGap = await t.evaluate((el) => {
+    const middle = (sel: string) => { const r = el.querySelector(sel)!.getBoundingClientRect(); return r.top + r.height / 2; };
+    return Math.abs(middle('[aria-label="Zoom in"]') - middle('.fold'));
+  });
+  expect(lineGap).toBeLessThan(4);
   expect(fb.x + fb.width).toBeGreaterThan((await t.boundingBox())!.x + (await t.boundingBox())!.width - 40);
   await foldButton.click();
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
@@ -584,6 +591,7 @@ test('upright and big, the preview stays between the top bar and the drawer in a
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
   const t = timeline(page);
+  await openView(page);
   await t.getByRole('button', { name: 'Upright' }).click();
   await page.getByRole('button', { name: 'Play from row 2' }).click();
   await t.getByRole('button', { name: 'Make the preview big' }).click();
@@ -826,6 +834,7 @@ test('the dialogue or the on-screen text shows over the preview, set in Write or
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   const text = t.getByRole('group', { name: 'Text on the preview' });
+  await openView(page);
   await expect(text.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true');
   await text.getByRole('button', { name: 'Dialogue' }).click();
   await saved(page).toContain('\npreview text: dialogue\n');
@@ -834,6 +843,8 @@ test('the dialogue or the on-screen text shows over the preview, set in Write or
   // No heard times (no take): the whole line, every word white.
   await expect(cap).toHaveText('It needs three simple ingredients: sunlight, water, and carbon dioxide.');
   await expect(cap.locator('.lit')).toHaveCount(0);
+  await expect(t.getByRole('button', { name: /^View/ })).toHaveText('View · Dialogue'); // Play's click folded the panel
+  await openView(page);
   await text.getByRole('button', { name: 'On screen' }).click();
   await expect(cap).toHaveText('Sun, water drop and CO₂ icons slide in one at a time.');
   await expect(cap).toHaveAttribute('data-hide', ''); // the script's words: covered in Feedback
@@ -843,6 +854,8 @@ test('the dialogue or the on-screen text shows over the preview, set in Write or
   // Review has the same switch, and saves it too.
   await page.getByRole('button', { name: /^Review/ }).click();
   const inReview = timeline(page).getByRole('group', { name: 'Text on the preview' });
+  await openView(page);
+  await expect(timeline(page).getByRole('group', { name: 'Video shape' })).toHaveCount(0); // no choices in Review
   await expect(inReview.getByRole('button', { name: 'On screen' })).toHaveAttribute('aria-pressed', 'true');
   await inReview.getByRole('button', { name: 'Off' }).click();
   await saved(page).not.toContain('preview text:');

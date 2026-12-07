@@ -156,9 +156,9 @@ test('a size and rate of your own (#217): the preview takes its shape, and the v
   test.setTimeout(90_000);
   await openVideo(page);
   const preview = page.getByRole('region', { name: 'Preview' });
-  await expect(page.getByText('Wide, as set on the timeline at the bottom of Write.')).toBeVisible();
+  await expect(page.getByText('Wide, as set under View on the timeline at the bottom of Write.')).toBeVisible();
   await page.getByRole('group', { name: 'Frame size' }).getByLabel('Custom').check();
-  await expect(page.getByText('Wide, as set on the timeline at the bottom of Write.')).toHaveCount(0); // your own size wins
+  await expect(page.getByText('Wide, as set under View on the timeline at the bottom of Write.')).toHaveCount(0); // your own size wins
   await page.getByLabel('Width').fill('9');
   await expect(page.getByText('16 to 8192 pixels')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save video' })).toBeDisabled();
@@ -182,6 +182,7 @@ test('the timeline turns upright: its preview, the script and the video follow',
   await setUp(page, '#/Episode%2003', files);
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await page.getByRole('button', { name: /^Timeline/ }).click(); // unfold the drawer (SB-4)
+  await page.getByRole('button', { name: /^View/ }).click(); // Wide / Upright sit in View (SB-24)
   const shape = page.getByRole('group', { name: 'Video shape' });
   await expect(shape.getByRole('button', { name: 'Wide' })).toHaveAttribute('aria-pressed', 'true');
   await shape.getByRole('button', { name: 'Upright' }).click();
@@ -198,10 +199,12 @@ test('the timeline turns upright: its preview, the script and the video follow',
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await page.getByRole('button', { name: 'Video (.mp4)' }).click();
   await expect(page.getByRole('region', { name: 'Preview' }).getByText('· 1080 × 1920 ·')).toBeVisible();
-  await expect(page.getByText('Upright, as set on the timeline at the bottom of Write.')).toBeVisible();
+  await expect(page.getByText('Upright, as set under View on the timeline at the bottom of Write.')).toBeVisible();
   await page.getByRole('button', { name: 'Back to the script' }).click();
 
   // Back to wide: the line goes.
+  await expect(page.getByRole('button', { name: /^View/ })).toHaveText('View · Upright');
+  await page.getByRole('button', { name: /^View/ }).click();
   await page.getByRole('group', { name: 'Video shape' }).getByRole('button', { name: 'Wide' }).click();
   await expect.poll(() => readFile(page, 'Episode 03/script.md')).not.toContain('shape:');
 });
