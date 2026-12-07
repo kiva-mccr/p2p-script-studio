@@ -1336,6 +1336,15 @@ and suggestions, keeps every version, and exports them for production.
   and forth with the wheel in test Chromium: photo decoding 21–23 s → 0.02–0.06 s. Dropped frames in headless Chromium
   were too noisy to compare (1,000–2,000 either way). Probe in perf/timeline-photos of the project files. Not seen for
   real: real camera photos in Chrome/Edge on the user's computer.
+- [x] **PF-20** Saving a comment answers sooner (Kiva, 2026-12-07: "finish" on a comment was slow over a VPN; a fix,
+  nothing visible, plan agreed by the user): Add comment, Reply, Resolve, Put on hold, Accept and Reject waited for the
+  comment's file, then the news note, then a listing of the whole comments folder (slower as comments pile up). Now
+  the button answers once the comment's file is written: the new note goes straight onto the screen in its place by
+  time (`withNote`), the news note is written after, and the 5 s check brings others' comments as before. Comments
+  resolved by a save (RV-24) do the same. Notes this tab wrote stay in every answer of `listNotes` until a listing
+  shows them, so a check that started before the write, or a drive slow to list a new file, can't drop them.
+  Tested: the e2e test counts no listing of the folder during a reply (one before the change). Not seen for real:
+  the gain over Kiva's VPN.
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):

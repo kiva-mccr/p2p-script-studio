@@ -41,7 +41,7 @@
   import { sinceVisit, visitKey, type Marks } from '../lib/visit';
   import { VisitMarks } from '../lib/visitmarks.svelte';
   import { reviewCount, seenKey, stamp, writeCount } from '../lib/tabcounts';
-  import { addNote, flags, listNotes, threads, type Attachment, type Field, type Note } from '../lib/comments';
+  import { addNote, flags, listNotes, threads, withNote, type Attachment, type Field, type Note } from '../lib/comments';
   import { nextOf } from '../lib/quotehit';
   import { autoResolve } from '../lib/autoresolve';
   import { News } from '../lib/news';
@@ -369,10 +369,12 @@
   // A comment, reply, resolve or reopen, in this person's name. Returns false if it couldn't be written.
   // `files` are new files attached to it (RV-11).
   async function note(entry: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files: File[] = []): Promise<boolean> {
-    if (!dir) return false;
+    const at = dir;
+    if (!at) return false;
     try {
-      await addNote(dir, { ...entry, who: name }, undefined, files);
-      notes = await listNotes(dir);
+      // Straight onto the screen: the folder isn't listed again (slow on a far drive); the check brings others' notes.
+      const added = await addNote(at, { ...entry, who: name }, undefined, files);
+      if (dir === at) notes = withNote(notes, added);
       return true;
     } catch (e) {
       notice = problem("That couldn't be saved. If the shared folder is still syncing, wait a moment and try again.", 'saving a comment', e);
@@ -387,8 +389,10 @@
     const entries = at ? autoResolve(allThreads, before, after, name) : [];
     if (!at || !entries.length) return;
     (async () => {
-      for (const entry of entries) await addNote(at, entry);
-      notes = await listNotes(at);
+      for (const entry of entries) {
+        const added = await addNote(at, entry);
+        if (dir === at) notes = withNote(notes, added);
+      }
     })().catch((e) => (notice = problem("The comments on what you deleted or replaced couldn't be marked resolved. Resolve them in Comments instead.", 'resolving comments', e)));
   };
 

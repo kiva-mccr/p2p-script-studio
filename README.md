@@ -116,6 +116,7 @@ Status: a first working version. What it does today:
   A long History lists the newest 50 first; "Show 50 older" loads more, and after that older ones load as you
   scroll. Each History file is read once and remembered by the browser, so big histories stay quick: opening a script
   again opens only History files it hasn't seen (comments too), and only the versions on screen are looked at for comments.
+  Saving a comment, a reply or a decision answers as soon as its file is written, without reading the comments again.
   Opening a script reads only its recent History (back to the latest send for review, and the review round before
   it), so a computer new to the folder opens a big script fast; the rest is read the first time History, Print or
   Send for review needs it. Older History is packed 100 versions to a file, so a big History is a few dozen files
