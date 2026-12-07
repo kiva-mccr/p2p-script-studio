@@ -5,14 +5,16 @@
   import PlayIcon from './PlayIcon.svelte';
   import PreviewShot from './PreviewShot.svelte';
   import type { Shown } from '../lib/caption';
+  import type { ClipEdit } from '../lib/clipedit';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, urls, card, placeholder, tag, text = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    paths, edits = {}, urls, card, placeholder, tag, text = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
+    edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
     text?: Shown | string | null; // over the picture (SB-23): the dialogue's words (one lit) or the on-screen text
     time: number; total: number; upright: boolean;
@@ -86,7 +88,7 @@
     </div>
   {/if}
   <div class="screen">
-    <PreviewShot {paths} {urls} {upright} />
+    <PreviewShot {paths} {edits} {urls} {upright} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <span class="tag">{tag}</span>
     {#if text}

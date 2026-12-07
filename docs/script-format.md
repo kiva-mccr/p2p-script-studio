@@ -103,6 +103,12 @@ Each row has three fields, each starting with its label at the start of a line, 
   name. Copies of the app from before #221 read the line as a note on the row and keep it.
 - A file added only for the storyboard timeline (SB-1) ends ` (timeline)`: `- assets/icon-water.png (timeline)`.
   Files shows it minimised ("+2 for the timeline"); everything else reads it without the mark.
+- A video may carry an edit (AS-5), set with ✎ Edit on its tile, right after the file and before a credit and
+  ` (timeline)`: `- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)`. Its parts,
+  separated by commas, any of: the cut (`0:03 to 0:12.5`, or `from 0:03`, or `to 0:12.5`), a speed (`0.25×` to `4×`),
+  `muted`, `reversed`, and a crop: `crop left top width height` or `flatten` and the four corners (top left, top
+  right, bottom right, bottom left) as `x y` pairs, all in % of the picture. The file itself is never changed; the
+  tile, the timeline and the exports follow the edit.
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 

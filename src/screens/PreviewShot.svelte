@@ -2,23 +2,26 @@
   import { untrack } from 'svelte';
   import { isVideo } from '../lib/timeline';
   import { playback } from '../lib/speed.svelte';
+  import type { ClipEdit } from '../lib/clipedit';
+  import EditedVideo from './EditedVideo.svelte';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
   // the last one, unseen until its pictures are decoded (a video: its first frame), and only then does the old
   // layer go. paths: the pictures of the moment (two or more: a collage); urls: their blob URLs, by path.
-  let { paths, urls, upright = false }: { paths: string[]; urls: Record<string, string>; upright?: boolean } = $props();
+  // edits: each video's edit (AS-5), played as it says.
+  let { paths, urls, edits = {}, upright = false }: { paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean } = $props();
 
-  type Layer = { id: number; key: string; paths: string[]; waiting: number; ready: boolean };
+  type Layer = { id: number; key: string; paths: string[]; edits: Record<string, ClipEdit | null>; waiting: number; ready: boolean };
   let layers = $state<Layer[]>([]);
   let count = 0;
-  const key = $derived(paths.map((p) => `${p}\n${urls[p] ?? ''}`).join('\n'));
+  const key = $derived(paths.map((p) => `${p}\n${urls[p] ?? ''}\n${JSON.stringify(edits[p] ?? null)}`).join('\n'));
 
   $effect(() => {
     const k = key;
     untrack(() => {
       if (layers.at(-1)?.key === k) return;
-      const layer: Layer = { id: ++count, key: k, paths: [...paths], waiting: paths.filter((p) => urls[p]).length, ready: false };
+      const layer: Layer = { id: ++count, key: k, paths: [...paths], edits: { ...edits }, waiting: paths.filter((p) => urls[p]).length, ready: false };
       layers = [...layers, layer];
       if (!layer.waiting) show(layer.id);
     });
@@ -52,6 +55,20 @@
     return { destroy: () => { done = true; clearTimeout(late); } };
   }
 
+  // An edited video (AS-5) is ready once it has sought to its cut's start, or after a second at most.
+  const counted = new Set<string>();
+  function readyFor(id: number, path: string) {
+    const token = `${id}\n${path}`;
+    if (counted.has(token)) return;
+    counted.add(token);
+    const layer = layers.find((l) => l.id === id);
+    if (layer && --layer.waiting <= 0) show(id);
+  }
+  function late(_node: HTMLElement, [id, path]: [number, string]) {
+    const t = setTimeout(() => readyFor(id, path), 1000);
+    return { destroy: () => clearTimeout(t) };
+  }
+
   // A clip plays at the script's speed (AU-15), and follows a change while it plays.
   function speed(node: HTMLVideoElement) {
     $effect(() => {
@@ -63,7 +80,9 @@
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:upright data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
-      {#if isVideo(path) && urls[path]}
+      {#if isVideo(path) && urls[path] && layer.edits[path]}
+        <span class="cut" use:late={[layer.id, path]}><EditedVideo url={urls[path]} edit={layer.edits[path]} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
+      {:else if isVideo(path) && urls[path]}
         <video src={urls[path]} autoplay muted playsinline use:ready={layer.id} use:speed></video>
       {:else if urls[path]}
         <img src={urls[path]} alt="" use:ready={layer.id} />
@@ -80,6 +99,7 @@
   .layer.collage-on { padding: 8% 6%; box-sizing: border-box; }
   .layer.upright { flex-direction: column; }
   .layer.upright.collage-on { padding: 6% 8%; }
-  img, video, .vid { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+  .cut { display: block; }
+  img, video, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
   .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }
 </style>

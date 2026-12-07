@@ -3,7 +3,7 @@
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPositions, cutWords, dialogueWords, heardWords, isVideo, overrun, pictureFiles, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords } from '../lib/readtime.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
@@ -35,7 +35,8 @@
   function longClip(b: TimeBlock & { kind: 'row' }): { path: string; over: number } | null {
     const last = b.shots.at(-1);
     if (!last || b.collage || !isVideo(last.path)) return null;
-    const over = overrun({ ...last, seconds: 0 }, b.seconds, clipSeconds(last.path));
+    const row = byId.get(b.id);
+    const over = overrun({ ...last, seconds: 0 }, b.seconds, row ? editedClip(row, last.path, clipSeconds) : clipSeconds(last.path));
     return over ? { path: last.path, over } : null;
   }
 

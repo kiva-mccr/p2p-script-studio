@@ -1,0 +1,23 @@
+# `src/lib/clipedit.ts`
+
+A video's edit (AS-5, mock-up agreed by the user): cut, speed, mute, reverse and crop (a rectangle, or four corners
+flattened), kept on its Files line in script.md: `- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed,
+crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, clockwise). Reads and writes that part
+(`readEdit`, `withEdit`, `editIn`), the edited length (`editedLength`), which of the file's moments shows when
+(`sourceTime`), the tile's badges, and the crop's maths: sizes, the square-to-quad map and the CSS transform.
+
+- **Used by:** `screens/FilesCell.svelte`, `EditClip.svelte`, `EditedVideo.svelte`, `Preview.svelte`, `Timeline.svelte`,
+  `lib/timeline.ts` (`editedClip`), `lib/editxml.ts`, `lib/editmedia.ts`, `lib/video.ts`, `lib/warp.ts`.
+  **Tests:** `tests/unit/clipedit.test.ts`, `tests/e2e/clipedit.spec.ts`.
+
+## Rules and pitfalls
+
+- The file itself is never changed: everything that shows, times or exports a video asks `editIn(row.files, path)`.
+  A new place that plays or exports a row's video must too.
+- The part goes right after the file, before a credit (AP-8) and ` (timeline)` (SB-1); `readFileRef` strips it, so
+  every reader of a Files line sees the bare path. A plain edit (nothing changed) writes no brackets.
+- No commas inside a part: parts are split on commas, so `flatten` lists its eight numbers with spaces.
+- A part the app doesn't understand is dropped when the edit is next saved from the window (unlike the Timeline line).
+- Plain TypeScript, no runes: e2e specs import `timeline.ts`, which imports this.
+- Copies of the app from before AS-5 read an edited line as a path with the brackets in it, so they show the file as
+  missing until updated.

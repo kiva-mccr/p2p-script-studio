@@ -29,3 +29,6 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 - A card's `find` (#227) comes only when `plan` is given `toFind` (the video export); Resolve / Premiere's cards have
   none. A card with nothing to find has no `find` key, so its file name and dedupe are as before.
 - Media names are the files' own names, made unique ("leaf-2.jpg") when two paths share one.
+- An edited video (AS-5) is one file with the edit on its `Item`: the cut's start is `<in>`, a speed or reverse a
+  Time Remap filter, a crop a Crop filter. A flattened crop has no counterpart: it is cropped to its corners' box and
+  a marker gives the corners for a corner pin. Neither app was seen opening these here.

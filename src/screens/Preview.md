@@ -14,3 +14,5 @@ One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (als
 - Video from MediaRecorder (webm) often has no length (Infinity): the length badge is then left out.
 - onFail is only for video and sound that won't play; a picture that won't draw just hides itself.
 - A video or sound playing claims the one sound (`claimMedia`, AU-13): the script pauses, and playing the script pauses it.
+- An edited video (AS-5, `edit`) plays through `EditedVideo` in a 213 × 120 box, with no browser controls (a click
+  pauses), its badges at the bottom and its edited length.

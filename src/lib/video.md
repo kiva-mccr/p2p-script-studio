@@ -26,3 +26,6 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 - Stop is checked between frames and cancels the output; nothing is saved.
 - Pictures fit inside the frame on black, never cropped; captions are white on a dark band at the foot, at most three
   lines, at 1/22 of the frame's short side.
+- An edited video (AS-5) picks its frames with `sourceTime` (backwards too: mediabunny takes timestamps in any
+  order, more slowly), crops each with `lib/warp.ts`, and its own sound (if asked) is cut, stretched at its pitch, or
+  left out when muted or reversed.

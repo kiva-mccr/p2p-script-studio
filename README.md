@@ -322,6 +322,10 @@ Status: a first working version. What it does today:
   from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
   one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
   in Review, where each line also shows its take to listen to, without the mic or delete.
+- **Edit a video:** hover a video in a row and click ✎ Edit to cut it (drag the yellow ends or type the times), change
+  its speed, mute it, play it backwards, or crop it: a rectangle, or Flatten, which straightens a board or screen
+  filmed at an angle from its four corners. The video file is never changed; the edit is saved on its line in the
+  script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times

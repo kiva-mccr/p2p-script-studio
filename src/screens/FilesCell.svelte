@@ -6,6 +6,8 @@
   import { problem } from '../lib/problems';
   import Preview from './Preview.svelte';
   import SharedFiles from './SharedFiles.svelte';
+  import EditClip from './EditClip.svelte';
+  import { readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
   import { addAsset, assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
@@ -53,6 +55,14 @@
     const base = bare.replace(/\s+\(timeline\)$/, '');
     const next = (key ? `${base} ${tag(key)}` : base) + (timeline ? ' (timeline)' : '');
     onChange(files.map((l, j) => (j === i ? next : l)));
+  }
+
+  // A video's edit (AS-5): ✎ Edit on its tile opens the window; what it hands back is written on the file's line.
+  let editing = $state<number | null>(null);
+  function edited(i: number, edit: ClipEdit) {
+    editing = null;
+    const next = withEdit(files[i], edit);
+    if (next !== files[i]) onChange(files.map((l, j) => (j === i ? next : l)));
   }
 
   let adding = $state(false);
@@ -292,12 +302,19 @@
       <!-- #209: a file with a preview has no chip; its name and × fade in over the bottom of the preview on hover or
            focus, so the row's height never changes. A sound's slim player keeps its chip (a name over it would hide it). -->
       <span class="shot">
-        <Preview {preview} name={ref.label} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
+        <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
+          {#if preview.kind === 'video'}
+            <button class="edit" aria-label="Edit {ref.label}" title="Cut, speed, sound, direction and crop" onclick={() => (editing = i)}>
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>Edit</button>
+          {/if}
           {@render credit(ref.label, i)}
           <span class="name" title={ref.target} data-hide>{ref.label}</span>
           {@render remove(ref.label, i)}
         </span>
+        {#if editing === i && preview.kind === 'video'}
+          <EditClip name={ref.label} url={preview.url} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
+        {/if}
       </span>
     {:else}
     {#if preview}
@@ -431,6 +448,10 @@
   .shot:hover .over, .shot:focus-within .over { opacity: 1; }
   .over .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .over .remove { color: #fff; opacity: 1; pointer-events: auto; }
+  .over .edit { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 2px 6px; border: 0; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 12px; pointer-events: none; }
+  .shot:hover .over .edit, .shot:focus-within .over .edit { pointer-events: auto; }
+  .over .edit:hover { background: rgba(255, 255, 255, 0.32); }
   /* The credit quotes (AP-8) only take clicks while the strip shows, at its left, so a small preview's middle still
      opens it. On a chip they always show, so a file still needing a credit is seen without hovering. */
   .credit-add { display: inline-flex; padding: 3px; opacity: 1; }

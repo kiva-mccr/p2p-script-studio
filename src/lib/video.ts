@@ -9,6 +9,9 @@ import { assetFile } from './folder';
 import { card, collage, fit, free, loadImage, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
+import { sourceTime, type ClipEdit } from './clipedit';
+import { stretch } from './stretch';
+import { cropped } from './warp';
 import type { Shape } from './timeline';
 
 type VideoSize = '720' | '1080';
@@ -77,12 +80,12 @@ type Ready =
   | { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
 
 // Reads a clip's media from the folder. A file that can't be read is a card with its name (and named in `missing`).
-async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, missing: Set<string>, fps = 30): Promise<Ready> {
+async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, missing: Set<string>, fps = 30, most = { width: 1920, height: 1920 }): Promise<Ready> {
   const lost = (path: string): Ready => (missing.add(path), { kind: 'card', text: path.split('/').at(-1) || path });
-  const one = async (path: string, last = false) => {
+  const one = async (path: string, last = false, edit?: ClipEdit) => {
     const file = await assetFile(dir, path).catch(() => null);
     if (!file) return null;
-    return await (isVideo(path) ? picture(file, path, last) : loadImage(file)).catch(() => null);
+    return await (isVideo(path) ? picture(file, path, last, edit, most) : loadImage(file)).catch(() => null);
   };
   switch (source.kind) {
     case 'card':
@@ -93,7 +96,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
       return { kind: 'pics', pics, collage: true };
     }
     case 'last': {
-      const pic = await one(source.path, true);
+      const pic = await one(source.path, true, source.edit);
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
     case 'png': {
@@ -103,10 +106,10 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
     case 'copy': {
       if (source.video && playing) {
         const file = await assetFile(dir, source.path).catch(() => null);
-        const video = file ? await playVideo(file, item, fps).catch(() => null) : null;
+        const video = file ? await playVideo(file, item, fps, most).catch(() => null) : null;
         if (video) return video;
       }
-      const pic = await one(source.path);
+      const pic = await one(source.path, false, item.edit);
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
     case 'take':
@@ -114,8 +117,9 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
   }
 }
 
-// A video's frames in order, decoded as the clip plays; past its end it stays on its last frame.
-async function playVideo(file: File, item: Item, fps: number): Promise<Ready> {
+// A video's frames in order, decoded as the clip plays; past its end it stays on its last frame. An edit (AS-5) picks
+// which of the file's frames (the cut, the speed, backwards) and crops each one.
+async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Ready> {
   const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
@@ -126,16 +130,22 @@ async function playVideo(file: File, item: Item, fps: number): Promise<Ready> {
   const end = Math.max(0, (await track.computeDuration()) - 0.001);
   const sink = new CanvasSink(track, { poolSize: 2 });
   const count = Math.ceil(item.seconds * fps);
+  const edit = item.edit ?? null;
   const times = function* () {
-    for (let f = 0; f < count; f++) yield Math.min(f / fps, end);
+    for (let f = 0; f < count; f++) yield Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
   };
+  const crop = edit?.crop;
+  const out = crop ? document.createElement('canvas') : undefined;
   const frames = sink.canvasesAtTimestamps(times());
   let last: CanvasImageSource | null = null;
   return {
     kind: 'video',
     async next() {
       const step = await frames.next();
-      if (!step.done && step.value) last = step.value.canvas as CanvasImageSource;
+      if (!step.done && step.value) {
+        const c = step.value.canvas as HTMLCanvasElement;
+        last = crop ? cropped(c, c.width, c.height, crop, most, out) : c;
+      }
       return last;
     },
     done() {
@@ -211,7 +221,7 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
       if (source?.kind !== 'copy' || !source.video) continue;
       try {
         const file = await assetFile(dir, source.path);
-        if (file) put(await decode(await file.arrayBuffer()), item.start, item.seconds, 0.5);
+        if (file && !item.edit?.muted) put(edited(await decode(await file.arrayBuffer()), item.edit), item.start, item.seconds, 0.5);
       } catch {
         // No sound in it, or one the browser can't read.
       }
@@ -219,6 +229,15 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
   }
   for (let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, out[i]));
   return out;
+}
+
+// A video's own sound as its edit says (AS-5): the cut, then the speed at its pitch (lib/stretch.ts); backwards, none.
+function edited(samples: Float32Array, edit: ClipEdit | undefined): Float32Array {
+  if (!edit) return samples;
+  if (edit.reversed) return new Float32Array(0);
+  const raw = samples.length / RATE;
+  const cut = samples.subarray(Math.round(Math.min(edit.from ?? 0, raw) * RATE), Math.round(Math.min(edit.to ?? raw, raw) * RATE));
+  return edit.speed === 1 ? cut : stretch([cut], RATE, edit.speed)[0];
 }
 
 // The format this computer can make: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus).
@@ -281,7 +300,7 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
       if (i !== current) {
         letGo();
         current = i;
-        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, missing, fps);
+        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, missing, fps, { width, height });
       }
       const shot = look?.kind === 'video' ? await look.next(t - items[i].start) : null;
       paint(g, width, height, look, shot, captionAt(p, t));

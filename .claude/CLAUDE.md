@@ -133,6 +133,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   2026-12-07, done).
   SB-24 (the timeline bar's rarely used controls, Speed, Text and Wide / Upright, folded into one View button, mock-up
   agreed by the user, pick A, 2026-12-07, done).
+  AS-5 (✎ Edit on a video: cut, speed, mute, reverse, crop and flatten, mock-up agreed by the user, 2026-12-07, done;
+  AS-6, the same crop for photos, later).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -189,6 +191,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
 - The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
+- A video's edit (AS-5, lib/clipedit.md) is on its Files line: a new place that plays, times or exports a row's video
+  asks `editIn(row.files, path)` (lengths: `editedClip`), never the file as it is.
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
@@ -344,4 +348,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - Gliding scroll bars (UX-17) with a real mouse in Edge on Windows: only test Chromium's mouse was used; the feel of
   the glide, the bar's width on a real screen (measured from the browser's) and a touch screen are unseen.
 - The View panel (SB-24) with a real mouse in Edge: only test Chromium's clicks opened and closed it.
+- Editing a video (AS-5) with real camera .mp4/.mov files in Chrome/Edge: only recorded webm clips were seen here (test
+  Chromium has no H.264). Reverse stepping on long HD clips, the CPU flatten's speed in a long video export, and the
+  XML's Time Remap, in point and Crop filter in real Resolve or Premiere are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

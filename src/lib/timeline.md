@@ -43,3 +43,5 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   A cut can be a few words: the first is where it falls, the rest only tell a repeated word apart. `cutWords` adds
   words after it until the first match is the one picked (a word of only marks, "—", is skipped and cuts on the
   next word). `cutTimes` goes through `cutPositions`, so the timeline, the preview and the exports always agree.
+- A video's length here is its edited length (AS-5): `editedClip(row, path, clip)` applies the row's edit to the
+  file's length; `clipBars` takes a `clip(path, rowId)` for the same reason.
