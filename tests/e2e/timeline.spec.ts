@@ -326,7 +326,12 @@ test('the drawer starts folded, folds and unfolds, and is remembered', async ({ 
   const fb = (await foldButton.boundingBox())!;
   expect(viewButton.x).toBeGreaterThan(zoomIn.x + zoomIn.width);
   expect(fb.x).toBeGreaterThan(viewButton.x + viewButton.width);
-  expect(Math.abs(fb.y - zoomIn.y)).toBeLessThan(20); // all on the bar's one line
+  // All on the bar's one line. Both read at once: the bar still rises while the drawer slides open.
+  const lineGap = await t.evaluate((el) => {
+    const middle = (sel: string) => { const r = el.querySelector(sel)!.getBoundingClientRect(); return r.top + r.height / 2; };
+    return Math.abs(middle('[aria-label="Zoom in"]') - middle('.fold'));
+  });
+  expect(lineGap).toBeLessThan(4);
   expect(fb.x + fb.width).toBeGreaterThan((await t.boundingBox())!.x + (await t.boundingBox())!.width - 40);
   await foldButton.click();
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
