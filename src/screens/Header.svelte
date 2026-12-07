@@ -9,6 +9,7 @@
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
   import PlayIcon from './PlayIcon.svelte';
+  import { playback, rateText } from '../lib/speed.svelte';
   import { SAVE_FAILED } from '../lib/saving.svelte';
   import type { Seen } from '../lib/editing';
   import type { Format } from './Export.svelte';
@@ -223,7 +224,7 @@
       {#if play}
         <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
-          <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}
+          <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}{#if playback.shown !== 1}<span class="rate" title="Playback speed, set on the timeline">{rateText(playback.shown)}</span>{/if}
         </button>
         {#if play.time}<button data-tour-piece class="outline stop" aria-label="Stop playing" title="Stop" onclick={onStop}>■</button>{/if}
       {/if}
@@ -310,6 +311,8 @@
   .age { font-weight: 400; }
   .age::before { content: ' · '; white-space: pre; }
   @media (max-width: 1180px) { .age { display: none; } }
+  /* The speed's badge on Play (AU-15) takes about the age's room, so the age goes sooner while it shows. */
+  @media (max-width: 1360px) { .right:has(.rate) .age { display: none; } }
   .status, .voice { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .status { margin-left: 6px; }
   .voice::before { content: '· '; } /* drawn, so the length's text stays just the time */
@@ -318,6 +321,8 @@
   .play { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
   /* A take played on its own (AU-13). */
   .only { font-size: 12px; font-weight: 600; }
+  /* The speed when it isn't 1× (AU-15): it waits while the timeline's slider is held. */
+  .rate { padding: 1px 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; }
   .play.started { border-color: var(--accent); background: #eef2fb; color: var(--accent); }
   .stop { min-width: 44px; padding: 0; font-size: 12px; }
   .more { position: relative; }

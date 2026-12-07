@@ -38,5 +38,8 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
   sound arrived (the bar jumped back, seen with a take's ▶ pressed twice, #265).
 - Starting or carrying on calls `claim` (lib/onesound.ts), so a file preview playing is paused, and `pause` lets it
   pause the script. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
+- Playback speed (AU-15, `lib/speed.svelte.ts`): a take opens at `playback.rate`, a silent step's clock counts real time
+  × the rate, and `retime` (the Editor calls it when the speed changes) hands the new speed to the take playing. Step
+  lengths, starts and the time shown stay the script's own.
 - The plan is made when Play is pressed: rows changed while it plays are picked up on the next Play.
 - Never heard with real takes here: tests play the fake WAV takes (see `voice.md`).

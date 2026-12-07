@@ -7,6 +7,7 @@
   import { assetList, missingFiles } from '../lib/assets';
   import { bringBack } from '../lib/prune';
   import { Player, plan } from '../lib/play.svelte';
+  import { playback } from '../lib/speed.svelte';
   import { readClipLengths } from '../lib/cliplength.svelte';
   import { pictureFiles } from '../lib/timeline';
   import { clock, speaking } from '../lib/readtime.svelte';
@@ -210,6 +211,11 @@
   const canPlay = $derived((mode === 'write' || mode === 'review') && !clash && planned.length > 0);
   $effect(() => {
     if (!canPlay || voice.recording || voice.playing) untrack(() => player.stop());
+  });
+  // A new speed (AU-15) reaches the take playing at once.
+  $effect(() => {
+    void playback.rate;
+    untrack(() => player.retime());
   });
   // Words lit as they're spoken (AU-14): every take is heard once, in Write, as soon as it is there (just recorded, or
   // never heard), so Play only reads the times kept with it. Takes for cuts on a word (SB-8) are among them.

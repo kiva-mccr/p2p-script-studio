@@ -5,6 +5,7 @@ import { claim } from './onesound';
 import { layout } from './timeline';
 import { clipSeconds } from './cliplength.svelte';
 import { rowLength, Sound, takeFile, type Take } from './voice.svelte';
+import { playback } from './speed.svelte';
 
 // One turn: a row (its id), or a hold or placeholder after one (SB-1: "hold:<id>", "placeholder:<id>", always
 // silent); how long it lasts, whether it has a take to hear, and when it starts (seconds from the top).
@@ -119,6 +120,12 @@ export class Player {
     return this.started ? this.seek(time) : this.#from({ time, on: false });
   }
 
+  // The speed changed (AU-15): the take playing carries on from the same moment at the new speed. Silent rows read
+  // the speed at every tick.
+  retime() {
+    if (this.#sound) this.#sound.rate = playback.rate;
+  }
+
   // Pause (another sound started, lib/onesound.ts).
   pause() {
     if (this.on) this.toggle();
@@ -170,7 +177,7 @@ export class Player {
     try {
       const file = await takeFile(this.#dir, step.id);
       if (turn !== this.#turn) return;
-      const sound = await Sound.open(file, this.#takes[step.id] ?? { by: '', at: 0, seconds: step.seconds, text: '' });
+      const sound = await Sound.open(file, this.#takes[step.id] ?? { by: '', at: 0, seconds: step.seconds, text: '' }, playback.rate);
       if (turn !== this.#turn) return sound.close();
       sound.onended = () => turn === this.#turn && this.#next(i);
       this.#sound = sound;
@@ -203,7 +210,7 @@ export class Player {
     }
     const now = performance.now();
     if (this.#loading) return void (this.#last = now);
-    this.elapsed += (now - this.#last) / 1000;
+    this.elapsed += ((now - this.#last) / 1000) * playback.rate; // a silent row passes at the speed too (AU-15)
     this.#last = now;
     if (this.elapsed >= step.seconds) this.#next(this.i);
   }
