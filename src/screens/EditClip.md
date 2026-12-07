@@ -19,3 +19,13 @@ Reverse), the edited length, ▶ to play it as edited, Reset and Done.
 - Playing as edited, a red bar on the filmstrip follows the file's moment shown (backwards too); stopped, it goes and
   the blue mark is where it was left (the user, 2026-12-07). The lengths always show one decimal in even-width digits,
   and the whole video's length sits on its own line, so nothing rewraps while the cut is dragged (Kiva's report).
+- Zoom (the user, 2026-12-07): − / + under the stage, or Ctrl + the wheel, draw the picture 1× to 4× in a scrolled
+  sheet; the handles and crop are placed on the sheet. The control sits under the stage, not over it, so it never covers
+  a corner's handle.
+- The magnifier (the user, 2026-12-07): while a corner is dragged or moved with the keys, a round close-up (4× its
+  size on screen) drawn from the paused stage video on a canvas, with the crop's edges and a red cross on the corner;
+  above the corner, or below it when there's no room.
+- Each crop shape is kept while the window is open (`kept`): Rectangle ↔ Flatten brings back where each was left.
+- A rectangle snaps to halves, thirds and quarters (`snapRect` in lib/clipedit.ts: edges to those lines, a dragged
+  corner's width and height to those sizes); the stage's label says which ("½ width · ½ height"). Alt drags freely;
+  the arrow keys never snap.

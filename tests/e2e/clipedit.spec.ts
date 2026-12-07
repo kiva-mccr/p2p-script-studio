@@ -39,8 +39,17 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await window.getByRole('button', { name: 'Reverse' }).click();
   await window.getByRole('button', { name: 'Flatten' }).click();
   await expect(window.getByRole('button', { name: /Crop’s .* corner/ })).toHaveCount(4);
-  // A corner moved with the keys: 1% a press.
+  // A corner moved with the keys: 1% a press; the magnifier shows while it is placed.
   await window.getByRole('button', { name: 'Crop’s top left corner' }).press('ArrowRight');
+  await expect(window.locator('canvas.lens')).toBeVisible();
+  // A rectangle remembers its place while the window is open; Flatten comes back as it was left.
+  await window.getByRole('button', { name: 'Rectangle' }).click();
+  await window.getByRole('button', { name: 'Flatten' }).click();
+  // Zoom: + and − around 100%.
+  await window.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(window.getByRole('group', { name: 'Zoom' })).toContainText('150%');
+  await window.getByRole('button', { name: 'Zoom out' }).click();
+  await expect(window.getByRole('group', { name: 'Zoom' })).toContainText('100%');
   await expect(window.getByRole('status')).toContainText('On the timeline: 0.8 sThe whole video is');
 
   // Played as edited: the edited player shows in the stage.
@@ -71,6 +80,30 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await expect(window).toBeHidden();
   await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('- assets/clip.webm\n');
   await expect(tile.locator('.badges')).toHaveCount(0);
+});
+
+test('a rectangle crop snaps to half the picture while dragged, and the magnifier shows a corner close up', async ({ page }) => {
+  const clip = await webm(page, 1000);
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  await expect(window.getByText(/ of \d\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  await window.getByRole('button', { name: 'Rectangle' }).click();
+  // The bottom right corner dragged to just short of the picture's middle: the box snaps to half its width and height.
+  const box = (await window.locator('svg.crop').boundingBox())!;
+  const corner = window.getByRole('button', { name: 'Crop’s bottom right corner' });
+  const at = (await corner.boundingBox())!;
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.595, box.y + box.height * 0.595, { steps: 5 });
+  await expect(window.locator('canvas.lens')).toBeVisible();
+  await expect(window.locator('.tag')).toHaveText('½ width · ½ height');
+  await page.mouse.up();
+  await expect(window.locator('canvas.lens')).toHaveCount(0);
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('(edit: crop 10% 10% 50% 50%)');
 });
 
 test('the timeline plays an edited video as edited', async ({ page }) => {

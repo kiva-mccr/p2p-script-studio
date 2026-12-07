@@ -1460,7 +1460,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   timeline times and plays it (run-on uses the edited length); the video export picks, crops and straightens its
   frames and cuts or leaves out its sound; Resolve / Premiere get the in point, a Time Remap and a Crop filter, and a
   marker with a flattened crop's corners. Reversed plays without sound. Videos only for now (the user, 2026-12-07). Then (the user, 2026-12-07): a red bar on
-  the filmstrip while it plays as edited, and the lengths no longer rewrap as the cut is dragged.
+  the filmstrip while it plays as edited, the lengths no longer rewrap as the cut is dragged, a magnifier while a corner
+  is placed, zoom (− / +, Ctrl + wheel), each crop shape kept while the window is open, and a rectangle that snaps to
+  halves, thirds and quarters of the picture (Alt drags freely), for collages.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

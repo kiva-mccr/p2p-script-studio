@@ -192,3 +192,49 @@ export function cropTransform(c: Crop, width: number, height: number, boxW: numb
   const n = (v: number) => Number(v.toPrecision(10));
   return `matrix3d(${[m[0], m[3], 0, m[6], m[1], m[4], 0, m[7], 0, 0, 1, 0, m[2], m[5], 0, m[8]].map(n).join(', ')})`;
 }
+
+// Snapping a rectangle crop (the user, 2026-12-07: "snap to sizes of the image like 1/2 width or 1/2 height to help
+// make better collages"): a dragged edge comes to a quarter, third or half of the picture, and a dragged corner's
+// width and height to a quarter, third, half, two thirds or three quarters of the picture's, within `near`.
+export const PARTS: [number, string][] = [[1 / 4, '¼'], [1 / 3, '⅓'], [1 / 2, '½'], [2 / 3, '⅔'], [3 / 4, '¾'], [1, 'full']];
+const LINES = [0, ...PARTS.map(([f]) => f)];
+type Rect = Extract<Crop, { kind: 'rect' }>;
+
+// The nearest of `candidates` to `v` within `near`, or v.
+function nearest(v: number, candidates: number[], near: number): number {
+  let best = v, gap = near;
+  for (const c of candidates) if (Math.abs(c - v) < gap) [best, gap] = [c, Math.abs(c - v)];
+  return best;
+}
+
+// One axis: the moved edge (`lo` or `hi`; both when the box moves) snapped, the other kept.
+function snapAxis(lo: number, hi: number, moved: 'lo' | 'hi' | 'both', near: number): [number, number] {
+  const size = hi - lo;
+  if (moved === 'both') {
+    const a = nearest(lo, LINES, near), b = nearest(hi, LINES, near);
+    if (a !== lo && (b === hi || Math.abs(a - lo) <= Math.abs(b - hi))) return [a, a + size];
+    if (b !== hi) return [b - size, b];
+    return [lo, hi];
+  }
+  const edge = moved === 'lo' ? lo : hi;
+  const fixed = moved === 'lo' ? hi : lo;
+  const sizes = PARTS.map(([f]) => (moved === 'lo' ? fixed - f : fixed + f)).filter((e) => e >= -1e-9 && e <= 1 + 1e-9);
+  const snapped = nearest(edge, [...LINES, ...sizes], near);
+  return moved === 'lo' ? [snapped, hi] : [lo, snapped];
+}
+
+// The rectangle snapped after corner `corner` (0 top left, clockwise; -1: the whole box) was dragged.
+export function snapRect(r: Rect, corner: number, near = 0.015): Rect {
+  const h: 'lo' | 'hi' | 'both' = corner < 0 ? 'both' : corner === 0 || corner === 3 ? 'lo' : 'hi';
+  const v: 'lo' | 'hi' | 'both' = corner < 0 ? 'both' : corner === 0 || corner === 1 ? 'lo' : 'hi';
+  const [l, rr] = snapAxis(r.x, r.x + r.w, h, near);
+  const [t, b] = snapAxis(r.y, r.y + r.h, v, near);
+  return { kind: 'rect', x: l, y: t, w: rr - l, h: b - t };
+}
+
+// "½ width · ⅓ height": the parts of the picture a rectangle's size matches, for the stage's label.
+export function sizeName(r: Rect): string {
+  const name = (n: number) => PARTS.find(([f]) => Math.abs(f - n) < 1e-6)?.[1];
+  const w = name(r.w), h = name(r.h);
+  return [w && `${w} width`, h && `${h} height`].filter(Boolean).join(' · ');
+}
