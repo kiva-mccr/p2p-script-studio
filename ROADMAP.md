@@ -1440,6 +1440,10 @@ and suggestions, keeps every version, and exports them for production.
   new duplicates only; ones already in assets/ stay (AS-3's prune sweeps up copies no row uses). Built 2026-12-04
   (lib/samefile.ts, in `addAsset`, so Choose a file, drop, paste, the timeline's pictures, From other scripts and Use in
   script all get it); a row that already has the file gets nothing new (`withLine`).
+  Fixed 2026-12-07 (the user: "you can drag an image into its own row section as a .webp which makes a duplicate"):
+  Chrome drags a tile's picture as a file (the preview's small .webp), which was copied in. Now a tile dropped on its
+  own row does nothing, and on another row adds the same line (same file, no copy); any other picture the app made
+  (timeline, Assets) can't be dragged (lib/filedrag.svelte.ts `tileDrag`).
 
 ### UI audit (asked by the user, 2026-11-15)
 

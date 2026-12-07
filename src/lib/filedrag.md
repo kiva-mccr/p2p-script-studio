@@ -3,7 +3,7 @@
 Files dragged in from Explorer (#262, board 81): `fileDrag.on` is true while files are over the page. Every row's
 Images & files then shows a dashed outline, and the one under the pointer turns solid ("Drop to add to row 7").
 
-- **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/shared.spec.ts` (drop files onto a row).
+- **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/shared.spec.ts` (drop files onto a row, drag a tile to another row).
 
 ## Rules and pitfalls
 
@@ -21,3 +21,9 @@ Images & files then shows a dashed outline, and the one under the pointer turns 
 - Outside a drop target the drop is refused (`dropEffect = 'none'`), so a file dropped beside a row isn't opened by
   the browser in place of the app. A target that takes files calls `preventDefault` first (bubbling reaches the
   window after it), and is left alone.
+- A tile dragged from a row's Images & files (2026-12-07): FilesCell sets `tileDrag.from` (row and line) on
+  dragstart; `done()` clears it. Real Chrome hands the dragged picture over as a file, the preview's small .webp, which
+  was copied in as a duplicate. Its own row refuses it (no outline, `dropEffect` none); another row adds the same line
+  with `withLine` (` (timeline)` dropped). Any other blob:/data: picture (the timeline, Assets, Reuse a file…) has its
+  dragstart cancelled. Headless test Chromium's mouse drag carries no file, and a made-up DataTransfer ignores
+  `dropEffect`: shared.spec.ts checks the result (lines and files), not the effect.
