@@ -11,12 +11,14 @@
   import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
   import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
+  import Loading from './Loading.svelte';
 
   // The Assets tab (EX-6, mock-up 12). `missing`: the paths not in the folder, worked out by the Editor so the tab's
-  // count and this list always agree. onJump: go to a row in Write. Giving a missing shot to people (#211) changes
-  // the script's Files lines and calls onChange, so it saves, merges and gets History like any edit.
-  let { script = $bindable(), dir, root, missing, onJump, onNotice, onChange, onUndo }: {
-    script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; onJump: (row: number) => void;
+  // count and this list always agree; `checked` is false till it has looked once (AP-75: no "missing" can show yet).
+  // onJump: go to a row in Write. Giving a missing shot to people (#211) changes the script's Files lines and calls
+  // onChange, so it saves, merges and gets History like any edit.
+  let { script = $bindable(), dir, root, missing, checked = true, onJump, onNotice, onChange, onUndo }: {
+    script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; checked?: boolean; onJump: (row: number) => void;
     onNotice: (message: string) => void; onChange: () => void; onUndo: (offer: Offer) => void;
   } = $props();
 
@@ -119,7 +121,7 @@
   <div class="top">
     <h1>Assets</h1>
     <p class="sum">
-      {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lost.length}{' · '}<span class="bad">{lost.length} missing</span>{/if}{#if toFind.length}{` · ${toFind.length} to find`}{/if}
+      {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lost.length}{' · '}<span class="bad">{lost.length} missing</span>{/if}{#if toFind.length}{` · ${toFind.length} to find`}{/if}{#if !checked && all.length}<Loading text="Checking for missing files…" inline />{/if}
     </p>
     <button class="outline" data-tour="assets-order" onclick={order}>Order: {byRow ? 'by row' : 'by what needs doing'}</button>
   </div>

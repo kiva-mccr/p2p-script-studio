@@ -9,6 +9,7 @@
   import { Undo } from '../lib/undo.svelte';
   import { routeHash } from '../lib/route';
   import Contact from './Contact.svelte';
+  import Loading from './Loading.svelte';
 
   let { root, me, onClose }: { root: FileSystemDirectoryHandle; me: string; onClose: () => void } = $props();
 
@@ -85,6 +86,7 @@
       {#if undo.shown}
         <div class="undo" aria-live="polite" data-undo><p>{#if undo.shown.name}<span data-hide>{undo.shown.name}</span>{/if}{undo.shown.what}</p><button class="outline" onclick={() => undo.take().catch((e) => (error = problem("They couldn't be put back. If the shared folder is still syncing, wait a moment and try again.", 'putting a person back', e)))}>Undo</button></div>
       {/if}
+      {#if !people && !error}<Loading text="Reading the people…" />{/if}
       {#if people && !people.length && !error}
         <p class="empty">Nobody yet.<span class="help"> People are added from a script: ⋯, then Credits.</span></p>
       {/if}

@@ -54,3 +54,6 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
   decides).
 - A click on a card (`activate`) picks it and asks Review to bring its row into view (`onShow`, `bring`), as Write's
   Comments tab does; a click on its buttons, links or boxes only picks it, so a reply under the script stays put.
+- Add comment / Add suggestion says "Adding…" while it is written (`adding`, AP-75); `send` ignores a second
+  submit meanwhile. Until the Editor has read the comments (`notesRead`), the list says "Reading comments…" and
+  Open's count is a spinner.

@@ -125,6 +125,12 @@ Status: a first working version. What it does today:
   seconds, or at once with Ctrl+S), then Saved. It's red when a save failed (after a few quiet tries), with the
   browser's reason: hover for all of it. What you typed is also kept in the browser until it's saved, so closing the
   page first doesn't lose it.
+- **Still reading:** on a slow drive or VPN, whatever is still being read shows a small spinner where it will
+  appear: "Opening the script…", "Reading comments…" (and a spinner for the Comments count), "Reading the take…" under
+  each line, a spinner on Assets until missing files are checked, "Reading History…", "Reading the scripts…", the wiki
+  and People. It shows only after half a second, so a fast folder looks the same. Buttons that write say so too until
+  it's done ("Adding…", "Resolving…", "Sending…") and can't be pressed twice; Review and History turn on their tab
+  while what you typed is saved first.
 - **The top bar** of a script stays at the top of the window as you scroll.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,

@@ -25,6 +25,7 @@
   import TextField from './TextField.svelte';
   import type { CiteKit } from '../lib/cite';
   import { shortcuts } from '../lib/shortcuts.svelte';
+  import Loading from './Loading.svelte';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
@@ -229,6 +230,8 @@
         onPlay={play}
         onCurrent={() => voice.current(dir, block.id, block.dialogue).catch((e) => onNotice(problem("Outdated couldn't be hidden.", 'hiding Outdated on a take', e)))}
         onDrop={dropTake} />
+    {:else if !voice.read && block.dialogue.trim()}
+      <Loading text="Reading the take…" />
     {:else if here}
       <p class="take" role="status">
         <span class="bar"><span style:width="{player.at * 100}%"></span></span>

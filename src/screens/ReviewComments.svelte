@@ -13,12 +13,15 @@
   import AttachBox from './AttachBox.svelte';
   import CommentCard from './CommentCard.svelte';
   import SortSwitch from './SortSwitch.svelte';
+  import Loading from './Loading.svelte';
+  import Spin from './Spin.svelte';
 
   // Review's comments, beside the script (mock-up 4): the new comment box, then the open cards, On hold and Resolved.
   // Review opens the box with `start` (a row's Comment, or words selected in the script).
   let {
     dir,
     notes,
+    notesRead = true,
     ends,
     me,
     rows,
@@ -34,6 +37,7 @@
   }: {
     dir: FileSystemDirectoryHandle; // files on comments (RV-11) are read from it
     notes: Note[];
+    notesRead?: boolean; // false while the comments are still being read (AP-75)
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
     me: string; // Edit and Delete show on what this person wrote (RV-7)
     rows: Row[]; // the script's rows, for sorting by Line and spotting quotes that are gone
@@ -190,19 +194,25 @@
     if (openDraft === id) openDraft = '';
   }
 
+  // While it is being written the button says "Adding…" and can't send it twice (AP-75: slow on a VPN).
+  let adding = $state(false);
   async function send(e: SubmitEvent) {
     e.preventDefault();
     const d = cur;
-    if (!d) return;
+    if (!d || adding) return;
     const { row, field, quote, on } = d;
-    if (d.suggesting) {
-      if (d.text === quote) return void ((draftMissing = 'Change the text first.'), box?.focus());
-      const reason = d.why.trim();
-      if (await onAdd({ kind: 'suggestion', row, field, quote, replace: d.text, ...(reason ? { text: reason } : {}) })) finish(d.id);
-      return;
+    if (d.suggesting && d.text === quote) return void ((draftMissing = 'Change the text first.'), box?.focus());
+    if (!d.suggesting && !d.text.trim() && !d.files.length) return void ((draftMissing = 'Write a comment first.'), box?.focus());
+    const reason = d.why.trim();
+    adding = true;
+    try {
+      const sent = d.suggesting
+        ? await onAdd({ kind: 'suggestion', row, field, quote, replace: d.text, ...(reason ? { text: reason } : {}) })
+        : await onAdd({ kind: 'comment', row, field, quote, ...(on ? { on } : {}), text: d.text.trim() }, d.files);
+      if (sent) finish(d.id);
+    } finally {
+      adding = false;
     }
-    if (!d.text.trim() && !d.files.length) return void ((draftMissing = 'Write a comment first.'), box?.focus());
-    if (await onAdd({ kind: 'comment', row, field, quote, ...(on ? { on } : {}), text: d.text.trim() }, d.files)) finish(d.id);
   }
 
   // A click on a card picks it and takes the script to its words, as in Write (Kiva, 2026-12-02); a click on one of its
@@ -235,7 +245,7 @@
         {#if draftMissing}<p class="missing" role="alert">{draftMissing}</p>{/if}
       {/snippet}
       {#snippet buttons()}
-        <button class="primary small" type="submit">{cur!.suggesting ? 'Add suggestion' : 'Add comment'}</button>
+        <button class="primary small" class:busy={adding} type="submit" disabled={adding}>{#if adding}<Spin />Adding…{:else}{cur!.suggesting ? 'Add suggestion' : 'Add comment'}{/if}</button>
         <button class="link" type="button" onclick={close}>Cancel</button>
       {/snippet}
       {#if cur.suggesting}
@@ -259,7 +269,7 @@
   {/each}
 
   <div class="open">
-    <h2>Open · {open.length}</h2>
+    <h2>Open · {#if notesRead}{open.length}{:else}<Spin after={500} />{/if}</h2>
     {#if all.length}
       {#if playing}<SortSwitch bind:sort={playSort} key={PLAY_SORT_KEY} />{:else}<SortSwitch bind:sort />{/if}
     {/if}
@@ -272,7 +282,7 @@
     {#if kind}<h3 class="kind">{kind}</h3>{/if}
     <div class="slot" class:now={!!playing && t.comment.row === playing} out:slideAway>{@render card(t)}</div>
   {:else}
-    <p class="quiet">No open comments.</p>
+    {#if notesRead}<p class="quiet">No open comments.</p>{:else}<Loading text="Reading comments…" />{/if}
   {/each}
 
   {#if held.length}

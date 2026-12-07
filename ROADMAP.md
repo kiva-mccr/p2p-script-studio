@@ -777,6 +777,16 @@ and suggestions, keeps every version, and exports them for production.
   user's ask). One speed for every ▶: takes stretched at the voice's own pitch (WSOLA, lib/stretch.ts), silent rows,
   lit words, the playhead and the preview's clips. The times shown are the script's. Kept in this browser; exports and
   the teleprompter unchanged.
+- [x] **AP-75** Loading signs (asked by the user, 2026-12-07: "a popup or loading screen whenever content is loading in
+  the background and it missing may confuse users ex: comments aren't loaded yet"; and "the button to finish a comment
+  takes longer than expected" on a VPN). Mock-up agreed (https://claude.ai/artifact/W8cYv1v4thtzsezViRLG6m, pick A: a
+  spinner in each place, not one note at the bottom). A small spinner and "Reading …" where the content will be, shown
+  after half a second: opening a script, the comments (Write's panel and its count, Review's column and its Open
+  count), each line's take, the Assets tab until missing files are checked (now on opening, not at the first check),
+  History, the list (and "Checking the scripts for changes…" under it), the wiki and People. Every button on a comment
+  card and Add comment say what they're doing ("Resolving…", "Adding…") at once, and none can be pressed again
+  meanwhile. Review and History turn on their tab while what is waiting is saved first. One look for all
+  (`Spin.svelte`, `Loading.svelte`).
 
 - [x] **RV-12** Use an attached file in the script (suggested while drawing RV-11; agreed on board 49 with the
   user's two changes: every attached file, not only images, and only in Write). In Write's Comments tab, each file on

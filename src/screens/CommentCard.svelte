@@ -4,6 +4,7 @@
   import { ago } from '../lib/when';
   import AttachBox from './AttachBox.svelte';
   import Attached from './Attached.svelte';
+  import Spin from './Spin.svelte';
 
   // One comment or suggestion with its replies, as a card: reply, resolve and reopen, accept or reject with Undo, and
   // edit or delete your own (RV-7), put on hold and take off hold (RV-19). Shared by Review and Write's Comments panel (RV-13).
@@ -56,6 +57,18 @@
   let editFiles = $state<File[]>([]); // and new ones
   let editMissing = $state('');
   const mine = (n: Note) => n.who === me && !t.resolved;
+
+  // The action being written (AP-75): its button shows a spinner and "Resolving…", and none can be pressed meanwhile.
+  let busy = $state('');
+  async function add(what: string, entry: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]): Promise<boolean> {
+    if (busy) return false;
+    busy = what;
+    try {
+      return await onAdd(entry, files);
+    } finally {
+      busy = '';
+    }
+  }
   const using = (n: Note) => use && { row: use.row, lines: use.lines, add: (item: Attachment) => use.add(item, `${n.who}'s ${n.kind === 'reply' ? 'reply' : 'comment'}`) };
 
   function startEdit(n: Note) {
@@ -74,49 +87,51 @@
       if (!now.trim()) return void (editMissing = 'Write something first, or Delete it.');
       if (now === n.quote) return void (editMissing = 'Change the text first.');
       if (now === n.replace) return void (editing = '');
-      if (await onAdd({ kind: 'edit', about: n.id, replace: now })) editing = '';
+      if (await add('save', { kind: 'edit', about: n.id, replace: now })) editing = '';
       return;
     }
     const filesChanged = editFiles.length > 0 || editKept.length !== (n.files ?? []).length;
     if (!now && !editKept.length && !editFiles.length) return void (editMissing = 'Write something first, or Delete it.');
     if (now === n.text && !filesChanged) return void (editing = '');
     const entry = { kind: 'edit' as const, about: n.id, text: now, ...(filesChanged ? { files: editKept } : {}) };
-    if (await onAdd(entry, editFiles)) editing = '';
+    if (await add('save', entry, editFiles)) editing = '';
   }
 
   async function remove(n: Note) {
-    if (await onAdd({ kind: 'delete', about: n.id })) (editing = ''), onGone(n.id, true);
+    if (await add(`delete ${n.id}`, { kind: 'delete', about: n.id })) (editing = ''), onGone(n.id, true);
   }
 
   async function restore(n: Note) {
-    if (await onAdd({ kind: 'undelete', about: n.id })) onGone(n.id, false);
+    if (await add(`undelete ${n.id}`, { kind: 'undelete', about: n.id })) onGone(n.id, false);
   }
 
   async function decide(accept: boolean) {
     const { row = '', field = 'dialogue', quote = '', replace = '' } = t.comment;
     if (accept && !onApply(row, field, quote, replace)) return;
-    if (await onAdd({ kind: accept ? 'accept' : 'reject', about: t.comment.id })) onDecided(t.comment.id);
+    if (await add(accept ? 'accept' : 'reject', { kind: accept ? 'accept' : 'reject', about: t.comment.id })) onDecided(t.comment.id);
   }
 
   async function hold() {
-    if (await onAdd({ kind: 'hold', about: t.comment.id })) onHeld(t.comment.id);
+    if (await add('hold', { kind: 'hold', about: t.comment.id })) onHeld(t.comment.id);
   }
 
   async function resolve() {
-    if ((await onAdd({ kind: 'resolve', about: t.comment.id })) && undoResolve) onDecided(t.comment.id);
+    if ((await add('resolve', { kind: 'resolve', about: t.comment.id })) && undoResolve) onDecided(t.comment.id);
   }
+
+  const reopen = () => add('reopen', { kind: 'reopen', about: t.comment.id });
 
   // Undo an accept puts the old words back; either way it is open again.
   async function undo() {
     const { row = '', field = 'dialogue', quote = '', replace = '' } = t.comment;
     if (t.decision === 'accepted' && !onApply(row, field, replace, quote)) return;
-    await onAdd({ kind: 'reopen', about: t.comment.id });
+    await add('reopen', { kind: 'reopen', about: t.comment.id });
   }
 
   async function sendReply(e: SubmitEvent) {
     e.preventDefault();
     if (!reply.trim() && !replyFiles.length) return;
-    if (await onAdd({ kind: 'reply', about: t.comment.id, text: reply.trim() }, replyFiles)) (replying = false), (reply = ''), (replyFiles = []);
+    if (await add('reply', { kind: 'reply', about: t.comment.id, text: reply.trim() }, replyFiles)) (replying = false), (reply = ''), (replyFiles = []);
   }
 
   function startReply() {
@@ -127,7 +142,7 @@
 </script>
 
 {#if t.deleted}
-  <p class="card deleted" data-id={t.comment.id}>{suggestion ? 'Suggestion' : 'Comment'} deleted. <button class="link inline" onclick={() => restore(t.comment)}>Undo</button></p>
+  <p class="card deleted" data-id={t.comment.id}>{suggestion ? 'Suggestion' : 'Comment'} deleted. <button disabled={!!busy} class:busy={busy === `undelete ${t.comment.id}`} class="link inline" onclick={() => restore(t.comment)}>{@render act(`undelete ${t.comment.id}`, 'Undo', 'Undoing…')}</button></p>
 {:else}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
@@ -158,10 +173,10 @@
   {/if}
   {#each t.replies as r (r.id)}
     {#if r.deleted}
-      <p class="reply quiet">Reply deleted. <button class="link inline" onclick={() => restore(r)}>Undo</button></p>
+      <p class="reply quiet">Reply deleted. <button disabled={!!busy} class:busy={busy === `undelete ${r.id}`} class="link inline" onclick={() => restore(r)}>{@render act(`undelete ${r.id}`, 'Undo', 'Undoing…')}</button></p>
     {:else}
       <div class="reply">
-        <div class="who"><strong data-hide>{r.who}</strong><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button class="link inline" onclick={() => remove(r)}>Delete</button>{/if}</span></div>
+        <div class="who"><strong data-hide>{r.who}</strong><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button disabled={!!busy} class:busy={busy === `delete ${r.id}`} class="link inline" onclick={() => remove(r)}>{@render act(`delete ${r.id}`, 'Delete', 'Deleting…')}</button>{/if}</span></div>
         {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<p class="text" data-hide>{r.text}</p>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
       </div>
     {/if}
@@ -171,7 +186,7 @@
   {:else if replying}
     <form class="reply-form" onsubmit={sendReply} in:grow>
       {#snippet buttons()}
-        <button class="primary small" type="submit">Reply</button>
+        <button disabled={!!busy} class:busy={busy === 'reply'} class="primary small" type="submit">{@render act('reply', 'Reply', 'Sending…')}</button>
         <button class="link" type="button" onclick={() => (replying = false)}>Cancel</button>
       {/snippet}
       <AttachBox {dir} bind:files={replyFiles} actions={buttons}><textarea bind:value={reply} aria-label="Reply" rows="2"></textarea></AttachBox>
@@ -181,30 +196,30 @@
     <div class="actions">
       {#if t.held && recent}
         <span class="decided">On hold.</span>
-        <button class="link" onclick={() => onAdd({ kind: 'reopen', about: t.comment.id })}>Undo</button>
+        <button disabled={!!busy} class:busy={busy === 'reopen'} class="link" onclick={reopen}>{@render act('reopen', 'Undo', 'Undoing…')}</button>
       {:else if t.held}
-        <button class="outline" onclick={() => onAdd({ kind: 'reopen', about: t.comment.id })}>Take off hold</button>
+        <button disabled={!!busy} class:busy={busy === 'reopen'} class="outline" onclick={reopen}>{@render act('reopen', 'Take off hold', 'Taking off hold…')}</button>
         <button class="link" onclick={startReply}>Reply</button>
       {:else if suggestion && t.decision}
         <span class="decided">{t.decision === 'accepted' ? 'Accepted. The script is updated.' : 'Rejected. The original stays.'}</span>
-        <button class="link" onclick={undo}>Undo</button>
+        <button disabled={!!busy} class:busy={busy === 'reopen'} class="link" onclick={undo}>{@render act('reopen', 'Undo', 'Undoing…')}</button>
       {:else if suggestion && !t.resolved}
-        <button class="primary small" onclick={() => decide(true)}>Accept</button>
-        <button class="outline" onclick={() => decide(false)}>Reject</button>
+        <button disabled={!!busy} class:busy={busy === 'accept'} class="primary small" onclick={() => decide(true)}>{@render act('accept', 'Accept', 'Accepting…')}</button>
+        <button disabled={!!busy} class:busy={busy === 'reject'} class="outline" onclick={() => decide(false)}>{@render act('reject', 'Reject', 'Rejecting…')}</button>
         <button class="link" onclick={startReply}>Reply</button>
-        <button class="link" onclick={hold}>Put on hold</button>
+        <button disabled={!!busy} class:busy={busy === 'hold'} class="link" onclick={hold}>{@render act('hold', 'Put on hold', 'Putting on hold…')}</button>
         {@render own()}
       {:else if !t.resolved}
         <button class="outline" onclick={startReply}>Reply</button>
-        <button class="link" onclick={resolve}>Resolve</button>
-        <button class="link" onclick={hold}>Put on hold</button>
+        <button disabled={!!busy} class:busy={busy === 'resolve'} class="link" onclick={resolve}>{@render act('resolve', 'Resolve', 'Resolving…')}</button>
+        <button disabled={!!busy} class:busy={busy === 'hold'} class="link" onclick={hold}>{@render act('hold', 'Put on hold', 'Putting on hold…')}</button>
         {@render own()}
       {:else if recent && undoResolve}
         <span class="decided">Resolved.</span>
-        <button class="link" onclick={() => onAdd({ kind: 'reopen', about: t.comment.id })}>Undo</button>
+        <button disabled={!!busy} class:busy={busy === 'reopen'} class="link" onclick={reopen}>{@render act('reopen', 'Undo', 'Undoing…')}</button>
       {:else}
         {#if t.gone}<span class="quiet gone"><span>{#if t.gone.why === 'deleted'}Resolved when <span data-hide>{t.gone.who}</span> deleted the row{:else}Resolved when the words were replaced{/if} · {ago(Date.parse(t.gone.when))}</span></span>{/if}
-        <button class="link" onclick={() => onAdd({ kind: 'reopen', about: t.comment.id })}>Reopen</button>
+        <button disabled={!!busy} class:busy={busy === 'reopen'} class="link" onclick={reopen}>{@render act('reopen', 'Reopen', 'Reopening…')}</button>
       {/if}
     </div>
   {/if}
@@ -215,10 +230,12 @@
   {#if mine(t.comment) && editing !== t.comment.id}
     <span class="own">
       <button class="link compact" onclick={() => startEdit(t.comment)}>Edit</button>
-      <button class="link compact" onclick={() => remove(t.comment)}>Delete</button>
+      <button disabled={!!busy} class:busy={busy === `delete ${t.comment.id}`} class="link compact" onclick={() => remove(t.comment)}>{@render act(`delete ${t.comment.id}`, 'Delete', 'Deleting…')}</button>
     </span>
   {/if}
 {/snippet}
+
+{#snippet act(key: string, text: string, doing: string)}{#if busy === key}<Spin />{doing}{:else}{text}{/if}{/snippet}
 
 {#snippet time(n: Note)}
   {ago(Date.parse(n.when))}{#if n.edited}<span title="Edited {ago(Date.parse(n.edited))}"> · edited</span>{/if}
@@ -234,7 +251,7 @@
       {#if editMissing}<p class="missing" role="alert">{editMissing}</p>{/if}
     {/snippet}
     {#snippet buttons()}
-      <button class="primary small" type="submit">Save</button>
+      <button disabled={!!busy} class:busy={busy === 'save'} class="primary small" type="submit">{@render act('save', 'Save', 'Saving…')}</button>
       <button class="link" type="button" onclick={() => (editing = '')}>Cancel</button>
     {/snippet}
     {#if n.kind === 'suggestion'}

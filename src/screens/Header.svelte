@@ -20,10 +20,11 @@
   import type { StatusAge } from '../lib/statusage';
   import type { Snippet } from 'svelte';
   import { seriesOf } from '../lib/history';
+  import Spin from './Spin.svelte';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, onStop, nextVersion, backMenu }: {
-    folder: string; root?: FileSystemDirectoryHandle; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
+  let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, onStop, nextVersion, backMenu }: {
+    folder: string; root?: FileSystemDirectoryHandle; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
@@ -158,13 +159,14 @@
         Write{#if writeCount}<span class="count" title="Comments and suggestions from the review, new to you" aria-label="{writeCount} new">{writeCount}</span>{/if}
       </button>
       <button aria-current={mode === 'review' ? 'page' : undefined} onclick={() => onMode('review')}>
-        Review{#if reviewCount}<span class="count" title="Rows changed since it was sent back, new to you" aria-label="{reviewCount} new">{reviewCount}</span>{/if}
+        Review{#if going === 'review'}{@render opening()}{/if}{#if reviewCount}<span class="count" title="Rows changed since it was sent back, new to you" aria-label="{reviewCount} new">{reviewCount}</span>{/if}
       </button>
-      <button aria-current={mode === 'history' ? 'page' : undefined} onclick={() => onMode('history')}>History</button>
+      <button aria-current={mode === 'history' ? 'page' : undefined} onclick={() => onMode('history')}>History{#if going === 'history'}{@render opening()}{/if}</button>
       <button aria-current={mode === 'assets' ? 'page' : undefined} onclick={() => onMode('assets')}>
-        Assets{#if missingCount}<span class="count bad" aria-label="{missingCount} missing">{missingCount}</span>{/if}
+        Assets{#if missingCount}<span class="count bad" aria-label="{missingCount} missing">{missingCount}</span>{:else if !filesChecked}<span class="checking" title="Checking for missing files"><Spin after={500} /></span>{/if}
       </button>
     </nav>
+    {#snippet opening()}<span class="checking" title="Saving first, then opening it"><Spin after={500} /></span>{/snippet}
     <!-- The tour rings only its buttons (data-tour-piece), not who was here, the state or ?, nor the space before them. -->
     <div class="right" data-tour="actions" data-tour-pieces>
       <Presence {editors} {folding} {seen} />
@@ -303,6 +305,7 @@
   .modes button[aria-current] { background: var(--ground); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); color: var(--ink); }
   .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; box-sizing: border-box; border-radius: 10px;
     background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
+  .checking { --spin: var(--accent); margin-left: 6px; color: var(--muted); }
   .count.bad { background: var(--danger); }
   .dark { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
   .dark:hover { background: #333; }
