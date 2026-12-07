@@ -818,3 +818,35 @@ test('a clip longer than its row runs on under the next row, or the row waits, o
   await file().not.toContain('Timeline:');
   await expect(t.locator('.tail')).toHaveCount(1);
 });
+
+// SB-23 (mock-up agreed by the user, 2026-12-07): Text over the preview, Off / Dialogue / On screen, kept in the
+// script for everyone, set from Write or Review.
+test('the dialogue or the on-screen text shows over the preview, set in Write or Review and kept in the script', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('prompter-speed', '20'));
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  const text = t.getByRole('group', { name: 'Text on the preview' });
+  await expect(text.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true');
+  await text.getByRole('button', { name: 'Dialogue' }).click();
+  await saved(page).toContain('\npreview text: dialogue\n');
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  const cap = page.locator('.preview .cap');
+  // No heard times (no take): the whole line, every word white.
+  await expect(cap).toHaveText('It needs three simple ingredients: sunlight, water, and carbon dioxide.');
+  await expect(cap.locator('.lit')).toHaveCount(0);
+  await text.getByRole('button', { name: 'On screen' }).click();
+  await expect(cap).toHaveText('Sun, water drop and CO₂ icons slide in one at a time.');
+  await expect(cap).toHaveAttribute('data-hide', ''); // the script's words: covered in Feedback
+  await saved(page).toContain('\npreview text: on screen\n');
+  await page.keyboard.press('Escape');
+
+  // Review has the same switch, and saves it too.
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const inReview = timeline(page).getByRole('group', { name: 'Text on the preview' });
+  await expect(inReview.getByRole('button', { name: 'On screen' })).toHaveAttribute('aria-pressed', 'true');
+  await inReview.getByRole('button', { name: 'Off' }).click();
+  await saved(page).not.toContain('preview text:');
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  await expect(page.locator('.preview')).toBeVisible();
+  await expect(page.locator('.preview .cap')).toHaveCount(0);
+});

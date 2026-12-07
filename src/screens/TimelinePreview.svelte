@@ -4,15 +4,17 @@
   import { keep, recall } from '../lib/remember';
   import PlayIcon from './PlayIcon.svelte';
   import PreviewShot from './PreviewShot.svelte';
+  import type { Shown } from '../lib/caption';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, urls, card, placeholder, tag, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    paths, urls, card, placeholder, tag, text = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
+    text?: Shown | string | null; // over the picture (SB-23): the dialogue's words (one lit) or the on-screen text
     time: number; total: number; upright: boolean;
     on: boolean; onPlay: () => void; // ▶ / ❚❚ beside the time (AU-13), the script's own
     docked: boolean; // in the open drawer, beside the tracks
@@ -87,6 +89,10 @@
     <PreviewShot {paths} {urls} {upright} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <span class="tag">{tag}</span>
+    {#if text}
+      <!-- SB-23: the row's words, as a caption. Script words, so covered by Feedback (data-hide). -->
+      <p class="cap" class:os={typeof text === 'string'} data-hide>{#if typeof text === 'string'}{text}{:else}{#each text.words as w, i (i)}{#if i}{' '}{/if}<span class:said={i < text.said} class:lit={i === text.lit}>{w}</span>{/each}{/if}</p>
+    {/if}
   </div>
   {#if big}
     <button class="corner" aria-label="Resize the preview" title="Drag to resize (or use the arrow keys)"
@@ -108,10 +114,15 @@
   /* Big: floating over the script, where it was left (left, top and width set from the kept box). */
   .big { position: fixed; z-index: 30; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
   .upright .screen { aspect-ratio: 9 / 16; }
-  .screen { position: relative; aspect-ratio: 16 / 9; display: flex; }
+  .screen { position: relative; aspect-ratio: 16 / 9; display: flex; container-type: inline-size; }
   .pcard { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; color: #dadada; font-size: 13px; text-align: center; background: #222; }
   .pcard.ph { background: repeating-linear-gradient(135deg, #2b2b2b 0 10px, #333 10px 20px); }
   .tag { position: absolute; left: 8px; top: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; }
+  /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is
+     yellow, after it grey; with no heard times every word is white (all "said"). */
+  .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.72); color: #9a9a9a; font-size: clamp(11px, 4cqw, 22px); line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
+  .cap .said, .cap.os { color: #fff; }
+  .cap .lit { color: #ffd166; }
   .pbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: #dadada; font-size: 12px; font-variant-numeric: tabular-nums; }
   .pbar.move { box-sizing: border-box; height: 40px; cursor: move; touch-action: none; user-select: none; }
   /* The time never wraps: in a narrow preview it ellipsizes (a wrapped bar made the preview taller). */

@@ -150,3 +150,12 @@ test('A picture still opens in a tab, as a picture whatever is inside it', async
   expect(await opened.evaluate(() => document.contentType)).toBe('image/png');
   expect(await opened.evaluate(() => (window as unknown as { pwned?: number }).pwned)).toBeUndefined();
 });
+
+// SB-23: the dialogue and the on-screen text over the timeline's preview are text too.
+test('A hostile script.md shows as text over the timeline preview', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('timeline-open', '1'); localStorage.setItem('prompter-speed', '20'); });
+  await setUp(page, '#/Sneaky', { 'Sneaky/script.md': SCRIPT.replace('status: in review\n', 'status: in review\npreview text: dialogue\n') });
+  await page.getByRole('button', { name: 'Play from row 1' }).click();
+  await expect(page.locator('.preview .cap')).toContainText('<script>window.pwned=1</script>');
+  expect(await planted(page), 'Dialogue over the preview').toEqual([]);
+});

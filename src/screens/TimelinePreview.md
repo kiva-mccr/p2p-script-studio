@@ -1,7 +1,8 @@
 # `src/screens/TimelinePreview.svelte`
 
 The storyboard timeline's preview while playing (#226, board 85): the picture of the moment (`PreviewShot.svelte`),
-its label, the time, ⤢ and ✕. Its own file so Timeline.svelte doesn't grow.
+its label, the time, ⤢ and ✕, and the caption over it (`text`, SB-23: the dialogue's words with one lit, or the
+on-screen text). Its own file so Timeline.svelte doesn't grow.
 
 - **Used by:** `screens/Timeline.svelte` (the `preview` snippet). **Tests:** `tests/e2e/timeline.spec.ts`; the box's
   maths `tests/unit/floatbox.test.ts`.
@@ -23,3 +24,5 @@ its label, the time, ⤢ and ✕. Its own file so Timeline.svelte doesn't grow.
 - The time never wraps (it ellipsizes): a wrapped bar made the small upright preview taller and ran it under the top
   bar in a short window.
 - ▶ / ❚❚ (`.pp`, AU-13) sits after the time, not at the bar's left: the big preview's bar is grabbed there to move it.
+- The caption (SB-23) is `data-hide` (the script's words) and `pointer-events: none`; at most three lines, its size
+  from the picture's width (`cqw`, the screen is a size container), never under 11 px.
