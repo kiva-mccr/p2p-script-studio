@@ -18,6 +18,7 @@
   import { editIn, type ClipEdit } from '../lib/clipedit';
   import TimelineView from './TimelineView.svelte';
   import { near } from '../lib/near';
+  import { pinDown } from '../lib/pindown';
   import { watchPushes } from '../lib/drawerpush';
   import { makePreview, revokePreview, type Preview } from '../lib/preview';
   import { captionOf, dialogueShown, onScreenShown, type Caption } from '../lib/caption';
@@ -427,7 +428,7 @@
 
 </script>
 
-<section class="timeline" class:folded={hidden} aria-label="Timeline" data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room>
+<section class="timeline" class:folded={hidden} aria-label="Timeline" data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown>
   {#if now && previewOn && (hidden || big)}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
@@ -600,8 +601,9 @@
 <style>
   /* The drawer (SB-4): sticks to the bottom of the screen; at the end of the script it rests under the last row, so
      that row is never hidden behind it. Open, at most about half the screen: the rest scrolls inside .body (not the
-     section, which would clip the preview above it). */
-  .timeline { position: sticky; bottom: 0; z-index: 4; margin-top: 32px; padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--ground); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08); }
+     section, which would clip the preview above it). A page shorter than the window adds --pin above it (lib/pindown.ts),
+     or it would sit right under the last row. */
+  .timeline { position: sticky; bottom: 0; z-index: 4; margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--ground); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08); }
   .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */

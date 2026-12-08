@@ -345,6 +345,30 @@ test('the drawer starts folded, folds and unfolds, and is remembered', async ({ 
   await expect.poll(() => page.evaluate(() => localStorage.getItem('timeline-open') ?? '')).toBe('');
 });
 
+test('with two rows, the drawer still sits on the window\'s bottom edge, folded or open, in Write and Review', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('timeline-open'));
+  const short = '# Short\n\n## 1 <!-- id: s1 -->\nDialogue:\nOne two three.\n\n## 2 <!-- id: s2 -->\nDialogue:\nFour five six.\n';
+  await setUp(page, '#/Short', { 'Short/script.md': short });
+  const t = timeline(page);
+  const bottom = async () => { const b = (await t.boundingBox())!; return Math.round(b.y + b.height); };
+  const height = page.viewportSize()!.height;
+  await expect.poll(bottom).toBe(height);
+  // The room is only what the window has spare: the page doesn't scroll.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight)).toBe(true);
+  await t.getByRole('button', { name: /^Timeline/ }).click();
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await expect.poll(bottom).toBe(height);
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await expect(t.getByText('click a block to comment on its row')).toBeVisible();
+  await expect.poll(bottom).toBe(height);
+  // A long script needs no room: the drawer is stuck to the bottom and rests under the last row at the end.
+  await page.getByRole('button', { name: /^Write/ }).click();
+  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: '+ Add row' }).click();
+  await expect.poll(() => t.evaluate((el) => getComputedStyle(el).marginTop)).toBe('32px');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(bottom).toBe(height);
+});
+
 test('folded, a push past the bottom unfolds it and scrolling up folds it; opened by hand, it stays (SB-5)', async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem('timeline-open')); // after beforeEach's: folded
   await setUp(page, '#/Episode%2003', files);
