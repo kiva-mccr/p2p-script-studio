@@ -12,8 +12,8 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the
   file's line once, so one Ctrl+Z takes it back. Esc in the speed box only leaves the box.
 - Sound and Direction are the app's segmented switches (the user, 2026-12-07: the mock-up's toggle "doesn't look right").
-- A recorded webm says its length is Infinity until asked for a time past its end: `loaded` seeks far ahead first.
-- The filmstrip's stills come from a second, hidden copy of the file, drawn on canvases (no image URLs).
+- A recorded webm says its length is Infinity until asked for a time past its end: `loaded` seeks far ahead first (`fullLength`, lib/clipmedia.ts).
+- The filmstrip's stills come from a second, hidden copy of the file, drawn on canvases (no image URLs; `drawStills`, lib/clipmedia.ts).
 - The file's name is in `data-hide` (Feedback's Cover); cover.spec can't reach this window (the example's .mp4 has no
   preview in test Chromium), so clipedit.spec checks it.
 - Playing (round 2, Kiva, 2026-12-08, playable mock-up agreed): the stage's own video plays in place from the playhead,
@@ -35,7 +35,7 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
   a corner's handle.
 - The magnifier (the user, 2026-12-07): while a corner is dragged or moved with the keys, a round close-up (4× its
   size on screen) drawn from the paused stage video on a canvas, with the crop's edges and a red cross on the corner;
-  above the corner, or below it when there's no room.
+  above the corner, or below it when there's no room. Drawn by `drawLoupe` (lib/clipmedia.ts).
 - Each crop shape is kept while the window is open (`kept`): Rectangle ↔ Flatten brings back where each was left.
 - A rectangle snaps to halves, thirds and quarters (`snapRect` in lib/clipedit.ts: edges to those lines, a dragged
   corner's width and height to those sizes); the stage's label says which ("½ width · ½ height"). Alt drags freely;

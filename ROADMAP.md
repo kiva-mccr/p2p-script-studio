@@ -1434,6 +1434,18 @@ and suggestions, keeps every version, and exports them for production.
   `saving.svelte.ts` (605, one class at the heart of FX-2 saving, not worth the risk), Write (582) and Review (503).
   The example's row 5 now cites its wiki source, and the tour's side panel step names the Wiki and Cite.
 
+- [x] **CU-2** The standard cleanup again (asked by the user, 2026-12-08: "the standard cleanup", CU-1's list), for the
+  work merged since CU-1 (PRs 403 to 434). Done 2026-12-08; nothing on screen changed apart from two tour lines and one
+  size format. Every browser test (441) and unit test (628) passed on main first. Orphans: 5 exports nothing outside
+  their file used (`READ_WPM`, `STILL`, `REMOVED`, `SPEEDS`, the `Matrix` type). Helpers: `knob` (lib/knobs.ts, 8
+  copies of a test-shortened wait read from localStorage), `fullLength` (a video's length, 2 copies in the Edit window
+  and its player); Prune's own size format gave way to `sizeText`, as everywhere else (so 1024-based: "202 MB" where it
+  said "212 MB"). Splits: the Undo toast's run of deletes (`lib/deletes.ts`, with a unit test), Editor 836 → 801; the
+  timeline's picture loading (`lib/timelinepics.ts`), Timeline 710 → 673; the Edit window's filmstrip, magnifier and
+  length (`lib/clipmedia.ts`), EditClip 611 → 571. Left whole: `saving.svelte.ts` (as in CU-1) and `voice.svelte.ts`
+  (606, the takes' saving, kept whole for the same reason). The tour's Pictures and files step names ✎ Edit on a video,
+  and its timeline step names View (speed and the words over the preview); the example already shows the round's
+  features (AP-74).
 - [x] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
   row"): find the files in a script's assets/ that no row's Files or Timeline line names, list them for a check, and
   take them out in one go. Mock-up: https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq, agreed by the user (2026-12-04,
