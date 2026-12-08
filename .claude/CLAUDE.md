@@ -135,6 +135,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   agreed by the user, pick A, 2026-12-07, done).
   AS-5 (✎ Edit on a video: cut, speed, mute, reverse, crop and flatten, mock-up agreed by the user, 2026-12-07, done;
   AS-6, the same crop for photos, later).
+  A picture tile dragged onto its own row no longer copies a .webp; onto another row it adds the same file (the user,
+  2026-12-07, fixed).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -351,4 +353,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - Editing a video (AS-5) with real camera .mp4/.mov files in Chrome/Edge: only recorded webm clips were seen here (test
   Chromium has no H.264). Reverse stepping on long HD clips, the CPU flatten's speed in a long video export, and the
   XML's Time Remap, in point and Crop filter in real Resolve or Premiere are unseen.
+- Dragging a picture tile between rows (2026-12-07) with a real mouse in Chrome/Edge: headless test Chromium's drag
+  carries no file, so the real drag's .webp file was made up in the test.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.

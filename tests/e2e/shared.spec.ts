@@ -182,3 +182,77 @@ test('Files on the script list shows every script\'s files, opens a file, and a 
   await expect(box).toHaveCount(0);
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Hello.');
 });
+
+test('a preview dragged onto its own row is refused; dragged onto another row it adds the same file, never a copy', async ({ page }) => {
+  const two = `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n- assets/leaf.svg (timeline)\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}`, 'Trailer/assets/leaf.svg': SVG });
+  const first = page.getByRole('group', { name: 'Images and files, row 1' });
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  await first.getByRole('button', { name: /^\+1 for the timeline/ }).click();
+  const leaf = first.getByRole('button', { name: 'Open leaf.svg', exact: true });
+  await expect(leaf.locator('img')).toBeVisible();
+  // A real mouse drag: Chrome hands the picture over as a file (the preview), which used to be copied in.
+  async function drag(to: import('@playwright/test').Locator) {
+    const from = (await leaf.boundingBox())!;
+    const box = (await to.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10, { steps: 3 });
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
+    await expect(to).toHaveClass(to === first ? /^((?!target).)*$/ : /drop-over/);
+    await page.mouse.up();
+  }
+  await drag(first);
+  await page.waitForTimeout(2000); // past the 1.5 s save, in case a copy were on its way
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  await expect(first.getByRole('button', { name: /^Open leaf/ })).toHaveCount(1);
+  await drag(second);
+  await expect(second.getByRole('button', { name: 'Open leaf.svg', exact: true })).toBeVisible();
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/## 2[\s\S]*Files:\n- assets\/leaf\.svg\n/);
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  // Row 1 keeps its own line as it was.
+  expect(await readFile(page, 'Trailer/script.md')).toContain('- assets/leaf.svg (timeline)');
+});
+
+test('a preview dragged as Chrome does, with the picture as a .webp file, is never copied in', async ({ page }) => {
+  const two = `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n- assets/leaf.svg\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}`, 'Trailer/assets/leaf.svg': SVG });
+  const first = page.getByRole('group', { name: 'Images and files, row 1' });
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  const img = first.getByRole('button', { name: 'Open leaf.svg', exact: true }).locator('img');
+  await expect(img).toBeVisible();
+  // Real Chrome puts the dragged picture in the drag as a file (headless test Chromium's drag doesn't).
+  const dropOn = (n: number) =>
+    img.evaluate((pic, n) => {
+      const data = new DataTransfer();
+      data.items.add(new File(['webp'], 'image.webp', { type: 'image/webp' }));
+      pic.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: data }));
+      const cell = document.querySelector(`[aria-label="Images and files, row ${n}"]`)!;
+      cell.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+      cell.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
+      pic.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: data }));
+    }, n);
+  await dropOn(1); // its own row: nothing happens
+  await page.waitForTimeout(2000); // past the 1.5 s save, in case a copy were on its way
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  await dropOn(2);
+  await expect(second.getByRole('button', { name: 'Open leaf.svg', exact: true })).toBeVisible();
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/## 2[\s\S]*Files:\n- assets\/leaf\.svg\n/);
+  await page.waitForTimeout(500);
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  await expect(first.getByRole('button', { name: /^Open/ })).toHaveCount(1);
+});
+
+test('a picture made by the app outside a row (the timeline, Assets) can\'t be dragged, so it is never copied in as a .webp', async ({ page }) => {
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${row(['assets/leaf.svg'])}`, 'Trailer/assets/leaf.svg': SVG });
+  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true }).locator('img')).toBeVisible();
+  expect(await page.evaluate(() => {
+    const pic = document.createElement('img');
+    pic.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    document.body.append(pic);
+    const start = new DragEvent('dragstart', { bubbles: true, cancelable: true });
+    pic.dispatchEvent(start);
+    pic.remove();
+    return start.defaultPrevented;
+  })).toBe(true);
+});

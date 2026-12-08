@@ -14,7 +14,7 @@
   import { sizeText } from '../lib/comments';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
   import { near } from '../lib/near';
-  import { fileDrag } from '../lib/filedrag.svelte';
+  import { fileDrag, tileDrag } from '../lib/filedrag.svelte';
   import { pastedName } from '../lib/pasted';
 
   // files: the row's Files lines. root and here: the picked folder and this script's folder name, for "Reuse a
@@ -169,18 +169,30 @@
 
   // Files dropped from Explorer (#262): while files are over the page every cell has a dashed outline
   // (`fileDrag`), and this one turns solid under the pointer; dropped, they are copied in as Choose a file… does.
+  // A preview dragged from a row (`tileDrag`) is refused by its own row and added to another as the same line, never
+  // copied (Chrome would hand over the preview's small .webp as a new file, 2026-12-07).
   let cell = $state<HTMLElement>();
-  const hover = $derived(fileDrag.on && !!fileDrag.at && !!cell?.contains(fileDrag.at));
-  const carriesFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+  const own = $derived(tileDrag.from?.row === row);
+  const hover = $derived(fileDrag.on && !own && !!fileDrag.at && !!cell?.contains(fileDrag.at));
+  const carriesFiles = (e: DragEvent) => !!tileDrag.from || !!e.dataTransfer?.types.includes('Files');
   function dragover(e: DragEvent) {
     if (!carriesFiles(e)) return;
     e.preventDefault();
-    e.dataTransfer!.dropEffect = 'copy';
+    e.dataTransfer!.dropEffect = own ? 'none' : tileDrag.from ? 'link' : 'copy';
   }
   function dropped(e: DragEvent) {
     if (!carriesFiles(e)) return;
     e.preventDefault();
+    const tile = tileDrag.from;
+    if (tile) {
+      if (!own) onChange(withLine(files, tile.line));
+      return;
+    }
     addFiles(Array.from(e.dataTransfer!.files));
+  }
+  function dragstart(line: string, e: DragEvent) {
+    tileDrag.from = { row, line: line.replace(/\s+\(timeline\)$/, '') }; // in the new row it shows as a file of its own
+    e.dataTransfer!.effectAllowed = 'link';
   }
 
   // A screen grab pasted with Ctrl+V while the cell (or anything in it) has the focus (#304): only pictures are
@@ -290,7 +302,7 @@
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="files" class:target={fileDrag.on} class:drop-over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
+<div class="files" class:target={fileDrag.on && !own} class:drop-over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{/if}
   {#each files as line, i (i + line)}
@@ -301,7 +313,8 @@
     {#if preview && preview.kind !== 'audio'}
       <!-- #209: a file with a preview has no chip; its name and × fade in over the bottom of the preview on hover or
            focus, so the row's height never changes. A sound's slim player keeps its chip (a name over it would hide it). -->
-      <span class="shot">
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <span class="shot" ondragstart={(e) => dragstart(line, e)}>
         <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
           {#if preview.kind === 'video'}

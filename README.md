@@ -75,6 +75,7 @@ Status: a first working version. What it does today:
   "Reuse a file…" lists this script's own files first, then the files and links of every other script in the folder:
   pick one and it is added (copied in from another script). Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline while you drag, and the one under the pointer turns solid.
+  A picture's tile can be dragged onto another row, which then uses the same file (no copy); its own row refuses it.
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
   date time.png"). A file being added shows at once as a tile with its first frame and a bar while it copies; × stops it.
   The script list's Files button shows the files of every script, to browse.
