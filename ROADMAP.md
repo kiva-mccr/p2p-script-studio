@@ -1516,6 +1516,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   Built so: Copy from another video in the Edit window's header (shown when the script has another edited video) opens
   a panel: the script's edited videos with their badges, a tick box for each part the picked one changed, and Copy. A
   note says what was copied, with Undo; Done writes it as any edit. A copied cut is kept inside this file's length.
+- [x] **AS-8** Slide the cut along the video (Kiva, 2026-12-08: "drag the in out box back and forth to reposition";
+  mock-up https://claude.ai/artifact/VkwAzZQ4kxEuu3rXyiMeAa agreed, pick A: grab the box anywhere). Built so: the yellow
+  box on the Edit window's filmstrip is dragged anywhere inside to move the whole cut, its length kept, stopping at the
+  video's start and end; a click that doesn't move 4 px still sets the playhead; the tag reads both ends while it moves;
+  picked with Tab, ← → slide it 0.1 s (Shift: 1 s). The ends still change the length.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

@@ -240,7 +240,43 @@
     else setCut(from, to + d);
     if (!playing) scrub = which === 'from' ? from : to;
   }
+  // The whole cut slid along the video, its length kept (Kiva, 2026-12-08, mock-up agreed, pick A): grabbed anywhere
+  // inside the box. A click that doesn't move 4 px is left to `look` (the playhead), as before.
+  let sliding = $state(false);
+  let slid = false; // the click that ends a slide isn't a click on the strip
+  function slideTo(a: number) {
+    const len = to - from;
+    a = Math.max(0, Math.min(raw - len, a));
+    setCut(a, a + len);
+    if (!playing) scrub = from;
+  }
+  function slide(e: PointerEvent) {
+    if (!raw || !film || e.button !== 0 || (e.target as Element).closest('.end')) return;
+    e.preventDefault();
+    const box = film.getBoundingClientRect();
+    const x0 = e.clientX, from0 = from;
+    const move = (m: PointerEvent) => {
+      if (!sliding && Math.abs(m.clientX - x0) < 4) return;
+      sliding = true;
+      slideTo(from0 + ((m.clientX - x0) / box.width) * raw);
+    };
+    const up = () => {
+      slid = sliding;
+      sliding = false;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+  }
+  function slideKey(e: KeyboardEvent) {
+    const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!d || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    slideTo(from + d * (e.shiftKey ? 1 : 0.1));
+  }
   function look(e: MouseEvent) {
+    if (slid) return void (slid = false);
     if (!raw || !film || (e.target as Element).closest('.end')) return;
     const box = film.getBoundingClientRect();
     scrub = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * raw;
@@ -371,7 +407,7 @@
     scrub = 0;
   }
   // Keys (round 2): Space plays and pauses, ← → step a frame, I and O set the cut at the playhead. Not while typing,
-  // and the arrows are left to a focused handle or cut end, which move with them. Caught before the page's own keys
+  // and the arrows are left to a focused handle, cut end or the cut itself, which move with them. Caught before the page's own keys
   // (the script's player also plays on Space) and kept from them.
   function keys(e: KeyboardEvent) {
     const t = e.target as HTMLElement;
@@ -382,7 +418,7 @@
     }
     if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey || !raw) return;
     if (e.key === ' ') play();
-    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !t.closest('.handle, .end')) stepFrame(e.key === 'ArrowLeft' ? -1 : 1);
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !t.closest('.handle, .end, .kept')) stepFrame(e.key === 'ArrowLeft' ? -1 : 1);
     else if (e.key === 'i' || e.key === 'I') setCut(scrub, to);
     else if (e.key === 'o' || e.key === 'O') setCut(from, scrub);
     else return;
@@ -491,7 +527,7 @@
             <canvas bind:this={lens} class="lens" width={LOUPE} height={LOUPE} aria-hidden="true"
               style:left="{lensAt.left}px" style:top="{lensAt.top}px"></canvas>
           {/if}
-          <span class="tag">{snapped ? snapped : playing ? timeText(scrub) : showing === 'whole' && quad ? (cropKind === 'flat' ? 'Drag the dots onto the corners' : 'Drag the box or its corners') : timeText(scrub)}</span>
+          <span class="tag">{snapped ? snapped : sliding ? `${timeText(from)} to ${timeText(to)}` : playing ? timeText(scrub) : showing === 'whole' && quad ? (cropKind === 'flat' ? 'Drag the dots onto the corners' : 'Drag the box or its corners') : timeText(scrub)}</span>
         </div>
         <div class="filmline">
           <button class="play" aria-label={playing ? 'Pause' : 'Play'} onclick={play} disabled={!raw}>
@@ -504,7 +540,10 @@
             {#if raw}
               <span class="out" style:left="0" style:width="{(from / raw) * 100}%"></span>
               <span class="out" style:right="0" style:width="{((raw - to) / raw) * 100}%"></span>
-              <span class="kept" style:left="{(from / raw) * 100}%" style:width="{((to - from) / raw) * 100}%">
+              <span class="kept" class:held={sliding} style:left="{(from / raw) * 100}%" style:width="{((to - from) / raw) * 100}%"
+                role="slider" tabindex="0" aria-label="The cut, {timeText(from)} to {timeText(to)}: drag or ← → to move it"
+                aria-valuemin={0} aria-valuemax={Math.round((raw - (to - from)) * 10) / 10} aria-valuenow={from}
+                aria-valuetext="{timeText(from)} to {timeText(to)}" onpointerdown={slide} onkeydown={slideKey}>
                 <button class="end start" aria-label="Cut’s start, {timeText(from)}" onpointerdown={drag('from')} onkeydown={(e) => nudge('from', e)}></button>
                 <button class="end finish" aria-label="Cut’s end, {timeText(to)}" onpointerdown={drag('to')} onkeydown={(e) => nudge('to', e)}></button>
               </span>
@@ -517,7 +556,7 @@
           <label>Cut from {#key from}<input value={timeText(from)} aria-label="Cut from" onchange={(e) => typed('from', e.currentTarget)} />{/key}</label>
           <label>to {#key to}<input value={timeText(to)} aria-label="Cut to" onchange={(e) => typed('to', e.currentTarget)} />{/key}</label>
           <span class="help num">{!raw ? 'Reading the video…' : playing ? `${timeText(scrub)}, playing the cut round and round · Pause goes back to ${timeText(startAt)}`
-            : `${secs(to - from)} of ${secs(raw)} · drag the yellow ends, or I and O at the playhead`}</span>
+            : `${secs(to - from)} of ${secs(raw)} · drag the yellow ends or the whole box, or I and O at the playhead`}</span>
         </div>
       </div>
 
@@ -626,7 +665,9 @@
   .film { position: relative; flex: 1; display: flex; gap: 2px; height: 44px; border-radius: 4px; overflow: hidden; background: #222; cursor: pointer; }
   .film canvas { flex: 1; min-width: 0; height: 100%; }
   .out { position: absolute; top: 0; bottom: 0; background: rgba(255, 255, 255, 0.75); pointer-events: none; }
-  .kept { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 3px solid #f2b705; border-radius: 4px; pointer-events: none; }
+  .kept { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 3px solid #f2b705; border-radius: 4px; cursor: grab; touch-action: none; }
+  .kept.held { cursor: grabbing; background: rgba(242, 183, 5, 0.18); }
+  .kept:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .end { position: absolute; top: -3px; bottom: -3px; width: 12px; padding: 0; border: 0; background: #f2b705; cursor: ew-resize; pointer-events: auto; touch-action: none; }
   .end.start { left: -3px; border-radius: 4px 0 0 4px; }
   .end.finish { right: -3px; border-radius: 0 4px 4px 0; }
