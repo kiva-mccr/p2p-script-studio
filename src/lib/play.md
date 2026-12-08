@@ -41,5 +41,11 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
 - Playback speed (AU-15, `lib/speed.svelte.ts`): a take opens at `playback.rate`, a silent step's clock counts real time
   × the rate, and `retime` (the Editor calls it when the speed changes) hands the new speed to the take playing. Step
   lengths, starts and the time shown stay the script's own.
-- The plan is made when Play is pressed: rows changed while it plays are picked up on the next Play.
+- The plan is made when Play is pressed: rows changed while it plays are picked up on the next Play. Carrying on from
+  paused (`playPause`, not a row played `only`) makes it again from `source` at the same time (SB-25: with one cursor
+  the player waits paused most of the time, and a take recorded or a row edited meanwhile must play as it is now);
+  it keeps `following` as it was, so a page scrolled away while paused stays put (UX-12). `pick` of a block not in
+  the plan (added since) starts from a fresh plan, playing or paused as it was.
+- Nothing stops it from the screen (SB-25: no ■; Esc pauses). It stops when the script is left, at its end (the
+  playhead goes back to 0:00), and when a recording, a take alone or the teleprompter starts.
 - Never heard with real takes here: tests play the fake WAV takes (see `voice.md`).

@@ -21,6 +21,7 @@
   import TimelineView from './TimelineView.svelte';
   import { near } from '../lib/near';
   import { pinDown } from '../lib/pindown';
+  import { fullWidth } from '../lib/fullwidth';
   import { watchPushes } from '../lib/drawerpush';
   import { captionOf, dialogueShown, onScreenShown, type Caption } from '../lib/caption';
   import { spokenTimes } from '../lib/spoken';
@@ -63,7 +64,7 @@
   let auto = $state(false);
   let section = $state<HTMLElement>();
   $effect(() => watchPushes((down, pastBottom, target) => {
-    if (player.started || (target instanceof Node && section?.contains(target))) return;
+    if (player.on || (target instanceof Node && section?.contains(target))) return;
     if (down && hidden && pastBottom) (hidden = false), (auto = true);
     else if (!down && auto) (hidden = true), (auto = false);
   }));
@@ -164,7 +165,7 @@
   const paths = $derived([...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n'));
   $effect(() => {
     const list = paths ? paths.split('\n') : [];
-    if ((hidden && !(player.started && previewOn)) || !shown) return; // folded, still made while playing, for the preview
+    if ((hidden && !(previewOn && (big || player.started))) || !shown) return; // folded, still made for a preview on show
     const stop = readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
     return () => (stop(), (urls = {})); // its URLs are freed: none is left for the preview as a dead link
   });
@@ -190,8 +191,11 @@
   // makes it big, floating, moved and resized by hand (#226).
   let drag = $state<number | null>(null); // seconds from the top, while dragging
   // While the playhead is dragged (#207), the block and the picture under it.
-  const now = $derived(drag !== null ? laid.blocks.findLast((b) => b.start <= (drag ?? 0)) ?? laid.blocks[0]
-    : !player.started ? undefined : laid.blocks.find((b) => b.id === player.row));
+  // Stopped, the playhead rests at the start and the preview shows the first block (SB-25: playing or not, the
+  // drawer looks the same); a click on a block moves the playhead there (`pick`).
+  const at = (t: number) => laid.blocks.findLast((b) => b.start <= t) ?? laid.blocks[0];
+  const now = $derived(drag !== null ? at(drag) : !player.started ? laid.blocks[0]
+    : laid.blocks.find((b) => b.id === player.row) ?? at(player.time));
   const into = $derived(Math.min(drag === null ? player.elapsed : drag - (now?.start ?? 0), now?.seconds ?? 0));
   const headTime = $derived(drag ?? player.time);
 
@@ -236,12 +240,20 @@
   $effect(() => {
     if (!player.started && heldStarted && drag !== null) untrack(() => (cancelAnimationFrame(edgeLoop), (drag = null)));
   });
-  // From the keyboard, the dot's ← and → jump 5 s.
+  // From the keyboard, the dot's ← and → jump 5 s, Home and End go to the start and the end (SB-25: no Stop).
   function nudge(e: KeyboardEvent) {
-    const by = e.key === 'ArrowLeft' ? -5 : e.key === 'ArrowRight' ? 5 : 0;
-    if (!by) return;
+    const by = ({ ArrowLeft: -5, ArrowRight: 5, Home: -Infinity, End: Infinity } as Record<string, number>)[e.key];
+    if (!by || !canPlay) return;
     e.preventDefault();
-    player.seek(Math.min(Math.max(0, player.time + by), Math.max(0, total - 0.01)));
+    player.cue(Math.min(Math.max(0, headTime + by), Math.max(0, total - 0.01)));
+  }
+  // SB-25: Space plays and pauses in the timeline too, even on its buttons (the Editor's Space leaves buttons alone,
+  // and a block clicked keeps the focus). Not on its menus and fields (View's panel, the block's panel).
+  function space(e: KeyboardEvent) {
+    const el = e.target as HTMLElement;
+    if (e.key !== ' ' || !canPlay || e.ctrlKey || e.metaKey || e.altKey || !el.closest?.('.blk, .grip, .strip, .step, .sec, .foldbar, .fold, .zoom')) return;
+    e.preventDefault();
+    player.playPause();
   }
   // While playing, the tracks scroll on their own to keep the playhead in view, a page at a time (#207), unless you
   // scrolled them yourself in the last few seconds: a wheel, a touch, or the strip under them (#336) (not a scroll
@@ -291,7 +303,7 @@
     showMiddle();
   }
   function showMiddle() {
-    if (!box || player.started) return;
+    if (!box || player.on) return;
     const t = ((box.scrollLeft + box.clientWidth / 2) / (box.scrollWidth || 1)) * span;
     const b = laid.blocks.findLast((x) => x.start <= t) ?? laid.blocks[0];
     if (b) onShow(b.kind === 'row' ? b.id : b.after);
@@ -310,9 +322,12 @@
     if (Math.abs(by) === Infinity) slideTo(by < 0 ? 0 : 100), showMiddle();
     else step(by);
   }
-  let big = $state(false);
-  // ✕ closes the preview (#225, board 80); it stays closed while playing, in this browser for every script, until
-  // Show preview in the drawer's bar brings it back.
+  // ⤢ big or small is remembered in this browser for every script (SB-25), as the big one's place is.
+  const BIG = 'timeline-preview-big';
+  let big = $state(recall(BIG) === '1');
+  $effect(() => keep(BIG, big ? '1' : ''));
+  // ✕ closes the preview (#225, board 80); it stays closed, in this browser for every script, until Show preview in
+  // the drawer's bar brings it back (there whenever it is closed, SB-25).
   const PREVIEW = 'timeline-preview';
   let previewOn = $state(recall(PREVIEW) !== 'closed');
   const showPreview = (on: boolean) => keep(PREVIEW, (previewOn = on) ? '' : 'closed');
@@ -381,9 +396,10 @@
   const TIP = 280; // the hover text's width, padding included
 
   function pick(b: TimeBlock) {
-    if (readOnly) return onComment(b.kind === 'row' ? b.id : b.after);
+    if (readOnly) return (canPlay && player.pick(b.id), onComment(b.kind === 'row' ? b.id : b.after));
     const id = b.kind === 'hold' && b.clip ? b.after : b.id; // a row waiting for its clip (SB-20) is the row's choice
     selected = selected === id ? '' : id;
+    if (canPlay) player.pick(b.id); // one cursor (SB-25): the playhead goes to the block; playing plays on from it
     // The drawer never leaves the screen, so a click brings its row into view while the panel stays at hand.
     if (selected) onShow(b.kind === 'row' ? b.id : b.after);
   }
@@ -399,14 +415,15 @@
 
 </script>
 
-<section class="timeline" class:folded={hidden} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown>
-  {#if now && previewOn && (hidden || big)}{@render preview(false)}{/if}
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+<section class="timeline" class:folded={hidden} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
+  {#if now && previewOn && (big || (hidden && player.started))}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
     <button class="foldbar" aria-expanded={!hidden} onclick={() => fold(!hidden)}>
       <svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg>
       <span class="title">Timeline</span>
-      {#if total}<span class="sum">{clock(total)}{#if !hidden}{' '}<span class="help">· {readOnly ? 'click a block to comment on its row' : 'from the takes, read time where there is none'}</span>{/if}</span>{/if}
+      {#if total}<span class="sum" title={readOnly ? 'Click a block to comment on its row' : 'From the takes, read time where there is none'}>{clock(total)}</span>{/if}
       {#if hidden && total}
         {@render strip(false)}
       {:else}
@@ -453,7 +470,7 @@
           <div class="lane blocks">
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
-              <button class="blk {b.kind}" class:on={(selected === b.id || (b.kind === 'hold' && !!b.clip && selected === b.after)) && !player.started} class:barred={barred.has(b.id)} class:wait={b.kind === 'hold' && !!b.clip} class:now={now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"
+              <button class="blk {b.kind}" class:on={(selected === b.id || (b.kind === 'hold' && !!b.clip && selected === b.after)) && !player.on} class:barred={barred.has(b.id)} class:wait={b.kind === 'hold' && !!b.clip} class:now={now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"
                 aria-label={tip(b)} aria-pressed={selected === b.id} onclick={() => pick(b)}
                 onmouseenter={(e) => showTip(b, e)} onmouseleave={() => (tipFor = '')} onfocus={(e) => showTip(b, e)} onblur={() => (tipFor = '')}>
                 {#if b.kind === 'row'}
@@ -485,7 +502,7 @@
             {/each}
             <!-- SB-21: a row's clip longer than the row, as a bar on its own tile (and a tail over what follows). -->
             {#each bars as bar (bar.id)}
-              <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.started} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
+              <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.on} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
             {/each}
           </div>
           {#if now}
@@ -522,8 +539,8 @@
       {#if now && previewOn && !big}{@render preview(true)}{/if}
       </div>
 
-      {#if player.started || readOnly}
-        <!-- While playing (and in Review), only the tracks: the panel comes back when it stops. -->
+      {#if readOnly}
+        <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if block}
         <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onPlayFrom} {onNotice} />
       {/if}
@@ -560,7 +577,7 @@
      with the sections above the blocks and a box around the part in view (#245). A picked block lights up in it,
      except while playing (#335); the playhead only while playing. -->
 {#snippet marks()}
-  {#each laid.blocks as b (b.id)}<span class="mark-b" class:on={selected === b.id && !player.started} class:now={now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"></span>{/each}
+  {#each laid.blocks as b (b.id)}<span class="mark-b" class:on={selected === b.id && !player.on} class:now={now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"></span>{/each}
   {#if now}<span class="head" style:left="{pct(headTime)}%"></span>{/if}
 {/snippet}
 {#snippet strip(open: boolean)}

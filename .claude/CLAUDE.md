@@ -145,6 +145,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AS-8 (slide the cut along the video by dragging its box, mock-up agreed by Kiva, pick A, 2026-12-08, done).
   PF-22 (the timeline's videos kept in memory while the script is open, cap in Settings, plan agreed by Kiva, pick A,
   2026-12-08, done; before it, an edited video in the preview paused the script, fixed).
+  SB-25 (the timeline stays put playing or not, one cursor, no Stop, the whole width, mock-up agreed by Kiva,
+  2026-12-08, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -204,6 +206,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
 - A video's edit (AS-5, lib/clipedit.md) is on its Files line: a new place that plays, times or exports a row's video
   asks `editIn(row.files, path)` (lengths: `editedClip`), never the file as it is.
+- Since SB-25 a click on a timeline block (or a line) leaves the player paused there, so `player.started` is true
+  most of the time: test `player.on` for "sound is playing". There is no Stop button; Esc pauses.
 - A new place that shows a folder picture as a thumbnail passes `thumbKey(folder, path)` to `makePreview` (PF-21,
   lib/thumbs.md), never the file itself as an `<img>`: that reads the whole photo every time.
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.

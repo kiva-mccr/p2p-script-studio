@@ -123,5 +123,27 @@ describe('one player for every ▶ (AU-13)', () => {
     await player.playPause();
     expect([player.row, player.on]).toEqual(['a', true]);
     player.stop();
+  });  it('carrying on from paused plays the script as it is now, from the same place (SB-25)', async () => {
+    let now = steps;
+    const player = new Player();
+    player.source = () => ({ dir: {} as FileSystemDirectoryHandle, steps: now, takes: {} });
+    await player.cue(5);
+    expect([player.row, player.on]).toEqual(['c', false]);
+    player.following = false; // scrolled away meanwhile
+    now = [{ id: 'a', seconds: 2, take: false, start: 0 }, { id: 'n', seconds: 6, take: false, start: 2 }]; // edited while paused
+    player.playPause();
+    await Promise.resolve();
+    expect([player.row, player.on, player.time, player.following]).toEqual(['n', true, 5, false]);
+    player.stop();
+  });
+  it('a block added since the plan was made is picked from a fresh plan', async () => {
+    let now = steps;
+    const player = new Player();
+    player.source = () => ({ dir: {} as FileSystemDirectoryHandle, steps: now, takes: {} });
+    await player.pick('a');
+    now = [...steps, { id: 'd', seconds: 2, take: false, start: 7.05 }];
+    await player.pick('d');
+    expect([player.row, player.on, player.time]).toEqual(['d', false, 7.05]);
+    player.stop();
   });
 });

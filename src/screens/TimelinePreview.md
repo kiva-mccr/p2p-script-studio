@@ -14,6 +14,8 @@ on-screen text). Its own file so Timeline.svelte doesn't grow.
 - Three places: `.docked` in the open drawer, right of the tracks (220 px, upright 140 px); folded, `position:
   absolute` above the drawer's right end, capped by `--room` (the screen's height less the top bar, `--drawer` and its
   gap and bar) so upright never runs off the top of a short window; `.big`, `position: fixed` at the kept box.
+- Big or small is remembered in this browser for every script (SB-25, `timeline-preview-big`, kept by Timeline.svelte,
+  which owns `big`).
 - Big: the bar is on top (the handle; a press on its other buttons doesn't drag), the resize corner is `.corner`.
   Both use pointer capture; the box shown is always `fitBox` of what was asked (`lib/floatbox.ts`), and only that is
   kept (`timeline-preview-wide` / `timeline-preview-upright`), on letting go or each arrow key.

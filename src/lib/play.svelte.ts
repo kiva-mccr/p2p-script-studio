@@ -96,9 +96,16 @@ export class Player {
     if (at < 0) return; // a row with nothing to play (no take, no dialogue) isn't in the plan
     return this.start(got.dir, got.steps, at, got.takes, how);
   }
-  // ▶ Play and Space: from the top when stopped, else pause or carry on from the playhead.
+  // ▶ Play and Space: from the top when stopped, else pause or carry on from the playhead. Carrying on makes the plan
+  // again (SB-25): with one cursor the player waits paused most of the time, and rows edited meanwhile must play as
+  // they are now. A row played on its own carries on as before.
   playPause() {
-    return this.started ? this.toggle() : this.#from({});
+    if (!this.started) return this.#from({});
+    if (this.on || this.only) return this.toggle();
+    const following = this.following; // scrolled away while paused: carrying on leaves the page where you are (UX-12)
+    const going = this.#from({ time: this.time });
+    this.following = following;
+    return going;
   }
   // A row's number: from that row on. On the row it's at (playing or paused), pause or carry on instead.
   playFrom(id: string) {
@@ -114,6 +121,7 @@ export class Player {
     if (!this.started) return this.#from({ id, on: false });
     const step = this.steps.find((s) => s.id === id);
     if (step) return this.seek(step.start);
+    return this.#from({ id, on: this.on }); // a block added since the plan was made
   }
   // The timeline's playhead dropped (or its ruler clicked) at `time`: as `pick`, part way into a row.
   cue(time: number) {

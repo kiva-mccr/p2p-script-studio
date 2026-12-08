@@ -70,13 +70,28 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   `pct` divides by the length before recording, and the tracks widen once the recording outgrows it. Anything that
   maps a position to seconds uses `span`, not `total`.
 - Folded, pictures are not made, except while playing (for the preview); waveforms only open.
-- Playing (or paused, `player.started`), the picked block and its row (Write's `lit`) don't light up (#335): only
-  the playing row and block move. The pick is kept, so the panel comes back when it stops.
-- Playing: the panel is hidden, a playhead runs at `player.time`, and the preview (`TimelinePreview.svelte`, #226,
+- SB-25 (the user, 2026-12-08): playing or not, the drawer looks the same. The playhead (and its dot), the docked
+  preview and the picked block's panel are always there; only the playhead moves. Stopped (`!player.started`), the
+  playhead is at 0:00 and `now` is the first block. Never hide something because it isn't playing: that is what the
+  user found annoying (things appearing and disappearing, the tracks narrowing when the preview came in).
+- One cursor (SB-25): `pick` also calls `player.pick(b.id)` (in Review too): the playhead goes to the block's start,
+  paused, or plays on from there if playing. So after any click the player is "started" (paused): use `player.on`, not
+  `player.started`, for anything that should only happen while sound is playing.
+- Playing (`player.on`), the picked block and its row (Write's `lit`) don't light up (#335): only the playing row
+  and block move. Paused, they light up again; the panel stays all along.
+- The bar's help line ("from the takes, read time where there is none", Review's "click a block…") is the total's
+  `title` (SB-25), not grey text in the bar.
+- Space (SB-25, `space`): on the timeline's own buttons (blocks, playhead, strip, ◀ ▶, sections, Fold, zoom) it plays
+  and pauses (`preventDefault`, so the block isn't clicked again); the Editor's Space leaves buttons alone. Not on the
+  panel's or View's controls. Home and End on the playhead go to the start and the end (`player.cue`).
+- The drawer spans the whole width (SB-25, `use:fullWidth`, lib/fullwidth.md): to the side tabs in Write, to the
+  comments column in Review (over it, the comments were squeezed above the drawer).
+- A playhead runs at `player.time`, and the preview (`TimelinePreview.svelte`, #226,
   board 85) shows the picture of the moment: the sequence's shot at `player.elapsed`, a collage's all, a hold the
   last picture before it, a placeholder its words. Open, it is docked in `.body`, right of the tracks (`.beside`:
-  `.lanes` holds the strip and `.scroll`, so the strip's box matches the tracks); folded, above the drawer's right
-  end, so it never covers the timeline (the user's condition from SB-2); big (⤢), floating, wherever it was left.
+  `.lanes` holds the strip and `.scroll`, so the strip's box matches the tracks), always; folded, above the drawer's
+  right end only while started (playing or paused), so it never covers the timeline (the user's condition from SB-2);
+  big (⤢), floating, wherever it was left, always (remembered, `timeline-preview-big`).
   It is rendered in one place or the other (the `preview` snippet), so moving between them remounts it; `big` stays
   here so it survives that. Step ids are block ids (`plan` is made from `layout`). The picture itself is
   `PreviewShot.svelte`, which keeps the old shot until the next is decoded (issue #260).
@@ -93,7 +108,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   scrolls too). `ownAt` starts at -Infinity: `performance.now()` counts from the page's load, so 0 blocked following for the
   first 5 s.
 - ✕ on the preview closes it (SB-11, #225): kept in this browser for every script (`timeline-preview`, 'closed'), so
-  it stays closed when playing again, until Show preview (`.show`, in `.top`, only while playing with it closed; blue text with a picture icon, styled
+  it stays closed when playing again, until Show preview (`.show`, in `.top`, whenever it is closed, SB-25; blue text with a picture icon, styled
   like Fold, #333).
   Folded with it closed, no pictures are made. The time in its bar never wraps (it ellipsizes): with ✕ the bar of the
   small upright preview wrapped, made it taller and ran it under the top bar in a short window.

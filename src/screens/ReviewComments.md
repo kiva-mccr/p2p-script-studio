@@ -32,9 +32,9 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 - What is typed is kept (UX-9): a draft's `said` holds the comment while suggesting, `changed` the new words while back
   on Comment. Since RV-32 other words open a fresh draft instead of taking the typed one along.
 - Playing (#210, with #226, board 85): `playing` is the row being played (Review passes it only while
-  `player.started`). The list sorts by `playSort` (`comment-sort-playing`, Line unless changed while playing; the
+  `player.on`: since SB-25 a click on a timeline block leaves the player paused there, which must not flip the sort). The list sorts by `playSort` (`comment-sort-playing`, Line unless changed while playing; the
   switch shows and keeps it meanwhile), the playing row's cards are `.slot.now`, and the first of them (else the next
-  row's) is scrolled to the top of `.list`. Stopped, the sort is the remembered one again.
+  row's) is scrolled to the top of `.list`. Paused or stopped, the sort is the remembered one again.
 - Its own scroll (RV-30): the aside is as tall as the window under the top bar; `.top` (the new comment box,
   "Open · n", the sort switch) is pinned and `.list` (the cards, On hold, Resolved) is the scroll box, beside the
   script and under it too (the user's pick). Under it (`under`: not `beside`, measured against the `.review` row by a

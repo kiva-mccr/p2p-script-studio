@@ -567,6 +567,16 @@ and suggestions, keeps every version, and exports them for production.
   https://claude.ai/artifact/HePg9yoTVRjTfngxRvXYhR. Built: Play from the start; such rows show "no words"
   on the voice-over track; the video export's "leave out rows with no take" still drops them; subtitles skip them;
   the script list's length still counts only the dialogue. Done 2026-12-05.
+- [x] **SB-25** The timeline stays put (asked by the user, 2026-12-08: "options keep appearing and disappearing", "the
+  preview never saves whether it was open or how it was positioned", "doesn't take up the full horizontal span").
+  Mock-up agreed (https://claude.ai/artifact/A9ZHSy7Ra1pAnozqQqN1em), with 1, 2, 3 and 5 of the extra ideas picked:
+  playing or not the drawer looks the same (the playhead, the docked preview and the picked block's panel always
+  there; Show preview whenever it is closed; the tracks never narrow); the preview keeps closed, small or big and the
+  big one's place for every script; the drawer spans from the window's left edge to the side tabs (in Review up to the
+  comments column); one cursor (a click on a block moves the playhead there, playing on if playing); no Stop (Esc
+  pauses, Home on the playhead goes to the start; carrying on makes the plan again, so edits made while paused play);
+  Space plays and pauses on the timeline's buttons too; the bar's help line is a hover on the total. Left out: a
+  resizable drawer (4). Done 2026-12-08.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

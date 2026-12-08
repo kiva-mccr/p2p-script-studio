@@ -273,14 +273,14 @@
     if (el) bring(el);
   }
 
-  // Space plays and pauses from the playhead, starting from the top if stopped (AU-13); Esc stops. Not while typing
+  // Space plays and pauses from the playhead, starting from the top if stopped (AU-13); Esc pauses. Not while typing
   // (Space on a button is that button's), and not in a dialog.
   function playKeys(event: KeyboardEvent) {
     const el = event.target as HTMLElement;
     // Esc while the ring fills round the mic throws the new take away (AU-4).
     if (event.key === 'Escape' && voice.cue) return void voice.cancel();
     if (!canPlay || prompting || crediting || exporting || printing || event.ctrlKey || event.metaKey || event.altKey || el.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"]')) return;
-    if (event.key === 'Escape' && player.started) player.stop();
+    if (event.key === 'Escape' && player.on) player.pause(); // Esc pauses: there is no Stop (SB-25)
     else if (event.key === ' ' && !el.closest?.('button, a') && !voice.recording) {
       event.preventDefault();
       player.playPause();
@@ -747,7 +747,7 @@
   {/if}
 {/snippet}
 <Header folder={folder.name} root={folder} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {filesChecked} {going} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
-  play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playingNumber : 0 } : null} onPlay={() => play()} onStop={() => player.stop()}
+  play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playingNumber : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 

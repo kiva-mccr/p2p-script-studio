@@ -323,7 +323,7 @@ Status: a first working version. What it does today:
   there; a take's own ▶ plays just that take and waits at its end (the top bar says "Row 3 only"); click a line (not
   in its text) or the timeline's ruler to move the playhead there, playing or not. ▶ always shows what a click does:
   paused, every ▶ for that place carries on. The word being said is lit light blue in Write and Review as it plays,
-  from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
+  from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped; on the timeline's blocks and playhead too), Esc pauses. There is no Stop: the playhead stays where you paused (Home on the timeline's playhead goes back to the start). Only
   one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
   in Review, where each line also shows its take to listen to, without the mic or delete.
 - **Edit a video:** hover a video in a row and click ✎ Edit to cut it (drag the yellow ends or type the times; drag the yellow box itself, or ← → on it, to slide the cut along the video at the same length), change
@@ -343,7 +343,7 @@ Status: a first working version. What it does today:
   lays the playing row's dialogue, or its On screen words, over the preview like a caption. Dialogue shows the sentence
   being said with its word lit when the take's words are timed, else the whole line. It is kept in the script
   (`preview text:`), so everyone sees the same; exports don't change.
-- **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, the script laid out in time:
+- **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, across the whole width of the window (in Review up to the comments), the script laid out in time:
   sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
   a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out
   picture), then the voice-over as a waveform (a row with no take gets its read time, a row with no dialogue "no words" and its placeholder length; the row being recorded shows red and grows as you speak, pushing the rows after it right). Click its bar, or Fold at its far right, to fold or
@@ -353,7 +353,7 @@ Status: a first working version. What it does today:
   at the left while any of it is in view. It starts folded, and this
   browser remembers it for every script. Folded, scrolling down again once you're at the end of the script slides it
   open, and scrolling up folds it again (opened with its bar, it stays open). Open, it takes at most about half the screen, and the script's last row
-  always clears it. Hover a block for its dialogue; click it to bring its row into view, light it up, and pick its
+  always clears it. Playing or not it looks the same: the playhead, the preview and the picked block's panel stay put, and only the playhead moves. Hover a block for its dialogue (its length is a hover on the timeline's total too); click it to move the playhead to its start (playing, it plays on from there), bring its row into view, light it up, and pick its
   pictures, switch Sequence or Collage, or add a picture just for the timeline (Files shows those
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
@@ -367,12 +367,12 @@ Status: a first working version. What it does today:
   browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any
   take never heard when the script opens), and keeps the word timings with the take, so no other computer hears it again
   ("Words timed from the take" under it); until then, and for rows with no take, they are estimated. The row's panel says which.
-  While the script plays, a playhead runs along it (along the strip when folded), and a small preview shows the
-  picture of the moment, cutting from one to the next without a flicker: inside the open drawer, right of the tracks,
-  or above the folded drawer's right end. ⤢ makes it big, floating over the script: drag its bar to move it and its
+  A playhead runs along it as the script plays (along the strip when folded), and a small preview shows the
+  picture at the playhead, cutting from one to the next without a flicker: inside the open drawer, right of the
+  tracks (there playing or not), or above the folded drawer's right end while playing. ⤢ makes it big, floating over the script: drag its bar to move it and its
   corner to resize it (or use the arrow keys on its ⠿ and its corner), and this browser keeps it where you left it,
   always between the top bar and the drawer. ✕ closes it until you click Show preview in the drawer's bar; this browser
-  remembers it. While a script is open its videos are copied into memory in the background (a thin bar
+  remembers whether it is closed, small or big, for every script. While a script is open its videos are copied into memory in the background (a thin bar
   on a video's block while it copies), so the preview plays them without waiting on the shared folder; Settings >
   Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
