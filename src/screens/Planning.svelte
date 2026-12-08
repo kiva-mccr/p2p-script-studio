@@ -1,28 +1,36 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onDestroy, onMount, tick, untrack, type Snippet } from 'svelte';
-  import { combinePlans, flipTick, planLines, readPlan, writePlan } from '../lib/planning';
-  import { keep } from '../lib/remember';
+  import { caretAt } from '../lib/caret';
+  import { combinePlans, flipTick, placeIn, planLines, readPlan, writePlan } from '../lib/planning';
+  import { keep, recall } from '../lib/remember';
   import TextField from './TextField.svelte';
   import NoteText from './NoteText.svelte';
+  import Spin from './Spin.svelte';
 
   // The planning panel (AP-24, mock-up 23): a tab on the right edge of Write and Review opens notes, an outline and
   // the script's learning goals, kept in plan.md beside script.md. It saves on its own, like the script.
-  // In Write the same panel has a second tab, Comments (RV-13, board 37): `comments` is its content, `count` the open ones.
+  // In Write the same panel has a second tab, Comments (RV-13, board 37): `comments` is its content, `count` the open ones
+  // (null while they are still being read: a spinner, AP-75).
   // Open or closed, and which tab, are this browser's (the Editor opens it on Comments after a send back).
-  // In Review (`review`, #233, board 82) the plan is shown, its tick boxes tick with a click, and Edit opens the text box.
+  // The plan is shown (#233, board 82; in Write too since AP-71, #395): its tick boxes tick with a click, a click elsewhere
+  // opens the text box right where it landed (#395: the user found double-click awkward), and Esc or a click outside
+  // the box shows the plan again.
+  // And a third, the Wiki (AP-69): `wiki` is its content; it can open wide (720 px) for long pages.
   let {
     dir,
     comments,
+    wiki,
     count = 0,
     looks = 0,
     review = false,
     open = $bindable(),
     tab = $bindable(),
   }: {
-    dir: FileSystemDirectoryHandle; comments?: Snippet; count?: number; looks?: number; review?: boolean;
-    open: boolean; tab: 'planning' | 'comments';
+    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number | null; looks?: number; review?: boolean;
+    open: boolean; tab: 'planning' | 'comments' | 'wiki';
   } = $props();
 
   const SAVE_AFTER = 1500; // ms after the last change, as the script
@@ -62,21 +70,71 @@
 
   // Kept in this browser, like folded columns.
   $effect(() => keep('planning-open', open ? '1' : ''));
-  $effect(() => keep('side-tab', tab === 'comments' ? 'comments' : ''));
-  const showing = $derived(comments && tab === 'comments' ? 'comments' : 'planning');
-  const show = (to: 'planning' | 'comments') => ((tab = to), (open = true));
+  $effect(() => keep('side-tab', tab === 'planning' ? '' : tab));
+  const showing = $derived(comments && tab === 'comments' ? 'comments' : wiki && tab === 'wiki' ? 'wiki' : 'planning');
+  const show = (to: 'planning' | 'comments' | 'wiki') => ((tab = to), (open = true));
+  // The tour's Wiki step (Tour.svelte) shows the Wiki tab, then puts the panel back as it was. Neither is remembered
+  // beyond what the panel always keeps.
+  $effect(() => {
+    let before: { open: boolean; tab: typeof tab } | null = null;
+    const tour = (e: Event) => {
+      if ((e as CustomEvent<boolean>).detail) {
+        if (wiki && !before) (before = { open, tab }), show('wiki');
+      } else if (before) ((open = before.open), (tab = before.tab), (before = null));
+    };
+    addEventListener('tour-wiki', tour);
+    return () => removeEventListener('tour-wiki', tour);
+  });
+  let wide = $state(recall('wiki-wide') === '1');
+  $effect(() => keep('wiki-wide', wide ? '1' : ''));
 
-  // Review shows the plan until Edit is pressed; it starts shown again each time Review opens.
+  // The plan is shown until it is clicked, and starts shown again on each switch between Write and Review.
+  // An empty plan is the text box straight away; typing in it counts as editing, so it stays the box.
   let editing = $state(false);
   $effect(() => {
-    if (!review) untrack(() => (editing = false));
+    void review;
+    untrack(() => (editing = false));
   });
-  const typing = $derived(!review || editing);
   const lines = $derived(planLines(text));
-  async function flipEdit() {
-    editing = !editing;
+  const typing = $derived(editing || !lines.length);
+  let shown = $state<HTMLElement>();
+
+  // A click puts the caret where it landed (`placeIn` matches the shown words against plan.md's line), at the
+  // same height in the window, so nothing seems to move; with no line under it, at the end.
+  async function edit(e?: MouseEvent) {
+    let at = text.length;
+    const word = e && (e.target as Element).closest?.('[data-line]');
+    if (e && word) {
+      const index = Number(word.getAttribute('data-line'));
+      const place = document.caretPositionFromPoint?.(e.clientX, e.clientY);
+      const words = word.classList.contains('words') ? word : word.querySelector('.words');
+      let before = '';
+      if (place && words?.contains(place.offsetNode)) {
+        const range = document.createRange();
+        range.setStart(words, 0);
+        range.setEnd(place.offsetNode, place.offset);
+        before = range.toString();
+      } else if (words) before = words.textContent ?? '';
+      at = placeIn(text, index, before);
+    }
+    getSelection()?.removeAllRanges();
+    editing = true;
     await tick();
-    if (editing) panel?.querySelector<HTMLTextAreaElement>('.plan textarea')?.focus();
+    const box = panel?.querySelector<HTMLTextAreaElement>('.plan textarea');
+    if (!box) return;
+    box.focus({ preventScroll: true });
+    box.setSelectionRange(at, at);
+    const body = box.closest<HTMLElement>('.body');
+    if (e && body) body.scrollTop += box.getBoundingClientRect().top + caretAt(box, at).top - e.clientY + 10;
+  }
+  async function done() {
+    editing = false;
+    await tick();
+    shown?.focus();
+  }
+  // Esc, or a press anywhere but the box and its list buttons.
+  function away(e: PointerEvent) {
+    if (editing && !(e.target as Element).closest?.('.plan .typing')) editing = false;
   }
   // A tick saves as typing does.
   function flip(index: number) {
@@ -125,39 +183,47 @@
   }
 </script>
 
-<svelte:window onscroll={fit} onresize={fit} />
+<svelte:window onscroll={fit} onresize={fit} onpointerdown={away} />
 <svelte:document onvisibilitychange={() => document.hidden && status === 'waiting' && save()} />
 
 {#if open}
-  <aside class="panel" data-tour="side" aria-label={showing === 'comments' ? 'Comments' : 'Planning'} bind:this={panel} style:height={height ? `${height}px` : null}>
+  <aside class="panel" class:wide={showing === 'wiki' && wide} data-tour="side" aria-label={showing === 'comments' ? 'Comments' : showing === 'wiki' ? 'Wiki' : 'Planning'} bind:this={panel} style:height={height ? `${height}px` : null}>
     <div class="top">
       {#if comments}
         <div class="tabs" role="group" aria-label="Panel">
           <button aria-pressed={showing === 'planning'} onclick={() => (tab = 'planning')}>Planning</button>
-          <button aria-pressed={showing === 'comments'} onclick={() => (tab = 'comments')}>Comments · {count}</button>
+          <button aria-pressed={showing === 'comments'} onclick={() => (tab = 'comments')}>Comments · {#if count === null}<Spin after={500} />{:else}{count}{/if}</button>
+          {#if wiki}<button aria-pressed={showing === 'wiki'} onclick={() => (tab = 'wiki')}>Wiki</button>{/if}
         </div>
       {:else}
         <h2>Planning</h2>
-        {#if review && ready}
-          <button class="edit" onclick={flipEdit}>{editing ? 'Done' : 'Edit'}</button>
-        {/if}
       {/if}
-      <button class="close" aria-label="Close {showing}" title="Close" onclick={() => (open = false)}>›</button>
+      <span class="right">
+        {#if showing === 'wiki'}
+          <button class="close" aria-label={wide ? 'Narrow the wiki' : 'Open the wiki wide'} title={wide ? 'Narrow' : 'Open wide'} aria-pressed={wide} onclick={() => (wide = !wide)}>{wide ? '⤡' : '⤢'}</button>
+        {/if}
+        <button class="close" aria-label="Close {showing}" title="Close" onclick={() => (open = false)}>›</button>
+      </span>
     </div>
     {#if showing === 'comments'}
-      <div class="body">{@render comments?.()}</div>
+      <div {@attach glide} class="body">{@render comments?.()}</div>
+    {:else if showing === 'wiki'}
+      <div {@attach glide} class="body">{@render wiki?.()}</div>
     {:else}
       <div class="body plan">
         {#if ready && !typing}
-          {#if lines.length}
+          <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (Enter edits; its boxes are its own) -->
+          <div class="notes" role="group" aria-label="The plan, click or Enter to edit" tabindex="0" bind:this={shown}
+            onclick={(e) => !(e.target as Element).closest('input, a') && getSelection()?.isCollapsed !== false && edit(e)}
+            onkeydown={(e) => e.key === 'Enter' && e.target === shown && (e.preventDefault(), edit())}>
             <NoteText text={text} onflip={flip} />
-            {#if lines.some((l) => l.tick !== undefined)}<p class="help hint">Click a box to tick it. Edit to change the notes.</p>{/if}
-          {:else}
-            <p class="none">No planning notes yet.</p>
-          {/if}
+          </div>
         {:else if ready}
-          <TextField bind:value={text} oninput={changed} lists label="Planning notes"
-            placeholder="Learning goals, an outline, notes… anything that helps you plan this video. Not part of the script." />
+          <!-- svelte-ignore a11y_no_static_element_interactions (Esc in the box inside) -->
+          <div class="typing" onfocusin={() => (editing = true)} onkeydown={(e) => e.key === 'Escape' && lines.length && (e.stopPropagation(), done())}>
+            <TextField bind:value={text} oninput={changed} lists label="Planning notes"
+              placeholder="Learning goals, an outline, notes… anything that helps you plan this video. Not part of the script." />
+          </div>
         {/if}
       </div>
       <p class="foot" aria-live="polite">
@@ -171,8 +237,13 @@
       <span aria-hidden="true">‹</span><span class="word">Planning</span>
     </button>
     {#if comments}
-      <button class="tab talk" aria-label="Open comments, {count} open" title="Open comments" onclick={() => show('comments')}>
-        <span aria-hidden="true">‹</span><span class="word">Comments · {count}</span>
+      <button class="tab talk" aria-label={count === null ? 'Open comments, still reading them' : `Open comments, ${count} open`} title="Open comments" onclick={() => show('comments')}>
+        <span aria-hidden="true">‹</span><span class="word">Comments · {#if count === null}<Spin after={500} />{:else}{count}{/if}</span>
+      </button>
+    {/if}
+    {#if wiki}
+      <button class="tab" aria-label="Open the wiki" title="Open the wiki" onclick={() => show('wiki')}>
+        <span aria-hidden="true">‹</span><span class="word">Wiki</span>
       </button>
     {/if}
   </aside>
@@ -187,20 +258,20 @@
   .tab.talk { border-color: #c9d6f5; background: #eef2fb; color: var(--accent); }
   .tab span:first-child { font-size: 16px; line-height: 1; }
   .word { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.02em; }
+  .right { display: flex; }
+  /* Wide, it keeps its 380 px place and lies over the columns' right side, which can't get any narrower. */
+  .panel.wide { width: min(720px, 60vw); margin-left: calc(380px - min(720px, 60vw)); z-index: 5; /* over the timeline's drawer (4) too */ background: #fff; box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08); }
   .panel { width: 380px; box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #fcfcfc; }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-bottom: 1px solid #eee; }
   .tabs { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #f2f2f2; }
   .tabs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; font-weight: 500; }
   .tabs button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
   h2 { margin: 0 0 0 8px; font-size: 15px; font-weight: 600; }
-  .edit { margin-left: auto; margin-right: 4px; min-height: 32px; padding: 0 12px; border: 1px solid #c9c9c9; border-radius: 6px;
-    background: #fff; color: var(--ink); font-size: 13px; }
-  .edit:hover { background: #f0f3fc; color: var(--accent); }
   .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: #3d3d3d; font-size: 18px; }
   .close:hover { background: #f0f0f0; }
   .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: 14px; }
   .plan :global(textarea) { min-height: 50vh; }
-  .hint, .none { margin: 10px 0 0; font-size: 12px; color: var(--muted); }
-  .none { font-size: 14px; margin: 0; }
+  .notes { min-height: 50vh; cursor: text; border-radius: 4px; }
+  .notes:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
   .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid #f0f0f0; font-size: 12px; color: var(--muted); }
 </style>

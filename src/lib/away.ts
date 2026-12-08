@@ -1,15 +1,10 @@
 // Away (PF-14): no mouse, key, scroll or touch in this tab for 2 minutes, and nothing playing. The Editor then stops
 // its 5 s check and its "… is editing" file, so an away computer makes no folder calls; the first touch after that
 // calls `onBack` to catch up. No timer: being away is worked out when asked.
+import { knob } from './knobs';
 
 /** Away after this long without a touch. Tests shorten it (`away-after` in this browser's storage). */
-export const AWAY_AFTER = (() => {
-  try {
-    return Number(localStorage.getItem('away-after')) || 2 * 60 * 1000;
-  } catch {
-    return 2 * 60 * 1000;
-  }
-})();
+const AWAY_AFTER = knob('away-after', 2 * 60 * 1000);
 
 const EVENTS = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'] as const;
 

@@ -3,7 +3,8 @@
 
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
-import { subpath } from './dirs';
+import { studioFolder } from './dirs';
+import { randomId, writeFile } from './files';
 
 // `by` wrote the note; `who` wrote this file (a tick in Write is the writer's). `made`: when the note was first added.
 export type BackNote = { v: 1; id: string; by: string; who: string; when: string; made: string; text: string; removed?: true };
@@ -36,9 +37,7 @@ export async function writeBackNote(dir: FileSystemDirectoryHandle, note: Omit<B
   const file: BackNote = { v: 1, ...note, when };
   const folder = (await notesFolder(dir, true))!;
   const name = `${when.replace(/[-:.]/g, '')}_${note.id}_${randomId()}.json`;
-  const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(JSON.stringify(file, null, 2) + '\n');
-  await writable.close();
+  await writeFile(folder, name, JSON.stringify(file, null, 2) + '\n');
   await announce(dir, 'note');
   return file;
 }
@@ -53,15 +52,4 @@ export function newId(): string {
   return randomId();
 }
 
-async function notesFolder(dir: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    return await subpath(dir, ['.studio', 'notes'], create);
-  } catch {
-    return null;
-  }
-}
-
-function randomId(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => chars[b % 36]).join('');
-}
+const notesFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'notes', create);

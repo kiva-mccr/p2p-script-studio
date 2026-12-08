@@ -20,3 +20,4 @@ header rule. This file is the list that rule must match.
   any site could read the app's files with fetch. Nothing needs it (the sealed app names no site), so the rule
   removes it (ZAP scan, 2026-11-20). A header added to `ABSENT` needs a "Remove" line in the same Cloudflare rule.
 - Only features Chrome knows go in the Permissions-Policy: an unknown one (`bluetooth`) logs an error on every visit.
+- sandbox.html (AP-69) has headers of its own (`SANDBOX_HEADERS`), from a second Cloudflare rule for that path only.

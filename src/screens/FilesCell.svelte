@@ -1,14 +1,21 @@
 <script lang="ts">
+  import { onDestroy, untrack } from 'svelte';
+  import { citedIn, tag, type CiteKit } from '../lib/cite';
+  import CitePicker from './CitePicker.svelte';
+  import CiteCard from './CiteCard.svelte';
   import { problem } from '../lib/problems';
   import Preview from './Preview.svelte';
   import SharedFiles from './SharedFiles.svelte';
+  import EditClip from './EditClip.svelte';
+  import { readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
   import { addAsset, assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
+  import { thumbKey } from '../lib/thumbs';
   import { sizeText } from '../lib/comments';
-  import { readFileRef, timelineOnly } from '../lib/script';
+  import { readFileRef, timelineOnly, withLine } from '../lib/script';
   import { near } from '../lib/near';
-  import { fileDrag } from '../lib/filedrag.svelte';
+  import { fileDrag, tileDrag } from '../lib/filedrag.svelte';
   import { pastedName } from '../lib/pasted';
 
   // files: the row's Files lines. root and here: the picked folder and this script's folder name, for "Reuse a
@@ -24,6 +31,7 @@
     onChange,
     onRemoved = () => {},
     onNotice,
+    cite,
   }: {
     files: string[];
     came?: { line: string; from: string } | null;
@@ -34,7 +42,29 @@
     onChange: (files: string[]) => void;
     onRemoved?: (label: string, before: string[]) => void; // a line taken out with ×, and the list before (Undo, UX-10)
     onNotice: (message: string) => void;
+    cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
   } = $props();
+
+  // Credits (AP-8): quotes beside a file's × (an X until credited, a check after) cite where it came from; a credited file shows "Credit [3]", which opens its card.
+  let crediting = $state<{ i: number; pick: boolean } | null>(null);
+  const creditOf = (line: string) => citedIn(line)[0] ?? '';
+  function setCredit(i: number, key: string | null) {
+    crediting = null;
+    const line = files[i];
+    const bare = line.replace(/ ?\[@[^\]\n]+\]/g, '');
+    const timeline = timelineOnly(bare);
+    const base = bare.replace(/\s+\(timeline\)$/, '');
+    const next = (key ? `${base} ${tag(key)}` : base) + (timeline ? ' (timeline)' : '');
+    onChange(files.map((l, j) => (j === i ? next : l)));
+  }
+
+  // A video's edit (AS-5): ✎ Edit on its tile opens the window; what it hands back is written on the file's line.
+  let editing = $state<number | null>(null);
+  function edited(i: number, edit: ClipEdit) {
+    editing = null;
+    const next = withEdit(files[i], edit);
+    if (next !== files[i]) onChange(files.map((l, j) => (j === i ? next : l)));
+  }
 
   let adding = $state(false);
   let browsing = $state(false);
@@ -64,32 +94,52 @@
   let shown = $state(false);
   let tried = $state<Set<string>>(new Set());
 
+  // Each file's preview is made once and kept while its line is in the row: a new line makes only its own, so the
+  // others don't blink or load again (2026-12-04). A copy just made hands over the preview it made from the picked file.
+  const made = new Map<string, Made | null>();
+  let wanted = new Set<string>();
+  const again = new Set<string>();
   $effect(() => {
     const paths = files.map(readFileRef).filter((ref) => ref.kind === 'path').map((ref) => ref.target);
     if (!shown) return;
-    let gone = false;
-    const made: Made[] = [];
-    (async () => {
-      const next: Record<string, Made | null> = {};
-      const found: Record<string, number> = {};
-      for (const path of paths) {
-        const file = await assetFile(dir, path);
-        if (!file) continue;
-        found[path] = file.size;
-        const preview = await makePreview(file, path);
-        if (gone) revokePreview(preview);
-        else {
-          if (preview) made.push(preview);
-          next[path] = preview; // null: no preview after all, so its chip says its kind and size
-        }
-      }
-      if (!gone) [previews, sizes, tried] = [next, found, new Set(paths)];
-    })();
-    return () => {
-      gone = true;
-      made.forEach(revokePreview);
-    };
+    wanted = new Set(paths);
+    for (const [path, preview] of made) if (!wanted.has(path)) (revokePreview(preview), made.delete(path));
+    // A file that wasn't there is looked for again whenever the row's files change (it may have synced since).
+    untrack(() => paths.forEach((path) => tried.has(path) && !made.has(path) && again.add(path)));
+    void untrack(fill);
   });
+  onDestroy(() => {
+    copies.forEach((copy) => copy.stop.abort()); // left mid-copy: the half-written file is taken away
+    copies.forEach((copy) => revokePreview(copy.preview));
+    wanted = new Set();
+    made.forEach(revokePreview);
+    made.clear();
+  });
+  let filling = false;
+  async function fill() {
+    if (filling) return;
+    filling = true;
+    try {
+      const next = () => [...wanted].find((p) => !made.has(p) && (!tried.has(p) || again.has(p)));
+      for (let path; (path = next()); ) {
+        again.delete(path);
+        const file = await assetFile(dir, path);
+        const preview = file ? await makePreview(file, path, thumbKey(dir.name, path)) : null;
+        if (!wanted.has(path) || made.has(path)) revokePreview(preview);
+        else keep(path, file ? preview : undefined, file?.size);
+      }
+    } finally {
+      filling = false;
+    }
+  }
+  // undefined: the file isn't there (yet), so only its chip shows; null: no preview after all, so its chip says its
+  // kind and size.
+  function keep(path: string, preview: Made | null | undefined, size: number | undefined) {
+    if (preview !== undefined) made.set(path, preview);
+    previews = { ...previews, [path]: preview ?? null };
+    if (size !== undefined) sizes = { ...sizes, [path]: size };
+    tried = new Set([...tried, path]);
+  }
 
   // A video or sound the browser can't play after all: back to a chip with its kind and size.
   function failed(path: string) {
@@ -120,25 +170,30 @@
 
   // Files dropped from Explorer (#262): while files are over the page every cell has a dashed outline
   // (`fileDrag`), and this one turns solid under the pointer; dropped, they are copied in as Choose a file… does.
-  let hover = $state(false);
-  $effect(() => {
-    if (!fileDrag.on) hover = false;
-  });
-  const carriesFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+  // A preview dragged from a row (`tileDrag`) is refused by its own row and added to another as the same line, never
+  // copied (Chrome would hand over the preview's small .webp as a new file, 2026-12-07).
+  let cell = $state<HTMLElement>();
+  const own = $derived(tileDrag.from?.row === row);
+  const hover = $derived(fileDrag.on && !own && !!fileDrag.at && !!cell?.contains(fileDrag.at));
+  const carriesFiles = (e: DragEvent) => !!tileDrag.from || !!e.dataTransfer?.types.includes('Files');
   function dragover(e: DragEvent) {
     if (!carriesFiles(e)) return;
     e.preventDefault();
-    e.dataTransfer!.dropEffect = 'copy';
-    hover = true;
-  }
-  function dragleave(e: DragEvent) {
-    if (!(e.currentTarget as Node).contains(e.relatedTarget as Node | null)) hover = false;
+    e.dataTransfer!.dropEffect = own ? 'none' : tileDrag.from ? 'link' : 'copy';
   }
   function dropped(e: DragEvent) {
     if (!carriesFiles(e)) return;
     e.preventDefault();
-    hover = false;
+    const tile = tileDrag.from;
+    if (tile) {
+      if (!own) onChange(withLine(files, tile.line));
+      return;
+    }
     addFiles(Array.from(e.dataTransfer!.files));
+  }
+  function dragstart(line: string, e: DragEvent) {
+    tileDrag.from = { row, line: line.replace(/\s+\(timeline\)$/, '') }; // in the new row it shows as a file of its own
+    e.dataTransfer!.effectAllowed = 'link';
   }
 
   // A screen grab pasted with Ctrl+V while the cell (or anything in it) has the focus (#304): only pictures are
@@ -150,20 +205,65 @@
     addFiles(pictures.map((file) => new File([file], pastedName(file, new Date()), { type: file.type })));
   }
 
-  async function addFiles(chosen: File[]) {
+  // Files being copied into the script's folder: each shows a tile at once (with its still or picture, made from the
+  // picked file, not the copy), a bar while it copies, and × to stop. Its line joins the row once the copy is whole.
+  type Copy = { id: number; file: File; done: number; preview?: Made | null; error?: string; stop: AbortController };
+  let copies = $state<Copy[]>([]);
+  let copyId = 0;
+  let line = Promise.resolve(); // one copy at a time, in the order chosen
+  const copyOf = (id: number) => copies.find((c) => c.id === id);
+
+  function addFiles(chosen: File[]) {
     if (!chosen.length) return;
-    try {
-      const paths = [];
-      for (const file of chosen) paths.push(await addAsset(dir, file));
-      onChange([...files, ...paths]);
-      adding = false;
-    } catch (e) {
-      onNotice(problem("The file couldn't be copied into the script's folder.", 'copying a file into the script', e));
+    adding = false;
+    for (const file of chosen) {
+      const id = ++copyId;
+      copies.push({ id, file, done: 0, stop: new AbortController() });
+      if (previewKind(file.name))
+        void makePreview(file).then((preview) => {
+          const copy = copyOf(id);
+          if (copy) copy.preview = preview;
+          else revokePreview(preview);
+        });
+      line = line.then(() => copyIn(id));
     }
   }
 
+  async function copyIn(id: number) {
+    const copy = copyOf(id);
+    if (!copy) return; // stopped while it waited
+    try {
+      const path = await addAsset(dir, copy.file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
+      if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, copy.file.size);
+      copies = copies.filter((c) => c.id !== id);
+      onChange(withLine(files, path));
+    } catch (e) {
+      if (copy.stop.signal.aborted) return;
+      copy.error = problem("Couldn't copy it into the script's folder.", 'copying a file into the script', e);
+    }
+  }
+
+  function stopCopy(id: number) {
+    const copy = copyOf(id);
+    if (!copy) return;
+    copy.stop.abort();
+    if (copy.preview) revokePreview(copy.preview);
+    copies = copies.filter((c) => c.id !== id);
+  }
+
+  function copyAgain(id: number) {
+    const copy = copyOf(id);
+    if (!copy) return;
+    [copy.error, copy.done, copy.stop] = [undefined, 0, new AbortController()];
+    line = line.then(() => copyIn(id));
+  }
+
+  // The picture a copy's tile shows while it copies: a video's still, a picture, a PDF's page.
+  const tilePicture = (p: Made | null | undefined) =>
+    p?.kind === 'video' ? p.still : p && (p.kind === 'image' || p.kind === 'tif' || p.kind === 'pdf') ? p.url : '';
+
   function addShared(line: string, from: string) {
-    onChange([...files, line]);
+    onChange(withLine(files, line));
     copied = from ? { line, from } : null; // this script's own file: nothing was copied
     browsing = adding = false;
   }
@@ -177,16 +277,34 @@
   }
 </script>
 
-<svelte:window onpointerdown={away} />
+<svelte:window onpointerdown={(e) => (away(e), crediting && !(e.target as Element).closest?.('.credit-pop, .credit, .credit-add') && (crediting = null))} />
 
+{#snippet credit(label: string, i: number)}
+  {#if cite && readFileRef(files[i]).kind !== 'words'}
+    {@const done = !!creditOf(files[i])}
+    <!-- Solid quotes (the user's pick, replacing ©): a red X while the file has no credit, a blue check once it has. -->
+    <button class="remove credit-add" class:done aria-label={done ? `Credit for ${label}` : `Add a credit for ${label}`}
+      title={done ? 'Credited: see its source' : 'No credit yet: cite where this came from'}
+      onclick={() => (crediting = { i, pick: !done })}>
+      <svg width="18" height="18" viewBox="-1 -1 27 27" aria-hidden="true">
+        <path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" fill="currentColor" /><path transform="translate(11 0)" d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z" fill="currentColor" />
+        {#if done}
+          <circle class="badge check" cx="19" cy="19" r="6" /><path d="M16.3 19.1l1.9 1.9 3.5-3.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+        {:else}
+          <circle class="badge x" cx="19" cy="19" r="6" /><path d="M16.8 16.8l4.4 4.4M21.2 16.8l-4.4 4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+        {/if}
+      </svg>
+    </button>
+  {/if}
+{/snippet}
 {#snippet remove(label: string, i: number)}
   <button class="remove" aria-label="Remove {label}" onclick={() => { const before = [...files]; onChange(files.filter((_, j) => j !== i)); onRemoved(label, before); }}>×</button>
 {/snippet}
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="files" class:target={fileDrag.on} class:over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
-  role="group" aria-label="Images and files, row {row}" ondragover={dragover} ondragleave={dragleave} ondrop={dropped} onpaste={pasted}>
+<div class="files" class:target={fileDrag.on && !own} class:drop-over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
+  role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{/if}
   {#each files as line, i (i + line)}
     {#if extras || !timelineOnly(line)}
@@ -196,12 +314,21 @@
     {#if preview && preview.kind !== 'audio'}
       <!-- #209: a file with a preview has no chip; its name and × fade in over the bottom of the preview on hover or
            focus, so the row's height never changes. A sound's slim player keeps its chip (a name over it would hide it). -->
-      <span class="shot">
-        <Preview {preview} name={ref.label} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <span class="shot" ondragstart={(e) => dragstart(line, e)}>
+        <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
+          {#if preview.kind === 'video'}
+            <button class="edit" aria-label="Edit {ref.label}" title="Cut, speed, sound, direction and crop" onclick={() => (editing = i)}>
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>Edit</button>
+          {/if}
+          {@render credit(ref.label, i)}
           <span class="name" title={ref.target} data-hide>{ref.label}</span>
           {@render remove(ref.label, i)}
         </span>
+        {#if editing === i && preview.kind === 'video'}
+          <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
+        {/if}
       </span>
     {:else}
     {#if preview}
@@ -218,9 +345,25 @@
       {:else}
         <span class="words" data-hide>{ref.label}</span>
       {/if}
+      {@render credit(ref.label, i)}
       {@render remove(ref.label, i)}
     </span>
     {/if}
+    {/if}
+    {#if cite && creditOf(line)}
+      <button class="credit" onclick={() => (crediting = { i, pick: false })}>Credit <span class="mark">{cite.label(creditOf(line)) ?? '[?]'}</span></button>
+    {/if}
+    {#if cite && crediting?.i === i}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="credit-pop" onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (crediting = null))}>
+        {#if crediting.pick}
+          <CitePicker root={cite.root} onPick={(key) => setCredit(i, key)} onClose={() => (crediting = null)} />
+        {:else}
+          {@const key = creditOf(line)}
+          <CiteCard {key} label={cite.label(key) ?? '[?]'} found={cite.find(key)} root={cite.root}
+            onChange={() => (crediting = { i, pick: true })} onRemove={() => setCredit(i, null)} />
+        {/if}
+      </div>
     {/if}
     {#if copied?.line === line}<span class="copied">Copied from <span data-hide>{copied.from}</span></span>
     {:else if came?.line === line}<span class="copied">From {came.from}</span>{/if}
@@ -230,6 +373,21 @@
     <button class="extras" aria-expanded={extras} title={files.filter(timelineOnly).map((l) => readFileRef(l).label).join(', ')}
       onclick={() => (extras = !extras)}>{extras ? 'Fold the timeline’s files' : `+${extraCount} for the timeline`}</button>
   {/if}
+
+  {#each copies as copy (copy.id)}
+    {@const picture = tilePicture(copy.preview)}
+    <span class="copying" class:failed={copy.error} role="status" aria-label="Copying {copy.file.name}">
+      {#if picture && !copy.error}<img src={picture} alt="" />{/if}
+      {#if copy.error}
+        <span class="say" role="alert">{copy.error}</span>
+        <button class="again" onclick={() => copyAgain(copy.id)}>Try again</button>
+      {:else}
+        <span class="bar"><i style="width: {copy.file.size ? (100 * copy.done) / copy.file.size : 0}%"></i></span>
+        <span class="say"><span data-hide>{copy.file.name}</span> · {copy.done ? `Copying · ${sizeText(copy.done)} of ${sizeText(copy.file.size)}` : 'Copying…'}</span>
+      {/if}
+      <button class="remove" aria-label="{copy.error ? 'Remove' : 'Stop copying'} {copy.file.name}" onclick={() => stopCopy(copy.id)}>×</button>
+    </span>
+  {/each}
 
   {#if adding}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -253,10 +411,13 @@
 </div>
 
 <style>
+  .credit { padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .credit .mark { color: var(--accent); font-weight: 600; }
+  .credit-pop { position: relative; z-index: 4; }
   .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 6px; }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */
-  .files.target { min-height: 44px; outline: 2px dashed #9db0e0; outline-offset: 4px; }
-  .files.over { outline: 2px solid var(--accent); }
+  .files.target { outline: 2px dashed #9db0e0; outline-offset: 4px; }
+  .files.drop-over { outline: 2px solid var(--accent); }
   .drop-here { position: absolute; inset: -4px; z-index: 2; display: flex; align-items: center; justify-content: center;
     padding: 8px; border-radius: 8px; background: rgba(238, 242, 251, 0.94); color: var(--accent); font-size: 13px;
     font-weight: 500; text-align: center; pointer-events: none; }
@@ -266,6 +427,21 @@
   .stand-in.pdf { width: 86px; height: 112px; border-radius: 3px; }
   .stand-in.audio { width: 220px; height: 42px; border-radius: 22px; }
   .stand-in.text, .stand-in.word { width: 260px; height: 92px; }
+  /* A file being copied in: a tile the size of a video's preview, its still dimmed under a bar (mock-up, 2026-12-04). */
+  .copying { position: relative; display: block; width: 213px; max-width: 100%; height: 120px; overflow: hidden;
+    border-radius: 6px; background: #ededed; }
+  .copying img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+  .copying .bar { position: absolute; left: 10px; right: 10px; bottom: 30px; height: 5px; overflow: hidden;
+    border-radius: 3px; background: rgba(0, 0, 0, 0.15); }
+  .copying .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.25s linear; }
+  .copying .say { position: absolute; left: 10px; right: 30px; bottom: 7px; overflow: hidden; font-size: 12px;
+    color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
+  .copying .remove { position: absolute; right: 0; bottom: 0; opacity: 1; }
+  .copying.failed { background: #fbeeed; }
+  .copying.failed .say { bottom: 36px; right: 10px; color: var(--danger); white-space: normal; }
+  .copying .again { position: absolute; left: 10px; bottom: 8px; padding: 2px 8px; border: 1px solid var(--line-strong);
+    border-radius: 6px; background: #fff; font-size: 12px; }
+  @media (prefers-reduced-motion: reduce) { .copying .bar i { transition: none; } }
   .chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: 6px; background: #f5f5f5; font-size: 13px; }
   .chip > a, .open, .words { padding: 6px 4px 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
   .chip > a { text-decoration: underline; text-decoration-color: var(--line-strong); }
@@ -286,6 +462,21 @@
   .shot:hover .over, .shot:focus-within .over { opacity: 1; }
   .over .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .over .remove { color: #fff; opacity: 1; pointer-events: auto; }
+  .over .edit { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 2px 6px; border: 0; border-radius: 4px;
+    background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 12px; pointer-events: none; }
+  .shot:hover .over .edit, .shot:focus-within .over .edit { pointer-events: auto; }
+  .over .edit:hover { background: rgba(255, 255, 255, 0.32); }
+  /* The credit quotes (AP-8) only take clicks while the strip shows, at its left, so a small preview's middle still
+     opens it. On a chip they always show, so a file still needing a credit is seen without hovering. */
+  .credit-add { display: inline-flex; padding: 3px; opacity: 1; }
+  .credit-add:hover { color: var(--ink); }
+  .credit-add .badge { stroke: #f5f5f5; stroke-width: 2; }
+  .credit-add .x { fill: var(--danger); }
+  .credit-add .check { fill: var(--accent); }
+  .over .credit-add:hover { color: #fff; }
+  .over .credit-add .badge { stroke: #3a3a3a; }
+  .over .credit-add { pointer-events: none; }
+  .shot:hover .over .credit-add, .shot:focus-within .over .credit-add { pointer-events: auto; }
   .over .remove:hover { color: #ffb4ab; }
   /* A video being played has its controls at the bottom: the name goes to the top instead. */
   .shot:has(:global(video)) .over { top: 0; bottom: auto; padding: 4px 2px 18px 8px; border-radius: 6px 6px 0 0;

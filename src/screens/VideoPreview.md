@@ -2,7 +2,8 @@
 
 The video export's preview (SB-3, board 70): one moment of the video on a canvas (drawn by `frame` in lib/video.ts,
 the same code that makes the file), the picture track's clips underneath to pick the moment, and, once made, the
-video itself playing. While a video is being made: the progress and Stop.
+video itself playing. While a video is being made: the progress and Cancel (AU-13: Stop is only for playing). Its player claims the
+one sound (lib/onesound.ts).
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/video.spec.ts`.
 

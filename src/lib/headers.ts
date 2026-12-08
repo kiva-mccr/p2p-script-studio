@@ -2,7 +2,7 @@
 // response header rule for p2p-script-studio.kivamccr.xyz; this list is the one to keep it to. The daily live check
 // (scripts/livecheck.ts) fails when the live site sends anything else.
 
-import { policy } from './csp.ts'; // with .ts: scripts/livecheck.ts runs in plain Node
+import { policy, SANDBOX_POLICY } from './csp.ts'; // with .ts: scripts/livecheck.ts runs in plain Node
 
 export const SITE = 'https://p2p-script-studio.kivamccr.xyz/';
 
@@ -19,13 +19,23 @@ export const HEADERS: Record<string, string> = {
   'cross-origin-resource-policy': 'same-origin',
 };
 
+// The wiki's locked box (AP-69, public/sandbox.html): the app frames it, so it gets its own policy (the team's
+// calculators run inline script, but reach nothing) and may be framed by this site only. A second Cloudflare rule,
+// for this path alone, sets these two over the site's.
+export const SANDBOX_PAGE = 'sandbox.html';
+export const SANDBOX_HEADERS: Record<string, string> = {
+  ...HEADERS,
+  'content-security-policy': `${policy(SANDBOX_POLICY)}; frame-ancestors 'self'`,
+  'x-frame-options': 'SAMEORIGIN',
+};
+
 // Headers the site must not send. GitHub Pages sends `Access-Control-Allow-Origin: *`, which lets any site read the
 // app's files with fetch; nothing needs that, so the Cloudflare rule removes it (a Medium finding in a ZAP scan, 2026-11-20).
-export const ABSENT = ['access-control-allow-origin'];
+const ABSENT = ['access-control-allow-origin'];
 
 /** What's wrong with a response's headers, one line each; none when they match. */
-export function headerProblems(got: Headers): string[] {
-  const wrong = Object.entries(HEADERS).flatMap(([name, want]) => {
+export function headerProblems(got: Headers, want: Record<string, string> = HEADERS): string[] {
+  const wrong = Object.entries(want).flatMap(([name, want]) => {
     const value = got.get(name);
     if (value === null) return [`${name} is missing`];
     return value === want ? [] : [`${name} is "${value}", expected "${want}"`];

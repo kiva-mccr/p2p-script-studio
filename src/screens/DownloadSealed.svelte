@@ -1,16 +1,18 @@
 <script lang="ts">
   import HelpMenu from './HelpMenu.svelte';
-  import { SEALED_FACTS, SEALED_FILE, type SealedFacts } from '../lib/sealedfile';
+  import { SEALED_FACTS, SEALED_FILE, updateFileName, type SealedFacts } from '../lib/sealedfile';
   import { REPO, versionLabel, type Version } from '../lib/version';
   import { MODELS_ZIP, type ModelsZip } from '../lib/modelfiles';
 
   // Download sealed (SE-10, board 89): the website's page for the sealed app, reached from the ? menu (#download-sealed).
   // What to download, and the standard checks IT can run to see that the file is sealed. The file's fingerprint, size and
-  // policy come from the deploy (script-studio-sealed.json beside it). The speech models' zip (SE-5) is the second
+  // policy come from the deploy (p2p-script-studio-sealed.json beside it). The speech models' zip (SE-5) is the second
   // download, a GitHub release asset (too big for this site); its facts are in speech-models.json beside the page.
-  let { onBack }: { onBack: () => void } = $props();
+  let { onBack, forUpdate = false }: { onBack: () => void; forUpdate?: boolean } = $props();
 
   const version: Version | null = __VERSION__;
+  // From the sealed app's Update… (SE-13): named with its version, so the download never lands on top of the app.
+  const saveAs = $derived(forUpdate ? updateFileName(version) : SEALED_FILE);
   let facts = $state<SealedFacts | null>(null);
   let missing = $state(false);
   let models = $state<ModelsZip | null>(null);
@@ -44,13 +46,14 @@
 <main>
   <h2 class="title">Download the sealed app</h2>
   <p class="lead">One file you open in Chrome or Edge, with no install. It can't reach the internet or any other address, only the
-    folder you pick. It never updates itself: for a new version, come back here.</p>
+    folder you pick. For a new version, ? › Update… in the app brings you back here and puts the new file in place of the old one.</p>
+  {#if forUpdate}<p class="lead">For your update: this download is named <b>{saveAs}</b>, so it never lands on top of your app. Then go back to the app's Update window.</p>{/if}
 
   <fieldset>
     <legend>What to download</legend>
     <label class="choice" class:on={!withModels}>
       <input type="radio" name="what" checked={!withModels} onchange={() => (withModels = false)} />
-      <span><b>The app</b><small>{SEALED_FILE} · everything but Follow my voice and cuts timed from the take</small></span>
+      <span><b>The app</b><small>{saveAs} · everything but Follow my voice and cuts timed from the take</small></span>
     </label>
     {#if models}
       <label class="choice" class:on={withModels}>
@@ -62,7 +65,7 @@
   </fieldset>
 
   <div class="get">
-    <a class="primary" href="./{SEALED_FILE}" download={SEALED_FILE}>Download the app</a>
+    <a class="primary" href="./{SEALED_FILE}" download={saveAs}>Download the app</a>
     {#if withModels && models}<a class="primary" href={models.url}>Download the speech models</a>{/if}
     <span class="meta">Version: {versionLabel(version)}{facts ? ` · ${mb(facts.bytes)}` : ''}{withModels && models ? ` · models ${mb(models.bytes)}` : ''}</span>
   </div>

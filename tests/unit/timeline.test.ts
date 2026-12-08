@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, readChoices, shots, writeChoices } from '../../src/lib/timeline';
+import { changeChoices, clipBars, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, placeholderLength, readChoices, shots, writeChoices } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -66,7 +66,7 @@ describe('the Timeline line in script.md', () => {
 describe('readChoices and writeChoices', () => {
   it('reads every part', () => {
     expect(readChoices('collage, without assets/old.png, cuts at "water" "carbon", then placeholder 3 s "A, b"')).toEqual({
-      collage: true, without: ['assets/old.png'], cuts: ['water', 'carbon'], after: { kind: 'placeholder', seconds: 3, label: 'A, b' }, rest: [],
+      collage: true, without: ['assets/old.png'], cuts: ['water', 'carbon'], after: { kind: 'placeholder', seconds: 3, label: 'A, b' }, clip: 'runs', rest: [],
     });
     expect(readChoices('').after).toBeNull();
     expect(readChoices('then hold 1.5s').after).toEqual({ kind: 'hold', seconds: 1.5 });
@@ -80,7 +80,7 @@ describe('readChoices and writeChoices', () => {
 
   it('writes only what differs from the default', () => {
     expect(writeChoices(readChoices('sequence'))).toBe('');
-    expect(writeChoices({ collage: false, without: [], cuts: ['say "hi"'], after: { kind: 'hold', seconds: 2.25 }, rest: [] })).toBe('cuts at "say ”hi”", then hold 2.3 s');
+    expect(writeChoices({ collage: false, without: [], cuts: ['say "hi"'], after: { kind: 'hold', seconds: 2.25 }, clip: 'runs', rest: [] })).toBe('cuts at "say ”hi”", then hold 2.3 s');
   });
 
   it('changes one choice of a row', () => {
@@ -176,6 +176,30 @@ describe('layout', () => {
   });
 });
 
+describe('placeholderLength (SB-22)', () => {
+  const r = (onScreen: string, files: string[] = [], timeline = ''): Row => ({ type: 'row', id: 'r', speaker: '', dialogue: '', onScreen, files, timeline, note: '' });
+  const none = () => undefined;
+  it('skips a row with nothing to show', () => {
+    expect(placeholderLength(r(''), none)).toBe(0);
+    expect(placeholderLength(r('', ['notes.pdf']), none)).toBe(0); // no picture
+    expect(placeholderLength(r('', ['assets/a.png'], 'without assets/a.png'), none)).toBe(0); // its one picture left out
+  });
+  it('gives a picture 3 s, and a video its own length once known', () => {
+    expect(placeholderLength(r('', ['assets/a.png']), none)).toBe(3);
+    expect(placeholderLength(r('', ['assets/a.png', 'assets/b.png']), none)).toBe(3);
+    expect(placeholderLength(r('', ['assets/clip.mp4']), none)).toBe(3); // not read yet
+    expect(placeholderLength(r('', ['assets/clip.mp4']), () => 8.5)).toBe(8.5);
+    expect(placeholderLength(r('', ['assets/clip.mp4']), () => 1.2)).toBe(1.2);
+  });
+  it('reads On screen words at 200 a minute, at least 3 s, and takes the longer with a picture', () => {
+    expect(placeholderLength(r('Title'), none)).toBe(3);
+    const twenty = Array(20).fill('word').join(' ');
+    expect(placeholderLength(r(twenty), none)).toBe(6);
+    expect(placeholderLength(r(twenty, ['assets/a.png']), none)).toBe(6);
+    expect(placeholderLength(r('Title', ['assets/clip.mp4']), () => 10)).toBe(10);
+  });
+});
+
 describe('two saves at once', () => {
   it('combines a Timeline change with a Dialogue change to the same row', async () => {
     const { merge } = await import('../../src/lib/merge');
@@ -234,5 +258,104 @@ describe('fitZoom (issue #243)', () => {
     expect(fitZoom(Array.from({ length: 5000 }, () => 1), 5000, 1000)).toBe(64);
     expect(fitZoom([], 0, 1000)).toBe(1);
     expect(fitZoom([5], 5, 0)).toBe(1);
+  });
+});
+
+describe('a clip longer than its row (SB-20)', () => {
+  const three = `## 1 <!-- id: aaaaa -->
+Dialogue:
+Over the forest.
+
+Files:
+- assets/drone.mp4
+
+## 2 <!-- id: bbbbb -->
+Dialogue:
+A leaf.
+
+Files:
+- assets/leaf.jpg
+- assets/chart.png
+
+## 3 <!-- id: ccccc -->
+Dialogue:
+The end.
+
+Files:
+- assets/end.png
+`;
+  const len = (row: Row) => ({ seconds: row.id === 'bbbbb' ? 5 : 4, take: true });
+  const clip = (path: string) => (path === 'assets/drone.mp4' ? 9 : undefined);
+  const withLine = (line: string) => parseScript(three.replace('- assets/drone.mp4\n', `- assets/drone.mp4\n\nTimeline: ${line}\n`));
+
+  it('reads and writes the choice; runs on is the default and never written', () => {
+    expect(readChoices('').clip).toBe('runs');
+    expect(readChoices('clip waits').clip).toBe('waits');
+    expect(readChoices('cuts at "x", clip stops').clip).toBe('stops');
+    expect(writeChoices({ ...readChoices(''), clip: 'waits' })).toBe('clip waits');
+    expect(writeChoices(readChoices('clip runs'))).toBe('clip runs'); // not a part the app writes: kept as typed
+  });
+
+  it('runs on under the next row by default: no gap, the next pictures start when it ends', () => {
+    const { blocks, total } = layout(parseScript(three), len, clip);
+    expect(total).toBe(13);
+    expect(blocks.map((b) => [b.id, b.start, b.seconds])).toEqual([['aaaaa', 0, 4], ['bbbbb', 4, 5], ['ccccc', 9, 4]]);
+    const [first, second, third] = blocks;
+    expect(first.kind === 'row' && first.shots).toEqual([{ path: 'assets/drone.mp4', start: 0, seconds: 9 }]);
+    expect(second.covered).toEqual({ seconds: 5, path: 'assets/drone.mp4', from: 'aaaaa' });
+    expect(third.covered).toBeUndefined();
+  });
+
+  it('covers only the start of a longer next row', () => {
+    const { blocks } = layout(parseScript(three), (row) => ({ seconds: row.id === 'bbbbb' ? 8 : 4, take: true }), clip);
+    expect(blocks[1].covered?.seconds).toBe(5);
+  });
+
+  it('makes the row wait, with the clip playing on in silence', () => {
+    const { blocks, total } = layout(withLine('clip waits'), len, clip);
+    expect(total).toBe(18);
+    expect(blocks.map((b) => [b.kind, b.id, b.start, b.seconds])).toEqual([
+      ['row', 'aaaaa', 0, 4], ['hold', 'wait:aaaaa', 4, 5], ['row', 'bbbbb', 9, 5], ['row', 'ccccc', 14, 4],
+    ]);
+    expect(blocks[1].kind === 'hold' && blocks[1].clip).toBe('assets/drone.mp4');
+    expect(blocks[2].covered).toBeUndefined();
+  });
+
+  it('stops at the row’s end when asked, or when its length isn’t known', () => {
+    for (const laid of [layout(withLine('clip stops'), len, clip), layout(parseScript(three), len)]) {
+      expect(laid.total).toBe(13);
+      expect(laid.blocks.every((b) => !b.covered)).toBe(true);
+      expect(laid.blocks[0].kind === 'row' && laid.blocks[0].shots[0].seconds).toBe(4);
+    }
+  });
+
+  it('plays out at the end of the script, as if its row waited', () => {
+    const last = parseScript(three.replace('- assets/end.png', '- assets/end.mp4'));
+    const { blocks, total } = layout(last, len, (p) => (p === 'assets/end.mp4' ? 6 : undefined));
+    expect(total).toBe(15);
+    expect(blocks.at(-1)).toMatchObject({ kind: 'hold', id: 'wait:ccccc', start: 13, seconds: 2, clip: 'assets/end.mp4' });
+    const row = blocks[2];
+    expect(row.kind === 'row' && row.shots[0].seconds).toBe(4);
+  });
+
+  it('draws each long clip as a bar on its own tile (SB-21): runs on, waits, stops, or plays out at the end', () => {
+    const bars = (script: ReturnType<typeof parseScript>, length: (path: string) => number | undefined = clip) => {
+      const ids = new Map(script.blocks.flatMap((b) => (b.type === 'section' ? [] : [[b.id, b.timeline] as const])));
+      return clipBars(layout(script, len, length).blocks, (id) => ids.get(id) ?? '', length);
+    };
+    expect(bars(parseScript(three))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', how: 'runs', choice: 'runs', from: 0, row: 4, end: 9, over: 5, under: 5 }]);
+    expect(bars(withLine('clip waits'))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', how: 'waits', choice: 'waits', from: 0, row: 4, end: 9, over: 5, under: 0 }]);
+    expect(bars(withLine('clip stops'))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', how: 'stops', choice: 'stops', from: 0, row: 4, end: 4, over: 5, under: 0 }]);
+    expect(bars(parseScript(three), () => undefined)).toEqual([]); // length not known: nothing to show
+    const end = parseScript(three.replace('- assets/end.png', '- assets/end.mp4'));
+    expect(bars(end, (p) => (p === 'assets/end.mp4' ? 6 : undefined))).toEqual([{ id: 'ccccc', path: 'assets/end.mp4', how: 'waits', choice: 'runs', from: 9, row: 13, end: 15, over: 2, under: 0 }]);
+  });
+
+  it('only a sequence’s last picture runs on, never a collage', () => {
+    const mid = parseScript(three.replace('- assets/drone.mp4', '- assets/drone.mp4\n- assets/sky.png'));
+    expect(layout(mid, len, clip).total).toBe(13);
+    expect(layout(mid, len, clip).blocks[1].covered).toBeUndefined();
+    const collage = parseScript(three.replace('- assets/drone.mp4', '- assets/sky.png\n- assets/drone.mp4\n\nTimeline: collage'));
+    expect(layout(collage, len, clip).blocks[1].covered).toBeUndefined();
   });
 });

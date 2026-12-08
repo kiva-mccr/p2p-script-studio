@@ -1,7 +1,7 @@
 name: Scorecard
 
 # SE-2: OpenSSF Scorecard rates the repo's supply chain habits (pinned Actions, branch protection, token permissions…).
-# Results go to Security › Code scanning and the public page https://scorecard.dev/viewer/?uri=github.com/kiva-mccr/internal-script-studio
+# Results go to Security › Code scanning and the public page https://scorecard.dev/viewer/?uri=github.com/kiva-mccr/p2p-script-studio
 on:
   push:
     branches: [main]

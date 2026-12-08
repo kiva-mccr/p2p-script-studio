@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { APP_NAME } from '../appname';
   import { onMount } from 'svelte';
   import HelpMenu from './HelpMenu.svelte';
   import { forIt, HOST, pieces } from '../lib/forit';
@@ -53,7 +54,7 @@
 
   <main>
     <h2 class="title">For IT</h2>
-    <p class="lead">P2P Script Studio{__SEALED__ ? ' as one sealed file' : ', the website'}: what it does on a computer, and how to check it yourself.</p>
+    <p class="lead">{APP_NAME}{__SEALED__ ? ' as one sealed file' : ', the website'}: what it does on a computer, and how to check it yourself.</p>
     <p class="meta">Version: {versionLabel(version)}{__SEALED__ ? ' · sealed' : ''} · this page changes with the code, so it describes the version you're using</p>
 
     {#each sections as s (s.id)}

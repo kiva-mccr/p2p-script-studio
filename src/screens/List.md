@@ -21,10 +21,12 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   The All · For me choice is `list-for-me` in localStorage.
 - "Last edited by" is not shown yet: it comes from History's files (AP-6).
 - The length is kept as the takes' seconds plus the words in rows with none (`length` in `lib/scriptlist.svelte.ts`),
-  so it follows the speaking speed without reading the script again; it matches how Play times it. Beside it, once a row has a take, the mic with its ring
+  so it follows the speaking speed without reading the script again; it matches how Play times it, except holds and
+  SB-22's placeholder lengths for rows with no dialogue, which only the open script counts. Beside it, once a row has a take, the mic with its ring
   (#241, `MicRing.svelte`): the ring fills as rows get takes, a gap for each row still to record; whole and
   labelled "recorded" once every row with dialogue or a take has one. Two scripts with the same title can't be told apart by tests: give them others.
 - Templates (AP-15, board 67): New script stays one click for a blank script; the arrow beside it opens a menu of the
   templates, then New template. Templates sort last, show "Template" as their status and are left out of For me.
   The menu closes on Escape or a click outside it. **Tests:** `tests/e2e/templates.spec.ts`.
 - People (AP-31) opens `People.svelte`, beside Files.
+- Wiki (AP-69) opens `WikiWindow.svelte` over the list.

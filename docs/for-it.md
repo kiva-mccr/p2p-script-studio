@@ -10,6 +10,7 @@ P2P Script Studio: what it does on a computer, and how to check it yourself. The
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
 - The page connects to one address, its own. It sends nothing there: it only downloads the app and the speech models.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
+- Calculators the team keeps in its wiki (HTML files) run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and can't reach any address.
 
 ## Where the data goes
 
@@ -45,15 +46,18 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 
 | Where | What |
 | --- | --- |
-| `IndexedDB script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. |
-| `IndexedDB script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
-| `IndexedDB script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
-| `IndexedDB script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
+| `IndexedDB p2p-script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
+| `IndexedDB p2p-script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
+| `IndexedDB p2p-script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
+| `IndexedDB p2p-script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
+| `IndexedDB p2p-script-studio-drafts` | Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on. |
+| `IndexedDB p2p-script-studio-thumbs` | Small copies (about 20 KB) of the pictures in the folder's scripts, so thumbnails show without reading the photos again. Dropped after 30 days unused. Pictures; no text. |
+| `IndexedDB p2p-script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
 | Private file storage | The example's made-up script, while you try it. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |
-| localStorage, other keys | Settings: hide help text, the timeline open, print and teleprompter choices, the microphone picked, the tour seen. |
+| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 | Browser cache | The app's files and the speech models, as for any website. |
 
@@ -101,7 +105,7 @@ Privately, through GitHub: the code's Security tab › Report a vulnerability, n
 
 ## The sealed file
 
-The sealed file (`script-studio-sealed.html`, from ? › Download sealed) carries its own copy of this page. Where it differs:
+The sealed file (`p2p-script-studio-sealed.html`, from ? › Download sealed) carries its own copy of this page. Where it differs:
 
 ### In short
 
@@ -109,6 +113,7 @@ The sealed file (`script-studio-sealed.html`, from ? › Download sealed) carrie
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
 - The sealed file connects to nothing at all: its policy allows no address.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
+- Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note.
 
 ### Where the data goes
 
@@ -137,22 +142,25 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 
 | Where | What |
 | --- | --- |
-| `IndexedDB script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. |
-| `IndexedDB script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
-| `IndexedDB script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
-| `IndexedDB script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
-| `IndexedDB script-studio-models` | The speech models, if you added them in Settings, checked against their pinned SHA-256. |
-| `IndexedDB script-studio-example` | The example's made-up script, while you try it. |
+| `IndexedDB p2p-script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
+| `IndexedDB p2p-script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
+| `IndexedDB p2p-script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
+| `IndexedDB p2p-script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
+| `IndexedDB p2p-script-studio-drafts` | Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on. |
+| `IndexedDB p2p-script-studio-thumbs` | Small copies (about 20 KB) of the pictures in the folder's scripts, so thumbnails show without reading the photos again. Dropped after 30 days unused. Pictures; no text. |
+| `IndexedDB p2p-script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
+| `IndexedDB p2p-script-studio-models` | The speech models, if you added them in Settings, checked against their pinned SHA-256. |
+| `IndexedDB p2p-script-studio-example` | The example's made-up script, while you try it. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |
-| localStorage, other keys | Settings: hide help text, the timeline open, print and teleprompter choices, the microphone picked, the tour seen. |
+| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 
 ### How to check it
 
-1. **It's the file we published.** `Get-FileHash .\script-studio-sealed.html` in PowerShell, against the fingerprint on the website's Download sealed page. [Get-FileHash](https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash)
-2. **It was built from the public code, by GitHub.** `gh attestation verify script-studio-sealed.html -R kiva-mccr/p2p-script-studio` [gh attestation verify](https://cli.github.com/manual/gh_attestation_verify)
+1. **It's the file we published.** `Get-FileHash .\p2p-script-studio-sealed.html` in PowerShell, against the fingerprint on the website's Download sealed page. [Get-FileHash](https://learn.microsoft.com/powershell/module/microsoft.powershell.utility/get-filehash)
+2. **It was built from the public code, by GitHub.** `gh attestation verify p2p-script-studio-sealed.html -R kiva-mccr/p2p-script-studio` [gh attestation verify](https://cli.github.com/manual/gh_attestation_verify)
 3. **Its rules allow no address.** The Content Security Policy is the first tag in the file. Paste it into Google's evaluator. [CSP Evaluator](https://csp-evaluator.withgoogle.com/)
 4. **Watch it.** F12 › Network while you use it: nothing leaves the page. Or Process Monitor, or Wireshark. [Process Monitor](https://learn.microsoft.com/sysinternals/downloads/procmon)
 5. **A malware scan.** Its fingerprint on VirusTotal, or Microsoft Defender (right-click the file › Scan with Microsoft Defender). [VirusTotal](https://www.virustotal.com/)
@@ -163,9 +171,9 @@ Chrome and Edge use the same names (Group Policy, Intune or the registry). All o
 
 | Policy | Set to, and what it does |
 | --- | --- |
-| `FileSystemReadAskForUrls`, `FileSystemWriteAskForUrls` | `file:///C:/Apps/script-studio-sealed.html` · lets the app ask for a folder even where folder access is turned off for other sites. |
+| `FileSystemReadAskForUrls`, `FileSystemWriteAskForUrls` | `file:///C:/Apps/p2p-script-studio-sealed.html` · lets the app ask for a folder even where folder access is turned off for other sites. |
 | `DefaultFileSystemReadGuardSetting`, `DefaultFileSystemWriteGuardSetting` | `2` (block) · with the line above, only this app may ask for folders. |
-| `AudioCaptureAllowedUrls` | `file:///C:/Apps/script-studio-sealed.html` · the microphone without asking each time. Optional. |
+| `AudioCaptureAllowedUrls` | `file:///C:/Apps/p2p-script-studio-sealed.html` · the microphone without asking each time. Optional. |
 | `URLBlocklist`, `URLAllowlist` | Where `file://` is blocked: allow the sealed file's own path. |
 | `ClearBrowsingDataOnExitList` | Leave site data out of it, or the app forgets the folder and its copies of History whenever the browser closes. |
 

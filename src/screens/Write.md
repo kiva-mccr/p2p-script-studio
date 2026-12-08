@@ -49,7 +49,8 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   clear it (`--down`), so such a row is a little taller. Quotes are marked with CSS highlights on the field's
   formatted text (`.shown`), so not while that box is focused; they are kept per field by `lib/quotemarks.ts`, and
   typing redoes only the fields whose text changed, once it pauses (PF-5). A click in Dialogue or On screen with the cursor in a quote's words (found in the raw text, so not
-  across marks) opens its card (`onTalk`). The row of the card being read is tinted (`.talking`).
+  across marks) opens its card (`onTalk`, given every comment on those words: the Editor goes to the next one and
+  lights them all, RV-29). Over a quote's marked words, while the box isn't focused, the box shows a hand. The row of the card being read is tinted (`.talking`).
 - Find and replace (AP-32): `Find.svelte` sits above the table in a sticky wrapper; the column headings stick below
   it (`--find-h`, its height). Ctrl+F is caught on the window (`findKey`): it opens the bar, or comes back to it, but
   from inside the bar it is left to the browser. ⋯ › Find and replace opens it through the Editor (`finding`).
@@ -70,3 +71,6 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   longer than its box and scrolled sideways while typing can drift; Find's marks are for reading, not typing.
 - The Speaker column (#221) shows once the credits have a short name ("Speaks as") or a row still names someone, so
   scripts with one voice look as before. It sits between the mic and Dialogue.
+- Citations (AP-8): the kit for its fields (`citeKit`) is derived from the citation order as a string, so typing
+  doesn't redraw every cell. A "Needs a source" flag clears itself once its row cites something (an effect that
+  calls `onFlag(row, null)` once per row).

@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { listFiles, readFile, setUp } from './folder';
+import { bmp, listFiles, readFile, setUp } from './folder';
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#4a4"/></svg>';
 const row = (files: string[]) => `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n${files.map((f) => `- ${f}\n`).join('')}`;
@@ -12,11 +12,19 @@ const FILES = {
   'Empty/script.md': `---\ntitle: Empty\n---\n\n${row([])}`,
 };
 
-async function openBrowser(page: import('@playwright/test').Page) {
-  await setUp(page, '#/Trailer', FILES);
-  await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add', exact: true }).click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).click();
+async function openBrowser(page: import('@playwright/test').Page, more: Record<string, string> = {}) {
+  await setUp(page, '#/Trailer', { ...FILES, ...more });
+  return reopen(page);
+}
+
+// After the window closes, the row's + Add stays open on its choices.
+async function reopen(page: import('@playwright/test').Page) {
+  const reuse = page.getByRole('button', { name: 'Reuse a file…' });
+  if (!(await reuse.isVisible())) {
+    await page.getByLabel('Dialogue, row 1').hover();
+    await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  }
+  await reuse.click();
   return page.getByRole('dialog', { name: 'Reuse a file' });
 }
 
@@ -40,15 +48,54 @@ test('Reuse a file lists this script\'s files first, then every other script wit
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/leaf 2.svg');
 });
 
-test('a file of this script is reused as the same file, not copied', async ({ page }) => {
+// PF-21: a picture's tile shows a small copy (never the photo drawn small), kept in this browser, so opening the
+// window again, even after a reload, reads no picture; a changed picture gets a new copy.
+test('thumbnails are small copies kept in the browser, made again only when the picture changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { made: number; createImageBitmap: typeof createImageBitmap };
+    w.made = 0;
+    const make = w.createImageBitmap;
+    w.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => (w.made++, make(...args))) as typeof createImageBitmap;
+  });
+  const photo = 'base64:' + bmp(800, 600).toString('base64');
+  const box = await openBrowser(page, { 'Water Cycle/assets/photo.bmp': photo });
+  const pic = box.getByRole('button', { name: /photo\.bmp/ }).locator('img');
+  const size = () => pic.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
+  await expect.poll(size).toEqual([320, 240]);
+  const made = () => page.evaluate(() => (window as unknown as { made: number }).made);
+  const first = await made();
+  expect(first).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await reopen(page);
+  await expect.poll(size).toEqual([320, 240]);
+  expect(await made()).toBe(first);
+  // After a reload the copy comes from the browser's store.
+  await page.reload();
+  await reopen(page);
+  await expect.poll(size).toEqual([320, 240]);
+  expect(await made()).toBe(0);
+  // Someone replaces the picture: its tile is made from the new one.
+  await page.keyboard.press('Escape');
+  await page.evaluate(async (bytes) => {
+    const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('Video Scripts');
+    const dir = await (await root.getDirectoryHandle('Water Cycle')).getDirectoryHandle('assets');
+    const w = await (await dir.getFileHandle('photo.bmp')).createWritable();
+    await w.write(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)));
+    await w.close();
+  }, bmp(200, 150).toString('base64'));
+  await reopen(page);
+  await expect.poll(size).toEqual([200, 150]); // small already: shown as itself
+});
+
+test('a file of this script is reused as the same file, not copied, and a row that has it gets nothing new (AS-4)', async ({ page }) => {
   const box = await openBrowser(page);
   await box.getByRole('region', { name: 'In this script' }).getByRole('button', { name: /leaf\.svg/ }).click();
   await expect(box.locator('.foot')).toContainText('leaf.svg is already in this script: the row uses the same file.');
   await box.getByRole('button', { name: 'Add to row 1' }).click();
   await expect(box).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true })).toHaveCount(2);
+  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true })).toHaveCount(1);
   await expect(page.getByText(/Copied from/)).toHaveCount(0);
-  await expect.poll(async () => (await readFile(page, 'Trailer/script.md')).match(/- assets\/leaf\.svg/g)?.length).toBe(2);
+  expect((await readFile(page, 'Trailer/script.md')).match(/- assets\/leaf\.svg/g)?.length).toBe(1);
   expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
 });
 
@@ -70,16 +117,52 @@ test('files dropped on a row are copied in; while dragging, every row is outline
       cell.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
     };
   });
-  await expect(first).toHaveClass(/over/);
+  await expect(first).toHaveClass(/drop-over/);
   await expect(first.getByText('Drop to add to row 1')).toBeVisible();
   await expect(second).toHaveClass(/target/);
-  await expect(second).not.toHaveClass(/over/);
+  await expect(second).not.toHaveClass(/drop-over/);
   await page.evaluate(() => (window as unknown as { dropIt: () => void }).dropIt());
   await expect(first.getByRole('button', { name: 'Open sun.txt', exact: true })).toBeVisible();
   await expect(second).not.toHaveClass(/target/);
   await expect(first.getByText('Drop to add to row 1')).toHaveCount(0);
   expect(await readFile(page, 'Trailer/assets/sun.txt')).toBe('sun');
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/sun.txt');
+});
+
+test('a file held still over a row keeps the outlines steady, nothing moves, and they go when the drag leaves the window', async ({ page }) => {
+  const two = `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}` });
+  const first = page.getByRole('group', { name: 'Images and files, row 1' });
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  const before = await second.boundingBox();
+  // A real drag held still sends dragenter and one dragover, then nothing (the blinking, 2026-12-04).
+  await first.evaluate((cell) => {
+    const data = new DataTransfer();
+    data.items.add(new File(['sun'], 'sun.txt', { type: 'text/plain' }));
+    (window as unknown as { data: DataTransfer }).data = data;
+    cell.dispatchEvent(new DragEvent('dragenter', { bubbles: true, cancelable: true, dataTransfer: data }));
+    cell.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+  });
+  await expect(first).toHaveClass(/drop-over/);
+  await page.waitForTimeout(1000);
+  await expect(first).toHaveClass(/drop-over/);
+  await expect(second).toHaveClass(/target/);
+  expect(await second.boundingBox()).toEqual(before);
+  // The cell under the pointer stays where it is and visible (its class once shared a name with a preview's
+  // hidden, absolutely placed name strip, so the whole cell vanished, 2026-12-04).
+  expect(await first.evaluate((cell) => [getComputedStyle(cell).position, getComputedStyle(cell).opacity])).toEqual(['relative', '1']);
+  await first.evaluate((cell) => {
+    const data = (window as unknown as { data: DataTransfer }).data;
+    cell.dispatchEvent(new DragEvent('dragleave', { bubbles: true, cancelable: true, dataTransfer: data }));
+  });
+  await expect(first).not.toHaveClass(/drop-over/);
+  await expect(second).not.toHaveClass(/target/);
+  // A drop beside the rows, with no dragover first, is refused rather than opened in a tab of its own.
+  expect(await page.evaluate(() => {
+    const drop = new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: (window as unknown as { data: DataTransfer }).data });
+    document.body.dispatchEvent(drop);
+    return drop.defaultPrevented;
+  })).toBe(true);
 });
 
 test('Ctrl+V on a row\'s Images and files pastes a screen grab in as a file; pasted text is left alone (#304)', async ({ page, context }) => {
@@ -145,4 +228,78 @@ test('Files on the script list shows every script\'s files, opens a file, and a 
   await box.getByRole('link', { name: 'Trailer' }).click();
   await expect(box).toHaveCount(0);
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Hello.');
+});
+
+test('a preview dragged onto its own row is refused; dragged onto another row it adds the same file, never a copy', async ({ page }) => {
+  const two = `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n- assets/leaf.svg (timeline)\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}`, 'Trailer/assets/leaf.svg': SVG });
+  const first = page.getByRole('group', { name: 'Images and files, row 1' });
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  await first.getByRole('button', { name: /^\+1 for the timeline/ }).click();
+  const leaf = first.getByRole('button', { name: 'Open leaf.svg', exact: true });
+  await expect(leaf.locator('img')).toBeVisible();
+  // A real mouse drag: Chrome hands the picture over as a file (the preview), which used to be copied in.
+  async function drag(to: import('@playwright/test').Locator) {
+    const from = (await leaf.boundingBox())!;
+    const box = (await to.boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 10, from.y + from.height / 2 + 10, { steps: 3 });
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 });
+    await expect(to).toHaveClass(to === first ? /^((?!target).)*$/ : /drop-over/);
+    await page.mouse.up();
+  }
+  await drag(first);
+  await page.waitForTimeout(2000); // past the 1.5 s save, in case a copy were on its way
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  await expect(first.getByRole('button', { name: /^Open leaf/ })).toHaveCount(1);
+  await drag(second);
+  await expect(second.getByRole('button', { name: 'Open leaf.svg', exact: true })).toBeVisible();
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/## 2[\s\S]*Files:\n- assets\/leaf\.svg\n/);
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  // Row 1 keeps its own line as it was.
+  expect(await readFile(page, 'Trailer/script.md')).toContain('- assets/leaf.svg (timeline)');
+});
+
+test('a preview dragged as Chrome does, with the picture as a .webp file, is never copied in', async ({ page }) => {
+  const two = `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n- assets/leaf.svg\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}`, 'Trailer/assets/leaf.svg': SVG });
+  const first = page.getByRole('group', { name: 'Images and files, row 1' });
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  const img = first.getByRole('button', { name: 'Open leaf.svg', exact: true }).locator('img');
+  await expect(img).toBeVisible();
+  // Real Chrome puts the dragged picture in the drag as a file (headless test Chromium's drag doesn't).
+  const dropOn = (n: number) =>
+    img.evaluate((pic, n) => {
+      const data = new DataTransfer();
+      data.items.add(new File(['webp'], 'image.webp', { type: 'image/webp' }));
+      pic.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: data }));
+      const cell = document.querySelector(`[aria-label="Images and files, row ${n}"]`)!;
+      cell.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+      cell.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
+      pic.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: data }));
+    }, n);
+  await dropOn(1); // its own row: nothing happens
+  await page.waitForTimeout(2000); // past the 1.5 s save, in case a copy were on its way
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  await dropOn(2);
+  await expect(second.getByRole('button', { name: 'Open leaf.svg', exact: true })).toBeVisible();
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/## 2[\s\S]*Files:\n- assets\/leaf\.svg\n/);
+  await page.waitForTimeout(500);
+  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
+  await expect(first.getByRole('button', { name: /^Open/ })).toHaveCount(1);
+});
+
+test('a picture made by the app outside a row (the timeline, Assets) can\'t be dragged, so it is never copied in as a .webp', async ({ page }) => {
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${row(['assets/leaf.svg'])}`, 'Trailer/assets/leaf.svg': SVG });
+  await expect(page.getByRole('button', { name: 'Open leaf.svg', exact: true }).locator('img')).toBeVisible();
+  expect(await page.evaluate(() => {
+    const pic = document.createElement('img');
+    pic.src = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    document.body.append(pic);
+    const start = new DragEvent('dragstart', { bubbles: true, cancelable: true });
+    pic.dispatchEvent(start);
+    pic.remove();
+    return start.defaultPrevented;
+  })).toBe(true);
 });

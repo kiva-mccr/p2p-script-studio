@@ -35,7 +35,7 @@ export function makePictures(el: Element): { covered: Promise<Blob>; plain: Prom
 
 /** The colour seen behind `root`: the first parent with a background (a tinted row behind one of its cells), else white.
  * The picture is laid on it, so a tint behind the part shows as it does in the app (issue #235). */
-export function groundOf(root: Element): string {
+function groundOf(root: Element): string {
   for (let p = root.parentElement; p; p = p.parentElement) {
     const bg = getComputedStyle(p).backgroundColor;
     if (bg && bg !== 'transparent' && !/^rgba\(.*,\s*0\)$/.test(bg)) return bg;

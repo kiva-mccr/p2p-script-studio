@@ -1,7 +1,7 @@
 # `src/screens/Review.svelte`
 
-The Review screen (mock-up 4): the script to read, and open comments beside it. Select text in a cell and press its
-small Comment button (RV-22, `SelectionComment.svelte`), or use Comment on a row, to write a comment, or select text to suggest a change; reply, resolve and reopen comments; accept or reject
+The Review screen (mock-up 4): the script to read, and open comments beside it. Select text in a cell (the box opens
+on it at once, RV-31), or use Comment on a row, to write a comment, or select text to suggest a change; reply, resolve and reopen comments; accept or reject
 suggestions, with Undo. Edit and Delete your own (RV-7, mock-up 24). The comments beside the script (the new comment
 box, the cards, On hold, Resolved, sorting) are `ReviewComments.svelte` (AP-42); the cards are `CommentCard.svelte`,
 shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Header.svelte`.
@@ -16,9 +16,13 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
   "Only changed rows" is not. Show the edits puts the old text in its own element above the cell, never inside it,
   so quotes and highlights still match the cell. The highlights effect reruns on each toggle (the cells are redrawn).
 - Read only: editing happens in Write. Comments come from `Editor.svelte`, which reloads them every 5 s.
-- A selection counts only if it starts and ends inside one cell (`mouseup` on the cell). Selecting never opens the
-  box by itself (RV-22): it only shows the Comment button (`SelectionComment.svelte`), so a double-click or selecting
-  to copy starts nothing. `.script` is `position: relative` for that button.
+- A selection counts only if it starts and ends inside one cell (`mouseup` on the cell, `selecting`, through
+  `lib/selecting.ts`). It opens the box at once (RV-31, replacing RV-22's Comment button), a double-click's word too;
+  a mouseup that selects nothing calls `dismiss`, which puts away a blank box. Your drafts (RV-32, `lib/drafts.ts`)
+  live here (`drafts`, `openDraft`, bound to ReviewComments): read from the browser on mount, kept 0.3 s after a
+  change and on leaving, emptied on `FORGOTTEN`. Their words are marked `comment-draft` (the open one) and `draft`
+  (folded, `app.css`); a plain click on a folded draft's words goes back to it, ahead of a comment's (RV-29). A click on a quote (RV-29) is a mouseup
+  with nothing selected, so it does both.
 - Images & files shows names, as Write does, so a quote there is of the name.
 - Cells show formatting (`lib/format.ts`), so a quote is of the text as it reads, marks taken out. Quotes are
   marked with CSS highlights (`CSS.highlights`, Chrome and Edge), not by changing the page; tests read them there.
@@ -40,7 +44,11 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - Changed since you last looked (RV-15): with no `reviewedAt` the Editor passes `visit`, and its marks are drawn as
   RV-4's (`marks`), plus who and ✓ Seen under the tag. Show the edits then follows the Editor's bar (`edits`), not
   Review's own tick. The bar itself is the Editor's (`VisitBar.svelte`), so the RV-4 bar and it never show together.
-- The comment box is opened through `ReviewComments`' `start` (a row's Comment, or `SelectionComment`'s button);
+- A click on a comment's highlighted words (RV-29, `lib/quotehit.md`) goes to its card: `quotes` keeps each cell's
+  marks from the highlights effect; `lit` is every card on the clicked words, `active` the one gone to
+  (`ReviewComments`' `show` scrolls and flashes it). `pick` (a card picked there) clears `lit`. The hand is
+  `.quoted`, set by `mousemove`, so it is `:global` in the style.
+- The comment box is opened through `ReviewComments`' `start` (a row's Comment, or words selected);
   `active` is bound both ways, since a card picked there brightens its quote here. The open comments for the
   highlights are worked out here from `notes` too (leaving out deleted, resolved and held ones), not taken from it.
 - `text` is the cell-text function here (`fieldText as text`): never name a snippet `text`.
@@ -48,4 +56,8 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
   block opens a comment on its row "on the timeline" (`on: 'timeline'` in the note).
 - The review note and each row grow in (`in:grow`, issue #214): a row only when it's shown again (Only changed rows
   off), since transitions are local. Never `out:` (see `lib/slide.md`).
+- A take's ▶ plays through the player (`playOnly`, AU-13), and a click on a row outside its buttons, with no words
+  selected, puts the playhead on it (`pickLine`); paused on a row, its number shows ▶ "Carry on at row n".
 - Starting Play clears `active` (#186), so the picked card's row and the playing row are never lit together.
+- Citations (AP-8): drawn as in Write; a click on a mark shows its card (no buttons), closed by Esc, a scroll or a
+  click elsewhere. Files' credits aren't drawn here (the files cell shows only names).

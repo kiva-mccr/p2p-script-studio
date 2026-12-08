@@ -77,10 +77,24 @@ and suggestions, keeps every version, and exports them for production.
   on saving over someone's change, two newest versions on opening, and a OneDrive copy beside script.md (removed
   once combined). "Sam is editing" shows in the header from `.studio/editing/`; a closed laptop's last save is
   credited to its owner. Picks are per field (dialogue, on screen, files), finer than per row.
-- [ ] **AP-8** Citations (asked by the user): attach a source to what a row says or shows (title, author or
+- [x] **AP-8** Citations (asked by the user): attach a source to what a row says or shows (title, author or
   publisher, link, date), numbered in the row and gathered into a Sources list at the end of the script; exports
   carry them (print, the video description). The format change (SF-1) and the look are agreed before building.
   When built, a "Needs a source" flag (AP-9) clears itself once its row gets a source.
+  Mock-up (its own artifact, https://claude.ai/artifact/BGPFAJqbJ4MWWPTWMyQZPz), the user's answers (2026-12-04):
+  cite words or a whole row; a source holds title, author, publisher, link, date, an excerpt (text or a picture) and
+  an optional note; sources live in the shared wiki (AP-69, one page each under `wiki/sources/`) and are reused
+  across rows and scripts; picture credits are sources too. The mark is a team setting, numbers `[1]` by default or
+  author and year `[Lima, 2023]`; the Sources list's style is a setting too, APA 7 by default (MLA, Chicago, Plain).
+  Print (PDF) has them as an option; subtitles, teleprompter, the video and other exports, and on-screen text leave
+  them out. The video description's Sources list is shelved for now.
+  Built (2026-12-04) as drawn: Cite on the formatting toolbar (Dialogue, On screen) opens one picker for the wiki
+  (Sources, then Wiki pages; + New source saves `wiki/sources/<key>.md` and cites it); the tag `[@key]` (a page:
+  `[@wiki/Page#Heading]`) goes after the selected words; the caret in a tag shows its card (Open link, Change source,
+  Remove citation); Review shows the marks and the card without buttons. A file's credit: solid quotes beside its × (a red X
+  until credited, then a blue check; replaced © on 2026-12-05, the user's pick), then "Credit [1]". Settings › Citations (inside a script) saves `wiki/citations.json` for the team. Print: "Citation
+  marks in the text" and "Sources page at the end", both on by default; plain wiki pages left out of print.
+  Citations are left out of everything read, counted, timed or exported. Format: docs/wiki.md, docs/script-format.md.
 - [x] **AP-9** Flags (asked by the user): a writer flags a row to come back to, with an optional note ("check this
   fact"); flagged rows are marked in the editor, counted in the list, and can be stepped through and cleared. Where
   a flag is stored (in `script.md` or `.studio/`) and the look are agreed before building. Refined (the user
@@ -515,12 +529,101 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **SB-19** Section names stay pinned left in the timeline (issue #332, board 92 agreed by the user): scrolled
   sideways, a section's name and length stay at the left edge of the view while any part of it is in view, and slide
   out with its end, so they never run into the next section. Done 2026-11-19.
+- [x] **SB-20** A clip longer than its row's voice-over (asked by the user, 2026-12-02; mock-up
+  https://claude.ai/artifact/XjTXqEtRgEXT5UhNyXFYis): a row lasted as long as its take and a longer video in it was cut
+  off. Agreed by the user (2026-12-03): both ways, chosen per clip, and the default is to run on under the next row.
+  Built: a row's last picture that is a video longer than the row runs on while the voice-over carries on (a dark
+  "runs on" band on the timeline), and the next row's pictures, hold or placeholder start when it ends; in the row's
+  panel "The row waits for it" holds the row in silence until it ends (a "Clip plays on" block), and "Stop at the row's
+  end" cuts it, as before. Saved as `clip waits` / `clip stops` in the row's `Timeline:` line (runs on is never
+  written). Only a sequence's last picture, never a collage; always from the clip's start, no trimming; a clip still
+  running at the end plays out. The lengths are read from the files (lib/cliplength.svelte.ts), and the timeline,
+  Play, the preview, the video and the Resolve / Premiere export share them. Done 2026-12-03.
+- [x] **SB-21** Run-on shown on the video's own tile (asked by the user, 2026-12-04; mock-up
+  https://claude.ai/artifact/VC9NDzfzvKSZQX4MQrtGUj agreed): SB-20's "runs on" band sat on the next row and read as
+  its clip. Now the video's ▶ grows into a see-through dark bar on its own tile, to where the clip ends, finished by a
+  white box with an icon and a word ("under next", "waits", "cut" · its length); running on, a faded, hatched tail of
+  the video lies over what follows; the row waiting is its tile carried on (no separate "Clip plays on" block); a stop
+  is a red dashed cut. A click on the bar opens the three choices there (the panel keeps them too). Done 2026-12-04.
+- [x] **SB-23** Text on the timeline's preview (asked by the user, 2026-12-07: "a toggle option to add either the dialogue
+  or on-screen text to the image timeline preview"). Mock-up agreed (https://claude.ai/artifact/DuD7jsG8SEj5qDVxtUFct2):
+  a Text switch, Off / Dialogue / On screen, on the timeline's bar beside Wide / Upright; one setting for everyone in the
+  script (the user's ask), kept in its front matter as `preview text:`; in Write and Review (the user, after first
+  saying Write only). Dialogue shows the sentence being said, its word lit from the take's heard times (AU-14); with no
+  heard times, the whole line, nothing lit (never by estimate). Preview only: exports unchanged (Subtitles make
+  captions). Nothing on holds and placeholders; On screen not repeated where the card already shows those words.
+- [x] **SB-24** Fold the timeline bar's rarely used controls (asked by the user, 2026-12-07: "lets collapse alot of the
+  controls that are used rarely on the timeline to clean things up"). Mock-up agreed, pick A
+  (https://claude.ai/artifact/Emyfr9hFPcAGYvg5D2TCuz): one View button after zoom holds Speed, Text and Wide / Upright
+  (not in Review) in a small panel that opens upwards; closed, it names what isn't at its usual setting
+  ("View · 1.50× · Upright"). Zoom, Fold and Show preview stay on the bar. Done 2026-12-07.
+- [x] **SB-22** The timeline always plays, with placeholders (asked by the user, 2026-12-04): Play shows only once a row
+  has a take, and a row with no take and no dialogue lasts 0 s, so it is left out of the timeline and Play (AU-2's
+  rule) and its pictures never show. Instead: Play from the start, with no takes at all. Lengths (the user,
+  2026-12-04): dialogue with no take, its speaking time (as now); only On screen words, their reading time; only a
+  picture, 3 s; nothing at all, skipped. Agreed ("looks good"): reading at 200 words a minute, at least 3 s; a video
+  plays its own length; a picture with On screen words lasts the longer. All in silence. The timeline, Play, the
+  preview and the exports share it (`layout`, through `rowLength`'s `placeholderLength`). Mock-up:
+  https://claude.ai/artifact/HePg9yoTVRjTfngxRvXYhR. Built: Play from the start; such rows show "no words"
+  on the voice-over track; the video export's "leave out rows with no take" still drops them; subtitles skip them;
+  the script list's length still counts only the dialogue. Done 2026-12-05.
+- [x] **SB-25** The timeline stays put (asked by the user, 2026-12-08: "options keep appearing and disappearing", "the
+  preview never saves whether it was open or how it was positioned", "doesn't take up the full horizontal span").
+  Mock-up agreed (https://claude.ai/artifact/A9ZHSy7Ra1pAnozqQqN1em), with 1, 2, 3 and 5 of the extra ideas picked:
+  playing or not the drawer looks the same (the playhead, the docked preview and the picked block's panel always
+  there; Show preview whenever it is closed; the tracks never narrow); the preview keeps closed, small or big and the
+  big one's place for every script; the drawer spans from the window's left edge to the side tabs (in Review up to the
+  comments column); one cursor (a click on a block moves the playhead there, playing on if playing); no Stop (Esc
+  pauses, Home on the playhead goes to the start; carrying on makes the plan again, so edits made while paused play);
+  Space plays and pauses on the timeline's buttons too; the bar's help line is a hover on the total. Left out: a
+  resizable drawer (4). Done 2026-12-08.
+- [x] **SB-26** Subtitles and on-screen text together on the timeline's preview (asked by the user, 2026-12-08: "allow
+  both whats on screen and subtitles to be on at the same time", "not just one or another"). Mock-up agreed, pick A
+  (https://claude.ai/artifact/9G3VDyDSyKbub5ew9hKPRg): SB-23's Text row becomes two switches, Dialogue and On screen,
+  each on or off (Off goes); both on, the on-screen words sit at the top of the picture as a light title, the dialogue
+  stays at the foot with its word lit. Front matter `preview text: dialogue, on screen`; closed, View reads
+  "View · Dialogue + On screen". Done 2026-12-08.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
 - [x] **AP-67** The folded Speaker column shows only the dot (issue #361, board 95 option B agreed by the user,
   2026-11-20): folded, it stays 28 px and a row with a speaker keeps its coloured initial, no outline and no name; a
   click still goes to the next speaker and hovering shows the name. Narrator rows are empty. Done 2026-11-20.
+- [x] **AP-70** The app's name is P2P Script Studio, set in one place (the user, 2026-12-03, mock-up agreed): `APP_NAME`
+  in src/appname.ts gives the tab title, every sentence that names the app (start page, Share's "Open in …" link, the
+  sealed app's Update), the sealed file (p2p-script-studio-sealed.html; updates p2p-script-studio-sealed-<date>-pr<n>.html)
+  and this browser's saved data (p2p-script-studio-…). The user chose not to keep the old saved-data names: data under
+  earlier names is removed on start, so everyone picks their folder once more. The user's logo is the tab's icon
+  (website and sealed app) and heads the README; not shown inside the app. Done 2026-12-03.
+- [x] **AP-73** Any character in a wiki page's title (the user, 2026-12-05: "A title can't have \\ / : * ? " < > or |"
+  is gone). A new page's file is a short slug of its title, as a source's key ("Pros/cons: A or B?" →
+  `pros-cons-a-or-b.md`, the user's pick over look-alike characters in the name), and its title is the page's first
+  `# heading` (a page with none is titled by its file's name, so pages made in Explorer still work). `[[Pros/cons: A or
+  B?]]` links and a hand-typed `[@wiki/Pros/cons: A or B?]` find it by title. Editing the heading renames the page in
+  the app; the file keeps its name. Done 2026-12-05.
+- [x] **AP-74** The example shows the newest features (the user, 2026-12-07; mock-up
+  https://claude.ai/artifact/AEWLghRaaiEfA25evR5RNM, "I agree with all"): a third wiki page in a folder, "Recording: tips
+  & checks" (AP-73's slug file, a picture from wiki/assets/), a major version of the Style guide, row 4 citing a wiki
+  page and row 3's micrograph credited to a second source (marks [1] [2] [3]), a "Needs a source" flag on row 1, a reason
+  on Ana's suggestion, an old photo no row uses (AS-3) and a 6 s clip that runs on under row 2 (SB-20). The tour's Wiki
+  step opens the Wiki tab; Assets' tour points at files no row uses. Left out: a row with no dialogue (SB-22), which
+  would renumber rows. Spoken words unchanged, so no take is Outdated. The flag went on row 1, not row 2 as drawn: a flag
+  makes a row taller, and the tour's Feedback step needs a short row. With it, the tour fixes Kiva found on the live site:
+  Play, share and export (and Review's Approve or send back) ringed round the buttons only, not the bar's empty middle;
+  no blue flash going to the Feedback step; no scrolling while the tour shows; and the Feedback step played through
+  (Kiva's pick, "One step, animated": a pointer moves to a row and clicks, the outline comes on, and a sample Feedback box
+  opens beside it). Done 2026-12-07.
+- [x] **AP-72** Adding a video shows up at once (the user, 2026-12-04, mock-up "Adding a video, at once" agreed): a
+  tile appears in the row the moment a file is chosen, dropped or pasted, with its still or picture made from the
+  picked file, a bar while it copies in pieces ("Copying · 4.0 MB of 9.0 MB") and × to stop (the half-copied file is
+  taken away). The line joins the script once the copy is whole; a failed copy says so on its tile, with Try again. Done 2026-12-04.
+  The add menu closes at once, and only the new file's preview is made (the row used to remake every preview).
+- [x] **AP-71** Tick boxes you can click in Write's planning notes too (issue #395, mock-up agreed by the user,
+  2026-12-04): the plan is shown in Write as in Review (RV-26), its boxes tick with one click (only the box, not its
+  words). A click on the words opens the text box with the caret right where it landed (built first as a double-click
+  with a "Double-click to edit" hint; the user didn't like it and picked one click, no hint); Esc or a click outside
+  the box shows the plan again. No Edit button. Selecting words to copy doesn't open it. The same in Review.
+  An empty plan is the text box straight away. Enter on the focused plan opens it from the keyboard. Done 2026-12-04.
 - [x] **AP-66** Feedback's Use the page toggle (issue #354, board 94 agreed by the user, 2026-11-20): holding Shift to
   use the page (AP-49) took Shift+click (a new tab) away from links. A Use the page button beside Stop, and U, pause
   picking: the strip turns grey, the crosshair goes and the page works as usual; Pick (or U) goes back. U is a letter
@@ -675,6 +778,43 @@ and suggestions, keeps every version, and exports them for production.
   Settings > Voice-over, both on: clicks found as spikes a few ms long and filled in from the sound either side (de-click),
   breaths in the gaps between phrases played about 12 dB quieter, never cut. Like the crop, applied when played,
   joined or exported; the webm stays whole, so old takes get it too. No model, no download.
+- [x] **AU-13** One player for every play and pause (asked by the user, 2026-12-02: several ▶ and ❚❚ that did
+  different things). Design study agreed by the user (https://claude.ai/artifact/Phgqh8uYbjDKfe9wgawbDJ), with two
+  additions: a click on a line moves the playhead there, and the timeline's playhead moves while playing. One player
+  and one playhead: the top bar, a row's number, a take's ▶ and the timeline all play through it. ▶ shows what a click
+  does, the same drawn icons everywhere (the teleprompter's Start / Pause too). Pause keeps the place: every ▶ for it
+  carries on. A take's ▶ plays just that take through the player ("Row 3 only" in the top bar), then waits at its end;
+  carrying on goes to the next row. Space plays and pauses from the playhead, starting from the top when stopped; Esc
+  stops (■ kept). A click on a line (not in its text) puts the playhead on it: playing goes on from its start, paused
+  or stopped it waits there. Dragging the playhead or clicking the ruler keeps playing or paused, and works before
+  playing. The preview gets ▶ / ❚❚. One sound at a time: a file preview or Export's players pause the script and the
+  script pauses them. Making a video gets Cancel, so Stop means only stop playing.
+- [x] **AU-14** The word being said lit as the script plays (asked by the user, 2026-12-02: "using the speech model to
+  highlight the words in the text as they are spoken in the audio, preprocessed to prevent lag"). Mock-up agreed
+  (https://claude.ai/artifact/3RmFNEMBtwjVTLar2ZGiWf, option B: only the word, a light blue tint and underline); the
+  user added "Do not light by estimate". Every take is heard once in Write, right after it is recorded (and takes never
+  heard when the script opens), by the speech model of SB-8; each word's start and end are kept with the take, so Play
+  only reads them and no other computer hears it again. In Write and Review, the whole script or one take. A take not
+  heard, a word not heard and the pauses light nothing. A line under each take: "Words timed from the take" (help
+  text), "Timing the words…", or why they aren't lit. The example's takes carry their words, heard by the real model.
+- [x] **AU-15** Playback speed (asked by the user, 2026-12-07: "an option to playback faster or slower, like 2x").
+  Mock-up agreed (https://claude.ai/artifact/Wqt3eNG4ZGwUB4tA3N2uCR): of five controls the user picked a slider on the
+  timeline's bar, with stops at 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3 and 4; a double-click on the value types any speed
+  from 0.25 to 4 (Enter keeps it, Esc cancels, a wrong one says why); the value always has two places (pick A), so it
+  never moves. The top bar's Play shows the speed when it isn't 1×, and holds it while the slider is dragged (the
+  user's ask). One speed for every ▶: takes stretched at the voice's own pitch (WSOLA, lib/stretch.ts), silent rows,
+  lit words, the playhead and the preview's clips. The times shown are the script's. Kept in this browser; exports and
+  the teleprompter unchanged.
+- [x] **AP-75** Loading signs (asked by the user, 2026-12-07: "a popup or loading screen whenever content is loading in
+  the background and it missing may confuse users ex: comments aren't loaded yet"; and "the button to finish a comment
+  takes longer than expected" on a VPN). Mock-up agreed (https://claude.ai/artifact/W8cYv1v4thtzsezViRLG6m, pick A: a
+  spinner in each place, not one note at the bottom). A small spinner and "Reading …" where the content will be, shown
+  after half a second: opening a script, the comments (Write's panel and its count, Review's column and its Open
+  count), each line's take, the Assets tab until missing files are checked (now on opening, not at the first check),
+  History, the list (and "Checking the scripts for changes…" under it), the wiki and People. Every button on a comment
+  card and Add comment say what they're doing ("Resolving…", "Adding…") at once, and none can be pressed again
+  meanwhile. Review and History turn on their tab while what is waiting is saved first. One look for all
+  (`Spin.svelte`, `Loading.svelte`).
 
 - [x] **RV-12** Use an attached file in the script (suggested while drawing RV-11; agreed on board 49 with the
   user's two changes: every attached file, not only images, and only in Write). In Write's Comments tab, each file on
@@ -747,7 +887,7 @@ and suggestions, keeps every version, and exports them for production.
   clears its number; after that it counts only what is new since you last had it open (kept per script in this
   browser, like RV-15). The tab you're on never shows one. The open count stays on the Comments panel's tab and in
   the check before Approve. `lib/tabcounts.ts`.
-- [x] **RV-22** A Comment button on selected words (asked by the user): in Review, selecting words today opens the
+- [x] **RV-22** (replaced by RV-31) A Comment button on selected words (asked by the user): in Review, selecting words today opens the
   comment box straight away (so a double-click on a word opens it too). Instead, selecting words shows a small Comment
   button beside them, and the box opens only when it is clicked, so selecting to read or copy doesn't start a
   comment. The user: "Remove the whole double click thing": a double-click never opens a comment, it only selects
@@ -762,7 +902,8 @@ and suggestions, keeps every version, and exports them for production.
   under each changed Dialogue or On screen cell, closed at first, open while you type; the old words plain in a grey
   box under yours; Put it back through the Undo bar; only your own changes, only in Write. Built so: `lib/started.ts`
   (a `Started` kept by `Saving`) takes each row's words on opening and moves a row along when someone else's change
-  file (or an edit outside the app) changes it; rows you add have none.
+  file (or an edit outside the app) changes it; rows you add have none. Later (the user, 2026-12-04): a cell that was
+  empty when you started (a new or blank row) shows none either.
 - [x] **RV-19** Put a comment on hold (asked by the user): a comment that isn't resolved but is shelved for later can
   be put On hold, which moves it out of the open list without losing it. Agreed with the user: the list shows how many
   are on hold, and held comments come back into view when the script is sent for review or a version is made, so they
@@ -881,6 +1022,29 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-32** A started comment stays open (the user, 2026-12-02, mock-up agreed by the user:
+  https://claude.ai/artifact/AUXiB4FZuBeJW4z8KdGioy). In Review a comment with anything written keeps its own words:
+  selecting other words opens a fresh box, and the started one folds to a line under it ("Your draft · row 1 · …"
+  with Continue), its words still marked. Continue or a click on its words goes back; the box you were in folds, or
+  goes if blank. Several at once. The user's pick: drafts are kept in this browser when you leave Review or the
+  script, and dropped only when you send the script back (or approve it). Built 2026-12-02.
+- [x] **RV-31** A comment opens the moment you select (the user, 2026-12-02, mock-up agreed by the user:
+  https://claude.ai/artifact/F8o9NibPJPLqyaXi22yN57). Replaces RV-22's Comment button: selecting words in Review, or
+  double-clicking one (the user's pick, reversing RV-22's rule), opens the comment box on them at once. A box with
+  nothing written is never saved: it goes away on Esc, a click elsewhere, or a click in the script that selects
+  nothing; with words in it, it stays until Add or Cancel. The words stay selected (Ctrl+C copies them) and are marked
+  while the box is open; the first key typed goes into the box. Built 2026-12-02.
+- [x] **RV-30** Review's comments scroll on their own (a user's feedback, 2026-12-02, mock-up agreed by the user:
+  https://claude.ai/artifact/M6KN7FaUfLbzxpMrYWWFjt): beside the script the comment column fills the window under the
+  top bar and only its cards scroll; the new comment box, "Open · n" and the sort switch stay at its top. Under the
+  script (a narrow window, or Planning open) they scroll on their own too (the user's pick). Built 2026-12-02.
+  Then (the user): a click on a card in Review brings its row into view, as in Write (its buttons don't).
+- [x] **RV-29** A click on a comment's highlighted words goes to its comment (feedback from a teammate, mock-up agreed
+  by the user, 2026-12-02): in Review the yellow words now pick their card, and the comments panel brings it into view
+  (Write already did). A hand and "Go to the comment" over the words. When several comments share the words, all their
+  cards are lit and each click goes to the next; only the card gone to flashes, filled yellow for under a second (the
+  user's choice, in place of RV-20's blue ring, in Write too). Selecting words is still a selection, never a jump.
+  Built 2026-12-02.
 - [x] **RV-28** Notes for the writer from several reviewers (issue #248, board 84 agreed by the user): the send back's
   note has the planning notes' formatting (bold, italic, lists, tick boxes, links). Any reviewer can "Add my note" in
   Send back without sending; the notes added since the last Send for review gather there, and whoever sends it back
@@ -1008,6 +1172,14 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **EX-28** The link and a Teams preview in Share (issue #234, board 87 agreed by the user): Export / Share shows
   the link itself in a read-only field with Copy, and the Teams message as it will look (lavender box, Teams' purple
   links, not clickable) with Copy for Teams under it; Print and the exports stay below. Built 2026-11-19.
+- [x] **EX-30** Subtitles and on-screen text in the video (asked by the user, 2026-12-08: "the same options for
+  subtitles and what can be seen on the mp4 export"). Mock-up agreed (https://claude.ai/artifact/8edoBgFb6FFaTDqQrdh8a7),
+  1A and 2A, plus the user's toggle for the lit word: Export › Video's "Dialogue as captions" becomes Text on the
+  picture, the timeline's two switches (SB-26): Dialogue, as subtitles at the foot (the subtitles Export › Subtitles
+  makes from the timeline, cut and broken into lines by its settings, at most two lines), with "Light the word being
+  said" under it (off by default, remembered; only from the take's heard times), and On screen, a title at the top
+  while the row's pictures show. Both start as the script's View each time Export opens, for this export only.
+  Built 2026-12-08 (lib/videotext.ts).
 - [x] **EX-29** Voice-over rows light up, with waveforms, and .mp3 by default (issue #237, board 86 agreed by the user):
   while Export > Voice-over plays, the row being heard is lit and scrolled into view, and its take's waveform fills in
   as it plays; every row shows its take's waveform (a flat grey line for none). File type: .mp3 (128 kbps, the
@@ -1056,6 +1228,13 @@ and suggestions, keeps every version, and exports them for production.
   the next to open; a keeper closed between script.md and its note causes no false clash. Two newest History entries
   are no longer combined on opening. Messages say "the shared folder", not OneDrive (the user's ask). Not seen for
   real: two computers on the network drive.
+- [x] **FX-3** Takes not saved, and the timeline jumpy while recording (Kiva's report, 2026-12-07: NoModificationAllowedError
+  writing a take, Chrome on Linux). Unconfirmed cause: Chrome turns the system's "access denied" into that error; a
+  take is rewritten in place, so a share refuses it while the old take is open elsewhere (as FX-1 for script.md).
+  Fixed so: each take file is tried again (0.3 to 3 s), then the take is kept on the page and tried every 10 s until
+  it goes in, with a message when it does; the report names the file that failed. Timeline: the recording row grows
+  every frame (was every 0.2 s), from the cue (■) rather than the click, at the scale it had when recording started
+  (everything used to shrink a little on each tick), and keeps its length while the take is saved.
 - [x] **PF-1** The 5 s check stops rereading everything (fix 1 of 7 from the speed check, asked by the user,
   2026-11-14): it opened every comment file, every take's note and every picture's file each time, so on a slow
   network drive one round took longer than 5 s and the folder never went quiet. Now comment files are opened only
@@ -1204,6 +1383,48 @@ and suggestions, keeps every version, and exports them for production.
   and a removal), with "gone" after 3 minutes instead of 2. Half the heartbeat traffic. Trade-off: a closed laptop
   shows as editing up to a minute longer, and the keeper hands over a minute later. Built 2026-11-15 as specified
   (`HERE_EVERY`, `FRESH_FOR`); measured in perf/pf-18 of the project files.
+- [x] **PF-19** The timeline scrolls smoothly with many photos (the user, 2026-12-04; a fix, nothing visible, no
+  mock-up): its blocks showed each photo as the file itself, so Chrome decoded every camera photo again each time it
+  scrolled back into view. Now they show the small copies Write's previews use (AP-39, at most 240 px tall); the
+  playing preview still shows the photo itself. Measured with 60 made-up 4000 × 3000 photos, zoomed in, one pass back
+  and forth with the wheel in test Chromium: photo decoding 21–23 s → 0.02–0.06 s. Dropped frames in headless Chromium
+  were too noisy to compare (1,000–2,000 either way). Probe in perf/timeline-photos of the project files. Not seen for
+  real: real camera photos in Chrome/Edge on the user's computer.
+- [x] **PF-20** Saving a comment answers sooner (Kiva, 2026-12-07: "finish" on a comment was slow over a VPN; a fix,
+  nothing visible, plan agreed by the user): Add comment, Reply, Resolve, Put on hold, Accept and Reject waited for the
+  comment's file, then the news note, then a listing of the whole comments folder (slower as comments pile up). Now
+  the button answers once the comment's file is written: the new note goes straight onto the screen in its place by
+  time (`withNote`), the news note is written after, and the 5 s check brings others' comments as before. Comments
+  resolved by a save (RV-24) do the same. Notes this tab wrote stay in every answer of `listNotes` until a listing
+  shows them, so a check that started before the write, or a drive slow to list a new file, can't drop them.
+  Tested: the e2e test counts no listing of the folder during a reply (one before the change). Not seen for real:
+  the gain over Kiva's VPN.
+- [x] **PF-21** The asset browser is quick (Kiva, 2026-12-08: "crazy slow", with their idea of preloading the open
+  script's thumbnails; nothing visible but smoother thumbnails, plan agreed by the user, copies kept across visits):
+  "Reuse a file…" read every photo of every script at full size, one after another, on every opening, and drew each
+  4000 px photo in a 170 px tile. Now a picture's small copy (AP-39's, about 20 KB) is kept in this browser
+  (IndexedDB `thumbs`, `lib/thumbs.ts`, by script folder and path, made again when the file's size or date changes,
+  dropped after 30 days unused); an open script makes its own in the background (`warmThumbs`); the window shows this
+  script's files at once, reads the other scripts four at a time and shows each as it comes, and makes a tile's
+  thumbnail only when it comes into view. The Assets tab shows each thumbnail as it's made and no longer makes them all
+  again after every edit; Write and the timeline use the kept copies too. `listScripts` reads folders eight at a time.
+  Measured in test Chromium (perf/asset-browser in the project files: 10 scripts of 8 camera photos, a 10 ms delay
+  per folder call): photos read on opening 466 MB → 78 MB the first time and 0 MB after, even after a reload; first
+  tiles 1.4 s → 0.2 s; tiles in view drawn 1.4–1.9 s → 0.2 s once kept. Not seen for real: the gain over Kiva's VPN, and
+  whether the harsh look Kiva saw is gone (headless Chromium drew both about the same).
+- [x] **PF-22** The timeline's videos kept in memory while the script is open (Kiva, 2026-12-08: videos often didn't
+  load on the timeline over the VPN; plan agreed, pick A: only while the script is open, a cap changeable in Settings,
+  1.5 GB to start; mock-up https://claude.ai/artifact/QW9CqqZzLuGDsBaWnftqHt). Folding, opening or playing the drawer
+  threw its video links away and the preview kept the dead ones until every file was read again; every cut streamed
+  from the drive. Plan: copy each video into memory in the background, nearest the playhead first, kept until the
+  script is left; copied again only when its date changes; past the cap, videos stream as now.
+  Built (`lib/videokeep.svelte.ts`): a thin bar on a video's block while it copies and "Loading videos for smooth
+  playing, n of m" on the open drawer's bar; the cap is Settings > Timeline > Videos kept in memory. Fixed on the way:
+  the preview's URLs freed by folding were still handed to it (Timeline empties them), and a video moving to its copy
+  mid-shot doesn't restart. Ahead of it (PR 436): an edited video in the preview paused the script. Tested: a kept
+  video still plays after its file on the drive is replaced, through fold, unfold and two plays (fails without the
+  copy); the cap at 0 and raised in Settings. Not seen for real: Kiva's VPN, real camera files, and memory use with big
+  videos.
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):
@@ -1219,9 +1440,72 @@ and suggestions, keeps every version, and exports them for production.
   iPhone (Safari) may clear a PWA's storage after weeks without use, so work kept only in OPFS can be lost there.
   Mock-ups and what it does on a phone (read and comment, or write too) come first. Follow my voice on a Pixel 8
   (issue #24) is a related shelved bug.
-- [ ] **AP-69** A wiki feature (asked by the user, 2026-11-23): not described yet. What it holds (for example the team's
-  shared notes, style guide and how-tos, beside the scripts) and where it lives (the shared folder, so nothing goes in
-  this public repo) are to be agreed with the user, then a mock-up, before it's built.
+- [x] **AP-69** A wiki (asked by the user, 2026-11-23): the team's notes, sources, citations and small HTML
+  calculators or simulations, beside the scripts. Mock-up: https://claude.ai/artifact/U3HJuHU3DPxYkYLKzYmRrP, agreed
+  by the user (2026-12-03, "everything looks good" once linking and citing were one). Agreed: a `wiki/` folder in the
+  shared folder (never this repo), one Markdown file per page named by its title, pictures in `wiki/assets/`, sources
+  as `wiki/sources/<short-name>.md` (front matter: title, author or publisher, link, date; shared with AP-8). Anyone
+  edits any page; no comments, never shown in Review. No History for every save, only major versions (a "Save as a
+  major version" button; Versions lists those). A Wiki tab on Write's right edge under Planning and Comments, a panel
+  that can open wide, and a Wiki button on the script list. A row points at a page only by citing it (AP-8's Cite,
+  one picker for sources and pages, the same [1] mark and card; tag `[@wiki/Page#Heading]`; print leaves plain pages
+  out); `[[Page]]` links only between wiki pages. Every page and source lists where it's cited. `.html` files run in
+  a locked box (no folder, no internet, no saving; needs its own sandboxed origin under SE-1's policy, and the sealed
+  app's case). The shared asset browser (AS-1) gets a Wiki group first and opens from wiki pages. Built after the
+  checkbox feature and AP-8. Built 2026-12-04 (lib/wiki.ts, lib/wikitext.ts, screens/Wiki*.svelte, docs/wiki.md):
+  calculators run in public/sandbox.html, framed with `sandbox="allow-scripts"` under its own policy (no address),
+  allowed by the app's `frame-src 'self'` and a second Cloudflare header rule for that path; the sealed app shows a
+  note instead. Sources open as pages and are edited in place (no major versions for sources). The example has a
+  small wiki (docs/example/wiki/).
+- [x] **CU-1** A cleanup round (asked by the user, 2026-12-03), after the wiki (AP-69) ships, in its own thread. In the
+  user's words: remove orphaned code; find code that is reused and turn it into helper functions; split long files
+  into smaller dedicated ones to reduce token usage and increase specificity; update the documentation, the tour and
+  the example file as relevant; and make sure work since the last cleanup has not broken settled features or code.
+  Done 2026-12-04; nothing on screen changed apart from the example and the tour. Every browser test (394) and unit test (574) passed
+  on main first. Orphans: unused imports and a prop, `rowById`, and 40 exports nothing outside their file used;
+  `noUnusedLocals` is now on, so `npm run check` catches the next one. Helpers: `writeFile` (14 copies of a file
+  write, now aborted when it fails), `randomId` (9 copies), `studioFolder` (7), `freeName` (3: assets, the wiki's
+  files, a comment's files). Splits: Timeline's row panel (`TimelinePanel.svelte`) and its push past the bottom
+  (`lib/drawerpush.ts`), 853 → 653 lines; the Editor's messages (`Toasts.svelte`) and RV-15's marks
+  (`lib/visitmarks.svelte.ts`), 801 → 762; Export's voice-over (`lib/voicejoin.svelte.ts`), 553 → 506. Left whole:
+  `saving.svelte.ts` (605, one class at the heart of FX-2 saving, not worth the risk), Write (582) and Review (503).
+  The example's row 5 now cites its wiki source, and the tour's side panel step names the Wiki and Cite.
+
+- [x] **CU-2** The standard cleanup again (asked by the user, 2026-12-08: "the standard cleanup", CU-1's list), for the
+  work merged since CU-1 (PRs 403 to 434). Done 2026-12-08; nothing on screen changed apart from two tour lines and one
+  size format. Every browser test (441) and unit test (628) passed on main first. Orphans: 5 exports nothing outside
+  their file used (`READ_WPM`, `STILL`, `REMOVED`, `SPEEDS`, the `Matrix` type). Helpers: `knob` (lib/knobs.ts, 8
+  copies of a test-shortened wait read from localStorage), `fullLength` (a video's length, 2 copies in the Edit window
+  and its player); Prune's own size format gave way to `sizeText`, as everywhere else (so 1024-based: "202 MB" where it
+  said "212 MB"). Splits: the Undo toast's run of deletes (`lib/deletes.ts`, with a unit test), Editor 836 → 801; the
+  timeline's picture loading (`lib/timelinepics.ts`), Timeline 710 → 673; the Edit window's filmstrip, magnifier and
+  length (`lib/clipmedia.ts`), EditClip 611 → 571. Left whole: `saving.svelte.ts` (as in CU-1) and `voice.svelte.ts`
+  (606, the takes' saving, kept whole for the same reason). The tour's Pictures and files step names ✎ Edit on a video,
+  and its timeline step names View (speed and the words over the preview); the example already shows the round's
+  features (AP-74).
+- [x] **AS-3** Clear out files no row uses (asked by the user, 2026-12-04: "an option to prune media that isn't in any
+  row"): find the files in a script's assets/ that no row's Files or Timeline line names, list them for a check, and
+  take them out in one go. Mock-up: https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq, agreed by the user (2026-12-04,
+  with broom C of board C on the button and the Undo toast; no "added in the last hour" exception). A "Not used in any row"
+  group at the bottom of Assets: thumbnails, sizes, tick boxes (all ticked), "last in version r9" for a file only an
+  older version named; one button moves the ticked files into the script's removed/ folder (the drive has no Recycle
+  Bin), Undo for 5 s, emptied by hand in Explorer. Used = any row's Files or Timeline line, teammates' unsaved change
+  files included. Takes, wiki files, citation pictures and comment files are outside assets/ and never touched.
+  Built 2026-12-04 (lib/prune.ts, screens/Prune.svelte, screens/BroomIcon.svelte): instead of the hour's grace, a file
+  in removed/ that a row names again (a teammate's row saved after the move, a deleted row brought back) is moved back
+  to assets/ by the missing-files check. Moves use the browser's move where it has one, else copy and delete.
+- [x] **AS-4** No duplicate files (asked by the user, 2026-12-04: "if two files are the EXACT same aside from maybe
+  meta data they shouldn't be added at all"): adding a file (Choose a file, drop, paste, From other scripts) that is
+  already in the script's assets/ uses the file that's there instead of copying it as "name 2". Same bytes, or for
+  JPEG and PNG the same picture data with only the metadata (EXIF, XMP, text chunks) different. Only files of a
+  matching kind and close size are read, so it stays quick on the network drive. The user's pick (2026-12-04): stop
+  new duplicates only; ones already in assets/ stay (AS-3's prune sweeps up copies no row uses). Built 2026-12-04
+  (lib/samefile.ts, in `addAsset`, so Choose a file, drop, paste, the timeline's pictures, From other scripts and Use in
+  script all get it); a row that already has the file gets nothing new (`withLine`).
+  Fixed 2026-12-07 (the user: "you can drag an image into its own row section as a .webp which makes a duplicate"):
+  Chrome drags a tile's picture as a file (the preview's small .webp), which was copied in. Now a tile dropped on its
+  own row does nothing, and on another row adds the same line (same file, no copy); any other picture the app made
+  (timeline, Assets) can't be dragged (lib/filedrag.svelte.ts `tileDrag`).
 
 ### UI audit (asked by the user, 2026-11-15)
 
@@ -1231,6 +1515,46 @@ live site. Ranked by how much they could hurt; the user picks which to fix (mock
 Mock-ups agreed by the user (2026-11-15): board 72 (Undo toasts, but the × in Outdated stays as it is), 73, 74, 75.
 Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
 
+- [x] **AS-5** Edit a video: cut, speed, mute, reverse, crop (asked by the user, 2026-12-07: "cutting, speeding up, and
+  muting a video file to the per asset controls", "like alil edit button", "also add reversing", "cropping both
+  regular rectangular and a dynamic rectangular crop like the type used for documents to flatten them out"; mock-up
+  https://claude.ai/artifact/YVPwriHjoQVMXmHD9dquki agreed, with the mute toggle redone as the app's segmented switch).
+  Built so: ✎ Edit in a video tile's strip opens a window: the cut on a filmstrip (yellow ends, keys, or times typed),
+  Crop (None / Rectangle / Flatten, four corners straightened like a document scanner), Speed (the timeline's slider),
+  Sound (On / Muted), Direction (Forward / Reverse), the edited length, ▶ as edited, Reset. Kept on the file's line
+  (`(edit: …)`, docs/script-format.md); the file is never changed. The tile shows badges and plays as edited; the
+  timeline times and plays it (run-on uses the edited length); the video export picks, crops and straightens its
+  frames and cuts or leaves out its sound; Resolve / Premiere get the in point, a Time Remap and a Crop filter, and a
+  marker with a flattened crop's corners. Reversed plays without sound. Videos only for now (the user, 2026-12-07). Then (the user, 2026-12-07): a red bar on
+  the filmstrip while it plays as edited, the lengths no longer rewrap as the cut is dragged, a magnifier while a corner
+  is placed, zoom (− / +, Ctrl + wheel), each crop shape kept while the window is open, and a rectangle that snaps to
+  halves, thirds and quarters of the picture (Alt drags freely), for collages. Round 2 (Kiva, 2026-12-08, agreed on a
+  playable mock-up https://claude.ai/artifact/YFdn3WJFcd8XUdquVLzuCr): ▶ plays in place from the playhead, round and
+  round the cut, with every control live while it plays; Pause brings the playhead back; Whole frame / Result chooses
+  what the stage shows; guides while a rectangle is dragged (the lines it can snap to, sizes in blue, the one it's on
+  lit, a ruler round the picture); Space, ← → a frame, I / O set the cut, Shift keeps the video's shape; no scroll bars
+  at 100% when a corner touches the edge.
+- [x] **AS-7** Copy edits from another video (Kiva, 2026-12-08: "select properties from other edited videos to inherit,
+  either inheriting just the cropping or also the speed, all the attributes"; mock-up
+  https://claude.ai/artifact/WrtVYQ4YjE7esmF1AaWF53 agreed: the cut starts unticked, this script's videos only).
+  Built so: Copy from another video in the Edit window's header (shown when the script has another edited video) opens
+  a panel: the script's edited videos with their badges, a tick box for each part the picked one changed, and Copy. A
+  note says what was copied, with Undo; Done writes it as any edit. A copied cut is kept inside this file's length.
+- [x] **AS-8** Slide the cut along the video (Kiva, 2026-12-08: "drag the in out box back and forth to reposition";
+  mock-up https://claude.ai/artifact/VkwAzZQ4kxEuu3rXyiMeAa agreed, pick A: grab the box anywhere). Built so: the yellow
+  box on the Edit window's filmstrip is dragged anywhere inside to move the whole cut, its length kept, stopping at the
+  video's start and end; a click that doesn't move 4 px still sets the playhead; the tag reads both ends while it moves;
+  picked with Tab, ← → slide it 0.1 s (Shift: 1 s). The ends still change the length.
+- [x] **AS-9** Reorder a collage's pictures, and four in a 2×2 grid (Kiva, 2026-12-08: "Add reordering collage
+  assets. Also when 4 assets make them each be in the corners of a grid"; mock-up
+  https://claude.ai/artifact/B6mL4mG7S9ZrSGigJ6dRW8 agreed, picks A, A, A; then "have them dragged so they are arranged
+  as they will be in the collage spatially"). Built so: in Collage, the row's panel shows the pictures placed as in the
+  frame (`CollageArrange.svelte`); drag one onto another, or press an arrow key, to swap them. The order is the row's
+  Files order (no format change), so Sequence and Write follow. Four make a 2×2 grid in reading order, wide or upright,
+  on the block, the preview, the video and Resolve / Premiere (`lib/collage.ts`); a track per picture is scaled and
+  moved to its place (Basic Motion Center, unseen in the real apps).
+- [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
+  Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
@@ -1297,6 +1621,13 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
 - [x] **UX-16** The Undo toast stayed 10 seconds whatever you did (the user: "the undo panes stick around way too
   long"). Fix: 5 seconds, and it goes at once when you carry on (a key or a click anywhere but the toast; Tab and a
   lone Shift, Ctrl or Alt don't count, so Undo can still be reached by keyboard). Done 2026-11-16.
+
+- [x] **UX-17** Dragging a scroll bar felt far less smooth than the wheel (Kiva, 2026-12-07). Cause: Chrome eases a
+  wheel turn but moves the box straight to the mouse while its own bar is dragged (about 10 px of a long comment list
+  per pixel of mouse), and a page can't change that. Fix (mock-up agreed, then "every single scrollbar in the app"):
+  every scroll bar is the app's own thin grey bar that glides to where it's dragged, as the wheel does; the browser's
+  bar keeps its room, so nothing moves (lib/glide.md). Done 2026-12-07. Then (Kiva: the glide lagged on a fast drag)
+  the thumb stays under the cursor and the list catches up faster the further behind it is.
 
 ### Security (asked by the user, 2026-11-18, issue #267)
 
@@ -1371,6 +1702,19 @@ the team writes leaves their computers.
   to stay on 3 for now (2026-11-20): tests only use stand-ins for the real models, so an upgrade needs Follow my voice,
   cuts timed from the take and the example's voices checked with the real models, and the pins (SE-5) redone if the
   model files change. Dependabot skips its major versions until then.
+- [x] **SE-13** Update the sealed app from inside it (asked by the user 2026-12-02; mock-up
+  https://claude.ai/artifact/DdbuihZ2Lu6e6gPSFAhGzm, the four recommendations agreed). Done 2026-12-02: ? › Update…
+  (sealed only) opens a window: Copy the Download sealed page's link (a link to the .html would open it as a page);
+  drop the downloaded file in or Choose… it, and the app checks it's the sealed app (`<meta name="sealed-build">`,
+  written by the build) and says whether it's newer, the same or older (older allowed, with a warning), with its
+  fingerprint; Put it in place of this one writes it over the app's own file (Chrome's Save window the first time,
+  checked to be this tab's file and build; remembered after, so one Allow) and reloads. A card then says which
+  version is open and offers to remove the downloaded copy. The page can't tell it's out of date (no network), close
+  its own tab, or keep properties stored on the file itself; shortcuts, pins and icons keep working as the path stays.
+  `lib/selfupdate.ts`, `screens/SealedUpdate.svelte`, `screens/SealedUpdated.svelte`.
+  Then (the user, 2026-12-02, after the new download landed on top of the app): Update's link opens Download sealed
+  as `#update-sealed`, whose download is named with its version (script-studio-sealed-2026-12-02-pr383.html); a first
+  install keeps script-studio-sealed.html.
 
 ## Last (the user's order: these wait until everything above is done)
 
@@ -1383,10 +1727,25 @@ the team writes leaves their computers.
     "To find" notes are left out. "Copied from …" shows under the new chip.
   - [x] **AS-1b** A Files button on the script list: the same window, "Files in every script", browse only (a file
     or link opens in a new tab, a script's name opens that script).
-- [ ] **EX-5** SRT subtitles from the dialogue (DaVinci Resolve imports them). Shelved by the user: it needs more
+- [x] **EX-5** SRT subtitles from the dialogue (DaVinci Resolve imports them). Shelved by the user: it needs more
   depth and will be built together with other features they have in mind. Moved to the very end by the user ("subtitle syncing").
-- [ ] **CC-1** Drop in the final video; Whisper (open source, in the browser) hears it; the script's own words are
+- [x] **CC-1** Drop in the final video; Whisper (open source, in the browser) hears it; the script's own words are
   lined up with the audio; nudge timings; download SRT or VTT for YouTube. Takes the video file, not a YouTube link. Moved to the very end by the user, with EX-5.
+  Design started (the user, 2026-12-02: "drag a video in, get the subtitles out", using both what the video really
+  says and the script, to fix typos). Mock-up: https://claude.ai/artifact/VDfaUyxbwcoMPwTmT8fD21, agreed by the
+  user (2026-12-02: A yes, B yes, D yes, C maybe). Drawn as a Subtitles (.srt) format in Export: drop the video, it is heard in the browser (the Whisper of
+  SB-8, word timings, the script as a hint), heard words lined up with the dialogue in order; the video decides what
+  was said, the script how it's spelled (sounds alike: the script's spelling; said differently, ad-libs: as said;
+  not said: left out), each difference a chip with a swap button. Cues: 2 lines of 42, 1 to 7 s, 17 letters a
+  second, split at punctuation, never across rows. Open choices: EX-5 in the same step ("Timed from the script's
+  timeline"), the hearing kept in this browser or the folder, "update the script to match the video" later.
+  Agreed: EX-5 is built in the same step (Timed from: the script's timeline); the hearing and edits are kept in this
+  browser, matched to the video's name and size; it lives in Export beside Video. Built 2026-12-02 (lib/subtitles.ts,
+  screens/Subtitles.svelte, `hearVideo` in lib/hear.ts): the video heard in pieces of about 30 s cut at a quiet
+  moment; a cue list with chips, nudges and typing over; .srt or .vtt. Tested with a stand-in for the model.
+- [-] **CC-2** Update the script to match the video (CC-1's choice C; the user: "maybe", 2026-12-02): offer the
+  differences CC-1 found (said differently, ad-libs, not said) as a new version of the script, so the script stays
+  the record of what was said. To talk through after CC-1.
 
 ## Decisions
 

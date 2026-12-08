@@ -19,6 +19,10 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
 - AP-39: pictures and TIFFs bigger than 240 × 640 px become a small WebP copy (`shrink`); SVG and GIF stay as they
   are. A video becomes a still from 0.1 s plus its length (`videoStill`, 15 s at most); the file's URL is kept for ▶.
   One the browser can't decode gives null. Camera photos shown as themselves made scrolling crawl.
+- PF-21: given a `key` (`thumbKey`: script folder name and path), a picture's or TIFF's small copy is kept in this
+  browser (lib/thumbs.ts) and the next preview is made from it without reading the file; a kept copy doesn't wait its
+  `turn`. A picture small already is shown as itself and not kept. `warmThumbs` makes an open script's copies in the
+  background, one at a time (Editor, stopped when the script is left).
 - At most two previews are made at a time (`turn`): many rows coming near at once held up the page for a second.
 - `UTIF` has no types: the few used are declared in `src/globals.d.ts`.
 - In the sealed app pdf.js's worker is made from a blob: URL (`workerPort`): its file is a data: URL there, which the sealed policy won't run as a script (seen 2026-11-19).

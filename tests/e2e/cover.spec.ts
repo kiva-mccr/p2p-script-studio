@@ -13,7 +13,9 @@ const exampleTs = read('src/lib/example.ts');
 
 // Everything the example puts in the folder: its scripts and plan without the format's own words, and the strings
 // src/lib/example.ts writes (comments, notes, people, the changes in Sam's version).
-const content = [read(`${DIR}/script.md`), read(`${DIR}/plan.md`), read('docs/example/Template - Science explainer/script.md')]
+const wikiDir = 'docs/example/wiki';
+const wiki = globSync(`${wikiDir}/**/*.md`).map(read); // the wiki's pages and source, front matter and all (AP-69)
+const content = [read(`${DIR}/script.md`), read(`${DIR}/plan.md`), read('docs/example/Template - Science explainer/script.md'), ...wiki]
   .join('\n')
   .split('\n')
   .filter((l) => !/^(---|## \d|Dialogue:|On screen:|Files:|Timeline:|Speaker:|title:|status:|authors:)/.test(l.trim()))
@@ -29,7 +31,10 @@ const texts = files.filter((f) => f.endsWith('.txt')).map((f) => read(`${DIR}/as
 const stems = files.map((f) => f.replace(/\.[^.]+$/, ''));
 const people = [...exampleTs.matchAll(/name: '(\w+)', role: '([^']+)'/g)];
 const names = people.map((m) => m[1]);
-const corpus = [content, ...literals, ...files, ...texts, ...people.map((m) => m[2])].join('\n').replace(/\s+/g, ' ').toLowerCase();
+// A page in a folder is shown as its folders and title ("Guides/Recording: tips & checks", AP-73).
+const shownPaths = globSync(`${wikiDir}/**/*.md`).map((f) => [f.slice(wikiDir.length + 1).split('/').slice(0, -1), /^# (.+)$/m.exec(read(f))?.[1]] as const)
+  .filter(([dirs, title]) => dirs.length && title).map(([dirs, title]) => [...dirs, title].join('/'));
+const corpus = [content, ...wiki, ...shownPaths, ...globSync(`${wikiDir}/**/*`).map((f) => f.split('/').at(-1)!.replace(/\.[^.]+$/, '')), ...literals, ...files, ...texts, ...people.map((m) => m[2])].join('\n').replace(/\s+/g, ' ').toLowerCase();
 
 // Words that give the script away if they show: the people's names, its files, and its longer words that the app
 // never uses itself (the app's own text is everything in src/ but the example).
@@ -42,7 +47,11 @@ const giveaways = (text: string) => [
 ];
 // A hidden piece is the script's when it gives something away or is a piece of what the example wrote (a quote cut
 // short ends in …); one or two characters are pieces of a formula (KaTeX draws each on its own).
-const theScripts = (text: string) => giveaways(text).length > 0 || text.length <= 2 || corpus.includes(text.replace(/…$/, '').trim().toLowerCase());
+// The example's citations (AP-8) are the script's too: a mark ([1], or an author and year) and a reference in a Sources
+// list, written out by the app from the source's author.
+const authors = wiki.flatMap((t) => /^author: (.+)$/m.exec(t)?.[1].split(/,| and /) ?? []).map((a) => a.trim().split(' ').at(-1)!).filter(Boolean);
+const cited = (text: string) => /^\[[^\]]+\]$/.test(text.trim()) || authors.some((a) => text.includes(a));
+const theScripts = (text: string) => giveaways(text).length > 0 || text.length <= 2 || cited(text) || corpus.includes(text.replace(/…$/, '').trim().toLowerCase());
 
 test.use({ actionTimeout: 5000 });
 
@@ -82,6 +91,9 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('button', { name: 'People' }).click();
   await check(page, 'People', false);
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Wiki', exact: true }).click();
+  await check(page, 'List, wiki', false);
+  await page.keyboard.press('Escape');
 
   await page.getByText('How Photosynthesis Works').first().click();
   await expect(page.getByText('Every leaf you have ever seen').first()).toBeVisible();
@@ -95,6 +107,14 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('button', { name: /^Comments · / }).click();
   await check(page, 'Write, comments');
   await page.getByRole('button', { name: 'Close comments' }).click();
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  await check(page, 'Write, wiki');
+  await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: /^Style guide/ }).click();
+  await check(page, 'Write, a wiki page');
+  await page.getByRole('button', { name: '‹ Wiki' }).click();
+  await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: /^How Leaves Make Food/ }).click();
+  await check(page, 'Write, a wiki source');
+  await page.getByRole('button', { name: 'Close wiki' }).click();
   await page.getByRole('button', { name: /· 3 h ago$/ }).click();
   await check(page, 'Write, who was here', false);
   await page.keyboard.press('Escape');
@@ -110,6 +130,13 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.waitForTimeout(500);
   await check(page, 'Write, reuse a file', false);
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Dialogue, row 1').click();
+  await page.getByLabel('Dialogue, row 1').evaluate((el: HTMLTextAreaElement) => (el.setSelectionRange(0, 5), el.dispatchEvent(new Event('select'))));
+  await page.getByRole('toolbar', { name: 'Formatting' }).getByRole('button', { name: 'Cite' }).click();
+  await page.getByRole('button', { name: '+ New source' }).click();
+  await check(page, 'Write, cite a new source', false);
+  await page.keyboard.press('Escape');
   await page.keyboard.press('Escape');
 
   await page.getByRole('button', { name: /^Review/ }).click();
@@ -141,6 +168,14 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
     await page.getByRole('button', { name: 'Back to the script' }).click();
     await expect(page.getByRole('button', { name: 'Export / Share' })).toBeVisible();
   }
+  // Subtitles (CC-1, EX-5): the drop area, then the script's words as subtitles timed like the timeline.
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Subtitles (.srt, .vtt)' }).click();
+  await check(page, 'Export, Subtitles');
+  await page.getByLabel("The script's timeline (no video yet)").check();
+  await expect(page.getByRole('list', { name: 'Subtitles' })).toBeVisible();
+  await check(page, 'Export, Subtitles from the timeline');
+  await page.getByRole('button', { name: 'Back to the script' }).click();
 
   await page.getByRole('button', { name: /^Write/ }).first().click();
   await more(page, 'Credits');

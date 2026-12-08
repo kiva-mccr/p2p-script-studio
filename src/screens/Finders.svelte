@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   // Who finds or films a missing shot (#211, board 88): the people on one "to find" note in Assets, each with × to
   // take them off, and + Who to add someone from the folder's people (Credits) or by a name typed in.
   import type { Person } from '../lib/people';
@@ -55,7 +56,7 @@
       {#if typed && !known}<button class="primary" type="submit"><span>Add "<span data-hide>{typed}</span>"</span></button>{/if}
       <button class="outline" type="button" onclick={() => (open = false)}>Cancel</button>
     </form>
-    <ul aria-label="People in the folder">
+    <ul {@attach glide} aria-label="People in the folder">
       {#each pickable as person (person.id)}
         <li><button onclick={() => add(person.name)}><b data-hide>{person.name}</b><span class="role" data-hide>{person.role}</span></button></li>
       {:else}

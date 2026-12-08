@@ -8,13 +8,15 @@
 // Files on comments (RV-11): a comment's or reply's attached files are kept in .studio/files/<its id>/, written once;
 // an edit lists the files it keeps and adds its own new ones under its own id.
 
-import { safeName } from './folder';
+import { dbName } from '../appname';
+import { freeName } from './folder';
 import { plain } from './format';
 import { readFileRef, type Row } from './script';
 import { announce } from './news';
 import { browserStore, nameKey } from './versioncache';
 import { eachAtOnce } from './atonce';
-import { subdir, subpath } from './dirs';
+import { studioFolder, subdir, subpath } from './dirs';
+import { randomId, writeFile } from './files';
 
 export type Field = 'dialogue' | 'on_screen' | 'files';
 // An attached file (RV-11): `path` is inside the script's folder, `.studio/files/<note id>/<name>`.
@@ -63,21 +65,38 @@ export type Flag = { row: string; text: string; who: string; when: string };
 // (half-synced) is left out, so it is tried again. Kept in this browser too (PF-9), by script folder and file name
 // (as History is, HI-3), so a later visit opens only notes written since.
 const read = new WeakMap<FileSystemDirectoryHandle, Map<string, Note | null>>();
-const kept = browserStore<Note | null>('script-studio-comments', 1);
+const kept = browserStore<Note | null>(dbName('comments'), 1);
+// Notes this tab wrote, by file name, until a listing of the folder shows them: a save answers without listing the
+// folder again (its note goes straight into the screen's list, `withNote`), and a listing that hasn't caught up yet
+// (or that started before the write) still gives them, so they never drop off the screen.
+const written = new WeakMap<FileSystemDirectoryHandle, Map<string, Note>>();
+const writtenIn = (dir: FileSystemDirectoryHandle) => written.get(dir) ?? written.set(dir, new Map()).get(dir)!;
+
+// A note's file name: its time to the second, then its id, so names sort oldest first.
+const fileName = (note: Note) => `${note.when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${note.id}.json`;
+
+/** `notes` (oldest first, as `listNotes` gives them) with `note` added in its place by file name. */
+export function withNote(notes: Note[], note: Note): Note[] {
+  if (notes.some((n) => n.id === note.id)) return notes;
+  const name = fileName(note);
+  const at = notes.findIndex((n) => fileName(n) > name);
+  return at < 0 ? [...notes, note] : [...notes.slice(0, at), note, ...notes.slice(at)];
+}
 
 export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]> {
   const folder = await commentsFolder(dir, false);
   if (!folder) return [];
   const names: string[] = [];
   for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  names.sort();
+  const listed = new Set(names);
+  const mine = writtenIn(dir);
   const had = read.get(dir) ?? new Map<string, Note | null>();
   const recalled = await kept.recall(names.filter((name) => !had.has(name)).map((name) => nameKey(dir, name)));
   const known = new Map<string, Note | null>();
   const fresh: [string, Note | null][] = [];
   const notes: Note[] = [];
   // Notes not known yet are read eight at a time (PF-10).
-  const unread = names.filter((name) => !had.has(name) && !recalled.has(nameKey(dir, name)));
+  const unread = names.filter((name) => !had.has(name) && !recalled.has(nameKey(dir, name)) && !mine.has(name));
   const opened = new Map(await eachAtOnce(unread, async (name) => {
     try {
       const note = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text());
@@ -86,9 +105,14 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
       return [name, undefined] as const; // Skipped: the shared folder may still be bringing it in.
     }
   }));
+  // Taken after the reads, so a note this tab wrote meanwhile is in the answer too.
+  for (const name of mine.keys()) if (!listed.has(name)) names.push(name);
+  names.sort();
   for (const name of names) {
     const key = nameKey(dir, name);
-    if (had.has(name)) {
+    if (mine.has(name)) {
+      known.set(name, mine.get(name)!);
+    } else if (had.has(name)) {
       known.set(name, had.get(name)!);
     } else if (recalled.has(key)) {
       known.set(name, recalled.get(key)!);
@@ -99,13 +123,16 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
     const note = known.get(name);
     if (note) notes.push(note);
   }
+  for (const name of listed) mine.delete(name); // listed at last: known from `read` from now on
   read.set(dir, known);
   void kept.keep(fresh);
   return notes;
 }
 
 // Writes a note; `attach` are new files for it (RV-11), copied first into .studio/files/<its id>/ and added to the
-// end of `files`, so the note never names a file that isn't there.
+// end of `files`, so the note never names a file that isn't there. It answers once the note is written; the news
+// note for other computers (lib/news.ts) is written after, in the background (it never fails: a lost one is found by
+// the full look).
 export async function addNote(
   dir: FileSystemDirectoryHandle,
   entry: Omit<Note, 'v' | 'id' | 'when'>,
@@ -117,11 +144,12 @@ export async function addNote(
   const note: Note = { v: 1, id: randomId(), ...entry, when };
   if (attach.length) note.files = [...(entry.files ?? []), ...(await saveFiles(dir, note.id, attach))];
   const folder = (await commentsFolder(dir, true))!;
-  const name = `${when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${note.id}.json`;
-  const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(JSON.stringify(note, null, 2) + '\n');
-  await writable.close();
-  await announce(dir, 'comment');
+  const name = fileName(note);
+  await writeFile(folder, name, JSON.stringify(note, null, 2) + '\n');
+  writtenIn(dir).set(name, note);
+  read.get(dir)?.set(name, note);
+  void kept.keep([[nameKey(dir, name), note]]);
+  void announce(dir, 'comment');
   return note;
 }
 
@@ -222,15 +250,9 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
   const taken = new Set<string>();
   const saved: Attachment[] = [];
   for (const file of files) {
-    const dot = file.name.lastIndexOf('.');
-    const stem = safeName(dot > 0 ? file.name.slice(0, dot) : file.name) || 'file';
-    const ext = dot > 0 ? file.name.slice(dot).replace(/[\\/:*?"<>|\s]/g, '') : '';
-    let name = stem + ext;
-    for (let n = 2; taken.has(name.toLowerCase()); n++) name = `${stem} ${n}${ext}`;
+    const name = await freeName(file.name, (name) => taken.has(name.toLowerCase()));
     taken.add(name.toLowerCase());
-    const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-    await writable.write(file);
-    await writable.close();
+    await writeFile(folder, name, file);
     saved.push({ name, path: `.studio/files/${id}/${name}`, size: file.size });
   }
   return saved;
@@ -238,15 +260,4 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
 
 const byTime = (notes: Note[]) => [...notes].sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
 
-async function commentsFolder(dir: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    return await subpath(dir, ['.studio', 'comments'], create);
-  } catch {
-    return null;
-  }
-}
-
-function randomId(): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => chars[b % 36]).join('');
-}
+const commentsFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'comments', create);

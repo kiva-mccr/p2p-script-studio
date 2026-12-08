@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   // The Resolve / Premiere export's preview (EX-19, board 68; zoom, board 79): roughly how the editors' apps show the
   // timeline once opened (sections, a pin per marker, V1 and any stacked tracks, A1 with the takes, C1 with captions),
   // what the .zip holds, and how to open it. Drawn from the same plan as the file.
@@ -66,7 +67,7 @@
         <span class="name h-lane">A1</span>
         {#if plan.captions.length}<span class="name h-short">C1</span>{/if}
       </div>
-      <div class="scroll" bind:clientWidth={laneWidth}>
+      <div {@attach glide} class="scroll" bind:clientWidth={laneWidth}>
         <div class="lanes" style:width="{zoom * 100}%">
           <div class="ruler h-ruler">{#each ticks as t (t)}<span style:left="{pct(t)}%">{clock(t)}</span>{/each}</div>
           {#if plan.sections.length}

@@ -1,16 +1,18 @@
 <script lang="ts">
   // The video export's preview (SB-3, board 70): one moment of the video, drawn by the same code that makes the file
   // (lib/video.ts `frame`), with the picture track's clips underneath to pick the moment. Once a video is made, it
-  // plays here; a click on a clip goes back to the stills. While making: the progress and Stop.
+  // plays here; a click on a clip goes back to the stills. While making: the progress and Cancel (AU-13: Stop is only for playing).
+  import { claimMedia } from '../lib/onesound';
   import type { Plan } from '../lib/editxml';
   import { assetFile } from '../lib/folder';
   import { makePreview, revokePreview } from '../lib/preview';
   import { clock } from '../lib/readtime.svelte';
   import type { Shape } from '../lib/timeline';
   import { frame, megabytes, videoBits, videoFps, videoFrame, type VideoHow } from '../lib/video';
+  import type { VideoText } from '../lib/videotext';
 
-  let { plan, dir, shape, how, name, made, progress, onStop }: {
-    plan: Plan; dir: FileSystemDirectoryHandle; shape: Shape; how: VideoHow; name: string;
+  let { plan, dir, shape, how, text, name, made, progress, onStop }: {
+    plan: Plan; text: VideoText | null; dir: FileSystemDirectoryHandle; shape: Shape; how: VideoHow; name: string;
     made: { url: string; mp4: boolean } | null; progress: number | null; onStop: () => void;
   } = $props();
 
@@ -74,15 +76,16 @@
     };
   });
 
-  // Drawn small (a third of the frame) so it's quick; cards and captions scale with it.
+  // Drawn small (a third of the frame) so it's quick; cards and text scale with it.
   let canvas = $state<HTMLCanvasElement>();
   $effect(() => {
     const item = items[shown];
     if (!canvas || !item || (made && watching)) return;
     canvas.width = Math.round(size.width / 3);
     canvas.height = Math.round(size.height / 3);
-    // A moment just inside the clip, so a caption that starts with it shows.
-    void frame(dir, plan, item.start + Math.min(0.5, item.seconds / 2), canvas).catch(() => {});
+    // A moment just inside the clip, so a subtitle that starts with it shows (with its first word lit, if heard).
+    const t = item.start + Math.min(0.5, item.seconds / 2);
+    void frame(dir, plan, t, canvas, text).catch(() => {});
   });
 
   function pick(i: number) {
@@ -96,7 +99,7 @@
   <div class="screen" style:aspect-ratio="{size.width} / {size.height}" style:width="min(100%, 720px, {Math.round((427 * size.width) / size.height)}px)">
     {#if made && watching}
       <!-- svelte-ignore a11y_media_has_caption (the captions, if any, are in the picture) -->
-      <video src={made.url} controls></video>
+      <video src={made.url} controls onplay={claimMedia}></video>
     {:else}
       <canvas bind:this={canvas} aria-label="Preview of the video at {clock(items[shown]?.start ?? 0)}"></canvas>
     {/if}
@@ -117,7 +120,7 @@
 </div>
 {#if progress !== null}
   <div class="making" role="status">
-    <div class="line"><b>Making the video… {Math.round(progress * 100)}%</b><button class="outline" onclick={onStop}>Stop</button></div>
+    <div class="line"><b>Making the video… {Math.round(progress * 100)}%</b><button class="outline" onclick={onStop}>Cancel</button></div>
     <div class="bar"><span style:width="{progress * 100}%"></span></div>
     <p class="help">Faster than playing it. You can keep working in another tab.</p>
   </div>

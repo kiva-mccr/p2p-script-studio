@@ -4,14 +4,15 @@ One script: its tabs, comments, flags, takes and messages. Opening, saving, Hist
 saves made at the same time are `lib/saving.svelte.ts` (a `Saving`, `file` here); a clash is shown with
 `Conflict.svelte`. The screens themselves are separate files: the bar at the top
 (`Header.svelte`), Write (`Write.svelte`), Review (`Review.svelte`), History (`History.svelte`), Assets (`Assets.svelte`), the print
-version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what is waiting first).
+version (`Print.svelte`), the teleprompter (`Teleprompter.svelte`, saves what is waiting first) and the messages at the
+bottom (`Toasts.svelte`).
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `history.spec.ts`, `conflict.spec.ts`, `print.spec.ts`,
   `teleprompter.spec.ts`, `assets.spec.ts`.
 
 ## Rules and pitfalls
 
-- The bottom message shows `CopyDetails` (AP-41): it appears only for messages given to `problem()`, so hints
+- The bottom message (`Toasts.svelte`) shows `CopyDetails` (AP-41): it appears only for messages given to `problem()`, so hints
   shown there get no icon.
 - "Use in script" (RV-12, `useFile`) copies a comment's file through `addAsset` (never overwrites), adds the line
   to the row and saves as any edit; a file still syncing gives a plain message.
@@ -77,6 +78,7 @@ version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what
 - Deleting happens in Write, but the Undo bar, its 5 s timer and the carry-on listeners (capture phase) are here (`lib/undo.svelte.ts`, UX-1), so it stays up
   across the tabs. Write's `onDeleted` (blocks as they were) and `onUndo` (any `Offer`: a take, a file) feed it, and so
   does Restore (UX-11: `file.restore` returns the text before, Undo is `file.putBack`). A failed Undo shows a message.
+  Several deletes in a row are undone one by one from the bar (`lib/deletes.ts`, each marked with its Ctrl+Z step).
 - `Print.svelte` is mounted here, at the top level, never inside another element (its print CSS needs that).
 - Print saves what is waiting first. Its choices come from `Export.svelte`. It shows "r3" only while the newest version is
   official and script.md still matches it (`officialNumber`, through `version()`); otherwise "Draft".
@@ -94,8 +96,9 @@ version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what
   the 5 s check (not while recording), so someone else's take appears.
 - `player` (a `Player`, `lib/play.svelte.ts`) plays the script (AU-2): the top bar's Play, and a row's number in
   Write plays from that row. It is offered in Write and Review (AU-9) with at least one take (`canPlay`), and stops when that
-  ends, when a recording or a single take starts, and when the teleprompter opens. Space pauses and Esc stops, but
-  not from a text field (and Space on a button stays that button's, or Play would toggle twice).
+  ends, when a recording or a single take starts, and when the teleprompter opens. Space plays and pauses (AU-13: from the
+  top when stopped) and Esc pauses (SB-25: there is no Stop), but not from a text field, a dialog, the teleprompter, Credits, Export or print
+  (and Space on a button stays that button's, or Play would toggle twice). `player.source` gives the player its plan.
 - The teleprompter opens at the block the cursor was last in (`cursorBlock`, from `focusin` on `[data-block]`), else
   the first one on screen (AU-7, `whereAmI`). The cursor's block counts even off screen: ⋯ is at the top of the page
   (the top bar is sticky only while playing), so reaching it scrolls back up and "on screen" would always be the top.
@@ -108,9 +111,8 @@ version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what
   (`seen-back` in this browser), and never for your own.
 - Changed since you last looked (RV-15): on opening (after History is started and clashes are combined, so their
   entries count) the time this browser last opened the script is read and replaced by this opening's
-  (`visitKey`, localStorage), and `sinceVisit` works out the marks once. Seen (`visitSeen`), the stepped row
-  (`visitOn`) and Got it last until the script is left. `marks` drops rows that are no longer there. Show the edits is
-  `review-edits`, the same choice as Review's. The bar (`VisitBar.svelte`) is above Write, and above Review only when
+  (`visitKey`, localStorage), and `sinceVisit` works out the marks once, kept in `visits` (`lib/visitmarks.svelte.ts`:
+  Seen, the stepped row, Got it and Show the edits). The bar (`VisitBar.svelte`) is above Write, and above Review only when
   that has no `reviewedAt` (`showVisit`).
 - The Credits window (`Credits.svelte`, AP-31) is mounted here (`crediting`) and changes `script.front` through
   `bind:script`, then `changed()`, so credits save like any edit. Print gets the credits only when the export's
@@ -121,3 +123,9 @@ version (`Print.svelte`) and the teleprompter (`Teleprompter.svelte`, saves what
   left it resting 64 px above the window's bottom when scrolled to the end.
 - Starting Play clears `talking` (#186): the read comment's row and the playing row were lit at once. Only the start
   does (the effect reads `player.on` alone), so picking a card while it plays still works.
+- AU-14: `toHear` hands `voice.hearAll` every take of the script not heard yet, in Write only (not Review, not during a
+  clash, not the row being recorded), so its words are timed before anyone presses Play (`lib/spoken.md`).
+- Write's side panel has the Wiki (AP-69): `wikiNav` opens it from a citation card.
+- Loading signs (AP-75): on opening, comments, takes and the missing-files check start together; `notesRead` and
+  `filesChecked` turn the panels' and tabs' spinners off (`voice.read` for the takes). "Opening the script…" shows until
+  the script is read, or `openFailed`. `going` spins the Review or History tab while `file.leave()` saves first.

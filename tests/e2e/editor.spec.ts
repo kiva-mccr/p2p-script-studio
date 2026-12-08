@@ -154,7 +154,7 @@ test('the column headings stay in view while scrolling, under the top bar (UX-4)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
   const bar = (await page.locator('header').filter({ has: page.getByRole('navigation', { name: 'Mode' }) }).boundingBox())!;
   expect(bar.y).toBe(0);
-  const box = await page.locator('.head').boundingBox();
+  const box = await page.locator('.head.grid').boundingBox();
   expect(Math.abs(box!.y - bar.height)).toBeLessThan(2);
 });
 
@@ -169,6 +169,28 @@ test('a delete can be undone, without any browser dialog', async ({ page }) => {
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Every leaf you have ever seen is running a tiny factory.');
   await saved(page);
   expect(await readFile(page, SCRIPT)).toBe(example);
+});
+
+test('every delete in a row of them can be undone from the toast, newest first', async ({ page }) => {
+  await openExample(page);
+  const firsts: string[] = [];
+  for (let i = 0; i < 5; i++) {
+    firsts.push(await page.getByLabel('Dialogue, row 1').inputValue());
+    await page.getByRole('button', { name: 'Delete row 1' }).click();
+    await expect(page.locator('.toasts [data-undo]')).toContainText('Row 1 deleted.');
+  }
+  for (const first of firsts.reverse()) {
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByLabel('Dialogue, row 1')).toHaveValue(first);
+  }
+  await expect(page.locator('.toasts [data-undo]')).toHaveCount(0);
+  await saved(page);
+  expect(await readFile(page, SCRIPT)).toBe(example);
+  // Ctrl+Z still goes one step at a time: the first delete again, undone by the keys.
+  await page.getByRole('button', { name: 'Delete row 1' }).click();
+  await page.getByLabel('Dialogue, row 1').click();
+  await page.keyboard.press('Control+z');
+  await expect(page.getByLabel('Dialogue, row 1')).toHaveValue(firsts.at(-1)!);
 });
 
 test('the Undo toast goes after 5 seconds, or at once when you carry on', async ({ page }) => {
@@ -282,7 +304,7 @@ test('Export / Share holds Copy link above the exports; menus close on Esc or a 
   await exportButton.click();
   await expect(exportButton).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('.menu > button')).toHaveText(
-    ['Print…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Voice-over (.mp3, .wav)', 'Resolve / Premiere (.zip)', 'Video (.mp4)']);
+    ['Print…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Voice-over (.mp3, .wav)', 'Resolve / Premiere (.zip)', 'Video (.mp4)', 'Subtitles (.srt, .vtt)']);
   await expect(page.locator('.menu .group')).toHaveText(['Export']);
   await expect(page.locator('.menu .share .label')).toHaveText(['Link', 'Teams message']);
   await page.keyboard.press('Escape');
@@ -307,7 +329,7 @@ test('Export / Share shows the link itself and the Teams message as it will look
   const preview = page.getByLabel('How it looks in Teams');
   await expect(preview.locator('a b')).toHaveText('How Photosynthesis Works');
   await expect(preview).toContainText(/In review · \d+ rows · \d+:\d\d read aloud/);
-  await expect(preview.getByText('Open in Script Studio')).toBeVisible();
+  await expect(preview.getByText('Open in P2P Script Studio')).toBeVisible();
   // A picture of the message: its links can't be followed or tabbed to from here.
   await expect(preview).toHaveAttribute('inert', '');
   // Long lines (the credits) wrap inside the box: the bar's nowrap once ran them out of it on the live site.
@@ -318,7 +340,7 @@ test('Export / Share shows the link itself and the Teams message as it will look
   await page.getByRole('button', { name: 'Copy for Teams' }).click();
   await expect(page.getByRole('button', { name: 'Copied, paste it in Teams' })).toBeVisible();
   const html = await page.evaluate(async () => (await (await navigator.clipboard.read())[0].getType('text/html')).text());
-  expect(shown).toContain(html.replace(/^<meta[^>]*>/, ''));
+  expect(shown.replaceAll(' data-hide=""', '').replace(/<span>(.*?)<\/span>/g, '$1')).toContain(html.replace(/^<meta[^>]*>/, '')); // the preview marks the script's parts for Cover
   // The link's Copy says Copied, and copies what the field shows.
   await expect(page.locator('.menu')).toHaveCount(0);
   await page.getByRole('button', { name: 'Export / Share' }).click();
@@ -357,7 +379,7 @@ test('Copy for Teams puts the title, status and facts on the clipboard, formatte
   });
   expect(html).toMatch(/<a href="[^"]*#\/Episode%2003\?review"><b>How Photosynthesis Works<\/b><\/a>/);
   expect(html).toContain('<b>In review</b>');
-  expect(html).toContain('Open in Script Studio</a>');
+  expect(html).toContain('Open in P2P Script Studio</a>');
   const lines = text.split('\n');
   expect(lines[0]).toBe('How Photosynthesis Works');
   expect(lines[1]).toMatch(/^In review · \d+ rows · \d+:\d\d read aloud$/);

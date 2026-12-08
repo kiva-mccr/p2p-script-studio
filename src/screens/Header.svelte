@@ -5,9 +5,12 @@
 </script>
 
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { exampleBar } from '../lib/examplebar.svelte';
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
+  import PlayIcon from './PlayIcon.svelte';
+  import { playback, rateText } from '../lib/speed.svelte';
   import { SAVE_FAILED } from '../lib/saving.svelte';
   import type { Seen } from '../lib/editing';
   import type { Format } from './Export.svelte';
@@ -18,14 +21,15 @@
   import type { StatusAge } from '../lib/statusage';
   import type { Snippet } from 'svelte';
   import { seriesOf } from '../lib/history';
+  import Spin from './Spin.svelte';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, onStop, nextVersion, backMenu }: {
-    folder: string; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
+  let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
+    folder: string; root?: FileSystemDirectoryHandle; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
-    play: { time: string; on: boolean } | null; onPlay: () => void; onStop: () => void;
+    play: { time: string; on: boolean; only: number } | null; onPlay: () => void;
     status: keyof typeof statusText;
     seen?: Seen[]; // who else has been here, newest first: "Sam was here 12 min ago" when nobody is editing (AP-37)
     folding?: string; // whose changes are being folded in now: a small spinner beside "… is editing" (FX-2)
@@ -156,17 +160,19 @@
         Write{#if writeCount}<span class="count" title="Comments and suggestions from the review, new to you" aria-label="{writeCount} new">{writeCount}</span>{/if}
       </button>
       <button aria-current={mode === 'review' ? 'page' : undefined} onclick={() => onMode('review')}>
-        Review{#if reviewCount}<span class="count" title="Rows changed since it was sent back, new to you" aria-label="{reviewCount} new">{reviewCount}</span>{/if}
+        Review{#if going === 'review'}{@render opening()}{/if}{#if reviewCount}<span class="count" title="Rows changed since it was sent back, new to you" aria-label="{reviewCount} new">{reviewCount}</span>{/if}
       </button>
-      <button aria-current={mode === 'history' ? 'page' : undefined} onclick={() => onMode('history')}>History</button>
+      <button aria-current={mode === 'history' ? 'page' : undefined} onclick={() => onMode('history')}>History{#if going === 'history'}{@render opening()}{/if}</button>
       <button aria-current={mode === 'assets' ? 'page' : undefined} onclick={() => onMode('assets')}>
-        Assets{#if missingCount}<span class="count bad" aria-label="{missingCount} missing">{missingCount}</span>{/if}
+        Assets{#if missingCount}<span class="count bad" aria-label="{missingCount} missing">{missingCount}</span>{:else if !filesChecked}<span class="checking" title="Checking for missing files"><Spin after={500} /></span>{/if}
       </button>
     </nav>
-    <div class="right" data-tour="actions">
+    {#snippet opening()}<span class="checking" title="Saving first, then opening it"><Spin after={500} /></span>{/snippet}
+    <!-- The tour rings only its buttons (data-tour-piece), not who was here, the state or ?, nor the space before them. -->
+    <div class="right" data-tour="actions" data-tour-pieces>
       <Presence {editors} {folding} {seen} />
       {#if reviewStatus === 'in review' && mode === 'review'}
-        <span class="more" bind:this={backEl}>
+        <span class="more" bind:this={backEl} data-tour-piece>
           <button class="outline" aria-label="Send back to writer" aria-expanded={menu === 'back'} onclick={() => (menu = menu === 'back' ? '' : 'back')}>Send back</button>
           {#if menu === 'back'}
             <div class="menu approve-menu" role="region" aria-label="Send back to writer">
@@ -174,13 +180,13 @@
             </div>
           {/if}
         </span>
-        <span class="more" bind:this={approveEl}>
+        <span class="more" bind:this={approveEl} data-tour-piece>
           <button class="dark" aria-expanded={loose.length ? menu === 'approve' : undefined} onclick={() => approve()}
             onpointerenter={knowApprove} onfocus={knowApprove} title={approveMakes ? `It becomes ${approveMakes} in History.` : undefined}>Approve</button>
           {#if menu === 'approve'}
             <div class="menu approve-menu" role="region" aria-label="Still open">
               <p class="lead">{loose.length} {loose.length === 1 ? 'thing is' : 'things are'} still open</p>
-              <div class="loose">
+              <div {@attach glide} class="loose">
                 {#each loose as item (item.id)}
                   <button onclick={() => ((menu = ''), onLoose(item.id))}><b>{item.head}{#if item.who}{' · '}<span data-hide>{item.who}</span>{/if}{item.after ?? ''}</b><span>{#if item.own}<span data-hide>{item.text}</span>{:else}{item.text}{/if}</span></button>
                 {/each}
@@ -197,12 +203,12 @@
           {/if}
         </span>
       {:else if reviewStatus !== 'in review' && mode === 'write'}
-        <span class="more" bind:this={sendEl}>
+        <span class="more" bind:this={sendEl} data-tour-piece>
           <button class="outline" aria-expanded={menu === 'send'} onclick={openSend}>Send for review</button>
           {#if menu === 'send'}
             <div class="menu approve-menu" role="region" aria-label="Send for review">
               <label class="lead" for="send-note">A note for the reviewers</label>
-              <textarea id="send-note" rows="4" bind:value={sendNote} {@attach (el) => el.focus()} placeholder="What should they look at? (optional)"></textarea>
+              <textarea {@attach glide} id="send-note" rows="4" bind:value={sendNote} {@attach (el) => el.focus()} placeholder="What should they look at? (optional)"></textarea>
               {#if sendMakes}
                 <p class="makes"><span class="version-tag {seriesOf(sendMakes.name)}">{sendMakes.name}</span>{sendMakes.still ? `Still ${sendMakes.name}: nothing has changed since it.` : `It becomes ${sendMakes.name} in History.`}</p>
               {/if}
@@ -219,13 +225,12 @@
       {/if}
       {#if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
       {#if play}
-        <button class="outline play" class:started={play.time} onclick={onPlay}
+        <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
-          {play.on ? '❚❚' : '▶'} {play.time || 'Play'}
+          <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}{#if playback.shown !== 1}<span class="rate" title="Playback speed, set on the timeline">{rateText(playback.shown)}</span>{/if}
         </button>
-        {#if play.time}<button class="outline stop" aria-label="Stop playing" title="Stop" onclick={onStop}>■</button>{/if}
       {/if}
-      <span class="more" bind:this={exportEl}>
+      <span class="more" bind:this={exportEl} data-tour-piece>
         <button class="outline" aria-expanded={menu === 'export'} onclick={openShare}>Export / Share</button>
         {#if menu === 'export'}
           <div class="menu share-menu">
@@ -242,7 +247,7 @@
               <span class="label">Teams message</span>
               <!-- inert: its links are only a picture of the message, not to be followed or tabbed to here. -->
               <div class="teams" aria-label="How it looks in Teams" inert>
-                {#if preview}<div data-hide>{@html preview.html}</div>{:else}<p class="waiting">…</p>{/if}
+                {#if preview}<div>{@html preview.shown}</div>{:else}<p class="waiting">…</p>{/if}
               </div>
               <button class="outline small teams-copy" onclick={copyTeams}>{copied === 'teams' ? 'Copied, paste it in Teams' : 'Copy for Teams'}</button>
             </div>
@@ -254,10 +259,11 @@
             <button onclick={() => ((menu = ''), onExport('voice'))}>Voice-over (.mp3, .wav)</button>
             <button onclick={() => ((menu = ''), onExport('edit'))}>Resolve / Premiere (.zip)</button>
             <button onclick={() => ((menu = ''), onExport('video'))}>Video (.mp4)</button>
+            <button onclick={() => ((menu = ''), onExport('subtitles'))}>Subtitles (.srt, .vtt)</button>
           </div>
         {/if}
       </span>
-      <span class="more" bind:this={moreEl}>
+      <span class="more" bind:this={moreEl} data-tour-piece>
         <button class="outline dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}>⋯</button>
         {#if menu === 'more'}
           <div class="menu">
@@ -273,7 +279,7 @@
   {/if}
 </header>
 
-{#if settings}<Settings {voiceWpm} onClose={() => (settings = false)} />{/if}
+{#if settings}<Settings {voiceWpm} {root} onClose={() => (settings = false)} />{/if}
 
 <style>
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); }
@@ -299,6 +305,7 @@
   .modes button[aria-current] { background: var(--ground); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); color: var(--ink); }
   .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; box-sizing: border-box; border-radius: 10px;
     background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
+  .checking { --spin: var(--accent); margin-left: 6px; color: var(--muted); }
   .count.bad { background: var(--danger); }
   .dark { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
   .dark:hover { background: #333; }
@@ -307,14 +314,19 @@
   .age { font-weight: 400; }
   .age::before { content: ' · '; white-space: pre; }
   @media (max-width: 1180px) { .age { display: none; } }
+  /* The speed's badge on Play (AU-15) takes about the age's room, so the age goes sooner while it shows. */
+  @media (max-width: 1360px) { .right:has(.rate) .age { display: none; } }
   .status, .voice { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .status { margin-left: 6px; }
   .voice::before { content: '· '; } /* drawn, so the length's text stays just the time */
   .status.bad { color: var(--danger); }
   .allow { flex: none; min-height: 36px; margin-left: 4px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
-  .play { font-variant-numeric: tabular-nums; }
+  .play { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  /* A take played on its own (AU-13). */
+  .only { font-size: 12px; font-weight: 600; }
+  /* The speed when it isn't 1× (AU-15): it waits while the timeline's slider is held. */
+  .rate { padding: 1px 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; }
   .play.started { border-color: var(--accent); background: #eef2fb; color: var(--accent); }
-  .stop { min-width: 44px; padding: 0; font-size: 12px; }
   .more { position: relative; }
   .dots { min-width: 44px; padding: 0 12px; font-size: 18px; line-height: 1; }
   .menu { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; display: flex; flex-direction: column; align-items: stretch;

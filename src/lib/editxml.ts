@@ -4,10 +4,12 @@
 
 import { clearMarks } from './format';
 import { readFileRef, rows, type Row, type Script } from './script';
+import { corners, editIn, editedLength, type ClipEdit } from './clipedit';
 import type { Lane, TimeBlock } from './timeline';
+import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 
-export type FrameSize = '1920x1080' | '3840x2160' | '1080x1920';
+type FrameSize = '1920x1080' | '3840x2160' | '1080x1920';
 export type Fps = '24' | '25' | '29.97' | '30';
 // The export's settings: frame size and rate (or "custom", your own, #217), collages as one picture or one track per
 // picture, markers, captions.
@@ -38,13 +40,14 @@ export type Source =
   | { kind: 'png'; path: string } // an .svg, drawn as a PNG (neither app opens .svg)
   | { kind: 'card'; text: string; find?: string[] } // a grey card with words: a placeholder, or a row with no pictures;
   // `find`: what that row still has to find or film (#227), under the words
-  | { kind: 'collage'; paths: string[] } // a collage's pictures side by side, as one picture
-  | { kind: 'last'; path: string } // a video's last frame, for a hold after it
+  | { kind: 'collage'; paths: string[] } // a collage's pictures as one picture (side by side, or a 2×2 grid for four)
+  | { kind: 'last'; path: string; edit?: ClipEdit } // a video's last frame (as edited, AS-5), for a hold after it
   | { kind: 'take'; id: string }; // a row's voice-over take, as WAV
 
-export type Item = { name: string; start: number; seconds: number }; // one clip on a track: a media file's name, in seconds
-export type Marker = { start: number; name: string; comment: string };
-export type Caption = { start: number; seconds: number; text: string };
+export type Item = { name: string; start: number; seconds: number; edit?: ClipEdit; box?: Box }; // one clip on a track: a media file's name, in seconds; a video's edit (AS-5);
+// box: a collage's picture on its own track, scaled and moved to its place in the frame (lib/collage.ts)
+type Marker = { start: number; name: string; comment: string };
+type Caption = { start: number; seconds: number; text: string };
 export type Link = { row: number; label: string; target: string };
 export type Section = { start: number; seconds: number; title: string; row: number }; // a named section's span, for the preview
 export type Plan = {
@@ -61,6 +64,10 @@ export type Plan = {
 const SVG = /\.svg$/i;
 const base = (path: string) => path.split('/').at(-1) || path;
 const plainText = (text: string) => clearMarks(text).replace(/\s+/g, ' ').trim();
+// A flattened crop (AS-5) has no plain counterpart in the XML: the clip is cropped to the corners' box, and a marker
+// gives the corners for the editor's corner pin.
+const flatNote = (e: ClipEdit) =>
+  `Flattened in the script: straighten with a corner pin. Corners (top left, top right, bottom right, bottom left, % of the frame): ${corners(e.crop!).map(([x, y]) => `${Math.round(x * 1000) / 10}% ${Math.round(y * 1000) / 10}%`).join(', ')}`;
 
 // What goes where. `laid` is the timeline's `layout` of the script (the same timings as under the script). With
 // `toFind` (the video, #227), a placeholder's card and a row's with no pictures list what that row still has to find.
@@ -106,14 +113,29 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       const row = byId.get(b.id)!;
       const n = number.get(b.id)!;
       const isVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
-      if (!b.picks.length) {
-        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(plainText(row.onScreen) || `Row ${n}`, row)), start: b.start, seconds: b.seconds })];
+      // SB-20: an earlier row's video running on covers the start of this one; its pictures start after it.
+      const from = b.covered?.seconds ?? 0;
+      const start = b.start + from, seconds = b.seconds - from;
+      if (seconds <= 0.001) {
+        // wholly covered: the running video stays on screen
+      } else if (!b.picks.length) {
+        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(plainText(row.onScreen) || `Row ${n}`, row)), start, seconds })];
       } else if (b.collage && !how.stacked) {
-        last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start: b.start, seconds: b.seconds })];
+        last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start, seconds })];
       } else if (b.collage) {
-        last = b.picks.map((path, i) => put(i, { name: picture(path, isVideo(path)), start: b.start, seconds: b.seconds }));
+        const frame = editFrame(how) ?? { width: 1920, height: 1080 };
+        const boxes = collageBoxes(b.picks.length, frame.height > frame.width);
+        last = b.picks.map((path, i) => put(i, { name: picture(path, isVideo(path)), start, seconds, box: boxes[i] }));
       } else {
-        const shots = b.shots.map((s) => put(0, { name: picture(s.path, isVideo(s.path)), start: b.start + s.start, seconds: s.seconds }));
+        const shots = b.shots.flatMap((s) => {
+          const at = Math.max(s.start, from), end = s.start + s.seconds;
+          if (end - at <= 0.001) return [];
+          const edit = isVideo(s.path) ? editIn(row.files, s.path) : null;
+          const item: Item = { name: picture(s.path, isVideo(s.path)), start: b.start + at, seconds: end - at };
+          if (edit) item.edit = edit;
+          if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
+          return [put(0, item)];
+        });
         last = shots.slice(-1);
       }
       if (b.take) audio.push({ name: file(`take-${n}.wav`, { kind: 'take', id: b.id }), start: b.start, seconds: b.seconds });
@@ -126,21 +148,29 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const notIn = linked.map((l) => (l.label === l.target ? l.target : `${l.label} (${l.target})`));
         markers.push({ start: b.start, name: `Row ${n}${section ? ` · ${section}` : ''}`, comment: [text, ...notIn.map((l) => `Not in the zip: ${l}`)].filter(Boolean).join('\n') });
       }
+    } else if (b.kind === 'hold' && b.clip) {
+      // SB-20: the row waits while its video plays on to its end.
+      for (const { item } of last) item.seconds += b.seconds;
     } else if (b.kind === 'hold') {
-      // The picture before stays on screen: a still is held longer; a video holds on its last frame.
-      if (!last.length) last = [put(0, { name: file('card-hold.png', { kind: 'card', text: 'Hold' }), start: b.start, seconds: 0 })];
+      // The picture before stays on screen: a still is held longer; a video holds on its last frame. A video running
+      // on (SB-20) covers the hold's start, and the holding starts where it ends.
+      const start = b.start + (b.covered?.seconds ?? 0), seconds = b.start + b.seconds - start;
+      if (seconds <= 0.001) continue;
+      if (!last.length) last = [put(0, { name: file('card-hold.png', { kind: 'card', text: 'Hold' }), start, seconds: 0 })];
       last = last.map(({ track, item }) => {
         const source = media.get(item.name)!;
-        if (item.start + item.seconds < b.start - 0.001) return put(track, { ...item, start: b.start, seconds: b.seconds });
+        if (item.start + item.seconds < start - 0.001) return put(track, { ...item, start, seconds });
         if (source.kind === 'copy' && source.video) {
-          return put(track, { name: file(base(source.path).replace(/\.[^.]+$/, '-last-frame.png'), { kind: 'last', path: source.path }), start: b.start, seconds: b.seconds });
+          const last: Source = item.edit ? { kind: 'last', path: source.path, edit: item.edit } : { kind: 'last', path: source.path };
+          return put(track, { name: file(base(source.path).replace(/\.[^.]+$/, '-last-frame.png'), last), start, seconds });
         }
-        item.seconds += b.seconds;
+        item.seconds += seconds;
         return { track, item };
       });
     } else {
       const n = number.get(b.after) ?? 0;
-      last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after))), start: b.start, seconds: b.seconds })];
+      const start = b.start + (b.covered?.seconds ?? 0), seconds = b.start + b.seconds - start;
+      if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after))), start, seconds })];
     }
   }
   const sections = how.markers ? laid.lanes.filter((l) => l.title && l.seconds > 0).map((l) => ({ start: l.start, seconds: l.seconds, title: l.title, row: number.get(l.first) ?? 0 })) : [];
@@ -181,17 +211,37 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     const start = f(item.start);
     let end = f(item.start + item.seconds);
     const about = info[item.name] ?? {};
-    if (moving && about.seconds) end = Math.min(end, start + f(about.seconds)); // a video or take shorter than its turn ends early
+    const edit = kind === 'video' && moving ? item.edit : undefined;
+    if (moving && about.seconds) end = Math.min(end, start + f(editedLength(edit ?? null, about.seconds))); // a video or take shorter than its turn ends early
     const length = end - start;
+    // AS-5: the cut's start is the clip's in point; at a speed, the clip uses that many more (or fewer) of the file's frames.
+    const inAt = edit ? f(Math.min(edit.from ?? 0, about.seconds ?? Infinity)) : 0;
+    const outAt = inAt + Math.round(length * (edit?.speed ?? 1));
     const duration = moving && about.seconds ? f(about.seconds) : (longest.get(item.name) ?? length);
     // Pictures bigger or smaller than the frame are scaled to fit it (Basic Motion), as the timeline shows them.
-    const scale = kind === 'video' && about.width && about.height ? Math.min(width / about.width, height / about.height) * 100 : 100;
-    const motion = Math.abs(scale - 100) > 0.01
-      ? `<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype><parameter><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${round(scale)}</value></parameter></effect></filter>`
+    // A collage's picture on its own track is fitted into its box instead, and its centre moved there (Center is a
+    // fraction of the frame from its middle, down and right positive).
+    const [bw, bh] = item.box ? [item.box.w * width, item.box.h * height] : [width, height];
+    const scale = kind === 'video' && about.width && about.height ? Math.min(bw / about.width, bh / about.height) * 100 : item.box ? Math.min(item.box.w, item.box.h) * 100 : 100;
+    const center = item.box ? [item.box.x + item.box.w / 2 - 0.5, item.box.y + item.box.h / 2 - 0.5] : [0, 0];
+    const moved = center.some((c) => Math.abs(c) > 0.0001);
+    const motion = Math.abs(scale - 100) > 0.01 || moved
+      ? `<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype><parameter><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${round(scale)}</value></parameter>${moved ? `<parameter><parameterid>center</parameterid><name>Center</name><value><horiz>${round(center[0])}</horiz><vert>${round(center[1])}</vert></value></parameter>` : ''}</effect></filter>`
       : '';
     const still = kind === 'video' && !moving ? '<stillframe>TRUE</stillframe>' : '';
+    const param = (id: string, value: string, range = '') => `<parameter><parameterid>${id}</parameterid><name>${id}</name>${range}<value>${value}</value></parameter>`;
+    const remap = edit && (edit.speed !== 1 || edit.reversed)
+      ? `<filter><effect><name>Time Remap</name><effectid>timeremap</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>${param('variablespeed', '0', '<valuemin>0</valuemin><valuemax>1</valuemax>')}${param('speed', String(round(edit.speed * 100)), '<valuemin>-100000</valuemin><valuemax>100000</valuemax>')}${param('reverse', edit.reversed ? 'TRUE' : 'FALSE')}${param('frameblending', 'FALSE')}</effect></filter>`
+      : '';
+    const box = edit?.crop ? corners(edit.crop) : null;
+    const [l, t] = box ? [Math.min(...box.map((p) => p[0])), Math.min(...box.map((p) => p[1]))] : [0, 0];
+    const [r, b] = box ? [Math.max(...box.map((p) => p[0])), Math.max(...box.map((p) => p[1]))] : [1, 1];
+    const pct = (n: number) => String(round(n * 100));
+    const crop = box
+      ? `<filter><effect><name>Crop</name><effectid>crop</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>${param('left', pct(l), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('right', pct(1 - r), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('top', pct(t), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('bottom', pct(1 - b), '<valuemin>0</valuemin><valuemax>100</valuemax>')}</effect></filter>`
+      : '';
     const track = kind === 'audio' ? '<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>' : '';
-    return `<clipitem id="clipitem-${++clipId}"><name>${esc(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>0</in><out>${length}</out>${still}${fileXml(item.name, kind)}${track}${motion}</clipitem>`;
+    return `<clipitem id="clipitem-${++clipId}"><name>${esc(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>${inAt}</in><out>${edit ? outAt : length}</out>${still}${fileXml(item.name, kind)}${track}${motion}${crop}${remap}</clipitem>`;
   };
 
   const tracks = p.video.map((items) => `<track>${items.map((i) => clipXml(i, 'video')).join('')}</track>`).join('');

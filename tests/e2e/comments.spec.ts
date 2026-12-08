@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
+import { dbName } from '../../src/appname';
 
 // Review comments in Write (RV-13, board 37 idea A): a Comments tab beside Planning, bubbles on rows, quotes marked.
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
@@ -60,7 +61,7 @@ test('rows with open comments get a bubble; it opens the Comments tab at that ca
 
   // Planning is the other tab of the same panel; closing keeps the choice after a reload.
   await panel.getByRole('button', { name: 'Planning' }).click();
-  await expect(page.getByLabel('Planning notes')).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Planning' })).toBeVisible();
   await page.getByRole('complementary', { name: 'Planning' }).getByRole('button', { name: /^Comments/ }).click();
   await page.reload();
   await expect(page.getByRole('complementary', { name: 'Comments' })).toBeVisible();
@@ -77,13 +78,13 @@ test('rows with open comments get a bubble; it opens the Comments tab at that ca
 test('comments are kept in this browser, so a later visit opens only new comment files (PF-9)', async ({ page }) => {
   await open(page, [ANA, SUGGEST]);
   await expect(page.getByRole('button', { name: 'Open comments, 2 open' })).toBeVisible();
-  await expect.poll(() => page.evaluate(() => new Promise<number>((resolve) => {
-    const open = indexedDB.open('script-studio-comments');
+  await expect.poll(() => page.evaluate((db) => new Promise<number>((resolve) => {
+    const open = indexedDB.open(db);
     open.onsuccess = () => {
       const count = open.result.transaction('versions').objectStore('versions').count();
       count.onsuccess = () => resolve(count.result);
     };
-  }))).toBe(2);
+  }), dbName('comments'))).toBe(2);
   // Ben comments while Sam is away; the next visit opens his file and no other.
   await writeFile(page, BEN[0], BEN[1]);
   await page.addInitScript(() => {
@@ -409,4 +410,34 @@ test('comments are in line order, or sorted by time or type; the choice is kept 
   await aside.getByRole('button', { name: 'Line' }).click();
   await expect.poll(() => names(aside.getByRole('article'))).toEqual(['Comment by Ana', 'Suggestion by Ana', 'Comment by Ben']);
   await expect(aside.getByRole('heading', { name: /^Suggestions/ })).toHaveCount(0);
+});
+
+test('a reply answers without listing the comments folder again; others still hear of it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { commentLists: number };
+    w.commentLists = 0;
+    const D = FileSystemDirectoryHandle.prototype as unknown as Record<string, (this: FileSystemDirectoryHandle) => unknown>;
+    for (const name of ['keys', 'entries', 'values']) {
+      const orig = D[name];
+      D[name] = function () {
+        if (this.name === 'comments') w.commentLists++;
+        return orig.call(this);
+      };
+    }
+  });
+  await open(page, [ANA]);
+  await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
+  const ana = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ana' });
+  await ana.getByRole('button', { name: 'Reply' }).click();
+  await ana.getByLabel('Reply').fill('We can, next week.');
+  const lists = () => page.evaluate(() => (window as unknown as { commentLists: number }).commentLists);
+  const before = await lists();
+  await ana.getByRole('button', { name: 'Reply' }).click();
+  await expect(ana).toContainText('We can, next week.');
+  expect(await lists()).toBe(before);
+  expect(await readJsonFiles(page, COMMENTS)).toHaveLength(2);
+  await expect.poll(async () => (await listFiles(page, '.studio/news')).length).toBeGreaterThan(0);
+  // The next check lists the folder and keeps the reply, read from memory.
+  await expect.poll(lists, { timeout: 15000 }).toBeGreaterThan(before);
+  await expect(ana).toContainText('We can, next week.');
 });

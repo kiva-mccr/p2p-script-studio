@@ -24,7 +24,7 @@
     ] },
     { head: 'Anywhere', lines: [
       { what: 'Save now', key: 'Ctrl+S' },
-      { what: 'Pause / stop playing', key: 'Space / Esc' },
+      { what: 'Play / pause, stop', key: 'Space / Esc' },
     ] },
   ];
   // Keys that can't be taken: the browser's or the app's own, or ones a text box needs.

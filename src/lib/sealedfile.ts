@@ -1,10 +1,23 @@
 // The sealed app's file on the website (SE-10): its name and the facts beside it. Shared by the build (lib/sealed.ts),
 // the Download sealed page and the live check, so it holds nothing that needs Node or a browser.
 
+import { APP_SLUG } from '../appname.ts'; // with .ts: scripts/livecheck.ts runs in plain Node
 /** The sealed file, in the website's own folder. */
-export const SEALED_FILE = 'script-studio-sealed.html';
+export const SEALED_FILE = `${APP_SLUG}-sealed.html`;
+/** Download sealed reached from the sealed app's Update… (SE-13): the same page, the download named with its version. */
+export const UPDATE_HASH = '#update-sealed';
+
+/** An update's download: "p2p-script-studio-sealed-2026-12-02-pr383.html", so it never lands on top of the app's own
+ *  p2p-script-studio-sealed.html (the user, 2026-12-02). The date is the deploy's own, as written in `at`. */
+export function updateFileName(v: { pr: number; at: string } | null): string {
+  return v ? SEALED_FILE.replace(/\.html$/, `-${v.at.slice(0, 10)}-pr${v.pr}.html`) : SEALED_FILE;
+}
+
 /** Beside it: its SHA-256 (hex, upper case, as PowerShell's Get-FileHash shows it), size and policy. */
-export const SEALED_FACTS = 'script-studio-sealed.json';
+export const SEALED_FACTS = `${APP_SLUG}-sealed.json`;
+
+/** The <meta> name whose content says which build a sealed file is ("392 2026-12-02T13:29:44Z", or "dev"). */
+export const SEALED_STAMP = 'sealed-build';
 
 export type SealedFacts = { sha256: string; bytes: number; policy: string };
 

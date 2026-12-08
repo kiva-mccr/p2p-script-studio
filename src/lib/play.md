@@ -3,6 +3,10 @@
 Play the script (AU-2, board 14): `plan` (the rows in order, each with how long it lasts and when it starts) and
 `Player` (plays a plan: the step, playing or paused, the time; start, toggle, seek, stop).
 
+One player for every ▶ (AU-13): `source` (set by the Editor) makes the plan at each start, and `playPause` (top bar,
+Space, the preview), `playFrom` (a row's number), `playOnly` (a take's ▶), `pick` (a line clicked) and `cue` (the
+timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its own.
+
 - **Used by:** `screens/Editor.svelte` (makes one), `screens/Write.svelte`, `screens/WriteRow.svelte`, `screens/Review.svelte` (AU-9). **Tests:** `tests/unit/play.test.ts`,
   `tests/e2e/play.spec.ts`.
 
@@ -13,16 +17,35 @@ Play the script (AU-2, board 14): `plan` (the rows in order, each with how long 
 - `plan` is the storyboard timeline's `layout` (SB-1): holds and placeholders are silent steps after their row
   (ids `hold:<row>`, `placeholder:<row>`), so the timeline and Play always agree.
 - A row with no take waits in silence for its read time (its words at the teleprompter's speed), so the timing
-  stays true: the user's choice over skipping it. A row with no take and no dialogue is skipped. No gap between
-  rows. An outdated take still plays.
+  stays true: the user's choice over skipping it. A row with no dialogue either lasts a placeholder length in silence
+  (SB-22: On screen words' reading time, a picture 3 s, a video its length; `placeholderLength` in lib/timeline.ts);
+  only a row with nothing to show is skipped. No gap between rows. An outdated take still plays.
+- Play is there with no takes at all (SB-22): the Editor's `canPlay` asks for a plan with any step, not a take.
 - A take plays as `Sound` (cropped, at its gain, AU-4) and lasts `takeLength`; `start` is handed the takes for that.
 - A take ends when its sound ends (`onended`), not when its noted length is up: the length in the JSON is timed
   by the clock while recording and can be a little off. The time shown is capped at the noted length meanwhile.
 - A take that can't be read or played (still syncing) passes in silence for its noted length.
 - Loading a take is awaited, and the person may stop or jump meanwhile: `#turn` goes up with every step and stop,
   and a take that arrives for an old turn is dropped.
-- `seek` (SB-12, the timeline's playhead dropped) goes part way into a step: a silent one starts its clock there, a
-  take starts its sound there (`Sound.play(offset)`, only the first time it plays). It always plays after, and sets
-  `following` again. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
-- The plan is made when Play is pressed: rows changed while it plays are picked up on the next Play.
+- `seek` (SB-12, the timeline's playhead dropped; AU-13, a line clicked) goes part way into a step: a silent one starts
+  its clock there, a take starts its sound there (`Sound.play(offset)`, only the first time it plays). It keeps
+  playing or paused as it was (AU-13, as in video editors; it used to always play), clears `only`, and sets
+  `following` again. `start` with `on: false` puts the playhead somewhere paused, from stopped.
+- `playFrom` and `playOnly` on the row the player is at pause and carry on, never restart (AU-13: pause keeps the
+  place). A row played `only` waits paused at its end (`#end`); carrying on goes to the next row; its take's ▶ pressed
+  then plays it again.
+- While a take's sound loads, the clock waits (`#loading`): it used to count on in silence and step back when the
+  sound arrived (the bar jumped back, seen with a take's ▶ pressed twice, #265).
+- Starting or carrying on calls `claim` (lib/onesound.ts), so a file preview playing is paused, and `pause` lets it
+  pause the script. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
+- Playback speed (AU-15, `lib/speed.svelte.ts`): a take opens at `playback.rate`, a silent step's clock counts real time
+  × the rate, and `retime` (the Editor calls it when the speed changes) hands the new speed to the take playing. Step
+  lengths, starts and the time shown stay the script's own.
+- The plan is made when Play is pressed: rows changed while it plays are picked up on the next Play. Carrying on from
+  paused (`playPause`, not a row played `only`) makes it again from `source` at the same time (SB-25: with one cursor
+  the player waits paused most of the time, and a take recorded or a row edited meanwhile must play as it is now);
+  it keeps `following` as it was, so a page scrolled away while paused stays put (UX-12). `pick` of a block not in
+  the plan (added since) starts from a fresh plan, playing or paused as it was.
+- Nothing stops it from the screen (SB-25: no ■; Esc pauses). It stops when the script is left, at its end (the
+  playhead goes back to 0:00), and when a recording, a take alone or the teleprompter starts.
 - Never heard with real takes here: tests play the fake WAV takes (see `voice.md`).

@@ -47,3 +47,13 @@ test("someone else's change is not shown as yours (AP-38)", async ({ page }) => 
   await page.getByRole('button', { name: 'Before you started: row 1 On screen' }).click();
   await expect(page.getByLabel('Row 1 On screen as it was')).toHaveText('Ana’s shot.');
 });
+
+test('a cell that was empty when you started shows nothing to go back to', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: example.replace('Sun, water drop and CO₂ icons slide in one at a time.', '') });
+  const box = page.getByRole('textbox', { name: 'On screen, row 2' });
+  await expect(box).toHaveValue('');
+  await box.fill('Icons slide in.');
+  await page.getByRole('textbox', { name: 'Dialogue, row 2' }).fill('Changed.');
+  await expect(page.getByRole('button', { name: 'Before you started: row 2 Dialogue' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Before you started: row 2 On screen' })).toHaveCount(0);
+});

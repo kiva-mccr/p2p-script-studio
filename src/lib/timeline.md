@@ -8,14 +8,28 @@ time between its pictures, on the cut words when the take's word timings are kno
 `fitZoom` (issue #243) picks the zoom the timeline opens at: the least, doubling from 1× to `ZOOM_MAX` (64×), that
 gives the median row `readable` (120) pixels.
 
+A clip longer than its row (SB-20): `layout` takes each video's length (`clip`, from lib/cliplength.svelte.ts). A row's
+last picture that is a video outlasting the row runs on (its shot is longer than the row, and the blocks it covers carry
+`covered`), or the row waits for it (a hold with `clip`, id `wait:<row id>`), or stops (`clip waits` / `clip stops` in
+the line; runs on is the default and never written). `overrun` is by how much. `clipBars` (SB-21) says how each such
+clip is drawn on its own tile (screens/ClipBar.svelte), from `layout`'s blocks.
+
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 
-- **Used by:** `screens/Timeline.svelte`, `screens/Write.svelte`, `screens/Export.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
+- **Used by:** `screens/Timeline.svelte`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `screens/Export.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
 
 ## Rules and pitfalls
 
 - The line holds only what differs from the default; `writeChoices` of the default is '' (no line at all).
 - Parts it doesn't understand are kept in `rest` and written back, so a later feature's parts survive older apps.
+- SB-20: only a sequence's last picture (or a row's one picture) runs on, never a collage's; a row wholly covered by an
+  earlier clip doesn't start its own. A clip still running when the script ends plays out as a wait at the end. A video
+  whose length isn't known (not read yet, or one the browser can't decode) stops at the row's end, as before SB-20.
+  Every caller of `layout` passes `clipSeconds`, or the timeline, Play and the exports would disagree.
+- A row with no take and no dialogue (SB-22) lasts `placeholderLength`: On screen words read at `READ_WPM` (200, at
+  least `STILL`, 3 s), a picture 3 s, a video (a sequence's last picture) its own length once read (3 s until then);
+  the longest. A row with nothing to show (no words, no picture shown) is 0 s and left out, as before. It comes
+  through `rowLength`, so the video export's "leave out rows with no take" still drops these rows. Subtitles skip them.
 - Lengths come from one place, `rowLength` (`lib/voice.svelte.ts`), shared by the timeline, Play the script and the
   Resolve / Premiere export (EX-19), so the playhead and the exported timeline never drift.
 - Word timings (SB-8): heard in the take when it has been (`heardWords`, from the take's `words`, through
@@ -29,3 +43,5 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   A cut can be a few words: the first is where it falls, the rest only tell a repeated word apart. `cutWords` adds
   words after it until the first match is the one picked (a word of only marks, "—", is skipped and cuts on the
   next word). `cutTimes` goes through `cutPositions`, so the timeline, the preview and the exports always agree.
+- A video's length here is its edited length (AS-5): `editedClip(row, path, clip)` applies the row's edit to the
+  file's length; `clipBars` takes a `clip(path, rowId)` for the same reason.

@@ -35,6 +35,15 @@ export async function subpath(parent: FileSystemDirectoryHandle, path: string[],
   return at;
 }
 
+/** A folder in a script's (or the picked folder's) `.studio/`, or null when it isn't there (or can't be read). */
+export async function studioFolder(dir: FileSystemDirectoryHandle, name: string, create = false): Promise<FileSystemDirectoryHandle | null> {
+  try {
+    return await subpath(dir, ['.studio', name], create);
+  } catch {
+    return null;
+  }
+}
+
 /** `dir`, found by listing `parent`, or the same folder kept before: so a folder listed each round keeps what was
  * found inside it. No drive call. */
 export async function known(parent: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle): Promise<FileSystemDirectoryHandle> {

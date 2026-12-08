@@ -26,3 +26,18 @@ describe('the Content Security Policy (SE-1)', () => {
     expect(out).toContain('<meta name="referrer" content="no-referrer" />');
   });
 });
+
+describe('sandbox.html (AP-69)', () => {
+  it('carries the sandbox policy, which reaches no network', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { SANDBOX_POLICY, policy } = await import('../../src/lib/csp');
+    expect(readFileSync('public/sandbox.html', 'utf8')).toContain(`content="${policy(SANDBOX_POLICY)}"`);
+    expect(SANDBOX_POLICY['connect-src']).toBeUndefined();
+    expect(SANDBOX_POLICY['default-src']).toEqual(["'none'"]);
+  });
+
+  it('loads no file: framed with no origin, the site\'s Cross-Origin-Resource-Policy would refuse it', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync('public/sandbox.html', 'utf8')).not.toMatch(/\s(src|href)=/);
+  });
+});

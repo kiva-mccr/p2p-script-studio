@@ -3,7 +3,7 @@
 The Assets tab (EX-6, board 12): every file, link and "still to find" note in the script, grouped by what needs
 doing (missing, still to find, in the folder or linked) or by row under the section names. A row number goes to
 that row in Write; a name opens the file or link. Each item still to find or film can be given to people
-(`Finders.svelte`, AS-2, #211).
+(`Finders.svelte`, AS-2, #211). Below the list, files no row uses (`Prune.svelte`, AS-3).
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/assets.spec.ts`.
 
@@ -14,8 +14,10 @@ that row in Write; a name opens the file or link. Each item still to find or fil
 
 - It is given `missing` by the Editor, which keeps it up to date, so the list and the tab's count always agree.
 - "Order" is remembered in this browser (`assets-order`).
-- Thumbnails (AP-19) are pictures, TIFFs, a PDF's page 1 or a video's still (AP-39), never a player, from the folder, as blob URLs
-  revoked when the list changes; one that won't draw or play is hidden. Sound and text get none here.
+- Thumbnails (AP-19) are pictures, TIFFs, a PDF's page 1 or a video's still (AP-39), never a player, from the folder, as blob URLs;
+  one that won't draw or play is hidden. Sound and text get none here. Each shows as soon as it's made, pictures from
+  their kept copy (PF-21); an edit makes only new ones, and one is revoked only when its file leaves the list (all
+  of them were made again after every edit before).
 - Text after an `{#if}` loses its leading space in Svelte: the " · " separators are written as strings.
 - Under "In the folder or linked" each file shows its first row's words (#212, `excerpt`), between its name and its
   row numbers; the name is capped at 40% so the words get room. They aren't in a control, so feedback mode covers them.

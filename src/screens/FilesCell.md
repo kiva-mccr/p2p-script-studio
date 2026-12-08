@@ -28,8 +28,9 @@ preview's bottom on hover or focus (#209, AP-58).
 - "From Sam's comment" (`came`, RV-12) works like "Copied from …".
 - "Copied from …" under a chip is only kept while the cell is shown; the script does not record where a file came from.
 - Drops (#262, `lib/filedrag.svelte.ts`): while files are over the page every cell has a dashed outline; the one under
-  the pointer turns solid with "Drop to add to row N" (the user's note: solid says the drop will work). Dropped files
-  go through `addFiles`, like Choose a file…. `dragleave` into a child of the cell (a preview) keeps it solid.
+  the pointer turns solid (class `drop-over`, never `over`, which is the preview name strip's hidden, absolute class) with "Drop to add to row N" (the user's note: solid says the drop will work). Dropped files
+  go through `addFiles`, like Choose a file…. A preview tile dragged (`.shot`'s dragstart, `tileDrag`) is never copied:
+  its own row refuses it, another row adds its line (2026-12-07, lib/filedrag.md). Solid means the cell contains `fileDrag.at`; the outline never changes the cell's size (that made the page blink, 2026-12-04).
 - Paste (#304): the cell has `tabindex="0"`, so a click on it (not on + Add) gives it the focus and Ctrl+V lands
   there; a paste anywhere inside (the link box too) bubbles to the cell. Only `image/` files are taken, renamed by
   `lib/pasted.ts` (a grab is always image.png); with none, the paste is left alone, so text still fills the link box.
@@ -41,3 +42,18 @@ preview's bottom on hover or focus (#209, AP-58).
 - A picture linked from another site is never shown (SE-1, the user's pick): only its link. See lib/csp.md.
 - A file opens through `openFile` (lib/openfile.md, SE-3), never its own blob: tab: an `.html` or `.svg` from the
   folder would run as a page of the app. Links are only http(s) (`readFileRef`).
+- A picture's credit (AP-8, with `cite`): solid quotes beside × cite where the file came from: a red X while
+  uncredited, a blue check once credited (the user's pick over ©, which read as copyright). Always shown on a chip;
+  in the strip over a preview at its left, taking clicks only while the strip shows, so a small preview's middle
+  still opens it; the line
+  gains ` [@key]` before ` (timeline)`. A credited file shows "Credit [1]"; it and the checked quotes open its card.
+- Adding a file (AP-72): `addFiles` closes the menu and shows a `.copying` tile at once, with the still or picture
+  made from the picked file (never the copy on the network drive) and a bar fed by `addAsset`'s `onProgress`. Copies
+  run one at a time; × aborts (the half file is removed); a failure stays on the tile with Try again. The line joins
+  the row only when the copy is whole, and the preview made from the picked file is handed over (`keep`), so it isn't
+  made again. Leaving the script mid-copy stops the copy.
+- Previews are kept by path in `made` while their line is in the row: a new line makes only its own (the row used to
+  remake all of them, and revoked the shown ones' blob URLs first, so pictures blinked). A file that wasn't there is
+  looked for again when the row's files change.
+- A video with a preview gets ✎ Edit in its strip (AS-5): it opens `EditClip`, and the edit it hands back is written
+  on the file's line with `withEdit` (nothing changed: no write). The tile then plays through `EditedVideo`.

@@ -20,6 +20,7 @@
   let nextEl = $state<HTMLButtonElement>();
   let shown: Element[] = []; // the part shown, in pieces
   let unfolded = false; // the timeline's drawer was asked to open for this step
+  let wikiShown = false; // the side panel was asked to show the Wiki for this step
   let glide = $state(false); // the ring and card slide to a new step, but follow a part that moves (a scroll) at once
   let glideTimer: ReturnType<typeof setTimeout> | undefined;
   let seenAgain = untrack(() => again); // a new script opened after Take the tour doesn't replay it
@@ -68,7 +69,12 @@
     let frame = requestAnimationFrame(function follow() {
       if (shown.length) {
         const r = box();
-        const now = `${r.left} ${r.top} ${r.width} ${r.height} ${innerWidth} ${innerHeight}`;
+        // What the card keeps clear of counts too: Feedback's strip and sample box come in and settle after the outline.
+        const near = [...document.querySelectorAll('[data-tour-clear], [data-tour-avoid]')].map((el) => {
+          const b = el.getBoundingClientRect();
+          return `${b.left} ${b.top} ${b.width} ${b.height}`;
+        });
+        const now = `${r.left} ${r.top} ${r.width} ${r.height} ${innerWidth} ${innerHeight} ${near.join(' ')}`;
         if (now !== last) {
           last = now;
           place();
@@ -83,16 +89,23 @@
     return step ? document.querySelector(`[data-tour="${step.target}"]`) : null;
   }
 
-  // The part, with the pieces beside it marked data-tour-with (a row's flag and § sit outside its tools).
+  // The part, with the pieces beside it marked data-tour-with (a row's flag and § sit outside its tools). A part marked
+  // data-tour-pieces is ringed round only its pieces inside marked data-tour-piece (the top bar's buttons: the part
+  // itself stretches across the bar's empty middle).
   function parts(step: Step | undefined): Element[] {
     const first = find(step);
     if (!first) return [];
+    if (first.hasAttribute('data-tour-pieces')) {
+      const pieces = [...first.querySelectorAll(':scope > [data-tour-piece]')];
+      if (pieces.length) return [first, ...pieces]; // the part keeps tour-on; box() leaves it out
+    }
     return [first, ...(first.parentElement?.querySelectorAll(`:scope > [data-tour-with="${step!.target}"]`) ?? [])];
   }
 
   // The box round all of the part's pieces.
   function box(): DOMRect {
-    const all = shown.map((el) => el.getBoundingClientRect());
+    const pieces = shown.length > 1 ? shown.filter((el) => !el.hasAttribute('data-tour-pieces')) : shown;
+    const all = pieces.map((el) => el.getBoundingClientRect());
     const x = Math.min(...all.map((r) => r.left));
     const y = Math.min(...all.map((r) => r.top));
     return new DOMRect(x, y, Math.max(...all.map((r) => r.right)) - x, Math.max(...all.map((r) => r.bottom)) - y);
@@ -104,6 +117,14 @@
     if (open === unfolded) return;
     unfolded = open;
     dispatchEvent(new CustomEvent('tour-drawer', { detail: open }));
+  }
+
+  // A step marked wiki shows the side panel's Wiki tab; leaving it asks the panel to go back as it was (Planning.svelte
+  // listens for the 'tour-wiki' event).
+  function wikiTab(open: boolean) {
+    if (open === wikiShown) return;
+    wikiShown = open;
+    dispatchEvent(new CustomEvent('tour-wiki', { detail: open }));
   }
 
   let showing = 0; // the latest show(): an earlier one still waiting (the drawer sliding) stops when it wakes
@@ -118,6 +139,12 @@
     drawer(!!steps[i]?.unfold);
     if (opening) await wait(200); // the drawer slides open (150 ms) before the step is measured
     if (mine !== showing) return; // a key pressed while it slid moved on: its step's parts mustn't be ringed
+    if (!!steps[i]?.wiki !== wikiShown) {
+      wikiTab(!!steps[i]?.wiki);
+      await tick();
+      if (steps[i]?.wiki) await wait(150); // the wiki's list of pages is read from the folder
+      if (mine !== showing) return;
+    }
     // The ? menu held open, or Feedback mode shown in use (issue #202): drawn before the step is measured.
     if (feedback.tour !== (steps[i]?.show ?? null)) {
       feedback.tour = steps[i]?.show ?? null;
@@ -161,9 +188,12 @@
     const r = box();
     // The ring stays inside the window, so all of it shows: the timeline's drawer touches the window's foot, and its
     // ring's lower edge was drawn off screen (issue #208).
+    // Feedback mode's step lights its orange outline itself, edge to edge: a padded hole left a white band round it.
     const view = document.documentElement;
-    const x1 = Math.max(r.left - PAD, RING), y1 = Math.max(r.top - PAD, RING);
-    const x2 = Math.min(r.right + PAD, view.clientWidth - RING), y2 = Math.min(r.bottom + PAD, view.clientHeight - RING);
+    const plain = steps[at]?.show === 'feedback';
+    const pad = plain ? 0 : PAD, edge = plain ? 0 : RING; // no blue ring to keep in the window either
+    const x1 = Math.max(r.left - pad, edge), y1 = Math.max(r.top - pad, edge);
+    const x2 = Math.min(r.right + pad, view.clientWidth - edge), y2 = Math.min(r.bottom + pad, view.clientHeight - edge);
     hole = { x: x1, y: y1, w: Math.max(x2 - x1, 0), h: Math.max(y2 - y1, 0) };
     const fitX = (x: number) => Math.max(EDGE, Math.min(x, innerWidth - w - EDGE));
     // The card keeps above a part marked data-tour-clear (Feedback mode's strip at the window's foot, issue #328).
@@ -173,11 +203,16 @@
     const above = r.top - PAD - GAP - h;
     const right = r.right + PAD + GAP;
     const left = r.left - PAD - GAP - w;
-    if (below + h <= floor) card = { x: fitX(r.left), y: below };
-    else if (above >= EDGE) card = { x: fitX(r.left), y: above };
-    else if (right + w <= innerWidth - EDGE) card = { x: right, y: fitY(r.top) };
-    else if (left >= EDGE) card = { x: left, y: fitY(r.top) };
-    else card = { x: innerWidth - w - EDGE, y: innerHeight - h - EDGE };
+    // The places that fit, in this order; one over a part marked data-tour-avoid (Feedback's sample box) is passed over.
+    const avoid = [...document.querySelectorAll('[data-tour-avoid]')].map((el) => el.getBoundingClientRect());
+    const clear = (c: { x: number; y: number }) => avoid.every((a) => c.x + w <= a.left || c.x >= a.right || c.y + h <= a.top || c.y >= a.bottom);
+    const fits = [
+      below + h <= floor && { x: fitX(r.left), y: below },
+      above >= EDGE && { x: fitX(r.left), y: above },
+      right + w <= innerWidth - EDGE && { x: right, y: fitY(r.top) },
+      left >= EDGE && { x: left, y: fitY(r.top) },
+    ].filter((c): c is { x: number; y: number } => !!c);
+    card = fits.find(clear) ?? fits[0] ?? { x: innerWidth - w - EDGE, y: innerHeight - h - EDGE };
   }
 
   function next() {
@@ -193,6 +228,7 @@
     showing++;
     if (playing) tourSeen(playing);
     drawer(false);
+    wikiTab(false);
     feedback.tour = null;
     for (const el of shown) el.classList.remove('tour-on');
     shown = [];
@@ -206,14 +242,27 @@
     finish();
   }
 
+  // The page doesn't scroll while the tour shows (Kiva: scrolling in the tour caused lots of issues): the tour scrolls
+  // each step's part into view itself. Wheel, touch and the scroll keys are stopped; the card's buttons still work.
+  const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   function key(e: KeyboardEvent) {
     if (!playing) return;
     if (e.key === 'Escape') skip();
     else if (e.key === 'ArrowRight') next();
     else if (e.key === 'ArrowLeft') back();
-    else return;
+    else if (!(SCROLL_KEYS.has(e.key) && !(e.key === ' ' && (e.target as Element | null)?.closest?.('button')))) return;
     e.preventDefault();
   }
+  $effect(() => {
+    if (!playing) return;
+    const stop = (e: Event) => e.preventDefault();
+    addEventListener('wheel', stop, { passive: false, capture: true });
+    addEventListener('touchmove', stop, { passive: false, capture: true });
+    return () => {
+      removeEventListener('wheel', stop, { capture: true });
+      removeEventListener('touchmove', stop, { capture: true });
+    };
+  });
 </script>
 
 <svelte:window onkeydown={key} />
@@ -247,8 +296,10 @@
   .hole { position: absolute; border-radius: 10px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(20, 20, 20, 0.55);
     pointer-events: none; }
   /* Feedback mode's step (issue #328): its orange outline is the only ring. */
-  .hole.plain { box-shadow: 0 0 0 9999px rgba(20, 20, 20, 0.55); }
-  .hole.glide { transition: all 0.2s ease; }
+  /* The blue ring goes see-through rather than away: a shadow list of another length made the ring grow to fill the
+     window as it slid (Kiva saw a blue flash from the ? step to this one). Only the box slides. */
+  .hole.plain { box-shadow: 0 0 0 3px transparent, 0 0 0 9999px rgba(20, 20, 20, 0.55); }
+  .hole.glide { transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease; }
   .dim { position: absolute; inset: 0; background: rgba(20, 20, 20, 0.55); }
   .card { position: absolute; box-sizing: border-box; width: min(340px, calc(100vw - 32px)); padding: 18px 18px 14px;
     border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }

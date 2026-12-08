@@ -8,23 +8,28 @@ import { decoder } from './voiceexport';
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
-import { heardWords } from './timeline';
+import { heardWords, placeholderLength, type Heard } from './timeline';
+import { clipSeconds } from './cliplength.svelte';
+import type { Row } from './script';
 import { hear } from './hear';
+import { uncite } from './cite';
+import { patiently, writeFile } from './files';
+import { stretch } from './stretch';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
 // it was recorded; a take from before, or with nothing heard, has none and plays whole.
-// words: each word the speech model heard, with when it starts (seconds from the recording's start), for cuts on a
-// word (SB-8); a take not heard yet has none.
+// words: each word the speech model heard, with when it starts and ends (seconds from the recording's start), for cuts
+// on a word (SB-8) and the word lit as it's spoken (AU-14); a take not heard yet has none.
 // file: the sound file it came from, when it was brought in rather than recorded (#228).
-export type Take = { by: string; at: number; seconds: number; text: string; words?: [string, number][]; file?: string } & Partial<Measure>;
+export type Take = { by: string; at: number; seconds: number; text: string; words?: Heard; file?: string } & Partial<Measure>;
 export type Held = { take: Take; sound: Blob }; // a take kept in memory for Undo (UX-1, UX-2)
 // fellBack: the mic picked in Settings wasn't there, so the default is recording (AU-3). level: how loud the mic is
 // right now, in dBFS (its loudest sample of the last moment), for the live level (AU-11).
 export type Recording = { stop: () => Promise<Blob>; fellBack?: boolean; level?: () => number };
 
 const FOLDER = 'voice';
-const CUE = 1000; // ms the ring takes to fill before the cue to read
+export const CUE = 1000; // ms the ring takes to fill before the cue to read
 const MEASURE_RATE = 16000; // takes are decoded at this rate to find the speech and its loudness
 
 // A file picked as a take that the browser can't read as sound (#228).
@@ -34,6 +39,16 @@ export class NotSound extends Error {
     this.name = 'NotSound';
   }
 }
+
+// A new take the folder wouldn't take, even after trying again for a few seconds: kept in memory and tried again
+// every `RETRY` ms until it goes in (VoiceOver.#keep). file: the one that failed; error: the browser's own.
+export class TakeKept extends Error {
+  constructor(readonly file: string, readonly error: unknown) {
+    super(`voice/${file} couldn't be written`);
+    this.name = 'TakeKept';
+  }
+}
+const RETRY = 10_000;
 
 // A recording from the microphone picked in Settings (or the default). Tests stand in for it, and are handed the
 // picked mic's id (tests/e2e/voice.spec.ts, settings.spec.ts).
@@ -74,7 +89,7 @@ export async function record(): Promise<Recording> {
 
 // A take is outdated once its row's dialogue no longer reads as it did (spaces at the ends don't count).
 export function outdated(take: Take, dialogue: string): boolean {
-  return take.text.trim() !== dialogue.trim();
+  return uncite(take.text).trim() !== uncite(dialogue).trim(); // a citation added isn't a new line (AP-8)
 }
 
 // Words a minute of a take: the words it read (its `text`), not the row as it reads now, so editing the line
@@ -91,10 +106,12 @@ export const takeLength = (take: Take): number => span(take).seconds;
 
 // How long a row lasts on the timeline, in Play and in the Resolve / Premiere export: its take, or without one its
 // dialogue's read time at `wpm` words a minute. With a heard take, also when each word is said (SB-8).
-export function rowLength(takes: Record<string, Take>, wpm: number) {
-  return (row: { id: string; dialogue: string }) => {
+export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path: string) => number | undefined = clipSeconds) {
+  return (row: Row) => {
     const take = takes[row.id];
-    if (!take) return { seconds: (countWords(row.dialogue) / wpm) * 60, take: false };
+    const words = countWords(row.dialogue);
+    // No take: the dialogue's read time; with no dialogue either, a placeholder length (SB-22), in silence.
+    if (!take) return { seconds: words ? (words / wpm) * 60 : placeholderLength(row, clip), take: false };
     const { from, seconds } = span(take);
     // Where each word falls, as heard in the take (SB-8); else the timeline estimates it.
     return { seconds, take: true, words: take.words ? heardWords(row.dialogue, take.words, from, seconds) : null };
@@ -103,39 +120,41 @@ export function rowLength(takes: Record<string, Take>, wpm: number) {
 
 // A take's sound, ready to play its cropped part at its gain and ride (as set in Settings). Through Web Audio, so the
 // crop is exact and the gain can go above 1 and follow the ride. Pause and carry on by suspending its own context.
+// At a speed other than 1× (AU-15) it plays a stretched copy of what's left (lib/stretch.ts), at the voice's pitch.
 export class Sound {
   onended: (() => void) | null = null;
-  duration: number; // seconds it plays
+  duration: number; // seconds of the take it plays (at 1×)
   #ctx: AudioContext;
-  #source: AudioBufferSourceNode;
+  #buffer: AudioBuffer;
+  #source: AudioBufferSourceNode | null = null;
   #from: number;
   #gain: number;
   #ride: number[] | null;
   #level: GainNode;
+  #rate: number;
   #started = false;
-  #at = 0; // the context's time when it started
+  #at = 0; // the context's time when the source started
+  #skip = 0; // seconds into the take it started from
 
-  private constructor(ctx: AudioContext, buffer: AudioBuffer, take: Take) {
+  private constructor(ctx: AudioContext, buffer: AudioBuffer, take: Take, rate: number) {
     const { from, to, gain, ride } = span(take);
     this.#ctx = ctx;
+    this.#buffer = buffer;
     this.#from = from;
     this.#gain = gain;
     this.#ride = ride;
+    this.#rate = rate;
     this.duration = Math.max(0, Math.min(buffer.duration, to ?? buffer.duration) - from);
     const level = (this.#level = ctx.createGain());
     level.gain.value = gain;
     level.connect(ctx.destination);
-    this.#source = ctx.createBufferSource();
-    this.#source.buffer = buffer;
-    this.#source.connect(level);
-    this.#source.onended = () => this.onended?.();
   }
 
   // Throws when the file can't be read or decoded (still syncing).
-  static async open(file: File, take: Take): Promise<Sound> {
+  static async open(file: File, take: Take, rate = 1): Promise<Sound> {
     const ctx = new AudioContext();
     try {
-      return new Sound(ctx, await ctx.decodeAudioData(await file.arrayBuffer()), take);
+      return new Sound(ctx, await ctx.decodeAudioData(await file.arrayBuffer()), take, rate);
     } catch (e) {
       ctx.close();
       throw e;
@@ -143,39 +162,84 @@ export class Sound {
   }
 
   // Seconds into the take.
-  get time() { return this.#started ? Math.min(this.duration, this.#ctx.currentTime - this.#at) : 0; }
+  get time() { return this.#started ? Math.min(this.duration, this.#skip + (this.#ctx.currentTime - this.#at) * this.#rate) : 0; }
 
   // From `offset` seconds into the take the first time (a playhead dropped part way through a row, #207).
   async play(offset = 0) {
     if (!this.#started) {
-      const skip = Math.min(Math.max(0, offset), this.duration);
       this.#started = true;
-      this.#at = this.#ctx.currentTime - skip;
-      this.#source.start(0, this.#from + skip, this.duration - skip);
-      this.#follow(skip);
+      this.#begin(Math.min(Math.max(0, offset), this.duration));
     }
     await this.#ctx.resume();
   }
 
   pause() { this.#ctx.suspend(); }
 
+  // A new speed (AU-15): carries on from the same moment of the take, playing or paused.
+  set rate(rate: number) {
+    if (rate === this.#rate) return;
+    const time = this.time;
+    this.#rate = rate;
+    if (this.#started) this.#begin(time);
+  }
+
+  // Start the sound `skip` seconds into the take, at the speed set.
+  #begin(skip: number) {
+    this.#unhook();
+    const source = (this.#source = this.#ctx.createBufferSource());
+    if (this.#rate === 1) {
+      source.buffer = this.#buffer;
+      source.start(0, this.#from + skip, this.duration - skip);
+    } else {
+      source.buffer = this.#stretched(skip);
+      source.start(0);
+    }
+    source.connect(this.#level);
+    source.onended = () => this.onended?.();
+    this.#at = this.#ctx.currentTime;
+    this.#skip = skip;
+    this.#follow(skip);
+  }
+
+  // What's left of the take from `skip`, at the speed set.
+  #stretched(skip: number): AudioBuffer {
+    const b = this.#buffer;
+    const from = Math.floor((this.#from + skip) * b.sampleRate);
+    const to = Math.min(b.length, Math.round((this.#from + this.duration) * b.sampleRate));
+    const parts = Array.from({ length: b.numberOfChannels }, (_, c) => b.getChannelData(c).slice(from, Math.max(from, to)));
+    const out = stretch(parts, b.sampleRate, this.#rate);
+    const made = this.#ctx.createBuffer(out.length, Math.max(1, out[0].length), b.sampleRate);
+    out.forEach((c, i) => made.copyToChannel(c, i));
+    return made;
+  }
+
+  #unhook() {
+    const old = this.#source;
+    if (!old) return;
+    old.onended = null;
+    try { old.stop(); } catch { /* never started */ }
+    old.disconnect();
+    this.#source = null;
+  }
+
   // The ride (AU-11), as points on the gain from `skip` seconds into the take: the context's clock stops while paused,
-  // so they stay in step with the sound.
+  // so they stay in step with the sound. At another speed they come sooner or later.
   #follow(skip: number) {
     const ride = this.#ride;
     if (!ride) return;
     const gain = this.#level.gain;
     const now = this.#ctx.currentTime;
+    gain.cancelScheduledValues(now);
     gain.setValueAtTime(this.#gain * rideAt(ride, this.#from + skip), now);
     for (let i = 0; i < ride.length; i++) {
       const t = (i + 0.5) * RIDE - this.#from; // seconds into the take
-      if (t > skip && t < this.duration) gain.linearRampToValueAtTime(this.#gain * ride[i], now + t - skip);
+      if (t > skip && t < this.duration) gain.linearRampToValueAtTime(this.#gain * ride[i], now + (t - skip) / this.#rate);
     }
   }
 
   close() {
     this.onended = null;
-    this.#source.onended = null;
+    this.#unhook();
     this.#ctx.close().catch(() => {});
   }
 }
@@ -262,14 +326,21 @@ export class VoiceOver {
   started = $state(0); // when it started (ms), for the running clock
   cue = $state(false); // the first second of a take, before the cue to read (AU-4)
   playing = $state(''); // the row being played
+  saving = $state<{ id: string; seconds: number } | null>(null); // a take just stopped, while it is measured and written
+  onLate?: () => void; // a kept take went in at last
   at = $state(0); // how far it has played, 0 to 1
   #take: Recording | null = null;
   #sound: Sound | null = null;
   #cue: ReturnType<typeof setTimeout> | undefined;
 
+  read = $state(false); // the takes have been read once (AP-75): till then a row can't say it has none
   async load(dir: FileSystemDirectoryHandle) {
-    const next = await readTakes(dir);
-    if (JSON.stringify(next) !== JSON.stringify(this.takes)) this.takes = next;
+    try {
+      const next = await readTakes(dir);
+      if (JSON.stringify(next) !== JSON.stringify(this.takes)) this.takes = next;
+    } finally {
+      this.read = true;
+    }
   }
 
   // How loud the mic is right now while recording, in dBFS (AU-11); null when not known (or not recording).
@@ -294,7 +365,7 @@ export class VoiceOver {
         const now = this.takes[id];
         if (!found || !now || now.at !== take.at) continue;
         const next = { ...now, ...found };
-        await write(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
+        await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
         await announce(dir, 'take');
         this.takes = { ...this.takes, [id]: next };
       }
@@ -337,14 +408,23 @@ export class VoiceOver {
   async stop(dir: FileSystemDirectoryHandle, by: string, text: string) {
     const id = this.recording;
     if (!id || !this.#take) return;
-    const seconds = Math.max(0.1, (Date.now() - this.started) / 1000);
-    const blob = await this.#take.stop();
-    this.#take = null;
-    this.#end();
-    const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
-    const found = await measureTake(blob);
-    if (found) Object.assign(take, found);
-    await this.#keep(dir, id, blob, take);
+    const now = Date.now();
+    const seconds = Math.max(0.1, (now - this.started) / 1000);
+    // The timeline keeps the row at the length it was recorded for (from the cue) until the take is in.
+    this.saving = { id, seconds: Math.max(0.1, (now - this.started - CUE) / 1000) };
+    try {
+      const blob = await this.#take.stop();
+      this.#take = null;
+      this.#end();
+      const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
+      const found = await measureTake(blob);
+      if (found) Object.assign(take, found);
+      await this.#keep(dir, id, blob, take);
+    } finally {
+      this.#take = null;
+      this.#end();
+      this.saving = null;
+    }
   }
 
   // A sound file used as a row's take (#228, board 85): copied in like a recording, measured for the clean-up and
@@ -364,13 +444,55 @@ export class VoiceOver {
     await this.#keep(dir, id, file, take);
   }
 
-  // Writes a new take's sound and note, and tells the others.
+  // Writes a new take's sound and note, and tells the others. Each file is tried again for a few seconds (a shared
+  // folder can refuse a file someone has open, or one being synced); if it still won't go in, the take is kept here
+  // and tried again every 10 s, so a recording is never lost to a busy folder (TakeKept).
+  #kept = new Map<string, { dir: FileSystemDirectoryHandle; sound: Blob; take: Take }>();
+  #retry: ReturnType<typeof setInterval> | undefined;
   async #keep(dir: FileSystemDirectoryHandle, id: string, sound: Blob, take: Take) {
-    const voice = await subdir(dir, FOLDER, true);
-    await write(voice, `row-${id}.webm`, sound);
-    await write(voice, `row-${id}.json`, JSON.stringify(take));
-    await announce(dir, 'take');
+    this.#forget(id); // a newer take for the row replaces one still waiting
+    try {
+      await this.#write(dir, id, sound, take);
+    } catch (e) {
+      this.#kept.set(id, { dir, sound, take });
+      this.#retry ??= setInterval(() => void this.#again(), RETRY);
+      throw e;
+    }
+  }
+
+  async #write(dir: FileSystemDirectoryHandle, id: string, sound: Blob, take: Take, waits?: number[]) {
+    const voice = await patiently(() => subdir(dir, FOLDER, true), waits).catch((e) => Promise.reject(new TakeKept('', e)));
+    for (const [name, data] of [[`row-${id}.webm`, sound], [`row-${id}.json`, JSON.stringify(take)]] as const) {
+      await patiently(() => writeFile(voice, name, data), waits).catch((e) => Promise.reject(new TakeKept(name, e)));
+    }
+    await announce(dir, 'take').catch(() => {}); // the take is in; others' full look finds it without the note
     this.takes = { ...this.takes, [id]: take };
+  }
+
+  #forget(id: string) {
+    if (!this.#kept.delete(id)) return;
+    if (!this.#kept.size) this.#retry = void clearInterval(this.#retry);
+  }
+
+  #trying = false;
+  async #again() {
+    if (this.#trying) return;
+    this.#trying = true;
+    try {
+      for (const [id, kept] of [...this.#kept]) {
+        if (this.#kept.get(id) !== kept) continue;
+        try {
+          await this.#write(kept.dir, id, kept.sound, kept.take, []);
+        } catch {
+          continue;
+        }
+        if (this.#kept.get(id) !== kept) continue; // recorded again meanwhile: that one is written instead
+        this.#forget(id);
+        this.onLate?.();
+      }
+    } finally {
+      this.#trying = false;
+    }
   }
 
   async play(dir: FileSystemDirectoryHandle, id: string) {
@@ -408,7 +530,7 @@ export class VoiceOver {
     const take = this.takes[id];
     if (!take) return;
     const next = { ...take, text };
-    await write(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
+    await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
     await announce(dir, 'take');
     this.takes = { ...this.takes, [id]: next };
   }
@@ -435,7 +557,7 @@ export class VoiceOver {
       const now = this.takes[id];
       if (now && now.at === take.at) {
         const next = { ...now, words };
-        await write(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
+        await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
         await announce(dir, 'take');
         this.takes = { ...this.takes, [id]: next };
       }
@@ -465,14 +587,15 @@ export class VoiceOver {
   async putBack(dir: FileSystemDirectoryHandle, id: string, held: Held) {
     if (this.playing === id) this.stopPlaying();
     const voice = await subdir(dir, FOLDER, true);
-    await write(voice, `row-${id}.webm`, held.sound);
-    await write(voice, `row-${id}.json`, JSON.stringify(held.take));
+    await writeFile(voice, `row-${id}.webm`, held.sound);
+    await writeFile(voice, `row-${id}.json`, JSON.stringify(held.take));
     await announce(dir, 'take');
     this.takes = { ...this.takes, [id]: held.take };
   }
 
   async remove(dir: FileSystemDirectoryHandle, id: string) {
     if (this.playing === id) this.stopPlaying();
+    this.#forget(id);
     const voice = await subdir(dir, FOLDER);
     for (const name of [`row-${id}.webm`, `row-${id}.json`]) await voice.removeEntry(name).catch(() => {});
     await announce(dir, 'take');
@@ -481,8 +604,3 @@ export class VoiceOver {
   }
 }
 
-async function write(dir: FileSystemDirectoryHandle, name: string, data: Blob | string) {
-  const writable = await (await dir.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(data);
-  await writable.close();
-}

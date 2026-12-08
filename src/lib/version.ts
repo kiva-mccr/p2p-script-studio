@@ -26,3 +26,8 @@ export function versionTip(v: Version | null, locale?: string): string {
   const when = new Date(v.at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   return `${v.title} · live since ${when}`;
 }
+
+/** A build's stamp in the sealed file (SE-13, lib/selfupdate.ts): "392 2026-12-02T13:29:44Z", or "dev". */
+export function stampText(v: Version | null): string {
+  return v ? `${v.pr} ${v.at}` : 'dev';
+}

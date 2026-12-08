@@ -12,6 +12,7 @@ Video Scripts/                       the shared folder each person picks once
     plan.md                          the planning panel's notes (AP-24): plain Markdown, not part of the script
     assets/                          images and small files the script uses
     voice/                           voice-over takes, one per row: row-<id>.webm and row-<id>.json
+    removed/                         files no row used, moved out from Assets (AS-3); emptied by hand
     .studio/                         history, comments, "is editing": see studio-folder.md
 ```
 
@@ -52,6 +53,7 @@ The block between the `---` lines at the very top.
 | `credits` | Who worked on it and what they did (AP-31), and the short name each speaker's rows go under (#221) | one line of JSON: `[{"id": "…", "name": "Ana Lima", "role": "Science reviewer", "as": "Ana"}]`; `as` only for someone who speaks |
 | `template` | A template to start new scripts from (AP-15) | `true`, or left out |
 | `shape` | The video's shape on the storyboard timeline and in the video export (SB-3) | `upright` (9:16), or left out for wide (16:9) |
+| `preview text` | Text over the timeline's preview while playing, the same for everyone (SB-23) | `dialogue`, `on screen`, `dialogue, on screen` (both, SB-26), or left out for none |
 
 All are optional; a missing title falls back to the folder's name, a missing status means `draft`. Other keys
 are kept as they are. A credit's `id` is that person's in the folder's people list (`.studio/people/`, see
@@ -101,10 +103,36 @@ Each row has three fields, each starting with its label at the start of a line, 
   name. Copies of the app from before #221 read the line as a note on the row and keep it.
 - A file added only for the storyboard timeline (SB-1) ends ` (timeline)`: `- assets/icon-water.png (timeline)`.
   Files shows it minimised ("+2 for the timeline"); everything else reads it without the mark.
+- A video may carry an edit (AS-5), set with ✎ Edit on its tile, right after the file and before a credit and
+  ` (timeline)`: `- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)`. Its parts,
+  separated by commas, any of: the cut (`0:03 to 0:12.5`, or `from 0:03`, or `to 0:12.5`), a speed (`0.25×` to `4×`),
+  `muted`, `reversed`, and a crop: `crop left top width height` or `flatten` and the four corners (top left, top
+  right, bottom right, bottom left) as `x y` pairs, all in % of the picture. The file itself is never changed; the
+  tile, the timeline and the exports follow the edit.
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 
-### The storyboard timeline (SB-1, optional)
+### Citations (AP-8)
+
+A citation is a tag right after the words it backs, in Dialogue or On screen: `[@key]` for a source in the team's
+wiki (`wiki/sources/key.md`), `[@wiki/style-guide]` for a wiki page. See [the wiki folder](wiki.md).
+
+```markdown
+Dialogue:
+Every leaf you have ever seen is running a tiny factory [@how-leaves-make-food].
+
+Files:
+- assets/leaf-closeup.jpg [@okafor-leaf-photo]
+```
+
+- The app draws each as a mark against the word before it: `[1]`, numbered in order of first use through the
+  script (Dialogue, On screen, then Files, row by row), or `[Lima, 2023]` (the team's setting).
+- On a Files line it is the picture's credit, after the file and before ` (timeline)`.
+- Citations are never read aloud, counted, timed or exported: the teleprompter, subtitles, the video, Resolve /
+  Premiere, Fountain and Final Draft leave them out. Print shows them as an option, with a Sources list at the end;
+  plain wiki pages are left out of print (they are the team's own).
+
+
 
 A row may end with one `Timeline:` line, after Files, holding only what differs from the default (a sequence of
 every image and video in the row's Files, sharing the row's time equally, nothing after it). Its parts, separated
@@ -115,6 +143,8 @@ by commas:
 | `collage` | all the pictures at once, side by side, for the whole row (`sequence`, the default, is not written) |
 | `without assets/old.png` | leave this picture out (one part per picture) |
 | `cuts at "water" "carbon"` | the second picture starts on the word "water", the third on "carbon" (timed from the take). A word said more than once is followed by the words that tell it apart: `cuts at "the sea"` cuts on the "the" just before "sea" |
+| `clip waits` | the row's last picture is a video longer than the row: the row waits for it, in silence, until it ends (SB-20). By default (never written) it runs on under the next row while the voice-over carries on, and the next row's pictures start when it ends |
+| `clip stops` | that video stops at the row's end instead |
 | `then hold 2 s` | after the row, the last picture stays on screen, in silence |
 | `then placeholder 3 s "Drone shot"` | after the row, a placeholder of that length, with what goes there |
 

@@ -16,5 +16,5 @@ per computer.
   probe counts bytes that way.
 - A chapter that can't be unpacked or parsed (still syncing, cut short) is null and read again next time; a version
   inside is kept only if its id matches its file's name.
-- What a chapter holds (`packed`, names) is kept in this browser (`script-studio-chapters`); its versions go to the
+- What a chapter holds (`packed`, names) is kept in this browser (`p2p-script-studio-chapters`); its versions go to the
   History store (lib/versioncache) under their file's names, so they line up with single files.

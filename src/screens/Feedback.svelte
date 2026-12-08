@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import { tick, untrack } from 'svelte';
   import { feedback } from '../lib/help.svelte';
   import { describe, onScrollbar, partOf, placePanel, ringBox, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
@@ -37,6 +38,8 @@
   });
 
   const ours = (t: EventTarget | null) => t instanceof Element && !!t.closest('[data-feedback-ui]');
+  // The page's own scroll bar (lib/glide.ts) still scrolls while picking; a box's bar is picked.
+  const left = (t: EventTarget | null) => ours(t) || (t instanceof Element && !!t.closest('.glide-page'));
 
   function start() {
     if (mode !== 'off') return stop();
@@ -84,10 +87,10 @@
   $effect(() => {
     if (mode !== 'picking') return;
     const move = (e: PointerEvent) => {
-      hover = e.target instanceof Element && !ours(e.target) ? partOf(e.target).getBoundingClientRect() : null;
+      hover = e.target instanceof Element && !left(e.target) ? partOf(e.target).getBoundingClientRect() : null;
     };
     const hold = (e: Event) => {
-      if (ours(e.target)) return;
+      if (left(e.target)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       const m = e as MouseEvent;
@@ -97,7 +100,7 @@
       }
     };
     const click = (e: MouseEvent) => {
-      if (ours(e.target)) return;
+      if (left(e.target)) return;
       hold(e);
       if (e.target instanceof Element) pick(partOf(e.target));
     };
@@ -153,20 +156,64 @@
 
   // The tour's Feedback step (issue #202) shows the mode in use: the strip, and the orange outline on a row on screen,
   // as if the pointer were over it. Nothing is caught, so the tour's buttons keep working.
+  // Played through (Kiva's pick, 2026-12-07): a pointer moves from the strip to the row, the outline comes on, it
+  // clicks, and a sample Feedback box opens beside the row, then the step waits. With reduced motion, the end at once.
   let demo = $state<DOMRect | null>(null);
+  let demoPart = $state<Part | null>(null);
+  let stage = $state<'start' | 'move' | 'click' | 'open'>('start');
   const showing = $derived(feedback.tour === 'feedback' && mode === 'off');
   $effect(() => {
     if (!showing) return;
-    const place = () => (demo = rowOnScreen()?.getBoundingClientRect() ?? null);
+    const row0 = untrack(roomyRow);
+    const place = () => untrack(() => {
+      const row = row0?.isConnected ? row0 : rowOnScreen();
+      demo = row?.getBoundingClientRect() ?? null;
+      demoPart ??= row ? describe(row, location.hash) : null;
+    });
     place();
     addEventListener('scroll', place, true);
     addEventListener('resize', place);
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    stage = still ? 'open' : 'start';
+    const timers = still ? [] : [setTimeout(() => (stage = 'move'), 80), setTimeout(() => (stage = 'click'), 1100), setTimeout(() => (stage = 'open'), 1400)];
     return () => {
       removeEventListener('scroll', place, true);
       removeEventListener('resize', place);
-      demo = null;
+      timers.forEach(clearTimeout);
+      demo = demoPart = null;
     };
   });
+  // The pointer starts on the strip, and lands on the row's first words.
+  const pointer = $derived(!demo ? null : stage === 'start' ? { x: innerWidth / 2 - 80, y: innerHeight - 64 }
+    : { x: demo.left + Math.min(demo.width * 0.3, 360), y: demo.top + Math.min(demo.height / 2, 44) });
+  // The sample box sits at the row's right, clear of the tour's card (marked data-tour-avoid, the card goes elsewhere).
+  const STRIP_ROOM = 104; // the strip's height and its 40 px off the foot, with a gap
+  let demoW = $state(440);
+  let demoH = $state(360);
+  const demoStyle = $derived.by(() => {
+    if (!demo) return '';
+    // …and above the strip, so its buttons stay in sight.
+    const at = placePanel(demo, { width: demoW, height: demoH }, { width: innerWidth, height: innerHeight - STRIP_ROOM });
+    return `left: ${Math.max(16, Math.min(demo.right - demoW, innerWidth - demoW - 16))}px; top: ${Math.max(16, at.top)}px;`;
+  });
+
+  // The tour's row: one in sight with room above or below it for the tour's card (which may sit over the top bar, but
+  // not over the strip), a whole one first. If none has, the nearest row is scrolled to just under the card's room: a
+  // tall row at the top of a short window left the card nowhere to go but over the strip (flaky on a 720 px window).
+  function roomyRow(): Element | undefined {
+    const CARD = 240, EDGE = 16; // the tour's card with its gaps; how near the window's top it may go
+    const pad = getComputedStyle(document.documentElement);
+    const top = parseFloat(pad.scrollPaddingTop) || 0, floor = innerHeight - STRIP_ROOM;
+    const rows = [...document.querySelectorAll('[data-tour="row"]')].map((el) => ({ el, r: el.getBoundingClientRect() }));
+    const room = ({ r }: { r: DOMRect }) => r.top - EDGE >= CARD || floor - r.bottom >= CARD;
+    const inSight = rows.filter(({ r }) => r.bottom > top && r.top < floor);
+    const found = inSight.find((x) => x.r.top >= top && x.r.bottom <= floor && room(x)) ?? inSight.find((x) => x.r.top >= top && room(x));
+    if (found) return found.el;
+    const near = [...rows].sort((a, b) => Math.abs(a.r.top - EDGE - CARD) - Math.abs(b.r.top - EDGE - CARD))[0];
+    if (!near) return undefined;
+    scrollBy({ top: near.r.top - EDGE - CARD, behavior: 'instant' });
+    return near.el;
+  }
 
   // The first row wholly between the top bar and the timeline's drawer (html's scroll padding), else any row in sight.
   function rowOnScreen(): Element | undefined {
@@ -257,9 +304,9 @@
 </script>
 
 <!-- tour: the tour's Feedback step's outline (issue #328): under the tour's card, lit by the tour's hole. -->
-{#snippet ring(r: DOMRect, tour = false)}
+{#snippet ring(r: DOMRect, tour = false, faint = false)}
   {@const b = ringBox(r, { width: document.documentElement.clientWidth, height: document.documentElement.clientHeight })}
-  <div class="ring" class:tour data-feedback-ring data-tour={tour ? 'feedback' : undefined} aria-hidden="true" style:left="{b.left}px" style:top="{b.top}px" style:width="{b.width}px" style:height="{b.height}px"></div>
+  <div class="ring" class:tour class:faint data-feedback-ring data-tour={tour ? 'feedback' : undefined} aria-hidden="true" style:left="{b.left}px" style:top="{b.top}px" style:width="{b.width}px" style:height="{b.height}px"></div>
 {/snippet}
 
 {#snippet strip(paused = false)}
@@ -285,20 +332,45 @@
 {:else if showing}
   <!-- Shown by the tour (issue #202): inert, the tour's own card does the talking. -->
   <div class="strip" data-tour-clear inert>{@render strip()}</div>
-  {#if demo}{@render ring(demo, true)}{/if}
+  {#if demo}
+    {@render ring(demo, true, stage === 'start' || stage === 'move')}
+    {#if pointer}
+      <svg class="pointer" class:clicking={stage === 'click'} class:moving={stage !== 'start'} aria-hidden="true" width="22" height="26" viewBox="0 0 22 26"
+        style:left="{pointer.x}px" style:top="{pointer.y}px"><path d="M2 2 L2 20 L7 15.5 L10.5 23.5 L14 22 L10.5 14 L17 14 Z" fill="#141414" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" /></svg>
+    {/if}
+    <!-- A sample of the box that opens on a click: inert, nothing in it works. -->
+    <section class="panel demo" class:shown={stage === 'open'} inert data-tour-avoid aria-label="Feedback, a sample" style={demoStyle} bind:offsetWidth={demoW} bind:offsetHeight={demoH}>
+      <div class="top"><h2>Feedback on: row {demoPart?.row ?? 1}</h2></div>
+      <div class="note">What's wrong, or what could be better?
+        <p class="typed">The play button is hard to see on my screen. Could it be bigger?</p>
+      </div>
+      <div class="extras">
+        <!-- The picture, the script's words covered with grey bars. -->
+        <div class="picture covered" aria-hidden="true"><span></span><span></span><span class="short"></span></div>
+        <div class="ticks">
+          <label><input type="checkbox" checked /> Add a picture of this part</label>
+          <label><input type="checkbox" checked /> Cover the script's words and names</label>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="primary">{__SEALED__ ? 'Copy' : 'Open on GitHub'}</button>
+        <button type="button" class="link">Cancel</button>
+      </div>
+    </section>
+  {/if}
 {/if}
 
 {#if mode === 'open' && part}
   {#if rect}{@render ring(rect)}{/if}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <section class="panel" aria-label="Feedback" data-feedback-ui style={panelStyle} bind:offsetWidth={panelW} bind:offsetHeight={panelH}
+  <section {@attach glide} class="panel" aria-label="Feedback" data-feedback-ui style={panelStyle} bind:offsetWidth={panelW} bind:offsetHeight={panelH}
     onkeydown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); stop(); } }}>
     <div class="top">
       <h2>Feedback on: {part.label}{part.row ? `, row ${part.row}` : ''}</h2>
       <button type="button" class="again" onclick={again}>Pick again</button>
     </div>
     <label class="note">What's wrong, or what could be better?
-      <textarea rows="3" bind:value={note} bind:this={box}></textarea>
+      <textarea {@attach glide} rows="3" bind:value={note} bind:this={box}></textarea>
     </label>
     <div class="extras">
       {#if withPicture}
@@ -345,7 +417,18 @@
   .strip.paused { border-color: #d6d6d6; background: #fafafa; }
   .strip.paused .outline { border-color: #d6d6d6; }
   .ring { position: fixed; z-index: 59; box-sizing: border-box; border: 2px solid #e8590c; border-radius: 4px; pointer-events: none; }
-  .ring.tour { z-index: 29; }
+  .ring.tour { z-index: 29; transition: opacity 0.15s; }
+  .ring.faint { opacity: 0; }
+  .pointer { position: fixed; z-index: 62; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+  .pointer.moving { transition: left 0.9s cubic-bezier(0.4, 0, 0.2, 1), top 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s; }
+  .pointer.clicking { transform: scale(0.85); }
+  .typed { margin: 0; min-height: 66px; padding: 8px 10px; border: 1px solid #cfcfcf; border-radius: 8px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .panel.demo { opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; }
+  .panel.demo.shown { opacity: 1; transform: none; }
+  .picture.covered { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; height: 80px; justify-content: center; }
+  .picture.covered span { display: block; height: 8px; border-radius: 4px; background: #c9c9c9; }
+  .picture.covered span.short { width: 60%; }
+  @media (prefers-reduced-motion: reduce) { .pointer.moving, .panel.demo, .ring.tour { transition: none; } }
   .panel { position: fixed; z-index: 61; width: min(440px, calc(100% - 32px)); max-height: calc(100vh - 16px); overflow: auto;
     box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line);
     border-radius: 12px; background: var(--ground); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1); font-size: 14px; text-align: left; }

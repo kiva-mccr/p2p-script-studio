@@ -9,14 +9,19 @@ import { assetFile } from './folder';
 import { card, collage, fit, free, loadImage, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
+import { sourceTime, type ClipEdit } from './clipedit';
+import { stretch } from './stretch';
+import { cropped } from './warp';
 import type { Shape } from './timeline';
+import { textAt, type TextNow, type Tone, type VideoText } from './videotext';
 
-export type VideoSize = '720' | '1080';
+type VideoSize = '720' | '1080';
 // The video's settings: its size (its shape comes from the script, unless a size of your own is set, #217) and frame
-// rate (30 unless chosen), captions, rows with no take, videos' own sound.
+// rate (30 unless chosen), the word being said lit in the subtitles (EX-30), rows with no take, videos' own sound.
+// Whether the subtitles and on-screen text show isn't kept here: it starts as the timeline's View (lib/videotext.ts).
 // `find` (#227): placeholders' cards list what their row still has to find or film.
-export type VideoHow = { size: VideoSize | 'custom'; fps: Fps | 'custom'; captions: boolean; skip: boolean; sound: boolean; find: boolean } & Own;
-export const VIDEO: VideoHow = { size: '1080', fps: '30', captions: false, skip: false, sound: false, find: true, ...OWN };
+export type VideoHow = { size: VideoSize | 'custom'; fps: Fps | 'custom'; lit: boolean; skip: boolean; sound: boolean; find: boolean } & Own;
+export const VIDEO: VideoHow = { size: '1080', fps: '30', lit: false, skip: false, sound: false, find: true, ...OWN };
 const RATE = 48000;
 const AUDIO_BITS = 128_000;
 
@@ -53,20 +58,15 @@ export function itemAt(items: Item[], t: number): number {
   return -1;
 }
 
-// The caption on screen at `t`: the dialogue of the row playing.
-export function captionAt(p: Plan, t: number): string {
-  return p.captions.find((c) => c.start <= t + 1e-6 && t < c.start + c.seconds - 1e-6)?.text ?? '';
-}
-
-// The caption's lines, wrapped to `room` pixels, at most three (the last cut with …).
-export function wrap(text: string, room: number, measure: (s: string) => number): string[] {
+// Text wrapped to `room` pixels, at most `most` lines (the last cut with …).
+export function wrap(text: string, room: number, measure: (s: string) => number, most = 3): string[] {
   const lines: string[] = [];
   for (const word of text.split(/\s+/).filter(Boolean)) {
     const line = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
     if (lines.length && measure(line) <= room) lines[lines.length - 1] = line;
     else lines.push(word);
   }
-  if (lines.length > 3) return [...lines.slice(0, 2), `${lines[2]}…`];
+  if (lines.length > most) return [...lines.slice(0, most - 1), `${lines[most - 1]}…`];
   return lines;
 }
 
@@ -77,12 +77,12 @@ type Ready =
   | { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
 
 // Reads a clip's media from the folder. A file that can't be read is a card with its name (and named in `missing`).
-async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, missing: Set<string>, fps = 30): Promise<Ready> {
+async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, missing: Set<string>, fps = 30, most = { width: 1920, height: 1920 }): Promise<Ready> {
   const lost = (path: string): Ready => (missing.add(path), { kind: 'card', text: path.split('/').at(-1) || path });
-  const one = async (path: string, last = false) => {
+  const one = async (path: string, last = false, edit?: ClipEdit) => {
     const file = await assetFile(dir, path).catch(() => null);
     if (!file) return null;
-    return await (isVideo(path) ? picture(file, path, last) : loadImage(file)).catch(() => null);
+    return await (isVideo(path) ? picture(file, path, last, edit, most) : loadImage(file)).catch(() => null);
   };
   switch (source.kind) {
     case 'card':
@@ -93,7 +93,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
       return { kind: 'pics', pics, collage: true };
     }
     case 'last': {
-      const pic = await one(source.path, true);
+      const pic = await one(source.path, true, source.edit);
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
     case 'png': {
@@ -103,10 +103,10 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
     case 'copy': {
       if (source.video && playing) {
         const file = await assetFile(dir, source.path).catch(() => null);
-        const video = file ? await playVideo(file, item, fps).catch(() => null) : null;
+        const video = file ? await playVideo(file, item, fps, most).catch(() => null) : null;
         if (video) return video;
       }
-      const pic = await one(source.path);
+      const pic = await one(source.path, false, item.edit);
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
     case 'take':
@@ -114,8 +114,9 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
   }
 }
 
-// A video's frames in order, decoded as the clip plays; past its end it stays on its last frame.
-async function playVideo(file: File, item: Item, fps: number): Promise<Ready> {
+// A video's frames in order, decoded as the clip plays; past its end it stays on its last frame. An edit (AS-5) picks
+// which of the file's frames (the cut, the speed, backwards) and crops each one.
+async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Ready> {
   const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
@@ -126,16 +127,22 @@ async function playVideo(file: File, item: Item, fps: number): Promise<Ready> {
   const end = Math.max(0, (await track.computeDuration()) - 0.001);
   const sink = new CanvasSink(track, { poolSize: 2 });
   const count = Math.ceil(item.seconds * fps);
+  const edit = item.edit ?? null;
   const times = function* () {
-    for (let f = 0; f < count; f++) yield Math.min(f / fps, end);
+    for (let f = 0; f < count; f++) yield Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
   };
+  const crop = edit?.crop;
+  const out = crop ? document.createElement('canvas') : undefined;
   const frames = sink.canvasesAtTimestamps(times());
   let last: CanvasImageSource | null = null;
   return {
     kind: 'video',
     async next() {
       const step = await frames.next();
-      if (!step.done && step.value) last = step.value.canvas as CanvasImageSource;
+      if (!step.done && step.value) {
+        const c = step.value.canvas as HTMLCanvasElement;
+        last = crop ? cropped(c, c.width, c.height, crop, most, out) : c;
+      }
       return last;
     },
     done() {
@@ -145,42 +152,76 @@ async function playVideo(file: File, item: Item, fps: number): Promise<Ready> {
   };
 }
 
-// Draws one frame: the clip's picture fitted on black (a card on grey), then the caption.
-function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, caption: string) {
+// Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
+function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
   else if (look?.kind === 'pics') look.collage ? collage(g, look.pics, width, height) : look.pics[0] && fit(g, look.pics[0], 0, 0, width, height);
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
-  if (caption) drawCaption(g, caption, width, height);
+  if (text?.title) drawTitle(g, text.title, width, height);
+  if (text?.lines.length) drawSub(g, text.lines, width, height);
 }
 
-// The dialogue at the foot of the frame, white on a dark band, like a video player's captions.
-function drawCaption(g: CanvasRenderingContext2D, text: string, width: number, height: number) {
-  const size = Math.round(Math.min(width, height) / 22);
-  g.font = `500 ${size}px Inter, system-ui, sans-serif`;
+const TONES: Record<Tone, string> = { said: '#ffffff', lit: '#ffd166', later: '#9a9a9a' }; // as the timeline's preview
+
+// The on-screen text at the top, dark on a light band, at most two lines (as the preview's title, SB-26).
+function drawTitle(g: CanvasRenderingContext2D, text: string, width: number, height: number) {
+  const short = Math.min(width, height);
+  const size = Math.round(short / 26);
+  g.font = `600 ${size}px Inter, system-ui, sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  const lines = wrap(text, width * 0.84, (s) => g.measureText(s).width);
+  const lines = wrap(text, width * 0.8, (s) => g.measureText(s).width, 2);
   const step = size * 1.35;
-  const bottom = height - Math.round(Math.min(width, height) * 0.07);
+  const top = Math.round(short * 0.06);
   lines.forEach((line, i) => {
-    const y = bottom - (lines.length - 1 - i) * step - step / 2;
+    const y = top + i * step + step / 2;
     const w = g.measureText(line).width + size;
-    g.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    g.fillStyle = 'rgba(255, 255, 255, 0.92)';
     g.fillRect(width / 2 - w / 2, y - step / 2, w, step);
-    g.fillStyle = '#ffffff';
+    g.fillStyle = '#111111';
     g.fillText(line, width / 2, y);
   });
 }
 
+// The subtitle at the foot, white on a dark band, like a video player's; each word in its tone. Its lines are already
+// broken (lib/subtitles.ts `toLines`); a line too wide for the frame (upright) makes the text smaller.
+function drawSub(g: CanvasRenderingContext2D, lines: { word: string; tone: Tone }[][], width: number, height: number) {
+  const short = Math.min(width, height);
+  const room = width * 0.88;
+  let size = Math.round(short / 22);
+  g.font = `500 ${size}px Inter, system-ui, sans-serif`;
+  const texts = lines.map((line) => line.map((w) => w.word).join(' '));
+  const widest = Math.max(...texts.map((t) => g.measureText(t).width));
+  if (widest > room) size = Math.floor((size * room) / widest);
+  g.font = `500 ${size}px Inter, system-ui, sans-serif`;
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  const space = g.measureText(' ').width;
+  const step = size * 1.35;
+  const bottom = height - Math.round(short * 0.07);
+  lines.forEach((line, i) => {
+    const y = bottom - (lines.length - 1 - i) * step - step / 2;
+    const w = g.measureText(texts[i]).width;
+    g.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    g.fillRect(width / 2 - w / 2 - size / 2, y - step / 2, w + size, step);
+    let x = width / 2 - w / 2;
+    for (const word of line) {
+      g.fillStyle = TONES[word.tone];
+      g.fillText(word.word, x, y);
+      x += g.measureText(word.word).width + space;
+    }
+  });
+}
+
 // One moment for the preview, drawn as the video draws it (a video clip shows its first frame).
-export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, canvas: HTMLCanvasElement): Promise<void> {
+export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, canvas: HTMLCanvasElement, text: VideoText | null): Promise<void> {
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
   const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, new Set()) : null;
   const g = canvas.getContext('2d')!;
-  paint(g, canvas.width, canvas.height, look, null, captionAt(p, t));
+  paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t));
   if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
 }
 
@@ -211,7 +252,7 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
       if (source?.kind !== 'copy' || !source.video) continue;
       try {
         const file = await assetFile(dir, source.path);
-        if (file) put(await decode(await file.arrayBuffer()), item.start, item.seconds, 0.5);
+        if (file && !item.edit?.muted) put(edited(await decode(await file.arrayBuffer()), item.edit), item.start, item.seconds, 0.5);
       } catch {
         // No sound in it, or one the browser can't read.
       }
@@ -219,6 +260,15 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
   }
   for (let i = 0; i < out.length; i++) out[i] = Math.max(-1, Math.min(1, out[i]));
   return out;
+}
+
+// A video's own sound as its edit says (AS-5): the cut, then the speed at its pitch (lib/stretch.ts); backwards, none.
+function edited(samples: Float32Array, edit: ClipEdit | undefined): Float32Array {
+  if (!edit) return samples;
+  if (edit.reversed) return new Float32Array(0);
+  const raw = samples.length / RATE;
+  const cut = samples.subarray(Math.round(Math.min(edit.from ?? 0, raw) * RATE), Math.round(Math.min(edit.to ?? raw, raw) * RATE));
+  return edit.speed === 1 ? cut : stretch([cut], RATE, edit.speed)[0];
 }
 
 // The format this computer can make: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus).
@@ -238,7 +288,7 @@ async function pickFormat(width: number, height: number, bitrate: number) {
 export type Made = { video: Blob; mp4: boolean; missing: string[] };
 
 // Makes the video. `progress` gets 0 to 1; `stopped` is asked between frames and ends it with null.
-export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape,
+export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape, text: VideoText | null,
   progress: (done: number) => void, stopped: () => boolean): Promise<Made | null> {
   const m = await import('mediabunny');
   const size = videoFrame(how, shape);
@@ -281,10 +331,10 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
       if (i !== current) {
         letGo();
         current = i;
-        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, missing, fps);
+        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, missing, fps, { width, height });
       }
       const shot = look?.kind === 'video' ? await look.next(t - items[i].start) : null;
-      paint(g, width, height, look, shot, captionAt(p, t));
+      paint(g, width, height, look, shot, text && textAt(text, t));
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);

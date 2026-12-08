@@ -1,9 +1,10 @@
 // History files are written once and never changed (docs/studio-folder.md), so a file read once need not be read
 // again (HI-3): kept in memory for this visit, and in this browser (IndexedDB) for the next ones.
 
+import { dbName } from '../appname';
 import type { Version } from './history';
 
-const DB = 'script-studio-history';
+const DB = dbName('history');
 const STORE = 'versions'; // every browserStore's one object store
 
 // This visit's: per script folder, by file name. Repeated reads of the same script then only list the folder.
@@ -68,6 +69,25 @@ export function browserStore<T>(name: string, version: number) {
         });
       } catch {
         // Not kept: read from the files next visit.
+      }
+    },
+    // Drops every entry `drop` says is no longer wanted (the small copies not used for 30 days, PF-21).
+    async sweep(drop: (value: T) => boolean): Promise<void> {
+      try {
+        const tx = (await db()).transaction(STORE, 'readwrite');
+        const cursor = tx.objectStore(STORE).openCursor();
+        cursor.onsuccess = () => {
+          const at = cursor.result;
+          if (!at) return;
+          if (drop(at.value as T)) at.delete();
+          at.continue();
+        };
+        await new Promise<void>((resolve, reject) => {
+          tx.oncomplete = () => resolve();
+          tx.onerror = tx.onabort = () => reject(tx.error);
+        });
+      } catch {
+        // Swept another visit.
       }
     },
   };

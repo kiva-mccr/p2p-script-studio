@@ -16,6 +16,7 @@ const files = {
 test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
 
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
+const openView = (page: Page) => timeline(page).getByRole('button', { name: /^View/ }).click();
 const saved = (page: Page) => expect.poll(() => readFile(page, 'Episode 03/script.md'), { timeout: 15000 });
 
 // A made-up take: recording gives a 1.5 s WAV.
@@ -48,6 +49,24 @@ test('the timeline lays out the rows; a click lights up the row and opens its pi
   await expect(page.locator('.row.lit').getByLabel('Dialogue, row 2')).toBeVisible();
   await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
   await expect(t.getByRole('button', { name: /sun\.svg · timeline only/ })).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('rows with no dialogue get a placeholder length; an empty row is skipped; Play works with no takes (SB-22)', async ({ page }) => {
+  const words = Array.from({ length: 20 }, (_, i) => `word${i}`).join(' ');
+  const quiet = `# Quiet\n\n## 1 <!-- id: q1 -->\nDialogue:\nOne two three four five.\n\n## 2 <!-- id: q2 -->\nFiles:\n- assets/sun.svg\n\n## 3 <!-- id: q3 -->\n\n## 4 <!-- id: q4 -->\nOn screen:\n${words}\n`;
+  await setUp(page, '#/Quiet', { 'Quiet/script.md': quiet, 'Quiet/assets/sun.svg': svg('#b5651d') });
+  const t = timeline(page);
+  await expect(t.getByRole('button', { name: /^Row 1 · 2 s/ })).toBeVisible();
+  await expect(t.getByRole('button', { name: /^Row 2 · 3 s$/ })).toBeVisible(); // a picture: 3 s
+  await expect(t.getByRole('button', { name: /^Row 3 · / })).toHaveCount(0); // nothing in it: skipped
+  await expect(t.getByRole('button', { name: /^Row 4 · 6 s/ })).toBeVisible(); // 20 On screen words at 200 a minute
+  await expect(t.getByText('no words · 3 s')).toBeVisible();
+  await expect(page.getByTitle('Read time of the whole script')).toHaveText('0:11'); // the top bar's whole length
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(t.locator('.panel')).toContainText('a picture’s time (no dialogue)');
+  // One cursor (SB-25): the click put the playhead on row 2, paused; Play carries on from there.
+  await page.getByRole('button', { name: 'Carry on playing the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
 });
 
 // #205: a video showed as a dark chip with its name, which looked unloaded; now its block shows a still of it.
@@ -83,11 +102,11 @@ test('open, the strip shows a box around the part in view and the picked row lit
   const at = (await box.boundingBox())!.x;
   await t.locator('.scroll').evaluate((el) => (el.scrollLeft = el.scrollWidth));
   await expect.poll(async () => (await box.boundingBox())!.x).toBeGreaterThan(at + 50);
-  // A picked row lights up in the strip; not playing, there's no playhead.
+  // A picked row lights up in the strip; the playhead is there playing or not (SB-25).
   await expect(strip.locator('span.on')).toHaveCount(0);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await expect(strip.locator('span.on')).toHaveCount(1);
-  await expect(t.locator('.head')).toHaveCount(0);
+  await expect(strip.locator('.head')).toHaveCount(1);
 });
 
 // Issue #332 (board 92): a section's name and length stay at the left of the view while it's in view, and leave with its end.
@@ -175,6 +194,20 @@ test('a video in the timeline shows a still from it, not a chip', async ({ page 
   await expect(row1.locator('.vid')).toHaveCount(0);
 });
 
+// A photo's block shows its small copy, as Write's previews do (AP-39): camera photos shown as themselves were decoded
+// again each time they scrolled back into view, which made scrolling the timeline lag.
+test('a big photo on the timeline is shown from a small copy', async ({ page }) => {
+  const width = 800, height = 600, rowBytes = width * 3, bmp = Buffer.alloc(54 + rowBytes * height).fill(0x80, 54);
+  bmp.write('BM', 0); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(width, 18); bmp.writeInt32LE(height, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('icons-ingredients.svg', 'photo.bmp'),
+    'Episode 03/assets/photo.bmp': 'base64:' + bmp.toString('base64') });
+  // Its shot is the first of row 2's two; a grey stand-in until the small copy is made.
+  const photo = timeline(page).getByRole('button', { name: /^Row 2 · / }).locator('.shot').first().locator('img');
+  await expect(photo).toBeVisible({ timeout: 15000 });
+  await expect.poll(() => photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([320, 240]);
+});
+
 test('a click on a block brings its row into view above the drawer, and the panel stays at hand', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
@@ -230,8 +263,38 @@ test('pictures: collage, leave one out', async ({ page }) => {
   await t.getByRole('button', { name: 'Collage' }).click();
   await expect(t.getByRole('button', { name: /^Row 2 · / }).getByText('Collage')).toBeVisible();
   await saved(page).toContain('Timeline: collage\n');
-  await t.getByRole('button', { name: /icons-ingredients\.svg/ }).click();
+  await t.getByRole('button', { name: /^✓ icons-ingredients\.svg/ }).click();
   await saved(page).toContain('Timeline: collage, without assets/icons-ingredients.svg\n');
+});
+
+test('a collage of four is a 2×2 grid; its pictures are swapped by dragging them where they go, or with arrow keys', async ({ page }) => {
+  const four = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/b.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': four, 'Episode 03/assets/a.svg': svg('#3f8f4a'), 'Episode 03/assets/b.svg': svg('#5b3f99') });
+  const t = timeline(page);
+  const row2 = t.getByRole('button', { name: /^Row 2 · / });
+  await expect(row2.locator('.collage.grid > *')).toHaveCount(4);
+  await row2.click();
+  const box = t.getByRole('group', { name: 'Arrange the collage' });
+  const spots = box.locator('[data-spot]');
+  await expect(spots).toHaveCount(4);
+  await box.scrollIntoViewIfNeeded();
+  // Placed as in the frame: two on top, two below, side by side.
+  const [a, b, c, d] = await Promise.all([0, 1, 2, 3].map(async (i) => (await spots.nth(i).boundingBox())!));
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+  expect(c.y).toBeGreaterThan(a.y + a.height / 2);
+  expect(d.x).toBeGreaterThan(c.x + c.width / 2);
+  // Drag the fourth (bottom right) onto the first (top left): they swap.
+  await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(d.x, d.y, { steps: 4 });
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await saved(page).toContain('- assets/b.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/icons-ingredients.svg\n');
+  await expect(spots.first()).toHaveAttribute('data-spot', 'assets/b.svg');
+  // Arrow key: the top right one swaps with the one below it.
+  await spots.nth(1).focus();
+  await page.keyboard.press('ArrowDown');
+  await saved(page).toContain('- assets/b.svg\n- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n');
 });
 
 test('a file only for the timeline is minimised in Files', async ({ page }) => {
@@ -287,13 +350,19 @@ test('the drawer starts folded, folds and unfolds, and is remembered', async ({ 
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
   // Open, it takes at most about half the screen.
   expect((await t.boundingBox())!.height).toBeLessThanOrEqual(page.viewportSize()!.height / 2 + 4);
-  // Fold is the last control of the bar, right of Wide / Upright and zoom (SB-10, #238), and folds and unfolds it too.
+  // Fold is the last control of the bar, right of zoom and View (SB-10, #238, SB-24), and folds and unfolds it too.
   const foldButton = t.getByRole('button', { name: 'Fold', exact: true });
-  const zoomIn = await t.getByRole('button', { name: 'Zoom in' }).boundingBox();
-  const upright = await t.getByRole('button', { name: 'Upright' }).boundingBox();
+  const zoomIn = (await t.getByRole('button', { name: 'Zoom in' }).boundingBox())!;
+  const viewButton = (await t.getByRole('button', { name: /^View/ }).boundingBox())!;
   const fb = (await foldButton.boundingBox())!;
-  expect(fb.x).toBeGreaterThan(zoomIn!.x + zoomIn!.width);
-  expect(fb.x).toBeGreaterThan(upright!.x + upright!.width);
+  expect(viewButton.x).toBeGreaterThan(zoomIn.x + zoomIn.width);
+  expect(fb.x).toBeGreaterThan(viewButton.x + viewButton.width);
+  // All on the bar's one line. Both read at once: the bar still rises while the drawer slides open.
+  const lineGap = await t.evaluate((el) => {
+    const middle = (sel: string) => { const r = el.querySelector(sel)!.getBoundingClientRect(); return r.top + r.height / 2; };
+    return Math.abs(middle('[aria-label="Zoom in"]') - middle('.fold'));
+  });
+  expect(lineGap).toBeLessThan(4);
   expect(fb.x + fb.width).toBeGreaterThan((await t.boundingBox())!.x + (await t.boundingBox())!.width - 40);
   await foldButton.click();
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
@@ -307,11 +376,36 @@ test('the drawer starts folded, folds and unfolds, and is remembered', async ({ 
   await expect.poll(() => page.evaluate(() => localStorage.getItem('timeline-open') ?? '')).toBe('');
 });
 
+test('with two rows, the drawer still sits on the window\'s bottom edge, folded or open, in Write and Review', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('timeline-open'));
+  const short = '# Short\n\n## 1 <!-- id: s1 -->\nDialogue:\nOne two three.\n\n## 2 <!-- id: s2 -->\nDialogue:\nFour five six.\n';
+  await setUp(page, '#/Short', { 'Short/script.md': short });
+  const t = timeline(page);
+  const bottom = async () => { const b = (await t.boundingBox())!; return Math.round(b.y + b.height); };
+  const height = page.viewportSize()!.height;
+  await expect.poll(bottom).toBe(height);
+  // The room is only what the window has spare: the page doesn't scroll.
+  expect(await page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight)).toBe(true);
+  await t.getByRole('button', { name: /^Timeline/ }).click();
+  await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
+  await expect.poll(bottom).toBe(height);
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await expect(t.getByTitle('Click a block to comment on its row')).toBeVisible();
+  await expect.poll(bottom).toBe(height);
+  // A long script needs no room: the drawer is stuck to the bottom and rests under the last row at the end.
+  await page.getByRole('button', { name: /^Write/ }).click();
+  for (let i = 0; i < 12; i++) await page.getByRole('button', { name: '+ Add row' }).click();
+  await expect.poll(() => t.evaluate((el) => getComputedStyle(el).marginTop)).toBe('32px');
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect.poll(bottom).toBe(height);
+});
+
 test('folded, a push past the bottom unfolds it and scrolling up folds it; opened by hand, it stays (SB-5)', async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem('timeline-open')); // after beforeEach's: folded
   await setUp(page, '#/Episode%2003', files);
   const bar = timeline(page).getByRole('button', { name: /^Timeline/ });
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false'); // no "Reading the take…" lines to come or go (AP-75)
   await page.mouse.move(640, 300);
   // Reaching the bottom does nothing; a push past it unfolds the drawer.
   await page.mouse.wheel(0, 100000);
@@ -384,15 +478,16 @@ test('playing from a picked block lights only the playing row (#335)', async ({ 
   await expect(page.locator('.row.lit')).toHaveCount(1);
   await expect(t.locator('.blk.on')).toHaveCount(1);
   await t.getByRole('button', { name: '▶ Play from here' }).click();
-  await page.getByRole('button', { name: 'Pause the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
   await expect(page.locator('.row.here')).toHaveCount(1);
   await expect(page.locator('.row.lit')).toHaveCount(0);
   await expect(t.locator('.blk.on')).toHaveCount(0);
   await expect(t.locator('.strip .on')).toHaveCount(0);
+  // Paused (Esc, SB-25: no Stop), the pick lights up again; the panel stayed all along.
   await page.keyboard.press('Escape');
-  await expect(page.locator('.row.here')).toHaveCount(0);
   await expect(page.locator('.row.lit')).toHaveCount(1);
   await expect(t.locator('.blk.on')).toHaveCount(1);
+  await expect(t.locator('.panel')).toBeVisible();
 });
 
 // #226 (board 85): with the drawer open, the preview sits in it, right of the tracks.
@@ -417,8 +512,8 @@ test('playing: the preview sits in the open drawer beside the tracks, follows, a
   await t.getByRole('button', { name: 'Make the preview big' }).click();
   await expect(page.locator('.preview.big')).toBeVisible();
   await expect(page.locator('.preview.docked')).toHaveCount(0);
-  await page.keyboard.press('Escape'); // stops it (if the last rows haven't already)
-  await expect(page.locator('.preview')).toHaveCount(0);
+  await page.keyboard.press('Escape'); // pauses it (if the last rows haven't already ended it)
+  await expect(page.locator('.preview.big')).toBeVisible(); // SB-25: playing or not, the preview stays as it is
 });
 
 // #226 (board 85): big, the preview floats over the script; its bar moves it, its corner resizes it, and where it
@@ -463,10 +558,9 @@ test('big, the preview can be moved and resized, and is kept where it was left',
   const kept = JSON.parse(await page.evaluate(() => localStorage.getItem('timeline-preview-wide') ?? ''));
   expect(kept.w).toBe(Math.round(sized.width));
   await page.keyboard.press('Escape');
+  // SB-25: big is remembered too, and shows without playing.
   await page.reload();
-  await page.getByRole('button', { name: 'Play from row 1' }).click();
-  await timeline(page).getByRole('button', { name: 'Make the preview big' }).click();
-  await page.getByRole('button', { name: 'Pause the script' }).click();
+  await expect(timeline(page).getByRole('button', { name: 'Make the preview small' })).toBeVisible();
   const again = (await page.locator('.preview.big').boundingBox())!;
   expect([Math.round(again.x), Math.round(again.y), Math.round(again.width)]).toEqual([Math.round(low.x), Math.round(low.y), Math.round(low.width)]);
   // From the keyboard too: the grip's arrows move it.
@@ -488,7 +582,24 @@ test('recording: the take shows red on the timeline and grows, pushing the next 
   expect(await rec.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(240, 68, 56)');
   const left = async () => (await row3.boundingBox())!.x;
   const before = await left(); // row 2 starts at nothing, then lasts as long as it has been recording
+  // It doesn't grow while getting ready (the ring before ■): row 3 stays put, sampled while the ring still shows.
+  const ready = await page.evaluate(() => new Promise<number[]>((done) => {
+    const xs: number[] = [];
+    const look = () => {
+      if (!document.querySelector('.mic.cue')) return done(xs);
+      xs.push(document.querySelector<HTMLElement>('.blk[aria-label^="Row 3 · "]')!.getBoundingClientRect().x);
+      requestAnimationFrame(look);
+    };
+    look();
+  }));
+  expect(ready.length).toBeGreaterThan(0);
+  expect(Math.max(...ready) - Math.min(...ready)).toBeLessThan(1);
+  // Then it grows at the scale the timeline had (the tracks widen): row 1 keeps its width, rather than everything
+  // shrinking a little on every tick (it grew in steps and the timeline twitched).
+  const row1 = t.getByRole('button', { name: /^Row 1 · / });
+  const width = (await row1.boundingBox())!.width;
   await expect.poll(left, { timeout: 10000 }).toBeGreaterThan(before + 20);
+  expect(Math.abs((await row1.boundingBox())!.width - width)).toBeLessThan(0.5);
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
   await expect(t.locator('.vo.rec')).toHaveCount(0);
   await expect(t.getByRole('img', { name: /^Take, / })).toBeVisible();
@@ -535,6 +646,7 @@ test('upright and big, the preview stays between the top bar and the drawer in a
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
   const t = timeline(page);
+  await openView(page);
   await t.getByRole('button', { name: 'Upright' }).click();
   await page.getByRole('button', { name: 'Play from row 2' }).click();
   await t.getByRole('button', { name: 'Make the preview big' }).click();
@@ -554,13 +666,14 @@ test('folded while playing: the strip shows the playhead, the preview sits above
   const bar = t.getByRole('button', { name: /^Timeline/ });
   await bar.click();
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await expect(t.locator('.body')).toHaveCount(0); // folded all the way (its slide out over)
   await page.getByRole('button', { name: 'Play from row 1' }).click();
-  await expect(t.locator('.strip .head')).toBeVisible();
+  await expect(t.locator('.foldbar .strip .head')).toBeVisible();
   const preview = t.getByRole('img', { name: /^Preview: / });
   await expect(preview).toBeInViewport();
   const p = await preview.boundingBox(), top = await t.boundingBox();
   expect(p!.y + p!.height).toBeLessThanOrEqual(top!.y);
-  // Unfolds while playing: the tracks, with the playhead, and no panel until it stops.
+  // Unfolds while playing: the tracks, with the playhead (no block picked, so no panel).
   await bar.click();
   await expect(t.locator('.tracks .head')).toBeVisible();
   await expect(t.locator('.panel')).toHaveCount(0);
@@ -631,7 +744,43 @@ test('playing: the playhead drags to another place and plays from there (#207)',
   await page.waitForTimeout(1000);
   expect(await scroll.evaluate((el) => el.scrollLeft)).toBe(0);
   await page.keyboard.press('Escape');
-  await expect(dot).toHaveCount(0);
+  await expect(dot).toBeVisible(); // paused, the playhead stays (SB-25)
+});
+
+// AU-13 (one player): the playhead keeps playing or paused when it's moved, and can be put down before playing; the
+// preview has its own ▶ / ❚❚.
+test('the playhead keeps playing or paused when moved, and can be set before playing (AU-13)', async ({ page }) => {
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  // The take is in (Play the script shows without one since SB-22): until then row 2 keeps its recorded length (FX-3),
+  // so blocks measured earlier move under the click.
+  await expect(page.getByRole('button', { name: 'Play row 2' })).toBeVisible();
+  const t = timeline(page);
+  // Stopped: a press on the ruler puts the playhead there, paused.
+  // Measured each time: the docked preview narrows the tracks once there's a playhead.
+  const at = async (row: number) => {
+    const ruler = (await t.locator('.ruler').boundingBox())!, block = (await t.getByRole('button', { name: new RegExp(`^Row ${row} · `) }).boundingBox())!;
+    await page.mouse.click(block.x + block.width / 2, ruler.y + ruler.height / 2);
+  };
+  await at(4);
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
+  // Paused, dropped elsewhere: still paused.
+  await at(2);
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  // The preview's ▶ plays, ❚❚ pauses.
+  await t.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  // Playing, dropped elsewhere: plays on from there.
+  await at(4);
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await t.getByRole('button', { name: 'Pause', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await page.keyboard.press('Escape');
 });
 
 // #225 (board 80): ✕ closes the preview; it stays closed while playing, in this browser, until Show preview.
@@ -648,10 +797,9 @@ test('the preview closes with ✕ and stays closed until Show preview', async ({
   await t.getByRole('button', { name: 'Close the preview' }).click();
   await expect(preview).toHaveCount(0);
   await page.keyboard.press('Escape');
-  // Played again, and after a reload, it stays closed; Show preview (only while playing) brings it back.
-  await expect(t.getByRole('button', { name: 'Show preview' })).toHaveCount(0);
+  // Paused, and after a reload (stopped), it stays closed; Show preview is there whenever it is closed (SB-25).
+  await expect(t.getByRole('button', { name: 'Show preview' })).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Play from row 1' }).click();
   await expect(t.getByRole('button', { name: 'Show preview' })).toBeVisible();
   await expect(preview).toHaveCount(0);
   // #333: styled like Fold, blue text with a picture icon, no box.
@@ -672,7 +820,7 @@ test('in Review the timeline is read only, and a click on a block comments on it
   await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('- assets/music-bed.mp3\n', '- assets/music-bed.mp3\n\nTimeline: then hold 1 s\n') });
   await page.getByRole('button', { name: /^Review/ }).click();
   const t = timeline(page);
-  await expect(t.getByText('click a block to comment on its row')).toBeVisible();
+  await expect(t.getByTitle('Click a block to comment on its row')).toBeVisible();
   // A hold comments on the row before it; no panel opens.
   await t.getByRole('button', { name: /^Hold · / }).click();
   await expect(t.locator('.panel')).toHaveCount(0);
@@ -682,4 +830,193 @@ test('in Review the timeline is read only, and a click on a block comments on it
   await form.getByRole('button', { name: 'Add comment' }).click();
   await expect(page.getByRole('article', { name: 'Comment by Sam' })).toContainText('Sam commented · row 2, on the timeline');
   expect(await readJsonFiles(page, 'Episode 03/.studio/comments')).toMatchObject([{ kind: 'comment', row: 'p8x2m', on: 'timeline', quote: '' }]);
+});
+
+test('a clip longer than its row runs on under the next row, or the row waits, or it stops (SB-20, SB-21)', async ({ page }) => {
+  const clip = await webm(page, 3000);
+  const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf, close up, with the light coming through it from behind.\n\nFiles:\n- assets/leaf.svg\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
+  const t = timeline(page);
+  const file = () => expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 });
+  // SB-21: by default it runs on under row 2, drawn on row 1's own tile: its bar runs past the tile over a faded tail.
+  const bar = t.getByRole('button', { name: /^Row 1’s clip: / });
+  await expect(bar).toHaveAccessibleName(/^Row 1’s clip: under next, [\d.]+ s past the row$/);
+  await expect(bar).toContainText(/under next · [\d.]+ s/);
+  await expect(t.locator('.tail')).toHaveCount(1);
+  const [row1, row2, box] = [await t.getByRole('button', { name: /^Row 1 · / }).boundingBox(), await t.getByRole('button', { name: /^Row 2 · / }).boundingBox(), await bar.boundingBox()];
+  expect(box!.x).toBeLessThan(row1!.x + 10); // it starts on row 1's tile…
+  expect(box!.x + box!.width).toBeGreaterThan(row2!.x + 5); // …and ends over row 2's start
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  const choice = t.getByRole('group', { name: 'The clip is longer than the row' });
+  await expect(choice).toContainText(/clip\.webm is [\d.]+ s longer than this row/);
+  await expect(choice.getByRole('button', { name: 'Run on under the next row' })).toHaveAttribute('aria-pressed', 'true');
+  // A click on the bar offers the three choices there. The row waits: its tile carries on, in silence; no tail.
+  await bar.click();
+  const menu = page.getByRole('menu', { name: 'Row 1’s clip' });
+  await expect(menu.getByRole('menuitemradio', { name: 'Run on under the next row' })).toHaveAttribute('aria-checked', 'true');
+  await menu.getByRole('menuitemradio', { name: 'The row waits for it' }).click();
+  await expect(menu).toHaveCount(0);
+  await file().toContain('Timeline: clip waits');
+  await expect(bar).toHaveAccessibleName(/^Row 1’s clip: waits, /);
+  await expect(t.getByRole('button', { name: /^Row 1 waits · its clip plays on/ })).toBeVisible();
+  await expect(t.locator('.tail')).toHaveCount(0);
+  await expect(choice.getByRole('button', { name: 'The row waits for it' })).toHaveAttribute('aria-pressed', 'true');
+  // Clicking the waiting part picks row 1, whose choice it is.
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
+  await t.getByRole('button', { name: /^Row 1 waits/ }).click();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
+  // Escape closes the menu without a change; Stop at the row's end, from the panel, shows a cut.
+  await bar.click();
+  await page.keyboard.press('Escape');
+  await expect(menu).toHaveCount(0);
+  await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
+  await file().toContain('Timeline: clip stops');
+  await expect(t.getByRole('button', { name: /^Row 1 waits/ })).toHaveCount(0);
+  await expect(bar).toContainText(/cut · [\d.]+ s/);
+  await expect(t.locator('.cut')).toHaveCount(1);
+  // Back to the default from the bar: no line at all.
+  await bar.click();
+  await menu.getByRole('menuitemradio', { name: 'Run on under the next row' }).click();
+  await file().not.toContain('Timeline:');
+  await expect(t.locator('.tail')).toHaveCount(1);
+});
+
+// SB-23 (mock-up agreed by the user, 2026-12-07): Text over the preview, kept in the script for everyone, set from
+// Write or Review. SB-26 (mock-up agreed by the user, pick A, 2026-12-08): Dialogue and On screen are two switches, so
+// both can show, the on-screen text at the top and the dialogue at the foot.
+test('the dialogue and the on-screen text show over the preview, alone or together, set in Write or Review and kept in the script', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('prompter-speed', '20'));
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  const text = t.getByRole('group', { name: 'Text on the preview' });
+  await openView(page);
+  await expect(text.getByRole('button', { name: 'Dialogue' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(text.getByRole('button', { name: 'On screen' })).toHaveAttribute('aria-pressed', 'false');
+  await text.getByRole('button', { name: 'Dialogue' }).click();
+  await saved(page).toContain('\npreview text: dialogue\n');
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  const cap = page.locator('.preview .cap:not(.os)');
+  const title = page.locator('.preview .cap.os');
+  // No heard times (no take): the whole line, every word white.
+  await expect(cap).toHaveText('It needs three simple ingredients: sunlight, water, and carbon dioxide.');
+  await expect(cap.locator('.lit')).toHaveCount(0);
+  await expect(title).toHaveCount(0);
+  await expect(t.getByRole('button', { name: /^View/ })).toHaveText('View · Dialogue'); // Play's click folded the panel
+  await openView(page);
+  await text.getByRole('button', { name: 'On screen' }).click();
+  // Both: the on-screen words at the top, the dialogue still at the foot.
+  await expect(title).toHaveText('Sun, water drop and CO₂ icons slide in one at a time.');
+  await expect(title).toHaveAttribute('data-hide', ''); // the script's words: covered in Feedback
+  await expect(cap).toHaveText('It needs three simple ingredients: sunlight, water, and carbon dioxide.');
+  const [top, foot] = [await title.boundingBox(), await cap.boundingBox()];
+  expect(top!.y + top!.height).toBeLessThan(foot!.y);
+  await saved(page).toContain('\npreview text: dialogue, on screen\n');
+  await text.getByRole('button', { name: 'Dialogue' }).click();
+  await expect(cap).toHaveCount(0);
+  await expect(title).toBeVisible();
+  await saved(page).toContain('\npreview text: on screen\n');
+  await page.keyboard.press('Escape');
+
+  // Review has the same switches, and saves them too.
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const inReview = timeline(page).getByRole('group', { name: 'Text on the preview' });
+  await openView(page);
+  await expect(timeline(page).getByRole('group', { name: 'Video shape' })).toHaveCount(0); // no choices in Review
+  await expect(inReview.getByRole('button', { name: 'On screen' })).toHaveAttribute('aria-pressed', 'true');
+  await inReview.getByRole('button', { name: 'Dialogue' }).click();
+  await saved(page).toContain('\npreview text: dialogue, on screen\n');
+  await expect(timeline(page).getByRole('button', { name: /^View/ })).toHaveText('View · Dialogue + On screen');
+  await inReview.getByRole('button', { name: 'Dialogue' }).click();
+  await inReview.getByRole('button', { name: 'On screen' }).click();
+  await saved(page).not.toContain('preview text:');
+  await expect(page.locator('.preview')).toBeVisible(); // there playing or not (SB-25)
+  await expect(page.locator('.preview .cap')).toHaveCount(0);
+});
+
+// SB-25 (mock-up agreed by the user, 2026-12-08): playing or not, the drawer looks the same; a click on a block moves
+// the playhead (one cursor); Space plays and pauses from the timeline's own buttons; Home goes back to the start; the
+// preview keeps open or closed and small or big; the drawer spans the whole width.
+test('the timeline stays put between playing and not, with one cursor, and spans the whole width (SB-25)', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await expect(page.getByRole('button', { name: 'Play row 2' })).toBeVisible();
+  const t = timeline(page);
+  // Stopped: the playhead at 0:00 and the preview, showing the first block.
+  const dot = t.getByRole('button', { name: /^Playhead at / });
+  await expect(dot).toHaveAccessibleName(/^Playhead at 0:00/);
+  await expect(t.getByRole('img', { name: /^Preview: Row 1/ })).toBeVisible();
+  const tracks = (await t.locator('.scroll').boundingBox())!.width;
+  // A click on a block picks it and puts the playhead at its start, paused; its panel opens.
+  const row4 = t.getByRole('button', { name: /^Row 4 · / });
+  await row4.click();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
+  await expect(t.getByRole('img', { name: /^Preview: Row 4/ })).toBeVisible();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
+  // Space on the block (it keeps the focus) plays instead of clicking it again; the panel and tracks stay put.
+  await row4.focus();
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await expect(row4).toHaveAttribute('aria-pressed', 'true'); // not clicked again
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
+  expect((await t.locator('.scroll').boundingBox())!.width).toBe(tracks);
+  // Playing, a click on another block jumps there and plays on.
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  // No Stop: Home on the playhead goes back to the start.
+  await expect(page.getByRole('button', { name: 'Stop playing' })).toHaveCount(0);
+  await dot.press('Home');
+  await expect(dot).toHaveAccessibleName(/^Playhead at 0:00/);
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 1')).toBeVisible();
+  // The help line is a hover on the total.
+  await expect(t.getByTitle('From the takes, read time where there is none')).toBeVisible();
+  await expect(t.getByText('from the takes, read time where there is none')).toHaveCount(0);
+  // The whole width: from the window's left edge to the side tabs.
+  const edge = async () => { const b = (await t.boundingBox())!; return [Math.round(b.x), Math.round(b.x + b.width)]; };
+  const tabs = async () => Math.round((await page.locator('.page > aside').boundingBox())!.x);
+  await expect.poll(edge).toEqual([0, await tabs()]);
+  // Closed and big are kept: after a reload, stopped, as they were left.
+  await t.getByRole('button', { name: 'Make the preview big' }).click();
+  await page.reload();
+  await expect(page.locator('.preview.big')).toBeVisible();
+  await page.getByRole('button', { name: 'Close the preview' }).click();
+  await page.reload();
+  await expect(t.getByRole('button', { name: 'Show preview' })).toBeVisible();
+  await expect(page.locator('.preview')).toHaveCount(0);
+  await t.getByRole('button', { name: 'Show preview' }).click();
+  await expect(page.locator('.preview.big')).toBeVisible();
+  // In Review from the left edge to the comments, which keep their column.
+  await page.getByRole('button', { name: 'Make the preview small' }).click();
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const comments = (await page.getByRole('complementary', { name: 'Comments' }).boundingBox())!;
+  await expect.poll(async () => (await edge())[0]).toBe(0);
+  expect((await edge())[1]).toBeLessThanOrEqual(Math.round(comments.x));
+});
+
+// Kiva, 2026-12-08, after SB-25: the preview's video played on its own when a block was clicked (autoplay), and had
+// run out by the time Play was pressed. It now follows the player: paused with it, playing with it, at its moment.
+test("the preview's video plays and pauses with the script, not on its own", async ({ page }) => {
+  const clip = await webm(page, 3000);
+  const one = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it from behind.\n\nFiles:\n- assets/clip.webm\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': one, 'Clip/assets/clip.webm': clip });
+  const video = page.locator('.preview video');
+  await expect(video).toHaveCount(1);
+  const state = () => video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, at: v.currentTime }));
+  await page.waitForTimeout(1200);
+  expect(await state()).toEqual({ paused: true, at: 0 }); // stopped: it waits at its start
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect.poll(async () => (await state()).paused).toBe(false);
+  await expect.poll(async () => (await state()).at).toBeGreaterThan(0.3);
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await state()).paused).toBe(true);
+  // Paused, the playhead moved back to the start puts the video there too.
+  await timeline(page).getByRole('button', { name: /^Playhead at / }).press('Home');
+  await expect.poll(async () => (await state()).at).toBeLessThan(0.1);
 });

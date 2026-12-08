@@ -3,22 +3,32 @@
 
 export type Mark = 'bold' | 'italic' | 'underline' | 'strike' | 'link' | 'equation';
 
-const PATTERNS: [RegExp, (m: RegExpExecArray) => string][] = [
-  [/\*\*(.+?)\*\*(?!\*)/s, (m) => `<strong>${toHtml(m[1])}</strong>`],
-  [/~~(.+?)~~/s, (m) => `<s>${toHtml(m[1])}</s>`],
-  [/<u>(.+?)<\/u>/s, (m) => `<u>${toHtml(m[1])}</u>`],
-  [/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/, (m) => `<a href="${esc(m[2])}" target="_blank" rel="noopener">${toHtml(m[1])}</a>`],
-  [/\$([^$\n]+)\$/, (m) => `<span class="math" data-tex="${esc(m[1])}">${esc(m[1])}</span>`],
-  [/\*([^*\n]+)\*/, (m) => `<em>${toHtml(m[1])}</em>`],
-];
+// A citation's mark (AP-8, lib/cite.ts): the label `cite` gives for its key, or nothing (taken out) without one.
+type CiteLabel = (key: string) => string | null;
 
-// The field as HTML: everything else escaped. Equations are placeholders that `renderMath` fills in.
-export function toHtml(text: string): string {
+const patterns = (cite?: CiteLabel): [RegExp, (m: RegExpExecArray) => string][] => [
+  [/\*\*(.+?)\*\*(?!\*)/s, (m) => `<strong>${toHtml(m[1], cite)}</strong>`],
+  [/~~(.+?)~~/s, (m) => `<s>${toHtml(m[1], cite)}</s>`],
+  [/<u>(.+?)<\/u>/s, (m) => `<u>${toHtml(m[1], cite)}</u>`],
+  [/ ?\[@([^\]\n]+)\]/, (m) => {
+    const label = cite?.(m[1].trim());
+    return label ? `<sup class="cite" data-cite="${esc(m[1].trim())}">${esc(label)}</sup>` : '';
+  }],
+  [/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/, (m) => `<a href="${esc(m[2])}" target="_blank" rel="noopener">${toHtml(m[1], cite)}</a>`],
+  [/\$([^$\n]+)\$/, (m) => `<span class="math" data-tex="${esc(m[1])}">${esc(m[1])}</span>`],
+  [/\*([^*\n]+)\*/, (m) => `<em>${toHtml(m[1], cite)}</em>`],
+];
+const PLAIN = patterns();
+
+// The field as HTML: everything else escaped. Equations are placeholders that `renderMath` fills in. Citations show
+// as `cite` labels them, else not at all (the teleprompter, History, exports).
+export function toHtml(text: string, cite?: CiteLabel): string {
+  const list = cite ? patterns(cite) : PLAIN;
   let out = '';
   let rest = text;
   for (;;) {
     let best: { m: RegExpExecArray; make: (m: RegExpExecArray) => string } | null = null;
-    for (const [re, make] of PATTERNS) {
+    for (const [re, make] of list) {
       const m = re.exec(rest);
       if (m && (!best || m.index < best.m.index)) best = { m, make };
     }
@@ -35,13 +45,17 @@ export function plain(text: string): string {
   return div.textContent ?? '';
 }
 
-// Takes every mark out of `text`; a link keeps its words.
-export function clearMarks(text: string): string {
-  return text
+// Takes every mark out of `text`; a link keeps its words. Citations go too (what is read, counted and exported),
+// unless `keepCites` (Clear formatting in a field).
+export function clearMarks(text: string, keepCites = false): string {
+  const kept: string[] = [];
+  const out = text
+    .replace(/ ?\[@[^\]\n]+\]/g, (m) => (keepCites ? `\u0000${kept.push(m) - 1}\u0000` : ''))
     .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1')
     .replace(/<\/?u>/g, '')
     .replace(/\*\*|~~|\$/g, '')
     .replace(/\*/g, '');
+  return out.replace(/\u0000(\d+)\u0000/g, (_, i) => kept[Number(i)]);
 }
 
 // A selection [start, end) with a mark put on, or taken off when it already has it. Returns the new text and selection.

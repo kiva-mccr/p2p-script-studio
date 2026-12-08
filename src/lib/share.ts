@@ -1,5 +1,6 @@
 // Copy for Teams (EX-10): a short message about the script, as formatted text (Teams keeps the bold and the links)
 // and as plain text for anywhere else. A snapshot: it says what was true when it was copied.
+import { APP_NAME } from '../appname';
 import { creditLine } from './fountain';
 import { shownCredits } from './people';
 import { clock, scriptWords, speaking } from './readtime.svelte';
@@ -16,7 +17,8 @@ export type Facts = {
   voice: number; // rows with a voice-over take
 };
 
-export type Shared = { html: string; text: string };
+// shown: the html as Export / Share previews it, its script parts marked data-hide for Feedback's Cover (AP-65).
+export type Shared = { html: string; text: string; shown: string };
 
 // The rows and the read-aloud time of a script's Dialogue, at the speaking speed (AP-12).
 export function measure(script: Script): { rows: number; seconds: number } {
@@ -38,14 +40,15 @@ export function share(facts: Facts, script: Script, now = Date.now()): Shared {
   const credits = shownCredits(script.front).map(creditLine).join(' · ');
   const link = escape(facts.link);
   const html = [
-    `<a href="${link}"><b>${escape(title)}</b></a>`,
+    // data-hide (the preview only): the title, names and credits are the script's; the app's words show.
+    `<a href="${link}"><b data-hide>${escape(title)}</b></a>`,
     [`<b>${escape(status)}</b>`, ...facts1.map(escape)].join(' · '), // all from the script's files (SE-3)
-    ...(facts2.length ? [escape(facts2.join(' · '))] : []),
-    ...(credits ? [escape(`Credits: ${credits}`)] : []),
-    `<a href="${link}">Open in Script Studio</a>`,
+    ...(facts2.length ? [`<span data-hide>${escape(facts2.join(' · '))}</span>`] : []),
+    ...(credits ? [`<span data-hide>${escape(`Credits: ${credits}`)}</span>`] : []),
+    `<a href="${link}">Open in ${APP_NAME}</a>`,
   ].join('<br>');
   const text = [title, [status, ...facts1].join(' · '), ...(facts2.length ? [facts2.join(' · ')] : []), ...(credits ? [`Credits: ${credits}`] : []), facts.link].join('\n');
-  return { html: `<p>${html}</p>`, text };
+  return { html: `<p>${html.replace(/<span data-hide>(.*?)<\/span>/g, '$1').replaceAll(' data-hide', '')}</p>`, text, shown: `<p>${html}</p>` };
 }
 
 // "Nov 10" (and the year if not this one).

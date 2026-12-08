@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   // Settings (AU-3, mock-up 19; the mic list AU-5, board 33): a window in the page, opened from ⋯. Each kind of setting has its own small heading,
   // so more can be added later: Screen (Hide help text, AP-43, board 64), Voice-over (the microphone and the clean-up of takes, AU-4), then Read time (the speaking speed, AP-12), then Keyboard shortcuts (AP-44, `Shortcuts.svelte`), and in the sealed app Speech models (SE-5, `SealedModels.svelte`). A choice
   // takes effect at once. voiceWpm: the script's takes' speed together, offered as the speed (0 with no takes).
@@ -6,10 +7,13 @@
   import { chooseMic, chosenMic, listMics, type Mic } from '../lib/mic';
   import { setSpeed, speaking } from '../lib/readtime.svelte';
   import { helpHidden, hideHelp } from '../lib/helptext';
+  import { MEMORY_MAX, MEMORY_MB, setVideoMemory, videoMemory } from '../lib/videokeep.svelte';
   import Shortcuts from './Shortcuts.svelte';
+  import CiteSettings from './CiteSettings.svelte';
   import SealedModels from './SealedModels.svelte';
 
-  let { voiceWpm = 0, onClose }: { voiceWpm?: number; onClose: () => void } = $props();
+  // root: the picked folder, for the team's citation settings (AP-8); none outside a script.
+  let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
 
   let mics = $state<Mic[]>([]);
   let mic = $state(chosenMic());
@@ -73,7 +77,7 @@
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && onClose()} />
 
-<div class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
     <div class="top">
       <h2 id="settings-title">Settings</h2>
@@ -134,6 +138,16 @@
         <p class="hint takes">Your takes average {voiceWpm} words a minute.
           <button class="outline use" onclick={() => setSpeed(voiceWpm)}>Use {voiceWpm}</button></p>
       {/if}
+      <!-- PF-22: the cap on the timeline's videos kept in memory (lib/videokeep.svelte.ts). -->
+      <h3 class="next">Timeline</h3>
+      <label for="video-memory">Videos kept in memory</label>
+      <div class="speed">
+        <input id="video-memory" type="number" min="0" max={MEMORY_MAX} step="100" value={videoMemory.mb}
+          onchange={(e) => { setVideoMemory(Number(e.currentTarget.value)); e.currentTarget.value = String(videoMemory.mb); }} />
+        <span>MB</span>
+      </div>
+      <p class="hint help">While a script is open its videos are copied into memory, so the timeline plays without waiting on the shared folder. Past this, they play from the folder. {MEMORY_MB} to start; 0 turns it off.</p>
+      {#if root}<CiteSettings {root} />{/if}
       <Shortcuts />
       {#if __SEALED__}<SealedModels />{/if}
     </div>
@@ -176,7 +190,7 @@
   .speed { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3d3d3d; }
   .step { min-width: 44px; min-height: 44px; border: 1px solid #d0d0d0; border-radius: 8px; background: #fff; font-size: 16px; }
   .step:hover { background: #f2f2f2; }
-  #speed { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
+  #speed, #video-memory { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
     font: inherit; font-size: 14px; }
   .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #3d3d3d; }
   .use { min-height: 36px; padding: 0 12px; font-size: 13px; }

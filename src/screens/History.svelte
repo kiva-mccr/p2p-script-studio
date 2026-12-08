@@ -9,6 +9,7 @@
   import { parseScript, rows } from '../lib/script';
   import { at } from '../lib/when';
   import Attached from './Attached.svelte';
+  import Loading from './Loading.svelte';
 
   let {
     dir,
@@ -201,6 +202,8 @@
 
 {#if error}
   <p class="error" role="alert">{error}<CopyDetails message={error} /></p>
+{:else if !versions}
+  <Loading text="Reading History…" big />
 {:else if versions && versions.length === 0}
   <p class="empty">No history yet.<span class="help"> It starts with the next save.</span></p>
 {:else if versions && selected}

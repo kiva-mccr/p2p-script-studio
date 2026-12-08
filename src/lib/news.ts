@@ -3,18 +3,13 @@
 // picked folder's `.studio/news/`, named after the script. The 5 s check and the script list list that one folder
 // and look inside a script only when it has a new note, with a slow full look every 2 minutes for edits made
 // outside the app, which leave no note.
-import { stamp, writeText } from './files';
+import { randomId, stamp, writeText } from './files';
 import { subpath } from './dirs';
+import { knob } from './knobs';
 
 const KEEP = 60 * 60 * 1000; // notes older than this (by their name's time) are removed by whoever looks fully
 /** A full look this often: what changed outside the app (Notepad, Explorer) left no note. Tests shorten it. */
-export const FULL_EVERY = (() => {
-  try {
-    return Number(localStorage.getItem('full-every')) || 2 * 60 * 1000;
-  } catch {
-    return 2 * 60 * 1000;
-  }
-})();
+const FULL_EVERY = knob('full-every', 2 * 60 * 1000);
 
 // Script folders opened in this tab, with the picked folder they're in: only their writes leave a note.
 const roots = new WeakMap<FileSystemDirectoryHandle, FileSystemDirectoryHandle>();
@@ -36,7 +31,7 @@ export async function announce(dir: FileSystemDirectoryHandle, what: string): Pr
   if (!root) return;
   try {
     const when = new Date();
-    const name = `${stamp(when)}_${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}_${dir.name}.json`;
+    const name = `${stamp(when)}_${randomId(6)}_${dir.name}.json`;
     mine.add(name);
     await writeText(await newsFolder(root, true), name, JSON.stringify({ v: 1, script: dir.name, what, when: when.toISOString() }) + '\n');
   } catch {

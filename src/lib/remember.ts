@@ -1,8 +1,9 @@
 // What the browser remembers between visits: your name (localStorage) and the picked folder (IndexedDB, because
-// a folder handle cannot be turned into text). Nothing here is ever written into the shared folder.
+// a folder handle cannot be turned into text), and in the sealed app its own file (SE-13). Nothing here is ever written into the shared folder.
 
+import { dbName } from '../appname';
 const NAME_KEY = 'studio.name';
-const DB = 'script-studio';
+const DB = dbName();
 const STORE = 'remembered';
 const MODE = { mode: 'readwrite' } as const;
 
@@ -69,6 +70,29 @@ export async function loadFolder(): Promise<FileSystemDirectoryHandle | null> {
   } catch {
     return null;
   }
+}
+
+// The sealed app's own file and the downloaded copy it was updated from (SE-13, lib/selfupdate.ts): kept so the
+// next update is one Allow, and so the copy can be removed after the reload. Null removes one.
+type KeptFile = 'self' | 'download';
+
+export async function saveFile(key: KeptFile, file: FileSystemFileHandle | null): Promise<void> {
+  const s = await store('readwrite');
+  if (file) await done(s.put(file, key));
+  else await done(s.delete(key));
+}
+
+export async function loadFile(key: KeptFile): Promise<FileSystemFileHandle | null> {
+  try {
+    return ((await done((await store('readonly')).get(key))) as FileSystemFileHandle) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+// Must run from a click: Chrome asks "Allow this site to edit <file>?".
+export async function askFile(file: FileSystemFileHandle): Promise<boolean> {
+  return (await (file as unknown as Folder).requestPermission(MODE)) === 'granted';
 }
 
 function store(mode: IDBTransactionMode): Promise<IDBObjectStore> {

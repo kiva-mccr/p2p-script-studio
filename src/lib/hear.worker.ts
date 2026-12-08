@@ -47,7 +47,10 @@ onmessage = async (event: MessageEvent<{ audio: Float32Array }>) => {
   try {
     const out = await (await (asr ??= start()))(event.data.audio, OPTIONS);
     const chunks = (Array.isArray(out) ? out : [out]).flatMap((o) => o.chunks ?? []);
-    const words = chunks.map((c) => [c.text.trim(), Math.round(c.timestamp[0] * 100) / 100] as [string, number]).filter((w) => w[0]);
+    // Each word with when it starts and ends (the end since AU-14: a word is lit only while it is said).
+    const r = (t: number) => Math.round(t * 100) / 100;
+    const words = chunks.filter((c) => c.text.trim())
+      .map((c) => (c.timestamp[1] === null ? [c.text.trim(), r(c.timestamp[0])] : [c.text.trim(), r(c.timestamp[0]), r(c.timestamp[1])]));
     postMessage({ type: 'heard', words });
   } catch {
     asr = null;

@@ -1,9 +1,11 @@
+import { knob } from './knobs';
 // The one Undo toast (UX-1, board 72): an action says what it did and how to take it back; the toast offers Undo for
 // 5 seconds, or until the person carries on working, and a newer action replaces it. No browser dialogs anywhere (the
 // user's rule): Undo instead.
 export type Offer = {
   what: string; // "Take of row 1 deleted."
   name?: string; // a file's or a person's name it starts with, covered in Feedback's picture ("leaf.jpg" removed from row 2.)
+  icon?: 'broom'; // drawn before the words (AS-3: files moved out)
   label?: string; // the button, when "Undo" alone isn't clear ("Undo, keep the old take")
   back: () => void | Promise<void>;
   // Doing it again (Ctrl+Y), for a change outside the script's text (a take): with it, it is also a Ctrl+Z step
@@ -13,12 +15,8 @@ export type Offer = {
 };
 
 /** How long the toast stays. Tests lengthen it (`undo-for` in this browser's storage), so a slow save can't hide it. */
-export function undoFor() {
-  try {
-    return Number(localStorage.getItem('undo-for')) || 5000;
-  } catch {
-    return 5000;
-  }
+function undoFor() {
+  return knob('undo-for', 5000);
 }
 
 // Keys that don't count as carrying on: Tab and a lone modifier, so Undo can still be reached by keyboard.

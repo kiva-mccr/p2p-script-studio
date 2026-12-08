@@ -6,16 +6,22 @@
   import { listPeople, type Person } from '../lib/people';
   import { readFileRef } from '../lib/script';
   import Finders from './Finders.svelte';
+  import Prune from './Prune.svelte';
+  import type { Offer } from '../lib/undo.svelte';
   import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
+  import { thumbKey } from '../lib/thumbs';
+  import { onDestroy, untrack } from 'svelte';
   import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
+  import Loading from './Loading.svelte';
 
   // The Assets tab (EX-6, mock-up 12). `missing`: the paths not in the folder, worked out by the Editor so the tab's
-  // count and this list always agree. onJump: go to a row in Write. Giving a missing shot to people (#211) changes
-  // the script's Files lines and calls onChange, so it saves, merges and gets History like any edit.
-  let { script = $bindable(), dir, root, missing, onJump, onNotice, onChange }: {
-    script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; onJump: (row: number) => void;
-    onNotice: (message: string) => void; onChange: () => void;
+  // count and this list always agree; `checked` is false till it has looked once (AP-75: no "missing" can show yet).
+  // onJump: go to a row in Write. Giving a missing shot to people (#211) changes the script's Files lines and calls
+  // onChange, so it saves, merges and gets History like any edit.
+  let { script = $bindable(), dir, root, missing, checked = true, onJump, onNotice, onChange, onUndo }: {
+    script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; checked?: boolean; onJump: (row: number) => void;
+    onNotice: (message: string) => void; onChange: () => void; onUndo: (offer: Offer) => void;
   } = $props();
 
   // The folder's people (Credits), read the first time + Who is clicked, not on opening the tab.
@@ -44,28 +50,44 @@
   const words = $derived(new Map(rows.map((r) => [r.n, r.excerpt])));
 
   // Thumbnails (AP-19): pictures, TIFFs, a PDF's page 1 and a frame of a video in the folder, as short-lived blob
-  // URLs; linked images use their link.
+  // URLs; linked images use their link. Each shows as soon as it's made (PF-21), pictures from their kept small copy,
+  // and an edit makes only the new ones: the others stay until their file leaves the list.
   const THUMBS = ['image', 'tif', 'pdf', 'video'];
   let previews = $state<Record<string, Preview>>({});
+  const made = new Map<string, Preview>(); // made so far, by path (not reactive: the effect only adds to it)
+  let wanted: string[] = [];
+  const tried = new Set<string>(); // looked at once: one with no preview isn't read again while it stays in the list
+  let filling = false;
   $effect(() => {
-    const paths = here.filter((a) => a.kind === 'path' && THUMBS.includes(previewKind(a.target) ?? '')).map((a) => a.target);
-    let gone = false;
-    const made: Preview[] = [];
-    (async () => {
-      const next: Record<string, Preview> = {};
-      for (const path of paths) {
-        const file = await assetFile(dir, path);
-        const preview = file && (await makePreview(file, path));
-        if (gone) revokePreview(preview);
-        else if (preview) made.push((next[path] = preview));
-      }
-      if (!gone) previews = next;
-    })();
-    return () => {
-      gone = true;
-      made.forEach(revokePreview);
-    };
+    wanted = here.filter((a) => a.kind === 'path' && THUMBS.includes(previewKind(a.target) ?? '')).map((a) => a.target);
+    const keepOn = new Set(wanted);
+    let dropped = false;
+    for (const [path, preview] of made) if (!keepOn.has(path)) (revokePreview(preview), made.delete(path), (dropped = true));
+    for (const path of tried) if (!keepOn.has(path)) tried.delete(path); // looked at again if it comes back
+    if (dropped) untrack(() => (previews = Object.fromEntries(made)));
+    void fill();
   });
+  onDestroy(() => {
+    wanted = [];
+    made.forEach(revokePreview);
+    made.clear();
+  });
+  async function fill() {
+    if (filling) return;
+    filling = true;
+    try {
+      for (let path; (path = wanted.find((p) => !tried.has(p))); ) {
+        tried.add(path);
+        const file = await assetFile(dir, path);
+        const preview = file && (await makePreview(file, path, thumbKey(dir.name, path)));
+        if (!preview) continue;
+        if (!wanted.includes(path) || made.has(path)) revokePreview(preview);
+        else (made.set(path, preview), (previews = { ...previews, [path]: preview }));
+      }
+    } finally {
+      filling = false;
+    }
+  }
 
   function order() {
     byRow = !byRow;
@@ -117,7 +139,7 @@
   <div class="top">
     <h1>Assets</h1>
     <p class="sum">
-      {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lost.length}{' · '}<span class="bad">{lost.length} missing</span>{/if}{#if toFind.length}{` · ${toFind.length} to find`}{/if}
+      {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lost.length}{' · '}<span class="bad">{lost.length} missing</span>{/if}{#if toFind.length}{` · ${toFind.length} to find`}{/if}{#if !checked && all.length}<Loading text="Checking for missing files…" inline />{/if}
     </p>
     <button class="outline" data-tour="assets-order" onclick={order}>Order: {byRow ? 'by row' : 'by what needs doing'}</button>
   </div>
@@ -163,6 +185,7 @@
     </div>
   {/if}
   <p class="hint help">A row number goes to that row in Write. Links are listed but not checked online.</p>
+  <Prune {script} {dir} {onUndo} {onNotice} />
 </section>
 
 <style>

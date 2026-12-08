@@ -1,18 +1,24 @@
 <script lang="ts">
+  import type { Caption } from '../lib/caption';
+  import { citeOrder } from '../lib/cite';
+  import { citeKit } from '../lib/sources.svelte';
+  import CiteCard from './CiteCard.svelte';
   import { bring } from '../lib/followrow';
   import { problem } from '../lib/problems';
   import { grow } from '../lib/slide';
-  import { tick, untrack } from 'svelte';
+  import { onDestroy, tick, untrack } from 'svelte';
   import { fieldText as text, threads, type Field, type Flag, type Note } from '../lib/comments';
   import FlagIcon from './FlagIcon.svelte';
   import FoldHeads from './FoldHeads.svelte';
   import ReviewComments from './ReviewComments.svelte';
-  import SelectionComment from './SelectionComment.svelte';
+  import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
+  import { timingNote } from '../lib/spoken';
   import Timeline from './Timeline.svelte';
   import type { Player } from '../lib/play.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
   import { plain, rangeOf, renderMath, toHtml } from '../lib/format';
+  import { nextOf, onWords } from '../lib/quotehit';
   import { parseScript, type Row, type Script } from '../lib/script';
   import { keep, recall } from '../lib/remember';
   import { Folds, type Column } from '../lib/folds.svelte';
@@ -20,13 +26,18 @@
   import { at } from '../lib/when';
   import { sinceReview, type Version } from '../lib/history';
   import type { Marks } from '../lib/visit';
+  import { selectedIn } from '../lib/selecting';
+  import { FORGOTTEN, keepDrafts, recallDrafts, type Draft } from '../lib/drafts';
+  import { SpokenMark } from '../lib/spoken';
 
   // Review (mock-up 4): the script to read, and comments beside it. Select text in a cell, then its Comment button, to
   // comment or suggest a change, or use Comment on a row; reply and resolve comments, accept or reject suggestions.
   let {
     dir,
+    root,
     script,
     notes,
+    notesRead = true,
     ends,
     flagged,
     me,
@@ -38,12 +49,15 @@
     canPlay,
     onAdd,
     onApply,
+    onCaption,
     onPlayFrom,
     onNotice,
   }: {
     dir: FileSystemDirectoryHandle; // the script's folder: files on comments (RV-11) are read from it
+    root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8)
     script: Script;
     notes: Note[];
+    notesRead?: boolean; // false while the comments are still being read (AP-75)
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
     flagged: Map<string, Flag>; // flagged rows (AP-9): shown with their note, cleared only in Write
     me: string; // this person's name: Edit and Delete show on what they wrote (RV-7)
@@ -54,6 +68,8 @@
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     // Replaces `from` with `to` in a row's field (Write's text); false if `from` is no longer there.
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
+    // The text over the timeline's preview (SB-23): a setting kept in the script, saved as Write's text is.
+    onCaption: (caption: Caption) => void;
     // Takes and Play the script (AU-9), kept by the Editor as for Write, only listened to here.
     voice: VoiceOver;
     player: Player;
@@ -65,18 +81,59 @@
   const FIELDS: [Field, string][] = [['dialogue', 'Dialogue'], ['on_screen', 'On screen'], ['files', 'Images & files']];
 
   let active = $state(''); // the card picked: its quote is marked brighter
+  let lit = $state<string[]>([]); // the cards whose words were clicked (RV-29): all lit, `active` the one gone to
   // Playing lets go of the card picked (#186), so only the playing row is lit.
   $effect(() => {
-    if (player.on) untrack(() => (active = ''));
+    if (player.on) untrack(() => ((active = ''), (lit = [])));
   });
   let hideSent = $state(false); // the review note folded to a button (RV-8), until Review is left
   let comments = $state<ReviewComments>(); // the comments beside the script: `start` opens a new one
-  let picker = $state<SelectionComment>(); // the Comment button on selected words (RV-22)
   const start = (t: { row: string; field: Field; quote: string; on?: 'timeline' }) => comments?.start(t);
+  // Selecting words in a cell, by dragging or a double-click, opens the comment box on them at once (RV-31); a click
+  // that selects nothing puts away a box left blank.
+  // Comments started and not sent (RV-32): kept in this browser per script until it's sent back or approved.
+  let drafts = $state<Draft[]>([]);
+  let openDraft = $state('');
+  let draftsRead = false;
+  recallDrafts(untrack(() => dir)).then((kept) => {
+    draftsRead = true;
+    if (kept.length) drafts = [...drafts, ...kept];
+  });
+  $effect(() => {
+    const forgotten = (e: Event) => (e as CustomEvent<string>).detail === dir.name && ((drafts = []), (openDraft = ''));
+    window.addEventListener(FORGOTTEN, forgotten);
+    return () => window.removeEventListener(FORGOTTEN, forgotten);
+  });
+  // Kept 0.3 s after the last change (each keep writes the files again), and at once when Review is left.
+  let pending: Draft[] | null = null;
+  let wait: ReturnType<typeof setTimeout> | undefined;
+  const flush = () => (clearTimeout(wait), pending && keepDrafts(dir, pending), (pending = null));
+  $effect(() => {
+    const list = $state.snapshot(drafts) as Draft[];
+    if (!untrack(() => draftsRead)) return;
+    pending = list;
+    clearTimeout(wait);
+    wait = setTimeout(flush, 300);
+  });
+  onDestroy(flush);
+
+  function selecting(row: string, field: Field, cell: HTMLElement) {
+    const got = selectedIn(cell);
+    if (got) comments?.start({ row, field, quote: got.quote }, true);
+    else comments?.dismiss();
+  }
   let block = $state(''); // the block picked on the storyboard timeline (SB-1)
   // Open comments, for marking their quotes (the list itself is ReviewComments').
   const open = $derived(threads(notes, true, ends).filter((t) => !t.deleted && !t.resolved && !t.held));
   const rowList = $derived(script.blocks.filter((b): b is Row => b.type === 'row'));
+  // The word being said lit while the script plays (AU-14, lib/spoken.ts), as in Write.
+  const spoken = new SpokenMark(() => player, () => voice.takes, (id) => rowList.find((r) => r.id === id)?.dialogue ?? '',
+    (id) => table?.querySelector<HTMLElement>(`[data-row="${id}"][data-field="dialogue"]`) ?? null);
+  $effect(() => {
+    if (player.started) spoken.run();
+    else spoken.stop();
+  });
+  $effect(() => () => spoken.stop());
 
   const words = $derived(sectionWords(script)); // each section's read time (AP-12)
   const numbers = $derived(new Map(rowList.map((row, i) => [row.id, i + 1])));
@@ -90,14 +147,23 @@
   // Picking a card whose words are in a folded column opens that column, so you see what it is about.
   function pick(id: string) {
     active = id;
+    lit = [];
     const t = open.find((t) => t.comment.id === id);
     if (t?.comment.quote) shut.open(column(t.comment.field ?? 'dialogue'));
   }
 
-  // Listening (AU-9): a take's ▶ plays it alone, or pauses and carries on the script while it plays that row.
+  // Listening (AU-9): a take's ▶ plays that take alone through the script's player (AU-13), or pauses and carries on
+  // on the row the player is at. Only when the script can't play (a clash) on its own.
   async function play(id: string) {
-    if (player.row === id) return player.toggle();
+    if (canPlay) return player.playOnly(id);
     await voice.play(dir, id).catch((e) => onNotice(problem("That take couldn't be played. If someone just recorded it, the shared folder may still be syncing.", 'playing a take', e)));
+  }
+
+  // A click on a row, not on a button or while selecting words, puts the playhead on it (AU-13), as in Write.
+  function pickLine(e: MouseEvent, id: string) {
+    if (!canPlay || e.button !== 0 || getSelection()?.toString()) return;
+    if ((e.target as HTMLElement).closest('button, a, input, textarea, select, label, [contenteditable], [role="dialog"]')) return;
+    player.pick(id);
   }
 
   // The page follows the row being played, as in Write, until you scroll yourself (UX-12).
@@ -152,6 +218,61 @@
     return { label, skip };
   });
 
+  // A click on a comment's highlighted words goes to its card (RV-29): `quotes` are the marks, by cell.
+  let quotes = new Map<HTMLElement, { id: string; range: Range }[]>();
+  let draftQuotes = new Map<HTMLElement, { id: string; range: Range }[]>(); // your drafts' words (RV-32)
+  const under = (cell: HTMLElement, e: MouseEvent) => (quotes.get(cell) ?? []).filter((q) => onWords(q.range, e.clientX, e.clientY)).map((q) => q.id);
+  function hover(e: MouseEvent & { currentTarget: HTMLElement }) {
+    const on = under(e.currentTarget, e).length > 0;
+    const draft = !on && onDraft(e.currentTarget, e);
+    e.currentTarget.classList.toggle('quoted', on || !!draft);
+    e.currentTarget.title = on ? 'Go to the comment' : draft ? 'Back to your draft' : '';
+  }
+  const onDraft = (cell: HTMLElement, e: MouseEvent) => (draftQuotes.get(cell) ?? []).find((q) => q.id !== openDraft && onWords(q.range, e.clientX, e.clientY))?.id;
+  // Citations (AP-8): drawn as Write draws them; a click on one shows its card, without Write's buttons.
+  const citing = $derived(citeOrder(script).join('\n'));
+  const kit = $derived(citeKit(citing, root));
+  let card = $state<{ key: string; x: number; y: number } | null>(null);
+  function showCite(sup: HTMLElement) {
+    const r = sup.getBoundingClientRect();
+    card = { key: sup.dataset.cite ?? '', x: Math.min(r.left, innerWidth - 376), y: r.bottom + 6 };
+  }
+
+  function goToQuote(e: MouseEvent & { currentTarget: HTMLElement }) {
+    const sup = (e.target as Element).closest?.<HTMLElement>('sup.cite');
+    if (sup) return showCite(sup);
+    if (getSelection()?.isCollapsed === false) return; // selecting words opens a box instead
+    const ids = under(e.currentTarget, e);
+    const draft = !ids.length && onDraft(e.currentTarget, e);
+    if (draft) return comments?.go(draft);
+    if (!ids.length) return;
+    active = nextOf(ids, active);
+    lit = ids;
+    comments?.show(active);
+  }
+
+  // Your drafts' words (RV-32): the open one's marked like a picked comment's, the folded ones lighter.
+  $effect(() => {
+    const list = drafts.map((d) => ({ id: d.id, row: d.row, field: d.field, quote: d.quote }));
+    const on = openDraft;
+    void [script, marks, edits, onlyChanged, shut.folded]; // each redraws the cells
+    tick().then(() => {
+      if (!table) return;
+      const found = new Map<HTMLElement, { id: string; range: Range }[]>();
+      const marked: Record<string, Range[]> = { 'comment-draft': [], draft: [] };
+      for (const d of list) {
+        const cell = table.querySelector<HTMLElement>(`[data-row="${d.row}"][data-field="${d.field}"]`);
+        const range = cell && d.quote ? rangeOf(cell, d.quote) : null;
+        if (!range) continue;
+        marked[d.id === on ? 'comment-draft' : 'draft'].push(range);
+        found.set(cell!, [...(found.get(cell!) ?? []), { id: d.id, range }]);
+      }
+      draftQuotes = found;
+      for (const [name, ranges] of Object.entries(marked)) CSS.highlights.set(name, new Highlight(...ranges));
+    });
+    return () => ['comment-draft', 'draft'].forEach((name) => CSS.highlights.delete(name));
+  });
+
   // Each open comment's quote is marked in its cell with the browser's highlights (CSS.highlights), which can
   // cross bold, links and so on without changing the page.
   $effect(() => {
@@ -162,11 +283,15 @@
       if (!table) return;
       await renderMath(table);
       const marks: Record<string, Range[]> = { comment: [], 'comment-on': [], suggestion: [] };
+      const found = new Map<HTMLElement, { id: string; range: Range }[]>();
       for (const t of list) {
         const cell = table.querySelector<HTMLElement>(`[data-row="${t.comment.row}"][data-field="${t.comment.field}"]`);
         const range = cell && t.comment.quote ? rangeOf(cell, t.comment.quote) : null;
-        if (range) marks[t.comment.id === on ? 'comment-on' : t.comment.kind === 'suggestion' ? 'suggestion' : 'comment'].push(range);
+        if (!range) continue;
+        marks[t.comment.id === on ? 'comment-on' : t.comment.kind === 'suggestion' ? 'suggestion' : 'comment'].push(range);
+        found.set(cell!, [...(found.get(cell!) ?? []), { id: t.comment.id, range }]);
       }
+      quotes = found;
       for (const [name, ranges] of Object.entries(marks)) CSS.highlights.set(name, new Highlight(...ranges));
     });
     return () => ['comment', 'comment-on', 'suggestion'].forEach((name) => CSS.highlights.delete(name));
@@ -186,7 +311,7 @@
     {:else if sent}
       <button class="sent-folded" aria-expanded="false" onclick={() => (hideSent = false)}><span data-hide>{sent.who}</span>'s note</button>
     {/if}
-    <p class="hint help">Select any text, then press Comment, to comment or suggest a change. The writer accepts or rejects each suggestion.</p>
+    <p class="hint help">Select any text to comment or suggest a change. The writer accepts or rejects each suggestion.</p>
     {#if since}
       <div class="changes" class:off={!marking} data-tour="review-changed" role="group" aria-label="What's changed">
         <label class="tick"><input type="checkbox" bind:checked={marking} onchange={() => keep('review-changes', marking ? '' : 'off')} /> What's changed</label>
@@ -216,13 +341,16 @@
         {@const here = player.row === block.id}
         {@const sounding = voice.playing === block.id || (here && player.on)}
         {@const by = was !== undefined ? visitBy(block.id) : undefined}
-        <div class="row grid" class:active={open.some((t) => t.comment.id === active && t.comment.row === block.id)}
+        <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+        <div class="row grid" onclick={(e) => pickLine(e, block.id)} class:active={open.some((t) => t.comment.id === active && t.comment.row === block.id)}
           style:grid-template-columns={grid} class:changed={was !== undefined} class:visit-on={by && visit?.on === block.id} class:here data-play={block.id} data-visit={by ? block.id : undefined} data-tour="review-row" in:grow>
           <div class="num">
             {#if canPlay && here && player.on}
-              <button class="playfrom" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}>❚❚</button>
+              <button class="playfrom" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}><PlayIcon pause /></button>
             {:else if canPlay}
-              <button class="playfrom" aria-label="Play from row {n}" title="Play from here" onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go" aria-hidden="true">▶</span></button>
+              <!-- Paused on this row, ▶ carries on (AU-13); on any other row it plays from there. -->
+              <button class="playfrom" class:paused={here} aria-label={here ? `Carry on at row ${n}` : `Play from row ${n}`} title={here ? 'Carry on' : 'Play from here'}
+                onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go"><PlayIcon /></span></button>
             {:else}
               <span>{n}</span>
             {/if}
@@ -236,9 +364,9 @@
           </div>
           {#each FIELDS as [field, name] (field)}
             {#snippet cell()}
-              <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+              <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
               <p class="cell {field}" aria-label="{name}, row {n}" data-row={block.id} data-field={field}
-                data-hide onmouseup={(e) => picker?.look(block.id, field, e.currentTarget)}>{@html toHtml(text(block, field))}</p>
+                data-hide onmouseup={(e) => selecting(block.id, field, e.currentTarget)} onclick={goToQuote} onmousemove={hover}>{@html toHtml(text(block, field), kit.label)}</p>
             {/snippet}
             {#snippet content()}
               <!-- Who says the row (#221), above its dialogue; none is the narrator. -->
@@ -260,7 +388,7 @@
               <div class="spoken">
                 {@render content()}
                 {#if take}
-                  <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
+                  <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
                     onPlay={() => play(block.id)} />
                 {:else}
                   <p class="waiting" role="status">
@@ -281,14 +409,21 @@
         {@render removedRows(block.id)}
       {/if}
     {/each}
-    <SelectionComment bind:this={picker} script={table} onComment={start} />
     <!-- The storyboard timeline (SB-1), read only: a click on a block comments on its row. -->
-    <Timeline {script} {dir} {voice} {player} {canPlay} readOnly bind:selected={block} {onPlayFrom} {onNotice}
+    <Timeline {script} {dir} {voice} {player} {canPlay} readOnly bind:selected={block} {onCaption} {onPlayFrom} {onNotice}
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} bind:active={() => active, pick} playing={player.started ? player.row : ''} {dir} {notes} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply} />
+  <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
+    onShow={(row) => { const el = table?.querySelector(`[data-play="${row}"]`); if (el) bring(el); }} />
 </div>
+{#if card}
+  <div class="cite-card" style:left="{card.x}px" style:top="{card.y}px">
+    <CiteCard key={card.key} label={kit.label(card.key) ?? '[?]'} found={kit.find(card.key)} {root} />
+  </div>
+{/if}
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (card = null)} onscroll={() => (card = null)}
+  onpointerdown={(e) => card && !(e.target as Element).closest?.('.cite-card, sup.cite') && (card = null)} />
 
 <!-- Rows removed since the last review (RV-4): one grey struck line each, where they were. -->
 {#snippet removedRows(after: string)}
@@ -298,6 +433,8 @@
 {/snippet}
 
 <style>
+  .cite-card { position: fixed; z-index: 20; }
+  .cell :global(sup.cite) { color: var(--accent); font-size: 0.72em; font-weight: 600; padding: 0 1px; cursor: pointer; }
   .sent { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 16px; border: 1px solid #d6e0f7;
     border-radius: 10px; background: #f5f8fe; }
   .sent > div { flex: 1; min-width: 0; }
@@ -325,7 +462,8 @@
   .playfrom { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; }
   .playfrom:hover { background: #f0f0f0; color: var(--accent); }
   .playfrom .go, .row:hover .playfrom .n { display: none; }
-  .row:hover .playfrom .go { display: inline; color: var(--accent); }
+  .row:hover .playfrom .go, .playfrom.paused .go { display: inline-flex; color: var(--accent); }
+  .playfrom.paused .n { display: none; }
   .row.here .playfrom { color: var(--accent); }
   .spoken { min-width: 0; }
   .waiting { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
@@ -361,6 +499,7 @@
   .row:hover .add, .add:focus { opacity: 1; }
   .add:hover { background: #f0f0f0; color: var(--ink); }
   .cell { margin: 0; line-height: 1.55; white-space: pre-wrap; }
+  .cell:global(.quoted) { cursor: pointer; } /* over a comment's words: a click goes to its card (RV-29) */
   .dialogue { font-size: 17px; }
   .who { margin: 0 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .on_screen { font-size: 15px; color: #3d3d3d; }

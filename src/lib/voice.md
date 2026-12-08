@@ -33,11 +33,17 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
   when they change (PF-1). The 5 s check and the script list both call it.
 - `Sound` plays through Web Audio (its own AudioContext), not an <audio>: the crop is exact and the gain can go over 1.
   Pause suspends that context.
+- Playback speed (AU-15): at a speed other than 1× `Sound` plays a stretched copy of the rest of the take
+  (`lib/stretch.ts`), never the source's `playbackRate`, which would change the voice's pitch. `time` stays in the
+  take's own seconds (`skip` + the context's time × rate), so the lit words and the playhead need nothing new. Setting
+  `rate` starts a new source from the same moment, playing or paused; the old one's `onended` is taken off first, or
+  it would end the row. The ride's points come at their time ÷ rate.
 - `play` awaits loading the take, and a second click (or a stop, a recording) can come meanwhile: `#turn` goes up with
   every play and stop, and a sound that arrives for an old turn is closed. Without it, a double-click on a slow drive
   left two 100 ms clocks writing `at`, one stuck on a closed sound, and the bar flickered back and forth (#265).
 - SB-8: `words` in a take's JSON are what the speech model heard (`lib/hear.ts`), each word with its start in the
-  whole recording (before the crop). `hearAll` hears the takes the timeline asks for (rows cut on a word, Write only),
+  whole recording (before the crop), and since AU-14 its end (`[word, start, end]`; older ones have no end, and older
+  apps keep the third number). `hearAll` hears the takes the Editor hands it (every take not heard yet, Write only, AU-14),
   one at a time; it writes them only if the take wasn't recorded again meanwhile (same `at`). `[]` means heard with
   no words, and is not heard again. One failure stops it until the script is opened again (`failed`).
   `readTake` keeps only the fields it knows: a new field in the JSON must be read there too (`words` once wasn't, so a
@@ -54,3 +60,12 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
   with no ride (from before), once a visit, and writes their JSON only if the take wasn't recorded again meanwhile.
 - AU-11: `record` hangs an AnalyserNode on the mic for the live level (`level`, the loudest sample of the last
   ~40 ms in dBFS); its AudioContext closes with the recording. Tests' fake recordings may give their own `level`.
+- `outdated` compares the line without its citations (AP-8): citing a sentence doesn't make its take outdated.
+- FX-3: `#keep` writes each take file through `patiently`; still refused, the take is kept in memory (`#kept`) and
+  tried every 10 s (`#again`) until it goes in, then `onLate` (the Editor's message). It throws `TakeKept` (the file
+  and the browser's error) so Write says so. A newer take or a delete for the row drops the kept one. Kiva saw
+  NoModificationAllowedError on Chrome/Linux: Chrome's name for the system's "access denied" (a file open elsewhere on
+  a share, or no write permission); only faked in tests (`voice.spec.ts`).
+- `saving` (FX-3) holds a stopped take's row and length (from the cue) while it is measured and written, so the
+  timeline doesn't flick back to the old take meanwhile. `CUE` is exported for the timeline.
+- `read` turns true after the first `load` (even a failed one): rows show "Reading the take…" until then (AP-75).

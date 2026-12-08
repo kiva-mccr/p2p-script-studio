@@ -2,7 +2,7 @@
 
 The bar at the top of a script: a folder icon (back to the list, AP-27), the title, and the save status and length beside it, the Write · Review · History · Assets
 switch with what's new for you on Write and Review (RV-21, `writeCount`/`reviewCount`, 0 on the tab you're on) and the number of missing files, "… is editing", the review buttons (Send for review, Send back to writer,
-Approve), Play (AU-2: ▶ Play, then the time and ■, shown in Write once a row has a take), and two menus (asked by the user, to keep the bar short): Export / Share, with Share (Copy link,
+Approve), Play (AU-2: ▶ Play, then the time; no ■ since SB-25, the playhead stays where it is paused; shown in Write once a row has a take; "Row n only" while a take plays alone, AU-13), and two menus (asked by the user, to keep the bar short): Export / Share, with Share (Copy link,
 Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over and later exports, each opening the export screen, EX-9), and ⋯ with Find and replace (Write only, AP-32), Teleprompter, Credits (AP-31, `Credits.svelte`, mounted by the Editor) and Settings (AU-3, `Settings.svelte`).
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `review.spec.ts`, `print.spec.ts`,
@@ -42,7 +42,7 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 - Send for review shows only in Write (asked by the user); Review has Send back to writer and Approve, and History
   and Assets show neither. Tests that send for review go to Write first.
 - It only shows and asks: switching tabs, the status and exports are done by `Editor.svelte` (`onMode`,
-  `onStatus`, `onPrompt`, `onExport`, `onPlay`, `onStop`), which saves what is waiting first.
+  `onStatus`, `onPrompt`, `onExport`, `onPlay`), which saves what is waiting first.
 - The button names contain "Write" (Send back to writer), so tests pick the Write tab with `exact: true`.
 - The bar is always `position: sticky` (UX-4, board 75; it used to stick only while playing). Its height, border
   included (`offsetHeight`), is `--bar-h` on the page's root while a script is open: Write's and Review's column
@@ -85,3 +85,7 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   Presence is short. Anything new in the bar must keep Review at 1280 on one line (`review.spec`'s one-line test).
 - The tabs sit in the middle of the window (#188): `.crumbs` and `.right` have the same flex (1 1 260px), so they
   share the room either side. Change one and change the other, or the tabs drift off centre.
+- Play's speed badge (AU-15) shows `playback.shown`, which waits while the timeline's slider is held. While it shows,
+  the review state's age goes below 1360 px wide, or the bar would wrap at 1280.
+- Spinners (AP-75): on Assets until `filesChecked`, on Review or History while `going` (saving first). They carry no
+  label, so the tabs keep their names; the title says why.

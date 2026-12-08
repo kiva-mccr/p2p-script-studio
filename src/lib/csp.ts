@@ -16,7 +16,22 @@ export const POLICY: Record<string, string[]> = {
   'connect-src': ["'self'", 'blob:', 'data:'], // data: is the example's small files that Vite builds into the app
   'worker-src': ["'self'", 'blob:'],
   'manifest-src': ["'self'"],
+  'frame-src': ["'self'"], // the wiki's calculators run in sandbox.html, a locked frame of this site (AP-69)
   'object-src': ["'none'"],
+  'base-uri': ["'none'"],
+  'form-action': ["'none'"],
+};
+
+/** sandbox.html's own policy (AP-69): the wiki's calculators and simulations are the team's own HTML, so their inline
+ * scripts run; but only inside a frame with `sandbox="allow-scripts"` (no origin of its own: no folder, no storage,
+ * no reaching the app), and nothing at all from the network. public/sandbox.html carries it as a meta tag. */
+export const SANDBOX_POLICY: Record<string, string[]> = {
+  'default-src': ["'none'"],
+  'script-src': ["'unsafe-inline'", "'unsafe-eval'"], // a calculator is inline script; nothing it can reach
+  'style-src': ["'unsafe-inline'"],
+  'img-src': ['data:', 'blob:'],
+  'media-src': ['data:', 'blob:'],
+  'font-src': ['data:'],
   'base-uri': ["'none'"],
   'form-action': ["'none'"],
 };

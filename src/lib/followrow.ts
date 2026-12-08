@@ -23,9 +23,10 @@ export function watchScroll(player: Player): () => void {
     const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable], button');
     if (!typing && KEYS.has(e.key) && e.key !== ' ') stop(); // Space pauses the script (Editor)
   };
-  // A press on the page's scroll bar lands on the page itself, right of its content.
+  // A press on the page's scroll bar: the app's own (lib/glide.ts), right of the page's content.
   const bar = (e: PointerEvent) => {
-    if (e.target === document.documentElement && e.clientX >= document.documentElement.clientWidth) stop();
+    const t = e.target as HTMLElement;
+    if ((t === document.documentElement || t.closest?.('.glide-track')) && e.clientX >= document.documentElement.clientWidth) stop();
   };
   // Up or down over the page (the side panel scrolls on its own; sideways is the timeline's).
   const panel = (e: Event) => {

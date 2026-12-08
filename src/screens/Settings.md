@@ -2,7 +2,7 @@
 
 The Settings window (AU-3, mock-up 19), opened from ⋯ in the top bar. Drawn in the page (no browser dialog). Each
 kind of setting has its own small heading; the first is Screen, with Hide help text (AP-43, board 64, `lib/helptext.ts`); then Voice-over, with the Microphone drop-down (`lib/mic.ts`; our own list since AU-5, board 33, so "(default)" sits on the right of the computer's default mic) and the three clean-up switches (AU-4, board 31, `lib/cleanup.svelte.ts`); then Read time (AP-12, board 21), the speaking
-speed with − and + (10 at a time) and "Use N", the takes' speed, when the script has takes and N isn't the speed already.
+speed with − and + (10 at a time) and "Use N", the takes' speed, when the script has takes and N isn't the speed already. Then Timeline: Videos kept in memory, in MB (PF-22, `lib/videokeep.svelte.ts`).
 A choice takes effect at once and is kept in this browser only.
 
 - **Used by:** `screens/Header.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
@@ -21,3 +21,5 @@ A choice takes effect at once and is kept in this browser only.
 - Keyboard shortcuts (AP-44) is the last part, `Shortcuts.svelte`, with its own rules.
 - The speed box sets the speed on change (leaving the box or Enter), then shows the speed as kept (60 to 400).
 - The line under Hide help text is never marked `help`, so it can be found again; the other hints here are.
+- Citations (AP-8, `CiteSettings.svelte`) show only inside a script (`root`, passed from the Header): they are the
+  team's, kept in the wiki, not this browser's.

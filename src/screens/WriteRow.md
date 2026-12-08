@@ -37,8 +37,12 @@ flag's note.
 - Play the script (AU-2): the Editor's `Player` says which row is playing; that row is tinted (`.here`), scrolled
   to (by Write), and its take's bar fills (a row with no take shows a grey bar and "No take yet"). A row's number is a button
   ("Play from row n") only while there is something to play (`canPlay`). It shows ▶ while the mouse is anywhere on
-  the row (AU-7, CSS only: `.n` and `.go`), and ❚❚ ("Pause at row n", pauses) on the row playing. A row's own ▶ pauses the script when it
-  is the row being played, so its name is "Pause row n" then: tests tell it from the top bar's "Pause the script".
+  the row (AU-7, CSS only: `.n` and `.go`), and ❚❚ ("Pause at row n", pauses) on the row playing; paused there, ▶ stays shown ("Carry on at row n",
+  `.paused`, AU-13). A take's ▶ plays that take alone through the player (`playOnly`); on the row being played its
+  name is "Pause row n": tests tell it from the top bar's "Pause the script". Only during a clash (`canPlay` false)
+  does it play through `voice.play`.
+- A click on the row outside its fields and buttons (`pickLine`, AU-13) puts the playhead on it; never a click into
+  the text (that is for typing) or with words selected.
 - Flags (AP-9, mock-up 22): the flag button sits in the third slot of the row tools' top line (left 50px, clear of
   the mic), seen on hover and focus and always once flagged. A new flag puts the cursor in its note; the note is
   written on blur or Enter (`onchange`), not per key. "Needs a source" is offered while the note is empty. ‹ › above
@@ -50,7 +54,7 @@ flag's note.
   section's tools (Write's). Both are Write's (`onToSection`) and go through the Undo bar (`onDeleted`). The Undo message is worked out before the splice: after
   it the row has no number. A section turned into a row gets a fresh id (no take, flag or comments).
 - Before you started (AP-38, board 54): under a changed Dialogue or On screen cell (`start`, from `lib/started.ts`), a
-  grey "▸ Before you started" opens the old words, plain, in a grey box under the box (`opened`, per cell, closed at
+  grey "▸ Before you started" (none if the cell was empty when you started) opens the old words, plain, in a grey box under the box (`opened`, per cell, closed at
   first; it resets when Write is left). Put it back is Write's (`onPutBack`, through the Undo bar). The buttons' and the
   box's names never contain "Dialogue, row n" or "On screen, row n": tests find the text boxes with `getByLabel`, which
   matches part of a name.
@@ -62,3 +66,5 @@ flag's note.
   The flag's note starts at grid column 4 with it (`--notes-from`), 3 without.
 - Folded (#361, board 95 B), the Speaker column keeps a row's coloured initial only, no outline: the same button (same
   name, a click to the next speaker), the name in its title. A narrator row is empty. The initial keeps `data-hide`.
+- Until the takes are read once (`voice.read`), a line with dialogue says "Reading the take…" (AP-75); the mic still
+  works meanwhile.

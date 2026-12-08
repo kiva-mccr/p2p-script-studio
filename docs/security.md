@@ -31,7 +31,7 @@ X-Content-Type-Options (-5) are lost: about 55 at best.
 1. **SE-1** Content Security Policy (meta tag), runtime from the app, every e2e test checks the policy. Done.
 2. **SE-2** Supply chain: Dependabot alerts and updates, CodeQL, secret scanning with push protection, Actions
    pinned to commit hashes, `npm audit --omit=dev` in Tests, OpenSSF Scorecard. Done 2026-11-20 (see below).
-   Its audit found KaTeX (updated to 0.19.1) and sharp (Node only, never shipped to browsers; overridden to 0.35.5).
+   Its audit found KaTeX (updated to 0.19.1) and sharp (Node only, never shipped to browsers; overridden to 0.35.5). On 2026-12-02 new advisories on tar (onnxruntime-node's install script, Node only) were overridden to 8.0.5.
 3. **SE-3** Untrusted script files: review every place script text becomes HTML (formatting, links, equations,
    previews); tests that try to sneak in a script, a `javascript:` link or an `onerror` attribute (OWASP ASVS V5).
    Done 2026-11-20. Every place reviewed: formatting (`toHtml` escapes all it doesn't make, links only http(s)),

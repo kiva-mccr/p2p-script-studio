@@ -30,7 +30,7 @@ test('record a take for a row, see its length and words a minute, and play it ba
   await expect(page.getByRole('status').filter({ hasText: 'Recording' })).toContainText('● Recording 0:0');
   await expect(page.getByRole('button', { name: 'Stop recording row 1' })).not.toHaveAttribute('title');
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
-  await expect(page.getByRole('button', { name: 'Play row 1' })).toContainText(/▶ 0:0\d/);
+  await expect(page.getByRole('button', { name: 'Play row 1' })).toContainText(/0:0\d/);
   await expect(page.locator('.take .about')).toContainText(/\d+ wpm · Sam, \w{3} \d+/);
   await expect(page.getByRole('button', { name: 'Record row 1 again' })).not.toHaveAttribute('title');
   await expect(page.locator('header .voice')).toHaveText(/^0:0\d\/0:\d\d$/);
@@ -42,12 +42,36 @@ test('record a take for a row, see its length and words a minute, and play it ba
   await expect(page.getByRole('button', { name: 'Play row 1' })).toBeVisible({ timeout: 5000 }); // played to the end
 });
 
-test('a take clicked twice while it loads plays once, and its bar only moves forward (#265)', async ({ page }) => {
+// A shared folder can refuse a file (someone has it open, it's syncing; Chrome says NoModificationAllowedError): the
+// take is tried again, then kept on the page and tried every 10 s, and goes in once the folder lets it.
+test('a take the folder refuses is kept and saved once the folder lets it', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = function (this: FileSystemFileHandle, ...args: Parameters<typeof real>) {
+      if (this.name.startsWith('row-') && !(window as unknown as { letIn?: boolean }).letIn) {
+        return Promise.reject(new DOMException('An attempt was made to write to a file or directory which could not be modified due to the state of the underlying filesystem.', 'NoModificationAllowedError'));
+      }
+      return real.apply(this, args);
+    };
+  });
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.getByText(/couldn.t be saved in the script.s folder yet, so it.s kept here/)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible(); // no take yet
+  await page.evaluate(() => ((window as unknown as { letIn: boolean }).letIn = true));
+  await expect(page.getByText(/kept on this page is saved in the script.s folder now/)).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('button', { name: 'Play row 1' })).toBeVisible();
+  expect((await readFile(page, 'Episode 03/voice/row-k3f9a.webm')).startsWith('RIFF')).toBe(true);
+  expect(JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'))).toMatchObject({ by: 'Sam' });
+});
+
+test('a take clicked twice while it loads plays once (the second click pauses, AU-13), and its bar only moves forward (#265)', async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   const play = page.getByRole('button', { name: /^(Play|Pause) row 1$/ });
-  await expect(play).toContainText('▶');
+  await expect(play).toHaveAttribute('aria-label', 'Play row 1');
   // Two clicks before the first has loaded its sound: before #265, both loads played and both kept moving the bar.
   // The first click's file comes slower than the second's, as on a busy network drive.
   await page.evaluate(() => {
@@ -59,7 +83,9 @@ test('a take clicked twice while it loads plays once, and its bar only moves for
     };
   });
   await play.dblclick();
-  await expect(play).toContainText('❚❚');
+  await expect(play).toHaveAttribute('aria-label', 'Play row 1'); // played, then paused
+  await play.click();
+  await expect(play).toHaveAttribute('aria-label', 'Pause row 1');
   // Watch the bar every frame until the take ends: it must never step back.
   const widths = await page.evaluate(() => new Promise<number[]>((done) => {
     const seen: number[] = [];
@@ -67,7 +93,7 @@ test('a take clicked twice while it loads plays once, and its bar only moves for
       const bar = document.querySelector<HTMLElement>('[data-row] .take .bar > span');
       const button = document.querySelector('[data-row] .take .play');
       seen.push(parseFloat(bar?.style.width || '0'));
-      if (button?.textContent?.includes('▶')) done(seen);
+      if (button?.getAttribute('aria-label')?.startsWith('Play')) done(seen);
       else requestAnimationFrame(look);
     };
     look();

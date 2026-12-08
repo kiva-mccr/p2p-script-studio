@@ -1,0 +1,693 @@
+<script lang="ts">
+  import { onDestroy, onMount } from 'svelte';
+  import { glide } from '../lib/glide';
+  import { drawLoupe, drawStills, fullLength } from '../lib/clipmedia';
+  import { claimMedia } from '../lib/onesound';
+  import {
+    NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
+  } from '../lib/clipedit';
+  import Speed from './Speed.svelte';
+  import { copiedText, copyParts, partsOf, sharedEdited, type Part } from '../lib/copyedit';
+
+  // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
+  // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
+  // hands the edit to the row, which writes it on the file's line (one Ctrl+Z takes it back).
+  let { name, path, url, row, start, onDone, onNotice }: {
+    name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
+  } = $props();
+
+  let edit = $state<ClipEdit>({ ...NO_EDIT });
+  onMount(() => (edit = structuredClone($state.snapshot(start) ?? NO_EDIT)));
+  const finish = () => onDone($state.snapshot(edit));
+
+  // Copy from another video (AS-7, mock-up agreed by the user, 2026-12-08): the script's other edited videos, and a
+  // tick box for each part the picked one changed (all but the cut ticked at first). Copy sets them here; the note's
+  // Undo puts back what was there.
+  const edited = sharedEdited();
+  const others = $derived(edited().filter((s) => !(s.path === path && s.row === row)));
+  let copying = $state(false);
+  let picked = $state(0);
+  let ticks = $state<Part[]>([]);
+  let copied = $state<{ text: string; before: ClipEdit } | null>(null);
+  const source = $derived(others[picked]);
+  const sourceParts = $derived(source ? partsOf(source.edit) : []);
+  function pick(i: number) {
+    picked = i;
+    ticks = partsOf(others[i].edit).filter((p) => p.ticked).map((p) => p.part);
+  }
+  function openCopy() {
+    copying = !copying;
+    if (copying && others.length) pick(Math.min(picked, others.length - 1));
+  }
+  const tickPart = (part: Part, on: boolean) => (ticks = on ? [...ticks, part] : ticks.filter((p) => p !== part));
+  function copy() {
+    if (!source || !ticks.length) return;
+    if (playing) pause();
+    const before = $state.snapshot(edit);
+    edit = copyParts(before, source.edit, ticks, raw);
+    const labels = sourceParts.filter((p) => ticks.includes(p.part)).map((p) => p.label);
+    copied = { text: copiedText(labels, source.path.split('/').at(-1)!), before };
+    copying = false;
+    if (raw) scrub = Math.min(edit.from ?? 0, raw);
+  }
+  function uncopy() {
+    if (!copied) return;
+    if (playing) pause();
+    edit = copied.before;
+    copied = null;
+  }
+
+  // The whole file in the stage, at `scrub` (the playhead). ▶ plays it there, in place (round 2, agreed by Kiva on a
+  // playable mock-up, 2026-12-08): from the playhead, round and round the cut, at the edit's speed, direction and sound,
+  // all read afresh each frame so every control works while it plays; Pause brings the playhead back to where Play was
+  // pressed. Whole frame shows the crop drawn on the picture; Result shows it cropped or flattened.
+  let stage = $state<HTMLVideoElement>();
+  let showing = $state<'whole' | 'result'>('whole');
+  let raw = $state(0);
+  let size = $state({ width: 16, height: 9 });
+  let scrub = $state(0);
+  let playing = $state(false);
+  let stageW = $state(0), stageH = $state(0);
+  async function loaded() {
+    const v = stage!;
+    size = { width: v.videoWidth || 16, height: v.videoHeight || 9 };
+    raw = await fullLength(v);
+    scrub = edit.from ?? 0;
+    v.currentTime = scrub;
+    void strip();
+  }
+  $effect(() => {
+    if (stage && raw && !playing) stage.currentTime = Math.min(scrub, raw);
+  });
+  // Zoom (the user, 2026-12-07): the stage's picture drawn 1× to 4× its size, scrolled inside the stage; − and +, or
+  // Ctrl + the wheel, keep the middle of what's in view where it is.
+  // The picture sits inside a gutter (`PAD`) that holds the snapping ruler and leaves room for the corners' handles, so
+  // a handle at the picture's edge never makes scroll bars at 100% (Kiva's report).
+  const ZOOMS = [1, 1.5, 2, 3, 4];
+  const PAD = 20;
+  let zoom = $state(1);
+  const zz = $derived(showing === 'result' ? 1 : zoom); // Result is never zoomed
+  const sheetW = (z: number) => Math.max(0, stageW - 2 * PAD) * z + 2 * PAD;
+  const sheetH = (z: number) => Math.max(0, stageH - 2 * PAD) * z + 2 * PAD;
+  let view = $state<HTMLElement>();
+  function zoomTo(next: number, at?: { x: number; y: number }) {
+    next = Math.min(4, Math.max(1, next));
+    if (!view || next === zoom) return;
+    const ax = at?.x ?? stageW / 2, ay = at?.y ?? stageH / 2;
+    const fx = (view.scrollLeft + ax) / sheetW(zoom), fy = (view.scrollTop + ay) / sheetH(zoom);
+    zoom = next;
+    requestAnimationFrame(() => view && view.scrollTo(fx * sheetW(next) - ax, fy * sheetH(next) - ay));
+  }
+  const step = (d: 1 | -1) => zoomTo(d > 0 ? (ZOOMS.find((z) => z > zoom + 0.01) ?? 4) : (ZOOMS.findLast((z) => z < zoom - 0.01) ?? 1));
+  function wheel(e: WheelEvent) {
+    if (!e.ctrlKey || !view || showing === 'result') return;
+    e.preventDefault();
+    const box = view.getBoundingClientRect();
+    zoomTo(zoom * (e.deltaY < 0 ? 1.25 : 0.8), { x: e.clientX - box.left, y: e.clientY - box.top });
+  }
+  // Where the picture sits in the (zoomed) stage (it fits inside the gutter, centred), for the crop's handles.
+  const pic = $derived.by(() => {
+    const w = sheetW(zz) - 2 * PAD, h = sheetH(zz) - 2 * PAD;
+    const k = Math.min(w / size.width, h / size.height) || 0;
+    const width = size.width * k, height = size.height * k;
+    return { left: PAD + (w - width) / 2, top: PAD + (h - height) / 2, width, height };
+  });
+  // Result: the cropped picture fitted in the same place, the file drawn through the crop's transform.
+  const result = $derived.by(() => {
+    const c = showing === 'result' ? edit.crop : undefined;
+    if (!c || !pic.width) return null;
+    const cut = croppedSize(c, size.width, size.height);
+    const w = sheetW(1) - 2 * PAD, h = sheetH(1) - 2 * PAD;
+    const k = Math.min(w / cut.width, h / cut.height) || 0;
+    const width = cut.width * k, height = cut.height * k;
+    return { left: PAD + (w - width) / 2, top: PAD + (h - height) / 2, width, height, transform: cropTransform(c, size.width, size.height, width, height) };
+  });
+  const box = $derived(result ?? pic);
+
+  // The magnifier (the user, 2026-12-07): while a corner is dragged (or moved with the keys), a round close-up of the
+  // picture around it, four times its size on screen, with the crop's edges and a cross on the corner.
+  const LOUPE = 140;
+  let loupe = $state<number | null>(null); // the corner being placed
+  let lens = $state<HTMLCanvasElement>();
+  let scrollX = $state(0), scrollY = $state(0);
+  const lensAt = $derived.by(() => {
+    if (loupe === null || !quad) return null;
+    const [x, y] = quad[loupe];
+    const hx = pic.left + x * pic.width - scrollX, hy = pic.top + y * pic.height - scrollY;
+    const left = Math.min(stageW - LOUPE - 6, Math.max(6, hx - LOUPE / 2));
+    const top = hy - LOUPE - 24 >= 6 ? hy - LOUPE - 24 : Math.min(stageH - LOUPE - 6, hy + 24);
+    return { left, top };
+  });
+  $effect(() => {
+    const g = lens?.getContext('2d');
+    if (!g || loupe === null || !quad || !stage) return;
+    drawLoupe(g, stage, quad, loupe, size, pic.width, LOUPE);
+  });
+
+  // Playing in place. Forwards the element plays at the edit's speed and jumps back to the cut's start at its end;
+  // backwards it is paused and stepped back a frame at a time (browsers can't play backwards), muted.
+  const FRAME = 1 / 30; // ← and → step this much (the file's own rate isn't known)
+  let startAt = $state(0); // where Play was pressed: Pause comes back here
+  let loop = 0, last = 0, back = false;
+  function play() {
+    if (playing) return pause();
+    if (!stage || !raw) return;
+    if (scrub < from || scrub > to) scrub = edit.reversed ? to : from;
+    startAt = scrub;
+    stage.currentTime = scrub;
+    playing = true;
+    last = performance.now();
+    loop = requestAnimationFrame(tick);
+  }
+  function pause() {
+    cancelAnimationFrame(loop);
+    back = true; // our own pause: not another player taking over
+    stage?.pause();
+    back = false;
+    playing = false;
+    scrub = startAt;
+  }
+  function tick(now: number) {
+    const v = stage;
+    if (!v || !playing) return;
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const speed = edit.speed ?? 1;
+    v.muted = !!edit.muted || !!edit.reversed;
+    if (edit.reversed) {
+      if (!v.paused) ((back = true), v.pause(), (back = false));
+      let t = scrub - dt * speed;
+      if (t < from || t > to + 0.05) t = to - (t < from ? (from - t) % Math.max(MIN, to - from) : 0);
+      scrub = t;
+      if (!v.seeking) v.currentTime = t;
+    } else {
+      v.playbackRate = Math.min(16, Math.max(0.0625, speed));
+      const t = v.currentTime;
+      if (v.ended || t >= to - 0.01 || t < from - 0.05) v.currentTime = from;
+      if (v.paused || v.ended) void v.play().catch(() => {});
+      scrub = Math.min(Math.max(v.currentTime, from), to);
+    }
+    loop = requestAnimationFrame(tick);
+  }
+  // Another player starting (one sound at a time, AU-13) pauses this one: stop as if Pause was pressed.
+  const paused = () => playing && !back && !edit.reversed && !stage?.ended && pause();
+  onDestroy(() => cancelAnimationFrame(loop));
+  function stepFrame(d: 1 | -1) {
+    if (playing || !raw) return;
+    scrub = Math.min(raw, Math.max(0, scrub + d * FRAME));
+  }
+
+  // The filmstrip: ten stills from a second, hidden copy of the file (lib/clipmedia.ts).
+  const STILLS = 10;
+  let shots = $state<HTMLCanvasElement[]>([]);
+  const strip = () => drawStills(url, raw, STILLS, (i) => shots[i]);
+
+
+  // The cut: yellow ends on the strip, dragged, or times typed.
+  const from = $derived(edit.from ?? 0);
+  const to = $derived(edit.to ?? raw);
+  const MIN = 0.1; // the shortest cut, in seconds
+  function setCut(a: number, b: number) {
+    a = Math.max(0, Math.min(a, raw - MIN));
+    b = Math.min(raw, Math.max(b, a + MIN));
+    edit.from = a > 0.005 ? Math.round(a * 100) / 100 : undefined;
+    edit.to = b < raw - 0.005 ? Math.round(b * 100) / 100 : undefined;
+  }
+  let film = $state<HTMLElement>();
+  function drag(which: 'from' | 'to') {
+    return (e: PointerEvent) => {
+      if (!raw || !film) return;
+      e.preventDefault();
+      (e.currentTarget as Element).setPointerCapture(e.pointerId);
+      const box = film.getBoundingClientRect();
+      const move = (m: PointerEvent) => {
+        const t = Math.min(1, Math.max(0, (m.clientX - box.left) / box.width)) * raw;
+        if (which === 'from') setCut(t, to);
+        else setCut(from, t);
+        if (!playing) scrub = which === 'from' ? from : to;
+      };
+      const up = () => (removeEventListener('pointermove', move), removeEventListener('pointerup', up));
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+    };
+  }
+  function nudge(which: 'from' | 'to', e: KeyboardEvent) {
+    const step = e.shiftKey ? 1 : 0.1;
+    const d = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+    if (!d) return;
+    e.preventDefault();
+    if (which === 'from') setCut(from + d, to);
+    else setCut(from, to + d);
+    if (!playing) scrub = which === 'from' ? from : to;
+  }
+  // The whole cut slid along the video, its length kept (Kiva, 2026-12-08, mock-up agreed, pick A): grabbed anywhere
+  // inside the box. A click that doesn't move 4 px is left to `look` (the playhead), as before.
+  let sliding = $state(false);
+  let slid = false; // the click that ends a slide isn't a click on the strip
+  function slideTo(a: number) {
+    const len = to - from;
+    a = Math.max(0, Math.min(raw - len, a));
+    setCut(a, a + len);
+    if (!playing) scrub = from;
+  }
+  function slide(e: PointerEvent) {
+    if (!raw || !film || e.button !== 0 || (e.target as Element).closest('.end')) return;
+    e.preventDefault();
+    const box = film.getBoundingClientRect();
+    const x0 = e.clientX, from0 = from;
+    const move = (m: PointerEvent) => {
+      if (!sliding && Math.abs(m.clientX - x0) < 4) return;
+      sliding = true;
+      slideTo(from0 + ((m.clientX - x0) / box.width) * raw);
+    };
+    const up = () => {
+      slid = sliding;
+      sliding = false;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', up);
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', up);
+  }
+  function slideKey(e: KeyboardEvent) {
+    const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (!d || e.target !== e.currentTarget) return;
+    e.preventDefault();
+    slideTo(from + d * (e.shiftKey ? 1 : 0.1));
+  }
+  function look(e: MouseEvent) {
+    if (slid) return void (slid = false);
+    if (!raw || !film || (e.target as Element).closest('.end')) return;
+    const box = film.getBoundingClientRect();
+    scrub = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width)) * raw;
+    if (playing && stage) ((startAt = scrub), (stage.currentTime = scrub)); // plays on from here; Pause comes back here
+  }
+  function typed(which: 'from' | 'to', input: HTMLInputElement) {
+    const t = readTime(input.value);
+    if (t === null || t > raw + 0.005) {
+      onNotice(`“${input.value}” isn't a time in this video (0:00 to ${timeText(raw)}).`);
+      input.value = timeText(which === 'from' ? from : to);
+      return;
+    }
+    if (which === 'from') setCut(t, to);
+    else setCut(from, t);
+    if (!playing) scrub = which === 'from' ? from : to;
+    input.value = timeText(which === 'from' ? from : to);
+  }
+
+  // The crop: a rectangle (corners and the box dragged) or four corners anywhere (Flatten).
+  // Each shape's crop is kept while the window is open (the user, 2026-12-07): back to Rectangle or Flatten brings back
+  // where it was. Only the one picked is saved on Done.
+  const kept: { rect?: Crop; flat?: Crop } = {};
+  function cropAs(kind: 'none' | 'rect' | 'flat') {
+    const now = edit.crop;
+    if (now?.kind === kind) return;
+    if (now) kept[now.kind] = $state.snapshot(now) as Crop;
+    if (kind === 'none') return void (edit.crop = undefined);
+    const rect: Crop = { kind: 'rect', x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+    edit.crop = structuredClone(kept[kind] ?? (kind === 'rect' ? rect : { kind: 'flat', corners: corners(now ?? kept.rect ?? rect) }));
+  }
+  const clamp = (n: number) => Math.min(1, Math.max(0, n));
+  // Moves corner i (or the whole rectangle, i = -1) to (x, y), in fractions of the picture.
+  let free = false; // Alt held: no snapping
+  let keepShape = false; // Shift held: the rectangle keeps the video's own shape
+  let snapped = $state(''); // the rectangle's size while dragged, when it matches a part of the picture
+  function place(i: number, x: number, y: number, grab: Point = [0, 0]) {
+    const c = edit.crop;
+    if (!c) return;
+    if (c.kind === 'flat') {
+      c.corners[i] = [clamp(x), clamp(y)];
+      return;
+    }
+    let next: Extract<Crop, { kind: 'rect' }>;
+    if (i < 0) {
+      next = { kind: 'rect', x: clamp(Math.min(x - grab[0], 1 - c.w)), y: clamp(Math.min(y - grab[1], 1 - c.h)), w: c.w, h: c.h };
+    } else {
+      const [l, t, r, b] = [c.x, c.y, c.x + c.w, c.y + c.h];
+      const nx = clamp(x), ny = clamp(y);
+      const left = i === 0 || i === 3 ? Math.min(nx, r - 0.05) : l, right = i === 1 || i === 2 ? Math.max(nx, l + 0.05) : r;
+      const top = i === 0 || i === 1 ? Math.min(ny, b - 0.05) : t, bottom = i === 2 || i === 3 ? Math.max(ny, t + 0.05) : b;
+      next = { kind: 'rect', x: left, y: top, w: right - left, h: bottom - top };
+      if (keepShape) next = sameShape(next, i, [i === 0 || i === 3 ? r : l, i === 0 || i === 1 ? b : t]);
+    }
+    if (!free && !(keepShape && i >= 0)) next = snapRect(next, i);
+    Object.assign(c, { x: next.x, y: next.y, w: next.w, h: next.h });
+    snapped = sizeName(next);
+  }
+  // Shift: as wide a part of the picture as it is tall (the video's own shape, 16:9 or 9:16), from the fixed corner.
+  function sameShape(r: Extract<Crop, { kind: 'rect' }>, i: number, [fx, fy]: Point): Extract<Crop, { kind: 'rect' }> {
+    const left = i === 0 || i === 3, top = i === 0 || i === 1;
+    const room = Math.min(left ? fx : 1 - fx, top ? fy : 1 - fy);
+    const side = Math.min(Math.max(r.w, r.h), room);
+    return { kind: 'rect', x: left ? fx - side : fx, y: top ? fy - side : fy, w: side, h: side };
+  }
+  // Guides while a rectangle is dragged (round 2): the lines it snaps to, the ones it sits on lit, named on the ruler.
+  const GUIDES = PARTS.slice(0, 5);
+  let dragging = $state(false);
+  let held = $state(-1); // the corner being dragged (-1: the whole box)
+  const on = (f: number, a: number, b: number) => Math.abs(f - a) < 1e-6 || Math.abs(f - b) < 1e-6;
+  const rect = $derived(edit.crop?.kind === 'rect' ? edit.crop : null);
+  const litX = $derived(rect ? GUIDES.map(([f]) => f).filter((f) => on(f, rect.x, rect.x + rect.w)) : []);
+  const litY = $derived(rect ? GUIDES.map(([f]) => f).filter((f) => on(f, rect.y, rect.y + rect.h)) : []);
+  // A dragged corner also snaps to sizes (¼ … ¾ of the picture, from the fixed corner): those lines are drawn too, in
+  // blue, so every place it can snap to shows.
+  const sizes = $derived.by(() => {
+    if (!rect || held < 0) return { x: [], y: [] };
+    const fx = held === 0 || held === 3 ? rect.x + rect.w : rect.x, fy = held === 0 || held === 1 ? rect.y + rect.h : rect.y;
+    const dx = held === 0 || held === 3 ? -1 : 1, dy = held === 0 || held === 1 ? -1 : 1;
+    const along = (fixed: number, d: number, edge: number) => PARTS.map(([p]) => fixed + d * p)
+      .filter((v) => v > 0.001 && v < 0.999 && !GUIDES.some(([g]) => Math.abs(g - v) < 0.005))
+      .map((v) => ({ v, lit: Math.abs(v - edge) < 1e-6 }));
+    return { x: along(fx, dx, dx < 0 ? rect.x : rect.x + rect.w), y: along(fy, dy, dy < 0 ? rect.y : rect.y + rect.h) };
+  });
+  let over = $state<SVGSVGElement>();
+  function grab(i: number) {
+    return (e: PointerEvent) => {
+      if (!over || !edit.crop) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const box = over.getBoundingClientRect();
+      const at = (m: PointerEvent): Point => [(m.clientX - box.left) / box.width, (m.clientY - box.top) / box.height];
+      const c = edit.crop;
+      const [x0, y0] = at(e);
+      const hold: Point = c.kind === 'rect' ? [x0 - c.x, y0 - c.y] : [0, 0];
+      if (i >= 0) loupe = i;
+      dragging = c.kind === 'rect';
+      held = i;
+      const move = (m: PointerEvent) => ((free = m.altKey), (keepShape = m.shiftKey), place(i, ...at(m), hold));
+      const up = () => ((loupe = null), (snapped = ''), (dragging = false), (keepShape = false), removeEventListener('pointermove', move), removeEventListener('pointerup', up));
+      addEventListener('pointermove', move);
+      addEventListener('pointerup', up);
+    };
+  }
+  function keyMove(i: number, e: KeyboardEvent) {
+    const step = e.shiftKey ? 0.05 : 0.01;
+    const d: Point = e.key === 'ArrowLeft' ? [-step, 0] : e.key === 'ArrowRight' ? [step, 0] : e.key === 'ArrowUp' ? [0, -step] : e.key === 'ArrowDown' ? [0, step] : [0, 0];
+    if (!d[0] && !d[1]) return;
+    e.preventDefault();
+    if (i >= 0) loupe = i;
+    free = true; // the keys move exactly a step
+    const p = corners(edit.crop!)[Math.max(0, i)];
+    place(i, p[0] + d[0], p[1] + d[1], i < 0 ? [0, 0] : undefined);
+    free = false;
+    snapped = '';
+  }
+  const quad = $derived(edit.crop ? corners(edit.crop) : null);
+  const quadPath = $derived(quad ? `M${quad.map(([x, y]) => `${x} ${y}`).join(' L')} Z` : '');
+  const cornerNames = ['top left', 'top right', 'bottom right', 'bottom left'];
+
+  const cropKind = $derived(edit.crop?.kind ?? 'none');
+  const length = $derived(editedLength(edit, raw));
+  // Always one decimal, in even-width digits: the lines never change width or rewrap as the cut is dragged.
+  const secs = (n: number) => `${n.toFixed(1)} s`;
+
+  function reset() {
+    if (playing) pause();
+    edit = { ...NO_EDIT };
+    scrub = 0;
+  }
+  // Keys (round 2): Space plays and pauses, ← → step a frame, I and O set the cut at the playhead. Not while typing,
+  // and the arrows are left to a focused handle, cut end or the cut itself, which move with them. Caught before the page's own keys
+  // (the script's player also plays on Space) and kept from them.
+  function keys(e: KeyboardEvent) {
+    const t = e.target as HTMLElement;
+    if (e.key === 'Escape' && !(t instanceof HTMLInputElement && t.classList.contains('value'))) {
+      e.stopPropagation();
+      if (copying) return void (copying = false);
+      return finish();
+    }
+    if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey || !raw) return;
+    if (e.key === ' ') play();
+    else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !t.closest('.handle, .end, .kept')) stepFrame(e.key === 'ArrowLeft' ? -1 : 1);
+    else if (e.key === 'i' || e.key === 'I') setCut(scrub, to);
+    else if (e.key === 'o' || e.key === 'O') setCut(from, scrub);
+    else return;
+    e.preventDefault();
+    e.stopPropagation();
+  }
+</script>
+
+<svelte:window onkeydowncapture={keys} />
+
+<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && finish()}>
+  <div class="window" role="dialog" aria-modal="true" aria-labelledby="edit-title" tabindex="-1" data-edit-clip
+    onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
+    <div class="top">
+      <h2 id="edit-title">Edit <span data-hide>{name}</span> <span class="row">· row {row}</span></h2>
+      {#if others.length}
+        <button class="link copy" aria-expanded={copying} onclick={openCopy}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
+          Copy from another video</button>
+      {/if}
+      <button class="link" onclick={reset}>Reset to the whole video</button>
+      <button class="close" aria-label="Close" onclick={finish}>×</button>
+    </div>
+    {#if copying && source}
+      <div class="from" role="group" aria-label="Copy from another video">
+        <b>Copy from</b>
+        <div {@attach glide} class="sources">
+          {#each others as s, i (s.row + s.path)}
+            <button class="source" class:on={i === picked} aria-pressed={i === picked} onclick={() => pick(i)}>
+              <span class="what"><span data-hide>{s.path.split('/').at(-1)}</span> <span class="row">· row {s.row}</span></span>
+              <span class="val">{badges(s.edit).join(' · ')}</span>
+            </button>
+          {/each}
+        </div>
+        <b>What to copy</b>
+        <div class="ticks">
+          {#each sourceParts as p (p.part)}
+            <label><input type="checkbox" checked={ticks.includes(p.part)} onchange={(e) => tickPart(p.part, e.currentTarget.checked)} /> {p.label} <span class="val">{p.value}</span></label>
+          {/each}
+        </div>
+        <span class="help">Only what that video changed is listed. The cut is left off at first: its times belong to that file.</span>
+        <button class="done" disabled={!ticks.length} onclick={copy}>Copy</button>
+      </div>
+    {/if}
+    <div class="body">
+      <div class="left">
+        <div class="above">
+          <span class="segs" role="group" aria-label="Show">
+            <button aria-pressed={showing === 'whole'} class:on={showing === 'whole'} onclick={() => (showing = 'whole')}>Whole frame</button>
+            <button aria-pressed={showing === 'result'} class:on={showing === 'result'} onclick={() => (showing = 'result')}>Result</button>
+          </span>
+          <span class="help">{showing === 'whole' ? 'The crop drawn on the whole picture.' : 'The picture as it will be used.'}</span>
+          {#if raw}
+            <span class="zoom" role="group" aria-label="Zoom" title="Zoom the picture (Ctrl + wheel), to place the crop closely">
+              <button aria-label="Zoom out" disabled={zoom <= 1 || showing === 'result'} onclick={() => step(-1)}>−</button>
+              <span class="pct" aria-live="polite">{Math.round(zz * 100)}%</span>
+              <button aria-label="Zoom in" disabled={zoom >= 4 || showing === 'result'} onclick={() => step(1)}>+</button>
+            </span>
+          {/if}
+        </div>
+        <div class="stage" bind:clientWidth={stageW} bind:clientHeight={stageH}>
+          <div class="view" class:zoomed={zz > 1} bind:this={view} {@attach glide} onwheel={wheel}
+            onscroll={() => view && ((scrollX = view.scrollLeft), (scrollY = view.scrollTop))}>
+          <div class="sheet" style:width="{sheetW(zz)}px" style:height="{sheetH(zz)}px">
+          <div class="frame" class:cropped={!!result} style:left="{box.left}px" style:top="{box.top}px" style:width="{box.width}px" style:height="{box.height}px">
+            <!-- svelte-ignore a11y_media_has_caption -->
+            <video bind:this={stage} src={url} muted preload="auto" playsinline onloadedmetadata={loaded} onplay={claimMedia} onpause={paused}
+              aria-label={result ? `${name}, as edited` : undefined}
+              style:width={result ? `${size.width}px` : undefined} style:height={result ? `${size.height}px` : undefined}
+              style:transform={result?.transform}></video>
+          </div>
+          {#if showing === 'whole' && rect}
+            {#each GUIDES as [f, mark] (f)}
+              <span class="mark" class:lit={dragging && litX.includes(f)} aria-hidden="true"
+                style:left="{pic.left + f * pic.width}px" style:top="{pic.top - PAD / 2}px">{mark}</span>
+              <span class="mark" class:lit={dragging && litY.includes(f)} aria-hidden="true"
+                style:left="{pic.left - PAD / 2}px" style:top="{pic.top + f * pic.height}px">{mark}</span>
+            {/each}
+          {/if}
+          {#if showing === 'whole' && quad}
+            <svg bind:this={over} class="crop" viewBox="0 0 1 1" preserveAspectRatio="none" role="group" aria-label="Crop"
+              style:left="{pic.left}px" style:top="{pic.top}px" style:width="{pic.width}px" style:height="{pic.height}px">
+              <path d="M0 0H1V1H0Z {quadPath}" fill="rgba(0,0,0,0.55)" fill-rule="evenodd" />
+              {#if dragging}
+                <g class="guides" aria-hidden="true">
+                  {#each GUIDES as [f] (f)}
+                    <line x1={f} y1="0" x2={f} y2="1" class:lit={litX.includes(f)} />
+                    <line x1="0" y1={f} x2="1" y2={f} class:lit={litY.includes(f)} />
+                  {/each}
+                  {#each sizes.x as { v, lit } (v)}<line class="size" class:lit x1={v} y1="0" x2={v} y2="1" />{/each}
+                  {#each sizes.y as { v, lit } (v)}<line class="size" class:lit x1="0" y1={v} x2="1" y2={v} />{/each}
+                </g>
+              {/if}
+              <!-- svelte-ignore a11y_no_static_element_interactions -->
+              <path d={quadPath} class="edge" class:movable={cropKind === 'rect'} onpointerdown={cropKind === 'rect' ? grab(-1) : undefined} />
+            </svg>
+            {#each quad as [x, y], i (i)}
+              <button class="handle" class:square={cropKind === 'rect'} aria-label="Crop’s {cornerNames[i]} corner"
+                style:left="{pic.left + x * pic.width}px" style:top="{pic.top + y * pic.height}px"
+                onpointerdown={grab(i)} onkeydown={(e) => keyMove(i, e)} onblur={() => (loupe = null)}></button>
+            {/each}
+          {/if}
+          </div>
+          </div>
+          {#if lensAt}
+            <canvas bind:this={lens} class="lens" width={LOUPE} height={LOUPE} aria-hidden="true"
+              style:left="{lensAt.left}px" style:top="{lensAt.top}px"></canvas>
+          {/if}
+          <span class="tag">{snapped ? snapped : sliding ? `${timeText(from)} to ${timeText(to)}` : playing ? timeText(scrub) : showing === 'whole' && quad ? (cropKind === 'flat' ? 'Drag the dots onto the corners' : 'Drag the box or its corners') : timeText(scrub)}</span>
+        </div>
+        <div class="filmline">
+          <button class="play" aria-label={playing ? 'Pause' : 'Play'} onclick={play} disabled={!raw}>
+            {#if playing}<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="3.5" height="10" fill="#fff" /><rect x="8.5" y="2" width="3.5" height="10" fill="#fff" /></svg>
+            {:else}<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2L13 8L4 14Z" fill="#fff" /></svg>{/if}
+          </button>
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+          <div class="film" bind:this={film} onclick={look}>
+            {#each { length: STILLS } as _, i (i)}<canvas bind:this={shots[i]} width="96" height="54"></canvas>{/each}
+            {#if raw}
+              <span class="out" style:left="0" style:width="{(from / raw) * 100}%"></span>
+              <span class="out" style:right="0" style:width="{((raw - to) / raw) * 100}%"></span>
+              <span class="kept" class:held={sliding} style:left="{(from / raw) * 100}%" style:width="{((to - from) / raw) * 100}%"
+                role="slider" tabindex="0" aria-label="The cut, {timeText(from)} to {timeText(to)}: drag or ← → to move it"
+                aria-valuemin={0} aria-valuemax={Math.round((raw - (to - from)) * 10) / 10} aria-valuenow={from}
+                aria-valuetext="{timeText(from)} to {timeText(to)}" onpointerdown={slide} onkeydown={slideKey}>
+                <button class="end start" aria-label="Cut’s start, {timeText(from)}" onpointerdown={drag('from')} onkeydown={(e) => nudge('from', e)}></button>
+                <button class="end finish" aria-label="Cut’s end, {timeText(to)}" onpointerdown={drag('to')} onkeydown={(e) => nudge('to', e)}></button>
+              </span>
+              {#if playing}<span class="began" style:left="{(startAt / raw) * 100}%" aria-hidden="true"></span>{/if}
+              <span class="head" class:moving={playing} style:left="{(Math.min(scrub, raw) / raw) * 100}%" aria-hidden="true"></span>
+            {/if}
+          </div>
+        </div>
+        <div class="times">
+          <label>Cut from {#key from}<input value={timeText(from)} aria-label="Cut from" onchange={(e) => typed('from', e.currentTarget)} />{/key}</label>
+          <label>to {#key to}<input value={timeText(to)} aria-label="Cut to" onchange={(e) => typed('to', e.currentTarget)} />{/key}</label>
+          <span class="help num">{!raw ? 'Reading the video…' : playing ? `${timeText(scrub)}, playing the cut round and round · Pause goes back to ${timeText(startAt)}`
+            : `${secs(to - from)} of ${secs(raw)} · drag the yellow ends or the whole box, or I and O at the playhead`}</span>
+        </div>
+      </div>
+
+      <div class="right">
+        <div class="part">
+          <b>Crop</b>
+          <span class="segs" role="group" aria-label="Crop">
+            <button aria-pressed={cropKind === 'none'} class:on={cropKind === 'none'} onclick={() => cropAs('none')}>None</button>
+            <button aria-pressed={cropKind === 'rect'} class:on={cropKind === 'rect'} onclick={() => cropAs('rect')}>Rectangle</button>
+            <button aria-pressed={cropKind === 'flat'} class:on={cropKind === 'flat'} onclick={() => cropAs('flat')}>Flatten</button>
+          </span>
+          {#if cropKind === 'flat'}<span class="help">Drag the four dots onto the corners of the page, board or screen; it is straightened into a flat rectangle.</span>{/if}
+          {#if cropKind === 'rect'}<span class="help">Snaps to halves, thirds and quarters of the picture; hold Alt to drag freely.</span>{/if}
+        </div>
+        <div class="part">
+          <b>Speed</b>
+          <Speed rate={edit.speed} onRate={(r) => (edit.speed = r)} label="Clip speed" named={false} {onNotice} />
+        </div>
+        <div class="part">
+          <b>Sound</b>
+          <span class="segs" role="group" aria-label="Sound">
+            <button aria-pressed={!edit.muted} class:on={!edit.muted} onclick={() => (edit.muted = false)}>On</button>
+            <button aria-pressed={edit.muted} class:on={edit.muted} onclick={() => (edit.muted = true)}>Muted</button>
+          </span>
+          <span class="help">Muted, its own sound stays out of the video export.</span>
+        </div>
+        <div class="part">
+          <b>Direction</b>
+          <span class="segs" role="group" aria-label="Direction">
+            <button aria-pressed={!edit.reversed} class:on={!edit.reversed} onclick={() => (edit.reversed = false)}>Forward</button>
+            <button aria-pressed={edit.reversed} class:on={edit.reversed} onclick={() => (edit.reversed = true)}>Reverse</button>
+          </span>
+          {#if edit.reversed}<span class="help">Played backwards without sound.</span>{/if}
+        </div>
+        {#if copied}<p class="copied" role="status"><span data-hide>{copied.text}</span> <button class="link" onclick={uncopy}>Undo</button></p>{/if}
+        {#if raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
+      </div>
+    </div>
+    <div class="foot">
+      <span class="help">Space plays · ← → a frame · I / O set the cut · Shift keeps the video’s shape · Alt drags freely</span>
+      <button class="done" onclick={finish}>Done</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  button { font: inherit; cursor: pointer; }
+  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
+    padding: 48px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
+  .window { position: relative; width: 100%; max-width: 940px; box-sizing: border-box; border-radius: 12px; background: var(--ground); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
+  .top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
+  h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .val { font-size: 12px; color: var(--muted); }
+  .copy { display: flex; align-items: center; gap: 6px; }
+  .from { position: absolute; z-index: 5; top: 56px; right: 150px; width: 340px; box-sizing: border-box; display: flex; flex-direction: column;
+    gap: 8px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--ground); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); font-size: 13px; }
+  .sources { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+  .source { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 1px solid #e3e3e8; border-radius: 8px; background: none; text-align: left; }
+  .source.on { border-color: var(--accent); background: #eef2fb; }
+  .what { font-weight: 600; }
+  .ticks { display: flex; flex-direction: column; gap: 2px; }
+  .ticks label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+  .from .done { align-self: flex-end; }
+  .from .done:disabled { opacity: 0.5; cursor: default; }
+  .copied { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; border-radius: 8px; background: #eef2fb; line-height: 1.4; }
+  .copied span { flex: 1; }
+  .link { border: 0; background: none; color: var(--accent); font-size: 13px; padding: 8px; }
+  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
+  .body { display: flex; flex-wrap: wrap; gap: 24px; padding: 18px 20px; }
+  .left { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+  .right { flex: 1 1 240px; display: flex; flex-direction: column; gap: 20px; font-size: 13px; }
+  .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; background: #111; }
+  .above { display: flex; align-items: center; gap: 12px; }
+  .above .help { flex: 1; }
+  .view { position: absolute; inset: 0; overflow: hidden; }
+  .view.zoomed { overflow: auto; }
+  .sheet { position: relative; }
+  .frame { position: absolute; overflow: hidden; }
+  .frame > video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
+  .frame.cropped > video { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
+  .mark { position: absolute; transform: translate(-50%, -50%); padding: 0 3px; border-radius: 3px; color: #9a9a9a; font-size: 10px; line-height: 14px; pointer-events: none; }
+  .mark.lit { background: #f2b705; color: #141414; font-weight: 700; }
+  .guides line { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+  .guides line.size { stroke: rgba(140, 180, 255, 0.85); }
+  .guides line.lit { stroke: #f2b705; stroke-width: 2; stroke-dasharray: none; }
+  .lens { position: absolute; z-index: 3; width: 140px; height: 140px; border: 2px solid #fff; border-radius: 50%;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45); pointer-events: none; }
+  .zoom { display: flex; align-items: center; gap: 2px; padding: 2px; border-radius: 8px; background: #e8e8e8;
+    color: var(--ink); font-size: 12px; }
+  .zoom button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--ink); font-size: 16px; }
+  .zoom button:hover:not(:disabled) { background: #fff; }
+  .zoom button:disabled { opacity: 0.4; cursor: default; }
+  .pct { min-width: 38px; text-align: center; font-variant-numeric: tabular-nums; }
+  .crop { position: absolute; overflow: visible; }
+  .edge { fill: transparent; stroke: #fff; stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .edge.movable { cursor: move; }
+  .handle { position: absolute; width: 18px; height: 18px; margin: -9px 0 0 -9px; padding: 0; border: 2px solid #fff; border-radius: 50%;
+    background: var(--accent); cursor: grab; touch-action: none; }
+  .handle.square { border-radius: 2px; background: #fff; border-color: var(--accent); }
+  .handle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .tag { position: absolute; left: 10px; bottom: 10px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.72); color: #fff; font-size: 11px; pointer-events: none; }
+  .filmline { display: flex; align-items: center; gap: 10px; }
+  .play { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); }
+  .play:disabled { opacity: 0.5; cursor: default; }
+  .film { position: relative; flex: 1; display: flex; gap: 2px; height: 44px; border-radius: 4px; overflow: hidden; background: #222; cursor: pointer; }
+  .film canvas { flex: 1; min-width: 0; height: 100%; }
+  .out { position: absolute; top: 0; bottom: 0; background: rgba(255, 255, 255, 0.75); pointer-events: none; }
+  .kept { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 3px solid #f2b705; border-radius: 4px; cursor: grab; touch-action: none; }
+  .kept.held { cursor: grabbing; background: rgba(242, 183, 5, 0.18); }
+  .kept:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .end { position: absolute; top: -3px; bottom: -3px; width: 12px; padding: 0; border: 0; background: #f2b705; cursor: ew-resize; pointer-events: auto; touch-action: none; }
+  .end.start { left: -3px; border-radius: 4px 0 0 4px; }
+  .end.finish { right: -3px; border-radius: 0 4px 4px 0; }
+  .end:focus-visible { outline: 2px solid var(--accent); }
+  .head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
+  .head.moving { width: 3px; margin-left: -1.5px; background: #e0322b; box-shadow: 0 0 0 1px #fff; }
+  .began { position: absolute; top: 0; bottom: 0; border-left: 2px dotted #141414; margin-left: -1px; pointer-events: none; }
+  .times { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-left: 42px; font-size: 13px; color: var(--muted); }
+  .times label { display: flex; align-items: center; gap: 6px; }
+  .times input { width: 66px; min-height: 30px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 6px;
+    font: inherit; font-variant-numeric: tabular-nums; color: var(--ink); }
+  .part { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .help { font-size: 12px; color: var(--muted); line-height: 1.4; }
+  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: #e8e8e8; }
+  .segs button { min-height: 28px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font-size: 12px; font-weight: 500; }
+  .segs button.on { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .sum { margin: auto 0 0; padding: 10px 12px; border-radius: 8px; background: #eef2fb; color: var(--accent-dark); line-height: 1.4; font-variant-numeric: tabular-nums; }
+  .sum .whole { display: block; color: var(--muted); font-size: 12px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .foot { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #eee; }
+  .foot .help { flex: 1; }
+  .done { min-height: 36px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; font-size: 14px; }
+</style>

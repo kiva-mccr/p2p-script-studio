@@ -10,3 +10,6 @@ notes, and the notes for the writer (Send back, and Write's Comments tab).
 
 - Lines come from `planLines` (`lib/planning.ts`): a tick box is only "- [ ] " or "- [x] " at a line's start.
 - Without `onflip` the boxes are shown disabled (another reviewer's note in Send back).
+- Only the box ticks, not its words (AP-71): a click on the words is the plan's way to edit. Each box is named
+  by its words (`aria-labelledby`, ids from `$props.id()`). Lines carry `data-line` (plan.md's line number) and the
+  measured words `.words`, so the plan can place the caret.

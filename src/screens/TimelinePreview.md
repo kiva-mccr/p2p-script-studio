@@ -1,7 +1,8 @@
 # `src/screens/TimelinePreview.svelte`
 
 The storyboard timeline's preview while playing (#226, board 85): the picture of the moment (`PreviewShot.svelte`),
-its label, the time, ⤢ and ✕. Its own file so Timeline.svelte doesn't grow.
+its label, the time, ⤢ and ✕, and the text over it (SB-23 / SB-26: `said`, the dialogue's words with one lit, at the
+foot; `title`, the on-screen text, at the top; either or both). Its own file so Timeline.svelte doesn't grow.
 
 - **Used by:** `screens/Timeline.svelte` (the `preview` snippet). **Tests:** `tests/e2e/timeline.spec.ts`; the box's
   maths `tests/unit/floatbox.test.ts`.
@@ -13,6 +14,8 @@ its label, the time, ⤢ and ✕. Its own file so Timeline.svelte doesn't grow.
 - Three places: `.docked` in the open drawer, right of the tracks (220 px, upright 140 px); folded, `position:
   absolute` above the drawer's right end, capped by `--room` (the screen's height less the top bar, `--drawer` and its
   gap and bar) so upright never runs off the top of a short window; `.big`, `position: fixed` at the kept box.
+- Big or small is remembered in this browser for every script (SB-25, `timeline-preview-big`, kept by Timeline.svelte,
+  which owns `big`).
 - Big: the bar is on top (the handle; a press on its other buttons doesn't drag), the resize corner is `.corner`.
   Both use pointer capture; the box shown is always `fitBox` of what was asked (`lib/floatbox.ts`), and only that is
   kept (`timeline-preview-wide` / `timeline-preview-upright`), on letting go or each arrow key.
@@ -22,3 +25,8 @@ its label, the time, ⤢ and ✕. Its own file so Timeline.svelte doesn't grow.
   the timeline, never under the top bar.
 - The time never wraps (it ellipsizes): a wrapped bar made the small upright preview taller and ran it under the top
   bar in a short window.
+- ▶ / ❚❚ (`.pp`, AU-13) sits after the time, not at the bar's left: the big preview's bar is grabbed there to move it.
+- Both lines (SB-23) are `data-hide` (the script's words) and `pointer-events: none`; the title (on-screen text, SB-26)
+  is dark on light at the top, under the tag, at most two lines (one in a preview under 400 px wide), so it never meets
+  the dialogue at the foot. The dialogue: at most three lines, its size
+  from the picture's width (`cqw`, the screen is a size container), never under 11 px.

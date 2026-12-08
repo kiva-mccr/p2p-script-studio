@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { policy } from '../../src/lib/csp';
-import { HEADERS, headerProblems, strangerScripts, unhashed } from '../../src/lib/headers';
+import { HEADERS, headerProblems, SANDBOX_HEADERS, strangerScripts, unhashed } from '../../src/lib/headers';
+import { SANDBOX_POLICY } from '../../src/lib/csp';
 
 describe('the live security headers (SE-4)', () => {
   it("send the page's own policy, plus frame-ancestors, which only a header can carry", () => {
     expect(HEADERS['content-security-policy']).toBe(`${policy()}; frame-ancestors 'none'`);
     expect(HEADERS['strict-transport-security']).not.toContain('includeSubDomains'); // the rest of the domain isn't ours to force
+  });
+
+  it("give the wiki's locked box its own policy, framed by this site only (AP-69)", () => {
+    expect(SANDBOX_HEADERS['content-security-policy']).toBe(`${policy(SANDBOX_POLICY)}; frame-ancestors 'self'`);
+    expect(SANDBOX_HEADERS['x-frame-options']).toBe('SAMEORIGIN');
+    expect(headerProblems(new Headers(HEADERS), SANDBOX_HEADERS)).toHaveLength(2);
   });
 
   it('names each missing or different header', () => {

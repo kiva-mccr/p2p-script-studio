@@ -1,0 +1,165 @@
+import { describe, expect, it } from 'vitest';
+import { apply, badges, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, withoutEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
+import { flatten } from '../../src/lib/warp';
+import { parseScript, readFileRef, timelineOnly, type Row } from '../../src/lib/script';
+import { clipBars, editedClip, layout } from '../../src/lib/timeline';
+import { EDIT, plan, toXml } from '../../src/lib/editxml';
+
+const full: ClipEdit = { from: 3, to: 12.5, speed: 2, muted: true, reversed: true, crop: { kind: 'rect', x: 0.15, y: 0.09, w: 0.72, h: 0.82 } };
+
+describe('the edit on a Files line (AS-5)', () => {
+  it('writes and reads every part', () => {
+    expect(editText(full)).toBe('0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%');
+    expect(readEdit(`assets/drone.mp4 (edit: ${editText(full)})`)).toEqual(full);
+    const flat: ClipEdit = { ...NO_EDIT, crop: { kind: 'flat', corners: [[0.25, 0.12], [0.78, 0.21], [0.83, 0.89], [0.18, 0.83]] } };
+    expect(editText(flat)).toBe('flatten 25% 12% 78% 21% 83% 89% 18% 83%');
+    expect(readEdit(withEdit('assets/a.mp4', flat))).toEqual(flat);
+  });
+
+  it('reads a cut with one end, a speed typed with x, and leaves out what it does not understand', () => {
+    expect(readEdit('assets/a.mp4 (edit: from 1:02.5, 1.5x, sideways)')).toEqual({ ...NO_EDIT, from: 62.5, speed: 1.5 });
+    expect(readEdit('assets/a.mp4 (edit: to 0:04)')).toEqual({ ...NO_EDIT, to: 4 });
+    expect(readEdit('assets/a.mp4 (edit: 9×)')!.speed).toBe(4);
+    expect(readEdit('assets/a.mp4')).toBeNull();
+  });
+
+  it('goes after the file, before a credit and the timeline mark, and comes out when plain', () => {
+    const line = 'assets/a.mp4 [@okafor] (timeline)';
+    const edited = withEdit(line, { ...NO_EDIT, muted: true });
+    expect(edited).toBe('assets/a.mp4 (edit: muted) [@okafor] (timeline)');
+    expect(readFileRef(edited)).toEqual({ kind: 'path', label: 'a.mp4', target: 'assets/a.mp4' });
+    expect(timelineOnly(edited)).toBe(true);
+    expect(withEdit(edited, NO_EDIT)).toBe(line);
+    expect(withoutEdit(edited)).toBe(line);
+    expect(isPlain(NO_EDIT)).toBe(true);
+    expect(editIn(['assets/b.png', edited], 'assets/a.mp4')).toEqual({ ...NO_EDIT, muted: true });
+  });
+
+  it('times: typed and shown', () => {
+    expect(readTime('0:03')).toBe(3);
+    expect(readTime('12.5')).toBe(12.5);
+    expect(readTime('a')).toBeNull();
+    expect(timeText(62.25)).toBe('1:02.25');
+    expect(timeText(3)).toBe('0:03');
+    expect(timeText(12.5)).toBe('0:12.5');
+  });
+
+  it('the edited length and which of the file’s moments shows', () => {
+    expect(editedLength(full, 20)).toBe(4.75);
+    expect(editedLength(null, 20)).toBe(20);
+    expect(editedLength({ ...NO_EDIT, to: 30 }, 20)).toBe(20); // a cut past the file's end stops at its end
+    expect(sourceTime(full, 20, 0)).toBe(12.5);
+    expect(sourceTime(full, 20, 1)).toBe(10.5);
+    expect(sourceTime(full, 20, 99)).toBe(3);
+    expect(sourceTime({ ...NO_EDIT, from: 2, speed: 0.5 }, 20, 2)).toBe(3);
+  });
+
+  it('badges for the tile', () => {
+    expect(badges(full)).toEqual(['✂ 0:03–0:12.5', '2×', 'muted', 'reversed', 'cropped']);
+    expect(badges({ ...NO_EDIT, from: 2 })).toEqual(['✂ 0:02–end']);
+  });
+});
+
+describe('crops (AS-5)', () => {
+  it('a rectangle snaps to parts of the picture, and says which', () => {
+    // the right edge dragged near half way: half the width
+    expect(snapRect({ kind: 'rect', x: 0, y: 0, w: 0.49, h: 1 }, 1)).toEqual({ kind: 'rect', x: 0, y: 0, w: 0.5, h: 1 });
+    // a corner dragged so the width is near a third from a left edge at 0.2: the size snaps, not only the lines
+    const r = snapRect({ kind: 'rect', x: 0.2, y: 0.2, w: 0.34, h: 0.3 }, 2);
+    expect(r.w).toBeCloseTo(1 / 3, 9);
+    expect(r.y).toBe(0.2);
+    expect(sizeName(r)).toBe('⅓ width');
+    // the box moved near the middle: its left edge comes to half
+    expect(snapRect({ kind: 'rect', x: 0.51, y: 0.3, w: 0.25, h: 0.25 }, -1)).toMatchObject({ x: 0.5, w: 0.25 });
+    // far from any part: left as it is
+    expect(snapRect({ kind: 'rect', x: 0.1, y: 0.1, w: 0.4, h: 0.4 }, 2)).toEqual({ kind: 'rect', x: 0.1, y: 0.1, w: 0.4, h: 0.4 });
+    expect(sizeName({ kind: 'rect', x: 0, y: 0, w: 0.5, h: 0.5 })).toBe('½ width · ½ height');
+  });
+
+  it('maps the unit square onto the corners, and back', () => {
+    const q: [number, number][] = [[10, 20], [300, 40], [280, 200], [30, 180]];
+    const m = squareToQuad(q as never);
+    for (const [[u, v], p] of [[[0, 0], q[0]], [[1, 0], q[1]], [[1, 1], q[2]], [[0, 1], q[3]]] as const) {
+      const [x, y] = apply(m, u, v);
+      expect(x).toBeCloseTo(p[0], 6);
+      expect(y).toBeCloseTo(p[1], 6);
+    }
+    const [u, v] = apply(invert(m), ...apply(m, 0.3, 0.7));
+    expect(u).toBeCloseTo(0.3, 6);
+    expect(v).toBeCloseTo(0.7, 6);
+  });
+
+  it('sizes: a rectangle its part, a flattened one its edges on average', () => {
+    expect(croppedSize({ kind: 'rect', x: 0, y: 0, w: 0.5, h: 0.25 }, 1920, 1080)).toEqual({ width: 960, height: 270 });
+    expect(croppedSize({ kind: 'flat', corners: [[0, 0], [0.5, 0], [0.5, 0.5], [0, 0.5]] }, 100, 100)).toEqual({ width: 50, height: 50 });
+  });
+
+  it('the CSS transform puts a rectangle crop’s corners on the box’s', () => {
+    const t = cropTransform({ kind: 'rect', x: 0.25, y: 0.5, w: 0.5, h: 0.5 }, 200, 100, 100, 50);
+    // scale 1, moved left 50 and up 50
+    expect(t).toBe('matrix3d(1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, -50, -50, 0, 1)');
+  });
+
+  it('flattens: a tilted quad of one colour comes out filled with it', () => {
+    const sw = 20, sh = 20;
+    const from = new Uint8ClampedArray(sw * sh * 4);
+    // white outside, red inside the square from (5,5) to (15,15)
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      const inside = x >= 5 && x < 15 && y >= 5 && y < 15;
+      from.set(inside ? [255, 0, 0, 255] : [255, 255, 255, 255], (y * sw + x) * 4);
+    }
+    const to = new Uint8ClampedArray(8 * 8 * 4);
+    flatten(from, sw, sh, [[6, 6], [14, 6], [14, 14], [6, 14]], to, 8, 8);
+    for (let i = 0; i < to.length; i += 4) expect([to[i], to[i + 1], to[i + 2]]).toEqual([255, 0, 0]);
+  });
+});
+
+const source = `# Clip
+
+## 1 <!-- id: aaaaa -->
+Dialogue:
+One two three.
+
+Files:
+- assets/drone.mp4 (edit: 0:02 to 0:10, 2×, crop 10% 10% 80% 80%)
+
+## 2 <!-- id: bbbbb -->
+Dialogue:
+Four five six.
+
+Files:
+- assets/leaf.png
+`;
+
+describe('the edit on the timeline and in the exports (AS-5)', () => {
+  const script = parseScript(source);
+  const rowsById = new Map(script.blocks.filter((b): b is Row => b.type === 'row').map((r) => [r.id, r]));
+  const len = () => ({ seconds: 2, take: true });
+  const clip = (path: string) => (path === 'assets/drone.mp4' ? 20 : undefined);
+
+  it('runs on for its edited length, not the file’s', () => {
+    expect(editedClip(rowsById.get('aaaaa')!, 'assets/drone.mp4', clip)).toBe(4);
+    const laid = layout(script, len, clip);
+    expect(laid.blocks[0].kind === 'row' && laid.blocks[0].shots[0].seconds).toBe(4);
+    const bars = clipBars(laid.blocks, () => '', (p, id) => editedClip(rowsById.get(id)!, p, clip));
+    expect(bars[0]).toMatchObject({ how: 'runs', end: 4 });
+  });
+
+  it('Resolve / Premiere get the in point, a time remap and a crop', () => {
+    const laid = layout(script, len, clip);
+    const p = plan(script, laid, EDIT);
+    const item = p.video[0][0];
+    expect(item.edit).toMatchObject({ from: 2, to: 10, speed: 2 });
+    const xml = toXml(p, 'Clip', EDIT, { 'drone.mp4': { width: 1920, height: 1080, seconds: 20 } });
+    expect(xml).toContain('<start>0</start><end>120</end><in>60</in><out>300</out>'); // in at 2 s (30 fps); its 4 s on the timeline at 2× use 8 s of the file
+    expect(xml).toContain('<effectid>timeremap</effectid>');
+    expect(xml).toMatch(/<parameterid>speed<\/parameterid><name>speed<\/name><valuemin>-100000<\/valuemin><valuemax>100000<\/valuemax><value>200<\/value>/);
+    expect(xml).toMatch(/<parameterid>left<\/parameterid><name>left<\/name><valuemin>0<\/valuemin><valuemax>100<\/valuemax><value>10<\/value>/);
+  });
+
+  it('a flattened crop leaves a marker with its corners', () => {
+    const flat = parseScript(source.replace('crop 10% 10% 80% 80%', 'flatten 10% 10% 90% 5% 95% 95% 5% 90%'));
+    const p = plan(flat, layout(flat, len, clip), EDIT);
+    expect(p.markers.some((m) => m.name.includes('flatten drone.mp4') && m.comment.includes('90% 5%'))).toBe(true);
+  });
+});

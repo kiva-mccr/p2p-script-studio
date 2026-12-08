@@ -6,8 +6,9 @@ import { keepVersions, nameKey, recallVersions, remembered } from './versioncach
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { contents, listChapters, range, readChapter, type Contents } from './chapters';
-import { subdir } from './dirs';
+import { studioFolder } from './dirs';
 import type { SentNote } from './backnotes';
+import { randomId, writeFile } from './files';
 
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
 // an approval, each counted on its own. Ones made before keep v1, v2 ….
@@ -284,9 +285,7 @@ export async function addVersion(
   };
   const folder = (await versionsFolder(dir, true))!;
   const name = `${version.when.replace(/[-:]/g, '')}_${version.id}.json`;
-  const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-  await writable.write(JSON.stringify(version, null, 2) + '\n');
-  await writable.close();
+  await writeFile(folder, name, JSON.stringify(version, null, 2) + '\n');
   await announce(dir, 'version');
   return version;
 }
@@ -487,16 +486,4 @@ function sectionTitles(script: Script): string {
   return script.blocks.flatMap((b) => (b.type === 'section' ? [b.title] : [])).join(' · ');
 }
 
-async function versionsFolder(dir: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    const studio = await subdir(dir, '.studio', create);
-    return await subdir(studio, 'versions', create);
-  } catch {
-    return null;
-  }
-}
-
-function randomId(length: number): string {
-  const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
-  return Array.from(crypto.getRandomValues(new Uint8Array(length)), (b) => chars[b % 36]).join('');
-}
+const versionsFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'versions', create);

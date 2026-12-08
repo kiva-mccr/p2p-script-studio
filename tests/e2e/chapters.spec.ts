@@ -2,6 +2,7 @@ import { expect, test } from './base';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { listFiles, setUp } from './folder';
+import { dbName } from '../../src/appname';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const VERSIONS = 'Episode 03/.studio/versions';
@@ -37,10 +38,10 @@ test('the keeper packs History into chapters, and History still shows every vers
   await expect(versions).toHaveCount(30);
   await expect(versions.last()).toContainText('Created the script');
   // A later visit, with this browser's memory of History wiped: it reads the chapter.
-  await page.evaluate(() => Promise.all(['script-studio-history', 'script-studio-chapters'].map((name) => new Promise((done) => {
+  await page.evaluate((names) => Promise.all(names.map((name) => new Promise((done) => {
     const q = indexedDB.deleteDatabase(name);
     q.onsuccess = q.onerror = q.onblocked = done;
-  }))));
+  }))), [dbName('history'), dbName('chapters')]);
   await page.reload();
   await page.getByRole('button', { name: 'History' }).click();
   await expect(versions).toHaveCount(30);

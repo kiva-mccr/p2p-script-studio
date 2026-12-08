@@ -160,10 +160,10 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   await expect(page.locator('a.row').last()).toContainText('Science explainer');
   await expect(page.locator('a.row').last()).toContainText('Template');
   await page.getByText('How Photosynthesis Works').click();
-  await expect(page.getByRole('group', { name: 'Flags' })).toContainText('1 flagged');
+  await expect(page.getByRole('group', { name: 'Flags' })).toContainText('2 flagged');
   await expect(page.locator('.katex').first()).toBeVisible();
   await page.getByRole('button', { name: 'Open planning' }).click();
-  await expect(page.getByLabel('Planning notes')).toHaveValue(/Learning goals/);
+  await expect(page.getByRole('group', { name: /^The plan/ })).toContainText('Learning goals');
   // The credits, with each person's made-up contact details.
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Credits' }).click();
@@ -200,4 +200,35 @@ test('several people show wherever several can be: notes for the writer, a missi
   const finds = page.getByRole('region', { name: 'Assets' }).locator('li.find');
   await expect(finds.filter({ hasText: 'Park b-roll' }).locator('.person')).toHaveText(['Jordan×', 'Leo×']);
   await expect(finds.filter({ hasText: 'A real leaf' }).locator('.person')).toHaveText(['Jordan×']);
+});
+
+test('the example shows the wiki, citations on a picture and a page, a flag to source, a reason, and a file no row uses', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  // Marks are numbered in order of use: row 3's picture credit, row 4's wiki page, row 5's source.
+  await expect(page.getByRole('button', { name: 'Credit [1]' })).toBeVisible();
+  // The wiki: three pages (one in a folder, its title more than a file name can hold), two sources, a picture.
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await expect(wiki.getByText('3 pages · 2 sources')).toBeVisible();
+  await wiki.getByRole('button', { name: /Recording: tips & checks/ }).click();
+  await expect(wiki.getByRole('heading', { name: 'Recording: tips & checks', level: 2 })).toBeVisible();
+  await expect(wiki.locator('img[alt="mic-setup.svg"], figure img').first()).toBeVisible();
+  expect(await wiki.locator('figure img, img').first().evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  // The Style guide: Ana's major version, and row 4 cites its Chemical formulas.
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  await expect(wiki.getByRole('button', { name: 'Versions · 1' })).toBeVisible();
+  await expect(wiki.getByText(/Cited in:.*row 4/)).toBeVisible();
+  // Two flags, one a fact to source on row 2.
+  await expect(page.getByRole('group', { name: 'Flags' })).toContainText('2 flagged');
+  // Ana's suggestion has a reason.
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await expect(page.getByRole('complementary', { name: 'Comments' }).getByText('Why:')).toBeVisible();
+  // An old photo no row names waits in Assets to be moved out.
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const unused = page.getByRole('region', { name: 'Not used in any row' });
+  await expect(unused).toContainText('1 file');
+  await expect(unused).toContainText('leaf-closeup-old.jpg');
 });

@@ -11,6 +11,9 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 
 ## Rules and pitfalls
 
+- A collage on its own tracks (`stacked`) puts each picture in its `collageBoxes` place (lib/collage.ts): Basic
+  Motion's Scale fits it in its box and Center moves it there, a fraction of the frame from its middle (down and right
+  positive, from a 2007 Final Cut list post; never seen in real Resolve or Premiere).
 - Timings come from `layout` (`lib/timeline.ts`), so the export matches the timeline under the script and Play.
 - One XML for both apps: FCPXML is Final Cut X's (Resolve only), EDL can't carry stills. Premiere and Resolve both
   import FCP7 XML; neither app runs here, so the file was never opened in either (a known gap).
@@ -23,6 +26,12 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
   so a typed 23.976 is timebase 24 NTSC and 12.5 is rounded to 13.
 - A picture whose size is known and isn't the frame's gets a Basic Motion scale to fit; made PNGs (cards, collages,
   .svg) are drawn at the frame's size and need none. A video or take shorter than its turn ends early (a gap).
+- SB-20: a clip running on is one item as long as the video; what it covers starts after it (a row's pictures, a
+  hold's last frame, a placeholder's card), and a row wholly covered adds nothing. A wait (`clip` on a hold) lengthens
+  the video's item. The takes, captions and markers keep their rows' times.
 - A card's `find` (#227) comes only when `plan` is given `toFind` (the video export); Resolve / Premiere's cards have
   none. A card with nothing to find has no `find` key, so its file name and dedupe are as before.
 - Media names are the files' own names, made unique ("leaf-2.jpg") when two paths share one.
+- An edited video (AS-5) is one file with the edit on its `Item`: the cut's start is `<in>`, a speed or reverse a
+  Time Remap filter, a crop a Crop filter. A flattened crop has no counterpart: it is cropped to its corners' box and
+  a marker gives the corners for a corner pin. Neither app was seen opening these here.

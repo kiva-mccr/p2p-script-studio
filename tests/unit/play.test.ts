@@ -17,8 +17,16 @@ describe('plan', () => {
       { id: 'd', seconds: 1.5, take: true, start: 6 }, // a take with no dialogue still plays
     ]);
   });
-  it('skips a row with no take and no dialogue', () => {
+  it('skips a row with no take, no dialogue and nothing to show', () => {
     expect(plan(script, {}, 150).map((s) => s.id)).toEqual(['a', 'b']);
+  });
+  it('plays a row with no dialogue for a placeholder length, in silence (SB-22)', () => {
+    const s: Script = { front: null, intro: '', blocks: [{ ...row('a', ''), files: ['assets/a.png'] }, { ...row('b', ''), onScreen: 'Title card' }, row('c', 'one two three four five')] };
+    expect(plan(s, {}, 150)).toEqual([
+      { id: 'a', seconds: 3, take: false, start: 0 },
+      { id: 'b', seconds: 3, take: false, start: 3 },
+      { id: 'c', seconds: 2, take: false, start: 6 },
+    ]);
   });
 });
 
@@ -35,13 +43,16 @@ describe('plan with the storyboard timeline (SB-1)', () => {
 
 describe('Player.seek (#207: the timeline\'s playhead dropped somewhere)', () => {
   const steps = [{ id: 'a', seconds: 4, take: false, start: 0 }, { id: 'b', seconds: 2, take: false, start: 4 }, { id: 'c', seconds: 3, take: false, start: 6 }];
-  it('jumps part way into the step at that time and plays, even if it was paused', async () => {
+  it('jumps part way into the step at that time, keeping playing or paused (AU-13)', async () => {
     const player = new Player();
     await player.start({} as FileSystemDirectoryHandle, steps);
     player.toggle();
     player.following = false;
     await player.seek(5.5);
-    expect([player.row, player.elapsed, player.time, player.on, player.following]).toEqual(['b', 1.5, 5.5, true, true]);
+    expect([player.row, player.elapsed, player.time, player.on, player.following]).toEqual(['b', 1.5, 5.5, false, true]);
+    player.toggle();
+    await player.seek(1);
+    expect([player.row, player.on]).toEqual(['a', true]);
     await player.seek(0);
     expect([player.row, player.time]).toEqual(['a', 0]);
     await player.seek(8.9);
@@ -52,5 +63,87 @@ describe('Player.seek (#207: the timeline\'s playhead dropped somewhere)', () =>
     const player = new Player();
     await player.seek(3);
     expect(player.started).toBe(false);
+  });
+});
+
+describe('one player for every ▶ (AU-13)', () => {
+  const steps = [{ id: 'a', seconds: 4, take: false, start: 0 }, { id: 'b', seconds: 0.05, take: false, start: 4 }, { id: 'c', seconds: 3, take: false, start: 4.05 }];
+  const made = () => {
+    const player = new Player();
+    player.source = () => ({ dir: {} as FileSystemDirectoryHandle, steps, takes: {} });
+    return player;
+  };
+  it('a row played from: from there on; on the row it is at, pause and carry on', async () => {
+    const player = made();
+    await player.playFrom('c');
+    expect([player.row, player.on, player.only]).toEqual(['c', true, '']);
+    player.playFrom('c');
+    expect(player.on).toBe(false);
+    player.playFrom('c');
+    expect(player.on).toBe(true);
+    player.stop();
+  });
+  it("a take's own ▶ plays just its row, waits at its end, and carrying on goes to the next", async () => {
+    const player = made();
+    await player.playOnly('b');
+    expect([player.row, player.only]).toEqual(['b', 'b']);
+    await new Promise((r) => setTimeout(r, 300));
+    expect([player.row, player.on, player.at]).toEqual(['b', false, 1]);
+    player.playPause();
+    await Promise.resolve();
+    expect([player.row, player.on, player.only]).toEqual(['c', true, '']);
+    player.stop();
+  });
+  it("pressed again after it ended, a take's ▶ plays it again", async () => {
+    const player = made();
+    await player.playOnly('b');
+    await new Promise((r) => setTimeout(r, 300));
+    await player.playOnly('b');
+    expect([player.row, player.on, player.elapsed]).toEqual(['b', true, 0]);
+    player.stop();
+  });
+  it('a line picked while stopped puts the playhead there, paused; while playing it plays on from its start', async () => {
+    const player = made();
+    await player.pick('c');
+    expect([player.row, player.on, player.time]).toEqual(['c', false, 4.05]);
+    player.playPause();
+    expect(player.on).toBe(true);
+    await player.pick('a');
+    expect([player.row, player.on, player.time]).toEqual(['a', true, 0]);
+    player.stop();
+  });
+  it('the timeline cued while stopped waits there, part way in', async () => {
+    const player = made();
+    await player.cue(2.5);
+    expect([player.row, player.on, player.time]).toEqual(['a', false, 2.5]);
+    player.stop();
+  });
+  it('▶ Play and Space start from the top when stopped', async () => {
+    const player = made();
+    await player.playPause();
+    expect([player.row, player.on]).toEqual(['a', true]);
+    player.stop();
+  });  it('carrying on from paused plays the script as it is now, from the same place (SB-25)', async () => {
+    let now = steps;
+    const player = new Player();
+    player.source = () => ({ dir: {} as FileSystemDirectoryHandle, steps: now, takes: {} });
+    await player.cue(5);
+    expect([player.row, player.on]).toEqual(['c', false]);
+    player.following = false; // scrolled away meanwhile
+    now = [{ id: 'a', seconds: 2, take: false, start: 0 }, { id: 'n', seconds: 6, take: false, start: 2 }]; // edited while paused
+    player.playPause();
+    await Promise.resolve();
+    expect([player.row, player.on, player.time, player.following]).toEqual(['n', true, 5, false]);
+    player.stop();
+  });
+  it('a block added since the plan was made is picked from a fresh plan', async () => {
+    let now = steps;
+    const player = new Player();
+    player.source = () => ({ dir: {} as FileSystemDirectoryHandle, steps: now, takes: {} });
+    await player.pick('a');
+    now = [...steps, { id: 'd', seconds: 2, take: false, start: 7.05 }];
+    await player.pick('d');
+    expect([player.row, player.on, player.time]).toEqual(['d', false, 7.05]);
+    player.stop();
   });
 });

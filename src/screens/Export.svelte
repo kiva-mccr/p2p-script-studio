@@ -2,11 +2,14 @@
   import type { Column } from '../lib/printcolumns';
   // Print's choices: a Notes column on each row, Notes lines on every page (how many), the text size in %, the columns that
   // print (EX-16), the page turned sideways (EX-18), and the credits after the rows (AP-31).
-  export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean };
-  export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video';
+  export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean;
+    citeMarks: boolean; citeSources: boolean }; // citations (AP-8): the marks, and the Sources page at the end
+  export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video' | 'subtitles';
 </script>
 
 <script lang="ts">
+  import { glide } from '../lib/glide';
+  import { citeOrder } from '../lib/cite';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
@@ -21,8 +24,8 @@
   import { shownCredits, speakers } from '../lib/people';
   import { COLUMNS, readHidden } from '../lib/printcolumns';
   import { keep, recall } from '../lib/remember';
-  import { frontValue, rows, type Script } from '../lib/script';
-  import { lineUp, mp3File, readClips, wavFile, type Clip } from '../lib/voiceexport';
+  import { frontValue, rows, type Row, type Script } from '../lib/script';
+  import { RATE, VOICE_FAILED, VoiceJoin } from '../lib/voicejoin.svelte';
   import { KBPS } from '../lib/mp3';
   import { sizeText } from '../lib/comments';
   import VoicePreview from './VoicePreview.svelte';
@@ -33,9 +36,14 @@
   import FrameChoices from './FrameChoices.svelte';
   import { editZip } from '../lib/editmedia';
   import { layout, shapeOf } from '../lib/timeline';
+  import { clipSeconds } from '../lib/cliplength.svelte';
   import VideoPreview from './VideoPreview.svelte';
   import { VIDEO, makeVideo, videoFps, videoFrame } from '../lib/video';
   import { readTakes, rowLength, type Take } from '../lib/voice.svelte';
+  import Subtitles from './Subtitles.svelte';
+  import { HOW } from '../lib/subtitles';
+  import { captionOf } from '../lib/caption';
+  import { videoText } from '../lib/videotext';
 
   // version: "r3", or "" for a draft (Editor's `version()`, which saved what was waiting).
   // missing: the script's files not in the folder (Editor's check), for what placeholders still need (#227).
@@ -51,6 +59,7 @@
     { id: 'voice', name: 'Voice-over (.mp3, .wav)', action: 'Save .mp3' },
     { id: 'edit', name: 'Resolve / Premiere (.zip)', action: 'Save .zip' },
     { id: 'video', name: 'Video (.mp4)', action: 'Save video' },
+    { id: 'subtitles', name: 'Subtitles (.srt, .vtt)', action: 'Save .srt' },
   ];
   // svelte-ignore state_referenced_locally (the screen opens on `start`; the list on the left changes it)
   let format = $state<Format>(start);
@@ -61,13 +70,16 @@
   const savedCount = Math.min(8, Math.max(2, Number(recall('print-line-count')) || 4));
   let lineCount = $state(savedCount);
   let printing = $state<PrintChoices>({ column: !!recall('print-notes'), lines: recall('print-lines') ? savedCount : 0, scale: Number(recall('print-scale')) || 100,
-    hidden: readHidden(recall('print-hide')), landscape: recall('print-page') === 'landscape', credits: recall('export-credits') !== 'off' });
+    hidden: readHidden(recall('print-hide')), landscape: recall('print-page') === 'landscape', credits: recall('export-credits') !== 'off',
+    citeMarks: recall('print-cite-marks') !== 'off', citeSources: recall('print-cite-sources') !== 'off' });
   let fountain = $state<Screenplay>(load('export-fountain', SCREENPLAY));
   let fdx = $state<Screenplay>(load('export-fdx', SCREENPLAY));
   // .mp3 by default (#237): about a tenth the size; .wav for full quality.
   let voiceHow = $state(load('export-voice', { gap: false, silence: false, mp3: true }));
   let edit = $state(load('export-edit', EDIT));
   let video = $state(load('export-video', VIDEO));
+  let subs = $state(load('export-subtitles', HOW));
+  let subsOut = $state<{ text: string; count: number } | null>(null);
   $effect(() => {
     keep('print-notes', printing.column ? '1' : '');
     keep('print-lines', printing.lines ? '1' : '');
@@ -76,11 +88,14 @@
     keep('print-hide', printing.hidden.join(','));
     keep('print-page', printing.landscape ? 'landscape' : '');
     keep('export-credits', printing.credits ? '' : 'off');
+    keep('print-cite-marks', printing.citeMarks ? '' : 'off');
+    keep('print-cite-sources', printing.citeSources ? '' : 'off');
     keep('export-fountain', JSON.stringify(fountain));
     keep('export-fdx', JSON.stringify(fdx));
     keep('export-voice', JSON.stringify(voiceHow));
     keep('export-edit', JSON.stringify(edit));
     keep('export-video', JSON.stringify(video));
+    keep('export-subtitles', JSON.stringify(subs));
   });
   // Ticks a column on or off; the hidden ones stay in the order they were unticked (their room goes in turns).
   function setLines(on: boolean, count = lineCount) {
@@ -113,69 +128,23 @@
   // The script's credits (AP-31), in every export that has them unless the Credits switch (one for all of them) is off.
   const credits = $derived(shownCredits(script.front));
   const creditsShown = $derived(printing.credits ? credits : []);
+  const cited = $derived(citeOrder(script).length > 0); // the citation choices show only for a script with some (AP-8)
   const fountainText = $derived(toFountain(script, title, stand, date, fountain, creditsShown));
   const numbers = $derived.by(() => {
     let n = 0;
     return script.blocks.map((b) => (b.type === 'row' ? ++n : 0));
   });
 
-  // Voice-over: the takes are decoded once, when the format is first picked; the settings only line them up again.
-  const RATE = 48000;
-  const GAP = 0.5;
-  let clips = $state<Clip[] | null>(null);
-  let failed = $state(false);
-  const VOICE_FAILED = "The voice-over couldn't be put together. If the shared folder is still syncing the takes, wait a moment and try again.";
-  $effect(() => {
-    if (format !== 'voice' || clips || failed) return;
-    readClips(dir, script, RATE).then((c) => (clips = c), (e) => (problem(VOICE_FAILED, 'putting the voice-over together', e), (failed = true)));
-  });
-  const reads = $derived(rows(script).map((row) => (countWords(row.dialogue) / speaking.wpm) * 60));
-  const lined = $derived(clips ? lineUp(clips, reads, RATE, voiceHow.silence) : []);
-  const gap = $derived(voiceHow.gap ? GAP : 0);
-  // The joined file is made a slice at a time (PF-6), again when the settings change; Save waits for it.
-  let file = $state<Blob | null>(null);
-  $effect(() => {
-    const clipsNow = lined;
-    const gapNow = gap;
-    file = null;
-    if (!clips?.length) return;
-    let stale = false;
-    wavFile(clipsNow, RATE, gapNow, () => stale).then((made) => {
-      if (!stale) file = made;
-    });
-    return () => (stale = true);
-  });
-  let sound = $state('');
-  $effect(() => {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    sound = url;
-    return () => URL.revokeObjectURL(url);
-  });
-  // The .mp3 (#237) is encoded from the same clips in a worker; the preview plays the WAV meanwhile, and Save waits.
-  let mp3 = $state<Blob | null>(null);
-  $effect(() => {
-    const clipsNow = lined;
-    const gapNow = gap;
-    mp3 = null;
-    if (!voiceHow.mp3 || !clipsNow.length) return;
-    let stale = false;
-    mp3File(clipsNow, RATE, gapNow, () => stale).then(
-      (made) => !stale && (mp3 = made),
-      (e) => !stale && (problem(VOICE_FAILED, 'making the voice-over .mp3', e), (failed = true)),
-    );
-    return () => (stale = true);
-  });
-  const saved = $derived(voiceHow.mp3 ? mp3 : file);
-  const missing = $derived(clips ? rows(script).length - clips.length : 0);
+  // Voice-over (lib/voicejoin.svelte.ts): the takes decoded once, when the format is first picked.
+  const voice = new VoiceJoin(() => ({ active: format === 'voice', dir, script, how: voiceHow }));
 
   // Resolve / Premiere (EX-19): the storyboard timeline's layout, with each row's take length (read once) or read time,
   // as the timeline under the script times it.
   let takes = $state<Record<string, Take> | null>(null);
   $effect(() => {
-    if ((format === 'edit' || format === 'video') && !takes) readTakes(dir).then((t) => (takes = t));
+    if ((format === 'edit' || format === 'video' || format === 'subtitles') && !takes) readTakes(dir).then((t) => (takes = t));
   });
-  const laid = $derived(takes ? layout(script, rowLength(takes, speaking.wpm)) : null);
+  const laid = $derived(takes ? layout(script, rowLength(takes, speaking.wpm), clipSeconds) : null);
   const edited = $derived(laid ? editPlan(script, laid, edit) : null);
   let making = $state(false);
   let leftOut = $state<string[]>([]);
@@ -197,12 +166,19 @@
 
   // The video (SB-3): the same plan, collages as one picture, no markers; rows with no take silent or left out.
   const shape = $derived(shapeOf(script.front));
-  const videoLaid = $derived.by(() => {
+  const videoLength = $derived.by(() => {
     if (!takes) return null;
     const length = rowLength(takes, speaking.wpm);
-    return layout(script, video.skip ? (row) => (takes![row.id] ? length(row) : { seconds: 0, take: false }) : length);
+    return video.skip ? (row: Row) => (takes![row.id] ? length(row) : { seconds: 0, take: false }) : length;
   });
-  const videoPlan = $derived(videoLaid ? editPlan(script, videoLaid, { ...EDIT, stacked: false, markers: false, captions: video.captions }, video.find ? (row) => stillToFind(row, lostFiles) : undefined) : null);
+  const videoLaid = $derived(videoLength ? layout(script, videoLength, clipSeconds) : null);
+  const videoPlan = $derived(videoLaid ? editPlan(script, videoLaid, { ...EDIT, stacked: false, markers: false, captions: false }, video.find ? (row) => stillToFind(row, lostFiles) : undefined) : null);
+  // Text on the picture (EX-30): Dialogue and On screen start as the timeline's View each time Export opens (the user's
+  // pick, 2A), changed here for this export only; the subtitles are cut as Export › Subtitles' settings say.
+  // svelte-ignore state_referenced_locally (a starting value: the ticks are this screen's own after that)
+  let videoShows = $state(captionOf(script.front));
+  const videoWords = $derived(takes && videoLaid && videoLength && (videoShows.dialogue || videoShows.onScreen)
+    ? videoText(script, videoLaid.blocks, videoLength, takes, subs, { ...videoShows, lit: video.lit }) : null);
   const VIDEO_SIZES = [{ id: '720', name: '720p' }, { id: '1080', name: '1080p' }];
   // Save stays greyed while a Custom box (#217) holds something that isn't a size or a rate.
   const editReady = $derived(!!editFrame(edit) && !!editFps(edit));
@@ -218,7 +194,7 @@
     stop = false;
     videoMissing = [];
     try {
-      const out = await makeVideo(dir, videoPlan, $state.snapshot(video), shape, (done) => (progress = done), () => stop);
+      const out = await makeVideo(dir, videoPlan, $state.snapshot(video), shape, videoWords, (done) => (progress = done), () => stop);
       if (out) {
         if (made) URL.revokeObjectURL(made.url);
         made = { url: URL.createObjectURL(out.video), mp4: out.mp4 };
@@ -236,12 +212,13 @@
   });
 
   function save() {
+    if (format === 'subtitles') return subsOut && download(`${name}.${subs.file}`, subsOut.text);
     if (format === 'video') return saveVideo();
     if (format === 'edit') return saveEdit();
     if (format === 'print') return onPrint($state.snapshot(printing));
     if (format === 'fountain') return download(`${name}.fountain`, fountainText);
     if (format === 'fdx') return download(`${name}.fdx`, toFdx(script, title, stand, date, fdx, creditsShown));
-    if (saved) download(`${name} voice-over.${voiceHow.mp3 ? 'mp3' : 'wav'}`, saved);
+    if (voice.saved) download(`${name} voice-over.${voiceHow.mp3 ? 'mp3' : 'wav'}`, voice.saved);
   }
 
   function download(fileName: string, data: string | Blob) {
@@ -275,7 +252,7 @@
 {#snippet look(how: Screenplay, notes: boolean)}
   <!-- Roughly how a screenplay app shows the file. Fountain's [[notes]] and sections are hidden there; Final Draft
        shows its General paragraphs. -->
-  <div class="screenplay">
+  <div {@attach glide} class="screenplay">
     {#each script.blocks as block, i (block)}
       {#if block.type === 'section'}
         {#if how.scenes}<p class="scene" data-hide>{block.title.toUpperCase()}</p>{:else if notes}<p data-hide>{block.title}</p>{/if}
@@ -319,14 +296,14 @@
         <!-- A page drawn at the paper's size and shrunk to fit: the rows scroll in what the Notes lines leave of it. -->
         <div class="page" style:width="{paper.w * fit}px" style:height="{paper.h * fit}px">
           <div class="paper" style:width="{paper.w}px" style:height="{paper.h}px" style:zoom={fit}>
-            <Print {script} {dir} {title} {version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={creditsShown} onScreen />
+            <Print {script} {dir} {title} {version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={creditsShown} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onScreen />
           </div>
         </div>
       </div>
     {:else if format === 'fountain'}
       <p class="caption"><span data-hide>{name}</span>.fountain</p>
       <div class="pair">
-        <pre class="file" data-hide>{fountainText}</pre>
+        <pre {@attach glide} class="file" data-hide>{fountainText}</pre>
         {@render look(fountain, false)}
       </div>
       <p class="caption">Left: the file as saved. Right: roughly how a screenplay app (Trelby, Highland) shows it.</p>
@@ -343,23 +320,25 @@
       {/if}
     {:else if format === 'video'}
       {#if videoPlan}
-        <VideoPreview plan={videoPlan} {dir} {shape} how={video} {name} {made} {progress} onStop={() => (stop = true)} />
+        <VideoPreview plan={videoPlan} {dir} {shape} how={video} text={videoWords} {name} {made} {progress} onStop={() => (stop = true)} />
         {#if made && !made.mp4}<p class="message left-out">Saved as WebM: this browser can't make MP4 here. It plays in Chrome, Edge and VLC; YouTube takes it too.</p>{/if}
         {#if videoMissing.length}<p class="message left-out" role="alert">Saved, but {videoMissing.length === 1 ? 'one file' : `${videoMissing.length} files`} couldn't be read and {videoMissing.length === 1 ? 'shows' : 'show'} as a grey card with {videoMissing.length === 1 ? 'its' : 'their'} name: {videoMissing.join(', ')}.</p>{/if}
       {:else}
         <p class="message">Reading the takes…</p>
       {/if}
+    {:else if format === 'subtitles'}
+      <Subtitles {script} {dir} how={subs} {takes} bind:out={subsOut} />
     {:else}
-      <p class="caption"><span data-hide>{name}</span> voice-over.{voiceHow.mp3 ? `mp3 · 48 kHz mono · ${KBPS} kbps` : 'wav · 48 kHz mono'}{saved ? ` · ${sizeText(saved.size)}` : ''}</p>
-      {#if failed}
+      <p class="caption"><span data-hide>{name}</span> voice-over.{voiceHow.mp3 ? `mp3 · 48 kHz mono · ${KBPS} kbps` : 'wav · 48 kHz mono'}{voice.saved ? ` · ${sizeText(voice.saved.size)}` : ''}</p>
+      {#if voice.failed}
         <p class="message" role="alert">{VOICE_FAILED}<CopyDetails message={VOICE_FAILED} /></p>
-      {:else if !clips}
+      {:else if !voice.clips}
         <p class="message">Putting the takes together…</p>
-      {:else if !clips.length}
+      {:else if !voice.clips.length}
         <p class="message" role="alert">No voice-over has been recorded yet. Record a take with the mic beside a row first.</p>
       {:else}
-        <VoicePreview rows={rows(script)} {lined} {gap} rate={RATE} {sound} />
-        <p class="caption">{clips.length} of {rows(script).length} rows have a take{missing ? `; the other ${missing === 1 ? 'is' : `${missing} are`} ${voiceHow.silence ? 'silent for their read time' : 'left out'}` : ''}. Click a row to hear it.</p>
+        <VoicePreview rows={rows(script)} lined={voice.lined} gap={voice.gap} rate={RATE} sound={voice.sound} />
+        <p class="caption">{voice.clips.length} of {rows(script).length} rows have a take{voice.missing ? `; the other ${voice.missing === 1 ? 'is' : `${voice.missing} are`} ${voiceHow.silence ? 'silent for their read time' : 'left out'}` : ''}. Click a row to hear it.</p>
       {/if}
     {/if}
   </section>
@@ -394,6 +373,10 @@
             <button type="button" aria-label="More lines" disabled={lineCount >= 8} onclick={() => setLines(true, lineCount + 1)}>+</button>
           </div>
         {/if}
+        {#if cited}
+          <label><input type="checkbox" bind:checked={printing.citeMarks} /> Citation marks in the text</label>
+          <label><input type="checkbox" bind:checked={printing.citeSources} /> Sources page at the end</label>
+        {/if}
         <label class="size">Text size <input type="range" min="60" max="140" step="5" bind:value={printing.scale} /> <span>{printing.scale}%</span></label>
       {:else if format === 'fountain' || format === 'fdx'}
         {@const how = format === 'fountain' ? fountain : fdx}
@@ -421,10 +404,16 @@
       {:else if format === 'video'}
         <FrameChoices bind:how={video} sizes={VIDEO_SIZES} rates={RATES} group="video">
           {#snippet underSize()}
-            {#if video.size !== 'custom'}<p class="kept help">{shape === 'upright' ? 'Upright' : 'Wide'}, as set on the timeline at the bottom of Write.</p>{/if}
+            {#if video.size !== 'custom'}<p class="kept help">{shape === 'upright' ? 'Upright' : 'Wide'}, as set under View on the timeline at the bottom of Write.</p>{/if}
           {/snippet}
         </FrameChoices>
-        <label><input type="checkbox" bind:checked={video.captions} /> Dialogue as captions on the picture</label>
+        <fieldset class="plain">
+          <legend>Text on the picture</legend>
+          <label><input type="checkbox" bind:checked={videoShows.dialogue} /> Dialogue, as subtitles at the foot</label>
+          {#if videoShows.dialogue}<label class="under"><input type="checkbox" bind:checked={video.lit} /> Light the word being said</label>{/if}
+          <label><input type="checkbox" bind:checked={videoShows.onScreen} /> On screen, at the top</label>
+          <p class="kept help">Starts as set under View on the timeline. The subtitles are cut as Subtitles (.srt) sets them; a word is lit only where its take was heard.</p>
+        </fieldset>
         <fieldset class="plain">
           <legend>Rows with no take</legend>
           <label><input type="radio" name="notake" checked={!video.skip} onchange={() => (video.skip = false)} /> Silent, for their read time</label>
@@ -432,6 +421,25 @@
         </fieldset>
         <label><input type="checkbox" bind:checked={video.sound} /> Keep videos' own sound, under the voice</label>
         <label><input type="checkbox" bind:checked={video.find} /> Say what's still to find on placeholders</label>
+      {:else if format === 'subtitles'}
+        <fieldset>
+          <legend>Timed from</legend>
+          <label><input type="radio" name="subsfrom" checked={subs.from === 'video'} onchange={() => (subs.from = 'video')} /> The finished video</label>
+          <label><input type="radio" name="subsfrom" checked={subs.from === 'timeline'} onchange={() => (subs.from = 'timeline')} /> The script's timeline (no video yet)</label>
+        </fieldset>
+        <fieldset>
+          <legend>Each subtitle</legend>
+          <label class="number"><input type="number" min="1" max="2" bind:value={subs.lines} /> lines at most</label>
+          <label class="number"><input type="number" min="20" max="60" bind:value={subs.perLine} /> letters a line</label>
+          <label class="number"><input type="number" min="10" max="30" bind:value={subs.cps} /> letters a second to read</label>
+        </fieldset>
+        {#if subs.from === 'video'}<label><input type="checkbox" bind:checked={subs.spell} /> Spell words as the script does where they sound the same</label>{/if}
+        <fieldset class="plain">
+          <legend>File</legend>
+          <label><input type="radio" name="substype" checked={subs.file === 'srt'} onchange={() => (subs.file = 'srt')} /> .srt (YouTube, Resolve, Premiere)</label>
+          <label><input type="radio" name="substype" checked={subs.file === 'vtt'} onchange={() => (subs.file = 'vtt')} /> .vtt (web players)</label>
+        </fieldset>
+        {#if subs.from === 'video'}<p class="kept help">Heard on this computer: the video never leaves it. What was heard and your changes are kept in this browser.</p>{/if}
       {:else}
         <fieldset class="plain">
           <legend>File type</legend>
@@ -441,11 +449,12 @@
         <label><input type="checkbox" bind:checked={voiceHow.gap} /> Half a second between takes</label>
         <label><input type="checkbox" bind:checked={voiceHow.silence} /> Silence for rows with no take</label>
       {/if}
-      {#if credits.length && format !== 'voice' && format !== 'edit' && format !== 'video'}
+      {#if credits.length && format !== 'voice' && format !== 'edit' && format !== 'video' && format !== 'subtitles'}
         <label><input type="checkbox" bind:checked={printing.credits} /> {format === 'print' ? 'Credits after the rows' : 'Credits on the title page'}</label>
       {/if}
       <p class="kept">Remembered on this computer for next time.</p>
-      <button class="primary" disabled={(format === 'voice' && !saved) || (format === 'edit' && (!edited?.total || making || !editReady)) || (format === 'video' && (!videoPlan?.total || progress !== null || !videoReady))} onclick={save}>{format === 'edit' && making ? 'Making the .zip…' : format === 'video' && progress !== null ? 'Making the video…' : format === 'voice' ? (clips?.length && !saved ? `Making the .${voiceHow.mp3 ? 'mp3' : 'wav'}…` : `Save .${voiceHow.mp3 ? 'mp3' : 'wav'}`) : FORMATS.find((f) => f.id === format)?.action}</button>
+      <button class="primary" disabled={(format === 'voice' && !voice.saved) || (format === 'edit' && (!edited?.total || making || !editReady)) || (format === 'video' && (!videoPlan?.total || progress !== null || !videoReady)) || (format === 'subtitles' && !subsOut)} onclick={save}>{format === 'edit' && making ? 'Making the .zip…' : format === 'video' && progress !== null ? 'Making the video…' 
+        : format === 'subtitles' ? `Save .${subs.file}` : format === 'voice' ? (voice.clips?.length && !voice.saved ? `Making the .${voiceHow.mp3 ? 'mp3' : 'wav'}…` : `Save .${voiceHow.mp3 ? 'mp3' : 'wav'}`) : FORMATS.find((f) => f.id === format)?.action}</button>
       {#if format === 'print'}
         <p class="kept help">If words can't be selected in the PDF, choose "Microsoft Print to PDF" instead of "Adobe PDF".</p>
       {/if}
@@ -489,9 +498,11 @@
   .card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
   h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
   label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  label.under { padding-left: 26px; }
   label.text { flex-direction: column; align-items: stretch; gap: 4px; }
   label.text input { min-height: 40px; padding: 0 10px; border: 1px solid #d6d6d6; border-radius: 6px; font: inherit; }
   .size input { flex: 1; min-width: 0; }
+  label.number input { width: 64px; min-height: 32px; padding: 0 6px; border: 1px solid #d6d6d6; border-radius: 6px; font: inherit; }
   .turns { display: flex; gap: 8px; }
   .turns label { flex: 1; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; cursor: pointer; }
   .turns label:has(input:checked) { border-color: var(--accent); background: #f3f6fd; }

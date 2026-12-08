@@ -10,6 +10,7 @@
   import { bring } from '../lib/followrow';
   import { plain } from '../lib/format';
   import { QuoteMarks } from '../lib/quotemarks';
+  import { SpokenMark } from '../lib/spoken';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
   import type { Flag, Thread } from '../lib/comments';
@@ -17,15 +18,19 @@
   import { Folds } from '../lib/folds.svelte';
   import { speakers } from '../lib/people';
   import { chosenMic } from '../lib/mic';
-  import { NotSound, type VoiceOver } from '../lib/voice.svelte';
+  import { NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
   import WriteRow from './WriteRow.svelte';
+  import { citeKit } from '../lib/sources.svelte';
+  import { editedFiles, shareEdited } from '../lib/copyedit';
+  import { citeOrder, rowCites } from '../lib/cite';
   import FoldHeads from './FoldHeads.svelte';
   import Timeline from './Timeline.svelte';
   import TimelineBar from './TimelineBar.svelte';
   import { changeChoices, readChoices, shapeOf, withShape, type After, type Shape } from '../lib/timeline';
+  import { withCaption, type Caption } from '../lib/caption';
 
   // onChange: something was edited (the Editor saves). onDeleted: a row or section was deleted, or a paste made rows,
   // with the blocks as they were before, so the Editor can offer Undo. onNotice: a message for the person.
@@ -34,7 +39,8 @@
   // flagged: the flagged rows (AP-9), in row order; onFlag flags a row with a note, or clears it (null).
   // root and folderName: the picked folder and this script's folder name, for "Reuse a file…" (AS-1, #262).
   // talk: the open comments and suggestions (RV-13): a bubble on their rows, their quotes marked; talking is the one
-  // read in the Comments tab; onTalk opens the tab at one (from a bubble, or a click on its quote).
+  // read in the Comments tab; onTalk opens the tab at one (from a bubble), or at the next of those whose quote was
+  // clicked, all of them lit (RV-29).
   // finding: the find and replace bar is open (AP-32; Ctrl+F, or ⋯ in the top bar).
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
@@ -42,7 +48,7 @@
   let { script = $bindable(), finding = $bindable(), dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
     script: Script; finding: boolean; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
-    talk: Thread[]; talking: string; onTalk: (id: string) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
+    talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
     onChange: (apart?: boolean) => void; onPlayFrom: (id: string) => void;
     onDeleted: (before: Block[], what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
@@ -51,12 +57,17 @@
 
   const words = $derived(sectionWords(script)); // each section's read time (AP-12)
   const wordCount = $derived(dialogueWords(script)); // the word count by + Add row (#253)
+  const citing = $derived(citeOrder(script).join('\n')); // the citations' order (AP-8): the kit changes only with it
+  const kit = $derived(citeKit(citing, root));
   const numbers = $derived.by(() => {
     const map = new Map<Block, number>();
     let n = 0;
     for (const block of script.blocks) if (block.type === 'row') map.set(block, ++n);
     return map;
   });
+  // The script's edited videos, for the Edit window's Copy from (AS-7).
+  const edited = $derived(editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : []))));
+  shareEdited(() => edited);
 
   // Columns folded away to a thin strip (AP-17), remembered in this browser for every script, never in the script.
   const folds = new Folds('write-folded');
@@ -135,7 +146,7 @@
     } catch (e) {
       onNotice(e instanceof NotSound
         ? `${file.name} couldn't be read as sound. Use a .wav, .mp3, .m4a or .webm file.`
-        : problem("The take couldn't be saved in the script's folder. If the shared folder is still syncing, wait a moment and try again.", 'using a sound file as a take', e));
+        : notSaved('using a sound file as a take', e));
     }
   }
 
@@ -149,10 +160,17 @@
       }
     } catch (e) {
       const blocked = e instanceof DOMException && (e.name === 'NotAllowedError' || e.name === 'NotFoundError');
-      onNotice(problem(blocked
-        ? 'The microphone is blocked or missing. Allow it in the address bar (the camera and mic icon), then try again.'
-        : "The take couldn't be saved in the script's folder. If the shared folder is still syncing, wait a moment and try again.", 'recording a take', e));
+      onNotice(blocked
+        ? problem('The microphone is blocked or missing. Allow it in the address bar (the camera and mic icon), then try again.', 'recording a take', e)
+        : notSaved('recording a take', e));
     }
+  }
+
+  // A take the folder refused even after a few tries is kept on the page and tried again every 10 s (TakeKept).
+  function notSaved(doing: string, e: unknown) {
+    if (!(e instanceof TakeKept)) return problem("The take couldn't be saved in the script's folder. If the shared folder is still syncing, wait a moment and try again.", doing, e);
+    return problem("The take couldn't be saved in the script's folder yet, so it's kept here and tried again every 10 seconds. Keep this page open until it says the take is saved.",
+      `${doing} (writing voice/${e.file || ''})`, e.error);
   }
 
   // The page follows the row being played, until you scroll yourself (UX-12).
@@ -166,6 +184,17 @@
   let current = $state(''); // the flag stepped to
   const flagIds = $derived([...flagged.keys()]);
   const at = $derived(flagIds.indexOf(current));
+
+  // A "Needs a source" flag clears itself once its row cites something (AP-8, with AP-9).
+  const NEEDS = 'Needs a source';
+  const clearing = new Set<string>();
+  $effect(() => {
+    for (const block of script.blocks) {
+      if (block.type !== 'row' || flagged.get(block.id)?.text !== NEEDS || !rowCites(block) || clearing.has(block.id)) continue;
+      clearing.add(block.id);
+      untrack(() => onFlag(block.id, null)).finally(() => clearing.delete(block.id));
+    }
+  });
 
   async function toggleFlag(id: string) {
     if (flagged.has(id)) return void onFlag(id, null);
@@ -217,6 +246,14 @@
     untrack(() => quotes.paint());
   });
   $effect(() => () => quotes.stop());
+  // The word being said lit while the script plays (AU-14, lib/spoken.ts).
+  const spoken = new SpokenMark(() => player, () => voice.takes, (id) => rowsById.get(id)?.dialogue ?? '',
+    (id) => table?.querySelector<HTMLElement>(`[data-row="${id}"] .dialogue .shown`) ?? null);
+  $effect(() => {
+    if (player.started) spoken.run();
+    else spoken.stop();
+  });
+  $effect(() => () => spoken.stop());
 
   function move(i: number, by: number) {
     const j = i + by;
@@ -408,6 +445,10 @@
     script.front = withShape(script.front, shape);
     onChange();
   }
+  function setCaption(caption: Caption) {
+    script.front = withCaption(script.front, caption);
+    onChange();
+  }
   function setFiles(id: string, files: string[]) {
     const row = rowOf(id);
     if (!row) return;
@@ -482,8 +523,8 @@
         </span>
       </div>
     {:else}
-      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay} {name}
-        lit={chosen === block.id && !player.started} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
+      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} cite={kit} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay}
+        lit={chosen === block.id && !player.on} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
         onStepFlag={(by) => stepFrom(block.id, by)} stepped={current === block.id} said={talkByRow.get(block.id) ?? []} talking={talkRow === block.id} {visit}
         came={came?.row === block.id ? came : null} start={started.get(block.id)} onPutBack={(field) => putBack(block, field)} {onChange} {onUndo} {onNotice} {onPlayFrom} {onFlag} {onTalk}
         onMove={(by) => move(i, by)} onInsert={() => insertRow(i + 1)} onRemove={() => remove(i)} onToSection={() => toSection(i)}
@@ -504,7 +545,7 @@
     <span class="count" title="The dialogue. Equations aren't counted.">{wordCount.toLocaleString('en')} {wordCount === 1 ? 'word' : 'words'}</span>
   </div>
 </div>
-<Timeline {script} {dir} {voice} {player} {canPlay} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape}
+<Timeline {script} {dir} {voice} {player} {canPlay} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
   onShow={showRow} {onPlayFrom} {onNotice} />
 
 {#snippet removedRows(after: string)}

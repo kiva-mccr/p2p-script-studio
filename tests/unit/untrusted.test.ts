@@ -7,6 +7,7 @@ import { shownType } from '../../src/lib/openfile';
 import { toFdx } from '../../src/lib/fdx';
 import { layout } from '../../src/lib/timeline';
 import { EDIT, plan, toXml } from '../../src/lib/editxml';
+import { entry, readSource, STYLES } from '../../src/lib/cite';
 
 // SE-3: anything in a script file is untrusted. These try to sneak a script, a javascript: link or an onerror
 // attribute through every place script text becomes HTML or another document (OWASP ASVS V5, output encoding).
@@ -52,6 +53,19 @@ describe('formatting (toHtml)', () => {
   it('makes only http(s) links', () => {
     expect(toHtml('[x](javascript:alert(1))')).toBe('[x](javascript:alert(1))');
     expect(toHtml('[x](https://a.example/"x)')).toContain('href="https://a.example/&quot;x"');
+  });
+});
+
+describe('citations (AP-8): a tag in the text, and a source file from the wiki', () => {
+  it('a tag\'s key is kept as text in its mark', () => {
+    for (const attack of ATTACKS) safe(toHtml(`x [@${attack}]`, () => '[1]').replace(/<sup class="cite" data-cite="[^"]*">[^<]*<\/sup>/g, ''));
+  });
+  it('a source\'s fields are escaped in every style, and only an http(s) link is a link', () => {
+    for (const attack of ATTACKS) {
+      const s = readSource('k', `---\ntitle: ${attack}\nauthor: ${attack}\npublisher: ${attack}\ndate: ${attack}\nlink: ${attack}\n---\n`);
+      for (const { style } of STYLES) safe(entry(s, style).replace(/<\/?i>/g, ''));
+    }
+    expect(entry(readSource('k', '---\nlink: javascript:alert(1)\n---\n'), 'plain')).not.toContain('<a');
   });
 });
 

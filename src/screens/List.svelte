@@ -1,10 +1,12 @@
 <script lang="ts">
+  import { glide } from '../lib/glide';
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import People from './People.svelte';
   import SharedFiles from './SharedFiles.svelte';
+  import WikiWindow from './WikiWindow.svelte';
   import { onMount } from 'svelte';
   import { waiting } from '../lib/forme';
   import { keep, recall } from '../lib/remember';
@@ -15,6 +17,7 @@
   import { length, ScriptList, type Entry } from '../lib/scriptlist.svelte';
   import { routeHash } from '../lib/route';
   import { ago } from '../lib/when';
+  import Loading from './Loading.svelte';
 
   let { folder, name, onChangeFolder }: { folder: FileSystemDirectoryHandle; name: string; onChangeFolder: () => void } =
     $props();
@@ -93,6 +96,7 @@
   }
 
   let browsing = $state(false); // Files in every script (AS-1b)
+  let reading = $state(false); // the wiki (AP-69)
   let meeting = $state(false); // People in the folder (AP-31)
   const label: Record<string, string> = { draft: 'Draft', 'in review': 'In review', approved: 'Approved' };
 </script>
@@ -102,6 +106,7 @@
 <header>
   <span class="folder" data-hide>{folder.name}</span>
   <button class="link" onclick={onChangeFolder}>Change folder</button>
+  <button class="outline small" onclick={() => (reading = true)}>Wiki</button>
   <button class="outline small" onclick={() => (browsing = true)}>Files</button>
   <button class="outline small" onclick={() => (meeting = true)}>People</button>
   <span class="split">
@@ -127,6 +132,7 @@
   <HelpMenu />
 </header>
 {#if __SEALED__}<ModelsOffer />{/if}
+{#if reading}<WikiWindow root={folder} me={name} onClose={() => (reading = false)} />{/if}
 {#if browsing}<SharedFiles root={folder} onClose={() => (browsing = false)} />{/if}
 {#if meeting}<People root={folder} me={name} onClose={() => (meeting = false)} />{/if}
 
@@ -147,6 +153,8 @@
 
   {#if error}
     <p class="error" role="alert">{error}<CopyDetails message={error} /></p>
+  {:else if !scripts}
+    <Loading text="Reading the scripts…" big />
   {:else if scripts && scripts.length === 0}
     <div class="empty">
       {#if isOneScript}
@@ -168,7 +176,7 @@
         <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show(false)}>Show all {scripts.length}</button></p>
       </div>
     {:else}
-    <div class="scroll">
+    <div {@attach glide} class="scroll">
       <div class="table" aria-busy={list.busy}>
         <div class="head"><span>Script</span><span>Status</span><span>Length</span><span>Last edited</span></div>
         {#each shown as script (script.path.join('/'))}
@@ -189,6 +197,7 @@
         {/each}
       </div>
     </div>
+    {#if list.busy}<Loading text="Checking the scripts for changes…" />{/if}
     {/if}
   {/if}
 </main>

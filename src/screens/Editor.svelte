@@ -1,17 +1,25 @@
 <script lang="ts">
+  import { knob } from '../lib/knobs';
+  import { loadCites } from '../lib/sources.svelte';
+  import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
   import { closing } from '../lib/leaving';
   import { assetList, missingFiles } from '../lib/assets';
+  import { bringBack } from '../lib/prune';
   import { Player, plan } from '../lib/play.svelte';
+  import { playback } from '../lib/speed.svelte';
+  import { readClipLengths } from '../lib/cliplength.svelte';
+  import { forgetVideos, keepVideos } from '../lib/videokeep.svelte';
+  import { pictureFiles } from '../lib/timeline';
   import { clock, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
   import { takeLength, takesSpeed, VoiceOver } from '../lib/voice.svelte';
   import { addAsset, assetFile } from '../lib/folder';
+  import { warmThumbs } from '../lib/preview';
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
-  import { frontValue, rows, type Block } from '../lib/script';
+  import { frontValue, rows, withLine, type Block } from '../lib/script';
   import { backNote, holdEnds, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Saving } from '../lib/saving.svelte';
   import Assets from './Assets.svelte';
@@ -25,19 +33,27 @@
   import Header, { type Loose } from './Header.svelte';
   import History from './History.svelte';
   import Planning from './Planning.svelte';
+  import Wiki from './Wiki.svelte';
+  import { wikiNav } from '../lib/wikinav.svelte';
   import Print from './Print.svelte';
   import Teleprompter from './Teleprompter.svelte';
   import Review from './Review.svelte';
+  import { withCaption, type Caption } from '../lib/caption';
   import Tour from './Tour.svelte';
   import Write from './Write.svelte';
   import VisitBar from './VisitBar.svelte';
-  import { sinceVisit, visitKey, type Marks, type Visit } from '../lib/visit';
+  import Toasts from './Toasts.svelte';
+  import Loading from './Loading.svelte';
+  import { sinceVisit, visitKey, type Marks } from '../lib/visit';
+  import { VisitMarks } from '../lib/visitmarks.svelte';
   import { reviewCount, seenKey, stamp, writeCount } from '../lib/tabcounts';
-  import { addNote, flags, listNotes, threads, type Attachment, type Field, type Note } from '../lib/comments';
+  import { addNote, flags, listNotes, threads, withNote, type Attachment, type Field, type Note } from '../lib/comments';
+  import { nextOf } from '../lib/quotehit';
   import { autoResolve } from '../lib/autoresolve';
   import { News } from '../lib/news';
   import { Away } from '../lib/away';
   import { Undo, type Offer } from '../lib/undo.svelte';
+  import { Deletes } from '../lib/deletes';
   import type { Place } from '../lib/steps';
   import { bring, watchScroll } from '../lib/followrow';
   import { floor } from '../lib/floor';
@@ -49,25 +65,16 @@
   let { folder, path, name, review = false, tour }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number } =
     $props();
 
+  // The wiki's sources and pages, for citations (AP-8, lib/sources.svelte.ts).
+  $effect(() => void loadCites(folder));
+
   const CHECK_EVERY = 5000; // ms between looks for someone else's save (in the news folder, PF-15)
   // ms between looks while nobody else has the script open (PF-16): 5 s only matters when someone else is in it.
   // Tests use 5 s (playwright.config.ts) and shorten or lengthen it through `alone-every` in this browser's storage.
-  const ALONE_EVERY = (() => {
-    try {
-      return Number(localStorage.getItem('alone-every')) || 30_000;
-    } catch {
-      return 30_000;
-    }
-  })();
+  const ALONE_EVERY = knob('alone-every', 30_000);
   // ms between looks at others' takes (PF-8): a round that looks inside the script lists voice/ at most this often.
   // Tests shorten it through `takes-every` in this browser's storage.
-  const TAKES_EVERY = (() => {
-    try {
-      return Number(localStorage.getItem('takes-every')) || 30_000;
-    } catch {
-      return 30_000;
-    }
-  })();
+  const TAKES_EVERY = knob('takes-every', 30_000);
   const HERE_EVERY = 60 * 1000; // the "… is editing" file is refreshed this often (PF-18: was 30 s)
 
   // The script on disk: reading, saving, History and clashes (lib/saving.svelte.ts).
@@ -84,6 +91,9 @@
   };
   const save = () => file.save();
   let missing = $state(false);
+  let openFailed = $state(false); // "Opening the script…" stops (AP-75); the message says why
+  let notesRead = $state(false); // the comments read once: till then the panels say "Reading comments…", not "No open comments"
+  let filesChecked = $state(false); // missing files looked for once (on opening, AP-75)
   let notice = $state('');
   // The last delete (and other undoable steps, UX-1), offered 5 seconds (or until you carry on) so it can be undone.
   const undo = new Undo();
@@ -131,12 +141,24 @@
   const openCount = $derived(openThreads.length);
   // The side panel (Planning, and in Write Comments, RV-13): open or closed and its tab are this browser's.
   let sideOpen = $state(recall('planning-open') === '1');
-  let sideTab = $state<'planning' | 'comments'>(recall('side-tab') === 'comments' ? 'comments' : 'planning');
+  const tabs = ['comments', 'wiki'] as const;
+  let sideTab = $state<'planning' | 'comments' | 'wiki'>(tabs.find((t) => t === recall('side-tab')) ?? 'planning');
+  // A citation's card opens the wiki at its page (AP-69), in Write's side panel.
+  $effect(() => {
+    wikiNav.here = mode === 'write';
+    return () => (wikiNav.here = false);
+  });
+  $effect(() => {
+    if (wikiNav.seq) untrack(() => ((sideTab = 'wiki'), (sideOpen = true)));
+  });
   let talking = $state(''); // the comment being read in Write's Comments tab
   let goTo = $state(0); // bumped on every bubble or quote click, so the same card is scrolled to again (RV-17)
+  let talkLit = $state<string[]>([]); // the cards whose quote was clicked in Write (RV-29): all lit
   // A bubble or a quote in Write: the panel opens on Comments at that card. '' (the bubble of the row already chosen,
-  // clicked again) lets go of it (issue #235).
-  function showComment(id: string) {
+  // clicked again) lets go of it (issue #235). A quote gives all the comments on its words: the next one is shown.
+  function showComment(to: string | string[]) {
+    const id = typeof to === 'string' ? to : nextOf(to, talking);
+    talkLit = typeof to === 'string' ? [] : to;
     talking = id;
     if (!id) return;
     goTo++;
@@ -168,31 +190,57 @@
   });
   // Voice-over takes (AU-1): read with the script and with the 5 s check, so others' takes appear.
   const voice = new VoiceOver();
+  voice.onLate = () => (notice = 'The take that was kept on this page is saved in the script’s folder now.');
   // The top bar's length (AP-12), beside Saved: "0:04/13:42", the takes so far and the whole script (takes, plus read
   // time for rows with none, as Play times it). With no take yet, only the whole: "13:42". No "1 of 6" (the user's call).
   const taken = $derived(script ? rows(script).filter((row) => voice.takes[row.id]) : []);
+  const planned = $derived(script ? plan(script, voice.takes, speaking.wpm) : []);
   const voiceText = $derived.by(() => {
     if (!script) return '';
-    const steps = plan(script, voice.takes, speaking.wpm);
-    const total = steps.reduce((sum, step) => sum + step.seconds, 0);
+    const total = planned.reduce((sum, step) => sum + step.seconds, 0);
     if (!taken.length) return total ? clock(total) : '';
     const seconds = taken.reduce((sum, row) => sum + takeLength(voice.takes[row.id]), 0);
     return `${clock(seconds)}/${clock(total)}`;
   });
-  // Play the script (AU-2): the rows in order with their takes. In Write and Review (AU-9), once a row has a take.
+  // Play the script (AU-2): the rows in order with their takes. In Write and Review (AU-9), with or without takes
+  // (SB-22): rows with none wait in silence for their read time or placeholder length.
   const player = new Player();
-  const canPlay = $derived((mode === 'write' || mode === 'review') && !clash && taken.length > 0);
+  const canPlay = $derived((mode === 'write' || mode === 'review') && !clash && planned.length > 0);
   $effect(() => {
     if (!canPlay || voice.recording || voice.playing) untrack(() => player.stop());
   });
-  // From the top, from a row (its number in Write), or pause and carry on. Rows with no take last their read time
-  // at the speaking speed (Settings, shared with the teleprompter).
-  function play(from?: string) {
-    if (!script || !dir) return;
-    if (from === undefined && player.started) return player.toggle();
+  // A new speed (AU-15) reaches the take playing at once.
+  $effect(() => {
+    void playback.rate;
+    untrack(() => player.retime());
+  });
+  // Words lit as they're spoken (AU-14): every take is heard once, in Write, as soon as it is there (just recorded, or
+  // never heard), so Play only reads the times kept with it. Takes for cuts on a word (SB-8) are among them.
+  // A clip longer than its row runs on (SB-20): the script's videos' lengths, read once each while it is open, for
+  // the timeline, Play and the exports. Read again only when the script's list of videos changes.
+  const videos = $derived(script ? [...new Set(rows(script).flatMap((r) => pictureFiles(r).filter((p) => p.video).map((p) => p.path)))].join('\n') : '');
+  $effect(() => {
+    if (videos && dir) untrack(() => readClipLengths(dir!, script!));
+  });
+  // The same videos kept in memory while the script is open, for the timeline's preview (PF-22): freed on leaving.
+  $effect(() => {
+    const list = videos ? videos.split('\n') : [];
+    if (dir) untrack(() => keepVideos(dir!, list));
+  });
+  const toHear = $derived(mode === 'write' && !clash ? taken.filter((row) => !voice.takes[row.id].words && row.id !== voice.recording).map((row) => row.id).join(' ') : '');
+  $effect(() => {
+    if (toHear && dir) voice.hearAll(dir, toHear.split(' '));
+  });
+  // One player for every ▶ (AU-13): it makes its plan from here each time it starts. Rows with no take last their
+  // read time at the speaking speed (Settings, shared with the teleprompter).
+  player.source = () => {
+    if (!script || !dir || !canPlay) return null;
     voice.stopPlaying();
-    const steps = plan(script, voice.takes, speaking.wpm);
-    player.start(dir, steps, from === undefined ? 0 : Math.max(0, steps.findIndex((s) => s.id === from)), voice.takes);
+    return { dir, steps: planned, takes: voice.takes };
+  };
+  // From the top (or pause and carry on), or from a row (its number, the timeline's Play from here).
+  function play(from?: string) {
+    return from === undefined ? player.playPause() : player.playFrom(from);
   }
   // Playing lets go of the comment being read in Write (#186): its row's highlight and the playing row's lit together.
   $effect(() => {
@@ -225,43 +273,24 @@
     if (el) bring(el);
   }
 
-  // Space pauses and Esc stops, unless you are typing (Space on a button is that button's).
+  // Space plays and pauses from the playhead, starting from the top if stopped (AU-13); Esc pauses. Not while typing
+  // (Space on a button is that button's), and not in a dialog.
   function playKeys(event: KeyboardEvent) {
     const el = event.target as HTMLElement;
     // Esc while the ring fills round the mic throws the new take away (AU-4).
     if (event.key === 'Escape' && voice.cue) return void voice.cancel();
-    if (!player.started || el.closest?.('input, textarea, select')) return;
-    if (event.key === 'Escape') player.stop();
-    else if (event.key === ' ' && !el.closest?.('button, a')) {
+    if (!canPlay || prompting || crediting || exporting || printing || event.ctrlKey || event.metaKey || event.altKey || el.closest?.('input, textarea, select, [contenteditable], dialog, [role="dialog"]')) return;
+    if (event.key === 'Escape' && player.on) player.pause(); // Esc pauses: there is no Stop (SB-25)
+    else if (event.key === ' ' && !el.closest?.('button, a') && !voice.recording) {
       event.preventDefault();
-      player.toggle();
+      player.playPause();
     }
   }
   let finding = $state(false); // the find and replace bar in Write (AP-32)
 
-
-  // What changed since you last looked (RV-15, board 45): worked out once on opening, from History and the time
-  // this browser last opened the script. Seen marks and Got it last until the script is left.
-  let visit = $state<Visit | null>(null);
-  let visitSeen = $state(new Set<string>());
-  let visitOn = $state(''); // the changed row stepped to
-  let visitEdits = $state(!!recall('review-edits')); // Show the edits, shared with Review's (RV-4)
-  $effect(() => keep('review-edits', visitEdits ? '1' : ''));
-  const marks = $derived.by((): Marks | null => {
-    if (!visit || !script) return null;
-    const here = new Set(rows(script).map((row) => row.id));
-    const changed = new Map([...visit.changed].filter(([id]) => here.has(id) && !visitSeen.has(id)));
-    if (!changed.size && !visit.removed.length) return null;
-    return { ...visit, changed, on: visitOn, edits: visitEdits, onSeen: (id) => (visitSeen = new Set([...visitSeen, id])) };
-  });
-  const visitIds = $derived(script && marks ? rows(script).map((row) => row.id).filter((id) => marks.changed.has(id)) : []);
-  function stepVisit(by: number) {
-    const count = visitIds.length;
-    if (!count) return;
-    const at = visitIds.indexOf(visitOn);
-    visitOn = visitIds[at < 0 ? (by > 0 ? 0 : count - 1) : (at + by + count) % count];
-    document.querySelector(`[data-visit="${visitOn}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }
+  // What changed since you last looked (RV-15, board 45, lib/visitmarks.svelte.ts): worked out once on opening.
+  const visits = new VisitMarks(() => script);
+  const marks = $derived(visits.marks);
 
   const title = $derived(script ? frontValue(script.front, 'title') || path.at(-1) : path.at(-1));
 
@@ -273,24 +302,39 @@
       const key = visitKey(folder.name, path);
       const before = recall(key);
       keep(key, opened);
-      if (file.dir && file.script) visit = sinceVisit(await recentVersions(file.dir, before).catch(() => []), file.script, before, name);
-      if (file.dir) notes = await listNotes(file.dir).catch(() => []);
+      // Comments, takes and missing files are read at once; each place shows a spinner till its own is in (AP-75).
+      const d = file.dir;
+      const reading = d ? listNotes(d).catch(() => []) : Promise.resolve([]);
+      const takes = d ? voice.load(d) : Promise.resolve();
+      void checkFiles().finally(() => (filesChecked = true));
+      if (d && file.script) visits.visit = sinceVisit(await recentVersions(d, before).catch(() => []), file.script, before, name);
+      notes = await reading;
+      notesRead = true;
       await readCounts();
-      if (file.dir) await voice.load(file.dir);
-      if (file.dir) void voice.levelAll(file.dir); // takes from before AU-11 even out too
+      await takes;
+      if (d) void voice.levelAll(d); // takes from before AU-11 even out too
       takesAt = Date.now();
       // Half a tick of slack: roundAt is set a moment after its tick, so `>= ALONE_EVERY` alone would skip one more tick.
       checker = setInterval(() => (file.editors.length || Date.now() - roundAt >= ALONE_EVERY - CHECK_EVERY / 2) && checkOutside(), CHECK_EVERY);
       heartbeat = setInterval(() => away.away || file.here(), HERE_EVERY);
       unlisten = away.listen();
+      if (d && file.script) {
+        const paths = assetList(file.script).filter((a) => a.kind === 'path').map((a) => a.target);
+        void warmThumbs(d.name, paths, (p) => assetFile(d, p), warming.signal);
+      }
     } catch (e) {
+      openFailed = true;
       notice = problem("The script couldn't be opened. If the shared folder is still syncing, wait a moment and reload.", 'opening the script', e);
     }
   });
 
+  const warming = new AbortController(); // this script's small picture copies, made after it opens (PF-21)
   onDestroy(() => {
+    warming.abort();
+    forgetVideos();
     lookAt(mode);
     voice.stopPlaying();
+    voice.onLate = undefined; // a kept take is still tried again after leaving, without a message
     player.stop();
     clearInterval(checker);
     clearInterval(heartbeat);
@@ -303,19 +347,22 @@
   // The newest mode asked for: Review or History, shown only once what is waiting is saved, never replaces a mode
   // picked meanwhile (History then straight to Write stayed on History).
   let asked = 0;
+  let going = $state<'' | 'review' | 'history'>(''); // the tab asked for while that save is written: its spinner (AP-75)
   function switchMode(to: typeof mode) {
     if (to === 'review') return showReview();
     if (to === 'history') return showHistory();
     asked++;
+    going = '';
     mode = to;
     if (to === 'assets') checkFiles();
   }
 
   async function showHistory() {
     const ask = ++asked;
+    going = 'history';
     await file.leave();
     if (dir) notes = await listNotes(dir).catch(() => notes);
-    if (ask === asked) mode = 'history';
+    if (ask === asked) (mode = 'history'), (going = '');
   }
 
   // From History (RV-6): a still-open comment, in Review.
@@ -347,10 +394,12 @@
   // A comment, reply, resolve or reopen, in this person's name. Returns false if it couldn't be written.
   // `files` are new files attached to it (RV-11).
   async function note(entry: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files: File[] = []): Promise<boolean> {
-    if (!dir) return false;
+    const at = dir;
+    if (!at) return false;
     try {
-      await addNote(dir, { ...entry, who: name }, undefined, files);
-      notes = await listNotes(dir);
+      // Straight onto the screen: the folder isn't listed again (slow on a far drive); the check brings others' notes.
+      const added = await addNote(at, { ...entry, who: name }, undefined, files);
+      if (dir === at) notes = withNote(notes, added);
       return true;
     } catch (e) {
       notice = problem("That couldn't be saved. If the shared folder is still syncing, wait a moment and try again.", 'saving a comment', e);
@@ -365,8 +414,10 @@
     const entries = at ? autoResolve(allThreads, before, after, name) : [];
     if (!at || !entries.length) return;
     (async () => {
-      for (const entry of entries) await addNote(at, entry);
-      notes = await listNotes(at);
+      for (const entry of entries) {
+        const added = await addNote(at, entry);
+        if (dir === at) notes = withNote(notes, added);
+      }
     })().catch((e) => (notice = problem("The comments on what you deleted or replaced couldn't be marked resolved. Resolve them in Comments instead.", 'resolving comments', e)));
   };
 
@@ -384,6 +435,13 @@
     return true;
   }
 
+  // The text over the timeline's preview (SB-23), from Review: kept in the script's front matter, saved as usual.
+  function setCaption(caption: Caption) {
+    if (!script) return;
+    script.front = withCaption(script.front, caption);
+    changed();
+  }
+
   // "Use in script" (RV-12, board 49): a file on a comment is copied from .studio/files/ into assets/ (a name already
   // there gets " 2") and added under the row's files, saved as usual. `came` names where it came from, under its chip.
   let came = $state<{ row: string; line: string; from: string } | null>(null);
@@ -397,7 +455,7 @@
     }
     try {
       const line = await addAsset(dir, new File([file], item.name, { type: file.type }));
-      block.files = [...block.files, line];
+      block.files = withLine(block.files, line);
       came = { row, line, from };
       changed();
       return true;
@@ -472,6 +530,8 @@
   });
   async function setStatus(to: 'draft' | 'in review' | 'approved', note: string, message = '', sentNotes: SentNote[] = []) {
     await file.setStatus(to, note, message, sentNotes);
+    // Sent back or approved: your unsent drafts in Review are over (RV-32, the user's rule).
+    if (dir && (to === 'approved' || note === 'Sent back to writer')) await forgetDrafts(dir);
   }
   // Send back (#248): your note, kept while the page is open, and the round's start, after which others' notes count.
   let backDraft = $state('');
@@ -479,13 +539,17 @@
 
   async function showReview() {
     const ask = ++asked;
+    going = 'review';
     await file.leave();
-    if (ask === asked) mode = 'review';
+    if (ask === asked) (mode = 'review'), (going = '');
   }
 
   async function checkFiles() {
     if (!dir || !script) return;
-    const lost = await missingFiles(dir, assetList(script)).catch(() => lostFiles);
+    let lost = await missingFiles(dir, assetList(script)).catch(() => lostFiles);
+    // A file moved out to removed/ (AS-3) that a row names again (a teammate's row saved after, a row brought back)
+    // goes back to assets/ on its own.
+    if (lost.size && (await bringBack(dir, lost).catch(() => false))) lost = await missingFiles(dir, assetList(script)).catch(() => lost);
     if ([...lost].join('\n') !== [...lostFiles].join('\n')) lostFiles = lost;
   }
 
@@ -565,15 +629,15 @@
 
   // A row or section was deleted in Write (or a paste made rows): the blocks as they were, for Undo.
   // Saved at once, so a deleted row's comments are resolved (RV-24) as it goes, and reopened as Undo brings it back.
-  function deleted(blocks: Block[], what: string) {
-    undo.offer({ what, back: () => {
-      if (!script) return;
-      script.blocks = blocks;
-      changed();
-      void save();
-    } });
-    queueMicrotask(save);
-  }
+  // Each delete in a row of them can be undone in turn (lib/deletes.ts).
+  const deletes = new Deletes<Block[]>(undo, {
+    top: () => file.steps.top,
+    stepBack: () => step(true),
+    restore: (blocks) => script && ((script.blocks = blocks), changed()),
+    save: () => void save(),
+    ready: () => !!script,
+  });
+  const deleted = (blocks: Block[], what: string) => deletes.deleted(blocks, what);
 
   // Ctrl+Z or Ctrl+Y in Write: the toast's Undo would now put back the wrong thing, so it goes. A take or a flag
   // (an act) is run here; Write is told its row, to scroll to.
@@ -664,28 +728,14 @@
 {/if}
 
 {#if printing && script && dir}
-  <Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} onReady={() => window.print()} />
+  <Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />
 {/if}
 
 {#if player.started && !player.following && playingAway && playingNumber}
   <!-- Under the top bar, clear of the timeline drawer and the messages at the bottom (UX-12, board 74). -->
   <button class="back-to-row" onclick={backToPlaying}>{playingAway === 'up' ? '↑' : '↓'} Back to row {playingNumber}</button>
 {/if}
-<!-- Messages sit at the bottom of the window, so they are seen wherever you have scrolled to. -->
-<div class="toasts">
-  {#if undo.shown}
-    <div class="banner quiet" aria-live="polite" data-undo>
-      <p>{#if undo.shown.name}<span data-hide>{undo.shown.name}</span>{/if}{undo.shown.what}</p>
-      <button class="outline" onclick={undoNow}>{undo.shown.label ?? 'Undo'}</button>
-    </div>
-  {/if}
-  {#if notice}
-    <div class="banner" role="alert">
-      <p>{notice}<CopyDetails message={notice} /></p>
-      <button class="link" onclick={() => (notice = '')}>OK</button>
-    </div>
-  {/if}
-</div>
+<Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
   <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} onPrint={print} onBack={() => (exporting = null)} />
@@ -696,13 +746,13 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
-  play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on } : null} onPlay={() => play()} onStop={() => player.stop()}
+<Header folder={folder.name} root={folder} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : writeNew} reviewCount={mode === 'review' ? 0 : reviewNew} {loose} missingCount={lostFiles.size} {filesChecked} {going} {voiceText} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} {stateAge} {heldCount} {status} problem={file.problem}
+  play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playingNumber : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 
 <div class="page">
-<main>
+<main aria-busy={!!script && (!notesRead || !voice.read)}>
   {#if missing}
     <div class="empty">
       <h1>No script called "<span data-hide>{path.join(' / ')}</span>"</h1>
@@ -714,28 +764,31 @@
       theirsLabel={clash.theirsLabel} combined={clash.combined} name={clash.name} onSave={(picks) => file.resolve(picks)} />
   {:else if script && dir && mode === 'review'}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Review {dir} {script} {notes} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} />
+    <Review {dir} root={folder} {script} {notes} {notesRead} {ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={note} onApply={apply} onCaption={setCaption} />
   {:else if script && dir && mode === 'assets'}
-    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} />
+    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     <History {dir} {notes} onRestore={restore} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
       talk={openThreads} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
+  {:else if !openFailed}
+    <Loading text="Opening the script…" big />
   {/if}
 </main>
 {#snippet visitBar(shown: Marks)}
-  <VisitBar visit={shown} left={visitSeen.size > 0} at={visitIds.indexOf(visitOn)} bind:edits={visitEdits} onStep={stepVisit}
-    onDone={() => ((visit = null), (visitOn = ''))} />
+  <VisitBar visit={shown} left={visits.seen.size > 0} at={visits.ids.indexOf(visits.on)} bind:edits={visits.edits} onStep={(by) => visits.step(by)}
+    onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || mode === 'review')}
-  <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={openCount} comments={mode === 'write' ? comments : undefined} />
+  <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={notesRead ? openCount : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} />{/if}
+{#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} {script} {notes} {ends} me={name} {back} {looks} bind:active={talking} {goTo} onAdd={note} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} {script} {notes} ready={notesRead} {ends} me={name} {back} {looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={note} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>
@@ -744,12 +797,6 @@
   .back-to-row { position: fixed; z-index: 6; left: 50%; top: calc(var(--bar-h, 0px) + 12px); transform: translateX(-50%); min-height: 40px;
     padding: 0 16px; border: 1px solid #d6e0f7; border-radius: 999px; background: var(--ground); color: var(--accent); font-size: 14px;
     font-weight: 500; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); }
-  .toasts { position: fixed; z-index: 10; left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
-    display: flex; flex-direction: column; gap: 8px; }
-  .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-radius: 10px;
-    background: #fff7ed; border: 1px solid #f5d9b5; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
-  .banner.quiet { background: var(--ground); border-color: var(--line); }
-  .banner p { margin: 0; flex: 1 1 300px; font-size: 14px; }
   .page { display: flex; }
   main { flex: 1; max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
   /* With the timeline's drawer (Write, Review), the drawer is the end of the page: no room below it, or scrolled to

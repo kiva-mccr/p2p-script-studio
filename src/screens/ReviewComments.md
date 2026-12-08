@@ -21,17 +21,39 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 - Files on comments (RV-11): the comment, reply and edit boxes are wrapped in `AttachBox.svelte`; a suggestion
   (and its edit box) has none; switching to Suggest a change hides picked files, which come back with Comment. A comment or reply may be
   only files. Cards show them with `Attached.svelte`. Snippets in the boxes are named `typing`.
+- `show(id)` (RV-29): Review calls it after a click on a comment's words; it scrolls the card into view and flashes
+  it. `lit` are all the cards on those words, lit like `active` (open ones only).
 - Alt+N / Alt+P (AP-44, `stepComment`): a window key that picks the next open card in the order shown (through
   `active`, so Review opens a folded column) and scrolls the card and its row (`[data-play]`, Review's row) into view.
 - Sorted (RV-16): `lib/commentsort.ts`; the switch (`SortSwitch.svelte`) is beside "Open · n", sharing Write's
   remembered choice. By Type, an `h3.kind` heading starts each kind in the open list.
 - A suggestion's reason (RV-27): "+ Add a reason" opens "Why (optional)" (focused); it is sent as `text` only when
   not blank, and Cancel or sending clears and folds it again.
-- What is typed is kept (UX-9): `said` holds the comment while suggesting, `changed` the new words while back on
-  Comment. `start` (other words picked) keeps an unsent comment and its files; a suggestion starts from the new words.
-  Only Cancel and a sent comment clear the draft (`close`), so never set `target = null` alone.
+- What is typed is kept (UX-9): a draft's `said` holds the comment while suggesting, `changed` the new words while back
+  on Comment. Since RV-32 other words open a fresh draft instead of taking the typed one along.
 - Playing (#210, with #226, board 85): `playing` is the row being played (Review passes it only while
-  `player.started`). The list sorts by `playSort` (`comment-sort-playing`, Line unless changed while playing; the
+  `player.on`: since SB-25 a click on a timeline block leaves the player paused there, which must not flip the sort). The list sorts by `playSort` (`comment-sort-playing`, Line unless changed while playing; the
   switch shows and keeps it meanwhile), the playing row's cards are `.slot.now`, and the first of them (else the next
-  row's) is scrolled to the top of the aside, which is its own scroll box (`.follow`) only while playing. Stopped,
-  the class goes, so the list is back where the page has it, and the sort is the remembered one again.
+  row's) is scrolled to the top of `.list`. Paused or stopped, the sort is the remembered one again.
+- Its own scroll (RV-30): the aside is as tall as the window under the top bar; `.top` (the new comment box,
+  "Open · n", the sort switch) is pinned and `.list` (the cards, On hold, Resolved) is the scroll box, beside the
+  script and under it too (the user's pick). Under it (`under`: not `beside`, measured against the `.review` row by a
+  ResizeObserver, as the row wraps the aside when there's no room) it also leaves room for the timeline's drawer.
+  Code that scrolls the list scrolls `scroller` (`.list`), never `aside` or the page; `scrollIntoView({ block: 'nearest' })` on a
+  card already does.
+- Drafts (RV-32, `lib/drafts.ts`): the box is the open draft of `drafts` (bound with Review, which keeps them and marks
+  their words); the others fold to one line each (`.folded-draft`, Continue = `go`). `start` on new words moves a blank
+  open box, else opens a fresh one and the started one folds; `go` folds or drops the box you were in. Sending a
+  draft (`finish`) removes that one even if the box moved on meanwhile. Never set `openDraft = ''` without `leave`
+  or `close`, or a blank draft stays in the list.
+- Opened on selected words (RV-31): `start(t, true)` doesn't focus the box, so the words stay selected (Ctrl+C); a
+  typed key (`typesText`, not Space or a
+  shortcut) while no field has focus goes into the box. `blank()` is nothing written (a suggestion with the words
+  unchanged counts as blank): only a blank box closes on Esc, `dismiss` (Review, a click in the script that selects
+  nothing) or a mousedown outside the form, the folded drafts and the script's cells (`[data-field]`, whose mouseup
+  decides).
+- A click on a card (`activate`) picks it and asks Review to bring its row into view (`onShow`, `bring`), as Write's
+  Comments tab does; a click on its buttons, links or boxes only picks it, so a reply under the script stays put.
+- Add comment / Add suggestion says "Adding…" while it is written (`adding`, AP-75); `send` ignores a second
+  submit meanwhile. Until the Editor has read the comments (`notesRead`), the list says "Reading comments…" and
+  Open's count is a spinner.

@@ -8,12 +8,20 @@ and the files in its `assets/`.
 
 ## Rules and pitfalls
 
+- `listScripts` reads the folders eight at a time (PF-21, `eachAtOnce`); the list is sorted after, so the order is as before.
+
+- `addAsset` copies nothing when assets/ already has the same file (AS-4, `lib/samefile.ts`): it returns that file's
+  line, which the row may already have, so callers add it with `withLine` (lib/script.ts), never `[...files, line]`.
 - `readScript` and `writeScriptFile` try again quietly for about 5.5 s (`patiently`, `lib/files.ts`) before throwing.
   Only the keeper writes script.md (FX-2, `lib/saving.svelte.ts`).
 - Names are checked case-blind (Windows and OneDrive treat `Trailer` and `trailer` as the same folder) and lose
   the characters OneDrive refuses (`safeName`).
+- `addAsset` with `onProgress` or `signal` (AP-72) writes in 4 MB pieces, reporting the bytes written; an abort or a
+  failure removes the half-written file (its real name is there, empty, from the start).
 - `isCopyOf` tells whether a Files line is a copy `addAsset` made of a file of that name (RV-12's "In row").
-- A file picked for a row is copied into `assets/`, never moved; a name already there gets " 2", " 3" …
+- A file picked for a row is copied into `assets/`, never moved; a name already there gets " 2", " 3" … (`freeName`,
+  also used for the wiki's files and a comment's files, so all three name copies the same way; `isCopyOf` reads them
+  back with the same `nameParts`).
 - `createScript` with `from` (AP-15) copies the template's intro, sections and rows with new row ids, and the
   `assets/` files its rows use (a missing one is skipped); never History, comments, takes, plan.md or credits. The
   copy is written before script.md, so the list never shows it with missing files. `template` adds `template: true`.

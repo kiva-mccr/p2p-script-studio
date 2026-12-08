@@ -22,16 +22,19 @@ export async function patiently<T>(work: () => Promise<T>, waits = WAITS): Promi
 // Writes a file: a new one, apart from script.md, which only the keeper writes. A write that fails is aborted, or
 // its unfinished .crswap file stays behind.
 export async function writeText(folder: FileSystemDirectoryHandle, name: string, text: string): Promise<void> {
-  await patiently(async () => {
-    const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
-    try {
-      await writable.write(text);
-      await writable.close();
-    } catch (e) {
-      await writable.abort().catch(() => {});
-      throw e;
-    }
-  });
+  await patiently(() => writeFile(folder, name, text));
+}
+
+// Writes a file once, without trying again (writeText tries again). A write that fails is aborted, as above.
+export async function writeFile(folder: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
+  const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
+  try {
+    await writable.write(data);
+    await writable.close();
+  } catch (e) {
+    await writable.abort().catch(() => {});
+    throw e;
+  }
 }
 
 // The JSON in a file, or null while it is still being written or synced (empty, cut short, or gone).
@@ -52,3 +55,8 @@ export async function jsonNames(folder: FileSystemDirectoryHandle): Promise<stri
 
 // A time that sorts as text, to the millisecond: 20261113T204500123Z.
 export const stamp = (at = new Date()) => at.toISOString().replace(/[-:.]/g, '');
+
+// Lower-case letters and digits, for a new file's name or a new id: random enough that two computers never pick the same.
+export function randomId(length = 8): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(length)), (b) => 'abcdefghijklmnopqrstuvwxyz0123456789'[b % 36]).join('');
+}

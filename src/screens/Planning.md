@@ -8,8 +8,10 @@ In Write the same panel has a second tab, Comments (RV-13, board 37): the edge s
 when closed, and a Planning · Comments switch when open. Review keeps only Planning (its comments are beside the
 script already).
 
-In Review (`review`, RV-26, board 82) the plan is shown (`NoteText.svelte`), not typed in: its tick boxes are real check boxes that tick
-with a click and save as typing does, and Edit (beside Close) swaps in the same `TextField`; Done goes back.
+The plan is shown (`NoteText.svelte`), not typed in, in Review (RV-26, board 82) and Write (AP-71, #395): its tick boxes
+are real check boxes that tick with a click and save as typing does. A click on the words swaps in the `TextField` with
+the caret where it landed; Esc or a press outside the box goes back. No Edit button and no hint (the user tried
+double-click with a hint and chose one click). Enter on the focused plan opens it from the keyboard.
 
 - **Used by:** `Editor.svelte`. **Tests:** `tests/e2e/planning.spec.ts`, `comments.spec.ts`, `tests/unit/planning.test.ts`.
 
@@ -28,6 +30,21 @@ with a click and save as typing does, and Edit (beside Close) swaps in the same 
   mounted when closed, so a plan being saved isn't lost by closing it or switching tab.
 - Its name (`aria-label`) and Close are the tab's: "Planning" / "Close planning", "Comments" / "Close comments".
 - The tall text box (`min-height: 50vh`) is only for the plan (`.plan`), not the Comments tab's boxes.
-- Review's shown plan starts again each time Review opens (`editing` resets when `review` turns off). Its lines come
-  from `planLines`; a tick goes through `flipTick` and `changed`, so it saves and combines like typing.
+- The shown plan starts again on each switch between Write and Review (`editing` resets when `review` changes). Its
+  lines come from `planLines`; a tick goes through `flipTick` and `changed`, so it saves and combines like typing.
+- An empty plan is the text box at once (`typing` is `editing || !lines.length`); focus in the box sets `editing`, or
+  the first typed letter would swap it for the shown plan.
+- A click on a box or a link doesn't open the box, nor does a click that ends a selection (copying words).
+- The caret after a click: `caretPositionFromPoint` gives the shown words before it, and `placeIn` matches
+  them against plan.md's line, skipping marks that aren't shown (**, links, "- [ ] "). An equation's shown text
+  doesn't match its source, so a click on one can land at the line's end. The panel body then scrolls so the
+  caret sits at the height of the click.
+- Leaving: a window `pointerdown` outside `.typing` (the box and its list buttons), or Esc in it (not for an empty
+  plan, which has nothing to show).
 - Its footer is `aria-live`, not `role="status"`: tests find the script's save status by that role.
+- Write's panel has a third tab, Wiki (AP-69): `wiki` is its content (`Wiki.svelte`), never in Review. Only the wiki
+  can open wide (`wiki-wide`, 720 px or 60% of the window); wide, it keeps its 380 px place and lies over the columns' right side (their least width leaves no room to push them).
+- The tour's Wiki step (Tour.svelte) sends `tour-wiki`: true opens the Wiki tab, false puts back `open` and `tab` as
+  they were before it (only if the tour changed them).
+- `count` null: the comments aren't read yet; the tab shows a spinner and the edge tab is named "Open comments, still
+  reading them" (AP-75).

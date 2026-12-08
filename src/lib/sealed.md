@@ -1,9 +1,9 @@
 # `src/lib/sealed.ts`
 
 The sealed app (SE-10, board 89, asked by the user 2026-11-18): a Vite plugin for `vite build --mode sealed` that turns
-the app into one HTML file, `dist/script-studio-sealed.html`, opened from the computer in Chrome or Edge. Its policy
+the app into one HTML file, `dist/p2p-script-studio-sealed.html` (the name from src/appname.ts), opened from the computer in Chrome or Edge. Its policy
 (first tag in the file) allows no http or https source at all: its script and stylesheet only by SHA-256, and blob: and
-data: for its own pieces. It writes `script-studio-sealed.json` beside it (fingerprint, size, policy) for the Download
+data: for its own pieces. It writes `p2p-script-studio-sealed.json` beside it (fingerprint, size, policy) for the Download
 sealed page. `npm run build` makes the website, then this; the deploy signs it with a build attestation.
 
 - **Used by:** `vite.config.ts` (the `sealed` mode). **Tests:** `tests/unit/sealed.test.ts`, `tests/e2e/sealed.spec.ts`,
@@ -20,5 +20,7 @@ sealed page. `npm run build` makes the website, then this; the deploy signs it w
 - Chrome gives a file opened from the computer no private storage (OPFS): the example is left out of the sealed app.
 - `</script` and `<!--` inside the inlined code are escaped (`<\/script`, `<\!--`), which is the same text in JS strings
   and regexes; a `String.raw` holding them would change (none does today).
+- The page carries `<meta name="sealed-build">` with the build's stamp (`stampText`, lib/version.ts), so Update…
+  (SE-13, lib/selfupdate.md) can tell a sealed file and its version from the first 16 KB.
 - `__SEALED__` (vite.config.ts) is true only in this build: the ? menu, Feedback, links (`screens/SealedLinks.svelte`)
   and the first screen change with it.

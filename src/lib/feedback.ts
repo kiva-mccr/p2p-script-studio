@@ -2,10 +2,11 @@
 // on straight away: the part's name, the .svelte file it is written in (`data-c`, lib/marks.ts), a selector, the row
 // and column, the screen, the live version, the browser and window size. Nothing from the script unless allowed.
 
+import { APP_NAME } from '../appname';
 import { browserName } from './problems';
 import { versionLabel, type Version } from './version';
 
-export const ISSUES = 'https://github.com/kiva-mccr/p2p-script-studio/issues/new';
+const ISSUES = 'https://github.com/kiva-mccr/p2p-script-studio/issues/new';
 
 export interface Part {
   label: string; // what the person sees it as: 'button "Record row 3"'
@@ -51,7 +52,7 @@ export function onScrollbar(el: Element, x: number, y: number): boolean {
 }
 
 /** A short name for what was clicked, from its own label (never the script's words in a text box). */
-export function partLabel(el: Element): string {
+function partLabel(el: Element): string {
   const tag = el.tagName.toLowerCase();
   const role = el.getAttribute('role');
   const kind = role === 'menuitem' ? 'menu item' : tag === 'textarea' || el.getAttribute('contenteditable') === 'true' ? 'text box'
@@ -68,7 +69,7 @@ export function partLabel(el: Element): string {
 }
 
 /** A selector that finds it again: from the nearest marked parent (an id, a row, a data-tour used once) down, at most 5 steps. */
-export function selectorOf(el: Element): string {
+function selectorOf(el: Element): string {
   const steps: string[] = [];
   for (let e: Element | null = el; e && e.tagName !== 'BODY' && steps.length < 5; e = e.parentElement) {
     const tour = e.getAttribute('data-tour');
@@ -97,13 +98,13 @@ export function rowOf(el: Element): number | null {
   return null;
 }
 
-export function columnOf(el: Element): string {
+function columnOf(el: Element): string {
   for (const [sel, name] of COLUMNS) if (el.closest(sel)) return name;
   return '';
 }
 
 /** Where it is: a window's title (Settings, Credits…), the script list, or Write · Review · History. */
-export function screenOf(el: Element, hash: string): string {
+function screenOf(el: Element, hash: string): string {
   const dialog = el.closest('[role="dialog"]');
   if (dialog) {
     const by = dialog.getAttribute('aria-labelledby');
@@ -161,7 +162,7 @@ export function issueBody(note: string, part: Part, env: Env, picture: boolean):
     ...rows.filter(([, v]) => v).map(([k, v]) => `| ${k} | ${cell(v)} |`),
     '',
     ...(picture ? ['**Picture**', '', '<!-- Paste the picture here: Ctrl+V -->', ''] : []),
-    '_Sent with Feedback in P2P Script Studio (AP-48)._',
+    `_Sent with Feedback in ${APP_NAME} (AP-48)._`,
   ].join('\n');
 }
 
@@ -253,7 +254,7 @@ type Words = { text: string; file: string };
 
 /** What Cover would hide and show of the words on screen now, outside Feedback's own panel (for the every-screen
  * test, tests/e2e/cover.spec.ts, through `window.studioCoverPlan`). */
-export function coverPlan(root: Element = document.body): { hidden: Words[]; shown: Words[] } {
+function coverPlan(root: Element = document.body): { hidden: Words[]; shown: Words[] } {
   const plan = { hidden: [] as Words[], shown: [] as Words[] };
   for (const t of texts(root)) {
     const parent = t.parentElement!;

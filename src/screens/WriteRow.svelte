@@ -8,20 +8,24 @@
   import { clock } from '../lib/readtime.svelte';
   import LevelMeter from './LevelMeter.svelte';
   import type { Row } from '../lib/script';
-  import { toHtml } from '../lib/format';
+  import { rangeOf, toHtml } from '../lib/format';
+  import { onWords } from '../lib/quotehit';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
   import { at as when } from '../lib/when';
   import type { Flag, Thread } from '../lib/comments';
   import type { Player } from '../lib/play.svelte';
-  import { chosenMic } from '../lib/mic';
   import type { VoiceOver } from '../lib/voice.svelte';
   import type { Offer } from '../lib/undo.svelte';
   import FilesCell from './FilesCell.svelte';
   import FlagIcon from './FlagIcon.svelte';
+  import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
+  import { timingNote } from '../lib/spoken';
   import TextField from './TextField.svelte';
+  import type { CiteKit } from '../lib/cite';
   import { shortcuts } from '../lib/shortcuts.svelte';
+  import Loading from './Loading.svelte';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
@@ -33,15 +37,15 @@
   // onMove, onInsert, onRemove, onToSection and onToggleFlag are Write's (they change the blocks round it);
   // onMic: the mic (Write stops a take on another row first). onSoundFile: a sound file picked as the take (#228).
   // onPaste: two or more paragraphs pasted into Dialogue (AP-13).
-  let { block = $bindable(), i, n, columns, folded, cast = null, dir, root, folderName, voice, player, canPlay, name, lit = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
+  let { block = $bindable(), i, n, columns, cite, folded, cast = null, dir, root, folderName, voice, player, canPlay, lit = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
     onChange, onPutBack, onUndo, onNotice, onPlayFrom, onFlag, onTalk, onMove, onInsert, onRemove, onToSection, onToggleFlag, onMic, onSoundFile, onPaste }: {
-    block: Row; i: number; n: number | undefined; columns: string; folded: Set<string>; cast?: string[] | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle;
-    folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string; lit?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
+    block: Row; i: number; n: number | undefined; columns: string; cite: CiteKit; folded: Set<string>; cast?: string[] | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle;
+    folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; lit?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
     onStepFlag: (by: number) => void; stepped: boolean;
     said: Thread[]; talking: boolean; visit: Marks | null; came: { row: string; line: string; from: string } | null;
     start: Words | undefined; onPutBack: (field: 'dialogue' | 'onScreen') => void;
     onChange: (apart?: boolean) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void; onPlayFrom: (id: string) => void;
-    onFlag: (row: string, note: string | null) => Promise<boolean>; onTalk: (id: string) => void;
+    onFlag: (row: string, note: string | null) => Promise<boolean>; onTalk: (id: string | string[]) => void;
     onMove: (by: number) => void; onInsert: () => void; onRemove: () => void; onToSection: () => void; onToggleFlag: () => void; onMic: () => void;
     onSoundFile: (file: File) => void;
     onPaste: (lines: string[], head: string, tail: string) => void;
@@ -88,10 +92,19 @@
     return () => clearInterval(tick);
   });
 
-  // A row's own ▶: while the script is playing that row, it pauses and carries on.
+  // A take's own ▶ (AU-13): that take alone, through the script's player (Space pauses it, the top bar shows it);
+  // on the row the player is at, it pauses and carries on. Only when the script can't play (a clash) on its own.
   async function play() {
-    if (here) return player.toggle();
+    if (canPlay) return player.playOnly(block.id);
     await voice.play(dir, block.id).catch((e) => onNotice(problem("That take couldn't be played. If someone just recorded it, the shared folder may still be syncing.", 'playing a take', e)));
+  }
+
+  // A click on the row, not in its fields or on a button, puts the playhead on it (AU-13): playing plays on from its
+  // start; paused or stopped, ▶ and Space play from there. Clicking into the text to type never moves it.
+  function pickLine(e: MouseEvent) {
+    if (!canPlay || e.button !== 0 || getSelection()?.toString()) return;
+    if ((e.target as HTMLElement).closest('button, a, input, textarea, select, label, [contenteditable], [role="menu"], [role="dialog"]')) return;
+    player.pick(block.id);
   }
 
   // A note is written when the box is left or Enter is pressed, not on every key.
@@ -99,27 +112,43 @@
     if (flag && box.value.trim() !== flag.text) onFlag(block.id, box.value.trim());
   }
 
-  // A click in a field, on a quote's words, opens the Comments tab at it.
+  // A click in a field, on a quote's words, opens the Comments tab at it: all the comments on those words (RV-29).
   function clickQuote(field: 'dialogue' | 'on_screen', box: HTMLTextAreaElement) {
     const at = box.selectionStart;
     if (box.selectionEnd !== at) return;
-    const hit = said.find((t) => {
+    const hits = said.filter((t) => {
       const start = t.comment.field === field && t.comment.quote ? box.value.indexOf(t.comment.quote) : -1;
       return start >= 0 && at >= start && at <= start + t.comment.quote!.length;
     });
-    if (hit) onTalk(hit.comment.id);
+    if (hits.length) onTalk(hits.map((t) => t.comment.id));
+  }
+
+  // A hand over a quote's marked words, while the field isn't being typed in (RV-29).
+  function hover(field: 'dialogue' | 'on_screen', e: MouseEvent & { currentTarget: HTMLElement }) {
+    const box = e.currentTarget.querySelector('textarea');
+    const shown = e.currentTarget.querySelector<HTMLElement>('.shown');
+    if (!box || !shown) return;
+    const on = document.activeElement !== box && said.some((t) => {
+      const range = t.comment.field === field && t.comment.quote ? rangeOf(shown, t.comment.quote) : null;
+      return range && onWords(range, e.clientX, e.clientY);
+    });
+    box.style.cursor = on ? 'pointer' : '';
+    box.title = on ? 'Go to the comment' : '';
   }
 </script>
 
-<div class="row grid" style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+<div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
   data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
     {#if canPlay}
       {#if here && player.on}
-        <button class="from" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}>❚❚</button>
+        <button class="from" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}><PlayIcon pause /></button>
       {:else}
-        <button class="from" aria-label="Play from row {n}" title="Play from here" onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go" aria-hidden="true">▶</span></button>
+        <!-- Paused on this row, ▶ carries on (AU-13); on any other row it plays from there. -->
+        <button class="from" class:paused={here} aria-label={here ? `Carry on at row ${n}` : `Play from row ${n}`} title={here ? 'Carry on' : 'Play from here'}
+          onclick={() => onPlayFrom(block.id)}><span class="n">{n}</span><span class="go"><PlayIcon /></span></button>
       {/if}
     {:else}
       <span>{n}</span>
@@ -189,7 +218,7 @@
     {#if block.note}<p class="note" data-hide>{block.note}</p>{/if}
     {#if visit?.edits && was && was.dialogue !== block.dialogue}{@render before(was.dialogue, 'Dialogue', n)}{/if}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="dialogue" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('dialogue', e.target)}><TextField bind:value={block.dialogue} oninput={onChange} label="Dialogue, row {n}" placeholder="What is said"
+    <div class="dialogue" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('dialogue', e.target)} onmousemove={(e) => said.length && hover('dialogue', e)}><TextField bind:value={block.dialogue} oninput={onChange} {cite} label="Dialogue, row {n}" placeholder="What is said"
       onparagraphs={onPaste} /></div>
     {@render started('dialogue', 'Dialogue')}
     {#if recording}
@@ -197,10 +226,12 @@
       {:else}<p class="take rec"><span role="status">● Recording {block.speaker ? `${block.speaker}, ` : ''}{clock((now - voice.started) / 1000)} · ■ stops</span>
         <LevelMeter level={() => voice.level()} /></p>{/if}
     {:else if take}
-      <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
+      <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
         onPlay={play}
         onCurrent={() => voice.current(dir, block.id, block.dialogue).catch((e) => onNotice(problem("Outdated couldn't be hidden.", 'hiding Outdated on a take', e)))}
         onDrop={dropTake} />
+    {:else if !voice.read && block.dialogue.trim()}
+      <Loading text="Reading the take…" />
     {:else if here}
       <p class="take" role="status">
         <span class="bar"><span style:width="{player.at * 100}%"></span></span>
@@ -213,12 +244,12 @@
     <div>
       {#if visit?.edits && was && was.onScreen !== block.onScreen}{@render before(was.onScreen, 'On screen', n)}{/if}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)}><TextField bind:value={block.onScreen} oninput={onChange} label="On screen, row {n}" placeholder="What the viewer sees" /></div>
+      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)} onmousemove={(e) => said.length && hover('on_screen', e)}><TextField bind:value={block.onScreen} oninput={onChange} {cite} label="On screen, row {n}" placeholder="What the viewer sees" /></div>
       {@render started('onScreen', 'On screen')}
     </div>
   {/if}
   {#if folded.has('files')}{@render dot(block.files.length > 0, 'Images & files')}{:else}
-    <FilesCell files={block.files} {dir} {root} here={folderName} row={n ?? 0} {onNotice} {came}
+    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} {onNotice} {came}
       onChange={(files) => { block.files = files; onChange(); }}
       onRemoved={(label, before) => onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { block.files = before; onChange(); } })} />
   {/if}
@@ -256,16 +287,16 @@
 {/snippet}
 
 <!-- Before you started (AP-38, board 54): under a cell you changed, its words as they were when the script was opened,
-     plain, in a grey box under the box you type in, with Put it back. -->
+     plain, in a grey box under the box you type in, with Put it back. None when the cell was empty: nothing to go back to. -->
 {#snippet started(field: 'dialogue' | 'onScreen', name: string)}
-  {#if start && start[field] !== block[field]}
+  {#if start?.[field].trim() && start[field] !== block[field]}
     <div class="start">
       <button class="open" aria-expanded={opened[field]} aria-label="Before you started: row {n} {name}" onclick={() => (opened[field] = !opened[field])}>
         {opened[field] ? '▾' : '▸'} Before you started
       </button>
       {#if opened[field]}
         <button class="back" aria-label="Put back row {n} {name}" onclick={() => onPutBack(field)}>Put it back</button>
-        <p class="old" class:big={field === 'dialogue'} aria-label="Row {n} {name} as it was">{@html toHtml(start[field]) || '(empty)'}</p>
+        <p class="old" class:big={field === 'dialogue'} aria-label="Row {n} {name} as it was">{@html toHtml(start[field])}</p>
       {/if}
     </div>
   {/if}
@@ -290,7 +321,8 @@
   .from:hover { background: #f0f0f0; color: var(--accent); }
   /* The number turns into ▶ while the mouse is anywhere on the row (AU-7), so playing from here can be found. */
   .from .go, .row:hover .from .n { display: none; }
-  .row:hover .from .go { display: inline; color: var(--accent); }
+  .row:hover .from .go, .from.paused .go { display: inline-flex; color: var(--accent); }
+  .from.paused .n { display: none; }
   .row.here .from { color: var(--accent); }
   .num { position: relative; font-size: 13px; color: var(--muted); padding-top: 3px; }
   /* Row tools sit over the gutter below the number, so they never make a row taller. */

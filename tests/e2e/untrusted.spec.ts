@@ -108,7 +108,9 @@ test('A hostile script.md shows as text in Write, Review, History, Share, Print,
   }
   await page.getByRole('button', { name: /^Write/ }).click();
 
-  for (const item of ['Print…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Resolve / Premiere (.zip)']) {
+  // Subtitles from the timeline (EX-5) show the dialogue's words.
+  await page.evaluate(() => localStorage.setItem('export-subtitles', JSON.stringify({ from: 'timeline' })));
+  for (const item of ['Print…', 'Fountain (.fountain)', 'Final Draft (.fdx)', 'Resolve / Premiere (.zip)', 'Subtitles (.srt, .vtt)']) {
     await page.getByRole('button', { name: 'Export / Share' }).click();
     await page.getByRole('button', { name: item }).click();
     await expect(page.getByLabel('Preview')).toContainText('<img src=x');
@@ -147,4 +149,14 @@ test('A picture still opens in a tab, as a picture whatever is inside it', async
   await opened.waitForLoadState();
   expect(await opened.evaluate(() => document.contentType)).toBe('image/png');
   expect(await opened.evaluate(() => (window as unknown as { pwned?: number }).pwned)).toBeUndefined();
+});
+
+// SB-23: the dialogue and the on-screen text over the timeline's preview are text too.
+test('A hostile script.md shows as text over the timeline preview', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('timeline-open', '1'); localStorage.setItem('prompter-speed', '20'); });
+  await setUp(page, '#/Sneaky', { 'Sneaky/script.md': SCRIPT.replace('status: in review\n', 'status: in review\npreview text: dialogue, on screen\n') });
+  await page.getByRole('button', { name: 'Play from row 1' }).click();
+  await expect(page.locator('.preview .cap:not(.os)')).toContainText('<script>window.pwned=1</script>');
+  await expect(page.locator('.preview .cap.os')).toContainText('<script>window.pwned=1</script>'); // SB-26: both at once
+  expect(await planted(page), 'Dialogue and on-screen text over the preview').toEqual([]);
 });

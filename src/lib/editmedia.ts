@@ -2,6 +2,9 @@
 // as PNG, cards and collages drawn, takes turned into WAV), measured for the XML, and zipped with the .xml beside them.
 
 import { assetFile } from './folder';
+import { collageBoxes } from './collage';
+import { editedLength, sourceTime, type ClipEdit } from './clipedit';
+import { cropped } from './warp';
 import { editFrame, toSrt, toXml, type EditHow, type Info, type Plan, type Source } from './editxml';
 import { cleaned, decoder, readTake, wav } from './voiceexport';
 import { zip, type ZipEntry } from './zip';
@@ -70,7 +73,7 @@ async function make(dir: FileSystemDirectoryHandle, source: Source, width: numbe
     case 'last': {
       const file = await assetFile(dir, source.path);
       if (!file) return null;
-      const pic = await picture(file, source.path, true);
+      const pic = await picture(file, source.path, true, source.edit, frame);
       const data = await draw(width, height, '#000000', (g) => fit(g, pic, 0, 0, width, height));
       free(pic);
       return { data, info: frame };
@@ -89,19 +92,25 @@ async function make(dir: FileSystemDirectoryHandle, source: Source, width: numbe
   }
 }
 
-export type Drawable = HTMLImageElement | HTMLVideoElement | ImageBitmap;
+export type Drawable = HTMLImageElement | HTMLVideoElement | ImageBitmap | HTMLCanvasElement;
 const sizeOf = (d: Drawable) => (d instanceof HTMLVideoElement ? { w: d.videoWidth, h: d.videoHeight } : { w: d.width, h: d.height });
 
-// A picture to draw: an image, or a video's first (or last) frame.
-export async function picture(file: File, path: string, lastFrame: boolean): Promise<Drawable> {
+// A picture to draw: an image, or a video's first (or last) frame, as its edit says (AS-5: the cut, the direction,
+// the crop; a cropped frame comes back as a canvas, at most `most` in size).
+export async function picture(file: File, path: string, lastFrame: boolean, edit?: ClipEdit | null, most = { width: 1920, height: 1920 }): Promise<Drawable> {
   if (!/\.(mp4|webm|mov|m4v)$/i.test(path)) return loadImage(file);
   const v = await openVideo(file);
+  const length = Number.isFinite(v.duration) ? v.duration : 0;
+  const at = edit && length ? Math.max(0.01, Math.min(sourceTime(edit, length, lastFrame ? editedLength(edit, length) : 0), length - 0.05)) : null;
   await new Promise<void>((done, fail) => {
     v.onseeked = () => done();
     v.onerror = () => fail(new Error('video'));
-    v.currentTime = lastFrame ? Math.max(0, v.duration - 0.05) : 0.01;
+    v.currentTime = at ?? (lastFrame ? Math.max(0, v.duration - 0.05) : 0.01);
   });
-  return v;
+  if (!edit?.crop) return v;
+  const canvas = cropped(v, v.videoWidth, v.videoHeight, edit.crop, most);
+  free(v);
+  return canvas;
 }
 
 export function loadImage(file: Blob): Promise<HTMLImageElement> {
@@ -152,11 +161,11 @@ export function fit(g: CanvasRenderingContext2D, d: Drawable, x: number, y: numb
   g.drawImage(d, x + (w - dw * s) / 2, y + (h - dh * s) / 2, dw * s, dh * s);
 }
 
-// A collage's pictures in one frame: side by side in a wide frame, one above the other in an upright one (SB-3).
+// A collage's pictures in one frame (lib/collage.ts): four in a 2×2 grid, else side by side in a wide frame and one
+// above the other in an upright one (SB-3).
 export function collage(g: CanvasRenderingContext2D, pictures: (Drawable | null)[], width: number, height: number) {
-  const upright = height > width;
-  const each = (upright ? height : width) / pictures.length;
-  pictures.forEach((pic, i) => pic && (upright ? fit(g, pic, 0, i * each, width, each) : fit(g, pic, i * each, 0, each, height)));
+  const boxes = collageBoxes(pictures.length, height > width);
+  pictures.forEach((pic, i) => pic && fit(g, pic, boxes[i].x * width, boxes[i].y * height, boxes[i].w * width, boxes[i].h * height));
 }
 
 // Words on a grey card, wrapped and centred, like the timeline's cards. `find` (#227, board 86): what is still to find
