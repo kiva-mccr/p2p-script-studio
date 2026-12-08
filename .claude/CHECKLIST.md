@@ -21,8 +21,8 @@ Run through this before handing a round over.
 ## 4. Docs and hand-over
 - [ ] ROADMAP.md: step ticked `[x]` with what was actually built and what the user picked.
 - [ ] README.md: any feature a user sees, in plain words.
-- [ ] `.claude/CLAUDE.md`: Next, rules and Known gaps current.
+- [ ] `.claude/CLAUDE.md`: Status and rules current; anything left unverified added to docs/known-gaps.md.
 - [ ] Summary to the user: what changed, what was verified and how, what was NOT verified (and why), the next step.
 
 ## 5. On the user's machine (ask them; Claude cannot check these)
-- [ ] A real OneDrive synced folder, two people editing, the app in Edge on Windows.
+- [ ] The real shared folder (the network drive), two people editing, the app in Edge on Windows.

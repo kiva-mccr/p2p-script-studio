@@ -1,0 +1,172 @@
+# Known gaps
+
+Things built and tested here but never seen for real (real Windows, Chrome or Edge, microphones, camera files,
+two computers, the shared drive, Resolve or Premiere). Confirm them when the user can. Read this when a summary must
+say what was not verified, or before touching one of these features. The team now uses a Windows mapped network
+drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the real shared folder".
+
+- The sealed file (SE-10) in real Chrome/Edge on Windows: only test Chromium opened it from disk. Picking a folder
+  there (no picker in headless tests), whether it remembers the folder across openings, and the attestation (made only
+  in the deploy) are unseen. Its speech workers with a real models zip (SE-5) are unseen; a wrong zip refused in Settings and the example in
+  IndexedDB were seen with the file served from the test site (sealed.spec.ts), not opened from disk. The first-open
+  offer (SE-11) was seen on a file:// open in test Chromium; whether real Chrome keeps "offered" across openings is unseen.
+- The team now uses a Windows mapped network drive (SMB), not OneDrive. FX-2's change files, keeper and spinner with
+  two real computers there are unseen (no SMB share here; others are simulated by writing change files in tests).
+- The editor's saves and the 5 s check for others' saves with real OneDrive sync delays.
+- Conflicts and "… is editing" with two real computers (only simulated by writing files in tests).
+- Follow my voice (EX-8, EX-12) with real Moonshine, WebGPU and a real microphone: since SE-5 the live site's models
+  were seen loading and hearing (empty text) in headless Chromium with its made-up beep microphone, on WebAssembly;
+  real speech and WebGPU are unseen. The following itself was tested with a fake. Whisper
+  worked on the user's desktop; the user is to check Moonshine's speed and accuracy (fallback: Whisper on WebGPU).
+  Didn't follow on a Pixel 8 in Chrome (issue #24, shelved).
+- Fountain and Final Draft files opened in a real screenplay program: only the text and the XML were checked.
+- Even out the loudness (AU-11) with a real voice and mic: the LUFS measure and the ride were only tuned on made-up
+  tones; that auto gain off cures the user's fade, and the live level's zones (-30 / -6 dBFS) on a real mic, are unseen.
+- Voice-over takes (AU-1) and the joined WAV (EX-11) with a real microphone and real OneDrive: tests fake the
+  recording (a WAV); decoding Chrome's real webm takes was never seen here.
+- A sound file as a take (AU-10): only made-up WAVs and an ffmpeg .mp3 tone were picked in test Chromium; a real
+  .m4a (test Chromium has no AAC) and real narration files picked in Windows are unseen.
+- The voice-over .mp3 (EX-29) in real players and editors (Windows Media Player, Resolve, Premiere): only test
+  Chromium decoded it back; its lit rows were only seen with the example's takes, nothing heard.
+- Play the script (AU-2, AU-7, AU-9) with real takes: tests play the fake WAV takes, and nothing was heard here. Whether the
+  shown time keeps up with real webm takes is unseen.
+- Notes lines on every printed page (EX-15) in real Chrome/Edge printing to paper: only Chromium's PDF was seen here.
+- Landscape print (EX-18) in real Chrome/Edge print windows and on paper: only Chromium's PDF (11 × 8.5 in) was seen here.
+- Copy for Teams (EX-10) pasted into real Microsoft Teams: only the clipboard's HTML and text were checked here.
+- Paste a draft (AP-13) from real Word: tests paste plain text with Windows line ends through the clipboard.
+- Remembering the folder across visits (IndexedDB) and the "Welcome back" permission prompt, in real Chrome/Edge.
+- Pick the microphone (AU-3, AU-5) with real microphones: tests fake the list and the recording; an unplugged mic and
+  which mic real Chrome/Edge mark as default are unseen.
+- The planning panel (AP-24) with two real computers: saves at once are only simulated by writing plan.md in tests.
+- Files on comments (RV-11) dropped from real Explorer or pasted from a real screenshot tool, and big files over
+  real OneDrive: tests pass files through the file input and a made-up paste.
+- Files from other scripts (AS-1) over real OneDrive: a file that is only a placeholder ("online only") is unseen.
+- The start cue and clean-up (AU-4) with a real voice and mic: the crop and loudness were only tuned on made-up tones,
+  and Chrome's noise reduction switch was only seen being asked for.
+- File previews (AP-19) of real camera .mp4/.mov, real Word, PDF and TIFF files: tests use made-up small ones.
+- Comments in Write (RV-13) with real OneDrive: a send back by someone else is only simulated by writing its History
+  entry in tests.
+- Changed since you last looked (RV-15) with real OneDrive and two computers: others' versions are only simulated by
+  writing History files in tests; computers whose clocks disagree are unseen.
+- Try it with an example (AP-33) in real Chrome/Edge: private storage was only seen in test Chromium.
+- Credits and contacts (AP-31) with two real computers and real OneDrive: combining credits saved at once is only
+  unit-tested; whether screenplay apps show Fountain's "Credits:" title-page key is unseen.
+- Comments in History (RV-6) with real OneDrive: versions and comments from others are only simulated by writing
+  their files in tests.
+- History at scale (HI-3) on real OneDrive with "online only" files: only a made-up 2,000-version script in test
+  Chromium was timed; a first visit on a new computer still reads every file.
+- The example's tour (AP-34) in real Chrome/Edge at other window sizes: only 1280 × 800 and 1920 × 1080 test Chromium
+  were seen. Its takes are a made-up voice (Kokoro since AP-61); nothing was heard here, only lengths and loudness checked.
+- Tab counts (RV-21) with two real computers: others' versions and comments are only simulated by writing their
+  files in tests.
+- Smooth scrolling (AP-39) with real camera photos and .mov files on a real computer: only made-up 4000 × 3000
+  JPEGs and 4K webm in headless test Chromium were timed; real GPU raster and the user's screen are unseen.
+- The script list's memory (AP-40) on the real network drive: only timed with a made-up 10 ms delay per folder call
+  in test Chromium; whether SMB's file dates change as expected when another computer saves is unseen.
+- Who was here (AP-37) with two real computers on the network drive: others' editing files are only written in
+  tests; whether a closing tab (not leaving to the list) gets its "left" file written in time is unseen.
+- The storyboard timeline (SB-1) with real takes and camera files: waveforms and the preview were only seen with
+  the fake WAV take and made-up SVGs; cut-on-a-word timing without a heard take is an estimate, never checked against a
+  real voice; the drawer (SB-4) and its preview on a small real screen are unseen.
+- Cuts timed from the take (SB-8) and words lit (AU-14): Whisper ran here once, in Node on the live site's pinned files,
+  on the example's made-up Kokoro takes (good timings); in the browser tests use a stand-in. A real human voice, WebGPU
+  vs WebAssembly in real Chrome, and the 150 MB download now made by everyone who records are unseen.
+- Resolve / Premiere export (EX-19): the FCP7 XML was never opened in real Resolve or Premiere (neither runs here);
+  only its tags, frames and the zip's files were checked. Relative media paths may need one relink; the mp4 in the
+  test isn't measured (test Chromium has no H.264), so a real camera video's scale and length in the XML are unseen.
+  Your own rate and size (EX-26): an NTSC 23.976 timeline and a 1080 × 1350 sequence were only checked in the XML.
+- The news folder (PF-15) on the real network drive: notes, their clean-up and the 2-minute full look were only seen
+  in test Chromium with a made-up 10 ms delay; SMB listing a folder of a few hundred notes every 5 s is unmeasured.
+- Check fast only with others (PF-16) with two real computers: others are only simulated by writing editing files.
+- Away (PF-14) with two real computers on the network drive: the keeper handing over and rejoining as the newest was
+  only seen with written files in tests; whether every real input device's movement reaches the page is unseen.
+- Eight reads at once (PF-10) on the real network drive: only a made-up 10 ms delay per call was timed; how SMB
+  takes bursts of up to ~32 reads (first visit to the list) is unseen.
+- Recent History on open (PF-11) on the real network drive: only the made-up folder with a 10 ms delay was measured.
+- The list's summary per script (PF-12) with two real computers: a summary matches only if both see the same file
+  dates (script.md, takes); whether SMB gives every computer the same dates is unseen.
+- History in chapters (PF-13) on the real network drive and with older app tabs open: packing and the 3-day removal
+  were only seen in test Chromium (knobs `chapter-size`, `chapter-keep`); a chapter written while another computer
+  reads History is unseen.
+- Kept folders (PF-17) on the real network drive: a kept handle is trusted until a try in `patiently` fails; that a
+  folder renamed or removed and made again on SMB behaves as in test Chromium (handles name a path) is unseen.
+- The video export (SB-3) in real Chrome/Edge: only test Chromium's H.264 (software) and Opus were seen, read back
+  with ffmpeg; real Chrome's AAC, hardware H.264, real camera .mov/.mp4 clips and a long script's memory are unseen.
+- Feedback mode (AP-48) in real Chrome/Edge: the issue link was only caught in tests (no GitHub here); pasting the
+  copied picture into a real GitHub issue and the `feedback` label (applied only for people who may label) are unseen.
+- The policy (SE-1) in real Chrome/Edge with the real speech models: only a tiny ONNX session was seen loading the
+  runtime from the app's own files; a real model download from Hugging Face under the policy is unseen.
+- Dragging the playhead (SB-12) with a real take and a real mouse or touch screen: a take starting part way was only
+  played as the fake WAV; nothing was heard here.
+- Comments resolved by deleting a row or replacing words (RV-24) with two real computers: only one person's saves
+  were seen; notes written while someone else's app reads comments are unseen.
+- Dropping files onto a row (AP-52) from real Explorer: tests send made-up drag events; a real drag's outlines and
+  dropping a folder or an Outlook attachment are unseen.
+- Pasting a picture into a row (AP-54) from real Snipping Tool or Print Screen in Edge: tests put a PNG on test
+  Chromium's clipboard and press a real Ctrl+V.
+- Write ↗ on contacts (AP-55) with a real mail app on Windows: only the mailto link was checked.
+- Notes from several reviewers (RV-28) with two real computers: others' notes are only simulated by writing their files
+  in tests; two reviewers sending back at once is unseen.
+- Speakers (AP-61) with two real computers: a speaker set while someone else edits is only merged in unit tests; an
+  older app saving a script with `Speaker:` lines keeps them as a note (read, not run here).
+- The strip as the timeline's scroll bar (SB-18) with a real mouse, trackpad or touch screen in Edge: only test
+  Chromium's mouse and keys were used.
+- The 5 s give-up on the remembered folder (blank page on Fedora, 2026-11-19): the hang was only faked in tests
+  (a permission check that never answers); which call hung on Kiva's Chrome is unseen.
+- For IT (SE-8): the browser policies it lists (FileSystemRead/WriteAskForUrls, the guard settings, AudioCaptureAllowedUrls)
+  were never set on a real managed Chrome or Edge here; printing it was only seen as test Chromium's page.
+- Review's own comment scroll (RV-30) with a real trackpad or touch screen in Edge: only test Chromium's wheel was used.
+- The box opening on a selection (RV-31) with a real mouse in Edge: Ctrl+C with the box open was only seen as the
+  selection kept, not read from a real clipboard; the first typed key going into the box was seen in test Chromium.
+- One player (AU-13) with real takes and a real mouse in Edge: a take alone, line clicks, the dragged playhead playing
+  on and one sound at a time were only seen in test Chromium with the fake WAV takes; nothing was heard here.
+- Update the sealed app (SE-13) in real Chrome/Edge on Windows: the Save and Open windows, Allow prompts, a remembered
+  own file and remove() were faked with private storage in tests; writing over a file:// page's own file, the reload,
+  Windows' "Unblock" and a real drop from Explorer are unseen.
+- Subtitles from the video (CC-1): only a stand-in hearing a made-up webm was seen; a real video (an .mp4's AAC, which
+  test Chromium can't decode) through real Whisper, the 30 s pieces' joins, a long video's memory and speed are unseen.
+- Drafts kept (RV-32) in real Chrome/Edge: kept across a reload in test Chromium only; big files on a draft (written
+  again on each keep) and a private window (nothing kept) are unseen.
+- A clip longer than its row (SB-20) with real camera .mp4/.mov files in real Chrome/Edge: lengths were only read from
+  test Chromium's recorded webm (no H.264 here, so the example's .mp4 stops at its row in tests); the preview playing on
+  across rows was not seen playing, only its timing unit-tested.
+- The plan's click to edit (AP-71) with a real mouse in Edge: the caret's place was only seen in test Chromium
+  (`caretPositionFromPoint`), on plain words and bold; a click on an equation lands at the line's end.
+- Citations (AP-8) with two real computers on the network drive: a source saved by one shows on the other only when
+  its picker opens again (re-read then); two people saving the same source at once is unseen; real Snipping Tool
+  pictures pasted as excerpts and the Sources page on paper (only Chromium's print preview) are unseen.
+- The wiki (AP-69) with two real computers on the network drive: a page saved by both at once is combined only as
+  simulated (plan.md's rule); the list re-reads only on opening or going back. Calculators were seen only with
+  made-up HTML in test Chromium; real vibe-coded files (CDN libraries won't load) and the live sandbox headers in real
+  Chrome/Edge are unseen until the user tries them.
+- The timeline's small copies (PF-19) with real camera photos in Chrome/Edge: only made-up 4000 × 3000 JPEGs in headless
+  test Chromium were measured (decoding), where dropped frames were too noisy to compare.
+- Files no row uses (AS-3) on the real network drive: `FileSystemHandle.move` was only seen in test Chromium's private
+  storage; whether real Chrome/Edge move on an SMB drive (else a copy and delete, slow for big videos) is unseen.
+- No duplicate files (AS-4) with real camera JPEGs and Lightroom exports: only made-up PNGs and byte-built JPEG
+  segments were compared; a real photo whose metadata differs by more than 1 MB is treated as a new file.
+- Saving a comment sooner (PF-20) over Kiva's VPN: only counted folder listings in test Chromium; the real wait is unseen.
+- A take kept and tried again (FX-3): Kiva's NoModificationAllowedError on Chrome/Linux was only faked in tests; its real
+  cause (a file open elsewhere, or permissions) is unconfirmed.
+- Playback speed (AU-15) with a real voice: the stretch (lib/stretch.ts) was only checked on tones (length, pitch,
+  loudness) and a fake WAV take played in test Chromium; how a voice sounds at 3× and 4×, or 0.25×, is unheard.
+- Loading signs (AP-75) on the real VPN and network drive: only reads held back on purpose in test Chromium were seen;
+  how often they show for real (over half a second) is unseen.
+- Gliding scroll bars (UX-17) with a real mouse in Edge on Windows: only test Chromium's mouse was used; the feel of
+  the glide, the bar's width on a real screen (measured from the browser's) and a touch screen are unseen.
+- The View panel (SB-24) with a real mouse in Edge: only test Chromium's clicks opened and closed it.
+- Editing a video (AS-5) with real camera .mp4/.mov files in Chrome/Edge: only recorded webm clips were seen here (test
+  Chromium has no H.264). Reverse stepping on long HD clips, the CPU flatten's speed in a long video export, and the
+  XML's Time Remap, in point and Crop filter in real Resolve or Premiere are unseen.
+- Sliding the cut (AS-8) with a real mouse or touch screen in Edge: only test Chromium's mouse and keys were used.
+- Dragging a picture tile between rows (2026-12-07) with a real mouse in Chrome/Edge: headless test Chromium's drag
+  carries no file, so the real drag's .webp file was made up in the test.
+- Kept picture copies (PF-21) over Kiva's VPN: only a 10 ms delay per call in test Chromium was measured; whether the
+  harsh, pixelated look Kiva saw in the asset browser is gone is unseen (headless Chromium drew both alike).
+- Videos kept in memory (PF-22) over Kiva's VPN with real camera files: only small recorded webm clips were copied in
+  test Chromium; the wait, memory use near the cap and a long script's many big videos are unseen.
+- A collage on its own tracks (AS-9) in real Resolve or Premiere: Basic Motion's Center as a fraction of the frame
+  (down positive) comes from an old Final Cut list post; only the XML was checked.
+- Text on the exported video (EX-30) in real Chrome/Edge: only test Chromium's canvas was seen; how burned-in subtitles
+  read on a real camera .mp4 at 720p, and lit words with a real heard voice, are unseen.
+- Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
