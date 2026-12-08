@@ -115,7 +115,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - `readOnly` (Review): no panel and no choices; a click on a block comments on its row (`onComment`; a hold or
   placeholder on the row before), saved with `on: 'timeline'`.
 - Wide / Upright (SB-3) is the script's (front matter `shape`, through `onShape`), not this browser's: the video export
-  and EX-19's collages follow it. Upright, the preview is 9:16 and a collage stacks its pictures.
+  and EX-19's collages follow it. Upright, the preview is 9:16 and a collage stacks its pictures; four in a collage are a 2×2 grid either way (lib/collage.ts), on the block too.
   Not shown in Review (read only).
 - `drawerH` (from `use:room`) is passed to the preview so the big one stays above the drawer; its first place is
   above the drawer's right end (`end`).

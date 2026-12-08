@@ -6,6 +6,7 @@ import { clearMarks } from './format';
 import { readFileRef, rows, type Row, type Script } from './script';
 import { corners, editIn, editedLength, type ClipEdit } from './clipedit';
 import type { Lane, TimeBlock } from './timeline';
+import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 
 type FrameSize = '1920x1080' | '3840x2160' | '1080x1920';
@@ -39,11 +40,12 @@ export type Source =
   | { kind: 'png'; path: string } // an .svg, drawn as a PNG (neither app opens .svg)
   | { kind: 'card'; text: string; find?: string[] } // a grey card with words: a placeholder, or a row with no pictures;
   // `find`: what that row still has to find or film (#227), under the words
-  | { kind: 'collage'; paths: string[] } // a collage's pictures side by side, as one picture
+  | { kind: 'collage'; paths: string[] } // a collage's pictures as one picture (side by side, or a 2×2 grid for four)
   | { kind: 'last'; path: string; edit?: ClipEdit } // a video's last frame (as edited, AS-5), for a hold after it
   | { kind: 'take'; id: string }; // a row's voice-over take, as WAV
 
-export type Item = { name: string; start: number; seconds: number; edit?: ClipEdit }; // one clip on a track: a media file's name, in seconds; a video's edit (AS-5)
+export type Item = { name: string; start: number; seconds: number; edit?: ClipEdit; box?: Box }; // one clip on a track: a media file's name, in seconds; a video's edit (AS-5);
+// box: a collage's picture on its own track, scaled and moved to its place in the frame (lib/collage.ts)
 type Marker = { start: number; name: string; comment: string };
 type Caption = { start: number; seconds: number; text: string };
 export type Link = { row: number; label: string; target: string };
@@ -121,7 +123,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       } else if (b.collage && !how.stacked) {
         last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start, seconds })];
       } else if (b.collage) {
-        last = b.picks.map((path, i) => put(i, { name: picture(path, isVideo(path)), start, seconds }));
+        const frame = editFrame(how) ?? { width: 1920, height: 1080 };
+        const boxes = collageBoxes(b.picks.length, frame.height > frame.width);
+        last = b.picks.map((path, i) => put(i, { name: picture(path, isVideo(path)), start, seconds, box: boxes[i] }));
       } else {
         const shots = b.shots.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
@@ -215,9 +219,14 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     const outAt = inAt + Math.round(length * (edit?.speed ?? 1));
     const duration = moving && about.seconds ? f(about.seconds) : (longest.get(item.name) ?? length);
     // Pictures bigger or smaller than the frame are scaled to fit it (Basic Motion), as the timeline shows them.
-    const scale = kind === 'video' && about.width && about.height ? Math.min(width / about.width, height / about.height) * 100 : 100;
-    const motion = Math.abs(scale - 100) > 0.01
-      ? `<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype><parameter><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${round(scale)}</value></parameter></effect></filter>`
+    // A collage's picture on its own track is fitted into its box instead, and its centre moved there (Center is a
+    // fraction of the frame from its middle, down and right positive).
+    const [bw, bh] = item.box ? [item.box.w * width, item.box.h * height] : [width, height];
+    const scale = kind === 'video' && about.width && about.height ? Math.min(bw / about.width, bh / about.height) * 100 : item.box ? Math.min(item.box.w, item.box.h) * 100 : 100;
+    const center = item.box ? [item.box.x + item.box.w / 2 - 0.5, item.box.y + item.box.h / 2 - 0.5] : [0, 0];
+    const moved = center.some((c) => Math.abs(c) > 0.0001);
+    const motion = Math.abs(scale - 100) > 0.01 || moved
+      ? `<filter><effect><name>Basic Motion</name><effectid>basic</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype><parameter><parameterid>scale</parameterid><name>Scale</name><valuemin>0</valuemin><valuemax>1000</valuemax><value>${round(scale)}</value></parameter>${moved ? `<parameter><parameterid>center</parameterid><name>Center</name><value><horiz>${round(center[0])}</horiz><vert>${round(center[1])}</vert></value></parameter>` : ''}</effect></filter>`
       : '';
     const still = kind === 'video' && !moving ? '<stillframe>TRUE</stillframe>' : '';
     const param = (id: string, value: string, range = '') => `<parameter><parameterid>${id}</parameterid><name>${id}</name>${range}<value>${value}</value></parameter>`;

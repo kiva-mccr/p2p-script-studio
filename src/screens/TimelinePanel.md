@@ -1,7 +1,8 @@
 # `src/screens/TimelinePanel.svelte`
 
 The panel under the storyboard timeline's tracks (SB-1) for the block picked: a row's pictures (✓ / ○ each),
-+ Add a picture (only for the timeline), Sequence or Collage, ▶ Play from here, cut on a word (SB-6), what a clip
++ Add a picture (only for the timeline), Sequence or Collage, the collage's pictures placed as in the frame to drag
+(`CollageArrange.svelte`), ▶ Play from here, cut on a word (SB-6), what a clip
 longer than the row does (SB-20: runs on, the row waits, or stops), and + Hold or + Placeholder; for a hold or
 placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split out of `Timeline.svelte` (CU-1).
 

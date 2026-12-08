@@ -8,14 +8,17 @@
   import { countWords } from '../lib/readtime.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
   import AfterEditor from './AfterEditor.svelte';
+  import CollageArrange from './CollageArrange.svelte';
+  import { swapPictures } from '../lib/collage';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
   // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
   // Every choice goes into the row's Timeline line (onTimeline) or its Files (onFiles), as in Timeline.svelte.
-  // picture: Timeline's small picture of a file (a still, a stand-in), drawn with its styles.
-  let { block, byId, numbers, dir, voice, canPlay, picture, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onPlayFrom, onNotice }: {
+  // picture: Timeline's small picture of a file (a still, a stand-in), drawn with its styles. upright: the video's shape,
+  // for the collage's arrange box.
+  let { block, byId, numbers, dir, voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onPlayFrom, onNotice }: {
     block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; voice: VoiceOver; canPlay: boolean;
-    picture: Snippet<[string]>; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[]) => void;
+    picture: Snippet<[string]>; upright?: boolean; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[]) => void;
     onRemoveAfter: (id: string) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
 
@@ -114,6 +117,12 @@
       {/if}
       {#if canPlay}<button class="play" onclick={() => onPlayFrom(selRow.id)}>▶ Play from here</button>{/if}
     </div>
+    {#if block.picks.length > 1 && c.collage}
+      <div class="line">
+        <CollageArrange picks={block.picks} {upright} {picture} onSwap={(a, b) => onFiles(selRow.id, swapPictures(selRow.files, a, b))} />
+        <span class="help arrange-help">Drag a picture onto another to swap their places. The order is the row’s Files order, so Sequence and Write follow it too.</span>
+      </div>
+    {/if}
     {#if block.picks.length > 1 && !c.collage}
       {@const words = dialogueWords(selRow.dialogue)}
       {@const cuts = cutPositions(words, c.cuts)}
@@ -146,7 +155,7 @@
     {/if}
     <p class="foot">
       {#if !c.after}After this row: <button class="link" onclick={() => addAfter(selRow, 'hold')}>+ Hold</button> · <button class="link" onclick={() => addAfter(selRow, 'placeholder')}>+ Placeholder</button> · {/if}
-      <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? 'Collage: all at once, side by side, for the whole row.' : 'Sequence: one after another, sharing the row’s time.'}</span>
+      <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? (block.picks.length === 4 ? 'Collage: four at once, one in each corner, for the whole row.' : 'Collage: all at once, side by side, for the whole row.') : 'Sequence: one after another, sharing the row’s time.'}</span>
     </p>
   </div>
 {:else if selAfter && block.kind !== 'row'}
@@ -186,6 +195,7 @@
   .mark { display: inline-flex; align-items: center; align-self: stretch; gap: 3px; margin-left: 4px; }
   .mark::before { content: ''; align-self: stretch; width: 2px; border-radius: 1px; background: var(--accent); }
   .num { min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+  .arrange-help { flex: 1 1 200px; font-size: 12px; color: var(--muted); }
   .words .help, .words .timed { flex-basis: 100%; font-size: 12px; color: var(--muted); }
   .foot { margin: 0; font-size: 12px; color: var(--muted); }
   .foot .link { font-size: 12px; }

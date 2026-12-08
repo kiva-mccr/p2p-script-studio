@@ -11,6 +11,9 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 
 ## Rules and pitfalls
 
+- A collage on its own tracks (`stacked`) puts each picture in its `collageBoxes` place (lib/collage.ts): Basic
+  Motion's Scale fits it in its box and Center moves it there, a fraction of the frame from its middle (down and right
+  positive, from a 2007 Final Cut list post; never seen in real Resolve or Premiere).
 - Timings come from `layout` (`lib/timeline.ts`), so the export matches the timeline under the script and Play.
 - One XML for both apps: FCPXML is Final Cut X's (Resolve only), EDL can't carry stills. Premiere and Resolve both
   import FCP7 XML; neither app runs here, so the file was never opened in either (a known gap).

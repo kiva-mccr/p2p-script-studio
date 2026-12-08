@@ -175,13 +175,13 @@ Status: a first working version. What it does today:
   takes as WAV, .svg pictures as PNG, grey cards for placeholders and rows with no pictures, and each collage drawn
   as one picture. V1 has the pictures, A1 the takes, with the timeline's timings (holds keep the picture longer), and
   a marker on each row carries its number, section and dialogue (and any link that isn't in the zip). Settings: frame
-  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120), collages as one picture or a track per picture, markers, and the dialogue as captions
+  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
   (`.srt`). The preview draws the tracks roughly as the apps show them (a band per section, a thin pin per row's
   marker) and lists the zip's files, three or more numbered ones (take-1.wav … take-5.wav) folded to first ↓ last
   until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's
   name shows where it fits (hover gives it and its length).
 - **Video:** saves the storyboard timeline as a video, made in the browser, faster than playing it: each row's
-  pictures (videos play, collages side by side, or stacked when upright), holds and placeholders, with the takes as
+  pictures (videos play, collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
   its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so). Settings:
   720p or 1080p (wide or upright, as set on the timeline) or a size of your own, 24, 25, 29.97 or 30 frames a second
   or a rate of your own, the dialogue as captions on the picture, rows with no take
@@ -355,7 +355,8 @@ Status: a first working version. What it does today:
   browser remembers it for every script. Folded, scrolling down again once you're at the end of the script slides it
   open, and scrolling up folds it again (opened with its bar, it stays open). Open, it takes at most about half the screen, and the script's last row
   always clears it. Playing or not it looks the same: the playhead, the preview and the picked block's panel stay put, and only the playhead moves. Hover a block for its dialogue (its length is a hover on the timeline's total too); click it to move the playhead to its start (playing, it plays on from there), bring its row into view, light it up, and pick its
-  pictures, switch Sequence or Collage, or add a picture just for the timeline (Files shows those
+  pictures, switch Sequence or Collage (a collage's pictures show where they sit in the frame: drag one onto another,
+  or press an arrow key, to swap them; the order is the row's Files order), or add a picture just for the timeline (Files shows those
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
   remove it (with Undo). A video longer than its row (the row's last picture) runs on under the next row while the
@@ -381,7 +382,7 @@ Status: a first working version. What it does today:
   once in a while (Speed, Text, Wide / Upright) in a small panel; closed, it names anything not at its usual setting
   ("View · 1.50× · Upright"). Wide / Upright sets the video's
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the
-  other, here and in the exports.
+  other, here and in the exports. A collage of four is a 2×2 grid, wide or upright.
   Review shows the same timeline, read only: click a block to comment on its row ("row 2, on the timeline"). Kept in the row's `Timeline:` line in script.md.
 - **Assets:** the Assets tab lists every file, link and "still to find" note in the script once, with the rows that
   use it, with a thumbnail for pictures, PDFs and videos: what is missing from the folder first, then what is still to find or film, then the rest (or by row).
