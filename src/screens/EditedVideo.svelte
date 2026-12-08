@@ -95,7 +95,7 @@
     <!-- svelte-ignore a11y_media_has_caption -->
     <video bind:this={video} src={url} playsinline preload="auto" muted={muted || !!edit?.muted || !!edit?.reversed} aria-label={label}
       class:cropped={!!transform} style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
-      style:transform={transform || undefined} onloadedmetadata={loaded} onplay={claimMedia}></video>
+      style:transform={transform || undefined} onloadedmetadata={loaded} onplay={muted ? undefined : claimMedia}></video>
     {#if poster && !playing}
       <img src={poster} alt="" class:cropped={!!transform} style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
         style:transform={transform || undefined} />
