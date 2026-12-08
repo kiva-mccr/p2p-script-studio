@@ -137,6 +137,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AS-6, the same crop for photos, later).
   A picture tile dragged onto its own row no longer copies a .webp; onto another row it adds the same file (the user,
   2026-12-07, fixed).
+  The timeline's drawer on the window's bottom with two rows or fewer (lib/pindown.ts, Kiva, 2026-12-08, fixed).
   PF-21 (the asset browser quick: small picture copies kept in the browser, made when a script opens, Kiva's idea,
   plan agreed by the user, 2026-12-08, done).
   The rest waits

@@ -38,7 +38,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   That chip alone looked unloaded (issue #205). The playing preview uses the files themselves (`urls`): a photo, or
   the video playing. Waveforms come from `lib/waveform.ts`, made once per take.
 - The drawer (SB-4): the section is always `position: sticky; bottom: 0`, so it stays at the bottom of the screen and,
-  scrolled to the end, rests under the last row (the last row is never behind it). Its bar (`.foldbar`, not `.bar`:
+  scrolled to the end, rests under the last row (the last row is never behind it). A script shorter than the window
+  gets room above the drawer (`use:pinDown`, lib/pindown.md), or it sat right under its last row (2026-12-08). Its bar (`.foldbar`, not `.bar`:
   that is TimelineBar's class, which tests look for) folds and unfolds it, playing or not; folded, a thin `.strip` of
   the blocks and the playhead. Fold / Unfold is its own button (`.fold`), the last in `.top`, so it sits at the far
   right after zoom and View (SB-10, #238, SB-24); never put it back inside `.foldbar`. Remembered in this browser for every script (`timeline-open`, '1' open); it starts
