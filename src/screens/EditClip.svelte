@@ -4,20 +4,58 @@
   import { drawLoupe, drawStills, fullLength } from '../lib/clipmedia';
   import { claimMedia } from '../lib/onesound';
   import {
-    NO_EDIT, PARTS, corners, croppedSize, cropTransform, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
+    NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
   } from '../lib/clipedit';
   import Speed from './Speed.svelte';
+  import { copiedText, copyParts, partsOf, sharedEdited, type Part } from '../lib/copyedit';
 
   // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
   // hands the edit to the row, which writes it on the file's line (one Ctrl+Z takes it back).
-  let { name, url, row, start, onDone, onNotice }: {
-    name: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
+  let { name, path, url, row, start, onDone, onNotice }: {
+    name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
   } = $props();
 
   let edit = $state<ClipEdit>({ ...NO_EDIT });
   onMount(() => (edit = structuredClone($state.snapshot(start) ?? NO_EDIT)));
   const finish = () => onDone($state.snapshot(edit));
+
+  // Copy from another video (AS-7, mock-up agreed by the user, 2026-12-08): the script's other edited videos, and a
+  // tick box for each part the picked one changed (all but the cut ticked at first). Copy sets them here; the note's
+  // Undo puts back what was there.
+  const edited = sharedEdited();
+  const others = $derived(edited().filter((s) => !(s.path === path && s.row === row)));
+  let copying = $state(false);
+  let picked = $state(0);
+  let ticks = $state<Part[]>([]);
+  let copied = $state<{ text: string; before: ClipEdit } | null>(null);
+  const source = $derived(others[picked]);
+  const sourceParts = $derived(source ? partsOf(source.edit) : []);
+  function pick(i: number) {
+    picked = i;
+    ticks = partsOf(others[i].edit).filter((p) => p.ticked).map((p) => p.part);
+  }
+  function openCopy() {
+    copying = !copying;
+    if (copying && others.length) pick(Math.min(picked, others.length - 1));
+  }
+  const tickPart = (part: Part, on: boolean) => (ticks = on ? [...ticks, part] : ticks.filter((p) => p !== part));
+  function copy() {
+    if (!source || !ticks.length) return;
+    if (playing) pause();
+    const before = $state.snapshot(edit);
+    edit = copyParts(before, source.edit, ticks, raw);
+    const labels = sourceParts.filter((p) => ticks.includes(p.part)).map((p) => p.label);
+    copied = { text: copiedText(labels, source.path.split('/').at(-1)!), before };
+    copying = false;
+    if (raw) scrub = Math.min(edit.from ?? 0, raw);
+  }
+  function uncopy() {
+    if (!copied) return;
+    if (playing) pause();
+    edit = copied.before;
+    copied = null;
+  }
 
   // The whole file in the stage, at `scrub` (the playhead). ▶ plays it there, in place (round 2, agreed by Kiva on a
   // playable mock-up, 2026-12-08): from the playhead, round and round the cut, at the edit's speed, direction and sound,
@@ -339,6 +377,7 @@
     const t = e.target as HTMLElement;
     if (e.key === 'Escape' && !(t instanceof HTMLInputElement && t.classList.contains('value'))) {
       e.stopPropagation();
+      if (copying) return void (copying = false);
       return finish();
     }
     if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey || !raw) return;
@@ -355,12 +394,39 @@
 <svelte:window onkeydowncapture={keys} />
 
 <div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && finish()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="edit-title" tabindex="-1" data-edit-clip>
+  <div class="window" role="dialog" aria-modal="true" aria-labelledby="edit-title" tabindex="-1" data-edit-clip
+    onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
     <div class="top">
       <h2 id="edit-title">Edit <span data-hide>{name}</span> <span class="row">· row {row}</span></h2>
+      {#if others.length}
+        <button class="link copy" aria-expanded={copying} onclick={openCopy}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
+          Copy from another video</button>
+      {/if}
       <button class="link" onclick={reset}>Reset to the whole video</button>
       <button class="close" aria-label="Close" onclick={finish}>×</button>
     </div>
+    {#if copying && source}
+      <div class="from" role="group" aria-label="Copy from another video">
+        <b>Copy from</b>
+        <div {@attach glide} class="sources">
+          {#each others as s, i (s.row + s.path)}
+            <button class="source" class:on={i === picked} aria-pressed={i === picked} onclick={() => pick(i)}>
+              <span class="what"><span data-hide>{s.path.split('/').at(-1)}</span> <span class="row">· row {s.row}</span></span>
+              <span class="val">{badges(s.edit).join(' · ')}</span>
+            </button>
+          {/each}
+        </div>
+        <b>What to copy</b>
+        <div class="ticks">
+          {#each sourceParts as p (p.part)}
+            <label><input type="checkbox" checked={ticks.includes(p.part)} onchange={(e) => tickPart(p.part, e.currentTarget.checked)} /> {p.label} <span class="val">{p.value}</span></label>
+          {/each}
+        </div>
+        <span class="help">Only what that video changed is listed. The cut is left off at first: its times belong to that file.</span>
+        <button class="done" disabled={!ticks.length} onclick={copy}>Copy</button>
+      </div>
+    {/if}
     <div class="body">
       <div class="left">
         <div class="above">
@@ -486,6 +552,7 @@
           </span>
           {#if edit.reversed}<span class="help">Played backwards without sound.</span>{/if}
         </div>
+        {#if copied}<p class="copied" role="status"><span data-hide>{copied.text}</span> <button class="link" onclick={uncopy}>Undo</button></p>{/if}
         {#if raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
       </div>
     </div>
@@ -500,10 +567,24 @@
   button { font: inherit; cursor: pointer; }
   .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
     padding: 48px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { width: 100%; max-width: 940px; box-sizing: border-box; border-radius: 12px; background: var(--ground); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
+  .window { position: relative; width: 100%; max-width: 940px; box-sizing: border-box; border-radius: 12px; background: var(--ground); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
   .top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
   h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row { font-weight: 400; font-size: 13px; color: var(--muted); }
+  .val { font-size: 12px; color: var(--muted); }
+  .copy { display: flex; align-items: center; gap: 6px; }
+  .from { position: absolute; z-index: 5; top: 56px; right: 150px; width: 340px; box-sizing: border-box; display: flex; flex-direction: column;
+    gap: 8px; padding: 14px; border: 1px solid var(--line-strong); border-radius: 10px; background: var(--ground); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18); font-size: 13px; }
+  .sources { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow: auto; }
+  .source { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 10px; border: 1px solid #e3e3e8; border-radius: 8px; background: none; text-align: left; }
+  .source.on { border-color: var(--accent); background: #eef2fb; }
+  .what { font-weight: 600; }
+  .ticks { display: flex; flex-direction: column; gap: 2px; }
+  .ticks label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
+  .from .done { align-self: flex-end; }
+  .from .done:disabled { opacity: 0.5; cursor: default; }
+  .copied { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; border-radius: 8px; background: #eef2fb; line-height: 1.4; }
+  .copied span { flex: 1; }
   .link { border: 0; background: none; color: var(--accent); font-size: 13px; padding: 8px; }
   .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
   .body { display: flex; flex-wrap: wrap; gap: 24px; padding: 18px 20px; }

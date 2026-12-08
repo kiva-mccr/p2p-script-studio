@@ -327,7 +327,7 @@
           {@render remove(ref.label, i)}
         </span>
         {#if editing === i && preview.kind === 'video'}
-          <EditClip name={ref.label} url={preview.url} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
+          <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
         {/if}
       </span>
     {:else}

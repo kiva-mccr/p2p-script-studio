@@ -7,7 +7,7 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
 (`sourceTime`), the tile's badges, and the crop's maths: sizes, the square-to-quad map and the CSS transform.
 
 - **Used by:** `screens/FilesCell.svelte`, `EditClip.svelte`, `EditedVideo.svelte`, `Preview.svelte`, `Timeline.svelte`,
-  `lib/timeline.ts` (`editedClip`), `lib/editxml.ts`, `lib/editmedia.ts`, `lib/video.ts`, `lib/warp.ts`.
+  `lib/timeline.ts` (`editedClip`), `lib/editxml.ts`, `lib/editmedia.ts`, `lib/video.ts`, `lib/warp.ts`, `lib/copyedit.ts`.
   **Tests:** `tests/unit/clipedit.test.ts`, `tests/e2e/clipedit.spec.ts`.
 
 ## Rules and pitfalls

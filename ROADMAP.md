@@ -1503,6 +1503,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   what the stage shows; guides while a rectangle is dragged (the lines it can snap to, sizes in blue, the one it's on
   lit, a ruler round the picture); Space, ← → a frame, I / O set the cut, Shift keeps the video's shape; no scroll bars
   at 100% when a corner touches the edge.
+- [x] **AS-7** Copy edits from another video (Kiva, 2026-12-08: "select properties from other edited videos to inherit,
+  either inheriting just the cropping or also the speed, all the attributes"; mock-up
+  https://claude.ai/artifact/WrtVYQ4YjE7esmF1AaWF53 agreed: the cut starts unticked, this script's videos only).
+  Built so: Copy from another video in the Edit window's header (shown when the script has another edited video) opens
+  a panel: the script's edited videos with their badges, a tick box for each part the picked one changed, and Copy. A
+  note says what was copied, with Undo; Done writes it as any edit. A copied cut is kept inside this file's length.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

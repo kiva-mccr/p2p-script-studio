@@ -24,6 +24,7 @@
   import FlagIcon from './FlagIcon.svelte';
   import WriteRow from './WriteRow.svelte';
   import { citeKit } from '../lib/sources.svelte';
+  import { editedFiles, shareEdited } from '../lib/copyedit';
   import { citeOrder, rowCites } from '../lib/cite';
   import FoldHeads from './FoldHeads.svelte';
   import Timeline from './Timeline.svelte';
@@ -64,6 +65,9 @@
     for (const block of script.blocks) if (block.type === 'row') map.set(block, ++n);
     return map;
   });
+  // The script's edited videos, for the Edit window's Copy from (AS-7).
+  const edited = $derived(editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : []))));
+  shareEdited(() => edited);
 
   // Columns folded away to a thin strip (AP-17), remembered in this browser for every script, never in the script.
   const folds = new Folds('write-folded');
