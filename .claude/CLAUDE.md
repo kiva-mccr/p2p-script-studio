@@ -137,6 +137,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   AS-6, the same crop for photos, later).
   A picture tile dragged onto its own row no longer copies a .webp; onto another row it adds the same file (the user,
   2026-12-07, fixed).
+  The timeline's drawer on the window's bottom with two rows or fewer (lib/pindown.ts, Kiva, 2026-12-08, fixed).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
