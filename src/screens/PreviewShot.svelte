@@ -12,16 +12,18 @@
   // edits: each video's edit (AS-5), played as it says.
   let { paths, urls, edits = {}, upright = false }: { paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean } = $props();
 
-  type Layer = { id: number; key: string; paths: string[]; edits: Record<string, ClipEdit | null>; waiting: number; ready: boolean };
+  type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number; ready: boolean };
   let layers = $state<Layer[]>([]);
   let count = 0;
-  const key = $derived(paths.map((p) => `${p}\n${urls[p] ?? ''}\n${JSON.stringify(edits[p] ?? null)}`).join('\n'));
+  // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
+  // start it again. Each layer keeps the URLs it was made with.
+  const key = $derived(paths.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(edits[p] ?? null)}`).join('\n'));
 
   $effect(() => {
     const k = key;
     untrack(() => {
       if (layers.at(-1)?.key === k) return;
-      const layer: Layer = { id: ++count, key: k, paths: [...paths], edits: { ...edits }, waiting: paths.filter((p) => urls[p]).length, ready: false };
+      const layer: Layer = { id: ++count, key: k, paths: [...paths], urls: Object.fromEntries(paths.map((p) => [p, urls[p] ?? ''])), edits: { ...edits }, waiting: paths.filter((p) => urls[p]).length, ready: false };
       layers = [...layers, layer];
       if (!layer.waiting) show(layer.id);
     });
@@ -80,12 +82,12 @@
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:upright data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
-      {#if isVideo(path) && urls[path] && layer.edits[path]}
-        <span class="cut" use:late={[layer.id, path]}><EditedVideo url={urls[path]} edit={layer.edits[path]} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
-      {:else if isVideo(path) && urls[path]}
-        <video src={urls[path]} autoplay muted playsinline use:ready={layer.id} use:speed></video>
-      {:else if urls[path]}
-        <img src={urls[path]} alt="" use:ready={layer.id} />
+      {#if isVideo(path) && layer.urls[path] && layer.edits[path]}
+        <span class="cut" use:late={[layer.id, path]}><EditedVideo url={layer.urls[path]} edit={layer.edits[path]} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
+      {:else if isVideo(path) && layer.urls[path]}
+        <video src={layer.urls[path]} autoplay muted playsinline use:ready={layer.id} use:speed></video>
+      {:else if layer.urls[path]}
+        <img src={layer.urls[path]} alt="" use:ready={layer.id} />
       {:else}
         <span class="vid">{path.split('/').at(-1)}</span>
       {/if}

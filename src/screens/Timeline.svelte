@@ -3,6 +3,8 @@
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { readPictures } from '../lib/timelinepics';
+  import { hurry, kept } from '../lib/videokeep.svelte';
+  import Spin from './Spin.svelte';
   import { plain } from '../lib/format';
   import { clock, countWords, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
@@ -163,8 +165,12 @@
   $effect(() => {
     const list = paths ? paths.split('\n') : [];
     if ((hidden && !(player.started && previewOn)) || !shown) return; // folded, still made while playing, for the preview
-    return readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
+    const stop = readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
+    return () => (stop(), (urls = {})); // its URLs are freed: none is left for the preview as a dead link
   });
+  // Videos play from the copies kept while the script is open (PF-22, lib/videokeep.svelte.ts): never freed by folding
+  // or playing, and the one on show is copied next.
+  const playUrls = $derived({ ...urls, ...kept.urls });
 
   // Waveforms of the takes, by row id, made once each.
   let waves = $state<Record<string, string>>({});
@@ -362,6 +368,7 @@
     const [paths, card, tag, edits] = JSON.parse(showingKey) as [string[], string, string, (ClipEdit | null)[]];
     return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null> };
   });
+  $effect(() => showing.paths.filter(isVideo).forEach(hurry));
 
   let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
   let tipEnd = $state(false); // the block is near the timeline's right edge: its text lines up with the block's right (UX-8)
@@ -392,7 +399,7 @@
 
 </script>
 
-<section class="timeline" class:folded={hidden} aria-label="Timeline" data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown>
+<section class="timeline" class:folded={hidden} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown>
   {#if now && previewOn && (hidden || big)}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
@@ -416,6 +423,9 @@
         <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}>+</button>
       </span>
       <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
+    {/if}
+    {#if !hidden && Object.keys(kept.loading).length}
+      <span class="keeping" role="status"><Spin />Loading videos for smooth playing, {kept.inMemory.length + 1} of {kept.total}</span>
     {/if}
     <!-- Fold sits at the far right, after zoom and View (#238, board 80); the bar still folds too. -->
     <button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>
@@ -522,11 +532,16 @@
   {/if}
 </section>
 
+<!-- PF-22: a thin bar along a video's foot while it is copied into memory. -->
+{#snippet copying(path: string)}
+  {#if path in kept.loading}<span class="copying" aria-hidden="true"><span style:width="{kept.loading[path] * 100}%"></span></span>{/if}
+{/snippet}
+
 {#snippet picture(path: string)}
   {#if isVideo(path) && small[path]}
-    <span class="still"><img src={small[path]} alt="" /><span class="badge" aria-hidden="true">▶</span></span>
+    <span class="still"><img src={small[path]} alt="" /><span class="badge" aria-hidden="true">▶</span>{@render copying(path)}</span>
   {:else if isVideo(path)}
-    <span class="vid" aria-hidden="true"><span>▶ <span data-hide>{path.split('/').at(-1)}</span></span></span>
+    <span class="vid" aria-hidden="true"><span>▶ <span data-hide>{path.split('/').at(-1)}</span></span>{@render copying(path)}</span>
   {:else if small[path]}
     <img src={small[path]} alt="" />
   {:else}
@@ -537,7 +552,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview paths={showing.paths} edits={showing.edits} {urls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
+  <TimelinePreview paths={showing.paths} edits={showing.edits} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
     time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
@@ -666,6 +681,10 @@
   .vo path { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
   .read { width: calc(100% - 12px); padding: 3px 0; border: 1px dashed #a8a8a8; border-radius: 4px; color: var(--muted); font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* A video's still (#205), with a small ▶ so it reads as a clip. */
+  .copying { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(255 255 255 / 0.2); }
+  .copying span { display: block; height: 100%; background: var(--accent); }
+  .keeping { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .vid { position: relative; }
   .still { position: relative; display: inline-block; overflow: hidden; }
   .still img { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; display: block; }
   .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 9px; line-height: 14px; }

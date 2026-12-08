@@ -1388,12 +1388,19 @@ and suggestions, keeps every version, and exports them for production.
   per folder call): photos read on opening 466 MB → 78 MB the first time and 0 MB after, even after a reload; first
   tiles 1.4 s → 0.2 s; tiles in view drawn 1.4–1.9 s → 0.2 s once kept. Not seen for real: the gain over Kiva's VPN, and
   whether the harsh look Kiva saw is gone (headless Chromium drew both about the same).
-- [ ] **PF-22** The timeline's videos kept in memory while the script is open (Kiva, 2026-12-08: videos often didn't
+- [x] **PF-22** The timeline's videos kept in memory while the script is open (Kiva, 2026-12-08: videos often didn't
   load on the timeline over the VPN; plan agreed, pick A: only while the script is open, a cap changeable in Settings,
   1.5 GB to start; mock-up https://claude.ai/artifact/QW9CqqZzLuGDsBaWnftqHt). Folding, opening or playing the drawer
   threw its video links away and the preview kept the dead ones until every file was read again; every cut streamed
   from the drive. Plan: copy each video into memory in the background, nearest the playhead first, kept until the
   script is left; copied again only when its date changes; past the cap, videos stream as now.
+  Built (`lib/videokeep.svelte.ts`): a thin bar on a video's block while it copies and "Loading videos for smooth
+  playing, n of m" on the open drawer's bar; the cap is Settings > Timeline > Videos kept in memory. Fixed on the way:
+  the preview's URLs freed by folding were still handed to it (Timeline empties them), and a video moving to its copy
+  mid-shot doesn't restart. Ahead of it (PR 436): an edited video in the preview paused the script. Tested: a kept
+  video still plays after its file on the drive is replaced, through fold, unfold and two plays (fails without the
+  copy); the cap at 0 and raised in Settings. Not seen for real: Kiva's VPN, real camera files, and memory use with big
+  videos.
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):

@@ -7,6 +7,7 @@
   import { chooseMic, chosenMic, listMics, type Mic } from '../lib/mic';
   import { setSpeed, speaking } from '../lib/readtime.svelte';
   import { helpHidden, hideHelp } from '../lib/helptext';
+  import { MEMORY_MAX, MEMORY_MB, setVideoMemory, videoMemory } from '../lib/videokeep.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import CiteSettings from './CiteSettings.svelte';
   import SealedModels from './SealedModels.svelte';
@@ -137,6 +138,15 @@
         <p class="hint takes">Your takes average {voiceWpm} words a minute.
           <button class="outline use" onclick={() => setSpeed(voiceWpm)}>Use {voiceWpm}</button></p>
       {/if}
+      <!-- PF-22: the cap on the timeline's videos kept in memory (lib/videokeep.svelte.ts). -->
+      <h3 class="next">Timeline</h3>
+      <label for="video-memory">Videos kept in memory</label>
+      <div class="speed">
+        <input id="video-memory" type="number" min="0" max={MEMORY_MAX} step="100" value={videoMemory.mb}
+          onchange={(e) => { setVideoMemory(Number(e.currentTarget.value)); e.currentTarget.value = String(videoMemory.mb); }} />
+        <span>MB</span>
+      </div>
+      <p class="hint help">While a script is open its videos are copied into memory, so the timeline plays without waiting on the shared folder. Past this, they play from the folder. {MEMORY_MB} to start; 0 turns it off.</p>
       {#if root}<CiteSettings {root} />{/if}
       <Shortcuts />
       {#if __SEALED__}<SealedModels />{/if}
@@ -180,7 +190,7 @@
   .speed { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3d3d3d; }
   .step { min-width: 44px; min-height: 44px; border: 1px solid #d0d0d0; border-radius: 8px; background: #fff; font-size: 16px; }
   .step:hover { background: #f2f2f2; }
-  #speed { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
+  #speed, #video-memory { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
     font: inherit; font-size: 14px; }
   .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #3d3d3d; }
   .use { min-height: 36px; padding: 0 12px; font-size: 13px; }
