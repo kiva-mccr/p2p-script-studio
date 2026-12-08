@@ -5,20 +5,12 @@ import { chapterContents, singleNames, versionsNamed } from './history';
 import { listChapters, range, writeChapter } from './chapters';
 import { eachAtOnce } from './atonce';
 import { subpath } from './dirs';
+import { knob } from './knobs';
 
 const SIZE = 100; // versions in a chapter
 const LEFT = 25; // single files always left unpacked: an open script and the list mostly need only the newest
 const KEEP = 3 * 24 * 60 * 60 * 1000; // packed single files stay this long, for computers still syncing the chapter
-
-// Tests shorten them ('chapter-size', 'chapter-keep' in this browser's storage, in versions and ms).
-function knob(name: string, fallback: number): number {
-  try {
-    const set = localStorage.getItem(name);
-    return set !== null && set !== '' && Number.isFinite(Number(set)) ? Number(set) : fallback;
-  } catch {
-    return fallback;
-  }
-}
+// Tests shorten SIZE and KEEP ('chapter-size', 'chapter-keep' in this browser's storage, in versions and ms: lib/knobs.ts).
 
 // One step of tidying a script's History: removes the single files of one chapter packed long enough ago, or else
 // packs one chapter. True if it did something (call again soon: there may be more).

@@ -3,7 +3,7 @@
 Files no row uses (AS-3, mock-up https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq, agreed by the user,
 2026-12-04): `unusedFiles` (the files directly in a script's assets/ that no row's Files line names), `lastUsed`
 (the newest History version naming each), `moveOut` / `moveBack` (to the script's `removed/` folder and back, for
-Undo), `bringBack` (a missing file a row names, found in removed/, goes back on its own) and `size`.
+Undo), `bringBack` (a missing file a row names, found in removed/, goes back on its own) (sizes are `sizeText`, lib/comments.ts, as everywhere else).
 
 - **Used by:** `screens/Prune.svelte`, `screens/Editor.svelte` (`bringBack` in its missing-files check). **Tests:**
   `tests/unit/prune.test.ts`, `tests/e2e/prune.spec.ts`.

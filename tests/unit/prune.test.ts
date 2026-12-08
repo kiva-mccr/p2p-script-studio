@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lastUsed, size, usedNames } from '../../src/lib/prune';
+import { lastUsed, usedNames } from '../../src/lib/prune';
 import { parseScript } from '../../src/lib/script';
 import type { Version } from '../../src/lib/history';
 
@@ -29,8 +29,3 @@ describe('lastUsed', () => {
   });
 });
 
-describe('size', () => {
-  it('reads like the mock-up', () => {
-    expect([size(212e6), size(4.1e6), size(820e3), size(10)]).toEqual(['212 MB', '4.1 MB', '820 KB', '1 KB']);
-  });
-});

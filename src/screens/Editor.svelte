@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { knob } from '../lib/knobs';
   import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
@@ -51,6 +52,7 @@
   import { News } from '../lib/news';
   import { Away } from '../lib/away';
   import { Undo, type Offer } from '../lib/undo.svelte';
+  import { Deletes } from '../lib/deletes';
   import type { Place } from '../lib/steps';
   import { bring, watchScroll } from '../lib/followrow';
   import { floor } from '../lib/floor';
@@ -68,22 +70,10 @@
   const CHECK_EVERY = 5000; // ms between looks for someone else's save (in the news folder, PF-15)
   // ms between looks while nobody else has the script open (PF-16): 5 s only matters when someone else is in it.
   // Tests use 5 s (playwright.config.ts) and shorten or lengthen it through `alone-every` in this browser's storage.
-  const ALONE_EVERY = (() => {
-    try {
-      return Number(localStorage.getItem('alone-every')) || 30_000;
-    } catch {
-      return 30_000;
-    }
-  })();
+  const ALONE_EVERY = knob('alone-every', 30_000);
   // ms between looks at others' takes (PF-8): a round that looks inside the script lists voice/ at most this often.
   // Tests shorten it through `takes-every` in this browser's storage.
-  const TAKES_EVERY = (() => {
-    try {
-      return Number(localStorage.getItem('takes-every')) || 30_000;
-    } catch {
-      return 30_000;
-    }
-  })();
+  const TAKES_EVERY = knob('takes-every', 30_000);
   const HERE_EVERY = 60 * 1000; // the "… is editing" file is refreshed this often (PF-18: was 30 s)
 
   // The script on disk: reading, saving, History and clashes (lib/saving.svelte.ts).
@@ -632,40 +622,15 @@
 
   // A row or section was deleted in Write (or a paste made rows): the blocks as they were, for Undo.
   // Saved at once, so a deleted row's comments are resolved (RV-24) as it goes, and reopened as Undo brings it back.
-  // Each delete in a row of them can be undone in turn (the user, 2026-12-04): Undo takes back the newest through the
-  // Ctrl+Z steps, then offers the one before it, for as long as each is the next step back (nothing else done between).
-  let deletes: { what: string; blocks: Block[]; mark?: object }[] = [];
-  function deleted(blocks: Block[], what: string) {
-    const was = file.steps.top;
-    const entry: (typeof deletes)[number] = { what, blocks };
-    deletes = [...deletes.slice(-299), entry];
-    offerDelete(entry);
-    // Write notes the step (onChange) just after telling us; its mark is the newest step then, if one was made.
-    queueMicrotask(() => {
-      const top = file.steps.top;
-      if (top !== was) entry.mark = top;
-      void save();
-    });
-  }
-
-  function offerDelete(entry: (typeof deletes)[number]) {
-    undo.offer({ what: entry.what, back: async () => {
-      if (!script) return;
-      deletes = deletes.filter((d) => d !== entry);
-      if (entry.mark && file.steps.top === entry.mark) {
-        await step(true);
-        const before = deletes.at(-1);
-        if (before?.mark && file.steps.top === before.mark) offerDelete(before);
-        else deletes = [];
-      } else {
-        // Something else was done since (or the step was already undone): the blocks as they were, as before.
-        deletes = [];
-        script.blocks = entry.blocks;
-        changed();
-      }
-      void save();
-    } });
-  }
+  // Each delete in a row of them can be undone in turn (lib/deletes.ts).
+  const deletes = new Deletes<Block[]>(undo, {
+    top: () => file.steps.top,
+    stepBack: () => step(true),
+    restore: (blocks) => script && ((script.blocks = blocks), changed()),
+    save: () => void save(),
+    ready: () => !!script,
+  });
+  const deleted = (blocks: Block[], what: string) => deletes.deleted(blocks, what);
 
   // Ctrl+Z or Ctrl+Y in Write: the toast's Undo would now put back the wrong thing, so it goes. A take or a flag
   // (an act) is run here; Write is told its row, to scroll to.

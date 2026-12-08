@@ -78,7 +78,7 @@ bottom (`Toasts.svelte`).
 - Deleting happens in Write, but the Undo bar, its 5 s timer and the carry-on listeners (capture phase) are here (`lib/undo.svelte.ts`, UX-1), so it stays up
   across the tabs. Write's `onDeleted` (blocks as they were) and `onUndo` (any `Offer`: a take, a file) feed it, and so
   does Restore (UX-11: `file.restore` returns the text before, Undo is `file.putBack`). A failed Undo shows a message.
-  Several deletes in a row are undone one by one from the bar (`deletes`, each marked with its Ctrl+Z step; lib/undo.md).
+  Several deletes in a row are undone one by one from the bar (`lib/deletes.ts`, each marked with its Ctrl+Z step).
 - `Print.svelte` is mounted here, at the top level, never inside another element (its print CSS needs that).
 - Print saves what is waiting first. Its choices come from `Export.svelte`. It shows "r3" only while the newest version is
   official and script.md still matches it (`officialNumber`, through `version()`); otherwise "Draft".

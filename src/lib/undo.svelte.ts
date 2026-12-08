@@ -1,3 +1,4 @@
+import { knob } from './knobs';
 // The one Undo toast (UX-1, board 72): an action says what it did and how to take it back; the toast offers Undo for
 // 5 seconds, or until the person carries on working, and a newer action replaces it. No browser dialogs anywhere (the
 // user's rule): Undo instead.
@@ -15,11 +16,7 @@ export type Offer = {
 
 /** How long the toast stays. Tests lengthen it (`undo-for` in this browser's storage), so a slow save can't hide it. */
 function undoFor() {
-  try {
-    return Number(localStorage.getItem('undo-for')) || 5000;
-  } catch {
-    return 5000;
-  }
+  return knob('undo-for', 5000);
 }
 
 // Keys that don't count as carrying on: Tab and a lone modifier, so Undo can still be reached by keyboard.
