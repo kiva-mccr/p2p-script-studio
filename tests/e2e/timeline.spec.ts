@@ -263,8 +263,38 @@ test('pictures: collage, leave one out', async ({ page }) => {
   await t.getByRole('button', { name: 'Collage' }).click();
   await expect(t.getByRole('button', { name: /^Row 2 · / }).getByText('Collage')).toBeVisible();
   await saved(page).toContain('Timeline: collage\n');
-  await t.getByRole('button', { name: /icons-ingredients\.svg/ }).click();
+  await t.getByRole('button', { name: /^✓ icons-ingredients\.svg/ }).click();
   await saved(page).toContain('Timeline: collage, without assets/icons-ingredients.svg\n');
+});
+
+test('a collage of four is a 2×2 grid; its pictures are swapped by dragging them where they go, or with arrow keys', async ({ page }) => {
+  const four = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/b.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': four, 'Episode 03/assets/a.svg': svg('#3f8f4a'), 'Episode 03/assets/b.svg': svg('#5b3f99') });
+  const t = timeline(page);
+  const row2 = t.getByRole('button', { name: /^Row 2 · / });
+  await expect(row2.locator('.collage.grid > *')).toHaveCount(4);
+  await row2.click();
+  const box = t.getByRole('group', { name: 'Arrange the collage' });
+  const spots = box.locator('[data-spot]');
+  await expect(spots).toHaveCount(4);
+  await box.scrollIntoViewIfNeeded();
+  // Placed as in the frame: two on top, two below, side by side.
+  const [a, b, c, d] = await Promise.all([0, 1, 2, 3].map(async (i) => (await spots.nth(i).boundingBox())!));
+  expect(Math.abs(a.y - b.y)).toBeLessThan(2);
+  expect(c.y).toBeGreaterThan(a.y + a.height / 2);
+  expect(d.x).toBeGreaterThan(c.x + c.width / 2);
+  // Drag the fourth (bottom right) onto the first (top left): they swap.
+  await page.mouse.move(d.x + d.width / 2, d.y + d.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(d.x, d.y, { steps: 4 });
+  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await saved(page).toContain('- assets/b.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/icons-ingredients.svg\n');
+  await expect(spots.first()).toHaveAttribute('data-spot', 'assets/b.svg');
+  // Arrow key: the top right one swaps with the one below it.
+  await spots.nth(1).focus();
+  await page.keyboard.press('ArrowDown');
+  await saved(page).toContain('- assets/b.svg\n- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n');
 });
 
 test('a file only for the timeline is minimised in Files', async ({ page }) => {

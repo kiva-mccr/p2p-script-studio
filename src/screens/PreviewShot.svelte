@@ -97,7 +97,7 @@
 </script>
 
 {#each layers as layer (layer.id)}
-  <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:upright data-ready={layer.ready || undefined}>
+  <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && layer.urls[path] && layer.edits[path]}
         <span class="cut" use:late={[layer.id, path]}><EditedVideo url={layer.urls[path]} edit={layer.edits[path]} {playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
@@ -118,6 +118,8 @@
   .layer.collage-on { padding: 8% 6%; box-sizing: border-box; }
   .layer.upright { flex-direction: column; }
   .layer.upright.collage-on { padding: 6% 8%; }
+  /* Four make a 2×2 grid, wide or upright (lib/collage.ts collageBoxes). */
+  .layer.grid, .layer.upright.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; padding: 3%; }
   .cut { display: block; }
   img, video, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
   .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }

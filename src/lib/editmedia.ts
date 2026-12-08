@@ -2,6 +2,7 @@
 // as PNG, cards and collages drawn, takes turned into WAV), measured for the XML, and zipped with the .xml beside them.
 
 import { assetFile } from './folder';
+import { collageBoxes } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
 import { cropped } from './warp';
 import { editFrame, toSrt, toXml, type EditHow, type Info, type Plan, type Source } from './editxml';
@@ -160,11 +161,11 @@ export function fit(g: CanvasRenderingContext2D, d: Drawable, x: number, y: numb
   g.drawImage(d, x + (w - dw * s) / 2, y + (h - dh * s) / 2, dw * s, dh * s);
 }
 
-// A collage's pictures in one frame: side by side in a wide frame, one above the other in an upright one (SB-3).
+// A collage's pictures in one frame (lib/collage.ts): four in a 2×2 grid, else side by side in a wide frame and one
+// above the other in an upright one (SB-3).
 export function collage(g: CanvasRenderingContext2D, pictures: (Drawable | null)[], width: number, height: number) {
-  const upright = height > width;
-  const each = (upright ? height : width) / pictures.length;
-  pictures.forEach((pic, i) => pic && (upright ? fit(g, pic, 0, i * each, width, each) : fit(g, pic, i * each, 0, each, height)));
+  const boxes = collageBoxes(pictures.length, height > width);
+  pictures.forEach((pic, i) => pic && fit(g, pic, boxes[i].x * width, boxes[i].y * height, boxes[i].w * width, boxes[i].h * height));
 }
 
 // Words on a grey card, wrapped and centred, like the timeline's cards. `find` (#227, board 86): what is still to find

@@ -1537,6 +1537,14 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   box on the Edit window's filmstrip is dragged anywhere inside to move the whole cut, its length kept, stopping at the
   video's start and end; a click that doesn't move 4 px still sets the playhead; the tag reads both ends while it moves;
   picked with Tab, ← → slide it 0.1 s (Shift: 1 s). The ends still change the length.
+- [x] **AS-9** Reorder a collage's pictures, and four in a 2×2 grid (Kiva, 2026-12-08: "Add reordering collage
+  assets. Also when 4 assets make them each be in the corners of a grid"; mock-up
+  https://claude.ai/artifact/B6mL4mG7S9ZrSGigJ6dRW8 agreed, picks A, A, A; then "have them dragged so they are arranged
+  as they will be in the collage spatially"). Built so: in Collage, the row's panel shows the pictures placed as in the
+  frame (`CollageArrange.svelte`); drag one onto another, or press an arrow key, to swap them. The order is the row's
+  Files order (no format change), so Sequence and Write follow. Four make a 2×2 grid in reading order, wide or upright,
+  on the block, the preview, the video and Resolve / Premiere (`lib/collage.ts`); a track per picture is scaled and
+  moved to its place (Basic Motion Center, unseen in the real apps).
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

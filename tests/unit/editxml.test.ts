@@ -82,9 +82,19 @@ describe('plan', () => {
   it('stacks a collage on its own tracks when asked, with .svg turned into .png', () => {
     const p = made({ stacked: true });
     expect(p.video).toHaveLength(2);
-    expect(p.video[0][3]).toEqual({ name: 'icons.png', start: 6, seconds: 5 });
-    expect(p.video[1]).toEqual([{ name: 'sketch.png', start: 6, seconds: 5 }]);
+    expect(p.video[0][3]).toEqual({ name: 'icons.png', start: 6, seconds: 5, box: { x: 0, y: 0, w: 0.5, h: 1 } });
+    expect(p.video[1]).toEqual([{ name: 'sketch.png', start: 6, seconds: 5, box: { x: 0.5, y: 0, w: 0.5, h: 1 } }]);
     expect(p.media.get('icons.png')).toEqual({ kind: 'png', path: 'assets/icons.svg' });
+  });
+
+  it('puts each of four collage pictures in its corner of the frame on its own track', () => {
+    const s = parseScript(source.replace('- assets/sketch.png (timeline)', '- assets/sketch.png (timeline)\n- assets/a.png\n- assets/b.png'));
+    const p = plan(s, layout(s, (row: Row) => lengths[row.id]), { ...EDIT, stacked: true });
+    expect(p.video.slice(0, 4).map((t) => t.find((i) => i.start === 6)?.box)).toEqual([
+      { x: 0, y: 0, w: 0.5, h: 0.5 }, { x: 0.5, y: 0, w: 0.5, h: 0.5 }, { x: 0, y: 0.5, w: 0.5, h: 0.5 }, { x: 0.5, y: 0.5, w: 0.5, h: 0.5 },
+    ]);
+    const xml = toXml(p, 'x', { ...EDIT, stacked: true }, { 'a.png': { width: 1920, height: 1080 } });
+    expect(xml).toContain('<value>50</value></parameter><parameter><parameterid>center</parameterid><name>Center</name><value><horiz>-0.25</horiz><vert>0.25</vert></value>');
   });
 
   it('holds a still longer instead of adding a clip', () => {

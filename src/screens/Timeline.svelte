@@ -484,7 +484,7 @@
                     {@const words = plain(row?.onScreen ?? '').trim()}
                     <span class="card">{#if words}<span data-hide>{words}</span>{:else}<svg class="none" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /><path class="halo" d="M4 3l17 18" /><path d="M4 3l17 18" /></svg>{/if}</span>
                   {:else if b.collage}
-                    <span class="collage">
+                    <span class="collage" class:grid={b.picks.length === 4}>
                       {#each b.picks as path (path)}{@render picture(path)}{/each}
                     </span>
                   {:else}
@@ -548,7 +548,7 @@
       {#if readOnly}
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if block}
-        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onPlayFrom} {onNotice} />
+        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onPlayFrom} {onNotice} />
       {/if}
     {/if}
   </div>
@@ -712,4 +712,7 @@
   .still img { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; display: block; }
   .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 9px; line-height: 14px; }
   .collage .still img { width: auto; }
+  /* Four make a 2×2 grid, as in the preview and the exports (lib/collage.ts). */
+  .collage.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; padding: 2px; }
+  .collage.grid img, .collage.grid .vid, .collage.grid .gap, .collage.grid .still { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; min-height: 0; }
 </style>
