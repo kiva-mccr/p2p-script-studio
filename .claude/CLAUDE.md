@@ -133,7 +133,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   2026-12-07, done).
   SB-24 (the timeline bar's rarely used controls, Speed, Text and Wide / Upright, folded into one View button, mock-up
   agreed by the user, pick A, 2026-12-07, done).
-  AS-5 (✎ Edit on a video: cut, speed, mute, reverse, crop and flatten, mock-up agreed by the user, 2026-12-07, done;
+  AS-5 (✎ Edit on a video: cut, speed, mute, reverse, crop and flatten, mock-up agreed by the user, 2026-12-07, done; round 2, playing in place with live controls and snap guides, 2026-12-08, done;
   AS-6, the same crop for photos, later).
   A picture tile dragged onto its own row no longer copies a .webp; onto another row it adds the same file (the user,
   2026-12-07, fixed).
