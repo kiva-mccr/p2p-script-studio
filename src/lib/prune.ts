@@ -8,7 +8,7 @@ import { versionNames, type Version } from './history';
 import { announce } from './news';
 import type { Script } from './script';
 
-export const REMOVED = 'removed';
+const REMOVED = 'removed';
 
 export type Unused = { name: string; size: number; file: File };
 
@@ -132,12 +132,4 @@ export async function bringBack(dir: FileSystemDirectoryHandle, missing: Set<str
   }
   if (any) await announce(dir, 'file');
   return any;
-}
-
-// "212 MB", "4.1 MB", "820 KB".
-export function size(bytes: number): string {
-  if (bytes >= 1e9) return `${(bytes / 1e9).toFixed(1)} GB`;
-  if (bytes >= 1e8) return `${Math.round(bytes / 1e6)} MB`;
-  if (bytes >= 1e6) return `${(bytes / 1e6).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1e3))} KB`;
 }

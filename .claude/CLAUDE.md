@@ -140,6 +140,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   The timeline's drawer on the window's bottom with two rows or fewer (lib/pindown.ts, Kiva, 2026-12-08, fixed).
   PF-21 (the asset browser quick: small picture copies kept in the browser, made when a script opens, Kiva's idea,
   plan agreed by the user, 2026-12-08, done).
+  CU-2 (the standard cleanup after this round, the user, 2026-12-08, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -148,7 +149,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 ## Rules learnt from earlier steps
 - Shared helpers (CU-1): write a file with `writeText`/`writeFile` (lib/files.ts), open `.studio/<name>` with
   `studioFolder` (lib/dirs.ts), name new files and ids with `randomId`, copies with `freeName` (lib/folder.ts).
-  `noUnusedLocals` is on: an unused import or variable fails `npm run check`.
+  `noUnusedLocals` is on: an unused import or variable fails `npm run check`. A wait that tests shorten through
+  localStorage is read with `knob(key, real)` (lib/knobs.ts, CU-2).
 - The app's name and slug come from `src/appname.ts` (AP-70): never write "Script Studio", a sealed file name or an
   IndexedDB name out; use `APP_NAME`, `SEALED_FILE` or `dbName('…')`.
 - Test Chromium crashes reading a folder handle back from IndexedDB: e2e tests fake it (`tests/e2e/folder.ts`),

@@ -100,8 +100,8 @@ export function picks(row: Row): string[] {
 // A row with no take and no dialogue (SB-22, the user's lengths): its On screen words' reading time (`READ_WPM`, at
 // least `STILL` s), a picture `STILL` s, a video (a sequence's last picture) its own length once known; the longer of
 // these. 0 for a row with nothing to show, so it is skipped.
-export const READ_WPM = 200;
-export const STILL = 3;
+const READ_WPM = 200;
+const STILL = 3;
 export function placeholderLength(row: Row, clip: (path: string) => number | undefined): number {
   const words = clearMarks(row.onScreen).split(/\s+/).filter(Boolean).length; // as countWords (no runes here: e2e specs import this file)
   const reading = words ? Math.max(STILL, (words / READ_WPM) * 60) : 0;

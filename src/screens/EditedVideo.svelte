@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fullLength } from '../lib/clipmedia';
   import { untrack } from 'svelte';
   import { claimMedia } from '../lib/onesound';
   import { croppedSize, cropTransform, editedLength, sourceTime, type ClipEdit } from '../lib/clipedit';
@@ -31,10 +32,7 @@
   async function measure(v: HTMLVideoElement): Promise<number> {
     if (seconds && Number.isFinite(seconds)) return seconds;
     if (Number.isFinite(v.duration)) return v.duration;
-    const found = new Promise<void>((done) => v.addEventListener('durationchange', () => done(), { once: true }));
-    v.currentTime = 1e9;
-    await Promise.race([found, new Promise((done) => setTimeout(done, 3000))]);
-    return Number.isFinite(v.duration) ? v.duration : 0;
+    return fullLength(v);
   }
 
   async function loaded() {

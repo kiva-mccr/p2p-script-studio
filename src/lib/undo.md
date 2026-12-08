@@ -28,4 +28,5 @@ window has its own.
   (the user, 2026-12-04; before, only the newest could be): the Editor keeps each delete with its Ctrl+Z step as a
   mark (`Steps.top`), Undo takes that step back through the steps and offers the one before it, but only while each is
   the next step back. If anything else was done between, Undo falls back to the blocks as they were and the run ends.
+  That run is `lib/deletes.ts` (CU-2).
 - Comment cards keep their own Undo on the card (RV-7, RV-19, the user's earlier boards); they don't use this.

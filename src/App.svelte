@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { knob } from './lib/knobs';
   import { setFolderName } from './lib/problems';
   import { onMount } from 'svelte';
   import { opensReview, parseRoute, routeHash } from './lib/route';
@@ -107,11 +108,7 @@
 
   // 5 s; tests shorten it with localStorage `check-for`.
   function checkFor(): number {
-    try {
-      return Number(localStorage.getItem('check-for')) || 5000;
-    } catch {
-      return 5000;
-    }
+    return knob('check-for', 5000);
   }
 
   async function open(picked: FileSystemDirectoryHandle, typed: string) {

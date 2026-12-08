@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { glide } from '../lib/glide';
+  import { drawLoupe, drawStills, fullLength } from '../lib/clipmedia';
   import { claimMedia } from '../lib/onesound';
   import {
     NO_EDIT, PARTS, corners, croppedSize, cropTransform, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
@@ -32,12 +33,7 @@
   async function loaded() {
     const v = stage!;
     size = { width: v.videoWidth || 16, height: v.videoHeight || 9 };
-    if (!Number.isFinite(v.duration)) {
-      const found = new Promise<void>((done) => v.addEventListener('durationchange', () => done(), { once: true }));
-      v.currentTime = 1e9;
-      await Promise.race([found, new Promise((done) => setTimeout(done, 3000))]);
-    }
-    raw = Number.isFinite(v.duration) ? v.duration : 0;
+    raw = await fullLength(v);
     scrub = edit.from ?? 0;
     v.currentTime = scrub;
     void strip();
@@ -107,27 +103,7 @@
   $effect(() => {
     const g = lens?.getContext('2d');
     if (!g || loupe === null || !quad || !stage) return;
-    const [x, y] = quad[loupe];
-    const vw = size.width, vh = size.height;
-    const side = LOUPE / ((pic.width / vw) * 4); // the picture's pixels shown across the lens
-    const sx = x * vw - side / 2, sy = y * vh - side / 2;
-    const k = LOUPE / side;
-    g.fillStyle = '#111';
-    g.fillRect(0, 0, LOUPE, LOUPE);
-    g.drawImage(stage, sx, sy, side, side, 0, 0, LOUPE, LOUPE);
-    g.strokeStyle = '#fff';
-    g.lineWidth = 1.5;
-    g.beginPath();
-    quad.forEach(([qx, qy], j) => (j ? g.lineTo : g.moveTo).call(g, (qx * vw - sx) * k, (qy * vh - sy) * k));
-    g.closePath();
-    g.stroke();
-    g.strokeStyle = '#e0322b';
-    g.beginPath();
-    g.moveTo(LOUPE / 2 - 9, LOUPE / 2);
-    g.lineTo(LOUPE / 2 + 9, LOUPE / 2);
-    g.moveTo(LOUPE / 2, LOUPE / 2 - 9);
-    g.lineTo(LOUPE / 2, LOUPE / 2 + 9);
-    g.stroke();
+    drawLoupe(g, stage, quad, loupe, size, pic.width, LOUPE);
   });
 
   // Playing in place. Forwards the element plays at the edit's speed and jumps back to the cut's start at its end;
@@ -183,27 +159,11 @@
     scrub = Math.min(raw, Math.max(0, scrub + d * FRAME));
   }
 
-  // The filmstrip: ten stills from a second, hidden copy of the file.
+  // The filmstrip: ten stills from a second, hidden copy of the file (lib/clipmedia.ts).
   const STILLS = 10;
   let shots = $state<HTMLCanvasElement[]>([]);
-  async function strip() {
-    const v = document.createElement('video');
-    v.muted = true;
-    v.preload = 'auto';
-    v.src = url;
-    await new Promise<void>((done) => ((v.onloadeddata = () => done()), (v.onerror = () => done()), setTimeout(done, 5000)));
-    for (let i = 0; i < STILLS && raw; i++) {
-      await new Promise<void>((done) => {
-        v.onseeked = () => done();
-        v.currentTime = Math.min(raw - 0.01, ((i + 0.5) / STILLS) * raw);
-        setTimeout(done, 2000);
-      });
-      const c = shots[i];
-      if (c && v.videoWidth) c.getContext('2d')?.drawImage(v, 0, 0, c.width, c.height);
-    }
-    v.removeAttribute('src');
-    v.load();
-  }
+  const strip = () => drawStills(url, raw, STILLS, (i) => shots[i]);
+
 
   // The cut: yellow ends on the strip, dragged, or times typed.
   const from = $derived(edit.from ?? 0);

@@ -5,16 +5,11 @@
 // outside the app, which leave no note.
 import { randomId, stamp, writeText } from './files';
 import { subpath } from './dirs';
+import { knob } from './knobs';
 
 const KEEP = 60 * 60 * 1000; // notes older than this (by their name's time) are removed by whoever looks fully
 /** A full look this often: what changed outside the app (Notepad, Explorer) left no note. Tests shorten it. */
-const FULL_EVERY = (() => {
-  try {
-    return Number(localStorage.getItem('full-every')) || 2 * 60 * 1000;
-  } catch {
-    return 2 * 60 * 1000;
-  }
-})();
+const FULL_EVERY = knob('full-every', 2 * 60 * 1000);
 
 // Script folders opened in this tab, with the picked folder they're in: only their writes leave a note.
 const roots = new WeakMap<FileSystemDirectoryHandle, FileSystemDirectoryHandle>();

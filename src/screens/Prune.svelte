@@ -2,7 +2,8 @@
   import { listVersions } from '../lib/history';
   import { openFile } from '../lib/openfile';
   import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
-  import { lastUsed, moveBack, moveOut, removedFiles, size, unusedFiles, usedNames, type Unused } from '../lib/prune';
+  import { sizeText } from '../lib/comments';
+  import { lastUsed, moveBack, moveOut, removedFiles, unusedFiles, usedNames, type Unused } from '../lib/prune';
   import { problem } from '../lib/problems';
   import type { Offer } from '../lib/undo.svelte';
   import type { Script } from '../lib/script';
@@ -101,7 +102,7 @@
 
 {#if unused.length}
   <section class="prune" aria-label="Not used in any row" data-tour="assets-unused">
-    <h2>Not used in any row <span class="count">{unused.length} {unused.length === 1 ? 'file' : 'files'} · {size(total)} in assets/</span></h2>
+    <h2>Not used in any row <span class="count">{unused.length} {unused.length === 1 ? 'file' : 'files'} · {sizeText(total)} in assets/</span></h2>
     <p class="help">No row's Files names these. Moving them out puts them in the script's removed/ folder, so the drive keeps them until someone empties it.</p>
     <ul>
       {#each unused as f (f.name)}
@@ -113,18 +114,18 @@
             <span class="name" data-hide>{f.name}</span>
           </label>
           <span class="when">{when(f.name)}</span>
-          <span class="size">{size(f.size)}</span>
+          <span class="size">{sizeText(f.size)}</span>
           <button class="link" onclick={() => openFile(f.file, `assets/${f.name}`)}>Open</button>
         </li>
       {/each}
     </ul>
     <button class="outline move" disabled={moving || !ticked.length} onclick={moveTicked}>
-      <BroomIcon />Move {ticked.length} {ticked.length === 1 ? 'file' : 'files'} out ({size(chosen)})
+      <BroomIcon />Move {ticked.length} {ticked.length === 1 ? 'file' : 'files'} out ({sizeText(chosen)})
     </button>
   </section>
 {:else if removed.count}
   <section class="prune" aria-label="Removed files">
-    <p class="kept">Every file in assets/ is used by a row. {removed.count} {removed.count === 1 ? 'file' : 'files'} ({size(removed.bytes)}) {removed.count === 1 ? 'is' : 'are'} in removed/.</p>
+    <p class="kept">Every file in assets/ is used by a row. {removed.count} {removed.count === 1 ? 'file' : 'files'} ({sizeText(removed.bytes)}) {removed.count === 1 ? 'is' : 'are'} in removed/.</p>
     <p class="help">To get one back, move it from removed/ to assets/ in Explorer. Empty removed/ in Explorer when you are sure.</p>
   </section>
 {/if}

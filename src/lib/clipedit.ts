@@ -10,7 +10,7 @@ export type ClipEdit = { from?: number; to?: number; speed: number; muted: boole
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
 const PART = / \(edit: ([^)\n]*)\)/;
-export const SPEEDS = { min: 0.25, max: 4 };
+const SPEEDS = { min: 0.25, max: 4 };
 
 export const isPlain = (e: ClipEdit): boolean =>
   e.from === undefined && e.to === undefined && e.speed === 1 && !e.muted && !e.reversed && !e.crop;
@@ -154,7 +154,7 @@ export function croppedSize(c: Crop | undefined, width: number, height: number):
 }
 
 // A 3 × 3 projective map, row by row.
-export type Matrix = [number, number, number, number, number, number, number, number, number];
+type Matrix = [number, number, number, number, number, number, number, number, number];
 
 // The map from the unit square ((0,0) (1,0) (1,1) (0,1)) onto the four points, in order (Heckbert's square to quad).
 export function squareToQuad(q: [Point, Point, Point, Point]): Matrix {

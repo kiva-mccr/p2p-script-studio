@@ -16,16 +16,11 @@ import { settle, Steps, type Act, type Place } from './steps';
 import { follow } from './news';
 import { errorText, problem } from './problems';
 import type { SentNote } from './backnotes';
+import { knob } from './knobs';
 
 // How long typing waits before it is saved (the user's pick: 30 s, or at once with Ctrl+S). Tests make it shorter
 // through `save-every` in this browser's storage.
-const SAVE_EVERY = (() => {
-  try {
-    return Number(localStorage.getItem('save-every')) || 30_000;
-  } catch {
-    return 30_000;
-  }
-})();
+const SAVE_EVERY = knob('save-every', 30_000);
 const RETRY_AFTER = 6000; // a failed save, tried again
 const ENTRY_EVERY = 5 * 60 * 1000; // a History entry at most every 5 minutes of editing (docs/studio-folder.md)
 const TIDY_EVERY = 10 * 60 * 1000; // History looked at for packing this often, when there's nothing to pack
