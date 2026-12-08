@@ -11,10 +11,11 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, edits = {}, urls, card, placeholder, tag, text = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    paths, edits = {}, at, urls, card, placeholder, tag, text = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
+    at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
     text?: Shown | string | null; // over the picture (SB-23): the dialogue's words (one lit) or the on-screen text
     time: number; total: number; upright: boolean;
@@ -88,7 +89,7 @@
     </div>
   {/if}
   <div class="screen">
-    <PreviewShot {paths} {edits} {urls} {upright} />
+    <PreviewShot {paths} {edits} {urls} {upright} {at} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <span class="tag">{tag}</span>
     {#if text}

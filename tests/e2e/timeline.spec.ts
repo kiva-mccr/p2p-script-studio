@@ -953,3 +953,24 @@ test('the timeline stays put between playing and not, with one cursor, and spans
   await expect.poll(async () => (await edge())[0]).toBe(0);
   expect((await edge())[1]).toBeLessThanOrEqual(Math.round(comments.x));
 });
+
+// Kiva, 2026-12-08, after SB-25: the preview's video played on its own when a block was clicked (autoplay), and had
+// run out by the time Play was pressed. It now follows the player: paused with it, playing with it, at its moment.
+test("the preview's video plays and pauses with the script, not on its own", async ({ page }) => {
+  const clip = await webm(page, 3000);
+  const one = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it from behind.\n\nFiles:\n- assets/clip.webm\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': one, 'Clip/assets/clip.webm': clip });
+  const video = page.locator('.preview video');
+  await expect(video).toHaveCount(1);
+  const state = () => video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, at: v.currentTime }));
+  await page.waitForTimeout(1200);
+  expect(await state()).toEqual({ paused: true, at: 0 }); // stopped: it waits at its start
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect.poll(async () => (await state()).paused).toBe(false);
+  await expect.poll(async () => (await state()).at).toBeGreaterThan(0.3);
+  await page.keyboard.press('Escape');
+  await expect.poll(async () => (await state()).paused).toBe(true);
+  // Paused, the playhead moved back to the start puts the video there too.
+  await timeline(page).getByRole('button', { name: /^Playhead at / }).press('Home');
+  await expect.poll(async () => (await state()).at).toBeLessThan(0.1);
+});

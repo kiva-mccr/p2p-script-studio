@@ -14,6 +14,11 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
 - A picture that can't be decoded counts as ready, and none keeps the old shot for more than a second (`late`).
 - A layer with no blob URLs (no pictures, or a missing file's name chip) shows at once. The card (`.pcard`, a row
   with no pictures or a placeholder) and the tag are Timeline's, drawn above the layers (`.pcard` is `relative`).
+- A video follows the player (SB-25 fix, Kiva, 2026-12-08), never `autoplay`: since the preview is there paused too,
+  autoplay played a clip as soon as a block was clicked, and it had run out by the time Play was pressed. `playing`
+  plays and pauses it (`EditedVideo`'s `playing` for an edited one); `at` (seconds into the shot, from Timeline's
+  `onScreen`) puts it at the playhead's moment while paused, and while playing only when it is over half a second off
+  (a seek). An ended clip isn't played again on each tick (`!node.ended`). An edited video isn't put at `at` yet.
 - A video plays at the script's speed (AU-15): `use:speed` sets its `playbackRate` (and follows a change); it's muted,
   so the pitch doesn't matter.
 - The layer's key is its paths, whether each has a URL, and the edits: the same picture over a cut (a hold after its
