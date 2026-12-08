@@ -24,6 +24,10 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
   `back` so they aren't taken for that.
 - Whole frame / Result: one video element; Result sizes it to the file and moves it with `cropTransform` inside a box
   of the cropped size (as EditedVideo does). Result is never zoomed and shows no handles.
+- Sliding the cut (AS-8, Kiva, 2026-12-08, pick A): the yellow box (a `slider`) is grabbed anywhere but its ends and
+  moves the whole cut, its length kept. Only a move of 4 px starts a slide, so a plain click still reaches `look` (the
+  playhead); the click that ends a slide is skipped (`slid`). ← → on the focused box slide it (Shift: 1 s), so the
+  window's frame-step keys leave `.kept` alone, as they do the ends.
 - Keys are caught on the window's capture phase and kept from the page (the script's player also plays on Space):
   Space, ← → a frame (1/30 s; the arrows stay a focused handle's or cut end's), I and O. Not in a text box.
 - The lengths always show one decimal in even-width digits, and the whole video's length sits on its own line, so

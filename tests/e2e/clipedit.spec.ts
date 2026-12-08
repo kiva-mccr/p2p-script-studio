@@ -168,6 +168,68 @@ test('round 2: plays in place, round the cut, with every control live; keys; no 
   await expect.poll(now).toBeCloseTo(began, 1);
 });
 
+test('the whole cut slides along the video, its length kept, by dragging the box or with the arrows', async ({ page }) => {
+  // Kiva, 2026-12-08 (mock-up agreed, pick A): grab the yellow box anywhere; a click that doesn't move stays a click.
+  const clip = await webm(page, 3000);
+  await setUp(page, '#/Clip', {
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:00.5 to 0:01.5)'),
+    'Clip/assets/clip.webm': clip,
+  });
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  await expect(window.getByText(/ of \d\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  const raw = Number((await window.getByText(/ of \d\.\d s ·/).textContent())!.match(/of (\d\.\d) s/)![1]);
+  const film = (await window.locator('.film').boundingBox())!;
+  const cut = window.getByRole('slider', { name: /^The cut/ });
+  const box = (await cut.boundingBox())!;
+  const secs = async (name: string) => {
+    const [m, s] = (await window.getByLabel(name).inputValue()).split(':').map(Number);
+    return m * 60 + s;
+  };
+
+  // A click inside the box only moves the playhead.
+  await cut.click({ position: { x: box.width * 0.75, y: 10 } });
+  await expect(window.getByLabel('Cut from')).toHaveValue('0:00.5');
+  await expect(window.getByLabel('Cut to')).toHaveValue('0:01.5');
+
+  // Dragged a third of the strip to the right: a third of the video later, the same length; the tag reads both ends.
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + film.width / 3, y, { steps: 6 });
+  await expect(window.locator('.tag')).toHaveText(/^0:0\d(\.\d+)? to 0:0\d(\.\d+)?$/);
+  await page.mouse.up();
+  const from = await secs('Cut from');
+  expect(from).toBeCloseTo(0.5 + raw / 3, 0);
+  expect((await secs('Cut to')) - from).toBeCloseTo(1, 1);
+  await expect(window.locator('.tag')).not.toHaveText(/ to /);
+
+  // Dragged past the end it stops there, still a second long.
+  const moved = (await cut.boundingBox())!;
+  await page.mouse.move(moved.x + moved.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(film.x + film.width + 100, y, { steps: 6 });
+  await page.mouse.up();
+  const end = await secs('Cut to');
+  expect(Math.abs(end - raw)).toBeLessThan(0.1); // the length shown is rounded to a tenth
+  expect(await secs('Cut from')).toBeCloseTo(end - 1, 1);
+
+  // ← slides it 0.1 s, Shift+← a second; the arrows don't step the playhead's frame meanwhile.
+  await cut.focus();
+  await page.keyboard.press('Shift+ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  expect(await secs('Cut from')).toBeCloseTo(end - 2.1, 1);
+  expect(await secs('Cut to')).toBeCloseTo(end - 1.1, 1);
+
+  // Kept on its line as a cut of the same length.
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toMatch(/- assets\/clip\.webm \(edit: 0:0\d\.\d+ to 0:0\d\.\d+\)/);
+  const line = (await readFile(page, 'Clip/script.md')).match(/edit: 0:(\S+) to 0:(\S+)\)/)!;
+  expect(Number(line[2]) - Number(line[1])).toBeCloseTo(1, 1);
+});
+
 test('the timeline plays an edited video as edited', async ({ page }) => {
   const clip = await webm(page, 3000);
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));

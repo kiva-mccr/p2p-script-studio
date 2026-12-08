@@ -326,7 +326,7 @@ Status: a first working version. What it does today:
   from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped), ■ or Esc stops. Only
   one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
   in Review, where each line also shows its take to listen to, without the mic or delete.
-- **Edit a video:** hover a video in a row and click ✎ Edit to cut it (drag the yellow ends or type the times), change
+- **Edit a video:** hover a video in a row and click ✎ Edit to cut it (drag the yellow ends or type the times; drag the yellow box itself, or ← → on it, to slide the cut along the video at the same length), change
   its speed, mute it, play it backwards, or crop it: a rectangle, or Flatten, which straightens a board or screen
   filmed at an angle from its four corners. While placing a corner a magnifier shows it close up, − and +
   zoom the picture, and a rectangle snaps to halves, thirds and quarters, with guide lines while you drag (hold Alt to

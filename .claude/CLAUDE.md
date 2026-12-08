@@ -142,6 +142,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   plan agreed by the user, 2026-12-08, done).
   CU-2 (the standard cleanup after this round, the user, 2026-12-08, done).
   AS-7 (copy edits from another video, tick which parts, mock-up agreed by Kiva, 2026-12-08, done).
+  AS-8 (slide the cut along the video by dragging its box, mock-up agreed by Kiva, pick A, 2026-12-08, done).
   PF-22 (the timeline's videos kept in memory while the script is open, cap in Settings, plan agreed by Kiva, pick A,
   2026-12-08, done; before it, an edited video in the preview paused the script, fixed).
   The rest waits
@@ -363,6 +364,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
 - Editing a video (AS-5) with real camera .mp4/.mov files in Chrome/Edge: only recorded webm clips were seen here (test
   Chromium has no H.264). Reverse stepping on long HD clips, the CPU flatten's speed in a long video export, and the
   XML's Time Remap, in point and Crop filter in real Resolve or Premiere are unseen.
+- Sliding the cut (AS-8) with a real mouse or touch screen in Edge: only test Chromium's mouse and keys were used.
 - Dragging a picture tile between rows (2026-12-07) with a real mouse in Chrome/Edge: headless test Chromium's drag
   carries no file, so the real drag's .webp file was made up in the test.
 - Kept picture copies (PF-21) over Kiva's VPN: only a 10 ms delay per call in test Chromium was measured; whether the
