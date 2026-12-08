@@ -14,3 +14,5 @@ speed on the timeline), muted, backwards, cropped or flattened. Paused, a still 
   runs (it can look choppy on long HD clips); it is always muted then.
 - The end of the cut is watched every animation frame, as `timeupdate` comes only four times a second.
 - `onReady` comes once it has sought to the cut's start, which is when the timeline's preview shows the new layer.
+- Only a video with sound takes its turn (`claimMedia`, AU-13). The timeline's preview is `muted` and plays under the
+  script's player: claiming there paused the script about a second into playing (Kiva, 2026-12-08).

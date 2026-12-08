@@ -181,6 +181,9 @@ test('the timeline plays an edited video as edited', async ({ page }) => {
   // Cropped: drawn larger than its box and moved, starting at the cut's start.
   await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.style.transform)).toMatch(/^matrix3d/);
   await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(0.9);
+  // The muted preview playing doesn't pause the script (one sound at a time is for sounds; Kiva, 2026-12-08).
+  await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
 });
 
 test('the video export plays an edited clip flattened, backwards and at its speed', async ({ page }) => {
