@@ -3,7 +3,7 @@
 The Edit window of a video (AS-5, mock-up agreed by the user): opened by ✎ Edit on its tile. The whole file paused in
 a stage, a filmstrip with yellow ends for the cut (dragged, arrow keys, or times typed), Crop (None / Rectangle /
 Flatten, with handles over the picture), Speed (the timeline's slider), Sound (On / Muted), Direction (Forward /
-Reverse), the edited length, ▶ to play it as edited, Reset and Done.
+Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Reset and Done.
 
 - **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/clipedit.spec.ts`.
 
@@ -16,10 +16,21 @@ Reverse), the edited length, ▶ to play it as edited, Reset and Done.
 - The filmstrip's stills come from a second, hidden copy of the file, drawn on canvases (no image URLs).
 - The file's name is in `data-hide` (Feedback's Cover); cover.spec can't reach this window (the example's .mp4 has no
   preview in test Chromium), so clipedit.spec checks it.
-- Playing as edited, a red bar on the filmstrip follows the file's moment shown (backwards too); stopped, it goes and
-  the blue mark is where it was left (the user, 2026-12-07). The lengths always show one decimal in even-width digits,
-  and the whole video's length sits on its own line, so nothing rewraps while the cut is dragged (Kiva's report).
-- Zoom (the user, 2026-12-07): − / + under the stage, or Ctrl + the wheel, draw the picture 1× to 4× in a scrolled
+- Playing (round 2, Kiva, 2026-12-08, playable mock-up agreed): the stage's own video plays in place from the playhead,
+  round and round the cut; `tick` reads the edit afresh every frame (speed, sound, direction, the cut's ends, the crop),
+  so every control works while it plays and nothing is greyed. Backwards it is paused and stepped, muted. The playhead
+  turns red and moves, a dotted line where Play was pressed; Pause brings it back there. A click on the strip while
+  playing plays on from there. Another player starting pauses it (`paused`, one sound at a time); our own pauses set
+  `back` so they aren't taken for that.
+- Whole frame / Result: one video element; Result sizes it to the file and moves it with `cropTransform` inside a box
+  of the cropped size (as EditedVideo does). Result is never zoomed and shows no handles.
+- Keys are caught on the window's capture phase and kept from the page (the script's player also plays on Space):
+  Space, ← → a frame (1/30 s; the arrows stay a focused handle's or cut end's), I and O. Not in a text box.
+- The lengths always show one decimal in even-width digits, and the whole video's length sits on its own line, so
+  nothing rewraps while the cut is dragged (Kiva's report).
+- The picture sits in a 20 px gutter (`PAD`) holding the ruler; `.view` scrolls only when zoomed, so a handle at the
+  picture's edge makes no scroll bars at 100% (Kiva's report).
+- Zoom (the user, 2026-12-07): − / + above the stage, or Ctrl + the wheel, draw the picture 1× to 4× in a scrolled
   sheet; the handles and crop are placed on the sheet. The control sits under the stage, not over it, so it never covers
   a corner's handle.
 - The magnifier (the user, 2026-12-07): while a corner is dragged or moved with the keys, a round close-up (4× its
@@ -28,4 +39,6 @@ Reverse), the edited length, ▶ to play it as edited, Reset and Done.
 - Each crop shape is kept while the window is open (`kept`): Rectangle ↔ Flatten brings back where each was left.
 - A rectangle snaps to halves, thirds and quarters (`snapRect` in lib/clipedit.ts: edges to those lines, a dragged
   corner's width and height to those sizes); the stage's label says which ("½ width · ½ height"). Alt drags freely;
-  the arrow keys never snap.
+  the arrow keys never snap. While dragged, guides show every place it can snap to: the ¼ … ¾ lines (named on the
+  ruler) and, for a corner, the sizes from the fixed corner (blue); the one it's on is yellow. Shift keeps the video's
+  own shape (as wide a part as it is tall) and doesn't snap.

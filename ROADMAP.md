@@ -1479,7 +1479,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   marker with a flattened crop's corners. Reversed plays without sound. Videos only for now (the user, 2026-12-07). Then (the user, 2026-12-07): a red bar on
   the filmstrip while it plays as edited, the lengths no longer rewrap as the cut is dragged, a magnifier while a corner
   is placed, zoom (− / +, Ctrl + wheel), each crop shape kept while the window is open, and a rectangle that snaps to
-  halves, thirds and quarters of the picture (Alt drags freely), for collages.
+  halves, thirds and quarters of the picture (Alt drags freely), for collages. Round 2 (Kiva, 2026-12-08, agreed on a
+  playable mock-up https://claude.ai/artifact/YFdn3WJFcd8XUdquVLzuCr): ▶ plays in place from the playhead, round and
+  round the cut, with every control live while it plays; Pause brings the playhead back; Whole frame / Result chooses
+  what the stage shows; guides while a rectangle is dragged (the lines it can snap to, sizes in blue, the one it's on
+  lit, a ruler round the picture); Space, ← → a frame, I / O set the cut, Shift keeps the video's shape; no scroll bars
+  at 100% when a corner touches the edge.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

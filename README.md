@@ -329,7 +329,9 @@ Status: a first working version. What it does today:
 - **Edit a video:** hover a video in a row and click ✎ Edit to cut it (drag the yellow ends or type the times), change
   its speed, mute it, play it backwards, or crop it: a rectangle, or Flatten, which straightens a board or screen
   filmed at an angle from its four corners. While placing a corner a magnifier shows it close up, − and +
-  zoom the picture, and a rectangle snaps to halves, thirds and quarters (hold Alt to drag freely). The video file is never changed; the edit is saved on its line in the
+  zoom the picture, and a rectangle snaps to halves, thirds and quarters, with guide lines while you drag (hold Alt to
+  drag freely, Shift to keep the video's shape). ▶ plays it in place, round and round the cut, and every control works
+  while it plays; Whole frame or Result picks what you see. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
   script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the

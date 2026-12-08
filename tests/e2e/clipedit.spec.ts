@@ -52,14 +52,20 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await expect(window.getByRole('group', { name: 'Zoom' })).toContainText('100%');
   await expect(window.getByRole('status')).toContainText('On the timeline: 0.8 sThe whole video is');
 
-  // Played as edited: the edited player shows in the stage.
-  await window.getByRole('button', { name: 'Play as edited' }).click();
-  await expect(window.getByLabel('clip.webm, as edited')).toBeAttached();
-  // A red bar follows it along the filmstrip, backwards from the cut's end; stopped, it goes.
-  const bar = window.locator('.film .playing');
-  await expect(bar).toBeVisible();
-  await window.getByRole('button', { name: 'Stop' }).click();
-  await expect(bar).toHaveCount(0);
+  // Result shows the picture flattened (drawn through the crop's transform); Whole frame the crop on the picture.
+  await window.getByRole('button', { name: 'Result' }).click();
+  await expect.poll(() => window.getByLabel('clip.webm, as edited').evaluate((v: HTMLVideoElement) => v.style.transform)).toMatch(/^matrix3d/);
+  await expect(window.getByRole('button', { name: /Crop’s .* corner/ })).toHaveCount(0);
+  await window.getByRole('button', { name: 'Whole frame' }).click();
+
+  // Played in place, backwards from the cut's end: the playhead turns red and moves, a dotted line where it began;
+  // Pause brings it back.
+  await window.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect(window.locator('.film .head.moving')).toBeVisible();
+  await expect(window.locator('.film .began')).toBeVisible();
+  await expect(window.getByText(/playing the cut round and round · Pause goes back to 0:02\.5/)).toBeVisible();
+  await window.getByRole('button', { name: 'Pause' }).click();
+  await expect(window.locator('.film .head.moving')).toHaveCount(0);
 
   await window.getByRole('button', { name: 'Done' }).click();
   await expect(window).toBeHidden();
@@ -100,10 +106,66 @@ test('a rectangle crop snaps to half the picture while dragged, and the magnifie
   await page.mouse.move(box.x + box.width * 0.595, box.y + box.height * 0.595, { steps: 5 });
   await expect(window.locator('canvas.lens')).toBeVisible();
   await expect(window.locator('.tag')).toHaveText('½ width · ½ height');
+  // Guides while dragging: where the corner can snap, the half sizes (blue, from the fixed corner) lit.
+  await expect(window.locator('.guides line.size.lit')).toHaveCount(2);
   await page.mouse.up();
+  await expect(window.locator('.guides')).toHaveCount(0);
   await expect(window.locator('canvas.lens')).toHaveCount(0);
   await window.getByRole('button', { name: 'Done' }).click();
   await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('(edit: crop 10% 10% 50% 50%)');
+});
+
+test('round 2: plays in place, round the cut, with every control live; keys; no scroll bars at 100%', async ({ page }) => {
+  const clip = await webm(page, 3000);
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  await expect(window.getByText(/ of \d\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  const video = window.locator('.frame video');
+  const now = () => video.evaluate((v: HTMLVideoElement) => v.currentTime);
+
+  // I and O set the cut at the playhead; → steps a frame.
+  await window.locator('.film').click({ position: { x: 5, y: 10 } });
+  await page.keyboard.press('i');
+  await page.keyboard.press('ArrowRight');
+  await expect.poll(now).toBeGreaterThan(0);
+  const film = (await window.locator('.film').boundingBox())!;
+  await window.locator('.film').click({ position: { x: film.width * 0.6, y: 10 } });
+  await page.keyboard.press('o');
+  await expect(window.getByLabel('Cut to')).not.toHaveValue(/0:03/);
+
+  // A rectangle dragged right to the picture's edge makes no scroll bars at 100%.
+  await window.getByRole('button', { name: 'Rectangle' }).click();
+  const box = (await window.locator('svg.crop').boundingBox())!;
+  const corner = (await window.getByRole('button', { name: 'Crop’s bottom right corner' }).boundingBox())!;
+  await page.mouse.move(corner.x + corner.width / 2, corner.y + corner.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width + 30, box.y + box.height + 30, { steps: 4 });
+  await page.mouse.up();
+  const view = window.locator('.view');
+  expect(await view.evaluate((v) => [v.scrollWidth > v.clientWidth, v.scrollHeight > v.clientHeight])).toEqual([false, false]);
+
+  // Space plays from the playhead; the speed changes while it plays; it goes round the cut; Space pauses and the
+  // playhead comes back to where it started.
+  await window.locator('.film').click({ position: { x: film.width * 0.3, y: 10 } });
+  const began = await now();
+  await page.keyboard.press(' ');
+  await expect(window.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => !v.paused && v.playbackRate)).toBe(1);
+  await window.getByRole('button', { name: /^Clip speed 1/ }).dblclick();
+  await window.getByRole('textbox', { name: 'Clip speed' }).fill('4');
+  await window.getByRole('textbox', { name: 'Clip speed' }).press('Enter');
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.playbackRate)).toBe(4);
+  await expect(window.getByRole('button', { name: 'Pause' })).toBeVisible(); // still playing
+  // Round the cut: it comes back near the start (0 to about 1.8 s) without stopping.
+  await expect.poll(now, { timeout: 8000 }).toBeLessThan(began);
+  await expect(window.getByRole('button', { name: 'Pause' })).toBeVisible();
+  await window.locator('h2').click();
+  await page.keyboard.press(' ');
+  await expect(window.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
+  await expect.poll(now).toBeCloseTo(began, 1);
 });
 
 test('the timeline plays an edited video as edited', async ({ page }) => {

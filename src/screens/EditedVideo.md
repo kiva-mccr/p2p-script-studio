@@ -4,7 +4,7 @@ A video played as its edit says (AS-5): from the cut's start to its end, at its 
 speed on the timeline), muted, backwards, cropped or flattened. Paused, a still shows cropped the same way.
 
 - **Used by:** `screens/Preview.svelte` (an edited tile), `PreviewShot.svelte` (the timeline's preview),
-  `EditClip.svelte` (▶). **Tests:** `tests/e2e/clipedit.spec.ts`.
+  not the Edit window (it plays its own stage video in place). **Tests:** `tests/e2e/clipedit.spec.ts`.
 
 ## Rules and pitfalls
 
