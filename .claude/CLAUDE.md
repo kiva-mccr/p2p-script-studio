@@ -141,6 +141,7 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   PF-21 (the asset browser quick: small picture copies kept in the browser, made when a script opens, Kiva's idea,
   plan agreed by the user, 2026-12-08, done).
   CU-2 (the standard cleanup after this round, the user, 2026-12-08, done).
+  AS-7 (copy edits from another video, tick which parts, mock-up agreed by Kiva, 2026-12-08, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each

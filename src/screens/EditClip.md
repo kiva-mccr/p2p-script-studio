@@ -42,3 +42,6 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
   the arrow keys never snap. While dragged, guides show every place it can snap to: the ¼ … ¾ lines (named on the
   ruler) and, for a corner, the sizes from the fixed corner (blue); the one it's on is yellow. Shift keeps the video's
   own shape (as wide a part as it is tall) and doesn't snap.
+- Copy from another video (AS-7, lib/copyedit.md): the list comes from Write through a Svelte context
+  (`sharedEdited`), leaving out this file on this row. Esc or a click elsewhere in the window closes the panel first.
+  The values beside the tick boxes are `.val`, not `.help`, so Hide help text keeps them.
