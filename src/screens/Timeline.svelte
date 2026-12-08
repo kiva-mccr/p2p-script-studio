@@ -356,23 +356,30 @@
   });
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it.
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
-  // the row whose Files hold them, for a video's edit (AS-5).
-  const onScreen = $derived.by((): { paths: string[]; card: string; tag: string; from?: string } => {
+  // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
+  // shows that moment (SB-25: the preview is there paused too, and its video must follow the playhead, not autoplay).
+  // A row's last shot from the top of the script: where a video running on (SB-20) or held after its row started.
+  const lastShotStart = (rowId: string) => {
+    const b = laid.blocks.find((x) => x.id === rowId);
+    return b?.kind === 'row' && b.shots.length ? b.start + b.shots.at(-1)!.start : null;
+  };
+  const sinceShot = (rowId: string) => { const s = lastShotStart(rowId); return s === null || !now ? undefined : Math.max(0, now.start + into - s); };
+  const onScreen = $derived.by((): { paths: string[]; card: string; tag: string; from?: string; at?: number } => {
     if (!now) return { paths: [], card: '', tag: '' };
     // SB-20: a video running on from an earlier row (or its row waiting for it) stays on screen.
-    if (now.kind === 'hold' && now.clip) return { paths: [now.clip], card: '', tag: `Row ${numbers.get(now.after)} · clip plays on`, from: now.after };
-    if (now.covered && into < now.covered.seconds) return { paths: [now.covered.path], card: '', tag: `Row ${numbers.get(now.covered.from)} · clip runs on`, from: now.covered.from };
+    if (now.kind === 'hold' && now.clip) return { paths: [now.clip], card: '', tag: `Row ${numbers.get(now.after)} · clip plays on`, from: now.after, at: sinceShot(now.after) };
+    if (now.covered && into < now.covered.seconds) return { paths: [now.covered.path], card: '', tag: `Row ${numbers.get(now.covered.from)} · clip runs on`, from: now.covered.from, at: sinceShot(now.covered.from) };
     if (now.kind !== 'row') {
       if (now.kind === 'placeholder') return { paths: [], card: `Placeholder${now.label ? `: ${now.label}` : ''}`, tag: 'Placeholder' };
       const before = laid.blocks.slice(0, laid.blocks.indexOf(now)).findLast((b) => b.kind === 'row');
       const last = before?.kind === 'row' ? (before.collage ? before.picks : before.shots.slice(-1).map((s) => s.path)) : [];
-      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id };
+      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? sinceShot(before.id) : undefined };
     }
     const n = numbers.get(now.id);
     if (!now.picks.length) return { paths: [], card: plain(byId.get(now.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };
     if (now.collage) return { paths: now.picks, card: '', tag: `Row ${n} · collage`, from: now.id };
     const i = Math.max(0, now.shots.findLastIndex((s) => s.start <= into));
-    return { paths: [now.shots[i].path], card: '', tag: `Row ${n}${now.shots.length > 1 ? ` · ${i + 1} of ${now.shots.length}` : ''}`, from: now.id };
+    return { paths: [now.shots[i].path], card: '', tag: `Row ${n}${now.shots.length > 1 ? ` · ${i + 1} of ${now.shots.length}` : ''}`, from: now.id, at: Math.max(0, into - now.shots[i].start) };
   });
   // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
   const showingKey = $derived.by(() => {
@@ -569,7 +576,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview paths={showing.paths} edits={showing.edits} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
+  <TimelinePreview paths={showing.paths} edits={showing.edits} at={onScreen.at} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
     time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 

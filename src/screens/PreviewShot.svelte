@@ -10,7 +10,9 @@
   // the last one, unseen until its pictures are decoded (a video: its first frame), and only then does the old
   // layer go. paths: the pictures of the moment (two or more: a collage); urls: their blob URLs, by path.
   // edits: each video's edit (AS-5), played as it says.
-  let { paths, urls, edits = {}, upright = false }: { paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean } = $props();
+  // playing: the script is playing (a video plays only then: SB-25's preview is there paused too); at: seconds into
+  // the shot, where a video is put while paused and when it has drifted (a seek, a drag of the playhead).
+  let { paths, urls, edits = {}, upright = false, playing = true, at }: { paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean; playing?: boolean; at?: number } = $props();
 
   type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number; ready: boolean };
   let layers = $state<Layer[]>([]);
@@ -77,15 +79,30 @@
       node.defaultPlaybackRate = node.playbackRate = playback.rate;
     });
   }
+  // A clip follows the player (SB-25): it plays while the script plays and pauses with it, at the playhead's moment.
+  // Paused, it is put at `at` (so a click on a block or a dragged playhead shows that frame); playing, only when it is
+  // more than half a second off (a seek), never every tick, which would stutter.
+  const DRIFT = 0.5;
+  function follow(node: HTMLVideoElement) {
+    $effect(() => {
+      const go = playing, t = at;
+      if (t !== undefined && Number.isFinite(t) && (!go || Math.abs(node.currentTime - t) > DRIFT) && node.readyState >= 1) node.currentTime = t;
+      if (go && node.paused && !node.ended) node.play().catch(() => {});
+      else if (!go && !node.paused) node.pause();
+    });
+    const start = () => { if (at !== undefined && Number.isFinite(at)) node.currentTime = at; if (playing) node.play().catch(() => {}); };
+    node.addEventListener('loadedmetadata', start, { once: true });
+    return { destroy: () => node.removeEventListener('loadedmetadata', start) };
+  }
 </script>
 
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:upright data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && layer.urls[path] && layer.edits[path]}
-        <span class="cut" use:late={[layer.id, path]}><EditedVideo url={layer.urls[path]} edit={layer.edits[path]} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
+        <span class="cut" use:late={[layer.id, path]}><EditedVideo url={layer.urls[path]} edit={layer.edits[path]} {playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
       {:else if isVideo(path) && layer.urls[path]}
-        <video src={layer.urls[path]} autoplay muted playsinline use:ready={layer.id} use:speed></video>
+        <video src={layer.urls[path]} muted playsinline preload="auto" use:ready={layer.id} use:speed use:follow></video>
       {:else if layer.urls[path]}
         <img src={layer.urls[path]} alt="" use:ready={layer.id} />
       {:else}
