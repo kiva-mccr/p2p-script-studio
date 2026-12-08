@@ -9,9 +9,10 @@
   import { clock } from '../lib/readtime.svelte';
   import type { Shape } from '../lib/timeline';
   import { frame, megabytes, videoBits, videoFps, videoFrame, type VideoHow } from '../lib/video';
+  import type { VideoText } from '../lib/videotext';
 
-  let { plan, dir, shape, how, name, made, progress, onStop }: {
-    plan: Plan; dir: FileSystemDirectoryHandle; shape: Shape; how: VideoHow; name: string;
+  let { plan, dir, shape, how, text, name, made, progress, onStop }: {
+    plan: Plan; text: VideoText | null; dir: FileSystemDirectoryHandle; shape: Shape; how: VideoHow; name: string;
     made: { url: string; mp4: boolean } | null; progress: number | null; onStop: () => void;
   } = $props();
 
@@ -75,15 +76,16 @@
     };
   });
 
-  // Drawn small (a third of the frame) so it's quick; cards and captions scale with it.
+  // Drawn small (a third of the frame) so it's quick; cards and text scale with it.
   let canvas = $state<HTMLCanvasElement>();
   $effect(() => {
     const item = items[shown];
     if (!canvas || !item || (made && watching)) return;
     canvas.width = Math.round(size.width / 3);
     canvas.height = Math.round(size.height / 3);
-    // A moment just inside the clip, so a caption that starts with it shows.
-    void frame(dir, plan, item.start + Math.min(0.5, item.seconds / 2), canvas).catch(() => {});
+    // A moment just inside the clip, so a subtitle that starts with it shows (with its first word lit, if heard).
+    const t = item.start + Math.min(0.5, item.seconds / 2);
+    void frame(dir, plan, t, canvas, text).catch(() => {});
   });
 
   function pick(i: number) {

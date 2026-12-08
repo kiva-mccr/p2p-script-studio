@@ -24,7 +24,7 @@
   import { shownCredits, speakers } from '../lib/people';
   import { COLUMNS, readHidden } from '../lib/printcolumns';
   import { keep, recall } from '../lib/remember';
-  import { frontValue, rows, type Script } from '../lib/script';
+  import { frontValue, rows, type Row, type Script } from '../lib/script';
   import { RATE, VOICE_FAILED, VoiceJoin } from '../lib/voicejoin.svelte';
   import { KBPS } from '../lib/mp3';
   import { sizeText } from '../lib/comments';
@@ -42,6 +42,8 @@
   import { readTakes, rowLength, type Take } from '../lib/voice.svelte';
   import Subtitles from './Subtitles.svelte';
   import { HOW } from '../lib/subtitles';
+  import { captionOf } from '../lib/caption';
+  import { videoText } from '../lib/videotext';
 
   // version: "r3", or "" for a draft (Editor's `version()`, which saved what was waiting).
   // missing: the script's files not in the folder (Editor's check), for what placeholders still need (#227).
@@ -164,12 +166,19 @@
 
   // The video (SB-3): the same plan, collages as one picture, no markers; rows with no take silent or left out.
   const shape = $derived(shapeOf(script.front));
-  const videoLaid = $derived.by(() => {
+  const videoLength = $derived.by(() => {
     if (!takes) return null;
     const length = rowLength(takes, speaking.wpm);
-    return layout(script, video.skip ? (row) => (takes![row.id] ? length(row) : { seconds: 0, take: false }) : length, clipSeconds);
+    return video.skip ? (row: Row) => (takes![row.id] ? length(row) : { seconds: 0, take: false }) : length;
   });
-  const videoPlan = $derived(videoLaid ? editPlan(script, videoLaid, { ...EDIT, stacked: false, markers: false, captions: video.captions }, video.find ? (row) => stillToFind(row, lostFiles) : undefined) : null);
+  const videoLaid = $derived(videoLength ? layout(script, videoLength, clipSeconds) : null);
+  const videoPlan = $derived(videoLaid ? editPlan(script, videoLaid, { ...EDIT, stacked: false, markers: false, captions: false }, video.find ? (row) => stillToFind(row, lostFiles) : undefined) : null);
+  // Text on the picture (EX-30): Dialogue and On screen start as the timeline's View each time Export opens (the user's
+  // pick, 2A), changed here for this export only; the subtitles are cut as Export › Subtitles' settings say.
+  // svelte-ignore state_referenced_locally (a starting value: the ticks are this screen's own after that)
+  let videoShows = $state(captionOf(script.front));
+  const videoWords = $derived(takes && videoLaid && videoLength && (videoShows.dialogue || videoShows.onScreen)
+    ? videoText(script, videoLaid.blocks, videoLength, takes, subs, { ...videoShows, lit: video.lit }) : null);
   const VIDEO_SIZES = [{ id: '720', name: '720p' }, { id: '1080', name: '1080p' }];
   // Save stays greyed while a Custom box (#217) holds something that isn't a size or a rate.
   const editReady = $derived(!!editFrame(edit) && !!editFps(edit));
@@ -185,7 +194,7 @@
     stop = false;
     videoMissing = [];
     try {
-      const out = await makeVideo(dir, videoPlan, $state.snapshot(video), shape, (done) => (progress = done), () => stop);
+      const out = await makeVideo(dir, videoPlan, $state.snapshot(video), shape, videoWords, (done) => (progress = done), () => stop);
       if (out) {
         if (made) URL.revokeObjectURL(made.url);
         made = { url: URL.createObjectURL(out.video), mp4: out.mp4 };
@@ -311,7 +320,7 @@
       {/if}
     {:else if format === 'video'}
       {#if videoPlan}
-        <VideoPreview plan={videoPlan} {dir} {shape} how={video} {name} {made} {progress} onStop={() => (stop = true)} />
+        <VideoPreview plan={videoPlan} {dir} {shape} how={video} text={videoWords} {name} {made} {progress} onStop={() => (stop = true)} />
         {#if made && !made.mp4}<p class="message left-out">Saved as WebM: this browser can't make MP4 here. It plays in Chrome, Edge and VLC; YouTube takes it too.</p>{/if}
         {#if videoMissing.length}<p class="message left-out" role="alert">Saved, but {videoMissing.length === 1 ? 'one file' : `${videoMissing.length} files`} couldn't be read and {videoMissing.length === 1 ? 'shows' : 'show'} as a grey card with {videoMissing.length === 1 ? 'its' : 'their'} name: {videoMissing.join(', ')}.</p>{/if}
       {:else}
@@ -398,7 +407,13 @@
             {#if video.size !== 'custom'}<p class="kept help">{shape === 'upright' ? 'Upright' : 'Wide'}, as set under View on the timeline at the bottom of Write.</p>{/if}
           {/snippet}
         </FrameChoices>
-        <label><input type="checkbox" bind:checked={video.captions} /> Dialogue as captions on the picture</label>
+        <fieldset class="plain">
+          <legend>Text on the picture</legend>
+          <label><input type="checkbox" bind:checked={videoShows.dialogue} /> Dialogue, as subtitles at the foot</label>
+          {#if videoShows.dialogue}<label class="under"><input type="checkbox" bind:checked={video.lit} /> Light the word being said</label>{/if}
+          <label><input type="checkbox" bind:checked={videoShows.onScreen} /> On screen, at the top</label>
+          <p class="kept help">Starts as set under View on the timeline. The subtitles are cut as Subtitles (.srt) sets them; a word is lit only where its take was heard.</p>
+        </fieldset>
         <fieldset class="plain">
           <legend>Rows with no take</legend>
           <label><input type="radio" name="notake" checked={!video.skip} onchange={() => (video.skip = false)} /> Silent, for their read time</label>
@@ -483,6 +498,7 @@
   .card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
   h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
   label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+  label.under { padding-left: 26px; }
   label.text { flex-direction: column; align-items: stretch; gap: 4px; }
   label.text input { min-height: 40px; padding: 0 10px; border: 1px solid #d6d6d6; border-radius: 6px; font: inherit; }
   .size input { flex: 1; min-width: 0; }

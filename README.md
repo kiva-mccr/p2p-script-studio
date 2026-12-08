@@ -184,7 +184,9 @@ Status: a first working version. What it does today:
   pictures (videos play, collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
   its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so). Settings:
   720p or 1080p (wide or upright, as set on the timeline) or a size of your own, 24, 25, 29.97 or 30 frames a second
-  or a rate of your own, the dialogue as captions on the picture, rows with no take
+  or a rate of your own, text on the picture (the dialogue as subtitles at the foot, cut as Export › Subtitles cuts
+  them, with the word being said lit if you like, and the On screen text at the top; both start as set under View on
+  the timeline), rows with no take
   silent for their read time or left out, videos' own sound kept under the voice, and placeholders (and rows with no
   picture) saying what their row still has to find or film, from Assets. The preview shows any moment
   (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early.

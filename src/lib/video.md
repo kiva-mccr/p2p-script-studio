@@ -4,7 +4,7 @@ The storyboard timeline as a video (SB-3, board 70): `makeVideo` draws the Resol
 V1 and the captions) frame by frame on a canvas, mixes the takes (and, if asked, videos' own sound) into one mono
 track, and encodes both in the browser with WebCodecs, packed by mediabunny. `frame` draws one moment for the preview
 with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `videoBits`, `megabytes`, `itemAt`,
-`captionAt`, `wrap`.
+`wrap`. Text over the picture (subtitles, on-screen titles) comes from lib/videotext.ts.
 
 - **Used by:** `screens/Export.svelte`, `screens/VideoPreview.svelte`. **Tests:** `tests/unit/video.test.ts`,
   `tests/e2e/video.spec.ts`.
@@ -24,8 +24,9 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 - The whole mix is one Float32Array (48 kHz mono: about 11 MB a minute), and the file is kept in memory until saved
   (`BufferTarget`, about 20 MB a minute at 1080p). A very long script at 1080p is the memory peak.
 - Stop is checked between frames and cancels the output; nothing is saved.
-- Pictures fit inside the frame on black, never cropped; captions are white on a dark band at the foot, at most three
-  lines, at 1/22 of the frame's short side.
+- Pictures fit inside the frame on black, never cropped. Subtitles (EX-30) are white on a dark band at the foot, at
+  1/22 of the frame's short side, smaller if a line is wider than the frame (upright), each word in its tone (lit
+  yellow, later grey, as the preview); the on-screen title is dark on a light band at the top, at most two lines.
 - An edited video (AS-5) picks its frames with `sourceTime` (backwards too: mediabunny takes timestamps in any
   order, more slowly), crops each with `lib/warp.ts`, and its own sound (if asked) is cut, stretched at its pitch, or
   left out when muted or reversed.

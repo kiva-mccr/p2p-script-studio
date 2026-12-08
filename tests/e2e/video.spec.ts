@@ -42,14 +42,52 @@ test('the preview shows a moment of the video and its clips; the settings change
   await expect(preview.getByText('· 1280 × 720 ·')).toBeVisible();
   await page.getByLabel('Left out').check(); // no row lacks a take in the example: nothing changes
   expect(await shownLength(page)).toBe(full);
-  await page.getByLabel('Dialogue as captions on the picture').check();
+  await page.getByLabel('Dialogue, as subtitles at the foot').check();
+  await page.getByLabel('Light the word being said').check();
 
   await page.reload();
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await page.getByRole('button', { name: 'Video (.mp4)' }).click();
   await expect(page.getByLabel('720p')).toBeChecked();
   await expect(page.getByLabel('Left out')).toBeChecked();
-  await expect(page.getByLabel('Dialogue as captions on the picture')).toBeChecked();
+  // Dialogue starts as the timeline's View again (off in this script); the lit word is remembered.
+  await expect(page.getByLabel('Dialogue, as subtitles at the foot')).not.toBeChecked();
+  await expect(page.getByLabel('Light the word being said')).toBeHidden();
+  await page.getByLabel('Dialogue, as subtitles at the foot').check();
+  await expect(page.getByLabel('Light the word being said')).toBeChecked();
+});
+
+// EX-30 (mock-up agreed by the user, 2026-12-08): the timeline's two switches, Dialogue and On screen, in the video.
+test("text on the picture starts as the timeline's View, and each tick changes the preview's picture", async ({ page }) => {
+  await openVideo(page, { 'Episode 03/script.md': script.replace('status:', 'preview text: on screen\nstatus:') });
+  await expect(page.getByLabel('On screen, at the top')).toBeChecked();
+  await expect(page.getByLabel('Dialogue, as subtitles at the foot')).not.toBeChecked();
+  await expect(page.getByText('Starts as set under View on the timeline.')).toHaveClass(/help/);
+  const canvas = page.getByRole('region', { name: 'Preview' }).locator('canvas');
+  const picture = () => canvas.evaluate((c: HTMLCanvasElement) => c.toDataURL());
+  // The picture once drawn and still (two looks a moment apart agree), and different from `before`.
+  const next = async (before: string) => {
+    let last = before;
+    await expect.poll(async () => {
+      const now = await picture();
+      await page.waitForTimeout(300);
+      const same = now !== before && now === (await picture());
+      last = now;
+      return same;
+    }).toBe(true);
+    return last;
+  };
+  const blank = await canvas.evaluate((c: HTMLCanvasElement) => {
+    const b = document.createElement('canvas');
+    b.width = c.width;
+    b.height = c.height;
+    return b.toDataURL();
+  });
+  const withTitle = await next(blank);
+  await page.getByLabel('On screen, at the top').uncheck();
+  const bare = await next(withTitle);
+  await page.getByLabel('Dialogue, as subtitles at the foot').check();
+  await next(bare);
 });
 
 test('each clip shows a tiny picture of itself; a placeholder a grey card (#220)', async ({ page }) => {
@@ -127,7 +165,9 @@ test('Save video makes a video as long as the timeline, with sound, and plays it
   test.setTimeout(90_000);
   await openVideo(page);
   await page.getByLabel('720p').check();
-  await page.getByLabel('Dialogue as captions on the picture').check();
+  await page.getByLabel('Dialogue, as subtitles at the foot').check();
+  await page.getByLabel('Light the word being said').check();
+  await page.getByLabel('On screen, at the top').check();
   const length = await shownLength(page);
   const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
   // MP4 where the browser can make H.264 (this test Chromium can, with no H.264 decoder to play it), else WebM.

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { VIDEO, captionAt, frameSize, itemAt, megabytes, videoBits, videoFps, videoFrame, wrap } from '../../src/lib/video';
+import { VIDEO, frameSize, itemAt, megabytes, videoBits, videoFps, videoFrame, wrap } from '../../src/lib/video';
 import { shapeOf, withShape } from '../../src/lib/timeline';
-import type { Plan } from '../../src/lib/editxml';
 
 describe('the video (SB-3)', () => {
   it('is wide or upright at 720p or 1080p', () => {
@@ -42,18 +41,12 @@ describe('the video (SB-3)', () => {
     expect(itemAt([], 0)).toBe(-1);
   });
 
-  it("shows the row's dialogue as the caption while the row plays", () => {
-    const plan = { captions: [{ start: 0, seconds: 2, text: 'One.' }, { start: 4, seconds: 2, text: 'Two.' }] } as unknown as Plan;
-    expect(captionAt(plan, 1)).toBe('One.');
-    expect(captionAt(plan, 3)).toBe(''); // a hold
-    expect(captionAt(plan, 4)).toBe('Two.');
-  });
-
-  it('wraps a caption to at most three lines', () => {
+  it('wraps text to at most three lines, or as many as asked', () => {
     const measure = (s: string) => s.length;
     expect(wrap('one two three', 20, measure)).toEqual(['one two three']);
     expect(wrap('one two three', 8, measure)).toEqual(['one two', 'three']);
     expect(wrap('a b c d e f g h', 3, measure)).toEqual(['a b', 'c d', 'e f…']);
+    expect(wrap('a b c d e f g h', 3, measure, 2)).toEqual(['a b', 'c d…']); // the on-screen title (EX-30)
   });
 
   it('keeps its shape in the front matter: upright written, wide left out', () => {
