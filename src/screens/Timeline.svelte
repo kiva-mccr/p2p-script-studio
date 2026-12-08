@@ -2,7 +2,7 @@
   import { glide } from '../lib/glide';
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
-  import { assetFile } from '../lib/folder';
+  import { readPictures } from '../lib/timelinepics';
   import { plain } from '../lib/format';
   import { clock, countWords, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
@@ -20,8 +20,6 @@
   import { near } from '../lib/near';
   import { pinDown } from '../lib/pindown';
   import { watchPushes } from '../lib/drawerpush';
-  import { makePreview, revokePreview, type Preview } from '../lib/preview';
-  import { thumbKey } from '../lib/thumbs';
   import { captionOf, dialogueShown, onScreenShown, type Caption } from '../lib/caption';
   import { spokenTimes } from '../lib/spoken';
 
@@ -156,51 +154,16 @@
   // The pictures, as blob URLs from the script's folder, made while the timeline is open and freed after. Like the
   // previews (AP-39), only once it comes near the screen: opening a script doesn't wait on the timeline's work.
   let shown = $state(false);
-  // urls: the files themselves, for the playing preview. small: what the blocks show, made as Assets' thumbnails are
-  // (lib/preview.ts): a photo's small copy (camera photos shown as themselves were decoded again and again while
-  // scrolling, which made it lag), a video's still from its start (#205: a dark chip with its name looked unloaded).
+  // urls: the files themselves, for the playing preview. small: what the blocks show (lib/timelinepics.ts): a photo's
+  // small copy (camera photos shown as themselves were decoded again and again while scrolling, which made it lag), a
+  // video's still from its start (#205: a dark chip with its name looked unloaded).
   let urls = $state<Record<string, string>>({});
   let small = $state<Record<string, string>>({});
   const paths = $derived([...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n'));
   $effect(() => {
     const list = paths ? paths.split('\n') : [];
     if ((hidden && !(player.started && previewOn)) || !shown) return; // folded, still made while playing, for the preview
-    let gone = false;
-    const made: string[] = [];
-    const previews: Preview[] = [];
-    (async () => {
-      const next: Record<string, string> = {};
-      const files: [string, File][] = [];
-      for (const path of list) {
-        const file = await assetFile(dir, path);
-        if (gone) return;
-        if (file) made.push((next[path] = URL.createObjectURL(file)));
-        if (file) files.push([path, file]);
-      }
-      urls = next;
-      const smalls: Record<string, string> = {};
-      for (const [path, file] of files) {
-        const preview = await makePreview(file, path, thumbKey(dir.name, path));
-        if (gone) return revokePreview(preview);
-        if (preview?.kind === 'video') {
-          URL.revokeObjectURL(preview.url); // only the still is used here
-          previews.push(preview);
-          smalls[path] = preview.still;
-        } else if (preview?.kind === 'image') {
-          previews.push(preview);
-          smalls[path] = preview.url;
-        } else {
-          revokePreview(preview);
-          continue;
-        }
-        small = { ...smalls };
-      }
-    })();
-    return () => {
-      gone = true;
-      made.forEach((u) => URL.revokeObjectURL(u));
-      previews.forEach(revokePreview);
-    };
+    return readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
   });
 
   // Waveforms of the takes, by row id, made once each.

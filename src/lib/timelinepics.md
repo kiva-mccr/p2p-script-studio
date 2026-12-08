@@ -1,0 +1,14 @@
+# `src/lib/timelinepics.ts`
+
+`readPictures`: the timeline's pictures, read from the script's folder while the timeline is open. First the files as
+blob URLs (`urls`, for the playing preview), then each block's small picture (`small`): a photo's small copy and a
+video's still, both from `makePreview` with a `thumbKey` (PF-19, PF-21). Split out of `Timeline.svelte` in CU-2.
+
+- **Used by:** `screens/Timeline.svelte`. **Tests:** `tests/e2e/timeline.spec.ts`, `tests/e2e/video.spec.ts`.
+
+## Rules and pitfalls
+
+- Call it from an `$effect` and return what it returns: the clean-up stops the reading and revokes every URL made, so
+  folding the timeline or changing its files frees them.
+- A video's preview URL is revoked at once: only its still is shown on a block (never a `<video>` per block, AP-39).
+- `small` is handed over after each picture, so blocks fill in as they're made rather than all at the end.
