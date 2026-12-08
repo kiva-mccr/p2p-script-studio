@@ -20,10 +20,11 @@ export function readPictures(
     for (const path of list) {
       const file = await assetFile(dir, path);
       if (gone) return;
-      if (file) made.push((next[path] = URL.createObjectURL(file)));
-      if (file) files.push([path, file]);
+      if (!file) continue;
+      made.push((next[path] = URL.createObjectURL(file)));
+      files.push([path, file]);
+      show.urls({ ...next }); // each as it comes: the preview needn't wait for every file over a slow drive
     }
-    show.urls(next);
     const smalls: Record<string, string> = {};
     for (const [path, file] of files) {
       const preview = await makePreview(file, path, thumbKey(dir.name, path));

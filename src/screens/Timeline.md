@@ -116,3 +116,6 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - SB-23: the Text switch (`PreviewText.svelte`) shows in Write and Review alike (unlike Wide / Upright); the caption's
   words come from `words` here, read every frame from `player.now` (`soundAt`) while that row plays, else `into`;
   the 100 ms tick missed short words under load. Since SB-24 it sits in the View panel (`TimelineView.svelte`).
+- The preview's videos come from `kept.urls` (PF-22, lib/videokeep.svelte.md), kept while the script is open; only
+  pictures come from `readPictures`, whose URLs are emptied when its effect stops. `data-videos-kept` counts the copies
+  (tests).

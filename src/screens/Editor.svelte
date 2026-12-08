@@ -10,6 +10,7 @@
   import { Player, plan } from '../lib/play.svelte';
   import { playback } from '../lib/speed.svelte';
   import { readClipLengths } from '../lib/cliplength.svelte';
+  import { forgetVideos, keepVideos } from '../lib/videokeep.svelte';
   import { pictureFiles } from '../lib/timeline';
   import { clock, speaking } from '../lib/readtime.svelte';
   import { keep, recall } from '../lib/remember';
@@ -221,6 +222,11 @@
   $effect(() => {
     if (videos && dir) untrack(() => readClipLengths(dir!, script!));
   });
+  // The same videos kept in memory while the script is open, for the timeline's preview (PF-22): freed on leaving.
+  $effect(() => {
+    const list = videos ? videos.split('\n') : [];
+    if (dir) untrack(() => keepVideos(dir!, list));
+  });
   const toHear = $derived(mode === 'write' && !clash ? taken.filter((row) => !voice.takes[row.id].words && row.id !== voice.recording).map((row) => row.id).join(' ') : '');
   $effect(() => {
     if (toHear && dir) voice.hearAll(dir, toHear.split(' '));
@@ -325,6 +331,7 @@
   const warming = new AbortController(); // this script's small picture copies, made after it opens (PF-21)
   onDestroy(() => {
     warming.abort();
+    forgetVideos();
     lookAt(mode);
     voice.stopPlaying();
     voice.onLate = undefined; // a kept take is still tried again after leaving, without a message

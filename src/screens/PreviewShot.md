@@ -16,6 +16,8 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   with no pictures or a placeholder) and the tag are Timeline's, drawn above the layers (`.pcard` is `relative`).
 - A video plays at the script's speed (AU-15): `use:speed` sets its `playbackRate` (and follows a change); it's muted,
   so the pitch doesn't matter.
-- The layer's key is its paths with their URLs: the same picture over a cut (a hold after its row) keeps its layer.
+- The layer's key is its paths, whether each has a URL, and the edits: the same picture over a cut (a hold after its
+  row) keeps its layer. A layer keeps the URLs it was made with, so a video's URL moving to its copy in memory (PF-22)
+  mid-shot doesn't restart it.
 - An edited video (AS-5) plays through `EditedVideo`; its layer shows once it has sought to the cut's start (or after a
   second). The edit is in the layer's key, so a change makes a new layer.

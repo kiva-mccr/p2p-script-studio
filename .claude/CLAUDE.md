@@ -142,6 +142,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   plan agreed by the user, 2026-12-08, done).
   CU-2 (the standard cleanup after this round, the user, 2026-12-08, done).
   AS-7 (copy edits from another video, tick which parts, mock-up agreed by Kiva, 2026-12-08, done).
+  PF-22 (the timeline's videos kept in memory while the script is open, cap in Settings, plan agreed by Kiva, pick A,
+  2026-12-08, done; before it, an edited video in the preview paused the script, fixed).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -365,4 +367,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   carries no file, so the real drag's .webp file was made up in the test.
 - Kept picture copies (PF-21) over Kiva's VPN: only a 10 ms delay per call in test Chromium was measured; whether the
   harsh, pixelated look Kiva saw in the asset browser is gone is unseen (headless Chromium drew both alike).
+- Videos kept in memory (PF-22) over Kiva's VPN with real camera files: only small recorded webm clips were copied in
+  test Chromium; the wait, memory use near the cap and a long script's many big videos are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
