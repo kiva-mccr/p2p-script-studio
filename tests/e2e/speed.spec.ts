@@ -107,12 +107,12 @@ test("a take plays at the speed (stretched, at the voice's pitch): at 2× it's o
   const takeTime = async (place: number) => {
     await openView(page); // Play's click closed it
     await slideTo(page, place);
-    await page.getByRole('button', { name: 'Play the script' }).click();
+    await page.getByRole('button', { name: 'Play from row 1' }).click();
     await expect(page.locator('.row.here').getByLabel('Dialogue, row 1')).toBeVisible();
     const started = Date.now();
     await expect(page.locator('.row.here').getByLabel('Dialogue, row 2')).toBeVisible({ timeout: 10000 });
     const took = Date.now() - started;
-    await page.getByRole('button', { name: 'Stop playing' }).click();
+    await page.keyboard.press('Escape'); // pauses (SB-25: no Stop)
     return took;
   };
   const slow = await takeTime(1); // 0.5×

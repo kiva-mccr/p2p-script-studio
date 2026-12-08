@@ -414,7 +414,7 @@
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.started ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
+  <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
     onShow={(row) => { const el = table?.querySelector(`[data-play="${row}"]`); if (el) bring(el); }} />
 </div>
 {#if card}

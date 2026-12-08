@@ -24,12 +24,12 @@
   import Spin from './Spin.svelte';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, onStop, nextVersion, backMenu }: {
+  let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
     folder: string; root?: FileSystemDirectoryHandle; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
-    play: { time: string; on: boolean; only: number } | null; onPlay: () => void; onStop: () => void;
+    play: { time: string; on: boolean; only: number } | null; onPlay: () => void;
     status: keyof typeof statusText;
     seen?: Seen[]; // who else has been here, newest first: "Sam was here 12 min ago" when nobody is editing (AP-37)
     folding?: string; // whose changes are being folded in now: a small spinner beside "… is editing" (FX-2)
@@ -229,7 +229,6 @@
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
           <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}{#if playback.shown !== 1}<span class="rate" title="Playback speed, set on the timeline">{rateText(playback.shown)}</span>{/if}
         </button>
-        {#if play.time}<button data-tour-piece class="outline stop" aria-label="Stop playing" title="Stop" onclick={onStop}>■</button>{/if}
       {/if}
       <span class="more" bind:this={exportEl} data-tour-piece>
         <button class="outline" aria-expanded={menu === 'export'} onclick={openShare}>Export / Share</button>
@@ -328,7 +327,6 @@
   /* The speed when it isn't 1× (AU-15): it waits while the timeline's slider is held. */
   .rate { padding: 1px 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; }
   .play.started { border-color: var(--accent); background: #eef2fb; color: var(--accent); }
-  .stop { min-width: 44px; padding: 0; font-size: 12px; }
   .more { position: relative; }
   .dots { min-width: 44px; padding: 0 12px; font-size: 18px; line-height: 1; }
   .menu { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; display: flex; flex-direction: column; align-items: stretch;

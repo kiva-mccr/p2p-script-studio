@@ -61,10 +61,11 @@ test('rows with no dialogue get a placeholder length; an empty row is skipped; P
   await expect(t.getByRole('button', { name: /^Row 3 · / })).toHaveCount(0); // nothing in it: skipped
   await expect(t.getByRole('button', { name: /^Row 4 · 6 s/ })).toBeVisible(); // 20 On screen words at 200 a minute
   await expect(t.getByText('no words · 3 s')).toBeVisible();
-  await expect(page.getByText('0:11', { exact: true })).toBeVisible(); // the top bar's whole length
+  await expect(page.getByTitle('Read time of the whole script')).toHaveText('0:11'); // the top bar's whole length
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await expect(t.locator('.panel')).toContainText('a picture’s time (no dialogue)');
-  await page.getByRole('button', { name: 'Play the script' }).click();
+  // One cursor (SB-25): the click put the playhead on row 2, paused; Play carries on from there.
+  await page.getByRole('button', { name: 'Carry on playing the script' }).click();
   await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
 });
 
@@ -101,11 +102,11 @@ test('open, the strip shows a box around the part in view and the picked row lit
   const at = (await box.boundingBox())!.x;
   await t.locator('.scroll').evaluate((el) => (el.scrollLeft = el.scrollWidth));
   await expect.poll(async () => (await box.boundingBox())!.x).toBeGreaterThan(at + 50);
-  // A picked row lights up in the strip; not playing, there's no playhead.
+  // A picked row lights up in the strip; the playhead is there playing or not (SB-25).
   await expect(strip.locator('span.on')).toHaveCount(0);
   await t.getByRole('button', { name: /^Row 2 · / }).click();
   await expect(strip.locator('span.on')).toHaveCount(1);
-  await expect(t.locator('.head')).toHaveCount(0);
+  await expect(strip.locator('.head')).toHaveCount(1);
 });
 
 // Issue #332 (board 92): a section's name and length stay at the left of the view while it's in view, and leave with its end.
@@ -359,7 +360,7 @@ test('with two rows, the drawer still sits on the window\'s bottom edge, folded 
   await expect(t.getByRole('button', { name: /^Row 1 · / })).toBeVisible();
   await expect.poll(bottom).toBe(height);
   await page.getByRole('button', { name: /^Review/ }).click();
-  await expect(t.getByText('click a block to comment on its row')).toBeVisible();
+  await expect(t.getByTitle('Click a block to comment on its row')).toBeVisible();
   await expect.poll(bottom).toBe(height);
   // A long script needs no room: the drawer is stuck to the bottom and rests under the last row at the end.
   await page.getByRole('button', { name: /^Write/ }).click();
@@ -447,15 +448,16 @@ test('playing from a picked block lights only the playing row (#335)', async ({ 
   await expect(page.locator('.row.lit')).toHaveCount(1);
   await expect(t.locator('.blk.on')).toHaveCount(1);
   await t.getByRole('button', { name: '▶ Play from here' }).click();
-  await page.getByRole('button', { name: 'Pause the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
   await expect(page.locator('.row.here')).toHaveCount(1);
   await expect(page.locator('.row.lit')).toHaveCount(0);
   await expect(t.locator('.blk.on')).toHaveCount(0);
   await expect(t.locator('.strip .on')).toHaveCount(0);
+  // Paused (Esc, SB-25: no Stop), the pick lights up again; the panel stayed all along.
   await page.keyboard.press('Escape');
-  await expect(page.locator('.row.here')).toHaveCount(0);
   await expect(page.locator('.row.lit')).toHaveCount(1);
   await expect(t.locator('.blk.on')).toHaveCount(1);
+  await expect(t.locator('.panel')).toBeVisible();
 });
 
 // #226 (board 85): with the drawer open, the preview sits in it, right of the tracks.
@@ -480,8 +482,8 @@ test('playing: the preview sits in the open drawer beside the tracks, follows, a
   await t.getByRole('button', { name: 'Make the preview big' }).click();
   await expect(page.locator('.preview.big')).toBeVisible();
   await expect(page.locator('.preview.docked')).toHaveCount(0);
-  await page.keyboard.press('Escape'); // stops it (if the last rows haven't already)
-  await expect(page.locator('.preview')).toHaveCount(0);
+  await page.keyboard.press('Escape'); // pauses it (if the last rows haven't already ended it)
+  await expect(page.locator('.preview.big')).toBeVisible(); // SB-25: playing or not, the preview stays as it is
 });
 
 // #226 (board 85): big, the preview floats over the script; its bar moves it, its corner resizes it, and where it
@@ -526,10 +528,9 @@ test('big, the preview can be moved and resized, and is kept where it was left',
   const kept = JSON.parse(await page.evaluate(() => localStorage.getItem('timeline-preview-wide') ?? ''));
   expect(kept.w).toBe(Math.round(sized.width));
   await page.keyboard.press('Escape');
+  // SB-25: big is remembered too, and shows without playing.
   await page.reload();
-  await page.getByRole('button', { name: 'Play from row 1' }).click();
-  await timeline(page).getByRole('button', { name: 'Make the preview big' }).click();
-  await page.getByRole('button', { name: 'Pause the script' }).click();
+  await expect(timeline(page).getByRole('button', { name: 'Make the preview small' })).toBeVisible();
   const again = (await page.locator('.preview.big').boundingBox())!;
   expect([Math.round(again.x), Math.round(again.y), Math.round(again.width)]).toEqual([Math.round(low.x), Math.round(low.y), Math.round(low.width)]);
   // From the keyboard too: the grip's arrows move it.
@@ -635,13 +636,14 @@ test('folded while playing: the strip shows the playhead, the preview sits above
   const bar = t.getByRole('button', { name: /^Timeline/ });
   await bar.click();
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await expect(t.locator('.body')).toHaveCount(0); // folded all the way (its slide out over)
   await page.getByRole('button', { name: 'Play from row 1' }).click();
-  await expect(t.locator('.strip .head')).toBeVisible();
+  await expect(t.locator('.foldbar .strip .head')).toBeVisible();
   const preview = t.getByRole('img', { name: /^Preview: / });
   await expect(preview).toBeInViewport();
   const p = await preview.boundingBox(), top = await t.boundingBox();
   expect(p!.y + p!.height).toBeLessThanOrEqual(top!.y);
-  // Unfolds while playing: the tracks, with the playhead, and no panel until it stops.
+  // Unfolds while playing: the tracks, with the playhead (no block picked, so no panel).
   await bar.click();
   await expect(t.locator('.tracks .head')).toBeVisible();
   await expect(t.locator('.panel')).toHaveCount(0);
@@ -712,7 +714,7 @@ test('playing: the playhead drags to another place and plays from there (#207)',
   await page.waitForTimeout(1000);
   expect(await scroll.evaluate((el) => el.scrollLeft)).toBe(0);
   await page.keyboard.press('Escape');
-  await expect(dot).toHaveCount(0);
+  await expect(dot).toBeVisible(); // paused, the playhead stays (SB-25)
 });
 
 // AU-13 (one player): the playhead keeps playing or paused when it's moved, and can be put down before playing; the
@@ -765,10 +767,9 @@ test('the preview closes with ✕ and stays closed until Show preview', async ({
   await t.getByRole('button', { name: 'Close the preview' }).click();
   await expect(preview).toHaveCount(0);
   await page.keyboard.press('Escape');
-  // Played again, and after a reload, it stays closed; Show preview (only while playing) brings it back.
-  await expect(t.getByRole('button', { name: 'Show preview' })).toHaveCount(0);
+  // Paused, and after a reload (stopped), it stays closed; Show preview is there whenever it is closed (SB-25).
+  await expect(t.getByRole('button', { name: 'Show preview' })).toBeVisible();
   await page.reload();
-  await page.getByRole('button', { name: 'Play from row 1' }).click();
   await expect(t.getByRole('button', { name: 'Show preview' })).toBeVisible();
   await expect(preview).toHaveCount(0);
   // #333: styled like Fold, blue text with a picture icon, no box.
@@ -789,7 +790,7 @@ test('in Review the timeline is read only, and a click on a block comments on it
   await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('- assets/music-bed.mp3\n', '- assets/music-bed.mp3\n\nTimeline: then hold 1 s\n') });
   await page.getByRole('button', { name: /^Review/ }).click();
   const t = timeline(page);
-  await expect(t.getByText('click a block to comment on its row')).toBeVisible();
+  await expect(t.getByTitle('Click a block to comment on its row')).toBeVisible();
   // A hold comments on the row before it; no panel opens.
   await t.getByRole('button', { name: /^Hold · / }).click();
   await expect(t.locator('.panel')).toHaveCount(0);
@@ -883,7 +884,72 @@ test('the dialogue or the on-screen text shows over the preview, set in Write or
   await expect(inReview.getByRole('button', { name: 'On screen' })).toHaveAttribute('aria-pressed', 'true');
   await inReview.getByRole('button', { name: 'Off' }).click();
   await saved(page).not.toContain('preview text:');
-  await page.getByRole('button', { name: 'Play from row 2' }).click();
-  await expect(page.locator('.preview')).toBeVisible();
+  await expect(page.locator('.preview')).toBeVisible(); // there playing or not (SB-25)
   await expect(page.locator('.preview .cap')).toHaveCount(0);
+});
+
+// SB-25 (mock-up agreed by the user, 2026-12-08): playing or not, the drawer looks the same; a click on a block moves
+// the playhead (one cursor); Space plays and pauses from the timeline's own buttons; Home goes back to the start; the
+// preview keeps open or closed and small or big; the drawer spans the whole width.
+test('the timeline stays put between playing and not, with one cursor, and spans the whole width (SB-25)', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1000 });
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await expect(page.getByRole('button', { name: 'Play row 2' })).toBeVisible();
+  const t = timeline(page);
+  // Stopped: the playhead at 0:00 and the preview, showing the first block.
+  const dot = t.getByRole('button', { name: /^Playhead at / });
+  await expect(dot).toHaveAccessibleName(/^Playhead at 0:00/);
+  await expect(t.getByRole('img', { name: /^Preview: Row 1/ })).toBeVisible();
+  const tracks = (await t.locator('.scroll').boundingBox())!.width;
+  // A click on a block picks it and puts the playhead at its start, paused; its panel opens.
+  const row4 = t.getByRole('button', { name: /^Row 4 · / });
+  await row4.click();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
+  await expect(t.getByRole('img', { name: /^Preview: Row 4/ })).toBeVisible();
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
+  // Space on the block (it keeps the focus) plays instead of clicking it again; the panel and tracks stay put.
+  await row4.focus();
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await expect(row4).toHaveAttribute('aria-pressed', 'true'); // not clicked again
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 4 · /);
+  expect((await t.locator('.scroll').boundingBox())!.width).toBe(tracks);
+  // Playing, a click on another block jumps there and plays on.
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 2')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  // No Stop: Home on the playhead goes back to the start.
+  await expect(page.getByRole('button', { name: 'Stop playing' })).toHaveCount(0);
+  await dot.press('Home');
+  await expect(dot).toHaveAccessibleName(/^Playhead at 0:00/);
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 1')).toBeVisible();
+  // The help line is a hover on the total.
+  await expect(t.getByTitle('From the takes, read time where there is none')).toBeVisible();
+  await expect(t.getByText('from the takes, read time where there is none')).toHaveCount(0);
+  // The whole width: from the window's left edge to the side tabs.
+  const edge = async () => { const b = (await t.boundingBox())!; return [Math.round(b.x), Math.round(b.x + b.width)]; };
+  const tabs = async () => Math.round((await page.locator('.page > aside').boundingBox())!.x);
+  await expect.poll(edge).toEqual([0, await tabs()]);
+  // Closed and big are kept: after a reload, stopped, as they were left.
+  await t.getByRole('button', { name: 'Make the preview big' }).click();
+  await page.reload();
+  await expect(page.locator('.preview.big')).toBeVisible();
+  await page.getByRole('button', { name: 'Close the preview' }).click();
+  await page.reload();
+  await expect(t.getByRole('button', { name: 'Show preview' })).toBeVisible();
+  await expect(page.locator('.preview')).toHaveCount(0);
+  await t.getByRole('button', { name: 'Show preview' }).click();
+  await expect(page.locator('.preview.big')).toBeVisible();
+  // In Review from the left edge to the comments, which keep their column.
+  await page.getByRole('button', { name: 'Make the preview small' }).click();
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const comments = (await page.getByRole('complementary', { name: 'Comments' }).boundingBox())!;
+  await expect.poll(async () => (await edge())[0]).toBe(0);
+  expect((await edge())[1]).toBeLessThanOrEqual(Math.round(comments.x));
 });

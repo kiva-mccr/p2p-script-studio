@@ -154,7 +154,7 @@ test('the column headings stay in view while scrolling, under the top bar (UX-4)
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(300);
   const bar = (await page.locator('header').filter({ has: page.getByRole('navigation', { name: 'Mode' }) }).boundingBox())!;
   expect(bar.y).toBe(0);
-  const box = await page.locator('.head').boundingBox();
+  const box = await page.locator('.head.grid').boundingBox();
   expect(Math.abs(box!.y - bar.height)).toBeLessThan(2);
 });
 
