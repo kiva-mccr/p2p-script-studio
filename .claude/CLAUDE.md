@@ -147,6 +147,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   2026-12-08, done; before it, an edited video in the preview paused the script, fixed).
   SB-25 (the timeline stays put playing or not, one cursor, no Stop, the whole width, mock-up agreed by Kiva,
   2026-12-08, done).
+  SB-26 (subtitles and on-screen text on the preview together, two switches, mock-up agreed by Kiva, pick A,
+  2026-12-08, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each

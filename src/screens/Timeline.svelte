@@ -332,28 +332,27 @@
   let previewOn = $state(recall(PREVIEW) !== 'closed');
   const showPreview = (on: boolean) => keep(PREVIEW, (previewOn = on) ? '' : 'closed');
   // The text over the preview (SB-23): the row being said's dialogue (the sentence of the word heard, lit, when its take
-  // has heard times) or its on-screen text; none on a hold or placeholder, nor On screen where the card already shows it.
-  // Read every frame from the sound's own clock while the dialogue shows, as the script's lit word (AU-14): the
-  // player's 100 ms tick skipped short words, more so on a busy computer.
+  // has heard times) and / or its on-screen text (SB-26: both can show); none on a hold or placeholder, nor On screen
+  // where the card already shows it. Read every frame from the sound's own clock while the dialogue shows, as the
+  // script's lit word (AU-14): the player's 100 ms tick skipped short words, more so on a busy computer.
   let soundAt = $state(0);
   $effect(() => {
-    if (caption !== 'dialogue' || !player.started) return;
+    if (!caption.dialogue || !player.started) return;
     let frame = requestAnimationFrame(function look() {
       soundAt = player.now;
       frame = requestAnimationFrame(look);
     });
     return () => cancelAnimationFrame(frame);
   });
+  const nowRow = $derived(now?.kind === 'row' ? byId.get(now.id) : undefined);
   const words = $derived.by(() => {
-    if (caption === 'off' || now?.kind !== 'row') return null;
-    const row = byId.get(now.id);
-    if (!row) return null;
-    if (caption === 'onscreen') return now.picks.length ? onScreenShown(row.onScreen) || null : null;
+    if (!caption.dialogue || !nowRow || now?.kind !== 'row') return null;
     const take = voice.takes[now.id];
     const t = drag === null && player.started && player.row === now.id ? soundAt : into;
-    const shown = dialogueShown(row.dialogue, take ? spokenTimes(row.dialogue, take) : [], t);
+    const shown = dialogueShown(nowRow.dialogue, take ? spokenTimes(nowRow.dialogue, take) : [], t);
     return shown.words.length ? shown : null;
   });
+  const title = $derived(caption.onScreen && nowRow && now?.kind === 'row' && now.picks.length ? onScreenShown(nowRow.onScreen) || null : null);
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it.
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
   // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
@@ -576,7 +575,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview paths={showing.paths} edits={showing.edits} at={onScreen.at} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} text={words}
+  <TimelinePreview paths={showing.paths} edits={showing.edits} at={onScreen.at} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} said={words} {title}
     time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 

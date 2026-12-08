@@ -18,7 +18,7 @@
 
   const changed = $derived([
     canPlay && playback.rate !== 1 ? rateText(playback.rate) : '',
-    caption === 'dialogue' ? 'Dialogue' : caption === 'onscreen' ? 'On screen' : '',
+    [caption.dialogue && 'Dialogue', caption.onScreen && 'On screen'].filter(Boolean).join(' + '),
     shape === 'upright' ? 'Upright' : '',
   ].filter(Boolean));
 

@@ -11,13 +11,14 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, edits = {}, at, urls, card, placeholder, tag, text = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    paths, edits = {}, at, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
-    text?: Shown | string | null; // over the picture (SB-23): the dialogue's words (one lit) or the on-screen text
+    said?: Shown | null; // over the picture's foot (SB-23): the dialogue's words, one lit
+    title?: string | null; // at the picture's top (SB-26): the on-screen text
     time: number; total: number; upright: boolean;
     on: boolean; onPlay: () => void; // ▶ / ❚❚ beside the time (AU-13), the script's own
     docked: boolean; // in the open drawer, beside the tracks
@@ -92,9 +93,11 @@
     <PreviewShot {paths} {edits} {urls} {upright} {at} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <span class="tag">{tag}</span>
-    {#if text}
-      <!-- SB-23: the row's words, as a caption. Script words, so covered by Feedback (data-hide). -->
-      <p class="cap" class:os={typeof text === 'string'} data-hide>{#if typeof text === 'string'}{text}{:else}{#each text.words as w, i (i)}{#if i}{' '}{/if}<span class:said={i < text.said} class:lit={i === text.lit}>{w}</span>{/each}{/if}</p>
+    <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
+         covered by Feedback (data-hide). -->
+    {#if title}<p class="cap os" data-hide>{title}</p>{/if}
+    {#if said}
+      <p class="cap" data-hide>{#each said.words as w, i (i)}{#if i}{' '}{/if}<span class:said={i < said.said} class:lit={i === said.lit}>{w}</span>{/each}</p>
     {/if}
   </div>
   {#if big}
@@ -124,7 +127,11 @@
   /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is
      yellow, after it grey; with no heard times every word is white (all "said"). */
   .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.72); color: #9a9a9a; font-size: clamp(11px, 4cqw, 22px); line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
-  .cap .said, .cap.os { color: #fff; }
+  .cap .said { color: #fff; }
+  /* SB-26: the on-screen text as a title at the top (under the row's tag), dark on light, so it reads as the video's own words. */
+  .cap.os { top: 30px; bottom: auto; max-width: 80%; background: rgba(255, 255, 255, 0.92); color: #111; font-weight: 600; -webkit-line-clamp: 2; line-clamp: 2; }
+  /* In the small preview there's room for one line of it above three of dialogue. */
+  @container (max-width: 400px) { .cap.os { display: block; white-space: nowrap; text-overflow: ellipsis; } }
   .cap .lit { color: #ffd166; }
   .pbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: #dadada; font-size: 12px; font-variant-numeric: tabular-nums; }
   .pbar.move { box-sizing: border-box; height: 40px; cursor: move; touch-action: none; user-select: none; }

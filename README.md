@@ -339,8 +339,9 @@ Status: a first working version. What it does today:
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times
   shown stay the script's own. When it isn't 1×, the top bar's Play shows the speed too. Exports and the
   teleprompter don't change. This browser remembers it.
-- **Text on the preview:** View on the timeline's bar also has a Text switch, Off / Dialogue / On screen, in Write and Review. It
-  lays the playing row's dialogue, or its On screen words, over the preview like a caption. Dialogue shows the sentence
+- **Text on the preview:** View on the timeline's bar also has two Text switches, Dialogue and On screen, in Write and Review;
+  either, both or neither can be on. Dialogue lays the playing row's dialogue over the foot of the preview like a
+  subtitle; On screen puts its On screen words at the top, like a title. Dialogue shows the sentence
   being said with its word lit when the take's words are timed, else the whole line. It is kept in the script
   (`preview text:`), so everyone sees the same; exports don't change.
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, across the whole width of the window (in Review up to the comments), the script laid out in time:

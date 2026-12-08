@@ -1,20 +1,27 @@
 import { describe, expect, it } from 'vitest';
 import { captionOf, dialogueShown, onScreenShown, sentences, withCaption } from '../../src/lib/caption';
 
-// SB-23: the dialogue or the on-screen text over the timeline's preview, one setting kept in the script.
+// SB-23: the dialogue and / or the on-screen text over the timeline's preview (SB-26: both), one setting kept in the script.
+const NONE = { dialogue: false, onScreen: false };
 describe('captionOf / withCaption', () => {
-  it('reads and writes the front matter line; Off is no line', () => {
+  it('reads and writes the front matter line; neither is no line', () => {
     const front = 'title: Leaves\nshape: upright';
-    expect(captionOf(front)).toBe('off');
-    const on = withCaption(front, 'onscreen');
+    expect(captionOf(front)).toEqual(NONE);
+    const on = withCaption(front, { dialogue: false, onScreen: true });
     expect(on).toBe('title: Leaves\nshape: upright\npreview text: on screen');
-    expect(captionOf(on)).toBe('onscreen');
-    expect(captionOf(withCaption(on, 'dialogue'))).toBe('dialogue');
-    expect(withCaption(on, 'off')).toBe(front);
-    expect(withCaption('preview text: dialogue', 'off')).toBeNull();
-    expect(captionOf(withCaption(null, 'dialogue'))).toBe('dialogue');
+    expect(captionOf(on)).toEqual({ dialogue: false, onScreen: true });
+    expect(captionOf(withCaption(on, { dialogue: true, onScreen: false }))).toEqual({ dialogue: true, onScreen: false });
+    expect(withCaption(on, NONE)).toBe(front);
+    expect(withCaption('preview text: dialogue', NONE)).toBeNull();
+    expect(captionOf(withCaption(null, { dialogue: true, onScreen: false }))).toEqual({ dialogue: true, onScreen: false });
   });
-  it('an unknown value is Off', () => expect(captionOf('preview text: maybe')).toBe('off'));
+  it('both at once (SB-26)', () => {
+    const both = withCaption('title: Leaves', { dialogue: true, onScreen: true });
+    expect(both).toBe('title: Leaves\npreview text: dialogue, on screen');
+    expect(captionOf(both)).toEqual({ dialogue: true, onScreen: true });
+    expect(captionOf('preview text: on screen,dialogue')).toEqual({ dialogue: true, onScreen: true });
+  });
+  it('an unknown value is neither', () => expect(captionOf('preview text: maybe')).toEqual(NONE));
 });
 
 describe('sentences', () => {

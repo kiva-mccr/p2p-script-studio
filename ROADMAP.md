@@ -577,6 +577,12 @@ and suggestions, keeps every version, and exports them for production.
   pauses, Home on the playhead goes to the start; carrying on makes the plan again, so edits made while paused play);
   Space plays and pauses on the timeline's buttons too; the bar's help line is a hover on the total. Left out: a
   resizable drawer (4). Done 2026-12-08.
+- [x] **SB-26** Subtitles and on-screen text together on the timeline's preview (asked by the user, 2026-12-08: "allow
+  both whats on screen and subtitles to be on at the same time", "not just one or another"). Mock-up agreed, pick A
+  (https://claude.ai/artifact/9G3VDyDSyKbub5ew9hKPRg): SB-23's Text row becomes two switches, Dialogue and On screen,
+  each on or off (Off goes); both on, the on-screen words sit at the top of the picture as a light title, the dialogue
+  stays at the foot with its word lit. Front matter `preview text: dialogue, on screen`; closed, View reads
+  "View · Dialogue + On screen". Done 2026-12-08.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

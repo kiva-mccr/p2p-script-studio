@@ -852,37 +852,53 @@ test('a clip longer than its row runs on under the next row, or the row waits, o
   await expect(t.locator('.tail')).toHaveCount(1);
 });
 
-// SB-23 (mock-up agreed by the user, 2026-12-07): Text over the preview, Off / Dialogue / On screen, kept in the
-// script for everyone, set from Write or Review.
-test('the dialogue or the on-screen text shows over the preview, set in Write or Review and kept in the script', async ({ page }) => {
+// SB-23 (mock-up agreed by the user, 2026-12-07): Text over the preview, kept in the script for everyone, set from
+// Write or Review. SB-26 (mock-up agreed by the user, pick A, 2026-12-08): Dialogue and On screen are two switches, so
+// both can show, the on-screen text at the top and the dialogue at the foot.
+test('the dialogue and the on-screen text show over the preview, alone or together, set in Write or Review and kept in the script', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('prompter-speed', '20'));
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   const text = t.getByRole('group', { name: 'Text on the preview' });
   await openView(page);
-  await expect(text.getByRole('button', { name: 'Off' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(text.getByRole('button', { name: 'Dialogue' })).toHaveAttribute('aria-pressed', 'false');
+  await expect(text.getByRole('button', { name: 'On screen' })).toHaveAttribute('aria-pressed', 'false');
   await text.getByRole('button', { name: 'Dialogue' }).click();
   await saved(page).toContain('\npreview text: dialogue\n');
   await page.getByRole('button', { name: 'Play from row 2' }).click();
-  const cap = page.locator('.preview .cap');
+  const cap = page.locator('.preview .cap:not(.os)');
+  const title = page.locator('.preview .cap.os');
   // No heard times (no take): the whole line, every word white.
   await expect(cap).toHaveText('It needs three simple ingredients: sunlight, water, and carbon dioxide.');
   await expect(cap.locator('.lit')).toHaveCount(0);
+  await expect(title).toHaveCount(0);
   await expect(t.getByRole('button', { name: /^View/ })).toHaveText('View · Dialogue'); // Play's click folded the panel
   await openView(page);
   await text.getByRole('button', { name: 'On screen' }).click();
-  await expect(cap).toHaveText('Sun, water drop and CO₂ icons slide in one at a time.');
-  await expect(cap).toHaveAttribute('data-hide', ''); // the script's words: covered in Feedback
+  // Both: the on-screen words at the top, the dialogue still at the foot.
+  await expect(title).toHaveText('Sun, water drop and CO₂ icons slide in one at a time.');
+  await expect(title).toHaveAttribute('data-hide', ''); // the script's words: covered in Feedback
+  await expect(cap).toHaveText('It needs three simple ingredients: sunlight, water, and carbon dioxide.');
+  const [top, foot] = [await title.boundingBox(), await cap.boundingBox()];
+  expect(top!.y + top!.height).toBeLessThan(foot!.y);
+  await saved(page).toContain('\npreview text: dialogue, on screen\n');
+  await text.getByRole('button', { name: 'Dialogue' }).click();
+  await expect(cap).toHaveCount(0);
+  await expect(title).toBeVisible();
   await saved(page).toContain('\npreview text: on screen\n');
   await page.keyboard.press('Escape');
 
-  // Review has the same switch, and saves it too.
+  // Review has the same switches, and saves them too.
   await page.getByRole('button', { name: /^Review/ }).click();
   const inReview = timeline(page).getByRole('group', { name: 'Text on the preview' });
   await openView(page);
   await expect(timeline(page).getByRole('group', { name: 'Video shape' })).toHaveCount(0); // no choices in Review
   await expect(inReview.getByRole('button', { name: 'On screen' })).toHaveAttribute('aria-pressed', 'true');
-  await inReview.getByRole('button', { name: 'Off' }).click();
+  await inReview.getByRole('button', { name: 'Dialogue' }).click();
+  await saved(page).toContain('\npreview text: dialogue, on screen\n');
+  await expect(timeline(page).getByRole('button', { name: /^View/ })).toHaveText('View · Dialogue + On screen');
+  await inReview.getByRole('button', { name: 'Dialogue' }).click();
+  await inReview.getByRole('button', { name: 'On screen' }).click();
   await saved(page).not.toContain('preview text:');
   await expect(page.locator('.preview')).toBeVisible(); // there playing or not (SB-25)
   await expect(page.locator('.preview .cap')).toHaveCount(0);
