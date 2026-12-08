@@ -1172,6 +1172,14 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **EX-28** The link and a Teams preview in Share (issue #234, board 87 agreed by the user): Export / Share shows
   the link itself in a read-only field with Copy, and the Teams message as it will look (lavender box, Teams' purple
   links, not clickable) with Copy for Teams under it; Print and the exports stay below. Built 2026-11-19.
+- [x] **EX-30** Subtitles and on-screen text in the video (asked by the user, 2026-12-08: "the same options for
+  subtitles and what can be seen on the mp4 export"). Mock-up agreed (https://claude.ai/artifact/8edoBgFb6FFaTDqQrdh8a7),
+  1A and 2A, plus the user's toggle for the lit word: Export › Video's "Dialogue as captions" becomes Text on the
+  picture, the timeline's two switches (SB-26): Dialogue, as subtitles at the foot (the subtitles Export › Subtitles
+  makes from the timeline, cut and broken into lines by its settings, at most two lines), with "Light the word being
+  said" under it (off by default, remembered; only from the take's heard times), and On screen, a title at the top
+  while the row's pictures show. Both start as the script's View each time Export opens, for this export only.
+  Built 2026-12-08 (lib/videotext.ts).
 - [x] **EX-29** Voice-over rows light up, with waveforms, and .mp3 by default (issue #237, board 86 agreed by the user):
   while Export > Voice-over plays, the row being heard is lit and scrolled into view, and its take's waveform fills in
   as it plays; every row shows its take's waveform (a flat grey line for none). File type: .mp3 (128 kbps, the

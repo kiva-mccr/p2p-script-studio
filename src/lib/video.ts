@@ -13,13 +13,15 @@ import { sourceTime, type ClipEdit } from './clipedit';
 import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
+import { textAt, type TextNow, type Tone, type VideoText } from './videotext';
 
 type VideoSize = '720' | '1080';
 // The video's settings: its size (its shape comes from the script, unless a size of your own is set, #217) and frame
-// rate (30 unless chosen), captions, rows with no take, videos' own sound.
+// rate (30 unless chosen), the word being said lit in the subtitles (EX-30), rows with no take, videos' own sound.
+// Whether the subtitles and on-screen text show isn't kept here: it starts as the timeline's View (lib/videotext.ts).
 // `find` (#227): placeholders' cards list what their row still has to find or film.
-export type VideoHow = { size: VideoSize | 'custom'; fps: Fps | 'custom'; captions: boolean; skip: boolean; sound: boolean; find: boolean } & Own;
-export const VIDEO: VideoHow = { size: '1080', fps: '30', captions: false, skip: false, sound: false, find: true, ...OWN };
+export type VideoHow = { size: VideoSize | 'custom'; fps: Fps | 'custom'; lit: boolean; skip: boolean; sound: boolean; find: boolean } & Own;
+export const VIDEO: VideoHow = { size: '1080', fps: '30', lit: false, skip: false, sound: false, find: true, ...OWN };
 const RATE = 48000;
 const AUDIO_BITS = 128_000;
 
@@ -56,20 +58,15 @@ export function itemAt(items: Item[], t: number): number {
   return -1;
 }
 
-// The caption on screen at `t`: the dialogue of the row playing.
-export function captionAt(p: Plan, t: number): string {
-  return p.captions.find((c) => c.start <= t + 1e-6 && t < c.start + c.seconds - 1e-6)?.text ?? '';
-}
-
-// The caption's lines, wrapped to `room` pixels, at most three (the last cut with …).
-export function wrap(text: string, room: number, measure: (s: string) => number): string[] {
+// Text wrapped to `room` pixels, at most `most` lines (the last cut with …).
+export function wrap(text: string, room: number, measure: (s: string) => number, most = 3): string[] {
   const lines: string[] = [];
   for (const word of text.split(/\s+/).filter(Boolean)) {
     const line = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
     if (lines.length && measure(line) <= room) lines[lines.length - 1] = line;
     else lines.push(word);
   }
-  if (lines.length > 3) return [...lines.slice(0, 2), `${lines[2]}…`];
+  if (lines.length > most) return [...lines.slice(0, most - 1), `${lines[most - 1]}…`];
   return lines;
 }
 
@@ -155,42 +152,76 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
   };
 }
 
-// Draws one frame: the clip's picture fitted on black (a card on grey), then the caption.
-function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, caption: string) {
+// Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
+function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
   else if (look?.kind === 'pics') look.collage ? collage(g, look.pics, width, height) : look.pics[0] && fit(g, look.pics[0], 0, 0, width, height);
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
-  if (caption) drawCaption(g, caption, width, height);
+  if (text?.title) drawTitle(g, text.title, width, height);
+  if (text?.lines.length) drawSub(g, text.lines, width, height);
 }
 
-// The dialogue at the foot of the frame, white on a dark band, like a video player's captions.
-function drawCaption(g: CanvasRenderingContext2D, text: string, width: number, height: number) {
-  const size = Math.round(Math.min(width, height) / 22);
-  g.font = `500 ${size}px Inter, system-ui, sans-serif`;
+const TONES: Record<Tone, string> = { said: '#ffffff', lit: '#ffd166', later: '#9a9a9a' }; // as the timeline's preview
+
+// The on-screen text at the top, dark on a light band, at most two lines (as the preview's title, SB-26).
+function drawTitle(g: CanvasRenderingContext2D, text: string, width: number, height: number) {
+  const short = Math.min(width, height);
+  const size = Math.round(short / 26);
+  g.font = `600 ${size}px Inter, system-ui, sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  const lines = wrap(text, width * 0.84, (s) => g.measureText(s).width);
+  const lines = wrap(text, width * 0.8, (s) => g.measureText(s).width, 2);
   const step = size * 1.35;
-  const bottom = height - Math.round(Math.min(width, height) * 0.07);
+  const top = Math.round(short * 0.06);
   lines.forEach((line, i) => {
-    const y = bottom - (lines.length - 1 - i) * step - step / 2;
+    const y = top + i * step + step / 2;
     const w = g.measureText(line).width + size;
-    g.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    g.fillStyle = 'rgba(255, 255, 255, 0.92)';
     g.fillRect(width / 2 - w / 2, y - step / 2, w, step);
-    g.fillStyle = '#ffffff';
+    g.fillStyle = '#111111';
     g.fillText(line, width / 2, y);
   });
 }
 
+// The subtitle at the foot, white on a dark band, like a video player's; each word in its tone. Its lines are already
+// broken (lib/subtitles.ts `toLines`); a line too wide for the frame (upright) makes the text smaller.
+function drawSub(g: CanvasRenderingContext2D, lines: { word: string; tone: Tone }[][], width: number, height: number) {
+  const short = Math.min(width, height);
+  const room = width * 0.88;
+  let size = Math.round(short / 22);
+  g.font = `500 ${size}px Inter, system-ui, sans-serif`;
+  const texts = lines.map((line) => line.map((w) => w.word).join(' '));
+  const widest = Math.max(...texts.map((t) => g.measureText(t).width));
+  if (widest > room) size = Math.floor((size * room) / widest);
+  g.font = `500 ${size}px Inter, system-ui, sans-serif`;
+  g.textAlign = 'left';
+  g.textBaseline = 'middle';
+  const space = g.measureText(' ').width;
+  const step = size * 1.35;
+  const bottom = height - Math.round(short * 0.07);
+  lines.forEach((line, i) => {
+    const y = bottom - (lines.length - 1 - i) * step - step / 2;
+    const w = g.measureText(texts[i]).width;
+    g.fillStyle = 'rgba(0, 0, 0, 0.72)';
+    g.fillRect(width / 2 - w / 2 - size / 2, y - step / 2, w + size, step);
+    let x = width / 2 - w / 2;
+    for (const word of line) {
+      g.fillStyle = TONES[word.tone];
+      g.fillText(word.word, x, y);
+      x += g.measureText(word.word).width + space;
+    }
+  });
+}
+
 // One moment for the preview, drawn as the video draws it (a video clip shows its first frame).
-export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, canvas: HTMLCanvasElement): Promise<void> {
+export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, canvas: HTMLCanvasElement, text: VideoText | null): Promise<void> {
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
   const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, new Set()) : null;
   const g = canvas.getContext('2d')!;
-  paint(g, canvas.width, canvas.height, look, null, captionAt(p, t));
+  paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t));
   if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
 }
 
@@ -257,7 +288,7 @@ async function pickFormat(width: number, height: number, bitrate: number) {
 export type Made = { video: Blob; mp4: boolean; missing: string[] };
 
 // Makes the video. `progress` gets 0 to 1; `stopped` is asked between frames and ends it with null.
-export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape,
+export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape, text: VideoText | null,
   progress: (done: number) => void, stopped: () => boolean): Promise<Made | null> {
   const m = await import('mediabunny');
   const size = videoFrame(how, shape);
@@ -303,7 +334,7 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
         if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, missing, fps, { width, height });
       }
       const shot = look?.kind === 'video' ? await look.next(t - items[i].start) : null;
-      paint(g, width, height, look, shot, captionAt(p, t));
+      paint(g, width, height, look, shot, text && textAt(text, t));
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);

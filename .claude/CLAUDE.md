@@ -151,6 +151,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   2026-12-08, done).
   AS-9 (reorder a collage's pictures by dragging them where they sit; four in a 2×2 grid, mock-up agreed by Kiva,
   2026-12-08, done).
+  EX-30 (subtitles and on-screen text in the video export, a lit-word toggle, mock-up agreed by Kiva, 1A + 2A,
+  2026-12-08, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -381,4 +383,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   test Chromium; the wait, memory use near the cap and a long script's many big videos are unseen.
 - A collage on its own tracks (AS-9) in real Resolve or Premiere: Basic Motion's Center as a fraction of the frame
   (down positive) comes from an old Final Cut list post; only the XML was checked.
+- Text on the exported video (EX-30) in real Chrome/Edge: only test Chromium's canvas was seen; how burned-in subtitles
+  read on a real camera .mp4 at 720p, and lit words with a real heard voice, are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
