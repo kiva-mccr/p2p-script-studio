@@ -73,7 +73,8 @@ Status: a first working version. What it does today:
   where it is, and a section's ¶ turns it back into a row. Paste a draft (from Word, say) into a Dialogue box and
   each paragraph gets its own row; Undo at the bottom puts it back. Taking a file out of a row with × has Undo too. Add a file (copied into the script's `assets` folder; a file already there, the same bytes or the same picture with other metadata, is used instead of a second copy), a link, or a note of something to find.
   "Reuse a file…" lists this script's own files first, then the files and links of every other script in the folder:
-  pick one and it is added (copied in from another script). Files can also be dragged from Explorer onto a row's
+  pick one and it is added (copied in from another script). It opens at once with this script's files, the other
+  scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline while you drag, and the one under the pointer turns solid.
   A picture's tile can be dragged onto another row, which then uses the same file (no copy); its own row refuses it.
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
@@ -84,7 +85,9 @@ Status: a first working version. What it does today:
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
   fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Previews are small copies
   (a video shows a still until you press ▶), made as their rows come near the screen; until then a grey box holds
-  the place, so long scripts with big photos scroll smoothly. Select text for bold, italic, underline,
+  the place, so long scripts with big photos scroll smoothly. A picture's small copy is kept in this browser (about
+  20 KB, dropped after 30 days unused), and a script's are made in the background when it opens, so thumbnails
+  in Write, Assets and "Reuse a file…" come without reading the photos from the shared folder again. Select text for bold, italic, underline,
   strikethrough, a link, an equation (LaTeX) or Clear (the toolbar shows just above the words, or below them at the
   top of the window); Ctrl+B, I, U and K work too.
   Once you change a Dialogue or On screen box, a small "▸ Before you started" under it shows the words as they were

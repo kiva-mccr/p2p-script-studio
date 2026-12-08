@@ -1375,6 +1375,19 @@ and suggestions, keeps every version, and exports them for production.
   shows them, so a check that started before the write, or a drive slow to list a new file, can't drop them.
   Tested: the e2e test counts no listing of the folder during a reply (one before the change). Not seen for real:
   the gain over Kiva's VPN.
+- [x] **PF-21** The asset browser is quick (Kiva, 2026-12-08: "crazy slow", with their idea of preloading the open
+  script's thumbnails; nothing visible but smoother thumbnails, plan agreed by the user, copies kept across visits):
+  "Reuse a file…" read every photo of every script at full size, one after another, on every opening, and drew each
+  4000 px photo in a 170 px tile. Now a picture's small copy (AP-39's, about 20 KB) is kept in this browser
+  (IndexedDB `thumbs`, `lib/thumbs.ts`, by script folder and path, made again when the file's size or date changes,
+  dropped after 30 days unused); an open script makes its own in the background (`warmThumbs`); the window shows this
+  script's files at once, reads the other scripts four at a time and shows each as it comes, and makes a tile's
+  thumbnail only when it comes into view. The Assets tab shows each thumbnail as it's made and no longer makes them all
+  again after every edit; Write and the timeline use the kept copies too. `listScripts` reads folders eight at a time.
+  Measured in test Chromium (perf/asset-browser in the project files: 10 scripts of 8 camera photos, a 10 ms delay
+  per folder call): photos read on opening 466 MB → 78 MB the first time and 0 MB after, even after a reload; first
+  tiles 1.4 s → 0.2 s; tiles in view drawn 1.4–1.9 s → 0.2 s once kept. Not seen for real: the gain over Kiva's VPN, and
+  whether the harsh look Kiva saw is gone (headless Chromium drew both about the same).
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):

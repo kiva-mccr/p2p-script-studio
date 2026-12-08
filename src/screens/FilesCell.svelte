@@ -11,6 +11,7 @@
   import { addAsset, assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
+  import { thumbKey } from '../lib/thumbs';
   import { sizeText } from '../lib/comments';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
   import { near } from '../lib/near';
@@ -123,7 +124,7 @@
       for (let path; (path = next()); ) {
         again.delete(path);
         const file = await assetFile(dir, path);
-        const preview = file ? await makePreview(file, path) : null;
+        const preview = file ? await makePreview(file, path, thumbKey(dir.name, path)) : null;
         if (!wanted.has(path) || made.has(path)) revokePreview(preview);
         else keep(path, file ? preview : undefined, file?.size);
       }

@@ -51,6 +51,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `IndexedDB p2p-script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB p2p-script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
 | `IndexedDB p2p-script-studio-drafts` | Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on. |
+| `IndexedDB p2p-script-studio-thumbs` | Small copies (about 20 KB) of the pictures in the folder's scripts, so thumbnails show without reading the photos again. Dropped after 30 days unused. Pictures; no text. |
 | `IndexedDB p2p-script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
 | Private file storage | The example's made-up script, while you try it. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
@@ -146,6 +147,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `IndexedDB p2p-script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB p2p-script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
 | `IndexedDB p2p-script-studio-drafts` | Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on. |
+| `IndexedDB p2p-script-studio-thumbs` | Small copies (about 20 KB) of the pictures in the folder's scripts, so thumbnails show without reading the photos again. Dropped after 30 days unused. Pictures; no text. |
 | `IndexedDB p2p-script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
 | `IndexedDB p2p-script-studio-models` | The speech models, if you added them in Settings, checked against their pinned SHA-256. |
 | `IndexedDB p2p-script-studio-example` | The example's made-up script, while you try it. |

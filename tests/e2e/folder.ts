@@ -184,3 +184,19 @@ export async function webm(page: Page, ms = 600): Promise<string> {
     return 'base64:' + btoa(String.fromCharCode(...bytes));
   }, ms);
 }
+
+// A plain BMP picture, left half green and right half blue, for previews of a given size.
+export function bmp(width: number, height: number): Buffer {
+  const rowBytes = Math.ceil((width * 3) / 4) * 4;
+  const buf = Buffer.alloc(54 + rowBytes * height);
+  buf.write('BM', 0);
+  buf.writeUInt32LE(buf.length, 2);
+  buf.writeUInt32LE(54, 10);
+  buf.writeUInt32LE(40, 14);
+  buf.writeInt32LE(width, 18);
+  buf.writeInt32LE(height, 22);
+  buf.writeUInt16LE(1, 26);
+  buf.writeUInt16LE(24, 28);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) buf.writeUIntLE(x < width / 2 ? 0x30a050 : 0x2050c0, 54 + y * rowBytes + x * 3, 3);
+  return buf;
+}

@@ -9,6 +9,8 @@
   import Prune from './Prune.svelte';
   import type { Offer } from '../lib/undo.svelte';
   import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
+  import { thumbKey } from '../lib/thumbs';
+  import { onDestroy, untrack } from 'svelte';
   import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
   import Loading from './Loading.svelte';
@@ -48,28 +50,44 @@
   const words = $derived(new Map(rows.map((r) => [r.n, r.excerpt])));
 
   // Thumbnails (AP-19): pictures, TIFFs, a PDF's page 1 and a frame of a video in the folder, as short-lived blob
-  // URLs; linked images use their link.
+  // URLs; linked images use their link. Each shows as soon as it's made (PF-21), pictures from their kept small copy,
+  // and an edit makes only the new ones: the others stay until their file leaves the list.
   const THUMBS = ['image', 'tif', 'pdf', 'video'];
   let previews = $state<Record<string, Preview>>({});
+  const made = new Map<string, Preview>(); // made so far, by path (not reactive: the effect only adds to it)
+  let wanted: string[] = [];
+  const tried = new Set<string>(); // looked at once: one with no preview isn't read again while it stays in the list
+  let filling = false;
   $effect(() => {
-    const paths = here.filter((a) => a.kind === 'path' && THUMBS.includes(previewKind(a.target) ?? '')).map((a) => a.target);
-    let gone = false;
-    const made: Preview[] = [];
-    (async () => {
-      const next: Record<string, Preview> = {};
-      for (const path of paths) {
-        const file = await assetFile(dir, path);
-        const preview = file && (await makePreview(file, path));
-        if (gone) revokePreview(preview);
-        else if (preview) made.push((next[path] = preview));
-      }
-      if (!gone) previews = next;
-    })();
-    return () => {
-      gone = true;
-      made.forEach(revokePreview);
-    };
+    wanted = here.filter((a) => a.kind === 'path' && THUMBS.includes(previewKind(a.target) ?? '')).map((a) => a.target);
+    const keepOn = new Set(wanted);
+    let dropped = false;
+    for (const [path, preview] of made) if (!keepOn.has(path)) (revokePreview(preview), made.delete(path), (dropped = true));
+    for (const path of tried) if (!keepOn.has(path)) tried.delete(path); // looked at again if it comes back
+    if (dropped) untrack(() => (previews = Object.fromEntries(made)));
+    void fill();
   });
+  onDestroy(() => {
+    wanted = [];
+    made.forEach(revokePreview);
+    made.clear();
+  });
+  async function fill() {
+    if (filling) return;
+    filling = true;
+    try {
+      for (let path; (path = wanted.find((p) => !tried.has(p))); ) {
+        tried.add(path);
+        const file = await assetFile(dir, path);
+        const preview = file && (await makePreview(file, path, thumbKey(dir.name, path)));
+        if (!preview) continue;
+        if (!wanted.includes(path) || made.has(path)) revokePreview(preview);
+        else (made.set(path, preview), (previews = { ...previews, [path]: preview }));
+      }
+    } finally {
+      filling = false;
+    }
+  }
 
   function order() {
     byRow = !byRow;

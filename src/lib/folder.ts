@@ -7,6 +7,7 @@ import { patiently, writeFile, writeText } from './files';
 import { frontValue, parseScript, readFileRef, rows, writeScript, type Block } from './script';
 import { announce } from './news';
 import { known, subdir, subpath } from './dirs';
+import { eachAtOnce } from './atonce';
 
 // `template`: a script to start others from (AP-15), `template: true` in its front matter.
 export type ScriptInfo = { path: string[]; title: string; status: string; edited: number; who: string; template?: boolean };
@@ -16,14 +17,14 @@ const SCRIPT = 'script.md';
 const BAD_NAME = /[\\/:*?"<>|]/g;
 
 // Every folder in the picked folder that holds a script.md, newest edit first.
+// Folders are read eight at a time (PF-21, as PF-10): one after another, the asset browser waited on each in turn.
 export async function listScripts(root: FileSystemDirectoryHandle): Promise<ScriptInfo[]> {
-  const found: ScriptInfo[] = [];
+  const dirs: FileSystemDirectoryHandle[] = [];
   for await (const entry of root.values()) {
-    if (entry.kind !== 'directory' || entry.name.startsWith('.')) continue;
-    const info = await scriptHead(await known(root, entry as FileSystemDirectoryHandle));
-    if (info) found.push(info);
+    if (entry.kind === 'directory' && !entry.name.startsWith('.')) dirs.push(entry as FileSystemDirectoryHandle);
   }
-  return found.sort((a, b) => b.edited - a.edited);
+  const found = await eachAtOnce(dirs, async (dir) => scriptHead(await known(root, dir)));
+  return found.filter((info): info is ScriptInfo => !!info).sort((a, b) => b.edited - a.edited);
 }
 
 // One folder's title, status, last edit and editor; null when it holds no script.md.

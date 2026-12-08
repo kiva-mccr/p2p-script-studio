@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { setUp, webm } from './folder';
+import { bmp, setUp, webm } from './folder';
 import { docx } from '../zip';
 
 // AP-19 (mock-up 41): files in Images & files get a preview of their kind. All the files are made here: a 2×2 TIFF,
@@ -168,21 +168,6 @@ test('the Assets tab shows thumbnails of TIFFs, PDFs and videos too', async ({ p
 
 // AP-39: a big picture is previewed from a small copy, at most 240 px tall (twice the 120 px it is shown at), so
 // scrolling doesn't make Chrome unpack the whole photo again and again.
-function bmp(width: number, height: number): Buffer {
-  const rowBytes = Math.ceil((width * 3) / 4) * 4;
-  const buf = Buffer.alloc(54 + rowBytes * height);
-  buf.write('BM', 0);
-  buf.writeUInt32LE(buf.length, 2);
-  buf.writeUInt32LE(54, 10);
-  buf.writeUInt32LE(40, 14);
-  buf.writeInt32LE(width, 18);
-  buf.writeInt32LE(height, 22);
-  buf.writeUInt16LE(1, 26);
-  buf.writeUInt16LE(24, 28);
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) buf.writeUIntLE(x < width / 2 ? 0x30a050 : 0x2050c0, 54 + y * rowBytes + x * 3, 3);
-  return buf;
-}
-
 test('a big picture is previewed from a small copy', async ({ page }) => {
   await setUp(page, '#/Big', {
     'Big/script.md': `---\ntitle: Big\n---\n\n# Files\n\n${row(1, ['photo.bmp', 'small.bmp'])}`,

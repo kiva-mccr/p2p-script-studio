@@ -13,6 +13,9 @@
   import { routeHash } from '../lib/route';
   import { copyShared, scriptFiles, sharedFiles, wikiGroup, type SharedFile, type SharedScript } from '../lib/shared';
   import { addWikiFile } from '../lib/wiki';
+  import { makePreview } from '../lib/preview';
+  import { thumbKey } from '../lib/thumbs';
+  import Spin from './Spin.svelte';
 
   // The wiki's files come first (AP-69). `wiki`: adding to a wiki page, so a picked file goes into wiki/assets and
   // onAdd gets its name (links are left out: a page links with Markdown).
@@ -29,35 +32,60 @@
   let previews = $state<Record<string, string>>({});
   let find = $state<HTMLInputElement>();
 
+  let others = $state<SharedScript[]>([]); // the other scripts read so far, shown as they come (PF-21)
+  let looking = $state(true); // still reading the other scripts
   $effect(() => {
     let gone = false;
-    const made: string[] = [];
     find?.focus();
-    // Adding to a row, this script's own files come first (#262).
+    // Adding to a row, this script's own files come first (#262), shown without waiting for the other scripts.
     const mine = onAdd && dir ? scriptFiles(dir).catch(() => []) : Promise.resolve([]);
-    Promise.all([mine, sharedFiles(root, here), wikiGroup(root).catch(() => null)]).then(async ([own, others, theWiki]) => {
+    const theWiki = wikiGroup(root).catch(() => null);
+    const show = async () => {
+      const own = await mine, wikiFiles = await theWiki;
       if (gone) return;
-      let found: SharedScript[] = own.length ? [{ folder: here, title: 'In this script', status: '', files: own, here: true }, ...others] : others;
-      if (theWiki) found = [theWiki, ...found];
+      let found: SharedScript[] = own.length ? [{ folder: here, title: 'In this script', status: '', files: own, here: true }, ...others] : [...others];
+      if (wikiFiles) found = [wikiFiles, ...found];
       if (wiki) found = found.map((g) => ({ ...g, files: g.files.filter((f) => f.kind === 'path') })).filter((g) => g.files.length);
       groups = found;
-      // Thumbnails of the images in other scripts' folders, as blob URLs revoked when the window closes.
-      for (const g of found) {
-        for (const f of g.files) {
-          if (f.kind !== 'path' || !IMAGE.test(f.name)) continue;
-          const file = await assetFile(await folderOf(g), f.target).catch(() => null);
-          if (!file || gone) continue;
-          const url = URL.createObjectURL(file);
-          made.push(url);
-          previews = { ...previews, [`${g.folder}/${f.target}`]: url };
-        }
-      }
-    }, (e) => (failed = problem("The scripts couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'looking through the other scripts', e)));
+    };
+    void show();
+    sharedFiles(root, here, (some) => !gone && ((others = some), void show())).then(
+      (all) => { if (gone) return; others = all; looking = false; void show(); },
+      (e) => { looking = false; failed = problem("The scripts couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'looking through the other scripts', e); },
+    );
     return () => {
       gone = true;
       made.forEach((url) => URL.revokeObjectURL(url));
+      made.clear();
+      asked.clear();
     };
   });
+
+  // Thumbnails (PF-21): made only when a tile comes into view, from the picture's small copy kept in this browser
+  // (lib/thumbs.ts), never the full photo drawn small. Blob URLs revoked when the window closes.
+  const made = new Map<string, string>();
+  const asked = new Set<string>();
+  function seen(g: SharedScript, f: SharedFile) {
+    return (tile: HTMLElement) => {
+      if (f.kind !== 'path' || !IMAGE.test(f.name)) return;
+      const key = `${g.folder}/${f.target}`;
+      const watch = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting || asked.has(key)) return;
+        asked.add(key);
+        watch.disconnect();
+        void (async () => {
+          const file = await assetFile(await folderOf(g), f.target).catch(() => null);
+          const preview = file && (await makePreview(file, f.target, thumbKey(g.wiki ? 'wiki' : g.here && dir ? dir.name : g.folder, f.target)));
+          if (!preview || !('url' in preview)) return;
+          if (!asked.has(key)) return URL.revokeObjectURL(preview.url); // closed meanwhile
+          made.set(key, preview.url);
+          previews = { ...previews, [key]: preview.url };
+        })();
+      });
+      watch.observe(tile);
+      return () => watch.disconnect();
+    };
+  }
 
   const shown = $derived.by(() => {
     const q = query.trim().toLowerCase();
@@ -124,16 +152,16 @@
   <div class="window" role="dialog" aria-modal="true" aria-labelledby="shared-title" tabindex="-1">
     <div class="top">
       <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>
-      {#if groups}<span class="sum">{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}</span>{/if}
+      <span class="sum">{#if groups && !looking}{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}{/if}</span>
       <label class="find">Find <input bind:this={find} bind:value={query} placeholder="file name" /></label>
       <button class="close" aria-label="Close" onclick={onClose}>×</button>
     </div>
     <div {@attach glide} class="body">
       {#if !groups}
         <p class="empty">{failed || 'Looking through the scripts…'}<CopyDetails message={failed} /></p>
-      {:else if !groups.length}
+      {:else if !groups.length && !looking}
         <p class="empty">No script has files yet.</p>
-      {:else if !shown.length}
+      {:else if !shown.length && !looking}
         <p class="empty">No file has "{query.trim()}" in its name.</p>
       {/if}
       {#each shown as g (g.folder)}
@@ -143,7 +171,7 @@
             {#each g.files as f (f.kind + f.target)}
               {@const src = thumb(g, f)}
               {@const on = picked?.group.folder === g.folder && picked.file.kind === f.kind && picked.file.target === f.target}
-              <button class="tile" class:on aria-pressed={onAdd ? on : undefined}
+              <button {@attach seen(g, f)} class="tile" class:on aria-pressed={onAdd ? on : undefined}
                 onclick={() => (onAdd ? (picked = { group: g, file: f }) : open(g, f))} ondblclick={add}>
                 <span class="pic">{#if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(f)}{/if}</span>
                 <span class="name" title={f.name} data-hide>{f.name}</span>
@@ -153,6 +181,7 @@
           </div>
         </section>
       {/each}
+      {#if groups && looking && !failed}<p class="empty more"><Spin after={300} /> Looking through the other scripts…</p>{/if}
     </div>
     <div class="foot">
       <span>
@@ -185,6 +214,7 @@
   .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
   .close:hover { background: #f2f2f2; }
   .body { max-height: 60vh; overflow: auto; padding: 4px 20px 16px; }
+  .more { display: flex; align-items: center; gap: 8px; }
   .empty { margin: 16px 0; font-size: 14px; color: var(--muted); }
   h3 { margin: 16px 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   h3 a { color: inherit; }

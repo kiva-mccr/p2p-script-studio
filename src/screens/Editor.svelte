@@ -14,6 +14,7 @@
   import { keep, recall } from '../lib/remember';
   import { takeLength, takesSpeed, VoiceOver } from '../lib/voice.svelte';
   import { addAsset, assetFile } from '../lib/folder';
+  import { warmThumbs } from '../lib/preview';
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
   import { frontValue, rows, withLine, type Block } from '../lib/script';
@@ -321,13 +322,19 @@
       checker = setInterval(() => (file.editors.length || Date.now() - roundAt >= ALONE_EVERY - CHECK_EVERY / 2) && checkOutside(), CHECK_EVERY);
       heartbeat = setInterval(() => away.away || file.here(), HERE_EVERY);
       unlisten = away.listen();
+      if (d && file.script) {
+        const paths = assetList(file.script).filter((a) => a.kind === 'path').map((a) => a.target);
+        void warmThumbs(d.name, paths, (p) => assetFile(d, p), warming.signal);
+      }
     } catch (e) {
       openFailed = true;
       notice = problem("The script couldn't be opened. If the shared folder is still syncing, wait a moment and reload.", 'opening the script', e);
     }
   });
 
+  const warming = new AbortController(); // this script's small picture copies, made after it opens (PF-21)
   onDestroy(() => {
+    warming.abort();
     lookAt(mode);
     voice.stopPlaying();
     voice.onLate = undefined; // a kept take is still tried again after leaving, without a message

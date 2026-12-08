@@ -138,6 +138,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   A picture tile dragged onto its own row no longer copies a .webp; onto another row it adds the same file (the user,
   2026-12-07, fixed).
   The timeline's drawer on the window's bottom with two rows or fewer (lib/pindown.ts, Kiva, 2026-12-08, fixed).
+  PF-21 (the asset browser quick: small picture copies kept in the browser, made when a script opens, Kiva's idea,
+  plan agreed by the user, 2026-12-08, done).
   The rest waits
   for the user's next ranking.
 - Mock-ups up to board 97: https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user). Since 2026-11-25 each
@@ -196,6 +198,8 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
 - A video's edit (AS-5, lib/clipedit.md) is on its Files line: a new place that plays, times or exports a row's video
   asks `editIn(row.files, path)` (lengths: `editedClip`), never the file as it is.
+- A new place that shows a folder picture as a thumbnail passes `thumbKey(folder, path)` to `makePreview` (PF-21,
+  lib/thumbs.md), never the file itself as an `<img>`: that reads the whole photo every time.
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
@@ -356,4 +360,6 @@ Run through `.claude/CHECKLIST.md`. Keep README.md current in the same commit as
   XML's Time Remap, in point and Crop filter in real Resolve or Premiere are unseen.
 - Dragging a picture tile between rows (2026-12-07) with a real mouse in Chrome/Edge: headless test Chromium's drag
   carries no file, so the real drag's .webp file was made up in the test.
+- Kept picture copies (PF-21) over Kiva's VPN: only a 10 ms delay per call in test Chromium was measured; whether the
+  harsh, pixelated look Kiva saw in the asset browser is gone is unseen (headless Chromium drew both alike).
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
