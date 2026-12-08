@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { listFiles, readFile, setUp } from './folder';
+import { bmp, listFiles, readFile, setUp } from './folder';
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#4a4"/></svg>';
 const row = (files: string[]) => `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n${files.map((f) => `- ${f}\n`).join('')}`;
@@ -12,11 +12,19 @@ const FILES = {
   'Empty/script.md': `---\ntitle: Empty\n---\n\n${row([])}`,
 };
 
-async function openBrowser(page: import('@playwright/test').Page) {
-  await setUp(page, '#/Trailer', FILES);
-  await page.getByLabel('Dialogue, row 1').hover();
-  await page.getByRole('button', { name: '+ Add', exact: true }).click();
-  await page.getByRole('button', { name: 'Reuse a file…' }).click();
+async function openBrowser(page: import('@playwright/test').Page, more: Record<string, string> = {}) {
+  await setUp(page, '#/Trailer', { ...FILES, ...more });
+  return reopen(page);
+}
+
+// After the window closes, the row's + Add stays open on its choices.
+async function reopen(page: import('@playwright/test').Page) {
+  const reuse = page.getByRole('button', { name: 'Reuse a file…' });
+  if (!(await reuse.isVisible())) {
+    await page.getByLabel('Dialogue, row 1').hover();
+    await page.getByRole('button', { name: '+ Add', exact: true }).click();
+  }
+  await reuse.click();
   return page.getByRole('dialog', { name: 'Reuse a file' });
 }
 
@@ -38,6 +46,45 @@ test('Reuse a file lists this script\'s files first, then every other script wit
   expect(await readFile(page, 'Trailer/assets/leaf 2.svg')).toBe(SVG);
   expect(await readFile(page, 'Trailer/assets/leaf.svg')).toBe('old leaf');
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/leaf 2.svg');
+});
+
+// PF-21: a picture's tile shows a small copy (never the photo drawn small), kept in this browser, so opening the
+// window again, even after a reload, reads no picture; a changed picture gets a new copy.
+test('thumbnails are small copies kept in the browser, made again only when the picture changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { made: number; createImageBitmap: typeof createImageBitmap };
+    w.made = 0;
+    const make = w.createImageBitmap;
+    w.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => (w.made++, make(...args))) as typeof createImageBitmap;
+  });
+  const photo = 'base64:' + bmp(800, 600).toString('base64');
+  const box = await openBrowser(page, { 'Water Cycle/assets/photo.bmp': photo });
+  const pic = box.getByRole('button', { name: /photo\.bmp/ }).locator('img');
+  const size = () => pic.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight]);
+  await expect.poll(size).toEqual([320, 240]);
+  const made = () => page.evaluate(() => (window as unknown as { made: number }).made);
+  const first = await made();
+  expect(first).toBeGreaterThan(0);
+  await page.keyboard.press('Escape');
+  await reopen(page);
+  await expect.poll(size).toEqual([320, 240]);
+  expect(await made()).toBe(first);
+  // After a reload the copy comes from the browser's store.
+  await page.reload();
+  await reopen(page);
+  await expect.poll(size).toEqual([320, 240]);
+  expect(await made()).toBe(0);
+  // Someone replaces the picture: its tile is made from the new one.
+  await page.keyboard.press('Escape');
+  await page.evaluate(async (bytes) => {
+    const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('Video Scripts');
+    const dir = await (await root.getDirectoryHandle('Water Cycle')).getDirectoryHandle('assets');
+    const w = await (await dir.getFileHandle('photo.bmp')).createWritable();
+    await w.write(Uint8Array.from(atob(bytes), (c) => c.charCodeAt(0)));
+    await w.close();
+  }, bmp(200, 150).toString('base64'));
+  await reopen(page);
+  await expect.poll(size).toEqual([200, 150]); // small already: shown as itself
 });
 
 test('a file of this script is reused as the same file, not copied, and a row that has it gets nothing new (AS-4)', async ({ page }) => {

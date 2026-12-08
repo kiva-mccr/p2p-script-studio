@@ -20,6 +20,7 @@
   import { near } from '../lib/near';
   import { watchPushes } from '../lib/drawerpush';
   import { makePreview, revokePreview, type Preview } from '../lib/preview';
+  import { thumbKey } from '../lib/thumbs';
   import { captionOf, dialogueShown, onScreenShown, type Caption } from '../lib/caption';
   import { spokenTimes } from '../lib/spoken';
 
@@ -178,7 +179,7 @@
       urls = next;
       const smalls: Record<string, string> = {};
       for (const [path, file] of files) {
-        const preview = await makePreview(file, path);
+        const preview = await makePreview(file, path, thumbKey(dir.name, path));
         if (gone) return revokePreview(preview);
         if (preview?.kind === 'video') {
           URL.revokeObjectURL(preview.url); // only the still is used here

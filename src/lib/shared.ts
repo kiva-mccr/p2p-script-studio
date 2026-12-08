@@ -5,6 +5,7 @@ import { addAsset, assetFile, listScripts, readScript } from './folder';
 import { parseScript } from './script';
 import { subdir } from './dirs';
 import { listAssets } from './wiki';
+import { eachAtOnce } from './atonce';
 
 // line: a link's line as its script has it, so it is added the same. rows: the rows that use it.
 export type SharedFile = { kind: 'path' | 'link'; name: string; target: string; line: string; uses: number; rows: number[] };
@@ -20,20 +21,24 @@ export async function wikiGroup(root: FileSystemDirectoryHandle): Promise<Shared
 }
 
 // Every script but `except` (its folder name) that has files, newest edited first: the files in its assets/ folder
-// by name, then the links its rows use. A script that can't be read is left out.
-export async function sharedFiles(root: FileSystemDirectoryHandle, except: string): Promise<SharedScript[]> {
-  const found: SharedScript[] = [];
-  for (const info of await listScripts(root)) {
+// by name, then the links its rows use. A script that can't be read is left out. Scripts are read four at a time
+// (PF-21), and `onSome` gets the ones read so far, in order, each time another is read, so the window fills as it goes.
+export async function sharedFiles(root: FileSystemDirectoryHandle, except: string,
+  onSome: (found: SharedScript[]) => void = () => {}): Promise<SharedScript[]> {
+  const scripts = (await listScripts(root)).filter((info) => info.path[0].toLowerCase() !== except.toLowerCase());
+  const read: (SharedScript | null | undefined)[] = scripts.map(() => undefined);
+  const so = () => read.filter((g): g is SharedScript => !!g);
+  await eachAtOnce(scripts, async (info, i) => {
     const folder = info.path[0];
-    if (folder.toLowerCase() === except.toLowerCase()) continue;
     try {
       const files = await scriptFiles(await subdir(root, folder));
-      if (files.length) found.push({ folder, title: info.title, status: info.status, files });
+      read[i] = files.length ? { folder, title: info.title, status: info.status, files } : null;
     } catch {
-      // still syncing or unreadable: skip it
+      read[i] = null; // still syncing or unreadable: skip it
     }
-  }
-  return found;
+    if (read[i]) onSome(so());
+  }, 4);
+  return so();
 }
 
 // One script's files: those in its assets/ folder by name, then the links its rows use, each with the rows using it.

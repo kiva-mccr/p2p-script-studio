@@ -18,6 +18,7 @@ History files are written once and never changed, so `listVersions` (lib/history
   the file's name. The store's version 2 dropped version 1's entries.
 - Kept versions are fetched a hundred at a time with a pause between: all 2,000 at once (about 100 MB of text)
   held up drawing the script by a quarter of a second.
+- `sweep` drops the entries a test says are no longer wanted (the small picture copies, PF-21, after 30 days unused).
 - Every store's one object store is called `versions` (comments' too). Raising a store's version empties it.
 - Only whole, readable versions are kept: a half-synced file is read again next time.
 - Storage refused (a private window) or missing (unit tests run in Node): nothing is kept and the files are read.

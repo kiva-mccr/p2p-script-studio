@@ -27,6 +27,7 @@ export const DATABASES: Record<string, { what: string; sealed?: true }> = {
   [dbName('chapters')]: { what: "Copies of History's packed chapters already read from the folder. Script text." },
   [dbName('comments')]: { what: 'Comments already read from the folder, so a script opens quickly. Comment text.' },
   [dbName('drafts')]: { what: "Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on." },
+  [dbName('thumbs')]: { what: "Small copies (about 20 KB) of the pictures in the folder's scripts, so thumbnails show without reading the photos again. Dropped after 30 days unused. Pictures; no text." },
   [dbName('subtitles')]: { what: "What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video." },
   [dbName('models')]: { what: 'The speech models, if you added them in Settings, checked against their pinned SHA-256.', sealed: true },
   [dbName('example')]: { what: "The example's made-up script, while you try it.", sealed: true },

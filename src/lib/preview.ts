@@ -1,6 +1,8 @@
 // Previews of files in Images & files, on comments and in Assets (AP-19, mock-up 41): what kind of preview a file
 // gets from its name, and the work to make one. PDF and TIFF readers are only fetched when such a file is shown.
 
+import { keepThumb, keptThumb, thumbKey } from './thumbs';
+
 type PreviewKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word';
 
 export type Preview =
@@ -39,13 +41,32 @@ const LINES = 3;
 
 // Makes a file's preview, or null when it has none or it can't be read. Anything with a url is a blob URL the caller
 // revokes when done (revokePreview).
-export async function makePreview(file: File, name = file.name): Promise<Preview | null> {
+// `key` (the script folder's name and the file's path, `thumbKey`) keeps a picture's small copy in this browser
+// (PF-21, lib/thumbs.ts): the next time it is made from the copy, without reading the file.
+export async function makePreview(file: File, name = file.name, key?: string): Promise<Preview | null> {
+  const kind = previewKind(name);
+  if (key && (kind === 'image' || kind === 'tif')) {
+    const kept = await keptThumb(key, file);
+    if (kept) return { kind, url: URL.createObjectURL(kept) };
+  }
   await turn();
   try {
-    return await make(file, name);
+    return await make(file, name, key);
   } finally {
     busy--;
     queue.shift()?.();
+  }
+}
+
+// Kiva's idea (PF-21): on opening a script its pictures' small copies are made (or found) in the background, one at a
+// time, so the asset browser, the Assets tab and Write show them at once. Stops when `stop` aborts (the script is left).
+export async function warmThumbs(folder: string, paths: string[], read: (path: string) => Promise<File | null>, stop: AbortSignal) {
+  for (const path of paths) {
+    const kind = previewKind(path);
+    if (stop.aborted) return;
+    if (kind !== 'image' && kind !== 'tif') continue;
+    const file = await read(path).catch(() => null);
+    if (file && !stop.aborted) revokePreview(await makePreview(file, path, thumbKey(folder, path)));
   }
 }
 
@@ -62,15 +83,18 @@ function turn(): Promise<void> {
   return new Promise((resolve) => queue.push(() => (busy++, resolve())));
 }
 
-async function make(file: File, name: string): Promise<Preview | null> {
+async function make(file: File, name: string, key?: string): Promise<Preview | null> {
   const kind = previewKind(name);
   try {
-    if (kind === 'image') return { kind, url: await smallPicture(file, name) };
+    if (kind === 'image' || kind === 'tif') {
+      const small = kind === 'image' ? await smallPicture(file, name) : await tifPicture(file);
+      if (key && small !== file) keepThumb(key, file, small);
+      return { kind, url: URL.createObjectURL(small) };
+    }
     if (kind === 'video') return { kind, ...(await videoStill(file)) };
     if (kind === 'audio') return { kind, url: URL.createObjectURL(file) };
     if (kind === 'text') return { kind, label: kindName(name), ...takeLines(await readStart(file)) };
     if (kind === 'word') return { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
-    if (kind === 'tif') return { kind, url: await tifPicture(file) };
     if (kind === 'pdf') return { kind, ...(await pdfFirstPage(file)) };
   } catch {
     // Not really that kind of file, or damaged: no preview, only its chip.
@@ -136,7 +160,7 @@ export async function unzipEntry(zip: Uint8Array, wanted: string): Promise<Uint8
 }
 
 // Chrome can't draw TIFF itself: UTIF (small, fetched only now) reads the first page, a canvas makes it a PNG.
-async function tifPicture(file: File): Promise<string> {
+async function tifPicture(file: File): Promise<Blob> {
   const UTIF = (await import('utif')).default;
   const buffer = await file.arrayBuffer();
   const [page] = UTIF.decode(buffer);
@@ -146,7 +170,7 @@ async function tifPicture(file: File): Promise<string> {
   canvas.width = page.width;
   canvas.height = page.height;
   canvas.getContext('2d')!.putImageData(new ImageData(new Uint8ClampedArray(rgba), page.width, page.height), 0, 0);
-  return fits(page.width, page.height) ? canvasUrl(canvas) : shrink(canvas, page.width, page.height);
+  return fits(page.width, page.height) ? canvasBlob(canvas) : shrink(canvas, page.width, page.height);
 }
 
 // pdf.js (fetched only when a PDF is shown) draws page 1, twice the 120 px it is shown at so it stays sharp.
@@ -171,10 +195,10 @@ async function pdfFirstPage(file: File): Promise<{ url: string; pages: number }>
   }
 }
 
-function canvasUrl(canvas: HTMLCanvasElement, type = 'image/png'): Promise<string> {
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((blob) => (blob ? resolve(URL.createObjectURL(blob)) : reject(new Error('no picture'))), type, 0.85));
+function canvasBlob(canvas: HTMLCanvasElement, type = 'image/png'): Promise<Blob> {
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('no picture'))), type, 0.85));
 }
+const canvasUrl = async (canvas: HTMLCanvasElement) => URL.createObjectURL(await canvasBlob(canvas));
 
 // AP-39: previews are shown at most 120 px tall, so they are made at most twice that (sharp on a hi-dpi screen) and
 // 640 px wide. A camera photo shown as itself made Chrome unpack all 12 megapixels each time it came on screen:
@@ -184,17 +208,17 @@ const WIDE = 640;
 const fits = (w: number, h: number) => h <= TALL && w <= WIDE;
 
 // A small copy of a picture, or the file itself when it is small already. SVG and GIF (it may move) stay as they are.
-async function smallPicture(file: File, name: string): Promise<string> {
-  if (/\.(svg|gif)$/i.test(name)) return URL.createObjectURL(file);
+async function smallPicture(file: File, name: string): Promise<Blob> {
+  if (/\.(svg|gif)$/i.test(name)) return file;
   const bitmap = await createImageBitmap(file);
   try {
-    return fits(bitmap.width, bitmap.height) ? URL.createObjectURL(file) : await shrink(bitmap, bitmap.width, bitmap.height);
+    return fits(bitmap.width, bitmap.height) ? file : await shrink(bitmap, bitmap.width, bitmap.height);
   } finally {
     bitmap.close();
   }
 }
 
-async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement, w: number, h: number): Promise<string> {
+async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement, w: number, h: number): Promise<Blob> {
   const scale = Math.min(1, TALL / h, WIDE / w);
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(w * scale));
@@ -202,7 +226,7 @@ async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement
   const small = await createImageBitmap(source, { resizeWidth: canvas.width, resizeHeight: canvas.height, resizeQuality: 'high' });
   canvas.getContext('2d')!.drawImage(small, 0, 0);
   small.close();
-  return canvasUrl(canvas, 'image/webp');
+  return canvasBlob(canvas, 'image/webp');
 }
 
 // A video's preview is a still from its start and its length; the player is only made when ▶ is pressed (AP-39: a
@@ -227,7 +251,7 @@ async function videoStill(file: File): Promise<{ url: string; still: string; dur
     video.currentTime = 0.1;
     await seeked;
     if (!video.videoWidth) throw new Error('no picture');
-    const still = await shrink(video, video.videoWidth, video.videoHeight);
+    const still = URL.createObjectURL(await shrink(video, video.videoWidth, video.videoHeight));
     return { url, still, duration: Number.isFinite(video.duration) ? video.duration : NaN };
   } catch (e) {
     URL.revokeObjectURL(url);

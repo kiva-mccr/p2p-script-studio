@@ -8,6 +8,8 @@ and the files in its `assets/`.
 
 ## Rules and pitfalls
 
+- `listScripts` reads the folders eight at a time (PF-21, `eachAtOnce`); the list is sorted after, so the order is as before.
+
 - `addAsset` copies nothing when assets/ already has the same file (AS-4, `lib/samefile.ts`): it returns that file's
   line, which the row may already have, so callers add it with `withLine` (lib/script.ts), never `[...files, line]`.
 - `readScript` and `writeScriptFile` try again quietly for about 5.5 s (`patiently`, `lib/files.ts`) before throwing.

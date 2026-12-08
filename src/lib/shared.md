@@ -13,5 +13,7 @@ copying a file into this script's `assets/` first.
 - "To find" notes are left out; a script with no files is left out; one that can't be read is skipped quietly.
 - Only the top of `assets/` is listed (no subfolders), and only scripts at the top of the picked folder, as `listScripts`.
 - This script is skipped by its folder name, compared case-blind.
+- Scripts are read four at a time (PF-21) and `onSome` gets those read so far, in the list's order (newest edited
+  first), never in the order the reads finish.
 - The wiki's files (wiki/assets, AP-69) are a group of their own, first of all (`wikiGroup`, `wiki: true`); its
   folder is `wiki/`, so a file in it is copied into a script like another script's.
