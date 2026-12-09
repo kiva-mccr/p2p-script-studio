@@ -5,7 +5,8 @@
   import CopyDetails from './CopyDetails.svelte';
   import HelpMenu from './HelpMenu.svelte';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
-  import { clearMarks, plain, toHtml } from '../lib/format';
+  import { plain, toHtml } from '../lib/format';
+  import { shown } from '../lib/shown';
   import { addMark, follow, LEAD, move, normal, voiceAt, type Mark } from '../lib/follow';
   import { listen, type ListenError, type Listening } from '../lib/listen';
   import { clock, countWords, setSpeed, speaking } from '../lib/readtime.svelte';
@@ -54,7 +55,7 @@
   const total = $derived(lines.reduce((n, l) => n + l.words, 0));
   // Every word of the dialogue, as compared with what is heard; counted the same way as `lines`.
   const scriptWords = $derived(
-    script.blocks.flatMap((b) => (b.type === 'row' ? clearMarks(b.dialogue).split(/\s+/).filter(Boolean).map(normal) : [])),
+    script.blocks.flatMap((b) => (b.type === 'row' ? shown(b).said.split(/\s+/).filter(Boolean).map(normal) : [])),
   );
   let frame = 0;
   let lastTime = 0;

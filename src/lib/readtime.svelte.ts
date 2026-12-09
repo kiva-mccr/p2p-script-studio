@@ -1,6 +1,6 @@
 // Words and speaking time: read time (AP-12) and the teleprompter's speed (EX-2) share one speaking speed.
 import { perRow } from './rowmemo';
-import { clearMarks } from './format';
+import { plain } from './shown';
 import { keep, recall } from './remember';
 import { rows, type Block, type Row, type Script } from './script';
 
@@ -25,7 +25,7 @@ export function setSpeed(wpm: number): void {
 
 // The words a field reads as, marks taken out (an equation counts as one word).
 export function countWords(text: string): number {
-  const words = clearMarks(text).trim();
+  const words = plain(text).trim();
   return words ? words.split(/\s+/).length : 0;
 }
 
