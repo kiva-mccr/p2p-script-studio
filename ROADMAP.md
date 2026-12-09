@@ -394,24 +394,42 @@ and suggestions, keeps every version, and exports them for production.
 - [ ] **HI-4** Branching versions (asked by the user, 2026-12-09: "clean up the version system and make it capable of
   handling multiple branches like a timeline branching out from the center, able to go into a branch and make a node
   that pulls from others", and "any time a different line is first affected to be a node"). Takes in HI-2 (the graph
-  is History's view). Not agreed yet: mock-up https://claude.ai/artifact/PPCoEAeVVXPHxH1QSiqRCk and the questions
-  asked with it; building waits for the core rebuild (CR) and the user's go-ahead. What is there today: a version is
+  is History's view). Mock-up agreed 2026-12-09 ("Looks good, ready to implement"):
+  https://claude.ai/artifact/PPCoEAeVVXPHxH1QSiqRCk. What is there today: a version is
   a whole copy with `parents` (git's commit), `heads` and `ancestor` (branch tips and the merge base) and the
   row-by-row merge (lib/merge.ts) exist, but every entry's parent is the newest, so History is one line. Missing: a
-  branch's name and who made it, a working copy and change files per branch (script.md stays the main line), going
-  into a branch, a node per row first touched (today: every 5 minutes), and a pull that takes rows from several
-  branches into one node with as many parents.
-  Chosen by the user (2026-12-08), all playable in the mock-up: the timeline is straight lanes, left to right. The
-  main line is the review line: nobody types on it, every script has at least one working branch, a branch lands on
-  it when sent for review (r) and an approval is marked there (ap). A comment stays in its branch and follows its row
-  when the row is combined elsewhere. History has two modes: View (click a dot: the whole script there, what the dot
-  changed marked, New branch from here, Go into this branch) and Combine (pick any dots, on other branches, the main
-  line or earlier on your own; each differing cell of Dialogue, On screen and Files lays out every version with what
-  it adds and drops against yours, chosen column by column; Make the node, with "close the branches I picked from"
-  for two branches growing together). Lines that cross without a node hop over each other with a white bridge. The
-  branch you are in has a thicker line and a "you are here" tag. Files show thumbnails. A miniplayer of the timeline
-  floats at the bottom once the timeline is out of view; "Back to the lines" lands the changed rows mid-window.
-  Still open: one row per dot or several; a Files cell swapped whole or file by file.
+  branch's name and who made it, a working copy and change files per branch (script.md stays the main line), a node
+  per row first touched (today: every 5 minutes), and a join that takes cells from several dots into one node with
+  as many parents.
+  The agreed design (the user, 2026-12-08 and 09), all playable in the mock-up:
+  - The timeline is straight lanes, left to right. The main line is the review line: nobody types on it, every
+    script has at least one working branch, a branch lands on it when sent for review (r) and an approval is marked
+    there (ap). A comment stays in its branch and follows its row when the row is joined elsewhere.
+  - One rule for the dots. A click lights a dot, a click on a lit dot turns it off; the committed dot (the newest of
+    the branch last worked on) starts lit. The oldest lit dot is the base, with a double ring; dragging the ring onto
+    another dot makes that one the base (the old one goes dark), with a ring following the pointer and the result
+    previewed live. The other lit dots are what can be taken from. There is no separate "you are here".
+  - A base at the newest dot of any open branch joins onto that branch; anywhere else (an older dot, the main line,
+    a closed branch) it starts a new branch. One lit dot that is not a newest dot lights Split Off and previews the
+    new branch.
+  - Below the timeline, the script at the base with every differing cell of Dialogue, On screen and Files laid out
+    as each lit dot has it (words added and dropped marked, files as thumbnails), taken column by column. What was
+    taken from a dot is remembered if the dot is turned off and on again, until a join, an edit or Clear. Join Lines
+    lights only once a cell is taken; too early it shakes and a notice says what is missing. "Close the branches I
+    took from" makes branches grow together.
+  - Buttons: Return (one step back, as many times as there were steps), Join Lines, Split Off. One short line under
+    the heading says the next step.
+  - Drawing: the preview is one more dot, dashed, drawn by the same code as a real one. Lines that cross without a
+    node hop over each other with a thin white edge. Once a closed branch has ended, the branches outside it move a
+    lane in with a bend. A long history squeezes its older part on the left. Room for the preview is always held, so
+    nothing shifts under the pointer. A join draws its lines in, pops and flashes the changed rows.
+  - A miniplayer of the timeline floats at the bottom, folded to its name and links while the timeline is on screen;
+    "Back to the lines" lands the changed rows mid-window, and a link that leads nowhere new shakes.
+  Stages (each agreed before it starts): HI-4a the timeline in History, read-only, as tested functions (nothing
+  stored changes); HI-4b lighting, the base, taking cells and Join Lines (a version with several parents, as merges
+  already are); HI-4c branches that hold their own text (Split Off, working in one, closing one: a change to what
+  the folder stores, options to the user first; after CR-8's script session); HI-4d review on the main line and
+  comments following their row. Still open: one row per dot or several; a Files cell taken whole or file by file.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
