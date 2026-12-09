@@ -15,7 +15,7 @@ async function openReview(page: Page, files: Record<string, string> = {}) {
 // Selects `text` inside a cell, as a person dragging over it would.
 // The quotes marked in the script (CSS highlights).
 const marked = (page: Page) =>
-  page.evaluate(() => [...(CSS.highlights.get('comment') ?? []), ...(CSS.highlights.get('comment-on') ?? [])].map((r) => (r as Range).toString()));
+  page.evaluate(() => [...(CSS.highlights.get('comment') ?? []), ...(CSS.highlights.get('comment-on') ?? [])].map((r) => { const g = document.createRange(); g.setStart(r.startContainer, r.startOffset); g.setEnd(r.endContainer, r.endOffset); return g.toString(); }));
 
 // Tried again until the text is drawn: under load the cell can still be redrawing (seen once in 1,000 runs).
 async function selectText(page: Page, cell: string, text: string) {
@@ -39,7 +39,7 @@ async function commentOn(page: Page, cell: string, text: string) {
   await selectText(page, cell, text);
   await expect(newComment(page).locator('blockquote')).toHaveText(text);
 }
-const drafted = (page: Page) => page.evaluate(() => [...(CSS.highlights.get('comment-draft') ?? [])].map((r) => (r as Range).toString()));
+const drafted = (page: Page) => page.evaluate(() => [...(CSS.highlights.get('comment-draft') ?? [])].map((r) => { const g = document.createRange(); g.setStart(r.startContainer, r.startOffset); g.setEnd(r.endContainer, r.endOffset); return g.toString(); }));
 
 test('selecting words opens the box at once; a blank one goes away and is never saved (RV-31)', async ({ page }) => {
   await openReview(page);

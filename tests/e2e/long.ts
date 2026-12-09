@@ -14,8 +14,8 @@ const text = `---\ntitle: A Long One\nstatus: draft\nauthors: [Sam]\n---\n\n# Pa
   return `## ${n} <!-- id: r${String(n).padStart(4, '0')} -->\nDialogue:\n${dialogue}\n\nOn screen:\n${n % 3 ? '' : `Caption ${n}.`}\n\nFiles:\n${n % 7 ? '' : `- a sketch of row ${n} to find`}`;
 }).join('\n\n')}\n`;
 
-export async function open(page: Page) {
+export async function open(page: Page, files: Record<string, string> = {}) {
   await page.setViewportSize({ width: 1280, height: 700 });
-  await setUp(page, '#/Long', { [SCRIPT]: text });
+  await setUp(page, '#/Long', { [SCRIPT]: text, ...files });
   await expect(page.locator(`[data-row="r${String(ROWS).padStart(4, '0')}"]`)).toBeAttached();
 }

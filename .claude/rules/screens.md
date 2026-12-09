@@ -21,9 +21,11 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - An open script's background looks run on the session's one clock (lib/session.svelte.md): a new one goes in its
   `check` or its `EVERY` table, never a `setInterval` in a screen (`session.test.ts` holds the Editor to none).
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
-- In a script over 80 rows, rows far from the screen are empty boxes that guess their height (CR-10, lib/rowwindow.md):
+- In a script over 80 rows, Write's and Review's rows far from the screen are empty boxes that guess their height
+  (CR-10, AR-1, lib/rowwindow.md); another screen that lists the script's rows uses the same window, never its own:
   code that needs a far row's fields calls `await draw(id)` first; a jump goes through `reveal` (lib/reveal.ts), never
   a bare `scrollIntoView`; a place is kept by row (lib/tabplace.ts).
+  Quoted words are marked through `QuoteMarks` (lib/quotemarks.md), kept per cell, never found again on a key.
 - Settings is five sections, each its own file (AP-76, screens/Settings.md): a new setting goes in its section's
   file under an `<h4>`; a new section is the user's call.
 - Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name

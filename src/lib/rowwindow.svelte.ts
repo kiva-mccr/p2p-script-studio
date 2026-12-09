@@ -19,7 +19,7 @@ const state = $state({ on: false });
 let order: string[] = []; // a block's index → its row's id ('' for a section)
 let watch: IntersectionObserver | null = null;
 
-// The script's blocks, from Write, on opening and whenever they change. A new script starts with only its first rows.
+// The script's blocks, from the screen showing them (Write or Review), on opening and whenever they change. A new script starts with only its first rows.
 export function rowsAre(ids: string[], fresh: boolean): void {
   order = ids;
   const count = ids.filter(Boolean).length;

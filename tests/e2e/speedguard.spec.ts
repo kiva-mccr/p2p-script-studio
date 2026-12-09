@@ -30,3 +30,14 @@ for (const timeline of [false, true]) {
     expect(await elements(page)).toBeLessThan(timeline ? 10000 : 5000);
   });
 }
+
+// Review (AR-1): it draws only the rows near the screen too, with Write's row window. Today (2026-12-09): about
+// 1,300 elements on this script; every row drawn was over 5,000.
+test('Review stays small on a long script', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.waitForTimeout(500);
+  const count = await elements(page);
+  expect(count, `elements in Review: ${count}`).toBeLessThan(3000);
+});
