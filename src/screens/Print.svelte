@@ -7,7 +7,8 @@
   import { cites, findCite } from '../lib/sources.svelte';
   import type { Credit } from '../lib/people';
   import { COLUMNS, widths, type Column } from '../lib/printcolumns';
-  import { frontList, frontValue, readFileRef, type Script } from '../lib/script';
+  import { frontList, frontValue, type Script } from '../lib/script';
+  import { shown, type ShownFile } from '../lib/shown';
 
   // The print version (EX-1, mock-up 9): only shown when printing. `version` is "r3", or "" for a draft.
   // For notes during production (asked by the user): column, a blank Notes column on each row; lines, how many
@@ -58,8 +59,8 @@
   onMount(() => {
     const made: string[] = [];
     (async () => {
-      const paths = script.blocks.flatMap((b) => (b.type === 'row' ? b.files : []))
-        .map(readFileRef).filter((r) => r.kind === 'path' && IMAGE.test(r.target)).map((r) => r.target);
+      const paths = script.blocks.flatMap((b) => (b.type === 'row' ? shown(b).files : []))
+        .map((f) => f.ref).filter((r) => r.kind === 'path' && IMAGE.test(r.target)).map((r) => r.target);
       const next: Record<string, string> = {};
       for (const path of new Set(paths)) {
         const file = await assetFile(dir, path);
@@ -86,8 +87,7 @@
     return () => (document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet));
   });
 
-  function preview(line: string): string {
-    const ref = readFileRef(line);
+  function preview({ ref }: ShownFile): string {
     if (!IMAGE.test(ref.target)) return '';
     return ref.kind === 'path' ? (previews[ref.target] ?? '') : ''; // never a picture on another site (SE-1)
   }
@@ -127,9 +127,9 @@
                   {:else if c.id === 'screen'}
                     <div class="text" data-hide>{@html toHtml(block.onScreen, citeMarks ? label : undefined)}</div>
                   {:else}
-                    {#each block.files as line, j (j + line)}
-                      {@const ref = readFileRef(line)}
-                      {@const src = preview(line)}
+                    {#each shown(block).files as file, j (j + file.line)}
+                      {@const { ref, line } = file}
+                      {@const src = preview(file)}
                       <div class:words={ref.kind === 'words'}>
                         {#if src}<img {src} alt="" />{/if}
                         {#if ref.kind === 'words'}{'To find: '}{/if}<span data-hide>{ref.label}</span>{#if citeMarks && citedIn(line)[0] && label(citedIn(line)[0])}<sup class="cite">{label(citedIn(line)[0])}</sup>{/if}

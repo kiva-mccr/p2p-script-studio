@@ -1749,14 +1749,16 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   (`lib/tabplace.ts`), and a jump to a row checks it landed (`lib/reveal.ts`), since a far row's height is a guess
   (180 px, then remembered once drawn). The timeline's row maps are kept while typing. 300 made-up rows, test Chromium: a key press to
   the screen 41 ms after CR-3, 20 ms now (31 ms with the timeline open, 90 ms at the start); scrolling holds 17 ms frames.
-- [ ] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
+- [x] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
   edits and small copies; a test fails if new code reaches past it.
   - [x] Part 1 (2026-12-09): `lib/shown.ts` (`shown(row)`: text without citations, plain or with formatting, Files
     lines read once with their edits), kept with the row. The exports, captions, Assets' lines, read time, the
     timeline, voice and the teleprompter go through it; `shown.test.ts` fails a new file that cleans row text or
     reads Files lines itself.
-  - [ ] Part 2: the screens (Print, Timeline's preview, Find, comments' quotes, folder copies).
-  - [ ] Part 3: what is left on the list (editors stay).
+  - [x] Part 2 (2026-12-09): Print, the timeline's preview, comments' Files quotes and a new script's copied files
+    go through it too. What is left reading Files lines itself changes them (FilesCell, Assets' finders, the collage
+    order, edited copies) or searches their raw text (Find), so a third part wasn't needed. Small picture copies
+    stay with `makePreview(thumbKey(…))` (PF-21), already one helper.
 - [ ] **CR-10** Only the rows near the screen are in the page (the user, 2026-12-09, after the slowed-laptop run: "Build
   the full version"): after CR-2, Write keeps only the rows near the window in the page, with spacers for the rest;
   Find, jumps, the tour and the tests reach far rows through the script, not the page.
@@ -1778,7 +1780,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   (one object for an open script's life, its six timers as one clock; built after CR-6) and the record store (one
   write-once store under `.studio/`, each folder a short spec, files byte for byte as today). Undo: Ctrl+Z already
   undoes everything in Write; the plan joins the toast's fallback and the People window's own undo into its list
-  (comment cards keep theirs), nothing visible; asked.
+  (comment cards keep theirs), nothing visible; agreed.
+  The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
+  reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
   - [x] After CR-4: the slowed-laptop run again (processor 4× slower), to decide whether rows skipped by
     `content-visibility` are enough or the page must draw only the rows near the screen. 300 rows: a key press went
