@@ -61,6 +61,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   unit-tested; whether screenplay apps show Fountain's "Credits:" title-page key is unseen.
 - Comments in History (RV-6) with real OneDrive: versions and comments from others are only simulated by writing
   their files in tests.
+- History's timeline (HI-4a) on a real team's History: only made-up histories were drawn (a same-time save, a merge,
+  70 versions, and 150 random ones in unit tests); how a real script's many small saves read as dots is unseen.
 - History at scale (HI-3) on real OneDrive with "online only" files: only a made-up 2,000-version script in test
   Chromium was timed; a first visit on a new computer still reads every file.
 - The example's tour (AP-34) in real Chrome/Edge at other window sizes: only 1280 × 800 and 1920 × 1080 test Chromium

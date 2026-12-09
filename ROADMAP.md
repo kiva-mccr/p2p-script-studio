@@ -430,7 +430,11 @@ and suggestions, keeps every version, and exports them for production.
   already are); HI-4c branches that hold their own text (Split Off, working in one, closing one: a change to what
   the folder stores, options to the user first; after CR-8's script session); HI-4d review on the main line and
   comments following their row. Still open: one row per dot or several; a Files cell taken whole or file by file.
-  Building waits for the rebuild of the core to finish (the user, 2026-12-09); the mock-up is agreed.
+  Building waited for the rebuild of the core; the user said to start 2026-12-09.
+  - [x] **HI-4a** built 2026-12-09: the timeline at the top of History (lib/tree.ts, screens/HistoryTree.svelte), the
+    newest 40 versions, read-only; a click picks a version. Lines come from today's files: official versions on the
+    main line, saves on the working line, a save made at the same time on its own line until merged. Not in it yet:
+    lighting several dots, the base, Return / Join Lines / Split Off, the preview, the miniplayer, named branches.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

@@ -365,6 +365,12 @@ export function describe(before: Script, after: Script): string {
   return text[0].toUpperCase() + text.slice(1);
 }
 
+// The numbers of the rows a version edited or added, by the script after it: a dot's label on the timeline (HI-4a).
+export function touched(before: Script, after: Script): number[] {
+  const { edited, added } = compareRows(before, after);
+  return [...edited, ...added].sort((a, b) => a - b);
+}
+
 // Each changed field, old and new, for the History screen.
 export function changes(beforeText: string | undefined, afterText: string): Change[] {
   const after = parseScript(afterText);

@@ -9,6 +9,7 @@
   import { parseScript, rows } from '../lib/script';
   import { at } from '../lib/when';
   import Attached from './Attached.svelte';
+  import HistoryTree from './HistoryTree.svelte';
   import Loading from './Loading.svelte';
 
   let {
@@ -122,6 +123,12 @@
     return still(i) ? `${v.note} (still ${still(i)})` : summary(v, before(i));
   }
 
+  // From the timeline (HI-4a): the list reaches as far back as the version picked.
+  function pick(i: number) {
+    picked = i;
+    shown = Math.max(shown, i + 1);
+  }
+
   function startPublish() {
     publishing = true;
     typedName = '';
@@ -219,6 +226,7 @@
       {#each version.notes ?? [] as n (n.id)}<span class="message"><b><span data-hide>{n.by}</span>:</b> <span data-hide>{n.text}</span></span>{/each}
     </button>
   {/snippet}
+  <HistoryTree {versions} {picked} {title} onPick={pick} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">

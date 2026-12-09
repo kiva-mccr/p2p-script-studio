@@ -50,6 +50,8 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
 - `reviewEnd` is the newest `review` entry whose note starts "Sent back" or "Approved" (also "Approved, 2 still
   open"), never a send: a second round compares with when the first ended. `sinceReview` matches rows by id, like
   `describe`, so a moved row is not changed (RV-4).
+- `touched` is the rows a version edited or added, for a dot's label on the timeline (HI-4a, lib/tree.md); it shares
+  `compareRows` with `describe`, so the two never disagree.
 - `heads` are the versions nothing was made from: two mean two saves at the same time. A merge version has two
   parents.
 - `isSend` and `holdEnds` (RV-19): a send for review is a `review` entry noted "Sent for review"; holds on comments
