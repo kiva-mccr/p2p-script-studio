@@ -64,3 +64,8 @@ its new date or size is another name, the old copy is removed and a new one made
   removes them). Over the limit, the copies made longest ago go first. Clear removes them all; nothing here is ever
   the only copy of anything.
 - Nothing is ever written from here to the team's folder.
+
+## What stays in the browser
+
+Small pictures, History and comments already read, and unsaved typing stay in the browser's own storage (the user's
+pick, 2026-12-09): it is already on the computer and faster than files, and only it can save typing as a tab closes.
