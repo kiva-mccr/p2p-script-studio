@@ -1,6 +1,6 @@
 // The voice-over's worker (lib/voicefile.md): holds every take's sound for the visit, handed over once as each is
 // decoded, and makes the .wav and the .mp3 from it off the page. A newer .mp3 stops the older; an older .wav is dropped.
-import { mp3Steps } from './mp3';
+import { encodeMp3 } from './mp3';
 import type { Ask, Answer } from './voicefile';
 import { wavFile } from './wav';
 
@@ -26,15 +26,12 @@ self.onmessage = async (e: MessageEvent<Ask>) => {
 
 // The .mp3, with a pause every 100 ms or so to hear a newer request (null once there is one). Not more often: each
 // pause costs at least 4 ms in a worker.
-async function mp3(clips: Float32Array[], rate: number, gap: number, stale: () => boolean): Promise<Blob | null> {
-  const steps = mp3Steps(clips, rate, gap);
+function mp3(clips: Float32Array[], rate: number, gap: number, stale: () => boolean): Promise<Blob | null> {
   let since = performance.now();
-  for (;;) {
-    const step = steps.next();
-    if (step.done) return step.value;
-    if (performance.now() - since < 100) continue;
+  return encodeMp3(clips, rate, gap, async () => {
+    if (performance.now() - since < 100) return true;
     await new Promise((r) => setTimeout(r));
-    if (stale()) return null;
     since = performance.now();
-  }
+    return !stale();
+  });
 }

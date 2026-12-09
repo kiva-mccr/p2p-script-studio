@@ -28,13 +28,13 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
-    "@breezystack/lamejs": "^1.2.7",
     "@huggingface/transformers": "^3.8.1",
     "katex": "^0.19.1",
     "mediabunny": "^1.66.0",
     "modern-screenshot": "^4.7.0",
     "pdfjs-dist": "^6.5.438",
-    "utif": "^3.1.0"
+    "utif": "^3.1.0",
+    "wasm-media-encoders": "^0.7.0"
   },
   "overrides": {
     "sharp": "^0.35.5",

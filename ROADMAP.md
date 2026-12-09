@@ -2021,8 +2021,9 @@ One at a time, each merged and checked live. A step with anything visible gets i
     (lib/voicefile.ts), which makes the .wav and the .mp3; a tick sends only the rows' order. 300 takes, full speed:
     opening 9.2 s to 5.2 s, longest freeze 0.9 s to 0.06 s, a tick's freeze 0.5 s to none (4× slower: 4 s to 0.15 s).
     The saved .wav and .mp3 are the same bytes as before.
-  - [ ] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): wasm-media-encoders, 4.5× lamejs's
-    speed in a trial, so Save waits about 12 s instead of 55 s after a tick on 300 takes.
+  - [x] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): lamejs replaced by
+    wasm-media-encoders (LAME 3.100 as WebAssembly, MIT). 300 takes: Save ready 15 to 18 s after a tick instead of
+    55 s, the same length, size and quality (compared against the .wav), not the same bytes.
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
