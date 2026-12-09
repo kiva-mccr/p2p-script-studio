@@ -26,7 +26,7 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   the bar's `.right > *` nowrap ran the preview's credits line out of its box (seen on the live site).
 - Copy for Teams hands the clipboard promises (`ClipboardItem`) and asks `onShare` for the text, so the click still
   counts while the Editor saves and reads History. The text itself is `lib/share.ts`.
-- A new export goes in the Export menu and in `Export.svelte`'s formats (`Format`).
+- A new export goes in the Export menu and in `Export.svelte`'s formats (`Format`), with its own `Export<Name>.svelte` (Export.md).
 
 - Approve with something still open (`loose`: comments, suggestions, missing files) opens a panel under it, like the
   menus (mock-up 20, RV-5): each line goes to that item (`onLoose`), Keep reviewing or Esc closes, Approve anyway

@@ -1969,10 +1969,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
   test's own click.
 - [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
-- [ ] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
+- [x] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
   way (all through `shown(row)` since CR-2).
   Measured first (2026-12-09): 8 loops over the script, rows numbered in 9 places. Found and fixed ahead of the rest:
   after Voice-over was opened, every change of format made the .mp3 again (0.6 s of freeze on 300 takes).
+  Built (2026-12-09, the user's go on the five-line plan): `lib/exported.ts` is the one walk (rows and numbers, title
+  lines, the screenplay's settings, the rows in time); the takes are read and the script laid out in time once per
+  visit (`lib/exportsession.svelte.ts`); each format is its own small file in `ExportFrame`, mounted only while it
+  shows (Export.svelte 524 lines to 98). Every saved file, page and screen compared with before on a 300-row script.
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
 - [ ] **AR-5** Recording and takes: a take's sound is still its own player; speech (Follow my voice, word times) was
   not looked at.

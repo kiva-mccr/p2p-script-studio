@@ -3,7 +3,7 @@
 The script as a Final Draft file (EX-4): `toFdx(script, title, stand, date, how)` gives the .fdx XML (`how`: the export screen's settings, shared with Fountain); `runs` turns a
 line's marks into Final Draft's styled `<Text>` runs.
 
-- **Used by:** `screens/Export.svelte`. **Tests:** `tests/unit/fdx.test.ts`,
+- **Used by:** `screens/ExportScreenplay.svelte`. **Tests:** `tests/unit/fdx.test.ts`,
   `tests/e2e/editor.spec.ts` (parses the download as XML).
 
 ## Rules and pitfalls

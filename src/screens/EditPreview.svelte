@@ -150,8 +150,6 @@
 {#snippet fileName(file: string)}{#if own(file)}<span data-hide>{file}</span>{:else}{file}{/if}{/snippet}
 
 <style>
-  .caption { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
-  .message { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
   .box { min-width: 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; line-height: 1.6; }
   .box + .pair, .pair { margin-top: 16px; }
   .pair { display: flex; flex-wrap: wrap; gap: 16px; }

@@ -4,7 +4,7 @@ The Resolve / Premiere export's preview (EX-19, board 68), in the export screen'
 the editors' apps show it (Marks, V1 and any stacked tracks above, A1 with the takes, C1 with captions), the .zip's
 files, how to open it, and the links that aren't in the zip.
 
-- **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/editexport.spec.ts`.
+- **Used by:** `screens/ExportEdit.svelte`. **Tests:** `tests/e2e/editexport.spec.ts`.
 
 ## Rules and pitfalls
 

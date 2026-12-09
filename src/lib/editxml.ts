@@ -3,7 +3,8 @@
 // (`toSrt`). Only reads the script and the timeline's layout; the media files themselves are made by lib/editmedia.ts.
 
 import { editOf, shown } from './shown';
-import { rows, type Row, type Script } from './script';
+import { numberedById } from './exported';
+import type { Row, Script } from './script';
 import { corners, editedLength, type ClipEdit } from './clipedit';
 import type { Lane, TimeBlock } from './timeline';
 import { collageBoxes, type Box } from './collage';
@@ -74,9 +75,8 @@ const flatNote = (e: ClipEdit) =>
 // What goes where. `laid` is the timeline's `layout` of the script (the same timings as under the script). With
 // `toFind` (the video, #227), a placeholder's card and a row's with no pictures list what that row still has to find.
 export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[]; total: number }, how: EditHow, toFind?: (row: Row) => string[]): Plan {
-  const all = rows(script);
-  const number = new Map(all.map((r, i) => [r.id, i + 1]));
-  const byId = new Map(all.map((r) => [r.id, r]));
+  const byId = numberedById(script);
+  const number = (id: string) => byId.get(id)?.n ?? 0;
   const firstOf = new Map(laid.lanes.filter((l) => l.first).map((l) => [l.first, l.title]));
   const media = new Map<string, Source>();
   const keys = new Map<string, string>();
@@ -112,8 +112,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
   let last: { track: number; item: Item }[] = []; // what is on screen as the previous block ends
   for (const b of laid.blocks) {
     if (b.kind === 'row') {
-      const row = byId.get(b.id)!;
-      const n = number.get(b.id)!;
+      const { row, n } = byId.get(b.id)!;
       const isVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
       // SB-20: an earlier row's video running on covers the start of this one; its pictures start after it.
       const from = b.covered?.seconds ?? 0;
@@ -170,12 +169,12 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         return { track, item };
       });
     } else {
-      const n = number.get(b.after) ?? 0;
+      const n = number(b.after);
       const start = b.start + (b.covered?.seconds ?? 0), seconds = b.start + b.seconds - start;
-      if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after))), start, seconds })];
+      if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after)?.row)), start, seconds })];
     }
   }
-  const sections = how.markers ? laid.lanes.filter((l) => l.title && l.seconds > 0).map((l) => ({ start: l.start, seconds: l.seconds, title: l.title, row: number.get(l.first) ?? 0 })) : [];
+  const sections = how.markers ? laid.lanes.filter((l) => l.title && l.seconds > 0).map((l) => ({ start: l.start, seconds: l.seconds, title: l.title, row: number(l.first) })) : [];
   return { total: laid.total, video, audio, markers, sections, captions, media, links };
 }
 

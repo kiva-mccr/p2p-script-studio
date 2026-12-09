@@ -16,7 +16,7 @@ clip is drawn on its own tile (screens/ClipBar.svelte), from `layout`'s blocks.
 
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 
-- **Used by:** `screens/Timeline.svelte`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `screens/Export.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
+- **Used by:** `screens/Timeline.svelte`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `lib/exportsession.svelte.ts`, `screens/ExportVideo.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
 
 ## Rules and pitfalls
 

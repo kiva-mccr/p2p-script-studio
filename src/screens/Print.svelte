@@ -7,7 +7,8 @@
   import { cites, findCite } from '../lib/sources.svelte';
   import type { Credit } from '../lib/people';
   import { COLUMNS, widths, type Column } from '../lib/printcolumns';
-  import { frontList, frontValue, type Script } from '../lib/script';
+  import { standOf, today, walk } from '../lib/exported';
+  import { frontList, type Script } from '../lib/script';
   import { shown, type ShownFile } from '../lib/shown';
 
   // The print version (EX-1, mock-up 9): only shown when printing. `version` is "r3", or "" for a draft.
@@ -37,12 +38,7 @@
   });
 
   const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
-  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  const stand = $derived.by(() => {
-    const status = frontValue(script.front, 'status');
-    const shown = status && status !== 'draft' ? status[0].toUpperCase() + status.slice(1) : '';
-    return [version || 'Draft', shown].filter(Boolean).join(' · ');
-  });
+  const stand = $derived(standOf(script.front, version));
   const authors = $derived(frontList(script.front, 'authors').join(', '));
   // The footer is drawn by the browser on every page (@page margin boxes), so it is a CSS string.
   const footer = $derived(`${title} · ${version || 'Draft'}`.replace(/[\\"]/g, '\\$&').replace(/</g, '\\3C '));
@@ -51,15 +47,12 @@
   let previews = $state<Record<string, string>>({}); // image files in the script's folder, as blob URLs
   const cols = $derived(COLUMNS.filter((c) => !hidden.includes(c.id)));
   const width = $derived(widths(hidden, column));
-  const numbers = $derived.by(() => {
-    let n = 0;
-    return script.blocks.map((b) => (b.type === 'row' ? ++n : 0));
-  });
+  const walked = $derived(walk(script));
 
   onMount(() => {
     const made: string[] = [];
     (async () => {
-      const paths = script.blocks.flatMap((b) => (b.type === 'row' ? shown(b).files : []))
+      const paths = walked.flatMap((w) => ('row' in w ? shown(w.row).files : []))
         .map((f) => f.ref).filter((r) => r.kind === 'path' && IMAGE.test(r.target)).map((r) => r.target);
       const next: Record<string, string> = {};
       for (const path of new Set(paths)) {
@@ -101,7 +94,7 @@
         <h1 data-hide>{title}</h1>
         {#if authors}<p data-hide>{authors}</p>{/if}
       </div>
-      <p class="stand">{stand}<br />{today}</p>
+      <p class="stand">{stand}<br />{today()}</p>
     </div>
     {#if script.intro}<p class="note" data-hide>{script.intro}</p>{/if}
     <table>
@@ -111,12 +104,13 @@
         {#if column}<th style:width="{width.notes}%">Notes</th>{/if}
       </tr></thead>
       <tbody>
-        {#each script.blocks as block, i (block)}
-          {#if block.type === 'section'}
-            <tr class="section"><td colspan={cols.length + (column ? 2 : 1)} data-hide>{block.title}</td></tr>
+        {#each walked as w ('row' in w ? w.row : w.section)}
+          {#if 'section' in w}
+            <tr class="section"><td colspan={cols.length + (column ? 2 : 1)} data-hide>{w.section.title}</td></tr>
           {:else}
+            {@const block = w.row}
             <tr>
-              <td class="num">{numbers[i]}</td>
+              <td class="num">{w.n}</td>
               {#each cols as c, k (c.id)}
                 <td class={c.id}>
                   <!-- A row's note goes in the first column that prints. -->

@@ -6,7 +6,7 @@ exports it. `shown(row)` gives `said` / `seen` (dialogue and On screen without m
 `timeline`). `plain(text)` and `marked(text)` do the same for a text that isn't a row's (a take's words). `editOf(row,
 path)` is a video's edit in that row. The page's HTML is still `toHtml` (lib/format.ts), which has its own escaping.
 
-- **Used by:** the exports (`fountain`, `fdx`, `editxml`, `caption`/`videotext`), `assets`, `readtime`, `timeline`,
+- **Used by:** the exports (`exported`, which walks the script for all of them, AR-3; `editxml`, `caption`/`videotext`), `assets`, `readtime`, `timeline`,
   `voice`, `Teleprompter`, `Print`, `Timeline` (the preview's edit), `comments` (a Files quote), `folder` (copies). **Tests:** `tests/unit/shown.test.ts`, and the exports' own tests unchanged.
 
 ## Rules and pitfalls

@@ -4,7 +4,7 @@ How long each video in the script runs (SB-20), so a clip longer than its row's 
 row or make the row wait. `readClipLengths` reads the script's videos one at a time (only their headers, through a
 muted `<video>`); `clipSeconds` gives a length once read. `videoSeconds` reads one file.
 
-- **Used by:** `screens/Editor.svelte` (reads), `lib/play.svelte.ts`, `screens/Timeline.svelte`, `screens/Export.svelte`,
+- **Used by:** `screens/Editor.svelte` (reads), `lib/play.svelte.ts`, `screens/Timeline.svelte`, `lib/exportsession.svelte.ts`, `screens/ExportVideo.svelte`,
   `screens/Subtitles.svelte` (pass `clipSeconds` to `layout`). **Tests:** `tests/e2e/timeline.spec.ts` (SB-20).
 
 ## Rules and pitfalls

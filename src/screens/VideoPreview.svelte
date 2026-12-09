@@ -126,7 +126,6 @@
 {/if}
 
 <style>
-  .caption { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
   .box { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
   .screen { background: #000; border-radius: 6px; overflow: hidden; } /* sized by the frame's shape: at most 720 wide, 427 high */
   canvas, .screen :global(video) { display: block; width: 100%; height: 100%; }
