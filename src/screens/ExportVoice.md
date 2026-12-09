@@ -9,7 +9,7 @@ session (`session.voice`, lib/voicejoin.svelte.md, with its settings `session.vo
 ## Rules and pitfalls
 
 - The takes are decoded once, the first time the format shows; the settings only line them up again, and a look at
-  another format makes nothing again (`voice.spec.ts` counts the .mp3 workers).
+  another format makes nothing again, and one worker makes every file of the visit (`voice.spec.ts` counts them).
 - Save stays greyed until the file it saves is ready ("Making the .mp3…"); the preview plays the .wav meanwhile. The
   caption gives the file's size once made.
 - Silence for a row lasts its read time at the speaking speed (Settings). A row in the list plays the file from where

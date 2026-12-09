@@ -163,6 +163,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   cause (a file open elsewhere, or permissions) is unconfirmed.
 - Playback speed (AU-15) with a real voice: since AR-5 the browser changes a take's speed itself (an `<audio>` with
   its pitch kept); only a fake WAV take's timing was seen in test Chromium, and how a voice sounds at 0.25× to 4× is unheard.
+- Voice-over's export on long scripts (AR-3a): timed only in test Chromium on a made-up 300-take script; not on a real
+  laptop, real webm takes or the shared drive.
 - Takes in the one player (AR-5): timed and tested in test Chromium on made-up WAVs and on webm recordings made there
   from noise. Never tried: takes recorded by an older Chrome (no length in the file, so a seek to the crop's start may
   be slow or land off), mp3 and m4a takes brought in as files, a gain over 1 and the ride by ear, and the crop's ends

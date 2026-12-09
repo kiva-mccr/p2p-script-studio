@@ -2008,6 +2008,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
   lines, the screenplay's settings, the rows in time); the takes are read and the script laid out in time once per
   visit (`lib/exportsession.svelte.ts`); each format is its own small file in `ExportFrame`, mounted only while it
   shows (Export.svelte 524 lines to 98). Every saved file, page and screen compared with before on a 300-row script.
+  - [x] **AR-3a** Voice-over on long scripts (2026-12-09, the user's go on the five-line plan; perf/voice-over in the
+    project files). The takes are decoded four at a time and moved once to one worker for the visit
+    (lib/voicefile.ts), which makes the .wav and the .mp3; a tick sends only the rows' order. 300 takes, full speed:
+    opening 9.2 s to 5.2 s, longest freeze 0.9 s to 0.06 s, a tick's freeze 0.5 s to none (4× slower: 4 s to 0.15 s).
+    The saved .wav and .mp3 are the same bytes as before.
+  - [ ] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): wasm-media-encoders, 4.5× lamejs's
+    speed in a trial, so Save waits about 12 s instead of 55 s after a tick on 300 takes.
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's

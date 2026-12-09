@@ -57,6 +57,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   preferences; a rule learnt goes in its `.claude/rules/` file), then commit and push with the rest. Finished steps go in the roadmap, not here.
   Keep this file short to save tokens.
 - Save tokens: search ROADMAP.md by step ID instead of reading it whole; read a file's note before the file.
+- Model: switch a thread to the model the coordinator names, without asking (the user, 2026-12-09).
 - Merging: the user lets Claude merge its own PRs once checks pass. Turn on auto-merge right after opening a PR
   (nothing wakes a thread when CI ends), then check the deploy and the live site.
 

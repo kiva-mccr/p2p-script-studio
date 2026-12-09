@@ -4,13 +4,12 @@
   import { clock } from '../lib/time';
   import type { Row } from '../lib/script';
   import type { Clip } from '../lib/voiceexport';
-  import { peaksOf, wavePath } from '../lib/waveform';
+  import { wavePath } from '../lib/waveform';
   import MediaPlayer from './MediaPlayer.svelte';
 
   // rows: the script's rows. lined: the clips in the file, in order. sound: the file's URL.
   let { rows, lined, gap, rate, sound }: { rows: Row[]; lined: Clip[]; gap: number; rate: number; sound: string } = $props();
 
-  const BARS = 60;
   let audio = $state<HTMLMediaElement>();
   let now = $state(0);
   let playing = $state(false);
@@ -21,14 +20,14 @@
     let at = 0;
     for (const clip of lined) {
       out.push(at);
-      at += clip.samples.length / rate + gap;
+      at += clip.length / rate + gap;
     }
     return out;
   });
   // Each take's waveform (a silent row has none: a flat line).
-  const waves = $derived(lined.map((c) => (c.silent ? '' : wavePath(peaksOf(c.samples, BARS)))));
+  const waves = $derived(lined.map((c) => (c.silent ? '' : wavePath(c.peaks))));
   // The clip being heard (none in a pause, before playing, or after the end).
-  const lit = $derived(playing || now > 0 ? starts.findIndex((s, i) => now >= s && now < s + lined[i].samples.length / rate) : -1);
+  const lit = $derived(playing || now > 0 ? starts.findIndex((s, i) => now >= s && now < s + lined[i].length / rate) : -1);
 
   let list = $state<HTMLOListElement>();
   $effect(() => {
@@ -52,7 +51,7 @@
       <li class:lit={i >= 0 && i === lit}>
         <span class="num">{r + 1}</span>
         {#if i >= 0}
-          {@const seconds = lined[i].samples.length / rate}
+          {@const seconds = lined[i].length / rate}
           <button class="row" class:silent={lined[i].silent} onclick={() => from(i)}>{#if row.dialogue.trim()}<span data-hide>{row.dialogue.trim()}</span>{:else}(no dialogue){/if}</button>
           <span class="missing">{lined[i].silent ? 'no take yet, silence' : ''}</span>
           {@render wave(waves[i], i === lit ? (now - starts[i]) / seconds : null)}
