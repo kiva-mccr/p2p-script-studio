@@ -55,6 +55,7 @@
   import { bring } from '../lib/followrow';
   import { reveal } from '../lib/reveal';
   import { draw } from '../lib/rowwindow.svelte';
+  import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
@@ -402,6 +403,7 @@
       if (row) void reveal(row, 'center', false);
       return row?.querySelector<HTMLElement>('.flag-note input')?.focus({ preventScroll: true });
     }
+    await drawCard(id); // a far card is a box until drawn (AR-1b)
     const card = document.querySelector<HTMLElement>(`article[data-id="${id}"]`);
     card?.scrollIntoView({ block: 'center' });
     card?.click(); // marks it, and its quote, as the one being read

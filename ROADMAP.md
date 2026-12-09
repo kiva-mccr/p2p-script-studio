@@ -1964,15 +1964,32 @@ One at a time, each merged and checked live. A step with anything visible gets i
   elements 10,128 to 4,328; switching to Review 0.6 to 0.4 s (3.1 to 1.6 s); scroll frames over 50 ms (126 of 402 to
   4 of 276); a key in the comment box 24 to 16 ms (67 to 51); picking a card 36 to 12 ms (193 to 67). Selecting a
   word is as before (about 110 ms): that is the comment box opening, AR-1b's. Scripts and results: perf/ar-1/.
-- [ ] **AR-1b** Review's comment cards on a long script (the user, 2026-12-09: "we can't forget about comment cards
-  in the long run"): after AR-1 the 221 cards are 3,400 of Review's 4,300 elements, and selecting a word (the
-  comment box opening above them) takes about 110 ms. Draw only the cards near the screen, sharing code with Write's
-  Comments tab (`Comments.svelte`, the same `CommentCard`), not a copy for Review. Places that find a card in the
-  page and would need it drawn first: the Editor's `showLoose`, ReviewComments' `show`, its step keys and the list
-  following the row being played.
-  To look at with it (seen in a test, 2026-12-09, the same before AR-1): on the 240-row test script a click on a
-  row's Comment in Review moves the page down about 500 px in test Chromium. Not checked by hand, so it may be the
-  test's own click.
+- [x] **AR-1b** Review's comment cards on a long script (the user, 2026-12-09: "we can't forget about comment cards
+  in the long run"): after AR-1 the 221 cards were 3,400 of Review's 4,300 elements.
+  Measured first (2026-12-09, perf/ar-1b): a selected word showed in 20 ms, 127 ms slowed 4× (AR-1's 110 ms was a
+  slowed figure too, and its clicks sometimes missed the word); about half of it went with the cards hidden.
+  Built (the user: "Build it as planned"): in a list of more than 40 cards, Review's list and Write's Comments tab
+  draw only the cards near the list's view (`lib/cardwindow`); a far card is an empty box in its slot. The window is
+  the rows' own, taken out of `lib/rowwindow` into `lib/nearwindow` for both; no library. A card with a box open,
+  a button being written or a reason unfolded stays drawn; a click on a comment's words, Alt+N and Alt+P, the list
+  before Approve and History's link draw the card first. Review's list also tells the browser its insides don't
+  touch the page (`contain`). Before to after (slowed 4× in brackets): elements 4,348 to 1,540; a selected word
+  20 to 12 ms (about 120 to 105); a key in the comment box 11 to 6 ms (29 to 21); picking a card 15 to 13 ms (66 to
+  54); Alt+N 20 to 16 ms (50 to 45). Slowed, the word is short of the 60 ms hoped for: what is left is not the
+  cards (AR-1c, AR-1d).
+  The page moving down about 500 px after a click in a test (seen before AR-1): in the test folder the comments sit
+  under the script (AR-1d), so the box or the card a click asks for is at the bottom of the page and the page goes to
+  it. As built for a narrow window, not a fault.
+- [ ] **AR-1c** A click on a row in Review (found measuring AR-1b, 2026-12-09; not ranked by the user yet): slowed
+  4×, a selected word still takes about 105 ms to show and about 50 ms of it stays with the cards hidden and
+  nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
+  answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
+  user's ask in #214), which lays the column out on each frame. Measure the click alone first.
+- [ ] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
+  2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
+  yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
+  becomes the reason's whole length (765 px there) and the column wraps under the script. Visible, so a mock-up or
+  before/after shots first.
 - [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
 - [x] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
