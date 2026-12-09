@@ -2136,6 +2136,30 @@ https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
     away can both make "r3"; `freeName` only sees the local names. Each needs a new rule and two real computers.
   - It sits on the rebuild's one file handler and record store: a local folder is a second place behind the same door.
 
+### Timeline playback (asked by the user, 2026-12-09: "I'd like to prioritize any timeline playback or export features as that's what I need next")
+
+Kiva's six problems with the timeline's preview (2026-12-09): cuts a little late and out of time with the timeline;
+items in a sequence cutting in at different times; the instant cut not smooth enough (a blend about a frame long);
+Edge's picture-in-picture button over a video; the big preview not resizing smoothly; a shot starting blurry and
+sharpening a moment later. Measured first (the example, the processor slowed 4×): the preview cut on the player's
+100 ms tick (up to 100 ms late, a different amount each time); each shot showed only once its own files were decoded
+(photos 17 to 50 ms, a video 83 ms); a video ran up to 84 ms off; 160 to 250 ms between a row's end and the next take.
+Plan agreed by Kiva (2026-12-09, "Begin, in this order"), one PR each, merged and checked live. The export's output
+stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt.
+
+- [x] **PB-1** On-time cuts. The timeline reads the player's clock every frame while playing (`Player.smooth`, a
+  silent row's clock too) and a silent row's end is met on time, not at the next tick; the shot after the one on show
+  is made ready under it (pictures decoded, a video paused at its first frame), so at its cut it only comes to the
+  top, every picture in it together. A video a little off the clock is run up to 10% faster or slower until it is back,
+  never sought (that stutters); over half a second it is still sought. Sensor "preview: cut" (ms from due to shown,
+  `ahead` when made ready). Measured at 4× slower: cuts 0 ms late when made ready ahead (up to 100 ms + decoding
+  before). Also expected to fix the blurry first frame (the browser's rough first drawing now happens under the shot
+  on show): only Kiva's computer can confirm that.
+- [ ] **PB-2** No gap between rows: the next take is loaded while the row before plays.
+- [ ] **PB-3** The blend (a length for Kiva to pick on the mock-up), the preview only.
+- [ ] **PB-4** Edge's picture-in-picture button off on the preview's videos; the big preview's video sized with its
+  box as it is resized (it trailed by a frame).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

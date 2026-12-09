@@ -105,6 +105,12 @@
       if (Math.abs(off) > DRIFT) sample('video: resync', Math.abs(Math.round(off * 1000)), undefined, 0);
     });
     if (off !== null && (!go || Math.abs(off) > DRIFT)) v.currentTime = t!;
+    // PB-1: a little off while playing is put right by running it a touch faster or slower (at most 10%, gone within
+    // about a second), never by a seek, which stutters.
+    else if (go && off !== null) {
+      const want = mediaRate(rate) * (Math.abs(off) < 0.02 ? 1 : 1 - Math.max(-0.1, Math.min(0.1, off)));
+      if (Math.abs(v.playbackRate - want) > 0.005) v.playbackRate = want;
+    }
     if (go && v.paused && !v.ended) untrack(() => sense('video: start', () => v.play())).catch(() => {});
     else if (!go && !v.paused) v.pause();
   });

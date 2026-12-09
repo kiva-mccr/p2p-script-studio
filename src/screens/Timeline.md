@@ -143,3 +143,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Waveforms (AR-5) are asked for only for takes in view or a view's width either side, 150 ms after the view last
   moved, and never before the tracks were measured (`viewKnown`): on opening, the view is read before the zoom fits,
   when every take looks in view, and all were decoded.
+- PB-1: playing, `into` is the player's `smooth` clock read every frame (`frame`, with its row, so a reading from the
+  step before never counts for the new one); paused, the player's `elapsed`. `shotOf(block, t)` is what a block shows
+  t seconds in, `nextCut` where the next cut falls, and `upcoming` (that shot, with its `at`) goes to the preview to be
+  made ready under the one on show. Both keys are strings so the preview's layers change only at a cut.

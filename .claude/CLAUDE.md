@@ -81,6 +81,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   script.md stays the first working branch, Split Off asks for a name); next is its second part (join onto any
   branch, close a branch), then HI-4d.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
+  Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 (on-time cuts) is done.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,

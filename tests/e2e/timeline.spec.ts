@@ -639,6 +639,30 @@ test('playing: a cut in a sequence keeps a decoded picture on show', async ({ pa
   expect(gaps).toEqual([]);
 });
 
+// PB-1: the shot after the one on show is made ready under it, so its cut shows on the frame it is due: before the
+// cut it is already there (decoded, not data-ready), and the "preview: cut" sensor reads it as made ready ahead, on
+// time. The clock is read every frame, not on the player's 100 ms tick.
+test('playing: the next shot is made ready under the one on show and cuts in on time', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sensors', 'on'));
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  const preview = timeline(page).locator('.preview');
+  await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 1 of 2' })).toBeVisible();
+  // Two layers: the shot on show and the next one, ready beneath it.
+  await expect(preview.locator('.layer')).toHaveCount(2);
+  await expect(preview.locator('.layer:not([data-ready]) img')).toHaveCount(1);
+  await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
+  await page.keyboard.press('Escape');
+  const cuts = await page.evaluate(() => (window as unknown as { sensors: { readings(): { name: string; ms: number; data?: { ahead?: boolean } }[] } })
+    .sensors.readings().filter((r) => r.name === 'preview: cut'));
+  const ahead = cuts.filter((r) => r.data?.ahead);
+  expect(ahead.length).toBeGreaterThan(0);
+  for (const r of ahead) expect(r.ms).toBeLessThan(50);
+});
+
 test('upright and big, the preview stays between the top bar and the drawer in a short window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await fakeTake(page);
