@@ -55,6 +55,7 @@
     v.progress = 0;
     v.stop = false;
     v.missing = [];
+    v.stills = [];
     v.failed = false;
     try {
       const out = await makeVideo(dir, planned, $state.snapshot(how), shape, words, (done) => (v.progress = done), () => v.stop);
@@ -62,6 +63,7 @@
         if (v.made) URL.revokeObjectURL(v.made.url);
         v.made = { url: URL.createObjectURL(out.video), mp4: out.mp4 };
         v.missing = out.missing;
+        v.stills = out.stills;
         download(`${name}.${out.mp4 ? 'mp4' : 'webm'}`, out.video);
       }
     } catch (e) {
@@ -80,6 +82,7 @@
       {#if video.failed}<p class="message left-out" role="alert">{FAILED}<CopyDetails message={FAILED} /></p>{/if}
       {#if video.made && !video.made.mp4}<p class="message left-out">Saved as WebM: this browser can't make MP4 here. It plays in Chrome, Edge and VLC; YouTube takes it too.</p>{/if}
       {#if video.missing.length}<p class="message left-out" role="alert">Saved, but {video.missing.length === 1 ? 'one file' : `${video.missing.length} files`} couldn't be read and {video.missing.length === 1 ? 'shows' : 'show'} as a grey card with {video.missing.length === 1 ? 'its' : 'their'} name: {video.missing.join(', ')}.</p>{/if}
+      {#if video.stills.length}<p class="message left-out" role="alert">Saved, but this browser can't play {video.stills.length === 1 ? 'one video' : `${video.stills.length} videos`}, so {video.stills.length === 1 ? 'it' : 'they'} won't move: {video.stills.join(', ')}. Phones often record in HEVC (H.265); saving a copy as H.264 MP4 makes it play.</p>{/if}
     {:else}
       <p class="message">Reading the takes…</p>
     {/if}

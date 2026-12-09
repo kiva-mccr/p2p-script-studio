@@ -221,5 +221,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   whether the blurry first frame Kiva saw is gone.
 - PB-4: Edge's picture-in-picture button and the big preview's jerky resize were never seen here (no Edge; the test
   browser resized smoothly before the change too). Kiva to check both in Edge.
+- PB-7 (collage videos move in the export; undecodable videos named): HEVC never decodes in the test browser, so
+  whether a phone clip plays on Kiva's computer, or is named as one that won't, is for Kiva to see.
 - PB-2 (no gap between rows, two `<audio>` taking turns): measured only in the test browser with made-up takes; never
   heard with real takes from the network drive, nor in Edge.

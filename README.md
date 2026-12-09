@@ -211,8 +211,8 @@ Status: a first working version. What it does today:
   until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's
   name shows where it fits (hover gives it and its length).
 - **Video:** saves the storyboard timeline as a video, made in the browser, faster than playing it: each row's
-  pictures (videos play, collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
-  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy. Settings:
+  pictures (videos play, in collages too; collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
+  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy; a clip the browser can't play (a phone's HEVC, say) is named in the page. Settings:
   720p or 1080p (wide or upright, as set on the timeline) or a size of your own, 24, 25, 29.97 or 30 frames a second
   or a rate of your own, text on the picture (the dialogue as subtitles at the foot, cut as Export › Subtitles cuts
   them, with the word being said lit if you like, and the On screen text at the top; both start as set under View on

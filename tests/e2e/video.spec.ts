@@ -278,3 +278,36 @@ test('the timeline turns upright: its preview, the script and the video follow',
   await page.getByRole('group', { name: 'Video shape' }).getByRole('button', { name: 'Wide' }).click();
   await expect.poll(() => readFile(page, 'Episode 03/script.md')).not.toContain('shape:');
 });
+
+// A video in a collage plays in the file, as on its own (PB-7); one the browser can't decode (a phone's HEVC, say) is
+// named in the page instead of turning still unnoticed.
+test("a collage's video moves in the file; a video that won't decode is named in the page", async ({ page }) => {
+  test.setTimeout(90_000);
+  const row = (n: number, id: string, files: string) => `## ${n} <!-- id: ${id} -->\nDialogue:\nRow ${n} says a few words, so it lasts a few seconds on screen.\n\nFiles:\n${files}\n`;
+  const own = `# Moving\n\n${row(1, 'm1', '- assets/leaf-push-in.mp4\n- assets/glucose-model.png\n\nTimeline: collage')}\n${row(2, 'm2', '- assets/phone.mp4')}`;
+  await setUp(page, '#/Moving', {
+    'Moving/script.md': own,
+    'Moving/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'],
+    'Moving/assets/glucose-model.png': files['Episode 03/assets/glucose-model.png'],
+    'Moving/assets/phone.mp4': 'not a video the browser can decode',
+  });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  await expect(page.getByRole('alert').filter({ hasText: "this browser can't play one video, so it won't move: assets/phone.mp4" })).toBeVisible();
+  await expect(page.getByText("couldn't be read")).toHaveCount(0);
+
+  // Read back without decoding: in the collage's first two seconds, the frames between key frames carry the push-in's
+  // change (a still collage's are a few bytes each).
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  const { EncodedPacketSink } = await import('mediabunny');
+  const sizes: number[] = [];
+  for await (const packet of new EncodedPacketSink((await input.getPrimaryVideoTrack())!).packets()) {
+    if (packet.timestamp >= 2) break;
+    if (packet.type === 'delta') sizes.push(packet.byteLength);
+  }
+  sizes.sort((a, b) => a - b);
+  expect(sizes[Math.floor(sizes.length / 2)]).toBeGreaterThan(500);
+});
