@@ -118,3 +118,28 @@ test('when the browser wants its OK again, Settings has Allow, and a change made
   await expect(window.getByText(/^Kept there: your settings and shortcuts \(settings\.json\)/)).toBeVisible();
   await expect.poll(async () => (await settings(page))?.['hide-help']).toBe('on');
 });
+
+test("Welcome back's one click gets the OK for both folders, as a browser that counts a click for one answer needs", async ({ page }) => {
+  await setUp(page, '', FILES);
+  await page.getByRole('button', { name: 'Choose a folder…' }).click();
+  await expect.poll(() => settings(page)).not.toBeNull();
+  // After a restart both folders want the OK again. An ask is taken only while the click still counts: from the click
+  // until the first answer is given.
+  await page.addInitScript(() => {
+    let counts = false;
+    const ok = new Set<string>();
+    addEventListener('click', () => (counts = true), true);
+    const proto = FileSystemHandle.prototype as unknown as Record<string, (this: FileSystemHandle, o: unknown) => Promise<string>>;
+    proto.queryPermission = async function () { return ok.has(this.name) || !['Video Scripts', 'On this computer'].includes(this.name) ? 'granted' : 'prompt'; };
+    proto.requestPermission = function () {
+      if (!counts) return Promise.reject(new DOMException('User activation is required to request permissions.', 'SecurityError'));
+      return new Promise((done) => setTimeout(() => { counts = false; ok.add(this.name); done('granted'); }, 50));
+    };
+  });
+  await page.reload();
+  await page.getByRole('button', { name: 'Open Video Scripts' }).click();
+  await expect(page.getByRole('button', { name: 'Change folder' })).toBeVisible();
+  const window = await openSettings(page);
+  await expect(window.getByText(/^Kept there: your settings and shortcuts \(settings\.json\)/)).toBeVisible();
+  await expect(window.getByRole('button', { name: 'Allow' })).toHaveCount(0);
+});
