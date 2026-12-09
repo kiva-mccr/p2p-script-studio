@@ -3,6 +3,7 @@
 // data doesn't lose them.
 
 import { readJson, writeText } from './files';
+import { inTurn } from './inturn';
 
 export const SETTINGS_FILE = 'settings.json';
 
@@ -52,12 +53,10 @@ export async function readSettings(folder: FileSystemDirectoryHandle): Promise<R
  * stays as it is: another browser's newer choice, or a key from a newer copy of the app. */
 export function writeSettings(folder: FileSystemDirectoryHandle, keys: readonly string[] = SETTINGS, storage: Pick<Storage, 'getItem'> = localStorage): Promise<void> {
   // One at a time: each reads the file and writes it whole, so two at once would lose the first one's keys.
-  const mine = writing.then(() => write(folder, keys, storage));
-  writing = mine.catch(() => {});
-  return mine;
+  return writing(() => write(folder, keys, storage));
 }
 
-let writing: Promise<void> = Promise.resolve();
+const writing = inTurn();
 async function write(folder: FileSystemDirectoryHandle, keys: readonly string[], storage: Pick<Storage, 'getItem'>): Promise<void> {
   const settings = (await readSettings(folder).catch(() => null)) ?? {};
   const now = gather(storage);

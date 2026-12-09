@@ -6,7 +6,8 @@
   // them; someone no script credits can be taken out of the list. People are added from a script's Credits.
   import type { ScriptInfo } from '../lib/folder';
   import { creditedOn, linkedinUrl, listPeople, removePerson, savePerson, type Person } from '../lib/people';
-  import { Undo } from '../lib/undo.svelte';
+  import { undo } from '../lib/undo.svelte';
+  import UndoMessage from './UndoMessage.svelte';
   import { routeHash } from '../lib/route';
   import Contact from './Contact.svelte';
   import Loading from './Loading.svelte';
@@ -51,7 +52,7 @@
   }
 
   // Remove from the folder, with Undo in the window (UX-13, board 72): Undo saves them again, as they were.
-  const undo = new Undo();
+  $effect(() => undo.listen());
   async function remove(person: Person) {
     try {
       await removePerson(root, person, me);
@@ -72,7 +73,6 @@
   }
 </script>
 
-<svelte:window onkeydowncapture={(e) => undo.carryOn(e)} onclickcapture={(e) => undo.carryOn(e)} />
 
 <Window labelledby="people-title" width={640} onClose={close}>
   {#snippet top()}
@@ -82,7 +82,7 @@
     <div class="body">
       {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
       {#if undo.shown}
-        <div class="undo" aria-live="polite" data-undo><p>{#if undo.shown.name}<span data-hide>{undo.shown.name}</span>{/if}{undo.shown.what}</p><button class="outline" onclick={() => undo.take().catch((e) => (error = problem("They couldn't be put back. If the shared folder is still syncing, wait a moment and try again.", 'putting a person back', e)))}>Undo</button></div>
+        <div class="undo" aria-live="polite" data-undo><UndoMessage offer={undo.shown} onUndo={() => undo.take().catch((e) => (error = problem("They couldn't be put back. If the shared folder is still syncing, wait a moment and try again.", 'putting a person back', e)))} /></div>
       {/if}
       {#if !people && !error}<Loading text="Reading the people…" />{/if}
       {#if people && !people.length && !error}
@@ -140,7 +140,7 @@
   .empty { margin: 16px 0; font-size: 14px; color: var(--muted); }
   .error { margin: 12px 0 0; font-size: 13px; color: var(--danger); }
   .undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
-  .undo p { margin: 0; flex: 1 1 200px; font-size: 14px; }
+  .undo :global(p) { margin: 0; flex: 1 1 200px; font-size: 14px; }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #eee;
     font-size: 12px; color: var(--muted); }
 </style>

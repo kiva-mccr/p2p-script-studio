@@ -16,3 +16,4 @@ picture), `findCite`, and `citeKit` (what a field needs to draw and add citation
 - `citeKit` takes the citation order as one string: Write and Review derive it from the script, so typing that
   doesn't change the order keeps the same kit and no other cell redraws (PF-5's concern).
 - `pictureUrl` only opens a plain file name in `wiki/sources/` (no `/`, no leading dot).
+- `saveSettings` writes citations.json in turn (`inTurn`, lib/inturn.md): Settings changes the mark and the style one after the other, and two writes at once could leave the older (seen once on GitHub's runner, 2026-12-09).

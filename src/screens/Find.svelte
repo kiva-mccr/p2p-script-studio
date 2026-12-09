@@ -4,15 +4,15 @@
   import { draw } from '../lib/rowwindow.svelte';
   import { tick } from 'svelte';
   import { before, findAll, rangeAt, replaceAll, replaceOne, type Field, type Spot, type TitleMark } from '../lib/find';
-  import type { Block, Script } from '../lib/script';
+  import type { Script } from '../lib/script';
 
   // The find and replace bar in Write (AP-32, board 44). Matches are marked in the formatted text with CSS highlights;
   // section titles are boxes, which highlights can't reach, so their matches go back to Write (`titles`), by block.
-  // onUnfold: a match is in a folded column. onDeleted: Replace all, with the blocks as they were, for the Undo bar.
+  // onUnfold: a match is in a folded column. onDeleted: Replace all, for the Undo bar.
   let { script, table, titles = $bindable(), onUnfold, onChange, onDeleted, onClose }: {
     script: Script; table: HTMLElement | undefined;
     titles: Map<number, TitleMark[]>;
-    onUnfold: (field: Exclude<Field, 'title'>) => void; onChange: () => void; onDeleted: (before: Block[], what: string) => void; onClose: () => void;
+    onUnfold: (field: Exclude<Field, 'title'>) => void; onChange: () => void; onDeleted: (what: string) => void; onClose: () => void;
   } = $props();
 
   let query = $state('');
@@ -108,12 +108,10 @@
   }
 
   function all() {
-    const changing = new Set(spots.map((s) => s.block));
-    if (!changing.size) return;
-    const was = script.blocks.map((b, i) => (!changing.has(i) ? b : b.type === 'row' ? { ...b, files: [...b.files] } : { ...b }));
+    if (!spots.length) return;
     const done = replaceAll(script.blocks, query, typed, options);
     const rows = spots.every((s) => s.field !== 'title');
-    onDeleted(was, done.count === 1 ? 'Replaced 1.' : `Replaced ${done.count} in ${done.blocks} ${rows ? (done.blocks === 1 ? 'row' : 'rows') : 'places'}.`);
+    onDeleted(done.count === 1 ? 'Replaced 1.' : `Replaced ${done.count} in ${done.blocks} ${rows ? (done.blocks === 1 ? 'row' : 'rows') : 'places'}.`);
     onChange();
   }
 

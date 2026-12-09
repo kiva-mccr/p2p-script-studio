@@ -1858,6 +1858,12 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     them. On purpose it keeps nothing: a kept handle does not follow a file that was replaced (the example's folder),
     and a shared read could hand a reader what was there before a write. The kept media (thumbnails, videos, versions)
     stay where they are until stage 5 and the record store.
+  - [x] Undo tidy (2026-12-09, agreed plan): one `undo` (lib/undo.svelte.ts) for the script's toast and the People
+    window, its words and button in `screens/UndoMessage.svelte`, and the toast's deletes take back their own Ctrl+Z
+    step: no copy of the blocks is kept (Write, Find and the timeline made one for every delete, paste and Replace
+    all). When other steps came after it, Undo takes that one step back where it is (`Steps.takeBack`), so later
+    changes stay; before, it put back the copy and lost them. Comment cards keep their own Undo. No library: this is
+    the app's own list of steps.
   The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
   reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):

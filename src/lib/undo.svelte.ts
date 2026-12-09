@@ -34,6 +34,19 @@ export class Undo {
     this.#timer = setTimeout(() => (this.shown = null), this.ms);
   }
 
+  // Watches for the person carrying on, from a screen's start (`$effect(() => undo.listen())`); its end clears the
+  // offer, so nothing is offered on a screen it doesn't belong to.
+  listen(): () => void {
+    const on = (e: Event) => this.carryOn(e as KeyboardEvent);
+    window.addEventListener('keydown', on, true);
+    window.addEventListener('click', on, true);
+    return () => {
+      window.removeEventListener('keydown', on, true);
+      window.removeEventListener('click', on, true);
+      this.clear();
+    };
+  }
+
   // A key or a click anywhere but the toast (marked `data-undo`) means the person carried on: the toast goes. Called
   // on the window in the capture phase, so the step that offers a new Undo runs after this and is shown.
   carryOn(e: { key?: string; target: EventTarget | null }) {
@@ -54,3 +67,6 @@ export class Undo {
     this.shown = null;
   }
 }
+
+// The one Undo: the script's toast (the Editor) and the People window offer through it. One screen at a time shows it.
+export const undo = new Undo();

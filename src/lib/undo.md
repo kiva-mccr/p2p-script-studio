@@ -3,8 +3,8 @@
 The one Undo toast (UX-1, board 72). An action calls `offer({ what, back })`; the toast shows `what` with Undo (or
 `label`, after the broom when `icon` is 'broom', AS-3) for 5 seconds (UX-16; 10 before), or until the person carries on (`carryOn`: a key or a click anywhere but
 the toast), and a newer offer replaces it. Write's deletes, pastes and section changes, a take deleted or
-recorded again, a file removed from a row, and Restore in History all go through the Editor's `Undo`; the People
-window has its own.
+recorded again, a file removed from a row, and Restore in History all go through it, and so does the People window:
+there is one, `undo` (made once; `undo.test.ts` holds it). Its words and button are `screens/UndoMessage.svelte`.
 
 - **Used by:** `screens/Editor.svelte` (the toast is `screens/Toasts.svelte`), `screens/Write.svelte`, `screens/WriteRow.svelte`,
   `screens/People.svelte`. **Tests:** `tests/unit/undo.test.ts`, `tests/e2e/undo.spec.ts`.
@@ -15,7 +15,8 @@ window has its own.
   A take's sound is read into memory before it is deleted or replaced (`voice.hold`), so Undo writes the same bytes.
 - `take` clears the toast before running `back`, so a second click can't run it twice. A `back` that fails is
   reported by the caller (the Editor shows the message).
-- `carryOn` is called from the window in the capture phase (Editor, People), so a step that offers a new Undo runs
+- A screen that offers Undo calls `$effect(() => undo.listen())`: `carryOn` on the window in the capture phase while
+  it is open, and the offer cleared when it closes. `carryOn` runs in the capture phase, so a step that offers a new Undo runs
   after it and its toast stays. The toast needs `data-undo`, or clicking Undo would close it first. Tab and lone
   modifiers don't count (keyboard users reach Undo with Tab).
 - Clicks are caught on `click`, not `pointerdown`: the People window is centred, so the toast going on pointerdown
@@ -27,6 +28,6 @@ window has its own.
 - Deletes in a row (Write's deletes, pastes, section changes, Replace all) are undone one after another from the toast
   (the user, 2026-12-04; before, only the newest could be): the Editor keeps each delete with its Ctrl+Z step as a
   mark (`Steps.top`), Undo takes that step back through the steps and offers the one before it, but only while each is
-  the next step back. If anything else was done between, Undo falls back to the blocks as they were and the run ends.
+  the next step back. If anything else was done between, Undo takes that one step back where it is and the run ends.
   That run is `lib/deletes.ts` (CU-2).
 - Comment cards keep their own Undo on the card (RV-7, RV-19, the user's earlier boards); they don't use this.

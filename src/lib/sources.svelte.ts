@@ -6,6 +6,7 @@ import { readFile, readText } from './read';
 import { DEFAULT_SETTINGS, keyFor, markFor, readSource, writeSource, type CiteKit, type CiteSettings, type Source, type WikiPage } from './cite';
 import { subdir } from './dirs';
 import { writeFile } from './files';
+import { inTurn } from './inturn';
 import { titleOf } from './wikitext';
 
 export const WIKI = 'wiki';
@@ -96,8 +97,10 @@ async function readSettings(wiki: FileSystemDirectoryHandle): Promise<CiteSettin
 export async function saveSettings(root: FileSystemDirectoryHandle, settings: CiteSettings): Promise<void> {
   cites.settings = { ...settings };
   const wiki = (await folder(root, [WIKI], true))!;
-  await writeFile(wiki, SETTINGS, JSON.stringify(settings, null, 2) + '\n');
+  // In turn: a quick second change (the mark, then the style) could otherwise finish first and be overwritten.
+  await saving(() => writeFile(wiki, SETTINGS, JSON.stringify(settings, null, 2) + '\n'));
 }
+const saving = inTurn();
 
 // Saves a source: a new one (no key) gets one from its title. `picture`: a new excerpt picture, saved beside it.
 export async function saveSource(root: FileSystemDirectoryHandle, source: Source, picture?: File): Promise<Source> {
