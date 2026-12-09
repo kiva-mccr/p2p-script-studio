@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sense, sensors } from '../lib/sense';
   import { knob } from '../lib/knobs';
   import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
@@ -102,6 +103,8 @@
   let checker: ReturnType<typeof setInterval> | undefined;
   let heartbeat: ReturnType<typeof setInterval> | undefined;
   let mode = $state<'write' | 'review' | 'history' | 'assets'>(untrack(() => review) ? 'review' : 'write');
+  // What every sensor's reading says about the moment (lib/sense.md): numbers and names, never the script's words.
+  $effect(() => sensors.conditions(() => untrack(() => ({ blocks: script?.blocks.length ?? 0, tab: mode }))));
   // Each tab keeps where you were in it (UX-3, lib/tabplace.md). A jump to a row (a card, a missing file, Find)
   // comes after this, so it wins.
   const places = new Places();
@@ -118,7 +121,7 @@
   // The Files column's paths that aren't in the folder (EX-6): the Assets tab's count and list. Checked again when
   // the files change, when the tab opens and with the 5 s check, since OneDrive may bring a file in at any time.
   let lostFiles = $state<Set<string>>(new Set());
-  const fileLines = $derived(script ? JSON.stringify(script.blocks.flatMap((b) => (b.type === 'row' ? b.files : []))) : '');
+  const fileLines = $derived(sense('editor: fileLines', () => script ? JSON.stringify(script.blocks.flatMap((b) => (b.type === 'row' ? b.files : []))) : ''));
   $effect(() => {
     if (fileLines) untrack(checkFiles);
   });
@@ -173,7 +176,7 @@
     if (row) bring(row);
   }
   // Flagged rows (AP-9), in row order; kept with the comments.
-  const flagged = $derived(flags(notes, script ? rows(script).map((row) => row.id) : []));
+  const flagged = $derived(sense('editor: flagged', () => flags(notes, script ? rows(script).map((row) => row.id) : [])));
   // What is still open, shown before Approve (RV-5, mock-up 20): flags, open comments and suggestions, then missing files.
   const loose = $derived.by(() => {
     const numbers = new Map(script ? rows(script).map((row, i) => [row.id, i + 1]) : []);
@@ -194,7 +197,7 @@
   // The top bar's length (AP-12), beside Saved: "0:04/13:42", the takes so far and the whole script (takes, plus read
   // time for rows with none, as Play times it). With no take yet, only the whole: "13:42". No "1 of 6" (the user's call).
   const taken = $derived(script ? rows(script).filter((row) => voice.takes[row.id]) : []);
-  const planned = $derived(script ? plan(script, voice.takes, speaking.wpm) : []);
+  const planned = $derived(sense('editor: planned', () => script ? plan(script, voice.takes, speaking.wpm) : []));
   const voiceText = $derived.by(() => {
     if (!script) return '';
     const total = planned.reduce((sum, step) => sum + step.seconds, 0);
@@ -218,7 +221,7 @@
   // never heard), so Play only reads the times kept with it. Takes for cuts on a word (SB-8) are among them.
   // A clip longer than its row runs on (SB-20): the script's videos' lengths, read once each while it is open, for
   // the timeline, Play and the exports. Read again only when the script's list of videos changes.
-  const videos = $derived(script ? [...new Set(rows(script).flatMap((r) => pictureFiles(r).filter((p) => p.video).map((p) => p.path)))].join('\n') : '');
+  const videos = $derived(sense('editor: videos', () => script ? [...new Set(rows(script).flatMap((r) => pictureFiles(r).filter((p) => p.video).map((p) => p.path)))].join('\n') : ''));
   $effect(() => {
     if (videos && dir) untrack(() => readClipLengths(dir!, script!));
   });

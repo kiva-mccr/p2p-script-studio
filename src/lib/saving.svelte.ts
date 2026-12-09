@@ -2,6 +2,7 @@
 // folding in everyone else's, "… is editing", and, on the keeper's computer, script.md and History. The screens are
 // Editor.svelte's; this file has no page of its own.
 import { untrack } from 'svelte';
+import { sense } from './sense';
 import { askAccess, hasAccess } from './remember';
 import { findScript, readScript, writeScriptFile } from './folder';
 import { newId, parseScript, rows, setFrontValue, withAuthor, writeScript, type Script } from './script';
@@ -77,7 +78,11 @@ export class Saving {
   ) {}
 
   // Opens the script: false when there is none at that path. Throws when it can't be read (mid-sync).
-  async open(path: string[]): Promise<boolean> {
+  open(path: string[]): Promise<boolean> {
+    return sense('open script', () => this.#open(path));
+  }
+
+  async #open(path: string[]): Promise<boolean> {
     const dir = (this.dir = await findScript(this.folder, path));
     if (!dir) return false;
     follow(this.folder, dir); // its writes leave a note in the news folder (PF-15)
@@ -191,7 +196,7 @@ export class Saving {
   // the page with this person's own unsaved changes kept; a place both changed is shown to pick (`clash`). Then the
   // keeper's work. The 5 s check, and on opening; in line with saves, which change `shared` too.
   sync(): Promise<void> {
-    return (this.#saving = this.#saving.then(() => this.#sync()));
+    return (this.#saving = this.#saving.then(() => sense('sync', () => this.#sync())));
   }
 
   async #sync() {
@@ -238,8 +243,10 @@ export class Saving {
   // A change this person made in the page (the Editor's `changed`): a step for Ctrl+Z, then saved as any edit.
   // `key`: the box typed in, so typing on in it is the same step.
   edited(key?: unknown) {
-    if (this.script) this.steps.note(this.#pageText(false), key);
-    this.changed();
+    sense('edited', () => {
+      if (this.script) this.steps.note(this.#pageText(false), key);
+      this.changed();
+    });
   }
 
   // Ctrl+Z (back) or Ctrl+Y: the step put into the page in place and saved as any edit. Returns where it landed
@@ -478,7 +485,7 @@ export class Saving {
 
   // One save at a time: a second one started mid-write would write the same change twice.
   save(): Promise<void> {
-    return (this.#saving = this.#saving.then(() => this.#write()));
+    return (this.#saving = this.#saving.then(() => sense('save', () => this.#write())));
   }
 
   // What is typed, saved: a save already being written is waited for (without that, History opened mid-save got

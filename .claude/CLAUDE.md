@@ -107,6 +107,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   a new advisory fails every PR (fix: update, or `overrides` for a Node-only package; docs/security.md).
 - A row's fields are one list (CR-1, lib/fields.md): a new field is one entry at its end (`tail`, never `base`). Make
   a row with `blankRow()`, a change file's with `rowData`/`rowFrom`; compare with `fieldText`, never field by field.
+- Sensors (CR-7, lib/sense.md): a new whole-script function or action gets `sensed`/`sense` around it (never inside a
+  loop over rows); readings hold names and numbers only. In the console: `sensors.on()`, `sensors.summary()`, `sensors.csv()`.
 - `tests/fixtures/every-feature.md` uses every feature of the format; `everyfeature.test.ts` holds today's reading of it
   to the golden .json made before the rebuild, with a message naming what broke. A new format feature goes in it
   (`UPDATE_GOLDEN=1 npx vitest run everyfeature`, then read the .json's diff).

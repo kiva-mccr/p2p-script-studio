@@ -3,6 +3,7 @@
 // before and after, so taking one back is folding its change backwards into the page as it is now (`lib/changes.ts`):
 // what others saved since stays.
 
+import { sensed } from './sense';
 import { diff, fold } from './changes';
 import { fieldText, ROW_PARTS, sameParts, setFieldText } from './fields';
 import { parseScript, rowFrom, type Block, type Row, type Script } from './script';
@@ -123,7 +124,7 @@ function turn(from: string, to: string, now: string): string | null {
 // Puts `text` into the page in place: rows and sections that stay keep their objects (so their boxes, and the cursor,
 // stay), and only what differs is set (a space typed at the end of a box, which the file doesn't keep, stays).
 // Returns where the change is, for the cursor, or null if nothing changed.
-export function settle(script: Script, nowText: string, text: string): Place | null {
+function settleNow(script: Script, nowText: string, text: string): Place | null {
   const delta = diff(nowText, text);
   if (!delta) return null;
   const target = parseScript(text);
@@ -171,6 +172,7 @@ export function settle(script: Script, nowText: string, text: string): Place | n
   });
   return place ?? { index: Math.min(target.blocks.length - 1, Math.max(0, firstMoved(before.blocks, target.blocks))), field: null, at: 0 };
 }
+export const settle = sensed('settle', settleNow, (script) => ({ blocks: script.blocks.length }));
 
 const sameRow = (a: Row, b: Row) => sameParts(a, b);
 

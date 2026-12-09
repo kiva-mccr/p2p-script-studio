@@ -1,0 +1,34 @@
+# sense.ts
+
+Sensors built into the code (the core rebuild; the user, 2026-12-08): a timer around a function or an action that
+records only while the sensors are on, so what is slow is measured on the finished product, on any computer, and
+the readings can be analysed by path and by condition.
+
+- `sense(name, run, data?)` runs `run`; `sensed(name, fn, data?)` gives `fn` with a sensor around it.
+- A reading: its `path` (every sensor it ran inside), `ms`, `self` (without the sensors inside it), `waits` (it
+  returned a promise: `ms` runs until it is done), `input` and `since` (what the person did in the second before),
+  `during` (what was still waiting when it started) and `data` (the conditions, plus the sensor's own numbers).
+- "input to frame" is recorded for every key and click: from the event to after the next frame is drawn.
+- Turn on in Settings > Speed sensors (`screens/SensorSettings.svelte`: a switch that stays on in this browser, the
+  count of readings, Download for the table as a .csv, Clear), or in the console:
+- In the console: `sensors.on()` (`sensors.on(true)` stays on after a reload; `sensors.off()`).
+  `console.table(sensors.summary())` lists each path, costliest own time first; `sensors.summary((r) => r.input ===
+  'keydown')` narrows it; `copy(sensors.csv())` gives every reading as a table, one column per condition. Readings
+  also show in the browser's Performance recording as "sense: …" measures.
+
+## Rules and pitfalls
+- Readings hold names and numbers, never the script's words, a file's name or a person's name: a file is its
+  `kind` (its ending) and its size. `sensors.spec.ts` checks the table for the script's words.
+- Off, a sensor is one test and the call: nothing is recorded and no listener is added. Keep it that way; a sensor in
+  a loop over rows or words costs more than it tells (sense the loop, not each turn).
+- A sensor never changes what it measures: it returns what `run` returns, throws what it throws, and conditions that
+  throw are dropped.
+- A function with a sensor is `function nameNow` and `export const name = sensed('name', nameNow)` after it. A
+  constant isn't there before its line runs: don't call a sensed function while its own file is still loading.
+- `self` of something that waits is only its work before its first wait; what it does after shows in the sensors
+  inside it, which start a path of their own (a path follows calls, not waits).
+- Conditions come from the screens (`sensors.conditions`, in an `$effect` so they go when the screen does). Read
+  state inside `untrack`: a sensor inside a `$derived` would otherwise make it depend on the conditions.
+- The most recent 100,000 readings are kept, then the older half goes.
+- Sensors so far: parseScript, writeScript, diff, fold, merge, settle, layout, writeFile, makePreview; saving's open
+  script, edited, save, sync; the Editor's, Write's and the Timeline's whole-script values ("write: words"…).

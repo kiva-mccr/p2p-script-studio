@@ -7,6 +7,7 @@
   import { chooseMic, chosenMic, listMics, type Mic } from '../lib/mic';
   import { setSpeed, speaking } from '../lib/readtime.svelte';
   import { helpHidden, hideHelp } from '../lib/helptext';
+  import SensorSettings from './SensorSettings.svelte';
   import { MEMORY_MAX, MEMORY_MB, setVideoMemory, videoMemory } from '../lib/videokeep.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import CiteSettings from './CiteSettings.svelte';
@@ -147,6 +148,7 @@
         <span>MB</span>
       </div>
       <p class="hint help">While a script is open its videos are copied into memory, so the timeline plays without waiting on the shared folder. Past this, they play from the folder. {MEMORY_MB} to start; 0 turns it off.</p>
+      <SensorSettings />
       {#if root}<CiteSettings {root} />{/if}
       <Shortcuts />
       {#if __SEALED__}<SealedModels />{/if}
