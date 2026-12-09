@@ -2219,6 +2219,20 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
 
+### The big example (asked by the user, 2026-12-09: "the fanciest version for the example so that I can debug all of these changes on one big file that has all the edge cases")
+
+Mock-up agreed 2026-12-09: https://claude.ai/artifact/DZZHadohUJHWF1WN32RpYh (the episode, the sealed app's download,
+and a Settings section on the website).
+
+- [x] **BX-1** The big example as a zip to download, unzip and open as a folder: "How the Water Cycle Works", 19 rows,
+  NASA footage (public domain, CREDITS.md), collages of 3 and 4, every clip edit, a 4K clip, H.264, VP9 and a ProRes
+  file no browser plays, a take on every row (two Outdated), comments of every kind, flags, a History of 14 versions
+  with two branches and a join, a plan and a wiki. Made by `scripts/bigexample/build.sh` and published as a release by
+  the "Big example" workflow; nothing in the app or the site (scripts/bigexample/build.md).
+- [ ] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
+  in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
+  download steps instead.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
