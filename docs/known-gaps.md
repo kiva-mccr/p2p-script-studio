@@ -5,10 +5,10 @@ two computers, the shared drive, Resolve or Premiere). Confirm them when the use
 say what was not verified, or before touching one of these features. The team now uses a Windows mapped network
 drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the real shared folder".
 
-- The folder on this computer (LF-1) in real Chrome/Edge: picking a second folder, whether the browser remembers it
-  across restarts, whether Welcome back's one click gets the OK for both folders (or Settings' Allow is needed each
-  time), "Allow on every visit", and Chrome and Edge sharing one settings.json are all unseen: test Chromium has no
-  picker, and the folder is a stand-in in private storage. Unseen too in the sealed file opened from disk.
+- The folder on this computer (LF-1) in real Chrome/Edge: the user saw it work in their browser (2026-12-09): the
+  second folder is asked for after the team's, and it is in Settings. Still unseen: whether after a restart Welcome
+  back's one click gets the OK for both folders (or Settings' Allow is needed each time), "Allow on every visit",
+  and Chrome and Edge sharing one settings.json. Unseen too in the sealed file opened from disk.
 - Copies on this computer (LF-1c) with a real network drive: that a second visit to a script reads its pictures,
   videos and takes from the local disk was only seen with two folders of the browser's private storage standing in.
   The gain over the VPN, real camera files of several GB, and what `resolve` costs on a mapped drive are unseen.
