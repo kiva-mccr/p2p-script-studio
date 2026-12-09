@@ -1,9 +1,10 @@
 <script lang="ts">
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
+  import CopyIcon from './CopyIcon.svelte';
   // One person's contact details (AP-31, board 50): email and LinkedIn, kept once for the whole folder. Done saves
   // them (a new file in .studio/people/) when they changed. Used by the Credits window and by People.
-  // Each box has Copy, and Write ↗ (a new email) or Open ↗ (the LinkedIn page) once it has something in it (#224, AP-55).
+  // Each box has a grey copy icon at its right end, and Write ↗ (a new email) or Open ↗ (the LinkedIn page) once it has something in it (#224, AP-55).
   import { linkedinUrl, savePerson, type Person } from '../lib/people';
 
   let { root, person, me, uses, onSaved }: {
@@ -17,7 +18,7 @@
   let error = $state('');
   const id = $props.id();
 
-  // Which box was just copied (or couldn't be): its Copy button says so for a moment.
+  // Which box was just copied (or couldn't be): its icon turns into a tick, or a line says so, for a moment.
   let copied = $state<{ box: 'email' | 'linkedin'; ok: boolean } | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
   async function copy(box: 'email' | 'linkedin') {
@@ -50,17 +51,20 @@
   <div class="field">
     <label for="{id}-{box}">{name}</label>
     <div class="line">
-      {#if box === 'email'}
-        <input id="{id}-{box}" type="email" bind:value={email} placeholder="name@example.org" />
-      {:else}
-        <input id="{id}-{box}" bind:value={linkedin} placeholder="linkedin.com/in/…" />
-      {/if}
-      {#if href}
-        {@const state = copied?.box === box ? (copied.ok ? 'Copied' : "Couldn't copy") : 'Copy'}
-        <button type="button" class="act" onclick={() => copy(box)} aria-label={state === 'Copy' ? `Copy ${name}` : `${name}: ${state}`}>{state}</button>
-        <a class="act" {href} target="_blank" rel="noopener noreferrer" aria-label={goLabel}>{go} ↗</a>
-      {/if}
+      <div class="box">
+        {#if box === 'email'}
+          <input id="{id}-{box}" type="email" bind:value={email} placeholder="name@example.org" class:copyable={!!href} />
+        {:else}
+          <input id="{id}-{box}" bind:value={linkedin} placeholder="linkedin.com/in/…" class:copyable={!!href} />
+        {/if}
+        {#if href}
+          {@const state = copied?.box === box ? (copied.ok ? 'Copied' : "Couldn't copy") : 'Copy'}
+          <button type="button" class="copy" onclick={() => copy(box)} title={state} aria-label={state === 'Copy' ? `Copy ${name}` : `${name}: ${state}`}><CopyIcon done={state === 'Copied'} /></button>
+        {/if}
+      </div>
+      {#if href}<a class="act" {href} target="_blank" rel="noopener noreferrer" aria-label={goLabel}>{go} ↗</a>{/if}
     </div>
+    {#if copied?.box === box && !copied.ok}<span class="failed" role="status">Couldn't copy</span>{/if}
   </div>
 {/snippet}
 
@@ -82,7 +86,16 @@
   .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   label { font-size: 12px; color: var(--muted); }
   .line { display: flex; gap: 6px; }
+  .box { position: relative; flex: 1; display: flex; min-width: 0; }
   input { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; font-size: 14px; color: var(--ink); }
+  input.copyable { padding-right: 38px; }
+  .copy {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center;
+    justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none;
+    color: var(--ink); opacity: 0.55; cursor: pointer;
+  }
+  .copy:hover, .copy:focus-visible { opacity: 1; }
+  .failed { font-size: 12px; color: var(--danger); }
   .act {
     display: inline-flex; align-items: center; flex: none; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong);
     border-radius: 6px; background: #fff; font-size: 13px; color: var(--ink); text-decoration: none; white-space: nowrap;

@@ -133,10 +133,12 @@ test('contact details have Copy, and Write or Open once a box has something in i
   await contact.getByLabel('Email', { exact: true }).fill(' jo@example.org ');
   await expect(contact.getByRole('link', { name: 'Write an email' })).toHaveAttribute('href', 'mailto:jo@example.org');
   await expect(contact.getByRole('link', { name: 'Write an email' })).toHaveAttribute('target', '_blank');
+  // The copy icon sits inside the box, with no word on it (the user, 2026-12-09).
+  await expect(contact.locator('.box').filter({ has: page.getByLabel('Email', { exact: true }) }).getByRole('button', { name: 'Copy Email' })).toHaveText('');
   await contact.getByRole('button', { name: 'Copy Email' }).click();
-  await expect(contact.getByRole('button', { name: 'Email: Copied' })).toHaveText('Copied');
+  await expect(contact.getByRole('button', { name: 'Email: Copied' })).toHaveAttribute('title', 'Copied');
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('jo@example.org');
-  await expect(contact.getByRole('button', { name: 'Copy Email' })).toHaveText('Copy'); // back after a moment
+  await expect(contact.getByRole('button', { name: 'Copy Email' })).toHaveAttribute('title', 'Copy'); // back after a moment
 
   await contact.getByLabel('LinkedIn', { exact: true }).fill('linkedin.com/in/jo');
   await expect(contact.getByRole('link', { name: 'Open the LinkedIn page' })).toHaveAttribute('href', 'https://linkedin.com/in/jo');

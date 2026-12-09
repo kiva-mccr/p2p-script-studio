@@ -1,4 +1,5 @@
 <script lang="ts">
+  import CopyIcon from './CopyIcon.svelte';
   import { hasProblem, problemDetails } from '../lib/problems';
 
   // The small copy icon after an error message (AP-41). Shows only for messages given to `problem()`.
@@ -22,11 +23,7 @@
 
 {#if message && hasProblem(message)}
   <button type="button" class="copy-details" onclick={copy} aria-label="Copy details" title={copied === 'failed' ? "Couldn't copy" : copied === 'copied' ? 'Copied' : 'Copy details'}>
-    {#if copied === 'copied'}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12l5 5L20 7" /></svg>
-    {:else}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
-    {/if}
+    <CopyIcon done={copied === 'copied'} />
   </button>
   {#if copied === 'failed'}<span class="copy-failed" role="status">Couldn't copy</span>{/if}
 {/if}

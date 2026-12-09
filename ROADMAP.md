@@ -1075,6 +1075,9 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **AP-55** Copy and Open on contact details (issue #224, board 88 agreed by the user): each box in Contact details
   (Credits and People) gets Copy, and Write ↗ (a new email) or Open ↗ (the LinkedIn page) in a new tab; shown only
   once the box has something in it.
+- [x] **AP-77** Copy as an icon in the box (asked by the user, 2026-12-09, mock-up agreed:
+  https://claude.ai/artifact/E1JeXM61YhQoFUrey2uLvw): Contact details' Copy is the grey copy icon of the error
+  messages, inside the right end of the Email and LinkedIn boxes, a tick once copied.
 - [x] **AP-57** How long in the status (issue #230, board 87 agreed by the user): the top bar's pill says how long
   it has been in review or approved, "In review · 2 days", and on hover who put it there and when ("Sent for review
   by Sam, Monday, Nov 16, 3:12 pm"), from History's newest review entry (`lib/statusage.ts`). The age goes first

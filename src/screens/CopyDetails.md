@@ -1,6 +1,6 @@
 # `src/screens/CopyDetails.svelte`
 
-The small grey copy icon after an error message (AP-41, board 61, look A picked by the user). Clicking it copies the
+The small grey copy icon after an error message (AP-41, board 61, look A picked by the user). Clicking it copies the The icon is `CopyIcon.svelte`.
 details `problemDetails` builds (see `lib/problems.md`); the icon turns into a tick for a moment.
 
 - **Used by:** every screen that shows an error, the bottom message in `Editor.svelte` and the top bar's
