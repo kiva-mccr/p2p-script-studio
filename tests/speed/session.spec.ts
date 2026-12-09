@@ -9,6 +9,10 @@ import { open, ROWS } from '../e2e/long';
 const RATES = [1, 4];
 const RUNS = 3;
 const OUT = 'speed-results';
+// With SPEED_MAIN_DIR (a pull request's run), main's build is served on 4174 beside this one and the two take turns
+// on the same machine, so the comparison isn't thrown off by GitHub giving each run a different computer.
+const SIDES = process.env.SPEED_MAIN_DIR ? ['main', 'this'] : ['this'];
+const URLS: Record<string, string> = { this: 'http://localhost:4173/', main: 'http://localhost:4174/' };
 type Win = { sensors: { readings(): { name: string; ms: number }[] } };
 
 // The microphone is faked as in play.spec.ts: every take is the same 1.5 s WAV with a tone in its middle.
@@ -80,19 +84,24 @@ async function session(page: Page) {
   await page.waitForTimeout(1000);
 }
 
-test.describe.configure({ mode: 'serial' });
 for (const rate of RATES) {
   for (let run = 1; run <= RUNS; run++) {
-    test(`the session at ${rate}× slower, run ${run}`, async ({ page }) => {
-      test.setTimeout(rate * 120_000);
-      const cdp = await page.context().newCDPSession(page);
-      await cdp.send('Emulation.setCPUThrottlingRate', { rate });
-      await fakeMicrophone(page);
-      await session(page);
-      const readings = await page.evaluate(() => (window as unknown as Win).sensors.readings().map((r) => ({ name: r.name, ms: r.ms })));
-      mkdirSync(OUT, { recursive: true });
-      writeFileSync(`${OUT}/${rate}x-${run}.json`, JSON.stringify(readings));
-      expect(readings.length).toBeGreaterThan(0);
-    });
+    // Turn about: main first on odd runs, this first on even ones, so neither always gets the warmer machine.
+    for (const side of run % 2 ? SIDES : [...SIDES].reverse()) {
+      test.describe(() => {
+        test.use({ baseURL: URLS[side] });
+        test(`${side}: the session at ${rate}× slower, run ${run}`, async ({ page }) => {
+          test.setTimeout(rate * 120_000);
+          const cdp = await page.context().newCDPSession(page);
+          await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+          await fakeMicrophone(page);
+          await session(page);
+          const readings = await page.evaluate(() => (window as unknown as Win).sensors.readings().map((r) => ({ name: r.name, ms: r.ms })));
+          mkdirSync(`${OUT}/${side}`, { recursive: true });
+          writeFileSync(`${OUT}/${side}/${rate}x-${run}.json`, JSON.stringify(readings));
+          expect(readings.length).toBeGreaterThan(0);
+        });
+      });
+    }
   }
 }

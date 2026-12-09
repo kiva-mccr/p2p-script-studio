@@ -7,8 +7,14 @@ biggest real changes first. `row` and `header` make `index.csv` on the `speed-re
 sensors' medians, one line a merge). Run by `.github/workflows/speed.yml`.
 
 ## Rules and pitfalls
-- A change under 20%, or a time under 2 ms either side, is shown with `~`: GitHub's machines vary that much from run
-  to run on the same code. It is never a failing check.
+- A change is real only when it is 20% or more, over 2 ms on one side, and every run of one side is beyond every
+  run of the other (each sensor keeps each run's median, `runs`); otherwise `~`. On the same machine and the same
+  code, sensors read once a run still swung 20-30% (2026-12-09); with the runs rule, none counted. It is never a
+  failing check.
+- Different machines differ by up to 2× (the first three merges, 2026-12-09, on code that didn't touch those
+  sensors): that's why a PR runs main beside itself. index.csv's lines are each from their own machine.
+- The save job queues by `concurrency`; GitHub keeps one waiting job a group, so three merges within minutes can lose
+  the middle one's line.
 - Sensors are summed by name, not by path: a path changes whenever code moves, the name stays.
 - `namedSensors` finds names given as a quoted string; a name made at run time ("tab: …" from a variable) can't be
   found, so the "not reached" list may miss a few.

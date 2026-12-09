@@ -2074,7 +2074,9 @@ One at a time, each merged and checked live. A step with anything visible gets i
   Settings, three exports) with the sensors on, three runs at 1× and three at 4× slower (`tests/speed/`); each
   sensor's median, p95 and readings a run (`scripts/speed.ts`, `tests/unit/speedreadings.test.ts`). A PR's run summary compares with main's latest; each
   merge keeps its numbers on the `speed-readings` branch, `index.csv` a line a merge for the roadmap's chart. Never a
-  required check. No library: github-action-benchmark wants a few benchmarks and its own chart page, not 160 series.
+  required check. GitHub's machines differed by up to 2× between the first merges, so (the user's pick, 2026-12-09)
+  a PR builds main too and the two take turns on the same machine; a change counts only when every run is apart.
+  No library: github-action-benchmark wants a few benchmarks and its own chart page, not 160 series.
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")

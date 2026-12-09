@@ -471,7 +471,8 @@ script's clock; exports, speech, waveforms, Find, the copies on this computer an
 
 Speed readings (`npm run speed`, tests/speed/README.md): the Speed workflow plays one fixed session on a made-up
 240-row script with the sensors on, three times at full speed and three with the processor slowed 4×, on every pull
-request and merge to main. A pull request's run summary compares each sensor with main's latest; each merge keeps its
+request and merge to main. A pull request also builds main and runs both in turn on the same machine, with a table of
+each sensor in the run's summary; each merge keeps its
 numbers on the `speed-readings` branch (`commits/<sha>.json`, `latest.json`, and a line a merge in `index.csv`).
 
 License: MIT.

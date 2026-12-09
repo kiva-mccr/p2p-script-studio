@@ -7,11 +7,13 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 type Reading = { name: string; ms: number };
-export type Stat = { median: number; p95: number; count: number };
-/** Rate ("1", "4") → sensor name → its numbers. `count` is readings per run. */
+export type Stat = { median: number; p95: number; count: number; runs?: number[] };
+/** Rate ("1", "4") → sensor name → its numbers. `count` is readings per run, `runs` each run's own median. */
 export type Sum = { rates: Record<string, Record<string, Stat>>; unread: string[] };
 
-// Below this, or a change smaller than this share, is the cloud machine's own wobble, not the code.
+// Below this, or a change smaller than this share, is the machine's own wobble, not the code. So is a change where the
+// two sides' runs overlap (one run of main slower than one of this): a sensor read once a run swings 20-30% on the
+// same machine and the same code (measured, 2026-12-09).
 const FLOOR_MS = 2;
 const NOISE = 0.2;
 
@@ -23,26 +25,32 @@ export function sum(runs: Record<string, Reading[][]>, named: string[] = []): Su
   const rates: Sum['rates'] = {};
   const seen = new Set<string>();
   for (const [rate, list] of Object.entries(runs)) {
-    const byName = new Map<string, number[]>();
-    for (const r of list.flat()) {
-      if (!byName.has(r.name)) byName.set(r.name, []);
-      byName.get(r.name)!.push(r.ms);
-      seen.add(r.name);
-    }
-    rates[rate] = Object.fromEntries([...byName].sort(([a], [b]) => a.localeCompare(b)).map(([name, ms]) => {
-      ms.sort((a, b) => a - b);
-      return [name, { median: round(at(ms, 0.5)), p95: round(at(ms, 0.95)), count: round(ms.length / list.length) }];
+    const byName = new Map<string, number[][]>();
+    list.forEach((readings, i) => {
+      for (const r of readings) {
+        if (!byName.has(r.name)) byName.set(r.name, list.map(() => []));
+        byName.get(r.name)![i].push(r.ms);
+        seen.add(r.name);
+      }
+    });
+    const median = (ms: number[]) => round(at([...ms].sort((a, b) => a - b), 0.5));
+    rates[rate] = Object.fromEntries([...byName].sort(([a], [b]) => a.localeCompare(b)).map(([name, perRun]) => {
+      const ms = perRun.flat().sort((a, b) => a - b);
+      const runs = perRun.filter((r) => r.length).map(median);
+      return [name, { median: round(at(ms, 0.5)), p95: round(at(ms, 0.95)), count: round(ms.length / list.length), runs }];
     }));
   }
   return { rates, unread: named.filter((n) => !seen.has(n)).sort() };
 }
 
 /** "+35%" or "-12%", with "~" in front when it is within the noise. */
-function change(before: number, after: number): { text: string; size: number } {
-  if (Math.max(before, after) < FLOOR_MS) return { text: '~', size: 0 };
-  const share = (after - before) / Math.max(before, 0.1);
+function change(before: Stat, after: Stat): { text: string; size: number } {
+  if (Math.max(before.median, after.median) < FLOOR_MS) return { text: '~', size: 0 };
+  const share = (after.median - before.median) / Math.max(before.median, 0.1);
   const text = `${share >= 0 ? '+' : ''}${Math.round(share * 100)}%`;
-  return Math.abs(share) < NOISE ? { text: `~${text}`, size: 0 } : { text, size: Math.abs(share) };
+  const [b, a] = [before.runs ?? [before.median], after.runs ?? [after.median]];
+  const apart = share > 0 ? Math.min(...a) > Math.max(...b) : Math.max(...a) < Math.min(...b);
+  return Math.abs(share) < NOISE || !apart ? { text: `~${text}`, size: 0 } : { text, size: Math.abs(share) };
 }
 
 /** A Markdown table per rate: each sensor's median before and after, the biggest real changes first. */
@@ -52,13 +60,13 @@ export function compare(before: Sum | null, after: Sum): string {
     const was = before?.rates[rate] ?? {};
     const rows = Object.entries(now).map(([name, s]) => {
       const b = was[name];
-      const c = b ? change(b.median, s.median) : { text: 'new', size: 0 };
+      const c = b ? change(b, s) : { text: 'new', size: 0 };
       return { size: c.size, line: `| ${name} | ${b ? b.median : ''} | ${s.median} | ${c.text} | ${s.p95} | ${s.count} |` };
     });
     for (const name of Object.keys(was)) if (!now[name]) rows.push({ size: 0, line: `| ${name} | ${was[name].median} | | gone | | |` });
     rows.sort((a, b) => b.size - a.size);
     const moved = rows.filter((r) => r.size > 0).length;
-    out.push(`### Processor ${rate}× slower: ${moved} of ${rows.length} sensors moved more than ${NOISE * 100}%`, '',
+    out.push(`### Processor ${rate}× slower: ${moved} of ${rows.length} sensors moved more than ${NOISE * 100}%, every run apart`, '',
       '| Sensor | Main, median ms | This, median ms | Change | This, p95 ms | Readings a run |', '|---|---|---|---|---|---|',
       ...rows.map((r) => r.line), '');
   }
