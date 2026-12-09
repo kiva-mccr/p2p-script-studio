@@ -1964,6 +1964,9 @@ One at a time, each merged and checked live. A step with anything visible gets i
   Comments tab (`Comments.svelte`, the same `CommentCard`), not a copy for Review. Places that find a card in the
   page and would need it drawn first: the Editor's `showLoose`, ReviewComments' `show`, its step keys and the list
   following the row being played.
+  To look at with it (seen in a test, 2026-12-09, the same before AR-1): on the 240-row test script a click on a
+  row's Comment in Review moves the page down about 500 px in test Chromium. Not checked by hand, so it may be the
+  test's own click.
 - [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
 - [ ] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own

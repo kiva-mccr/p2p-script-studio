@@ -20,7 +20,7 @@ const cellOf = (page: Page, n: number) => page.getByLabel(`Dialogue, row ${n}`, 
 async function review(page: Page) {
   await open(page, NOTES);
   await page.getByRole('button', { name: /^Review/ }).click();
-  await expect(cellOf(page, 1)).toBeVisible();
+  await expect(page.locator('p.cell[aria-label="Dialogue, row 1"]')).toBeVisible(); // Review's cell: Write's box has the same label
 }
 
 test('Review draws only the rows near the screen; a far row\'s card goes to it and its quote is marked', async ({ page }) => {
@@ -83,7 +83,7 @@ test('Review keeps the row you were reading through a switch to Write and back, 
   await page.getByRole('button', { name: 'Write', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Write', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.getByRole('button', { name: /^Review/ }).click();
-  await expect(cellOf(page, n)).toBeInViewport();
+  await expect(page.locator(`p.cell[aria-label="Dialogue, row ${n}"]`)).toBeInViewport();
   await expect.poll(async () => Math.abs((await top()) - before), { message: `row ${n} back where it was` }).toBeLessThan(4);
   // Play from the top: row 1 is a box by now, and the page goes to it.
   await expect(page.locator('.far-row[data-row="r0001"]')).toHaveCount(1, { timeout: 10000 });

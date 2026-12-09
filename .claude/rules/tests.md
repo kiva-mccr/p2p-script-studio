@@ -34,3 +34,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   before handing over anything that touches saving, History or the folder. Fix the race, never add retries.
 - Since SB-25 a click on a timeline block (or a line) leaves the player paused there, so `player.started` is true
   most of the time: test `player.on` for "sound is playing". There is no Stop button; Esc pauses.
+- Write's boxes and Review's cells share their labels ("Dialogue, row 1"): after a click on Review, wait for
+  Review's own (`p.cell[aria-label=…]`, or the tab's `aria-current`), or the test goes on while Write still shows
+  (AR-1: a test read Write's marks as Review's, one run in five under load).

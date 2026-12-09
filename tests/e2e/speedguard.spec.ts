@@ -36,7 +36,7 @@ for (const timeline of [false, true]) {
 test('Review stays small on a long script', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: /^Review/ }).click();
-  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await expect(page.locator('p.cell[aria-label="Dialogue, row 1"]')).toBeVisible(); // Review's cell, not Write's box
   await page.waitForTimeout(500);
   const count = await elements(page);
   expect(count, `elements in Review: ${count}`).toBeLessThan(3000);
