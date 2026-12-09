@@ -3,6 +3,7 @@
 // setting for everyone in the script, kept in its front matter (`preview text: dialogue`, `on screen` or
 // `dialogue, on screen`; neither is no line), set from Write or Review.
 import { clearMarks } from './format';
+import { plainEquations } from './plaintex';
 import { frontValue, setFrontValue } from './script';
 import { dialogueWords } from './timeline';
 
@@ -49,4 +50,5 @@ export function dialogueShown(dialogue: string, spoken: { i: number; start: numb
   return { words: words.slice(s.from, s.to), lit, said: now ? lit : last.start <= t ? last.i - s.from + 1 : 0 };
 }
 
-export const onScreenShown = (text: string): string => clearMarks(text).replace(/\s+/g, ' ').trim();
+// Equations are made plain text (lib/plaintex.ts): the preview and the video can't draw them, and their code would show.
+export const onScreenShown = (text: string): string => clearMarks(plainEquations(text)).replace(/\s+/g, ' ').trim();

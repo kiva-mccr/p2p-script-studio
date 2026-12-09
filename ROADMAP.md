@@ -1179,7 +1179,8 @@ and suggestions, keeps every version, and exports them for production.
   makes from the timeline, cut and broken into lines by its settings, at most two lines), with "Light the word being
   said" under it (off by default, remembered; only from the take's heard times), and On screen, a title at the top
   while the row's pictures show. Both start as the script's View each time Export opens, for this export only.
-  Built 2026-12-08 (lib/videotext.ts).
+  Built 2026-12-08 (lib/videotext.ts). Then (Kiva, 2026-12-08): an equation in the on-screen text shows as plain
+  characters ("6 CO₂ + 6 H₂O → C₆H₁₂O₆") on the preview and in the video, not its LaTeX code (lib/plaintex.ts).
 - [x] **EX-29** Voice-over rows light up, with waveforms, and .mp3 by default (issue #237, board 86 agreed by the user):
   while Export > Voice-over plays, the row being heard is lit and scrolled into view, and its take's waveform fills in
   as it plays; every row shows its take's waveform (a flat grey line for none). File type: .mp3 (128 kbps, the

@@ -20,3 +20,4 @@ Text on the timeline's preview (SB-23, mock-up agreed by the user, 2026-12-07; b
 - Words come from `dialogueWords`, the same as `spokenTimes`, so a heard word's place is the caption's; marks and
   citations are left out (`clearMarks`), as in everything read aloud.
 - Shown as text (Svelte escapes it), never `{@html}`: script files are untrusted (SE-3).
+- On screen: an equation is shown as plain text (lib/plaintex.ts), never its LaTeX code (Kiva, 2026-12-08).
