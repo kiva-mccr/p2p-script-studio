@@ -4,7 +4,7 @@ Folders kept for the visit (PF-17): `subdir(parent, name, create)` and `subpath(
 `getDirectoryHandle`, and a folder found or made once is returned again without a drive call. Before, each 5 s round
 looked up the script folder, `.studio/` and its folders by name again (about 15 calls a round, 1,600 on a first visit
 to a 60-script list).
-`studioFolder(dir, name, create)` is a folder in `.studio/` (comments, versions, notes …), or null when it isn't there.
+`studioFolder(dir, name, create)` is a folder in `.studio/`, or null when it isn't there; only the record store (lib/records.ts) calls it.
 
 - **Used by:** every file that opens a folder inside the picked one (`lib/folder.ts`, `lib/history.ts`,
   `lib/comments.ts`, `lib/editing.ts`, `lib/news.ts` …), but not `lib/example.ts`, which copies the example once.

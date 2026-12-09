@@ -1,8 +1,8 @@
 // "Sam is editing": one small file per person in .studio/editing/ (docs/studio-folder.md). Each person writes a new
 // one every 60 s and removes their own older ones; on leaving, a last one marked `left` stays ("Sam was here", AP-37).
-import { jsonNames, readJson, stamp, writeText } from './files';
+import { stamp } from './files';
 import { ago, at } from './when';
-import { studioFolder } from './dirs';
+import { line, shelf } from './records';
 
 // left: when the person left the script (their last file, AP-37); never editing then.
 export type Editing = { v: 1; who: string; since: string; seen: string; last_written: string; left?: string };
@@ -19,23 +19,20 @@ export function fileName(who: string): string {
 // A new file each time (`sam_<time>.json`), never one rewritten (FX-2: a network share refuses to replace a file
 // someone else is reading), then this person's older ones are removed.
 export async function writeEditing(dir: FileSystemDirectoryHandle, entry: Editing): Promise<void> {
-  const folder = (await editingFolder(dir, true))!;
   const name = `${base(entry.who)}_${stamp()}.json`;
-  await writeText(folder, name, JSON.stringify(entry) + '\n');
-  for (const old of await ownFiles(folder, entry.who)) if (old < name) await folder.removeEntry(old).catch(() => {});
+  await editing.write(dir, name, entry);
+  for (const old of await ownFiles(dir, entry.who)) if (old < name) await editing.remove(dir, old);
 }
 
 // Everyone's newest editing file, stale and left ones too (their last_written still counts when a script is opened).
 // Anyone's file over 30 days old is removed (AP-37).
 export async function readEditing(dir: FileSystemDirectoryHandle, now = Date.now()): Promise<Editing[]> {
-  const folder = await editingFolder(dir, false);
-  if (!folder) return [];
   const newest = new Map<string, Editing>();
-  for (const name of await jsonNames(folder)) {
-    const entry = await readJson<Editing>(folder, name);
-    if (entry?.v !== 1 || !entry.who) continue; // half-written: skipped
+  for (const name of await editing.names(dir)) {
+    const entry = await editing.read(dir, name);
+    if (!entry) continue; // half-written: skipped
     if (now - Date.parse(entry.seen) > KEEP_FOR) {
-      await folder.removeEntry(name).catch(() => {});
+      await editing.remove(dir, name);
       continue;
     }
     const had = newest.get(fileName(entry.who));
@@ -45,9 +42,9 @@ export async function readEditing(dir: FileSystemDirectoryHandle, now = Date.now
 }
 
 // This person's files: `sam_<time>.json`, and `sam.json` from before FX-2.
-async function ownFiles(folder: FileSystemDirectoryHandle, who: string): Promise<string[]> {
+async function ownFiles(dir: FileSystemDirectoryHandle, who: string): Promise<string[]> {
   const mine = base(who);
-  return (await jsonNames(folder)).filter((name) => name === `${mine}.json` || /^\d{8}T\d+Z\.json$/.test(name.slice(mine.length + 1)) && name.startsWith(`${mine}_`));
+  return (await editing.names(dir)).filter((name) => name === `${mine}.json` || /^\d{8}T\d+Z\.json$/.test(name.slice(mine.length + 1)) && name.startsWith(`${mine}_`));
 }
 
 const base = (who: string) => fileName(who).slice(0, -'.json'.length);
@@ -96,7 +93,8 @@ export function editingWords(names: string[]): { text: string; name?: true }[] {
     { text: i < names.length - 2 ? ', ' : i === names.length - 2 ? ' and ' : ` ${names.length === 1 ? 'is' : 'are'} editing` }]);
 }
 
-const editingFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'editing', create);
+// `.studio/editing/`: <person>_<time>.json (and <person>.json from before FX-2), one line of JSON each.
+const editing = shelf<Editing>({ folder: 'editing', whole: (e) => e.v === 1 && !!e.who, text: line, patient: true });
 
 // Who wrote a script.md that no version matches: the person whose last save it is, or else the one other person
 // editing it right now (their editing file can lag behind on a shared folder); '' if no one.

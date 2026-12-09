@@ -5,9 +5,8 @@
 
 import { findScript, listScripts, readScript, type ScriptInfo } from './folder';
 import { frontValue, parseScript, setFrontValue } from './script';
-import { studioFolder } from './dirs';
-import { randomId, writeFile } from './files';
-import { readText } from './read';
+import { randomId } from './files';
+import { shelf } from './records';
 
 export type Person = { id: string; name: string; role: string; email: string; linkedin: string };
 // One credit on a script. `name` is kept too, so the script reads on its own (exports, a text editor). `as` (#221):
@@ -17,19 +16,8 @@ type Entry = Person & { v: 1; who: string; when: string; removed?: boolean };
 
 // Everyone in the folder, by name. Files that can't be read (half-synced) are skipped.
 export async function listPeople(root: FileSystemDirectoryHandle): Promise<Person[]> {
-  const folder = await peopleFolder(root, false);
-  if (!folder) return [];
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  const entries: Entry[] = [];
-  for (const name of names) {
-    try {
-      const entry = JSON.parse(await readText(folder, name)) as Entry;
-      if (entry.v === 1 && entry.id && typeof entry.name === 'string' && typeof entry.when === 'string') entries.push(entry);
-    } catch {
-      // Skipped: the shared folder may still be bringing it in.
-    }
-  }
+  // Files that can't be read whole yet are skipped: the shared folder may still be bringing them in.
+  const entries = (await shelved.readAll(root)).map(([, entry]) => entry);
   // By `when`, to the millisecond: file names keep only seconds, and two changes in one second sort by their random part.
   const newest = new Map<string, Entry>();
   for (const entry of entries.sort((a, b) => a.when.localeCompare(b.when))) newest.set(entry.id, entry);
@@ -45,9 +33,7 @@ export async function savePerson(root: FileSystemDirectoryHandle, person: Omit<P
   const saved: Person = { id: person.id || randomId(), name: person.name.trim(), role: person.role.trim(), email: person.email.trim(),
     linkedin: person.linkedin.trim() };
   const entry: Entry = { v: 1, ...saved, who, when: now.toISOString(), ...(removed ? { removed: true } : {}) };
-  const folder = (await peopleFolder(root, true))!;
-  const name = `${entry.when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${saved.id}_${randomId()}.json`;
-  await writeFile(folder, name, JSON.stringify(entry, null, 2) + '\n');
+  await shelved.write(root, `${entry.when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${saved.id}_${randomId()}.json`, entry);
   return saved;
 }
 
@@ -142,4 +128,5 @@ export async function creditedOn(root: FileSystemDirectoryHandle): Promise<Map<s
   return on;
 }
 
-const peopleFolder = (root: FileSystemDirectoryHandle, create: boolean) => studioFolder(root, 'people', create);
+// The picked folder's `.studio/people/`: <time to the second>_<person's id>_<random>.json, indented.
+const shelved = shelf<Entry>({ folder: 'people', whole: (e) => e.v === 1 && !!e.id && typeof e.name === 'string' && typeof e.when === 'string' });

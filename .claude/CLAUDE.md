@@ -79,7 +79,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 
 ## Rules learnt from earlier steps
 - Shared helpers (CU-1): write a file with `writeText`/`writeFile` and name new files and ids with `randomId`
-  (lib/files.ts), open `.studio/<name>` with `studioFolder` (lib/dirs.ts), name copies with `freeName` (lib/folder.ts).
+  (lib/files.ts), keep records in `.studio/<name>` on a `shelf` (lib/records.ts; byte for byte, `studiofolder.test.ts`), name copies with `freeName` (lib/folder.ts).
   `noUnusedLocals` is on: an unused import or variable fails `npm run check`. A wait that tests shorten through
   localStorage is read with `knob(key, real)` (lib/knobs.ts, CU-2).
 - The app's name and slug come from `src/appname.ts` (AP-70): never write "Script Studio", a sealed file name or an

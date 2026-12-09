@@ -2,11 +2,11 @@
 // leaves its title, status and counts in `.studio/summary/`, with a fingerprint of the files they came from. A
 // computer new to the folder uses it while the script's files still match, instead of reading History and comments.
 
-import { jsonNames, randomId, readJson, stamp, writeText } from './files';
+import { randomId, stamp } from './files';
+import { shelf } from './records';
 import type { ForAll } from './forme';
 import { sha256 } from './history';
 import type { ScriptInfo } from './folder';
-import { subpath } from './dirs';
 import type { Voice } from './micring';
 
 type Summary = {
@@ -19,27 +19,23 @@ type Summary = {
   when: string;
 };
 
-const FOLDER = 'summary';
 const OLD_AFTER = 2 * 60_000; // older summaries are removed by the next writer once they are this old
 
-async function folder(dir: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle | null> {
-  try {
-    return await subpath(dir, ['.studio', FOLDER], create);
-  } catch {
-    return null;
-  }
-}
+// `.studio/summary/`: <time>_<random>.json, JSON with no line end.
+const summaries = shelf<Summary>({
+  folder: 'summary',
+  whole: (s) => s.v === 1 && !!s.forAll && !!s.counts && !!s.head,
+  text: (s) => JSON.stringify(s),
+  patient: true,
+});
 
 export const sharedPrint = (base: string, dirs: string) => sha256(`${base}\n${dirs}`);
 
 // The newest summary, or null when there's none or it can't be read yet (half-written, mid-sync).
 export async function readSummary(dir: FileSystemDirectoryHandle): Promise<Summary | null> {
-  const at = await folder(dir, false);
-  if (!at) return null;
   try {
-    const newest = (await jsonNames(at)).at(-1);
-    const summary = newest ? await readJson<Summary>(at, newest) : null;
-    return summary?.v === 1 && summary.forAll && summary.counts && summary.head ? summary : null;
+    const newest = (await summaries.names(dir)).at(-1);
+    return newest ? await summaries.read(dir, newest) : null;
   } catch {
     return null;
   }
@@ -49,15 +45,10 @@ export async function readSummary(dir: FileSystemDirectoryHandle): Promise<Summa
 // it couldn't be written: the next computer reads the slow way.
 export async function writeSummary(dir: FileSystemDirectoryHandle, summary: Omit<Summary, 'v' | 'when'>): Promise<boolean> {
   try {
-    const at = await folder(dir, true);
-    if (!at) return false;
     const now = new Date();
-    const name = `${stamp(now)}_${randomId(6)}.json`;
-    await writeText(at, name, JSON.stringify({ v: 1, ...summary, when: now.toISOString() }));
+    await summaries.write(dir, `${stamp(now)}_${randomId(6)}.json`, { v: 1, ...summary, when: now.toISOString() });
     const old = stamp(new Date(now.getTime() - OLD_AFTER));
-    for (const other of await jsonNames(at)) {
-      if (other < old) await at.removeEntry(other).catch(() => {});
-    }
+    for (const other of await summaries.names(dir)) if (other < old) await summaries.remove(dir, other);
     return true;
   } catch {
     return false;
