@@ -123,3 +123,19 @@ test('Ctrl+Z far from the change, and a jump from Assets, draw the far row and l
   await expect(last).toBeFocused();
   await expect(last).toBeInViewport();
 });
+
+test('a fast fling leaves far rows as boxes, then the rows on screen are drawn once it slows', async ({ page }) => {
+  await open(page);
+  const drawn = await page.evaluate(async () => {
+    let most = 0;
+    for (let i = 0; i < 60; i++) {
+      scrollBy(0, 300); // about 18,000 px a second: a fling
+      await new Promise((r) => setTimeout(r, 16));
+      most = Math.max(most, document.querySelectorAll('[data-row]:not(.far-row)').length);
+    }
+    return most;
+  });
+  expect(drawn).toBeLessThan(60); // the first rows (40) and few more: nothing new drawn while flying past
+  // Stopped: what is on screen is drawn, ahead first.
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.far-row')].filter((b) => { const r = b.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; }).length)).toBe(0);
+});

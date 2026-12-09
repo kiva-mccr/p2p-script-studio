@@ -59,8 +59,9 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 ## Status
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
   AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
-- Now: a rebuild of the core in place (the user, 2026-12-08). The plan, its chart and a News log (add an entry there
-  for each update, the user's ask): https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Order agreed: stage 0 (measure,
+- Now: a rebuild of the core in place (the user, 2026-12-08). The plan: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. News and the
+  per-PR chart now live on the coordinator's roadmap (2026-12-09): after each merge send the coordinator the tally
+  row and a short news item, instead of writing News in the plan. Order agreed: stage 0 (measure,
   done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
   4 (draw only rows near the screen, done), 2 (the row as shown, done), 4b (CR-10, only near rows in the page;
   guards CR-9 after it), 7 (one of each thing: CR-8), 5 (media), 6 (split the Editor).
