@@ -189,3 +189,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   tests (two more fields); copies from before CR-1 still drop a newer field that comes to them in a change file.
 - A Files line's option from a newer copy (CR-1, part 2) was only made up in unit tests; copies from before it read
   such a line as a file that is missing.
+- Comment cards drawn only near the list's view (AR-1b): measured and tested in test Chromium on made-up scripts
+  (221 and 60 cards); never seen on a real laptop or with a real script's comments. The figures are in perf/ar-1b.

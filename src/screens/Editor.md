@@ -43,7 +43,7 @@ bottom (`Toasts.svelte`).
   `flag` or `unflag` note. Before Approve they come first, as `flag:<row id>`, and `showLoose` takes them back to
   Write, to that row's note.
 - Before Approve (RV-5): `loose` lists open comments and suggestions, then missing files, for the Header's panel;
-  `showLoose` scrolls to and clicks that card in Review (`article[data-id]`), or opens Assets for the files.
+  `showLoose` draws (`drawCard`: a far card is a box, AR-1b), scrolls to and clicks that card in Review (`article[data-id]`), or opens Assets for the files.
 - In tests the person is Sam: a test version by "Sam" counts as yours (a test failed on this).
 - A new job that isn't showing the script (something read, counted or kept for it) goes in a file of its own, given
   what it needs as getters (CR-6; `tests/unit/notes.test.ts` holds the three moved so far out of this file).
