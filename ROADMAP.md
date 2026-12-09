@@ -1825,7 +1825,7 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
   sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
 
-- [ ] **AP-76** Settings in sections (asked by the user, 2026-12-09: "Settings is getting big, add a plan to make it
+- [x] **AP-76** Settings in sections (asked by the user, 2026-12-09: "Settings is getting big, add a plan to make it
   into sections instead of one long list"). Today it is one scrolling window with nine headings (Screen, Voice-over,
   Read time, Timeline, This computer, Speed sensors, Citations, Keyboard shortcuts, and Speech models in the sealed
   file). Mock-up, agreed by the user's picks (2026-12-09): https://claude.ai/artifact/JFA8WLMmJfWnbL3DpMeRV3. A wider
@@ -1834,8 +1834,10 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   clean-up, Speech models in the sealed file) · Citations (marked "team") · Keyboard shortcuts · This computer (the
   folder, Timeline's videos kept in memory, Speed sensors). Scrolling, the user's pick of three: one long page, the
   list lights up the section in view and a click glides to it; it opens at the top, as today. Each section becomes
-  its own file, so Settings.svelte is only the list. Nothing about any setting changes. Not built: waits for the core
-  rebuild's settings list (CR-8) and the user's go-ahead.
+  its own file, so Settings.svelte is only the list. Nothing about any setting changes. Built 2026-12-09, alongside
+  the core rebuild at the user's word ("Now, alongside the rebuild"), as drawn: `GeneralSettings`, `VoiceSettings`,
+  `ComputerSettings` beside `CiteSettings` and `Shortcuts`; the window keeps one height and its page scrolls inside;
+  the foot says "For the whole team, kept in the wiki." while Citations is in view.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
 

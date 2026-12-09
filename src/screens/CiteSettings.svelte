@@ -17,7 +17,6 @@
   }
 </script>
 
-<h3 class="next">Citations</h3>
 <fieldset>
   <legend>The mark in the text</legend>
   <label class="check"><input type="radio" name="cite-mark" checked={cites.settings.mark === 'number'} onchange={() => set({ mark: 'number' })} />
@@ -33,7 +32,6 @@
 {#if problem}<p class="hint problem" role="alert">{problem}</p>{/if}
 
 <style>
-  h3 { margin: 24px 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
   fieldset { margin: 0 0 12px; padding: 0; border: 0; }
   legend { margin-bottom: 8px; font-size: 14px; font-weight: 500; }
   label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }

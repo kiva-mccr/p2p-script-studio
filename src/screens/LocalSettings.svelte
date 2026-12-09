@@ -23,7 +23,7 @@
   }
 </script>
 
-<h3>This computer</h3>
+<h4>Folder on this computer</h4>
 {#if local.folder}
   <div class="row">
     <p class="name"><span data-hide>{local.folder.name}</span>{#if !local.ok}<small>The browser asks once more before using it.</small>{/if}</p>
@@ -42,7 +42,6 @@
 {#if error}<p class="error" role="alert">{error}</p>{/if}
 
 <style>
-  h3 { margin: 24px 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .name { flex: 1 1 160px; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
   .name small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }

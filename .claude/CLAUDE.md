@@ -135,6 +135,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 - The folder on this computer (LF-1, docs/local-folder.md, lib/localfolder.svelte.md) is optional: nothing may wait on
   it or fail without it. A new setting kept with `keep` goes in `SETTINGS` (lib/localsettings.ts) unless it names a
   script or belongs to one browser. e2e specs start with its offer skipped (`local-folder` in playwright.config.ts).
+- Settings is five sections, each its own file (AP-76, screens/Settings.md): a new setting goes in its section's
+  file under an `<h4>`; a new section is the user's call.
 - For IT (SE-8) is made from `lib/forit.ts`: a new IndexedDB database, a script-naming storage key or a new address goes
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
 - The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;
