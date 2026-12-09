@@ -1746,7 +1746,8 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
 - [x] **CR-4** Draw only what is near the screen (2026-12-08): a Write row more than 1,500 px from the window is marked
   far (`src/lib/far.ts`) and skipped when the page is drawn (`content-visibility: auto`, keeping its last height); it
   stays in the page, so Find, jumps and the tests reach it. A tab's place is kept by the row being read
-  (`lib/tabplace.ts`). The timeline's row maps are kept while typing. 300 made-up rows, test Chromium: a key press to
+  (`lib/tabplace.ts`), and a jump to a row checks it landed (`lib/reveal.ts`), since a far row's height is a guess
+  (180 px, then remembered once drawn). The timeline's row maps are kept while typing. 300 made-up rows, test Chromium: a key press to
   the screen 41 ms after CR-3, 20 ms now (31 ms with the timeline open, 90 ms at the start); scrolling holds 17 ms frames.
 - [ ] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
   edits and small copies; a test fails if new code reaches past it.
@@ -1762,6 +1763,25 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   new ones later); one script session; one `.studio/` record store; one clock for background checks; one keyboard
   registry; one export pipeline; one undo; one settings list; one way to tell the user things; shared test helpers.
   Order agreed: CR-0, 1, 3, 4, 2, 8, 5, 6. Models: Opus, Fable for the player, file handler, script session and CR-5.
+  Narrowed (the user, 2026-12-09, from the industry-practice review): CR-8 itself is players, windows (built on the
+  native `<dialog>`), styles, small helpers and the file reader. Undo, the script session and the `.studio/` record
+  store each get their own five-line plan, agreed by the user before building. Agreed 2026-12-09: the script session
+  (one object for an open script's life, its six timers as one clock; built after CR-6) and the record store (one
+  write-once store under `.studio/`, each folder a short spec, files byte for byte as today). Undo: Ctrl+Z already
+  undoes everything in Write; the plan joins the toast's fallback and the People window's own undo into its list
+  (comment cards keep theirs), nothing visible; asked.
+- [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
+  - [x] After CR-4: the slowed-laptop run again (processor 4× slower), to decide whether rows skipped by
+    `content-visibility` are enough or the page must draw only the rows near the screen. 300 rows: a key press went
+    from 7 to 12 s behind to 101 ms (200 ms with the timeline open); work per key 322 to 127 ms; the page still holds
+    64,600 elements. Asked the user whether that is enough.
+  - [ ] A lasting speed-guard test: rows worked out again per key and elements drawn, held to a ceiling.
+  - [ ] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
+    runner.
+  - [ ] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
+    become tests.
+  - Ideas only, for the user to rank: a fresh-session review of the risky stages before they merge; recorded sensor
+    sessions from teammates' computers.
 - [x] **CR-7** Sensors in the code (the user, 2026-12-08: "add sensors to functions/actions… turn them on for
   debugging… multivariate path analysis to plan optimizations based on the finished product"). `lib/sense.ts`: a
   timer around reading, writing, changes, merging, the timeline's layout, saving, file writes, picture copies and the

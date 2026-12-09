@@ -14,5 +14,6 @@ and keeps the height it was last drawn at (180 px until it has been drawn once).
   containment and moved buttons under the pointer, so clicks missed. Marks now change only off screen.
 - A far row is still in the page: Find, `scrollIntoView`, Playwright's locators and the tests' `getByLabel` reach it.
   Its guessed height is wrong until it is drawn, so a place is kept by the row, not the pixel (`lib/tabplace.ts`).
+  A jump to a row goes through `reveal` (`lib/reveal.ts`), which checks it landed and scrolls again if not.
 - The class is set on the element directly, not through Svelte state, so marking 300 rows costs no re-render. Keep
   the row's `class="…"` attribute static (`class:` directives only), or Svelte rewriting it would drop the mark.

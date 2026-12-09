@@ -20,6 +20,11 @@ async function open(page: Page) {
   await expect(page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true })).toBeAttached();
 }
 const top = (page: Page, n: number) => page.getByLabel(`Dialogue, row ${n}`, { exact: true }).evaluate((el) => Math.round(el.getBoundingClientRect().top));
+// Waits for the page's glide to a row to end: in view is reached before the scroll stops.
+async function still(page: Page, n: number) {
+  let last = NaN;
+  await expect.poll(async () => last === (last = await top(page, n)), { intervals: [300], message: `row ${n} still` }).toBe(true);
+}
 
 test('far rows are skipped when drawing, and a row in use is always drawn whole', async ({ page }) => {
   await open(page);
@@ -66,15 +71,19 @@ test('Find reaches a far row, typing there is saved, and the row stays where it 
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 of 1');
   const box = page.getByLabel('Dialogue, row 200', { exact: true });
   await expect(box).toBeInViewport();
+  await still(page, 200);
   await page.keyboard.press('Escape');
   await box.click();
   await page.keyboard.press('End');
   const at = await top(page, 200);
   await page.keyboard.type(' Typed far down.', { delay: 20 });
-  expect(Math.abs((await top(page, 200)) - at)).toBeLessThan(2);
+  const where = await box.evaluate((el) => { const r = el.getBoundingClientRect(); return `top ${r.top} bottom ${r.bottom} window ${innerHeight}`; });
+  expect(Math.abs((await top(page, 200)) - at), `${at} -> ${where}`).toBeLessThan(2);
   await expect.poll(() => readFile(page, SCRIPT)).toContain('The needle row says chlorophyll here. Typed far down.');
-  // A jump to the last row from the top lands on it.
+  // From the top, Find's jump to the last row lands on it.
   await page.evaluate(() => scrollTo(0, 0));
-  await page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true }).evaluate((el) => el.scrollIntoView({ block: 'center' }));
+  await page.keyboard.press('Control+f');
+  await page.getByLabel('Find', { exact: true }).fill(`Row ${ROWS} says`);
+  await expect(page.getByRole('search').getByRole('status')).toHaveText('1 of 1');
   await expect(page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true })).toBeInViewport();
 });

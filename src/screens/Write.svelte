@@ -1,6 +1,7 @@
 <script lang="ts">
   import { sense } from '../lib/sense';
   import { floor } from '../lib/floor';
+  import { reveal } from '../lib/reveal';
   import { problem } from '../lib/problems';
   import { tick, untrack } from 'svelte';
   import { shortcuts, type Action } from '../lib/shortcuts.svelte';
@@ -209,7 +210,8 @@
     const count = flagIds.length;
     if (!count) return;
     current = flagIds[at < 0 ? (by > 0 ? 0 : count - 1) : (at + by + count) % count];
-    table?.querySelector(`[data-row="${current}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const el = table?.querySelector(`[data-row="${current}"]`);
+    if (el) void reveal(el);
   }
 
   // A flag's own ‹ › (#256, board 81) step from that flag, and the same arrow on the next flag takes the focus.
@@ -475,7 +477,7 @@
     const el = table?.querySelector(`[data-row="${id}"]`);
     if (!el) return;
     const { top, bottom } = el.getBoundingClientRect();
-    if (top < 140 || bottom > floor()) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (top < 140 || bottom > floor()) void reveal(el);
   }
 
   const focusIf = (node: HTMLInputElement, on: boolean) => {
