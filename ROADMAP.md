@@ -2189,6 +2189,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   box's measured size, so it is laid out in the same frame as the resize. The jerky resize Kiva saw could not be
   made to happen in the test browser (60 frames a second there before and after, 4× slower too): whether this cures
   it is for Kiva to see in Edge.
+- Ideas from PB's round (for Kiva to rank, 2026-12-09):
+  - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
+    with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading
+    ("preview: cut") from Kiva's computer. Likely fix: decode the preview's photos at the size shown
+    (`createImageBitmap` with a size) rather than whole, which would also make the preview lighter.
+  - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
+    browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
+    WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
+    ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
 
 ## Last (the user's order: these wait until everything above is done)
 
