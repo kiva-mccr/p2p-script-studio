@@ -1941,6 +1941,32 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   `ComputerSettings` beside `CiteSettings` and `Shortcuts`; the window keeps one height and its page scrolls inside;
   the foot says "For the whole team, kept in the wiki." while Citations is in view.
 
+### After the rebuild: areas still to go through (the user, 2026-12-09: "we need to keep track of these so we can go through them one by one, in order of impact")
+
+What the rebuild did not reach, or reached only with shared helpers and no speed pass. In order of impact as guessed
+by Claude (only AR-1's place is the user's pick); each starts by measuring, and the order is redone from the numbers.
+One at a time, each merged and checked live. A step with anything visible gets its mock-up agreed first.
+
+- [ ] **AR-1** Review on a long script (the user: "I'd do review first and it has to share code with editor otherwise
+  it's gonna get overcomplicated"). Review got the row-as-shown helper and the one player but still draws every row;
+  Write draws only rows near the screen (CR-10, CR-10b). Review uses Write's row drawing code, not a copy of it.
+- [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
+  never been measured.
+- [ ] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
+  way (all through `shown(row)` since CR-2).
+- [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
+- [ ] **AR-5** Recording and takes: a take's sound is still its own player; speech (Follow my voice, word times) was
+  not looked at.
+- [ ] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
+- [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
+  objects against gestures from CR-8's first list.
+- [ ] **AR-8** One way to tell the user things, and one settings list.
+- [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
+- [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
+  panel, Find. Nothing is known to be slow there.
+
+Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
+
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
 
 Agreed by the user (2026-12-09: "Everything sounds good we can go ahead"); built once the core rebuild's file

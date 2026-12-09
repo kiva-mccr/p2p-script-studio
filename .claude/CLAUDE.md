@@ -69,6 +69,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
   4 (draw only rows near the screen, done), 2 (the row as shown, done), 4b (CR-10, done), 7 (CR-8, done), 5 (media, done), 6 (split the Editor, done), the script session (done),
   Finish (rules into `.claude/rules/`, testable ones into `rules.test.ts`; done). The rebuild is complete.
+  Next (the user, 2026-12-09): the areas it didn't reach, one by one in order of impact: AR-1 to AR-10 in ROADMAP.md,
+  AR-1 (Review shares Write's row drawing) first.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
