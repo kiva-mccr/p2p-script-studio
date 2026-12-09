@@ -1759,7 +1759,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
 
-Design only; nothing is built until the core rebuild is done and the user says go. Mock-up:
+Agreed by the user (2026-12-09: "Everything sounds good we can go ahead"); built once the core rebuild's file
+handler and record store have landed, since both change the same files. Two steps, each merged and checked live:
+the folder and this computer's things first, then the copies of opened scripts. Mock-up:
 https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
 
 - [ ] **LF-1** A second, optional folder on each computer, beside the team's folder on the network drive. The team's
