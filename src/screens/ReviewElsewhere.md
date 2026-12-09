@@ -12,3 +12,5 @@ cut", that goes into that branch and opens it on Review. The rows below stay thi
 - A branch's name is the team's own words, so it is in `data-hide`; "Working line" (script.md) is ours and is not.
 - A send that made no official version (nothing had changed since the newest one) has no name to show: the line then
   starts "It was sent for review from …".
+- The button's words sit in one span: the shared `.primary` button is a flex box, which drops the space between
+  "Review" and the name when they are its own children (seen on the live site, 2026-12-09).
