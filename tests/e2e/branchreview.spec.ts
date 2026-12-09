@@ -93,3 +93,57 @@ test('a script with no branches shows no branch on its pills or its status (HI-4
   await expect(timeline.getByText(/^from /)).toHaveCount(0);
   await expect(timeline).not.toContainText('in review');
 });
+
+// Comments stay in their branch and follow their row through a join (HI-4d, src/lib/comealong.md).
+const COMMENTS = 'Episode 03/.studio/comments';
+const inTheCut = { v: 1, id: 'leo00001', kind: 'comment', who: 'Leo', when: '2026-11-01T00:03:30.000Z', row: 'p8x2m', field: 'on_screen', quote: 'shorter cut', text: 'Too short?', branch: 'cut00001' };
+const withComment = () => ({ ...sentFromBranch(), [`${COMMENTS}/20261101T000330Z_leo00001.json`]: JSON.stringify(inTheCut) });
+const follows = async (page: Page) => (await readJsonFiles<{ kind: string; about?: string; branch?: string; from?: string }>(page, COMMENTS)).filter((n) => n.kind.endsWith('follow')).map((n) => [n.kind, n.about, n.branch, n.from ?? '']).sort(); // by kind: file names keep only seconds
+// On the working line: takes row 2's On screen from the branch's save and joins.
+async function joinRowTwo(page: Page) {
+  await tab(page, 'History').click();
+  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: 'Version: Edited row 2' }).click();
+  await page.getByRole('button', { name: 'Take On screen of row 2 from Sam · Edited row 2' }).click();
+  await page.getByRole('button', { name: 'Join Lines' }).click();
+  await expect(page.getByLabel('On screen, row 2')).toHaveValue('Only in the shorter cut.');
+}
+
+test('a comment shows only in its branch, and comes along, marked, when a join takes its cell (HI-4d)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', withComment());
+  await tab(page, 'Review').click();
+  await expect(page.getByText('No open comments.')).toBeVisible(); // made in Shorter cut: not the working line's
+  await joinRowTwo(page);
+  await expect.poll(() => follows(page)).toEqual([['follow', 'leo00001', '', 'Shorter cut']]);
+  await tab(page, 'Review').click();
+  const card = page.getByRole('article', { name: 'Comment by Leo' });
+  await expect(card).toContainText('Too short?');
+  await expect(card.getByText('from Shorter cut')).toBeVisible();
+  // It is one comment: resolved here, it is resolved in the branch it was made in too.
+  await card.getByRole('button', { name: 'Resolve' }).click();
+  await tab(page, 'History').click();
+  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: 'Work in Shorter cut' }).click();
+  await expect(page.getByRole('banner')).toContainText('Shorter cut');
+  await tab(page, 'Review').click();
+  await expect(page.getByText('No open comments.')).toBeVisible();
+});
+
+test("a join's Undo sends the comments that came along back, and a new comment names its branch (HI-4d)", async ({ page }) => {
+  await setUp(page, '#/Episode%2003', withComment());
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Wide shot of a forest.');
+  await joinRowTwo(page);
+  await expect.poll(() => follows(page)).toEqual([['follow', 'leo00001', '', 'Shorter cut']]);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('On screen, row 2')).not.toHaveValue('Only in the shorter cut.');
+  await expect.poll(() => follows(page)).toEqual([['follow', 'leo00001', '', 'Shorter cut'], ['unfollow', 'leo00001', '', '']]);
+  await tab(page, 'Review').click();
+  await expect(page.getByText('No open comments.')).toBeVisible();
+
+  // In the branch, its own comment is there, and a new one is written with the branch's id.
+  await page.getByRole('button', { name: 'Review Shorter cut' }).click();
+  await expect(page.getByRole('article', { name: 'Comment by Leo' })).toBeVisible();
+  await page.getByRole('button', { name: 'Comment on row 3' }).click();
+  await page.getByLabel('Comment', { exact: true }).fill('Is this too fast?');
+  await page.getByRole('form', { name: 'New comment' }).getByRole('button', { name: 'Add comment' }).click();
+  const mine = async () => (await readJsonFiles<{ text?: string; branch?: string }>(page, COMMENTS)).filter((n) => n.text === 'Is this too fast?').map((n) => n.branch);
+  await expect.poll(mine).toEqual(['cut00001']);
+});

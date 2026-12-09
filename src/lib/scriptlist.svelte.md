@@ -32,3 +32,5 @@ screen first, four at a time.
   too. A script with no usable summary has its fingerprint taken once a round (`tried`), not twice.
 - The counts in localStorage never hold `forAll` (everyone's For me), only yours.
 - Changes waiting in `.studio/changes/` (FX-2) aren't counted until the keeper writes script.md, as before.
+- HI-4d: the list reads script.md, so For me and the counts use script.md's own comments (`notesIn(notes, '')`), not
+  other branches'.

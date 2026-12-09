@@ -19,6 +19,7 @@
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
   import { frontValue, rows, withLine } from '../lib/script';
+  import { comeAlong } from '../lib/comealong';
   import { backNote, holdEnds, ofBranch, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
   import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, reviewed, splitOff, type Branch, type Reviewed } from '../lib/branches';
@@ -128,7 +129,7 @@
   }
   // Comments and flags (lib/notes.svelte.ts): read on opening and with the check; a save resolves the comments on
   // what it deleted or replaced (RV-24).
-  const noted = new Notes({ get script() { return script; }, get dir() { return dir; }, get name() { return name; }, notice: (message) => (notice = message) });
+  const noted = new Notes({ get script() { return script; }, get dir() { return dir; }, get branch() { return file.branch; }, get name() { return name; }, notice: (message) => (notice = message) });
   file.saved = noted.saved;
   const notes = $derived(noted.list);
   const flagged = $derived(noted.flagged);
@@ -326,7 +327,13 @@
     const d = dir;
     const closed = (await listBranches(d).catch(() => [])).filter((b) => close.includes(b.id) && !b.closed);
     for (const b of closed) await closeBranch(d, b, true).catch(() => {});
+    // The comments on the cells taken from another branch come along (HI-4d), and go back with Undo.
+    const leave = await comeAlong(d, before, text, from, file.branch, name).catch(() => async () => {});
+    await noted.refresh(d);
     undo.offer({ what: 'Joined lines. Undo goes back to what you had.', back: async () => {
+      // First the comments that came along go back: the save below would otherwise see their words go.
+      await leave().catch(() => {});
+      await noted.refresh(d);
       await file.putBack(before);
       for (const b of closed) await closeBranch(d, b, false).catch(() => {});
     } });

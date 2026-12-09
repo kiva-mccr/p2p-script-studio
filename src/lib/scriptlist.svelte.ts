@@ -5,7 +5,7 @@
 import { fileOf, listing } from './read';
 import { assetList, countMissing, findsBy } from './assets';
 import { eachAtOnce } from './atonce';
-import { flags, listNotes } from './comments';
+import { flags, listNotes, notesIn } from './comments';
 import { fileIn, readScript, scriptHead, type ScriptInfo } from './folder';
 import { forAll, pick, type ForAll, type ForMe } from './forme';
 import { sinceSend } from './history';
@@ -59,7 +59,7 @@ async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: st
     else words += said;
     voice.push(take ? Math.max(1, said) : -said);
   }
-  const notes = await listNotes(dir);
+  const notes = notesIn(await listNotes(dir), ''); // the list reads script.md, so its own comments (HI-4d)
   // History only matters for a review or a send back, so an approved script's isn't read, and the rest only back
   // to the newest send for review (PF-3).
   const versions = status === 'approved' ? [] : await sinceSend(dir);

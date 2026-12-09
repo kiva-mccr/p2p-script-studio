@@ -11,7 +11,7 @@ import { TabNew } from '../../src/lib/tabnew.svelte';
 async function open() {
   const dir = await memFolder('Episode');
   const said: string[] = [];
-  const notes = new Notes({ script: null, dir, name: 'Sam', notice: (m) => said.push(m) });
+  const notes = new Notes({ script: null, dir, branch: '', name: 'Sam', notice: (m) => said.push(m) });
   return { dir, notes, said };
 }
 
@@ -23,9 +23,22 @@ describe('Notes', () => {
     expect(await notes.add({ kind: 'comment', row: 'r1', field: 'dialogue', quote: '', text: 'Hello' })).toBe(true);
     expect(notes.list.map((n) => [n.who, n.text])).toEqual([['Sam', 'Hello']]);
     expect(notes.open.length).toBe(1);
-    const again = new Notes({ script: null, dir, name: 'Lee', notice: () => {} });
+    const again = new Notes({ script: null, dir, branch: '', name: 'Lee', notice: () => {} });
     await again.load(dir);
     expect(again.list.map((n) => n.id)).toEqual(notes.list.map((n) => n.id));
+  });
+
+  it('a comment made in a branch names it, shows only there, and its reply needs no branch (HI-4d)', async () => {
+    const { dir, notes: main } = await open();
+    const cut = new Notes({ script: null, dir, branch: 'cut00001', name: 'Ana', notice: () => {} });
+    await cut.add({ kind: 'comment', row: 'r1', field: 'dialogue', quote: '', text: 'In the cut' });
+    await cut.add({ kind: 'reply', about: cut.list[0].id, text: 'Yes' });
+    await main.add({ kind: 'comment', row: 'r1', field: 'dialogue', quote: '', text: 'On the working line' });
+    expect(cut.list.map((n) => [n.kind, n.branch]).sort()).toEqual([['comment', 'cut00001'], ['reply', undefined]]); // (names keep seconds: no fixed order)
+    expect('branch' in main.list[0]).toBe(false); // script.md's are written as they always were
+    await cut.refresh(dir);
+    await main.refresh(dir);
+    expect([cut.list.map((n) => n.text).sort(), main.list.map((n) => n.text)]).toEqual([['In the cut', 'Yes'], ['On the working line']]);
   });
 
   it('a check that finds nothing new keeps the same list, so nothing is redrawn', async () => {

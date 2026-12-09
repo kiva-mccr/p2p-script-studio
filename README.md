@@ -137,6 +137,10 @@ Status: a first working version. What it does today:
   the review is and has a button that takes you into that branch to review it. The tab counts, "what's changed" and
   "since your last visit" count only the branch you are in. On History's timeline each official version says which
   branch it came from, and the line that is out says "in review". A new branch always starts as a draft.
+  A comment or suggestion belongs to the branch it is made in and shows only there, so a note on one branch's
+  wording never sits on another's. When Join Lines takes a cell from another branch, the open comments on that cell
+  come along, each marked "from Shorter cut"; Undo sends them back. It is still one comment: a reply or a resolve
+  shows wherever it does. Comments made before a script had branches belong to the working line.
   Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
   review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve
