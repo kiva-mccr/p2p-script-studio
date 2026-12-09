@@ -5,7 +5,7 @@ over its picture, from the video's own timeline (its blocks, so rows left out mo
 from the dialogue by lib/subtitles.ts and the on-screen text as titles. `textAt` gives what shows at a moment, each
 subtitle word with its tone (said, lit, later), for lib/video.ts to draw.
 
-- **Used by:** `screens/Export.svelte` (made), `lib/video.ts` (drawn). **Tests:** `tests/unit/videotext.test.ts`,
+- **Used by:** `screens/ExportVideo.svelte` (made), `lib/video.ts` (drawn). **Tests:** `tests/unit/videotext.test.ts`,
   `tests/e2e/video.spec.ts`.
 
 ## Rules and pitfalls

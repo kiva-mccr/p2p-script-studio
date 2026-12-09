@@ -4,7 +4,7 @@ Export > Voice-over's preview (EX-11, #237 on board 86): the joined file's playe
 waveform and length. While it plays, the row being heard is lit (pale blue, bold), scrolled into view, and its
 waveform fills in blue up to the playhead. Click a row to hear the file from there.
 
-- **Used by:** `screens/Export.svelte`, which makes the file and the lined-up clips. **Tests:** `tests/e2e/voice.spec.ts`.
+- **Used by:** `screens/ExportVoice.svelte`, which makes the file and the lined-up clips. **Tests:** `tests/e2e/voice.spec.ts`.
 
 ## Rules and pitfalls
 

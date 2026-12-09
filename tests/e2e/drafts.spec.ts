@@ -43,7 +43,7 @@ async function clickWords(page: Page, cell: Locator, quote: string) {
   await page.mouse.click(at!.x, at!.y);
 }
 
-const marks = (page: Page, name: string) => page.evaluate((name) => [...(CSS.highlights.get(name) ?? [])].map((r) => (r as Range).toString()), name);
+const marks = (page: Page, name: string) => page.evaluate((name) => [...(CSS.highlights.get(name) ?? [])].map((r) => { const g = document.createRange(); g.setStart(r.startContainer, r.startOffset); g.setEnd(r.endContainer, r.endOffset); return g.toString(); }), name);
 const box = (page: Page) => page.getByRole('form', { name: 'New comment' });
 const folded = (page: Page) => page.getByRole('group', { name: /^Your draft/ });
 

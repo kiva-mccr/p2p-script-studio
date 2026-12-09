@@ -6,7 +6,7 @@ asked: a blank Notes column on each row and 2 to 8 Notes lines at the foot of ev
 left out (`hidden`, EX-16); widths come from `lib/printcolumns.ts`. It is seen when
 printing (the browser's print window makes the PDF, "Save as PDF"), and with `onScreen` as the export screen's preview (EX-9).
 
-- **Used by:** `screens/Editor.svelte` (to print) and `screens/Export.svelte` (the preview, and Print's choices). **Tests:** `tests/e2e/print.spec.ts`.
+- **Used by:** `screens/Editor.svelte` (to print) and `screens/ExportPrint.svelte` (the preview, and Print's choices). **Tests:** `tests/e2e/print.spec.ts`.
 
 ## Rules and pitfalls
 

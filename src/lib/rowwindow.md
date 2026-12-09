@@ -2,14 +2,18 @@
 
 Only the rows near the screen are in the page (CR-10; the user chose it after the slowed-laptop run, which CR-4's
 `content-visibility` passed only partly: the page still held 64,600 elements). In a script of more than 80 rows
-(`window-from`), a Write row more than 1,500 px from the window is an empty box (`.far-row`) of the height it last
+(`window-from`), a Write or Review row (AR-1) more than 1,500 px from the window is an empty box (`.far-row`) of the height it last
 had (180 px until drawn once), keeping `data-row` and `data-block`. A shorter script draws every row, as before.
 
-- **Used by:** `screens/Write.svelte` (the boxes, `rowsAre`), `screens/WriteRow.svelte` (`near`), `lib/reveal.ts`
+- **Used by:** `screens/Write.svelte` and `screens/Review.svelte` (the boxes, `rowsAre`), `screens/WriteRow.svelte`
+  and `screens/ReviewRow.svelte` (`near`), `lib/reveal.ts`
   (draws the row it brings), Find, the Editor's jumps, Write's Ctrl+Z and flag steps (`draw`).
-  **Tests:** `tests/e2e/longscript.spec.ts`.
+  **Tests:** `tests/e2e/longscript.spec.ts`, `longreview.spec.ts`.
 
 ## Rules and pitfalls
+
+- One window for the page: Write and Review are never shown together, and each starts it fresh (`rowsAre(ids, true)`)
+  when it is shown, since their rows' heights differ. A screen's row and its box both carry `data-row`.
 
 - Code that needs a far row's fields (a box has none: no textarea, no label "Dialogue, row 200") calls
   `await draw(id or block index)` first. Code that only scrolls to a row can use the box: `reveal` draws it.

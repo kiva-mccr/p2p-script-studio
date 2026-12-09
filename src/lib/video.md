@@ -6,7 +6,7 @@ track, and encodes both in the browser with WebCodecs, packed by mediabunny. `fr
 with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `videoBits`, `megabytes`, `itemAt`,
 `wrap`. Text over the picture (subtitles, on-screen titles) comes from lib/videotext.ts.
 
-- **Used by:** `screens/Export.svelte`, `screens/VideoPreview.svelte`. **Tests:** `tests/unit/video.test.ts`,
+- **Used by:** `screens/ExportVideo.svelte`, `screens/VideoPreview.svelte`. **Tests:** `tests/unit/video.test.ts`,
   `tests/e2e/video.spec.ts`.
 
 ## Rules and pitfalls

@@ -1,25 +1,39 @@
 import { rangeOf } from './format';
 import type { Thread } from './comments';
+import { onWords } from './quotehit';
 
-// The open comments' quotes marked yellow in Write (RV-13), kept per field so typing redoes only what changed (PF-5).
+// The open comments' quotes marked yellow in Write (RV-13) and Review, and Review's drafts (RV-32), kept per field so
+// typing redoes only what changed (PF-5).
 // Each field's marks are kept with the drawn text they were found in (its `.shown` element, first node and text);
 // a build reuses them while all three still match, and finds the quotes again only in the fields that changed.
 // Marks are StaticRanges: unlike Ranges, the page doesn't keep them up to date on every change, so old ones cost
 // nothing once they are replaced.
 type Field = { shown: HTMLElement; first: Node | null; text: string; marks: Map<string, StaticRange> };
+// Words to mark: whose they are (a comment's or a draft's id), and where.
+export type Quote = { id: string; row: string; field: 'dialogue' | 'on_screen' | 'files'; quote: string };
+// The comments' quoted words.
+export const quotesOf = (threads: Thread[]): Quote[] =>
+  threads.map(({ comment: c }) => ({ id: c.id, row: c.row ?? '', field: c.field ?? 'dialogue', quote: c.quote ?? '' }));
+// How a screen is marked: where a field's drawn text is, and which of the highlights (`names`) each quote goes in.
+type Look = {
+  cell: (table: HTMLElement, row: string, field: Quote['field']) => HTMLElement | null;
+  name: (id: string) => string;
+  names: string[];
+};
 
 export class QuoteMarks {
   #fields = new Map<string, Field>(); // "row field" → its marks
+  #cells = new Map<HTMLElement, Field>(); // the same, by the drawn text
   #timer: ReturnType<typeof setTimeout> | undefined;
   #stopped = false;
   #table: () => HTMLElement | undefined;
-  #list: () => Thread[];
-  #on: () => string;
+  #list: () => Quote[];
+  #look: Look;
   readonly wait: number;
 
-  // table: Write's rows; list: the open comments; on: the one being read (marked brighter); wait: the pause in ms.
-  constructor(table: () => HTMLElement | undefined, list: () => Thread[], on: () => string, wait = 400) {
-    [this.#table, this.#list, this.#on, this.wait] = [table, list, on, wait];
+  // table: the screen's rows; list: the words to mark; look: where and in which highlight; wait: the pause in ms.
+  constructor(table: () => HTMLElement | undefined, list: () => Quote[], look: Look, wait = 400) {
+    [this.#table, this.#list, this.#look, this.wait] = [table, list, look, wait];
   }
 
   // Look again now (the comments, the columns drawn or the rows' order changed).
@@ -28,60 +42,74 @@ export class QuoteMarks {
     if (!this.#stopped) this.#build();
   }
 
-  // Look again once typing has paused (a field's text changed).
-  soon() {
+  // Look again once typing has paused (a field's text changed), or a moment after rows were drawn (`wait` ms).
+  soon(wait = this.wait) {
     clearTimeout(this.#timer);
-    this.#timer = setTimeout(() => this.#build(), this.wait);
+    this.#timer = setTimeout(() => this.#build(), wait);
   }
 
-  // Mark the one being read brighter, with the marks already found.
+  // Each mark into its highlight again (the one being read changed), with the marks already found.
   paint() {
     if (this.#stopped) return;
-    const on = this.#on();
-    const marks: StaticRange[] = [];
-    const onMark: StaticRange[] = [];
-    for (const field of this.#fields.values()) for (const [id, range] of field.marks) (id === on ? onMark : marks).push(range);
-    CSS.highlights.set('comment', new Highlight(...marks));
-    CSS.highlights.set('comment-on', new Highlight(...onMark));
+    const marks = new Map<string, StaticRange[]>(this.#look.names.map((name) => [name, []]));
+    for (const field of this.#fields.values()) for (const [id, range] of field.marks) marks.get(this.#look.name(id))?.push(range);
+    for (const [name, ranges] of marks) CSS.highlights.set(name, new Highlight(...ranges));
   }
 
-  // Leaving Write: nothing more is marked, and a look waiting for a pause is dropped (Review uses the same names).
+  // The quotes whose marked words are under a point (a mouse event's clientX, clientY) in a field's drawn text.
+  under(cell: HTMLElement, x: number, y: number): string[] {
+    const ids: string[] = [];
+    for (const [id, mark] of this.#cells.get(cell)?.marks ?? []) {
+      if (!mark.startContainer.isConnected) continue;
+      const range = document.createRange(); // a StaticRange has no place on the page: a Range for the moment
+      range.setStart(mark.startContainer, mark.startOffset);
+      range.setEnd(mark.endContainer, mark.endOffset);
+      if (onWords(range, x, y)) ids.push(id);
+    }
+    return ids;
+  }
+
+  // Leaving the screen: nothing more is marked, and a look waiting for a pause is dropped (Write and Review use the
+  // same names).
   stop() {
     this.#stopped = true;
     clearTimeout(this.#timer);
     this.#fields.clear();
-    ['comment', 'comment-on'].forEach((name) => CSS.highlights.delete(name));
+    this.#cells.clear();
+    this.#look.names.forEach((name) => CSS.highlights.delete(name));
   }
 
   #build() {
     const table = this.#table();
     if (!table || this.#stopped) return;
-    const groups = new Map<string, Thread[]>();
-    for (const t of this.#list()) {
-      const { row, field, quote } = t.comment;
-      if (!quote || !row || field === 'files') continue;
-      const key = `${row} ${field === 'on_screen' ? 'screen' : 'dialogue'}`;
-      groups.set(key, [...(groups.get(key) ?? []), t]);
+    const groups = new Map<string, Quote[]>();
+    for (const q of this.#list()) {
+      if (!q.quote || !q.row) continue;
+      const key = `${q.row} ${q.field}`;
+      groups.set(key, [...(groups.get(key) ?? []), q]);
     }
     const fields = new Map<string, Field>();
-    for (const [key, threads] of groups) {
-      const [row, column] = key.split(' ');
-      const shown = table.querySelector<HTMLElement>(`[data-row="${row}"] .${column} .shown`);
-      if (!shown) continue; // folded away, or the row is gone
+    const cells = new Map<HTMLElement, Field>();
+    for (const [key, quotes] of groups) {
+      const shown = this.#look.cell(table, quotes[0].row, quotes[0].field);
+      if (!shown) continue; // folded away, far from the screen (lib/rowwindow.md), or the row is gone
       const was = this.#fields.get(key);
       const text = shown.textContent ?? '';
       const same = was && was.shown === shown && was.first === shown.firstChild && was.text === text;
       // Unchanged text keeps its marks (a comment closed since drops its own); only new comments are looked for.
-      const ids = new Set(threads.map((t) => t.comment.id));
+      const ids = new Set(quotes.map((q) => q.id));
       const marks = new Map(same ? [...was.marks].filter(([id]) => ids.has(id)) : []);
-      for (const t of threads) {
-        if (marks.has(t.comment.id)) continue;
-        const range = rangeOf(shown, t.comment.quote!);
-        if (range) marks.set(t.comment.id, new StaticRange(range));
+      for (const q of quotes) {
+        if (marks.has(q.id)) continue;
+        const range = rangeOf(shown, q.quote);
+        if (range) marks.set(q.id, new StaticRange(range));
       }
-      fields.set(key, { shown, first: shown.firstChild, text, marks });
+      const field = { shown, first: shown.firstChild, text, marks };
+      fields.set(key, field);
+      cells.set(shown, field);
     }
     this.#fields = fields;
+    this.#cells = cells;
     this.paint();
   }
 }

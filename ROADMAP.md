@@ -1947,13 +1947,36 @@ What the rebuild did not reach, or reached only with shared helpers and no speed
 by Claude (only AR-1's place is the user's pick); each starts by measuring, and the order is redone from the numbers.
 One at a time, each merged and checked live. A step with anything visible gets its mock-up agreed first.
 
-- [ ] **AR-1** Review on a long script (the user: "I'd do review first and it has to share code with editor otherwise
+- [x] **AR-1** Review on a long script (the user: "I'd do review first and it has to share code with editor otherwise
   it's gonna get overcomplicated"). Review got the row-as-shown helper and the one player but still draws every row;
   Write draws only rows near the screen (CR-10, CR-10b). Review uses Write's row drawing code, not a copy of it.
+  Built (2026-12-09): Review draws its rows through `lib/rowwindow` (one row is `ReviewRow.svelte`) and marks quotes
+  and drafts through `lib/quotemarks`, widened for suggestions, drafts and Files; its two effects that found every
+  quote again on each key and each card picked are gone. No library: the point was the two helpers Write has. Found
+  on the way and fixed with the same helper: in Write a far row's quote stayed unmarked until the comments next
+  changed. Made-up 300-row script with 221 open cards, test Chromium, before to after (slowed 4× in brackets):
+  elements 10,128 to 4,328; switching to Review 0.6 to 0.4 s (3.1 to 1.6 s); scroll frames over 50 ms (126 of 402 to
+  4 of 276); a key in the comment box 24 to 16 ms (67 to 51); picking a card 36 to 12 ms (193 to 67). Selecting a
+  word is as before (about 110 ms): that is the comment box opening, AR-1b's. Scripts and results: perf/ar-1/.
+- [ ] **AR-1b** Review's comment cards on a long script (the user, 2026-12-09: "we can't forget about comment cards
+  in the long run"): after AR-1 the 221 cards are 3,400 of Review's 4,300 elements, and selecting a word (the
+  comment box opening above them) takes about 110 ms. Draw only the cards near the screen, sharing code with Write's
+  Comments tab (`Comments.svelte`, the same `CommentCard`), not a copy for Review. Places that find a card in the
+  page and would need it drawn first: the Editor's `showLoose`, ReviewComments' `show`, its step keys and the list
+  following the row being played.
+  To look at with it (seen in a test, 2026-12-09, the same before AR-1): on the 240-row test script a click on a
+  row's Comment in Review moves the page down about 500 px in test Chromium. Not checked by hand, so it may be the
+  test's own click.
 - [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
-- [ ] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
+- [x] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
   way (all through `shown(row)` since CR-2).
+  Measured first (2026-12-09): 8 loops over the script, rows numbered in 9 places. Found and fixed ahead of the rest:
+  after Voice-over was opened, every change of format made the .mp3 again (0.6 s of freeze on 300 takes).
+  Built (2026-12-09, the user's go on the five-line plan): `lib/exported.ts` is the one walk (rows and numbers, title
+  lines, the screenplay's settings, the rows in time); the takes are read and the script laid out in time once per
+  visit (`lib/exportsession.svelte.ts`); each format is its own small file in `ExportFrame`, mounted only while it
+  shows (Export.svelte 524 lines to 98). Every saved file, page and screen compared with before on a 300-row script.
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's

@@ -3,8 +3,9 @@
 // again when the settings change, and the .mp3 from the same clips in a worker; the preview plays the .wav meanwhile,
 // and Save waits for the file it saves. Made in Export.svelte's setup (it uses $effect).
 import { problem } from './problems';
-import { countWords, speaking } from './readtime.svelte';
-import { rows, type Script } from './script';
+import { numbered, readSeconds } from './exported';
+import { speaking } from './readtime.svelte';
+import type { Script } from './script';
 import { lineUp, mp3File, readClips, wavFile, type Clip } from './voiceexport';
 
 export const RATE = 48000;
@@ -19,6 +20,13 @@ export class VoiceJoin {
   file = $state<Blob | null>(null); // the .wav
   mp3 = $state<Blob | null>(null);
   sound = $state(''); // the .wav's URL, for the preview
+
+  // Each of these is read on its own: `get` also reads which format is showing, and an effect that called it made the
+  // .wav and the .mp3 again at every change of format (AR-3: 0.6 s of freeze each time on 300 takes).
+  #script = $derived.by(() => this.get().script);
+  #gapOn = $derived.by(() => this.get().how.gap);
+  #silence = $derived.by(() => this.get().how.silence);
+  #mp3On = $derived.by(() => this.get().how.mp3);
 
   constructor(private get: () => { active: boolean; dir: FileSystemDirectoryHandle; script: Script; how: How }) {
     $effect(() => {
@@ -47,7 +55,7 @@ export class VoiceJoin {
       const clipsNow = this.lined;
       const gapNow = this.gap;
       this.mp3 = null;
-      if (!this.get().how.mp3 || !clipsNow.length) return;
+      if (!this.#mp3On || !clipsNow.length) return;
       let stale = false;
       mp3File(clipsNow, RATE, gapNow, () => stale).then(
         (made) => !stale && (this.mp3 = made),
@@ -58,9 +66,9 @@ export class VoiceJoin {
   }
 
   // Each row's read time, for rows with no take ("silence for rows with no take").
-  reads = $derived.by(() => rows(this.get().script).map((row) => (countWords(row.dialogue) / speaking.wpm) * 60));
-  lined = $derived.by(() => this.clips ? lineUp(this.clips, this.reads, RATE, this.get().how.silence) : []);
-  gap = $derived.by(() => this.get().how.gap ? GAP : 0);
-  saved = $derived.by(() => this.get().how.mp3 ? this.mp3 : this.file); // what Save saves, once made
-  missing = $derived.by(() => this.clips ? rows(this.get().script).length - this.clips.length : 0); // rows with no take
+  reads = $derived.by(() => numbered(this.#script).map(({ row }) => readSeconds(row, speaking.wpm)));
+  lined = $derived.by(() => this.clips ? lineUp(this.clips, this.reads, RATE, this.#silence) : []);
+  gap = $derived.by(() => this.#gapOn ? GAP : 0);
+  saved = $derived.by(() => this.#mp3On ? this.mp3 : this.file); // what Save saves, once made
+  missing = $derived.by(() => this.clips ? this.reads.length - this.clips.length : 0); // rows with no take
 }
