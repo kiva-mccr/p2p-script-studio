@@ -33,3 +33,10 @@ moved; Split Off asks for a name; a click on a line's name on History's timeline
 - `land` / `landed`: a join into another branch (or a new one) is made by the Editor after the script has opened in
   that branch, so there is one way to join (`file.join`), in the working copy it belongs to. It is kept for the next
   opening only, in this tab; a reload in between drops it, and nothing was written yet.
+- HI-4d: a branch starts as a draft: `splitOff` writes `status: draft` into the working copy and its `split`
+  version when the version it starts from was in review or approved (only the front matter's line; a row saying
+  "status:" is left alone). Without that a new branch thought it was in review with no send of its own.
+- `reviewed` names the branch out for review for the top bar and Review's strip: it reads all of History (official
+  names count every version) and the branch records, so the Editor calls it only when another send becomes the
+  newest. A closed or missing branch is not out. `arriveOnReview`/`arrivedOnReview` is handed over once, like
+  `land`: the Editor made for the branch gone into opens on Review.

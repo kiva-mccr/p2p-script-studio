@@ -47,3 +47,6 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   cell came from; the tick box hands them to the Editor (`onJoin`'s `close`), which closes them after the join.
 - `load` sets `picked` before `versions`: with the versions shown first, index 0 (the newest save of all, maybe
   another branch's) was the base for a moment and the bar read "Starting from …".
+- HI-4d: History opens on the newest official version of the branch worked in, not of any branch: on the working
+  line with another branch's r version newest it read "Starting from r1". `reviewing` is `outForReview` of what
+  is loaded, left out when that branch is closed or there are no named branches.

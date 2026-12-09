@@ -93,3 +93,6 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   label, so the tabs keep their names; the title says why.
 - The branch worked in (HI-4c) shows as a small pill after the title, only when it isn't script.md; its name is in
   `data-hide`.
+- HI-4d: when another branch is the one in review (`elsewhere`), the status pill reads "In review · r2 · Shorter
+  cut" in every tab, and Send for review is disabled with a title saying why (one branch is reviewed at a time).
+  In the branch that is in review the pill is as it always was.

@@ -159,7 +159,7 @@ export class Saving {
   // the recent ones, or from all of History when the branch has none there (a branch left alone for a while).
   async #mine(dir: FileSystemDirectoryHandle, recent?: Version[]): Promise<Version[]> {
     const here = (versions: Version[]) => versions.filter((v) => (v.branch ?? '') === this.branch);
-    const found = here(recent ?? (await recentVersions(dir)));
+    const found = here(recent ?? (await recentVersions(dir, '', this.branch)));
     return found.length || !this.branch ? found : here(await listVersions(dir));
   }
 
@@ -369,7 +369,7 @@ export class Saving {
     await this.#started; // an edit made just after opening waits for History to start, or it gets no entry
     const dir = this.dir;
     if (!dir) return;
-    const versions = await recentVersions(dir);
+    const versions = await recentVersions(dir, '', this.branch);
     this.#listed = versions;
     const newest = (await this.#mine(dir, versions)).at(-1) ?? this.last;
     if (!newest || (await sha256(text)) === newest.sha256) return;

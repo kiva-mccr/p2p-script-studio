@@ -114,3 +114,8 @@ bottom (`Toasts.svelte`).
   the script is read, or `openFailed`. `going` spins the Review or History tab while `file.leave()` saves first.
 - The takes' player (AR-5): one `<MediaPlayer kind="audio" led>` above `<main>`, handed to lib/takesound.ts
   (`takePlayer`); every take the script's player plays sounds in it. Nothing else may play in it.
+- HI-4d: everything read of History for the open script is the open branch's own (`recentVersions` with
+  `file.branch`, then `ofBranch`); only holds' ends and `out` look at every branch. `out` (the branch out for
+  review, named by `reviewed`) is read again only when another send becomes the newest; `elsewhere` is it when it
+  is not the branch open here: the top bar's pill, Review's strip (`ReviewElsewhere.svelte`), and `setStatus`
+  refuses a send meanwhile.

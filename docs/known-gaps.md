@@ -67,9 +67,13 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   files. Someone saving while a join is made is unseen (a join saves over the script as a restore does), and so is
   dragging the base's ring by touch.
 - Branches (HI-4c, first part) on the real shared drive: one browser only. Two people in different branches at once,
-  a branch folder arriving half-synced, and an older open copy of the app beside a branch are unseen. Review, the
-  tab counts and "since your last visit" still read History as one line, so in a branch they can count another
-  branch's saves (review on the main line is HI-4d). Each working copy has its own `status:`.
+  a branch folder arriving half-synced, and an older open copy of the app beside a branch are unseen. Each working
+  copy has its own `status:`.
+- Review on the main line (HI-4d, first part): one browser only. Two people sending two branches for review in the
+  same few seconds both get through (each saw nothing out yet): the newer send is the one named, and the other
+  branch stays "in review" on its own until it is sent back. A branch closed while it is out for review stops
+  counting as out only when the script is opened again. The script list's "For me" still reads only script.md's
+  status, so a branch out for review is not listed there. Comments are still shared by every branch (the second part).
 - A join onto another branch (HI-4c, second part) while someone is typing in that branch: a join saves over the
   branch's text as a restore does, so typing they had not saved to History yet is only in the version before. A
   branch closed while someone has it open: they keep working in it until they open the script again.

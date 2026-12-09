@@ -19,9 +19,9 @@
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
   import { frontValue, rows, withLine } from '../lib/script';
-  import { backNote, holdEnds, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
+  import { backNote, holdEnds, ofBranch, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
-  import { chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, splitOff, type Branch } from '../lib/branches';
+  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, reviewed, splitOff, type Branch, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -38,6 +38,7 @@
   import Print from './Print.svelte';
   import Teleprompter from './Teleprompter.svelte';
   import Review from './Review.svelte';
+  import ReviewElsewhere from './ReviewElsewhere.svelte';
   import { withCaption, type Caption } from '../lib/caption';
   import Tour from './Tour.svelte';
   import Write from './Write.svelte';
@@ -91,7 +92,7 @@
   $effect(() => undo.listen());
   let printing = $state<(PrintChoices & { version: string }) | null>(null); // the print version, while printing (EX-1)
   let exporting = $state<{ to: Format; version: string } | null>(null); // the export screen (EX-9), in place of the script
-  let mode = $state<'write' | 'review' | 'history' | 'assets'>(untrack(() => review) ? 'review' : 'write');
+  let mode = $state<'write' | 'review' | 'history' | 'assets'>(arrivedOnReview() || untrack(() => review) ? 'review' : 'write');
   // What every sensor's reading says about the moment (lib/sense.md): numbers and names, never the script's words.
   $effect(() => sensors.conditions(() => untrack(() => ({ blocks: script?.blocks.length ?? 0, tab: mode }))));
   // Each tab keeps where you were in it (UX-3, lib/tabplace.md). A jump to a row (a card, a missing file, Find)
@@ -218,7 +219,7 @@
       const reading = noted.load(d);
       const takes = d ? voice.load(d) : Promise.resolve();
       void checkFiles().finally(() => (filesChecked = true));
-      if (d && file.script) visits.visit = sinceVisit(await recentVersions(d, before).catch(() => []), file.script, before, name);
+      if (d && file.script) visits.visit = sinceVisit(ofBranch(await recentVersions(d, before, file.branch).catch(() => []), file.branch), file.script, before, name);
       await reading;
       await readCounts();
       await takes;
@@ -382,6 +383,24 @@
   // (RV-8, only while it is in review), and the version from when the last review ended (RV-4). In Write, the send
   // back (RV-13) while it is a draft again: its note tops the Comments tab, which opens by itself the first time this
   // browser sees a send back by someone else.
+  // The branch out for review (HI-4d), named: read again only when another send is the newest.
+  let out = $state<Reviewed | null>(null);
+  let outFor = '';
+  $effect(() => {
+    const [found, d] = [fresh.out, dir];
+    const key = found?.sent.id ?? '';
+    if (!d || key === outFor) return;
+    outFor = key;
+    reviewed(d, found).then((named) => key === outFor && (out = named), () => (outFor = ''));
+  });
+  // It is another branch than the one open here: the top bar says so, Review offers to go there, and sending waits.
+  const elsewhere = $derived(out && out.branch !== file.branch ? out : null);
+  async function reviewThere() {
+    if (!elsewhere) return;
+    arriveOnReview();
+    await goInto(elsewhere.branch);
+  }
+
   let sent = $state<Version>();
   let reviewedAt = $state<Version>();
   // RV-15's bar: in Write, and in Review only when that has no "What's changed" round of its own (RV-4).
@@ -392,10 +411,11 @@
     const n = ++reading;
     const [m, status] = [mode, reviewStatus];
     if ((m !== 'review' && m !== 'write') || !dir) return void ((sent = undefined), (reviewedAt = undefined), (back = undefined));
-    recentVersions(dir)
-      .then((versions) => {
+    recentVersions(dir, '', file.branch)
+      .then((all) => {
         if (n !== reading) return;
-        noted.ends = holdEnds(versions);
+        noted.ends = holdEnds(all);
+        const versions = ofBranch(all, file.branch); // the round is this branch's own (HI-4d)
         sent = m === 'review' && status === 'in review' ? reviewNote(versions) : undefined;
         reviewedAt = m === 'review' ? reviewEnd(versions) : undefined;
         back = m === 'write' && status === 'draft' ? backNote(versions) : undefined;
@@ -411,7 +431,7 @@
 
   // Tab counts (RV-21, board 57): what's new for you on Write and Review since you last had each open here. The tab
   // you are on never shows one; leaving it, or the script, marks it seen (kept in this browser only).
-  const fresh = new TabNew(untrack(() => folder.name), untrack(() => path), { get script() { return file.script; }, get dir() { return file.dir; }, get name() { return name; },
+  const fresh = new TabNew(untrack(() => folder.name), untrack(() => path), { get script() { return file.script; }, get dir() { return file.dir; }, get branch() { return file.branch; }, get name() { return name; },
     get status() { return reviewStatus; }, get threads() { return noted.threads; }, get seen() { return file.seen; } });
   const lookAt = (tab: string) => fresh.look(tab);
   const readCounts = fresh.read;
@@ -425,6 +445,8 @@
     });
   });
   async function setStatus(to: 'draft' | 'in review' | 'approved', note: string, message = '', sentNotes: SentNote[] = []) {
+    // One branch is reviewed at a time (HI-4d, the user's pick): the button is off, and this holds if it is reached anyway.
+    if (to === 'in review' && elsewhere) return void (notice = `${elsewhere.name} is in review. One branch is reviewed at a time.`);
     await file.setStatus(to, note, message, sentNotes);
     // Sent back or approved: your unsent drafts in Review are over (RV-32, the user's rule).
     if (dir && (to === 'approved' || note === 'Sent back to writer')) await forgetDrafts(dir);
@@ -541,7 +563,7 @@
   async function shareNow() {
     if (!script) throw new Error('No script');
     const v = await file.version();
-    const newest = dir ? (await recentVersions(dir).catch(() => [])).at(-1) : undefined;
+    const newest = dir ? ofBranch(await recentVersions(dir, '', file.branch).catch(() => []), file.branch).at(-1) : undefined;
     const who = newest && newest.who !== OUTSIDE ? newest.who : '';
     const voiced = script.blocks.filter((b) => b.type === 'row' && voice.takes[b.id]).length;
     return share({ title: title ?? '', link: shareLink(location.href), status: reviewStatus, version: v, who, when: newest ? Date.parse(newest.when) : 0,
@@ -595,7 +617,7 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
@@ -616,6 +638,7 @@
     <Conflict clashes={clash.merged.clashes} heading={clash.heading} mineLabel={clash.mineLabel}
       theirsLabel={clash.theirsLabel} combined={clash.combined} name={clash.name} onSave={(picks) => file.resolve(picks)} />
   {:else if script && dir && mode === 'review'}
+    {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Review {dir} root={folder} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} />
   {:else if script && dir && mode === 'assets'}

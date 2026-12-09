@@ -57,3 +57,9 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
   parents, or more when it is a join (HI-4b: the newest version, then each one cells were taken from).
 - `isSend` and `holdEnds` (RV-19): a send for review is a `review` entry noted "Sent for review"; holds on comments
   end at the next send or official version, but not at an approval's (#240), as before approvals made versions.
+- HI-4d: `recentVersions(dir, since, branch)` finds the sends and ends of that branch only (`''` is script.md; a
+  branch never sent starts at its `split`), and always reaches the newest send of any branch, because that is how
+  `outForReview` says which branch is in review. The list still holds every branch's versions in that stretch:
+  `ofBranch` keeps one branch's. Without `branch` it is as before (pack's and the script list's tests use it so).
+- `outForReview` trusts the user's rule that one branch is reviewed at a time: the newest send of any branch, unless
+  that same branch's review ended after it. Another branch's end never ends it.
