@@ -40,6 +40,19 @@ describe('standing rules', () => {
     expect(using(/AudioWorklet|audioWorklet/)).toEqual([]);
   });
 
+  it('a worker never imports a .svelte.ts file, even through another: $state is not defined there (lib/wav.md)', () => {
+    const reached = (file: string, seen = new Set<string>()): Set<string> => {
+      for (const [, path] of bare(text.get(file) ?? '').matchAll(/^import (?!type )[^;]*?from '(\.[^']+)'/gm)) {
+        const next = join(file, '..', path).replaceAll('\\', '/') + (path.endsWith('.ts') ? '' : '.ts');
+        if (!seen.has(next)) (seen.add(next), reached(next, seen));
+      }
+      return seen;
+    };
+    const workers = code.filter((f) => f.endsWith('.worker.ts'));
+    expect(workers.length).toBeGreaterThan(2);
+    expect(workers.flatMap((w) => [...reached(w)].filter((f) => f.endsWith('.svelte.ts')).map((f) => `${w} > ${f}`))).toEqual([]);
+  });
+
   it('a worker is made the one way the sealed file can build in (lib/sealed.md)', () => {
     const made = /new Worker\(/g;
     const right = /new Worker\(new URL\('\.\/[\w.]+\.worker\.ts', import\.meta\.url\), \{ type: 'module' \}\)/g;

@@ -1,8 +1,9 @@
 # `src/lib/voicejoin.svelte.ts`
 
 Export > Voice-over while the export screen is open (EX-11, #237): `VoiceJoin` decodes the takes once (the first time
-the format is picked), lines them up with the settings (a gap between rows, silence for rows with no take), and makes
-the joined .wav (a slice at a time, PF-6) and the .mp3 (in a worker) again whenever the settings change. Split out of
+the format is picked) and moves their sound to the voice-over's worker (lib/voicefile.md), lines them up with the
+settings (a gap between rows, silence for rows with no take), and has the worker make the joined .wav and the .mp3
+again whenever the settings change. Split out of
 `Export.svelte` (CU-1); the decoding and joining themselves are `lib/voiceexport.ts`.
 
 - **Used by:** `lib/exportsession.svelte.ts`. **Tests:** `tests/e2e/export.spec.ts`, `tests/e2e/voice.spec.ts`.
@@ -16,4 +17,6 @@ the joined .wav (a slice at a time, PF-6) and the .mp3 (in a worker) again whene
 - The settings and the script are read through their own `$derived` (`#script`, `#gapOn`, `#silence`, `#mp3On`), never
   with `this.get()` inside an effect or a list: `get` also reads which format is showing, so the .wav and the .mp3 were
   made again at every change of format once Voice-over had been opened (AR-3, found by measuring: 0.6 s of freeze each
-  time with 300 takes). `voice.spec.ts` counts the .mp3 workers.
+  time with 300 takes). `voice.spec.ts` counts the workers.
+- The page keeps no take's sound: each take's waveform (60 bars) is worked out as it is decoded, then its sound is moved
+  to the worker. `clips` and `lined` are rows' numbers, lengths and bars.

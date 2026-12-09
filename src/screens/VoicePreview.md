@@ -8,8 +8,8 @@ waveform fills in blue up to the playhead. Click a row to hear the file from the
 
 ## Rules and pitfalls
 
-- Waveforms come from the clips already decoded at 48 kHz (`peaksOf`, `wavePath` from lib/waveform.ts), 60 bars a row,
-  each take scaled to its own loudest moment. A row with no take, or one silent for its read time, is a flat line.
+- Waveforms are the 60 bars worked out as each take was decoded (lib/voicejoin.svelte.ts; `wavePath` from
+  lib/waveform.ts), each take scaled to its own loudest moment. A row with no take, or one silent for its read time, is a flat line.
 - The time is read every animation frame while playing (timeupdate alone moves the fill in jumps, 4 times a second).
 - Nothing is lit before the first play (time 0, paused), in a pause between takes, or after the end.
 - The filled part is a second copy of the waveform clipped with `clip-path: inset(…)` in a style attribute, which the

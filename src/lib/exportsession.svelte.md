@@ -6,7 +6,7 @@ them, the voice-over (`voice`, lib/voicejoin.svelte.ts, with its settings `voice
 (`edit`, `video`), so it carries on and can be stopped when its format is shown again.
 
 - **Used by:** `screens/Export.svelte` (makes it), `ExportVoice`, `ExportEdit`, `ExportVideo`, `ExportSubtitles`.
-  **Tests:** the exports' browser tests; `voice.spec.ts` counts the .mp3 workers across changes of format.
+  **Tests:** the exports' browser tests; `voice.spec.ts` counts the voice-over's workers across changes of format.
 
 ## Rules and pitfalls
 
