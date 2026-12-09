@@ -1968,6 +1968,8 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   path, its time, its own time, what the person did just before, and the conditions (blocks, tab, timeline open),
   as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
   sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
+  The switch lasts for that page only, off again after a reload (the user, 2026-12-09: "should only happen once… not
+  save between sessions").
 - [x] **CR-11** Leftover dead code pruned, and kept out (the user, 2026-12-09: "have we pruned the old code?", then
   "yes" to the plan). A knip scan after the rebuild found no dead files; it took out five functions only tests used
   (`withoutEdit`, which `withEdit(line, null)` already does; `ancestor`, which no merge used; `headingsOf`; `wordsOf`
