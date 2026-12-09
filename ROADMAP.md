@@ -390,6 +390,16 @@ and suggestions, keeps every version, and exports them for production.
 
 - [ ] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
   saves were combined.
+- [ ] **HI-4** Branching versions (asked by the user, 2026-12-09: "clean up the version system and make it capable of
+  handling multiple branches like a timeline branching out from the center, able to go into a branch and make a node
+  that pulls from others", and "any time a different line is first affected to be a node"). Takes in HI-2 (the graph
+  is History's view). Not agreed yet: mock-up https://claude.ai/artifact/PPCoEAeVVXPHxH1QSiqRCk and the questions
+  asked with it; building waits for the core rebuild (CR) and the user's go-ahead. What is there today: a version is
+  a whole copy with `parents` (git's commit), `heads` and `ancestor` (branch tips and the merge base) and the
+  row-by-row merge (lib/merge.ts) exist, but every entry's parent is the newest, so History is one line. Missing: a
+  branch's name and who made it, a working copy and change files per branch (script.md stays the main line), going
+  into a branch, a node per row first touched (today: every 5 minutes), and a pull that takes rows from several
+  branches into one node with as many parents.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
