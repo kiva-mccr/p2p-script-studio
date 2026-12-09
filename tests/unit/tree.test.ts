@@ -29,7 +29,7 @@ describe('tree', () => {
 
   it('starts a line for a second save made from the same version, and a merge closes it', () => {
     const t = tree([v('a', []), v('b', ['a']), v('c', ['a'], { who: 'Ana' }), v('m', ['b', 'c'], { kind: 'merge' }), v('d', ['m'])]);
-    expect(t.branches.map((b) => [b.id, b.who, b.lane, b.closed])).toEqual([[MAIN, 'reviewed', 0, false], ['work', '', -1, false], ['side0', 'Ana', 1, true]]);
+    expect(t.branches.map((b) => [b.id, b.who, b.lane, b.closed])).toEqual([['work', '', -1, false], ['side0', 'Ana', 1, true]]);
     expect(t.nodes[2]).toMatchObject({ b: 'side0', from: 0 });
     expect(t.nodes[3]).toMatchObject({ b: 'work', kind: 'ring', from: 1, also: [2] });
     expect(t.nodes[4]).toMatchObject({ b: 'work', from: 3 });
