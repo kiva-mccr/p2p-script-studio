@@ -11,7 +11,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test",
-    "knip": "knip"
+    "knip": "knip",
+    "speed": "playwright test -c playwright.speed.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
