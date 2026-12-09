@@ -275,7 +275,7 @@
   .who { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
   .who strong { color: var(--ink); font-weight: 600; }
   .text { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .old { color: #8a2b2b; text-decoration: line-through; }
+  .old { color: var(--removed); text-decoration: line-through; }
   .new { color: var(--accent); }
   /* A suggestion's reason (#242, board 84): one line until clicked, then whole. */
   .why { display: flex; gap: 6px; align-items: flex-start; min-width: 0; padding: 6px 8px; border: 0; border-radius: 6px; background: #f5f5f5;

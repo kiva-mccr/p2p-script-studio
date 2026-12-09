@@ -636,7 +636,7 @@
   .frame > video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
   .frame.cropped > video { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
   .mark { position: absolute; transform: translate(-50%, -50%); padding: 0 3px; border-radius: 3px; color: #9a9a9a; font-size: 10px; line-height: 14px; pointer-events: none; }
-  .mark.lit { background: #f2b705; color: #141414; font-weight: 700; }
+  .mark.lit { background: #f2b705; color: var(--ink); font-weight: 700; }
   .guides line { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
   .guides line.size { stroke: rgba(140, 180, 255, 0.85); }
   .guides line.lit { stroke: #f2b705; stroke-width: 2; stroke-dasharray: none; }
@@ -671,7 +671,7 @@
   .end:focus-visible { outline: 2px solid var(--accent); }
   .head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
   .head.moving { width: 3px; margin-left: -1.5px; background: #e0322b; box-shadow: 0 0 0 1px #fff; }
-  .began { position: absolute; top: 0; bottom: 0; border-left: 2px dotted #141414; margin-left: -1px; pointer-events: none; }
+  .began { position: absolute; top: 0; bottom: 0; border-left: 2px dotted var(--ink); margin-left: -1px; pointer-events: none; }
   .times { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-left: 42px; font-size: 13px; color: var(--muted); }
   .times label { display: flex; align-items: center; gap: 6px; }
   .times input { width: 66px; min-height: 30px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 6px;

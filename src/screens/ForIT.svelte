@@ -148,7 +148,7 @@
   .table.status .row { grid-template-columns: minmax(150px, 1.1fr) 110px 2fr; } /* the ASVS table: a short status in the middle */
   .row.head { border-top: 0; background: #f5f5f5; font-weight: 600; color: #3d3d3d; }
   .row span { min-width: 0; color: #3d3d3d; }
-  .row span:first-child { color: var(--ink, #141414); }
+  .row span:first-child { color: var(--ink); }
   .checks { margin: 0 0 10px; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
   .checks li { padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; }
   .checks h3 { margin: 0 0 2px; font-size: 14px; font-weight: 500; }
@@ -157,14 +157,14 @@
   .flow svg { display: block; width: 100%; height: auto; font-family: inherit; }
   .box { fill: #fff; stroke: #bfbfbf; stroke-width: 1.5; }
   .box.dashed { stroke-dasharray: 5 4; }
-  .box.app { fill: #eef2fc; stroke: #2a5bd7; }
-  .b { font-size: 13px; font-weight: 600; fill: #141414; }
+  .box.app { fill: #eef2fc; stroke: var(--accent); }
+  .b { font-size: 13px; font-weight: 600; fill: var(--ink); }
   .s { font-size: 11.5px; fill: #3d3d3d; }
-  .muted { fill: #5f5f5f; }
+  .muted { fill: var(--muted); }
   .blue { fill: #22479f; }
-  .arrow { stroke: #2a5bd7; stroke-width: 2; fill: none; }
-  .arrow.grey { stroke: #5f5f5f; }
-  .cross { stroke: #b42318; stroke-width: 2; }
+  .arrow { stroke: var(--accent); stroke-width: 2; fill: none; }
+  .arrow.grey { stroke: var(--muted); }
+  .cross { stroke: var(--danger); stroke-width: 2; }
   @media (max-width: 760px) {
     .page { flex-direction: column; gap: 16px; }
     nav { position: static; width: auto; }

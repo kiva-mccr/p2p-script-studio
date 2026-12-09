@@ -2045,6 +2045,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
     microphone and the models); "timeline: waveform"; "find" and "find: replace all"; "memory" every 30 s
     (Chromium); the copies on this computer ("local copy", "local copies: measure"). Thumbnails were already
     "makePreview". Tally: 55 to 82 sensors.
+- [x] **AR-12** Shared colours kept (the user, 2026-12-09: "we haven't left shared styles behind with all our UI
+  changes right?"). An audit of PRs 488 to 499: Review, export, comment cards and sensors kept to the shared styles;
+  History's branching screens copied `#141414`, the accent as `rgba(…)`, and the green and red of added and taken-out
+  words. Folded back (the user's pick): `app.css` gains `--added`, `--added-bg` and `--removed` (the version tag and
+  suggestions use them); every exact copy of a shared colour in a screen's styles is its `var(--…)` (16 screens), the
+  accent's tints are `color-mix`. Two tests in `rules.test.ts` guard it: no screen copies a shared colour, and the
+  screens' hard-coded colours (684) never grow. Nothing looks different (the CI picture comparison holds it).
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
