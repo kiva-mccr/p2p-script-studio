@@ -451,6 +451,10 @@ test('a click lights a dot, the first lit is the base, and Return steps back (HI
   await mine.click();
   await expect(anas).toHaveAttribute('aria-current', 'true');
   await expect(mine).toHaveAttribute('aria-pressed', 'false');
+  // The version shown stands out: its dot is twice the size of the others (option A, 2026-12-09).
+  const size = (b: typeof mine) => b.locator('.mark').evaluate((m) => m.getBoundingClientRect().width);
+  expect(await size(anas)).toBe(22);
+  expect(await size(mine)).toBe(12);
   await expect(timeline.getByRole('heading')).toHaveText('Starting from Edited rows 1 and 4');
   await expect(timeline.getByText('committed')).toBeVisible();
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('They make sugar');
