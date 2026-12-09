@@ -601,7 +601,9 @@
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 
 <div class="page">
-<!-- Every take plays in this one (AR-5, lib/takesound.md): the script's player leads it. -->
+<!-- Every take plays in these two (AR-5, PB-2, lib/takesound.md), taking turns: the next row's take is made ready in
+     one while a take plays in the other. The script's player leads them. -->
+<MediaPlayer kind="audio" led onMedia={takePlayer} />
 <MediaPlayer kind="audio" led onMedia={takePlayer} />
 <main aria-busy={!!script && (!noted.read || !voice.read)}>
   {#if missing}

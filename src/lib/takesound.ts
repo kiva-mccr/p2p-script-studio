@@ -1,5 +1,5 @@
-// A take's sound (AR-5), played by the one player: the `<audio>` the Editor draws with `MediaPlayer` and hands here
-// (`takePlayer`). Its cropped part, at its gain and ride (as set in Settings), at any speed with the voice's pitch
+// A take's sound (AR-5), played by the one player: the two `<audio>` the Editor draws with `MediaPlayer` and hands
+// here (`takePlayer`); they take turns, so the next row's take is ready in one while a take plays in the other (PB-2). Its cropped part, at its gain and ride (as set in Settings), at any speed with the voice's pitch
 // kept by the browser. See takesound.md.
 import { rideAt, span } from './cleanup.svelte';
 import { mediaRate } from './media';
@@ -7,31 +7,34 @@ import type { Take } from './voice.svelte';
 
 const WATCH = 10; // ms between looks at the crop's end and the ride while it plays
 
-let player: HTMLMediaElement | null = null;
+let players: HTMLMediaElement[] = [];
 let context: AudioContext | null = null; // one for the page: a gain over 1 and the ride need Web Audio
-let wired: { media: HTMLMediaElement; source: MediaElementAudioSourceNode; level: GainNode } | null = null;
-let owner: Sound | null = null; // the take the player holds now
+type Wired = { source: MediaElementAudioSourceNode; level: GainNode };
+const wired = new Map<HTMLMediaElement, Wired>();
+const owners = new Map<HTMLMediaElement, Sound>(); // the take each element holds now
+let live: Sound | null = null; // the take last played: a take made ready goes in the other element
 
-/** The element takes play in (the Editor's `<MediaPlayer kind="audio" led>`), or null when its screen is left. */
+/** An element takes play in (the Editor's two `<MediaPlayer kind="audio" led>`), or null when its screen is left. */
 export function takePlayer(media: HTMLMediaElement | null) {
-  // Left: unwired, or Web Audio keeps the element, and through it the whole script's screen, in memory (PF-7).
-  if (wired && wired.media !== media) {
-    wired.source.disconnect();
-    wired.level.disconnect();
-    wired = null;
-  }
-  player = media;
+  if (media) return void (players.includes(media) || (players = [...players, media]));
+  // Left: unwired, or Web Audio keeps the elements, and through them the whole script's screen, in memory (PF-7).
+  for (const w of wired.values()) (w.source.disconnect(), w.level.disconnect());
+  wired.clear();
+  owners.clear();
+  live = null;
+  players = [];
 }
 
-// The element's gain. An element can be wired into Web Audio only once, so it is kept while the element is the player.
+// The element's gain. An element can be wired into Web Audio only once, so it is kept while the element is a player.
 function levelOf(media: HTMLMediaElement): GainNode {
-  if (wired?.media !== media) {
+  let w = wired.get(media);
+  if (!w) {
     context ??= new AudioContext();
     const source = context.createMediaElementSource(media), level = context.createGain();
     source.connect(level).connect(context.destination);
-    wired = { media, source, level };
+    wired.set(media, (w = { source, level }));
   }
-  return wired.level;
+  return w.level;
 }
 
 // The element with `url` in it, ready to seek. Fails when it can't be read as sound, or another take took the player.
@@ -57,6 +60,7 @@ export class Sound {
   #ride: number[] | null;
   #level: GainNode;
   #started = false;
+  #cued = false; // sought to its start ahead of time (PB-2): the first play from the start needs no seek
   #wanted = false; // play was asked for and not paused since: a seek that lands after a pause doesn't start it
   #watch: ReturnType<typeof setInterval> | undefined;
 
@@ -70,12 +74,15 @@ export class Sound {
     this.#level = levelOf(media);
   }
 
-  // Throws when there is no player, or the file can't be read as sound (still syncing).
-  static async open(file: File, take: Take, rate = 1): Promise<Sound> {
-    if (!player) throw new Error('no player for takes');
-    owner?.close();
-    const media = player;
-    const sound = (owner = new Sound(media, file, take));
+  // Throws when there is no player, or the file can't be read as sound (still syncing). It goes in the element `keep`
+  // (else the take last played) isn't in, so a take made ready (`cue`, PB-2) never stops the one playing.
+  static async open(file: File, take: Take, rate = 1, how: { cue?: boolean; keep?: Sound | null } = {}): Promise<Sound> {
+    const avoid = how.keep ?? live, cue = !!how.cue;
+    const media = players.find((m) => !avoid || owners.get(m) !== avoid) ?? players[0];
+    if (!media) throw new Error('no player for takes');
+    owners.get(media)?.close();
+    const sound = new Sound(media, file, take);
+    owners.set(media, sound);
     try {
       await load(media, sound.#url);
     } catch (e) {
@@ -89,10 +96,16 @@ export class Sound {
     sound.#level.gain.value = sound.#gain * rideAt(sound.#ride, sound.#from);
     media.addEventListener('ended', sound.#end);
     media.addEventListener('error', sound.#end); // the file went while it played (deleted, recorded again)
+    if (cue && sound.#mine) {
+      const sought = new Promise((done) => media.addEventListener('seeked', done, { once: true }));
+      media.currentTime = sound.#from;
+      if (media.seeking) await sought;
+      sound.#cued = sound.#mine;
+    }
     return sound;
   }
 
-  get #mine() { return owner === this; }
+  get #mine() { return owners.get(this.#media) === this; }
 
   // Seconds into the take.
   get time() { return this.#started && this.#mine ? Math.min(this.duration, Math.max(0, this.#media.currentTime - this.#from)) : 0; }
@@ -102,12 +115,17 @@ export class Sound {
     if (!this.#mine) return;
     this.#wanted = true;
     const media = this.#media;
+    live = this;
     if (!this.#started) {
       this.#started = true;
+      if (this.#cued && offset <= 0) return this.#go(media);
       const sought = new Promise((done) => media.addEventListener('seeked', done, { once: true }));
       media.currentTime = this.#from + Math.min(Math.max(0, offset), this.duration);
       if (media.seeking) await sought;
     }
+    return this.#go(media);
+  }
+  async #go(media: HTMLMediaElement) {
     await context?.resume();
     if (!this.#wanted || !this.#mine) return;
     await media.play();
@@ -145,8 +163,9 @@ export class Sound {
     this.#wanted = false;
     this.#media.removeEventListener('ended', this.#end);
     this.#media.removeEventListener('error', this.#end);
+    if (live === this) live = null;
     if (this.#mine) {
-      owner = null;
+      owners.delete(this.#media);
       this.#media.pause();
       this.#media.removeAttribute('src');
       this.#media.load();

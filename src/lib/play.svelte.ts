@@ -34,7 +34,10 @@ export class Player {
   #takes: Record<string, Take> = {};
   #sound: Sound | null = null;
   #timer: ReturnType<typeof setInterval> | undefined;
-  #due: ReturnType<typeof setTimeout> | undefined; // a silent step's end, when it falls before the next tick (PB-1)
+  #due: ReturnType<typeof setTimeout> | undefined;
+  // The next step's take, read and made ready in the other element while this one plays (PB-2): which step, of which
+  // plan, and the sound on its way (null when it couldn't be).
+  #ahead: { i: number; steps: Step[]; sound: Promise<Sound | null> } | null = null; // a silent step's end, when it falls before the next tick (PB-1)
   #last = 0; // when the silent clock was last read (ms)
   #loading = false; // a take's sound is on its way: the clock waits for it (#265: the bar stepped back)
   #turn = 0; // goes up with every step and stop, so a take that loads late is dropped
@@ -171,6 +174,7 @@ export class Player {
     this.#turn++;
     clearInterval(this.#timer);
     clearTimeout(this.#due);
+    this.#unready();
     this.#drop();
     this.i = -1;
     this.on = false;
@@ -200,26 +204,50 @@ export class Player {
     this.elapsed = Math.min(offset, step.seconds);
     this.#last = performance.now();
     this.#loading = step.take;
-    if (!step.take) return this.#heard();
+    if (!step.take) return (this.#heard(), this.#readyNext(i));
     // Sensor: from asking for the take until it is heard (or ready, paused).
     await sense('play: take', () => this.#take(i, step, turn, offset), () => ({ partWay: offset > 0, playing: this.on }));
   }
 
   async #take(i: number, step: Step, turn: number, offset: number) {
     try {
-      const file = await takeFile(this.#dir!, step.id);
-      if (turn !== this.#turn) return;
-      const sound = await Sound.open(file, this.#takes[step.id] ?? { by: '', at: 0, seconds: step.seconds, text: '' }, playback.rate);
+      const ready = this.#readied(i, offset);
+      const sound = ready ? await ready : await Sound.open(await takeFile(this.#dir!, step.id), this.#takes[step.id] ?? { by: '', at: 0, seconds: step.seconds, text: '' }, playback.rate);
+      if (!sound) throw new Error('take not ready');
       if (turn !== this.#turn) return sound.close();
+      sound.rate = playback.rate;
       sound.onended = () => turn === this.#turn && this.#next(i);
       this.#sound = sound;
       this.#loading = false;
       if (this.on) await sound.play(offset);
       if (this.on && turn === this.#turn) this.#heard();
+      if (turn === this.#turn) this.#readyNext(i);
     } catch {
       // A take that isn't there (still syncing) or can't be played: its length passes in silence.
       if (turn === this.#turn) this.#silent();
     }
+  }
+
+  // PB-2: the take after step `i` is read and made ready (sought to its start) in the other element, so the next row
+  // is heard as this one ends rather than once its file is read and loaded. Only the very next step, and only a take.
+  #readyNext(i: number) {
+    const next = this.steps[i + 1];
+    if (!next?.take || this.#ahead?.i === i + 1) return;
+    this.#unready();
+    const dir = this.#dir!, take = this.#takes[next.id] ?? { by: '', at: 0, seconds: next.seconds, text: '' };
+    const sound = takeFile(dir, next.id).then((file) => Sound.open(file, take, playback.rate, { cue: true, keep: this.#sound })).catch(() => null);
+    this.#ahead = { i: i + 1, steps: this.steps, sound };
+  }
+  // The take made ready for step `i` of this plan, from its start; any other is let go.
+  #readied(i: number, offset: number) {
+    const ahead = this.#ahead;
+    if (ahead && ahead.i === i && ahead.steps === this.steps && offset === 0) return (this.#ahead = null), ahead.sound;
+    this.#unready();
+    return null;
+  }
+  #unready() {
+    void this.#ahead?.sound.then((s) => s?.close());
+    this.#ahead = null;
   }
 
   // Sensors: the row before has ended and this one is heard (or its silence has begun); a take's drift is read from here.
@@ -234,6 +262,7 @@ export class Player {
     this.#drop();
     this.#last = performance.now();
     this.#heard();
+    this.#readyNext(this.i);
   }
 
   #drop() {
