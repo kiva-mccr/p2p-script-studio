@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
 import { assetList, assetRows, excerpt, stillToFind } from '../../src/lib/assets';
-import { blankRow, parseScript } from '../../src/lib/script';
+import { blankRow, parseScript, type Row } from '../../src/lib/script';
 
 describe('assetRows', () => {
   it('gives each row its section and its files, links and notes', () => {
