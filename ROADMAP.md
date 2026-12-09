@@ -43,6 +43,7 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **AP-1** Set-up: stack, tests, GitHub Pages deploy, CI that skips docs-only pushes.
   Built: Svelte 5 + TypeScript with Vite (picked by default: small and readable; React and plain JS offered);
   Vitest for logic, Playwright for the app in Chromium; tests.yml and deploy.yml skip `.md` and docs-only pushes.
+  The browser tests run on 4 machines at once, and a pull request of notes only skips them.
   A placeholder page reads the link (`#/Episode%2003`) through src/lib/route.ts.
 - [x] **AP-2** First-time screen: OneDrive set-up instructions ("Add shortcut to My files"), pick the folder,
   remember it.

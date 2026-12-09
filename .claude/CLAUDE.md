@@ -18,6 +18,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   address. `deploy.yml` publishes every push to main that changes code (Pages' source: "GitHub Actions").
 - Pushes to main that change only `.md` files or `docs/` skip the workflows; pull requests always run Tests, because
   the main ruleset requires the `test` check (merge only through a PR, no force-push or deletion).
+- Tests (about 4 minutes): types and unit tests on one machine, the browser tests over 4 (`--shard`, 2 at a time each),
+  and `test` passes when all have. A PR of only `.md` files outside `docs/example/` and `tests/` skips the browser tests.
 - The GitHub repo is `kiva-mccr/p2p-script-studio` (renamed from internal-script-studio; git follows the redirect,
   API calls and PRs need the new name).
 - For a text-only change, run only the tests that cover it.
