@@ -146,8 +146,18 @@ const merged = async (page: Page) =>
 
 test('a join with the base on another open branch lands in that branch (HI-4c)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', withBranch());
+  // Every heading the bar shows while History is read: never the branch's newest save as the base, even for a moment.
+  await page.evaluate(() => {
+    const seen = ((window as unknown as { headings: Set<string> }).headings = new Set<string>());
+    new MutationObserver(() => {
+      const bar = document.querySelector('[aria-label="Timeline"] h2');
+      if (bar?.textContent) seen.add(bar.textContent);
+    }).observe(document.body, { characterData: true, childList: true, subtree: true });
+  });
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
+  await expect(timeline.getByRole('heading')).toHaveText('You are at the newest save');
+  expect(await page.evaluate(() => [...(window as unknown as { headings: Set<string> }).headings])).toEqual(['You are at the newest save']);
   // The working line's newest save is lit to start with, though the branch saved later.
   await expect(timeline.getByRole('button', { name: 'Version: Edited row 1' })).toHaveAttribute('aria-current', 'true');
   await versions(page).filter({ hasText: 'Edited row 2' }).click(); // the base: the branch's newest
