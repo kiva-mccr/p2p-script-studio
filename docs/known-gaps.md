@@ -7,8 +7,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 
 - The folder on this computer (LF-1) in real Chrome/Edge: the user saw it work in their browser (2026-12-09): the
   second folder is asked for after the team's, and it is in Settings. After a restart Settings wanted Allow each
-  time (the user, 2026-12-09); Welcome back now asks for both folders at once, unseen yet in a real browser, as is
-  a visit that opens with no Welcome back. Still unseen: "Allow on every visit",
+  time (the user, 2026-12-09); Welcome back now asks for both folders at once, and with no Welcome back the
+  first click in the app asks; both unseen yet in a real browser. Still unseen: "Allow on every visit",
   and Chrome and Edge sharing one settings.json. Unseen too in the sealed file opened from disk.
 - Copies on this computer (LF-1c) with a real network drive: that a second visit to a script reads its pictures,
   videos and takes from the local disk was only seen with two folders of the browser's private storage standing in.

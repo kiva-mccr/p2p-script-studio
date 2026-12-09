@@ -97,14 +97,16 @@ test('Settings › This computer: choose it later, then stop using it', async ({
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 });
 
-test('when the browser wants its OK again, Settings has Allow, and a change made meanwhile is written then', async ({ page }) => {
+test('when the browser wants its OK again and the first click was refused, Settings has Allow, and a change made meanwhile is written then', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { localOk: boolean };
     w.localOk = sessionStorage.getItem('test-local-ok') !== 'no';
     const proto = FileSystemHandle.prototype as unknown as Record<string, (this: FileSystemHandle, o: unknown) => Promise<string>>;
     const local = (h: FileSystemHandle) => h.name === 'On this computer';
     proto.queryPermission = async function () { return local(this) && !w.localOk ? 'prompt' : 'granted'; };
-    proto.requestPermission = async function () { if (local(this)) w.localOk = true; return 'granted'; };
+    // The first ask (the first click in the app, after the restart) is refused; Settings' Allow is the second.
+    let asks = 0;
+    proto.requestPermission = async function () { if (!local(this)) return 'granted'; return (w.localOk = w.localOk || ++asks > 1) ? 'granted' : 'denied'; };
   });
   await setUp(page, '', FILES);
   await page.getByRole('button', { name: 'Choose a folder…' }).click();
@@ -142,4 +144,39 @@ test("Welcome back's one click gets the OK for both folders, as a browser that c
   const window = await openSettings(page);
   await expect(window.getByText(/^Kept there: your settings and shortcuts \(settings\.json\)/)).toBeVisible();
   await expect(window.getByRole('button', { name: 'Allow' })).toHaveCount(0);
+});
+
+test('with no Welcome back, the first click in the app asks for the folder on this computer, once', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { localOk: boolean; asks: number; answer: string };
+    w.localOk = sessionStorage.getItem('test-local-ok') !== 'no';
+    w.asks = 0;
+    w.answer = sessionStorage.getItem('test-local-answer') ?? 'granted';
+    const proto = FileSystemHandle.prototype as unknown as Record<string, (this: FileSystemHandle, o: unknown) => Promise<string>>;
+    const local = (h: FileSystemHandle) => h.name === 'On this computer';
+    proto.queryPermission = async function () { return local(this) && !w.localOk ? 'prompt' : 'granted'; };
+    proto.requestPermission = async function () { if (local(this)) { w.asks++; w.localOk = w.answer === 'granted'; return w.answer; } return 'granted'; };
+  });
+  const asks = () => page.evaluate(() => (window as unknown as { asks: number }).asks);
+  await setUp(page, '', FILES);
+  await page.getByRole('button', { name: 'Choose a folder…' }).click();
+  await expect.poll(() => settings(page)).not.toBeNull();
+  // After a restart the team's folder opens by itself; this computer's wants its OK, and the person says no.
+  await page.evaluate(() => (sessionStorage.setItem('test-local-ok', 'no'), sessionStorage.setItem('test-local-answer', 'denied')));
+  await page.reload();
+  await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
+  expect(await asks()).toBe(0);
+  await page.getByText('How Photosynthesis Works').click();
+  await expect.poll(asks).toBe(1);
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Allow' })).toBeVisible();
+  expect(await asks()).toBe(1); // refused: not asked again on later clicks
+  // Next visit, the person says yes: the first click is enough, and Settings has no Allow.
+  await page.evaluate(() => sessionStorage.setItem('test-local-answer', 'granted'));
+  await page.reload();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog', { name: 'Settings' }).getByText(/^Kept there: your settings and shortcuts \(settings\.json\)/)).toBeVisible();
+  expect(await asks()).toBe(1);
 });

@@ -79,6 +79,26 @@ export async function allowLocal(): Promise<boolean> {
   return local.ok;
 }
 
+/**
+ * The folder is remembered but the browser wants its OK again, and no Welcome back asked for it: the first click or
+ * key in the app asks (a browser takes an ask only then). Once a visit, whatever the answer; Settings has Allow after.
+ * Returns how to stop listening.
+ */
+let asked = false;
+export function askAtFirstClick(): () => void {
+  if (asked || !local.folder || local.ok) return () => {};
+  const ask = () => {
+    stop();
+    if (asked || local.ok) return;
+    asked = true;
+    void allowLocal().catch(() => false);
+  };
+  const stop = () => (removeEventListener('click', ask, true), removeEventListener('keydown', ask, true));
+  addEventListener('click', ask, true);
+  addEventListener('keydown', ask, true);
+  return stop;
+}
+
 /** Stops using the folder. Its files stay where they are. */
 export async function forgetLocal(): Promise<void> {
   await forgetFolder('local').catch(() => {});
