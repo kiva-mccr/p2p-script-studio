@@ -119,7 +119,8 @@ Status: a first working version. What it does today:
   can go straight into the script: "Use in script" under it copies it into assets/ and adds it to that comment's row.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
   and what changed, word for word. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the app (say, in Notepad) are noted.
-  At the top, a timeline draws the newest 40 versions: saves as dots on the working line, official versions as pills
+  At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
+  a dot; a new dot starts when another row is first changed), official versions as pills
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
   Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for

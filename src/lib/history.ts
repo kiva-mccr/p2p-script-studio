@@ -366,9 +366,12 @@ export function describe(before: Script, after: Script): string {
 }
 
 // The numbers of the rows a version edited or added, by the script after it: a dot's label on the timeline (HI-4a).
-export function touched(before: Script, after: Script): number[] {
+// `ids` name the same rows however they are numbered later.
+export function touched(before: Script, after: Script): { numbers: number[]; ids: string[] } {
   const { edited, added } = compareRows(before, after);
-  return [...edited, ...added].sort((a, b) => a - b);
+  const numbers = [...edited, ...added].sort((a, b) => a - b);
+  const all = numbered(after);
+  return { numbers, ids: numbers.map((n) => all[n - 1].row.id) };
 }
 
 // Each changed field, old and new, for the History screen.

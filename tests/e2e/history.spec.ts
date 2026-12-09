@@ -396,6 +396,7 @@ test('History draws its versions as a timeline: lines, pills, and a click picks 
     { id: 'aaaaaaa3', parents: ['aaaaaaa1', 'aaaaaaa2'], text: both, more: { kind: 'merge', note: 'Merged two saves' } },
     { id: 'aaaaaaa4', parents: ['aaaaaaa3'], text: both, more: { kind: 'official', note: 'First draft', series: 'w' } },
     { id: 'aaaaaaa5', parents: ['aaaaaaa4'], text: last },
+    { id: 'aaaaaaa6', parents: ['aaaaaaa5'], text: last.replace('at dawn', 'at dusk') }, // row 1 again: the same dot
   ]));
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
@@ -413,20 +414,27 @@ test('History draws its versions as a timeline: lines, pills, and a click picks 
   await expect(page.getByRole('heading', { name: 'Edited row 4' })).toBeVisible();
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('They make sugar');
   await expect(timeline.locator('[aria-current="true"]')).toHaveCount(1);
+  // Two saves on the same row are one dot (the user's pick): a click picks the newer, and either lights it.
+  await expect(dots.last()).toHaveAccessibleName('Version: Edited row 1 · 2 saves');
   await dots.last().click();
-  await expect(page.getByRole('heading', { name: 'Edited row 1' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Changes' })).toContainText('Wide shot of a forest at dusk.');
+  await page.getByRole('button', { name: '2 changes since w1' }).click();
+  await versions(page).nth(2).click(); // the older of the two saves
+  await expect(page.getByRole('region', { name: 'Changes' })).toContainText('Wide shot of a forest at dawn.');
+  await expect(dots.last()).toHaveAttribute('aria-current', 'true');
   await expect(timeline.getByText('committed')).toHaveCount(0); // the newest save is the one picked
 });
 
-test('a long History draws its newest 40 versions and says so (HI-4a)', async ({ page }) => {
+test('a long History draws its newest 40 dots and says so (HI-4a)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', historyFiles(Array.from({ length: 70 }, (_, i) => ({
     id: `v${String(i).padStart(7, '0')}`, parents: i ? [`v${String(i - 1).padStart(7, '0')}`] : [], who: 'Jo',
-    text: example.replace('Slow push-in on a sunlit leaf.', `Shot ${i}.`),
+    // each save changes the other of two rows, so none folds into the one before
+    text: example.replace('Slow push-in on a sunlit leaf.', `Shot ${Math.floor(i / 2)}.`).replace('They turn it into sugar', `They make sugar ${Math.ceil(i / 2)}`),
   }))));
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
   await expect(timeline.getByRole('button')).toHaveCount(40);
-  await expect(timeline).toContainText('The newest 40 of 70 are drawn; older ones are in the list.');
+  await expect(timeline).toContainText('Older versions are in the list.');
   // Nothing spills: the box is no wider than its place on the page.
   expect(await timeline.locator('.scroll').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });

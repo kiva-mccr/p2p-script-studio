@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { backNote, changes, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, type Version } from '../../src/lib/history';
+import { backNote, changes, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
 import { parseScript } from '../../src/lib/script';
 
 const edit = (from: string, to: string) => example.replace(from, to);
@@ -20,6 +20,14 @@ describe('describe', () => {
   });
   it('falls back to the status, then moves', () => {
     expect(say(parseScript(example), parseScript(edit('status: in review', 'status: approved')))).toBe('Changed the status');
+  });
+});
+
+describe('touched', () => {
+  it('gives the rows edited or added, by number and by id', () => {
+    const after = edit('Slow push-in on a sunlit leaf.', 'Wide shot.').replace('They turn it into sugar', 'They make sugar');
+    expect(touched(parseScript(example), parseScript(after))).toEqual({ numbers: [1, 4], ids: ['k3f9a', 'b6n0w'] });
+    expect(touched(parseScript(example), parseScript(example))).toEqual({ numbers: [], ids: [] });
   });
 });
 
