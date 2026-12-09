@@ -400,11 +400,17 @@ and suggestions, keeps every version, and exports them for production.
   branch's name and who made it, a working copy and change files per branch (script.md stays the main line), going
   into a branch, a node per row first touched (today: every 5 minutes), and a pull that takes rows from several
   branches into one node with as many parents.
-  Chosen by the user so far (2026-12-08): review and approval happen on the main line only (a branch is a draft
-  until joined or pulled into it); a comment stays in its branch and follows its row when the row is pulled or joined;
-  merging is a navigator that flips each differing row through the branches' versions; two branches can grow together
-  at a node (the other ends there); lines that cross without a node hop over each other; the timeline is straight
-  lanes or top to bottom (not picked yet).
+  Chosen by the user (2026-12-08), all playable in the mock-up: the timeline is straight lanes, left to right. The
+  main line is the review line: nobody types on it, every script has at least one working branch, a branch lands on
+  it when sent for review (r) and an approval is marked there (ap). A comment stays in its branch and follows its row
+  when the row is combined elsewhere. History has two modes: View (click a dot: the whole script there, what the dot
+  changed marked, New branch from here, Go into this branch) and Combine (pick any dots, on other branches, the main
+  line or earlier on your own; each differing cell of Dialogue, On screen and Files lays out every version with what
+  it adds and drops against yours, chosen column by column; Make the node, with "close the branches I picked from"
+  for two branches growing together). Lines that cross without a node hop over each other with a white bridge. The
+  branch you are in has a thicker line and a "you are here" tag. Files show thumbnails. A miniplayer of the timeline
+  floats at the bottom once the timeline is out of view; "Back to the lines" lands the changed rows mid-window.
+  Still open: one row per dot or several; a Files cell swapped whole or file by file.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
