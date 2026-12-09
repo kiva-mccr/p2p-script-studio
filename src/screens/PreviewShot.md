@@ -32,3 +32,7 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   layers' places in the page: moving a `<video>` in the page pauses it. Layers sit in `.shots`, its own stacking
   order, so the card, tag and words stay above them. A layer made ready ahead is never `data-ready` (tests count those).
 - Sensor "preview: cut" (lib/sense.md): ms from a shot being due to it on screen, `ahead` when it was made ready.
+- PB-3 (Kiva's pick, 2026-12-09, from the mock-up's 33 and 67 ms): a cut is a one-frame blend. A layer shown gets
+  `.in`, a 33 ms fade in from transparent (`BLEND`), over the layers under it, which go only once it has ended
+  (`BLEND` + 30 ms); before, they went at once. None with "reduce motion" set. Preview only: the exported video's cuts
+  stay instant.
