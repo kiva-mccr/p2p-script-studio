@@ -16,7 +16,7 @@ versions' `parents` as they are today.
   working line (lane -1, above). A save made after an official version carries on from the save under it (`work`):
   the pill is not on the working line.
 - A line with no dot is not returned: with no official version yet there is no main line to name (seen in the
-  example: "Main line · reviewed" beside nothing). Its lane stays empty, so the first pill moves nothing.
+  example: "Main line · reviewed" beside nothing). The box is only as tall as the lanes in use, so the first pill makes it taller.
 - A second save made from the same version starts a line of its own ("Saved apart", named by who saved it), below
   first, then above, further out each time (`sideLane`). A merge (more than one parent) is a ring on its first
   parent's line, and closes the line whose newest dot it took in. These lines are only what today's files show:

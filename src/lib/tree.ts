@@ -119,8 +119,9 @@ export function layout(t: Tree, wide: number): Layout {
     return Math.sign(b.lane) * (inside.length + 1);
   };
   const lanes = nodes.map((x, i) => laneOf(of(x), i));
-  const minLane = Math.min(0, ...lanes);
-  const maxLane = Math.max(0, ...lanes);
+  // Only the lanes in use take room: without an official version there is no main line to leave room for.
+  const minLane = n ? Math.min(...lanes) : 0;
+  const maxLane = n ? Math.max(...lanes) : 0;
 
   // A long history stays in the box: the newest dots keep their room, everything older is squeezed on the left.
   const track = width - SIDES;

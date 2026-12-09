@@ -77,6 +77,11 @@ describe('layout', () => {
     expect(l.short).toBe(false);
   });
 
+  it('is only as tall as the lanes in use', () => {
+    expect(layout(tree(chain(3)), 1040).height).toBe(116);
+    expect(layout(tree([...chain(3), official('r', ['v2'])]), 1040).height).toBe(192);
+  });
+
   it('squeezes the older part of a long history and keeps the newest dots their room', () => {
     const l = layout(tree(chain(40)), 1040);
     const gaps = l.dots.slice(1).map((d, i) => d.x - l.dots[i].x);
