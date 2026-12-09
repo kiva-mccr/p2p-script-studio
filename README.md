@@ -469,4 +469,9 @@ listing is timed, and scrolling, dragging and any frame that freezes the page ov
 records each take starting, the gap from row to row, and how far the sound and the timeline's video drift from the
 script's clock; exports, speech, waveforms, Find, the copies on this computer and the page's memory are timed too.
 
+Speed readings (`npm run speed`, tests/speed/README.md): the Speed workflow plays one fixed session on a made-up
+240-row script with the sensors on, three times at full speed and three with the processor slowed 4×, on every pull
+request and merge to main. A pull request's run summary compares each sensor with main's latest; each merge keeps its
+numbers on the `speed-readings` branch (`commits/<sha>.json`, `latest.json`, and a line a merge in `index.csv`).
+
 License: MIT.

@@ -2059,6 +2059,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
   suggestions use them); every exact copy of a shared colour in a screen's styles is its `var(--…)` (16 screens), the
   accent's tints are `color-mix`. Two tests in `rules.test.ts` guard it: no screen copies a shared colour, and the
   screens' hard-coded colours (684) never grow. Nothing looks different (the CI picture comparison holds it).
+- [x] **AR-13** Speed readings on every PR (the user, 2026-12-09: "we need to be taking data for the sensor speeds to
+  see what effect the code is having"; "Sounds good, go ahead" on the five-line plan). The Speed workflow plays one
+  fixed session on the 240-row script (open, three takes, type, scroll to the end and back, every tab, Play, Find,
+  Settings, three exports) with the sensors on, three runs at 1× and three at 4× slower (`tests/speed/`); each
+  sensor's median, p95 and readings a run (`scripts/speed.ts`, `tests/unit/speedreadings.test.ts`). A PR's run summary compares with main's latest; each
+  merge keeps its numbers on the `speed-readings` branch, `index.csv` a line a merge for the roadmap's chart. Never a
+  required check. No library: github-action-benchmark wants a few benchmarks and its own chart page, not 160 series.
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
