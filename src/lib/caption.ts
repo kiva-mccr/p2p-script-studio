@@ -2,7 +2,7 @@
 // preview like a subtitle, its on-screen description as a title at the top, or both (SB-26, the user, 2026-12-08). One
 // setting for everyone in the script, kept in its front matter (`preview text: dialogue`, `on screen` or
 // `dialogue, on screen`; neither is no line), set from Write or Review.
-import { clearMarks } from './format';
+import { plain } from './shown';
 import { plainEquations } from './plaintex';
 import { frontValue, setFrontValue } from './script';
 import { dialogueWords } from './timeline';
@@ -51,4 +51,4 @@ export function dialogueShown(dialogue: string, spoken: { i: number; start: numb
 }
 
 // Equations are made plain text (lib/plaintex.ts): the preview and the video can't draw them, and their code would show.
-export const onScreenShown = (text: string): string => clearMarks(plainEquations(text)).replace(/\s+/g, ' ').trim();
+export const onScreenShown = (text: string): string => plain(plainEquations(text)).replace(/\s+/g, ' ').trim();

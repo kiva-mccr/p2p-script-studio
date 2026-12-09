@@ -1,8 +1,8 @@
 // The asset list (EX-6, mock-up 12): every file, link and "still to find" note across a script's rows, once each,
 // with the rows that use it; and which files are missing from the script's folder.
 import { assetFile } from './folder';
-import { readFileRef, type FileRef, type Script, type Row as ScriptRow } from './script';
-import { clearMarks } from './format';
+import { type FileRef, type Script, type Row as ScriptRow } from './script';
+import { plain, shown } from './shown';
 import { subpath } from './dirs';
 import { bare, finders } from './finders';
 
@@ -22,8 +22,7 @@ export function assetRows(script: Script): Row[] {
       continue;
     }
     const row: Row = { n: ++n, section, assets: [], excerpt: excerpt(block) };
-    for (const line of block.files) {
-      const ref = readFileRef(line.trim());
+    for (const { line, ref } of shown(block).files) {
       const key = assetKey(ref);
       let asset = seen.get(key);
       if (!asset) seen.set(key, (asset = { ...ref, line, rows: [], who: [] }));
@@ -50,7 +49,7 @@ export function findsBy(script: Script): Record<string, number> {
 // the marks, list bullets and tick boxes taken out. Cut short by the page (CSS), not here.
 export function excerpt(row: ScriptRow): string {
   const text = row.dialogue.trim() ? row.dialogue : row.onScreen;
-  return clearMarks(text)
+  return plain(text)
     .split('\n')
     .map((line) => line.replace(/^\s*(?:[-*+]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)/, '').trim())
     .filter(Boolean)
@@ -101,8 +100,8 @@ export async function countMissing(dir: FileSystemDirectoryHandle, script: Scrip
 // What a row still has to find or film (#227, board 86): its files missing from the folder (by name) and its "to find"
 // notes, in the Files column's order. For the video's placeholder cards.
 export function stillToFind(row: ScriptRow, missing: Set<string>): string[] {
-  return row.files
-    .map(readFileRef)
+  return shown(row)
+    .files.map((f) => f.ref)
     .filter((f) => f.kind === 'words' || (f.kind === 'path' && missing.has(f.target)))
     .map((f) => f.label);
 }
