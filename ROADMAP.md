@@ -1972,9 +1972,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
   draw only the cards near the list's view (`lib/cardwindow`); a far card is an empty box in its slot. The window is
   the rows' own, taken out of `lib/rowwindow` into `lib/nearwindow` for both; no library. A card with a box open,
   a button being written or a reason unfolded stays drawn; a click on a comment's words, Alt+N and Alt+P, the list
-  before Approve and History's link draw the card first. Review's list also tells the browser its insides don't
-  touch the page (`contain`). Before to after (slowed 4× in brackets): elements 4,348 to 1,540; a selected word
-  20 to 12 ms (about 120 to 105); a key in the comment box 11 to 6 ms (29 to 21); picking a card 15 to 13 ms (66 to
+  before Approve and History's link draw the card first. `contain: layout paint` on Review's list went in with it and
+  came out the same day: the live check showed the picked card's ring cut 3 px short at the right edge, and its
+  gain was within the noise. Before to after (slowed 4× in brackets): elements 4,348 to 1,540; a selected word
+  20 to 12 ms (about 120 to between 85 and 110, runs differ that much); a key in the comment box 11 to 6 ms (29 to 21); picking a card 15 to 13 ms (66 to
   54); Alt+N 20 to 16 ms (50 to 45). Slowed, the word is short of the 60 ms hoped for: what is left is not the
   cards (AR-1c, AR-1d).
   The page moving down about 500 px after a click in a test (seen before AR-1): in the test folder the comments sit

@@ -13,8 +13,8 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 - Only the cards near the list's view are drawn (AR-1b, `lib/cardwindow.md`): in a list over 40, a far card is an
   empty box in its slot (`[data-card]`). Code here that needs the card itself goes through `cardOf(id)`, which draws
   it first; the list following the row being played scrolls to the slot.
-- `.list` has `contain: layout paint` (AR-1b): the comment box growing open above it no longer has the browser go
-  through every card each frame. Nothing in a card may be `position: fixed` (it would be placed and cut by the list).
+- Never `contain: paint` on `.list` (tried in AR-1b for speed, taken out the same day): it cut the picked card's
+  ring 3 px short at the right edge, beside the scroll bar, and the gain was within the measurement's noise.
 - A suggestion decided here stays in the open list with Undo until the screen is left (`recent`).
 - On hold (RV-19): Put on hold keeps the card with Undo for 5 seconds (`holding`, a `Linger`), then it slides into
   "On hold · n" between the open cards and Resolved. "Open · n" leaves held ones out. Every card is in a `.slot`

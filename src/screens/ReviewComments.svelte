@@ -329,14 +329,13 @@
 
 <style>
   /* Its own scroll: the column fills the window under the top bar; only the cards scroll. The list's padding keeps
-     the lit cards' rings from being cut at its edges. `contain` (AR-1b): while the comment box grows open above it the
-     browser went through every card on each frame (slowed 4×, a selected word took 110 ms to show, 70 with this). */
+     the lit cards' rings from being cut at its edges. */
   aside { flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px; position: sticky; top: calc(var(--bar-h, 0px) + 16px);
     max-height: calc(100vh - var(--bar-h, 0px) - 32px); }
   aside.under { max-height: calc(100vh - var(--bar-h, 0px) - var(--drawer, 0px) - 32px); }
   .top, .list { display: flex; flex-direction: column; gap: 12px; }
   .top { flex: none; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-  .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; contain: layout paint; margin: -12px -4px 0; padding: 12px 4px 4px; }
+  .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -12px -4px 0; padding: 12px 4px 4px; }
   h2 { margin: 0; font-size: 14px; font-weight: 600; }
   .open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
   .kind { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }

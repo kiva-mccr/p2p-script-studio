@@ -23,5 +23,5 @@ draws every card, as before. The window is the rows' own (`lib/nearwindow.md`).
   not in the page, and its cards are drawn as they come near once it is unfolded.
 - e2e tests have short lists, all drawn; `cards-window-from` lowers the limit for a test that wants it.
 - Measured (perf/ar-1b in the project's files, made-up 300 rows and 221 open cards, test Chromium): Review's page
-  4,348 to 1,540 elements; a selected word to the screen 20 to 12 ms, slowed 4× about 120 to 105 ms. What is left
+  4,348 to 1,540 elements; a selected word to the screen 20 to 12 ms, slowed 4× about 120 to between 85 and 110 ms (runs differ that much). What is left
   there is the comment box growing open and the click picking the row for the player, not the cards.
