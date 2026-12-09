@@ -3,6 +3,7 @@
 // leaves the computer. One worker for the page, made the first time a take is heard.
 import { decoder } from './voiceexport';
 import type { Heard } from './timeline';
+import { sensed } from './sense';
 
 export type { Heard };
 
@@ -21,7 +22,7 @@ function ask(audio: Float32Array): Promise<Heard> {
 }
 
 // The words of a take's sound. Tests stand in for the model with `window.studioHear` (tests/e2e/heard.spec.ts).
-export async function hear(sound: Blob): Promise<Heard> {
+async function hearNow(sound: Blob): Promise<Heard> {
   const fake = (window as unknown as { studioHear?: (sound: Blob) => Promise<Heard> }).studioHear;
   if (fake) return fake(sound);
   const audio = await decoder(16000)(await sound.arrayBuffer());
@@ -29,11 +30,12 @@ export async function hear(sound: Blob): Promise<Heard> {
   busy = next.catch(() => {});
   return next;
 }
+export const hear = sensed('speech: word times', hearNow, (sound) => ({ bytes: sound.size }));
 
 // A whole video's words (CC-1): its sound decoded once, then heard in pieces of about 30 s cut at the quietest
 // moment near each piece's end (so no word is cut in two), one after another, saying how far it has got. Each word's
 // time is from the video's start. `stopped` ends it early (the screen was left).
-export async function hearVideo(video: Blob, progress: (done: number) => void, stopped: () => boolean): Promise<Heard> {
+async function hearVideoNow(video: Blob, progress: (done: number) => void, stopped: () => boolean): Promise<Heard> {
   const fake = (window as unknown as { studioHear?: (sound: Blob) => Promise<Heard> }).studioHear;
   if (fake) return fake(video);
   const RATE = 16000;
@@ -53,6 +55,7 @@ export async function hearVideo(video: Blob, progress: (done: number) => void, s
   progress(1);
   return words;
 }
+export const hearVideo = sensed('speech: hear video', hearVideoNow, (video) => ({ bytes: video.size }));
 
 // Where to cut the sound: about every 30 s, at the quietest tenth of a second in the last 5 s before it.
 export function pieces(audio: Float32Array, rate: number, each = 30): [number, number][] {

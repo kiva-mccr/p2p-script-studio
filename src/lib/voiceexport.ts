@@ -6,6 +6,7 @@ import { numbered } from './exported';
 import type { Script } from './script';
 import { subdir } from './dirs';
 import { readFile, readText } from './read';
+import { sensed } from './sense';
 
 // A take decoded (`samples`), and a row as the page keeps it once its take is in the worker (lib/voicefile.md): its
 // length in samples and its waveform's 60 bars, or `silent` for its read time.
@@ -14,7 +15,7 @@ export type Clip = { row: number; length: number; peaks: number[]; silent?: bool
 
 // The takes of the rows that have one, in row order, decoded to mono at `rate`, each handed to `keep` as it is decoded
 // (four at a time: one by one, 300 took 9 s). Tests can pass their own decoder.
-export async function readClips<T>(dir: FileSystemDirectoryHandle, script: Script, rate: number, keep: (take: Take) => T, decode = decoder(rate)): Promise<T[]> {
+async function readClipsNow<T>(dir: FileSystemDirectoryHandle, script: Script, rate: number, keep: (take: Take) => T, decode = decoder(rate)): Promise<T[]> {
   let voice: FileSystemDirectoryHandle;
   try {
     voice = await subdir(dir, 'voice');
@@ -31,6 +32,7 @@ export async function readClips<T>(dir: FileSystemDirectoryHandle, script: Scrip
   }, AT_ONCE);
   return kept.flat();
 }
+export const readClips = sensed('build: read takes', readClipsNow) as typeof readClipsNow;
 
 // Takes decoded at once: 300 took 4.3 s one at a time, 2.0 s two at a time, 1.2 s four, no better at eight.
 const AT_ONCE = 4;

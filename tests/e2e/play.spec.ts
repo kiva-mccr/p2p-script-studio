@@ -276,3 +276,17 @@ test('a click on a line moves the playhead there, playing or not (AU-13)', async
   await page.evaluate(() => (document.activeElement as HTMLElement).blur());
   await page.keyboard.press('Escape');
 });
+
+test('with the sensors on, Play records each take starting, the gap from row to row and how far a take drifts', async ({ page }) => {
+  await openWithTakes(page, [1, 3]);
+  type Read = { name: string; ms: number; data: Record<string, unknown> };
+  await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(playing(page).getByLabel('Dialogue, row 4')).toBeVisible({ timeout: 15000 });
+  const readings = await page.evaluate(() => (window as unknown as { sensors: { readings(): Read[] } }).sensors.readings());
+  const named = (name: string) => readings.filter((r) => r.name === name);
+  expect(named('play: take').length).toBeGreaterThanOrEqual(2);
+  expect(named('play: row gap').length).toBeGreaterThanOrEqual(3);
+  expect(named('play: drift').length).toBeGreaterThan(0);
+  expect(named('play: drift').every((r) => typeof r.data.drift === 'number' && r.ms === Math.abs(r.data.drift as number))).toBe(true);
+});

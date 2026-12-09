@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   // People (AP-31, board 50): everyone in the folder and how to reach them, from the script list's People button, so
@@ -14,6 +15,7 @@
   import Window from './Window.svelte';
 
   let { root, me, onClose }: { root: FileSystemDirectoryHandle; me: string; onClose: () => void } = $props();
+  opens('window: People', () => !!people || !!error);
 
   let people = $state<Person[] | null>(null);
   let on = $state<Map<string, ScriptInfo[]>>(new Map());

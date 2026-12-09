@@ -18,7 +18,7 @@ import { follow } from './news';
 import { errorText, problem } from './problems';
 import type { SentNote } from './backnotes';
 import { knob } from './knobs';
-import { readFile, readText } from './read';
+import { listing, readFile, readText } from './read';
 
 // How long typing waits before it is saved (the user's pick: 30 s, or at once with Ctrl+S). Tests make it shorter
 // through `save-every` in this browser's storage.
@@ -151,7 +151,7 @@ export class Saving {
   // a change of this person's; the copy is removed once that is saved.
   async #lookForCopies(dir: FileSystemDirectoryHandle, text: string) {
     try {
-      for await (const name of dir.keys()) {
+      for (const { name } of await listing(dir)) {
         if (!/^script-.+\.md$/i.test(name)) continue;
         const copy = await readText(dir, name);
         return this.#offer(merge(this.last?.text ?? text, text, copy), {
@@ -389,6 +389,24 @@ export class Saving {
     }
   }
 
+  // Join Lines (HI-4b): the script becomes `text`, the newest save with cells taken from other versions (`from`,
+  // their ids), as a version made from the newest and from them. Returns the script as it was, for Undo, or null.
+  async join(text: string, from: string[]): Promise<string | null> {
+    if (!this.dir) return null;
+    try {
+      await this.leave();
+      const before = this.shared;
+      this.#show(text, true);
+      await this.save();
+      if (this.status !== 'saved') throw new Error('not saved');
+      await this.#entry('merge', 'Joined lines', { also: from });
+      return before;
+    } catch (e) {
+      this.notice(problem("The lines couldn't be joined. If the shared folder is busy, wait a moment and try again.", 'joining lines', e));
+      return null;
+    }
+  }
+
   // Undo of a restore (UX-11): the script as it was goes back into the page and is saved, as an ordinary save.
   async putBack(text: string) {
     this.#show(text, true);
@@ -396,10 +414,10 @@ export class Saving {
   }
 
   // An entry of its own kind, now, for the script as everyone has it.
-  async #entry(kind: 'restore' | 'official' | 'review', note: string, extra: { message?: string; notes?: SentNote[]; official?: boolean; series?: Series } = {}) {
+  async #entry(kind: 'restore' | 'official' | 'review' | 'merge', note: string, { also = [], ...extra }: { message?: string; notes?: SentNote[]; official?: boolean; series?: Series; also?: string[] } = {}) {
     const dir = this.dir!;
     const newest = (await recentVersions(dir)).at(-1) ?? this.last;
-    this.last = await addVersion(dir, { parents: newest ? [newest.id] : [], who: this.name(), kind, text: this.shared, note, ...extra });
+    this.last = await addVersion(dir, { parents: [...(newest ? [newest.id] : []), ...also], who: this.name(), kind, text: this.shared, note, ...extra });
     this.#authors.clear();
     return this.last;
   }

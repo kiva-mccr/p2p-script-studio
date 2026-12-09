@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { assetKey, assetList, assetRows, type Asset } from '../lib/assets';
@@ -23,6 +24,7 @@
     script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; checked?: boolean; onJump: (row: number) => void;
     onNotice: (message: string) => void; onChange: () => void; onUndo: (offer: Offer) => void;
   } = $props();
+  opens('tab: Assets', () => checked);
 
   // The folder's people (Credits), read the first time + Who is clicked, not on opening the tab.
   let people: Promise<Person[]> | null = null;

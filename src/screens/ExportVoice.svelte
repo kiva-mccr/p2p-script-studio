@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   // Export > Voice-over (EX-11, #237): every row's take joined in one .mp3 or .wav. The takes and the file being made
   // are the session's (lib/exportsession.svelte.ts), so they are still there after a look at another format.
   import { sizeText } from '../lib/comments';
@@ -13,6 +14,7 @@
   import VoicePreview from './VoicePreview.svelte';
 
   let { session, script, name }: { session: ExportSession; script: Script; name: string } = $props();
+  opens('export: Voice-over', () => !!voice.saved);
   const voice = $derived(session.voice);
   const how = $derived(session.voiceHow);
   const type = $derived(how.mp3 ? 'mp3' : 'wav');

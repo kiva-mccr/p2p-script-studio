@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { APP_NAME } from '../appname';
   import { onMount } from 'svelte';
   import HelpMenu from './HelpMenu.svelte';
@@ -9,6 +10,7 @@
   // website and in the sealed file alike. Its text is lib/forit.ts. The contents on the left stay put while the page
   // scrolls, light the section being read, and jump to a section when clicked.
   let { onBack }: { onBack: () => void } = $props();
+  opens('screen: for IT');
 
   const version: Version | null = __VERSION__;
   const sections = forIt(__SEALED__);

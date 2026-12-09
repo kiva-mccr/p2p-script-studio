@@ -25,9 +25,13 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   (CR-10, AR-1, lib/rowwindow.md); another screen that lists the script's rows uses the same window, never its own:
   code that needs a far row's fields calls `await draw(id)` first; a jump goes through `reveal` (lib/reveal.ts), never
   a bare `scrollIntoView`; a place is kept by row (lib/tabplace.ts).
+  A long list of comment cards is windowed the same way (AR-1b, lib/cardwindow.md): code that looks for a card in
+  the page calls `await drawCard(id)` first; a third long list uses `NearWindow` (lib/nearwindow.md), never its own.
   Quoted words are marked through `QuoteMarks` (lib/quotemarks.md), kept per cell, never found again on a key.
 - Settings is five sections, each its own file (AP-76, screens/Settings.md): a new setting goes in its section's
   file under an `<h4>`; a new section is the user's call.
 - Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name
   or a person's name goes in `data-hide`, else it shows in the picture; `cover.spec.ts` sweeps every screen. A new
   screen or panel gets a step there.
+- History's lit dots change only through `light` (screens/History.md, HI-4b), and what a join offers, takes and makes
+  is `lib/joining.ts`; a new thing to take (a row, a file) goes there with a test, never worked out in the screen.

@@ -38,6 +38,9 @@ function folder(tree: Tree) {
       async *keys() {
         for (const name of Object.keys(node)) if (!hidden.has(name)) yield name;
       },
+      async *values() {
+        for (const name of Object.keys(node)) if (!hidden.has(name)) yield { kind: 'file', name };
+      },
     }) as unknown as FileSystemDirectoryHandle;
   return { dir: make(tree), state, show: () => hidden.clear() };
 }

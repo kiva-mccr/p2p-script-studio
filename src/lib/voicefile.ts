@@ -1,6 +1,7 @@
 // The page's side of the voice-over's worker (voicefile.worker.ts): each take's sound is moved to it once, as it is
 // decoded, and a change of setting sends only the order of the rows. Before, every change copied all the sound (about
 // 250 MB for 300 takes) to a new worker on the page's thread: 0.4 to 0.7 s of freeze each time.
+import { sense } from './sense';
 import type { Clip } from './voiceexport';
 
 type Order = { row: number; length: number; silent?: boolean }[];
@@ -37,7 +38,8 @@ export class VoiceFile {
     const id = ++this.#id;
     const order = lined.map(({ row, length, silent }) => ({ row, length, silent }));
     this.#worker.postMessage({ kind, id, order, rate, gap } satisfies Ask);
-    return new Promise((resolve, reject) => (this.#waiting[kind] = { id, resolve, reject }));
+    const made = new Promise<Blob | null>((resolve, reject) => (this.#waiting[kind] = { id, resolve, reject }));
+    return sense(`build: ${kind}`, () => made, () => ({ clips: lined.length })); // the sensors run on the page only
   }
 
   stop() {

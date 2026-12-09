@@ -429,8 +429,21 @@ and suggestions, keeps every version, and exports them for production.
   stored changes); HI-4b lighting, the base, taking cells and Join Lines (a version with several parents, as merges
   already are); HI-4c branches that hold their own text (Split Off, working in one, closing one: a change to what
   the folder stores, options to the user first; after CR-8's script session); HI-4d review on the main line and
-  comments following their row. Still open: one row per dot or several; a Files cell taken whole or file by file.
-  Building waits for the rebuild of the core to finish (the user, 2026-12-09); the mock-up is agreed.
+  comments following their row. Settled 2026-12-09: one dot per row first changed; a Files cell is taken whole.
+  Building waited for the rebuild of the core; the user said to start 2026-12-09.
+  - [x] **HI-4a** built 2026-12-09: the timeline at the top of History (lib/tree.ts, screens/HistoryTree.svelte), the
+    newest 40 versions, read-only; a click picks a version. Lines come from today's files: official versions on the
+    main line, saves on the working line, a save made at the same time on its own line until merged. Not in it yet:
+    lighting several dots, the base, Return / Join Lines / Split Off, the preview, the miniplayer, named branches.
+  - HI-4b, first part, built 2026-12-09: one dot per row first changed (the user's pick on a card; a Files cell is
+    taken whole, also picked): saves that changed only rows their dot already changed fold into it (`fold`, lib/tree.ts).
+  - [x] **HI-4b** built 2026-12-09: a click lights a dot or turns it off, the first lit is the base (double ring,
+    dragged onto another dot with a ring following the pointer), Return steps back; with more lit, the rows that differ
+    are laid out per cell (lib/joining.ts, screens/HistoryJoin.svelte), picks kept by words and source; Join Lines
+    writes the newest save with the taken cells as a `merge` version made from all of them, with Undo, previewed in
+    dashes; with nothing to join it shakes and says why. Join Lines works only with the base on the newest save until
+    branches hold their own text (HI-4c). Not in it: Split Off and its preview, joining onto a new branch, the join
+    animation, the miniplayer, rows only another version has, thumbnails in a Files cell.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -1958,15 +1971,33 @@ One at a time, each merged and checked live. A step with anything visible gets i
   elements 10,128 to 4,328; switching to Review 0.6 to 0.4 s (3.1 to 1.6 s); scroll frames over 50 ms (126 of 402 to
   4 of 276); a key in the comment box 24 to 16 ms (67 to 51); picking a card 36 to 12 ms (193 to 67). Selecting a
   word is as before (about 110 ms): that is the comment box opening, AR-1b's. Scripts and results: perf/ar-1/.
-- [ ] **AR-1b** Review's comment cards on a long script (the user, 2026-12-09: "we can't forget about comment cards
-  in the long run"): after AR-1 the 221 cards are 3,400 of Review's 4,300 elements, and selecting a word (the
-  comment box opening above them) takes about 110 ms. Draw only the cards near the screen, sharing code with Write's
-  Comments tab (`Comments.svelte`, the same `CommentCard`), not a copy for Review. Places that find a card in the
-  page and would need it drawn first: the Editor's `showLoose`, ReviewComments' `show`, its step keys and the list
-  following the row being played.
-  To look at with it (seen in a test, 2026-12-09, the same before AR-1): on the 240-row test script a click on a
-  row's Comment in Review moves the page down about 500 px in test Chromium. Not checked by hand, so it may be the
-  test's own click.
+- [x] **AR-1b** Review's comment cards on a long script (the user, 2026-12-09: "we can't forget about comment cards
+  in the long run"): after AR-1 the 221 cards were 3,400 of Review's 4,300 elements.
+  Measured first (2026-12-09, perf/ar-1b): a selected word showed in 20 ms, 127 ms slowed 4× (AR-1's 110 ms was a
+  slowed figure too, and its clicks sometimes missed the word); about half of it went with the cards hidden.
+  Built (the user: "Build it as planned"): in a list of more than 40 cards, Review's list and Write's Comments tab
+  draw only the cards near the list's view (`lib/cardwindow`); a far card is an empty box in its slot. The window is
+  the rows' own, taken out of `lib/rowwindow` into `lib/nearwindow` for both; no library. A card with a box open,
+  a button being written or a reason unfolded stays drawn; a click on a comment's words, Alt+N and Alt+P, the list
+  before Approve and History's link draw the card first. `contain: layout paint` on Review's list went in with it and
+  came out the same day: the live check showed the picked card's ring cut 3 px short at the right edge, and its
+  gain was within the noise. Before to after (slowed 4× in brackets): elements 4,348 to 1,540; a selected word
+  20 to 12 ms (about 120 to between 85 and 110, runs differ that much); a key in the comment box 11 to 6 ms (29 to 21); picking a card 15 to 13 ms (66 to
+  54); Alt+N 20 to 16 ms (50 to 45). Slowed, the word is short of the 60 ms hoped for: what is left is not the
+  cards (AR-1c, AR-1d).
+  The page moving down about 500 px after a click in a test (seen before AR-1): in the test folder the comments sit
+  under the script (AR-1d), so the box or the card a click asks for is at the bottom of the page and the page goes to
+  it. As built for a narrow window, not a fault.
+- [ ] **AR-1c** A click on a row in Review (found measuring AR-1b, 2026-12-09; not ranked by the user yet): slowed
+  4×, a selected word still takes about 105 ms to show and about 50 ms of it stays with the cards hidden and
+  nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
+  answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
+  user's ask in #214), which lays the column out on each frame. Measure the click alone first.
+- [ ] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
+  2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
+  yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
+  becomes the reason's whole length (765 px there) and the column wraps under the script. Visible, so a mock-up or
+  before/after shots first.
 - [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
 - [x] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
@@ -2001,7 +2032,26 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
 - [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
   panel, Find. Nothing is known to be slow there.
-
+- [x] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
+  "could you come up with more sensor ideas that would help in the optimizing of the app", "looks good, also make sure
+  we have sensors for all the existing tabs and interactions that could cause significant delays", and "Build it
+  next" on the five-line plan). Two PRs, each merged and checked live:
+  - [x] **AR-11a** Tabs, windows, reads (2026-12-09). Every screen, tab, panel and window says how long it took to
+    show, from the click until what it waits for is in and the next frame is drawn (`lib/opening.svelte.ts`: "screen:
+    script list", "tab: History", "panel: Comments", "window: Settings"…, and "startup" from the page loading;
+    `tests/unit/opening.test.ts` fails on a tab or `<Window>` without one). Every file read ("readFile": its ending
+    and bytes) and every folder listed ("listFolder": its entries), the folder listings brought into one `listing` in
+    lib/read.ts. "scroll frame" and "drag frame" (one a frame) beside "input to frame", and "freeze" for any frame
+    over 50 ms, with the sensors that ran in it.
+  - [x] **AR-11b** Media and the rest (2026-12-09). Play: "play: take" (asking for a take until it is heard),
+    "play: seek", "play: row gap" (a row ending until the next is heard) and "play: drift" (once a second while a take
+    plays: where the sound is against the clock, + ahead or - behind, in ms). The timeline's video: "video: start",
+    "video: drift" against the script's clock, and "video: resync" each time it had to be put back. Each export
+    format's opening ("export: Voice-over"…) and build ("build: mp3", "build: zip", "build: video", "build: read
+    takes"…); "readTakes"; speech ("speech: word times", "speech: hear video", "speech: start listening": the
+    microphone and the models); "timeline: waveform"; "find" and "find: replace all"; "memory" every 30 s
+    (Chromium); the copies on this computer ("local copy", "local copies: measure"). Thumbnails were already
+    "makePreview". Tally: 55 to 82 sensors.
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")

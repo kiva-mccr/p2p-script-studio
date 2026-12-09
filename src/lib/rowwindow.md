@@ -5,6 +5,9 @@ Only the rows near the screen are in the page (CR-10; the user chose it after th
 (`window-from`), a Write or Review row (AR-1) more than 1,500 px from the window is an empty box (`.far-row`) of the height it last
 had (180 px until drawn once), keeping `data-row` and `data-block`. A shorter script draws every row, as before.
 
+The window itself is `lib/nearwindow.svelte.ts` (AR-1b), shared with the comment cards (`lib/cardwindow.md`): this
+file is the rows' one, with the page as its view.
+
 - **Used by:** `screens/Write.svelte` and `screens/Review.svelte` (the boxes, `rowsAre`), `screens/WriteRow.svelte`
   and `screens/ReviewRow.svelte` (`near`), `lib/reveal.ts`
   (draws the row it brings), Find, the Editor's jumps, Write's Ctrl+Z and flag steps (`draw`).

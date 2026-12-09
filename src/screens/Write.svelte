@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { sense } from '../lib/sense';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
@@ -58,6 +59,7 @@
     onDeleted: (what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
     onStep: (back: boolean) => Promise<Place | { row: string } | null>; onAct: (act: Act) => void;
   } = $props();
+  opens('tab: Write');
 
   const words = $derived(sense('write: words', () => sectionWords(script))); // each section's read time (AP-12)
   const wordCount = $derived(sense('write: wordCount', () => dialogueWords(script))); // the word count by + Add row (#253)

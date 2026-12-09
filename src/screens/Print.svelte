@@ -1,6 +1,7 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { assetFile } from '../lib/folder';
   import { renderMath, toHtml } from '../lib/format';
   import { authors as people, citedIn, citeOrder, entry, isPage, markFor, type Source } from '../lib/cite';
@@ -23,6 +24,8 @@
     citeMarks?: boolean; citeSources?: boolean; // citations (AP-8): their marks, and the Sources page after the rows
     onScreen?: boolean; onReady?: () => void;
   } = $props();
+  let drawn = $state(false); // images and equations in: the print window's reading ends (lib/opening.svelte.md)
+  opens(untrack(() => onScreen) ? 'export: Print preview' : 'window: Print', () => drawn);
 
   // Citations (AP-8): only sources print; a plain wiki page is the team's own, so its mark is left out and the rest
   // are numbered without it. The Sources list: in the order cited with numbers, alphabetical with author and year.
@@ -64,6 +67,7 @@
       await renderMath(page).catch(() => {});
       // A missing or broken image is hidden, not waited for.
       await Promise.all([...page.querySelectorAll('img')].map((img) => img.decode().catch(() => (img.hidden = true))));
+      drawn = true;
       onReady();
     })();
     return () => made.forEach((url) => URL.revokeObjectURL(url));

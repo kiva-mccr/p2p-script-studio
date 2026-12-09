@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   // Export > Print / PDF (EX-1, EX-9): the page as it will print, and Print's choices. Print… hands them to the Editor,
   // which mounts the real Print.svelte at the top level (the print CSS needs it there).
   import { citeOrder } from '../lib/cite';
@@ -14,6 +15,7 @@
   let { script, dir, title, version, onPrint }: {
     script: Script; dir: FileSystemDirectoryHandle; title: string; version: string; onPrint: (choices: PrintChoices) => void;
   } = $props();
+  opens('export: Print');
 
   // Print keeps its keys from before (they were in the Export menu).
   // Notes lines on every page (EX-15): how many, 2 to 8; `lineCount` is kept while they are off.

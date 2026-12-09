@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { sense, sensors } from '../lib/sense';
   import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
@@ -54,12 +55,14 @@
   import { bring } from '../lib/followrow';
   import { reveal } from '../lib/reveal';
   import { draw } from '../lib/rowwindow.svelte';
+  import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
   let { folder, path, name, review = false, tour }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number } =
     $props();
+  opens('screen: script', () => !!script && !!dir);
 
   // The wiki's sources and pages, for citations (AP-8, lib/sources.svelte.ts).
   $effect(() => void loadCites(folder));
@@ -271,6 +274,14 @@
     switchMode('write');
   }
 
+  // Join Lines (HI-4b), with Undo as a restore has.
+  async function join(text: string, from: string[]) {
+    const before = await file.join(text, from);
+    if (before === null) return;
+    undo.offer({ what: 'Joined lines. Undo goes back to what you had.', back: () => file.putBack(before) });
+    switchMode('write');
+  }
+
   // An accepted suggestion (or its Undo): `from` becomes `to` in the row's field, then saved as usual.
   function apply(row: string, field: Field, from: string, to: string): boolean {
     const block = script?.blocks.find((b) => b.type === 'row' && b.id === row);
@@ -400,6 +411,7 @@
       if (row) void reveal(row, 'center', false);
       return row?.querySelector<HTMLElement>('.flag-note input')?.focus({ preventScroll: true });
     }
+    await drawCard(id); // a far card is a box until drawn (AR-1b)
     const card = document.querySelector<HTMLElement>(`article[data-id="${id}"]`);
     card?.scrollIntoView({ block: 'center' });
     card?.click(); // marks it, and its quote, as the one being read
@@ -557,7 +569,7 @@
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
-    <History {dir} {notes} onRestore={restore} onPublish={(official) => file.publish(official)} onOpen={openComment} />
+    <History {dir} {notes} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { onDestroy, onMount } from 'svelte';
   import { glide } from '../lib/glide';
   import { drawLoupe, drawStills } from '../lib/clipmedia';
@@ -17,6 +18,7 @@
   let { name, path, url, row, start, onDone, onNotice }: {
     name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
   } = $props();
+  opens('window: Edit clip');
 
   let edit = $state<ClipEdit>({ ...NO_EDIT });
   onMount(() => (edit = structuredClone($state.snapshot(start) ?? NO_EDIT)));

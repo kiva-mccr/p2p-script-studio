@@ -11,6 +11,7 @@
   import { quoteGone, threads, type Field, type Note, type Thread } from '../lib/comments';
   import { heading, newestResolved, sortThreads, toSort, PLAY_SORT_KEY, SORT_KEY } from '../lib/commentsort';
   import { recall } from '../lib/remember';
+  import { cardWindow, cardsAre } from '../lib/cardwindow.svelte';
   import type { Row } from '../lib/script';
   import AttachBox from './AttachBox.svelte';
   import CommentCard from './CommentCard.svelte';
@@ -86,6 +87,14 @@
   const held = $derived(sorted.filter((t) => !t.resolved && t.held && !holding.has(t.comment.id)));
   const resolved = $derived(newestResolved(all.filter((t) => t.resolved && !recent.includes(t.comment.id))));
 
+  // Only the cards near the list's view are drawn (AR-1b, lib/cardwindow.md): code that looks for a card draws it first.
+  const cards = cardWindow();
+  $effect.pre(() => cardsAre(cards, [...shown, ...held, ...resolved].map((t) => t.comment.id)));
+  async function cardOf(id: string): Promise<Element | null | undefined> {
+    await cards.draw(id);
+    return aside?.querySelector(`article[data-id="${id}"]`);
+  }
+
   // The comments scroll on their own (RV-30): the new comment box and "Open · n" stay at the top of the column and
   // the cards scroll under them. Under the script (a narrow window, or Planning open) the column also leaves room for
   // the timeline's drawer, which can cover its bottom there.
@@ -108,7 +117,7 @@
     if (!id) return;
     active = id;
     await tick();
-    aside?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+    (await cardOf(id))?.scrollIntoView({ block: 'nearest' });
     const row = open.find((t) => t.comment.id === id)?.comment.row;
     const el = document.querySelector(`[data-play="${row}"]`);
     if (el) void reveal(el, 'nearest', false); // a far row is a box until drawn (lib/rowwindow.md)
@@ -117,7 +126,7 @@
   // A click on a comment's words in the script (RV-29): its card is brought into view and flashes.
   export async function show(id: string) {
     await tick();
-    const card = aside?.querySelector(`[data-id="${id}"]`);
+    const card = await cardOf(id);
     card?.scrollIntoView({ block: 'nearest' });
     flash(card);
   }
@@ -130,7 +139,7 @@
     const first = list.find((t) => t.comment.row === row) ?? list.find((t) => (numbers.get(t.comment.row ?? '') ?? 0) > at);
     if (!first) return;
     tick().then(() => {
-      const card = scroller?.querySelector(`[data-id="${first.comment.id}"]`);
+      const card = scroller?.querySelector(`[data-card="${first.comment.id}"]`); // its slot: a far card is a box in it
       if (scroller && card) scroller.scrollTo({ top: card.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8 });
     });
   });
@@ -283,7 +292,7 @@
   {#each shown as t, i (t.comment.id)}
     {@const kind = heading(shown, i, playing ? playSort : sort)}
     {#if kind}<h3 class="kind">{kind}</h3>{/if}
-    <div class="slot" class:now={!!playing && t.comment.row === playing} out:slideAway>{@render card(t)}</div>
+    <div class="slot" class:now={!!playing && t.comment.row === playing} data-card={t.comment.id} {@attach cards.near} out:slideAway>{@render card(t)}</div>
   {:else}
     {#if notesRead}<p class="quiet">No open comments.</p>{:else}<Loading text="Reading comments…" />{/if}
   {/each}
@@ -295,7 +304,7 @@
     {#if showHeld}
       <div class="group" in:grow>
         <p class="quiet help">Back in the open list at the next Send for review or official version.</p>
-        {#each held as t (t.comment.id)}<div class="slot" out:slideAway>{@render card(t)}</div>{/each}
+        {#each held as t (t.comment.id)}<div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>{@render card(t)}</div>{/each}
       </div>
     {/if}
   {/if}
@@ -305,15 +314,17 @@
       {showResolved ? '▾' : '▸'} Resolved · {resolved.length}
     </button>
     {#if showResolved}
-      <div class="group" in:grow><p class="quiet help">Newest resolved first.</p>{#each resolved as t (t.comment.id)}<div class="slot" out:slideAway>{@render card(t)}</div>{/each}</div>
+      <div class="group" in:grow><p class="quiet help">Newest resolved first.</p>{#each resolved as t (t.comment.id)}<div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>{@render card(t)}</div>{/each}</div>
     {/if}
   {/if}
   </div>
 </aside>
 
 {#snippet card(t: Thread)}
+  {#if cards.isFar(t.comment.id)}<div class="far-card" style:height="{cards.heightOf(t.comment.id)}px"></div>{:else}
   <CommentCard {t} {dir} {me} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
     onActivate={(e) => activate(t, e)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
+  {/if}
 {/snippet}
 
 <style>

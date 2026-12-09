@@ -155,6 +155,9 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'History');
   await page.locator('button.entry').nth(2).click();
   await check(page, 'History, an older version');
+  await page.getByRole('region', { name: 'Timeline' }).locator('[data-dot]').last().click();
+  await expect(page.getByRole('region', { name: 'Rows to join' })).toBeVisible();
+  await check(page, 'History, rows to join');
 
   await page.getByRole('button', { name: /^Assets/ }).click();
   await check(page, 'Assets');

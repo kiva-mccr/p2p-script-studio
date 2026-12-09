@@ -7,6 +7,7 @@ import { knob } from './knobs';
 import { local } from './localfolder.svelte';
 import { plainFile, readThrough } from './read';
 import { keep, recall } from './remember';
+import { kind, sensed } from './sense';
 
 const DIR = 'copies';
 const LIMIT = 'copies-limit-gb';
@@ -112,7 +113,7 @@ async function work() {
   await trim();
 }
 
-async function make(job: Job) {
+async function makeNow(job: Job) {
   if (!on()) return;
   const file = await plainFile(job.handle);
   if (copyName(file) !== job.name) return; // changed since it was asked for
@@ -129,6 +130,7 @@ async function make(job: Job) {
   }
   if (copies.bytes >= 0) copies.bytes += file.size;
 }
+const make = sensed('local copy', makeNow, (job) => ({ file: kind(job.name) }));
 
 type Kept = { dir: FileSystemDirectoryHandle; name: string; size: number; made: number };
 
@@ -150,13 +152,14 @@ async function all(): Promise<Kept[]> {
 }
 
 /** Counts what the copies take (for Settings). */
-export async function measure(): Promise<void> {
+async function measureNow(): Promise<void> {
   try {
     copies.bytes = (await all()).reduce((sum, k) => sum + k.size, 0);
   } catch {
     copies.bytes = -1;
   }
 }
+export const measure = sensed('local copies: measure', measureNow);
 
 // Over the limit, the copies made longest ago go first.
 async function trim() {

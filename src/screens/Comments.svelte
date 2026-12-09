@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
   import { stepComment } from '../lib/shortcuts.svelte';
@@ -12,6 +13,7 @@
   import SortSwitch from './SortSwitch.svelte';
   import { heading, newestResolved, sortThreads, toSort, SORT_KEY } from '../lib/commentsort';
   import { recall } from '../lib/remember';
+  import { cardWindow, cardsAre } from '../lib/cardwindow.svelte';
   import { readBackNotes, writeBackNote, type BackNote, type SentNote } from '../lib/backnotes';
   import { flipTick } from '../lib/planning';
   import NoteText from './NoteText.svelte';
@@ -52,6 +54,7 @@
     onShow: (row: string) => void;
     onUse: (row: string, item: Attachment, from: string) => Promise<boolean>; // "Use in script" (RV-12)
   } = $props();
+  opens('panel: Comments', () => ready);
 
   const LABELS: Record<Field, string> = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' };
   // Decided, resolved or put on hold here: in place with Undo for 5 seconds, then into Resolved or On hold by itself
@@ -74,6 +77,14 @@
   const resolved = $derived(newestResolved(all.filter((t) => t.resolved && !recent.has(t.comment.id))));
   const numbers = $derived(new Map(rows.map((row, i) => [row.id, i + 1])));
 
+  // Only the cards near the panel's view are drawn (AR-1b, lib/cardwindow.md): code that looks for a card draws it first.
+  const cards = cardWindow();
+  $effect.pre(() => cardsAre(cards, [...shown, ...held, ...resolved].map((t) => t.comment.id)));
+  async function cardOf(id: string): Promise<HTMLElement | null | undefined> {
+    await cards.draw(id);
+    return list?.querySelector<HTMLElement>(`article[data-id="${id}"]`);
+  }
+
   // "Use in script" (RV-12) on an open card's files, into its row; none for a deleted row.
   function use(c: Note) {
     const row = rows.find((r) => r.id === c.row);
@@ -95,7 +106,7 @@
     const row = all.find((t) => t.comment.id === id)?.comment.row;
     if (row) onShow(row);
     await tick();
-    list?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
+    (await cardOf(id))?.scrollIntoView({ block: 'nearest' });
   }
 
   // A bubble or a quote in Write picked a card: bring it into view in the panel, every time it is asked for, even
@@ -104,8 +115,8 @@
   $effect(() => {
     void goTo;
     const id = untrack(() => active);
-    tick().then(() => {
-      const card = list?.querySelector<HTMLElement>(`[data-id="${id}"]`);
+    tick().then(async () => {
+      const card = await cardOf(id);
       if (!card) return;
       card.scrollIntoView({ block: 'nearest' });
       flash(card);
@@ -139,6 +150,7 @@
     {#if shownText(n).trim()}<div class="message"><NoteText text={shownText(n)} onflip={(i) => flip(n, i)} /></div>{/if}
   </div>
 {/snippet}
+{#snippet far(id: string)}<div class="far-card" style:height="{cards.heightOf(id)}px"></div>{/snippet}
 <div class="comments" bind:this={list}>
   {#if back}
     {@render backed({ id: back.id, by: back.who, made: back.when, text: back.message ?? '' }, ' sent it back')}
@@ -147,11 +159,13 @@
   {#if all.length}<div class="bar"><SortSwitch bind:sort /></div>{/if}
   {#each shown as t, i (t.comment.id)}
     {#if heading(shown, i, sort)}<h3 class="kind">{heading(shown, i, sort)}</h3>{/if}
-    <div class="slot" out:slideAway>
+    <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
+      {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
       <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || lit.includes(t.comment.id)}
         recent={recent.has(t.comment.id)} undoResolve use={t.resolved ? undefined : use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
         {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)}
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />
+      {/if}
     </div>
   {:else}
     {#if ready}<p class="quiet">No open comments.</p>{:else}<Loading text="Reading comments…" />{/if}
@@ -164,9 +178,11 @@
       <div class="group" in:grow>
         <p class="quiet help">Back in the open list at the next Send for review or official version.</p>
         {#each held as t (t.comment.id)}
-          <div class="slot" out:slideAway>
+          <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
+            {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
             <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
               onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))} {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
+            {/if}
           </div>
         {/each}
       </div>
@@ -180,9 +196,11 @@
       <div class="group" in:grow>
         <p class="quiet help">Newest resolved first.</p>
         {#each resolved as t (t.comment.id)}
-          <div class="slot" out:slideAway>
+          <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
+            {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
             <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={false} onActivate={() => {}}
               {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
+            {/if}
           </div>
         {/each}
       </div>
