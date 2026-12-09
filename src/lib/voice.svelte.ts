@@ -16,6 +16,7 @@ import type { Row } from './script';
 import { hear } from './hear';
 import { marked } from './shown';
 import { patiently, writeFile } from './files';
+import { sensed } from './sense';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
@@ -146,7 +147,7 @@ export async function takeFile(dir: FileSystemDirectoryHandle, id: string): Prom
 const read = new WeakMap<FileSystemDirectoryHandle, Map<string, { stamp: string; take: Take | null }>>();
 
 // The takes in a script's folder, by row id (the script list reads them too, for each script's length).
-export async function readTakes(dir: FileSystemDirectoryHandle): Promise<Record<string, Take>> {
+async function readTakesNow(dir: FileSystemDirectoryHandle): Promise<Record<string, Take>> {
   const takes: Record<string, Take> = {};
   const had = read.get(dir);
   const known = new Map<string, { stamp: string; take: Take | null }>();
@@ -176,6 +177,7 @@ export async function readTakes(dir: FileSystemDirectoryHandle): Promise<Record<
   read.set(dir, known);
   return takes;
 }
+export const readTakes = sensed('readTakes', readTakesNow);
 
 function readTake(text: string): Take | null {
   const take = JSON.parse(text);

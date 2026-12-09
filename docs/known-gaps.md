@@ -191,3 +191,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   tests (two more fields); copies from before CR-1 still drop a newer field that comes to them in a change file.
 - A Files line's option from a newer copy (CR-1, part 2) was only made up in unit tests; copies from before it read
   such a line as a file that is missing.
+- Sensors across the app (AR-11): seen only in headless Chromium here and on the live site's start. "play: drift",
+  "video: drift", "freeze" (long-animation-frame) and "memory" were never read on a real computer, the network drive or
+  Edge on Windows; "speech: …" never ran (the models can't run in Claude's container); "memory" every 30 s has no test.

@@ -23,6 +23,9 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   the element doesn't claim (it would pause the player that started it).
 - Whatever makes sound takes its turn (`claimMedia`, AU-13); `muted` never does. The timeline's preview is `muted` and
   plays under the script's player: claiming there paused the script about a second into playing (Kiva, 2026-12-08).
+- Sensors (AR-11b): "video: start" (play() until it plays), and following, "video: drift" (once a second, how far
+  the video is from the script's clock) and "video: resync" (each time that was over half a second and it was put
+  back). Inside the effects they run in `untrack`, or the effect would depend on the sensors' conditions.
 - Bare, the element has no wrapper and none of this file's styles: the screen sizes it with `:global(video)` (or
   `audio`) under a class of its own.
 - Bare, `on` is false once ended; `time` is read every frame while it plays (`timeupdate` comes only four times a

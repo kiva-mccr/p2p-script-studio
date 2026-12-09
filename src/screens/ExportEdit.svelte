@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   // Export > Resolve / Premiere (EX-19): the session's layout of the script in time as tracks, markers and captions.
   // The plan is redrawn as the settings change; the media are only made on Save .zip.
   import { download } from '../lib/download';
@@ -13,6 +14,7 @@
   import FrameChoices from './FrameChoices.svelte';
 
   let { session, script, dir, title, name }: { session: ExportSession; script: Script; dir: FileSystemDirectoryHandle; title: string; name: string } = $props();
+  opens('export: Resolve / Premiere', () => !!edited);
   // svelte-ignore state_referenced_locally (the session lasts as long as the export screen)
   session.needTakes();
 

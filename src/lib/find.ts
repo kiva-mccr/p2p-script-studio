@@ -2,6 +2,7 @@
 // titles, Dialogue, On screen, and the words of Images & files lines (notes, link names), never a file's name or a
 // link's address. Equations are left out (they show as maths, not as their source).
 import { readFileRef, type Block } from './script';
+import { sensed } from './sense';
 
 export type Field = 'title' | 'dialogue' | 'onScreen' | 'files';
 type Options = { matchCase: boolean; wholeWords: boolean };
@@ -68,7 +69,7 @@ function matches(text: string, re: RegExp): [number, number][] {
 }
 
 // Every match in the script, in reading order: block by block, then title, Dialogue, On screen, Files.
-export function findAll(blocks: Block[], query: string, options: Options): Spot[] {
+function findAllNow(blocks: Block[], query: string, options: Options): Spot[] {
   if (!query) return [];
   const re = pattern(query, options);
   const spots: Spot[] = [];
@@ -86,6 +87,7 @@ export function findAll(blocks: Block[], query: string, options: Options): Spot[
   });
   return spots;
 }
+export const findAll = sensed('find', findAllNow, (blocks) => ({ blocks: blocks.length }));
 
 // a before b, in reading order.
 export function before(a: Spot, b: Spot): boolean {
@@ -149,11 +151,12 @@ export function replaceOne(blocks: Block[], spot: Spot, typed: string, matchCase
 }
 
 // Replaces every match, last first so the places of the others hold. Returns how many, and in how many blocks.
-export function replaceAll(blocks: Block[], query: string, typed: string, options: Options): { count: number; blocks: number } {
+function replaceAllNow(blocks: Block[], query: string, typed: string, options: Options): { count: number; blocks: number } {
   const spots = findAll(blocks, query, options);
   for (const spot of [...spots].reverse()) replaceOne(blocks, spot, typed, options.matchCase);
   return { count: spots.length, blocks: new Set(spots.map((s) => s.block)).size };
 }
+export const replaceAll = sensed('find: replace all', replaceAllNow, (blocks) => ({ blocks: blocks.length }));
 
 // A DOM range for [start, end) of an element's text, leaving out equations (`.math`), as `visible` does.
 export function rangeAt(el: HTMLElement, start: number, end: number): Range | null {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   // Export > Video (SB-3): the same plan as Resolve / Premiere (collages as one picture, no markers), made into an
   // .mp4 here. Rows with no take are silent for their read time, or left out (then the script is laid out again
   // without them). The video being made and the one made are the session's, so they outlive a look at another format.
@@ -21,6 +22,7 @@
 
   // missing: the script's files not in the folder (the Editor's check), for what placeholders still need (#227).
   let { session, script, dir, name, missing }: { session: ExportSession; script: Script; dir: FileSystemDirectoryHandle; name: string; missing: Set<string> } = $props();
+  opens('export: Video', () => !!planned);
   // svelte-ignore state_referenced_locally (the session lasts as long as the export screen)
   session.needTakes();
 

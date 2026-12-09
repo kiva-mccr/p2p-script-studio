@@ -4,7 +4,8 @@ import { readdirSync, readFileSync } from 'node:fs';
 // Every screen, tab, panel and window carries a sensor for how long it takes to show (lib/opening.svelte.md), so a
 // new one can't be left out of the speed readings.
 const SHOWN = ['App', 'Editor', 'List', 'Setup', 'ForIT', 'DownloadSealed', 'Write', 'Review', 'History', 'Assets', 'Timeline',
-  'Comments', 'Wiki', 'Planning', 'Export', 'Print', 'Teleprompter', 'Find', 'Feedback', 'Tour'];
+  'Comments', 'Wiki', 'Planning', 'Export', 'ExportPrint', 'ExportScreenplay', 'ExportVoice', 'ExportEdit', 'ExportVideo',
+  'ExportSubtitles', 'Print', 'Teleprompter', 'Find', 'Feedback', 'Tour'];
 
 describe('opening sensors', () => {
   it('every screen, tab, panel and window has one', () => {

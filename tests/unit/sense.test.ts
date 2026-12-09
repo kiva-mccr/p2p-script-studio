@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { kind, opening, sense, sensed, sensors } from '../../src/lib/sense';
+import { kind, opening, sample, sense, sensed, sensors } from '../../src/lib/sense';
 import { listing, readFile } from '../../src/lib/read';
 import { memFolder } from '../../src/lib/memfolder';
 
@@ -114,5 +114,17 @@ describe('sensors', () => {
     expect(read).toMatchObject({ name: 'readFile', waits: true, data: { file: 'md', bytes: 5 } });
     expect(listed).toMatchObject({ name: 'listFolder', data: { entries: 1 } });
     expect(sensors.csv()).not.toContain('secret');
+  });
+
+  it('a value read again and again: one reading a second at most, the value as its time', () => {
+    sample('play: drift', 12, { drift: -12 });
+    sensors.on();
+    sample('play: drift', 12, { drift: -12 });
+    sample('play: drift', 40, { drift: 40 });
+    sample('video: resync', 600, undefined, 0);
+    sample('video: resync', 700, undefined, 0);
+    expect(sensors.readings().map((r) => [r.name, r.ms, r.self, r.data.drift])).toEqual([
+      ['play: drift', 12, 0, -12], ['video: resync', 600, 0, undefined], ['video: resync', 700, 0, undefined],
+    ]);
   });
 });

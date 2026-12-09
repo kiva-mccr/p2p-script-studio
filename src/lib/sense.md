@@ -15,6 +15,8 @@ the readings can be analysed by path and by condition.
 - `opening(name)` (through `opens` in lib/opening.svelte.ts): something opening, from the click that opened it until
   its `done`. "scroll frame" and "drag frame": scrolling and dragging, one reading a frame. "freeze": any frame over
   50 ms (Chromium's long-animation-frame), its `sensed` the costliest sensors that ran in it.
+- `sample(name, ms, data?, every = 1000)`: a value read again and again (a player's drift), at most one reading a
+  second per name, its `ms` the value. "memory" every 30 s (Chromium): `mb` in use, `of` the most allowed.
 - Every file read and folder listed (lib/read.ts) is "readFile" or "listFolder", through `timeReads`: read.ts stays
   free of imports.
 - Turn on in Settings > Speed sensors (`screens/SensorSettings.svelte`: a switch that stays on in this browser, the
@@ -40,7 +42,10 @@ the readings can be analysed by path and by condition.
 - The most recent 100,000 readings are kept, then the older half goes.
 - Sensors so far: parseScript, writeScript, diff, fold, merge, settle, layout, writeFile, makePreview, readFile,
   listFolder; saving's open script, edited, save, sync; the Editor's, Write's and the Timeline's whole-script values
-  ("write: words"…); every screen, tab, panel and window opening; startup; input, scroll and drag frames; freezes.
+  ("write: words"…); every screen, tab, panel and window opening; startup; input, scroll and drag frames; freezes;
+  (AR-11b) play: take, play: seek, play: row gap, play: drift; video: start, video: drift, video: resync; readTakes;
+  build: read takes, wav, mp3, zip, video, fdx, fountain; each export format opening; speech: word times, hear
+  video, start listening; timeline: waveform; find, find: replace all; local copy, local copies: measure; memory.
 - Openings, frames and freezes are what the person waits for, not work of their own: their `self` is 0, so
   `summary()` still ranks the work first.
 - A freeze's `sensed` only finds sensors that don't wait: a slow frame with nothing sensed in it is a place to add one.

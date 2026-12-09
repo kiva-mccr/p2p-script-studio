@@ -75,8 +75,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   lib/takesound.md) is done.
   HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
   is done; HI-4b (lighting, base, Join Lines) is next; HI-4c changes what the folder stores: options to the user first.
-  AR-11 (sensors across the app; the user put it next, 2026-12-09): AR-11a (tabs, windows, reads) done, AR-11b
-  (media, playback and desync, exports, speech, memory) next.
+  AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
