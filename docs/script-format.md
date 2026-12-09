@@ -120,6 +120,10 @@ the start of a line after `Files:`) keeps that line and everything under it exac
 after the fields it knows. So two copies of different ages can share a folder without either losing the other's
 work. A field left out of a file reads as empty, and an empty optional field is not written.
 
+A Files line works the same way. What comes after the file or link is a list of options (`src/lib/fileline.ts`:
+the edit, the credit, ` (timeline)`), and a newer copy may add one, written `(word: value)` before the credit. A
+copy that doesn't know it still reads the file, and leaves the option on the line when it changes another.
+
 ### Citations (AP-8)
 
 A citation is a tag right after the words it backs, in Dialogue or On screen: `[@key]` for a source in the team's

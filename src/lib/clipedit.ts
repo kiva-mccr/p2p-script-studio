@@ -2,6 +2,8 @@
 // `- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)`. The file itself is never
 // changed: everything that shows or exports the file follows the edit. Plain TypeScript (e2e specs import it).
 
+import { fileOption, readFileRef, setFileOption } from './fileline';
+
 export type Point = [number, number]; // a place in the picture, as fractions of its width and height
 export type Crop =
   | { kind: 'rect'; x: number; y: number; w: number; h: number } // left, top, width, height
@@ -9,7 +11,6 @@ export type Crop =
 export type ClipEdit = { from?: number; to?: number; speed: number; muted: boolean; reversed: boolean; crop?: Crop };
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
-const PART = / \(edit: ([^)\n]*)\)/;
 const SPEEDS = { min: 0.25, max: 4 };
 
 export const isPlain = (e: ClipEdit): boolean =>
@@ -56,10 +57,10 @@ export function editText(e: ClipEdit): string {
 
 // The edit on a Files line, or null. A part the app doesn't understand is left out of what it reads.
 export function readEdit(line: string): ClipEdit | null {
-  const m = line.match(PART);
-  if (!m) return null;
+  const text = fileOption(line, 'edit');
+  if (text === null) return null;
   const e: ClipEdit = { ...NO_EDIT };
-  for (const raw of m[1].split(',')) {
+  for (const raw of text.split(',')) {
     const part = raw.trim();
     let g: RegExpMatchArray | null;
     if ((g = part.match(/^(\S+) to (\S+)$/))) {
@@ -85,17 +86,12 @@ export function readEdit(line: string): ClipEdit | null {
 }
 
 // The line without its edit.
-export const withoutEdit = (line: string): string => line.replace(PART, '');
+export const withoutEdit = (line: string): string => setFileOption(line, 'edit', null);
 
 // The line with this edit (none: its brackets taken out). The edit goes right after the file, before a credit
 // (AP-8) and " (timeline)" (SB-1).
 export function withEdit(line: string, e: ClipEdit | null): string {
-  const bare = withoutEdit(line);
-  const text = e && !isPlain(e) ? editText(e) : '';
-  if (!text) return bare;
-  const at = bare.search(/ \[@[^\]\n]+\]| \(timeline\)$/);
-  const head = at < 0 ? bare : bare.slice(0, at);
-  return `${head} (edit: ${text})${at < 0 ? '' : bare.slice(at)}`;
+  return setFileOption(line, 'edit', (e && !isPlain(e) && editText(e)) || null);
 }
 
 // How long the edited clip plays, from the file's own length.
@@ -118,10 +114,7 @@ export function sourceTime(e: ClipEdit | null, raw: number, t: number): number {
 
 // The edit of the file `path` among a row's Files lines (the first line naming it), or null.
 export function editIn(files: string[], path: string): ClipEdit | null {
-  for (const line of files) {
-    const bare = withoutEdit(line).replace(/ ?\[@[^\]\n]+\]/g, '').replace(/\s+\(timeline\)$/, '').trim();
-    if (bare === path) return readEdit(line);
-  }
+  for (const line of files) if (readFileRef(line).target === path) return readEdit(line);
   return null;
 }
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onDestroy, untrack } from 'svelte';
-  import { citedIn, tag, type CiteKit } from '../lib/cite';
+  import { citedIn, type CiteKit } from '../lib/cite';
   import CitePicker from './CitePicker.svelte';
   import CiteCard from './CiteCard.svelte';
   import { problem } from '../lib/problems';
@@ -14,6 +14,7 @@
   import { thumbKey } from '../lib/thumbs';
   import { sizeText } from '../lib/comments';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
+  import { setFileOption } from '../lib/fileline';
   import { near } from '../lib/near';
   import { fileDrag, tileDrag } from '../lib/filedrag.svelte';
   import { pastedName } from '../lib/pasted';
@@ -50,11 +51,7 @@
   const creditOf = (line: string) => citedIn(line)[0] ?? '';
   function setCredit(i: number, key: string | null) {
     crediting = null;
-    const line = files[i];
-    const bare = line.replace(/ ?\[@[^\]\n]+\]/g, '');
-    const timeline = timelineOnly(bare);
-    const base = bare.replace(/\s+\(timeline\)$/, '');
-    const next = (key ? `${base} ${tag(key)}` : base) + (timeline ? ' (timeline)' : '');
+    const next = setFileOption(files[i], 'credit', key);
     onChange(files.map((l, j) => (j === i ? next : l)));
   }
 
