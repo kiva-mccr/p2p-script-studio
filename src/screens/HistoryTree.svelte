@@ -178,14 +178,14 @@
   .mark.tiny { width: 6px; height: 6px; box-shadow: 0 0 0 1px #fff; }
   .version-tag { box-shadow: 0 0 0 3px #fff; }
   /* A lit one has the yellow ring. The base, the version shown, is a dot twice the size in its line's colour, with a
-     white centre, inside a wider yellow ring (the agreed option A, 2026-12-09); it can be dragged. */
+     white centre, inside the lit ring (the agreed option A, 2026-12-09); it can be dragged. */
   .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 9px #ffd24d; }
-  .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, #fff 0 3.5px, var(--dot) 4px); box-shadow: 0 0 0 3px #fff, 0 0 0 9px #ffd24d; }
+  .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
   .base .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
   .base { cursor: grab; }
   .dragging, .dragging .dot { cursor: grabbing; }
   .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
+  .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
   .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid #ffd24d; border-radius: 50%; pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
   .label { position: absolute; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
