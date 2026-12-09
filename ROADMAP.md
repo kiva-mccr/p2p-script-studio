@@ -1743,12 +1743,25 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   key 51 ms before, 12 ms after. What is left is the browser drawing 64,600 elements, CR-4's job, so one frame
   (16 ms) is not reached by this stage alone. Found already done: the safety copy of unsaved typing is written
   after a second's pause. Not done: the timeline is still laid out while folded (its bar shows the length), now 1 ms.
-- [ ] **CR-4** Draw only what is near the screen (first by letting the browser skip far rows; rows stay in the page).
+- [x] **CR-4** Draw only what is near the screen (2026-12-08): a Write row more than 1,500 px from the window is marked
+  far (`src/lib/far.ts`) and skipped when the page is drawn (`content-visibility: auto`, keeping its last height); it
+  stays in the page, so Find, jumps and the tests reach it. A tab's place is kept by the row being read
+  (`lib/tabplace.ts`). The timeline's row maps are kept while typing. 300 made-up rows, test Chromium: a key press to
+  the screen 41 ms after CR-3, 20 ms now (31 ms with the timeline open, 90 ms at the start); scrolling holds 17 ms frames.
 - [ ] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
   edits and small copies; a test fails if new code reaches past it.
 - [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
 - [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
+- [ ] **CR-8** One of each thing (the plan's stage 7; the user, 2026-12-08: "if a type of element in style or function
+  exists more than once then it should get a shared class/system/function"). Parts, each its own PR, in order: one
+  media player; one window; shared styles (near-copies evened out, before/after shots of every screen, these PRs held
+  for the user's review); small helpers (time, escaping, percent, outside clicks, dragging, nudging); one file
+  handler with one cache; one interaction system (each object or view declares its hover, double-click, right-click,
+  scroll, zoom, drag and keys; today's gestures only, plus a table of objects against gestures for the user to tick
+  new ones later); one script session; one `.studio/` record store; one clock for background checks; one keyboard
+  registry; one export pipeline; one undo; one settings list; one way to tell the user things; shared test helpers.
+  Order agreed: CR-0, 1, 3, 4, 2, 8, 5, 6. Models: Opus, Fable for the player, file handler, script session and CR-5.
 - [x] **CR-7** Sensors in the code (the user, 2026-12-08: "add sensors to functions/actions… turn them on for
   debugging… multivariate path analysis to plan optimizations based on the finished product"). `lib/sense.ts`: a
   timer around reading, writing, changes, merging, the timeline's layout, saving, file writes, picture copies and the

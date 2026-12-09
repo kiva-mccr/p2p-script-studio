@@ -12,6 +12,9 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 
 ## Rules and pitfalls
 
+- `byId` and `numbers` are made again only when rows are added, deleted or moved (`order`, CR-4): new maps on every
+  key made all 300 blocks work out their text again. Still open (for stage 7's player): each key tears down and
+  remakes the blocks' picture parts, about 13 ms on 300 rows with the drawer open.
 - Feedback's Cover (lib/feedback.md): the section titles, a block's On screen words, a placeholder's label and the hover
   text, the cut words and the picked pictures' names are the script's, so they sit in `data-hide`; the ruler's times
   are the app's and show (issue #334).

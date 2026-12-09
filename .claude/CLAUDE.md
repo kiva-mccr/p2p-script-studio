@@ -60,8 +60,11 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan, its chart and a News log (add an entry there
   for each update, the user's ask): https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Order agreed: stage 0 (measure,
   done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
-  4 (draw only rows near the screen), 2 (the row as shown), 5 (media), 6 (split the Editor, optional). The stages are CR-0 to CR-6 in ROADMAP.md.
-  Each stage is agreed by the user before it starts; nothing on disk and nothing visible changes; no features meanwhile.
+  4 (draw only rows near the screen, done), 2 (the row as shown), 7 (one of each thing: CR-8), 5 (media), 6 (split the Editor).
+  The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
+  News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
+  Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
+  Track the tally after each stage (`node scripts/tally.cjs b5b5fc5 HEAD`: files, lines, functions, sensors, tokens).
 - The user is running real-world checks with the field test checklist:
   https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).

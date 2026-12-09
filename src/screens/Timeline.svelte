@@ -134,8 +134,11 @@
   });
   const laid = $derived(layout(script, lengths, clipSeconds));
   const total = $derived(laid.total);
-  const byId = $derived(sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))));
-  const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
+  // Made again only when rows are added, deleted or moved (CR-4): a new map on every key made each of the 300 blocks
+  // that reads it work out its text and label again. The rows themselves stay the same objects while typing.
+  const order = $derived(rows(script).map((r) => r.id).join(' '));
+  const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
+  const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
   const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); })));
   const barred = $derived(new Set(bars.map((b) => b.id)));
