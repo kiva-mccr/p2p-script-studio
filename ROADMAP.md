@@ -1728,13 +1728,14 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   app's own sums, not drawing); with the processor slowed 4×, typing falls seconds behind. Scrolling is fine at full
   speed. Opening copies every video into memory (130 MB to 600 MB) and spends 30 s of processor time on small picture
   copies. The video export's memory is flat. Scripts and results: perf/stage-0/ in the project files.
-- [ ] **CR-1** One definition of the format. Part 1 (built 2026-12-08): a row's fields are one list
+- [x] **CR-1** One definition of the format. Part 1 (built 2026-12-08): a row's fields are one list
   (`src/lib/fields.ts`) that reading, writing, change files, merging, Ctrl+Z and History's comparison loop over. A
   field missing from a file reads as empty; lines under a label this copy doesn't know (a newer copy's field, after
   Files) are kept byte for byte in the row's `more` and merged as "Other lines"; a new field is one entry at the end
   of the list (tests/unit/fields.test.ts makes a newer copy with two more). Checked against the code before it on
-  20,000 made-up scripts: the same reading, the same bytes written, the same change files and merges. Part 2 (to
-  build): one reader and writer for a Files line (credit, "(timeline)", a video's edit), its parts by name.
+  20,000 made-up scripts: the same reading, the same bytes written, the same change files and merges. Part 2 (built
+  2026-12-08): one reader and writer for a Files line (`src/lib/fileline.ts`): its options (edit, credit,
+  "(timeline)") are one list, a new one is one entry, and an option from a newer copy is read past and kept.
 - [ ] **CR-3** Typing stays fast: each row keeps its own small results, whole-script figures are added up from them,
   the timeline is laid out only while its drawer is open, the safety copy of unsaved typing is written on a pause.
 - [ ] **CR-4** Draw only what is near the screen (first by letting the browser skip far rows; rows stay in the page).

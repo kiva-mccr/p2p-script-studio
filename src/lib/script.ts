@@ -223,37 +223,8 @@ export function withAuthor(script: Script, name: string): Script {
   return { ...script, front: setFrontValue(script.front, 'authors', `[${[...authors, name].join(', ')}]`) };
 }
 
-// --- A row's Files lines: a path, a [name](link), or plain words. ---
-
-export type FileRef = { kind: 'path' | 'link' | 'words'; label: string; target: string };
-
-// A file added only for the storyboard timeline (SB-1) ends " (timeline)"; Files shows it minimised.
-const TIMELINE_ONLY = /\s+\(timeline\)$/;
-// A picture's credit (AP-8): a citation's tag after the file, before " (timeline)": `- assets/leaf.jpg [@okafor-leaf]`.
-const CREDIT = / ?\[@[^\]\n]+\]/g;
-const EDIT = / \(edit: [^)\n]*\)/; // a video's edit (AS-5, lib/clipedit.ts)
-export const timelineOnly = (line: string): boolean => TIMELINE_ONLY.test(line.replace(CREDIT, ''));
-export const markTimelineOnly = (line: string): string => (timelineOnly(line) ? line : `${line} (timeline)`);
-
-// A row's Files with `line` added, unless the row already has that file or link (AS-4: adding a file already in
-// assets/ gives its line, which the row may have).
-export function withLine(files: string[], line: string): string[] {
-  const ref = readFileRef(line.trim());
-  const same = (l: string) => { const r = readFileRef(l.trim()); return r.kind === ref.kind && r.kind !== 'words' && r.target === ref.target; };
-  return files.some(same) ? files : [...files, line];
-}
-
-export function readFileRef(line: string): FileRef {
-  line = line.replace(CREDIT, '').replace(TIMELINE_ONLY, '').replace(EDIT, '').trim();
-  // Only web addresses are links (SE-3): javascript:, data: and the like stay words, never a link that runs.
-  const link = line.match(/^\[([^\]]*)\]\((https?:\/\/\S+)\)$/i);
-  if (link) return { kind: 'link', label: link[1] || link[2], target: link[2] };
-  if (/^https?:\/\//i.test(line)) return { kind: 'link', label: line, target: line };
-  if (/^[^\s]+\.[A-Za-z0-9]{1,5}$/.test(line) || line.startsWith('assets/')) {
-    return { kind: 'path', label: line.split('/').at(-1)!, target: line };
-  }
-  return { kind: 'words', label: line, target: '' };
-}
+// --- A row's Files lines: read and written in lib/fileline.ts (CR-1, part 2). ---
+export { markTimelineOnly, readFileRef, timelineOnly, withLine, type FileRef } from './fileline';
 
 function listLines(value: string): string[] {
   return value

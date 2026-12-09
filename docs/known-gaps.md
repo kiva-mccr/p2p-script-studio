@@ -172,3 +172,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
 - Fields a copy doesn't know (CR-1): a newer copy of the app sharing a folder with this one was only made up in unit
   tests (two more fields); copies from before CR-1 still drop a newer field that comes to them in a change file.
+- A Files line's option from a newer copy (CR-1, part 2) was only made up in unit tests; copies from before it read
+  such a line as a file that is missing.

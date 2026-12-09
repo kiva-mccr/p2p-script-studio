@@ -16,6 +16,8 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
   A new place that plays or exports a row's video must too.
 - The part goes right after the file, before a credit (AP-8) and ` (timeline)` (SB-1); `readFileRef` strips it, so
   every reader of a Files line sees the bare path. A plain edit (nothing changed) writes no brackets.
+- Where the part sits on the line, and taking it off, is `lib/fileline.ts` (`setFileOption`); this file only reads
+  and writes what is inside the brackets.
 - No commas inside a part: parts are split on commas, so `flatten` lists its eight numbers with spaces.
 - A part the app doesn't understand is dropped when the edit is next saved from the window (unlike the Timeline line).
 - Plain TypeScript, no runes: e2e specs import `timeline.ts`, which imports this.

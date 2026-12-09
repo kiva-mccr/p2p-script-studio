@@ -30,4 +30,5 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
   narrator's (`speaker: ''`), so older scripts write back byte for byte. Older apps read the line as the row's note.
 - A Files line may end with a citation, a picture's credit (AP-8), before ` (timeline)`: `readFileRef` and
   `timelineOnly` read the line without it.
+- A Files line is read and written in `lib/fileline.ts` (CR-1, part 2); this file only passes its readers on.
 - `readFileRef` strips a video's edit (AS-5, ` (edit: …)`, lib/clipedit.md) as it does a credit and ` (timeline)`.
