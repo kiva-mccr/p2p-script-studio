@@ -6,8 +6,9 @@ say what was not verified, or before touching one of these features. The team no
 drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the real shared folder".
 
 - The folder on this computer (LF-1) in real Chrome/Edge: the user saw it work in their browser (2026-12-09): the
-  second folder is asked for after the team's, and it is in Settings. Still unseen: whether after a restart Welcome
-  back's one click gets the OK for both folders (or Settings' Allow is needed each time), "Allow on every visit",
+  second folder is asked for after the team's, and it is in Settings. After a restart Settings wanted Allow each
+  time (the user, 2026-12-09); Welcome back now asks for both folders at once, unseen yet in a real browser, as is
+  a visit that opens with no Welcome back. Still unseen: "Allow on every visit",
   and Chrome and Edge sharing one settings.json. Unseen too in the sealed file opened from disk.
 - Copies on this computer (LF-1c) with a real network drive: that a second visit to a script reads its pictures,
   videos and takes from the local disk was only seen with two folders of the browser's private storage standing in.

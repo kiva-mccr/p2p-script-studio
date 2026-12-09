@@ -65,10 +65,14 @@
   async function reopen() {
     error = '';
     try {
-      if (remembered && (await askAccess(remembered))) {
-        // The same click asks for this computer's folder too (LF-1). Refused or not asked: Settings has Allow.
+      // The same click asks for this computer's folder too (LF-1), and both asks start before either is answered: a
+      // browser counts the click for one answer only, so an ask made after the first left Allow in Settings on every
+      // visit (seen by the user in Chrome). Refused by the browser that way round: asked once more, after.
+      const team = remembered ? askAccess(remembered) : false;
+      const own = allowLocal().catch(() => false);
+      if (remembered && (await team)) {
         // Its settings differed: the page loads once more with them.
-        if ((await allowLocal().catch(() => false)) && local.found && loadAgain()) return;
+        if (((await own) || (await allowLocal().catch(() => false))) && local.found && loadAgain()) return;
         onOpen(remembered, savedName);
       }
       else error = 'The browser needs your OK to open the folder. Click the button again and choose Allow.';
