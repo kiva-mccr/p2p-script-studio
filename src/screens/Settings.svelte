@@ -5,6 +5,7 @@
   // its own file, with their names as a list down the left: the list lights the section in view, and a click glides
   // to it. A choice takes effect at once. voiceWpm: the script's takes' speed together (0 with no takes).
   import { local } from '../lib/localfolder.svelte';
+  import BigSettings from './BigSettings.svelte';
   import CiteSettings from './CiteSettings.svelte';
   import ComputerSettings from './ComputerSettings.svelte';
   import GeneralSettings from './GeneralSettings.svelte';
@@ -16,7 +17,7 @@
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
   opens('window: Settings');
 
-  const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', computer: 'This computer' };
+  const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', computer: 'This computer', big: 'Big example' };
   type Id = keyof typeof NAMES;
   const ids = $derived((Object.keys(NAMES) as Id[]).filter((id) => id !== 'citations' || root));
   let at = $state<Id>('general');
@@ -64,7 +65,8 @@
             {:else if id === 'voice'}<VoiceSettings />
             {:else if id === 'citations'}<CiteSettings root={root!} />
             {:else if id === 'shortcuts'}<Shortcuts />
-            {:else}<ComputerSettings team={root} />{/if}
+            {:else if id === 'computer'}<ComputerSettings team={root} />
+            {:else}<BigSettings />{/if}
           </section>
         {/each}
       </div>
