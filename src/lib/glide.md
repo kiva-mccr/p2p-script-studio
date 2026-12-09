@@ -8,7 +8,7 @@ thumb that glides a third of the way to where it's dragged each frame, as the wh
 are still the browser's.
 
 - **Used by:** `main.ts` (`glidePage`, the page's bar), `{@attach glide}` on every box that scrolls (Review's comments,
-  the backdrops of Settings (and its page of sections), People, Credits, the wiki window, shared files and the sealed app's update, the
+  every `Window` (screens/Window.svelte) and Settings' page of sections, the
   timeline's body, Planning, Export's previews, the list's table, menus and pickers, subtitles, Feedback's panel,
   the teleprompter with `data-glide="dark"`, and every text box that can scroll), `glideInside('pre')` on a wiki
   page's code blocks. **Tests:** `tests/unit/glide.test.ts` (the sums), `tests/e2e/glide.spec.ts` (a drag glides, the

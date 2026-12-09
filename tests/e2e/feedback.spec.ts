@@ -437,7 +437,7 @@ test("a part as big as the window keeps its outline on screen (issue #216)", asy
 
   // The Settings backdrop fills the window: its outline used to sit just past every edge.
   await page.mouse.click(6, 400);
-  await expect(page.getByRole('region', { name: 'Feedback' }).getByRole('heading')).toHaveText('Feedback on: presentation');
+  await expect(page.getByRole('region', { name: 'Feedback' }).getByRole('heading')).toHaveText('Feedback on: dialog');
   const view = page.viewportSize()!;
   const ring = (await page.locator('.ring').boundingBox())!;
   expect(ring.x).toBeGreaterThanOrEqual(0);

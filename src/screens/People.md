@@ -8,6 +8,7 @@ many scripts credit them, their email (a mailto link) and LinkedIn. A name opens
 
 ## Rules and pitfalls
 
+- Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - Remove from the folder offers Undo in the window (UX-13, its own `Undo`): Undo saves the person again, a new file
   as any change is, so the newest says they're in.
 - People are only added from a script's Credits (board 50); this window shows, edits and removes.

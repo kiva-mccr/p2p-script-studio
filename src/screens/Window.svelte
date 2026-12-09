@@ -1,0 +1,39 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import type { HTMLAttributes } from 'svelte/elements';
+  import { glide } from '../lib/glide';
+
+  // The one window (CR-8): a box over the dimmed page, on the browser's own <dialog>, with its title bar and ×.
+  // It closes with ×, Esc, or a press on the dimmed page around it, each only when `canClose`. `top` is the title and
+  // anything beside it (its own <h2 id={labelledby}>, so each window keeps its heading's look); the window's other
+  // attributes (a data mark, a handler) go on the box.
+  let {
+    labelledby, width, gap = 64, canClose = true, escape = (e: KeyboardEvent) => !e.defaultPrevented, closeRef = $bindable(),
+    onClose, top, children, ...box
+  }: {
+    labelledby: string; width: number; gap?: number; canClose?: boolean; escape?: (e: KeyboardEvent) => boolean;
+    closeRef?: HTMLButtonElement; onClose: () => void; top: Snippet; children: Snippet;
+  } & HTMLAttributes<HTMLDivElement> = $props();
+</script>
+
+<svelte:window onkeydown={(e) => e.key === 'Escape' && canClose && escape(e) && onClose()} />
+
+<dialog open {@attach glide} aria-modal="true" aria-labelledby={labelledby} style:padding="{gap}px 16px"
+  onpointerdown={(e) => e.target === e.currentTarget && canClose && onClose()}>
+  <div {...box} class="window {box.class ?? ''}" style:max-width="{width}px" tabindex="-1">
+    <div class="top">
+      {@render top()}
+      <button class="close" aria-label="Close" bind:this={closeRef} disabled={!canClose} onclick={onClose}>×</button>
+    </div>
+    {@render children()}
+  </div>
+</dialog>
+
+<style>
+  dialog { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start; width: auto; height: auto;
+    max-width: none; max-height: none; margin: 0; box-sizing: border-box; border: 0; background: rgba(20, 20, 20, 0.25); color: inherit; overflow: auto; }
+  .window { position: relative; width: 100%; box-sizing: border-box; border-radius: 12px; background: var(--ground); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
+  .close { margin-left: auto; min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
+  .close:hover { background: #f2f2f2; }
+</style>

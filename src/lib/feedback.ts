@@ -105,7 +105,7 @@ function columnOf(el: Element): string {
 
 /** Where it is: a window's title (Settings, Credits…), the script list, or Write · Review · History. */
 function screenOf(el: Element, hash: string): string {
-  const dialog = el.closest('[role="dialog"]');
+  const dialog = el.closest('dialog, [role="dialog"]');
   if (dialog) {
     const by = dialog.getAttribute('aria-labelledby');
     const title = dialog.getAttribute('aria-label') || (by && el.ownerDocument.getElementById(by)?.textContent) || 'a window';

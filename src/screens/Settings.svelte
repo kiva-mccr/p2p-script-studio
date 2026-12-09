@@ -9,6 +9,7 @@
   import GeneralSettings from './GeneralSettings.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import VoiceSettings from './VoiceSettings.svelte';
+  import Window from './Window.svelte';
 
   // root: the picked folder, for the team's citation settings (AP-8); none outside a script.
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
@@ -43,14 +44,10 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && onClose()} />
-
-<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
-    <div class="top">
+<Window labelledby="settings-title" width={740} {onClose}>
+  {#snippet top()}
       <h2 id="settings-title">Settings</h2>
-      <button class="close" aria-label="Close" onclick={onClose}>×</button>
-    </div>
+  {/snippet}
     <div class="mid">
       <nav aria-label="Sections">
         {#each ids as id (id)}
@@ -74,18 +71,10 @@
       <span>{#if at === 'citations'}For the whole team, kept in the wiki.{:else if local.ok && local.folder}Kept on this computer, in <span data-hide>{local.folder.name}</span>.{:else}Kept in this browser only.{/if}</span>
       <button class="dark" bind:this={done} onclick={onClose}>Done</button>
     </div>
-  </div>
-</div>
+</Window>
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
-    padding: 64px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { width: 100%; max-width: 740px; box-sizing: border-box; border-radius: 12px; background: var(--ground);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
-  .top { display: flex; align-items: center; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
   h2 { flex: 1; margin: 0; font-size: 17px; font-weight: 600; }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
-  .close:hover { background: #f2f2f2; }
   .mid { display: flex; height: min(520px, 100vh - 264px); min-height: 240px; }
   nav { flex: none; width: 196px; box-sizing: border-box; padding: 12px 8px; border-right: 1px solid #eee; }
   nav button { width: 100%; min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 8px;
