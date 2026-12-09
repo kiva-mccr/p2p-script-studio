@@ -23,7 +23,8 @@ P2P Script Studio/        any empty folder the person picks, not one that is syn
 Offered once, after the team's folder first opens ("Skip for now" goes on without it), and in Settings › This computer
 afterwards: Choose a folder…, Change folder…, Stop using it (the files stay). It can't be the team's folder, a folder
 inside it, or one that holds it. The browser remembers the pick beside the team's folder and asks for its OK the same
-way; while it hasn't got it, the app works from the browser's storage as before and Settings shows Allow.
+way: Welcome back's click asks for both, and with no Welcome back the first click in the app asks. While it hasn't
+got it, the app works from the browser's storage as before and Settings shows Allow.
 
 ## settings.json
 

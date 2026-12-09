@@ -8,7 +8,7 @@
   import List from './screens/List.svelte';
   import Setup from './screens/Setup.svelte';
   import LocalOffer from './screens/LocalOffer.svelte';
-  import { loadAgain, offerLocal, startLocal } from './lib/localfolder.svelte';
+  import { askAtFirstClick, loadAgain, local, offerLocal, startLocal } from './lib/localfolder.svelte';
   import { watchCopies } from './lib/localcopies.svelte';
   import { openExample, startOver } from './lib/example';
   import { closed } from './lib/leaving';
@@ -83,6 +83,9 @@
 
   // Copies on this computer (LF-1c) are made of the open script's files only, never the example's.
   $effect(() => watchCopies(screen === 'open' && !example ? folder : null, route));
+
+  // The folder on this computer wants the browser's OK again and Welcome back didn't get it: the first click asks.
+  $effect(() => (screen === 'open' && local.folder && !local.ok ? askAtFirstClick() : undefined));
 
   // The folder's name goes in an error's copied details (AP-41).
   $effect(() => setFolderName(example ? 'the example' : (folder?.name ?? '')));

@@ -16,8 +16,12 @@ app use it now, whether its settings were just taken), finding it at the app's s
   page is loaded once more (`local-taken` in sessionStorage stops a second time). Taken later (a pick or Allow in
   Settings), they show from the next opening and Settings says so (`local.found`).
 - The picker and the permission prompt open only from a click: `chooseLocal` and `allowLocal` are called straight from
-  the handler. Welcome back's one click asks for both folders; whether real Chrome shows one prompt for both is unseen
-  (docs/known-gaps.md).
+  the handler. Welcome back's one click asks for both folders, both asks started before either
+  is answered (screens/Setup.md).
+- With no Welcome back (the team's folder opened by itself) or after it failed to get the OK, the first click or key
+  in the app asks (`askAtFirstClick`, the user's pick, 2026-12-09), once a visit: refused, Settings has Allow. It
+  never loads the page again, since the person is already at work: settings found show from the next opening.
+  A test whose fake wants the OK again must expect that ask on its first click.
 - Settings changed while there is no OK set `local-waiting`: at the next OK the browser's go to the file first.
 - It is never the team's folder, inside it, or around it (`related`). The example's folder can't be asked, and passes.
 - Tests: every spec but localfolder.spec starts with the offer skipped (`local-folder` in playwright.config.ts); the
