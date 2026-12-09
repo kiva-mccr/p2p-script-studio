@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { kind, sense, sensed, sensors } from '../../src/lib/sense';
+import { kind, opening, sense, sensed, sensors } from '../../src/lib/sense';
+import { listing, readFile } from '../../src/lib/read';
+import { memFolder } from '../../src/lib/memfolder';
 
 const spin = (ms: number) => { const until = performance.now() + ms; while (performance.now() < until); };
 const added: (() => void)[] = [];
@@ -82,5 +84,35 @@ describe('sensors', () => {
     expect(head).toBe('id,parent,path,name,at,ms,self,waits,input,since,during,note,rows');
     expect(rows).toHaveLength(4);
     expect(rows[3]).toMatch(/,"slow","slow",.*,"a ""quoted"" word",20$/);
+  });
+
+  it('something opening: a reading from when it started until done, counted once, and nothing while off', () => {
+    opening('tab: History')();
+    expect(sensors.readings()).toEqual([]);
+    sensors.on();
+    const done = opening('tab: History');
+    sense('check', () => spin(1));
+    spin(3);
+    done({ left: true });
+    done();
+    const [check, opened] = sensors.readings();
+    expect(check.during).toBe('tab: History');
+    expect(opened).toMatchObject({ name: 'tab: History', path: 'tab: History', waits: true, data: { left: true } });
+    expect(opened.ms).toBeGreaterThanOrEqual(3.9);
+    expect(sensors.readings()).toHaveLength(2);
+  });
+
+  it('every file read and folder listed: its kind, bytes and entries, never a name', async () => {
+    const dir = await memFolder('x');
+    const w = await (await dir.getFileHandle('secret plan.md', { create: true })).createWritable();
+    await w.write('hello');
+    await w.close();
+    sensors.on();
+    await readFile(dir, 'secret plan.md');
+    await listing(dir);
+    const [read, listed] = sensors.readings();
+    expect(read).toMatchObject({ name: 'readFile', waits: true, data: { file: 'md', bytes: 5 } });
+    expect(listed).toMatchObject({ name: 'listFolder', data: { entries: 1 } });
+    expect(sensors.csv()).not.toContain('secret');
   });
 });

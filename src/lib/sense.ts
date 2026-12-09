@@ -4,7 +4,9 @@
 // before, and the conditions at that moment (rows in the script, which tab…). Off, it only calls `run`.
 // Readings hold names and numbers, never the script's words.
 
-import { copiesRead, filesRead } from './read';
+import { copiesRead, filesRead, timeReads } from './read';
+
+export { kind } from './read';
 import { rowsMade } from './rowmemo';
 
 export type Value = number | boolean | string;
@@ -99,22 +101,96 @@ export function sensed<F extends (...args: any[]) => unknown>(name: string, run:
   return ((...args: Parameters<F>) => (on ? sense(name, () => run(...args), data && (() => data(...args))) : run(...args))) as F;
 }
 
-// What the person does, and how long until the page has drawn after it ("input to frame": what typing feels like).
+// After the next frame is drawn: what "until it shows" means for every sensor that waits on the screen.
+export const afterFrame = (run: () => void): void => void requestAnimationFrame(() => setTimeout(run));
+
+const busy = () => [...new Set(waiting.values())].join('+');
+const cause = (at: number) => (at - lastInput.at < NEAR ? { input: lastInput.type, since: Math.round(at - lastInput.at) } : { input: '', since: 0 });
+
+// Something opening (a screen, tab, panel or window): from the key or click that opened it, when there was one in
+// the last second (else from now, or from `from`), until the returned `done`, which counts once. Nothing while off.
+// In a component, `opens` (lib/opening.svelte.ts) calls it.
+export function opening(name: string, from?: number): (data?: Record<string, Value>) => void {
+  if (!on) return () => {};
+  const at = from ?? (now() - lastInput.at < NEAR ? lastInput.at : now());
+  const open: Open = { id: ++count, parent: 0, name, path: name, at, inside: 0, ...cause(at), during: busy() };
+  waiting.set(open.id, name);
+  let over = false;
+  return (data) => {
+    if (over) return;
+    over = true;
+    waiting.delete(open.id);
+    const ms = now() - at;
+    record(open, ms, 0, true, data && (() => data));
+  };
+}
+
+// A reading made after the fact, from `at` to now.
+function after(name: string, at: number, input: string, data?: () => Record<string, Value>): void {
+  record({ id: ++count, parent: 0, name, path: name, at, inside: 0, input, since: 0, during: busy() }, now() - at, 0, false, data);
+}
+
+// What the person does, and how long until the page has drawn after it: "input to frame" for a key or a click (what
+// typing feels like), "scroll frame" and "drag frame" for scrolling and dragging (one a frame), and "freeze" for any
+// frame the page took over 50 ms to draw, with the sensors that ran in it.
+const framing = new Set<string>();
+function frame(name: string, at: number, input: string, once = true): void {
+  if (once && framing.has(name)) return;
+  if (once) framing.add(name);
+  requestAnimationFrame(() => setTimeout(() => {
+    if (once) framing.delete(name);
+    if (on) after(name, at, input);
+  }));
+}
+
 function listen(): void {
   if (listening || typeof addEventListener !== 'function' || typeof requestAnimationFrame !== 'function') return;
   listening = true;
   for (const type of ['keydown', 'input', 'pointerdown', 'click', 'wheel', 'drop', 'paste']) {
     addEventListener(type, () => {
       if (!on) return;
-      const at = now();
-      lastInput = { type, at };
-      if (type !== 'keydown' && type !== 'click') return;
-      requestAnimationFrame(() => setTimeout(() => {
-        const open: Open = { id: ++count, parent: 0, name: 'input to frame', path: 'input to frame', at, inside: 0, input: type, since: 0, during: [...new Set(waiting.values())].join('+') };
-        record(open, now() - at, 0, false);
-      }));
+      lastInput = { type, at: now() };
+      if (type === 'keydown' || type === 'click') frame('input to frame', lastInput.at, type, false);
     }, { capture: true, passive: true });
   }
+  addEventListener('scroll', () => void (on && frame('scroll frame', now(), 'scroll')), { capture: true, passive: true });
+  addEventListener('pointermove', (e) => {
+    if (!on || !e.buttons) return;
+    lastInput = { type: 'drag', at: now() };
+    frame('drag frame', lastInput.at, 'drag');
+  }, { capture: true, passive: true });
+  addEventListener('dragover', () => {
+    if (!on) return;
+    lastInput = { type: 'drag', at: now() };
+    frame('drag frame', lastInput.at, 'drag');
+  }, { capture: true, passive: true });
+  watchFreezes();
+}
+
+// Long frames: Chromium's long-animation-frame (each frame over 50 ms), else long tasks.
+function watchFreezes(): void {
+  try {
+    const types = PerformanceObserver.supportedEntryTypes ?? [];
+    const type = types.includes('long-animation-frame') ? 'long-animation-frame' : types.includes('longtask') ? 'longtask' : '';
+    if (!type) return;
+    new PerformanceObserver((list) => {
+      if (!on) return;
+      for (const e of list.getEntries()) freeze(e.startTime, e.duration, (e as PerformanceEntry & { blockingDuration?: number }).blockingDuration);
+    }).observe({ type });
+  } catch { /* no observer here */ }
+}
+
+// The sensors that did their own work inside the frame, costliest first: what to look at.
+function freeze(at: number, ms: number, blocking?: number): void {
+  const end = at + ms;
+  const inside: Reading[] = [];
+  for (let i = readings.length - 1; i >= 0 && i >= readings.length - 500; i--) {
+    const r = readings[i];
+    if (!r.waits && r.parent === 0 && r.at < end && r.at + r.ms > at && !r.name.endsWith(' frame') && r.name !== 'freeze') inside.push(r);
+  }
+  const sensed = inside.sort((a, b) => b.ms - a.ms).slice(0, 3).map((r) => r.name).join('+');
+  const open: Open = { id: ++count, parent: 0, name: 'freeze', path: 'freeze', at, inside: 0, ...cause(at), during: busy() };
+  record(open, ms, 0, false, () => ({ sensed, ...(blocking === undefined ? {} : { blocking: round(blocking) }) }));
 }
 
 export type Sum = { path: string; count: number; total: number; self: number; mean: number; p95: number; max: number };
@@ -168,10 +244,15 @@ export const sensors = {
 };
 
 // On from the start when this browser was told to keep them on; `sensors` is on the window for the console and tests.
+// Every file read and folder listed (lib/read.ts), timed while on.
+timeReads((name, run, data) => {
+  if (!on) return run();
+  let got: Parameters<typeof data>[0];
+  return sense(name, () => run().then((r) => ((got = r), r)), () => data(got));
+});
+
 try {
   if (typeof localStorage !== 'undefined' && localStorage.getItem('sensors') === 'on') sensors.on();
   if (typeof window !== 'undefined') (window as unknown as { sensors: typeof sensors }).sensors = sensors;
 } catch { /* storage refused */ }
 
-// A file's kind for a reading ("md", "mp4"): never its name, which can say what the script is about.
-export const kind = (name: string): string => (/\.([A-Za-z0-9]{1,8})$/.exec(name)?.[1] ?? '').toLowerCase();

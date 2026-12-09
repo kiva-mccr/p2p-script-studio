@@ -5,6 +5,7 @@ import { type FileRef, type Script, type Row as ScriptRow } from './script';
 import { plain, shown } from './shown';
 import { subpath } from './dirs';
 import { bare, finders } from './finders';
+import { listing } from './read';
 
 // `who`: the people on a "to find" note (#211), from every row it is in.
 export type Asset = FileRef & { line: string; rows: number[]; who: string[] };
@@ -85,7 +86,7 @@ async function fileNames(dir: FileSystemDirectoryHandle, path: string[]): Promis
   try {
     const at = await subpath(dir, path);
     const names = new Set<string>();
-    for await (const [name, handle] of at.entries()) if (handle.kind === 'file') names.add(name);
+    for (const handle of await listing(at)) if (handle.kind === 'file') names.add(handle.name);
     return names;
   } catch {
     return null;

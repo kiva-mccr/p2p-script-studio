@@ -1,7 +1,7 @@
 // Voice-over per line (AU-1, mock-up 13): one take per row, recorded in the browser and kept in the script's folder
 // as voice/row-<id>.webm, beside voice/row-<id>.json (who, when, how long). By the row's id, so moving a row keeps
 // its take. OneDrive shares them like any asset; nothing is uploaded anywhere else.
-import { fileOf, readFile } from './read';
+import { fileOf, listing, readFile } from './read';
 import { cleaning, measure, played, span, type Measure } from './cleanup.svelte';
 import { chosenMic, openMic } from './mic';
 import { countWords, rowWords } from './readtime.svelte';
@@ -153,7 +153,8 @@ export async function readTakes(dir: FileSystemDirectoryHandle): Promise<Record<
   try {
     const voice = await subdir(dir, FOLDER);
     const found: [string, string, FileSystemFileHandle][] = [];
-    for await (const [name, handle] of voice.entries()) {
+    for (const handle of await listing(voice)) {
+      const { name } = handle;
       const id = name.match(/^row-(.+)\.json$/)?.[1];
       if (id && handle.kind === 'file') found.push([name, id, handle as FileSystemFileHandle]);
     }

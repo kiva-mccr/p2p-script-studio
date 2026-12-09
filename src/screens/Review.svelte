@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import type { Caption } from '../lib/caption';
   import { citeOrder } from '../lib/cite';
   import { citeKit } from '../lib/sources.svelte';
@@ -76,6 +77,7 @@
     onPlayFrom: (id: string) => void;
     onNotice: (message: string) => void;
   } = $props();
+  opens('tab: Review');
 
   let active = $state(''); // the card picked: its quote is marked brighter
   let lit = $state<string[]>([]); // the cards whose words were clicked (RV-29): all lit, `active` the one gone to

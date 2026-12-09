@@ -457,6 +457,7 @@ monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan th
 Sensors (`src/lib/sense.ts`): timers built into the app's functions and actions, off until turned on in
 Settings > Speed sensors (Download saves the readings as a .csv) or in the browser's console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
 `copy(sensors.csv())` copies every reading with its conditions as a table. Readings hold names and numbers, never a
-script's words.
+script's words. Every screen, tab, panel and window records how long it took to show, every file read and folder
+listing is timed, and scrolling, dragging and any frame that freezes the page over 50 ms are recorded too.
 
 License: MIT.

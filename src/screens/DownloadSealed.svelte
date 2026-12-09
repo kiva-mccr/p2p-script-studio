@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import HelpMenu from './HelpMenu.svelte';
   import { SEALED_FACTS, SEALED_FILE, updateFileName, type SealedFacts } from '../lib/sealedfile';
   import { REPO, versionLabel, type Version } from '../lib/version';
@@ -9,6 +10,7 @@
   // policy come from the deploy (p2p-script-studio-sealed.json beside it). The speech models' zip (SE-5) is the second
   // download, a GitHub release asset (too big for this site); its facts are in speech-models.json beside the page.
   let { onBack, forUpdate = false }: { onBack: () => void; forUpdate?: boolean } = $props();
+  opens('screen: download sealed');
 
   const version: Version | null = __VERSION__;
   // From the sealed app's Update… (SE-13): named with its version, so the download never lands on top of the app.
