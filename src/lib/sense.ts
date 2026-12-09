@@ -4,6 +4,8 @@
 // before, and the conditions at that moment (rows in the script, which tab…). Off, it only calls `run`.
 // Readings hold names and numbers, never the script's words.
 
+import { rowsMade } from './rowmemo';
+
 export type Value = number | boolean | string;
 export type Reading = {
   id: number;
@@ -149,6 +151,8 @@ export const sensors = {
       return { path, count: list.length, total: round(total), self: round(list.reduce((a, r) => a + r.self, 0)), mean: round(total / list.length), p95: ms[Math.min(ms.length - 1, Math.floor(ms.length * 0.95))], max: ms.at(-1)! };
     }).sort((a, b) => b.self - a.self);
   },
+  // Row results made so far (lib/rowmemo.ts): the speed guard counts them per key press.
+  rowsMade,
   // Every reading as a table, one column per condition, for a spreadsheet or a statistics program.
   csv(): string {
     const keys = [...new Set(readings.flatMap((r) => Object.keys(r.data)))].sort();

@@ -1819,7 +1819,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     `content-visibility` are enough or the page must draw only the rows near the screen. 300 rows: a key press went
     from 7 to 12 s behind to 101 ms (200 ms with the timeline open); work per key 322 to 127 ms; the page still holds
     64,600 elements. Asked the user whether that is enough.
-  - [ ] A lasting speed-guard test: rows worked out again per key and elements drawn, held to a ceiling.
+  - [x] A lasting speed-guard test: rows worked out again per key and elements drawn, held to a ceiling
+    (`speedguard.spec.ts`, 2026-12-09: 6 row results a key, 2,262 elements, 4,884 with the timeline open; ceilings
+    about twice those).
   - [ ] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
     runner.
   - [ ] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
