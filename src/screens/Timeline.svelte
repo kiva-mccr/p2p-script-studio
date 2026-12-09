@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { sense, sensors } from '../lib/sense';
   import { glide } from '../lib/glide';
   import { untrack } from 'svelte';
@@ -43,6 +44,7 @@
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[]) => void; onRemoveAfter?: (id: string) => void;
     onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
+  opens('panel: Timeline');
 
   // The drawer (SB-4): folded or open at any time, playing or not; this browser remembers it for every script. It
   // starts folded. It replaced SB-2's Unpin and the old Hide.

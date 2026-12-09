@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { fileOf } from '../lib/read';
   // Update… (SE-13, mock-up agreed 2026-12-02), in the sealed app's ? menu: copy the Download sealed page's link, drop
   // the downloaded file in (checked: the sealed app, which version), then the app writes it over its own file and
@@ -10,6 +11,7 @@
   import Window from './Window.svelte';
 
   let { onClose }: { onClose: () => void } = $props();
+  opens('window: Update sealed');
 
   const now: Stamp = __VERSION__ ? { pr: __VERSION__.pr, at: __VERSION__.at } : 'dev';
   const own = ownFile(location.href);

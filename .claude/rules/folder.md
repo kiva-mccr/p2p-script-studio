@@ -17,6 +17,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   IndexedDB name out; use `APP_NAME`, `SEALED_FILE` (lib/sealedfile.ts) or `dbName('…')`.
 - A file is read from a folder through lib/read.ts (CR-8 part 5): `readFile(dir, name)`, `readText`, or `fileOf(handle)`
   for a handle in hand; never `.getFile()` elsewhere (`read.test.ts` holds it). It keeps nothing, on purpose (lib/read.md).
+- A folder is listed through `listing(dir)` in lib/read.ts (AR-11a), never `for await` over `keys()`, `values()` or
+  `entries()` elsewhere (`read.test.ts` holds it), so every listing is timed.
 - The folder on this computer (LF-1, docs/local-folder.md, lib/localfolder.svelte.md) is optional: nothing may wait on
   it or fail without it. A new setting kept with `keep` goes in `SETTINGS` (lib/localsettings.ts) unless it names a
   script or belongs to one browser. e2e specs start with its offer skipped (`local-folder` in playwright.config.ts).

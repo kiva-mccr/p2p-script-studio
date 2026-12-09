@@ -42,8 +42,10 @@ function measure(commit) {
     const text = git('show', `${commit}:${f}`);
     f.endsWith('.svelte') ? svelte++ : ts_++;
     codeChars += text.length;
-    // Sensors (lib/sense.ts): each place a function or action is wrapped, sensed('…') or sense('…').
-    if (!f.endsWith('/sense.ts')) sensors += (text.match(/\bsensed?\('/g) ?? []).length;
+    // Sensors (lib/sense.ts): each place a function or action is wrapped, sensed('…') or sense('…'); each screen, tab,
+    // panel or window that times its opening, opens(…) or shows(…) (lib/opening.svelte.ts); each read or listing timed
+    // in lib/read.ts, timed(…).
+    if (!f.endsWith('/sense.ts') && !f.endsWith('/opening.svelte.ts')) sensors += (text.match(/\b(sensed?\('|opens\(|shows\(|timed\(')/g) ?? []).length;
     // Lines of code: not blank, not only a comment (// or a line inside /* */ or <!-- -->).
     let inBlock = false;
     for (const raw of text.split('\n')) {

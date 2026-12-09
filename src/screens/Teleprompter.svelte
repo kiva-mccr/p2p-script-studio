@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide as glideBar } from '../lib/glide';
   import PlayIcon from './PlayIcon.svelte';
   import { problem } from '../lib/problems';
@@ -18,6 +19,7 @@
   // speed in words a minute, or following the voice of whoever reads it (EX-8). from: the block it opens at (AU-7).
   // onClose: back to the script.
   let { script, from = 0, onClose }: { script: Script; from?: number; onClose: () => void } = $props();
+  opens('window: Teleprompter');
 
   const speed = $derived(speaking.wpm); // words a minute, shared with read time (AP-12)
   let size = $state(Number(recall('prompter-size')) || 44); // px

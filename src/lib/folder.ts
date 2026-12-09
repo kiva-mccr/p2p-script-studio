@@ -1,7 +1,7 @@
 // Reading and writing inside the picked folder: the scripts in it, one script's script.md, and its assets.
 // See docs/script-format.md for the layout.
 
-import { readFile, readText } from './read';
+import { listing, readFile, readText } from './read';
 import { findSame } from './samefile';
 import { addVersion, lastEditor } from './history';
 import { patiently, writeFile, writeText } from './files';
@@ -22,7 +22,7 @@ const BAD_NAME = /[\\/:*?"<>|]/g;
 // Folders are read eight at a time (PF-21, as PF-10): one after another, the asset browser waited on each in turn.
 export async function listScripts(root: FileSystemDirectoryHandle): Promise<ScriptInfo[]> {
   const dirs: FileSystemDirectoryHandle[] = [];
-  for await (const entry of root.values()) {
+  for (const entry of await listing(root)) {
     if (entry.kind === 'directory' && !entry.name.startsWith('.')) dirs.push(entry as FileSystemDirectoryHandle);
   }
   const found = await eachAtOnce(dirs, async (dir) => scriptHead(await known(root, dir)));
@@ -192,6 +192,6 @@ export async function fileIn(dir: FileSystemDirectoryHandle, name: string): Prom
 }
 
 export async function exists(dir: FileSystemDirectoryHandle, name: string): Promise<boolean> {
-  for await (const key of dir.keys()) if (key.toLowerCase() === name.toLowerCase()) return true;
+  for (const { name: key } of await listing(dir)) if (key.toLowerCase() === name.toLowerCase()) return true;
   return false;
 }

@@ -82,3 +82,28 @@ test('Settings > Speed sensors: the switch records, stays on after a reload, and
   await sw.uncheck();
   expect(await page.evaluate(() => localStorage.getItem('sensors'))).toBeNull();
 });
+
+test('every tab and window says how long it took to show, and file reads, folder listings and scrolling are timed', async ({ page }) => {
+  const long = text + Array.from({ length: 40 }, (_, i) => `\n## ${i + 2} <!-- id: row${i} -->\nDialogue:\nA leaf, again.\n\nOn screen:\n\nFiles:\n`).join('');
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: long });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.evaluate(() => (window as unknown as Sensors).sensors.on());
+  await page.getByRole('button', { name: 'History' }).click();
+  await expect(page.getByText('Reading History…')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Assets' }).click();
+  await page.getByRole('button', { name: 'Write' }).click();
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByLabel('Dialogue, row 1', { exact: true }).hover();
+  await page.mouse.wheel(0, 600);
+  const named = async (name: string) => (await page.evaluate(() => (window as unknown as Sensors).sensors.readings())).filter((r) => r.name === name);
+  for (const name of ['tab: History', 'tab: Assets', 'tab: Write', 'window: Settings', 'readFile', 'listFolder', 'scroll frame']) {
+    await expect.poll(async () => (await named(name)).length, name).toBeGreaterThan(0);
+  }
+  expect((await named('tab: History'))[0]).toMatchObject({ input: 'click', waits: true, data: { tab: expect.any(String) } });
+  expect((await named('readFile')).every((r) => (r.data.failed || typeof r.data.bytes === 'number') && /^[a-z0-9]*$/.test(r.data.file as string))).toBe(true);
+  expect((await named('listFolder')).every((r) => r.data.failed || typeof r.data.entries === 'number')).toBe(true);
+  const csv = await page.evaluate(() => (window as unknown as Sensors).sensors.csv());
+  expect(csv).not.toMatch(/glucose|Plants|Episode/i);
+});

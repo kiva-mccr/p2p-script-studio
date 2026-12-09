@@ -1994,13 +1994,21 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
 - [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
   panel, Find. Nothing is known to be slow there.
-- [ ] **AR-11** Sensors for media playback and desync (the user, 2026-12-09: "do we have speed and desync sensors
-  for media", then "yes" to listing it; an idea for the user to rank). Today only media's set-up is sensed
-  (makePreview, editor: videos, editor: planned, layout); nothing times playback, and the player (lib/play.svelte.ts,
-  lib/takesound.ts) has no drift check. (1) Playback sensors: a take or video starting, a seek, the gap from one row
-  to the next in Play. (2) A desync sensor: while playing, where the sound or video really is against where the
-  script's clock says it should be, recorded like the other readings. Nothing visible: a five-line plan first.
-
+- [ ] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
+  "could you come up with more sensor ideas that would help in the optimizing of the app", "looks good, also make sure
+  we have sensors for all the existing tabs and interactions that could cause significant delays", and "Build it
+  next" on the five-line plan). Two PRs, each merged and checked live:
+  - [x] **AR-11a** Tabs, windows, reads (2026-12-09). Every screen, tab, panel and window says how long it took to
+    show, from the click until what it waits for is in and the next frame is drawn (`lib/opening.svelte.ts`: "screen:
+    script list", "tab: History", "panel: Comments", "window: Settings"…, and "startup" from the page loading;
+    `tests/unit/opening.test.ts` fails on a tab or `<Window>` without one). Every file read ("readFile": its ending
+    and bytes) and every folder listed ("listFolder": its entries), the folder listings brought into one `listing` in
+    lib/read.ts. "scroll frame" and "drag frame" (one a frame) beside "input to frame", and "freeze" for any frame
+    over 50 ms, with the sensors that ran in it.
+  - [ ] **AR-11b** Media and the rest: a take or video starting, a seek, the gap from row to row in Play, and a desync
+    sensor (while playing, where the sound or video really is against the script's clock); each export format's
+    build; speech (the models loading, word times); timeline pictures and waveforms; Find on a long script; memory
+    every so often; the copies on this computer.
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")

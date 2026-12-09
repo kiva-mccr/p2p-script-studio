@@ -3,7 +3,7 @@
 // (SE-10) has no private storage (Chrome gives a file opened from the computer none): its example is a folder of the
 // app's own in IndexedDB (lib/memfolder.ts), never one on the computer (the user, 2026-11-19).
 
-import { fileOf } from './read';
+import { fileOf, listing } from './read';
 import { dbName } from '../appname';
 import { addNote } from './comments';
 import { newId, writeBackNote } from './backnotes';
@@ -205,7 +205,8 @@ async function removeWhenFree(root: FileSystemDirectoryHandle, name: string) {
 
 
 async function copy(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle) {
-  for await (const [name, handle] of from.entries()) {
+  for (const handle of await listing(from)) {
+    const { name } = handle;
     if (handle.kind === 'directory') await copy(handle as FileSystemDirectoryHandle, await to.getDirectoryHandle(name, { create: true }));
     else await writeFile(to, name, await fileOf(handle as FileSystemFileHandle));
   }

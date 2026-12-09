@@ -14,6 +14,9 @@ function script(files: Record<string, string>) {
     async *keys() {
       yield* Object.keys(files);
     },
+    async *values() {
+      for (const name of Object.keys(files)) yield { kind: 'file', name };
+    },
     async getFileHandle(name: string) {
       if (!(name in files)) throw new DOMException('Gone', 'NotFoundError');
       const text = files[name];

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
@@ -22,6 +23,7 @@
 
   let { folder, name, onChangeFolder }: { folder: FileSystemDirectoryHandle; name: string; onChangeFolder: () => void } =
     $props();
+  opens('screen: script list', () => !!scripts);
 
   // Each script's facts, remembered in this browser and checked against its files (AP-40).
   // svelte-ignore state_referenced_locally

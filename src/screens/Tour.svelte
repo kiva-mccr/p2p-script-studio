@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { shows } from '../lib/opening.svelte';
   import { tick, untrack } from 'svelte';
   import { feedback } from '../lib/help.svelte';
   import { skipTours, TABS, TOURS, tourDue, tourSeen, YOUR_TURN, type Step, type Tab } from '../lib/tour';
@@ -14,6 +15,7 @@
   let playing = $state<Tab | null>(null);
   let at = $state(0); // the step shown; steps.length is the "Your turn" card
   let steps = $state<Step[]>([]);
+  shows('tour: step', () => (void at, steps.length > 0));
   let hole = $state<{ x: number; y: number; w: number; h: number } | null>(null);
   let card = $state({ x: 0, y: 0 });
   let cardEl = $state<HTMLElement>();

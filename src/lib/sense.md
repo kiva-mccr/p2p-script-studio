@@ -12,6 +12,11 @@ the readings can be analysed by path and by condition.
   reads it.
 - `sensors.filesRead()`: files read from any folder so far (lib/read.ts), always counted.
 - "input to frame" is recorded for every key and click: from the event to after the next frame is drawn.
+- `opening(name)` (through `opens` in lib/opening.svelte.ts): something opening, from the click that opened it until
+  its `done`. "scroll frame" and "drag frame": scrolling and dragging, one reading a frame. "freeze": any frame over
+  50 ms (Chromium's long-animation-frame), its `sensed` the costliest sensors that ran in it.
+- Every file read and folder listed (lib/read.ts) is "readFile" or "listFolder", through `timeReads`: read.ts stays
+  free of imports.
 - Turn on in Settings > Speed sensors (`screens/SensorSettings.svelte`: a switch that stays on in this browser, the
   count of readings, Download for the table as a .csv, Clear), or in the console:
 - In the console: `sensors.on()` (`sensors.on(true)` stays on after a reload; `sensors.off()`).
@@ -33,5 +38,11 @@ the readings can be analysed by path and by condition.
 - Conditions come from the screens (`sensors.conditions`, in an `$effect` so they go when the screen does). Read
   state inside `untrack`: a sensor inside a `$derived` would otherwise make it depend on the conditions.
 - The most recent 100,000 readings are kept, then the older half goes.
-- Sensors so far: parseScript, writeScript, diff, fold, merge, settle, layout, writeFile, makePreview; saving's open
-  script, edited, save, sync; the Editor's, Write's and the Timeline's whole-script values ("write: words"…).
+- Sensors so far: parseScript, writeScript, diff, fold, merge, settle, layout, writeFile, makePreview, readFile,
+  listFolder; saving's open script, edited, save, sync; the Editor's, Write's and the Timeline's whole-script values
+  ("write: words"…); every screen, tab, panel and window opening; startup; input, scroll and drag frames; freezes.
+- Openings, frames and freezes are what the person waits for, not work of their own: their `self` is 0, so
+  `summary()` still ranks the work first.
+- A freeze's `sensed` only finds sensors that don't wait: a slow frame with nothing sensed in it is a place to add one.
+- `opening` adds to `during` until it is done; one never done stays there, so `opens` ends it when the screen goes
+  (`left: true`).

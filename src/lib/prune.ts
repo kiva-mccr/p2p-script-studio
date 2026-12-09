@@ -1,6 +1,6 @@
 // Files no row uses (AS-3, mock-up agreed by the user, 2026-12-04): the files in a script's assets/ that no row's
 // Files line names, moved out to the script's removed/ folder (the network drive has no Recycle Bin), and back.
-import { fileOf } from './read';
+import { fileOf, listing } from './read';
 import { assetList } from './assets';
 import { subdir } from './dirs';
 import { exists, freeName } from './folder';
@@ -32,7 +32,7 @@ export async function unusedFiles(dir: FileSystemDirectoryHandle, script: Script
   }
   const used = usedNames(script);
   const found: Unused[] = [];
-  for await (const entry of assets.values()) {
+  for (const entry of await listing(assets)) {
     if (entry.kind !== 'file' || entry.name.startsWith('.') || entry.name.endsWith('.crswap') || used.has(entry.name.toLowerCase())) continue;
     const file = await fileOf(entry as FileSystemFileHandle).catch(() => null);
     if (file) found.push({ name: entry.name, size: file.size, file });
@@ -45,7 +45,7 @@ export async function removedFiles(dir: FileSystemDirectoryHandle): Promise<{ co
   let count = 0;
   let bytes = 0;
   try {
-    for await (const entry of (await subdir(dir, REMOVED)).values()) {
+    for (const entry of await listing(await subdir(dir, REMOVED))) {
       if (entry.kind !== 'file' || entry.name.endsWith('.crswap')) continue;
       count++;
       bytes += (await fileOf(entry as FileSystemFileHandle).catch(() => null))?.size ?? 0;

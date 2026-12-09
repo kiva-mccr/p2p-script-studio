@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   // Settings (AU-3), in sections (AP-76): a window in the page, opened from ⋯. The sections are one long page, each in
   // its own file, with their names as a list down the left: the list lights the section in view, and a click glides
@@ -13,6 +14,7 @@
 
   // root: the picked folder, for the team's citation settings (AP-8); none outside a script.
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
+  opens('window: Settings');
 
   const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', computer: 'This computer' };
   type Id = keyof typeof NAMES;

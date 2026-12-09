@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onMount } from 'svelte';
@@ -24,6 +25,7 @@
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
   } = $props();
+  opens('tab: History', () => !!versions);
 
   let versions = $state<Version[] | null>(null); // newest first
   let picked = $state(0);

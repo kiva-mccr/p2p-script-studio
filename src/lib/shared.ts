@@ -6,6 +6,7 @@ import { parseScript } from './script';
 import { subdir } from './dirs';
 import { listAssets } from './wiki';
 import { eachAtOnce } from './atonce';
+import { listing } from './read';
 
 // line: a link's line as its script has it, so it is added the same. rows: the rows that use it.
 export type SharedFile = { kind: 'path' | 'link'; name: string; target: string; line: string; uses: number; rows: number[] };
@@ -72,6 +73,6 @@ async function assetNames(dir: FileSystemDirectoryHandle): Promise<string[]> {
     return [];
   }
   const names: string[] = [];
-  for await (const entry of assets.values()) if (entry.kind === 'file' && !entry.name.startsWith('.')) names.push(entry.name);
+  for (const entry of await listing(assets)) if (entry.kind === 'file' && !entry.name.startsWith('.')) names.push(entry.name);
   return names.sort((a, b) => a.localeCompare(b));
 }

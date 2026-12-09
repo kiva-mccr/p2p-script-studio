@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { APP_NAME } from '../appname';
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
@@ -23,6 +24,7 @@
     onOpen: (folder: FileSystemDirectoryHandle, name: string) => void;
     onExample: (name: string) => Promise<void>; // the example to try (AP-33), as `name`, or "Guest" when it is empty
   } = $props();
+  opens('screen: setup');
 
   // Starting values only: the screen is made fresh each time it is shown.
   let name = $state(untrack(() => savedName));
