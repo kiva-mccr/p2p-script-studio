@@ -122,6 +122,10 @@ Status: a first working version. What it does today:
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
   a dot; a new dot starts when another row is first changed), official versions as pills
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
+  Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
+  back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
+  you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
+  Joining works from the newest save.
   Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
   review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve

@@ -437,6 +437,13 @@ and suggestions, keeps every version, and exports them for production.
     lighting several dots, the base, Return / Join Lines / Split Off, the preview, the miniplayer, named branches.
   - HI-4b, first part, built 2026-12-09: one dot per row first changed (the user's pick on a card; a Files cell is
     taken whole, also picked): saves that changed only rows their dot already changed fold into it (`fold`, lib/tree.ts).
+  - [x] **HI-4b** built 2026-12-09: a click lights a dot or turns it off, the first lit is the base (double ring,
+    dragged onto another dot with a ring following the pointer), Return steps back; with more lit, the rows that differ
+    are laid out per cell (lib/joining.ts, screens/HistoryJoin.svelte), picks kept by words and source; Join Lines
+    writes the newest save with the taken cells as a `merge` version made from all of them, with Undo, previewed in
+    dashes; with nothing to join it shakes and says why. Join Lines works only with the base on the newest save until
+    branches hold their own text (HI-4c). Not in it: Split Off and its preview, joining onto a new branch, the join
+    animation, the miniplayer, rows only another version has, thumbnails in a Files cell.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

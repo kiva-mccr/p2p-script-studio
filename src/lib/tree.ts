@@ -6,7 +6,7 @@ import { isOfficial, versionNames, type Version } from './history';
 type Branch = { id: string; name: string; who: string; lane: number; closed: boolean; color: string };
 // `from` is the dot a node continues (-1: none in sight), `also` the dots it took from as well; `cut` says its line
 // comes from further back than what is shown.
-type Node = { id: string; b: string; from: number; also: number[]; kind: 'dot' | 'pill' | 'ring'; tag: string; cut: boolean };
+type Node = { id: string; b: string; from: number; also: number[]; kind: 'dot' | 'pill' | 'ring' | 'ghost'; tag: string; cut: boolean };
 export type Tree = { nodes: Node[]; branches: Branch[]; mine: string };
 
 export const MAIN = 'main';
@@ -95,6 +95,12 @@ export function fold(t: Tree, keys: (string[] | null)[]): { tree: Tree; members:
   return { tree: { ...t, nodes }, members };
 }
 
+// What a join would make, before it is made: one more dot after `from` on its line, taking from `also`. It is
+// drawn by the same code as every real dot, only in dashes, so what is seen before a join is what is got after.
+export function preview(t: Tree, from: number, also: number[]): Tree {
+  return { ...t, nodes: [...t.nodes, { id: 'preview', b: t.nodes[from].b, from, also, kind: 'ghost', tag: '', cut: false }] };
+}
+
 // A dot's label: the rows its version changed. `short` drops the word where dots sit close.
 export function rowsLabel(numbers: number[], short = false): string {
   if (!numbers.length) return '';
@@ -102,7 +108,7 @@ export function rowsLabel(numbers: number[], short = false): string {
   return (short ? '' : numbers.length > 1 ? 'Rows ' : 'Row ') + numbers.join(', ');
 }
 
-type Line = { d: string; color: string; casing: boolean; wide: boolean };
+type Line = { d: string; color: string; casing: boolean; wide: boolean; dash: boolean };
 type Dot = { x: number; y: number; half: number; tiny: boolean; quiet: boolean };
 type Name = { x: number; y: number; branch: Branch };
 export type Layout = { width: number; height: number; lines: Line[]; dots: Dot[]; names: Name[]; short: boolean };
@@ -117,7 +123,8 @@ const TIGHT = 26; // a step under this squeezes the older part
 const NARROWEST = 760; // under this the box scrolls instead
 
 // Where everything is drawn, in a box `width` wide: time runs left to right, the main line through the middle.
-export function layout(t: Tree, wide: number): Layout {
+// `room` holds places open after the newest dot (for a preview), so nothing moves under the pointer when one shows.
+export function layout(t: Tree, wide: number, room = 0): Layout {
   const width = Math.max(wide, NARROWEST);
   const { nodes, branches } = t;
   const n = nodes.length;
@@ -149,8 +156,9 @@ export function layout(t: Tree, wide: number): Layout {
 
   // A long history stays in the box: the newest dots keep their room, everything older is squeezed on the left.
   const track = width - SIDES;
-  const even = Math.min(STEP, Math.floor(track / Math.max(n, 1)));
-  const old = even < TIGHT ? Math.max(n - NEAR, 0) : 0;
+  const slots = n + (nodes.at(-1)?.kind === 'ghost' ? Math.max(room - 1, 0) : room);
+  const even = Math.min(STEP, Math.floor(track / Math.max(slots, 1)));
+  const old = even < TIGHT ? Math.max(slots - NEAR, 0) : 0;
   const step = old ? NEAR_STEP : even;
   const tight = old ? (track - NEAR * NEAR_STEP) / old : step;
   const T = (i: number) => Math.round(LEFT + (i < old ? i * tight : old * tight + (i - old) * step));
@@ -187,7 +195,7 @@ export function layout(t: Tree, wide: number): Layout {
     return crossed.map((lane) => {
       const h = L(lane);
       const arc = ` L${P(t, h - s * r)} A${r} ${r} 0 0 1 ${P(t, h + s * r)}`;
-      casings.push({ d: `M${P(t, h - s * (r + 3))}${arc} L${P(t, h + s * (r + 3))}`, color: '#ffffff', casing: true, wide: false });
+      casings.push({ d: `M${P(t, h - s * (r + 3))}${arc} L${P(t, h + s * (r + 3))}`, color: '#ffffff', casing: true, wide: false, dash: false });
       return arc;
     }).join('');
   };
@@ -195,8 +203,9 @@ export function layout(t: Tree, wide: number): Layout {
     const b = of(x);
     const t2 = T(i);
     const l2 = L(lanes[i]);
-    const own = b.id === t.mine;
-    if (x.cut) under.push({ d: `M${P(LEFT - 24, l2)} L${P(t2, l2)}`, color: b.color, casing: false, wide: own });
+    const dash = x.kind === 'ghost';
+    const own = b.id === t.mine && !dash;
+    if (x.cut) under.push({ d: `M${P(LEFT - 24, l2)} L${P(t2, l2)}`, color: b.color, casing: false, wide: own, dash });
     [...(x.from >= 0 ? [x.from] : []), ...x.also].forEach((pi) => {
       const first = pi === x.from;
       const pb = of(nodes[pi]);
@@ -205,7 +214,7 @@ export function layout(t: Tree, wide: number): Layout {
       const s = l2 > l1 ? 1 : -1;
       // Corners never get rounder than the room they have.
       const r = Math.max(2, Math.min(14, Math.floor(Math.abs(t2 - t1) / 2), l1 === l2 ? 14 : Math.floor(Math.abs(l2 - l1) / 2)));
-      const line = (d: string, color: string, hopped = false, thick = false) => (hopped ? over : under).push({ d, color, casing: false, wide: thick });
+      const line = (d: string, color: string, hopped = false, thick = false) => (hopped ? over : under).push({ d, color, casing: false, wide: thick, dash });
       if (l1 === l2) {
         // The next dot along a lane: straight. A dot taken from on the same lane: an arch over the line.
         if (first) return void line(`M${P(t1, l1)} L${P(t2, l2)}`, b.color, false, own);
@@ -222,9 +231,16 @@ export function layout(t: Tree, wide: number): Layout {
         const crossed = hops(pi, lanes[pi], lanes[i]);
         return void line(`M${P(t1, l1)}${bridges(t1, crossed, s, pi)} L${P(t1, l2 - s * r)} Q${P(t1, l2)} ${P(t1 + r, l2)} L${P(t2, l2)}`, b.color, crossed.length > 0, own);
       }
-      // A dot taken from: along its own line, then across the lanes at the dot that took it.
+      // A dot taken from: along its own line, then across the lanes at the dot that took it. Dashes drawn over
+      // dashes look darker, so on a preview a stretch two lines would share is drawn once: of the dots on one lane
+      // only the nearest draws, and only the farthest lane on each side draws the way down to the dot.
+      const across = `M${P(t1, l1)} L${P(t2 - r, l1)} Q${P(t2, l1)} ${P(t2, l1 + s * r)}`;
+      const rest = dash ? x.also.filter((q) => q !== pi) : [];
+      if (rest.some((q) => lanes[q] === lanes[pi] && q > pi)) return;
+      const out = (q: number) => lanes[q] - lanes[i];
+      if (rest.some((q) => out(q) * out(pi) > 0 && Math.abs(out(q)) > Math.abs(out(pi)))) return void line(across, pb.color);
       const crossed = hops(i, lanes[pi], lanes[i]);
-      line(`M${P(t1, l1)} L${P(t2 - r, l1)} Q${P(t2, l1)} ${P(t2, l1 + s * r)}${bridges(t2, crossed, s, i)} L${P(t2, l2)}`, pb.color, crossed.length > 0);
+      line(`${across}${bridges(t2, crossed, s, i)} L${P(t2, l2)}`, pb.color, crossed.length > 0);
     });
   });
 

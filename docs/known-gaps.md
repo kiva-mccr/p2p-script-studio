@@ -63,6 +63,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   their files in tests.
 - History's timeline (HI-4a) on a real team's History: only made-up histories were drawn (a same-time save, a merge,
   70 versions, and 150 random ones in unit tests); how a real script's many small saves read as dots is unseen.
+- Join Lines (HI-4b) with a second person: only one browser was used, with other people's versions written as
+  files. Someone saving while a join is made is unseen (a join saves over the script as a restore does), and so is
+  dragging the base's ring by touch.
 - History at scale (HI-3) on real OneDrive with "online only" files: only a made-up 2,000-version script in test
   Chromium was timed; a first visit on a new computer still reads every file.
 - The example's tour (AP-34) in real Chrome/Edge at other window sizes: only 1280 × 800 and 1920 × 1080 test Chromium

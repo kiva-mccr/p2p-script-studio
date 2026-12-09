@@ -75,7 +75,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
   lib/takesound.md) is done.
   HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
-  is done; HI-4b (lighting, base, Join Lines) is next; HI-4c changes what the folder stores: options to the user first.
+  and HI-4b (lit dots, the base, Join Lines from the newest save, lib/joining.md) are done; HI-4c (branches that hold
+  their own text, Split Off) changes what the folder stores: options to the user first.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.

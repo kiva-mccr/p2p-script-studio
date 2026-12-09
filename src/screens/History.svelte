@@ -7,22 +7,27 @@
   import { threads, type Note, type Thread } from '../lib/comments';
   import { renderMath, toHtml } from '../lib/format';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
-  import { parseScript, rows } from '../lib/script';
+  import { parseScript, rows, writeScript } from '../lib/script';
   import { at } from '../lib/when';
   import Attached from './Attached.svelte';
+  import HistoryJoin from './HistoryJoin.svelte';
   import HistoryTree from './HistoryTree.svelte';
+  import { joined, moveBase, offers, pickKey, taken, toggleLit, type Offer, type Picks } from '../lib/joining';
+  import { knob } from '../lib/knobs';
   import Loading from './Loading.svelte';
 
   let {
     dir,
     notes,
     onRestore,
+    onJoin,
     onPublish,
     onOpen,
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
     onRestore: (version: Version) => void;
+    onJoin: (text: string, from: string[]) => void; // the newest save with cells taken from these versions (HI-4b)
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
   } = $props();
@@ -68,6 +73,7 @@
       // With official versions, History opens on the newest one.
       const newestOfficial = versions.findIndex(isOfficial);
       picked = Math.max(newestOfficial, 0);
+      [others, trail, picks] = [[], [], {}];
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
       error = problem("History couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading History', e);
@@ -125,10 +131,44 @@
     return still(i) ? `${v.note} (still ${still(i)})` : summary(v, before(i));
   }
 
-  // From the timeline (HI-4a): the list reaches as far back as the version picked.
-  function pick(i: number) {
-    picked = i;
-    shown = Math.max(shown, i + 1);
+  // Lit dots (HI-4b, lib/joining.md): `picked` is the base, the first lit; `others` are lit after it, to take from.
+  let others = $state<number[]>([]);
+  let trail = $state<number[][]>([]); // what was lit before each click, for Return
+  let picks = $state<Picks>({});
+  const lit = $derived([picked, ...others]);
+  // The list reaches as far back as anything lit.
+  function light(next: number[], back = false) {
+    if (next.join() === lit.join()) return; // the last lit dot clicked: nothing changes, nothing to step back to
+    if (!back) trail.push(lit);
+    [picked, ...others] = next;
+    shown = Math.max(shown, ...next.map((i) => i + 1));
+  }
+  const back = () => trail.length && light(trail.pop()!, true);
+
+  // What the lit versions offer for each cell of the base's rows, and what has been taken.
+  const sources = $derived(lit.map((i) => versions![i]));
+  const joinRows = $derived(others.length ? offers(sources.map((v) => parseScript(v.text))) : []);
+  const takes = $derived(taken(joinRows, picks, sources.map((v) => v.id)));
+  const short = (i: number) => names.get(versions![i].id) ?? title(i);
+  function take(row: string, cell: string, offer: Offer | null) {
+    if (offer) picks[pickKey(row, cell)] = { text: offer.text, from: offer.from.map((s) => sources[s].id) };
+    else delete picks[pickKey(row, cell)];
+  }
+  // A join lands on the newest save: the script as it is (the user's pick while branches can't hold their own text).
+  const atNewest = $derived(picked === 0);
+  const heading = $derived(others.length ? (atNewest ? 'Joining into the newest save' : `Joining from ${short(picked)}`) : atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`);
+  const status = $derived.by(() => {
+    if (!others.length) return 'Click a dot to light it. Lit dots can be joined into the script.';
+    if (!atNewest) return 'Join Lines works from the newest save. Drag the ring onto it to join there.';
+    if (!takes.length) return `${others.length === 1 ? '1 dot' : `${others.length} dots`} to take from. Take a cell in the rows below to join.`;
+    return `${takes.length === 1 ? '1 cell taken. Join Lines puts it' : `${takes.length} cells taken. Join Lines puts them`} into the script.`;
+  });
+  // A Join with nothing to join says so and the button shakes.
+  let nothing = $state('');
+  function join() {
+    if (atNewest && takes.length) return onJoin(writeScript(joined(parseScript(versions![0].text), takes)), others.map((i) => versions![i].id));
+    nothing = !atNewest ? 'Join Lines works from the newest save. Drag the ring onto it first.' : others.length ? 'Nothing to join yet. Take a cell in the rows below first.' : 'Nothing to join yet. Click a dot, then take a cell in the rows below.';
+    setTimeout(() => (nothing = ''), knob('join-notice', 3200));
   }
 
   function startPublish() {
@@ -221,14 +261,27 @@
     {@const n = names.get(version.id)}
     {@const c = commentCount(i)}
     <button class="entry" class:official={n} class:picked={i === picked} aria-current={i === picked ? 'true' : undefined}
-      onclick={() => (picked = i)}>
+      onclick={() => light([i])}>
       <span class="note">{#if n}<span class="tag version-tag {seriesOf(n)}">{n}</span>{@render note(version)}{:else}{title(i)}{/if}</span>
       <span class="meta">{version.kind === 'official' ? 'Published by ' : ''}<span data-hide>{version.who}</span>{` · `}{at(Date.parse(version.when))}{c ? ` · ${c === 1 ? '1 comment' : `${c} comments`}` : ''}</span>
       {#if version.message}<span class="message" data-hide>{version.message}</span>{/if}
       {#each version.notes ?? [] as n (n.id)}<span class="message"><b><span data-hide>{n.by}</span>:</b> <span data-hide>{n.text}</span></span>{/each}
     </button>
   {/snippet}
-  <HistoryTree {versions} {picked} {title} onPick={pick} />
+  {#snippet bar()}
+    <div class="bar">
+      <div>
+        <h2>{heading}</h2>
+        <p class="meta help">{status}</p>
+      </div>
+      <div class="actions">
+        {#if nothing}<span class="nothing" role="status">{nothing}</span>{/if}
+        <button class="outline" disabled={!trail.length} onclick={back}>Return</button>
+        <button class="primary" class:shake={nothing} class:off={!(atNewest && takes.length)} onclick={join}>Join Lines</button>
+      </div>
+    </div>
+  {/snippet}
+  <HistoryTree {versions} {lit} joining={atNewest} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">
@@ -262,6 +315,9 @@
         </div>
       {/if}
     </div>
+    {#if others.length}
+    <HistoryJoin rows={joinRows} labels={lit.map((i) => ({ who: versions![i].who, what: short(i) }))} chosen={(row, cell) => takes.find((t) => t.row === row && t.cell === cell)?.text} onTake={take} />
+    {:else}
     <section class="detail" aria-label="Changes">
       {#if publishing}
         <form class="publish" aria-label="Publish official version" novalidate onsubmit={publish}>
@@ -340,6 +396,7 @@
         </section>
       {/if}
     </section>
+    {/if}
   </div>
 {/if}
 
@@ -350,6 +407,13 @@
 {#snippet state(t: Thread)}{@const p = stateParts(t)}{p.what}{#if p.by}{' by '}<span data-hide>{p.by}</span>{/if}{/snippet}
 
 <style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+  .bar h2 { font-size: 16px; }
+  .bar .actions { align-items: center; }
+  .bar .off { opacity: 0.4; }
+  .nothing { padding: 6px 12px; border-radius: 8px; background: #141414; color: #fff; font-size: 13px; }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
   .history { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
   .versions { flex: 1 1 280px; }
   nav { display: flex; flex-direction: column; gap: 4px; }
