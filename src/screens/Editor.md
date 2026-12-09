@@ -112,3 +112,5 @@ bottom (`Toasts.svelte`).
 - Loading signs (AP-75): on opening, comments, takes and the missing-files check start together; `notesRead` and
   `filesChecked` turn the panels' and tabs' spinners off (`voice.read` for the takes). "Opening the script…" shows until
   the script is read, or `openFailed`. `going` spins the Review or History tab while `file.leave()` saves first.
+- The takes' player (AR-5): one `<MediaPlayer kind="audio" led>` above `<main>`, handed to lib/takesound.ts
+  (`takePlayer`); every take the script's player plays sounds in it. Nothing else may play in it.

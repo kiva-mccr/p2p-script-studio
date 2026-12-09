@@ -140,3 +140,6 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   (tests).
 - It tells the cache which videos to copy (`want`, CR-5): the one on show and the next ones in the script, 3 in all
   (`soon`), and none while folded with no preview on show.
+- Waveforms (AR-5) are asked for only for takes in view or a view's width either side, 150 ms after the view last
+  moved, and never before the tracks were measured (`viewKnown`): on opening, the view is read before the zoom fits,
+  when every take looks in view, and all were decoded.

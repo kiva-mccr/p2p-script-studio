@@ -74,7 +74,7 @@ export class Playing {
   constructor(at: Screen) {
     this.#at = at;
     $effect(() => {
-      if (!this.can || this.voice.recording || this.voice.playing) untrack(() => this.player.stop());
+      if (!this.can || this.voice.recording) untrack(() => this.player.stop());
     });
     // A new speed (AU-15) reaches the take playing at once.
     $effect(() => {
@@ -101,7 +101,6 @@ export class Playing {
     this.player.source = () => {
       const { script, dir } = this.#at;
       if (!script || !dir || !this.can) return null;
-      this.voice.stopPlaying();
       return { dir, steps: this.#planned, takes: this.voice.takes };
     };
     // Scrolling yourself while it plays stops the page following the row (UX-12, board 74); a button goes back.
@@ -114,7 +113,7 @@ export class Playing {
 
   // Something is sounding or being recorded: the script is in use (for Away, PF-14).
   get sounding(): boolean {
-    return this.player.on || !!this.voice.recording || !!this.voice.playing;
+    return this.player.on || !!this.voice.recording;
   }
 
   // From the top (or pause and carry on), or from a row (its id, the timeline's Play from here).

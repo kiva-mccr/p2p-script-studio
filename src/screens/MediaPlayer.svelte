@@ -13,21 +13,22 @@
   //   inside the box, centred (the timeline's preview). `seconds`: the file's length, when already known.
   // - `follow`: a video with no edit that keeps to someone else's clock (the timeline's preview, SB-25): it plays
   //   while `playing`, and is put at `at` (seconds) while paused or when it has drifted.
-  // Whatever makes sound takes its turn (AU-13); `muted` never does.
+  // Whatever makes sound takes its turn (AU-13); `muted` never does, nor one `led` by something that takes the turn
+  // itself (the script's player, which plays takes in it: lib/takesound.ts hands it each take, so it has no `url`).
   let {
     url, kind = 'video', edit = null, poster = '', playing = true, rate = 1, muted = false, natural = false, seconds, label = '',
-    controls = false, autoplay = false, preload = 'auto', follow = false, at,
+    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at,
     time = $bindable(0), on = $bindable(false), length = $bindable(NaN),
     onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onError = () => {},
   }: {
-    url: string; kind?: 'video' | 'audio'; edit?: ClipEdit | null; poster?: string; playing?: boolean; rate?: number; muted?: boolean; natural?: boolean;
-    seconds?: number; label?: string; controls?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; at?: number;
+    url?: string; kind?: 'video' | 'audio'; edit?: ClipEdit | null; poster?: string; playing?: boolean; rate?: number; muted?: boolean; natural?: boolean;
+    seconds?: number; label?: string; controls?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; led?: boolean; at?: number;
     time?: number; on?: boolean; length?: number;
     onEnded?: () => void; onReady?: () => void; onMedia?: (media: HTMLMediaElement) => void; onError?: () => void;
   } = $props();
 
   const bare = $derived(controls || kind === 'audio');
-  const claim = (event: Event) => { if (!muted) claimMedia(event); };
+  const claim = (event: Event) => { if (!muted && !led) claimMedia(event); };
 
   // Bare: `time`, `on` and `length` follow the element, every frame while it plays so a fill moves smoothly.
   function watched(el: HTMLMediaElement) {

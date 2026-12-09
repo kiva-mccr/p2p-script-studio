@@ -4,7 +4,6 @@
   import { citeKit } from '../lib/sources.svelte';
   import CiteCard from './CiteCard.svelte';
   import { bring } from '../lib/followrow';
-  import { problem } from '../lib/problems';
   import { grow } from '../lib/slide';
   import { onDestroy, tick, untrack } from 'svelte';
   import { threads, type Field, type Flag, type Note } from '../lib/comments';
@@ -161,11 +160,8 @@
   }
 
   // Listening (AU-9): a take's ▶ plays that take alone through the script's player (AU-13), or pauses and carries on
-  // on the row the player is at. Only when the script can't play (a clash) on its own.
-  async function play(id: string) {
-    if (canPlay) return player.playOnly(id);
-    await voice.play(dir, id).catch((e) => onNotice(problem("That take couldn't be played. If someone just recorded it, the shared folder may still be syncing.", 'playing a take', e)));
-  }
+  // on the row the player is at.
+  const play = (id: string) => player.playOnly(id);
 
   // A click on a row, not on a button or while selecting words, puts the playhead on it (AU-13), as in Write.
   function pickLine(e: MouseEvent, id: string) {

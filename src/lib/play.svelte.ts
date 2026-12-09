@@ -4,7 +4,8 @@ import type { Script } from './script';
 import { claim } from './onesound';
 import { layout } from './timeline';
 import { clipSeconds } from './cliplength.svelte';
-import { rowLength, Sound, takeFile, type Take } from './voice.svelte';
+import { Sound } from './takesound';
+import { rowLength, takeFile, type Take } from './voice.svelte';
 import { playback } from './speed.svelte';
 
 // One turn: a row (its id), or a hold or placeholder after one (SB-1: "hold:<id>", "placeholder:<id>", always

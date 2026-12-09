@@ -49,7 +49,7 @@
   const column = (field: Field): Column => (field === 'on_screen' ? 'screen' : field);
   const take = $derived(voice.takes[block.id]);
   const here = $derived(player.row === block.id);
-  const sounding = $derived(voice.playing === block.id || (here && player.on));
+  const sounding = $derived(here && player.on);
 
   let row = $state<HTMLElement>();
   $effect(() => {
@@ -104,7 +104,7 @@
       <div class="spoken">
         {@render content()}
         {#if take}
-          <Take {take} dialogue={block.dialogue} {n} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
+          <Take {take} dialogue={block.dialogue} {n} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : 0}
             {onPlay} />
         {:else}
           <p class="waiting" role="status">

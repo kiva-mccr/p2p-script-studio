@@ -1978,8 +1978,15 @@ One at a time, each merged and checked live. A step with anything visible gets i
   visit (`lib/exportsession.svelte.ts`); each format is its own small file in `ExportFrame`, mounted only while it
   shows (Export.svelte 524 lines to 98). Every saved file, page and screen compared with before on a 300-row script.
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
-- [ ] **AR-5** Recording and takes: a take's sound is still its own player; speech (Follow my voice, word times) was
-  not looked at.
+- [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
+  the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
+  player: no whole-take decode before each ▶, the browser keeps the pitch at other speeds, and the voice store's second
+  player is gone. The timeline makes waveforms only near its view, two at a time. lib/stretch.ts stays for the video
+  export alone. Recording itself was quick and is as it was. Not looked at, and ideas for the user to rank:
+  - [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
+    its two workers repeat the same set-up (graphics card first, then the processor).
+  - [ ] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
+  - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
 - [ ] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
 - [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
   objects against gestures from CR-8's first list.
