@@ -17,7 +17,7 @@
     onchange={(e) => { setVideoMemory(Number(e.currentTarget.value)); e.currentTarget.value = String(videoMemory.mb); }} />
   <span>MB</span>
 </div>
-<p class="hint help">While a script is open its videos are copied into memory, so the timeline plays without waiting on the shared folder. Past this, they play from the folder. {MEMORY_MB} to start; 0 turns it off.</p>
+<p class="hint help">While the timeline is open, the videos it is about to play are copied into memory, so it plays without waiting on the shared folder. Past this, they play from the folder. {MEMORY_MB} to start; 0 turns it off.</p>
 <SensorSettings />
 
 <style>

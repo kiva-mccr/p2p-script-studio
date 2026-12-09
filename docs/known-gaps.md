@@ -168,7 +168,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Kept picture copies (PF-21) over Kiva's VPN: only a 10 ms delay per call in test Chromium was measured; whether the
   harsh, pixelated look Kiva saw in the asset browser is gone is unseen (headless Chromium drew both alike).
 - Videos kept in memory (PF-22) over Kiva's VPN with real camera files: only small recorded webm clips were copied in
-  test Chromium; the wait, memory use near the cap and a long script's many big videos are unseen.
+  test Chromium; the wait, memory use near the cap and a long script's many big videos are unseen. Since CR-5 only
+  the video at the playhead and the next two are copied: whether that is far enough ahead while playing over the VPN
+  (a copy must finish before its shot starts) is unseen. Small picture copies now wait for a second without a key or
+  click (CR-5): the feel of that on a slow laptop is unseen.
 - A collage on its own tracks (AS-9) in real Resolve or Premiere: Basic Motion's Center as a fraction of the frame
   (down positive) comes from an old Final Cut list post; only the XML was checked.
 - Text on the exported video (EX-30) in real Chrome/Edge: only test Chromium's canvas was seen; how burned-in subtitles
