@@ -1,0 +1,67 @@
+import { expect, test, type Page } from './base';
+
+// Picture comparison of every screen (CR-9, the user's ask before stage 7 evens out the styles): each screen of the
+// example is compared with its picture in tests/screens/. The pictures are made on GitHub's runner, whose fonts and
+// drawing differ from other computers', so the comparison runs there only (CI). A change meant to show is accepted by
+// replacing the picture: a failing run prints the new pictures in its log (see tests/screens/README.md).
+test.skip(!process.env.CI, "pictures are made and compared on GitHub's runner");
+
+async function shot(page: Page, name: string) {
+  await page.mouse.move(0, 0); // no hover
+  await page.waitForTimeout(300);
+  await expect(page).toHaveScreenshot(`${name}.png`);
+}
+
+test('every screen looks as it did', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.clock.setFixedTime(new Date('2026-12-09T12:00:00'));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('./');
+  await shot(page, 'first-time');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await expect(page.getByText('Example script.')).toBeVisible();
+  await shot(page, 'list');
+  await page.getByRole('button', { name: 'People' }).click();
+  await shot(page, 'people');
+  await page.keyboard.press('Escape');
+
+  await page.getByText('How Photosynthesis Works').first().click();
+  await expect(page.getByText('Every leaf you have ever seen').first()).toBeVisible();
+  await shot(page, 'write');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
+  await shot(page, 'settings');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Timeline/ }).first().click();
+  await shot(page, 'write-timeline');
+  await page.getByRole('button', { name: /^Timeline/ }).first().click();
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  await shot(page, 'write-planning');
+  await page.getByRole('button', { name: /^Comments · / }).click();
+  await shot(page, 'write-comments');
+  await page.getByRole('button', { name: 'Close comments' }).click();
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  await shot(page, 'write-wiki');
+  await page.getByRole('button', { name: 'Close wiki' }).click();
+  await page.getByRole('button', { name: '+ Add' }).first().click();
+  await page.getByRole('button', { name: 'Reuse a file…' }).first().click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await shot(page, 'write-reuse-a-file');
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await shot(page, 'review');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await shot(page, 'history');
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await shot(page, 'assets');
+
+  for (const [what, item] of [['print', 'Print…'], ['voice-over', 'Voice-over (.mp3, .wav)'], ['video', 'Video (.mp4)']]) {
+    await page.getByRole('button', { name: 'Export / Share' }).click();
+    await page.getByRole('button', { name: item }).click();
+    await shot(page, `export-${what}`);
+    await page.getByRole('button', { name: 'Back to the script' }).click();
+    await expect(page.getByRole('button', { name: 'Export / Share' })).toBeVisible();
+  }
+});

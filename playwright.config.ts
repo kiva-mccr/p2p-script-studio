@@ -10,6 +10,9 @@ export default defineConfig({
     trace: 'off',
     storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-skipped', value: 'yes' }, { name: 'local-folder', value: 'skipped' }, { name: 'save-every', value: '1500' }, { name: 'alone-every', value: '5000' }, { name: 'undo-for', value: '30000' }] }] },
   },
+  // Picture comparison (screens.spec.ts, CR-9): pictures in tests/screens/, made on GitHub's runner.
+  snapshotPathTemplate: 'tests/screens/{arg}{ext}',
+  expect: { toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.002 } },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: { command: 'npm run build && npm run preview -- --port 4173 --strictPort', port: 4173, reuseExistingServer: false },
 });
