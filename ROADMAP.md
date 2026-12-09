@@ -2189,6 +2189,11 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   box's measured size, so it is laid out in the same frame as the resize. The jerky resize Kiva saw could not be
   made to happen in the test browser (60 frames a second there before and after, 4× slower too): whether this cures
   it is for Kiva to see in Edge.
+- [x] **PB-7** Videos in the exported file that didn't play (Kiva, 2026-12-09): a video in a collage was drawn as
+  its first frame; now each plays (from its start, uncut) in its place. A video the browser can't decode (a phone's
+  HEVC, say) was quietly a still; the page now names it, with the H.264 hint. Seen in a test render of six kinds of
+  clip (collage row: 1 unique frame before, 174 after); HEVC can't be decoded in the test browser at all, so whether
+  Kiva's computer decodes it is still to see.
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading

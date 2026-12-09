@@ -85,7 +85,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   the join animation, the miniplayer.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
-  blend, Edge's picture-in-picture and resizing); PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
+  blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
+  the rest of Kiva's live report moves to a new thread (0.5× frame blend agreed, video stills cached, transitions). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
   (hardware encoding in the export) are ideas to rank.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.

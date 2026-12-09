@@ -72,27 +72,43 @@ export function wrap(text: string, room: number, measure: (s: string) => number,
   return lines;
 }
 
-// What a clip shows, ready to draw: pictures (one, or a collage's), a card, or a video playing.
+// What a clip shows, ready to draw: pictures (one, or a collage's, whose videos play: `videos`), a card, or a video
+// playing.
+type Playing = { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
 type Ready =
-  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean }
+  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[] }
   | { kind: 'card'; text: string; find?: string[] }
-  | { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
+  | Playing;
+// What went wrong reading the media: files that can't be read (`missing`), and videos the browser can't decode, so
+// they show still, or as a card with their name if not even a still can be had (`stills`).
+type Trouble = { missing: Set<string>; stills: Set<string> };
 
 // Reads a clip's media from the folder. A file that can't be read is a card with its name (and named in `missing`).
-async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, missing: Set<string>, fps = 30, most = { width: 1920, height: 1920 }): Promise<Ready> {
-  const lost = (path: string): Ready => (missing.add(path), { kind: 'card', text: path.split('/').at(-1) || path });
+async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, trouble: Trouble, fps = 30, most = { width: 1920, height: 1920 }): Promise<Ready> {
+  // (A video that won't decode is named in `stills` alone, even when it falls back to a card.)
+  const lost = (path: string): Ready => (trouble.stills.has(path) || trouble.missing.add(path), { kind: 'card', text: path.split('/').at(-1) || path });
   const one = async (path: string, last = false, edit?: ClipEdit) => {
     const file = await assetFile(dir, path).catch(() => null);
     if (!file) return null;
     return await (isVideo(path) ? picture(file, path, last, edit, most) : loadImage(file)).catch(() => null);
   };
+  // A video played frame by frame, or null (with its path in `stills` when the file is there but won't decode).
+  const play = async (path: string, clip: Item): Promise<Playing | null> => {
+    const file = await assetFile(dir, path).catch(() => null);
+    if (!file) return null;
+    const video = await playVideo(file, clip, fps, most).catch(() => null);
+    if (!video) trouble.stills.add(path);
+    return video;
+  };
   switch (source.kind) {
     case 'card':
       return { kind: 'card', text: source.text, find: source.find };
     case 'collage': {
-      const pics = await Promise.all(source.paths.map((path) => one(path)));
-      source.paths.forEach((path, i) => !pics[i] && missing.add(path));
-      return { kind: 'pics', pics, collage: true };
+      // Each video in it plays (from its start, uncut: a collage keeps no edit); a still stands in until its first frame.
+      const videos = await Promise.all(source.paths.map((path) => (playing && isVideo(path) ? play(path, { ...item, edit: undefined }) : null)));
+      const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path))));
+      source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
+      return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined };
     }
     case 'last': {
       const pic = await one(source.path, true, source.edit);
@@ -104,8 +120,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
     }
     case 'copy': {
       if (source.video && playing) {
-        const file = await assetFile(dir, source.path).catch(() => null);
-        const video = file ? await playVideo(file, item, fps, most).catch(() => null) : null;
+        const video = await play(source.path, item);
         if (video) return video;
       }
       const pic = await one(source.path, false, item.edit);
@@ -118,7 +133,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
 
 // A video's frames in order, decoded as the clip plays; past its end it stays on its last frame. An edit (AS-5) picks
 // which of the file's frames (the cut, the speed, backwards) and crops each one.
-async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Ready> {
+async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Playing> {
   const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
@@ -155,11 +170,16 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
 }
 
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
-function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null) {
+// `shots`: a collage's videos' frames now, in its pictures' places.
+function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, shots?: (CanvasImageSource | null)[]) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
-  else if (look?.kind === 'pics') look.collage ? collage(g, look.pics, width, height) : look.pics[0] && fit(g, look.pics[0], 0, 0, width, height);
+  else if (look?.kind === 'pics') {
+    const pics = shots ? look.pics.map((pic, i) => (shots[i] as Drawable | null) ?? pic) : look.pics;
+    if (look.collage) collage(g, pics, width, height);
+    else if (pics[0]) fit(g, pics[0], 0, 0, width, height);
+  }
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
   if (text?.title) drawTitle(g, text.title, width, height);
   if (text?.lines.length) drawSub(g, text.lines, width, height);
@@ -221,7 +241,7 @@ function drawSub(g: CanvasRenderingContext2D, lines: { word: string; tone: Tone 
 export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, canvas: HTMLCanvasElement, text: VideoText | null): Promise<void> {
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
-  const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, new Set()) : null;
+  const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, { missing: new Set(), stills: new Set() }) : null;
   const g = canvas.getContext('2d')!;
   paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t));
   if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
@@ -319,7 +339,8 @@ async function encodes(m: typeof import('mediabunny'), kind: Kind, width: number
   }
 }
 
-export type Made = { video: Blob; mp4: boolean; missing: string[] };
+// `stills`: videos the browser couldn't decode (a phone's HEVC, say), shown as their first frame.
+export type Made = { video: Blob; mp4: boolean; missing: string[]; stills: string[] };
 
 // Makes the video. `progress` gets 0 to 1; `stopped` is asked between frames and ends it with null.
 async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape, text: VideoText | null,
@@ -341,7 +362,7 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   const sound = new m.AudioBufferSource({ codec: kind.audio, bitrate: AUDIO_BITS });
   output.addVideoTrack(picture, { frameRate: fps });
   output.addAudioTrack(sound);
-  const missing = new Set<string>();
+  const trouble: Trouble = { missing: new Set(), stills: new Set() };
   const items = p.video[0] ?? [];
   const samples = await mix(dir, p, how.sound);
   await output.start();
@@ -350,7 +371,10 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   let look: Ready | null = null;
   const letGo = () => {
     if (look?.kind === 'video') look.done();
-    if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
+    if (look?.kind === 'pics') {
+      look.pics.forEach((pic) => pic && free(pic));
+      look.videos?.forEach((v) => v?.done());
+    }
     look = null;
   };
   let sent = 0; // seconds of sound given to the encoder, kept about a second ahead of the picture
@@ -365,10 +389,12 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
       if (i !== current) {
         letGo();
         current = i;
-        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, missing, fps, { width, height });
+        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, trouble, fps, { width, height });
       }
-      const shot = look?.kind === 'video' ? await look.next(t - items[i].start) : null;
-      paint(g, width, height, look, shot, text && textAt(text, t));
+      const local = i >= 0 ? t - items[i].start : 0;
+      const shot = look?.kind === 'video' ? await look.next(local) : null;
+      const shots = look?.kind === 'pics' && look.videos ? await Promise.all(look.videos.map((v) => v?.next(local) ?? null)) : undefined;
+      paint(g, width, height, look, shot, text && textAt(text, t), shots);
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);
@@ -390,6 +416,6 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   }
   progress(1);
   const buffer = (output.target as InstanceType<typeof m.BufferTarget>).buffer!;
-  return { video: new Blob([buffer], { type: kind.mp4 ? 'video/mp4' : 'video/webm' }), mp4: kind.mp4, missing: [...missing] };
+  return { video: new Blob([buffer], { type: kind.mp4 ? 'video/mp4' : 'video/webm' }), mp4: kind.mp4, missing: [...trouble.missing], stills: [...trouble.stills] };
 }
 export const makeVideo = sensed('build: video', makeVideoNow, (_, p) => ({ seconds: Math.round(p.total) }));

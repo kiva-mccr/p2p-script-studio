@@ -18,9 +18,9 @@ export class ExportSession {
   voice: VoiceJoin;
   // Resolve / Premiere: the zip being made, the files that couldn't be read for the last one, and whether it failed.
   edit = $state({ making: false, leftOut: [] as string[], failed: false });
-  // The video: how far along it is (null when none is being made), a click on Stop, the one made, its missing files,
-  // and whether the last one failed (shown in the page, never only in the console).
-  video = $state({ progress: null as number | null, stop: false, made: null as { url: string; mp4: boolean } | null, missing: [] as string[], failed: false });
+  // The video: how far along it is (null when none is being made), a click on Stop, the one made, its missing files and
+  // the videos shown still, and whether the last one failed (shown in the page, never only in the console).
+  video = $state({ progress: null as number | null, stop: false, made: null as { url: string; mp4: boolean } | null, missing: [] as string[], stills: [] as string[], failed: false });
 
   constructor(private get: () => { dir: FileSystemDirectoryHandle; script: Script; voiceShowing: boolean }) {
     this.voice = new VoiceJoin(() => ({ active: this.get().voiceShowing, dir: this.get().dir, script: this.get().script, how: this.voiceHow }));
