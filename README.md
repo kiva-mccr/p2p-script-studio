@@ -119,6 +119,9 @@ Status: a first working version. What it does today:
   can go straight into the script: "Use in script" under it copies it into assets/ and adds it to that comment's row.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
   and what changed, word for word. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the app (say, in Notepad) are noted.
+  At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
+  a dot; a new dot starts when another row is first changed), official versions as pills
+  on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
   Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
   review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve
@@ -457,6 +460,9 @@ monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan th
 Sensors (`src/lib/sense.ts`): timers built into the app's functions and actions, off until turned on in
 Settings > Speed sensors (Download saves the readings as a .csv) or in the browser's console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
 `copy(sensors.csv())` copies every reading with its conditions as a table. Readings hold names and numbers, never a
-script's words.
+script's words. Every screen, tab, panel and window records how long it took to show, every file read and folder
+listing is timed, and scrolling, dragging and any frame that freezes the page over 50 ms are recorded too. Playing
+records each take starting, the gap from row to row, and how far the sound and the timeline's video drift from the
+script's clock; exports, speech, waveforms, Find, the copies on this computer and the page's memory are timed too.
 
 License: MIT.

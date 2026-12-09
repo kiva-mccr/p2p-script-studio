@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import { opens } from '../lib/opening.svelte';
   import type { Column } from '../lib/printcolumns';
   // Print's choices: a Notes column on each row, Notes lines on every page (how many), the text size in %, the columns that
   // print (EX-16), the page turned sideways (EX-18), and the credits after the rows (AP-31).
@@ -27,6 +28,7 @@
     script: Script; dir: FileSystemDirectoryHandle; folder: string; title: string; version: string; start: Format; missing?: Set<string>;
     onPrint: (choices: PrintChoices) => void; onBack: () => void;
   } = $props();
+  opens('window: Export');
 
   const FORMATS: { id: Format; name: string }[] = [
     { id: 'print', name: 'Print / PDF' },

@@ -36,6 +36,10 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
   then plays it again.
 - While a take's sound loads, the clock waits (`#loading`): it used to count on in silence and step back when the
   sound arrived (the bar jumped back, seen with a take's ▶ pressed twice, #265).
+- Sensors (AR-11b, lib/sense.md): "play: take" (asking for a take until it is heard), "play: seek", "play: row gap"
+  (a row ending until the next is heard, or its silence begins) and "play: drift" (once a second while a take plays:
+  where the sound is against the clock since it last started, `drift` in ms, + ahead). The drift's starting point is
+  set again on every play, pause, speed change and take; a take held at its end is not drift.
 - Starting or carrying on calls `claim` (lib/onesound.ts), so a file preview playing is paused, and `pause` lets it
   pause the script. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
 - Playback speed (AU-15, `lib/speed.svelte.ts`): a take opens at `playback.rate`, a silent step's clock counts real time

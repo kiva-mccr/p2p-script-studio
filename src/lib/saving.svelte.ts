@@ -18,7 +18,7 @@ import { follow } from './news';
 import { errorText, problem } from './problems';
 import type { SentNote } from './backnotes';
 import { knob } from './knobs';
-import { readFile, readText } from './read';
+import { listing, readFile, readText } from './read';
 
 // How long typing waits before it is saved (the user's pick: 30 s, or at once with Ctrl+S). Tests make it shorter
 // through `save-every` in this browser's storage.
@@ -151,7 +151,7 @@ export class Saving {
   // a change of this person's; the copy is removed once that is saved.
   async #lookForCopies(dir: FileSystemDirectoryHandle, text: string) {
     try {
-      for await (const name of dir.keys()) {
+      for (const { name } of await listing(dir)) {
         if (!/^script-.+\.md$/i.test(name)) continue;
         const copy = await readText(dir, name);
         return this.#offer(merge(this.last?.text ?? text, text, copy), {

@@ -7,6 +7,7 @@ import { randomId, stamp } from './files';
 import { line, shelf } from './records';
 import { subpath } from './dirs';
 import { knob } from './knobs';
+import { listing } from './read';
 
 const KEEP = 60 * 60 * 1000; // notes older than this (by their name's time) are removed by whoever looks fully
 /** A full look this often: what changed outside the app (Notepad, Explorer) left no note. Tests shorten it. */
@@ -89,7 +90,7 @@ export class News {
     }
     const names: string[] = [];
     // A note being written shows as "name.crswap" until it closes; its real name is there from the start.
-    for await (const name of this.#folder.keys()) if (name.endsWith('.json')) names.push(name);
+    for (const { name } of await listing(this.#folder)) if (name.endsWith('.json')) names.push(name);
     return names.sort();
   }
 }

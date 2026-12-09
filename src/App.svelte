@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from './lib/opening.svelte';
   import { knob } from './lib/knobs';
   import { setFolderName } from './lib/problems';
   import { onMount } from 'svelte';
@@ -45,6 +46,7 @@
 
   // checking: looking for a remembered folder. setup: the first-time screen. open: a folder is open.
   let screen = $state<'checking' | 'setup' | 'open'>('checking');
+  opens('startup', () => screen !== 'checking', 0); // from the page starting to load until its first screen (lib/opening.svelte.md)
   let folder = $state<FileSystemDirectoryHandle | null>(null);
   let name = $state(loadName());
   let offering = $state(false); // the folder on this computer is offered once, after the team's folder opens (LF-1)

@@ -15,6 +15,7 @@ import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
 import { textAt, type TextNow, type Tone, type VideoText } from './videotext';
+import { sensed } from './sense';
 
 type VideoSize = '720' | '1080';
 // The video's settings: its size (its shape comes from the script, unless a size of your own is set, #217) and frame
@@ -289,7 +290,7 @@ async function pickFormat(width: number, height: number, bitrate: number) {
 export type Made = { video: Blob; mp4: boolean; missing: string[] };
 
 // Makes the video. `progress` gets 0 to 1; `stopped` is asked between frames and ends it with null.
-export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape, text: VideoText | null,
+async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape, text: VideoText | null,
   progress: (done: number) => void, stopped: () => boolean): Promise<Made | null> {
   const m = await import('mediabunny');
   const size = videoFrame(how, shape);
@@ -359,3 +360,4 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
   const buffer = (output.target as InstanceType<typeof m.BufferTarget>).buffer!;
   return { video: new Blob([buffer], { type: kind.mp4 ? 'video/mp4' : 'video/webm' }), mp4: kind.mp4, missing: [...missing] };
 }
+export const makeVideo = sensed('build: video', makeVideoNow, (_, p) => ({ seconds: Math.round(p.total) }));

@@ -7,6 +7,7 @@ import { clipSeconds } from './cliplength.svelte';
 import { Sound } from './takesound';
 import { rowLength, takeFile, type Take } from './voice.svelte';
 import { playback } from './speed.svelte';
+import { opening, sample, sense, sensors } from './sense';
 
 // One turn: a row (its id), or a hold or placeholder after one (SB-1: "hold:<id>", "placeholder:<id>", always
 // silent); how long it lasts, whether it has a take to hear, and when it starts (seconds from the top).
@@ -36,6 +37,8 @@ export class Player {
   #last = 0; // when the silent clock was last read (ms)
   #loading = false; // a take's sound is on its way: the clock waits for it (#265: the bar stepped back)
   #turn = 0; // goes up with every step and stop, so a take that loads late is dropped
+  #gap: ((data?: Record<string, number | boolean>) => void) | null = null; // sensor: a row ended, until the next is heard
+  #anchor: { wall: number; at: number } | null = null; // sensor: where the take was when it last started playing, and when
 
   // What to play, made fresh at each start (the Editor's script, takes and speaking speed): null when nothing can.
   source: () => { dir: FileSystemDirectoryHandle; steps: Step[]; takes: Record<string, Take> } | null = () => null;
@@ -83,9 +86,10 @@ export class Player {
     }
     this.on = !this.on;
     this.#last = performance.now();
+    this.#anchor = null;
     if (this.on) {
       claim(this);
-      this.#sound?.play(this.elapsed).catch(() => this.#silent()); // part way in, if it was paused before it began
+      this.#sound?.play(this.elapsed).then(() => this.#heard(), () => this.#silent()); // part way in, if it was paused before it began
     } else this.#sound?.pause();
   }
 
@@ -133,6 +137,7 @@ export class Player {
   // the speed at every tick.
   retime() {
     if (this.#sound) this.#sound.rate = playback.rate;
+    this.#anchor = null;
   }
 
   // Pause (another sound started, lib/onesound.ts).
@@ -148,10 +153,12 @@ export class Player {
     const i = Math.max(0, this.steps.findLastIndex((s) => s.start <= time));
     this.only = '';
     this.following = true;
-    await this.#go(i, Math.max(0, time - this.steps[i].start));
+    await sense('play: seek', () => this.#go(i, Math.max(0, time - this.steps[i].start)));
   }
 
   stop() {
+    this.#gap?.({ left: true });
+    this.#gap = null;
     this.#turn++;
     clearInterval(this.#timer);
     this.#drop();
@@ -169,6 +176,7 @@ export class Player {
   }
 
   #next(i: number) {
+    this.#gap = opening('play: row gap', performance.now());
     if (this.only && this.steps[i]?.id === this.only) return this.#end(i);
     return this.#go(i + 1);
   }
@@ -182,9 +190,14 @@ export class Player {
     this.elapsed = Math.min(offset, step.seconds);
     this.#last = performance.now();
     this.#loading = step.take;
-    if (!step.take) return;
+    if (!step.take) return this.#heard();
+    // Sensor: from asking for the take until it is heard (or ready, paused).
+    await sense('play: take', () => this.#take(i, step, turn, offset), () => ({ partWay: offset > 0, playing: this.on }));
+  }
+
+  async #take(i: number, step: Step, turn: number, offset: number) {
     try {
-      const file = await takeFile(this.#dir, step.id);
+      const file = await takeFile(this.#dir!, step.id);
       if (turn !== this.#turn) return;
       const sound = await Sound.open(file, this.#takes[step.id] ?? { by: '', at: 0, seconds: step.seconds, text: '' }, playback.rate);
       if (turn !== this.#turn) return sound.close();
@@ -192,21 +205,31 @@ export class Player {
       this.#sound = sound;
       this.#loading = false;
       if (this.on) await sound.play(offset);
+      if (this.on && turn === this.#turn) this.#heard();
     } catch {
       // A take that isn't there (still syncing) or can't be played: its length passes in silence.
       if (turn === this.#turn) this.#silent();
     }
   }
 
+  // Sensors: the row before has ended and this one is heard (or its silence has begun); a take's drift is read from here.
+  #heard() {
+    this.#gap?.();
+    this.#gap = null;
+    this.#anchor = this.#sound && sensors.isOn ? { wall: performance.now(), at: this.#sound.time } : null;
+  }
+
   #silent() {
     this.#loading = false;
     this.#drop();
     this.#last = performance.now();
+    this.#heard();
   }
 
   #drop() {
     this.#sound?.close();
     this.#sound = null;
+    this.#anchor = null;
   }
 
   // A take ends when its sound does; a silent row when its time is up.
@@ -215,6 +238,7 @@ export class Player {
     if (!step || !this.on) return;
     if (this.#sound) {
       this.elapsed = this.#sound.time;
+      if (this.#anchor) this.#drift(this.#anchor);
       return;
     }
     const now = performance.now();
@@ -222,5 +246,15 @@ export class Player {
     this.elapsed += ((now - this.#last) / 1000) * playback.rate; // a silent row passes at the speed too (AU-15)
     this.#last = now;
     if (this.elapsed >= step.seconds) this.#next(this.i);
+  }
+
+  // Sensor "play: drift": how far the take is from where the clock says it should be since it started playing (ms,
+  // + ahead, - behind), once a second.
+  #drift(anchor: { wall: number; at: number }) {
+    const sound = this.#sound!;
+    if (sound.time >= sound.duration - 0.05) return; // held at its end: not drift
+    const due = anchor.at + ((performance.now() - anchor.wall) / 1000) * playback.rate;
+    const drift = Math.round((sound.time - due) * 1000);
+    sample('play: drift', Math.abs(drift), { drift, rate: playback.rate });
   }
 }

@@ -7,11 +7,12 @@ import { creditLine, SCREENPLAY, speakerName } from './fountain';
 import type { Credit } from './people';
 import { frontList, type Script } from './script';
 import { escapeHtml } from './escape';
+import { sensed } from './sense';
 
 // `stand`: the version and status ("ap1 · Approved"). `date`: "Nov 10, 2026". Both go on the title page.
 // `how`: the export screen's settings (EX-9). With `scenes` off a section is a General paragraph.
 // `credits` (AP-31) go on the title page, "Credits" and then one "Name, blurb" a line.
-export function toFdx(script: Script, title: string, stand: string, date: string, how: Screenplay = SCREENPLAY, credits: Credit[] = []): string {
+function toFdxNow(script: Script, title: string, stand: string, date: string, how: Screenplay = SCREENPLAY, credits: Credit[] = []): string {
   const body: string[] = [];
   if (script.intro.trim()) body.push(...paragraphs('Action', script.intro));
   for (const s of screenplay(script, how)) {
@@ -36,6 +37,7 @@ export function toFdx(script: Script, title: string, stand: string, date: string
     '</FinalDraft>', '',
   ].join('\n');
 }
+export const toFdx = sensed('build: fdx', toFdxNow);
 
 // One paragraph per line of text; blank lines are dropped (Final Draft spaces paragraphs itself).
 function paragraphs(type: string, text: string): string[] {

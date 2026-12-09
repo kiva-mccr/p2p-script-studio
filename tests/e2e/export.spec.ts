@@ -76,3 +76,19 @@ test('Esc goes back to the script, but not from the speaker name', async ({ page
   await page.getByRole('button', { name: 'Fountain (.fountain)' }).press('Escape');
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 });
+
+test('with the sensors on, each format says how long it took to show and to build', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Final Draft (.fdx)' }).click();
+  for (const format of ['Fountain (.fountain)', 'Voice-over (.mp3, .wav)', 'Resolve / Premiere (.zip)', 'Video (.mp4)', 'Subtitles (.srt, .vtt)', 'Print / PDF']) {
+    await page.getByRole('button', { name: format }).click();
+  }
+  const names = () => page.evaluate(() => (window as unknown as { sensors: { readings(): { name: string }[] } }).sensors.readings().map((r) => r.name));
+  for (const name of ['window: Export', 'export: fdx', 'export: fountain', 'export: Voice-over', 'export: Resolve / Premiere', 'export: Video',
+    'export: Subtitles', 'export: Print', 'export: Print preview', 'readTakes']) {
+    await expect.poll(async () => (await names()).includes(name), name).toBe(true);
+  }
+});

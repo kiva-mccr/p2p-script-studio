@@ -1,7 +1,7 @@
 // Voice-over per line (AU-1, mock-up 13): one take per row, recorded in the browser and kept in the script's folder
 // as voice/row-<id>.webm, beside voice/row-<id>.json (who, when, how long). By the row's id, so moving a row keeps
 // its take. OneDrive shares them like any asset; nothing is uploaded anywhere else.
-import { fileOf, readFile } from './read';
+import { fileOf, listing, readFile } from './read';
 import { cleaning, measure, played, span, type Measure } from './cleanup.svelte';
 import { chosenMic, openMic } from './mic';
 import { countWords, rowWords } from './readtime.svelte';
@@ -16,6 +16,7 @@ import type { Row } from './script';
 import { hear } from './hear';
 import { marked } from './shown';
 import { patiently, writeFile } from './files';
+import { sensed } from './sense';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
@@ -146,14 +147,15 @@ export async function takeFile(dir: FileSystemDirectoryHandle, id: string): Prom
 const read = new WeakMap<FileSystemDirectoryHandle, Map<string, { stamp: string; take: Take | null }>>();
 
 // The takes in a script's folder, by row id (the script list reads them too, for each script's length).
-export async function readTakes(dir: FileSystemDirectoryHandle): Promise<Record<string, Take>> {
+async function readTakesNow(dir: FileSystemDirectoryHandle): Promise<Record<string, Take>> {
   const takes: Record<string, Take> = {};
   const had = read.get(dir);
   const known = new Map<string, { stamp: string; take: Take | null }>();
   try {
     const voice = await subdir(dir, FOLDER);
     const found: [string, string, FileSystemFileHandle][] = [];
-    for await (const [name, handle] of voice.entries()) {
+    for (const handle of await listing(voice)) {
+      const { name } = handle;
       const id = name.match(/^row-(.+)\.json$/)?.[1];
       if (id && handle.kind === 'file') found.push([name, id, handle as FileSystemFileHandle]);
     }
@@ -175,6 +177,7 @@ export async function readTakes(dir: FileSystemDirectoryHandle): Promise<Record<
   read.set(dir, known);
   return takes;
 }
+export const readTakes = sensed('readTakes', readTakesNow);
 
 function readTake(text: string): Take | null {
   const take = JSON.parse(text);

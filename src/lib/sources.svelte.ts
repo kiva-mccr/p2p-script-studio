@@ -2,7 +2,7 @@
 // `wiki/sources/<key>.md` one per source (with its excerpt picture beside it), `wiki/citations.json` the team's
 // settings (the mark, the list's style), and every other `wiki/**/*.md` a page that can be cited. See docs/wiki.md.
 
-import { readFile, readText } from './read';
+import { listing, readFile, readText } from './read';
 import { DEFAULT_SETTINGS, keyFor, markFor, readSource, writeSource, type CiteKit, type CiteSettings, type Source, type WikiPage } from './cite';
 import { subdir } from './dirs';
 import { writeFile } from './files';
@@ -51,7 +51,7 @@ async function readSources(wiki: FileSystemDirectoryHandle): Promise<Source[]> {
   const dir = await folder(wiki, [SOURCES], false);
   if (!dir) return [];
   const names: string[] = [];
-  for await (const name of dir.keys()) if (name.endsWith('.md')) names.push(name);
+  for (const { name } of await listing(dir)) if (name.endsWith('.md')) names.push(name);
   const found = await Promise.all(names.map(async (name) => {
     const body = await text(dir, name);
     return body === null || !body.trim() ? null : readSource(name.slice(0, -3), body);
@@ -61,7 +61,7 @@ async function readSources(wiki: FileSystemDirectoryHandle): Promise<Source[]> {
 
 async function readPages(dir: FileSystemDirectoryHandle, path: string[]): Promise<WikiPage[]> {
   const pages: WikiPage[] = [];
-  for await (const entry of dir.values()) {
+  for (const entry of await listing(dir)) {
     if (entry.name.startsWith('.')) continue;
     if (entry.kind === 'directory') {
       if (!path.length && entry.name === SOURCES) continue;

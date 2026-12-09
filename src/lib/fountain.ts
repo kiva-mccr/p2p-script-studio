@@ -5,6 +5,7 @@
 import { oneLine, screenplay, wordsOut, type Screenplay } from './exported';
 import type { Credit } from './people';
 import { frontList, type Script } from './script';
+import { sensed } from './sense';
 
 const SPEAKER = 'NARRATOR';
 
@@ -19,7 +20,7 @@ export function speakerName(name: string): string {
 
 // `stand`: the version and status for the title page, as print shows them ("ap1 · Approved"). `date`: "Nov 10, 2026".
 // `credits` (AP-31) go on the title page as an indented "Credits:" list, one "Name, blurb" a line.
-export function toFountain(script: Script, title: string, stand: string, date: string, how: Screenplay = SCREENPLAY, credits: Credit[] = []): string {
+function toFountainNow(script: Script, title: string, stand: string, date: string, how: Screenplay = SCREENPLAY, credits: Credit[] = []): string {
   const out: string[] = [`Title: ${oneLine(title)}`];
   const authors = frontList(script.front, 'authors');
   if (authors.length) out.push('Credit: Written by', `Author: ${authors.join(', ')}`);
@@ -38,6 +39,7 @@ export function toFountain(script: Script, title: string, stand: string, date: s
   }
   return out.join('\n').replace(/\n+$/, '\n');
 }
+export const toFountain = sensed('build: fountain', toFountainNow);
 
 // The app's marks as Fountain's: bold and italic are the same, underline is _x_; the rest become plain text.
 export function marks(text: string): string {

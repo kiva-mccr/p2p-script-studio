@@ -429,8 +429,14 @@ and suggestions, keeps every version, and exports them for production.
   stored changes); HI-4b lighting, the base, taking cells and Join Lines (a version with several parents, as merges
   already are); HI-4c branches that hold their own text (Split Off, working in one, closing one: a change to what
   the folder stores, options to the user first; after CR-8's script session); HI-4d review on the main line and
-  comments following their row. Still open: one row per dot or several; a Files cell taken whole or file by file.
-  Building waits for the rebuild of the core to finish (the user, 2026-12-09); the mock-up is agreed.
+  comments following their row. Settled 2026-12-09: one dot per row first changed; a Files cell is taken whole.
+  Building waited for the rebuild of the core; the user said to start 2026-12-09.
+  - [x] **HI-4a** built 2026-12-09: the timeline at the top of History (lib/tree.ts, screens/HistoryTree.svelte), the
+    newest 40 versions, read-only; a click picks a version. Lines come from today's files: official versions on the
+    main line, saves on the working line, a save made at the same time on its own line until merged. Not in it yet:
+    lighting several dots, the base, Return / Join Lines / Split Off, the preview, the miniplayer, named branches.
+  - HI-4b, first part, built 2026-12-09: one dot per row first changed (the user's pick on a card; a Files cell is
+    taken whole, also picked): saves that changed only rows their dot already changed fold into it (`fold`, lib/tree.ts).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -2011,7 +2017,26 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
 - [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
   panel, Find. Nothing is known to be slow there.
-
+- [x] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
+  "could you come up with more sensor ideas that would help in the optimizing of the app", "looks good, also make sure
+  we have sensors for all the existing tabs and interactions that could cause significant delays", and "Build it
+  next" on the five-line plan). Two PRs, each merged and checked live:
+  - [x] **AR-11a** Tabs, windows, reads (2026-12-09). Every screen, tab, panel and window says how long it took to
+    show, from the click until what it waits for is in and the next frame is drawn (`lib/opening.svelte.ts`: "screen:
+    script list", "tab: History", "panel: Comments", "window: Settings"…, and "startup" from the page loading;
+    `tests/unit/opening.test.ts` fails on a tab or `<Window>` without one). Every file read ("readFile": its ending
+    and bytes) and every folder listed ("listFolder": its entries), the folder listings brought into one `listing` in
+    lib/read.ts. "scroll frame" and "drag frame" (one a frame) beside "input to frame", and "freeze" for any frame
+    over 50 ms, with the sensors that ran in it.
+  - [x] **AR-11b** Media and the rest (2026-12-09). Play: "play: take" (asking for a take until it is heard),
+    "play: seek", "play: row gap" (a row ending until the next is heard) and "play: drift" (once a second while a take
+    plays: where the sound is against the clock, + ahead or - behind, in ms). The timeline's video: "video: start",
+    "video: drift" against the script's clock, and "video: resync" each time it had to be put back. Each export
+    format's opening ("export: Voice-over"…) and build ("build: mp3", "build: zip", "build: video", "build: read
+    takes"…); "readTakes"; speech ("speech: word times", "speech: hear video", "speech: start listening": the
+    microphone and the models); "timeline: waveform"; "find" and "find: replace all"; "memory" every 30 s
+    (Chromium); the copies on this computer ("local copy", "local copies: measure"). Thumbnails were already
+    "makePreview". Tally: 55 to 82 sensors.
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
