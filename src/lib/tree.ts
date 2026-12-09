@@ -3,10 +3,10 @@
 
 import { isOfficial, versionNames, type Version } from './history';
 
-export type Branch = { id: string; name: string; who: string; lane: number; closed: boolean; color: string };
+type Branch = { id: string; name: string; who: string; lane: number; closed: boolean; color: string };
 // `from` is the dot a node continues (-1: none in sight), `also` the dots it took from as well; `cut` says its line
 // comes from further back than what is shown.
-export type Node = { id: string; b: string; from: number; also: number[]; kind: 'dot' | 'pill' | 'ring'; tag: string; cut: boolean };
+type Node = { id: string; b: string; from: number; also: number[]; kind: 'dot' | 'pill' | 'ring'; tag: string; cut: boolean };
 export type Tree = { nodes: Node[]; branches: Branch[]; mine: string };
 
 export const MAIN = 'main';
@@ -76,9 +76,9 @@ export function rowsLabel(numbers: number[], short = false): string {
   return (short ? '' : numbers.length > 1 ? 'Rows ' : 'Row ') + numbers.join(', ');
 }
 
-export type Line = { d: string; color: string; casing: boolean; wide: boolean };
-export type Dot = { x: number; y: number; half: number; tiny: boolean; quiet: boolean };
-export type Name = { x: number; y: number; branch: Branch };
+type Line = { d: string; color: string; casing: boolean; wide: boolean };
+type Dot = { x: number; y: number; half: number; tiny: boolean; quiet: boolean };
+type Name = { x: number; y: number; branch: Branch };
 export type Layout = { width: number; height: number; lines: Line[]; dots: Dot[]; names: Name[]; short: boolean };
 
 const LEFT = 150; // room for the main line's name
@@ -88,7 +88,7 @@ const LANE = 76; // between two lines
 const NEAR = 12; // in a long history the newest dots keep NEAR_STEP each, and the older ones share what is left
 const NEAR_STEP = 36;
 const TIGHT = 26; // a step under this squeezes the older part
-export const NARROWEST = 760; // under this the box scrolls instead
+const NARROWEST = 760; // under this the box scrolls instead
 
 // Where everything is drawn, in a box `width` wide: time runs left to right, the main line through the middle.
 export function layout(t: Tree, wide: number): Layout {
