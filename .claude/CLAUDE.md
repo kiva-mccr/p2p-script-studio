@@ -47,6 +47,9 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   of fixing what the checks find, usage is running low, or the step is high risk (then only read and plan).
 - Use a well-kept open-source library for a piece of machinery when it removes our own code (the user, 2026-12-09);
   weigh its size and security (Tests runs `npm audit`), and say in the PR which was picked or why none fit.
+- Before any new feature or system, research the libraries for it and show the user the options (the user,
+  2026-12-09): free, open source and regularly released, or else an ironclad industry standard; check each one's
+  licence and latest release on npm (a watermark, a "sustainable use" licence or GPL rules it out for this MIT app).
 - Do not build unapproved steps; new ideas go into ROADMAP.md for the user to rank. Ask before changing a decision
   already settled (Decisions in ROADMAP.md).
 - Finish a step with: tests passing, roadmap ticked, README updated in the same commit, `.claude/CHECKLIST.md` run
@@ -86,7 +89,9 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
-  the rest of Kiva's live report moves to a new thread (0.5× frame blend agreed, video stills cached, transitions). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
+  then PB-8 (0.5× frame blend), PB-9 (video stills kept), PB-10 (the export no longer freezes the page). Next, the
+  user's pick (2026-12-09): the playing preview drawn by Pixi.js (plan first); the photo-at-size fix was set aside
+  (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
   (hardware encoding in the export) are ideas to rank.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.
