@@ -4,6 +4,9 @@ The History screen (mock-up 5): versions newest first (what changed, who, when);
 struck through and new in green, compared with the version it was made from; Restore this version. Publish
 official version (mock-up 7): a named version, w1, w2 … (#240; r for sends, ap for approvals, v for older ones); with any, the small saves between them fold into one line.
 
+The timeline above the list is `HistoryTree.svelte` (HI-4a); a click there is `pick`, which also lets the list reach
+that far back.
+
 - **Used by:** `screens/Editor.svelte` (the Write · History switch). **Tests:** `tests/e2e/history.spec.ts`.
 
 ## Rules and pitfalls
