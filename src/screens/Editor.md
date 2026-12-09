@@ -2,7 +2,9 @@
 
 One script: its tabs, comments, flags, takes and messages. Opening, saving, History, "… is editing" and combining
 saves made at the same time are `lib/saving.svelte.ts` (a `Saving`, `file` here); a clash is shown with
-`Conflict.svelte`. The screens themselves are separate files: the bar at the top
+`Conflict.svelte`. Its side jobs are their own files too (CR-6): the script's sound (`lib/playing.svelte.ts`, `playing`
+here, with `voice` and `player`), its comments and flags (`lib/notes.svelte.ts`, `noted`) and its tab counts
+(`lib/tabnew.svelte.ts`, `fresh`). The screens themselves are separate files: the bar at the top
 (`Header.svelte`), Write (`Write.svelte`), Review (`Review.svelte`), History (`History.svelte`), Assets (`Assets.svelte`), the print
 version (`Print.svelte`), the teleprompter (`Teleprompter.svelte`, saves what is waiting first) and the messages at the
 bottom (`Toasts.svelte`).
@@ -64,6 +66,8 @@ bottom (`Toasts.svelte`).
 - Before Approve (RV-5): `loose` lists open comments and suggestions, then missing files, for the Header's panel;
   `showLoose` scrolls to and clicks that card in Review (`article[data-id]`), or opens Assets for the files.
 - In tests the person is Sam: a test version by "Sam" counts as yours (a test failed on this).
+- A new job that isn't showing the script (something read, counted or kept for it) goes in a file of its own, given
+  what it needs as getters (CR-6; `tests/unit/notes.test.ts` holds the three moved so far out of this file).
 - Split up (cleanup asked by the user, twice): the header and Print's choices are `Header.svelte`, the rows are
   `Write.svelte` and `WriteRow.svelte`, finding two saves' heads and ancestor is `lib/history.ts`, and saving and
   History are `lib/saving.svelte.ts`. Put a new screen or panel in its own file, not in this one.

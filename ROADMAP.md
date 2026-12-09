@@ -1814,7 +1814,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   out once on a 5 s wait for a video's still (run 48219737415). Fix when they get in the way.
   Also `comments.spec.ts:183` (RV-18), about 1 in 40 under load on main: with the page's clock paused, a click on
   Reopen in Resolved lands but Ben's card stays resolved (snapshot: Reopen focused, no change), so the next Resolve
-  never shows. Likely a step after the click waits on a timer the paused clock never runs; not yet traced.
+  never shows. Traced further (2026-12-09, CR-6): no reopen note is written, no message shows and the card isn't
+  busy, so the button's click never runs at all (nothing waits on a timer). Next guess: the press and the release
+  land on different things while the just-opened Resolved list settles.
 - [x] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
   Built (2026-12-09): `want` in lib/videokeep.svelte.ts copies the video at the playhead and the next two, and none
@@ -1822,7 +1824,11 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   or wheel before each picture (`lib/quiet.ts`). No library: both are a few lines on the browser's own calls. One
   visible change: "Loading videos … n of m" counts the videos being fetched now, not the script's. Not seen for real:
   the VPN (docs/known-gaps.md).
-- [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
+- [x] **CR-6** Split the Editor: its side jobs into their own files. Built (2026-12-09): the script's sound (takes,
+  the player, the top bar's length, Space and Esc, "Back to row N") is `lib/playing.svelte.ts`, its comments and flags
+  `lib/notes.svelte.ts`, its tab counts `lib/tabnew.svelte.ts`; Editor.svelte went from 819 lines to 667. Nothing
+  visible changes. No library: the code only moved. Left for the script session (next): opening, the 5 s check, the
+  "is editing" file and being away.
 - [ ] **CR-8** One of each thing (the plan's stage 7; the user, 2026-12-08: "if a type of element in style or function
   exists more than once then it should get a shared class/system/function"). Parts, each its own PR, in order: one
   media player; one window; shared styles (near-copies evened out, before/after shots of every screen, these PRs held

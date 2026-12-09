@@ -67,8 +67,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   per-PR chart now live on the coordinator's roadmap (2026-12-09): after each merge send the coordinator the tally
   row and a short news item, instead of writing News in the plan. Order agreed: stage 0 (measure,
   done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
-  4 (draw only rows near the screen, done), 2 (the row as shown, done), 4b (CR-10, only near rows in the page;
-  guards CR-9 after it), 7 (one of each thing: CR-8), 5 (media), 6 (split the Editor).
+  4 (draw only rows near the screen, done), 2 (the row as shown, done), 4b (CR-10, done), 7 (CR-8, done), 5 (media, done), 6 (split the Editor, done), then the script session
+  (opening, the check, the editing file and away as one object with one clock) and Finish (rules into rule files).
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
@@ -169,6 +169,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   calls `$effect(() => undo.listen())`. A toast for a script change takes back its Ctrl+Z step; never keep a copy.
 - Media on demand (CR-5): videos are copied into memory only when the Timeline `want`s them (lib/videokeep.svelte.md);
   background work nobody waits for asks `await quiet(stop)` first (lib/quiet.md).
+- The Editor shows the script (CR-6): a job that reads, counts or keeps something for it is a class in its own file
+  (`lib/playing.svelte.ts`, `notes.svelte.ts`, `tabnew.svelte.ts`), given the screen's values as getters, never one function.
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
