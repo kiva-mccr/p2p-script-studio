@@ -1771,6 +1771,8 @@ https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
   - B: A, plus a copy of every script opened (its `.studio/` files are written once, so a copy never goes stale; the
     team's folder is asked only for names not held yet). Saves still go straight to the team's folder.
   - C: B, plus saves written locally first and sent on, so work carries on when the VPN drops.
+  Picked by the user (2026-12-09): level B; the local folder is optional (Setup offers it with "Skip for now", and
+  without it the app works as today); only scripts that were opened are copied, up to a size limit set in Settings.
   Found while studying it (for whoever builds it):
   - Each folder needs its own permission; after a restart Chrome asks once for both (one prompt lists every folder the
     site had), or never with "Allow on every visit" (Chrome 122). Never seen here: test Chromium has no picker.
