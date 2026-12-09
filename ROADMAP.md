@@ -1808,6 +1808,17 @@ https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
   - C: B, plus saves written locally first and sent on, so work carries on when the VPN drops.
   Picked by the user (2026-12-09): level B; the local folder is optional (Setup offers it with "Skip for now", and
   without it the app works as today); only scripts that were opened are copied, up to a size limit set in Settings.
+  Built in steps, each merged and checked live:
+  - [x] **LF-1a** The folder itself, and the settings in it (2026-12-09; started before the rebuild ended, at the
+    user's word, in files the rebuild doesn't touch). Offered once after the team's folder opens (Choose a folder… or
+    Skip for now) and in Settings › This computer afterwards (Change folder…, Stop using it, Allow when the browser
+    wants its OK again). Settings and shortcuts are kept there as `settings.json` (docs/local-folder.md): written on
+    each change, taken when the app opens, so Chrome, Edge and the sealed file share them. Not the mock-up's sizes
+    and Clear (nothing big is kept there yet), nor the full path (a browser gives only the folder's name).
+  - [ ] **LF-1b** This computer's other things move there: small pictures, History and comments already read, unsaved
+    typing, temp files. Waits for the rebuild's file handler, record store and CR-5 (it changes their files).
+  - [ ] **LF-1c** Copies of the scripts you open (level B), with the size limit and Clear in Settings, and the top
+    bar's line. Waits for LF-1b.
   Found while studying it (for whoever builds it):
   - Each folder needs its own permission; after a restart Chrome asks once for both (one prompt lists every folder the
     site had), or never with "Allow on every visit" (Chrome 122). Never seen here: test Chromium has no picker.

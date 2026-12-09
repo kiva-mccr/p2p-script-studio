@@ -13,6 +13,8 @@ type Folder = FileSystemDirectoryHandle & {
   requestPermission(options: typeof MODE): Promise<PermissionState>;
 };
 type Picker = (options: { id: string; mode: 'readwrite' }) => Promise<FileSystemDirectoryHandle>;
+// Which remembered folder: the team's ('folder'), or this computer's own (LF-1, lib/localfolder.svelte.ts).
+type Which = 'folder' | 'local';
 
 // Only Chrome and Edge on a computer can open a folder (Safari, Firefox and phones cannot).
 export function canOpenFolders(win: object = window): boolean {
@@ -34,16 +36,18 @@ export function loadName(): string {
 export function saveName(name: string): void {
   try {
     localStorage.setItem(NAME_KEY, cleanName(name));
+    kept?.(NAME_KEY);
   } catch {
     // Storage blocked: the name lasts for this visit only.
   }
 }
 
-// The browser's folder picker. Null when the person closes it without picking.
-export async function pickFolder(): Promise<FileSystemDirectoryHandle | null> {
+// The browser's folder picker. Null when the person closes it without picking. `id` is the picker's own memory of
+// where it last was: the team's folder and this computer's each open where they were last picked.
+export async function pickFolder(id: 'scripts' | 'local' = 'scripts'): Promise<FileSystemDirectoryHandle | null> {
   const picker = (window as unknown as { showDirectoryPicker: Picker }).showDirectoryPicker;
   try {
-    return await picker({ id: 'scripts', mode: 'readwrite' });
+    return await picker({ id, mode: 'readwrite' });
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') return null;
     throw error;
@@ -60,13 +64,17 @@ export async function askAccess(folder: FileSystemDirectoryHandle): Promise<bool
   return (await (folder as Folder).requestPermission(MODE)) === 'granted';
 }
 
-export async function saveFolder(folder: FileSystemDirectoryHandle): Promise<void> {
-  await done((await store('readwrite')).put(folder, 'folder'));
+export async function saveFolder(folder: FileSystemDirectoryHandle, which: Which = 'folder'): Promise<void> {
+  await done((await store('readwrite')).put(folder, which));
 }
 
-export async function loadFolder(): Promise<FileSystemDirectoryHandle | null> {
+export async function forgetFolder(which: Which): Promise<void> {
+  await done((await store('readwrite')).delete(which));
+}
+
+export async function loadFolder(which: Which = 'folder'): Promise<FileSystemDirectoryHandle | null> {
   try {
-    return ((await done((await store('readonly')).get('folder'))) as FileSystemDirectoryHandle) ?? null;
+    return ((await done((await store('readonly')).get(which))) as FileSystemDirectoryHandle) ?? null;
   } catch {
     return null;
   }
@@ -124,7 +132,14 @@ export function recall(key: string): string {
 export function keep(key: string, value: string): void {
   try {
     localStorage.setItem(key, value);
+    kept?.(key);
   } catch {
     // Not kept: the choice still works for now.
   }
+}
+
+// Told of every key kept (LF-1): lib/localfolder.svelte.ts copies the settings among them to this computer's folder.
+let kept: ((key: string) => void) | undefined;
+export function watchKept(told: (key: string) => void): void {
+  kept = told;
 }

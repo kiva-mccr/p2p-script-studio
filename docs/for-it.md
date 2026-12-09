@@ -26,6 +26,7 @@ The arrows are the only ways data moves. The website is downloaded like any page
 | Permission | Why, and when | Browser feature |
 | --- | --- | --- |
 | One folder, read and write | The folder you pick, nothing above or beside it. The browser asks, and asks again after a restart. | File System Access |
+| A second folder, optional | A folder on the same computer, if the person picks one: their settings are kept there as `settings.json` instead of only in the browser. Nothing from it goes to the team's folder or anywhere else. | File System Access |
 | Microphone | Only when you record a take or turn on Follow my voice. The sound is saved to the folder or heard on the computer, never sent. | `getUserMedia` |
 | Clipboard | Writes when you press a Copy button; reads only when you paste. | Clipboard |
 | Everything else | Refused by the site's own header: camera, location, payments, USB, serial ports, HID devices, MIDI. | `Permissions-Policy` |
@@ -46,7 +47,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 
 | Where | What |
 | --- | --- |
-| `IndexedDB p2p-script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
+| `IndexedDB p2p-script-studio` | The picked folder's handle, so the app can ask for it again next time, and the handle of the folder on this computer if you picked one. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
 | `IndexedDB p2p-script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
 | `IndexedDB p2p-script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB p2p-script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
@@ -59,6 +60,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage studio.name` | Your name, as you typed it. |
 | localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
+| `sessionStorage local-taken` | That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes. |
 | Browser cache | The app's files and the speech models, as for any website. |
 
 ## How to check it
@@ -128,6 +130,7 @@ The file opens from the computer, and the app talks only to the folder you pick.
 | Permission | Why, and when | Browser feature |
 | --- | --- | --- |
 | One folder, read and write | The folder you pick, nothing above or beside it. The browser asks, and asks again after a restart. | File System Access |
+| A second folder, optional | A folder on the same computer, if the person picks one: their settings are kept there as `settings.json` instead of only in the browser. Nothing from it goes to the team's folder or anywhere else. | File System Access |
 | Microphone | Only when you record a take or turn on Follow my voice. The sound is saved to the folder or heard on the computer, never sent. | `getUserMedia` |
 | Clipboard | Writes when you press a Copy button; reads only when you paste. | Clipboard |
 | Everything else | Never asked for. A file opened from the computer can't carry a Permissions-Policy header, so this one rests on the code, which is public. |  |
@@ -142,7 +145,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 
 | Where | What |
 | --- | --- |
-| `IndexedDB p2p-script-studio` | The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
+| `IndexedDB p2p-script-studio` | The picked folder's handle, so the app can ask for it again next time, and the handle of the folder on this computer if you picked one. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's. |
 | `IndexedDB p2p-script-studio-history` | Copies of older versions already read from the folder, so History opens quickly. Script text. |
 | `IndexedDB p2p-script-studio-chapters` | Copies of History's packed chapters already read from the folder. Script text. |
 | `IndexedDB p2p-script-studio-comments` | Comments already read from the folder, so a script opens quickly. Comment text. |
@@ -156,6 +159,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage studio.name` | Your name, as you typed it. |
 | localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
+| `sessionStorage local-taken` | That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes. |
 
 ### How to check it
 

@@ -7,6 +7,8 @@
   import Editor from './screens/Editor.svelte';
   import List from './screens/List.svelte';
   import Setup from './screens/Setup.svelte';
+  import LocalOffer from './screens/LocalOffer.svelte';
+  import { loadAgain, offerLocal, startLocal } from './lib/localfolder.svelte';
   import { openExample, startOver } from './lib/example';
   import { closed } from './lib/leaving';
   import { tick, untrack } from 'svelte';
@@ -44,6 +46,7 @@
   let screen = $state<'checking' | 'setup' | 'open'>('checking');
   let folder = $state<FileSystemDirectoryHandle | null>(null);
   let name = $state(loadName());
+  let offering = $state(false); // the folder on this computer is offered once, after the team's folder opens (LF-1)
   let needsOk = $state(false); // a remembered folder the browser wants permission for again
   let unreachable = $state(''); // the remembered folder's check never answered (a drive not mounted): its name
   // The example to try (AP-33): open in place of the folder, never remembered as it. `fresh` restarts its screens.
@@ -81,6 +84,11 @@
   $effect(() => setFolderName(example ? 'the example' : (folder?.name ?? '')));
 
   onMount(async () => {
+    // This computer's folder (LF-1): its settings are read before any screen reads them. When they differ from the
+    // browser's (another browser changed one), the page loads once more with them, never twice in a visit.
+    const differed = await Promise.race([startLocal().catch(() => false), new Promise<false>((r) => setTimeout(() => r(false), checkFor()))]);
+    if (differed && loadAgain()) return;
+    offering = offerLocal();
     const inExample = session('');
     if (inExample) return tryExample(inExample).catch(() => leaveExample()); // a reload stays in the example
     // Nothing shows while this looks, so it gives up after CHECK_FOR: on a drive that isn't mounted (seen on Fedora)
@@ -212,6 +220,8 @@
   {/if}
 {:else if screen === 'setup'}
   <Setup {name} remembered={needsOk ? folder : null} {unreachable} onOpen={open} onExample={tryExample} />
+{:else if screen === 'open' && folder && offering}
+  <LocalOffer team={folder} onDone={() => (offering = false)} />
 {:else if screen === 'open' && folder}
   {#if route.length === 0}
     <List {folder} {name} onChangeFolder={() => (screen = 'setup')} />

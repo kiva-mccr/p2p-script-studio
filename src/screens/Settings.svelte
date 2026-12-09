@@ -12,6 +12,8 @@
   import Shortcuts from './Shortcuts.svelte';
   import CiteSettings from './CiteSettings.svelte';
   import SealedModels from './SealedModels.svelte';
+  import LocalSettings from './LocalSettings.svelte';
+  import { local } from '../lib/localfolder.svelte';
 
   // root: the picked folder, for the team's citation settings (AP-8); none outside a script.
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
@@ -148,13 +150,14 @@
         <span>MB</span>
       </div>
       <p class="hint help">While a script is open its videos are copied into memory, so the timeline plays without waiting on the shared folder. Past this, they play from the folder. {MEMORY_MB} to start; 0 turns it off.</p>
+      <LocalSettings team={root} />
       <SensorSettings />
       {#if root}<CiteSettings {root} />{/if}
       <Shortcuts />
       {#if __SEALED__}<SealedModels />{/if}
     </div>
     <div class="foot">
-      <span>Kept in this browser only.</span>
+      <span>{#if local.ok && local.folder}Kept on this computer, in <span data-hide>{local.folder.name}</span>.{:else}Kept in this browser only.{/if}</span>
       <button class="dark" bind:this={done} onclick={onClose}>Done</button>
     </div>
   </div>

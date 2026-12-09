@@ -7,9 +7,11 @@ import { diff } from '../../src/lib/changes';
 export async function fakeFolder(page: Page, files: Record<string, string> = {}) {
   await rememberByName(page);
   await page.addInitScript((files) => {
-    (window as unknown as { showDirectoryPicker: () => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker =
-      async () => {
+    (window as unknown as { showDirectoryPicker: (options?: { id?: string }) => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker =
+      async (options?: { id?: string }) => {
         const root = await navigator.storage.getDirectory();
+        // The folder on this computer (LF-1) is another folder of the browser's private storage.
+        if (options?.id === 'local') return root.getDirectoryHandle(sessionStorage.getItem('test-pick-local') || 'On this computer', { create: true });
         const folder = await root.getDirectoryHandle('Video Scripts', { create: true });
         for (const [path, text] of Object.entries(files)) {
           const parts = path.split('/');
@@ -32,18 +34,20 @@ async function rememberByName(page: Page) {
     const put = IDBObjectStore.prototype.put;
     IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
       if (value instanceof FileSystemDirectoryHandle) {
-        sessionStorage.setItem('test-folder', value.name);
-        value = 'test-folder';
+        // The team's folder under 'test-folder', this computer's (LF-1, key 'local') under 'test-local'.
+        const id = key === 'local' ? 'test-local' : 'test-folder';
+        (key === 'local' ? localStorage : sessionStorage).setItem(id, value.name);
+        value = id;
       }
       return put.call(this, value, key);
     };
     const get = IDBObjectStore.prototype.get;
     IDBObjectStore.prototype.get = function (key: IDBValidKey) {
       const request = get.call(this, key);
-      if (key !== 'folder') return request;
+      if (key !== 'folder' && key !== 'local') return request;
       const fake = { result: undefined as unknown, error: null, onsuccess: null as null | (() => void), onerror: null };
       request.addEventListener('success', async () => {
-        const name = sessionStorage.getItem('test-folder');
+        const name = request.result === undefined ? null : key === 'local' ? localStorage.getItem('test-local') : sessionStorage.getItem('test-folder');
         fake.result = name ? await (await navigator.storage.getDirectory()).getDirectoryHandle(name) : undefined;
         fake.onsuccess?.();
       });
