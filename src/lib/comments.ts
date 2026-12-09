@@ -8,7 +8,6 @@
 // Files on comments (RV-11): a comment's or reply's attached files are kept in .studio/files/<its id>/, written once;
 // an edit lists the files it keeps and adds its own new ones under its own id.
 
-import { readText } from './read';
 import { dbName } from '../appname';
 import { freeName } from './folder';
 import { plain } from './format';
@@ -16,8 +15,8 @@ import { type Row } from './script';
 import { shown } from './shown';
 import { announce } from './news';
 import { browserStore, nameKey } from './versioncache';
-import { eachAtOnce } from './atonce';
-import { studioFolder, subdir, subpath } from './dirs';
+import { subdir, subpath } from './dirs';
+import { shelf } from './records';
 import { randomId, writeFile } from './files';
 
 export type Field = 'dialogue' | 'on_screen' | 'files';
@@ -86,10 +85,8 @@ export function withNote(notes: Note[], note: Note): Note[] {
 }
 
 export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]> {
-  const folder = await commentsFolder(dir, false);
-  if (!folder) return [];
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
+  if (!(await shelved.folder(dir))) return [];
+  const names = await shelved.names(dir);
   const listed = new Set(names);
   const mine = writtenIn(dir);
   const had = read.get(dir) ?? new Map<string, Note | null>();
@@ -97,16 +94,10 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
   const known = new Map<string, Note | null>();
   const fresh: [string, Note | null][] = [];
   const notes: Note[] = [];
-  // Notes not known yet are read eight at a time (PF-10).
+  // Notes not known yet are read eight at a time (PF-10). One that can't be read whole yet is left out: the shared
+  // folder may still be bringing it in, and the next listing reads it again.
   const unread = names.filter((name) => !had.has(name) && !recalled.has(nameKey(dir, name)) && !mine.has(name));
-  const opened = new Map(await eachAtOnce(unread, async (name) => {
-    try {
-      const note = JSON.parse(await readText(folder, name));
-      return [name, { note: note.v === 1 && note.id && note.kind ? (note as Note) : null }] as const;
-    } catch {
-      return [name, undefined] as const; // Skipped: the shared folder may still be bringing it in.
-    }
-  }));
+  const opened = new Map(await shelved.readAll(dir, unread));
   // Taken after the reads, so a note this tab wrote meanwhile is in the answer too.
   for (const name of mine.keys()) if (!listed.has(name)) names.push(name);
   names.sort();
@@ -118,8 +109,8 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
       known.set(name, had.get(name)!);
     } else if (recalled.has(key)) {
       known.set(name, recalled.get(key)!);
-    } else if (opened.get(name)) {
-      known.set(name, opened.get(name)!.note);
+    } else if (opened.has(name)) {
+      known.set(name, opened.get(name)!);
       fresh.push([key, known.get(name)!]);
     }
     const note = known.get(name);
@@ -145,9 +136,8 @@ export async function addNote(
   const when = now.toISOString();
   const note: Note = { v: 1, id: randomId(), ...entry, when };
   if (attach.length) note.files = [...(entry.files ?? []), ...(await saveFiles(dir, note.id, attach))];
-  const folder = (await commentsFolder(dir, true))!;
   const name = fileName(note);
-  await writeFile(folder, name, JSON.stringify(note, null, 2) + '\n');
+  await shelved.write(dir, name, note);
   writtenIn(dir).set(name, note);
   read.get(dir)?.set(name, note);
   void kept.keep([[nameKey(dir, name), note]]);
@@ -262,4 +252,5 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
 
 const byTime = (notes: Note[]) => [...notes].sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
 
-const commentsFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'comments', create);
+// `.studio/comments/`: <time to the second>_<id>.json, indented.
+const shelved = shelf<Note>({ folder: 'comments', whole: (n) => n.v === 1 && !!n.id && !!n.kind });

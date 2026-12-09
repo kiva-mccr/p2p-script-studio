@@ -49,13 +49,6 @@ export async function readJson<T>(folder: FileSystemDirectoryHandle, name: strin
   }
 }
 
-// The names of the finished .json files in a folder, sorted (oldest first, for names that start with the time).
-export async function jsonNames(folder: FileSystemDirectoryHandle): Promise<string[]> {
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  return names.sort();
-}
-
 // A time that sorts as text, to the millisecond: 20261113T204500123Z.
 export const stamp = (at = new Date()) => at.toISOString().replace(/[-:.]/g, '');
 

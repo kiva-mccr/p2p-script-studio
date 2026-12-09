@@ -1,10 +1,9 @@
 // The keeper packs History into chapters (PF-13, lib/chapters.ts): the oldest 100 single files not packed yet, once
 // there are enough newer ones left over, and removes single files packed a few days ago.
 
-import { chapterContents, singleNames, versionsNamed } from './history';
+import { chapterContents, removeSingle, singleNames, versionsNamed } from './history';
 import { listChapters, range, writeChapter } from './chapters';
 import { eachAtOnce } from './atonce';
-import { subpath } from './dirs';
 import { knob } from './knobs';
 
 const SIZE = 100; // versions in a chapter
@@ -41,10 +40,3 @@ export async function tidyHistory(dir: FileSystemDirectoryHandle, now = Date.now
   return true;
 }
 
-async function removeSingle(dir: FileSystemDirectoryHandle, name: string): Promise<void> {
-  try {
-    await (await subpath(dir, ['.studio', 'versions'])).removeEntry(name);
-  } catch {
-    // Gone already (another keeper), or busy: tried again at the next tidy.
-  }
-}

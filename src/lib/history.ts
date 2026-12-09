@@ -5,13 +5,11 @@ import { COMPARED, fieldText, ROW_FIELDS, type Compared } from './fields';
 import { frontValue, parseScript, type Row, type Script } from './script';
 import { keepVersions, nameKey, recallVersions, remembered } from './versioncache';
 import { announce } from './news';
-import { eachAtOnce } from './atonce';
 import { contents, listChapters, range, readChapter, type Contents } from './chapters';
-import { studioFolder } from './dirs';
 import type { SentNote } from './backnotes';
-import { randomId, writeFile } from './files';
+import { randomId } from './files';
+import { shelf } from './records';
 import { hex } from './time';
-import { readText } from './read';
 
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
 // an approval, each counted on its own. Ones made before keep v1, v2 ….
@@ -77,15 +75,13 @@ function inTurn(dir: FileSystemDirectoryHandle, read: () => Promise<Version[]>):
 const reading = new WeakMap<FileSystemDirectoryHandle, Promise<Version[]>>();
 
 async function readVersions(dir: FileSystemDirectoryHandle): Promise<Version[]> {
-  const folder = await versionsFolder(dir, false);
-  if (!folder) return [];
-  const singles = await jsonNames(folder);
+  const singles = await versions.names(dir);
   const chapterOf = new Map<string, string>();
   for (const chapter of await listChapters(dir)) {
     for (const name of (await chapterNames(dir, chapter)) ?? []) chapterOf.set(name, chapter);
   }
   const names = [...new Set([...singles, ...chapterOf.keys()])].sort();
-  const read = await readNamed(dir, folder, names, chapterOf);
+  const read = await readNamed(dir, names, chapterOf);
   return inOrder(names.flatMap((name) => read.get(name) ?? []));
 }
 
@@ -100,21 +96,19 @@ export function sinceSend(dir: FileSystemDirectoryHandle): Promise<Version[]> {
 // holds only versions older than every single file not packed yet. Names keep only the second, so versions made in
 // the same second as the oldest needed come too. Oldest first; everything when `enough` never says so.
 async function readBack(dir: FileSystemDirectoryHandle, enough: (newest: Version[]) => number): Promise<Version[]> {
-  const folder = await versionsFolder(dir, false);
-  if (!folder) return [];
-  const singles = (await jsonNames(folder)).reverse();
+  const singles = (await versions.names(dir)).reverse();
   const read = new Map<string, Version>();
   const add = (found: Map<string, Version>) => found.forEach((version, name) => read.set(name, version));
   const second = (name: string) => name.slice(0, 16); // 20261109T144100Z
   let chapters: string[] | null = null; // newest first, listed only once the single files aren't enough
   const chapter = async (name: string) => {
     const chapterOf = new Map(((await chapterNames(dir, name)) ?? []).map((single) => [single, name]));
-    add(await readNamed(dir, folder, [...chapterOf.keys()].filter((single) => !read.has(single)), chapterOf));
+    add(await readNamed(dir, [...chapterOf.keys()].filter((single) => !read.has(single)), chapterOf));
   };
   let found: Version | undefined;
   for (let i = 0, c = 0; !found; ) {
     if (i < singles.length) {
-      add(await readNamed(dir, folder, singles.slice(i, (i += BACK_BATCH))));
+      add(await readNamed(dir, singles.slice(i, (i += BACK_BATCH))));
     } else {
       chapters ??= (await listChapters(dir)).reverse();
       if (c >= chapters.length) break;
@@ -128,7 +122,7 @@ async function readBack(dir: FileSystemDirectoryHandle, enough: (newest: Version
   const oldest = found;
   // Versions in the same second as the oldest needed, not read yet: single files, and chapters that may hold some.
   const at = oldest.when.replace(/[-:]/g, '');
-  add(await readNamed(dir, folder, singles.filter((name) => second(name) === at && !read.has(name))));
+  add(await readNamed(dir, singles.filter((name) => second(name) === at && !read.has(name))));
   if (!singles.length || second(singles.at(-1)!) >= at) {
     chapters ??= (await listChapters(dir)).reverse();
     for (const name of chapters) if (second(range(name).last) >= at) await chapter(name);
@@ -139,14 +133,15 @@ const BACK_BATCH = 25;
 
 // The single file names in History, oldest first (for packing chapters, lib/pack.ts).
 export async function singleNames(dir: FileSystemDirectoryHandle): Promise<string[]> {
-  const folder = await versionsFolder(dir, false);
-  return folder ? jsonNames(folder) : [];
+  return versions.names(dir);
 }
+
+// Removes a single file once its chapter holds it (lib/pack.ts). Gone already (another keeper) or busy: no matter.
+export const removeSingle = (dir: FileSystemDirectoryHandle, name: string) => versions.remove(dir, name);
 
 // The versions in these single files, by name (for packing chapters, lib/pack.ts).
 export async function versionsNamed(dir: FileSystemDirectoryHandle, names: string[]): Promise<Map<string, Version>> {
-  const folder = await versionsFolder(dir, false);
-  return folder ? readNamed(dir, folder, names) : new Map();
+  return readNamed(dir, names);
 }
 
 // What a chapter holds (null while it can't be read); its versions are remembered as it is opened.
@@ -161,18 +156,11 @@ function remember(dir: FileSystemDirectoryHandle, versions: [string, Version][])
   void keepVersions(versions.map(([name, version]) => [nameKey(dir, name), version]));
 }
 
-async function jsonNames(folder: FileSystemDirectoryHandle): Promise<string[]> {
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  return names.sort();
-}
-
 // The versions in the named files, by name. Files never change, so only files not read before are read (HI-3): first
 // this visit's, then this browser's, found by name alone (PF-2), so a script opened again opens only its new files.
 // A name in `chapterOf` is read from its chapter (PF-13), opened once for all its versions.
 async function readNamed(
   dir: FileSystemDirectoryHandle,
-  folder: FileSystemDirectoryHandle,
   names: string[],
   chapterOf = new Map<string, string>(),
 ): Promise<Map<string, Version>> {
@@ -191,21 +179,11 @@ async function readNamed(
   }
   unknown = unknown.filter((name) => !known.has(name));
   const fresh: [string, Version][] = [];
-  // Files not kept are read eight at a time (PF-10); the drive's wait overlaps, the calls are the same.
-  const found = await eachAtOnce(unknown, async (name) => {
-    try {
-      const read: Version = JSON.parse(await readText(folder, name));
-      return read?.v === 1 && typeof read.text === 'string' ? read : null;
-    } catch {
-      return null; // Gone, or half-synced (the shared folder may still be bringing it in): read again next time.
-    }
-  });
-  unknown.forEach((name, i) => {
-    const got = found[i];
-    if (!got) return;
+  // Files not kept are read eight at a time (PF-10). One gone or half-synced is left out: read again next time.
+  for (const [name, got] of await versions.readAll(dir, unknown)) {
     fresh.push([nameKey(dir, name), got]);
     known.set(name, got);
-  });
+  }
   void keepVersions(fresh);
   return new Map(names.flatMap((name) => (known.has(name) ? [[name, known.get(name)!] as const] : [])));
 }
@@ -286,29 +264,19 @@ export async function addVersion(
     sha256: await sha256(entry.text),
     text: entry.text,
   };
-  const folder = (await versionsFolder(dir, true))!;
-  const name = `${version.when.replace(/[-:]/g, '')}_${version.id}.json`;
-  await writeFile(folder, name, JSON.stringify(version, null, 2) + '\n');
+  await versions.write(dir, `${version.when.replace(/[-:]/g, '')}_${version.id}.json`, version);
   await announce(dir, 'version');
   return version;
 }
 
 // The newest version's author, without reading every version (for the list).
 export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string> {
-  const folder = await versionsFolder(dir, false);
-  if (!folder) return '';
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  names.sort();
+  const names = await versions.names(dir);
   const newest = names.at(-1);
   if (!newest) return '';
   // Two made in the same second: only the full list knows which came last.
   if (names.at(-2)?.slice(0, 16) === newest.slice(0, 16)) return (await sinceSend(dir)).at(-1)?.who ?? '';
-  try {
-    return JSON.parse(await readText(folder, newest)).who ?? '';
-  } catch {
-    return '';
-  }
+  return (await versions.read(dir, newest))?.who ?? '';
 }
 
 export async function sha256(text: string): Promise<string> {
@@ -480,4 +448,5 @@ function sectionTitles(script: Script): string {
   return script.blocks.flatMap((b) => (b.type === 'section' ? [b.title] : [])).join(' · ');
 }
 
-const versionsFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'versions', create);
+// `.studio/versions/`: <time to the second>_<id>.json, indented.
+const versions = shelf<Version>({ folder: 'versions', whole: (v) => v.v === 1 && typeof v.text === 'string' });

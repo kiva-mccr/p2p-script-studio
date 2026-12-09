@@ -1812,6 +1812,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   to 17 ms median (P95 133 to 33), frames over 50 ms 255 to 1.
 - Flaky tests to watch (CI, 2026-12-09, passed on re-run): `copying.spec.ts:38` and `clipedit.spec.ts:91` each timed
   out once on a 5 s wait for a video's still (run 48219737415). Fix when they get in the way.
+  Also `comments.spec.ts:183` (RV-18), about 1 in 40 under load on main: with the page's clock paused, a click on
+  Reopen in Resolved lands but Ben's card stays resolved (snapshot: Reopen focused, no change), so the next Resolve
+  never shows. Likely a step after the click waits on a timer the paused clock never runs; not yet traced.
 - [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
 - [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
@@ -1864,6 +1867,13 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     all). When other steps came after it, Undo takes that one step back where it is (`Steps.takeBack`), so later
     changes stay; before, it put back the copy and lost them. Comment cards keep their own Undo. No library: this is
     the app's own list of steps.
+  - [x] Record store (2026-12-09, agreed plan): `lib/records.ts`, one `shelf` per `.studio/` folder (versions,
+    chapters, comments, changes, editing, notes, summary, people, news) that finds the folder, lists finished files,
+    reads (null while half-written), reads eight at a time, writes and removes. Each module keeps its own names and
+    which record counts. Files on disk are byte for byte as before: `studiofolder.test.ts` writes every kind with a
+    fixed clock and compares with a golden folder made by the app before the change. No library: none works on the
+    browser's folder handles. Left off on purpose (lib/records.md): News' own listing, the list's fingerprint, comment
+    attachments.
   The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
   reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
