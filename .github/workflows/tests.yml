@@ -1,7 +1,9 @@
 name: Tests
 
-# Every pull request runs the tests, even a docs-only one: the main branch's ruleset requires this check, and a
+# Every pull request runs the tests, even a docs-only one: the main branch's ruleset requires the `test` check, and a
 # skipped check would leave the pull request waiting forever. Pushes to main still skip docs-only changes.
+# The browser tests are split over 4 machines, each 2 tests at a time as before (more at once makes them flaky), with
+# the types and unit tests on a machine beside them; `test`, the required check, passes when all of them have.
 on:
   pull_request:
   push:
@@ -11,8 +13,35 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request stops the run it replaces.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
+  # A pull request that changes only notes (.md files, but not the example's scripts or the tests' own files, which
+  # the app and the tests read) skips the browser tests: nothing in the built app can differ.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      browser: ${{ steps.look.outputs.browser }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false, fetch-depth: 2 } # a pull request's merge commit and the main it joins
+      - id: look
+        env: { EVENT: '${{ github.event_name }}' }
+        run: |
+          browser=true
+          if [ "$EVENT" = pull_request ]; then
+            files=$(git diff --name-only HEAD^1 HEAD)
+            echo "$files"
+            if [ -n "$files" ] && ! echo "$files" | grep -qvE '\.md$' && ! echo "$files" | grep -qE '^(docs/example|tests)/'; then
+              browser=false
+            fi
+          fi
+          echo "browser=$browser" | tee -a "$GITHUB_OUTPUT"
+
+  unit:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -25,7 +54,36 @@ jobs:
       - run: npm audit --omit=dev
       - run: npm run check
       - run: npm test
+
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.browser == 'true'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
       - run: npx playwright install --with-deps chromium
       # The app's own font (Inter), so a test that measures the top bar sees what the app is drawn for (AP-16).
       - run: sudo apt-get install -y --no-install-recommends fonts-inter
-      - run: npm run e2e
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/4
+
+  test:
+    needs: [changes, unit, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          UNIT: ${{ needs.unit.result }}
+          E2E: ${{ needs.e2e.result }}
+          BROWSER: ${{ needs.changes.outputs.browser }}
+        run: |
+          echo "unit: $UNIT, browser tests: $E2E (wanted: $BROWSER)"
+          [ "$UNIT" = success ]
+          [ "$E2E" = success ] || { [ "$E2E" = skipped ] && [ "$BROWSER" = false ]; }
