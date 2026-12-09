@@ -22,7 +22,8 @@
   import { parseScript, type Row, type Script } from '../lib/script';
   import { keep, recall } from '../lib/remember';
   import { Folds, type Column } from '../lib/folds.svelte';
-  import { clock, sectionWords, speaking } from '../lib/readtime.svelte';
+  import { sectionWords, speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { at } from '../lib/when';
   import { sinceReview, type Version } from '../lib/history';
   import type { Marks } from '../lib/visit';

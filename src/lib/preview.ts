@@ -264,11 +264,3 @@ async function videoStill(file: File): Promise<{ url: string; still: string; dur
   }
 }
 
-// "0:42", "1:05", "1:02:03".
-export function clock(seconds: number): string {
-  if (!Number.isFinite(seconds)) return '';
-  const s = Math.round(seconds);
-  const mm = Math.floor(s / 60) % 60;
-  const ss = String(s % 60).padStart(2, '0');
-  return s >= 3600 ? `${Math.floor(s / 3600)}:${String(mm).padStart(2, '0')}:${ss}` : `${Math.floor(s / 60)}:${ss}`;
-}

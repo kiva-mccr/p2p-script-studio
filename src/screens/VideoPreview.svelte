@@ -5,7 +5,7 @@
   import type { Plan } from '../lib/editxml';
   import { assetFile } from '../lib/folder';
   import { makePreview, revokePreview } from '../lib/preview';
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import type { Shape } from '../lib/timeline';
   import { frame, megabytes, videoBits, videoFps, videoFrame, type VideoHow } from '../lib/video';
   import type { VideoText } from '../lib/videotext';

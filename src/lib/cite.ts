@@ -4,6 +4,7 @@
 
 import { perRow } from './rowmemo';
 import { rows, type Row, type Script } from './script';
+import { escapeHtml } from './escape';
 
 export type Source = {
   key: string; // the file's name without .md: how scripts point to it
@@ -112,8 +113,8 @@ const listed = (names: string[], and: string) =>
 
 export function entry(s: Source, style: Style): string {
   const people = authors(s.author);
-  const title = `<i>${esc(s.title || s.key)}</i>`;
-  const link = /^https?:\/\//i.test(s.link) ? `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.link)}</a>` : esc(s.link);
+  const title = `<i>${escapeHtml(s.title || s.key)}</i>`;
+  const link = /^https?:\/\//i.test(s.link) ? `<a href="${escapeHtml(s.link)}" target="_blank" rel="noopener">${escapeHtml(s.link)}</a>` : escapeHtml(s.link);
   const y = year(s.date);
   const join = (parts: string[], sep: string) => parts.filter(Boolean).join(sep);
   // A full stop after a part unless it already ends in one (looked for inside a closing </i> or </a>).
@@ -124,23 +125,23 @@ export function entry(s: Source, style: Style): string {
   };
   if (style === 'apa') {
     const who = people.length
-      ? esc(listed(people.slice(0, 20).map((p) => (p.first ? `${p.last}, ${initials(p.first)}` : p.last)), '&'))
-      : esc(s.publisher);
-    return join([who && dot(who), `(${y}).`, dot(title), people.length && s.publisher ? dot(esc(s.publisher)) : '', link], ' ');
+      ? escapeHtml(listed(people.slice(0, 20).map((p) => (p.first ? `${p.last}, ${initials(p.first)}` : p.last)), '&'))
+      : escapeHtml(s.publisher);
+    return join([who && dot(who), `(${y}).`, dot(title), people.length && s.publisher ? dot(escapeHtml(s.publisher)) : '', link], ' ');
   }
   if (style === 'mla') {
     const who = people.length > 2 ? `${people[0].last}, ${people[0].first}, et al`
       : people.length === 2 ? `${people[0].last}, ${people[0].first}, and ${people[1].first} ${people[1].last}`.trim()
       : people.length ? join([people[0].last, people[0].first], ', ') : '';
-    return join([who && dot(esc(who)), dot(title), dot(join([esc(s.publisher), esc(s.date), link], ', '))], ' ');
+    return join([who && dot(escapeHtml(who)), dot(title), dot(join([escapeHtml(s.publisher), escapeHtml(s.date), link], ', '))], ' ');
   }
   if (style === 'chicago') {
     const who = people.length
       ? listed(people.map((p, i) => (i === 0 ? join([p.last, p.first], ', ') : `${p.first} ${p.last}`.trim())), 'and')
       : s.publisher;
-    return join([who && dot(esc(who)), `${y}.`, dot(title), people.length && s.publisher ? dot(esc(s.publisher)) : '', link && dot(link)], ' ');
+    return join([who && dot(escapeHtml(who)), `${y}.`, dot(title), people.length && s.publisher ? dot(escapeHtml(s.publisher)) : '', link && dot(link)], ' ');
   }
-  return dot(join([esc(s.author), title, esc(s.publisher), esc(s.date), link], ', '));
+  return dot(join([escapeHtml(s.author), title, escapeHtml(s.publisher), escapeHtml(s.date), link], ', '));
 }
 
 // --- A source's file: front matter (one line each), the excerpt as a quote, then the page's own notes. ---
@@ -193,9 +194,6 @@ export function search<T extends Source | WikiPage>(list: T[], query: string): T
 
 const oneLine = (t: string) => t.replace(/\s*\n\s*/g, ' ').trim();
 const unquote = (v: string) => v.replace(/^(["'])(.*)\1$/, '$2');
-function esc(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 // What a field needs to show and add citations (Write; Review shows them without the editing).
 export type CiteKit = {

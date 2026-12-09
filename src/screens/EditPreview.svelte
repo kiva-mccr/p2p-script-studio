@@ -3,7 +3,7 @@
   // The Resolve / Premiere export's preview (EX-19, board 68; zoom, board 79): roughly how the editors' apps show the
   // timeline once opened (sections, a pin per marker, V1 and any stacked tracks, A1 with the takes, C1 with captions),
   // what the .zip holds, and how to open it. Drawn from the same plan as the file.
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { editFps, editFrame, type EditHow, type Plan, type Source } from '../lib/editxml';
   import { FOLD_FROM, numberRuns } from '../lib/numberruns';
 

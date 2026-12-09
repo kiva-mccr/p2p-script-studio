@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { clock, countWords, dialogueWords, writtenWords, scriptWords, sectionWords, setSpeed, speaking, SPEED, speedFrom } from '../../src/lib/readtime.svelte';
+import { countWords, dialogueWords, writtenWords, scriptWords, sectionWords, setSpeed, speaking, SPEED, speedFrom } from '../../src/lib/readtime.svelte';
 import { parseScript } from '../../src/lib/script';
+import { clock } from '../../src/lib/time';
 
 const example = parseScript(readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8'));
 
@@ -25,14 +26,6 @@ describe('the word count (#253)', () => {
   });
 });
 
-describe('clock', () => {
-  it('shows minutes and seconds', () => {
-    expect(clock(102)).toBe('1:42');
-    expect(clock(5.4)).toBe('0:05');
-    expect(clock(725)).toBe('12:05');
-    expect(clock(-3)).toBe('0:00');
-  });
-});
 
 describe('read time', () => {
   it('counts each section\'s dialogue, and the whole script\'s', () => {

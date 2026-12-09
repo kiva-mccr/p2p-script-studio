@@ -13,7 +13,8 @@
   import { readClipLengths } from '../lib/cliplength.svelte';
   import { forgetVideos, keepVideos } from '../lib/videokeep.svelte';
   import { pictureFiles } from '../lib/timeline';
-  import { clock, speaking } from '../lib/readtime.svelte';
+  import { speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { takeLength, takesSpeed, VoiceOver } from '../lib/voice.svelte';
   import { addAsset, assetFile } from '../lib/folder';

@@ -7,7 +7,8 @@
   import { hurry, kept } from '../lib/videokeep.svelte';
   import Spin from './Spin.svelte';
   import { plain } from '../lib/format';
-  import { clock, countWords, speaking } from '../lib/readtime.svelte';
+  import { countWords, speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
   import { changeChoices, clipBars, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';

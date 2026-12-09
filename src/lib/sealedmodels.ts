@@ -5,6 +5,7 @@
 import { dbName } from '../appname';
 import lock from './models.lock.json';
 import { MODELS_ZIP, type ModelsLock } from './modelfiles';
+import { hex } from './time';
 
 type ModelsZipIndex = Record<string, [number, number]>; // "<model>/<path>": where its data starts, and its size
 type KeptModels = { blob: Blob; index: ModelsZipIndex };
@@ -41,8 +42,7 @@ export async function zipIndex(zip: Blob): Promise<ModelsZipIndex> {
 }
 
 async function sha256(blob: Blob): Promise<string> {
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
-  return [...digest].map((b) => b.toString(16).padStart(2, '0')).join('');
+  return hex(await crypto.subtle.digest('SHA-256', await blob.arrayBuffer()));
 }
 
 /** What's wrong with a zip for this version of the app: a pinned file missing or not the pinned one. None: it's right. */

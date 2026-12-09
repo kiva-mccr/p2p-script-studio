@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fitBox, readBox, startBox, type Box } from '../lib/floatbox';
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import PlayIcon from './PlayIcon.svelte';
   import PreviewShot from './PreviewShot.svelte';

@@ -20,7 +20,8 @@
   import { toHtml } from '../lib/format';
   import { toFdx } from '../lib/fdx';
   import { SCREENPLAY, speakerName, toFountain, type Screenplay } from '../lib/fountain';
-  import { clock, countWords, speaking } from '../lib/readtime.svelte';
+  import { countWords, speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { shownCredits, speakers } from '../lib/people';
   import { COLUMNS, readHidden } from '../lib/printcolumns';
   import { keep, recall } from '../lib/remember';

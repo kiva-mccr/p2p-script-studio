@@ -5,7 +5,8 @@
   import { problem } from '../lib/problems';
   import { tick, untrack } from 'svelte';
   import { shortcuts, type Action } from '../lib/shortcuts.svelte';
-  import { clock, dialogueWords, sectionWords, speaking } from '../lib/readtime.svelte';
+  import { dialogueWords, sectionWords, speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { emptyRow, type Block, type Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
   import type { Act, Place } from '../lib/steps';

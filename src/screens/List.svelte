@@ -13,7 +13,8 @@
   import FlagIcon from './FlagIcon.svelte';
   import MicRing from './MicRing.svelte';
   import { createScript, findScript } from '../lib/folder';
-  import { clock, speaking } from '../lib/readtime.svelte';
+  import { speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { length, ScriptList, type Entry } from '../lib/scriptlist.svelte';
   import { routeHash } from '../lib/route';
   import { ago } from '../lib/when';

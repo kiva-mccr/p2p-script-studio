@@ -8,6 +8,8 @@ import { corners, editedLength, type ClipEdit } from './clipedit';
 import type { Lane, TimeBlock } from './timeline';
 import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
+import { escapeHtml } from './escape';
+import { stamp } from './time';
 
 type FrameSize = '1920x1080' | '3840x2160' | '1080x1920';
 export type Fps = '24' | '25' | '29.97' | '30';
@@ -202,7 +204,7 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     const mediaXml = kind === 'audio'
       ? `<media><audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>1</channelcount></audio></media>`
       : `<media><video><samplecharacteristics>${rate}${about.width ? `<width>${about.width}</width><height>${about.height}</height>` : ''}</samplecharacteristics></video></media>`;
-    return `<file id="${id}"><name>${esc(name)}</name><pathurl>${esc(`media/${encodeURI(name)}`)}</pathurl>${rate}<duration>${length}</duration>${mediaXml}</file>`;
+    return `<file id="${id}"><name>${escapeHtml(name)}</name><pathurl>${escapeHtml(`media/${encodeURI(name)}`)}</pathurl>${rate}<duration>${length}</duration>${mediaXml}</file>`;
   };
 
   const clipXml = (item: Item, kind: 'video' | 'audio'): string => {
@@ -241,16 +243,16 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
       ? `<filter><effect><name>Crop</name><effectid>crop</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>${param('left', pct(l), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('right', pct(1 - r), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('top', pct(t), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('bottom', pct(1 - b), '<valuemin>0</valuemin><valuemax>100</valuemax>')}</effect></filter>`
       : '';
     const track = kind === 'audio' ? '<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>' : '';
-    return `<clipitem id="clipitem-${++clipId}"><name>${esc(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>${inAt}</in><out>${edit ? outAt : length}</out>${still}${fileXml(item.name, kind)}${track}${motion}${crop}${remap}</clipitem>`;
+    return `<clipitem id="clipitem-${++clipId}"><name>${escapeHtml(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>${inAt}</in><out>${edit ? outAt : length}</out>${still}${fileXml(item.name, kind)}${track}${motion}${crop}${remap}</clipitem>`;
   };
 
   const tracks = p.video.map((items) => `<track>${items.map((i) => clipXml(i, 'video')).join('')}</track>`).join('');
-  const markers = p.markers.map((m) => `<marker><name>${esc(m.name)}</name><comment>${esc(m.comment)}</comment><in>${f(m.start)}</in><out>-1</out></marker>`).join('');
+  const markers = p.markers.map((m) => `<marker><name>${escapeHtml(m.name)}</name><comment>${escapeHtml(m.comment)}</comment><in>${f(m.start)}</in><out>-1</out></marker>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xmeml>
 <xmeml version="5">
 <sequence id="sequence-1">
-<name>${esc(title)}</name>
+<name>${escapeHtml(title)}</name>
 <duration>${f(p.total)}</duration>
 ${rate}
 <media>
@@ -265,13 +267,8 @@ ${markers}
 
 // The dialogue as captions, one per row, timed like the timeline.
 export function toSrt(captions: Caption[]): string {
-  const time = (s: number) => {
-    const ms = Math.round(s * 1000);
-    const two = (n: number) => String(n).padStart(2, '0');
-    return `${two(Math.floor(ms / 3600000))}:${two(Math.floor(ms / 60000) % 60)}:${two(Math.floor(ms / 1000) % 60)},${String(ms % 1000).padStart(3, '0')}`;
-  };
+  const time = (s: number) => stamp(s, ',');
   return captions.map((c, i) => `${i + 1}\n${time(c.start)} --> ${time(c.start + c.seconds)}\n${c.text}\n`).join('\n');
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

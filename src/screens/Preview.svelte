@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { clock, type Preview } from '../lib/preview';
+  import { type Preview } from '../lib/preview';
+  import { clock } from '../lib/time';
   import { badges, editedLength, type ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';
 

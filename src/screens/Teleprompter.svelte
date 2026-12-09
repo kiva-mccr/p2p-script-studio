@@ -9,7 +9,8 @@
   import { shown } from '../lib/shown';
   import { addMark, follow, LEAD, move, normal, voiceAt, type Mark } from '../lib/follow';
   import { listen, type ListenError, type Listening } from '../lib/listen';
-  import { clock, countWords, setSpeed, speaking } from '../lib/readtime.svelte';
+  import { countWords, setSpeed, speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
 

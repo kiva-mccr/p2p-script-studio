@@ -6,7 +6,7 @@
 <script lang="ts">
   import { near } from '../lib/rowwindow.svelte';
   import { problem } from '../lib/problems';
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import LevelMeter from './LevelMeter.svelte';
   import type { Row } from '../lib/script';
   import { rangeOf, toHtml } from '../lib/format';
