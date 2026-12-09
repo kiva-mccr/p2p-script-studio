@@ -1942,7 +1942,7 @@ handler and record store have landed, since both change the same files. Two step
 the folder and this computer's things first, then the copies of opened scripts. Mock-up:
 https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
 
-- [ ] **LF-1** A second, optional folder on each computer, beside the team's folder on the network drive. The team's
+- [x] **LF-1** A second, optional folder on each computer, beside the team's folder on the network drive. The team's
   folder stays the one place scripts live and is only asked "anything new?"; the local folder holds what is that
   computer's alone: settings, caches (small pictures, the timeline's videos, History and comments already read),
   unsaved typing, temp files. Today those are in the browser's storage (IndexedDB and localStorage, lib/forit.ts lists
@@ -1960,10 +1960,9 @@ https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
     wants its OK again). Settings and shortcuts are kept there as `settings.json` (docs/local-folder.md): written on
     each change, taken when the app opens, so Chrome, Edge and the sealed file share them. Not the mock-up's sizes
     and Clear (nothing big is kept there yet), nor the full path (a browser gives only the folder's name).
-  - [ ] **LF-1b** This computer's other things move there: small pictures, History and comments already read, unsaved
-    typing, temp files. Asked of the user again (2026-12-09) before building: the browser's own store is already on
-    the computer and faster than files, and only it can save typing as a tab closes, so the suggestion is to leave
-    them where they are.
+  - **LF-1b** (not built, the user's pick, 2026-12-09: "Leave them in the browser") This computer's other things
+    would have moved there: small pictures, History and comments already read, unsaved typing, temp files. The
+    browser's own store is already on the computer and faster than files, and only it can save typing as a tab closes.
   - [x] **LF-1c** Copies of the scripts you open (level B; 2026-12-09, on the rebuild's one file reader,
     `lib/read.ts`). While a script is open, each file of 64 KB or more read from it (pictures, videos, takes, files on
     comments) is copied to `copies/` in the local folder, one at a time; after that the team's folder is asked only
