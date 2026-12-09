@@ -13,3 +13,6 @@ it, and Allow when the browser wants its OK again. With no folder: what it is fo
 - What is kept there is listed in words; add a line as later steps put more in the folder.
 - Copies of scripts you open (LF-1c): what they take (counted when Settings opens), the limit in GB, Clear, and
   "Copying N files…" while any wait (`lib/localcopies.svelte.ts`).
+- The limit's label, box and sizes take their look from this file's own styles (a parent's scoped styles don't reach a
+  child): keep them the same as "Videos kept in memory" in `ComputerSettings.svelte`. They were missing once after a merge,
+  and nothing failed; localcopies.spec.ts now holds the box's height.
