@@ -34,6 +34,7 @@ export class Player {
   #takes: Record<string, Take> = {};
   #sound: Sound | null = null;
   #timer: ReturnType<typeof setInterval> | undefined;
+  #due: ReturnType<typeof setTimeout> | undefined; // a silent step's end, when it falls before the next tick (PB-1)
   #last = 0; // when the silent clock was last read (ms)
   #loading = false; // a take's sound is on its way: the clock waits for it (#265: the bar stepped back)
   #turn = 0; // goes up with every step and stop, so a take that loads late is dropped
@@ -50,6 +51,14 @@ export class Player {
   get time() { const step = this.steps[this.i]; return step ? step.start + Math.min(this.elapsed, step.seconds) : 0; }
   // Seconds into the step now, read from the sound itself rather than the 100 ms clock (AU-14: the word lit keeps up).
   get now() { return this.on && this.#sound ? this.#sound.time : this.elapsed; }
+  // As `now`, but a silent step's clock is read to the moment too (PB-1: the preview cuts on the frame it is due, not
+  // on the 100 ms tick after it). Read every frame by the timeline; never past the step's end.
+  get smooth() {
+    const step = this.steps[this.i];
+    if (!step) return 0;
+    if (!this.on || this.#sound || this.#loading) return Math.min(this.now, step.seconds);
+    return Math.min(this.elapsed + ((performance.now() - this.#last) / 1000) * playback.rate, step.seconds);
+  }
   get at() { const step = this.steps[this.i]; return step ? Math.min(1, this.elapsed / step.seconds) : 0; }
 
   // Play from step `from` (or `time` seconds from the top). `on: false` puts the playhead there paused (AU-13: a line
@@ -161,6 +170,7 @@ export class Player {
     this.#gap = null;
     this.#turn++;
     clearInterval(this.#timer);
+    clearTimeout(this.#due);
     this.#drop();
     this.i = -1;
     this.on = false;
@@ -245,7 +255,11 @@ export class Player {
     if (this.#loading) return void (this.#last = now);
     this.elapsed += ((now - this.#last) / 1000) * playback.rate; // a silent row passes at the speed too (AU-15)
     this.#last = now;
-    if (this.elapsed >= step.seconds) this.#next(this.i);
+    if (this.elapsed >= step.seconds) return void this.#next(this.i);
+    // Its end falls before the next tick: looked at again then, so the next row starts on time, not up to 100 ms late.
+    const left = ((step.seconds - this.elapsed) / playback.rate) * 1000;
+    clearTimeout(this.#due);
+    if (left < TICK) this.#due = setTimeout(() => this.#tick(), left);
   }
 
   // Sensor "play: drift": how far the take is from where the clock says it should be since it started playing (ms,

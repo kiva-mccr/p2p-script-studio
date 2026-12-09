@@ -202,3 +202,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Sensors across the app (AR-11): seen only in headless Chromium here and on the live site's start. "play: drift",
   "video: drift", "freeze" (long-animation-frame) and "memory" were never read on a real computer, the network drive or
   Edge on Windows; "speech: …" never ran (the models can't run in Claude's container); "memory" every 30 s has no test.
+- PB-1 (on-time cuts in the timeline's preview): measured only in the test browser, with the processor slowed 4× and
+  the example's small files. Not seen: Edge on Windows, big photos and long HD videos from the network drive, and
+  whether the blurry first frame Kiva saw is gone.

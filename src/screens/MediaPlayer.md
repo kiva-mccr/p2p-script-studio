@@ -42,3 +42,5 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   while playing only when over half a second off (PreviewShot.md). An edited video isn't put at `at` yet.
 - `onMedia` and `onReady` are called inside `untrack`: an attachment runs in an effect, and a screen's state read in
   those would run it again.
+- Following (PB-1): under half a second off while playing, it runs up to 10% faster or slower until it's back (under
+  20 ms it is left at the speed asked); only over half a second is it sought. `at` comes every frame now.
