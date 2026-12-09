@@ -33,7 +33,7 @@
   }
 </script>
 
-<h3 class="next">Speed sensors</h3>
+<h4>Speed sensors</h4>
 <label class="check"><input type="checkbox" checked={on} onchange={(e) => turn(e.currentTarget.checked)} />
   <span>Record how long things take<small class="help">For finding what is slow on this computer. Records what the app did and for how long, never the script's words or a file's name. Stays on in this browser until turned off.</small></span></label>
 {#if count > 0}
@@ -43,8 +43,6 @@
 {/if}
 
 <style>
-  h3 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
-  .next { margin-top: 24px; }
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-weight: 400; line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
   .check small { display: block; font-size: 13px; color: var(--muted); }

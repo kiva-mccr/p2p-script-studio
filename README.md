@@ -145,7 +145,7 @@ Status: a first working version. What it does today:
 - **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video and Subtitles; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings > Hide
+  Voice-over, Resolve / Premiere, Video and Subtitles; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in five sections (General, Voice-over, Citations, Keyboard shortcuts, This computer) with their names down the left: click one to go there, and the list shows where you are. Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the app.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on

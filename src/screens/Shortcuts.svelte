@@ -73,7 +73,6 @@
   }
 </script>
 
-<h3 class="next">Keyboard shortcuts</h3>
 {#each GROUPS as group (group.head)}
   <p class="group">{group.head}</p>
   {#each group.lines as line (line.what)}
@@ -97,7 +96,6 @@
 <p class="hint help">Click a key to change it. No key switches between Write, Review and History: that step is always a click.</p>
 
 <style>
-  h3 { margin: 24px 0 4px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .group { margin: 14px 0 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .line { display: flex; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid #f2f2f2; font-size: 14px; }
   .what { flex: 1; }

@@ -3,7 +3,7 @@
 Settings' Speech models section, in the sealed app only (SE-5, board 89): not added, added (with Remove), or for an
 older version, and "Add speech-models.zip…", which checks the zip file by file before keeping it.
 
-- **Used by:** `Settings.svelte` (`{#if __SEALED__}`). **Tests:** `tests/e2e/sealed.spec.ts`.
+- **Used by:** `VoiceSettings.svelte` (`{#if __SEALED__}`). **Tests:** `tests/e2e/sealed.spec.ts`.
 
 ## Rules and pitfalls
 

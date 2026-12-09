@@ -4,7 +4,7 @@ Hide help text (AP-43, board 64): `helpHidden`, `hideHelp` (the Settings tick bo
 `main.ts`). Kept in this browser under `hide-help`. Turned on, `<html>` gets the class `help-off`, and one rule in
 `app.css` hides every element marked `class="help"`.
 
-- **Used by:** `main.ts`, `screens/Settings.svelte`. **Tests:** `tests/e2e/helptext.spec.ts`.
+- **Used by:** `main.ts`, `screens/GeneralSettings.svelte`. **Tests:** `tests/e2e/helptext.spec.ts`.
 
 ## Rules and pitfalls
 
