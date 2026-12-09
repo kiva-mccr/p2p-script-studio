@@ -1,24 +1,11 @@
 import { expect, test, type Page } from './base';
-import { readFile, setUp } from './folder';
+import { readFile } from './folder';
+import { ROWS, SCRIPT, open } from './long';
 
 // A long script (CR-4, CR-10): rows far from the screen are empty boxes (lib/rowwindow.md) that only guess their
 // height until they have been drawn. Nothing may move because of it: a tab's place, jumps, typing, Find and a
 // window opened from a far row all work as on a short script.
-const SCRIPT = 'Long/script.md';
-const ROWS = 240;
-const words = (n: number) => Array.from({ length: n }, (_, k) => ['leaf', 'light', 'sugar', 'water', 'cell'][(n + k) % 5]).join(' ');
-const text = `---\ntitle: A Long One\nstatus: draft\nauthors: [Sam]\n---\n\n# Part one\n\n${Array.from({ length: ROWS }, (_, i) => {
-  const n = i + 1;
-  // Rows of very different heights, so a guessed height is wrong for most of them.
-  const dialogue = n === 200 ? 'The needle row says chlorophyll here.' : `Row ${n} says ${words(4 + ((n * 37) % 90))}.`;
-  return `## ${n} <!-- id: r${String(n).padStart(4, '0')} -->\nDialogue:\n${dialogue}\n\nOn screen:\n${n % 3 ? '' : `Caption ${n}.`}\n\nFiles:\n${n % 7 ? '' : `- a sketch of row ${n} to find`}`;
-}).join('\n\n')}\n`;
 
-async function open(page: Page) {
-  await page.setViewportSize({ width: 1280, height: 700 });
-  await setUp(page, '#/Long', { [SCRIPT]: text });
-  await expect(page.locator(`[data-row="r${String(ROWS).padStart(4, '0')}"]`)).toBeAttached();
-}
 const top = (page: Page, n: number) => page.getByLabel(`Dialogue, row ${n}`, { exact: true }).evaluate((el) => Math.round(el.getBoundingClientRect().top));
 // Waits for the page's glide to a row to end: in view is reached before the scroll stops.
 async function still(page: Page, n: number) {

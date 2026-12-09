@@ -1,0 +1,32 @@
+import { expect, test } from './base';
+import { open } from './long';
+
+// The speed guard (CR-9, the user's ask from the industry review): numbers the rebuild won, held to a ceiling so a
+// later change can't quietly lose them. On the 240-row script: row results made again per key press (CR-3: one
+// row's, not every row's; lib/rowmemo.ts) and elements in the page (CR-10: only rows near the screen;
+// lib/rowwindow.md). Counts, not times, so a busy test machine can't make it flaky.
+type Win = { sensors: { rowsMade: () => number } };
+const made = (page: import('@playwright/test').Page) => page.evaluate(() => (window as unknown as Win).sensors.rowsMade());
+// Today (2026-12-09): 2,262 elements, 4,884 with the timeline open; 64,600 before the rebuild.
+const elements = (page: import('@playwright/test').Page) => page.evaluate(() => document.querySelectorAll('*').length);
+
+for (const timeline of [false, true]) {
+  test(`a key press works out one row again, and the page stays small${timeline ? ', timeline open' : ''}`, async ({ page }) => {
+    if (timeline) await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+    await open(page);
+    expect(await elements(page)).toBeLessThan(timeline ? 10000 : 5000);
+    const box = page.getByLabel('Dialogue, row 3', { exact: true });
+    await box.click();
+    await page.keyboard.press('End');
+    await page.waitForTimeout(500);
+    const before = await made(page);
+    const keys = 20;
+    await page.keyboard.type('x'.repeat(keys), { delay: 30 });
+    await page.waitForTimeout(500);
+    const perKey = ((await made(page)) - before) / keys;
+    // One row's results (its length, words, citations, timeline part, its row as shown) were 6 a key when this was
+    // written (2026-12-09); every row's would be over a thousand. Ceilings are about twice today's.
+    expect(perKey, `row results made per key: ${perKey}`).toBeLessThanOrEqual(12);
+    expect(await elements(page)).toBeLessThan(timeline ? 10000 : 5000);
+  });
+}

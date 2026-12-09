@@ -7,6 +7,9 @@ row's results again and every whole-script figure is added up from kept ones.
 - **Used by:** `lib/voice.svelte.ts` (`rowLength`: a row's seconds and when each word is said), `lib/timeline.ts`
   (`layout`: a row's choices, pictures and shots). **Tests:** `tests/unit/rowmemo.test.ts`, `tests/unit/layoutmemo.test.ts`.
 
+`rowsMade()` counts results made by every `perRow` since the page opened; the speed guard (`tests/e2e/speedguard.spec.ts`,
+CR-9) reads it through `sensors.rowsMade()` and holds a key press to about one row's worth.
+
 ## Rules and pitfalls
 
 - `from` must list everything `make` reads, or a stale result is shown. A list (Files) goes in joined, since the app
