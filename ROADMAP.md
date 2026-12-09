@@ -471,6 +471,9 @@ and suggestions, keeps every version, and exports them for production.
     that branch, writes an `unfollow` (docs/studio-folder.md). Found on the way, not fixed (unranked): two
     `listNotes` at once can drop a just-written note from one answer until the next check (lib/comments.md); flags
     per branch; History placing a branch's comments only on its own versions.
+  - [x] **HI-4e**, built 2026-12-09 (the user: "the current one isn't clear enough"; option A of three on a card):
+    the version shown in History's timeline is a dot twice the size in its line's colour, with a white centre,
+    inside a wider yellow ring.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -1075,6 +1078,9 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **AP-55** Copy and Open on contact details (issue #224, board 88 agreed by the user): each box in Contact details
   (Credits and People) gets Copy, and Write ↗ (a new email) or Open ↗ (the LinkedIn page) in a new tab; shown only
   once the box has something in it.
+- [x] **AP-77** Copy as an icon in the box (asked by the user, 2026-12-09, mock-up agreed:
+  https://claude.ai/artifact/E1JeXM61YhQoFUrey2uLvw): Contact details' Copy is the grey copy icon of the error
+  messages, inside the right end of the Email and LinkedIn boxes, a tick once copied.
 - [x] **AP-57** How long in the status (issue #230, board 87 agreed by the user): the top bar's pill says how long
   it has been in review or approved, "In review · 2 days", and on hover who put it there and when ("Sent for review
   by Sam, Monday, Nov 16, 3:12 pm"), from History's newest review entry (`lib/statusage.ts`). The age goes first
@@ -1968,6 +1974,8 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   path, its time, its own time, what the person did just before, and the conditions (blocks, tab, timeline open),
   as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
   sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
+  The switch lasts for that page only, off again after a reload (the user, 2026-12-09: "should only happen once… not
+  save between sessions").
 - [x] **CR-11** Leftover dead code pruned, and kept out (the user, 2026-12-09: "have we pruned the old code?", then
   "yes" to the plan). A knip scan after the rebuild found no dead files; it took out five functions only tests used
   (`withoutEdit`, which `withEdit(line, null)` already does; `ancestor`, which no merge used; `headingsOf`; `wordsOf`
@@ -2226,6 +2234,20 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
+
+### The big example (asked by the user, 2026-12-09: "the fanciest version for the example so that I can debug all of these changes on one big file that has all the edge cases")
+
+Mock-up agreed 2026-12-09: https://claude.ai/artifact/DZZHadohUJHWF1WN32RpYh (the episode, the sealed app's download,
+and a Settings section on the website).
+
+- [x] **BX-1** The big example as a zip to download, unzip and open as a folder: "How the Water Cycle Works", 19 rows,
+  NASA footage (public domain, CREDITS.md), collages of 3 and 4, every clip edit, a 4K clip, H.264, VP9 and a ProRes
+  file no browser plays, a take on every row (two Outdated), comments of every kind, flags, a History of 14 versions
+  with two branches and a join, a plan and a wiki. Made by `scripts/bigexample/build.sh` and published as a release by
+  the "Big example" workflow; nothing in the app or the site (scripts/bigexample/build.md).
+- [ ] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
+  in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
+  download steps instead.
 
 ## Last (the user's order: these wait until everything above is done)
 

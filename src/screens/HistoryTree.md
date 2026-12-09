@@ -5,7 +5,8 @@ the same rows are one dot (HI-4b's first part). A click on a
 dot or pill picks that version, exactly as a click in the list does; the picked one has the yellow ring, and the
 newest save carries "committed" when another is picked. Read-only: joining and splitting are HI-4b and HI-4c.
 
-A click lights a dot or turns it off (HI-4b); the first lit is the base, with its line's colour inside the yellow ring.
+A click lights a dot or turns it off (HI-4b); the first lit is the base, the version shown: a dot twice the size in its
+line's colour, with a white centre, inside a wider yellow ring (agreed 2026-12-09, "the current one isn't clear enough").
 The base's ring can be dragged onto another dot: a ring follows the pointer. With more than one dot lit and the base
 on the newest save, the join is previewed in dashes. What is said and offered above the timeline is History's (`bar`).
 
@@ -29,6 +30,8 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   base is elsewhere.
 - A dot's `aria-label` starts "Version: " so no test looking for the History or Write button by name finds a dot.
 - The person on a line saved apart is in `data-hide` (Cover); "reviewed" and "closed" are the app's own words.
+- The base's dot is 22 px against 12: the ring carried in a drag (`.carried`) and a drop target (`.over`) are drawn
+  at that size too, so they match it.
 - The dot's colour is `--dot`, not `--line`: that is the app's border colour.
 - The width is measured on the scrolling box, inside its border; measured outside, the drawing was 2 px too wide and
   a scroll bar showed.

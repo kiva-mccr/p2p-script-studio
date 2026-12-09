@@ -48,7 +48,7 @@ test('off, nothing is recorded; on, typing and saving leave readings that say wh
   expect(read.csv).not.toMatch(/zebra|glucose|Plants|Episode/i);
 });
 
-test('Settings > Speed sensors: the switch records, stays on after a reload, and Download saves the table', async ({ page }) => {
+test('Settings > Speed sensors: the switch records for this page only, and Download saves the table', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { [SCRIPT]: text });
   const openSettings = async () => {
     await page.getByRole('button', { name: 'More' }).click();
@@ -63,10 +63,6 @@ test('Settings > Speed sensors: the switch records, stays on after a reload, and
   await page.getByLabel('Dialogue, row 1').click();
   await page.keyboard.type(' zebra');
 
-  await page.reload();
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await page.getByLabel('Dialogue, row 1').click();
-  await page.keyboard.type(' again');
   await openSettings();
   await expect(sw).toBeChecked();
   await expect(page.getByText(/\d+ readings/)).toBeVisible();
@@ -79,8 +75,21 @@ test('Settings > Speed sensors: the switch records, stays on after a reload, and
 
   await page.getByRole('button', { name: 'Clear' }).click();
   await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0);
-  await sw.uncheck();
   expect(await page.evaluate(() => localStorage.getItem('sensors'))).toBeNull();
+
+  // Nothing is saved: a reload turns the switch off again (the user, 2026-12-09).
+  await page.reload();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await openSettings();
+  await expect(sw).not.toBeChecked();
+
+  // A flag left from before (or set by the speed readings) turns them on for one load only, and is removed.
+  await page.evaluate(() => localStorage.setItem('sensors', 'on'));
+  await page.reload();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem('sensors'))).toBeNull();
+  await openSettings();
+  await expect(sw).toBeChecked();
 });
 
 test('every tab and window says how long it took to show, and file reads, folder listings and scrolling are timed', async ({ page }) => {

@@ -63,6 +63,9 @@ Status: a first working version. What it does today:
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
   moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. The strip stays at the top of the window as you scroll.
+- **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
+  playback and the export: download `big-example.zip` from the repo's Releases ("Big example"), unzip it and open the
+  **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
   It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,
   and reads again only the scripts that changed, the ones on screen first. A first visit reads each script's History
@@ -175,7 +178,7 @@ Status: a first working version. What it does today:
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
   it. Add someone from the folder's people (Find narrows by name or role) or someone new by name. Each person's email
   and LinkedIn are kept once for the whole folder: change them from any script (Contact details) and every script
-  shows the change. Each box there has Copy, and Write ↗ (a new email) or Open ↗ (the LinkedIn page). A new person's first blurb becomes their usual role, which fills in the blurb in the next script.
+  shows the change. Each box there has a grey copy icon at its right end, and Write ↗ (a new email) or Open ↗ (the LinkedIn page). A new person's first blurb becomes their usual role, which fills in the blurb in the next script.
   The script list's People button shows everyone, how to reach them and the scripts that credit them; someone no
   script credits can be removed there. Print, Fountain, Final Draft and Copy for Teams carry the names and blurbs,
   never the contact details; a Credits switch in the export settings leaves them out.
@@ -477,7 +480,7 @@ a new pin: run "Pin the speech models" in Actions and commit what it prints). Th
 Supply chain (SE-2, docs/security.md): Actions are pinned to commit hashes (a test checks), Dependabot proposes updates
 monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan the repo, and Tests fails on `npm audit --omit=dev`.
 
-Sensors (`src/lib/sense.ts`): timers built into the app's functions and actions, off until turned on in
+Sensors (`src/lib/sense.ts`): timers built into the app's functions and actions, off until turned on, for that page only (a reload turns them off), in
 Settings > Speed sensors (Download saves the readings as a .csv) or in the browser's console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
 `copy(sensors.csv())` copies every reading with its conditions as a table. Readings hold names and numbers, never a
 script's words. Every screen, tab, panel and window records how long it took to show, every file read and folder

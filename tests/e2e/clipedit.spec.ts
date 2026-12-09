@@ -264,7 +264,11 @@ test("the timeline's preview draws a video whole, cropped and flattened", async 
   for (const [n, want] of [[1, ['red', 'blue']], [2, ['blue', 'blue']], [3, ['red', 'red']]] as const) {
     await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
     await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
-    await expect.poll(sides, { timeout: 10000 }).toEqual(want);
+    await expect.poll(sides, { timeout: 10000 }).toEqual(want).catch(async (e) => {
+      console.log('DIAG', n, JSON.stringify(await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6], [0.5, 0.5]])), await t.locator('.preview .shots').evaluate((el) => JSON.stringify([...el.querySelectorAll('.layer')].map((l) => [l.getAttribute('data-ready'), (l as HTMLElement).style.zIndex, l.querySelector('.cut')?.getAttribute('data-drawn'), (l.querySelector('video') as HTMLVideoElement | null)?.readyState, (l.querySelector('video') as HTMLVideoElement | null)?.currentTime, (l.querySelector('video') as HTMLVideoElement | null)?.seeking])) + (el.querySelector('canvas') as HTMLElement)?.dataset.mix));
+      await page.screenshot({ path: `/tmp/scratch/diag${n}.png` });
+      throw e;
+    });
   }
 });
 
