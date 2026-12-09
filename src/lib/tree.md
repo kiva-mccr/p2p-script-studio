@@ -39,4 +39,7 @@ versions' `parents` as they are today.
   keep 36 px each. `tiny` and `quiet` tell the screen to draw a small dot and leave the label off there.
 - Lines are returned in drawing order: plain ones, the white edges of bridges, then the lines that hop. A new kind
   of line that hops goes in `over`.
-- Still to come with HI-4b: the preview (one more node, drawn dashed by this same code) and room held for it.
+- `preview` adds what a join would make as one more node (`ghost`), drawn in dashes by the same code as every real
+  dot, so what is seen before a join is what is got after. `layout`'s `room` holds its place open all the time:
+  nothing moves under the pointer when it shows. Dashes over dashes look darker (the user saw it in the mock-up), so
+  a stretch two dashed lines would share is drawn once.

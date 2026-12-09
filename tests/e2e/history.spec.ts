@@ -384,7 +384,7 @@ function historyFiles(list: { id: string; parents: string[]; who?: string; text:
   return files;
 }
 
-test('History draws its versions as a timeline: lines, pills, and a click picks a version (HI-4a)', async ({ page }) => {
+test('History draws its versions as a timeline: lines, pills, and saves on the same row as one dot (HI-4a)', async ({ page }) => {
   const one = example.replace('Slow push-in on a sunlit leaf.', 'Wide shot of a forest.');
   const apart = example.replace('They turn it into sugar', 'They make sugar');
   const both = one.replace('They turn it into sugar', 'They make sugar');
@@ -400,7 +400,7 @@ test('History draws its versions as a timeline: lines, pills, and a click picks 
   ]));
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
-  const dots = timeline.getByRole('button');
+  const dots = timeline.locator('[data-dot]');
   await expect(dots).toHaveCount(6);
   await expect(timeline).toContainText('Main line · reviewed');
   await expect(timeline).toContainText('Working line');
@@ -409,20 +409,124 @@ test('History draws its versions as a timeline: lines, pills, and a click picks 
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' })).toHaveAttribute('aria-current', 'true');
   await expect(timeline.getByText('committed')).toBeVisible();
   await expect(timeline.getByText('Row 4', { exact: true })).toHaveCount(2); // Ana's save, and the merge that took it in
-  // A click on a dot picks its version, as a click in the list does.
-  await timeline.getByRole('button', { name: 'Version: Edited row 4' }).click(); // Ana's: the merge has its note for a name
-  await expect(page.getByRole('heading', { name: 'Edited row 4' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Changes' })).toContainText('They make sugar');
-  await expect(timeline.locator('[aria-current="true"]')).toHaveCount(1);
-  // Two saves on the same row are one dot (the user's pick): a click picks the newer, and either lights it.
+  // Two saves on the same row are one dot (the user's pick): either one lights it.
   await expect(dots.last()).toHaveAccessibleName('Version: Edited row 1 · 2 saves');
-  await dots.last().click();
-  await expect(page.getByRole('region', { name: 'Changes' })).toContainText('Wide shot of a forest at dusk.');
   await page.getByRole('button', { name: '2 changes since w1' }).click();
-  await versions(page).nth(2).click(); // the older of the two saves
+  await versions(page).nth(2).click(); // the older of the two saves, in the list
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('Wide shot of a forest at dawn.');
   await expect(dots.last()).toHaveAttribute('aria-current', 'true');
-  await expect(timeline.getByText('committed')).toHaveCount(0); // the newest save is the one picked
+  await expect(timeline.getByText('committed')).toHaveCount(0); // the newest dot is the base
+});
+
+// The history the joining tests share: Sam's line, and Ana's save apart that was never merged.
+function twoLines() {
+  const mine = example.replace('Slow push-in on a sunlit leaf.', 'Wide shot of a forest.');
+  // Ana's words carry a tag: script files are untrusted (SE-3), and it must show as words
+  const anas = example.replace('They turn it into sugar', 'They make sugar <img src=x onerror="window.planted=1">').replace('Slow push-in on a sunlit leaf.', 'A single leaf, backlit.');
+  return { mine, anas, files: historyFiles([
+    { id: 'aaaaaaa0', parents: [], text: example },
+    { id: 'aaaaaaa1', parents: ['aaaaaaa0'], who: 'Ana', text: anas },
+    { id: 'aaaaaaa2', parents: ['aaaaaaa0'], text: mine },
+  ]) };
+}
+
+test('a click lights a dot, the first lit is the base, and Return steps back (HI-4b)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', twoLines().files);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const dot = (name: string) => timeline.getByRole('button', { name: `Version: ${name}` });
+  const mine = dot('Edited row 1');
+  const anas = dot('Edited rows 1 and 4');
+  await expect(timeline.getByRole('heading')).toHaveText('You are at the newest save');
+  await expect(mine).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('button', { name: 'Return' })).toBeDisabled();
+  // A second dot is lit to take from; the base stays where it was.
+  await anas.click();
+  await expect(anas).toHaveAttribute('aria-pressed', 'true');
+  await expect(mine).toHaveAttribute('aria-current', 'true');
+  await expect(timeline.getByRole('heading')).toHaveText('Joining into the newest save');
+  await expect(timeline).toContainText('1 dot to take from. Take a cell in the rows below to join.');
+  await expect(timeline.getByText('new', { exact: true })).toBeVisible(); // the join, previewed in dashes
+  // The base turned off: the next lit dot is the base, and its changes show.
+  await mine.click();
+  await expect(anas).toHaveAttribute('aria-current', 'true');
+  await expect(mine).toHaveAttribute('aria-pressed', 'false');
+  await expect(timeline.getByRole('heading')).toHaveText('Starting from Edited rows 1 and 4');
+  await expect(timeline.getByText('committed')).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Changes' })).toContainText('They make sugar');
+  // The last lit dot stays lit.
+  await anas.click();
+  await expect(anas).toHaveAttribute('aria-current', 'true');
+  // Return steps back one click at a time.
+  await page.getByRole('button', { name: 'Return' }).click();
+  await expect(mine).toHaveAttribute('aria-current', 'true');
+  await expect(anas).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Return' }).click();
+  await expect(anas).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByRole('button', { name: 'Return' })).toBeDisabled();
+});
+
+test('the base ring can be dragged onto another dot (HI-4b)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', twoLines().files);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const mine = timeline.getByRole('button', { name: 'Version: Edited row 1' });
+  const first = timeline.getByRole('button', { name: 'Version: History starts here' });
+  const anas = timeline.getByRole('button', { name: 'Version: Edited rows 1 and 4' });
+  await anas.click();
+  const [from, to] = [(await mine.boundingBox())!, (await first.boundingBox())!];
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+  await expect(timeline.locator('.carried')).toBeVisible(); // a ring follows the pointer
+  await page.mouse.up();
+  // That dot is the base, the old base is dark, the other lit dot stays.
+  await expect(first).toHaveAttribute('aria-current', 'true');
+  await expect(mine).toHaveAttribute('aria-pressed', 'false');
+  await expect(anas).toHaveAttribute('aria-pressed', 'true');
+  await expect(timeline.getByRole('heading')).toHaveText('Joining from History starts here');
+  await expect(timeline.getByText('new', { exact: true })).toHaveCount(0); // a join lands only on the newest save
+});
+
+test('Join Lines takes cells from another line into the script, as a version made from both (HI-4b)', async ({ page }) => {
+  const { files } = twoLines();
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const join = page.getByRole('button', { name: 'Join Lines' });
+  // Nothing lit to take from: the button says so.
+  await join.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Nothing to join yet. Click a dot, then take a cell in the rows below.' })).toBeVisible();
+  await timeline.getByRole('button', { name: 'Version: Edited rows 1 and 4' }).click();
+  const rowsToJoin = page.getByRole('region', { name: 'Rows to join' });
+  await expect(rowsToJoin).toContainText('Rows 1, 4 differ.');
+  await expect(rowsToJoin.getByRole('group')).toHaveCount(2); // only the rows that differ
+  await expect(rowsToJoin).toContainText('<img src=x');
+  expect(await rowsToJoin.locator('img').count()).toBe(0);
+  expect(await page.evaluate(() => (window as unknown as { planted?: number }).planted)).toBeUndefined();
+  await join.click();
+  await expect(page.getByRole('status').filter({ hasText: 'Nothing to join yet. Take a cell in the rows below first.' })).toBeVisible();
+  // Ana's Dialogue for row 4 is taken; row 1 keeps the base's.
+  const anas = rowsToJoin.getByRole('button', { name: 'Take Dialogue of row 4 from Ana · Edited rows 1 and 4' });
+  await anas.click();
+  await expect(anas).toHaveAttribute('aria-pressed', 'true');
+  await expect(timeline).toContainText('1 cell taken. Join Lines puts it into the script.');
+  // Turned off and on again, the dot's pick comes back.
+  const dot = timeline.getByRole('button', { name: 'Version: Edited rows 1 and 4' });
+  await dot.click();
+  await dot.click();
+  await expect(anas).toHaveAttribute('aria-pressed', 'true');
+  await join.click();
+  await expect(page.getByLabel('Dialogue, row 4')).toHaveValue(/They make sugar/);
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Wide shot of a forest.');
+  await expect.poll(async () => (await readFile(page, SCRIPT)).includes('They make sugar')).toBe(true);
+  const made = (await readJsonFiles(page, VERSIONS)).find((v) => v.kind === 'merge');
+  expect(made).toMatchObject({ note: 'Joined lines', who: 'Sam' });
+  expect(made.parents).toContain('aaaaaaa1');
+  expect(made.parents).toHaveLength(2);
+  // Undo goes back to what was there.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('Dialogue, row 4')).toHaveValue(/They turn it into sugar/);
 });
 
 test('a long History draws its newest 40 dots and says so (HI-4a)', async ({ page }) => {
@@ -433,7 +537,7 @@ test('a long History draws its newest 40 dots and says so (HI-4a)', async ({ pag
   }))));
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
-  await expect(timeline.getByRole('button')).toHaveCount(40);
+  await expect(timeline.locator('[data-dot]')).toHaveCount(40);
   await expect(timeline).toContainText('Older versions are in the list.');
   // Nothing spills: the box is no wider than its place on the page.
   expect(await timeline.locator('.scroll').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);

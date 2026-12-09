@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Version } from '../../src/lib/history';
-import { fold, layout, MAIN, newest, rowsLabel, sideLane, tree } from '../../src/lib/tree';
+import { fold, layout, MAIN, newest, preview, rowsLabel, sideLane, tree } from '../../src/lib/tree';
 
 // A version by its id and parents; `series` makes it official.
 function v(id: string, parents: string[], more: Partial<Version> = {}): Version {
@@ -134,6 +134,25 @@ describe('layout', () => {
   it('a line that began before what is shown comes in from the left', () => {
     const l = layout(newest(tree(chain(5)), 2).tree, 1040);
     expect(l.lines[0].d).toBe(`M126 ${l.dots[0].y} L150 ${l.dots[0].y}`);
+  });
+
+  it('previews a join as one more dot, in dashes, in the place held open for it', () => {
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['a']), v('d', ['b'])]);
+    const plain = layout(t, 1040, 1);
+    const shown = layout(preview(t, 3, [2]), 1040, 1);
+    expect(shown.dots.slice(0, 4)).toEqual(plain.dots); // nothing moves when the preview shows
+    expect(shown.dots[4]).toMatchObject({ x: plain.dots[3].x + 64, y: plain.dots[3].y });
+    expect(shown.lines.filter((x) => x.dash)).toHaveLength(2); // from the base, and from the dot taken from
+    expect(plain.lines.some((x) => x.dash)).toBe(false);
+    expect(shown.lines.filter((x) => x.dash).every((x) => !x.wide)).toBe(true);
+  });
+
+  it('draws a stretch two dashed lines would share only once', () => {
+    // two dots on one side line, both taken from: only the nearer draws the way across
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['a']), v('d', ['c']), v('e', ['b'])]);
+    const both = layout(preview(t, 4, [2, 3]), 1040, 1).lines.filter((x) => x.dash);
+    const one = layout(preview(t, 4, [3]), 1040, 1).lines.filter((x) => x.dash);
+    expect(both.map((x) => x.d)).toEqual(one.map((x) => x.d));
   });
 
   // Histories made at random: every number is a number, every dot is in the box, and no two dots share a place.

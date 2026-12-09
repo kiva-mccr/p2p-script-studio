@@ -5,6 +5,10 @@ the same rows are one dot (HI-4b's first part). A click on a
 dot or pill picks that version, exactly as a click in the list does; the picked one has the yellow ring, and the
 newest save carries "committed" when another is picked. Read-only: joining and splitting are HI-4b and HI-4c.
 
+A click lights a dot or turns it off (HI-4b); the first lit is the base, with its line's colour inside the yellow ring.
+The base's ring can be dragged onto another dot: a ring follows the pointer. With more than one dot lit and the base
+on the newest save, the join is previewed in dashes. What is said and offered above the timeline is History's (`bar`).
+
 - **Used by:** `screens/History.svelte`. **Tests:** `tests/e2e/history.spec.ts` (the two HI-4a tests),
   `cover.spec.ts` and `glide.spec.ts` (their History steps).
 
@@ -19,6 +23,10 @@ newest save carries "committed" when another is picked. Read-only: joining and s
   its own dot.
 - A dot's label is the rows its first save changed against the save it was made from (`touched`, lib/history.ts), so
   each version's text is parsed once and kept (`read`): versions are never rewritten.
+- Dots carry `data-dot` (their place): tests find dots by it, since the bar's buttons are in the same region, and a
+  drag finds the dot under the pointer by it (`elementFromPoint`, so it works whatever the pointer is over).
+- A dot is `aria-pressed` when lit and `aria-current` when it is the base. "committed" marks the newest dot when the
+  base is elsewhere.
 - A dot's `aria-label` starts "Version: " so no test looking for the History or Write button by name finds a dot.
 - The person on a line saved apart is in `data-hide` (Cover); "reviewed" and "closed" are the app's own words.
 - The dot's colour is `--dot`, not `--line`: that is the app's border colour.

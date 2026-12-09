@@ -31,3 +31,5 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name
   or a person's name goes in `data-hide`, else it shows in the picture; `cover.spec.ts` sweeps every screen. A new
   screen or panel gets a step there.
+- History's lit dots change only through `light` (screens/History.md, HI-4b), and what a join offers, takes and makes
+  is `lib/joining.ts`; a new thing to take (a row, a file) goes there with a test, never worked out in the screen.
