@@ -2,9 +2,9 @@
 // track (`plan`), written as Final Cut Pro 7 XML (`toXml`), which both import, and the dialogue as captions
 // (`toSrt`). Only reads the script and the timeline's layout; the media files themselves are made by lib/editmedia.ts.
 
-import { clearMarks } from './format';
-import { readFileRef, rows, type Row, type Script } from './script';
-import { corners, editIn, editedLength, type ClipEdit } from './clipedit';
+import { editOf, shown } from './shown';
+import { rows, type Row, type Script } from './script';
+import { corners, editedLength, type ClipEdit } from './clipedit';
 import type { Lane, TimeBlock } from './timeline';
 import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
@@ -63,7 +63,7 @@ export type Plan = {
 
 const SVG = /\.svg$/i;
 const base = (path: string) => path.split('/').at(-1) || path;
-const plainText = (text: string) => clearMarks(text).replace(/\s+/g, ' ').trim();
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 // A flattened crop (AS-5) has no plain counterpart in the XML: the clip is cropped to the corners' box, and a marker
 // gives the corners for the editor's corner pin.
 const flatNote = (e: ClipEdit) =>
@@ -119,7 +119,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (seconds <= 0.001) {
         // wholly covered: the running video stays on screen
       } else if (!b.picks.length) {
-        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(plainText(row.onScreen) || `Row ${n}`, row)), start, seconds })];
+        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(oneLine(shown(row).seen) || `Row ${n}`, row)), start, seconds })];
       } else if (b.collage && !how.stacked) {
         last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start, seconds })];
       } else if (b.collage) {
@@ -130,7 +130,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const shots = b.shots.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
           if (end - at <= 0.001) return [];
-          const edit = isVideo(s.path) ? editIn(row.files, s.path) : null;
+          const edit = isVideo(s.path) ? editOf(row, s.path) : null;
           const item: Item = { name: picture(s.path, isVideo(s.path)), start: b.start + at, seconds: end - at };
           if (edit) item.edit = edit;
           if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
@@ -139,9 +139,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         last = shots.slice(-1);
       }
       if (b.take) audio.push({ name: file(`take-${n}.wav`, { kind: 'take', id: b.id }), start: b.start, seconds: b.seconds });
-      const text = plainText(row.dialogue);
+      const text = oneLine(shown(row).said);
       if (text && how.captions) captions.push({ start: b.start, seconds: b.seconds, text });
-      const linked = row.files.map(readFileRef).filter((f) => f.kind === 'link');
+      const linked = shown(row).files.map((f) => f.ref).filter((f) => f.kind === 'link');
       for (const l of linked) links.push({ row: n, label: l.label, target: l.target });
       if (how.markers) {
         const section = firstOf.get(b.id);

@@ -13,7 +13,7 @@ import { perRow } from './rowmemo';
 import { clipSeconds } from './cliplength.svelte';
 import type { Row } from './script';
 import { hear } from './hear';
-import { uncite } from './cite';
+import { marked } from './shown';
 import { patiently, writeFile } from './files';
 import { stretch } from './stretch';
 
@@ -90,7 +90,7 @@ export async function record(): Promise<Recording> {
 
 // A take is outdated once its row's dialogue no longer reads as it did (spaces at the ends don't count).
 export function outdated(take: Take, dialogue: string): boolean {
-  return uncite(take.text).trim() !== uncite(dialogue).trim(); // a citation added isn't a new line (AP-8)
+  return marked(take.text).trim() !== marked(dialogue).trim(); // a citation added isn't a new line (AP-8)
 }
 
 // Words a minute of a take: the words it read (its `text`), not the row as it reads now, so editing the line

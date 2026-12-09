@@ -4,9 +4,9 @@
 
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
-import { clearMarks } from './format';
-import { editIn, editedLength } from './clipedit';
-import { frontValue, readFileRef, setFrontValue, timelineOnly, type Row, type Script } from './script';
+import { editedLength } from './clipedit';
+import { editOf, plain as unmarked, shown } from './shown';
+import { frontValue, setFrontValue, type Row, type Script } from './script';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
 export type Shape = 'wide' | 'upright';
@@ -81,16 +81,15 @@ export const isVideo = (path: string) => VIDEO.test(path);
 
 // The pictures a row can show: its Files paths that are images or videos, in order.
 export function pictureFiles(row: Row): { path: string; timelineOnly: boolean; video: boolean }[] {
-  return row.files
-    .map((line) => ({ ref: readFileRef(line), only: timelineOnly(line) }))
-    .filter(({ ref }) => ref.kind === 'path' && (IMAGE.test(ref.target) || VIDEO.test(ref.target)))
-    .map(({ ref, only }) => ({ path: ref.target, timelineOnly: only, video: VIDEO.test(ref.target) }));
+  return shown(row)
+    .files.filter(({ ref }) => ref.kind === 'path' && (IMAGE.test(ref.target) || VIDEO.test(ref.target)))
+    .map(({ ref, timeline }) => ({ path: ref.target, timelineOnly: timeline, video: VIDEO.test(ref.target) }));
 }
 
 // A video's length as a row's Files line edits it (AS-5: the cut and the speed), from the file's own length.
 export function editedClip(row: Row, path: string, clip: (path: string) => number | undefined): number | undefined {
   const raw = clip(path);
-  return raw === undefined ? undefined : editedLength(editIn(row.files, path), raw);
+  return raw === undefined ? undefined : editedLength(editOf(row, path), raw);
 }
 
 // The pictures a row shows on the timeline: its pictures less the ones left out.
@@ -105,12 +104,12 @@ export function picks(row: Row): string[] {
 const READ_WPM = 200;
 const STILL = 3;
 export function placeholderLength(row: Row, clip: (path: string) => number | undefined): number {
-  const words = clearMarks(row.onScreen).split(/\s+/).filter(Boolean).length; // as countWords (no runes here: e2e specs import this file)
+  const words = shown(row).seen.split(/\s+/).filter(Boolean).length; // as countWords (no runes here: e2e specs import this file)
   const reading = words ? Math.max(STILL, (words / READ_WPM) * 60) : 0;
-  const shown = picks(row);
-  const last = shown.at(-1);
+  const pictures = picks(row);
+  const last = pictures.at(-1);
   const video = last && isVideo(last) ? editedClip(row, last, clip) ?? 0 : 0;
-  return Math.max(reading, shown.length ? video || STILL : 0);
+  return Math.max(reading, pictures.length ? video || STILL : 0);
 }
 
 export type Shot = { path: string; start: number; seconds: number }; // one picture's turn in a sequence, in seconds from the row's start
@@ -129,7 +128,7 @@ export type Words = { word: string; start: number }[];
 // Word timings estimated from the dialogue: each word starts as far into the row as it is into the line, by letters
 // (a long word takes longer to say). For a row with no take, or one not heard yet (SB-8, `heardWords`).
 export function estimateWords(dialogue: string, seconds: number): Words {
-  const words = [...plainText(dialogue).matchAll(/\S+/g)];
+  const words = [...unmarked(dialogue).matchAll(/\S+/g)];
   const letters = (w: string) => Math.max(1, plain(w).length);
   const all = words.reduce((n, w) => n + letters(w[0]), 0);
   let before = 0;
@@ -145,7 +144,7 @@ export function estimateWords(dialogue: string, seconds: number): Words {
 // long it plays. Each dialogue word the model heard takes its time; the words between (misheard, or numbers said
 // as words) share the time between them by letters, as `estimateWords`. Null when none of the words were heard.
 export function heardWords(dialogue: string, heard: Heard, from: number, seconds: number): Words | null {
-  const said = [...plainText(dialogue).matchAll(/\S+/g)].map((w) => w[0]);
+  const said = [...unmarked(dialogue).matchAll(/\S+/g)].map((w) => w[0]);
   const n = said.length;
   const at: (number | null)[] = Array(n).fill(null);
   let last = 0;
@@ -196,7 +195,7 @@ export type Heard = [string, number, number?][];
 
 // The dialogue's words as said, marks taken out (bold, links, equations' dollars).
 export function dialogueWords(dialogue: string): string[] {
-  return plainText(dialogue).split(/\s+/).filter(Boolean);
+  return unmarked(dialogue).split(/\s+/).filter(Boolean);
 }
 
 // The whole script in time: rows (take length, or read time without one; a row with neither is left out) and the
@@ -372,7 +371,6 @@ function findFrom(said: string[], want: string[], from: number): number {
   return -1;
 }
 
-const plainText = (text: string) => clearMarks(text);
 export const plain = (word: string): string => word.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 // Commas split parts, except inside quotes.

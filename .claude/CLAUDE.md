@@ -122,8 +122,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   `variants.test.ts` does the same for 20,000 full scripts made from it (every tenth in `npm test`, all in CI or with
   `VARIANTS=all`, about a minute); a failure writes the script and today's reading to test-results/variant-<n>/.
 - Citations (AP-8, lib/cite.md): a tag `[@key]` in a field is left out of anything read aloud, counted, timed or
-  exported. A new place that reads or exports script text goes through `clearMarks`/`uncite` (or `toHtml` without a
-  labeller), never the raw field.
+  exported. A new place that shows, reads aloud, counts, times or exports a row goes through `shown(row)` (CR-2,
+  lib/shown.md; `plain`/`marked` for other text, `toHtml` for the page), never the raw field; shown.test.ts holds it.
 - Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name
   or a person's name goes in `data-hide`, else it shows in the picture; `cover.spec.ts` sweeps every screen. A new
   screen or panel gets a step there.
