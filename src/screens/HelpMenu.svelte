@@ -1,6 +1,7 @@
 <script lang="ts">
   import { example, feedback, update } from '../lib/help.svelte';
   import { REPO, versionLabel, versionTip, type Version } from '../lib/version';
+  import { outside } from '../lib/outside';
 
   // The ? at the right end of every top bar (SB-5, board 77): Feedback, GitHub and the live version, which used to
   // float in the bottom corners and got in the way of the timeline's drawer. On the website, Download sealed (SE-10);
@@ -12,13 +13,11 @@
 
   let open = $state(false);
   const shown = $derived(open || feedback.tour === 'menu'); // the tour's ? step holds it open (issue #202)
-  let el = $state<HTMLElement>();
-  const away = (e: PointerEvent) => open && !el?.contains(e.target as Node) && (open = false);
 </script>
 
-<svelte:window onpointerdown={away} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
-<span class="help-menu {tone}" bind:this={el}>
+<span class="help-menu {tone}" {@attach outside(() => (open = false))}>
   <button class="q" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-expanded={shown} onclick={() => (open = !open)}>?</button>
   {#if shown}
     <div class="list" role="menu" data-tour-with="help" aria-label="Help and version">

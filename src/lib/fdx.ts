@@ -6,6 +6,7 @@ import { creditLine, SCREENPLAY, speakerName, type Screenplay } from './fountain
 import type { Credit } from './people';
 import { frontList, type Script } from './script';
 import { marked } from './shown';
+import { escapeHtml } from './escape';
 
 // `stand`: the version and status ("ap1 · Approved"). `date`: "Nov 10, 2026". Both go on the title page.
 // `how`: the export screen's settings (EX-9). With `scenes` off a section is a General paragraph.
@@ -62,15 +63,12 @@ export function runs(text: string): string {
     else if (part === '<u>' || part === '</u>') style.Underline = part === '<u>';
     else if (part) {
       const on = Object.entries(style).filter(([, v]) => v).map(([k]) => k).join('+');
-      out.push(`<Text${on ? ` Style="${on}"` : ''}>${escape(part)}</Text>`);
+      out.push(`<Text${on ? ` Style="${on}"` : ''}>${escapeHtml(part)}</Text>`);
     }
   }
   return out.join('') || '<Text></Text>';
 }
 
-function escape(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 function oneLine(text: string): string {
   return text.replace(/\s*\n\s*/g, ' ').trim();

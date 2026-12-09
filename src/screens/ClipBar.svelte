@@ -1,5 +1,6 @@
 <script lang="ts">
   import { secs, type Clip, type ClipBar } from '../lib/timeline';
+  import { outside } from '../lib/outside';
 
   // A row's clip longer than the row, drawn on the video's own tile (SB-21, the user's mock-up): its ▶ grows into a
   // see-through dark bar to where the clip ends, finished by a white box with an icon and a word for what it does.
@@ -33,12 +34,9 @@
     button?.focus();
     if (clip !== bar.choice) onChoose(clip);
   }
-  function away(e: Event) {
-    if (open && !menu?.contains(e.target as Node) && !button?.contains(e.target as Node)) open = false;
-  }
 </script>
 
-<svelte:window onpointerdown={away} onresize={() => (open = false)} />
+<svelte:window onresize={() => (open = false)} />
 
 {#snippet icon(how: Clip)}
   <svg viewBox="0 0 14 14" aria-hidden="true">
@@ -64,7 +62,7 @@
 {/if}
 {#if open}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="menu" role="menu" tabindex="-1" aria-label="Row {number}’s clip" bind:this={menu} style:left="{at.left}px" style:bottom="{at.bottom}px"
+  <div class="menu" role="menu" tabindex="-1" aria-label="Row {number}’s clip" bind:this={menu} {@attach outside(() => (open = false), () => button)} style:left="{at.left}px" style:bottom="{at.bottom}px"
     onkeydown={(e) => e.key === 'Escape' && ((open = false), button?.focus())}>
     <p>Row {number}’s clip is {secs(bar.over)} longer than its voice-over</p>
     {#each ['runs', 'waits', 'stops'] as const as clip (clip)}

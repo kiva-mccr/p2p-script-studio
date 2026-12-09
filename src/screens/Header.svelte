@@ -22,6 +22,7 @@
   import type { Snippet } from 'svelte';
   import { seriesOf } from '../lib/history';
   import Spin from './Spin.svelte';
+  import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
   let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
@@ -61,12 +62,7 @@
   let sendNote = $state('');
   let sendMakes = $state<{ name: string; still: boolean } | null>(null); // shown in the send panel once known
   let approveMakes = $state(''); // "ap1": what Approve makes (#240), on its button's hover and in its panel
-  let sendEl = $state<HTMLElement>();
-  let backEl = $state<HTMLElement>();
   let settings = $state(false); // the Settings window (AU-3), opened from ⋯
-  let moreEl = $state<HTMLElement>();
-  let exportEl = $state<HTMLElement>();
-  let approveEl = $state<HTMLElement>();
 
   // Approve at once when nothing is open; otherwise list what is (mock-up 20), and History says how much was left.
   function approve(anyway = false) {
@@ -131,14 +127,11 @@
     return () => document.documentElement.style.removeProperty('--bar-h');
   });
 
-  // A click outside the menu or Esc closes it.
-  function away(event: Event) {
-    const inside = (el?: HTMLElement) => el?.contains(event.target as Node);
-    if (menu && !inside(moreEl) && !inside(exportEl) && !inside(approveEl) && !inside(sendEl) && !inside(backEl)) menu = '';
-  }
+  // A click outside the open menu's box (lib/outside.ts), or Esc, closes it.
+  const shut = (which: string) => outside(() => menu === which && (menu = ''));
 </script>
 
-<svelte:window onpointerdown={away} onkeydown={(e) => e.key === 'Escape' && (menu = '')} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (menu = '')} />
 
 <header bind:offsetHeight={barHeight} style:top="{exampleBar.height}px">
   <nav class="crumbs" class:locked={ready && status === 'locked'} aria-label="Breadcrumb">
@@ -172,7 +165,7 @@
     <div class="right" data-tour="actions" data-tour-pieces>
       <Presence {editors} {folding} {seen} />
       {#if reviewStatus === 'in review' && mode === 'review'}
-        <span class="more" bind:this={backEl} data-tour-piece>
+        <span class="more" {@attach shut('back')} data-tour-piece>
           <button class="outline" aria-label="Send back to writer" aria-expanded={menu === 'back'} onclick={() => (menu = menu === 'back' ? '' : 'back')}>Send back</button>
           {#if menu === 'back'}
             <div class="menu approve-menu" role="region" aria-label="Send back to writer">
@@ -180,7 +173,7 @@
             </div>
           {/if}
         </span>
-        <span class="more" bind:this={approveEl} data-tour-piece>
+        <span class="more" {@attach shut('approve')} data-tour-piece>
           <button class="dark" aria-expanded={loose.length ? menu === 'approve' : undefined} onclick={() => approve()}
             onpointerenter={knowApprove} onfocus={knowApprove} title={approveMakes ? `It becomes ${approveMakes} in History.` : undefined}>Approve</button>
           {#if menu === 'approve'}
@@ -203,7 +196,7 @@
           {/if}
         </span>
       {:else if reviewStatus !== 'in review' && mode === 'write'}
-        <span class="more" bind:this={sendEl} data-tour-piece>
+        <span class="more" {@attach shut('send')} data-tour-piece>
           <button class="outline" aria-expanded={menu === 'send'} onclick={openSend}>Send for review</button>
           {#if menu === 'send'}
             <div class="menu approve-menu" role="region" aria-label="Send for review">
@@ -230,7 +223,7 @@
           <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}{#if playback.shown !== 1}<span class="rate" title="Playback speed, set on the timeline">{rateText(playback.shown)}</span>{/if}
         </button>
       {/if}
-      <span class="more" bind:this={exportEl} data-tour-piece>
+      <span class="more" {@attach shut('export')} data-tour-piece>
         <button class="outline" aria-expanded={menu === 'export'} onclick={openShare}>Export / Share</button>
         {#if menu === 'export'}
           <div class="menu share-menu">
@@ -263,7 +256,7 @@
           </div>
         {/if}
       </span>
-      <span class="more" bind:this={moreEl} data-tour-piece>
+      <span class="more" {@attach shut('more')} data-tour-piece>
         <button class="outline dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}>⋯</button>
         {#if menu === 'more'}
           <div class="menu">

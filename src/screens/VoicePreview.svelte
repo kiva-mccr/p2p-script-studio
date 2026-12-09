@@ -1,7 +1,7 @@
 <script lang="ts">
   // Export > Voice-over's preview (EX-11, #237 on board 86): the joined file's player, and every row with its take's
   // waveform. While it plays, the row being heard is lit, scrolled into view, and its waveform fills in.
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import type { Row } from '../lib/script';
   import type { Clip } from '../lib/voiceexport';
   import { peaksOf, wavePath } from '../lib/waveform';

@@ -33,11 +33,6 @@ export function countWords(text: string): number {
 export const rowWords = perRow((row: Row) => countWords(row.dialogue), (row) => [row.dialogue]);
 const rowWritten = perRow((row: Row) => writtenWords(row.dialogue), (row) => [row.dialogue]);
 
-// Seconds as "1:42", or "12:05".
-export function clock(seconds: number): string {
-  const s = Math.max(0, Math.round(seconds));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-}
 
 // The dialogue's words in each section (its rows, up to the next section). Rows before the first section aren't
 // in one. On screen and Files don't count: read time is what is spoken.

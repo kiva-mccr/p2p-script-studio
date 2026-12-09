@@ -10,6 +10,7 @@ import { contents, listChapters, range, readChapter, type Contents } from './cha
 import { studioFolder } from './dirs';
 import type { SentNote } from './backnotes';
 import { randomId, writeFile } from './files';
+import { hex } from './time';
 
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
 // an approval, each counted on its own. Ones made before keep v1, v2 ….
@@ -311,7 +312,7 @@ export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string
 
 export async function sha256(text: string): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+  return hex(hash);
 }
 
 // An official version: published from History, or made by a send for review (RV-9).

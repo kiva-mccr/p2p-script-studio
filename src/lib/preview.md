@@ -2,7 +2,7 @@
 
 What preview a file gets (AP-19, mock-up 41), and making it: a blob URL for pictures, video and sound; a PNG of a
 TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines of a text or Word file. Also
-`kindName` for chips with no preview, and `clock` for lengths.
+`kindName` for chips with no preview (lengths are written by `clock`, lib/time.ts).
 
 - **Used by:** `screens/Preview.svelte`, `FilesCell.svelte`, `Attached.svelte`, `Assets.svelte`.
   **Tests:** `tests/unit/preview.test.ts`, `tests/e2e/previews.spec.ts`.
