@@ -14,7 +14,8 @@ whole team" while Citations is the section in view.
 ## Rules and pitfalls
 
 - Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
-- A new setting goes in its section's file, under a small heading (`<h4>`, styled here for every section). A sixth
+- A new setting goes in its section's file, under a small heading (`<h4>`, styled here for every section). The grey
+  line under a setting is `class="hint"` (with `help` to hide it), also styled here once for every section. A sixth
   section is the user's call: it is one entry in `NAMES`, one branch in the page and its own file.
 - The section in view is the last whose heading has reached the top of the box; at the very end it is the last one,
   which is too short to reach the top. While a click's glide is on its way the list shows the clicked one

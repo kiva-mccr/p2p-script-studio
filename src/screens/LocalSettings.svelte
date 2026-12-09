@@ -45,7 +45,6 @@
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .name { flex: 1 1 160px; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
   .name small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
-  .hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
   .choose { margin-top: 10px; }
   .stop { padding: 0; margin-top: 4px; font-size: 13px; }
   .error { margin: 8px 0 0; font-size: 13px; color: var(--danger); }

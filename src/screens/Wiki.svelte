@@ -169,5 +169,4 @@
   .new label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
   .new input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; color: var(--ink); }
   .problem { margin: 0; color: var(--danger); font-size: 13px; }
-  .small { min-height: 36px; padding: 0 12px; font-size: 13px; }
 </style>

@@ -106,5 +106,4 @@
   .key.changing { border-color: var(--accent); background: #f2f5fd; color: var(--accent); }
   .reset { border: 0; background: none; padding: 4px; font-size: 12px; color: var(--accent); cursor: pointer; }
   .message { margin: 4px 0 0; font-size: 13px; color: #9a3412; }
-  .hint { margin: 12px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 </style>

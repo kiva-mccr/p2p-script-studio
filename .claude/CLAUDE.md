@@ -45,6 +45,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   before the next starts. If the next is waiting on the user, move on to the one after.
 - While checks run, do small work ahead on the next approved step (the user, 2026-12-09), unless it could get in the way
   of fixing what the checks find, usage is running low, or the step is high risk (then only read and plan).
+- Use a well-kept open-source library for a piece of machinery when it removes our own code (the user, 2026-12-09);
+  weigh its size and security (Tests runs `npm audit`), and say in the PR which was picked or why none fit.
 - Do not build unapproved steps; new ideas go into ROADMAP.md for the user to rank. Ask before changing a decision
   already settled (Decisions in ROADMAP.md).
 - Finish a step with: tests passing, roadmap ticked, README updated in the same commit, `.claude/CHECKLIST.md` run

@@ -307,8 +307,6 @@
     background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
   .checking { --spin: var(--accent); margin-left: 6px; color: var(--muted); }
   .count.bad { background: var(--danger); }
-  .dark { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover { background: #333; }
   .state { padding: 4px 10px; border-radius: 999px; background: #e7f4ec; color: #1b6b3e; font-size: 13px; font-weight: 500; white-space: nowrap; }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
   .age { font-weight: 400; }

@@ -33,6 +33,11 @@ test('every screen looks as it did', async ({ page }) => {
   await expect(page.getByRole('dialog', { name: 'Settings' })).toBeVisible();
   await shot(page, 'settings');
   await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Credits' }).click();
+  await expect(page.getByRole('dialog', { name: 'Credits' })).toBeVisible();
+  await shot(page, 'credits');
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /^Timeline/ }).first().click();
   await shot(page, 'write-timeline');
   await page.getByRole('button', { name: /^Timeline/ }).first().click();

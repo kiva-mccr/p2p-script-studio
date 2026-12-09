@@ -259,5 +259,4 @@
   footer p { margin: 0 0 4px; }
   footer a, footer .to { color: var(--accent); }
   .to { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
-  .small { min-height: 36px; padding: 0 12px; font-size: 13px; }
 </style>

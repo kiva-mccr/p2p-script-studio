@@ -38,5 +38,4 @@
     font: inherit; font-size: 14px; }
   .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #3d3d3d; }
   .use { min-height: 36px; padding: 0 12px; font-size: 13px; }
-  .hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 </style>

@@ -216,7 +216,6 @@
 </Window>
 
 <style>
-  h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .count { flex: 1; font-size: 13px; color: var(--muted); }
   .remove:hover { background: #f2f2f2; }
   .body { padding: 8px 20px 20px; }
@@ -252,6 +251,4 @@
   .error { margin: 12px 0 0; font-size: 13px; color: var(--danger); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #eee;
     font-size: 12px; color: var(--muted); }
-  .dark { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover { background: #333; }
 </style>
