@@ -1,0 +1,1212 @@
+{
+ "the script as read": {
+  "front": "title: Every Feature at Once\nstatus: in review\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed",
+  "intro": "A note above everything, kept as it is.",
+  "blocks": [
+   {
+    "type": "section",
+    "title": "Intro",
+    "note": "A note under a section title."
+   },
+   {
+    "type": "row",
+    "id": "aa001",
+    "speaker": "Ana",
+    "dialogue": "Every leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].",
+    "onScreen": "Slow push-in on a sunlit leaf [@okafor-leaf-photo].",
+    "files": [
+     "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+     "assets/icon-sun.png",
+     "assets/icon-water.png (timeline)",
+     "assets/icon-air.png [@plant-cell-atlas] (timeline)"
+    ],
+    "timeline": "cuts at \"tiny\" \"the sea\", then hold 2 s",
+    "note": "A note before the row's first label."
+   },
+   {
+    "type": "row",
+    "id": "aa002",
+    "speaker": "",
+    "dialogue": "Dialogue on the label's own line is fine too.\nDialogue: a line that starts with a label is kept as words.\nOn screen: and so is this one.\nFiles: and this.\nTimeline: and this.\nSpeaker: and this.\n# and a line that starts like a heading.",
+    "onScreen": "### A smaller heading is only text.\nNarrator: someone speaking is only text here.",
+    "files": [
+     "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)",
+     "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)",
+     "assets/short.mov (edit: to 0:08)"
+    ],
+    "timeline": "clip waits",
+    "note": ""
+   },
+   {
+    "type": "section",
+    "title": "Inside the leaf",
+    "note": ""
+   },
+   {
+    "type": "row",
+    "id": "aa003",
+    "speaker": "",
+    "dialogue": "A row with every kind of file.",
+    "onScreen": "",
+    "files": [
+     "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)",
+     "https://example.com/a-bare-address",
+     "[A link that must never run](javascript:alert(1))",
+     "assets/photo (1).final.jpg",
+     "storyboard-p4.pdf",
+     "Stock shot of a forest (to find)",
+     "Drone shot of a river (to find: Ana, Sam)",
+     "Interview with the gardener (to film: Ana)",
+     "Time-lapse of a seedling (to film)",
+     "A note with no mark at all",
+     "Close-up for later (to find: Sam) (timeline)"
+    ],
+    "timeline": "collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"",
+    "note": ""
+   },
+   {
+    "type": "row",
+    "id": "aa004",
+    "speaker": "",
+    "dialogue": "",
+    "onScreen": "",
+    "files": [],
+    "timeline": "",
+    "note": ""
+   },
+   {
+    "type": "row",
+    "id": "aa005",
+    "speaker": "",
+    "dialogue": "",
+    "onScreen": "Text on screen, with no dialogue.",
+    "files": [
+     "assets/long-take.mp4"
+    ],
+    "timeline": "clip stops, then placeholder 4 s \"Title card\"",
+    "note": "Only a note: this row has no words yet."
+   },
+   {
+    "type": "section",
+    "title": "Wrap-up",
+    "note": ""
+   },
+   {
+    "type": "row",
+    "id": "aa006",
+    "speaker": "Sam Okafor",
+    "dialogue": "The last word goes to the narrator [@how-leaves-make-food] [@plant-cell-atlas].",
+    "onScreen": "Credits.",
+    "files": [
+     "assets/credits.png",
+     "assets/logo.svg (timeline)"
+    ],
+    "timeline": "a part the app does not understand, cuts at \"narrator\"",
+    "note": ""
+   }
+  ]
+ },
+ "the script written back": "---\ntitle: Every Feature at Once\nstatus: in review\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed\n---\n\nA note above everything, kept as it is.\n\n# Intro\n\nA note under a section title.\n\n## 1 <!-- id: aa001 -->\nA note before the row's first label.\n\nSpeaker: Ana\n\nDialogue:\nEvery leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].\n\nOn screen:\nSlow push-in on a sunlit leaf [@okafor-leaf-photo].\n\nFiles:\n- assets/leaf-closeup.jpg [@okafor-leaf-photo]\n- assets/icon-sun.png\n- assets/icon-water.png (timeline)\n- assets/icon-air.png [@plant-cell-atlas] (timeline)\n\nTimeline: cuts at \"tiny\" \"the sea\", then hold 2 s\n\n## 2 <!-- id: aa002 -->\nDialogue:\nDialogue on the label's own line is fine too.\n\\Dialogue: a line that starts with a label is kept as words.\n\\On screen: and so is this one.\n\\Files: and this.\n\\Timeline: and this.\n\\Speaker: and this.\n\\# and a line that starts like a heading.\n\nOn screen:\n\\### A smaller heading is only text.\nNarrator: someone speaking is only text here.\n\nFiles:\n- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)\n- assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)\n- assets/short.mov (edit: to 0:08)\n\nTimeline: clip waits\n\n# Inside the leaf\n\n## 3 <!-- id: aa003 -->\nDialogue:\nA row with every kind of file.\n\nOn screen:\n\nFiles:\n- [Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)\n- https://example.com/a-bare-address\n- [A link that must never run](javascript:alert(1))\n- assets/photo (1).final.jpg\n- storyboard-p4.pdf\n- Stock shot of a forest (to find)\n- Drone shot of a river (to find: Ana, Sam)\n- Interview with the gardener (to film: Ana)\n- Time-lapse of a seedling (to film)\n- A note with no mark at all\n- Close-up for later (to find: Sam) (timeline)\n\nTimeline: collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"\n\n## 4 <!-- id: aa004 -->\nDialogue:\n\nOn screen:\n\nFiles:\n\n## 5 <!-- id: aa005 -->\nOnly a note: this row has no words yet.\n\nDialogue:\n\nOn screen:\nText on screen, with no dialogue.\n\nFiles:\n- assets/long-take.mp4\n\nTimeline: clip stops, then placeholder 4 s \"Title card\"\n\n# Wrap-up\n\n## 6 <!-- id: aa006 -->\nSpeaker: Sam Okafor\n\nDialogue:\nThe last word goes to the narrator [@how-leaves-make-food] [@plant-cell-atlas].\n\nOn screen:\nCredits.\n\nFiles:\n- assets/credits.png\n- assets/logo.svg (timeline)\n\nTimeline: a part the app does not understand, cuts at \"narrator\"\n",
+ "front matter": {
+  "title": "Every Feature at Once",
+  "status": "in review",
+  "authors": [
+   "Kiva",
+   "Sam",
+   "Ana"
+  ],
+  "credits": [
+   {
+    "id": "p1",
+    "name": "Ana Lima",
+    "role": "Science reviewer",
+    "as": "Ana"
+   },
+   {
+    "id": "p2",
+    "name": "Sam Okafor",
+    "role": "Narrator"
+   }
+  ],
+  "speakers": [
+   "Ana"
+  ],
+  "shape": "upright",
+  "preview text": {
+   "dialogue": true,
+   "onScreen": true
+  },
+  "unknown key": "kept as typed"
+ },
+ "each Files line": {
+  "row 1, line 1: assets/leaf-closeup.jpg [@okafor-leaf-photo]": {
+   "reads": {
+    "kind": "path",
+    "label": "leaf-closeup.jpg",
+    "target": "assets/leaf-closeup.jpg"
+   },
+   "timeline only": false,
+   "marked timeline only": "assets/leaf-closeup.jpg [@okafor-leaf-photo] (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+   "with a new edit": "assets/leaf-closeup.jpg (edit: 0:01 to 0:02.5, 1.5×) [@okafor-leaf-photo]",
+   "with no edit": "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+   "edit found by its path": null,
+   "credit": [
+    "okafor-leaf-photo"
+   ],
+   "finders": [],
+   "without finders": "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+   "with finders": "assets/leaf-closeup.jpg [@okafor-leaf-photo] (to find: Kiva, Ana)",
+   "added again to its row": 4
+  },
+  "row 1, line 2: assets/icon-sun.png": {
+   "reads": {
+    "kind": "path",
+    "label": "icon-sun.png",
+    "target": "assets/icon-sun.png"
+   },
+   "timeline only": false,
+   "marked timeline only": "assets/icon-sun.png (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/icon-sun.png",
+   "with a new edit": "assets/icon-sun.png (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "assets/icon-sun.png",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/icon-sun.png",
+   "with finders": "assets/icon-sun.png (to find: Kiva, Ana)",
+   "added again to its row": 4
+  },
+  "row 1, line 3: assets/icon-water.png (timeline)": {
+   "reads": {
+    "kind": "path",
+    "label": "icon-water.png",
+    "target": "assets/icon-water.png"
+   },
+   "timeline only": true,
+   "marked timeline only": "assets/icon-water.png (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/icon-water.png (timeline)",
+   "with a new edit": "assets/icon-water.png (edit: 0:01 to 0:02.5, 1.5×) (timeline)",
+   "with no edit": "assets/icon-water.png (timeline)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/icon-water.png",
+   "with finders": "assets/icon-water.png (to find: Kiva, Ana) (timeline)",
+   "added again to its row": 4
+  },
+  "row 1, line 4: assets/icon-air.png [@plant-cell-atlas] (timeline)": {
+   "reads": {
+    "kind": "path",
+    "label": "icon-air.png",
+    "target": "assets/icon-air.png"
+   },
+   "timeline only": true,
+   "marked timeline only": "assets/icon-air.png [@plant-cell-atlas] (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/icon-air.png [@plant-cell-atlas] (timeline)",
+   "with a new edit": "assets/icon-air.png (edit: 0:01 to 0:02.5, 1.5×) [@plant-cell-atlas] (timeline)",
+   "with no edit": "assets/icon-air.png [@plant-cell-atlas] (timeline)",
+   "edit found by its path": null,
+   "credit": [
+    "plant-cell-atlas"
+   ],
+   "finders": [],
+   "without finders": "assets/icon-air.png [@plant-cell-atlas]",
+   "with finders": "assets/icon-air.png [@plant-cell-atlas] (to find: Kiva, Ana) (timeline)",
+   "added again to its row": 4
+  },
+  "row 2, line 1: assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)": {
+   "reads": {
+    "kind": "path",
+    "label": "drone.mp4",
+    "target": "assets/drone.mp4"
+   },
+   "timeline only": false,
+   "marked timeline only": "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%) (timeline)",
+   "edit": {
+    "speed": 2,
+    "muted": true,
+    "reversed": true,
+    "from": 3,
+    "to": 12.5,
+    "crop": {
+     "kind": "rect",
+     "x": 0.15,
+     "y": 0.09,
+     "w": 0.72,
+     "h": 0.82
+    }
+   },
+   "edit as text": "0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%",
+   "without its edit": "assets/drone.mp4",
+   "with a new edit": "assets/drone.mp4 (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "assets/drone.mp4",
+   "edit found by its path": {
+    "speed": 2,
+    "muted": true,
+    "reversed": true,
+    "from": 3,
+    "to": 12.5,
+    "crop": {
+     "kind": "rect",
+     "x": 0.15,
+     "y": 0.09,
+     "w": 0.72,
+     "h": 0.82
+    }
+   },
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)",
+   "with finders": "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%) (to find: Kiva, Ana)",
+   "added again to its row": 3
+  },
+  "row 2, line 2: assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)": {
+   "reads": {
+    "kind": "path",
+    "label": "river.webm",
+    "target": "assets/river.webm"
+   },
+   "timeline only": true,
+   "marked timeline only": "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)",
+   "edit": {
+    "speed": 0.5,
+    "muted": false,
+    "reversed": false,
+    "from": 62.25,
+    "crop": {
+     "kind": "flat",
+     "corners": [
+      [
+       0.1,
+       0.05
+      ],
+      [
+       0.9,
+       0.08
+      ],
+      [
+       0.95,
+       0.92
+      ],
+      [
+       0.04,
+       0.88
+      ]
+     ]
+    }
+   },
+   "edit as text": "from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%",
+   "without its edit": "assets/river.webm [@river-film] (timeline)",
+   "with a new edit": "assets/river.webm (edit: 0:01 to 0:02.5, 1.5×) [@river-film] (timeline)",
+   "with no edit": "assets/river.webm [@river-film] (timeline)",
+   "edit found by its path": {
+    "speed": 0.5,
+    "muted": false,
+    "reversed": false,
+    "from": 62.25,
+    "crop": {
+     "kind": "flat",
+     "corners": [
+      [
+       0.1,
+       0.05
+      ],
+      [
+       0.9,
+       0.08
+      ],
+      [
+       0.95,
+       0.92
+      ],
+      [
+       0.04,
+       0.88
+      ]
+     ]
+    }
+   },
+   "credit": [
+    "river-film"
+   ],
+   "finders": [],
+   "without finders": "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film]",
+   "with finders": "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (to find: Kiva, Ana) (timeline)",
+   "added again to its row": 3
+  },
+  "row 2, line 3: assets/short.mov (edit: to 0:08)": {
+   "reads": {
+    "kind": "path",
+    "label": "short.mov",
+    "target": "assets/short.mov"
+   },
+   "timeline only": false,
+   "marked timeline only": "assets/short.mov (edit: to 0:08) (timeline)",
+   "edit": {
+    "speed": 1,
+    "muted": false,
+    "reversed": false,
+    "to": 8
+   },
+   "edit as text": "to 0:08",
+   "without its edit": "assets/short.mov",
+   "with a new edit": "assets/short.mov (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "assets/short.mov",
+   "edit found by its path": {
+    "speed": 1,
+    "muted": false,
+    "reversed": false,
+    "to": 8
+   },
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/short.mov (edit: to 0:08)",
+   "with finders": "assets/short.mov (edit: to 0:08) (to find: Kiva, Ana)",
+   "added again to its row": 3
+  },
+  "row 3, line 1: [Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)": {
+   "reads": {
+    "kind": "link",
+    "label": "Chloroplast zoom animation",
+    "target": "https://example.com/chloroplast-zoom.mp4"
+   },
+   "timeline only": false,
+   "marked timeline only": "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4) (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)",
+   "with a new edit": "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4) (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)",
+   "with finders": "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4) (to find: Kiva, Ana)",
+   "added again to its row": 11
+  },
+  "row 3, line 2: https://example.com/a-bare-address": {
+   "reads": {
+    "kind": "link",
+    "label": "https://example.com/a-bare-address",
+    "target": "https://example.com/a-bare-address"
+   },
+   "timeline only": false,
+   "marked timeline only": "https://example.com/a-bare-address (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "https://example.com/a-bare-address",
+   "with a new edit": "https://example.com/a-bare-address (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "https://example.com/a-bare-address",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "https://example.com/a-bare-address",
+   "with finders": "https://example.com/a-bare-address (to find: Kiva, Ana)",
+   "added again to its row": 11
+  },
+  "row 3, line 3: [A link that must never run](javascript:alert(1))": {
+   "reads": {
+    "kind": "words",
+    "label": "[A link that must never run](javascript:alert(1))",
+    "target": ""
+   },
+   "timeline only": false,
+   "marked timeline only": "[A link that must never run](javascript:alert(1)) (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "[A link that must never run](javascript:alert(1))",
+   "with a new edit": "[A link that must never run](javascript:alert(1)) (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "[A link that must never run](javascript:alert(1))",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "[A link that must never run](javascript:alert(1))",
+   "with finders": "[A link that must never run](javascript:alert(1)) (to find: Kiva, Ana)",
+   "added again to its row": 12
+  },
+  "row 3, line 4: assets/photo (1).final.jpg": {
+   "reads": {
+    "kind": "path",
+    "label": "photo (1).final.jpg",
+    "target": "assets/photo (1).final.jpg"
+   },
+   "timeline only": false,
+   "marked timeline only": "assets/photo (1).final.jpg (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/photo (1).final.jpg",
+   "with a new edit": "assets/photo (1).final.jpg (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "assets/photo (1).final.jpg",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/photo (1).final.jpg",
+   "with finders": "assets/photo (1).final.jpg (to find: Kiva, Ana)",
+   "added again to its row": 11
+  },
+  "row 3, line 5: storyboard-p4.pdf": {
+   "reads": {
+    "kind": "path",
+    "label": "storyboard-p4.pdf",
+    "target": "storyboard-p4.pdf"
+   },
+   "timeline only": false,
+   "marked timeline only": "storyboard-p4.pdf (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "storyboard-p4.pdf",
+   "with a new edit": "storyboard-p4.pdf (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "storyboard-p4.pdf",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "storyboard-p4.pdf",
+   "with finders": "storyboard-p4.pdf (to find: Kiva, Ana)",
+   "added again to its row": 11
+  },
+  "row 3, line 6: Stock shot of a forest (to find)": {
+   "reads": {
+    "kind": "words",
+    "label": "Stock shot of a forest (to find)",
+    "target": ""
+   },
+   "timeline only": false,
+   "marked timeline only": "Stock shot of a forest (to find) (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "Stock shot of a forest (to find)",
+   "with a new edit": "Stock shot of a forest (to find) (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "Stock shot of a forest (to find)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "Stock shot of a forest (to find)",
+   "with finders": "Stock shot of a forest (to find: Kiva, Ana)",
+   "added again to its row": 12
+  },
+  "row 3, line 7: Drone shot of a river (to find: Ana, Sam)": {
+   "reads": {
+    "kind": "words",
+    "label": "Drone shot of a river (to find: Ana, Sam)",
+    "target": ""
+   },
+   "timeline only": false,
+   "marked timeline only": "Drone shot of a river (to find: Ana, Sam) (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "Drone shot of a river (to find: Ana, Sam)",
+   "with a new edit": "Drone shot of a river (to find: Ana, Sam) (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "Drone shot of a river (to find: Ana, Sam)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [
+    "Ana",
+    "Sam"
+   ],
+   "without finders": "Drone shot of a river (to find)",
+   "with finders": "Drone shot of a river (to find: Kiva, Ana)",
+   "added again to its row": 12
+  },
+  "row 3, line 8: Interview with the gardener (to film: Ana)": {
+   "reads": {
+    "kind": "words",
+    "label": "Interview with the gardener (to film: Ana)",
+    "target": ""
+   },
+   "timeline only": false,
+   "marked timeline only": "Interview with the gardener (to film: Ana) (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "Interview with the gardener (to film: Ana)",
+   "with a new edit": "Interview with the gardener (to film: Ana) (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "Interview with the gardener (to film: Ana)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [
+    "Ana"
+   ],
+   "without finders": "Interview with the gardener (to film)",
+   "with finders": "Interview with the gardener (to film: Kiva, Ana)",
+   "added again to its row": 12
+  },
+  "row 3, line 9: Time-lapse of a seedling (to film)": {
+   "reads": {
+    "kind": "words",
+    "label": "Time-lapse of a seedling (to film)",
+    "target": ""
+   },
+   "timeline only": false,
+   "marked timeline only": "Time-lapse of a seedling (to film) (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "Time-lapse of a seedling (to film)",
+   "with a new edit": "Time-lapse of a seedling (to film) (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "Time-lapse of a seedling (to film)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "Time-lapse of a seedling (to film)",
+   "with finders": "Time-lapse of a seedling (to film: Kiva, Ana)",
+   "added again to its row": 12
+  },
+  "row 3, line 10: A note with no mark at all": {
+   "reads": {
+    "kind": "words",
+    "label": "A note with no mark at all",
+    "target": ""
+   },
+   "timeline only": false,
+   "marked timeline only": "A note with no mark at all (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "A note with no mark at all",
+   "with a new edit": "A note with no mark at all (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "A note with no mark at all",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "A note with no mark at all",
+   "with finders": "A note with no mark at all (to find: Kiva, Ana)",
+   "added again to its row": 12
+  },
+  "row 3, line 11: Close-up for later (to find: Sam) (timeline)": {
+   "reads": {
+    "kind": "words",
+    "label": "Close-up for later (to find: Sam)",
+    "target": ""
+   },
+   "timeline only": true,
+   "marked timeline only": "Close-up for later (to find: Sam) (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "Close-up for later (to find: Sam) (timeline)",
+   "with a new edit": "Close-up for later (to find: Sam) (edit: 0:01 to 0:02.5, 1.5×) (timeline)",
+   "with no edit": "Close-up for later (to find: Sam) (timeline)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [
+    "Sam"
+   ],
+   "without finders": "Close-up for later (to find)",
+   "with finders": "Close-up for later (to find: Kiva, Ana) (timeline)",
+   "added again to its row": 12
+  },
+  "row 5, line 1: assets/long-take.mp4": {
+   "reads": {
+    "kind": "path",
+    "label": "long-take.mp4",
+    "target": "assets/long-take.mp4"
+   },
+   "timeline only": false,
+   "marked timeline only": "assets/long-take.mp4 (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/long-take.mp4",
+   "with a new edit": "assets/long-take.mp4 (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "assets/long-take.mp4",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/long-take.mp4",
+   "with finders": "assets/long-take.mp4 (to find: Kiva, Ana)",
+   "added again to its row": 1
+  },
+  "row 6, line 1: assets/credits.png": {
+   "reads": {
+    "kind": "path",
+    "label": "credits.png",
+    "target": "assets/credits.png"
+   },
+   "timeline only": false,
+   "marked timeline only": "assets/credits.png (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/credits.png",
+   "with a new edit": "assets/credits.png (edit: 0:01 to 0:02.5, 1.5×)",
+   "with no edit": "assets/credits.png",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/credits.png",
+   "with finders": "assets/credits.png (to find: Kiva, Ana)",
+   "added again to its row": 2
+  },
+  "row 6, line 2: assets/logo.svg (timeline)": {
+   "reads": {
+    "kind": "path",
+    "label": "logo.svg",
+    "target": "assets/logo.svg"
+   },
+   "timeline only": true,
+   "marked timeline only": "assets/logo.svg (timeline)",
+   "edit": null,
+   "edit as text": "",
+   "without its edit": "assets/logo.svg (timeline)",
+   "with a new edit": "assets/logo.svg (edit: 0:01 to 0:02.5, 1.5×) (timeline)",
+   "with no edit": "assets/logo.svg (timeline)",
+   "edit found by its path": null,
+   "credit": [],
+   "finders": [],
+   "without finders": "assets/logo.svg",
+   "with finders": "assets/logo.svg (to find: Kiva, Ana) (timeline)",
+   "added again to its row": 2
+  }
+ },
+ "each row for the timeline": {
+  "row 1": {
+   "choices": {
+    "collage": false,
+    "without": [],
+    "cuts": [
+     "tiny",
+     "the sea"
+    ],
+    "after": {
+     "kind": "hold",
+     "seconds": 2
+    },
+    "clip": "runs",
+    "rest": []
+   },
+   "choices written back": "cuts at \"tiny\" \"the sea\", then hold 2 s",
+   "pictures": [
+    {
+     "path": "assets/leaf-closeup.jpg",
+     "timelineOnly": false,
+     "video": false
+    },
+    {
+     "path": "assets/icon-sun.png",
+     "timelineOnly": false,
+     "video": false
+    },
+    {
+     "path": "assets/icon-water.png",
+     "timelineOnly": true,
+     "video": false
+    },
+    {
+     "path": "assets/icon-air.png",
+     "timelineOnly": true,
+     "video": false
+    }
+   ],
+   "picked": [
+    "assets/leaf-closeup.jpg",
+    "assets/icon-sun.png",
+    "assets/icon-water.png",
+    "assets/icon-air.png"
+   ],
+   "cites something": true,
+   "dialogue words": [
+    "Every",
+    "leaf",
+    "is",
+    "running",
+    "a",
+    "tiny",
+    "factory.",
+    "It",
+    "is",
+    "quiet,",
+    "busy",
+    "and",
+    "slow",
+    "fast.",
+    "A",
+    "second",
+    "paragraph,",
+    "with",
+    "a",
+    "link",
+    "and",
+    "an",
+    "equation",
+    "6CO_2",
+    "+",
+    "6H_2O."
+   ],
+   "dialogue without marks": "Every leaf is running a tiny factory. It is quiet, busy and slow fast.\n\nA second paragraph, with a link and an equation 6CO_2 + 6H_2O.",
+   "on screen as shown": "Slow push-in on a sunlit leaf."
+  },
+  "row 2": {
+   "choices": {
+    "collage": false,
+    "without": [],
+    "cuts": [],
+    "after": null,
+    "clip": "waits",
+    "rest": []
+   },
+   "choices written back": "clip waits",
+   "pictures": [
+    {
+     "path": "assets/drone.mp4",
+     "timelineOnly": false,
+     "video": true
+    },
+    {
+     "path": "assets/river.webm",
+     "timelineOnly": true,
+     "video": true
+    },
+    {
+     "path": "assets/short.mov",
+     "timelineOnly": false,
+     "video": true
+    }
+   ],
+   "picked": [
+    "assets/drone.mp4",
+    "assets/river.webm",
+    "assets/short.mov"
+   ],
+   "cites something": true,
+   "dialogue words": [
+    "Dialogue",
+    "on",
+    "the",
+    "label's",
+    "own",
+    "line",
+    "is",
+    "fine",
+    "too.",
+    "Dialogue:",
+    "a",
+    "line",
+    "that",
+    "starts",
+    "with",
+    "a",
+    "label",
+    "is",
+    "kept",
+    "as",
+    "words.",
+    "On",
+    "screen:",
+    "and",
+    "so",
+    "is",
+    "this",
+    "one.",
+    "Files:",
+    "and",
+    "this.",
+    "Timeline:",
+    "and",
+    "this.",
+    "Speaker:",
+    "and",
+    "this.",
+    "#",
+    "and",
+    "a",
+    "line",
+    "that",
+    "starts",
+    "like",
+    "a",
+    "heading."
+   ],
+   "dialogue without marks": "Dialogue on the label's own line is fine too.\nDialogue: a line that starts with a label is kept as words.\nOn screen: and so is this one.\nFiles: and this.\nTimeline: and this.\nSpeaker: and this.\n# and a line that starts like a heading.",
+   "on screen as shown": "### A smaller heading is only text. Narrator: someone speaking is only text here."
+  },
+  "row 3": {
+   "choices": {
+    "collage": true,
+    "without": [
+     "assets/photo (1).final.jpg"
+    ],
+    "cuts": [],
+    "after": {
+     "kind": "placeholder",
+     "seconds": 3,
+     "label": "Drone shot"
+    },
+    "clip": "runs",
+    "rest": []
+   },
+   "choices written back": "collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"",
+   "pictures": [
+    {
+     "path": "assets/photo (1).final.jpg",
+     "timelineOnly": false,
+     "video": false
+    }
+   ],
+   "picked": [],
+   "cites something": false,
+   "dialogue words": [
+    "A",
+    "row",
+    "with",
+    "every",
+    "kind",
+    "of",
+    "file."
+   ],
+   "dialogue without marks": "A row with every kind of file.",
+   "on screen as shown": ""
+  },
+  "row 4": {
+   "choices": {
+    "collage": false,
+    "without": [],
+    "cuts": [],
+    "after": null,
+    "clip": "runs",
+    "rest": []
+   },
+   "choices written back": "",
+   "pictures": [],
+   "picked": [],
+   "cites something": false,
+   "dialogue words": [],
+   "dialogue without marks": "",
+   "on screen as shown": ""
+  },
+  "row 5": {
+   "choices": {
+    "collage": false,
+    "without": [],
+    "cuts": [],
+    "after": {
+     "kind": "placeholder",
+     "seconds": 4,
+     "label": "Title card"
+    },
+    "clip": "stops",
+    "rest": []
+   },
+   "choices written back": "clip stops, then placeholder 4 s \"Title card\"",
+   "pictures": [
+    {
+     "path": "assets/long-take.mp4",
+     "timelineOnly": false,
+     "video": true
+    }
+   ],
+   "picked": [
+    "assets/long-take.mp4"
+   ],
+   "cites something": false,
+   "dialogue words": [],
+   "dialogue without marks": "",
+   "on screen as shown": "Text on screen, with no dialogue."
+  },
+  "row 6": {
+   "choices": {
+    "collage": false,
+    "without": [],
+    "cuts": [
+     "narrator"
+    ],
+    "after": null,
+    "clip": "runs",
+    "rest": [
+     "a part the app does not understand"
+    ]
+   },
+   "choices written back": "cuts at \"narrator\", a part the app does not understand",
+   "pictures": [
+    {
+     "path": "assets/credits.png",
+     "timelineOnly": false,
+     "video": false
+    },
+    {
+     "path": "assets/logo.svg",
+     "timelineOnly": true,
+     "video": false
+    }
+   ],
+   "picked": [
+    "assets/credits.png",
+    "assets/logo.svg"
+   ],
+   "cites something": true,
+   "dialogue words": [
+    "The",
+    "last",
+    "word",
+    "goes",
+    "to",
+    "the",
+    "narrator."
+   ],
+   "dialogue without marks": "The last word goes to the narrator.",
+   "on screen as shown": "Credits."
+  }
+ },
+ "citations in order": [
+  "how-leaves-make-food",
+  "wiki/style-guide",
+  "okafor-leaf-photo",
+  "plant-cell-atlas",
+  "river-film"
+ ],
+ "a change file (mine)": {
+  "rows": {
+   "aa001": [
+    {
+     "speaker": "Ana",
+     "dialogue": "Every leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].",
+     "onScreen": "Slow push-in on a sunlit leaf [@okafor-leaf-photo].",
+     "files": [
+      "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+      "assets/icon-sun.png",
+      "assets/icon-water.png (timeline)",
+      "assets/icon-air.png [@plant-cell-atlas] (timeline)"
+     ],
+     "timeline": "cuts at \"tiny\" \"the sea\", then hold 2 s",
+     "note": "A note before the row's first label."
+    },
+    {
+     "speaker": "Sam Okafor",
+     "dialogue": "Each leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].",
+     "onScreen": "Slow push-in on a sunlit leaf [@okafor-leaf-photo].",
+     "files": [
+      "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+      "assets/icon-sun.png [@sun-icon]",
+      "assets/new-photo.jpg",
+      "assets/icon-water.png (timeline)",
+      "assets/icon-air.png [@plant-cell-atlas] (timeline)"
+     ],
+     "timeline": "cuts at \"tiny\" \"the sea\", then hold 2 s",
+     "note": "A note before the row's first label."
+    }
+   ],
+   "aa002": [
+    {
+     "speaker": "",
+     "dialogue": "Dialogue on the label's own line is fine too.\nDialogue: a line that starts with a label is kept as words.\nOn screen: and so is this one.\nFiles: and this.\nTimeline: and this.\nSpeaker: and this.\n# and a line that starts like a heading.",
+     "onScreen": "### A smaller heading is only text.\nNarrator: someone speaking is only text here.",
+     "files": [
+      "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)",
+      "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)",
+      "assets/short.mov (edit: to 0:08)"
+     ],
+     "timeline": "clip waits",
+     "note": ""
+    },
+    {
+     "speaker": "",
+     "dialogue": "Dialogue on the label's own line is fine too.\nDialogue: a line that starts with a label is kept as words.\nOn screen: and so is this one.\nFiles: and this.\nTimeline: and this.\nSpeaker: and this.\n# and a line that starts like a heading.",
+     "onScreen": "### A smaller heading is only text.\nNarrator: someone speaking is only text here.",
+     "files": [
+      "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)",
+      "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)",
+      "assets/short.mov (edit: to 0:08)"
+     ],
+     "timeline": "clip stops",
+     "note": ""
+    }
+   ],
+   "aa004": [
+    {
+     "speaker": "",
+     "dialogue": "",
+     "onScreen": "",
+     "files": [],
+     "timeline": "",
+     "note": ""
+    },
+    {
+     "speaker": "",
+     "dialogue": "Now with words.",
+     "onScreen": "",
+     "files": [],
+     "timeline": "",
+     "note": ""
+    }
+   ]
+  },
+  "front": [
+   "title: Every Feature at Once\nstatus: in review\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed",
+   "title: Every Feature at Once\nstatus: approved\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed"
+  ]
+ },
+ "a change file (theirs)": {
+  "rows": {
+   "aa001": [
+    {
+     "speaker": "Ana",
+     "dialogue": "Every leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].",
+     "onScreen": "Slow push-in on a sunlit leaf [@okafor-leaf-photo].",
+     "files": [
+      "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+      "assets/icon-sun.png",
+      "assets/icon-water.png (timeline)",
+      "assets/icon-air.png [@plant-cell-atlas] (timeline)"
+     ],
+     "timeline": "cuts at \"tiny\" \"the sea\", then hold 2 s",
+     "note": "A note before the row's first label."
+    },
+    {
+     "speaker": "Ana",
+     "dialogue": "Every single leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].",
+     "onScreen": "A slow push-in on a leaf in the sun [@okafor-leaf-photo].",
+     "files": [
+      "assets/leaf-closeup.jpg [@okafor-leaf-photo]",
+      "assets/icon-sun.png",
+      "assets/icon-water.png (timeline)",
+      "assets/icon-air.png [@plant-cell-atlas] (timeline)"
+     ],
+     "timeline": "cuts at \"tiny\" \"the sea\", then hold 2 s",
+     "note": "A note before the row's first label."
+    }
+   ],
+   "aa002": [
+    {
+     "speaker": "",
+     "dialogue": "Dialogue on the label's own line is fine too.\nDialogue: a line that starts with a label is kept as words.\nOn screen: and so is this one.\nFiles: and this.\nTimeline: and this.\nSpeaker: and this.\n# and a line that starts like a heading.",
+     "onScreen": "### A smaller heading is only text.\nNarrator: someone speaking is only text here.",
+     "files": [
+      "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)",
+      "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)",
+      "assets/short.mov (edit: to 0:08)"
+     ],
+     "timeline": "clip waits",
+     "note": ""
+    },
+    {
+     "speaker": "",
+     "dialogue": "Dialogue on the label's own line is fine too.\nDialogue: a line that starts with a label is kept as words.\nOn screen: and so is this one.\nFiles: and this.\nTimeline: and this.\nSpeaker: and this.\n# and a line that starts like a heading.",
+     "onScreen": "### A smaller heading is only text.\nNarrator: someone speaking is only text here.",
+     "files": [
+      "assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)",
+      "assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)",
+      "assets/short.mov (edit: to 0:09, muted)"
+     ],
+     "timeline": "clip waits",
+     "note": ""
+    }
+   ],
+   "aa003": [
+    {
+     "speaker": "",
+     "dialogue": "A row with every kind of file.",
+     "onScreen": "",
+     "files": [
+      "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)",
+      "https://example.com/a-bare-address",
+      "[A link that must never run](javascript:alert(1))",
+      "assets/photo (1).final.jpg",
+      "storyboard-p4.pdf",
+      "Stock shot of a forest (to find)",
+      "Drone shot of a river (to find: Ana, Sam)",
+      "Interview with the gardener (to film: Ana)",
+      "Time-lapse of a seedling (to film)",
+      "A note with no mark at all",
+      "Close-up for later (to find: Sam) (timeline)"
+     ],
+     "timeline": "collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"",
+     "note": ""
+    },
+    {
+     "speaker": "",
+     "dialogue": "A row with every kind of file.",
+     "onScreen": "",
+     "files": [
+      "[Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)",
+      "https://example.com/a-bare-address",
+      "[A link that must never run](javascript:alert(1))",
+      "assets/photo (1).final.jpg",
+      "storyboard-p4.pdf",
+      "Stock shot of a forest (to find)",
+      "Drone shot of a river (to find: Sam)",
+      "Interview with the gardener (to film: Ana)",
+      "Time-lapse of a seedling (to film)",
+      "A note with no mark at all",
+      "Close-up for later (to find: Sam) (timeline)"
+     ],
+     "timeline": "collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"",
+     "note": ""
+    }
+   ],
+   "aa005": [
+    {
+     "speaker": "",
+     "dialogue": "",
+     "onScreen": "Text on screen, with no dialogue.",
+     "files": [
+      "assets/long-take.mp4"
+     ],
+     "timeline": "clip stops, then placeholder 4 s \"Title card\"",
+     "note": "Only a note: this row has no words yet."
+    },
+    null
+   ],
+   "aa007": [
+    null,
+    {
+     "speaker": "",
+     "dialogue": "A row added at the end.",
+     "onScreen": "",
+     "files": [],
+     "timeline": "",
+     "note": ""
+    }
+   ]
+  },
+  "front": [
+   "title: Every Feature at Once\nstatus: in review\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed",
+   "title: Every Feature, Twice\nstatus: in review\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed"
+  ],
+  "layout": [
+   [
+    "s:Intro\u0000A note under a section title.",
+    "r:aa001",
+    "r:aa002",
+    "s:Inside the leaf\u0000",
+    "r:aa003",
+    "r:aa004",
+    "r:aa005",
+    "s:Wrap-up\u0000",
+    "r:aa006"
+   ],
+   [
+    "s:Intro\u0000A note under a section title.",
+    "r:aa001",
+    "r:aa002",
+    "s:Inside the leaf\u0000",
+    "r:aa003",
+    "r:aa004",
+    "s:The end\u0000",
+    "r:aa006",
+    "r:aa007"
+   ]
+  ]
+ },
+ "theirs folded into mine": "---\ntitle: Every Feature, Twice\nstatus: approved\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed\n---\n\nA note above everything, kept as it is.\n\n# Intro\n\nA note under a section title.\n\n## 1 <!-- id: aa001 -->\nA note before the row's first label.\n\nSpeaker: Sam Okafor\n\nDialogue:\nEach leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].\n\nOn screen:\nA slow push-in on a leaf in the sun [@okafor-leaf-photo].\n\nFiles:\n- assets/leaf-closeup.jpg [@okafor-leaf-photo]\n- assets/icon-sun.png [@sun-icon]\n- assets/new-photo.jpg\n- assets/icon-water.png (timeline)\n- assets/icon-air.png [@plant-cell-atlas] (timeline)\n\nTimeline: cuts at \"tiny\" \"the sea\", then hold 2 s\n\n## 2 <!-- id: aa002 -->\nDialogue:\nDialogue on the label's own line is fine too.\n\\Dialogue: a line that starts with a label is kept as words.\n\\On screen: and so is this one.\n\\Files: and this.\n\\Timeline: and this.\n\\Speaker: and this.\n\\# and a line that starts like a heading.\n\nOn screen:\n\\### A smaller heading is only text.\nNarrator: someone speaking is only text here.\n\nFiles:\n- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)\n- assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)\n- assets/short.mov (edit: to 0:09, muted)\n\nTimeline: clip stops\n\n# Inside the leaf\n\n## 3 <!-- id: aa003 -->\nDialogue:\nA row with every kind of file.\n\nOn screen:\n\nFiles:\n- [Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)\n- https://example.com/a-bare-address\n- [A link that must never run](javascript:alert(1))\n- assets/photo (1).final.jpg\n- storyboard-p4.pdf\n- Stock shot of a forest (to find)\n- Drone shot of a river (to find: Sam)\n- Interview with the gardener (to film: Ana)\n- Time-lapse of a seedling (to film)\n- A note with no mark at all\n- Close-up for later (to find: Sam) (timeline)\n\nTimeline: collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"\n\n## 4 <!-- id: aa004 -->\nDialogue:\nNow with words.\n\nOn screen:\n\nFiles:\n\n# The end\n\n## 5 <!-- id: aa006 -->\nSpeaker: Sam Okafor\n\nDialogue:\nThe last word goes to the narrator [@how-leaves-make-food] [@plant-cell-atlas].\n\nOn screen:\nCredits.\n\nFiles:\n- assets/credits.png\n- assets/logo.svg (timeline)\n\nTimeline: a part the app does not understand, cuts at \"narrator\"\n\n## 6 <!-- id: aa007 -->\nDialogue:\nA row added at the end.\n\nOn screen:\n\nFiles:\n",
+ "a merge of both": {
+  "clashes": [
+   {
+    "key": "aa001:dialogue",
+    "where": "Row 1 · Dialogue",
+    "mine": "Each leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].",
+    "theirs": "Every single leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide]."
+   }
+  ],
+  "only mine": [
+   4
+  ],
+  "only theirs": [
+   3,
+   6
+  ],
+  "taking mine": "---\ntitle: Every Feature, Twice\nstatus: approved\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed\n---\n\nA note above everything, kept as it is.\n\n# Intro\n\nA note under a section title.\n\n## 1 <!-- id: aa001 -->\nA note before the row's first label.\n\nSpeaker: Sam Okafor\n\nDialogue:\nEach leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].\n\nOn screen:\nA slow push-in on a leaf in the sun [@okafor-leaf-photo].\n\nFiles:\n- assets/leaf-closeup.jpg [@okafor-leaf-photo]\n- assets/icon-sun.png [@sun-icon]\n- assets/new-photo.jpg\n- assets/icon-water.png (timeline)\n- assets/icon-air.png [@plant-cell-atlas] (timeline)\n\nTimeline: cuts at \"tiny\" \"the sea\", then hold 2 s\n\n## 2 <!-- id: aa002 -->\nDialogue:\nDialogue on the label's own line is fine too.\n\\Dialogue: a line that starts with a label is kept as words.\n\\On screen: and so is this one.\n\\Files: and this.\n\\Timeline: and this.\n\\Speaker: and this.\n\\# and a line that starts like a heading.\n\nOn screen:\n\\### A smaller heading is only text.\nNarrator: someone speaking is only text here.\n\nFiles:\n- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)\n- assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)\n- assets/short.mov (edit: to 0:09, muted)\n\nTimeline: clip stops\n\n# Inside the leaf\n\n## 3 <!-- id: aa003 -->\nDialogue:\nA row with every kind of file.\n\nOn screen:\n\nFiles:\n- [Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)\n- https://example.com/a-bare-address\n- [A link that must never run](javascript:alert(1))\n- assets/photo (1).final.jpg\n- storyboard-p4.pdf\n- Stock shot of a forest (to find)\n- Drone shot of a river (to find: Sam)\n- Interview with the gardener (to film: Ana)\n- Time-lapse of a seedling (to film)\n- A note with no mark at all\n- Close-up for later (to find: Sam) (timeline)\n\nTimeline: collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"\n\n## 4 <!-- id: aa004 -->\nDialogue:\nNow with words.\n\nOn screen:\n\nFiles:\n\n# The end\n\n## 5 <!-- id: aa006 -->\nSpeaker: Sam Okafor\n\nDialogue:\nThe last word goes to the narrator [@how-leaves-make-food] [@plant-cell-atlas].\n\nOn screen:\nCredits.\n\nFiles:\n- assets/credits.png\n- assets/logo.svg (timeline)\n\nTimeline: a part the app does not understand, cuts at \"narrator\"\n\n## 6 <!-- id: aa007 -->\nDialogue:\nA row added at the end.\n\nOn screen:\n\nFiles:\n",
+  "taking theirs": "---\ntitle: Every Feature, Twice\nstatus: approved\nauthors: [Kiva, Sam, Ana]\ncredits: [{\"id\":\"p1\",\"name\":\"Ana Lima\",\"role\":\"Science reviewer\",\"as\":\"Ana\"},{\"id\":\"p2\",\"name\":\"Sam Okafor\",\"role\":\"Narrator\"}]\nshape: upright\npreview text: dialogue, on screen\na key the app does not know: kept as typed\n---\n\nA note above everything, kept as it is.\n\n# Intro\n\nA note under a section title.\n\n## 1 <!-- id: aa001 -->\nA note before the row's first label.\n\nSpeaker: Sam Okafor\n\nDialogue:\nEvery single leaf is running a **tiny** factory [@how-leaves-make-food]. It is *quiet*, <u>busy</u> and ~~slow~~ fast.\n\nA second paragraph, with a [link](https://example.com/leaf) and an equation $6CO_2 + 6H_2O$ [@wiki/style-guide].\n\nOn screen:\nA slow push-in on a leaf in the sun [@okafor-leaf-photo].\n\nFiles:\n- assets/leaf-closeup.jpg [@okafor-leaf-photo]\n- assets/icon-sun.png [@sun-icon]\n- assets/new-photo.jpg\n- assets/icon-water.png (timeline)\n- assets/icon-air.png [@plant-cell-atlas] (timeline)\n\nTimeline: cuts at \"tiny\" \"the sea\", then hold 2 s\n\n## 2 <!-- id: aa002 -->\nDialogue:\nDialogue on the label's own line is fine too.\n\\Dialogue: a line that starts with a label is kept as words.\n\\On screen: and so is this one.\n\\Files: and this.\n\\Timeline: and this.\n\\Speaker: and this.\n\\# and a line that starts like a heading.\n\nOn screen:\n\\### A smaller heading is only text.\nNarrator: someone speaking is only text here.\n\nFiles:\n- assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)\n- assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)\n- assets/short.mov (edit: to 0:09, muted)\n\nTimeline: clip stops\n\n# Inside the leaf\n\n## 3 <!-- id: aa003 -->\nDialogue:\nA row with every kind of file.\n\nOn screen:\n\nFiles:\n- [Chloroplast zoom animation](https://example.com/chloroplast-zoom.mp4)\n- https://example.com/a-bare-address\n- [A link that must never run](javascript:alert(1))\n- assets/photo (1).final.jpg\n- storyboard-p4.pdf\n- Stock shot of a forest (to find)\n- Drone shot of a river (to find: Sam)\n- Interview with the gardener (to film: Ana)\n- Time-lapse of a seedling (to film)\n- A note with no mark at all\n- Close-up for later (to find: Sam) (timeline)\n\nTimeline: collage, without assets/photo (1).final.jpg, then placeholder 3 s \"Drone shot\"\n\n## 4 <!-- id: aa004 -->\nDialogue:\nNow with words.\n\nOn screen:\n\nFiles:\n\n# The end\n\n## 5 <!-- id: aa006 -->\nSpeaker: Sam Okafor\n\nDialogue:\nThe last word goes to the narrator [@how-leaves-make-food] [@plant-cell-atlas].\n\nOn screen:\nCredits.\n\nFiles:\n- assets/credits.png\n- assets/logo.svg (timeline)\n\nTimeline: a part the app does not understand, cuts at \"narrator\"\n\n## 6 <!-- id: aa007 -->\nDialogue:\nA row added at the end.\n\nOn screen:\n\nFiles:\n"
+ }
+}

@@ -8,7 +8,8 @@ come from it too, with `more`: the lines of a row this copy of the app doesn't k
 
 - **Used by:** `lib/script.ts` (reading and writing), `lib/changes.ts`, `lib/merge.ts`, `lib/steps.ts`,
   `lib/history.ts`. **Tests:** `tests/unit/fields.test.ts` (a made-up newer copy with two more fields),
-  `tests/unit/script.test.ts`.
+  `tests/unit/script.test.ts`, `tests/unit/everyfeature.test.ts` (one script using every feature of the format, held
+  to what the app read before the rebuild; a new feature of the format is added to its script).
 
 ## Rules and pitfalls
 
