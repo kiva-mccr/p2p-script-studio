@@ -1762,8 +1762,6 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
 - [ ] **CR-10** Only the rows near the screen are in the page (the user, 2026-12-09, after the slowed-laptop run: "Build
   the full version"): after CR-2, Write keeps only the rows near the window in the page, with spacers for the rest;
   Find, jumps, the tour and the tests reach far rows through the script, not the page.
-  Waiting on CR-8's file reader and the record store: the local-folder feature ("Work locally and sync to the
-  network folder", approved by the user) starts once both are merged and checked live.
 - [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
 - [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
@@ -1782,7 +1780,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   (one object for an open script's life, its six timers as one clock; built after CR-6) and the record store (one
   write-once store under `.studio/`, each folder a short spec, files byte for byte as today). Undo: Ctrl+Z already
   undoes everything in Write; the plan joins the toast's fallback and the People window's own undo into its list
-  (comment cards keep theirs), nothing visible; asked.
+  (comment cards keep theirs), nothing visible; agreed.
+  The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
+  reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
   - [x] After CR-4: the slowed-laptop run again (processor 4× slower), to decide whether rows skipped by
     `content-visibility` are enough or the page must draw only the rows near the screen. 300 rows: a key press went
