@@ -36,3 +36,8 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - HI-3: only the newest 50 are listed, then "Show 50 older"; after that click a hidden marker under the list loads
   50 more whenever it comes within 400 px of view. It is watched again after each load, since older saves can fold
   into one line and leave the marker still in view. The picked version (the newest official one) is always shown.
+- HI-4c: "current" is `mineAt`, the newest version of the branch worked in (`branch`), which a join lands on and
+  which has no Restore; in a named branch History opens on it. Split Off is offered for one lit dot that is not the
+  newest of any branch (`tips`); it asks for a name in the bar (the user's pick), and the timeline previews the line
+  under the name as it is typed. Off, a click says why, like Join Lines. The split itself and going into a branch are
+  the Editor's (`onSplit`, `onGo`): the script opens again in that branch.

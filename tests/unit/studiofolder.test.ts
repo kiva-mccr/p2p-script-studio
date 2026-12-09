@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { memFolder } from '../../src/lib/memfolder';
 import { follow } from '../../src/lib/news';
 import { addVersion } from '../../src/lib/history';
+import { splitOff } from '../../src/lib/branches';
 import { writeChapter } from '../../src/lib/chapters';
 import { addNote } from '../../src/lib/comments';
 import { writeChange, writeFolded } from '../../src/lib/changefiles';
@@ -72,6 +73,8 @@ describe('the .studio folder, byte for byte', () => {
     await removePerson(root, priya, 'Sam', new Date(clock));
     vi.setSystemTime(tick());
     await writeSummary(dir, { print: 'p', head: { title: 'A', status: 'draft', edited: 1, who: 'Sam' } as never, counts: { missing: 0, flagged: 0, takeSeconds: 0, words: 1, dirs: [] }, forAll: { by: {}, anyone: { review: false, replies: 0, back: false } } as never, who: 'Sam' });
+    vi.setSystemTime(tick());
+    await splitOff(dir, 'Shorter cut', 'Sam', v1, new Date(clock)); // last, so the files before it keep their ids (HI-4c)
 
     const now = { ...(await files(root)) };
     if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 2) + '\n');

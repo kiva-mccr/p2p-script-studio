@@ -91,3 +91,5 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   the review state's age goes below 1360 px wide, or the bar would wrap at 1280.
 - Spinners (AP-75): on Assets until `filesChecked`, on Review or History while `going` (saving first). They carry no
   label, so the tabs keep their names; the title says why.
+- The branch worked in (HI-4c) shows as a small pill after the title, only when it isn't script.md; its name is in
+  `data-hide`.

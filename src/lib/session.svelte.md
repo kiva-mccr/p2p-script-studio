@@ -40,3 +40,5 @@ up to date is handed over by the Editor as `parts` (takes, comments, missing fil
   the example takes its props away first, which threw). Closing the tab tries the same from `unload`, best
   effort: if the tab is gone first, the others see "last seen" instead of "was here". The closing `leave()` and that
   file go through `closing()` (`lib/leaving.ts`), so the example's Start over and Undo wait for them.
+- `open(path, parts, branch)` opens the script in a branch (HI-4c); `close` writes the last "… is editing" file in
+  the folder worked in (`file.work`), not the script's.

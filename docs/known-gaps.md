@@ -66,6 +66,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Join Lines (HI-4b) with a second person: only one browser was used, with other people's versions written as
   files. Someone saving while a join is made is unseen (a join saves over the script as a restore does), and so is
   dragging the base's ring by touch.
+- Branches (HI-4c, first part) on the real shared drive: one browser only. Two people in different branches at once,
+  a branch folder arriving half-synced, and an older open copy of the app beside a branch are unseen. Review, the
+  tab counts and "since your last visit" still read History as one line, so in a branch they can count another
+  branch's saves (review on the main line is HI-4d). Each working copy has its own `status:`.
 - History at scale (HI-3) on real OneDrive with "online only" files: only a made-up 2,000-version script in test
   Chromium was timed; a first visit on a new computer still reads every file.
 - The example's tour (AP-34) in real Chrome/Edge at other window sizes: only 1280 × 800 and 1920 × 1080 test Chromium

@@ -9,17 +9,27 @@
     versions,
     lit,
     joining,
+    apart,
+    named,
+    branch,
+    current: newestMine,
     title,
     onLight,
     onBase,
+    onGo,
     bar,
   }: {
     versions: Version[]; // newest first, as History has them
     lit: number[]; // the lit versions, the base first
     joining: boolean; // a join from the base would land on its line: preview it
+    apart: string | undefined; // Split Off would start a line with this name from the base: preview it (HI-4c)
+    named: Map<string, { name: string; who: string }>; // the named branches, by id
+    branch: string; // the branch this person works in: '' is script.md
+    current: number; // the newest version of that branch
     title: (i: number) => string;
     onLight: (i: number) => void; // a click on a dot: lights it, or turns it off
     onBase: (i: number) => void; // the base's ring dropped on a dot
+    onGo: (branch: string) => void; // a click on another line's name: work in it
     bar: Snippet; // what is said and offered above the timeline
   } = $props();
 
@@ -28,7 +38,7 @@
   let width = $state(0);
 
   const oldestFirst = $derived([...versions].reverse());
-  const whole = $derived(tree(oldestFirst));
+  const whole = $derived(tree(oldestFirst, named, branch));
   const recent = $derived(newest(whole, READ));
 
   // A version is written once, so its rows are read once.
@@ -48,15 +58,18 @@
   // The saves a dot stands for, as places in `versions`, oldest first; a click picks the newest.
   const saves = $derived(folded.members.slice(cut.start).map((list) => list.map((m) => versions.length - 1 - recent.start - m)));
   const at = (k: number) => saves[k].at(-1)!;
-  const current = $derived(cut.tree.nodes.length - 1);
   // The lit version a dot holds (a dot is lit when any of its saves is), and the dots of the lit versions.
   const litIn = (k: number) => lit.find((i) => saves[k].includes(i));
   const dotOf = (i: number) => saves.findIndex((list) => list.includes(i));
   const base = $derived(dotOf(lit[0]));
+  // This person's newest dot: the newest of all when theirs is further back than what is drawn.
+  const current = $derived(dotOf(newestMine) >= 0 ? dotOf(newestMine) : cut.tree.nodes.length - 1);
   const others = $derived(lit.slice(1).map(dotOf).filter((k) => k >= 0));
   // What a join would make is one more dot, in dashes; its place is held open all the time, so nothing moves.
-  const ghost = $derived(joining && base >= 0 && others.length > 0);
-  const shownTree = $derived(ghost ? preview(cut.tree, base, others) : cut.tree);
+  // Split Off's is the same dot on a line of its own.
+  const splitting = $derived(apart !== undefined && !others.length);
+  const ghost = $derived(base >= 0 && (splitting || (joining && others.length > 0)));
+  const shownTree = $derived(ghost ? preview(cut.tree, base, others, splitting ? apart : undefined) : cut.tree);
   const drawn = $derived(layout(shownTree, width, 1));
 
   // The base's ring can be dragged onto another dot: a ring follows the pointer, and the dot under it is the one
@@ -96,8 +109,14 @@
       </svg>
       {#each drawn.names as { x, y, branch } (branch.id)}
         {@const who = branch.closed ? 'closed' : branch.who}
+        {@const mine = branch.id === cut.tree.mine}
+        {@const own = branch.go !== undefined && branch.go !== '' ? '' : undefined}
         <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}>
-          <span class:mine={branch.id === cut.tree.mine} style:background={branch.id === cut.tree.mine ? branch.color : undefined}>{branch.name}</span>{#if who}{' · '}<span
+          {#if branch.go !== undefined && !mine && !branch.closed}
+            <button class="go" aria-label="Work in {branch.name}" style:color={branch.color} onclick={() => onGo(branch.go!)}><span data-hide={own}>{branch.name}</span></button>
+          {:else}
+            <span class:mine style:background={mine ? branch.color : undefined} data-hide={own}>{branch.name}</span>
+          {/if}{#if who}{' · '}<span
               data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}
         </span>
       {/each}
@@ -121,8 +140,8 @@
         {/if}
       {/each}
       {#if ghost}
-        {@const dot = drawn.dots[current + 1]}
-        <span class="new" style:left="{dot.x - 7}px" style:top="{dot.y - 7}px" style:--dot={cut.tree.branches.find((b) => b.id === cut.tree.nodes[base].b)!.color}></span>
+        {@const dot = drawn.dots[shownTree.nodes.length - 1]}
+        <span class="new" style:left="{dot.x - 7}px" style:top="{dot.y - 7}px" style:--dot={shownTree.branches.find((b) => b.id === shownTree.nodes.at(-1)!.b)!.color}></span>
         <span class="label lit" style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>new</span></span>
       {/if}
       {#if current !== base}
@@ -144,6 +163,8 @@
   .name { position: absolute; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; }
   .name.main { width: 100px; white-space: normal; line-height: 1.3; }
   .mine { padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .go { min-height: 0; padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px; background: var(--ground); font: inherit; }
+  .go:hover { background: var(--line); }
   .dot { touch-action: none; user-select: none; position: absolute; display: flex; align-items: center; justify-content: center; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; }
   .mark { width: 12px; height: 12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px #fff; }
   .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: #fff; }

@@ -77,7 +77,9 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   lib/takesound.md) is done.
   HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
   and HI-4b (lit dots, the base, Join Lines from the newest save, lib/joining.md) are done; HI-4c (branches that hold
-  their own text, Split Off) changes what the folder stores: options to the user first.
+  their own text): the first part is done (lib/branches.md: a working copy per branch in `.studio/branches/<id>/`,
+  script.md stays the first working branch, Split Off asks for a name); next is its second part (join onto any
+  branch, close a branch), then HI-4d.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.

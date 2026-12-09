@@ -14,12 +14,13 @@ const KEEP = 60 * 60 * 1000; // notes older than this (by their name's time) are
 const FULL_EVERY = knob('full-every', 2 * 60 * 1000);
 
 // Script folders opened in this tab, with the picked folder they're in: only their writes leave a note.
-const roots = new WeakMap<FileSystemDirectoryHandle, FileSystemDirectoryHandle>();
+const roots = new WeakMap<FileSystemDirectoryHandle, { root: FileSystemDirectoryHandle; script: string }>();
 const mine = new Set<string>(); // notes this tab wrote, which its own Editor needn't look at
 
-/** From now on, writes in `dir` (a script folder in `root`) leave a note. */
-export function follow(root: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle) {
-  roots.set(dir, root);
+/** From now on, writes in `dir` (a script folder in `root`) leave a note. `script`: the script folder's name, for
+ * a branch's working copy inside it (HI-4c), whose own name is its id. */
+export function follow(root: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle, script = dir.name) {
+  roots.set(dir, { root, script });
 }
 
 // The picked folder's `.studio/news/`: <time>_<random>_<script folder>.json, one line of JSON. Only names are read.
@@ -31,13 +32,13 @@ const newsFolder = (root: FileSystemDirectoryHandle) => subpath(root, ['.studio'
 /** A note that `dir` changed: `<time>_<random>_<script folder>.json`. Never throws: a missed note is caught by the
  * next full look. */
 export async function announce(dir: FileSystemDirectoryHandle, what: string): Promise<void> {
-  const root = roots.get(dir);
+  const { root, script } = roots.get(dir) ?? {};
   if (!root) return;
   try {
     const when = new Date();
-    const name = `${stamp(when)}_${randomId(6)}_${dir.name}.json`;
+    const name = `${stamp(when)}_${randomId(6)}_${script}.json`;
     mine.add(name);
-    await notes.write(root, name, { v: 1, script: dir.name, what, when: when.toISOString() });
+    await notes.write(root, name, { v: 1, script: script!, what, when: when.toISOString() });
   } catch {
     // Read-only folder or a busy drive: the full look finds the change.
   }

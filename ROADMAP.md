@@ -444,6 +444,13 @@ and suggestions, keeps every version, and exports them for production.
     dashes; with nothing to join it shakes and says why. Join Lines works only with the base on the newest save until
     branches hold their own text (HI-4c). Not in it: Split Off and its preview, joining onto a new branch, the join
     animation, the miniplayer, rows only another version has, thumbnails in a Files cell.
+  - HI-4c, first part, built 2026-12-09 (the user's picks on cards: a working copy per branch; script.md stays the
+    first working branch, nothing existing moved; Split Off asks for a name; a click on a line's name goes into it):
+    lib/branches.ts, `.studio/branches/` (docs/studio-folder.md). Split Off from one lit dot that is not the newest
+    of its line, previewed as a new line; saving, the keeper and "… is editing" per working copy; versions name
+    their branch; the top bar names the branch. Not in it (the second part): joining onto any open branch, a new
+    branch from a join on an older dot, closing and renaming a branch. Review and the tab counts in a branch wait
+    for HI-4d.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

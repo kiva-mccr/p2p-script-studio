@@ -24,3 +24,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   script or belongs to one browser. e2e specs start with its offer skipped (`local-folder` in playwright.config.ts).
   Big files of the open script are read from copies there (LF-1c, lib/localcopies.svelte.md), through `lib/read.ts`'s
   hook: a file read any other way gets no copy, and the hook must hand back the team's name, size and date.
+- A branch's working copy (HI-4c, lib/branches.md) is a script folder in small: saving takes `file.work` for the text,
+  change files and "… is editing", and `file.dir` for everything shared (History, comments, takes, assets). A new
+  thing that is per branch reads `work`; never a second way of saving.

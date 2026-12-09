@@ -27,6 +27,7 @@
 
   let route = $state<string[]>([]);
   let review = $state(false); // a shared link: the script opens on Review (RV-10)
+  let branchAt = $state(0); // counts each change of branch (HI-4c): the script opens again in the one picked
   let downloading = $state(false); // the Download sealed page (SE-10), from the ? menu on the website
   const DOWNLOAD = '#download-sealed';
   let forUpdate = $state(false); // reached from the sealed app's Update… (SE-13): the download is named with its version
@@ -216,8 +217,8 @@
     {:else if route.length === 0}
       <List folder={example.folder} name={example.name} onChangeFolder={leaveExample} />
     {:else}
-      {#key route.join('/')}
-        <Editor folder={example.folder} path={route} name={example.name} {review} tour={tourAgain} />
+      {#key route.join('/') + branchAt}
+        <Editor folder={example.folder} path={route} name={example.name} {review} tour={tourAgain} onBranch={() => branchAt++} />
       {/key}
     {/if}
   {/key}
@@ -235,8 +236,8 @@
   {#if route.length === 0}
     <List {folder} {name} onChangeFolder={() => (screen = 'setup')} />
   {:else}
-    {#key route.join('/')}
-      <Editor {folder} path={route} {name} {review} />
+    {#key route.join('/') + branchAt}
+      <Editor {folder} path={route} {name} {review} onBranch={() => branchAt++} />
     {/key}
   {/if}
 {/if}

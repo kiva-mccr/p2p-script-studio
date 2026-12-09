@@ -3,7 +3,8 @@
 
 import { isOfficial, versionNames, type Version } from './history';
 
-type Branch = { id: string; name: string; who: string; lane: number; closed: boolean; color: string };
+// `go`: the branch a line can be worked in (HI-4c): '' is script.md, an id a named branch; none for the other lines.
+type Branch = { id: string; name: string; who: string; lane: number; closed: boolean; color: string; go?: string };
 // `from` is the dot a node continues (-1: none in sight), `also` the dots it took from as well; `cut` says its line
 // comes from further back than what is shown.
 type Node = { id: string; b: string; from: number; also: number[]; kind: 'dot' | 'pill' | 'ring' | 'ghost'; tag: string; cut: boolean };
@@ -19,7 +20,9 @@ export const sideLane = (k: number) => (k % 2 ? -((k + 1) / 2 + 1) : k / 2 + 1);
 // Versions (oldest first) as lines. Official versions are the pills of the main line. Everything else is on the
 // working line, following the version it was made from (an official one counts as the save it was made of). A
 // second save made from the same version starts a line of its own, and a merge closes the line it took in.
-export function tree(versions: Version[]): Tree {
+// A version saved in a named branch (HI-4c) is on that branch's line, named from `named`. `mine`: the branch this
+// person works in ('' is script.md).
+export function tree(versions: Version[], named = new Map<string, { name: string; who: string }>(), mine = ''): Tree {
   const names = versionNames(versions);
   const index = new Map(versions.map((v, i) => [v.id, i]));
   const branches: Branch[] = [{ id: MAIN, name: 'Main line', who: 'reviewed', lane: 0, closed: false, color: COLORS.main }];
@@ -28,7 +31,7 @@ export function tree(versions: Version[]): Tree {
   const tip = new Map<string, number>(); // each line's newest dot
   let official = -1;
   let sides = 0;
-  const line = (id: string, name: string, who: string, lane: number, color: string) => (branches.push({ id, name, who, lane, closed: false, color }), id);
+  const line = (id: string, name: string, who: string, lane: number, color: string, go?: string) => (branches.push({ id, name, who, lane, closed: false, color, go }), id);
   versions.forEach((v, i) => {
     // A version whose parent can't be found (a file not synced yet) follows the one before it in time, as History does.
     const known = v.parents.flatMap((id) => { const k = index.get(id); return k !== undefined && k < i ? [k] : []; });
@@ -43,7 +46,8 @@ export function tree(versions: Version[]): Tree {
     }
     work.push(i);
     let b: string;
-    if (under < 0) b = tip.has(WORK) ? WORK : line(WORK, 'Working line', '', -1, COLORS.work);
+    if (v.branch) b = tip.has(v.branch) ? v.branch : line(v.branch, named.get(v.branch)?.name ?? 'Branch', named.get(v.branch)?.who ?? v.who, sideLane(sides), COLORS.side[sides++ % COLORS.side.length], v.branch);
+    else if (under < 0) b = tip.has(WORK) ? WORK : line(WORK, 'Working line', '', -1, COLORS.work, '');
     else if (tip.get(nodes[under].b) === under) b = nodes[under].b;
     else b = line(`side${sides}`, 'Saved apart', v.who, sideLane(sides), COLORS.side[sides++ % COLORS.side.length]);
     const also = [...new Set(parents.slice(1).map((p) => work[p]))].filter((p) => p >= 0 && p !== under);
@@ -54,7 +58,10 @@ export function tree(versions: Version[]): Tree {
   });
   // The main line is there once there is an official version.
   const used = new Set(nodes.map((x) => x.b));
-  return { nodes, branches: branches.filter((b) => used.has(b.id)), mine: nodes.length ? nodes[work.at(-1)! >= 0 ? work.at(-1)! : nodes.length - 1].b : MAIN };
+  // This person's line: the one their branch's newest save is on.
+  const found = versions.findLastIndex((v) => (v.branch ?? '') === mine);
+  const last = found >= 0 ? found : versions.length - 1;
+  return { nodes, branches: branches.filter((b) => used.has(b.id)), mine: nodes.length ? nodes[work[last] >= 0 ? work[last] : last].b : MAIN };
 }
 
 // The newest `count` nodes of a tree, and how many were left off. A line that started earlier is `cut`.
@@ -97,8 +104,14 @@ export function fold(t: Tree, keys: (string[] | null)[]): { tree: Tree; members:
 
 // What a join would make, before it is made: one more dot after `from` on its line, taking from `also`. It is
 // drawn by the same code as every real dot, only in dashes, so what is seen before a join is what is got after.
-export function preview(t: Tree, from: number, also: number[]): Tree {
-  return { ...t, nodes: [...t.nodes, { id: 'preview', b: t.nodes[from].b, from, also, kind: 'ghost', tag: '', cut: false }] };
+// `apart`: the name of a new line it would start instead (Split Off, HI-4c), in the first lane free.
+export function preview(t: Tree, from: number, also: number[], apart?: string): Tree {
+  const node = (b: string): Node => ({ id: 'preview', b, from, also, kind: 'ghost', tag: '', cut: false });
+  if (apart === undefined) return { ...t, nodes: [...t.nodes, node(t.nodes[from].b)] };
+  let k = 0;
+  while (t.branches.some((b) => b.lane === sideLane(k))) k++;
+  const line: Branch = { id: 'preview', name: apart, who: '', lane: sideLane(k), closed: false, color: COLORS.side[k % COLORS.side.length] };
+  return { ...t, nodes: [...t.nodes, node(line.id)], branches: [...t.branches, line] };
 }
 
 // A dot's label: the rows its version changed. `short` drops the word where dots sit close.
