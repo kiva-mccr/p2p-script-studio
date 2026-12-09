@@ -1,12 +1,12 @@
 # `src/lib/voicefile.ts` and `src/lib/voicefile.worker.ts`
 
 Export > Voice-over's worker (the Voice-over speed-up, 2026-12-09, perf/voice-over in the project files): one worker for
-the export screen's visit holds every take's sound and makes the joined .wav (`wavFile`) and the .mp3 (`mp3Steps`)
+the export screen's visit holds every take's sound and makes the joined .wav (`wavFile`) and the .mp3 (`encodeMp3`)
 from it. `VoiceFile` is the page's side: `take` moves a take's sound to it as it is decoded, `make` asks for a file
 from the rows lined up (each row's number and length only), `stop` ends it.
 
 - **Used by:** `lib/voicejoin.svelte.ts`. **Tests:** `tests/e2e/voice.spec.ts` (one worker for the visit, the saved
-  files), `tests/unit/voiceexport.test.ts` (`mp3Steps`).
+  files), `tests/unit/mp3.test.ts` (stopping between steps).
 
 ## Rules and pitfalls
 
