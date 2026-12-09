@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sense } from '../lib/sense';
   import { floor } from '../lib/floor';
   import { problem } from '../lib/problems';
   import { tick, untrack } from 'svelte';
@@ -55,9 +56,9 @@
     onStep: (back: boolean) => Promise<Place | { row: string } | null>; onAct: (act: Act) => void;
   } = $props();
 
-  const words = $derived(sectionWords(script)); // each section's read time (AP-12)
-  const wordCount = $derived(dialogueWords(script)); // the word count by + Add row (#253)
-  const citing = $derived(citeOrder(script).join('\n')); // the citations' order (AP-8): the kit changes only with it
+  const words = $derived(sense('write: words', () => sectionWords(script))); // each section's read time (AP-12)
+  const wordCount = $derived(sense('write: wordCount', () => dialogueWords(script))); // the word count by + Add row (#253)
+  const citing = $derived(sense('write: citing', () => citeOrder(script).join('\n'))); // the citations' order (AP-8): the kit changes only with it
   const kit = $derived(citeKit(citing, root));
   const numbers = $derived.by(() => {
     const map = new Map<Block, number>();
@@ -66,7 +67,7 @@
     return map;
   });
   // The script's edited videos, for the Edit window's Copy from (AS-7).
-  const edited = $derived(editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : []))));
+  const edited = $derived(sense('write: edited', () => editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : [])))));
   shareEdited(() => edited);
 
   // Columns folded away to a thin strip (AP-17), remembered in this browser for every script, never in the script.
@@ -229,7 +230,7 @@
   const talkRow = $derived(talk.find((t) => t.comment.id === talking)?.comment.row ?? '');
   // Typing redoes only the fields that changed, once it pauses (PF-5, `lib/quotemarks.ts`).
   const quotes = new QuoteMarks(() => table, () => talk, () => talking);
-  const rowsById = $derived(new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : []))));
+  const rowsById = $derived(sense('write: rowsById', () => new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : [])))));
   $effect(() => {
     void [talk, rowsById, folds.folded]; // the comments, the rows' order and which columns are drawn
     tick().then(() => quotes.now());

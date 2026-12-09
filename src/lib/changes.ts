@@ -1,6 +1,7 @@
 // One person's change to a script, as written in a change file (FX-2, docs/studio-folder.md): only what changed,
 // each part before and after, so anyone can fold it into their own copy row by row, whatever else they have.
 
+import { sensed } from './sense';
 import { merge, type Merged } from './merge';
 import { sameParts } from './fields';
 import { parseScript, rowData, rowFrom, writeScript, type Block, type Row, type RowData, type Script } from './script';
@@ -13,7 +14,7 @@ export type Delta = {
 };
 
 // What changed from `before` to `after`, or null if nothing did.
-export function diff(beforeText: string, afterText: string): Delta | null {
+function diffNow(beforeText: string, afterText: string): Delta | null {
   const before = parseScript(beforeText);
   const after = parseScript(afterText);
   const [b, a] = [byId(before), byId(after)];
@@ -28,13 +29,15 @@ export function diff(beforeText: string, afterText: string): Delta | null {
   if (lb.join('\n') !== la.join('\n')) delta.layout = [lb, la];
   return delta.front || delta.intro || delta.layout || Object.keys(delta.rows).length ? delta : null;
 }
+export const diff = sensed('diff', diffNow, (before, after) => ({ chars: before.length + after.length }));
 
 // Folds someone's change into `mine` (which may have changes of its own): the same row-by-row combination as two
 // saves at once (`lib/merge.ts`), so a field both changed is a clash to pick, and anything else is taken.
-export function fold(delta: Delta, mineText: string): Merged {
+function foldNow(delta: Delta, mineText: string): Merged {
   const mine = parseScript(mineText);
   return merge(writeScript(side(delta, mine, 0)), mineText, writeScript(side(delta, mine, 1)));
 }
+export const fold = sensed('fold', foldNow, (_, mine) => ({ chars: mine.length }));
 
 // `mine` as it was before the change (0) or after it (1): the changed parts replaced, the rest as `mine` has it.
 function side(delta: Delta, mine: Script, at: 0 | 1): Script {

@@ -2,6 +2,7 @@
 // blocks in time. The line holds only what differs from the default: a sequence of every image in the row's Files,
 // sharing the row's time equally, with nothing after it.
 
+import { sensed } from './sense';
 import { clearMarks } from './format';
 import { editIn, editedLength } from './clipedit';
 import { frontValue, readFileRef, setFrontValue, timelineOnly, type Row, type Script } from './script';
@@ -201,7 +202,7 @@ export function dialogueWords(dialogue: string): string[] {
 // holds and placeholders after them. Matches Play the script (lib/play.svelte.ts plan). `clip` gives a video's
 // length when known (lib/cliplength.svelte.ts): a row's last picture that is a video longer than the row runs on
 // under what follows (SB-20), or the row waits for it, as its Timeline line says. Unknown, it stops at the row's end.
-export function layout(
+function layoutNow(
   script: Script,
   length: (row: Row) => { seconds: number; take: boolean; words?: Words | null },
   clip: (path: string) => number | undefined = () => undefined,
@@ -261,6 +262,7 @@ export function layout(
   }
   return { blocks, lanes: lanes.filter((l) => l.seconds > 0), total: t };
 }
+export const layout = sensed('layout', layoutNow, (script) => ({ blocks: script.blocks.length }));
 
 // How far a row's last picture, a video of `length` seconds, outlasts the row (SB-20); 0 when it doesn't (by more
 // than a twentieth of a second) or its length isn't known.

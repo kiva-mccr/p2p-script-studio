@@ -1,6 +1,7 @@
 // Previews of files in Images & files, on comments and in Assets (AP-19, mock-up 41): what kind of preview a file
 // gets from its name, and the work to make one. PDF and TIFF readers are only fetched when such a file is shown.
 
+import { kind, sensed } from './sense';
 import { keepThumb, keptThumb, thumbKey } from './thumbs';
 
 type PreviewKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word';
@@ -43,7 +44,7 @@ const LINES = 3;
 // revokes when done (revokePreview).
 // `key` (the script folder's name and the file's path, `thumbKey`) keeps a picture's small copy in this browser
 // (PF-21, lib/thumbs.ts): the next time it is made from the copy, without reading the file.
-export async function makePreview(file: File, name = file.name, key?: string): Promise<Preview | null> {
+async function makePreviewNow(file: File, name = file.name, key?: string): Promise<Preview | null> {
   const kind = previewKind(name);
   if (key && (kind === 'image' || kind === 'tif')) {
     const kept = await keptThumb(key, file);
@@ -57,6 +58,7 @@ export async function makePreview(file: File, name = file.name, key?: string): P
     queue.shift()?.();
   }
 }
+export const makePreview = sensed('makePreview', makePreviewNow, (file, name) => ({ file: kind(name ?? file.name), bytes: file.size }));
 
 // Kiva's idea (PF-21): on opening a script its pictures' small copies are made (or found) in the background, one at a
 // time, so the asset browser, the Assets tab and Write show them at once. Stops when `stop` aborts (the script is left).

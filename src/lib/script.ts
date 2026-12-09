@@ -1,5 +1,6 @@
 // Reads script.md into rows and writes it back (docs/script-format.md). What the format does not describe is kept
 // as a note and written back as it was. The row's fields come from one list (lib/fields.ts): nothing here names one.
+import { sensed } from './sense';
 import { randomId } from './files';
 import { blank, empty, ROW_FIELDS, type FieldDef, type RowFields } from './fields';
 
@@ -163,8 +164,8 @@ export function scriptFormat(fields: readonly FieldDef[]) {
 }
 
 const FORMAT = scriptFormat(ROW_FIELDS);
-export const parseScript = FORMAT.parse;
-export const writeScript = FORMAT.write;
+export const parseScript = sensed('parseScript', FORMAT.parse, (text) => ({ chars: text.length }));
+export const writeScript = sensed('writeScript', FORMAT.write, (script) => ({ blocks: script.blocks.length }));
 export const rowData = FORMAT.toData;
 export const rowFrom = FORMAT.fromData;
 // A row with nothing in it; with no id, it gets one when the script is written.

@@ -445,4 +445,9 @@ a new pin: run "Pin the speech models" in Actions and commit what it prints). Th
 Supply chain (SE-2, docs/security.md): Actions are pinned to commit hashes (a test checks), Dependabot proposes updates
 monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan the repo, and Tests fails on `npm audit --omit=dev`.
 
+Sensors (`src/lib/sense.ts`): timers built into the app's functions and actions, off until turned on in the browser's
+console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
+`copy(sensors.csv())` copies every reading with its conditions as a table. Readings hold names and numbers, never a
+script's words.
+
 License: MIT.

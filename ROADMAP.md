@@ -1743,6 +1743,13 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
 - [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
 - [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
+- [x] **CR-7** Sensors in the code (the user, 2026-12-08: "add sensors to functions/actions… turn them on for
+  debugging… multivariate path analysis to plan optimizations based on the finished product"). `lib/sense.ts`: a
+  timer around reading, writing, changes, merging, the timeline's layout, saving, file writes, picture copies and the
+  screens' whole-script values. Off unless turned on in the console (`sensors.on()`); then each reading holds its
+  path, its time, its own time, what the person did just before, and the conditions (blocks, tab, timeline open),
+  as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
+  sensors to what it builds. A switch in Settings with a download, for the team's computers, is the user's to ask for.
 
 ## Last (the user's order: these wait until everything above is done)
 

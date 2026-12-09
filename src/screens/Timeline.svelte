@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { sense, sensors } from '../lib/sense';
   import { glide } from '../lib/glide';
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
@@ -45,6 +46,7 @@
   // starts folded. It replaced SB-2's Unpin and the old Hide.
   const KEY = 'timeline-open';
   let hidden = $state(recall(KEY) !== '1');
+  $effect(() => sensors.conditions(() => untrack(() => ({ timelineOpen: !hidden }))));
   const fold = (on: boolean) => ((auto = false), (byTour = false), keep(KEY, (hidden = on) ? '' : '1'));
   // The tour (Tour.svelte) opens the drawer for its timeline step and folds it again after, only if it opened it.
   // Neither is remembered.
@@ -132,10 +134,10 @@
   });
   const laid = $derived(layout(script, lengths, clipSeconds));
   const total = $derived(laid.total);
-  const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
+  const byId = $derived(sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))));
   const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
   // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
-  const bars = $derived(clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); }));
+  const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); })));
   const barred = $derived(new Set(bars.map((b) => b.id)));
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
@@ -162,7 +164,7 @@
   // video's still from its start (#205: a dark chip with its name looked unloaded).
   let urls = $state<Record<string, string>>({});
   let small = $state<Record<string, string>>({});
-  const paths = $derived([...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n'));
+  const paths = $derived(sense('timeline: paths', () => [...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n')));
   $effect(() => {
     const list = paths ? paths.split('\n') : [];
     if ((hidden && !(previewOn && (big || player.started))) || !shown) return; // folded, still made for a preview on show
