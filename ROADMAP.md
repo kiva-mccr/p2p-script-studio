@@ -2205,6 +2205,10 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   made every video's still again: 1.4 to 1.9 s a video on Kiva's computer). Seen in the test browser: no still made
   again after folding and opening, or after a reload. Making the preview big or small still makes it again (it moves
   between two places in the page); with the files read already, that is the browser loading a video from memory.
+- [x] **PB-10** The page froze while a video was made (Kiva's sensor reading, 2026-12-09: 305 frozen frames of about
+  200 ms, 60 s of the 85 s it took for 71 s of video). The frames were made back to back without the page getting a
+  turn; now it gets one every 16 ms. Measured in the test browser with the processor 4× slower, a 1080p export with a
+  slowed video: 37 to 46 frames over 100 ms before, 2 after; the export took no longer.
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading
