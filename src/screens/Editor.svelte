@@ -1,11 +1,9 @@
 <script lang="ts">
   import { sense, sensors } from '../lib/sense';
-  import { knob } from '../lib/knobs';
   import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
   import { problem } from '../lib/problems';
   import { onDestroy, onMount, tick, untrack } from 'svelte';
-  import { closing } from '../lib/leaving';
   import { assetList, missingFiles } from '../lib/assets';
   import { bringBack } from '../lib/prune';
   import { Playing } from '../lib/playing.svelte';
@@ -19,7 +17,7 @@
   import { shareLink } from '../lib/route';
   import { frontValue, rows, withLine } from '../lib/script';
   import { backNote, holdEnds, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
-  import { Saving } from '../lib/saving.svelte';
+  import { Session } from '../lib/session.svelte';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -48,8 +46,6 @@
   import type { Attachment, Field } from '../lib/comments';
   import { Notes } from '../lib/notes.svelte';
   import { nextOf } from '../lib/quotehit';
-  import { News } from '../lib/news';
-  import { Away } from '../lib/away';
   import { undo, type Offer } from '../lib/undo.svelte';
   import { Deletes } from '../lib/deletes';
   import type { Place } from '../lib/steps';
@@ -66,17 +62,10 @@
   // The wiki's sources and pages, for citations (AP-8, lib/sources.svelte.ts).
   $effect(() => void loadCites(folder));
 
-  const CHECK_EVERY = 5000; // ms between looks for someone else's save (in the news folder, PF-15)
-  // ms between looks while nobody else has the script open (PF-16): 5 s only matters when someone else is in it.
-  // Tests use 5 s (playwright.config.ts) and shorten or lengthen it through `alone-every` in this browser's storage.
-  const ALONE_EVERY = knob('alone-every', 30_000);
-  // ms between looks at others' takes (PF-8): a round that looks inside the script lists voice/ at most this often.
-  // Tests shorten it through `takes-every` in this browser's storage.
-  const TAKES_EVERY = knob('takes-every', 30_000);
-  const HERE_EVERY = 60 * 1000; // the "… is editing" file is refreshed this often (PF-18: was 30 s)
-
   // The script on disk: reading, saving, History and clashes (lib/saving.svelte.ts).
-  const file = new Saving(untrack(() => folder), () => name, (message) => (notice = message), () => (readReview(), readCounts())); // a new status entry: Review's notes, the counts and the pill's age (#230)
+  // Its life is the session's (lib/session.svelte.ts): opening, the background checks on one clock, away, closing.
+  const session = new Session(untrack(() => folder), () => name, (message) => (notice = message), () => (readReview(), readCounts())); // a new status entry: Review's notes, the counts and the pill's age (#230)
+  const file = session.file;
   const dir = $derived(file.dir);
   const script = $derived(file.script);
   const status = $derived(file.status);
@@ -96,8 +85,6 @@
   $effect(() => undo.listen());
   let printing = $state<(PrintChoices & { version: string }) | null>(null); // the print version, while printing (EX-1)
   let exporting = $state<{ to: Format; version: string } | null>(null); // the export screen (EX-9), in place of the script
-  let checker: ReturnType<typeof setInterval> | undefined;
-  let heartbeat: ReturnType<typeof setInterval> | undefined;
   let mode = $state<'write' | 'review' | 'history' | 'assets'>(untrack(() => review) ? 'review' : 'write');
   // What every sensor's reading says about the moment (lib/sense.md): numbers and names, never the script's words.
   $effect(() => sensors.conditions(() => untrack(() => ({ blocks: script?.blocks.length ?? 0, tab: mode }))));
@@ -207,8 +194,8 @@
   onMount(async () => {
     const opened = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     try {
-      await news.look(); // before reading, so a note written meanwhile is caught by the first check
-      if (!(await file.open(path))) return void (missing = true);
+      const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
+      if (!(await session.open(path, parts))) return void (missing = true);
       const key = visitKey(folder.name, path);
       const before = recall(key);
       keep(key, opened);
@@ -222,11 +209,7 @@
       await readCounts();
       await takes;
       if (d) void voice.levelAll(d); // takes from before AU-11 even out too
-      takesAt = Date.now();
-      // Half a tick of slack: roundAt is set a moment after its tick, so `>= ALONE_EVERY` alone would skip one more tick.
-      checker = setInterval(() => (file.editors.length || Date.now() - roundAt >= ALONE_EVERY - CHECK_EVERY / 2) && checkOutside(), CHECK_EVERY);
-      heartbeat = setInterval(() => away.away || file.here(), HERE_EVERY);
-      unlisten = away.listen();
+      session.start();
       if (d && file.script) {
         const paths = assetList(file.script).filter((a) => a.kind === 'path').map((a) => a.target);
         void warmThumbs(d.name, paths, (p) => assetFile(d, p), warming.signal);
@@ -245,12 +228,7 @@
     voice.stopPlaying();
     voice.onLate = undefined; // a kept take is still tried again after leaving, without a message
     player.stop();
-    clearInterval(checker);
-    clearInterval(heartbeat);
-    unlisten();
-    const d = file.dir;
-    const who = name; // read now: leaving the example takes the props away before leave() is done
-    closing(file.leave().finally(() => file.here(true, who, d))); // "Sam was here" for the others (AP-37)
+    session.close(name);
   });
 
   // The newest mode asked for: Review or History, shown only once what is waiting is saved, never replaces a mode
@@ -437,53 +415,6 @@
     field?.focus({ preventScroll: true });
   }
 
-  // The 5 s check (every 30 s while nobody else has the script open, PF-16): who else is here, then, only when the news folder has a note about this script from someone else
-  // (PF-15) or a full look is due (every 2 minutes), missing files, takes, comments, someone else's save and the plan.
-  // One at a time: on a slow drive a round can take longer than 5 s, and rounds piling up kept the folder busy.
-  const news = new News(untrack(() => folder));
-  // Away (PF-14): 2 minutes with no touch and nothing playing stops the check and the "… is editing" file; the first
-  // touch rejoins and catches up at once.
-  const away = new Away(() => void file.back().then(checkOutside), () => playing.sounding || prompting);
-  let unlisten = () => {};
-  let checking = false;
-  let again = false; // a note came last round: looked once more, in case the file it names came in after it
-  let looks = $state(0); // rounds that looked inside the script, for the planning panel
-  let takesAt = 0; // when voice/ was last listed
-  let takesDue = false; // a round looked inside since then: voice/ is listed once TAKES_EVERY has passed
-  let roundAt = 0; // when the last round started: alone, the next comes ALONE_EVERY after it (PF-16)
-  async function checkOutside() {
-    if (checking || !file.dir || document.hidden || away.away || !(await file.checkAccess())) return;
-    checking = true;
-    roundAt = Date.now();
-    try {
-      await file.readEditors();
-      const fresh = await news.look(true);
-      const told = !!fresh?.has(file.dir.name);
-      if (fresh && !told && !again) return void (await takesIfDue(file.dir));
-      again = told;
-      looks++;
-      takesDue = true;
-      const files = checkFiles();
-      await takesIfDue(file.dir);
-      await noted.refresh(file.dir);
-      await file.sync();
-      await readCounts(file.listed());
-      await files;
-    } finally {
-      checking = false;
-    }
-  }
-
-  // Others' takes (PF-8): at most every TAKES_EVERY, and only after a round that looked inside (a note, or the full
-  // look). Your own take is in `voice.takes` the moment it is saved.
-  async function takesIfDue(dir: FileSystemDirectoryHandle) {
-    if (!takesDue || voice.recording || Date.now() - takesAt < TAKES_EVERY) return;
-    takesDue = false;
-    takesAt = Date.now();
-    await voice.load(dir);
-    void voice.levelAll(dir);
-  }
-
   // A row or section was deleted in Write (or a paste made rows, or Replace all): offered with Undo, which takes its
   // Ctrl+Z step back. Saved at once, so a deleted row's comments are resolved (RV-24) as it goes, and reopened as Undo
   // brings it back. Each delete in a row of them can be undone in turn (lib/deletes.ts).
@@ -568,15 +499,10 @@
     finding = true;
   }
 
-  // Leaving saves what is waiting. Only a failed save or a lost OK, which would lose work, asks the browser to hold the page.
-  function beforeUnload(event: BeforeUnloadEvent) {
-    if (status === 'failed' || status === 'locked') return void (file.leave(), event.preventDefault());
-    file.leave().finally(() => file.here(true)); // best effort: a tab closing may not finish it ("last seen" then)
-  }
 </script>
 
-<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && playing.look())} onbeforeunload={beforeUnload} onafterprint={() => (printing = null)} onkeydown={(e) => (saveKey(e), findKey(e), playing.keys(e))} />
-<svelte:document onfocusin={(e) => { const at = (e.target as HTMLElement).closest?.<HTMLElement>('[data-block]'); if (at) cursorBlock = Number(at.dataset.block); }} onvisibilitychange={() => (document.hidden ? status === 'waiting' && save() : away.away ? away.touch() : checkOutside())} />
+<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && playing.look())} onbeforeunload={(e) => session.unload(e)} onafterprint={() => (printing = null)} onkeydown={(e) => (saveKey(e), findKey(e), playing.keys(e))} />
+<svelte:document onfocusin={(e) => { const at = (e.target as HTMLElement).closest?.<HTMLElement>('[data-block]'); if (at) cursorBlock = Number(at.dataset.block); }} onvisibilitychange={() => (document.hidden ? status === 'waiting' && save() : session.shown())} />
 
 {#if prompting && script}
   <Teleprompter {script} from={promptFrom} onClose={() => (prompting = false)} />
@@ -641,13 +567,13 @@
     onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || mode === 'review')}
-  <Planning {dir} {looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
+  <Planning {dir} looks={session.looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} />{/if}
 {#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} {looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>

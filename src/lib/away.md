@@ -4,7 +4,7 @@ Away (PF-14): `Away.away` is true once this tab has had no mouse, key, scroll or
 playing. The Editor then skips its 5 s check and its "… is editing" file, so an away computer makes no folder calls;
 the first touch calls `onBack` (the Editor rejoins with `file.back()` and checks at once).
 
-- **Used by:** `screens/Editor.svelte`. **Tests:** `tests/unit/away.test.ts`, `tests/e2e/away.spec.ts`.
+- **Used by:** `lib/session.svelte.ts`. **Tests:** `tests/unit/away.test.ts`, `tests/e2e/away.spec.ts`.
 
 ## Rules and pitfalls
 

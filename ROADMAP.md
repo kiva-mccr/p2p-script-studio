@@ -1817,6 +1817,8 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   never shows. Traced further (2026-12-09, CR-6): no reopen note is written, no message shows and the card isn't
   busy, so the button's click never runs at all (nothing waits on a timer). Next guess: the press and the release
   land on different things while the just-opened Resolved list settles.
+  Also `editor.spec.ts:215` (UX-3), once in 468 under load (2026-12-09): the page was 92 px higher after focusing
+  the Review button than just before (the rows were still settling); 96 of 96 on its own. Not traced.
 - [x] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
   Built (2026-12-09): `want` in lib/videokeep.svelte.ts copies the video at the playhead and the next two, and none
@@ -1845,6 +1847,10 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   write-once store under `.studio/`, each folder a short spec, files byte for byte as today). Undo: Ctrl+Z already
   undoes everything in Write; the plan joins the toast's fallback and the People window's own undo into its list
   (comment cards keep theirs), nothing visible; agreed.
+  Script session built (2026-12-09): `lib/session.svelte.ts` makes the saver, opens the script, runs every background
+  look on one clock (the 5 s check, the 30 s alone pace, takes every 30 s, the "is editing" file every 60 s; one
+  `EVERY` table), knows away, and closes. Editor.svelte has no timer and is 594 lines (819 before CR-6). Nothing
+  visible or on disk changes. No library: a clock that counts in ticks is a dozen lines.
   - [x] Part 1, one media player (2026-12-09): `screens/MediaPlayer.svelte` plays every video and sound a screen
     plays from a file (the file preview, an edited clip, the timeline's preview, Export's video, voice-over and
     subtitles); `lib/media.ts` holds the length and speed helpers that three files each had. Left out, with the reason
