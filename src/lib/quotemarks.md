@@ -1,15 +1,22 @@
 # `src/lib/quotemarks.ts`
 
-The open comments' quotes marked yellow in Write (RV-13), with CSS highlights (`comment`, and `comment-on` for the
-card being read). Kept per field so that typing doesn't find every quote again on every key (PF-5).
+Quoted words marked with CSS highlights: the open comments' in Write (RV-13) and Review (`comment`, `comment-on` for
+the card being read, `suggestion` in Review), and Review's drafts (RV-32: `comment-draft`, `draft`). Kept per field
+so that typing doesn't find every quote again on every key (PF-5). Each screen says where a field's drawn text is and
+which highlight a quote goes in (`look`); `quotesOf` turns comments into the words to mark.
 
-- **Used by:** `screens/Write.svelte`. **Tests:** `tests/e2e/comments.spec.ts` (quotes marked; typing redoes only
-  the field typed in).
+- **Used by:** `screens/Write.svelte`, `screens/Review.svelte` (one for comments, one for drafts; AR-1).
+  **Tests:** `tests/e2e/comments.spec.ts` (quotes marked; typing redoes only the field typed in),
+  `longreview.spec.ts` (a key in the comment box and a card picked keep the marks; a row drawn late is marked).
 
 ## Rules and pitfalls
 
+- `under(cell, x, y)` is the quotes under the mouse (RV-29): it makes a Range for the moment, since a StaticRange
+  has no place on the page.
+
 - `now()` when the comments, the columns drawn or the rows' order change; `soon()` when a quoted field's text changes
-  (after a 0.4 s pause); `paint()` when only the card being read changes; `stop()` when Write goes.
+  (after a 0.4 s pause) and `soon(100)` when quoted rows were drawn as they came near the screen (lib/rowwindow.md:
+  a far row has no text to mark, so without it its quote stayed unmarked until the comments next changed); `paint()` when only the card being read changes; `stop()` when Write goes.
 - A field's marks are reused only while its `.shown` element, its first node and its text are all unchanged. The
   formatted text is `{@html}`, so a change puts in new nodes and the old marks would point at nodes no longer there.
 - Marks are StaticRanges, not Ranges: the page keeps every live Range up to date on each change until the garbage

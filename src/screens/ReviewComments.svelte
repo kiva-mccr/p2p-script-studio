@@ -4,6 +4,7 @@
   import { Linger } from '../lib/linger.svelte';
   import { stepComment } from '../lib/shortcuts.svelte';
   import { flash } from '../lib/quotehit';
+  import { reveal } from '../lib/reveal';
   import { typesText } from '../lib/selecting';
   import { leave, opening, wrote, type Draft, type Target } from '../lib/drafts';
   import { grow, slideAway } from '../lib/slide';
@@ -109,7 +110,8 @@
     await tick();
     aside?.querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: 'nearest' });
     const row = open.find((t) => t.comment.id === id)?.comment.row;
-    document.querySelector(`[data-play="${row}"]`)?.scrollIntoView({ block: 'nearest' });
+    const el = document.querySelector(`[data-play="${row}"]`);
+    if (el) void reveal(el, 'nearest', false); // a far row is a box until drawn (lib/rowwindow.md)
   }
 
   // A click on a comment's words in the script (RV-29): its card is brought into view and flashes.

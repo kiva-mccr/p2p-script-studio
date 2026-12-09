@@ -12,7 +12,7 @@
   import type { Act, Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
   import { plain } from '../lib/format';
-  import { QuoteMarks } from '../lib/quotemarks';
+  import { QuoteMarks, quotesOf } from '../lib/quotemarks';
   import { SpokenMark } from '../lib/spoken';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
@@ -241,7 +241,11 @@
   });
   const talkRow = $derived(talk.find((t) => t.comment.id === talking)?.comment.row ?? '');
   // Typing redoes only the fields that changed, once it pauses (PF-5, `lib/quotemarks.ts`).
-  const quotes = new QuoteMarks(() => table, () => talk, () => talking);
+  const quotes = new QuoteMarks(() => table, () => quotesOf(talk), {
+    cell: (table, row, field) => (field === 'files' ? null : table.querySelector(`[data-row="${row}"] .${field === 'on_screen' ? 'screen' : 'dialogue'} .shown`)),
+    name: (id) => (id === talking ? 'comment-on' : 'comment'),
+    names: ['comment', 'comment-on'],
+  });
   const rowsById = $derived(sense('write: rowsById', () => new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : [])))));
   $effect(() => {
     void [talk, rowsById, folds.folded]; // the comments, the rows' order and which columns are drawn
@@ -253,6 +257,11 @@
       void (t.comment.field === 'on_screen' ? row?.onScreen : row?.dialogue);
     }
     untrack(() => quotes.soon());
+  });
+  $effect(() => {
+    // A quoted row drawn as it comes near the screen (lib/rowwindow.md): its quote is looked for a moment later.
+    for (const t of talk) if (t.comment.row) void isFar(t.comment.row);
+    untrack(() => quotes.soon(100));
   });
   $effect(() => {
     void talking;
