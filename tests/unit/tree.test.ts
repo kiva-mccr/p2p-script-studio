@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Version } from '../../src/lib/history';
-import { layout, MAIN, newest, rowsLabel, sideLane, tree } from '../../src/lib/tree';
+import { fold, layout, MAIN, newest, rowsLabel, sideLane, tree } from '../../src/lib/tree';
 
 // A version by its id and parents; `series` makes it official.
 function v(id: string, parents: string[], more: Partial<Version> = {}): Version {
@@ -54,6 +54,30 @@ describe('newest', () => {
     expect(cut.tree.nodes.map((x) => [x.id, x.from, x.also, x.cut])).toEqual([['d', -1, [], true], ['e', 0, [], false]]);
     expect(cut.tree.branches.map((b) => b.id)).toEqual(['work']);
     expect(newest(t, 9)).toEqual({ tree: t, start: 0 });
+  });
+});
+
+describe('fold', () => {
+  const dots = (t: ReturnType<typeof fold>) => t.tree.nodes.map((x, k) => [x.id, x.from, t.members[k]]);
+
+  it('folds a save into the dot before it while it changes rows that dot already changed', () => {
+    const f = fold(tree(chain(5)), [null, ['a'], ['a'], ['a', 'b'], ['b']]);
+    // v1 and v2 share row a; v3 is the first to change row b, so it starts a dot, and v4 folds into it
+    expect(dots(f)).toEqual([['v0', -1, [0]], ['v1', 0, [1, 2]], ['v3', 1, [3, 4]]]);
+  });
+
+  it('never folds a save that changed no row, a pill, a merge, or a save on another line', () => {
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['a']), v('m', ['b', 'c'], { kind: 'merge' }), official('r', ['m']), v('d', ['r']), v('e', ['d'])]);
+    const f = fold(t, [null, ['x'], ['x'], ['x'], null, ['x'], []]);
+    expect(f.members).toEqual([[0], [1], [2], [3], [4], [5], [6]]);
+    expect(f.tree.nodes[3]).toMatchObject({ kind: 'ring', from: 1, also: [2] });
+  });
+
+  it('keeps every line joined to the dot its save folded into', () => {
+    // b and c fold; the pill is made of c and the side line forks from b: both now hang off the one dot
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['b']), official('r', ['c']), v('s', ['b']), v('d', ['r'])]);
+    const f = fold(t, [null, ['x'], ['x'], null, ['y'], ['z']]);
+    expect(dots(f)).toEqual([['a', -1, [0]], ['b', 0, [1, 2]], ['r', 1, [3]], ['s', 1, [4]], ['d', 1, [5]]]);
   });
 });
 

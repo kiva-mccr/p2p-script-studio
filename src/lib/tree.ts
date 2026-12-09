@@ -71,6 +71,30 @@ export function newest(t: Tree, count: number): { tree: Tree; start: number } {
   return { tree: { nodes, branches: t.branches.filter((b) => used.has(b.id)), mine: t.mine }, start };
 }
 
+// One dot per row first changed (the user's pick, 2026-12-09): a save folds into the dot before it on its line when
+// it changed only rows that dot already changed. `keys[i]` is the rows node i changed, or null for one that never
+// folds. `members` lists, for each dot left, the nodes it stands for, oldest first.
+export function fold(t: Tree, keys: (string[] | null)[]): { tree: Tree; members: number[][] } {
+  const place: number[] = []; // each node's dot in the folded list
+  const rows: (Set<string> | null)[] = [];
+  const members: number[][] = [];
+  const nodes: Node[] = [];
+  t.nodes.forEach((x, i) => {
+    const mine = x.kind === 'dot' && keys[i]?.length ? keys[i] : null;
+    const g = x.from >= 0 ? place[x.from] : -1;
+    if (mine && g >= 0 && nodes[g].b === x.b && members[g].at(-1) === x.from && mine.every((k) => rows[g]?.has(k))) {
+      place.push(g);
+      members[g].push(i);
+      return;
+    }
+    place.push(nodes.length);
+    nodes.push({ ...x, from: g, also: [...new Set(x.also.map((p) => place[p]))].filter((p) => p !== g) });
+    members.push([i]);
+    rows.push(mine && new Set(mine));
+  });
+  return { tree: { ...t, nodes }, members };
+}
+
 // A dot's label: the rows its version changed. `short` drops the word where dots sit close.
 export function rowsLabel(numbers: number[], short = false): string {
   if (!numbers.length) return '';

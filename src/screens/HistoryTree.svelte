@@ -2,7 +2,7 @@
   import { glide } from '../lib/glide';
   import { seriesOf, touched, type Version } from '../lib/history';
   import { parseScript, type Script } from '../lib/script';
-  import { layout, MAIN, newest, rowsLabel, tree } from '../lib/tree';
+  import { fold, layout, MAIN, newest, rowsLabel, tree } from '../lib/tree';
 
   let {
     versions,
@@ -16,16 +16,13 @@
     onPick: (i: number) => void;
   } = $props();
 
-  const SHOWN = 40;
+  const SHOWN = 40; // dots drawn
+  const READ = 120; // versions looked at to make them: each one's rows are read
   let width = $state(0);
 
   const oldestFirst = $derived([...versions].reverse());
   const whole = $derived(tree(oldestFirst));
-  const cut = $derived(newest(whole, SHOWN));
-  const drawn = $derived(layout(cut.tree, width));
-  // A dot's place in `versions`.
-  const at = (k: number) => versions.length - 1 - cut.start - k;
-  const current = $derived(cut.tree.nodes.length - 1);
+  const recent = $derived(newest(whole, READ));
 
   // A version is written once, so its rows are read once.
   const read = new Map<string, Script>();
@@ -33,11 +30,22 @@
     if (!read.has(v.id)) read.set(v.id, parseScript(v.text));
     return read.get(v.id)!;
   }
-  // Under a dot: the rows it changed, against the save it was made from.
-  const labels = $derived(cut.tree.nodes.map((x, k) => {
-    const from = whole.nodes[cut.start + k].from;
-    return x.kind === 'pill' || from < 0 ? '' : rowsLabel(touched(script(oldestFirst[from]), script(oldestFirst[cut.start + k])), drawn.short);
+  // The rows each save changed, against the save it was made from. Only plain edits fold into the dot before.
+  const rows = $derived(recent.tree.nodes.map((x, k) => {
+    const v = oldestFirst[recent.start + k];
+    const from = whole.nodes[recent.start + k].from;
+    return x.kind === 'pill' || from < 0 ? null : { ...touched(script(oldestFirst[from]), script(v)), folds: v.kind === 'edit' };
   }));
+  const folded = $derived(fold(recent.tree, rows.map((r) => (r?.folds ? r.ids : null))));
+  const cut = $derived(newest(folded.tree, SHOWN));
+  const drawn = $derived(layout(cut.tree, width));
+  // The saves a dot stands for, as places in `versions`, oldest first; a click picks the newest.
+  const saves = $derived(folded.members.slice(cut.start).map((list) => list.map((m) => versions.length - 1 - recent.start - m)));
+  const at = (k: number) => saves[k].at(-1)!;
+  const current = $derived(cut.tree.nodes.length - 1);
+  // Under a dot: the rows it first changed.
+  const labels = $derived(folded.members.slice(cut.start).map((list) => rowsLabel(rows[list[0]]?.numbers ?? [], drawn.short)));
+  const older = $derived(recent.start + cut.start > 0);
 </script>
 
 <section class="tree" aria-label="Timeline">
@@ -57,9 +65,9 @@
       {/each}
       {#each cut.tree.nodes as node, k (node.id)}
         {@const dot = drawn.dots[k]}
-        {@const lit = at(k) === picked}
+        {@const lit = saves[k].includes(picked)}
         {@const color = cut.tree.branches.find((b) => b.id === node.b)!.color}
-        <button class="dot" class:lit aria-label="Version: {title(at(k))}" aria-current={lit ? 'true' : undefined}
+        <button class="dot" class:lit aria-label="Version: {title(at(k))}{saves[k].length > 1 ? ` · ${saves[k].length} saves` : ''}" aria-current={lit ? 'true' : undefined}
           style:left="{dot.x - dot.half}px" style:top="{dot.y - 22}px" style:width="{dot.half * 2}px" style:--dot={color} onclick={() => onPick(at(k))}>
           {#if node.kind === 'pill'}
             <span class="version-tag {seriesOf(node.tag)}">{node.tag}</span>
@@ -71,13 +79,13 @@
           <span class="label" class:lit style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>{labels[k]}</span></span>
         {/if}
       {/each}
-      {#if at(current) !== picked}
+      {#if !saves[current].includes(picked)}
         <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y - 32}px"><span>committed</span></span>
       {/if}
     </div>
   </div>
-  <p class="help">Each dot is a save and each pill an official version, oldest on the left. Click one to see what it changed.{cut.start
-      ? ` The newest ${SHOWN} of ${versions.length.toLocaleString('en-US')} are drawn; older ones are in the list.`
+  <p class="help">Each dot is the saves that changed the same rows, and a new dot starts when another row is first changed. Pills are official versions. Click one to see what it changed.{older
+      ? ' Older versions are in the list.'
       : ''}</p>
 </section>
 

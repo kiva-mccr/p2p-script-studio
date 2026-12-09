@@ -3,7 +3,7 @@
 History as a timeline (HI-4a, the first stage of HI-4; mock-up agreed by the user 2026-12-09,
 https://claude.ai/artifact/PPCoEAeVVXPHxH1QSiqRCk). Two steps, both plain functions of what they are given: `tree`
 says which line each version is on, `layout` says where every dot, pill, line and name is drawn. `newest` keeps the
-last few nodes, `rowsLabel` words a dot's label. Nothing is read or stored: the lines are worked out from the
+last few nodes, `fold` makes one dot of saves on the same rows, `rowsLabel` words a dot's label. Nothing is read or stored: the lines are worked out from the
 versions' `parents` as they are today.
 
 - **Used by:** `screens/HistoryTree.svelte`. **Tests:** `tests/unit/tree.test.ts` (each rule, and 150 histories made
@@ -23,6 +23,12 @@ versions' `parents` as they are today.
   named branches that hold their own text are HI-4c.
 - A version whose parent is not among the versions (a file not synced yet) follows the one before it in time, as
   History's own "compared with" does.
+- `fold` makes one dot per row first changed (the user's pick, 2026-12-09, from "any time a different line is first
+  affected to be a node"): a save joins the dot before it on its line when every row it changed is one that dot
+  already changed. Rows are named by id, so adding a row above does not split a dot. A save that changed no row, a
+  pill, a merge and anything the caller passes `null` for never folds. `members` says which nodes each dot stands
+  for; lines that left any of them now leave the dot, which sits where its first save was, so every line still
+  runs left to right.
 - A node's `from` is the dot it continues and `also` the dots it took from; both are positions in `nodes`. After
   `newest` they are renumbered, a parent left off is dropped, and `cut` says the line comes in from the left.
 - Lanes bend (`laneOf`): once a closed line has ended, lines outside it move a lane in, so the lane of a branch
