@@ -2166,7 +2166,9 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   and sought to its start in the other, so it starts as the row before ends. Measured at 4× slower on the example:
   "play: row gap" 33 to 44 ms (160 to 354 ms before), and a video running on under the next row stayed within 18 ms
   of the clock (it had drifted to 276 ms while the clock waited for the take).
-- [ ] **PB-3** The blend, the preview only: one frame, 33 ms (Kiva's pick, 2026-12-09).
+- [x] **PB-3** The blend, the preview only: one frame, 33 ms (Kiva's pick, 2026-12-09, after the mock-up's
+  side-by-side of 33 and 67 ms). The new shot fades in over the old one, which stays whole beneath it until the fade
+  ends; none with the computer's "reduce motion" set. The exported video keeps its instant cuts.
 - [ ] **PB-4** Edge's picture-in-picture button off on the preview's videos; the big preview's video sized with its
   box as it is resized (it trailed by a frame).
 

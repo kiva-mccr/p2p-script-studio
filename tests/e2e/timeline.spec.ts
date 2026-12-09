@@ -663,6 +663,35 @@ test('playing: the next shot is made ready under the one on show and cuts in on 
   for (const r of ahead) expect(r.ms).toBeLessThan(50);
 });
 
+// PB-3 (Kiva's pick): a cut is a one-frame blend. The new shot fades in over 33 ms while the one before stays beneath
+// it, then the one before goes.
+test('playing: a cut blends the new shot in over one frame, the old one beneath it', async ({ page }) => {
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await page.evaluate(() => {
+    const w = window as unknown as { under: boolean; blend: string };
+    w.under = false; w.blend = '';
+    const look = () => {
+      const shown = [...document.querySelectorAll('.preview .layer[data-ready]')];
+      if (shown.length > 1) w.under = true; // the shot before still there, under the new one
+      const tag = document.querySelector('.preview .tag')?.textContent ?? '';
+      const top = shown.sort((a, b) => Number((b as HTMLElement).style.zIndex) - Number((a as HTMLElement).style.zIndex))[0];
+      if (tag.includes('2 of 2') && top && !w.blend) w.blend = getComputedStyle(top).animationDuration;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
+  await page.keyboard.press('Escape');
+  const { under, blend } = await page.evaluate(() => { const w = window as unknown as { under: boolean; blend: string }; return { under: w.under, blend: w.blend }; });
+  expect(under).toBe(true);
+  expect(blend).toBe('0.033s');
+  await expect(timeline(page).locator('.preview .layer[data-ready]')).toHaveCount(1); // then the one before goes
+});
+
 test('upright and big, the preview stays between the top bar and the drawer in a short window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await fakeTake(page);

@@ -26,6 +26,7 @@
   type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number;
     decoded: boolean; ready: boolean; ahead: boolean; z: number; at?: number; due: number; early: boolean };
   let layers = $state<Layer[]>([]);
+  const BLEND = 33; // ms: a cut is a one-frame blend (Kiva's pick, 2026-12-09), `.in` in the styles below
   let count = 0;
   // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
   // start it again. Each layer keeps the URLs it was made with.
@@ -77,7 +78,9 @@
     layer.ready = true;
     // Sensor (lib/sense.ts): from a cut being due to it being on screen, and whether it was made ready ahead.
     sample('preview: cut', Math.round(performance.now() - layer.due), { ahead: layer.early }, 0);
-    layers = layers.filter((l) => l.ahead || l.z >= layer.z);
+    // PB-3: it fades in over the shot before (`.in`, one frame), which goes once that is done.
+    const z = layer.z;
+    setTimeout(() => (layers = layers.filter((l) => l.ahead || l.z >= z)), BLEND + 30);
   }
   function decoded(id: number) {
     const layer = layers.find((l) => l.id === id);
@@ -118,14 +121,14 @@
 
 <div class="shots">
 {#each layers as layer (layer.id)}
-  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright data-ready={layer.ready || undefined}>
+  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && layer.urls[path]}
         <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : at} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
       {:else if layer.urls[path]}
         <img src={layer.urls[path]} alt="" use:ready={layer.id} />
       {:else}
-        <span class="vid">{path.split('/').at(-1)}</span>
+        <span class="vid" data-hide>{path.split('/').at(-1)}</span>
       {/if}
     {/each}
   </div>
@@ -137,6 +140,10 @@
   .shots { position: absolute; inset: 0; z-index: 0; }
   .layer { position: absolute; inset: 0; display: flex; gap: 3px; background: #0b0b0b; }
   .layer.waiting { opacity: 0; }
+  /* PB-3: a cut fades the new shot in over the old one in one frame (BLEND, 33 ms); the old stays whole beneath it. */
+  .layer.in { animation: cut-in 33ms linear; }
+  @keyframes cut-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .layer.in { animation: none; } }
   .layer.collage-on { padding: 8% 6%; box-sizing: border-box; }
   .layer.upright { flex-direction: column; }
   .layer.upright.collage-on { padding: 6% 8%; }

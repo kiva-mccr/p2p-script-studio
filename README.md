@@ -393,7 +393,7 @@ Status: a first working version. What it does today:
   take never heard when the script opens), and keeps the word timings with the take, so no other computer hears it again
   ("Words timed from the take" under it); until then, and for rows with no take, they are estimated. The row's panel says which.
   A playhead runs along it as the script plays (along the strip when folded), and a small preview shows the
-  picture at the playhead, cutting from one to the next without a flicker and on the frame it is due (the next picture
+  picture at the playhead, cutting from one to the next without a flicker, on the frame it is due, with a one-frame blend (the next picture
   is made ready under the one on show, so every picture in a collage or sequence cuts together): inside the open drawer, right of the
   tracks (there playing or not), or above the folded drawer's right end while playing. ⤢ makes it big, floating over the script: drag its bar to move it and its
   corner to resize it (or use the arrow keys on its ⠿ and its corner), and this browser keeps it where you left it,
