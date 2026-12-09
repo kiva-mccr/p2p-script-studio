@@ -38,7 +38,7 @@ describe('tree', () => {
   it('follows the version before in time when a parent is not there', () => {
     const t = tree([v('a', []), v('b', ['gone']), v('c', [])]);
     expect(t.nodes.map((x) => x.from)).toEqual([-1, 0, 1]);
-    expect(t.branches).toHaveLength(2);
+    expect(t.branches.map((b) => b.id)).toEqual(['work']); // no main line until there is an official version
   });
 
   it('sends lines saved apart to alternate sides, further out each time', () => {

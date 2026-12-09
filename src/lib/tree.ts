@@ -52,7 +52,9 @@ export function tree(versions: Version[]): Tree {
     // A line whose newest dot was taken into another has ended.
     for (const p of also) if (tip.get(nodes[p].b) === p && nodes[p].b !== b) branches.find((c) => c.id === nodes[p].b)!.closed = true;
   });
-  return { nodes, branches, mine: nodes.length ? nodes[work.at(-1)! >= 0 ? work.at(-1)! : nodes.length - 1].b : MAIN };
+  // The main line is there once there is an official version.
+  const used = new Set(nodes.map((x) => x.b));
+  return { nodes, branches: branches.filter((b) => used.has(b.id)), mine: nodes.length ? nodes[work.at(-1)! >= 0 ? work.at(-1)! : nodes.length - 1].b : MAIN };
 }
 
 // The newest `count` nodes of a tree, and how many were left off. A line that started earlier is `cut`.
