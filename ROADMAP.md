@@ -1290,6 +1290,14 @@ and suggestions, keeps every version, and exports them for production.
   it goes in, with a message when it does; the report names the file that failed. Timeline: the recording row grows
   every frame (was every 0.2 s), from the cue (■) rather than the click, at the scale it had when recording started
   (everything used to shrink a little on each tick), and keeps its length while the take is saved.
+- [x] **FX-4** Save video did nothing (Kiva's report, 2026-12-09: "it makes the rendering popup but then it
+  immediately disappears and I never see the output download"). Two faults: a video (or Resolve / Premiere .zip)
+  that failed was only noted for Copy details, never shown, so the page just went back to Save; and the format was
+  picked on the browser's word alone, though real Chrome says yes to AAC sound (test Chromium says no, so no test
+  went that way) and an encoder that says yes can still fail on its first frame. Now each format (MP4 with AAC, MP4
+  with Opus, WebM VP9, WebM VP8) is tried on three black frames first and a failing one passed over, and a failure
+  shows in the page with Copy details. Seen in test Chromium with AAC made to say yes and fail: the old code did
+  just what Kiva saw. Real Chrome's own AAC is still unseen here (docs/known-gaps.md).
 - [x] **PF-1** The 5 s check stops rereading everything (fix 1 of 7 from the speed check, asked by the user,
   2026-11-14): it opened every comment file, every take's note and every picture's file each time, so on a slow
   network drive one round took longer than 5 s and the folder never went quiet. Now comment files are opened only
