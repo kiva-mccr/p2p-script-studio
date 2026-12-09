@@ -28,3 +28,8 @@ moved; Split Off asks for a name; a click on a line's name on History's timeline
 - The keeper and "… is editing" are per working copy: people in different branches never wait on one another, and
   only see who is in their own branch.
 - A branch's name is the person's own words: `data-hide` wherever it shows.
+- `closeBranch(dir, branch, closed)` writes the next record: with `closed` (when), or without it to open the branch
+  again (a join's Undo). Never removes anything.
+- `land` / `landed`: a join into another branch (or a new one) is made by the Editor after the script has opened in
+  that branch, so there is one way to join (`file.join`), in the working copy it belongs to. It is kept for the next
+  opening only, in this tab; a reload in between drops it, and nothing was written yet.

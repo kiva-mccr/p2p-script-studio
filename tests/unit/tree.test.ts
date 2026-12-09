@@ -50,6 +50,10 @@ describe('tree', () => {
     expect(t.mine).toBe('work'); // script.md, though the branch has the newest save
     expect(tree(versions, named, 'cut').mine).toBe('cut');
     expect(tree(versions).branches[1].name).toBe('Branch'); // its record not synced yet
+    // Joined into the working line, a named branch stays open until its record says closed.
+    const joined = [...versions, v('j', ['c', 'd'], { kind: 'merge' })];
+    expect(tree(joined, named).branches[1].closed).toBe(false);
+    expect(tree(joined, new Map([['cut', { name: 'Shorter cut', who: 'Ana', closed: '2026-12-09T10:05:00Z' }]])).branches[1].closed).toBe(true);
   });
 
   it('sends lines saved apart to alternate sides, further out each time', () => {

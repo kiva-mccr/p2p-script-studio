@@ -451,6 +451,12 @@ and suggestions, keeps every version, and exports them for production.
     their branch; the top bar names the branch. Not in it (the second part): joining onto any open branch, a new
     branch from a join on an older dot, closing and renaming a branch. Review and the tab counts in a branch wait
     for HI-4d.
+  - [x] **HI-4c**, second part, built 2026-12-09: a join lands where the base is: at the newest version of an open
+    branch it joins onto that branch (the script opens there, then the join is made), anywhere else it starts a new
+    branch, named first (the user's pick on a card, as for Split Off), previewed on its own line. "Close the
+    branches I took from" closes the named branches whose newest version a cell came from (a new record; Undo opens
+    them again); a closed branch ends on the timeline and cannot be gone into. Not built: renaming a branch, the
+    join animation, the miniplayer, thumbnails in a Files cell (unranked, with HI-4d next).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

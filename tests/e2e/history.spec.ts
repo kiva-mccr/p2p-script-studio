@@ -484,8 +484,10 @@ test('the base ring can be dragged onto another dot (HI-4b)', async ({ page }) =
   await expect(first).toHaveAttribute('aria-current', 'true');
   await expect(mine).toHaveAttribute('aria-pressed', 'false');
   await expect(anas).toHaveAttribute('aria-pressed', 'true');
-  await expect(timeline.getByRole('heading')).toHaveText('Joining from History starts here');
-  await expect(timeline.getByText('new', { exact: true })).toHaveCount(0); // a join lands only on the newest save
+  // From an older dot a join starts a new branch (HI-4c): previewed on a line of its own.
+  await expect(timeline.getByRole('heading')).toHaveText('Joining from History starts here into a new branch');
+  await expect(timeline.getByText('new', { exact: true })).toBeVisible();
+  await expect(timeline.getByText('New branch', { exact: true })).toBeVisible();
 });
 
 test('Join Lines takes cells from another line into the script, as a version made from both (HI-4b)', async ({ page }) => {

@@ -22,8 +22,8 @@
     versions: Version[]; // newest first, as History has them
     lit: number[]; // the lit versions, the base first
     joining: boolean; // a join from the base would land on its line: preview it
-    apart: string | undefined; // Split Off would start a line with this name from the base: preview it (HI-4c)
-    named: Map<string, { name: string; who: string }>; // the named branches, by id
+    apart: string | undefined; // Split Off, or a join from an older dot, would start a line with this name from the base: preview it (HI-4c)
+    named: Map<string, { name: string; who: string; closed?: string }>; // the named branches, by id
     branch: string; // the branch this person works in: '' is script.md
     current: number; // the newest version of that branch
     title: (i: number) => string;
@@ -66,10 +66,9 @@
   const current = $derived(dotOf(newestMine) >= 0 ? dotOf(newestMine) : cut.tree.nodes.length - 1);
   const others = $derived(lit.slice(1).map(dotOf).filter((k) => k >= 0));
   // What a join would make is one more dot, in dashes; its place is held open all the time, so nothing moves.
-  // Split Off's is the same dot on a line of its own.
-  const splitting = $derived(apart !== undefined && !others.length);
-  const ghost = $derived(base >= 0 && (splitting || (joining && others.length > 0)));
-  const shownTree = $derived(ghost ? preview(cut.tree, base, others, splitting ? apart : undefined) : cut.tree);
+  // Split Off's, and a join's from an older dot, is the same dot on a line of its own.
+  const ghost = $derived(base >= 0 && (apart !== undefined || (joining && others.length > 0)));
+  const shownTree = $derived(ghost ? preview(cut.tree, base, others, apart) : cut.tree);
   const drawn = $derived(layout(shownTree, width, 1));
 
   // The base's ring can be dragged onto another dot: a ring follows the pointer, and the dot under it is the one
