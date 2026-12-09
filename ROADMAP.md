@@ -1851,6 +1851,11 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   look on one clock (the 5 s check, the 30 s alone pace, takes every 30 s, the "is editing" file every 60 s; one
   `EVERY` table), knows away, and closes. Editor.svelte has no timer and is 594 lines (819 before CR-6). Nothing
   visible or on disk changes. No library: a clock that counts in ticks is a dozen lines.
+  Finish (2026-12-09): the rules learnt from earlier steps moved out of `.claude/CLAUDE.md` into six files in
+  `.claude/rules/`, each loaded only when a matching file is worked on (tests, the script's format, screens, the
+  folder, media, security and the build); five rules a look at the files can hold are now tests
+  (`tests/unit/rules.test.ts`: a note beside every code file, no browser dialogs, no AudioWorklet, workers made the
+  one way, no allow-same-origin). The rebuild is complete.
   - [x] Part 1, one media player (2026-12-09): `screens/MediaPlayer.svelte` plays every video and sound a screen
     plays from a file (the file preview, an edited clip, the timeline's preview, Export's video, voice-over and
     subtitles); `lib/media.ts` holds the length and speed helpers that three files each had. Left out, with the reason

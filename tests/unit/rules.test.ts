@@ -1,0 +1,49 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+// The project's standing rules that a look at the files can hold (the rebuild's Finish step). Each names its rule in
+// .claude/CLAUDE.md or .claude/rules/. A rule with its own test elsewhere (one player, one window, one file reader,
+// one Undo, one record store, the app's name, pinned actions) is not repeated here.
+function walk(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
+}
+const all = walk('src').map((f) => f.replaceAll('\\', '/'));
+const code = all.filter((f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
+const text = new Map(code.map((f) => [f, readFileSync(f, 'utf8')]));
+// Without comments, so a rule's own explanation ("not an AudioWorklet: …") doesn't break it.
+const bare = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, '');
+const using = (pattern: RegExp, allowed: string[] = []) => code.filter((f) => !allowed.includes(f) && pattern.test(bare(text.get(f)!)));
+
+describe('standing rules', () => {
+  it('every code file has a note beside it (name.md), or is named in the heading of one', () => {
+    const headings = all.filter((f) => f.endsWith('.md')).map((f) => readFileSync(f, 'utf8').split('\n', 1)[0]);
+    const missing = code.filter((f) => {
+      const base = f.replace(/\.(ts|svelte)$/, '');
+      const beside = [base, base.replace(/\.svelte$/, ''), base.replace(/\.worker$/, '')].some((b) => existsSync(`${b}.md`));
+      return !beside && !headings.some((h) => h.includes(f));
+    });
+    expect(missing, 'Write a short note beside each: its purpose, then "Rules and pitfalls"').toEqual([]);
+  });
+
+  it('no browser dialogs: messages and checks are shown in the page', () => {
+    expect(using(/(^|[^.\w])(window\.)?(alert|confirm|prompt)\(/m)).toEqual([]);
+  });
+
+  it('no AudioWorklet: the page’s policy refuses a script made in the page (lib/listen.md)', () => {
+    expect(using(/AudioWorklet|audioWorklet/)).toEqual([]);
+  });
+
+  it('a worker is made the one way the sealed file can build in (lib/sealed.md)', () => {
+    const made = /new Worker\(/g;
+    const right = /new Worker\(new URL\('\.\/[\w.]+\.worker\.ts', import\.meta\.url\), \{ type: 'module' \}\)/g;
+    // preview.ts: pdf.js's own worker, handed over as a port in the sealed app only (lib/preview.md).
+    const wrong = using(made, ['src/lib/preview.ts']).filter((f) => (bare(text.get(f)!).match(made) ?? []).length !== (bare(text.get(f)!).match(right) ?? []).length);
+    expect(wrong).toEqual([]);
+  });
+
+  it('the calculators’ frame never gets allow-same-origin (lib/sandbox.md)', () => {
+    expect(using(/allow-same-origin/)).toEqual([]);
+    expect(readFileSync('public/sandbox.html', 'utf8')).not.toContain('allow-same-origin');
+  });
+});
