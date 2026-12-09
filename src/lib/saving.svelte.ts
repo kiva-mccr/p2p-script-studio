@@ -263,6 +263,17 @@ export class Saving {
     return place;
   }
 
+  // The Undo toast's delete, taken back where it is in the steps (lib/deletes.ts): put into the page and saved like a step.
+  takeBack(mark: object): Place | null | 'clash' {
+    if (!this.script || this.status === 'conflict') return null;
+    const now = this.#pageText(false);
+    const text = this.steps.takeBack(mark, now);
+    if (text === null || text === 'clash') return text;
+    const place = settle(this.script, now, text);
+    this.changed();
+    return place;
+  }
+
   #label = (who: string) => (fileName(who) === fileName(this.name()) ? 'Yours, from before' : `${who}’s`);
 
   // The keeper: the one who opened the script first among those editing it now (the next takes over when they go).

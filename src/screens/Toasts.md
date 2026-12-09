@@ -1,7 +1,7 @@
 # `src/screens/Toasts.svelte`
 
 The script's messages at the bottom of the window (seen wherever you have scrolled to, above the timeline's drawer):
-the Undo offer (UX-1, `lib/undo.svelte.ts`) and a notice (a problem, with Copy details and OK). Split out of
+the Undo offer (UX-1, `lib/undo.svelte.ts`; its words are `UndoMessage.svelte`) and a notice (a problem, with Copy details and OK). Split out of
 `Editor.svelte` (CU-1).
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** many e2e tests find them by `.toasts` and `[data-undo]` (keep both).

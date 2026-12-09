@@ -66,6 +66,28 @@ describe('Steps (Ctrl+Z and Ctrl+Y)', () => {
   });
 });
 
+describe('Steps.takeBack (the Undo toast, one list with Ctrl+Z)', () => {
+  it('takes back one step where it is, leaving the later ones, and says when it clashes or is gone', () => {
+    const steps = new Steps();
+    const a = script(['r1', 'leaf'], ['r2', 'sun']);
+    steps.reset(a);
+    const b = script(['r2', 'sun']); // row 1 deleted
+    steps.note(b);
+    const mark = steps.top!;
+    const c = script(['r2', 'sunlight']); // then row 2 typed in
+    steps.note(c);
+    expect(steps.takeBack(mark, c)).toBe(script(['r1', 'leaf'], ['r2', 'sunlight']));
+    expect(steps.takeBack(mark, c)).toBeNull(); // already taken back
+    expect(steps.undo(script(['r1', 'leaf'], ['r2', 'sunlight']))).toBe(script(['r1', 'leaf'], ['r2', 'sun']));
+
+    const d = script(['r1', 'one']);
+    steps.reset(script(['r1', 'zero']));
+    steps.note(d);
+    const typed = steps.top!;
+    expect(steps.takeBack(typed, script(['r1', 'someone else']))).toBe('clash');
+  });
+});
+
 describe('Steps with acts (UX-15)', () => {
   it('keeps a take or flag in order with the text, and hands it back to run', () => {
     const steps = new Steps();

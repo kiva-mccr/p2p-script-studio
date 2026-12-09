@@ -21,7 +21,7 @@
   import { warmThumbs } from '../lib/preview';
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
-  import { frontValue, rows, withLine, type Block } from '../lib/script';
+  import { frontValue, rows, withLine } from '../lib/script';
   import { backNote, holdEnds, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Saving } from '../lib/saving.svelte';
   import Assets from './Assets.svelte';
@@ -54,7 +54,7 @@
   import { autoResolve } from '../lib/autoresolve';
   import { News } from '../lib/news';
   import { Away } from '../lib/away';
-  import { Undo, type Offer } from '../lib/undo.svelte';
+  import { undo, type Offer } from '../lib/undo.svelte';
   import { Deletes } from '../lib/deletes';
   import type { Place } from '../lib/steps';
   import { bring, watchScroll } from '../lib/followrow';
@@ -100,7 +100,7 @@
   let filesChecked = $state(false); // missing files looked for once (on opening, AP-75)
   let notice = $state('');
   // The last delete (and other undoable steps, UX-1), offered 5 seconds (or until you carry on) so it can be undone.
-  const undo = new Undo();
+  $effect(() => undo.listen());
   let printing = $state<(PrintChoices & { version: string }) | null>(null); // the print version, while printing (EX-1)
   let exporting = $state<{ to: Format; version: string } | null>(null); // the export screen (EX-9), in place of the script
   let checker: ReturnType<typeof setInterval> | undefined;
@@ -636,23 +636,26 @@
     void voice.levelAll(dir);
   }
 
-  // A row or section was deleted in Write (or a paste made rows): the blocks as they were, for Undo.
-  // Saved at once, so a deleted row's comments are resolved (RV-24) as it goes, and reopened as Undo brings it back.
-  // Each delete in a row of them can be undone in turn (lib/deletes.ts).
-  const deletes = new Deletes<Block[]>(undo, {
+  // A row or section was deleted in Write (or a paste made rows, or Replace all): offered with Undo, which takes its
+  // Ctrl+Z step back. Saved at once, so a deleted row's comments are resolved (RV-24) as it goes, and reopened as Undo
+  // brings it back. Each delete in a row of them can be undone in turn (lib/deletes.ts).
+  const CLASH = "That can't be undone: someone else has changed the same place since.";
+  const deletes = new Deletes(undo, {
     top: () => file.steps.top,
     stepBack: () => step(true),
-    restore: (blocks) => script && ((script.blocks = blocks), changed()),
+    takeBack: (mark) => {
+      if (file.takeBack(mark) === 'clash') notice = CLASH;
+    },
     save: () => void save(),
     ready: () => !!script,
   });
-  const deleted = (blocks: Block[], what: string) => deletes.deleted(blocks, what);
+  const deleted = (what: string) => deletes.deleted(what);
 
   // Ctrl+Z or Ctrl+Y in Write: the toast's Undo would now put back the wrong thing, so it goes. A take or a flag
   // (an act) is run here; Write is told its row, to scroll to.
   async function step(back: boolean): Promise<Place | { row: string } | null> {
     const got = file.step(back);
-    if (got === 'clash') notice = "That can't be undone: someone else has changed the same place since.";
+    if (got === 'clash') notice = CLASH;
     if (!got || got === 'clash') return null;
     undo.clear();
     if ('index' in got) return got;
@@ -724,8 +727,7 @@
   }
 </script>
 
-<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && lookForRow())} onbeforeunload={beforeUnload} onafterprint={() => (printing = null)} onkeydown={(e) => (saveKey(e), findKey(e), playKeys(e))}
-  onkeydowncapture={(e) => undo.carryOn(e)} onclickcapture={(e) => undo.carryOn(e)} />
+<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && lookForRow())} onbeforeunload={beforeUnload} onafterprint={() => (printing = null)} onkeydown={(e) => (saveKey(e), findKey(e), playKeys(e))} />
 <svelte:document onfocusin={(e) => { const at = (e.target as HTMLElement).closest?.<HTMLElement>('[data-block]'); if (at) cursorBlock = Number(at.dataset.block); }} onvisibilitychange={() => (document.hidden ? status === 'waiting' && save() : away.away ? away.touch() : checkOutside())} />
 
 {#if prompting && script}

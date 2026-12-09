@@ -28,6 +28,7 @@ row, the timeline, credits, an accepted suggestion, Restore. `settle` puts a ste
   deleted, recorded again or recorded for the first time (deleted on Ctrl+Z, written back on Ctrl+Y), a flag set,
   cleared or its note changed. The Editor runs them (`step`) and Write scrolls to their row. An Undo toast offer with
   `again` is pushed as an act, and its button takes that act back through the list (`isLast`), so the toast and
-  Ctrl+Y agree.
+  Ctrl+Y agree. A toast's delete that is no longer the newest step is taken back where it is (`takeBack`, folded
+  backwards like any step; it can't be done again with Ctrl+Y).
 - Not steps, on purpose: comments and suggestions (their cards have Undo), status changes (Send for review, Approve,
   Send back) and official versions, which others are told about at once, and the planning panel (its own box).

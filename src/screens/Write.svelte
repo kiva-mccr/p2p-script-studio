@@ -37,7 +37,7 @@
   import { withCaption, type Caption } from '../lib/caption';
 
   // onChange: something was edited (the Editor saves). onDeleted: a row or section was deleted, or a paste made rows,
-  // with the blocks as they were before, so the Editor can offer Undo. onNotice: a message for the person.
+  // said in words, so the Editor can offer Undo (it takes back that Ctrl+Z step). onNotice: a message for the person.
   // voice: the rows' voice-over takes (AU-1), kept by the Editor; `name` signs a new take.
   // player: Play the script (AU-2), kept by the Editor; canPlay: a row's number plays from that row (onPlayFrom).
   // flagged: the flagged rows (AP-9), in row order; onFlag flags a row with a note, or clears it (null).
@@ -55,7 +55,7 @@
     talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
     onChange: (apart?: boolean) => void; onPlayFrom: (id: string) => void;
-    onDeleted: (before: Block[], what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
+    onDeleted: (what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
     onStep: (back: boolean) => Promise<Place | { row: string } | null>; onAct: (act: Act) => void;
   } = $props();
 
@@ -284,7 +284,6 @@
   // its own row below, and what followed the cursor ends the last one, as in a word processor. Undo puts it back.
   async function pasteRows(block: Block, lines: string[], head: string, tail: string) {
     if (block.type !== 'row') return;
-    const before = script.blocks.map((b) => (b === block ? { ...b } : b));
     const at = script.blocks.indexOf(block);
     block.dialogue = head + lines[0];
     // Two or more lines, so the last one is always a new row. Each id is picked once the row before is in.
@@ -296,7 +295,7 @@
       id = row.id;
     });
     const end = rest[rest.length - 1].length;
-    onDeleted(before, `Pasted as ${lines.length} rows.`);
+    onDeleted(`Pasted as ${lines.length} rows.`);
     onChange();
     // The cursor goes to the end of what was pasted.
     await tick();
@@ -309,18 +308,16 @@
   function putBack(block: Block, field: 'dialogue' | 'onScreen') {
     const was = block.type === 'row' && started.get(block.id);
     if (!was) return;
-    const before = script.blocks.map((b) => (b === block ? { ...b } : b));
     block[field] = was[field];
-    onDeleted(before, `Row ${numbers.get(block)}: ${field === 'dialogue' ? 'Dialogue' : 'On screen'} put back.`);
+    onDeleted(`Row ${numbers.get(block)}: ${field === 'dialogue' ? 'Dialogue' : 'On screen'} put back.`);
     onChange();
   }
 
   function remove(i: number) {
     const block = script.blocks[i];
     const what = block.type === 'row' ? `Row ${numbers.get(block)} deleted.` : `Section "${block.title}" deleted (its rows stay).`;
-    const before = [...script.blocks];
     script.blocks.splice(i, 1);
-    onDeleted(before, what);
+    onDeleted(what);
     onChange();
   }
 
@@ -330,22 +327,20 @@
   function toSection(i: number) {
     const row = script.blocks[i];
     if (row.type !== 'row') return;
-    const before = [...script.blocks];
     const what = `Row ${numbers.get(row)} is now a section.`; // before the splice renumbers
     const title = plain(row.dialogue).replace(/\s+/g, ' ').trim();
     const section: Block = { type: 'section', title, note: row.note };
     const rest = row.onScreen || row.files.length ? [{ ...emptyRow(script), onScreen: row.onScreen, files: [...row.files] }] : [];
     script.blocks.splice(i, 1, section, ...rest);
-    onDeleted(before, what);
+    onDeleted(what);
     onChange();
   }
 
   function toRow(i: number) {
     const section = script.blocks[i];
     if (section.type !== 'section') return;
-    const before = [...script.blocks];
     script.blocks.splice(i, 1, { ...emptyRow(script), dialogue: section.title, note: section.note });
-    onDeleted(before, `Section "${section.title}" is now a row.`);
+    onDeleted(`Section "${section.title}" is now a row.`);
     onChange();
   }
 
@@ -477,10 +472,9 @@
     const row = rowOf(id);
     const after = row && readChoices(row.timeline).after;
     if (!row || !after) return;
-    const before = script.blocks.map((b) => (b === row ? { ...b } : b));
     row.timeline = changeChoices(row, (c) => (c.after = null));
     if (chosen.endsWith(`:${id}`)) chosen = '';
-    onDeleted(before, `${after.kind === 'hold' ? 'Hold' : 'Placeholder'} after row ${numbers.get(row)} removed.`);
+    onDeleted(`${after.kind === 'hold' ? 'Hold' : 'Placeholder'} after row ${numbers.get(row)} removed.`);
     onChange();
   }
   function showRow(id: string) {

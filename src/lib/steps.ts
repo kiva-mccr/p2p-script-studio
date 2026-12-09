@@ -76,6 +76,21 @@ export class Steps {
     return this.#undo.at(-1);
   }
 
+  // One step taken back wherever it is in the list (the Undo toast's delete, when other steps came after it): its
+  // change folded backwards into the page as it is now, so later steps stay. The page's text, null when the step is no
+  // longer kept (or made no change), or 'clash' when a later change touched the same place. It can't be done again.
+  takeBack(mark: object, now: string): string | null | 'clash' {
+    const i = this.#undo.indexOf(mark as Item);
+    const step = this.#undo[i];
+    if (!step || 'act' in step) return null;
+    const text = turn(step.after, step.before, now);
+    if (text === null) return 'clash';
+    this.#undo.splice(i, 1);
+    this.#at = text;
+    this.#key = null;
+    return text;
+  }
+
   get canUndo() {
     return this.#undo.length > 0;
   }
