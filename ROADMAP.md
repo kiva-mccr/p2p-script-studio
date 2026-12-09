@@ -2169,8 +2169,12 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
 - [x] **PB-3** The blend, the preview only: one frame, 33 ms (Kiva's pick, 2026-12-09, after the mock-up's
   side-by-side of 33 and 67 ms). The new shot fades in over the old one, which stays whole beneath it until the fade
   ends; none with the computer's "reduce motion" set. The exported video keeps its instant cuts.
-- [ ] **PB-4** Edge's picture-in-picture button off on the preview's videos; the big preview's video sized with its
-  box as it is resized (it trailed by a frame).
+- [x] **PB-4** Edge's picture-in-picture button off on the preview's videos (`disablepictureinpicture` on every video
+  MediaPlayer plays as edited or following; the bare ones with the browser's controls keep it). The big preview's
+  video, uncropped, is now sized by CSS (`object-fit: contain` in a frame the size of the box) rather than from the
+  box's measured size, so it is laid out in the same frame as the resize. The jerky resize Kiva saw could not be
+  made to happen in the test browser (60 frames a second there before and after, 4× slower too): whether this cures
+  it is for Kiva to see in Edge.
 
 ## Last (the user's order: these wait until everything above is done)
 
