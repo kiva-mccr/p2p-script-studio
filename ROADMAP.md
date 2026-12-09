@@ -430,6 +430,8 @@ and suggestions, keeps every version, and exports them for production.
   already are); HI-4c branches that hold their own text (Split Off, working in one, closing one: a change to what
   the folder stores, options to the user first; after CR-8's script session); HI-4d review on the main line and
   comments following their row. Still open: one row per dot or several; a Files cell taken whole or file by file.
+  Building waits for the rebuild of the core to finish (the user, 2026-12-09); the mock-up is agreed:
+  https://claude.ai/artifact/PPCoEAeVVXPHxH1QSiqRCk.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
