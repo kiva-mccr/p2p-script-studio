@@ -40,12 +40,47 @@ describe('standing rules', () => {
     expect(using(/AudioWorklet|audioWorklet/)).toEqual([]);
   });
 
+  it('a worker never imports a .svelte.ts file, even through another: $state is not defined there (lib/wav.md)', () => {
+    const reached = (file: string, seen = new Set<string>()): Set<string> => {
+      for (const [, path] of bare(text.get(file) ?? '').matchAll(/^import (?!type )[^;]*?from '(\.[^']+)'/gm)) {
+        const next = join(file, '..', path).replaceAll('\\', '/') + (path.endsWith('.ts') ? '' : '.ts');
+        if (!seen.has(next)) (seen.add(next), reached(next, seen));
+      }
+      return seen;
+    };
+    const workers = code.filter((f) => f.endsWith('.worker.ts'));
+    expect(workers.length).toBeGreaterThan(2);
+    expect(workers.flatMap((w) => [...reached(w)].filter((f) => f.endsWith('.svelte.ts')).map((f) => `${w} > ${f}`))).toEqual([]);
+  });
+
   it('a worker is made the one way the sealed file can build in (lib/sealed.md)', () => {
     const made = /new Worker\(/g;
     const right = /new Worker\(new URL\('\.\/[\w.]+\.worker\.ts', import\.meta\.url\), \{ type: 'module' \}\)/g;
     // preview.ts: pdf.js's own worker, handed over as a port in the sealed app only (lib/preview.md).
     const wrong = using(made, ['src/lib/preview.ts']).filter((f) => (bare(text.get(f)!).match(made) ?? []).length !== (bare(text.get(f)!).match(right) ?? []).length);
     expect(wrong).toEqual([]);
+  });
+
+  // Colours come from app.css's variables, never copied into a screen (App.md, rules/screens.md).
+  const styles = code.filter((f) => f.startsWith('src/screens/') && f.endsWith('.svelte')).map((f) => {
+    const s = text.get(f)!;
+    return [f, s.slice(Math.max(0, s.indexOf('<style'))).replace(/\/\*[\s\S]*?\*\//g, '')] as const;
+  }).filter(([, s]) => s.startsWith('<style'));
+
+  it('a screen’s styles never copy a shared colour: they use its var(--…)', () => {
+    const shared = [...readFileSync('src/app.css', 'utf8').matchAll(/^\s*(--[\w-]+):\s*(#[0-9a-f]{3,8})\b/gim)].map((m) => [m[1], m[2].toLowerCase()]);
+    expect(shared.length).toBeGreaterThan(10);
+    // The same value meaning something else: Teleprompter's light text on its dark bar, Presence's quiet ring.
+    const apart = ['src/screens/Teleprompter.svelte', 'src/screens/Presence.svelte'];
+    const copies = styles.filter(([f]) => !apart.includes(f)).flatMap(([f, s]) => shared.filter(([, hex]) => new RegExp(`${hex}\\b`, 'i').test(s)).map(([name, hex]) => `${f}: ${hex} is var(${name})`));
+    expect(copies).toEqual([]);
+  });
+
+  it('the screens’ hard-coded colours never grow in number', () => {
+    // Lower this when colours are folded into app.css. Raise it only for a colour that truly has no variable.
+    const LIMIT = 684;
+    const count = styles.reduce((n, [, s]) => n + (s.match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi) ?? []).length, 0);
+    expect(count, 'Use a colour variable from app.css (add one there if the colour is shared)').toBeLessThanOrEqual(LIMIT);
   });
 
   it('the calculators’ frame never gets allow-same-origin (lib/sandbox.md)', () => {

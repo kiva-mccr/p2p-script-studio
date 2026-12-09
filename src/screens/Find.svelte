@@ -145,7 +145,7 @@
   label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   input { width: 200px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #bdbdbd; border-radius: 8px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; }
   .count { min-width: 76px; font-size: 13px; color: var(--muted); }
-  .count.none { color: #b42318; }
+  .count.none { color: var(--danger); }
   button { min-height: 36px; padding: 0 12px; border: 1px solid #dadada; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 500; }
   button:disabled { color: #9a9a9a; }
   .icon { width: 36px; padding: 0; }

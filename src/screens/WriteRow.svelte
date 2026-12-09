@@ -382,7 +382,7 @@
   .seen { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; margin: 2px 0 0 -4px; padding: 0;
     border: 1px solid #c9d5f2; border-radius: 6px; background: #fff; color: var(--accent); font-size: 13px; }
   .seen:hover { border-color: var(--accent); }
-  .was { margin: 0 0 4px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; color: #8a2b2b; text-decoration: line-through; }
+  .was { margin: 0 0 4px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; color: var(--removed); text-decoration: line-through; }
   /* Before you started (AP-38): small and grey under the cell; the old words read as plainly as the new. */
   .start { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-top: 4px; }
   .start button { min-height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font-size: 13px; font-weight: 500; }

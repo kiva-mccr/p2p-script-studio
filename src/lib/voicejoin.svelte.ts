@@ -1,14 +1,17 @@
 // Export > Voice-over (EX-11, #237), while the export screen is open: the takes decoded once, when the format is
-// first picked (`active`); the settings only line them up again. The joined .wav is made a slice at a time (PF-6),
-// again when the settings change, and the .mp3 from the same clips in a worker; the preview plays the .wav meanwhile,
-// and Save waits for the file it saves. Made in Export.svelte's setup (it uses $effect).
+// first picked (`active`), and moved to the voice-over's worker (lib/voicefile.ts); the settings only line them up
+// again. The worker makes the joined .wav and the .mp3 again when the settings change; the preview plays the .wav
+// meanwhile, and Save waits for the file it saves. Made in Export.svelte's setup (it uses $effect).
 import { problem } from './problems';
 import { numbered, readSeconds } from './exported';
 import { speaking } from './readtime.svelte';
 import type { Script } from './script';
-import { lineUp, mp3File, readClips, wavFile, type Clip } from './voiceexport';
+import { lineUp, readClips, type Clip } from './voiceexport';
+import { VoiceFile } from './voicefile';
+import { peaksOf } from './waveform';
 
 export const RATE = 48000;
+const BARS = 60; // a take's waveform in the preview
 const GAP = 0.5; // s between takes, with "a gap between rows"
 export const VOICE_FAILED = "The voice-over couldn't be put together. If the shared folder is still syncing the takes, wait a moment and try again.";
 
@@ -29,20 +32,29 @@ export class VoiceJoin {
   #mp3On = $derived.by(() => this.get().how.mp3);
 
   constructor(private get: () => { active: boolean; dir: FileSystemDirectoryHandle; script: Script; how: How }) {
+    $effect(() => () => this.#maker?.stop());
     $effect(() => {
       const { active, dir, script } = this.get();
-      if (!active || this.clips || this.failed) return;
-      readClips(dir, script, RATE).then((c) => (this.clips = c), (e) => (problem(VOICE_FAILED, 'putting the voice-over together', e), (this.failed = true)));
+      if (!active || this.#maker || this.failed) return;
+      const maker = (this.#maker = new VoiceFile((e) => this.#fail('making the voice-over', e)));
+      // Each take's waveform is drawn as it is decoded, then its sound goes to the worker.
+      const keep = ({ row, samples }: { row: number; samples: Float32Array }): Clip => {
+        const clip = { row, length: samples.length, peaks: peaksOf(samples, BARS) };
+        maker.take(row, samples);
+        return clip;
+      };
+      readClips(dir, script, RATE, keep).then((c) => (this.clips = c), (e) => this.#fail('putting the voice-over together', e));
     });
     $effect(() => {
       const clipsNow = this.lined;
       const gapNow = this.gap;
       this.file = null;
-      if (!this.clips?.length) return;
+      if (!this.clips?.length || !this.#maker) return;
       let stale = false;
-      wavFile(clipsNow, RATE, gapNow, () => stale).then((made) => {
-        if (!stale) this.file = made;
-      });
+      this.#maker.make('wav', clipsNow, RATE, gapNow).then(
+        (made) => !stale && made && (this.file = made),
+        (e) => !stale && this.#fail('making the voice-over .wav', e),
+      );
       return () => (stale = true);
     });
     $effect(() => {
@@ -55,14 +67,20 @@ export class VoiceJoin {
       const clipsNow = this.lined;
       const gapNow = this.gap;
       this.mp3 = null;
-      if (!this.#mp3On || !clipsNow.length) return;
+      if (!this.#mp3On || !clipsNow.length || !this.#maker) return;
       let stale = false;
-      mp3File(clipsNow, RATE, gapNow, () => stale).then(
-        (made) => !stale && (this.mp3 = made),
-        (e) => !stale && (problem(VOICE_FAILED, 'making the voice-over .mp3', e), (this.failed = true)),
+      this.#maker.make('mp3', clipsNow, RATE, gapNow).then(
+        (made) => !stale && made && (this.mp3 = made),
+        (e) => !stale && this.#fail('making the voice-over .mp3', e),
       );
       return () => (stale = true);
     });
+  }
+
+  #maker: VoiceFile | null = null;
+  #fail(doing: string, e: unknown) {
+    problem(VOICE_FAILED, doing, e);
+    this.failed = true;
   }
 
   // Each row's read time, for rows with no take ("silence for rows with no take").

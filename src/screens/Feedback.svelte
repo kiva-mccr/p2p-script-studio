@@ -428,7 +428,7 @@
   .panel.demo { opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; }
   .panel.demo.shown { opacity: 1; transform: none; }
   .picture.covered { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; height: 80px; justify-content: center; }
-  .picture.covered span { display: block; height: 8px; border-radius: 4px; background: #c9c9c9; }
+  .picture.covered span { display: block; height: 8px; border-radius: 4px; background: var(--line-strong); }
   .picture.covered span.short { width: 60%; }
   @media (prefers-reduced-motion: reduce) { .pointer.moving, .panel.demo, .ring.tour { transition: none; } }
   .panel { position: fixed; z-index: 61; width: min(440px, calc(100% - 32px)); max-height: calc(100vh - 16px); overflow: auto;

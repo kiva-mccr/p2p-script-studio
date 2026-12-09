@@ -2008,6 +2008,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
   lines, the screenplay's settings, the rows in time); the takes are read and the script laid out in time once per
   visit (`lib/exportsession.svelte.ts`); each format is its own small file in `ExportFrame`, mounted only while it
   shows (Export.svelte 524 lines to 98). Every saved file, page and screen compared with before on a 300-row script.
+  - [x] **AR-3a** Voice-over on long scripts (2026-12-09, the user's go on the five-line plan; perf/voice-over in the
+    project files). The takes are decoded four at a time and moved once to one worker for the visit
+    (lib/voicefile.ts), which makes the .wav and the .mp3; a tick sends only the rows' order. 300 takes, full speed:
+    opening 9.2 s to 5.2 s, longest freeze 0.9 s to 0.06 s, a tick's freeze 0.5 s to none (4× slower: 4 s to 0.15 s).
+    The saved .wav and .mp3 are the same bytes as before.
+  - [ ] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): wasm-media-encoders, 4.5× lamejs's
+    speed in a trial, so Save waits about 12 s instead of 55 s after a tick on 300 takes.
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
@@ -2045,6 +2052,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
     microphone and the models); "timeline: waveform"; "find" and "find: replace all"; "memory" every 30 s
     (Chromium); the copies on this computer ("local copy", "local copies: measure"). Thumbnails were already
     "makePreview". Tally: 55 to 82 sensors.
+- [x] **AR-12** Shared colours kept (the user, 2026-12-09: "we haven't left shared styles behind with all our UI
+  changes right?"). An audit of PRs 488 to 499: Review, export, comment cards and sensors kept to the shared styles;
+  History's branching screens copied `#141414`, the accent as `rgba(…)`, and the green and red of added and taken-out
+  words. Folded back (the user's pick): `app.css` gains `--added`, `--added-bg` and `--removed` (the version tag and
+  suggestions use them); every exact copy of a shared colour in a screen's styles is its `var(--…)` (16 screens), the
+  accent's tints are `color-mix`. Two tests in `rules.test.ts` guard it: no screen copies a shared colour, and the
+  screens' hard-coded colours (684) never grow. Nothing looks different (the CI picture comparison holds it).
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")

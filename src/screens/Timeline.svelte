@@ -657,7 +657,7 @@
   .strip.open .mark-s { top: 3px; bottom: auto; height: 6px; background: #d4d4d4; }
   .strip.open .mark-b { top: 12px; bottom: auto; height: 8px; }
   .strip.open .head { top: 0; bottom: 0; }
-  .strip .view { top: 0; bottom: 0; border: 1.5px solid #6b7fa8; border-radius: 4px; background: rgba(42, 91, 215, 0.08); }
+  .strip .view { top: 0; bottom: 0; border: 1.5px solid #6b7fa8; border-radius: 4px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: #3d3d3d; }
   .step svg { width: 10px; height: 10px; fill: currentColor; }
   .step:disabled { opacity: 0.4; }
@@ -726,10 +726,10 @@
   .n { left: 4px; font-weight: 600; }
   .mode { right: 4px; font-size: 10px; color: #3d3d3d; }
   .tip.end { left: auto; right: 0; }
-  .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: 8px; background: #141414; color: #f5f5f5; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+  .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #f5f5f5; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
   .vo { display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #fafafa; overflow: hidden; }
   .vo.said { background: #f3f6fd; }
-  .vo.rec { background: #f04438; box-shadow: inset 0 0 0 1px #b42318; }
+  .vo.rec { background: #f04438; box-shadow: inset 0 0 0 1px var(--danger); }
   .recording { width: 100%; height: 100%; }
   .vo svg { width: 100%; height: 30px; }
   .vo path { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
