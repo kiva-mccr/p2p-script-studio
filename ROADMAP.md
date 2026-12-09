@@ -465,6 +465,12 @@ and suggestions, keeps every version, and exports them for production.
     pills say "from …" and the line out says "in review", a new branch starts as a draft. Not in it (the second
     part): comments per branch that follow a joined row. Side idea, unranked: the script list's "For me" could
     list a branch that is out for review.
+  - [x] **HI-4d**, second part, built 2026-12-09: a comment or suggestion carries the branch it was made in and
+    shows only there (`notesIn`, lib/comments.ts); a join that takes a cell from another branch writes a `follow`
+    for each open comment on it (lib/comealong.ts), shown with a "from …" chip; Undo, or replacing its words in
+    that branch, writes an `unfollow` (docs/studio-folder.md). Found on the way, not fixed (unranked): two
+    `listNotes` at once can drop a just-written note from one answer until the next check (lib/comments.md); flags
+    per branch; History placing a branch's comments only on its own versions.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

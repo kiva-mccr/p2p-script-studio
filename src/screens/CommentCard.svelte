@@ -149,6 +149,8 @@
 <article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
   onclick={onActivate}>
   <div class="who"><span><strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span>{@render time(t.comment)}</span></div>
+  <!-- It came into this branch with a join (HI-4d): the branch it was made in. -->
+  {#if t.comment.from}<span class="from">from <span data-hide>{t.comment.from}</span></span>{/if}
   {#if t.back}<p class="back-tag">Back from hold · put on hold by <span data-hide>{t.back}</span></p>{/if}
   {#if gone && !t.decision && !t.gone}<p class="quiet">On text that has since changed: “<span data-hide>{t.comment.quote}</span>”</p>{/if}
   {#if editing === t.comment.id}
@@ -274,6 +276,7 @@
   .back-tag { align-self: flex-start; margin: 0; padding: 2px 8px; border-radius: 10px; background: #fff4e5; font-size: 12px; color: #6b4a00; }
   .who { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
   .who strong { color: var(--ink); font-weight: 600; }
+  .from { display: block; width: fit-content; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--flag-mark); border-radius: 999px; color: var(--flag); font-size: 12px; font-weight: 500; }
   .text { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .old { color: var(--removed); text-decoration: line-through; }
   .new { color: var(--accent); }

@@ -339,6 +339,13 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
   list: the ones it keeps keep their paths, and new ones go in `.studio/files/<the edit's id>/`. Up to 50 MB each.
 - `row` and `field` say where it belongs (`dialogue`, `on_screen` or `files`); the row id keeps it attached when
   rows move. If its quote is no longer in the row, it shows as "on text that has since changed".
+- Branches (HI-4d): a `comment` or `suggestion` made in a branch carries `"branch": "<branch id>"`; one with no
+  `branch` belongs to script.md. A comment shows only in its own branch, until a join takes the cell it is on into
+  another: then a `follow` is written (`"about": "<id>"`, `"branch"`: the branch it comes into, `""` for
+  script.md, and `"from"`: the name of the branch it came from) and it shows there too, marked "from …". An
+  `unfollow` (same `about` and `branch`) takes it out again: the join's Undo writes one, and so does a save in that
+  branch that replaces its words or deletes its row. The newest of the two about a comment and a branch counts.
+  Replies, resolves and the rest carry no branch: they go wherever their comment shows. Flags are every branch's.
 - Deleting a row, or replacing the words a comment is on, resolves it (RV-24): the `resolve` is written by whoever
   saved that change and keeps what was there: `"why": "deleted"` with `was` (the row's words), `n` (its number then)
   and `after` (the row before it, `""` if it was first, so it keeps its place), or `"why": "replaced"` with `was`

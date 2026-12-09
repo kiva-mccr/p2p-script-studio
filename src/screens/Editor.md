@@ -119,3 +119,5 @@ bottom (`Toasts.svelte`).
   review, named by `reviewed`) is read again only when another send becomes the newest; `elsewhere` is it when it
   is not the branch open here: the top bar's pill, Review's strip (`ReviewElsewhere.svelte`), and `setStatus`
   refuses a send meanwhile.
+- HI-4d: `joinHere` lets the comments on the taken cells come along (`comeAlong`) after the join is written, and
+  its Undo sends them back before it puts the text back: the other way round the save saw their words go.

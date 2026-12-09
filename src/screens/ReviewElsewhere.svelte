@@ -15,7 +15,7 @@
     <b>{#if out.version}{out.version} was sent{:else}It was sent for review{/if} from <span data-hide={own(out.name)}>{out.name}</span>.</b>
     You are in {#if here}<span data-hide>{here}</span>{:else}the working line{/if}, which is not in review.
   </p>
-  <button class="primary" onclick={onGo}>Review{' '}<span data-hide={own(out.name)}>{out.name}</span></button>
+  <button class="primary" onclick={onGo}><span>Review <span data-hide={own(out.name)}>{out.name}</span></span></button>
 </div>
 
 <style>

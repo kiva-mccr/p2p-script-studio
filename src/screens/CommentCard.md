@@ -32,3 +32,5 @@ the same card.
 - Every button that writes goes through `add(what, …)` (AP-75): `busy` names the one being written, which shows a
   spinner and "Resolving…" (the `act` snippet), and every button on the card is disabled meanwhile, so a slow drive
   can't take a second click. A new button that writes uses `add` too.
+- HI-4d: a comment that came into this branch with a join shows a small "from Shorter cut" chip under its first
+  line (`t.comment.from`, set by `notesIn`); the name is in `data-hide`.

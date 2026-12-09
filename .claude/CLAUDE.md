@@ -79,9 +79,10 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   and HI-4b (lit dots, the base, Join Lines from the newest save, lib/joining.md) are done; HI-4c (branches that hold
   their own text) is done (lib/branches.md: a working copy per branch in `.studio/branches/<id>/`, script.md stays
   the first working branch, a new branch is named first, a join lands where the base is and can close the branches
-  it took from); HI-4d (mock-up agreed 2026-12-09: https://claude.ai/artifact/36YH4kmZEWW1ygocbNh7VS): the first part (one
-  branch in review at a time, the reading side per branch, lib/history.md) is done; next is its second part: comments
-  that stay in their branch and follow a joined row.
+  it took from); HI-4d (mock-up agreed 2026-12-09: https://claude.ai/artifact/36YH4kmZEWW1ygocbNh7VS): done in two parts: one
+  branch in review at a time and the reading side per branch (lib/history.md), then comments that stay in their
+  branch and follow a joined row (lib/comealong.md). HI-4's stages are all built; left unranked: renaming a branch,
+  the join animation, the miniplayer.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 (on-time cuts), PB-2 (no gap between rows) and PB-3 (the one-frame blend) are done; PB-4 (Edge's
   picture-in-picture, resizing) is built.

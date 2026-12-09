@@ -28,7 +28,7 @@ export type Note = {
   id: string;
   kind:
     | 'comment' | 'reply' | 'resolve' | 'reopen' | 'suggestion' | 'accept' | 'reject' | 'flag' | 'unflag'
-    | 'edit' | 'delete' | 'undelete' | 'hold';
+    | 'edit' | 'delete' | 'undelete' | 'hold' | 'follow' | 'unfollow';
   who: string;
   when: string; // 2026-11-09T14:30:00.123Z
   row?: string;
@@ -38,6 +38,11 @@ export type Note = {
   text?: string; // a comment's words, or a flag's note (may be empty)
   replace?: string; // a suggestion's new text for `quote`
   about?: string; // the comment a reply, resolve, reopen, hold, edit or delete is about
+  // Branches (HI-4d): on a comment or suggestion, the branch it was made in (absent: script.md). On a `follow` or
+  // `unfollow`, the branch the comment `about` came into with a join (or left again, at the join's Undo).
+  branch?: string;
+  // On a `follow`: the name of the branch the comment came from. On a comment: worked out by notesIn(), never written.
+  from?: string;
   files?: Attachment[]; // a comment's or reply's files; on an edit, the whole new list
   // A resolve written by a save (RV-24, lib/autoresolve.ts): the row was deleted or the words it was on replaced.
   why?: 'deleted' | 'replaced';
@@ -156,6 +161,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
   const byId = new Map(list.map((t) => [t.comment.id, t]));
   const own = new Map<string, Note>(list.map((t) => [t.comment.id, t.comment])); // comments, suggestions and replies
   for (const note of byTime(notes)) {
+    if (note.kind === 'follow' || note.kind === 'unfollow') continue; // where it shows, not what happened to it
     if (note.kind === 'edit' || note.kind === 'delete' || note.kind === 'undelete') {
       const target = own.get(note.about ?? '');
       if (!target || target.who !== note.who) continue; // only the author may change it
@@ -199,6 +205,28 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
 
 // The flagged rows among `rows` (the script's row ids, in order), in that order: the newest flag or unflag about
 // each row decides. A flag on a row no longer in the script is left out (Undo of a delete brings it back).
+/** The notes a branch shows (HI-4d), oldest first as given: its own comments and suggestions (a note with no
+ * `branch` is script.md's, `''`) and the ones that came into it with a join (the newest `follow` or `unfollow` about
+ * one into this branch counts), each with everything about them; flags are every branch's. One that came along is a
+ * copy with `from`, the name of the branch it came from. A script whose notes name no branch gets `notes` back as it is. */
+export function notesIn(notes: Note[], branch: string): Note[] {
+  if (!branch && !notes.some((n) => n.branch !== undefined)) return notes;
+  const came = new Map<string, string>();
+  for (const n of byTime(notes)) {
+    if (!n.about || (n.branch ?? '') !== branch) continue;
+    if (n.kind === 'follow') came.set(n.about, n.from ?? '');
+    else if (n.kind === 'unfollow') came.delete(n.about);
+  }
+  // Other branches' comments, and through them their replies and the rest. Found first: a reply written in the same
+  // second as its comment can come before it in the list (names keep seconds).
+  const top = (n: Note) => n.kind === 'comment' || n.kind === 'suggestion';
+  const away = new Set(notes.filter((n) => top(n) && (n.branch ?? '') !== branch && !came.has(n.id)).map((n) => n.id));
+  return notes.flatMap((n) => {
+    if (n.kind === 'follow' || n.kind === 'unfollow' || away.has(top(n) ? n.id : (n.about ?? ''))) return [];
+    return top(n) && came.has(n.id) && (n.branch ?? '') !== branch ? [{ ...n, from: came.get(n.id) || 'another branch' }] : [n];
+  });
+}
+
 export function flags(notes: Note[], rows: string[]): Map<string, Flag> {
   const newest = new Map<string, Note>();
   for (const note of byTime(notes)) if ((note.kind === 'flag' || note.kind === 'unflag') && note.row) newest.set(note.row, note);
