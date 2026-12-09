@@ -48,12 +48,18 @@ test('Review draws only the rows near the screen; a far row\'s card goes to it a
 test('a key in the comment box and a card picked find no quote again', async ({ page }) => {
   await review(page);
   await expect.poll(() => marked(page, 'comment')).toEqual(['Row 2 says']);
-  type Win = { kept: AbstractRange[] };
+  // The marks now are the marks kept from the last look; if not, what changed under them (the cell, its text's first
+  // node, its words, or the row being a box) is said.
+  type Win = { kept: { marks: AbstractRange[]; cell: Element | null; first: Node | null; text: string } };
   const kept = () => page.evaluate(() => {
-    const now = [...(CSS.highlights.get('comment') ?? []), ...(CSS.highlights.get('comment-on') ?? [])];
-    const same = ((window as unknown as Win).kept ?? []).every((r) => now.includes(r));
-    (window as unknown as Win).kept = now;
-    return same && now.length;
+    const w = window as unknown as Win;
+    const cell = document.querySelector('[data-row="r0002"][data-field="dialogue"]');
+    const now = { marks: [...(CSS.highlights.get('comment') ?? []), ...(CSS.highlights.get('comment-on') ?? [])], cell, first: cell?.firstChild ?? null, text: cell?.textContent ?? '' };
+    const was = w.kept;
+    w.kept = now;
+    if (!was || was.marks.every((r) => now.marks.includes(r))) return now.marks.length;
+    return `marks ${was.marks.length} to ${now.marks.length}; cell ${was.cell === cell ? 'same' : cell ? 'drawn again' : 'gone'}; first node ${was.first === now.first ? 'same' : 'new'}; `
+      + `words ${was.text === now.text ? 'same' : 'changed'}; box ${!!document.querySelector('.far-row[data-row="r0002"]')}; scrollY ${scrollY}`;
   });
   expect(await kept()).toBe(1);
   await page.getByRole('button', { name: 'Comment on row 3', exact: true }).click();
