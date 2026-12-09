@@ -10,6 +10,8 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 
 ## Rules and pitfalls
 
+- "Getting N new files…" after the length is `CopiesLine.svelte` (LF-1d): copies to the folder on this computer.
+
 - "Couldn't save" has the copy icon (AP-41), keyed by `SAVE_FAILED` from `lib/saving.svelte.ts`, which records
   the error with `problem()`.
 - One menu is open at a time (`menu`). It closes on Esc, on a click outside both menus, after choosing, and a
