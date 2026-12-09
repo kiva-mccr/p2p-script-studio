@@ -9,6 +9,9 @@ its text, and `fileOf(handle)` the file behind a handle already in hand (from a 
 - Nothing else calls `.getFile()` (`tests/unit/read.test.ts` holds it; lib/memfolder.ts only defines its own).
 - All three throw as the browser does when the file isn't there or can't be read. The caller decides what that
   means (`readJson` gives null, `assetFile` gives null, `readScript` tries again): don't catch here.
+- `readThrough(hook)` (LF-1c) lets lib/localcopies.svelte.ts hand back a big file from its copy on this computer:
+  same name, size, date and type, only the bytes come from the local disk. The hook must never throw and never
+  change what a caller can see. `plainFile` is for the copier alone.
 - It keeps nothing, on purpose. A kept handle does not follow a file that was removed and written again (the
   example's folder in memory makes a new one each time), and sharing a read in flight could hand a reader what was
   there before a write that finished in between. What is worth keeping is kept by what knows when it goes stale

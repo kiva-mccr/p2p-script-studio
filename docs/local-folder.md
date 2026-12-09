@@ -8,9 +8,15 @@ lose it. Nothing in it is shared with the team, and the app never copies it to t
 ```
 P2P Script Studio/        any empty folder the person picks, not one that is synced
   settings.json           the person's settings and keyboard shortcuts
+  copies/                 the big files of scripts this person opened, as the team's folder had them
+    Episode 03/
+      assets/
+        leaf-closeup.jpg/             a folder named as the file
+          1765250000000-2400000.jpg   its one copy, named by the file's date (ms) and size (bytes)
+      voice/
+        k3f9a.webm/
+          1765251000000-310000.webm
 ```
-
-Later steps add to it (copies of opened scripts, small pictures, unsaved typing, temp files); this page grows with them.
 
 ## Picking it
 
@@ -40,3 +46,21 @@ computer writes it.
 - A key this copy of the app doesn't know (a newer copy's setting) is kept as it is.
 - Not in it: anything that names a script or the team's folder (unsaved typing, the list's lines, when you last
   looked), and the picked microphone (its id belongs to one browser).
+
+## copies/: the open script's big files (LF-1c)
+
+While a script is open, each file of 64 KB or more that the app reads from its folder (pictures, videos, takes, files
+on comments) is copied here a moment later, one at a time. From then on the app still asks the team's folder for the
+file (its name, size and date, which is quick) and reads the bytes from the copy while its date and size are still
+the copy's name. So only the first visit reads a big file over the network, and a changed file is never read stale:
+its new date or size is another name, the old copy is removed and a new one made.
+
+- Only the open script's files are copied: the list, the asset browser and the example copy nothing. A copy already
+  made is used wherever the file is read.
+- Not copied: small files (looking a copy up costs as much as reading them), `script.md`, and `.studio/`'s records,
+  which the browser already keeps once read (docs/studio-folder.md). Files on comments (`.studio/files/`) are copied.
+- A copy whose size isn't the file's (cut short by a closed tab) is ignored and replaced.
+- Settings › This computer shows what the copies take and sets the limit (10 GB to start, 0 turns copying off and
+  removes them). Over the limit, the copies made longest ago go first. Clear removes them all; nothing here is ever
+  the only copy of anything.
+- Nothing is ever written from here to the team's folder.

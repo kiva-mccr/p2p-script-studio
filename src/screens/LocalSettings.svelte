@@ -4,10 +4,15 @@
   import { SETTINGS_FILE } from '../lib/localsettings';
   import { problem } from '../lib/problems';
   import LocalWhy from './LocalWhy.svelte';
+  import { clearCopies, copies, LIMIT_GB, LIMIT_MAX, measure, setLimit } from '../lib/localcopies.svelte';
 
   // team: the team's folder, which this one can't be (or be inside).
   let { team }: { team?: FileSystemDirectoryHandle } = $props();
   let error = $state('');
+
+  $effect(() => void (local.ok && measure()));
+  // 380 MB, 2.3 GB: what the copies take.
+  const size = (bytes: number) => (bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${Math.round(bytes / 1024 ** 2)} MB`);
 
   async function choose() {
     error = '';
@@ -31,7 +36,17 @@
     <button class="outline" onclick={choose}>Change folder…</button>
   </div>
   {#if local.ok}
-    <p class="hint">Kept there: your settings and shortcuts ({SETTINGS_FILE}). Nothing in it is shared with the team.</p>
+    <p class="hint">Kept there: your settings and shortcuts ({SETTINGS_FILE}), and copies of the pictures, videos and takes of scripts you open. Nothing in it is shared with the team.</p>
+    <label for="copies-limit">Copies of scripts you open</label>
+    <div class="row">
+      <span class="took" role="status">{copies.bytes < 0 ? 'Counting…' : size(copies.bytes)} of</span>
+      <input id="copies-limit" type="number" min="0" max={LIMIT_MAX} step="1" value={copies.limitGb}
+        onchange={(e) => { setLimit(Number(e.currentTarget.value)); e.currentTarget.value = String(copies.limitGb); }} />
+      <span class="took">GB</span>
+      <button class="outline" disabled={copies.bytes === 0} onclick={clearCopies}>Clear</button>
+    </div>
+    {#if copies.waiting}<p class="hint" role="status">Copying {copies.waiting} {copies.waiting === 1 ? 'file' : 'files'} to this computer…</p>{/if}
+    <p class="hint help">A file is copied the first time its script is open, and read from here after, so only the first visit waits on the team's folder. The oldest copies go at the limit; {LIMIT_GB} to start, 0 turns it off. Clearing never touches the team's folder.</p>
     {#if local.found}<p class="hint" role="status">Settings found in this folder are used from the next time the app opens.</p>{/if}
   {/if}
   <button class="link stop" onclick={forgetLocal}>Stop using it</button>
