@@ -45,3 +45,5 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   branch, anything else starts a new branch (named first, in the same box as Split Off, `naming`). The base's text
   is the join's base, never `versions[mineAt]`. `closable` are the open named branches whose newest version a taken
   cell came from; the tick box hands them to the Editor (`onJoin`'s `close`), which closes them after the join.
+- `load` sets `picked` before `versions`: with the versions shown first, index 0 (the newest save of all, maybe
+  another branch's) was the base for a moment and the bar read "Starting from …".

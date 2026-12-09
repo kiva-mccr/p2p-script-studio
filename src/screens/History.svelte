@@ -78,12 +78,16 @@
 
   async function load() {
     try {
-      versions = (await listVersions(dir)).reverse();
-      // With official versions, History opens on the newest one.
-      const newestOfficial = versions.findIndex(isOfficial);
-      named = new Map((await listBranches(dir).catch(() => [])).map((b) => [b.id, b]));
-      // In a named branch, or with no official version yet, on the newest save of the branch worked in.
-      picked = branch || newestOfficial < 0 ? Math.max(versions.findIndex(inBranch), 0) : newestOfficial;
+      // Read together, then shown in one go: between the two, the newest save of all showed as picked for a moment,
+      // which in another branch reads "Starting from …" (seen on the live site, 2026-12-09).
+      const [read, branches] = await Promise.all([listVersions(dir), listBranches(dir).catch(() => [])]);
+      const list = read.reverse();
+      // With official versions, History opens on the newest one. In a named branch, or with no official version
+      // yet, on the newest save of the branch worked in.
+      const newestOfficial = list.findIndex(isOfficial);
+      named = new Map(branches.map((b) => [b.id, b]));
+      picked = branch || newestOfficial < 0 ? Math.max(list.findIndex(inBranch), 0) : newestOfficial;
+      versions = list;
       [others, trail, picks] = [[], [], {}];
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
