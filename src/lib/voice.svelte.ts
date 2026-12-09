@@ -1,14 +1,15 @@
 // Voice-over per line (AU-1, mock-up 13): one take per row, recorded in the browser and kept in the script's folder
 // as voice/row-<id>.webm, beside voice/row-<id>.json (who, when, how long). By the row's id, so moving a row keeps
 // its take. OneDrive shares them like any asset; nothing is uploaded anywhere else.
-import { cleaning, measure, rideAt, RIDE, span, type Measure } from './cleanup.svelte';
+import { cleaning, measure, played, rideAt, RIDE, span, type Measure } from './cleanup.svelte';
 import { chosenMic, openMic } from './mic';
-import { countWords } from './readtime.svelte';
+import { countWords, rowWords } from './readtime.svelte';
 import { decoder } from './voiceexport';
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
-import { heardWords, placeholderLength, type Heard } from './timeline';
+import { heardWords, placeholderLength, type Heard, type Words } from './timeline';
+import { perRow } from './rowmemo';
 import { clipSeconds } from './cliplength.svelte';
 import type { Row } from './script';
 import { hear } from './hear';
@@ -102,19 +103,27 @@ export function wpm(take: Take, dialogue: string): number {
 }
 
 // How long a take plays: cropped or whole, as set in Settings.
-export const takeLength = (take: Take): number => span(take).seconds;
+export const takeLength = (take: Take): number => played(take).seconds;
 
 // How long a row lasts on the timeline, in Play and in the Resolve / Premiere export: its take, or without one its
 // dialogue's read time at `wpm` words a minute. With a heard take, also when each word is said (SB-8).
-export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path: string) => number | undefined = clipSeconds) {
-  return (row: Row) => {
-    const take = takes[row.id];
-    const words = countWords(row.dialogue);
-    // No take: the dialogue's read time; with no dialogue either, a placeholder length (SB-22), in silence.
-    if (!take) return { seconds: words ? (words / wpm) * 60 : placeholderLength(row, clip), take: false };
-    const { from, seconds } = span(take);
+const timed = perRow(
+  (row: Row, take: Take | undefined, from: number, seconds: number, wpm: number): { seconds: number; take: boolean; words?: Words | null } => {
+    if (!take) return { seconds: (rowWords(row) / wpm) * 60, take: false };
     // Where each word falls, as heard in the take (SB-8); else the timeline estimates it.
     return { seconds, take: true, words: take.words ? heardWords(row.dialogue, take.words, from, seconds) : null };
+  },
+  (row, take, from, seconds, wpm) => [row.dialogue, take, take?.words, from, seconds, wpm],
+);
+export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path: string) => number | undefined = clipSeconds) {
+  const crop = cleaning.crop;
+  return (row: Row) => {
+    const take = takes[row.id];
+    const { from, seconds } = take ? played(take, crop) : { from: 0, seconds: 0 };
+    // Kept with the row (CR-3, lib/rowmemo.ts): matching a take's heard words to the line is the slow part.
+    const length = timed(row, take, from, seconds, wpm);
+    // No take and no dialogue: a placeholder length (SB-22), in silence.
+    return !take && !length.seconds ? { seconds: placeholderLength(row, clip), take: false } : length;
   };
 }
 

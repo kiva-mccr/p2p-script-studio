@@ -20,6 +20,9 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
 
 ## Rules and pitfalls
 
+- `layout` keeps each row's own part (its choices, pictures and shots) with the row (CR-3, `lib/rowmemo.ts`, `placed`)
+  and only adds the rows up; it copies the shots it hands out, since it lengthens the last one. Something new a row's
+  part reads goes in `placed`'s list. The default `words` is one function (`estimated`), not one made per call.
 - The line holds only what differs from the default; `writeChoices` of the default is '' (no line at all).
 - Parts it doesn't understand are kept in `rest` and written back, so a later feature's parts survive older apps.
 - SB-20: only a sequence's last picture (or a row's one picture) runs on, never a collage's; a row wholly covered by an

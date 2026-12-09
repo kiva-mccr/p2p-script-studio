@@ -8,6 +8,9 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
 
 ## Rules and pitfalls
 
+- `rowLength` keeps each row's answer with the row (CR-3, `lib/rowmemo.ts`): matching a take's heard words to the
+  line was the slowest thing a key press did. It is made again when the dialogue, the take, its heard words, its
+  played part or the speed changes; a take's `words` are replaced, never changed in place.
 - Undo (UX-1, UX-2): `hold` reads a take's sound into memory (a `Held`) before it is deleted or recorded over;
   `putBack` writes those bytes and the JSON back. Write holds the old take just before `stop` writes the new one.
 - `readTakes` reads the take files eight at a time (PF-10, `lib/atonce.ts`).

@@ -2,7 +2,8 @@
 // `[@wiki/Style guide]`. Sources are kept once for the whole team in the wiki (`wiki/sources/<key>.md`, see
 // docs/wiki.md), so every script can reuse them. Pure: reading and writing the files is lib/sources.svelte.ts.
 
-import { rows, type Script } from './script';
+import { perRow } from './rowmemo';
+import { rows, type Row, type Script } from './script';
 
 export type Source = {
   key: string; // the file's name without .md: how scripts point to it
@@ -43,12 +44,16 @@ export function citedIn(text: string): string[] {
   return [...text.matchAll(CITE)].map((m) => m[1].trim());
 }
 
+// The keys a row cites, in order, kept with the row (CR-3, lib/rowmemo.ts).
+const rowCited = perRow(
+  (row: Row) => [row.dialogue, row.onScreen, ...row.files].flatMap(citedIn),
+  (row) => [row.dialogue, row.onScreen, row.files.join('\n')],
+);
+
 // Every key the script cites, in order of first use: Dialogue, On screen, then Files, row by row.
 export function citeOrder(script: Script, keep: (key: string) => boolean = () => true): string[] {
   const seen = new Set<string>();
-  for (const row of rows(script))
-    for (const text of [row.dialogue, row.onScreen, ...row.files])
-      for (const key of citedIn(text)) if (keep(key)) seen.add(key);
+  for (const row of rows(script)) for (const key of rowCited(row)) if (keep(key)) seen.add(key);
   return [...seen];
 }
 

@@ -126,3 +126,14 @@ describe('cleaned', () => {
     expect(out[30]).toBeCloseTo(0.2);
   });
 });
+
+describe('played', () => {
+  it('agrees with span on where a take starts and how long it plays, cropped or whole', async () => {
+    const { played, span } = await import('../../src/lib/cleanup.svelte');
+    const takes = [{ seconds: 5 }, { seconds: 5, from: 0.4, to: 4.25 }, { seconds: 5, from: 0.4 }, { seconds: 3.333, from: 0.111, to: 2.999, gain: 2 }];
+    for (const take of takes) for (const crop of [true, false]) {
+      const whole = span(take, { crop, noise: true, level: true });
+      expect(played(take, crop), JSON.stringify({ take, crop })).toEqual({ from: whole.from, seconds: whole.seconds });
+    }
+  });
+});

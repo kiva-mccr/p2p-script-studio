@@ -13,6 +13,9 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
 
 ## Rules and pitfalls
 
+- The page's text for an undo step, a fold or the safety copy is written from the page as it is, inside `untrack`
+  (CR-3): `$state.snapshot` of the whole script on every key cost more than writing it. Only a save takes a copy,
+  since it changes it (the author, empty sections).
 - Ctrl+Z (`steps`, lib/steps.md): the Editor's edits come in through `edited` (a step, then `changed`); `step` puts
   one back in place. Every change to the page that isn't this person's calls `steps.sync` (`#show`, the author added
   on a save, a status change); Restore and its Undo are steps (`#show(text, true)`).

@@ -1736,8 +1736,13 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   20,000 made-up scripts: the same reading, the same bytes written, the same change files and merges. Part 2 (built
   2026-12-08): one reader and writer for a Files line (`src/lib/fileline.ts`): its options (edit, credit,
   "(timeline)") are one list, a new one is one entry, and an option from a newer copy is read past and kept.
-- [ ] **CR-3** Typing stays fast: each row keeps its own small results, whole-script figures are added up from them,
-  the timeline is laid out only while its drawer is open, the safety copy of unsaved typing is written on a pause.
+- [x] **CR-3** Typing stays fast (2026-12-08): each row keeps its own small results (`src/lib/rowmemo.ts`: its length
+  and when each word is said, its part of the timeline, its word counts, its citations) and whole-script figures are
+  added up from them; the page's text for an undo step is written without first copying the whole script. On the
+  made-up 300-row script (test Chromium): a key press to the screen 83 ms before, 41 ms after; the app's own work per
+  key 51 ms before, 12 ms after. What is left is the browser drawing 64,600 elements, CR-4's job, so one frame
+  (16 ms) is not reached by this stage alone. Found already done: the safety copy of unsaved typing is written
+  after a second's pause. Not done: the timeline is still laid out while folded (its bar shows the length), now 1 ms.
 - [ ] **CR-4** Draw only what is near the screen (first by letting the browser skip far rows; rows stay in the page).
 - [ ] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
   edits and small copies; a test fails if new code reaches past it.
