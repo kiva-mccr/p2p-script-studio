@@ -11,3 +11,5 @@ characters a token.
 ## Rules and pitfalls
 - It reads commits with `git show`, so a change not committed isn't counted.
 - Function counts in `.svelte` markup are an estimate (an arrow in braces); compare like with like across commits.
+- A .svelte file is split into its parts with indexOf, not a regex over HTML: CodeQL reads such a regex as a broken
+  HTML filter (PR 451). This script only counts; it never cleans anything.

@@ -7,6 +7,31 @@ const ts = require(REPO + '/node_modules/typescript');
 const { execSync } = require('child_process');
 const git = (args) => execSync(`git -C ${REPO} ${args}`, { maxBuffer: 1 << 28 }).toString();
 
+// A .svelte file's code for counting (not a sanitizer): its <script> parts, and the {… => …} expressions of the rest
+// with <script> and <style> parts cut out. Split with indexOf, as the tags in this repo's own files are plain.
+function cut(text, tag) {
+  const kept = [], inside = [];
+  let at = 0;
+  for (;;) {
+    const open = text.indexOf(`<${tag}`, at);
+    if (open < 0) break;
+    const body = text.indexOf('>', open) + 1;
+    const close = text.indexOf(`</${tag}>`, body);
+    if (body <= 0 || close < 0) break;
+    kept.push(text.slice(at, open));
+    inside.push(text.slice(body, close));
+    at = close + tag.length + 3;
+  }
+  kept.push(text.slice(at));
+  return { outside: kept.join(''), inside };
+}
+function svelteCode(text) {
+  const script = cut(text, 'script');
+  const markup = cut(script.outside, 'style').outside;
+  const exprs = [...markup.matchAll(/\{([^{}]*=>[^{}]*)\}/g)].map((m) => `(${m[1]});`);
+  return script.inside.join('\n') + '\n' + exprs.join('\n');
+}
+
 function measure(commit) {
   const files = git(`ls-tree -r --name-only ${commit} src`).split('\n').filter((f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
   let lines = 0, functions = 0, ts_ = 0, svelte = 0, codeChars = 0, sensors = 0;
@@ -22,13 +47,14 @@ function measure(commit) {
     let inBlock = false;
     for (const raw of text.split('\n')) {
       const line = raw.trim();
-      if (inBlock) { if (/\*\/|-->/.test(line)) inBlock = false; continue; }
+      const ends = line.includes('*/') || line.includes('-->');
+      if (inBlock) { if (ends) inBlock = false; continue; }
       if (!line || line.startsWith('//')) continue;
-      if (/^(\/\*|<!--)/.test(line)) { if (!/\*\/|-->/.test(line)) inBlock = true; continue; }
+      if (line.startsWith('/*') || line.startsWith('<!--')) { if (!ends) inBlock = true; continue; }
       lines++;
     }
     // Functions: in a .svelte file, only its <script> parts and {…} expressions are code; the parser reads the scripts.
-    const code = f.endsWith('.svelte') ? [...text.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).join('\n') + '\n' + [...text.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '').matchAll(/\{([^{}]*=>[^{}]*)\}/g)].map((m) => `(${m[1]});`).join('\n') : text;
+    const code = f.endsWith('.svelte') ? svelteCode(text) : text;
     const src = ts.createSourceFile(f, code, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
     const walk = (n) => { if (ts.isFunctionLike(n) && n.body) functions++; ts.forEachChild(n, walk); };
     walk(src);
