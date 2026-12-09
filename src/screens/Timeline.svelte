@@ -174,9 +174,16 @@
   let urls = $state<Record<string, string>>({});
   let small = $state<Record<string, string>>({});
   const paths = $derived(sense('timeline: paths', () => [...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n')));
+  // Read once the drawer is first open (or a preview on show), then kept while the script is open (PB-9): folding and
+  // opening again read every file and made every video's still again.
+  const looked = $derived.by(() => shown && (!hidden || (previewOn && (big || player.started))));
+  let opened = $state(false);
+  $effect(() => {
+    if (looked) opened = true;
+  });
   $effect(() => {
     const list = paths ? paths.split('\n') : [];
-    if ((hidden && !(previewOn && (big || player.started))) || !shown) return; // folded, still made for a preview on show
+    if (!opened) return;
     const stop = readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
     return () => (stop(), (urls = {})); // its URLs are freed: none is left for the preview as a dead link
   });
@@ -443,7 +450,7 @@
   // the playhead. Nothing while the drawer is folded with no preview on show: a script only typed in copies none.
   const AHEAD = 3;
   const soon = $derived.by(() => {
-    if ((hidden && !(previewOn && (big || player.started))) || !shown) return '';
+    if (!looked) return '';
     const from = Math.max(0, now ? laid.blocks.indexOf(now) : 0);
     const next = laid.blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
     return [...new Set([...showing.paths, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');

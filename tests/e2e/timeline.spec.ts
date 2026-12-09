@@ -194,6 +194,45 @@ test('a video in the timeline shows a still from it, not a chip', async ({ page 
   await expect(row1.locator('.vid')).toHaveCount(0);
 });
 
+// PB-9 (Kiva: reopening the timeline reloaded all its media): a video's still is made once and kept in this browser,
+// and folding and opening the drawer reads nothing again.
+test("a video's still is kept: folding and opening the drawer, or coming back, doesn't make it again", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { stills: number; createImageBitmap: typeof createImageBitmap };
+    w.stills = 0;
+    const make = w.createImageBitmap;
+    w.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => (args[0] instanceof HTMLVideoElement && w.stills++, make(...args))) as typeof createImageBitmap;
+  });
+  const clip = await webm(page);
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('leaf-push-in.mp4', 'clip.webm'),
+    'Episode 03/assets/clip.webm': clip });
+  const t = timeline(page);
+  const still = t.getByRole('button', { name: /^Row 1 · / }).locator('.still img');
+  await expect(still).toBeVisible();
+  const stills = () => page.evaluate(() => (window as unknown as { stills: number }).stills);
+  expect(await stills()).toBeGreaterThan(0);
+  const src = await still.getAttribute('src');
+  const bar = t.getByRole('button', { name: /^Timeline/ });
+  await bar.click();
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await bar.click();
+  await expect(still).toBeVisible();
+  expect(await still.getAttribute('src')).toBe(src); // the same picture: nothing read or made again
+  // Kept in the browser's store: after a reload, shown without making it again.
+  await expect.poll(() => page.evaluate(() => new Promise<number>((resolve) => {
+    const open = indexedDB.open('p2p-script-studio-thumbs');
+    open.onsuccess = () => {
+      const db = open.result;
+      const count = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]).count();
+      count.onsuccess = () => (resolve(count.result), db.close());
+    };
+  }))).toBeGreaterThan(0);
+  await page.reload();
+  await expect(still).toBeVisible();
+  expect(await still.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await stills()).toBe(0);
+});
+
 // A photo's block shows its small copy, as Write's previews do (AP-39): camera photos shown as themselves were decoded
 // again each time they scrolled back into view, which made scrolling the timeline lag.
 test('a big photo on the timeline is shown from a small copy', async ({ page }) => {
