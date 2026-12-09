@@ -11,8 +11,8 @@ function walk(dir: string): string[] {
 const all = walk('src').map((f) => f.replaceAll('\\', '/'));
 const code = all.filter((f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
 const text = new Map(code.map((f) => [f, readFileSync(f, 'utf8')]));
-// Without comments, so a rule's own explanation ("not an AudioWorklet: …") doesn't break it.
-const bare = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1').replace(/<!--[\s\S]*?-->/g, '');
+// Without script comments (this only reads the files to look for words; nothing made here is shown), so a rule's own explanation ("not an AudioWorklet: …") doesn't break it.
+const bare = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
 const using = (pattern: RegExp, allowed: string[] = []) => code.filter((f) => !allowed.includes(f) && pattern.test(bare(text.get(f)!)));
 
 describe('standing rules', () => {
