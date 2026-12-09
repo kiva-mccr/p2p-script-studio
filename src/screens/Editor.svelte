@@ -7,6 +7,8 @@
   import { assetList, missingFiles } from '../lib/assets';
   import { bringBack } from '../lib/prune';
   import { Playing } from '../lib/playing.svelte';
+  import { takePlayer } from '../lib/takesound';
+  import MediaPlayer from './MediaPlayer.svelte';
   import { forgetVideos } from '../lib/videokeep.svelte';
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
@@ -225,7 +227,6 @@
     warming.abort();
     forgetVideos();
     lookAt(mode);
-    voice.stopPlaying();
     voice.onLate = undefined; // a kept take is still tried again after leaving, without a message
     player.stop();
     session.close(name);
@@ -537,6 +538,8 @@
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 
 <div class="page">
+<!-- Every take plays in this one (AR-5, lib/takesound.md): the script's player leads it. -->
+<MediaPlayer kind="audio" led onMedia={takePlayer} />
 <main aria-busy={!!script && (!noted.read || !voice.read)}>
   {#if missing}
     <div class="empty">

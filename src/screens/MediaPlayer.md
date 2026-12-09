@@ -10,15 +10,17 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   while `playing` and is put at `at`.
 
 - **Used by:** `screens/Preview.svelte` (a file's video, edited or not, and its sound), `PreviewShot.svelte` (the
-  timeline's preview), `VideoPreview.svelte`, `VoicePreview.svelte` and `Subtitles.svelte` (Export).
+  timeline's preview), `VideoPreview.svelte`, `VoicePreview.svelte` and `Subtitles.svelte` (Export), `Editor.svelte` (the takes' player).
   **Tests:** `tests/unit/oneplayer.test.ts` (no other screen draws a `<video>` or `<audio>`), `tests/e2e/previews.spec.ts`,
   `clipedit.spec.ts`, `timeline.spec.ts`, `video.spec.ts`, `voice.spec.ts`, `subtitles.spec.ts`.
 
 ## Rules and pitfalls
 
 - Not here, each for a reason: the Edit window's stage (`EditClip.svelte`: it goes round and round the cut, reads the
-  edit afresh every frame and draws its handles on the picture) and a take's sound (`Sound` in lib/voice.svelte.ts:
-  Web Audio, for an exact crop, a gain over 1 and the stretch). Both take their turn through lib/onesound.ts.
+  edit afresh every frame and draws its handles on the picture). It takes its turn through lib/onesound.ts.
+- A take's sound plays here since AR-5: the Editor draws one bare `<audio>` with `led` and no `url`, and
+  lib/takesound.ts puts each take in it for the script's player. `led`: whoever leads it takes the turn itself, so
+  the element doesn't claim (it would pause the player that started it).
 - Whatever makes sound takes its turn (`claimMedia`, AU-13); `muted` never does. The timeline's preview is `muted` and
   plays under the script's player: claiming there paused the script about a second into playing (Kiva, 2026-12-08).
 - Bare, the element has no wrapper and none of this file's styles: the screen sizes it with `:global(video)` (or

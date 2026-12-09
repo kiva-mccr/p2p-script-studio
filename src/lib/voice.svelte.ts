@@ -2,7 +2,7 @@
 // as voice/row-<id>.webm, beside voice/row-<id>.json (who, when, how long). By the row's id, so moving a row keeps
 // its take. OneDrive shares them like any asset; nothing is uploaded anywhere else.
 import { fileOf, readFile } from './read';
-import { cleaning, measure, played, rideAt, RIDE, span, type Measure } from './cleanup.svelte';
+import { cleaning, measure, played, span, type Measure } from './cleanup.svelte';
 import { chosenMic, openMic } from './mic';
 import { countWords, rowWords } from './readtime.svelte';
 import { decoder } from './voiceexport';
@@ -16,7 +16,6 @@ import type { Row } from './script';
 import { hear } from './hear';
 import { marked } from './shown';
 import { patiently, writeFile } from './files';
-import { stretch } from './stretch';
 
 // text: the dialogue as it was read, so a take whose line has changed since shows as outdated (asked by the user).
 // seconds: the whole recording, as timed. from, to and gain: where the speech is and how loud (AU-4), measured when
@@ -128,132 +127,6 @@ export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path:
   };
 }
 
-// A take's sound, ready to play its cropped part at its gain and ride (as set in Settings). Through Web Audio, so the
-// crop is exact and the gain can go above 1 and follow the ride. Pause and carry on by suspending its own context.
-// At a speed other than 1× (AU-15) it plays a stretched copy of what's left (lib/stretch.ts), at the voice's pitch.
-export class Sound {
-  onended: (() => void) | null = null;
-  duration: number; // seconds of the take it plays (at 1×)
-  #ctx: AudioContext;
-  #buffer: AudioBuffer;
-  #source: AudioBufferSourceNode | null = null;
-  #from: number;
-  #gain: number;
-  #ride: number[] | null;
-  #level: GainNode;
-  #rate: number;
-  #started = false;
-  #at = 0; // the context's time when the source started
-  #skip = 0; // seconds into the take it started from
-
-  private constructor(ctx: AudioContext, buffer: AudioBuffer, take: Take, rate: number) {
-    const { from, to, gain, ride } = span(take);
-    this.#ctx = ctx;
-    this.#buffer = buffer;
-    this.#from = from;
-    this.#gain = gain;
-    this.#ride = ride;
-    this.#rate = rate;
-    this.duration = Math.max(0, Math.min(buffer.duration, to ?? buffer.duration) - from);
-    const level = (this.#level = ctx.createGain());
-    level.gain.value = gain;
-    level.connect(ctx.destination);
-  }
-
-  // Throws when the file can't be read or decoded (still syncing).
-  static async open(file: File, take: Take, rate = 1): Promise<Sound> {
-    const ctx = new AudioContext();
-    try {
-      return new Sound(ctx, await ctx.decodeAudioData(await file.arrayBuffer()), take, rate);
-    } catch (e) {
-      ctx.close();
-      throw e;
-    }
-  }
-
-  // Seconds into the take.
-  get time() { return this.#started ? Math.min(this.duration, this.#skip + (this.#ctx.currentTime - this.#at) * this.#rate) : 0; }
-
-  // From `offset` seconds into the take the first time (a playhead dropped part way through a row, #207).
-  async play(offset = 0) {
-    if (!this.#started) {
-      this.#started = true;
-      this.#begin(Math.min(Math.max(0, offset), this.duration));
-    }
-    await this.#ctx.resume();
-  }
-
-  pause() { this.#ctx.suspend(); }
-
-  // A new speed (AU-15): carries on from the same moment of the take, playing or paused.
-  set rate(rate: number) {
-    if (rate === this.#rate) return;
-    const time = this.time;
-    this.#rate = rate;
-    if (this.#started) this.#begin(time);
-  }
-
-  // Start the sound `skip` seconds into the take, at the speed set.
-  #begin(skip: number) {
-    this.#unhook();
-    const source = (this.#source = this.#ctx.createBufferSource());
-    if (this.#rate === 1) {
-      source.buffer = this.#buffer;
-      source.start(0, this.#from + skip, this.duration - skip);
-    } else {
-      source.buffer = this.#stretched(skip);
-      source.start(0);
-    }
-    source.connect(this.#level);
-    source.onended = () => this.onended?.();
-    this.#at = this.#ctx.currentTime;
-    this.#skip = skip;
-    this.#follow(skip);
-  }
-
-  // What's left of the take from `skip`, at the speed set.
-  #stretched(skip: number): AudioBuffer {
-    const b = this.#buffer;
-    const from = Math.floor((this.#from + skip) * b.sampleRate);
-    const to = Math.min(b.length, Math.round((this.#from + this.duration) * b.sampleRate));
-    const parts = Array.from({ length: b.numberOfChannels }, (_, c) => b.getChannelData(c).slice(from, Math.max(from, to)));
-    const out = stretch(parts, b.sampleRate, this.#rate);
-    const made = this.#ctx.createBuffer(out.length, Math.max(1, out[0].length), b.sampleRate);
-    out.forEach((c, i) => made.copyToChannel(c, i));
-    return made;
-  }
-
-  #unhook() {
-    const old = this.#source;
-    if (!old) return;
-    old.onended = null;
-    try { old.stop(); } catch { /* never started */ }
-    old.disconnect();
-    this.#source = null;
-  }
-
-  // The ride (AU-11), as points on the gain from `skip` seconds into the take: the context's clock stops while paused,
-  // so they stay in step with the sound. At another speed they come sooner or later.
-  #follow(skip: number) {
-    const ride = this.#ride;
-    if (!ride) return;
-    const gain = this.#level.gain;
-    const now = this.#ctx.currentTime;
-    gain.cancelScheduledValues(now);
-    gain.setValueAtTime(this.#gain * rideAt(ride, this.#from + skip), now);
-    for (let i = 0; i < ride.length; i++) {
-      const t = (i + 0.5) * RIDE - this.#from; // seconds into the take
-      if (t > skip && t < this.duration) gain.linearRampToValueAtTime(this.#gain * ride[i], now + (t - skip) / this.#rate);
-    }
-  }
-
-  close() {
-    this.onended = null;
-    this.#unhook();
-    this.#ctx.close().catch(() => {});
-  }
-}
-
 // Where the speech is in a recording and how loud, or null when it can't be read or nothing is heard.
 async function measureTake(blob: Blob): Promise<Measure | null> {
   try {
@@ -335,12 +208,9 @@ export class VoiceOver {
   recording = $state(''); // the row being recorded
   started = $state(0); // when it started (ms), for the running clock
   cue = $state(false); // the first second of a take, before the cue to read (AU-4)
-  playing = $state(''); // the row being played
   saving = $state<{ id: string; seconds: number } | null>(null); // a take just stopped, while it is measured and written
   onLate?: () => void; // a kept take went in at last
-  at = $state(0); // how far it has played, 0 to 1
   #take: Recording | null = null;
-  #sound: Sound | null = null;
   #cue: ReturnType<typeof setTimeout> | undefined;
 
   read = $state(false); // the takes have been read once (AP-75): till then a row can't say it has none
@@ -388,7 +258,6 @@ export class VoiceOver {
 
   // True when the mic picked in Settings wasn't there and the default is recording instead.
   async start(id: string): Promise<boolean> {
-    this.stopPlaying();
     this.#take = await record();
     this.recording = id;
     this.started = Date.now();
@@ -447,7 +316,6 @@ export class VoiceOver {
       throw new NotSound(file.name);
     }
     if (!samples.length) throw new NotSound(file.name);
-    if (this.playing === id) this.stopPlaying();
     const take: Take = { by, at: Date.now(), seconds: Math.round((samples.length / MEASURE_RATE) * 10) / 10, text, file: file.name };
     const found = measure(samples, MEASURE_RATE);
     if (found) Object.assign(take, found);
@@ -503,35 +371,6 @@ export class VoiceOver {
     } finally {
       this.#trying = false;
     }
-  }
-
-  async play(dir: FileSystemDirectoryHandle, id: string) {
-    if (this.playing === id) return this.stopPlaying();
-    this.stopPlaying();
-    const turn = this.#turn;
-    const take = this.takes[id];
-    const sound = await Sound.open(await takeFile(dir, id), take ?? { by: '', at: 0, seconds: 0, text: '' });
-    // Another click (or a stop) while this one loaded: the newer one wins. Two at once made two clocks fight
-    // over the bar, which flickered (#265).
-    if (turn !== this.#turn) return sound.close();
-    this.#sound = sound;
-    this.#tick = setInterval(() => (this.at = sound.duration ? Math.min(1, sound.time / sound.duration) : 0), 100);
-    sound.onended = () => this.stopPlaying();
-    this.playing = id;
-    this.at = 0;
-    await sound.play();
-  }
-
-  #tick: ReturnType<typeof setInterval> | undefined;
-  #turn = 0; // goes up with every play and stop, so a take that loads late is dropped
-
-  stopPlaying() {
-    this.#turn++;
-    clearInterval(this.#tick);
-    this.#sound?.close();
-    this.#sound = null;
-    this.playing = '';
-    this.at = 0;
   }
 
   // Dismiss "Outdated" (AU-8): the line was edited to match what the take says, so its text becomes the line as it
@@ -595,7 +434,6 @@ export class VoiceOver {
 
   // Writes a held take back as it was (Undo).
   async putBack(dir: FileSystemDirectoryHandle, id: string, held: Held) {
-    if (this.playing === id) this.stopPlaying();
     const voice = await subdir(dir, FOLDER, true);
     await writeFile(voice, `row-${id}.webm`, held.sound);
     await writeFile(voice, `row-${id}.json`, JSON.stringify(held.take));
@@ -604,7 +442,6 @@ export class VoiceOver {
   }
 
   async remove(dir: FileSystemDirectoryHandle, id: string) {
-    if (this.playing === id) this.stopPlaying();
     this.#forget(id);
     const voice = await subdir(dir, FOLDER);
     for (const name of [`row-${id}.webm`, `row-${id}.json`]) await voice.removeEntry(name).catch(() => {});

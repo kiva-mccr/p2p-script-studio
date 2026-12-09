@@ -21,7 +21,7 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
   (SB-22: On screen words' reading time, a picture 3 s, a video its length; `placeholderLength` in lib/timeline.ts);
   only a row with nothing to show is skipped. No gap between rows. An outdated take still plays.
 - Play is there with no takes at all (SB-22): the Editor's `canPlay` asks for a plan with any step, not a take.
-- A take plays as `Sound` (cropped, at its gain, AU-4) and lasts `takeLength`; `start` is handed the takes for that.
+- A take plays as `Sound` (lib/takesound.ts, AR-5: in the one `<audio>`; cropped, at its gain, AU-4) and lasts `takeLength`; `start` is handed the takes for that.
 - A take ends when its sound ends (`onended`), not when its noted length is up: the length in the JSON is timed
   by the clock while recording and can be a little off. The time shown is capped at the noted length meanwhile.
 - A take that can't be read or played (still syncing) passes in silence for its noted length.

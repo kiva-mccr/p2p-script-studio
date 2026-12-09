@@ -1,0 +1,34 @@
+# `src/lib/takesound.ts`
+
+A take's sound in the one player (AR-5): `takePlayer` is handed the `<audio>` the Editor draws with
+`<MediaPlayer kind="audio" led>`, and `Sound.open(file, take, rate)` puts a take in it: its cropped part (`span`), at
+its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pause`, `time` (seconds into the take),
+`rate`, `onended`, `close`.
+
+- **Used by:** `lib/play.svelte.ts` (the only one that plays a take), `screens/Editor.svelte` (`takePlayer`).
+  **Tests:** `tests/e2e/takesound.spec.ts`, `play.spec.ts`, `voice.spec.ts`, `speed.spec.ts`, `cleanup.spec.ts`.
+
+## Rules and pitfalls
+
+- Why (measured, perf/ar-5 in the project files): the take used to be decoded whole into its own AudioContext before
+  every ▶ (58 ms for 8 s, 186 ms for 30 s, the silence between rows in Play), and at a speed other than 1× our own
+  stretch ran on the page's thread (0.8 s for an 8 s take at 0.75×). The element streams, and keeps the pitch itself.
+- One element, one take at a time: `owner` is the `Sound` that holds it. Opening another closes the one before, and
+  everything a `Sound` does to the element is behind `#mine`, so one that lost the element (its load ended by the
+  next, or closed late by its caller's turn guard) can't pause or empty someone else's take.
+- `load` sets `src` and then listens: emptying the element for a new take fires `emptied` at once, which must end the
+  load before, not this one.
+- `close` empties the element (`load()` with no `src`), and that throws away its waiting events: never count on a
+  `pause` or `ended` event after it.
+- The crop's start is a seek (`play` waits for `seeked`, and for nothing when it is already there); its end is looked
+  for every 10 ms while it plays, so it lands within about that, not on the sample as the decoded buffer did. A pause
+  that comes while the seek is on its way wins (`#wanted`).
+- The gain goes over 1 and follows the ride, which an element's own volume can't: the element is wired into Web Audio
+  once (`levels`: `createMediaElementSource` throws the second time), in one AudioContext for the page. The ride is set
+  from where the element is, at each look, so a pause or a new speed needs nothing.
+- A recording from a browser that writes no length (`duration` Infinity) is taken as `take.seconds` long; its own end
+  (`ended`) still ends it. A file that goes while it plays (`error`) ends the row too.
+- `led` on the MediaPlayer: the script's player takes the turn (lib/onesound.ts) for sounding and silent rows alike; if
+  the element claimed too, it would pause the player that had just started it.
+- Never heard here: tests play made-up WAVs, the timing runs made-up webm recordings. A real voice at other speeds,
+  takes recorded by older Chrome, and mp3 or m4a takes in this player are in docs/known-gaps.md.

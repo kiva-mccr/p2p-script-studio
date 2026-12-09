@@ -84,10 +84,12 @@
   // Issue #245 (board 80): open, the strip shows a box around the part in view, in % of the whole; kept up to date as
   // the tracks scroll, zoom (they change width) or the window resizes.
   let view = $state({ left: 0, width: 100 });
+  let viewKnown = $state(false); // the tracks have been measured: till then `view` says everything is in view
   function inView(node: HTMLElement) {
     const see = () => {
       const w = node.scrollWidth || 1;
       view = { left: (node.scrollLeft / w) * 100, width: Math.min(100, (node.clientWidth / w) * 100) };
+      viewKnown = true;
     };
     const seen = new ResizeObserver(see);
     seen.observe(node);
@@ -180,15 +182,23 @@
   // or playing, and the one on show is copied next.
   const playUrls = $derived({ ...urls, ...kept.urls });
 
-  // Waveforms of the takes, by row id, made once each.
+  // Waveforms of the takes, by row id, made once each, and only for the takes in view or a view's width either side
+  // (AR-5): every take was read and decoded on every visit. Asked for once the view has kept still for a moment: on
+  // opening it is measured before the zoom fits (when everything looks in view), and a scroll passes many takes by.
   let waves = $state<Record<string, string>>({});
   $effect(() => {
-    if (hidden || !shown) return;
-    for (const [id, take] of Object.entries(voice.takes)) {
-      waveform(dir, id, take).then((peaks) => {
-        if (peaks && waves[id] !== wavePath(peaks)) waves = { ...waves, [id]: wavePath(peaks) };
-      });
-    }
+    if (hidden || !shown || !span || !viewKnown) return;
+    const from = ((view.left - view.width) / 100) * span, to = ((view.left + 2 * view.width) / 100) * span;
+    const near = laid.blocks.filter((b) => b.kind === 'row' && b.take && voice.takes[b.id] && b.start <= to && b.start + b.seconds >= from);
+    const takes = voice.takes;
+    const ask = setTimeout(() => {
+      for (const b of near) {
+        waveform(dir, b.id, takes[b.id]).then((peaks) => {
+          if (peaks && waves[b.id] !== wavePath(peaks)) waves = { ...waves, [b.id]: wavePath(peaks) };
+        });
+      }
+    }, 150);
+    return () => clearTimeout(ask);
   });
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));

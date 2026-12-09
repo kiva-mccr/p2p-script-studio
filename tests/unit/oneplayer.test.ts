@@ -21,6 +21,12 @@ test('only the player, and the Edit window\'s stage, draw a <video> or an <audio
   expect(found.sort(), 'a screen that plays a file uses <MediaPlayer> (screens/MediaPlayer.md)').toEqual(own.sort());
 });
 
+// AR-5: a take is an <audio> in the one player too (lib/takesound.ts), not a decoded buffer played by Web Audio.
+test('nothing plays a decoded buffer of its own', () => {
+  const found = files('src').filter((f) => /\.(ts|svelte)$/.test(f) && readFileSync(f, 'utf8').includes('createBufferSource'));
+  expect(found, 'a take plays through Sound (lib/takesound.md)').toEqual([]);
+});
+
 test('a speed is held to what a browser will play', () => {
   expect([0.01, 0.5, 1, 4, 40].map(mediaRate)).toEqual([0.0625, 0.5, 1, 4, 16]);
 });

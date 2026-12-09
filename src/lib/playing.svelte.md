@@ -15,7 +15,8 @@ addresses, hearing new takes for their word times, the keys (Space, Esc) and "Ba
   reads. One function made the videos' effect run again on every change of tab (found while moving it).
 - The script is read inside `untrack` where the Editor did so (`readClipLengths`): the list of videos decides when
   that runs, not the script's reference.
-- `sounding` is what Away asks (PF-14): playing, recording or a take being heard keeps the script in use.
+- `sounding` is what Away asks (PF-14): playing or recording keeps the script in use. A take's own ▶ is the player
+  too (AR-5: the voice store has no player of its own any more).
 - While playing and not following (UX-12), `look` runs on every scroll (the Editor's window listener) and on every
   new row; a hold or placeholder step counts as its row.
 - Leaving the script: the Editor stops the player and the voice, and frees the videos (`forgetVideos`).

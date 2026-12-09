@@ -4,7 +4,6 @@
   import { citeKit } from '../lib/sources.svelte';
   import CiteCard from './CiteCard.svelte';
   import { bring } from '../lib/followrow';
-  import { problem } from '../lib/problems';
   import { grow } from '../lib/slide';
   import { onDestroy, tick, untrack } from 'svelte';
   import { fieldText as text, threads, type Field, type Flag, type Note } from '../lib/comments';
@@ -154,11 +153,8 @@
   }
 
   // Listening (AU-9): a take's ▶ plays that take alone through the script's player (AU-13), or pauses and carries on
-  // on the row the player is at. Only when the script can't play (a clash) on its own.
-  async function play(id: string) {
-    if (canPlay) return player.playOnly(id);
-    await voice.play(dir, id).catch((e) => onNotice(problem("That take couldn't be played. If someone just recorded it, the shared folder may still be syncing.", 'playing a take', e)));
-  }
+  // on the row the player is at.
+  const play = (id: string) => player.playOnly(id);
 
   // A click on a row, not on a button or while selecting words, puts the playhead on it (AU-13), as in Write.
   function pickLine(e: MouseEvent, id: string) {
@@ -340,7 +336,7 @@
         {@const was = marks?.changed.get(block.id)}
         {@const take = voice.takes[block.id]}
         {@const here = player.row === block.id}
-        {@const sounding = voice.playing === block.id || (here && player.on)}
+        {@const sounding = here && player.on}
         {@const by = was !== undefined ? visitBy(block.id) : undefined}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
         <div class="row grid" onclick={(e) => pickLine(e, block.id)} class:active={open.some((t) => t.comment.id === active && t.comment.row === block.id)}
@@ -389,7 +385,7 @@
               <div class="spoken">
                 {@render content()}
                 {#if take}
-                  <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
+                  <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : 0}
                     onPlay={() => play(block.id)} />
                 {:else}
                   <p class="waiting" role="status">

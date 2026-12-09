@@ -156,8 +156,12 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Saving a comment sooner (PF-20) over Kiva's VPN: only counted folder listings in test Chromium; the real wait is unseen.
 - A take kept and tried again (FX-3): Kiva's NoModificationAllowedError on Chrome/Linux was only faked in tests; its real
   cause (a file open elsewhere, or permissions) is unconfirmed.
-- Playback speed (AU-15) with a real voice: the stretch (lib/stretch.ts) was only checked on tones (length, pitch,
-  loudness) and a fake WAV take played in test Chromium; how a voice sounds at 3× and 4×, or 0.25×, is unheard.
+- Playback speed (AU-15) with a real voice: since AR-5 the browser changes a take's speed itself (an `<audio>` with
+  its pitch kept); only a fake WAV take's timing was seen in test Chromium, and how a voice sounds at 0.25× to 4× is unheard.
+- Takes in the one player (AR-5): timed and tested in test Chromium on made-up WAVs and on webm recordings made there
+  from noise. Never tried: takes recorded by an older Chrome (no length in the file, so a seek to the crop's start may
+  be slow or land off), mp3 and m4a takes brought in as files, a gain over 1 and the ride by ear, and the crop's ends
+  by ear (they land within about 10 ms now, not on the sample).
 - Loading signs (AP-75) on the real VPN and network drive: only reads held back on purpose in test Chromium were seen;
   how often they show for real (over half a second) is unseen.
 - Gliding scroll bars (UX-17) with a real mouse in Edge on Windows: only test Chromium's mouse was used; the feel of

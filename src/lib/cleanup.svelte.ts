@@ -15,7 +15,7 @@ const JOIN = 0.25; // gaps shorter than this are inside the speech
 const SOUND = 0.15; // a sound shorter than this on its own (a mouse click, a breath) isn't speech
 const TARGET = -16; // the speech's loudness to aim for, in LUFS (spoken word online)
 const CEILING = 0.89; // the loudest sample never goes past this (-1 dBFS)
-export const RIDE = 0.5; // seconds per step of the ride
+const RIDE = 0.5; // seconds per step of the ride
 const RIDE_WINDOW = 1; // seconds of speech either side of a step that set its level, so it follows slowly
 const RIDE_MAX = 6; // dB the ride may raise or lower a part of a take (2x)
 

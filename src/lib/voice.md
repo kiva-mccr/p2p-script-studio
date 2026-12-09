@@ -1,7 +1,7 @@
 # `src/lib/voice.svelte.ts`
 
 Voice-over per line (AU-1, board 13): `record` (the microphone through MediaRecorder), `VoiceOver` (the takes by row
-id as state, with start, stop, play, current, remove and load), `readTakes` (a folder's takes, also for the script list's lengths), `takesSpeed` (all takes' words a minute, offered in Settings), `wpm`, `outdated` and `takeFile` (a take's sound, also for Play the script, `lib/play.svelte.ts`).
+id as state, with start, stop, current, remove and load), `readTakes` (a folder's takes, also for the script list's lengths), `takesSpeed` (all takes' words a minute, offered in Settings), `wpm`, `outdated` and `takeFile` (a take's sound, also for Play the script, `lib/play.svelte.ts`).
 
 - **Used by:** `screens/Editor.svelte` (makes one), `screens/Write.svelte`, `screens/WriteRow.svelte`, `lib/play.svelte.ts`. **Tests:** `tests/unit/voice.test.ts`, `tests/unit/checkreads.test.ts`,
   `tests/e2e/voice.spec.ts`.
@@ -34,16 +34,9 @@ id as state, with start, stop, play, current, remove and load), `readTakes` (a f
   ▶, wpm, the top bar, the script list, Play the script and the joined WAV (`voiceexport.cleaned`).
 - `readTakes` keeps each take note it read per script folder, with the file's date and size, and opens it again only
   when they change (PF-1). The 5 s check and the script list both call it.
-- `Sound` plays through Web Audio (its own AudioContext), not an <audio>: the crop is exact and the gain can go over 1.
-  Pause suspends that context.
-- Playback speed (AU-15): at a speed other than 1× `Sound` plays a stretched copy of the rest of the take
-  (`lib/stretch.ts`), never the source's `playbackRate`, which would change the voice's pitch. `time` stays in the
-  take's own seconds (`skip` + the context's time × rate), so the lit words and the playhead need nothing new. Setting
-  `rate` starts a new source from the same moment, playing or paused; the old one's `onended` is taken off first, or
-  it would end the row. The ride's points come at their time ÷ rate.
-- `play` awaits loading the take, and a second click (or a stop, a recording) can come meanwhile: `#turn` goes up with
-  every play and stop, and a sound that arrives for an old turn is closed. Without it, a double-click on a slow drive
-  left two 100 ms clocks writing `at`, one stuck on a closed sound, and the bar flickered back and forth (#265).
+- Playing a take is not here (AR-5): `Sound` is lib/takesound.ts, in the one `<audio>`, and only the script's player
+  (lib/play.svelte.ts) plays one. The store's own player (`play`, `playing`, `at`, `stopPlaying`) is gone: it was
+  reached only when the script couldn't play, which never happens with a take on show.
 - SB-8: `words` in a take's JSON are what the speech model heard (`lib/hear.ts`), each word with its start in the
   whole recording (before the crop), and since AU-14 its end (`[word, start, end]`; older ones have no end, and older
   apps keep the third number). `hearAll` hears the takes the Editor hands it (every take not heard yet, Write only, AU-14),
