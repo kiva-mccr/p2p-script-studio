@@ -79,7 +79,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   and HI-4b (lit dots, the base, Join Lines from the newest save, lib/joining.md) are done; HI-4c (branches that hold
   their own text, Split Off) changes what the folder stores: options to the user first.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
-  AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done.
+  AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
+  `npm run speed`, the `speed-readings` branch) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
