@@ -31,12 +31,13 @@ export const theirs = (text: string) => text
   .replace('title: Every Feature at Once', 'title: Every Feature, Twice')
   .replace(/## 3 <!-- id: aa003 -->[^]*?(?=## 4 )/, (row3) => row3.replace('(to find: Ana, Sam)', '(to find: Sam)')) + '\n## 7 <!-- id: aa007 -->\nDialogue:\nA row added at the end.\n\nOn screen:\n\nFiles:\n';
 
-export function readAll(lib: Lib, text: string) {
+export function readAll(lib: Lib, text: string, mineText = mine(text), theirsText = theirs(text)) {
   const { script, clip, finders, cite, timeline, people, caption, changes, merge, format } = lib;
   const parsed = script.parseScript(text);
   const rows = script.rows(parsed);
   const noMore = (value: unknown) => JSON.parse(JSON.stringify(value, (key, v) => (key === 'more' && v === '' ? undefined : v)));
-  const merged = merge.merge(text, mine(text), theirs(text));
+  const merged = merge.merge(text, mineText, theirsText);
+  const [myChange, theirChange] = [changes.diff(text, mineText), changes.diff(text, theirsText)];
   return noMore({
     'the script as read': parsed,
     'the script written back': script.writeScript(script.parseScript(text)),
@@ -59,9 +60,9 @@ export function readAll(lib: Lib, text: string) {
       'dialogue words': timeline.dialogueWords(row.dialogue), 'dialogue without marks': format.clearMarks(row.dialogue), 'on screen as shown': caption.onScreenShown(row.onScreen),
     }])),
     'citations in order': cite.citeOrder(parsed),
-    'a change file (mine)': changes.diff(text, mine(text)),
-    'a change file (theirs)': changes.diff(text, theirs(text)),
-    "theirs folded into mine": changes.fold(changes.diff(text, theirs(text))!, mine(text)).text({}),
+    'a change file (mine)': myChange,
+    'a change file (theirs)': theirChange,
+    'theirs folded into mine': theirChange ? changes.fold(theirChange, mineText).text({}) : mineText,
     'a merge of both': { clashes: merged.clashes, 'only mine': merged.onlyMine, 'only theirs': merged.onlyTheirs, 'taking mine': merged.text({}), 'taking theirs': merged.text(Object.fromEntries(merged.clashes.map((c) => [c.key, 'theirs' as const]))) },
   });
 }

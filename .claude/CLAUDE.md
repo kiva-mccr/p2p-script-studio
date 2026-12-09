@@ -110,6 +110,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 - `tests/fixtures/every-feature.md` uses every feature of the format; `everyfeature.test.ts` holds today's reading of it
   to the golden .json made before the rebuild, with a message naming what broke. A new format feature goes in it
   (`UPDATE_GOLDEN=1 npx vitest run everyfeature`, then read the .json's diff).
+  `variants.test.ts` does the same for 20,000 full scripts made from it (every tenth in `npm test`, all in CI or with
+  `VARIANTS=all`, about a minute); a failure writes the script and today's reading to test-results/variant-<n>/.
 - Citations (AP-8, lib/cite.md): a tag `[@key]` in a field is left out of anything read aloud, counted, timed or
   exported. A new place that reads or exports script text goes through `clearMarks`/`uncite` (or `toHtml` without a
   labeller), never the raw field.
