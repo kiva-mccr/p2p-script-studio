@@ -1971,6 +1971,8 @@ One at a time, each merged and checked live. A step with anything visible gets i
   never been measured.
 - [ ] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
   way (all through `shown(row)` since CR-2).
+  Measured first (2026-12-09): 8 loops over the script, rows numbered in 9 places. Found and fixed ahead of the rest:
+  after Voice-over was opened, every change of format made the .mp3 again (0.6 s of freeze on 300 takes).
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
 - [ ] **AR-5** Recording and takes: a take's sound is still its own player; speech (Follow my voice, word times) was
   not looked at.
