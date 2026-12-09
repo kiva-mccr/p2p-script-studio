@@ -93,7 +93,7 @@ Status: a first working version. What it does today:
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
   fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Previews are small copies
   (a video shows a still until you press ▶), made as their rows come near the screen; until then a grey box holds
-  the place, so long scripts with big photos scroll smoothly. A picture's small copy is kept in this browser (about
+  the place, so long scripts with big photos scroll smoothly. A picture's small copy, or a video's still, is kept in this browser (about
   20 KB, dropped after 30 days unused), and a script's are made in the background when it opens, so thumbnails
   in Write, Assets and "Reuse a file…" come without reading the photos from the shared folder again. Select text for bold, italic, underline,
   strikethrough, a link, an equation (LaTeX) or Clear (the toolbar shows just above the words, or below them at the
@@ -378,7 +378,7 @@ Status: a first working version. What it does today:
   (`preview text:`), so everyone sees the same; exports don't change.
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, across the whole width of the window (in Review up to the comments), the script laid out in time:
   sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
-  a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out
+  a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start (kept, so folding the timeline or coming back doesn't make it again); a row with none shows its On screen words, or else a small crossed-out
   picture), then the voice-over as a waveform (a row with no take gets its read time, a row with no dialogue "no words" and its placeholder length; the row being recorded shows red and grows as you speak, pushing the rows after it right). Click its bar, or Fold at its far right, to fold or
   unfold it, playing or not; folded, it is one slim bar with a thin strip of the blocks; open, the strip is the timeline's scroll bar,
   under the tracks: grey sections above the blue rows, a box around the part in view and the picked row lit. Click it,

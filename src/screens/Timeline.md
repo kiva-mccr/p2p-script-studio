@@ -32,7 +32,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   time the tracks show; once set (or zoomed by hand) it isn't refitted, so editing or folding never jumps the zoom.
 - Pictures and waveforms are only made once the timeline comes near the screen (`use:near`, as AP-39): made at
   once, they slowed opening a script enough to fail tests under load.
-- Pictures (`lib/timelinepics.ts`, CU-2) are blob URLs from the script's folder, made while the timeline is shown and revoked after; a missing
+- Pictures (`lib/timelinepics.ts`, CU-2) are blob URLs from the script's folder, made once the timeline is first open (or a preview on show) and kept while the script is open, folded too (PB-9:
+  folding and opening again read every file and remade every still), revoked when its files change or it is left; a missing
   file, or one whose small copy isn't made yet, is a grey stand-in. Blocks never show the file itself: a photo shows
   its small copy (`small`, made by `makePreview` as Assets' thumbnails, two at a time, at most 240 px tall). Camera
   photos shown as themselves were decoded again each time they scrolled back into view: 60 of them spent about 21 s

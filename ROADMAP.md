@@ -2198,6 +2198,13 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   frames"): at 0.5× each of the file's frames was shown twice. Now a moment between two frames is the two mixed by how
   far along it is (`between` in lib/video.ts). Seen in a test render of a 30 fps clip at 0.5×: 42% of the frames
   were repeats before, none after. The live preview is the browser's own video and is unchanged.
+- [x] **PB-9** The timeline's media made again on reopening (Kiva, 2026-12-09: "resizing or reopening timeline
+  causes all media to reload from scratch"). A video's still (and its length) is now kept in this browser as a
+  picture's small copy is (lib/thumbs.ts), and made in the background on opening a script; the timeline's pictures
+  stay read while the script is open, folded too (before, folding freed them, and opening again read every file and
+  made every video's still again: 1.4 to 1.9 s a video on Kiva's computer). Seen in the test browser: no still made
+  again after folding and opening, or after a reload. Making the preview big or small still makes it again (it moves
+  between two places in the page); with the files read already, that is the browser loading a video from memory.
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading
