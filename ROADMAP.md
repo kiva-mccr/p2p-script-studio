@@ -1828,12 +1828,14 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
 - [ ] **AP-76** Settings in sections (asked by the user, 2026-12-09: "Settings is getting big, add a plan to make it
   into sections instead of one long list"). Today it is one scrolling window with nine headings (Screen, Voice-over,
   Read time, Timeline, This computer, Speed sensors, Citations, Keyboard shortcuts, and Speech models in the sealed
-  file). Plan, the way agreed when Settings was first built (screens/Settings.md): the headings become a short list
-  down the left and one section shows at a time; on a narrow window the list sits above. Each section becomes its own
-  file, so Settings.svelte is only the list. Nothing about any setting changes. To agree first, with a mock-up: the
-  sections' names and order (a guess: Screen · Voice-over · Timing · This computer · Citations · Shortcuts · Advanced,
-  with Speed sensors and Speech models under Advanced), and whether it opens on the first section or the last one used.
-  Waits for its turn after the core rebuild.
+  file). Mock-up, agreed by the user's picks (2026-12-09): https://claude.ai/artifact/JFA8WLMmJfWnbL3DpMeRV3. A wider
+  window with the sections as a list down the left (above, on a narrow window). Five sections, the small ones merged,
+  each old heading kept as a small heading inside: General (Screen, Read time) · Voice-over (the microphone and
+  clean-up, Speech models in the sealed file) · Citations (marked "team") · Keyboard shortcuts · This computer (the
+  folder, Timeline's videos kept in memory, Speed sensors). Scrolling, the user's pick of three: one long page, the
+  list lights up the section in view and a click glides to it; it opens at the top, as today. Each section becomes
+  its own file, so Settings.svelte is only the list. Nothing about any setting changes. Not built: waits for the core
+  rebuild's settings list (CR-8) and the user's go-ahead.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
 

@@ -11,7 +11,7 @@ A choice takes effect at once and is kept in this browser only, or also in the f
 ## Rules and pitfalls
 
 - A new setting goes under its own heading here. If the window grows long, the headings become a list down the
-  left (the agreed way to grow it).
+  left (the agreed way to grow it; planned as AP-76 in ROADMAP.md, with its mock-up).
 - Opens at the top with Done focused: the focus uses `preventScroll`, or the backdrop scrolls down to Done (bug fixed
   2026-11-16).
 - Closes with ×, Done, Esc or a click on the dimmed page around it.
