@@ -76,3 +76,5 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
 - `started` (AP-38, `lib/started.ts`): taken on opening; every place that folds someone else's change into `shared`
   calls `started.follow(before, after)`, so "Before you started" shows only this person's own changes. A new place
   that changes `shared` from others must do the same.
+- HI-4d: the saver reads `recentVersions` for its own branch, so what it hands the tab counts (`listed`) reaches
+  that branch's round.

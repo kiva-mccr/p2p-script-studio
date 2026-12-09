@@ -457,6 +457,14 @@ and suggestions, keeps every version, and exports them for production.
     branches I took from" closes the named branches whose newest version a cell came from (a new record; Undo opens
     them again); a closed branch ends on the timeline and cannot be gone into. Not built: renaming a branch, the
     join animation, the miniplayer, thumbnails in a Files cell (unranked, with HI-4d next).
+  - HI-4d, first part, built 2026-12-09 (the user's picks on cards: one branch out for review at a time; in another
+    branch Review shows a strip with a button into the branch that was sent; a comment stays in its branch and
+    follows a joined row). The reading side: the top bar names the branch out for review, Send for review waits
+    meanwhile, Review's strip (screens/ReviewElsewhere.svelte), the tab counts, "what's changed" and "since your
+    last visit" per branch (`recentVersions` with a branch, `ofBranch`, `outForReview`, lib/history.ts), History's
+    pills say "from …" and the line out says "in review", a new branch starts as a draft. Not in it (the second
+    part): comments per branch that follow a joined row. Side idea, unranked: the script list's "For me" could
+    list a branch that is out for review.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

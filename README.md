@@ -132,6 +132,11 @@ Status: a first working version. What it does today:
   Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
   there); at any older version it starts a new branch, which you name first. When you took cells from another
   branch's newest version, a tick box offers to close that branch at the join; Undo opens it again.
+  One branch is out for review at a time. Whichever branch you are in, the top bar names the one that is ("In review
+  · r2 · Shorter cut") and Send for review waits until that review is over. Review, in another branch, says where
+  the review is and has a button that takes you into that branch to review it. The tab counts, "what's changed" and
+  "since your last visit" count only the branch you are in. On History's timeline each official version says which
+  branch it came from, and the line that is out says "in review". A new branch always starts as a draft.
   Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
   review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve

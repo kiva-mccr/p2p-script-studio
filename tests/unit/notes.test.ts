@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { addVersion } from '../../src/lib/history';
 import { memFolder } from '../../src/lib/memfolder';
 import { Notes } from '../../src/lib/notes.svelte';
+import { parseScript } from '../../src/lib/script';
 import type { Act } from '../../src/lib/steps';
 import { TabNew } from '../../src/lib/tabnew.svelte';
 
@@ -50,12 +52,28 @@ describe('Notes', () => {
 describe('TabNew', () => {
   it('reads nothing without a script, and counts nothing new in an empty History', async () => {
     const dir = await memFolder('Episode');
-    const closed = new TabNew('Shared', ['Episode'], { script: null, dir, name: 'Sam', status: 'draft', threads: [], seen: 0 });
+    const closed = new TabNew('Shared', ['Episode'], { script: null, dir, branch: '', name: 'Sam', status: 'draft', threads: [], seen: 0 });
     await closed.read();
     expect([closed.write, closed.review, closed.versions]).toEqual([0, 0, []]);
     closed.look('history'); // only Write and Review are marked seen
     closed.look('write');
     expect(closed.write).toBe(0);
+  });
+
+  it("keeps to the open branch's own versions, and still says which branch is out for review (HI-4d)", async () => {
+    const dir = await memFolder('Episode');
+    const at = (minute: number) => new Date(Date.UTC(2026, 11, 9, 10, minute));
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'one' }, at(0));
+    const split = await addVersion(dir, { parents: [first.id], who: 'Ana', kind: 'split', note: 'Split off', text: 'one', branch: 'cut00001' }, at(1));
+    const sent = await addVersion(dir, { parents: [split.id], who: 'Ana', kind: 'review', note: 'Sent for review', text: 'one', branch: 'cut00001' }, at(2));
+    const script = parseScript('## 1\n\nDialogue:\none\n');
+    const tabs = (branch: string, status: string) => new TabNew('Shared', ['Episode'], { script, dir, branch, name: 'Sam', status, threads: [], seen: 0 });
+    const [here, there] = [tabs('', 'draft'), tabs('cut00001', 'in review')];
+    await Promise.all([here.read(), there.read()]);
+    expect(here.versions.map((v) => v.id)).toEqual([first.id]);
+    expect(there.versions.map((v) => v.id)).toEqual([split.id, sent.id]);
+    expect([here.age, there.age?.title.startsWith('Sent for review by Ana')]).toEqual([null, true]);
+    expect([here.out?.branch, there.out?.sent.id]).toEqual(['cut00001', sent.id]);
   });
 });
 

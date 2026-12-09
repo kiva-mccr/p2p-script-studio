@@ -12,6 +12,7 @@
     apart,
     named,
     branch,
+    reviewing,
     current: newestMine,
     title,
     onLight,
@@ -25,6 +26,7 @@
     apart: string | undefined; // Split Off, or a join from an older dot, would start a line with this name from the base: preview it (HI-4c)
     named: Map<string, { name: string; who: string; closed?: string }>; // the named branches, by id
     branch: string; // the branch this person works in: '' is script.md
+    reviewing: string | undefined; // the branch out for review (HI-4d), once the script has named branches
     current: number; // the newest version of that branch
     title: (i: number) => string;
     onLight: (i: number) => void; // a click on a dot: lights it, or turns it off
@@ -108,6 +110,7 @@
       </svg>
       {#each drawn.names as { x, y, branch } (branch.id)}
         {@const who = branch.closed ? 'closed' : branch.who}
+        {@const sent = reviewing !== undefined && branch.go === reviewing && !branch.closed}
         {@const mine = branch.id === cut.tree.mine}
         {@const own = branch.go !== undefined && branch.go !== '' ? '' : undefined}
         <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}>
@@ -116,7 +119,7 @@
           {:else}
             <span class:mine style:background={mine ? branch.color : undefined} data-hide={own}>{branch.name}</span>
           {/if}{#if who}{' · '}<span
-              data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}
+              data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}
         </span>
       {/each}
       {#each cut.tree.nodes as node, k (node.id)}
@@ -134,6 +137,11 @@
             <span class="mark" class:ring={node.kind === 'ring'} class:tiny={dot.tiny && !on}></span>
           {/if}
         </button>
+        {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
+          <!-- Where an official version came from (HI-4d), once the script has named branches. -->
+          {@const of = versions[at(k)].branch}
+          <span class="label from" style:left="{dot.x - 60}px" style:top="{dot.y + 14}px"><span>from <span data-hide={of ? '' : undefined}>{of ? (named.get(of)?.name ?? 'Branch') : 'Working line'}</span></span></span>
+        {/if}
         {#if labels[k] && (on || !dot.quiet)}
           <span class="label" class:lit={k === base} style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>{labels[k]}</span></span>
         {/if}
@@ -180,6 +188,8 @@
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
   .label { position: absolute; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
   .label span { padding: 0 4px; background: #fff; }
+  .label.from { width: 120px; font-size: 11px; line-height: 15px; }
+  .label.from span span { padding: 0; }
   .label.lit { font-weight: 600; color: var(--ink); }
   .label.committed { font-size: 11px; line-height: 16px; font-weight: 600; }
   .label.committed span { padding: 1px 6px; border-radius: 999px; background: var(--ink); color: #fff; }

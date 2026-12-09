@@ -18,6 +18,7 @@
   import { shareLink } from '../lib/route';
   import Settings from './Settings.svelte';
   import Presence from './Presence.svelte';
+  import type { Reviewed } from '../lib/branches';
   import type { StatusAge } from '../lib/statusage';
   import CopiesLine from './CopiesLine.svelte';
   import type { Snippet } from 'svelte';
@@ -26,8 +27,8 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
-    folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
+  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
+    folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
@@ -201,7 +202,7 @@
         </span>
       {:else if reviewStatus !== 'in review' && mode === 'write'}
         <span class="more" {@attach shut('send')} data-tour-piece>
-          <button class="outline" aria-expanded={menu === 'send'} onclick={openSend}>Send for review</button>
+          <button class="outline" aria-expanded={menu === 'send'} disabled={elsewhere} title={elsewhere ? 'Another branch is in review. One is reviewed at a time.' : undefined} onclick={openSend}>Send for review</button>
           {#if menu === 'send'}
             <div class="menu approve-menu" role="region" aria-label="Send for review">
               <label class="lead" for="send-note">A note for the reviewers</label>
@@ -220,7 +221,9 @@
           {/if}
         </span>
       {/if}
-      {#if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
+      <!-- Another branch is the one in review (HI-4d): the pill names it, whichever branch is open here. -->
+      {#if elsewhere && reviewed}<span class="state" title="One branch is reviewed at a time. Review takes you to it."><span>In review{#if reviewed.version}{' · '}{reviewed.version}{/if}{' · '}<span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></span>
+      {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
       {#if play}
         <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
@@ -307,6 +310,7 @@
   .count.bad { background: var(--danger); }
   .state { padding: 4px 10px; border-radius: 999px; background: var(--added-bg); color: var(--added); font-size: 13px; font-weight: 500; white-space: nowrap; }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
+  .outline:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
   .age { font-weight: 400; }
   .age::before { content: ' · '; white-space: pre; }
   @media (max-width: 1180px) { .age { display: none; } }

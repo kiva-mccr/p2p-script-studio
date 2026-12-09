@@ -15,3 +15,5 @@ the script has been in review or approved (`age`). The sums are `lib/tabcounts.t
 - `look(tab)` marks a tab seen: the Editor calls it on entering and leaving a tab, and on leaving the script. The
   key is made from the folder and path given when it is made, so it still works while the Editor is closing.
 - `age` reads the saver's `seen`, so each check brings it up to date.
+- HI-4d: `versions` is the open branch's own (`ofBranch`), so the counts, the age and the round's start never count
+  another branch's saves; `out` is the branch out for review whichever branch is open. Both come from one read.

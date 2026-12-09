@@ -45,22 +45,40 @@ export function listVersions(dir: FileSystemDirectoryHandle): Promise<Version[]>
 // that ended before it (or the send before that, whichever is newer), so Review's "What's changed" and the tab counts
 // find the last round's end. With `since` (when this person last opened it here, RV-15), back to that too. Saving
 // needs only the newest. History, Print and Send for review (official numbers count every version) read it all. With
-// no send in History, every version.
-export function recentVersions(dir: FileSystemDirectoryHandle, since = ''): Promise<Version[]> {
+// no send in History, every version. With `branch` (HI-4d) the sends and ends are that branch's own (one never sent
+// starts at its split), and it still reaches the newest send of any branch: that says which branch is in review.
+export function recentVersions(dir: FileSystemDirectoryHandle, since = '', branch?: string): Promise<Version[]> {
+  const mine = (v: Version) => branch === undefined || (v.branch ?? '') === branch;
   return inTurn(dir, () =>
     readBack(dir, (newest) => {
-      const send = newest.findIndex(isSend);
-      if (send < 0) return -1;
+      const any = newest.findIndex(isSend);
+      if (any < 0) return -1;
+      const start = branch ? newest.findIndex((v) => v.kind === 'split' && v.branch === branch) : -1;
+      const send = newest.findIndex((v) => mine(v) && isSend(v));
       let cut = send;
-      if (!newest.slice(0, send + 1).some(isEnd)) {
-        cut = newest.findIndex((v, i) => i > send && (isSend(v) || isEnd(v)));
-        if (cut < 0) return -1;
+      if (send >= 0 && !newest.slice(0, send + 1).some((v) => mine(v) && isEnd(v))) {
+        cut = newest.findIndex((v, i) => i > send && mine(v) && (isSend(v) || isEnd(v)));
       }
+      if (cut < 0) cut = start;
+      if (cut < 0) return -1;
+      cut = Math.max(cut, any);
       if (!since) return cut;
       const seen = newest.findIndex((v) => v.when <= since);
       return seen < 0 ? -1 : Math.max(cut, seen);
     }),
   );
+}
+
+// A branch's own versions (HI-4d): a version is its branch's when it names it (none: script.md's).
+export const ofBranch = (versions: Version[], branch: string) => versions.filter((v) => (v.branch ?? '') === branch);
+
+// The branch out for review (HI-4d), with the send that put it there: the newest send for review of any branch,
+// unless that branch's review has ended since (versions oldest first). One branch is reviewed at a time.
+export function outForReview(versions: Version[]): { branch: string; sent: Version } | null {
+  const at = versions.findLastIndex(isSend);
+  if (at < 0) return null;
+  const branch = versions[at].branch ?? '';
+  return versions.slice(at + 1).some((v) => (v.branch ?? '') === branch && isEnd(v)) ? null : { branch, sent: versions[at] };
 }
 
 // One read of a script at a time: several screens ask at once when it opens, and the first read is the slow one.

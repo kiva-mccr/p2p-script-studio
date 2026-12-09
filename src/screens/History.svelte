@@ -3,7 +3,7 @@
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onMount } from 'svelte';
-  import { changes, holdEnds, isOfficial, isSend, listVersions, nextName, officialName, seriesOf, summary, versionNames, type Version } from '../lib/history';
+  import { changes, holdEnds, isOfficial, isSend, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
   import { threads, type Note, type Thread } from '../lib/comments';
   import { renderMath, toHtml } from '../lib/format';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
@@ -83,8 +83,8 @@
       const [read, branches] = await Promise.all([listVersions(dir), listBranches(dir).catch(() => [])]);
       const list = read.reverse();
       // With official versions, History opens on the newest one. In a named branch, or with no official version
-      // yet, on the newest save of the branch worked in.
-      const newestOfficial = list.findIndex(isOfficial);
+      // of script.md's yet (another branch's is not its own, HI-4d), on the newest save of the branch worked in.
+      const newestOfficial = list.findIndex((v) => isOfficial(v) && inBranch(v));
       named = new Map(branches.map((b) => [b.id, b]));
       picked = branch || newestOfficial < 0 ? Math.max(list.findIndex(inBranch), 0) : newestOfficial;
       versions = list;
@@ -97,6 +97,11 @@
 
   // The newest version of the branch worked in is the script as it is: what a join lands on, and never restored.
   let named = $state(new Map<string, Branch>());
+  // The branch out for review (HI-4d), for the timeline; only once the script has named branches.
+  const reviewing = $derived.by(() => {
+    const out = named.size ? outForReview([...(versions ?? [])].reverse()) : null;
+    return out && !named.get(out.branch)?.closed ? out.branch : undefined;
+  });
   const inBranch = (v: Version) => (v.branch ?? '') === branch;
   const mineAt = $derived(Math.max((versions ?? []).findIndex(inBranch), 0));
 
@@ -360,7 +365,7 @@
       <label class="closing"><input type="checkbox" bind:checked={closing} /><span>Close the {closable.length === 1 ? 'branch' : 'branches'} I took from ({#each closable as b, i (b.id)}{i ? ', ' : ''}<span data-hide>{b.name}</span>{/each})<span class="help">: {closable.length === 1 ? 'its line ends' : 'their lines end'} at this join.</span></span></label>
     {/if}
   {/snippet}
-  <HistoryTree {versions} {lit} joining={onto !== null} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} current={mineAt} {onGo} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
+  <HistoryTree {versions} {lit} joining={onto !== null} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">

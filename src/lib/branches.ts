@@ -5,7 +5,7 @@
 import { subpath } from './dirs';
 import { randomId, stamp } from './files';
 import { writeScriptFile } from './folder';
-import { addVersion, type Version } from './history';
+import { addVersion, listVersions, versionNames, type Version } from './history';
 import { shelf } from './records';
 
 // `closed`: when it was closed (its lines were joined into another branch); absent while it is open.
@@ -36,8 +36,10 @@ export const branchName = (typed: string) => typed.replace(/\s+/g, ' ').trim().s
  * made from `from`), then its record: a branch is only listed once everything it needs is there. */
 export async function splitOff(dir: FileSystemDirectoryHandle, typed: string, who: string, from: Version, now = new Date()): Promise<Branch> {
   const branch: Branch = { v: 1, id: randomId(8), name: branchName(typed), who, when: now.toISOString(), from: from.id };
-  await writeScriptFile(await subpath(dir, ['.studio', 'branches', branch.id], true), from.text);
-  await addVersion(dir, { parents: [from.id], who, kind: 'split', note: 'Split off', text: from.text, branch: branch.id }, now);
+  // A branch starts as a draft (HI-4d): a version that was in review or approved isn't so in the new branch.
+  const text = from.text.replace(/^---\n[\s\S]*?\n---\n/, (front) => front.replace(/^status:.*$/m, 'status: draft'));
+  await writeScriptFile(await subpath(dir, ['.studio', 'branches', branch.id], true), text);
+  await addVersion(dir, { parents: [from.id], who, kind: 'split', note: 'Split off', text, branch: branch.id }, now);
   await records.write(dir, `${stamp(now)}_${branch.id}.json`, branch);
   return branch;
 }
@@ -58,6 +60,28 @@ export function landed(branch: string): Landing | null {
   const join = landing?.branch === branch ? landing : null;
   landing = null;
   return join;
+}
+
+// The branch out for review (HI-4d), as the top bar and Review's strip name it: its name ('Working line' for
+// script.md) and the official version the send made ('' when it made none). Null when none is out, or the one that
+// was has been closed since or is gone.
+export type Reviewed = { branch: string; name: string; version: string };
+export async function reviewed(dir: FileSystemDirectoryHandle, out: { branch: string; sent: Version } | null): Promise<Reviewed | null> {
+  if (!out) return null;
+  const [versions, branches] = await Promise.all([listVersions(dir), out.branch ? listBranches(dir) : []]);
+  const record = branches.find((b) => b.id === out.branch);
+  if (out.branch && (!record || record.closed)) return null;
+  return { branch: out.branch, name: record?.name ?? WORKING, version: versionNames(versions).get(out.sent.id) ?? '' };
+}
+export const WORKING = 'Working line';
+
+// Going into a branch to review it (HI-4d): the script opens there on Review, once.
+let onReview = false;
+export const arriveOnReview = () => void (onReview = true);
+export function arrivedOnReview(): boolean {
+  const was = onReview;
+  onReview = false;
+  return was;
 }
 
 // The branch this person works in, per script, kept in this browser: '' is script.md.
