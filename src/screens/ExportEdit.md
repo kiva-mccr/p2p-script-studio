@@ -13,4 +13,5 @@ markers and captions (`plan`, lib/editxml.md), drawn by `EditPreview.svelte`, an
   while a zip is being made.
 - The zip being made and the files left out of the last one are the session's (`session.edit`), so they are still
   shown after a look at another format. Files that couldn't be read are named under the preview after saving.
-- A failure is shown with `problem(…)` in the page, never a raw error.
+- A failure is shown in the page (role alert, with Copy details), never only noted for Copy details: FX-4, where
+  `problem()` alone left Save doing nothing visible. `session.*.failed` holds it until the next Save.

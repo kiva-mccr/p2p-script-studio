@@ -16,6 +16,7 @@
   import { layout, shapeOf } from '../lib/timeline';
   import { VIDEO, makeVideo, videoFps, videoFrame } from '../lib/video';
   import { videoText } from '../lib/videotext';
+  import CopyDetails from './CopyDetails.svelte';
   import ExportFrame from './ExportFrame.svelte';
   import FrameChoices from './FrameChoices.svelte';
   import VideoPreview from './VideoPreview.svelte';
@@ -54,6 +55,7 @@
     v.progress = 0;
     v.stop = false;
     v.missing = [];
+    v.failed = false;
     try {
       const out = await makeVideo(dir, planned, $state.snapshot(how), shape, words, (done) => (v.progress = done), () => v.stop);
       if (out) {
@@ -64,6 +66,7 @@
       }
     } catch (e) {
       problem(FAILED, 'making the video', e);
+      v.failed = true;
     } finally {
       v.progress = null;
     }
@@ -74,6 +77,7 @@
   {#snippet preview()}
     {#if planned}
       <VideoPreview plan={planned} {dir} {shape} {how} text={words} {name} made={video.made} progress={video.progress} onStop={() => (video.stop = true)} />
+      {#if video.failed}<p class="message left-out" role="alert">{FAILED}<CopyDetails message={FAILED} /></p>{/if}
       {#if video.made && !video.made.mp4}<p class="message left-out">Saved as WebM: this browser can't make MP4 here. It plays in Chrome, Edge and VLC; YouTube takes it too.</p>{/if}
       {#if video.missing.length}<p class="message left-out" role="alert">Saved, but {video.missing.length === 1 ? 'one file' : `${video.missing.length} files`} couldn't be read and {video.missing.length === 1 ? 'shows' : 'show'} as a grey card with {video.missing.length === 1 ? 'its' : 'their'} name: {video.missing.join(', ')}.</p>{/if}
     {:else}
