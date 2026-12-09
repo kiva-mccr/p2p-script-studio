@@ -7,6 +7,7 @@
   import { untrack } from 'svelte';
   import { askAccess, canOpenFolders, cleanName, pickFolder } from '../lib/remember';
   import { exampleFolded, foldExample } from '../lib/example';
+  import { allowLocal, loadAgain, local } from '../lib/localfolder.svelte';
 
   // remembered: a folder picked on an earlier visit that the browser wants permission for again.
   let {
@@ -64,7 +65,12 @@
   async function reopen() {
     error = '';
     try {
-      if (remembered && (await askAccess(remembered))) onOpen(remembered, savedName);
+      if (remembered && (await askAccess(remembered))) {
+        // The same click asks for this computer's folder too (LF-1). Refused or not asked: Settings has Allow.
+        // Its settings differed: the page loads once more with them.
+        if ((await allowLocal().catch(() => false)) && local.found && loadAgain()) return;
+        onOpen(remembered, savedName);
+      }
       else error = 'The browser needs your OK to open the folder. Click the button again and choose Allow.';
     } catch (e) {
       error = problem("That folder couldn't be opened. It may have moved: choose it again.", 'reopening the remembered folder', e);

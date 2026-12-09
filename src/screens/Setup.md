@@ -10,6 +10,9 @@ to one line, remembered by the browser (`lib/example.ts`).
 
 ## Rules and pitfalls
 
+- Welcome back's click also asks for the folder on this computer (LF-1, `allowLocal`); when its settings differ the
+  page loads once more with them. Refused, the team's folder still opens.
+
 - The sealed app (SE-10) has no example: Chrome gives a file opened from the computer no private storage.
 
 - The folder picker and the permission prompt only open from a click, so both are called straight from the

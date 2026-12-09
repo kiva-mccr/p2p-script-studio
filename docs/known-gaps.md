@@ -5,6 +5,10 @@ two computers, the shared drive, Resolve or Premiere). Confirm them when the use
 say what was not verified, or before touching one of these features. The team now uses a Windows mapped network
 drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the real shared folder".
 
+- The folder on this computer (LF-1) in real Chrome/Edge: picking a second folder, whether the browser remembers it
+  across restarts, whether Welcome back's one click gets the OK for both folders (or Settings' Allow is needed each
+  time), "Allow on every visit", and Chrome and Edge sharing one settings.json are all unseen: test Chromium has no
+  picker, and the folder is a stand-in in private storage. Unseen too in the sealed file opened from disk.
 - The sealed file (SE-10) in real Chrome/Edge on Windows: only test Chromium opened it from disk. Picking a folder
   there (no picker in headless tests), whether it remembers the folder across openings, and the attestation (made only
   in the deploy) are unseen. Its speech workers with a real models zip (SE-5) are unseen; a wrong zip refused in Settings and the example in

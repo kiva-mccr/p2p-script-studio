@@ -30,6 +30,12 @@ policy, watching its network traffic, and a malware scan. The sealed file has th
 cuts timed from the take, pick "The app and the speech models" and add `speech-models.zip` once: the app offers it
 on its first open, or later in its Settings. It's checked file by file and kept by the browser.
 
+**A folder on this computer (optional):** after you pick the team's folder the app offers a second folder, on your
+own computer, for what is only yours. For now it keeps your settings and keyboard shortcuts there (`settings.json`), so
+Chrome and Edge share them and clearing the browser's data doesn't lose them. Skip it and everything works as before;
+choose, change or stop using it later in ⋯ > Settings > This computer. Pick an empty folder that isn't synced. Nothing
+in it is shared with the team. What it holds: [docs/local-folder.md](docs/local-folder.md).
+
 **What's running:** each update publishes `sha256sums.txt`, the SHA-256 of every file the site serves, signed by
 GitHub's build attestation, and a daily check compares the live files against it. How to check it yourself:
 [docs/security.md](docs/security.md#se-7-checking-what-the-site-serves).

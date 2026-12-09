@@ -28,8 +28,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 - Minimalist above all (the user's words: "minimalist as hell"). See the guardrails in ROADMAP.md.
 - Scripts and their assets never go in this repo: it is public. The one exception is the made-up example in
   docs/example/.
-- The script format is docs/script-format.md, and `.studio/` (history, comments, editing) is docs/studio-folder.md:
-  read the one you touch first. Files in `.studio/` are written once and never edited.
+- The script format is docs/script-format.md, `.studio/` (history, comments, editing) is docs/studio-folder.md, and
+  the folder on this computer is docs/local-folder.md: read the one you touch first. Files in `.studio/` are written once and never edited.
 - Every code file gets a short note beside it (`name.md`): purpose, then "Rules and pitfalls". Read it before
   editing the file; add the rule or the bug there when you fix one.
 - Every new behaviour gets a test.
@@ -132,6 +132,9 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 - Script files are untrusted (SE-3): script text reaches HTML only through `toHtml` (or another escaper); links only
   http(s); a folder file opens through `openFile` (lib/openfile.md), never a blob: tab of its own type.
   `untrusted.spec.ts` / `untrusted.test.ts` hold the attacks: a new place script text is shown gets a line there.
+- The folder on this computer (LF-1, docs/local-folder.md, lib/localfolder.svelte.md) is optional: nothing may wait on
+  it or fail without it. A new setting kept with `keep` goes in `SETTINGS` (lib/localsettings.ts) unless it names a
+  script or belongs to one browser. e2e specs start with its offer skipped (`local-folder` in playwright.config.ts).
 - For IT (SE-8) is made from `lib/forit.ts`: a new IndexedDB database, a script-naming storage key or a new address goes
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
 - The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;

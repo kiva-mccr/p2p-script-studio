@@ -1825,6 +1825,16 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
   sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
 
+- [ ] **AP-76** Settings in sections (asked by the user, 2026-12-09: "Settings is getting big, add a plan to make it
+  into sections instead of one long list"). Today it is one scrolling window with nine headings (Screen, Voice-over,
+  Read time, Timeline, This computer, Speed sensors, Citations, Keyboard shortcuts, and Speech models in the sealed
+  file). Plan, the way agreed when Settings was first built (screens/Settings.md): the headings become a short list
+  down the left and one section shows at a time; on a narrow window the list sits above. Each section becomes its own
+  file, so Settings.svelte is only the list. Nothing about any setting changes. To agree first, with a mock-up: the
+  sections' names and order (a guess: Screen · Voice-over · Timing · This computer · Citations · Shortcuts · Advanced,
+  with Speed sensors and Speech models under Advanced), and whether it opens on the first section or the last one used.
+  Waits for its turn after the core rebuild.
+
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
 
 Agreed by the user (2026-12-09: "Everything sounds good we can go ahead"); built once the core rebuild's file
@@ -1843,6 +1853,17 @@ https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
   - C: B, plus saves written locally first and sent on, so work carries on when the VPN drops.
   Picked by the user (2026-12-09): level B; the local folder is optional (Setup offers it with "Skip for now", and
   without it the app works as today); only scripts that were opened are copied, up to a size limit set in Settings.
+  Built in steps, each merged and checked live:
+  - [x] **LF-1a** The folder itself, and the settings in it (2026-12-09; started before the rebuild ended, at the
+    user's word, in files the rebuild doesn't touch). Offered once after the team's folder opens (Choose a folder… or
+    Skip for now) and in Settings › This computer afterwards (Change folder…, Stop using it, Allow when the browser
+    wants its OK again). Settings and shortcuts are kept there as `settings.json` (docs/local-folder.md): written on
+    each change, taken when the app opens, so Chrome, Edge and the sealed file share them. Not the mock-up's sizes
+    and Clear (nothing big is kept there yet), nor the full path (a browser gives only the folder's name).
+  - [ ] **LF-1b** This computer's other things move there: small pictures, History and comments already read, unsaved
+    typing, temp files. Waits for the rebuild's file handler, record store and CR-5 (it changes their files).
+  - [ ] **LF-1c** Copies of the scripts you open (level B), with the size limit and Clear in Settings, and the top
+    bar's line. Waits for LF-1b.
   Found while studying it (for whoever builds it):
   - Each folder needs its own permission; after a restart Chrome asks once for both (one prompt lists every folder the
     site had), or never with "Allow on every visit" (Chrome 122). Never seen here: test Chromium has no picker.
