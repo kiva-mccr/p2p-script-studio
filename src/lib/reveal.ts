@@ -30,7 +30,7 @@ function settled(): Promise<void> {
 }
 
 // In view: below the top bar and above the timeline's drawer, or, for an element taller than that, covering its middle.
-export function inView(el: Element): boolean {
+function inView(el: Element): boolean {
   const { top, bottom } = el.getBoundingClientRect();
   const ceiling = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
   const low = floor();

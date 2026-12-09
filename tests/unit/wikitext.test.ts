@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { embedsOf, headingsOf, linksOf, pageChunks, pageHtml, searchText, titleOf, withoutTitle } from '../../src/lib/wikitext';
+import { embedsOf, linksOf, pageChunks, searchText, titleOf, withoutTitle } from '../../src/lib/wikitext';
 import { badTitle, citeTarget, newPageName, pageOf, readVersionName, shownPath, versionName } from '../../src/lib/wiki';
 
-// The wiki (AP-69): a page's Markdown as HTML, its links, files and headings; titles and version names.
+// The wiki (AP-69): a page's Markdown as HTML, its links and files; titles and version names.
+
+// The page as one string of HTML, files as their names, to check what pageChunks makes.
+const pageHtml = (text: string) => pageChunks(text).map((c) => ('html' in c ? c.html : `[${c.file}]`)).join('\n');
+
 describe('pageHtml', () => {
   it('shows headings, paragraphs, lists, tick boxes, quotes and code', () => {
     const html = pageHtml('## Numbers\n\nSpell out\none to nine.\n\n- a\n- [x] done\n\n1. first\n\n> quoted\n\n```\n<b>raw</b>\n```\n');
@@ -34,8 +38,7 @@ describe('pageHtml', () => {
     expect(embedsOf('![[../secret.html]]\n![[ok.html]]')).toEqual(['ok.html']); // never a path
   });
 
-  it('reads headings, search words and a repeated title', () => {
-    expect(headingsOf('# A\n```\n# not\n```\n## B')).toEqual(['A', 'B']);
+  it('reads search words and a repeated title', () => {
     expect(searchText('# Hi **there**').trim()).toBe('hi there');
     expect(withoutTitle('# Glossary\n\nWords', 'glossary')).toBe('Words');
     expect(withoutTitle('# Other\n\nWords', 'Glossary')).toBe('# Other\n\nWords');

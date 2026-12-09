@@ -50,7 +50,7 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
 - `reviewEnd` is the newest `review` entry whose note starts "Sent back" or "Approved" (also "Approved, 2 still
   open"), never a send: a second round compares with when the first ended. `sinceReview` matches rows by id, like
   `describe`, so a moved row is not changed (RV-4).
-- `heads` are the versions nothing was made from: two mean two saves at the same time, and `ancestor` is the
-  newest version both came from (what `lib/merge.ts` compares them with). A merge version has two parents.
+- `heads` are the versions nothing was made from: two mean two saves at the same time. A merge version has two
+  parents.
 - `isSend` and `holdEnds` (RV-19): a send for review is a `review` entry noted "Sent for review"; holds on comments
   end at the next send or official version, but not at an approval's (#240), as before approvals made versions.

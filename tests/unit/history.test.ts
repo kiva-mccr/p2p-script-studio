@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { ancestor, backNote, changes, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, type Version } from '../../src/lib/history';
+import { backNote, changes, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, type Version } from '../../src/lib/history';
 import { parseScript } from '../../src/lib/script';
 
 const edit = (from: string, to: string) => example.replace(from, to);
@@ -116,7 +116,7 @@ describe('sendVersion', () => {
   });
 });
 
-describe('heads and ancestor', () => {
+describe('heads', () => {
   // a ── b ── c
   //       └── d        c and d were both made from b: two saves at the same time.
   const [a, b] = [version(example, { id: 'a' }), version(example, { id: 'b', parents: ['a'] })];
@@ -128,10 +128,6 @@ describe('heads and ancestor', () => {
   it('is one again after a merge with both as parents', () => {
     const merged = version(example, { id: 'e', parents: ['c', 'd'], kind: 'merge' });
     expect(heads([a, b, c, d, merged]).map((v) => v.id)).toEqual(['e']);
-  });
-  it('finds the newest version both were made from', () => {
-    expect(ancestor([a, b, c, d], c, d)?.id).toBe('b');
-    expect(ancestor([a, d], a, d)).toBeUndefined();
   });
 });
 

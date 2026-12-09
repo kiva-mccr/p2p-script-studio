@@ -48,7 +48,7 @@ bottom (`Toasts.svelte`).
 - A new job that isn't showing the script (something read, counted or kept for it) goes in a file of its own, given
   what it needs as getters (CR-6; `tests/unit/notes.test.ts` holds the three moved so far out of this file).
 - Split up (cleanup asked by the user, twice): the header and Print's choices are `Header.svelte`, the rows are
-  `Write.svelte` and `WriteRow.svelte`, finding two saves' heads and ancestor is `lib/history.ts`, and saving and
+  `Write.svelte` and `WriteRow.svelte`, finding two saves' heads is `lib/history.ts`, and saving and
   History are `lib/saving.svelte.ts`. Put a new screen or panel in its own file, not in this one.
 - Each tab keeps its place (UX-3, `lib/tabplace.ts`): the mode effect calls `places.go`, and a jump to a row after a
   switch (`showRow`, `showLoose`, `jump`) calls `places.stop()` first, or the held place would pull the page back.

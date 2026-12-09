@@ -24,5 +24,10 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
 - `npm run build` also makes the sealed file (SE-10, lib/sealed.md); a worker made other than with
   `new Worker(new URL('./x.worker.ts', import.meta.url), { type: 'module' })` breaks it.
+- Tests runs knip (knip.jsonc): an export nothing outside its file uses drops `export`, a function only tests use
+  goes (or moves into the test), and a package imported anywhere is listed in package.json. Something reached other
+  than by an import goes in knip.jsonc's `entry`, with why.
+- onnxruntime-web is listed only for vite.config.ts's sealed build, at exactly the version transformers uses
+  (`supplychain.test.ts`): update it with transformers, never alone (Dependabot ignores it).
 - Actions are pinned to commit hashes (SE-2; `tests/unit/supplychain.test.ts`), and Tests runs `npm audit --omit=dev`:
   a new advisory fails every PR (fix: update, or `overrides` for a Node-only package; docs/security.md).

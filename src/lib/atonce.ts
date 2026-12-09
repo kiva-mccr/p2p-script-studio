@@ -1,7 +1,7 @@
 // Several folder reads at once (PF-10): a network drive answers each call slowly but answers several calls about as
 // fast as one, so files read one after another spend most of their time waiting.
 
-export const AT_ONCE = 8;
+const AT_ONCE = 8;
 
 // `work` for every item, at most `limit` running at a time; the results in the items' order. Stops starting new work
 // once one fails, and fails with it (callers catch per item when one bad file shouldn't stop the rest).

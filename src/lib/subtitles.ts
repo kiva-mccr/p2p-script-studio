@@ -23,9 +23,9 @@ export const HOW: How = { lines: 2, perLine: 42, cps: 17, file: 'srt', from: 'vi
 // A subtitle: pieces `from` to `to` (inclusive), shown from `start` to `end`; `text` when it was typed over.
 export type Cue = { from: number; to: number; start: number; end: number; text?: string };
 
-export const MIN = 1; // a subtitle stays at least a second
+const MIN = 1; // a subtitle stays at least a second
 const MAX = 7; // and at most seven
-export const GAP = 0.08; // two frames between subtitles
+const GAP = 0.08; // two frames between subtitles
 const PAUSE = 1.5; // a silence this long ends a subtitle
 
 export function textOf(p: Piece): string {

@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { addMark, follow, move, normal, voiceAt, wordsOf, type Mark } from '../../src/lib/follow';
+import { addMark, follow, move, normal, voiceAt, type Mark } from '../../src/lib/follow';
+
+// The script's words as the tests compare them.
+const wordsOf = (text: string) => text.split(/\s+/).map(normal).filter(Boolean);
 
 const script = wordsOf(
   'Every leaf you have ever seen is running a tiny factory. It needs three simple ingredients: sunlight, water, ' +

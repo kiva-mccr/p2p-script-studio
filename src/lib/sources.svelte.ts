@@ -9,7 +9,7 @@ import { writeFile } from './files';
 import { inTurn } from './inturn';
 import { titleOf } from './wikitext';
 
-export const WIKI = 'wiki';
+const WIKI = 'wiki';
 const SOURCES = 'sources';
 const SETTINGS = 'citations.json';
 

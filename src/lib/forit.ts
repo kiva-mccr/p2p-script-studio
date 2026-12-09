@@ -10,7 +10,7 @@ import { REPO } from './version';
 import { SEALED_FILE } from './sealedfile';
 
 /** Text with `code` and [links](https://…), the only markup a paragraph or a cell may have. */
-export type Block =
+type Block =
   | { p: string }
   | { list: string[] }
   | { table: { head: string[]; rows: string[][] } }

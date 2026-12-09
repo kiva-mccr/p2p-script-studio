@@ -3,7 +3,7 @@
 // (lib/history.ts) all loop over ROW_FIELDS: a new field is one entry at the end of this list.
 
 // text: any number of lines, under its label. line: one line, beside its label. list: one item a line, `- item`.
-export type FieldKind = 'text' | 'line' | 'list';
+type FieldKind = 'text' | 'line' | 'list';
 
 export type FieldDef = {
   key: string; // the name in a Row object
@@ -26,13 +26,13 @@ export const ROW_FIELDS = [
 ] as const satisfies readonly FieldDef[];
 
 type Def = (typeof ROW_FIELDS)[number];
-export type FieldKey = Def['key'];
+type FieldKey = Def['key'];
 // A row's fields as the list above gives them: a `list` is string[], the others a string.
 export type RowFields = { [F in Def as F['key']]: F['kind'] extends 'list' ? string[] : string };
 
 // What a row holds besides its fields: `note` is the text before its first label, `more` the lines after its last
 // field that start with a label this copy of the app doesn't know (a newer copy's field), kept as they are.
-export const MORE = { key: 'more', name: 'Other lines' } as const;
+const MORE = { key: 'more', name: 'Other lines' } as const;
 export type Compared = FieldKey | 'more';
 // What a conflict and History compare, in the file's order: [key, the name people see].
 export const COMPARED: readonly (readonly [Compared, string])[] = [...ROW_FIELDS.map((f) => [f.key, f.name] as const), [MORE.key, MORE.name]];

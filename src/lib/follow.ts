@@ -6,10 +6,6 @@ export function normal(word: string): string {
   return word.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]/gu, '');
 }
 
-export function wordsOf(text: string): string[] {
-  return text.split(/\s+/).map(normal).filter(Boolean);
-}
-
 const BACK = 15; // words before the marker a match may be found at (said again, or a misheard word)
 const AHEAD = 80; // words after it (a skipped line)
 const TAIL = 8; // the last words heard that are matched

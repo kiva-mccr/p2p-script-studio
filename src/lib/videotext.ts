@@ -12,9 +12,9 @@ import type { Take } from './voice.svelte';
 
 export type TextHow = { dialogue: boolean; onScreen: boolean; lit: boolean };
 // A subtitle's word: when it is said (seconds in the video), only if heard in the take.
-export type Word = { word: string; said: { start: number; end: number } | null };
-export type Sub = { start: number; end: number; lines: Word[][] };
-export type Title = { start: number; end: number; text: string };
+type Word = { word: string; said: { start: number; end: number } | null };
+type Sub = { start: number; end: number; lines: Word[][] };
+type Title = { start: number; end: number; text: string };
 export type VideoText = { subs: Sub[]; titles: Title[]; lit: boolean };
 // A word as drawn: before the word being said white, it yellow, after it grey; with nothing heard, all white.
 export type Tone = 'said' | 'lit' | 'later';

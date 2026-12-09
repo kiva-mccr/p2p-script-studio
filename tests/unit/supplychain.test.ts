@@ -29,4 +29,14 @@ describe('supply chain (SE-2)', () => {
     expect(dependabot).toContain('package-ecosystem: npm');
     expect(dependabot).toContain('package-ecosystem: github-actions');
   });
+
+  it('fails dead code in the Tests check (knip)', () => {
+    expect(readFileSync(`${dir}/tests.yml`, 'utf8')).toContain('npm run knip');
+  });
+
+  it('lists onnxruntime-web at the very version transformers uses, so the sealed build takes the runtime it runs', () => {
+    const own = JSON.parse(readFileSync('package.json', 'utf8')).devDependencies['onnxruntime-web'];
+    const theirs = JSON.parse(readFileSync('node_modules/@huggingface/transformers/package.json', 'utf8')).dependencies['onnxruntime-web'];
+    expect(own).toBe(theirs);
+  });
 });

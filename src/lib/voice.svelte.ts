@@ -54,7 +54,7 @@ const RETRY = 10_000;
 
 // A recording from the microphone picked in Settings (or the default). Tests stand in for it, and are handed the
 // picked mic's id (tests/e2e/voice.spec.ts, settings.spec.ts).
-export async function record(): Promise<Recording> {
+async function record(): Promise<Recording> {
   const id = chosenMic().id;
   const fake = (window as unknown as { studioRecord?: (mic: string, noise: boolean) => Promise<Recording> }).studioRecord;
   if (fake) return fake(id, cleaning.noise);

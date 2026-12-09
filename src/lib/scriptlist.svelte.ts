@@ -46,7 +46,7 @@ export function length(counts: Counts, wpm: number): { seconds: number; recorded
 
 // Everything the list shows that comes from inside a script, read from its files; For me for everyone too, for the
 // shared summary (PF-12).
-export async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: string): Promise<Counts & { forAll: ForAll }> {
+async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: string): Promise<Counts & { forAll: ForAll }> {
   const script = parseScript(await readScript(dir));
   const takes = await readTakes(dir);
   let takeSeconds = 0;

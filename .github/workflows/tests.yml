@@ -53,6 +53,8 @@ jobs:
       # pull request until the package is updated, or overridden in package.json when it never reaches the browser.
       - run: npm audit --omit=dev
       - run: npm run check
+      # Dead code (knip.jsonc): a file nothing imports, an export nothing uses or a package used but not listed fails.
+      - run: npm run knip
       - run: npm test
 
   e2e:

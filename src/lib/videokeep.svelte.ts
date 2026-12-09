@@ -14,7 +14,7 @@ export const MEMORY_MAX = 16000;
 // The cap in MB, kept in this browser (0: none kept, every video plays from the drive).
 export const videoMemory = $state({ mb: memoryFrom(recall(KEY)) });
 
-export function memoryFrom(text: string): number {
+function memoryFrom(text: string): number {
   if (text.trim() === '') return MEMORY_MB;
   const n = Math.round(Number(text));
   return Number.isFinite(n) ? Math.min(MEMORY_MAX, Math.max(0, n)) : MEMORY_MB;

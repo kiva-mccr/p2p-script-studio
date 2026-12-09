@@ -3,8 +3,8 @@
 import { keep, recall } from './remember';
 
 export const STOPS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4]; // the slider's stops, evenly spaced on it
-export const MIN = STOPS[0];
-export const MAX = STOPS.at(-1)!;
+const MIN = STOPS[0];
+const MAX = STOPS.at(-1)!;
 const KEY = 'play-speed';
 
 // rate: what plays now. shown: what the top bar's badge shows, which waits while the slider is held, so the badge

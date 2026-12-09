@@ -9,7 +9,7 @@ const PAD = 12;
 /** What to draw: the widest parent of `el` that still fits the window's width and 480 px of height (its row, a bar),
  * and still holds the part: one that sticks out of its parent (the timeline's preview, above the drawer) is drawn
  * without that parent, or the picture showed the parent and not the part (issue #247). */
-export function pictureRoot(el: Element): Element {
+function pictureRoot(el: Element): Element {
   const part = el.getBoundingClientRect();
   let root = el;
   for (let p = el.parentElement; p && p !== el.ownerDocument.body; p = p.parentElement) {

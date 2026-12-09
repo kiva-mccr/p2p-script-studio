@@ -50,8 +50,8 @@ export type Item = { name: string; start: number; seconds: number; edit?: ClipEd
 // box: a collage's picture on its own track, scaled and moved to its place in the frame (lib/collage.ts)
 type Marker = { start: number; name: string; comment: string };
 type Caption = { start: number; seconds: number; text: string };
-export type Link = { row: number; label: string; target: string };
-export type Section = { start: number; seconds: number; title: string; row: number }; // a named section's span, for the preview
+type Link = { row: number; label: string; target: string };
+type Section = { start: number; seconds: number; title: string; row: number }; // a named section's span, for the preview
 export type Plan = {
   total: number;
   video: Item[][]; // V1 first

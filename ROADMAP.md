@@ -1920,6 +1920,12 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   path, its time, its own time, what the person did just before, and the conditions (blocks, tab, timeline open),
   as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
   sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
+- [x] **CR-11** Leftover dead code pruned, and kept out (the user, 2026-12-09: "have we pruned the old code?", then
+  "yes" to the plan). A knip scan after the rebuild found no dead files; it took out five functions only tests used
+  (`withoutEdit`, which `withEdit(line, null)` already does; `ancestor`, which no merge used; `headingsOf`; `wordsOf`
+  and `pageHtml` became small helpers in their tests), dropped `export` from 32 things used only in their own file,
+  and listed onnxruntime-web (used by the sealed build) at transformers' exact version. Tests now runs `npm run knip`
+  (knip.jsonc), so a PR that brings in dead code fails. No behaviour changed.
 
 - [x] **AP-76** Settings in sections (asked by the user, 2026-12-09: "Settings is getting big, add a plan to make it
   into sections instead of one long list"). Today it is one scrolling window with nine headings (Screen, Voice-over,

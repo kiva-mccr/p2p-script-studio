@@ -1,8 +1,8 @@
 # `src/lib/wikitext.ts`
 
 A wiki page's Markdown shown (AP-69): `pageChunks` (HTML pieces, and the files the page shows on lines of their own),
-`pageHtml`, `inline` (the field marks of lib/format.ts plus `[[Page]]`, `[[Page#Heading]]`, `[[Page|words]]`),
-`linksOf`, `embedsOf`, `headingsOf`, `searchText`, `withoutTitle`, `bodyOf`.
+`inline` (the field marks of lib/format.ts plus `[[Page]]`, `[[Page#Heading]]`, `[[Page|words]]`),
+`linksOf`, `embedsOf`, `searchText`, `withoutTitle`, `bodyOf`.
 
 - **Used by:** `screens/Wiki.svelte`, `WikiPage.svelte`, `WikiSource.svelte`, `WikiFile.svelte`.
   **Tests:** `tests/unit/wikitext.test.ts`.

@@ -33,7 +33,7 @@ export type Shelf<T> = {
   remove: (dir: FileSystemDirectoryHandle, name: string) => Promise<void>;
 };
 
-export const pretty = (record: unknown) => JSON.stringify(record, null, 2) + '\n';
+const pretty = (record: unknown) => JSON.stringify(record, null, 2) + '\n';
 export const line = (record: unknown) => JSON.stringify(record) + '\n';
 
 export function shelf<T>(spec: Spec<T>): Shelf<T> {
