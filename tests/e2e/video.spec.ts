@@ -334,3 +334,24 @@ test('a clip slowed to 0.5× mixes neighbouring frames instead of showing each t
   expect(sizes.length).toBeGreaterThan(60);
   expect(sizes.filter((n) => n < 200).length / sizes.length).toBeLessThan(0.1);
 });
+
+// PB-10: Kiva's export froze the page for 60 of its 85 s, in frames of about 200 ms: the frames were made one after
+// another without the page getting a turn. With the processor 4× slower (as in CI it was 46 frames over 100 ms, the
+// longest 306), the page now draws between them.
+test('the page stays responsive while a video is made (PB-10)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const slow = script.replace('- assets/icons-ingredients.svg', '- assets/leaf-push-in.mp4 (edit: 0:00 to 0:03, 0.5×)');
+  await openVideo(page, { 'Episode 03/script.md': slow });
+  await page.getByLabel('1080p').check();
+  await page.evaluate(() => {
+    const w = window as unknown as { long: number[] };
+    w.long = [];
+    new PerformanceObserver((list) => list.getEntries().forEach((e) => w.long.push(e.duration))).observe({ type: 'long-animation-frame' });
+  });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await Promise.all([page.waitForEvent('download', { timeout: 110_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const long = await page.evaluate(() => (window as unknown as { long: number[] }).long);
+  expect(long.filter((ms) => ms > 100).length).toBeLessThan(15);
+});

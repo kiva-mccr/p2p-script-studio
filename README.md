@@ -219,7 +219,7 @@ Status: a first working version. What it does today:
   the timeline), rows with no take
   silent for their read time or left out, videos' own sound kept under the voice, and placeholders (and rows with no
   picture) saying what their row still has to find or film, from Assets. The preview shows any moment
-  (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early.
+  (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early. The page stays usable while it is made.
 - **Subtitles:** drop the finished video (.mp4, .mov, .webm) onto Export › Subtitles and it is heard on this computer
   by the same speech model as cuts on a word (nothing is uploaded). What was heard is lined up with the script's
   dialogue: the video decides what was said, the script how it's spelled. A word that sounds like the script's

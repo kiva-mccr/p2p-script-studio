@@ -366,6 +366,17 @@ async function encodes(m: typeof import('mediabunny'), kind: Kind, width: number
   }
 }
 
+// PB-10: the frames are made one after another in promises that are mostly done already, so nothing else ran until
+// the video was finished (Kiva's export: 305 frozen frames of about 200 ms, 60 of its 85 s). Every 16 ms the page gets
+// a turn to draw and answer clicks. Gives the time it came back.
+const BREATH = 16;
+const breathe = (): Promise<number> =>
+  new Promise((resolve) => {
+    const port = new MessageChannel(); // a task, not a microtask; setTimeout would wait at least 4 ms
+    port.port1.onmessage = () => (port.port1.close(), resolve(performance.now()));
+    port.port2.postMessage(null);
+  });
+
 // `stills`: videos the browser couldn't decode (a phone's HEVC, say), shown as their first frame.
 export type Made = { video: Blob; mp4: boolean; missing: string[]; stills: string[] };
 
@@ -405,6 +416,7 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
     look = null;
   };
   let sent = 0; // seconds of sound given to the encoder, kept about a second ahead of the picture
+  let breath = performance.now();
   try {
     for (let f = 0; f < frames; f++) {
       if (stopped()) {
@@ -433,6 +445,7 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
         sent = to / RATE;
       }
       if (f % 15 === 0) progress(f / frames);
+      if (performance.now() - breath > BREATH) breath = await breathe();
     }
     letGo();
     await output.finalize();

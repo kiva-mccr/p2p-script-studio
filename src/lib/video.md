@@ -28,6 +28,9 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 - The whole mix is one Float32Array (48 kHz mono: about 11 MB a minute), and the file is kept in memory until saved
   (`BufferTarget`, about 20 MB a minute at 1080p). A very long script at 1080p is the memory peak.
 - Stop is checked between frames and cancels the output; nothing is saved.
+- The page gets a turn every 16 ms of making frames (`breathe`, a MessageChannel task; PB-10). The frames' promises
+  are mostly done already, so before it nothing else ran until the end (Kiva's 71 s video froze the page for 60 of its
+  85 s). Not `requestAnimationFrame`: it stops in a tab that isn't shown, and the export would stop with it.
 - Pictures fit inside the frame on black, never cropped. Subtitles (EX-30) are white on a dark band at the foot, at
   1/22 of the frame's short side, smaller if a line is wider than the frame (upright), each word in its tone (lit
   yellow, later grey, as the preview); the on-screen title is dark on a light band at the top, at most two lines.
