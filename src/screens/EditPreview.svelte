@@ -191,7 +191,7 @@
   .run { display: block; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   .run .line { display: block; color: inherit; }
   .run .more { padding-left: 2ch; }
-  .run b { font-weight: inherit; color: #2a5bd7; }
+  .run b { font-weight: inherit; color: var(--accent); }
   .box p { margin: 0 0 8px; }
   .warn { color: #8a5300; }
 </style>

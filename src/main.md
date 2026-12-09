@@ -14,4 +14,6 @@ file-picking label), one each (CR-8 part 3).
   sideways when a tab is too short to scroll. Headless Chromium hides scrollbars, so `tests/e2e/scrollbar.spec.ts`
   turns them back on to measure it. Since UX-17 `glidePage` (lib/glide.ts) takes the browser's page bar away and keeps
   its room as `padding-right` on `html`, always, so the same holds.
+- Colours a screen shares are variables here (`--added`, `--added-bg`, `--removed` since AR-12); a screen never copies
+  one's value, and the count of hard-coded colours in the screens only goes down (`tests/unit/rules.test.ts`).
 - `:root.help-off .help` hides help text (AP-43); see `lib/helptext.md` for what counts as help.

@@ -56,9 +56,9 @@
   .cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   .one { padding: 8px 10px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
   .offer { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px dashed #8a8a8a; border-radius: 8px; background: #fff; text-align: left; }
-  .offer[aria-pressed='true'] { padding: 7px 9px; border: 2px solid var(--accent); background: #f6f8fe; }
+  .offer[aria-pressed='true'] { padding: 7px 9px; border: 2px solid var(--accent); background: #f5f8fe; }
   .from { font-size: 12px; font-weight: 600; color: var(--muted); }
   .text { font-size: 15px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .added { color: #1b6b3e; background: #e7f4ec; border-radius: 3px; }
-  .dropped { color: #8a2b2b; text-decoration: line-through; }
+  .added { color: var(--added); background: var(--added-bg); border-radius: 3px; }
+  .dropped { color: var(--removed); text-decoration: line-through; }
 </style>

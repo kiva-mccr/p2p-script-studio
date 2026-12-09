@@ -35,3 +35,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   screen or panel gets a step there.
 - History's lit dots change only through `light` (screens/History.md, HI-4b), and what a join offers, takes and makes
   is `lib/joining.ts`; a new thing to take (a row, a file) goes there with a test, never worked out in the screen.
+- Colours come from `app.css`'s variables (AR-12): never a shared colour's value copied into a screen, and a tint of
+  one is `color-mix(in srgb, var(--accent) 22%, transparent)`. `rules.test.ts` fails a copy, and fails when the
+  screens' hard-coded colours grow in number: use a variable, or add one to `app.css` for a colour that is shared.

@@ -108,7 +108,7 @@
   .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag { flex: none; font-size: 13px; color: var(--muted); }
   .list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1; margin: 0; padding: 6px; list-style: none;
-    border: 1px solid #e6e6e6; border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); }
+    border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); }
   .list li { min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
   .list li.active { background: #f2f5fd; }
   .tick { width: 14px; flex: none; color: var(--accent); }

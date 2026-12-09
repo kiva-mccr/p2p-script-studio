@@ -411,7 +411,7 @@
   .bar h2 { font-size: 16px; }
   .bar .actions { align-items: center; }
   .bar .off { opacity: 0.4; }
-  .nothing { padding: 6px 12px; border-radius: 8px; background: #141414; color: #fff; font-size: 13px; }
+  .nothing { padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; }
   .shake { animation: shake 0.4s; }
   @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
   .history { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
@@ -447,9 +447,9 @@
   .where { padding: 10px 16px; font-size: 13px; color: var(--muted); background: #fafafa; border-bottom: 1px solid var(--line); }
   .body { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
   .body p { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
-  .old { color: #8a2b2b; }
+  .old { color: var(--removed); }
   .struck { text-decoration: line-through; }
-  .new { color: #1b6b3e; }
+  .new { color: var(--added); }
   .sign { display: inline-block; width: 18px; font-weight: 600; }
   .why { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-top: 1px dashed var(--line); }
   .rest { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
@@ -461,7 +461,7 @@
   .state { padding: 1px 8px; border-radius: 999px; background: #f2f2f2; color: #3d3d3d; font-size: 12px; font-weight: 500; }
   .comment blockquote { margin: 0; padding-left: 10px; border-left: 3px solid #e0b100; font-size: 13px; color: #3d3d3d; }
   .comment .text { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .was { color: #8a2b2b; text-decoration: line-through; }
+  .was { color: var(--removed); text-decoration: line-through; }
   .is { color: var(--accent); }
   .comment .why { font-size: 13px; color: #3d3d3d; }
   .why b { font-weight: 600; }

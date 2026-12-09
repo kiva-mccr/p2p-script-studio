@@ -150,8 +150,8 @@
   .seen:hover { border-color: var(--accent); }
   .row.visit-on { background: #f5f8fe; }
   .edited { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .was { margin: 0; line-height: 1.55; white-space: pre-wrap; color: #8a2b2b; text-decoration: line-through; }
-  .edited .cell { color: #1b6b3e; }
+  .was { margin: 0; line-height: 1.55; white-space: pre-wrap; color: var(--removed); text-decoration: line-through; }
+  .edited .cell { color: var(--added); }
   .flag-note { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: 8px;
     background: #fff7ed; color: var(--flag); font-size: 13px; }
   .flag-note .by { margin-left: auto; font-size: 12px; }

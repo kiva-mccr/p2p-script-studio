@@ -154,7 +154,7 @@
   .base .mark, .base .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
   .base { cursor: grab; }
   .dragging, .dragging .dot { cursor: grabbing; }
-  .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px rgba(42, 91, 215, 0.22); }
+  .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
   .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
   .carried { position: absolute; width: 28px; height: 28px; box-sizing: border-box; border: 4px solid #ffd24d; border-radius: 50%; pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
@@ -162,6 +162,6 @@
   .label span { padding: 0 4px; background: #fff; }
   .label.lit { font-weight: 600; color: var(--ink); }
   .label.committed { font-size: 11px; line-height: 16px; font-weight: 600; }
-  .label.committed span { padding: 1px 6px; border-radius: 999px; background: #141414; color: #fff; }
+  .label.committed span { padding: 1px 6px; border-radius: 999px; background: var(--ink); color: #fff; }
   .help { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 </style>

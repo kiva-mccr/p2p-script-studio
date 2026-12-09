@@ -174,21 +174,21 @@
   /* Only while a print view is mounted: every screen's styles are in one stylesheet, so a bare #app > :not(.print-view)
      blanked every other page printed, For IT's among them (#365). */
   @media print { :global(#app:has(> .print-view) > :not(.print-view)) { display: none !important; } }
-  .sheet { font: 10pt/1.5 Inter, system-ui, sans-serif; color: #141414; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 8px; border-bottom: 1.5px solid #141414; }
+  .sheet { font: 10pt/1.5 Inter, system-ui, sans-serif; color: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 8px; border-bottom: 1.5px solid var(--ink); }
   /* Sizes in em, so the text size choice scales them all. */
   h1 { margin: 0; font-size: 1.6em; font-weight: 600; }
-  .top p { margin: 2px 0 0; color: #5f5f5f; }
+  .top p { margin: 2px 0 0; color: var(--muted); }
   .stand { text-align: right; white-space: nowrap; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th { padding: 8px 6px 4px; text-align: left; font-size: 0.8em; font-weight: 600; color: #5f5f5f; text-transform: uppercase;
+  th { padding: 8px 6px 4px; text-align: left; font-size: 0.8em; font-weight: 600; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.04em; border-bottom: 1px solid #cfcfcf; }
-  .blank { border-left: 1px solid #e6e6e6; }
+  .blank { border-left: 1px solid var(--line); }
   tr { break-inside: avoid; }
-  td { padding: 8px 6px; vertical-align: top; border-bottom: 1px solid #e6e6e6; overflow-wrap: break-word; }
+  td { padding: 8px 6px; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
   /* Line breaks typed in a field are kept; only the text itself, or the template's spaces would show. */
   .text { white-space: pre-wrap; }
-  .num { color: #5f5f5f; }
+  .num { color: var(--muted); }
   .dialogue { font-size: 1.05em; }
   /* Who says the row (#221), above its dialogue; none is the narrator. */
   .who { margin: 0 0 2px; font-size: 0.8em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -196,7 +196,7 @@
   .files { font-size: 0.9em; }
   .files div + div { margin-top: 4px; }
   .files img { display: block; max-width: 100%; max-height: 22mm; margin-bottom: 2px; border-radius: 2px; }
-  .words, .target, .note { color: #5f5f5f; }
+  .words, .target, .note { color: var(--muted); }
   .target { display: block; }
   .note { margin: 0 0 4px; font-size: 0.9em; white-space: pre-wrap; }
   .section td { padding-top: 14px; font-size: 1.1em; font-weight: 600; border-bottom: 1px solid #cfcfcf; }
