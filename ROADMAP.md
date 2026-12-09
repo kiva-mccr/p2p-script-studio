@@ -1994,6 +1994,12 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
 - [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
   panel, Find. Nothing is known to be slow there.
+- [ ] **AR-11** Sensors for media playback and desync (the user, 2026-12-09: "do we have speed and desync sensors
+  for media", then "yes" to listing it; an idea for the user to rank). Today only media's set-up is sensed
+  (makePreview, editor: videos, editor: planned, layout); nothing times playback, and the player (lib/play.svelte.ts,
+  lib/takesound.ts) has no drift check. (1) Playback sensors: a take or video starting, a seek, the gap from one row
+  to the next in Play. (2) A desync sensor: while playing, where the sound or video really is against where the
+  script's clock says it should be, recorded like the other readings. Nothing visible: a five-line plan first.
 
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
