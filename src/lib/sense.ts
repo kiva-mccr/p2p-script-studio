@@ -125,6 +125,17 @@ export function opening(name: string, from?: number): (data?: Record<string, Val
   };
 }
 
+// A value read again and again (a player's drift from its clock): at most one reading each `every` ms per name, its
+// `ms` the value (so the summary gives its mean, p95 and max), `data` the rest. Nothing while off.
+const sampled = new Map<string, number>();
+export function sample(name: string, ms: number, data?: Record<string, Value>, every = 1000): void {
+  if (!on) return;
+  const t = now();
+  if (t - (sampled.get(name) ?? -Infinity) < every) return;
+  sampled.set(name, t);
+  record({ id: ++count, parent: 0, name, path: name, at: t, inside: 0, ...cause(t), during: busy() }, ms, 0, false, data && (() => data));
+}
+
 // A reading made after the fact, from `at` to now.
 function after(name: string, at: number, input: string, data?: () => Record<string, Value>): void {
   record({ id: ++count, parent: 0, name, path: name, at, inside: 0, input, since: 0, during: busy() }, now() - at, 0, false, data);
@@ -165,6 +176,14 @@ function listen(): void {
     frame('drag frame', lastInput.at, 'drag');
   }, { capture: true, passive: true });
   watchFreezes();
+  setInterval(memory, MEMORY);
+}
+
+// The page's memory every half minute (Chromium only): "memory", its `ms` 0, `mb` in use and `of` the most it may use.
+const MEMORY = 30_000;
+function memory(): void {
+  const m = (performance as Performance & { memory?: { usedJSHeapSize: number; jsHeapSizeLimit: number } }).memory;
+  if (on && m) after('memory', now(), '', () => ({ mb: Math.round(m.usedJSHeapSize / 1e6), of: Math.round(m.jsHeapSizeLimit / 1e6) }));
 }
 
 // Long frames: Chromium's long-animation-frame (each frame over 50 ms), else long tasks.

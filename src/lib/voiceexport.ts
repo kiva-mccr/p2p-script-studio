@@ -5,11 +5,12 @@ import { numbered } from './exported';
 import type { Script } from './script';
 import { subdir } from './dirs';
 import { readFile, readText } from './read';
+import { sensed } from './sense';
 
 export type Clip = { row: number; samples: Float32Array; silent?: boolean };
 
 // The takes of the rows that have one, in row order, decoded to mono at `rate`. Tests can pass their own decoder.
-export async function readClips(dir: FileSystemDirectoryHandle, script: Script, rate: number, decode = decoder(rate)): Promise<Clip[]> {
+async function readClipsNow(dir: FileSystemDirectoryHandle, script: Script, rate: number, decode = decoder(rate)): Promise<Clip[]> {
   const clips: Clip[] = [];
   let voice: FileSystemDirectoryHandle;
   try {
@@ -27,6 +28,7 @@ export async function readClips(dir: FileSystemDirectoryHandle, script: Script, 
   }
   return clips;
 }
+export const readClips = sensed('build: read takes', readClipsNow);
 
 // The take's notes (its crop and gain, AU-4), or none when they can't be read.
 export async function readTake(voice: FileSystemDirectoryHandle, id: string) {
@@ -82,7 +84,7 @@ export function wav(samples: Float32Array, rate: number): Uint8Array<ArrayBuffer
 // The clips one after another as a WAV, with `gap` seconds of silence between them (not after the last). Made a
 // slice at a time with a pause between slices, so the page never freezes (PF-6: 150 takes in one go held it for
 // 0.7 s). Gives null if `stale()` turns true meanwhile.
-export async function wavFile(clips: Clip[], rate: number, gap: number, stale = () => false): Promise<Blob | null> {
+async function wavFileNow(clips: Clip[], rate: number, gap: number, stale = () => false): Promise<Blob | null> {
   const pause = new Uint8Array(Math.round(gap * rate) * 2);
   const length = clips.reduce((n, c) => n + c.samples.length, 0) + (pause.length / 2) * Math.max(0, clips.length - 1);
   const parts: Uint8Array<ArrayBuffer>[] = [header(length, rate)];
@@ -101,6 +103,7 @@ export async function wavFile(clips: Clip[], rate: number, gap: number, stale = 
   }
   return new Blob(parts, { type: 'audio/wav' });
 }
+export const wavFile = sensed('build: wav', wavFileNow, (clips) => ({ clips: clips.length }));
 
 // About 20 ms of work between pauses.
 const SLICE = 1 << 20;
@@ -137,7 +140,7 @@ function pcm(samples: Float32Array): Uint8Array<ArrayBuffer> {
 
 // The clips as an .mp3 (#237), made in a worker (lib/mp3.ts). Gives null if `stale()` turns true meanwhile (the
 // worker is stopped then).
-export function mp3File(clips: Clip[], rate: number, gap: number, stale = () => false): Promise<Blob | null> {
+function mp3FileNow(clips: Clip[], rate: number, gap: number, stale = () => false): Promise<Blob | null> {
   const worker = new Worker(new URL('./mp3.worker.ts', import.meta.url), { type: 'module' });
   return new Promise<Blob | null>((resolve, reject) => {
     const check = setInterval(() => stale() && done(null), 200);
@@ -152,3 +155,4 @@ export function mp3File(clips: Clip[], rate: number, gap: number, stale = () => 
     worker.postMessage({ clips: clips.map((c) => c.samples), rate, gap });
   });
 }
+export const mp3File = sensed('build: mp3', mp3FileNow, (clips) => ({ clips: clips.length }));

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   // Export > Subtitles (CC-1, EX-5): the settings, and Save for the file `Subtitles.svelte` (the middle) makes from
   // the finished video or from the session's layout of the script in time.
   import { download } from '../lib/download';
@@ -10,6 +11,7 @@
   import Subtitles from './Subtitles.svelte';
 
   let { session, script, dir, name }: { session: ExportSession; script: Script; dir: FileSystemDirectoryHandle; name: string } = $props();
+  opens('export: Subtitles');
   // svelte-ignore state_referenced_locally (the session lasts as long as the export screen)
   session.needTakes();
 

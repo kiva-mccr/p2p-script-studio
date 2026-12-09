@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
+  import { untrack } from 'svelte';
   // Export > Fountain and Final Draft (EX-3, EX-4, EX-9): the file (Fountain's is shown) beside roughly how a
   // screenplay app shows it, and the settings the two share. `kind` picks which; each remembers its own settings.
   import { glide } from '../lib/glide';
@@ -16,6 +18,7 @@
 
   // name: the file's name without its ending. version: "r3", or "" for a draft.
   let { script, kind, title, name, version }: { script: Script; kind: 'fountain' | 'fdx'; title: string; name: string; version: string } = $props();
+  opens(untrack(() => `export: ${kind}`));
 
   // svelte-ignore state_referenced_locally (Export.svelte makes this again for the other kind)
   const how = kept(kind === 'fountain' ? 'export-fountain' : 'export-fdx', SCREENPLAY);

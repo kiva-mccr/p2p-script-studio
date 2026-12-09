@@ -3,6 +3,7 @@
 import { decoder, cleaned } from './voiceexport';
 import { takeFile, type Take } from './voice.svelte';
 import { eachAtOnce } from './atonce';
+import { sensed } from './sense';
 
 const RATE = 8000; // enough to see speech, quick to decode
 const made = new Map<string, Promise<number[] | null>>();
@@ -18,7 +19,7 @@ async function work() {
 }
 
 // Up to `bars` peaks from 0 to 1, or null when the take can't be read (still syncing).
-export function waveform(dir: FileSystemDirectoryHandle, id: string, take: Take, bars = 200): Promise<number[] | null> {
+function waveformNow(dir: FileSystemDirectoryHandle, id: string, take: Take, bars = 200): Promise<number[] | null> {
   const key = `${id}:${take.at}:${take.from ?? ''}:${take.to ?? ''}:${take.ride?.length ?? ''}`;
   let peaks = made.get(key);
   if (!peaks) {
@@ -33,6 +34,7 @@ export function waveform(dir: FileSystemDirectoryHandle, id: string, take: Take,
   }
   return peaks;
 }
+export const waveform = sensed('timeline: waveform', waveformNow);
 
 // The loudest sample in each of `bars` equal parts, scaled so the loudest part is 1.
 export function peaksOf(samples: Float32Array, bars: number): number[] {

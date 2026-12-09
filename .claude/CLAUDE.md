@@ -73,8 +73,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   AR-1 (Review shares Write's row drawing) is done; AR-1b (Review's comment cards) is queued after it.
   AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
   lib/takesound.md) is done.
-  AR-11 (sensors across the app; the user put it next, 2026-12-09): AR-11a (tabs, windows, reads) done, AR-11b
-  (media, playback and desync, exports, speech, memory) next.
+  AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).

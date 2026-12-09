@@ -2,6 +2,7 @@
   import { untrack } from 'svelte';
   import { mediaLength, mediaRate } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
+  import { sample, sense } from '../lib/sense';
   import { croppedSize, cropTransform, editedLength, sourceTime, type ClipEdit } from '../lib/clipedit';
 
   // The one player (CR-8): every video or sound a screen plays from a file goes through here. Three ways to use it:
@@ -67,7 +68,7 @@
     size = { width: v.videoWidth || 16, height: v.videoHeight || 9 };
     if (follow) {
       if (at !== undefined && Number.isFinite(at)) v.currentTime = at;
-      if (playing) v.play().catch(() => {});
+      if (playing) sense('video: start', () => v.play()).catch(() => {});
       return onMedia(v);
     }
     raw = seconds && Number.isFinite(seconds) ? seconds : await mediaLength(v);
@@ -96,8 +97,15 @@
   $effect(() => {
     const v = video, go = playing, t = at;
     if (!follow || !v) return;
-    if (t !== undefined && Number.isFinite(t) && (!go || Math.abs(v.currentTime - t) > DRIFT) && v.readyState >= 1) v.currentTime = t;
-    if (go && v.paused && !v.ended) v.play().catch(() => {});
+    const off = t !== undefined && Number.isFinite(t) && v.readyState >= 1 ? v.currentTime - t : null;
+    // Sensors (lib/sense.ts): "video: drift", how far the video is from the script's clock while it plays (once a
+    // second), and "video: resync" each time that was too far and it was put back.
+    if (go && !v.paused && off !== null) untrack(() => {
+      sample('video: drift', Math.abs(Math.round(off * 1000)), { drift: Math.round(off * 1000) });
+      if (Math.abs(off) > DRIFT) sample('video: resync', Math.abs(Math.round(off * 1000)), undefined, 0);
+    });
+    if (off !== null && (!go || Math.abs(off) > DRIFT)) v.currentTime = t!;
+    if (go && v.paused && !v.ended) untrack(() => sense('video: start', () => v.play())).catch(() => {});
     else if (!go && !v.paused) v.pause();
   });
 
@@ -138,7 +146,7 @@
     }
     if (into() >= total - 0.02) v.currentTime = sourceTime(e, whole, 0);
     v.playbackRate = mediaRate((e?.speed ?? 1) * r);
-    void v.play().catch(() => {});
+    void untrack(() => sense('video: start', () => v.play())).catch(() => {});
     const tick = () => {
       if (into() >= total - 0.01) return (v.pause(), onEnded());
       frame = requestAnimationFrame(tick);

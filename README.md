@@ -458,6 +458,8 @@ Sensors (`src/lib/sense.ts`): timers built into the app's functions and actions,
 Settings > Speed sensors (Download saves the readings as a .csv) or in the browser's console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
 `copy(sensors.csv())` copies every reading with its conditions as a table. Readings hold names and numbers, never a
 script's words. Every screen, tab, panel and window records how long it took to show, every file read and folder
-listing is timed, and scrolling, dragging and any frame that freezes the page over 50 ms are recorded too.
+listing is timed, and scrolling, dragging and any frame that freezes the page over 50 ms are recorded too. Playing
+records each take starting, the gap from row to row, and how far the sound and the timeline's video drift from the
+script's clock; exports, speech, waveforms, Find, the copies on this computer and the page's memory are timed too.
 
 License: MIT.

@@ -1994,7 +1994,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
 - [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
   panel, Find. Nothing is known to be slow there.
-- [ ] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
+- [x] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
   "could you come up with more sensor ideas that would help in the optimizing of the app", "looks good, also make sure
   we have sensors for all the existing tabs and interactions that could cause significant delays", and "Build it
   next" on the five-line plan). Two PRs, each merged and checked live:
@@ -2005,10 +2005,15 @@ One at a time, each merged and checked live. A step with anything visible gets i
     and bytes) and every folder listed ("listFolder": its entries), the folder listings brought into one `listing` in
     lib/read.ts. "scroll frame" and "drag frame" (one a frame) beside "input to frame", and "freeze" for any frame
     over 50 ms, with the sensors that ran in it.
-  - [ ] **AR-11b** Media and the rest: a take or video starting, a seek, the gap from row to row in Play, and a desync
-    sensor (while playing, where the sound or video really is against the script's clock); each export format's
-    build; speech (the models loading, word times); timeline pictures and waveforms; Find on a long script; memory
-    every so often; the copies on this computer.
+  - [x] **AR-11b** Media and the rest (2026-12-09). Play: "play: take" (asking for a take until it is heard),
+    "play: seek", "play: row gap" (a row ending until the next is heard) and "play: drift" (once a second while a take
+    plays: where the sound is against the clock, + ahead or - behind, in ms). The timeline's video: "video: start",
+    "video: drift" against the script's clock, and "video: resync" each time it had to be put back. Each export
+    format's opening ("export: Voice-over"…) and build ("build: mp3", "build: zip", "build: video", "build: read
+    takes"…); "readTakes"; speech ("speech: word times", "speech: hear video", "speech: start listening": the
+    microphone and the models); "timeline: waveform"; "find" and "find: replace all"; "memory" every 30 s
+    (Chromium); the copies on this computer ("local copy", "local copies: measure"). Thumbnails were already
+    "makePreview". Tally: 55 to 82 sensors.
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")

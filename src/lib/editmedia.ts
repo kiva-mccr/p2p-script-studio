@@ -11,11 +11,12 @@ import { cleaned, decoder, readTake, wav } from './voiceexport';
 import { zip, type ZipEntry } from './zip';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
+import { sensed } from './sense';
 
 const RATE = 48000;
 
 // Makes the zip. `missing` lists the files that couldn't be read: the editor sees those clips offline.
-export async function editZip(dir: FileSystemDirectoryHandle, p: Plan, title: string, name: string, how: EditHow): Promise<{ zip: Blob; missing: string[] }> {
+async function editZipNow(dir: FileSystemDirectoryHandle, p: Plan, title: string, name: string, how: EditHow): Promise<{ zip: Blob; missing: string[] }> {
   const { width, height } = editFrame(how) ?? { width: 1920, height: 1080 };
   const entries: ZipEntry[] = [];
   const info: Record<string, Info> = {};
@@ -34,6 +35,7 @@ export async function editZip(dir: FileSystemDirectoryHandle, p: Plan, title: st
   if (p.captions.length) top.push({ name: `${name}.srt`, data: text.encode(toSrt(p.captions)) });
   return { zip: zip([...top, ...entries]), missing };
 }
+export const editZip = sensed('build: zip', editZipNow);
 
 type Made = { data: Uint8Array; info: Info };
 
