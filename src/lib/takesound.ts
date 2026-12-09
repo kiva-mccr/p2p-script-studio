@@ -9,21 +9,29 @@ const WATCH = 10; // ms between looks at the crop's end and the ride while it pl
 
 let player: HTMLMediaElement | null = null;
 let context: AudioContext | null = null; // one for the page: a gain over 1 and the ride need Web Audio
-const levels = new WeakMap<HTMLMediaElement, GainNode>(); // an element can be wired into Web Audio only once
+let wired: { media: HTMLMediaElement; source: MediaElementAudioSourceNode; level: GainNode } | null = null;
 let owner: Sound | null = null; // the take the player holds now
 
-/** The element takes play in (the Editor's `<MediaPlayer kind="audio" led>`). */
-export const takePlayer = (media: HTMLMediaElement) => void (player = media);
-
-function levelOf(media: HTMLMediaElement): GainNode {
-  let level = levels.get(media);
-  if (!level) {
-    context ??= new AudioContext();
-    level = context.createGain();
-    context.createMediaElementSource(media).connect(level).connect(context.destination);
-    levels.set(media, level);
+/** The element takes play in (the Editor's `<MediaPlayer kind="audio" led>`), or null when its screen is left. */
+export function takePlayer(media: HTMLMediaElement | null) {
+  // Left: unwired, or Web Audio keeps the element, and through it the whole script's screen, in memory (PF-7).
+  if (wired && wired.media !== media) {
+    wired.source.disconnect();
+    wired.level.disconnect();
+    wired = null;
   }
-  return level;
+  player = media;
+}
+
+// The element's gain. An element can be wired into Web Audio only once, so it is kept while the element is the player.
+function levelOf(media: HTMLMediaElement): GainNode {
+  if (wired?.media !== media) {
+    context ??= new AudioContext();
+    const source = context.createMediaElementSource(media), level = context.createGain();
+    source.connect(level).connect(context.destination);
+    wired = { media, source, level };
+  }
+  return wired.level;
 }
 
 // The element with `url` in it, ready to seek. Fails when it can't be read as sound, or another take took the player.

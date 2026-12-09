@@ -24,7 +24,7 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   for every 10 ms while it plays, so it lands within about that, not on the sample as the decoded buffer did. A pause
   that comes while the seek is on its way wins (`#wanted`).
 - The gain goes over 1 and follows the ride, which an element's own volume can't: the element is wired into Web Audio
-  once (`levels`: `createMediaElementSource` throws the second time), in one AudioContext for the page. The ride is set
+  once (`wired`: `createMediaElementSource` throws the second time), in one AudioContext for the page. The ride is set
   from where the element is, at each look, so a pause or a new speed needs nothing.
 - A recording from a browser that writes no length (`duration` Infinity) is taken as `take.seconds` long; its own end
   (`ended`) still ends it. A file that goes while it plays (`error`) ends the row too.
@@ -32,3 +32,6 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   the element claimed too, it would pause the player that had just started it.
 - Never heard here: tests play made-up WAVs, the timing runs made-up webm recordings. A real voice at other speeds,
   takes recorded by older Chrome, and mp3 or m4a takes in this player are in docs/known-gaps.md.
+- Leaving the script, the Editor calls `takePlayer(null)`: the element is unwired from Web Audio and let go. Kept, the
+  page's AudioContext held the element, and Svelte's handlers on it held the whole script's screen in memory
+  (`tests/e2e/memory.spec.ts` failed in CI, PR 491).

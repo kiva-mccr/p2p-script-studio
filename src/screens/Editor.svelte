@@ -229,6 +229,7 @@
     lookAt(mode);
     voice.onLate = undefined; // a kept take is still tried again after leaving, without a message
     player.stop();
+    takePlayer(null);
     session.close(name);
   });
 
