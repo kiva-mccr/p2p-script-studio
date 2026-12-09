@@ -179,6 +179,13 @@ function biquad(x: Float32Array, [b0, b1, b2, a1, a2]: number[]): Float32Array {
   return y;
 }
 
+// How long a take plays and from where, cropped or whole: all the timeline needs of `span`, for every row on every
+// key (CR-3), so it reads as little of the take as it can. `crop`: Settings' switch, read once by a caller in a loop.
+export function played(take: { seconds: number } & Partial<Measure>, crop = cleaning.crop): { from: number; seconds: number } {
+  const from = take.from, to = take.to;
+  return crop && to !== undefined && from !== undefined ? { from, seconds: round(to - from, 10) } : { from: 0, seconds: take.seconds };
+}
+
 // What to play of a take, as set in Settings: the whole recording (`seconds` long, as timed) or its measured part.
 // to is null for "to the end".
 export function span(take: { seconds: number } & Partial<Measure>, how = cleaning) {

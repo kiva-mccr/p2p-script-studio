@@ -11,6 +11,7 @@ which read time (AP-12), the teleprompter (EX-2), Play (AU-2) and Copy for Teams
 
 ## Rules and pitfalls
 
+- A row's word counts are kept with the row (CR-3, `rowWords`, `lib/rowmemo.ts`): whole-script counts add them up.
 - Words are counted after `clearMarks`, so `**bold**` and a link's address don't add words.
 - Read time counts the Dialogue only: On screen and Files aren't spoken.
 - The word count (AP-51) differs from read time on purpose: an equation ($…$) is no word there (the user's ask),

@@ -11,6 +11,7 @@ switches say).
 
 ## Rules and pitfalls
 
+- `played(take, crop)` is `span`'s from and seconds alone, for loops over every row (CR-3); the two must agree.
 - Never cut the recording itself: the webm stays whole and the crop and gain are notes in the take's JSON, so a crop
   that cuts too much is undone by a switch (the user's choice over rewriting the file).
 - Crop and loudness apply when played, to every take that was measured; noise reduction is Chrome's own while

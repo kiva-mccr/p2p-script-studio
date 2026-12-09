@@ -501,8 +501,10 @@ export class Saving {
   // The page as a script.md text. `forSave`: with this person among the authors and empty sections left out (a
   // copy: Write removes an empty section from the page once the cursor leaves it, AP-22).
   #pageText(forSave: boolean): string {
+    // Read from the page as it is (CR-3): a copy of the whole script on every key cost more than writing it out.
+    // `untrack`: whoever asks never comes to depend on every field of the script.
+    if (!forSave) return untrack(() => writeScript(this.script!));
     const kept = $state.snapshot(this.script) as Script;
-    if (!forSave) return writeScript(kept);
     kept.front = withAuthor(kept, this.name()).front;
     kept.blocks = kept.blocks.filter((b) => b.type === 'row' || b.title.trim() || b.note);
     return writeScript(kept);

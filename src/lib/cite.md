@@ -11,6 +11,7 @@ source's key (`keyFor`) and the picker's search. Pure; the files are `lib/source
 
 ## Rules and pitfalls
 
+- `citeOrder` keeps each row's cited keys with the row (CR-3, `rowCited`, `lib/rowmemo.ts`).
 - `CITE` takes the space before a tag with it, so a mark sits against its word ("factory.[1]") and taking a tag out
   leaves no double space. The same pattern is in `lib/format.ts` (toHtml, clearMarks) and `lib/script.ts` (a file's
   credit); keep them alike.

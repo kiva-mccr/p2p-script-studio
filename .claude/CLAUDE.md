@@ -59,7 +59,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan, its chart and a News log (add an entry there
   for each update, the user's ask): https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Order agreed: stage 0 (measure,
-  done), 1 (one definition of the format, done), 3 (per-row state so typing is cheap),
+  done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
   4 (draw only rows near the screen), 2 (the row as shown), 5 (media), 6 (split the Editor, optional). The stages are CR-0 to CR-6 in ROADMAP.md.
   Each stage is agreed by the user before it starts; nothing on disk and nothing visible changes; no features meanwhile.
 - The user is running real-world checks with the field test checklist:
@@ -109,6 +109,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   a row with `blankRow()`, a change file's with `rowData`/`rowFrom`; compare with `fieldText`, never field by field.
 - A Files line's options are one list too (lib/fileline.md): read with `readFileRef`/`fileOption`, change with
   `setFileOption`; never a regex for a credit, an edit or ` (timeline)` anywhere else.
+- A row's results are kept with the row (CR-3, lib/rowmemo.md): something worked out per row on every key goes through
+  `perRow`, listing all it reads; `layoutmemo.test.ts` holds kept against fresh. Never `$state.snapshot` the script on a key.
 - Sensors (CR-7, lib/sense.md): a new whole-script function or action gets `sensed`/`sense` around it (never inside a
   loop over rows); readings hold names and numbers only. In the console: `sensors.on()`, `sensors.summary()`, `sensors.csv()`.
 - `tests/fixtures/every-feature.md` uses every feature of the format; `everyfeature.test.ts` holds today's reading of it

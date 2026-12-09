@@ -3,6 +3,7 @@
 // sharing the row's time equally, with nothing after it.
 
 import { sensed } from './sense';
+import { perRow } from './rowmemo';
 import { clearMarks } from './format';
 import { editIn, editedLength } from './clipedit';
 import { frontValue, readFileRef, setFrontValue, timelineOnly, type Row, type Script } from './script';
@@ -202,11 +203,26 @@ export function dialogueWords(dialogue: string): string[] {
 // holds and placeholders after them. Matches Play the script (lib/play.svelte.ts plan). `clip` gives a video's
 // length when known (lib/cliplength.svelte.ts): a row's last picture that is a video longer than the row runs on
 // under what follows (SB-20), or the row waits for it, as its Timeline line says. Unknown, it stops at the row's end.
+// A row's part of the layout that only the row decides (its choices, its pictures and when each shows), kept with the
+// row (CR-3, lib/rowmemo.ts): typing in one row lays out that row again and only adds the others up.
+type Long = { seconds: number; take: boolean; words?: Words | null };
+const placed = perRow(
+  (row: Row, long: Long, words: (row: Row, seconds: number) => Words | null) => {
+    const c = readChoices(row.timeline);
+    const shown = long.seconds > 0 ? picks(row) : [];
+    return { c, shown, collage: c.collage && shown.length > 1, cut: long.seconds > 0 ? shots(shown, long.seconds, c, long.words ?? words(row, long.seconds)) : [] };
+  },
+  (row, long, words) => [row.timeline, row.files.join('\n'), row.dialogue, long.seconds, long.words, words],
+);
+
+// One function, not one made per call: `placed` keeps a row's result only while it is asked with the same one.
+const estimated = (row: Row, seconds: number): Words | null => estimateWords(row.dialogue, seconds);
+
 function layoutNow(
   script: Script,
   length: (row: Row) => { seconds: number; take: boolean; words?: Words | null },
   clip: (path: string) => number | undefined = () => undefined,
-  words: (row: Row, seconds: number) => Words | null = (row, seconds) => estimateWords(row.dialogue, seconds),
+  words: (row: Row, seconds: number) => Words | null = estimated,
 ): { blocks: TimeBlock[]; lanes: Lane[]; total: number } {
   const blocks: TimeBlock[] = [];
   const lanes: Lane[] = [];
@@ -221,12 +237,12 @@ function layoutNow(
       lanes.push(lane);
       continue;
     }
-    const { seconds, take, words: heard } = length(block);
-    const c = readChoices(block.timeline);
+    const long = length(block);
+    const { seconds, take } = long;
+    const { c, shown, collage, cut } = placed(block, long, words);
     if (seconds > 0) {
-      const shown = picks(block);
-      const collage = c.collage && shown.length > 1;
-      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: shots(shown, seconds, c, heard ?? words(block, seconds)), picks: shown };
+      // Copies: the last one is lengthened below when its video runs on, and what is kept with the row must stay as made.
+      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut.map((shot) => ({ ...shot })), picks: shown };
       const covered = cover(t, seconds);
       if (covered) row.covered = covered;
       blocks.push(row);
