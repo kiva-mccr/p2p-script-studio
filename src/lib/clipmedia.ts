@@ -1,17 +1,6 @@
 import type { Point } from './clipedit';
 
-// Drawing and measuring for the video Edit window (AS-5), split out of EditClip.svelte in CU-2.
-
-// A video element's length in seconds, or 0. A recording made in the browser (webm) says Infinity until asked for a
-// time past its end (lib/cliplength.md), so it is asked for one, waiting at most 3 s.
-export async function fullLength(v: HTMLVideoElement): Promise<number> {
-  if (!Number.isFinite(v.duration)) {
-    const found = new Promise<void>((done) => v.addEventListener('durationchange', () => done(), { once: true }));
-    v.currentTime = 1e9;
-    await Promise.race([found, new Promise((done) => setTimeout(done, 3000))]);
-  }
-  return Number.isFinite(v.duration) ? v.duration : 0;
-}
+// Drawing for the video Edit window (AS-5), split out of EditClip.svelte in CU-2.
 
 // The filmstrip: `count` stills spread over the file, drawn from a second, hidden copy of it into `canvas(i)`.
 export async function drawStills(url: string, seconds: number, count: number, canvas: (i: number) => HTMLCanvasElement | undefined) {

@@ -1,7 +1,8 @@
 <script lang="ts">
   import { onDestroy, onMount } from 'svelte';
   import { glide } from '../lib/glide';
-  import { drawLoupe, drawStills, fullLength } from '../lib/clipmedia';
+  import { drawLoupe, drawStills } from '../lib/clipmedia';
+  import { mediaLength, mediaRate } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
   import {
     NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
@@ -71,7 +72,7 @@
   async function loaded() {
     const v = stage!;
     size = { width: v.videoWidth || 16, height: v.videoHeight || 9 };
-    raw = await fullLength(v);
+    raw = await mediaLength(v);
     scrub = edit.from ?? 0;
     v.currentTime = scrub;
     void strip();
@@ -181,7 +182,7 @@
       scrub = t;
       if (!v.seeking) v.currentTime = t;
     } else {
-      v.playbackRate = Math.min(16, Math.max(0.0625, speed));
+      v.playbackRate = mediaRate(speed);
       const t = v.currentTime;
       if (v.ended || t >= to - 0.01 || t < from - 0.05) v.currentTime = from;
       if (v.paused || v.ended) void v.play().catch(() => {});

@@ -1831,6 +1831,11 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   write-once store under `.studio/`, each folder a short spec, files byte for byte as today). Undo: Ctrl+Z already
   undoes everything in Write; the plan joins the toast's fallback and the People window's own undo into its list
   (comment cards keep theirs), nothing visible; agreed.
+  - [x] Part 1, one media player (2026-12-09): `screens/MediaPlayer.svelte` plays every video and sound a screen
+    plays from a file (the file preview, an edited clip, the timeline's preview, Export's video, voice-over and
+    subtitles); `lib/media.ts` holds the length and speed helpers that three files each had. Left out, with the reason
+    in MediaPlayer.md: the Edit window's stage and a take's sound. One small change: the subtitles' video now takes
+    its turn to sound like every other player. `oneplayer.test.ts` fails a screen that draws its own `<video>`.
   The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
   reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):

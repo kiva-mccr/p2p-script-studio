@@ -1,0 +1,39 @@
+# `src/screens/MediaPlayer.svelte`
+
+The one player (CR-8): every video or sound a screen plays from a file. Three ways to use it:
+
+- **Bare** (`controls`, or `kind="audio"`): the element alone, played by the browser's controls or by the screen (it
+  gets the element from `onMedia`). `time`, `on` and `length` can be bound.
+- **As edited** (`playing`): a video played as its edit says (AS-5): from the cut's start to its end, at its speed
+  (times `rate`), muted, backwards, cropped or flattened. Paused, a still (`poster`) shows cropped the same way.
+- **Following** (`follow`): a video with no edit that keeps to someone else's clock (the timeline's preview): it plays
+  while `playing` and is put at `at`.
+
+- **Used by:** `screens/Preview.svelte` (a file's video, edited or not, and its sound), `PreviewShot.svelte` (the
+  timeline's preview), `VideoPreview.svelte`, `VoicePreview.svelte` and `Subtitles.svelte` (Export).
+  **Tests:** `tests/unit/oneplayer.test.ts` (no other screen draws a `<video>` or `<audio>`), `tests/e2e/previews.spec.ts`,
+  `clipedit.spec.ts`, `timeline.spec.ts`, `video.spec.ts`, `voice.spec.ts`, `subtitles.spec.ts`.
+
+## Rules and pitfalls
+
+- Not here, each for a reason: the Edit window's stage (`EditClip.svelte`: it goes round and round the cut, reads the
+  edit afresh every frame and draws its handles on the picture) and a take's sound (`Sound` in lib/voice.svelte.ts:
+  Web Audio, for an exact crop, a gain over 1 and the stretch). Both take their turn through lib/onesound.ts.
+- Whatever makes sound takes its turn (`claimMedia`, AU-13); `muted` never does. The timeline's preview is `muted` and
+  plays under the script's player: claiming there paused the script about a second into playing (Kiva, 2026-12-08).
+- Bare, the element has no wrapper and none of this file's styles: the screen sizes it with `:global(video)` (or
+  `audio`) under a class of its own.
+- Bare, `on` is false once ended; `time` is read every frame while it plays (`timeupdate` comes only four times a
+  second). `length` is the element's own `duration` (NaN until known, Infinity for a recorded webm): nothing is
+  sought to find it, as that would move a player the user is watching.
+- Crops are a CSS `matrix3d` on the `<video>` drawn at the file's own size (transform-origin 0 0), inside a box of the
+  cropped picture's shape: the GPU straightens it, nothing is drawn by script.
+- Browsers can't play backwards: reversed, the element stays paused and is stepped back a frame at a time as the clock
+  runs (it can look choppy on long HD clips); it is always muted then.
+- The end of the cut is watched every animation frame.
+- `onReady`: as edited, once it has sought to the cut's start; following, once its first frame can be drawn (or it
+  can't be decoded). That is when the timeline's preview shows the new layer.
+- Following: never `autoplay`; an ended clip isn't played again on each tick; it is put at `at` while paused, and
+  while playing only when over half a second off (PreviewShot.md). An edited video isn't put at `at` yet.
+- `onMedia` and `onReady` are called inside `untrack`: an attachment runs in an effect, and a screen's state read in
+  those would run it again.

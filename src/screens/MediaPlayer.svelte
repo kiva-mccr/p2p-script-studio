@@ -1,0 +1,175 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { mediaLength, mediaRate } from '../lib/media';
+  import { claimMedia } from '../lib/onesound';
+  import { croppedSize, cropTransform, editedLength, sourceTime, type ClipEdit } from '../lib/clipedit';
+
+  // The one player (CR-8): every video or sound a screen plays from a file goes through here. Three ways to use it:
+  // - `controls` or `kind="audio"`: the bare element, played by the browser's own controls or by the screen (which
+  //   gets the element from `onMedia`); `time`, `on` and `length` can be bound to follow it.
+  // - `playing`: a video played as its edit says (AS-5): from the cut's start to its end, at its speed (times `rate`,
+  //   the script's playback speed on the timeline), muted, backwards, cropped or flattened. Paused, `poster` (a still)
+  //   shows cropped the same way. `natural`: as tall as the cropped picture at the box's width (a tile); else it fits
+  //   inside the box, centred (the timeline's preview). `seconds`: the file's length, when already known.
+  // - `follow`: a video with no edit that keeps to someone else's clock (the timeline's preview, SB-25): it plays
+  //   while `playing`, and is put at `at` (seconds) while paused or when it has drifted.
+  // Whatever makes sound takes its turn (AU-13); `muted` never does.
+  let {
+    url, kind = 'video', edit = null, poster = '', playing = true, rate = 1, muted = false, natural = false, seconds, label = '',
+    controls = false, autoplay = false, preload = 'auto', follow = false, at,
+    time = $bindable(0), on = $bindable(false), length = $bindable(NaN),
+    onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onError = () => {},
+  }: {
+    url: string; kind?: 'video' | 'audio'; edit?: ClipEdit | null; poster?: string; playing?: boolean; rate?: number; muted?: boolean; natural?: boolean;
+    seconds?: number; label?: string; controls?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; at?: number;
+    time?: number; on?: boolean; length?: number;
+    onEnded?: () => void; onReady?: () => void; onMedia?: (media: HTMLMediaElement) => void; onError?: () => void;
+  } = $props();
+
+  const bare = $derived(controls || kind === 'audio');
+  const claim = (event: Event) => { if (!muted) claimMedia(event); };
+
+  // Bare: `time`, `on` and `length` follow the element, every frame while it plays so a fill moves smoothly.
+  function watched(el: HTMLMediaElement) {
+    let frame = 0;
+    const read = () => {
+      time = el.currentTime;
+      length = el.duration;
+      on = !el.paused && !el.ended;
+      if (on) frame = requestAnimationFrame(read);
+    };
+    const start = () => (cancelAnimationFrame(frame), read());
+    const events = ['play', 'pause', 'seeked', 'timeupdate', 'ended', 'emptied', 'loadedmetadata', 'durationchange'];
+    for (const e of events) el.addEventListener(e, start);
+    untrack(() => onMedia(el));
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const e of events) el.removeEventListener(e, start);
+    };
+  }
+
+  let video = $state<HTMLVideoElement>();
+  let size = $state({ width: 16, height: 9 }); // the file's picture, in px, once known
+  let raw = $state<number | null>(null); // the file's length
+  let boxW = $state(0), boxH = $state(0);
+  const cut = $derived(croppedSize(edit?.crop, size.width, size.height));
+  // The cropped picture's size on screen: the box's width (natural), or fitted inside the box.
+  const shown = $derived.by(() => {
+    if (natural) return { width: boxW, height: boxW * (cut.height / cut.width) };
+    const k = Math.min(boxW / cut.width, boxH / cut.height) || 0;
+    return { width: cut.width * k, height: cut.height * k };
+  });
+  const transform = $derived(edit?.crop && shown.width ? cropTransform(edit.crop, size.width, size.height, shown.width, shown.height) : '');
+
+  async function loaded() {
+    const v = video!;
+    size = { width: v.videoWidth || 16, height: v.videoHeight || 9 };
+    if (follow) {
+      if (at !== undefined && Number.isFinite(at)) v.currentTime = at;
+      if (playing) v.play().catch(() => {});
+      return onMedia(v);
+    }
+    raw = seconds && Number.isFinite(seconds) ? seconds : await mediaLength(v);
+    v.currentTime = sourceTime(edit, raw, 0);
+    onMedia(v);
+    onReady();
+  }
+
+  // Following: ready once its first frame can be drawn (a cut never shows black, #260), or it can't be decoded.
+  function firstFrame(v: HTMLVideoElement) {
+    if (!untrack(() => follow)) return;
+    const done = () => onReady();
+    if (v.readyState >= 2) return untrack(done);
+    v.addEventListener('loadeddata', done, { once: true });
+    v.addEventListener('error', done, { once: true });
+    return () => { v.removeEventListener('loadeddata', done); v.removeEventListener('error', done); };
+  }
+  // Following: at the speed given, and a change is followed while it plays.
+  $effect(() => {
+    if (follow && video) video.defaultPlaybackRate = video.playbackRate = mediaRate(rate);
+  });
+  // Following: it plays while `playing` and pauses with it. Paused, it is put at `at` (a click on a block or a dragged
+  // playhead shows that frame); playing, only when it is more than half a second off (a seek), never every tick,
+  // which would stutter.
+  const DRIFT = 0.5;
+  $effect(() => {
+    const v = video, go = playing, t = at;
+    if (!follow || !v) return;
+    if (t !== undefined && Number.isFinite(t) && (!go || Math.abs(v.currentTime - t) > DRIFT) && v.readyState >= 1) v.currentTime = t;
+    if (go && v.paused && !v.ended) v.play().catch(() => {});
+    else if (!go && !v.paused) v.pause();
+  });
+
+  // Forwards: the element plays at the edit's speed and stops at the cut's end. Backwards: it is paused and stepped
+  // back a frame at a time (browsers can't play backwards), as the clock runs.
+  let frame = 0;
+  let began = 0, at0 = 0, backRate = 0; // backwards: where it was when last started, when, and at what rate (0: not running)
+  function stop() {
+    cancelAnimationFrame(frame);
+    if (backRate) at0 += ((performance.now() - began) / 1000) * backRate;
+    backRate = 0;
+  }
+  $effect(() => {
+    const v = video, total = raw, go = playing, e = edit, r = rate;
+    if (!v || total === null) return;
+    untrack(() => run(v, total, go, e, r));
+    return stop;
+  });
+  function run(v: HTMLVideoElement, whole: number, go: boolean, e: ClipEdit | null, r: number) {
+    stop();
+    const total = editedLength(e, whole);
+    const into = () => (e?.reversed ? at0 + ((performance.now() - began) / 1000) * r : (v.currentTime - sourceTime(e, whole, 0)) / (e?.speed ?? 1));
+    if (!go) return v.pause();
+    if (e?.reversed) {
+      v.pause();
+      at0 = Math.min(at0, total);
+      if (at0 >= total - 0.01) at0 = 0;
+      began = performance.now();
+      backRate = r;
+      const tick = () => {
+        const t = into();
+        if (t >= total) return ((backRate = 0), (at0 = total), onEnded());
+        if (!v.seeking) v.currentTime = sourceTime(e, whole, t);
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    if (into() >= total - 0.02) v.currentTime = sourceTime(e, whole, 0);
+    v.playbackRate = mediaRate((e?.speed ?? 1) * r);
+    void v.play().catch(() => {});
+    const tick = () => {
+      if (into() >= total - 0.01) return (v.pause(), onEnded());
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+  }
+</script>
+
+{#if kind === 'audio'}
+  <audio src={url} {controls} {preload} {muted} onplay={claim} onended={onEnded} onerror={onError} {@attach watched}></audio>
+{:else if bare}
+  <!-- svelte-ignore a11y_media_has_caption -->
+  <video src={url} controls {autoplay} {preload} {muted} playsinline aria-label={label || undefined} onplay={claim} onended={onEnded} onerror={onError} {@attach watched}></video>
+{:else}
+  <div class="edited" class:natural bind:clientWidth={boxW} bind:clientHeight={boxH} style:height={natural ? `${shown.height}px` : undefined}>
+    <div class="frame" style:width="{shown.width}px" style:height="{shown.height}px">
+      <!-- svelte-ignore a11y_media_has_caption -->
+      <video bind:this={video} src={url} playsinline preload="auto" muted={muted || !!edit?.muted || !!edit?.reversed} aria-label={label}
+        class:cropped={!!transform} style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
+        style:transform={transform || undefined} onloadedmetadata={loaded} onplay={claim} onerror={onError} {@attach firstFrame}></video>
+      {#if poster && !playing}
+        <img src={poster} alt="" class:cropped={!!transform} style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
+          style:transform={transform || undefined} />
+      {/if}
+    </div>
+  </div>
+{/if}
+
+<style>
+  .edited { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .edited.natural { display: block; }
+  .frame { position: relative; overflow: hidden; flex: none; }
+  .frame video, img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
+  .cropped { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
+</style>

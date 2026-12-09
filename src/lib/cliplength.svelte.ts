@@ -2,6 +2,7 @@
 // row. Read from each file once (only its header, through a <video>), for the script's folder open; the timeline,
 // Play, the exports and the subtitles all ask `clipSeconds`, so they agree.
 import { assetFile } from './folder';
+import { mediaLength } from './media';
 import { pictureFiles } from './timeline';
 import { rows, type Script } from './script';
 
@@ -32,8 +33,7 @@ export async function readClipLengths(dir: FileSystemDirectoryHandle, script: Sc
   }
 }
 
-// A video file's length, or null when the browser can't read it. A recording made in the browser (webm) says it has
-// no end (Infinity) until asked for a time past it, so it is asked for one.
+// A video file's length, or null when the browser can't read it.
 async function videoSeconds(file: Blob): Promise<number | null> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
@@ -49,12 +49,7 @@ async function videoSeconds(file: Blob): Promise<number | null> {
     const loaded = wait('loadedmetadata');
     video.src = url;
     await loaded;
-    if (video.duration === Infinity) {
-      const found = wait('durationchange');
-      video.currentTime = 1e7;
-      await found;
-    }
-    return Number.isFinite(video.duration) && video.duration > 0 ? video.duration : null;
+    return (await mediaLength(video, 10000)) || null;
   } catch {
     return null;
   } finally {

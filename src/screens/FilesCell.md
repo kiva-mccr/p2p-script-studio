@@ -56,4 +56,4 @@ preview's bottom on hover or focus (#209, AP-58).
   remake all of them, and revoked the shown ones' blob URLs first, so pictures blinked). A file that wasn't there is
   looked for again when the row's files change.
 - A video with a preview gets ✎ Edit in its strip (AS-5): it opens `EditClip`, and the edit it hands back is written
-  on the file's line with `withEdit` (nothing changed: no write). The tile then plays through `EditedVideo`.
+  on the file's line with `withEdit` (nothing changed: no write). The tile then plays through `MediaPlayer`.
