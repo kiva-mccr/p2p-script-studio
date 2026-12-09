@@ -1790,6 +1790,37 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
   sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
 
+### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
+
+Agreed by the user (2026-12-09: "Everything sounds good we can go ahead"); built once the core rebuild's file
+handler and record store have landed, since both change the same files. Two steps, each merged and checked live:
+the folder and this computer's things first, then the copies of opened scripts. Mock-up:
+https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
+
+- [ ] **LF-1** A second, optional folder on each computer, beside the team's folder on the network drive. The team's
+  folder stays the one place scripts live and is only asked "anything new?"; the local folder holds what is that
+  computer's alone: settings, caches (small pictures, the timeline's videos, History and comments already read),
+  unsaved typing, temp files. Today those are in the browser's storage (IndexedDB and localStorage, lib/forit.ts lists
+  them), one set per browser, lost when its data is cleared. Three levels for the user to pick from:
+  - A: only the per-device things move to the local folder; scripts are read and saved as today.
+  - B: A, plus a copy of every script opened (its `.studio/` files are written once, so a copy never goes stale; the
+    team's folder is asked only for names not held yet). Saves still go straight to the team's folder.
+  - C: B, plus saves written locally first and sent on, so work carries on when the VPN drops.
+  Picked by the user (2026-12-09): level B; the local folder is optional (Setup offers it with "Skip for now", and
+  without it the app works as today); only scripts that were opened are copied, up to a size limit set in Settings.
+  Found while studying it (for whoever builds it):
+  - Each folder needs its own permission; after a restart Chrome asks once for both (one prompt lists every folder the
+    site had), or never with "Allow on every visit" (Chrome 122). Never seen here: test Chromium has no picker.
+  - B and C put script text and media on each laptop's disk, where they stay after someone loses the drive: For IT
+    (SE-8) must say so, and the user decides whether that is acceptable. A changes nothing IT hasn't seen.
+  - A local folder inside a synced Documents (OneDrive) would upload the cache: Setup must warn.
+  - B: a copy must follow removals too (the keeper removes folded change files, packed versions, old news), and
+    script.md, plan.md, the wiki and assets are not written once, so they are compared by size and date.
+  - C: "a change file over a minute older than script.md that the keeper's note doesn't list is taken to be in it"
+    (docs/studio-folder.md) would drop saves sent late; a computer on its own thinks it is the keeper; two people
+    away can both make "r3"; `freeName` only sees the local names. Each needs a new rule and two real computers.
+  - It sits on the rebuild's one file handler and record store: a local folder is a second place behind the same door.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
