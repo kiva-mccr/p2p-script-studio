@@ -13,7 +13,7 @@
   });
 
   function turn(to: boolean) {
-    if (to) sensors.on(true);
+    if (to) sensors.on();
     else sensors.off();
     on = to;
     count = sensors.readings().length;
@@ -35,7 +35,7 @@
 
 <h4>Speed sensors</h4>
 <label class="check"><input type="checkbox" checked={on} onchange={(e) => turn(e.currentTarget.checked)} />
-  <span>Record how long things take<small class="help">For finding what is slow on this computer. Records what the app did and for how long, never the script's words or a file's name. Stays on in this browser until turned off.</small></span></label>
+  <span>Record how long things take<small class="help">For finding what is slow on this computer. Records what the app did and for how long, never the script's words or a file's name. Turns off again when the page is reloaded.</small></span></label>
 {#if count > 0}
   <p class="row"><span>{count.toLocaleString('en')} {count === 1 ? 'reading' : 'readings'}</span>
     <button class="outline" onclick={download}>Download</button>

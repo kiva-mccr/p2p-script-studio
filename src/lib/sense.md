@@ -19,9 +19,10 @@ the readings can be analysed by path and by condition.
   second per name, its `ms` the value. "memory" every 30 s (Chromium): `mb` in use, `of` the most allowed.
 - Every file read and folder listed (lib/read.ts) is "readFile" or "listFolder", through `timeReads`: read.ts stays
   free of imports.
-- Turn on in Settings > Speed sensors (`screens/SensorSettings.svelte`: a switch that stays on in this browser, the
+- Turn on in Settings > Speed sensors (`screens/SensorSettings.svelte`: a switch for this page only, off again after a reload, the
   count of readings, Download for the table as a .csv, Clear), or in the console:
-- In the console: `sensors.on()` (`sensors.on(true)` stays on after a reload; `sensors.off()`).
+- In the console: `sensors.on()` and `sensors.off()`, for this page only. `localStorage.sensors = 'on'` turns them on from
+  the start of the next load only (the flag is removed as it is read).
   `console.table(sensors.summary())` lists each path, costliest own time first; `sensors.summary((r) => r.input ===
   'keydown')` narrows it; `copy(sensors.csv())` gives every reading as a table, one column per condition. Readings
   also show in the browser's Performance recording as "sense: …" measures.

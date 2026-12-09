@@ -7,7 +7,7 @@ readings so far, Download (the table as `speed-sensors-<date>.csv`, through the 
 
 ## Rules and pitfalls
 
-- The switch keeps the sensors on after a reload (`sensors.on(true)`), in this browser only, until turned off.
+- The switch is for this page only: a reload turns the sensors off again, and nothing is saved (the user, 2026-12-09).
 - Download and Clear show only when there are readings. Turning the switch off keeps the readings, so they can
   still be downloaded.
 - The table holds names and numbers only (lib/sense.md): nothing here may add the script's words to it.

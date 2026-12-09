@@ -216,17 +216,15 @@ export type Sum = { path: string; count: number; total: number; self: number; me
 
 export const sensors = {
   get isOn() { return on; },
-  // `keep`: stay on after a reload (this browser only).
-  on(keep = false): void {
+  // For this page only: a reload turns them off again (the user, 2026-12-09).
+  on(): void {
     on = true;
     listen();
-    if (keep) try { localStorage.setItem('sensors', 'on'); } catch { /* no storage */ }
   },
   off(): void {
     on = false;
     stack.length = 0;
     waiting.clear();
-    try { localStorage.removeItem('sensors'); } catch { /* no storage */ }
   },
   clear(): void { readings = []; },
   readings: (): Reading[] => readings,
@@ -262,7 +260,8 @@ export const sensors = {
   },
 };
 
-// On from the start when this browser was told to keep them on; `sensors` is on the window for the console and tests.
+// On from the start for one load when localStorage holds sensors=on (the speed readings and tests set it before the page
+// starts); the flag is removed as it is read, so it never stays on. `sensors` is on the window for the console and tests.
 // Every file read and folder listed (lib/read.ts), timed while on.
 timeReads((name, run, data) => {
   if (!on) return run();
@@ -271,7 +270,10 @@ timeReads((name, run, data) => {
 });
 
 try {
-  if (typeof localStorage !== 'undefined' && localStorage.getItem('sensors') === 'on') sensors.on();
+  if (typeof localStorage !== 'undefined' && localStorage.getItem('sensors') === 'on') {
+    localStorage.removeItem('sensors');
+    sensors.on();
+  }
   if (typeof window !== 'undefined') (window as unknown as { sensors: typeof sensors }).sensors = sensors;
 } catch { /* storage refused */ }
 
