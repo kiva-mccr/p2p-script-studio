@@ -20,3 +20,5 @@ settings are kept as `export-video`.
   making carries on while another format is shown, and Stop asks `makeVideo` to cancel between frames.
 - Save stays greyed while a Custom box isn't a size or rate (`videoFrame`, `videoFps`).
 - A browser that can't make MP4 saves WebM and says so under the preview.
+- A failure is shown in the page (role alert, with Copy details), never only noted for Copy details: FX-4, where
+  `problem()` alone left Save doing nothing visible. `session.*.failed` holds it until the next Save.

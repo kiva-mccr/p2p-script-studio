@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { mp3Steps, encodeMp3 } from '../../src/lib/mp3';
 import { parseScript, rows } from '../../src/lib/script';
 import { lineUp, readClips } from '../../src/lib/voiceexport';
 import { wav, wavFile } from '../../src/lib/wav';
@@ -37,17 +36,6 @@ describe('readClips', () => {
     expect(got).toEqual([[1, 1], [2, 2], [4, 3], [5, 4]]);
     expect(kept).not.toEqual([1, 2, 4, 5]); // handed over as decoded, not in order
     expect(most).toBe(4);
-  });
-});
-
-describe('mp3Steps', () => {
-  it('makes the same .mp3 as encodeMp3, a few frames a step', async () => {
-    const tone = Float32Array.from({ length: 48000 }, (_, i) => Math.sin(i / 9) / 2);
-    const steps = mp3Steps([tone, tone], 48000, 0.5);
-    let n = 0, step;
-    while (!(step = steps.next()).done) n++;
-    expect(n).toBeGreaterThan(1);
-    expect(new Uint8Array(await step.value.arrayBuffer())).toEqual(new Uint8Array(await encodeMp3([tone, tone], 48000, 0.5).arrayBuffer()));
   });
 });
 

@@ -192,6 +192,36 @@ test('Save video makes a video as long as the timeline, with sound, and plays it
   await expect(page.getByRole('region', { name: 'Preview' }).locator('video')).toBeVisible(); // the made video, ready to play
 });
 
+// Real Chrome says yes to AAC (test Chromium says no), and an encoder that says yes can still fail on its first frame.
+// Each format is tried on a few frames first, so a failing one is passed over for the next.
+test('an encoder that says yes but fails is passed over: the video is still an MP4, with Opus sound', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    const asked = AudioEncoder.isConfigSupported.bind(AudioEncoder);
+    AudioEncoder.isConfigSupported = async (config) => (config.codec.startsWith('mp4a') ? { supported: true, config } : asked(config));
+  });
+  await openVideo(page);
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  expect(download.suggestedFilename()).toBe('How Photosynthesis Works.mp4');
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  expect((await input.getPrimaryAudioTrack())!.codec).toBe('opus');
+  expect((await input.getPrimaryVideoTrack())!.codec).toBe('avc');
+});
+
+test("a video that can't be made says so in the page, with its details to copy", async ({ page }) => {
+  await page.addInitScript(() => {
+    VideoEncoder.prototype.encode = () => {
+      throw new DOMException('Encoding failed (a test)', 'EncodingError');
+    };
+  });
+  await openVideo(page);
+  await page.getByRole('button', { name: 'Save video' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: "The video couldn't be made." })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save video' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Copy details/ })).toBeVisible();
+});
+
 test('a size and rate of your own (#217): the preview takes its shape, and the video is made at them', async ({ page }) => {
   test.setTimeout(90_000);
   await openVideo(page);

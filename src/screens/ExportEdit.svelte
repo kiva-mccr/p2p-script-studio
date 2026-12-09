@@ -10,6 +10,7 @@
   import { problem } from '../lib/problems';
   import type { Script } from '../lib/script';
   import EditPreview from './EditPreview.svelte';
+  import CopyDetails from './CopyDetails.svelte';
   import ExportFrame from './ExportFrame.svelte';
   import FrameChoices from './FrameChoices.svelte';
 
@@ -30,12 +31,14 @@
     if (!edited || making || !ready) return;
     session.edit.making = true;
     session.edit.leftOut = [];
+    session.edit.failed = false;
     try {
       const made = await editZip(dir, edited, title, name, $state.snapshot(how));
       session.edit.leftOut = made.missing;
       download(`${name}.zip`, made.zip);
     } catch (e) {
       problem(FAILED, 'making the Resolve / Premiere zip', e);
+      session.edit.failed = true;
     } finally {
       session.edit.making = false;
     }
@@ -46,6 +49,7 @@
   {#snippet preview()}
     {#if edited}
       <EditPreview plan={edited} {how} {name} />
+      {#if session.edit.failed}<p class="message left-out" role="alert">{FAILED}<CopyDetails message={FAILED} /></p>{/if}
       {#if leftOut.length}<p class="message left-out" role="alert">Saved, but {leftOut.length === 1 ? 'one file' : `${leftOut.length} files`} couldn't be read and {leftOut.length === 1 ? 'is' : 'are'} left out (the editor sees {leftOut.length === 1 ? 'it' : 'them'} offline): {leftOut.join(', ')}.</p>{/if}
     {:else}
       <p class="message">Reading the takes…</p>

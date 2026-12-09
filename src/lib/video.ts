@@ -273,18 +273,50 @@ function edited(samples: Float32Array, edit: ClipEdit | undefined): Float32Array
   return edit.speed === 1 ? cut : stretch([cut], RATE, edit.speed)[0];
 }
 
-// The format this computer can make: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus).
-async function pickFormat(width: number, height: number, bitrate: number) {
+type Kind = { mp4: boolean; video: 'avc' | 'vp9' | 'vp8'; audio: 'aac' | 'opus'; format: () => import('mediabunny').OutputFormat };
+
+// The format this computer can make: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus). A browser
+// can say yes to an encoder and then fail on the first frame (real Chrome's AAC, a hardware H.264), so each is tried
+// on a few black frames and a tenth of a second of silence before the video is made with it.
+async function pickFormat(width: number, height: number, bitrate: number, fps: number): Promise<Kind | null> {
   const m = await import('mediabunny');
-  const audioOk = async (codecs: ('aac' | 'opus')[]) => m.getFirstEncodableAudioCodec(codecs, { numberOfChannels: 1, sampleRate: RATE, bitrate: AUDIO_BITS });
-  if (await m.canEncodeVideo('avc', { width, height, bitrate })) {
-    const audio = await audioOk(['aac', 'opus']);
-    if (audio) return { mp4: true, video: 'avc' as const, audio, format: new m.Mp4OutputFormat({ fastStart: 'in-memory' }) };
+  const mp4 = () => new m.Mp4OutputFormat({ fastStart: 'in-memory' });
+  const webm = () => new m.WebMOutputFormat();
+  const kinds: Kind[] = [
+    { mp4: true, video: 'avc', audio: 'aac', format: mp4 },
+    { mp4: true, video: 'avc', audio: 'opus', format: mp4 },
+    { mp4: false, video: 'vp9', audio: 'opus', format: webm },
+    { mp4: false, video: 'vp8', audio: 'opus', format: webm },
+  ];
+  for (const kind of kinds) {
+    if (!(await m.canEncodeVideo(kind.video, { width, height, bitrate }))) continue;
+    if (!(await m.canEncodeAudio(kind.audio, { numberOfChannels: 1, sampleRate: RATE, bitrate: AUDIO_BITS }))) continue;
+    if (await encodes(m, kind, width, height, bitrate, fps)) return kind;
   }
-  const video = await m.getFirstEncodableVideoCodec(['vp9', 'vp8'], { width, height, bitrate });
-  const audio = await audioOk(['opus']);
-  if (!video || !audio) return null;
-  return { mp4: false, video, audio, format: new m.WebMOutputFormat() };
+  return null;
+}
+
+// Whether `kind` really makes a file here: three black frames and a little silence, thrown away.
+async function encodes(m: typeof import('mediabunny'), kind: Kind, width: number, height: number, bitrate: number, fps: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d', { alpha: false })!.fillRect(0, 0, width, height);
+  const output = new m.Output({ format: kind.format(), target: new m.BufferTarget() });
+  const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2 });
+  const sound = new m.AudioBufferSource({ codec: kind.audio, bitrate: AUDIO_BITS });
+  output.addVideoTrack(picture, { frameRate: fps });
+  output.addAudioTrack(sound);
+  try {
+    await output.start();
+    for (let f = 0; f < 3; f++) await picture.add(f / fps, 1 / fps);
+    await sound.add(new AudioBuffer({ length: RATE / 10, numberOfChannels: 1, sampleRate: RATE }));
+    await output.finalize();
+    return true;
+  } catch {
+    await output.cancel().catch(() => {});
+    return false;
+  }
 }
 
 export type Made = { video: Blob; mp4: boolean; missing: string[] };
@@ -298,13 +330,13 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   if (!size || !fps) throw new Error('The frame size or rate is not one the video can be made at.');
   const { width, height } = size;
   const bitrate = videoBits(how, size);
-  const kind = await pickFormat(width, height, bitrate);
+  const kind = await pickFormat(width, height, bitrate, fps);
   if (!kind) throw new Error("This browser can't make a video (no WebCodecs encoder for MP4 or WebM).");
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const g = canvas.getContext('2d', { alpha: false })!;
-  const output = new m.Output({ format: kind.format, target: new m.BufferTarget() });
+  const output = new m.Output({ format: kind.format(), target: new m.BufferTarget() });
   const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2 });
   const sound = new m.AudioBufferSource({ codec: kind.audio, bitrate: AUDIO_BITS });
   output.addVideoTrack(picture, { frameRate: fps });

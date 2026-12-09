@@ -5,7 +5,7 @@ const tone = (seconds: number, rate = 48000) => Float32Array.from({ length: seco
 
 describe('encodeMp3 (#237)', () => {
   it('makes MPEG-1 layer III frames at 48 kHz and 128 kbps, with the gap between takes', async () => {
-    const bytes = new Uint8Array(await encodeMp3([tone(1), tone(1)], 48000, 0.5).arrayBuffer());
+    const bytes = new Uint8Array(await (await encodeMp3([tone(1), tone(1)], 48000, 0.5))!.arrayBuffer());
     expect(bytes[0]).toBe(0xff);
     expect(bytes[1] & 0xfe).toBe(0xfa); // frame sync, MPEG-1, layer III
     expect(bytes[2] >> 4).toBe(9); // 128 kbps
@@ -17,7 +17,13 @@ describe('encodeMp3 (#237)', () => {
   });
 
   it('is about a tenth the size of the 16-bit WAV', async () => {
-    const mp3 = (await encodeMp3([tone(3)], 48000, 0)).size;
+    const mp3 = (await encodeMp3([tone(3)], 48000, 0))!.size;
     expect(mp3 / (3 * 48000 * 2)).toBeLessThan(0.2);
+  });
+
+  it('stops, giving nothing, when asked between chunks', async () => {
+    let asked = 0;
+    expect(await encodeMp3([tone(3)], 48000, 0, () => ++asked < 2)).toBeNull();
+    expect(asked).toBe(2);
   });
 });

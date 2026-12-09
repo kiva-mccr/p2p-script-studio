@@ -1297,6 +1297,14 @@ and suggestions, keeps every version, and exports them for production.
   it goes in, with a message when it does; the report names the file that failed. Timeline: the recording row grows
   every frame (was every 0.2 s), from the cue (■) rather than the click, at the scale it had when recording started
   (everything used to shrink a little on each tick), and keeps its length while the take is saved.
+- [x] **FX-4** Save video did nothing (Kiva's report, 2026-12-09: "it makes the rendering popup but then it
+  immediately disappears and I never see the output download"). Two faults: a video (or Resolve / Premiere .zip)
+  that failed was only noted for Copy details, never shown, so the page just went back to Save; and the format was
+  picked on the browser's word alone, though real Chrome says yes to AAC sound (test Chromium says no, so no test
+  went that way) and an encoder that says yes can still fail on its first frame. Now each format (MP4 with AAC, MP4
+  with Opus, WebM VP9, WebM VP8) is tried on three black frames first and a failing one passed over, and a failure
+  shows in the page with Copy details. Seen in test Chromium with AAC made to say yes and fail: the old code did
+  just what Kiva saw. Real Chrome's own AAC is still unseen here (docs/known-gaps.md).
 - [x] **PF-1** The 5 s check stops rereading everything (fix 1 of 7 from the speed check, asked by the user,
   2026-11-14): it opened every comment file, every take's note and every picture's file each time, so on a slow
   network drive one round took longer than 5 s and the folder never went quiet. Now comment files are opened only
@@ -2020,8 +2028,9 @@ One at a time, each merged and checked live. A step with anything visible gets i
     (lib/voicefile.ts), which makes the .wav and the .mp3; a tick sends only the rows' order. 300 takes, full speed:
     opening 9.2 s to 5.2 s, longest freeze 0.9 s to 0.06 s, a tick's freeze 0.5 s to none (4× slower: 4 s to 0.15 s).
     The saved .wav and .mp3 are the same bytes as before.
-  - [ ] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): wasm-media-encoders, 4.5× lamejs's
-    speed in a trial, so Save waits about 12 s instead of 55 s after a tick on 300 takes.
+  - [x] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): lamejs replaced by
+    wasm-media-encoders (LAME 3.100 as WebAssembly, MIT). 300 takes: Save ready 15 to 18 s after a tick instead of
+    55 s, the same length, size and quality (compared against the .wav), not the same bytes.
 - [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
@@ -2066,6 +2075,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
   suggestions use them); every exact copy of a shared colour in a screen's styles is its `var(--…)` (16 screens), the
   accent's tints are `color-mix`. Two tests in `rules.test.ts` guard it: no screen copies a shared colour, and the
   screens' hard-coded colours (684) never grow. Nothing looks different (the CI picture comparison holds it).
+- [x] **AR-13** Speed readings on every PR (the user, 2026-12-09: "we need to be taking data for the sensor speeds to
+  see what effect the code is having"; "Sounds good, go ahead" on the five-line plan). The Speed workflow plays one
+  fixed session on the 240-row script (open, three takes, type, scroll to the end and back, every tab, Play, Find,
+  Settings, three exports) with the sensors on, three runs at 1× and three at 4× slower (`tests/speed/`); each
+  sensor's median, p95 and readings a run (`scripts/speed.ts`, `tests/unit/speedreadings.test.ts`). A PR's run summary compares with main's latest; each
+  merge keeps its numbers on the `speed-readings` branch, `index.csv` a line a merge for the roadmap's chart. Never a
+  required check. No library: github-action-benchmark wants a few benchmarks and its own chart page, not 160 series.
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")

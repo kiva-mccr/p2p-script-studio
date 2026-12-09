@@ -12,7 +12,9 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 ## Rules and pitfalls
 
 - MP4 (H.264, with AAC or Opus) if the browser can encode H.264 at that size, else WebM (VP9 or VP8, Opus); the page
-  says when it fell back. Test Chromium encodes H.264 (with Opus) but can't play it: tests read the file back with
+  says when it fell back. A yes from the browser isn't trusted (FX-4: real Chrome says yes to AAC, and an encoder can
+  still fail on its first frame, so Save did nothing): `pickFormat` makes three black frames and a little silence
+  with each format in turn and takes the first that works. Test Chromium can't make AAC: tests make it say yes. Test Chromium encodes H.264 (with Opus) but can't play it: tests read the file back with
   mediabunny in Node, never in a `<video>`.
 - mediabunny is imported only when a video is made or read (`await import`), so the app doesn't carry it (~760 kB).
 - 30 fps unless another rate is picked (#217; NTSC rates exactly, `videoFps`); the frame is 720p or 1080p in the

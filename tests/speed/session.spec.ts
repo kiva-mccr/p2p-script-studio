@@ -1,0 +1,98 @@
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { expect, test, type Page } from '../e2e/base';
+import { open, ROWS } from '../e2e/long';
+
+// The speed session (the user, 2026-12-09: "we need to be taking data for the sensor speeds to see what effect the
+// code is having"): one fixed session on the made-up 240-row script with the sensors on, at full speed and with the
+// processor slowed 4×, three times each. Each run's readings (name and ms only) go to speed-results/, and
+// scripts/speed.ts sums them up. Run by `npm run speed` (the Speed workflow), never by `npm run e2e`.
+const RATES = [1, 4];
+const RUNS = 3;
+const OUT = 'speed-results';
+type Win = { sensors: { readings(): { name: string; ms: number }[] } };
+
+// The microphone is faked as in play.spec.ts: every take is the same 1.5 s WAV with a tone in its middle.
+async function fakeMicrophone(page: Page) {
+  await page.addInitScript(() => {
+    localStorage.setItem('sensors', 'on'); // on from the first line, so startup and the first reads count
+    const wav = () => {
+      const rate = 8000, n = rate * 1.5, buf = new DataView(new ArrayBuffer(44 + n * 2));
+      const text = (at: number, s: string) => [...s].forEach((c, i) => buf.setUint8(at + i, c.charCodeAt(0)));
+      text(0, 'RIFF'); buf.setUint32(4, 36 + n * 2, true); text(8, 'WAVEfmt '); buf.setUint32(16, 16, true);
+      buf.setUint16(20, 1, true); buf.setUint16(22, 1, true); buf.setUint32(24, rate, true); buf.setUint32(28, rate * 2, true);
+      buf.setUint16(32, 2, true); buf.setUint16(34, 16, true); text(36, 'data'); buf.setUint32(40, n * 2, true);
+      for (let i = 0.2 * rate; i < 1.3 * rate; i++) buf.setInt16(44 + i * 2, Math.round(8000 * Math.sin(i / 3)), true);
+      return new Blob([buf], { type: 'audio/wav' });
+    };
+    (window as unknown as { studioRecord: () => Promise<{ stop: () => Promise<Blob> }> }).studioRecord = async () => ({ stop: async () => wav() });
+  });
+}
+
+async function session(page: Page) {
+  await open(page);
+  // Takes on the first three rows, so Play has something to hear.
+  for (const row of [1, 2, 3]) {
+    await page.getByRole('button', { name: `Record row ${row}`, exact: true }).click();
+    await page.getByRole('button', { name: `Stop recording row ${row}` }).click();
+    await expect(page.getByRole('button', { name: `Record row ${row} again` })).toBeVisible();
+  }
+  // Type a sentence, and let it save.
+  await page.getByLabel('Dialogue, row 5', { exact: true }).click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' And the leaf keeps the sugar for the night.', { delay: 40 });
+  await page.waitForTimeout(2500);
+  // Scroll to the bottom and back, a wheel turn at a time.
+  await page.getByLabel('Dialogue, row 5', { exact: true }).hover();
+  const atEnd = () => page.evaluate(() => scrollY + innerHeight >= document.documentElement.scrollHeight - 2);
+  let turns = 0;
+  for (; turns < 300 && !(await atEnd()); turns++) { await page.mouse.wheel(0, 800); await page.waitForTimeout(50); }
+  await expect(page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true })).toBeInViewport();
+  for (let i = 0; i < turns; i++) { await page.mouse.wheel(0, -800); await page.waitForTimeout(50); }
+  // Every tab, then back to Write.
+  await page.getByRole('button', { name: /^Review/ }).click();
+  await expect(page.locator('p.cell[aria-label="Dialogue, row 1"]')).toBeVisible();
+  await page.getByRole('button', { name: 'History' }).click();
+  await expect(page.getByText('Reading History…')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Assets' }).click();
+  await page.getByRole('button', { name: 'Write' }).click();
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  // Play the first rows, then pause.
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 2', { exact: true })).toBeVisible({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+  // Find a word near the end, and the Settings window.
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Find and replace' }).click();
+  await page.getByLabel('Find', { exact: true }).fill('chlorophyll');
+  await expect(page.getByRole('search').getByRole('status')).toContainText('1');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('button', { name: 'Done' }).click();
+  // Export: three formats, then back.
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  for (const format of ['Final Draft (.fdx)', 'Fountain (.fountain)', 'Subtitles (.srt, .vtt)']) {
+    await page.getByRole('button', { name: format }).click();
+    await expect(page.getByRole('button', { name: format })).toHaveAttribute('aria-pressed', 'true');
+  }
+  await page.getByRole('button', { name: 'Back to the script' }).click();
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.waitForTimeout(1000);
+}
+
+test.describe.configure({ mode: 'serial' });
+for (const rate of RATES) {
+  for (let run = 1; run <= RUNS; run++) {
+    test(`the session at ${rate}× slower, run ${run}`, async ({ page }) => {
+      test.setTimeout(rate * 120_000);
+      const cdp = await page.context().newCDPSession(page);
+      await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+      await fakeMicrophone(page);
+      await session(page);
+      const readings = await page.evaluate(() => (window as unknown as Win).sensors.readings().map((r) => ({ name: r.name, ms: r.ms })));
+      mkdirSync(OUT, { recursive: true });
+      writeFileSync(`${OUT}/${rate}x-${run}.json`, JSON.stringify(readings));
+      expect(readings.length).toBeGreaterThan(0);
+    });
+  }
+}

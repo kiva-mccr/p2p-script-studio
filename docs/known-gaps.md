@@ -108,7 +108,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Kept folders (PF-17) on the real network drive: a kept handle is trusted until a try in `patiently` fails; that a
   folder renamed or removed and made again on SMB behaves as in test Chromium (handles name a path) is unseen.
 - The video export (SB-3) in real Chrome/Edge: only test Chromium's H.264 (software) and Opus were seen, read back
-  with ffmpeg; real Chrome's AAC, hardware H.264, real camera .mov/.mp4 clips and a long script's memory are unseen.
+  with ffmpeg; real Chrome's AAC, hardware H.264, real camera .mov/.mp4 clips and a long script's memory are unseen. Since FX-4
+  each format is tried on a few frames first; which one real Chrome lands on (MP4 with AAC or with Opus) is unseen.
 - Feedback mode (AP-48) in real Chrome/Edge: the issue link was only caught in tests (no GitHub here); pasting the
   copied picture into a real GitHub issue and the `feedback` label (applied only for people who may label) are unseen.
 - The policy (SE-1) in real Chrome/Edge with the real speech models: only a tiny ONNX session was seen loading the

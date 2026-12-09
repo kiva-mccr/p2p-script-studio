@@ -201,7 +201,7 @@ Status: a first working version. What it does today:
   name shows where it fits (hover gives it and its length).
 - **Video:** saves the storyboard timeline as a video, made in the browser, faster than playing it: each row's
   pictures (videos play, collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
-  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so). Settings:
+  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy. Settings:
   720p or 1080p (wide or upright, as set on the timeline) or a size of your own, 24, 25, 29.97 or 30 frames a second
   or a rate of your own, text on the picture (the dialogue as subtitles at the foot, cut as Export › Subtitles cuts
   them, with the word being said lit if you like, and the On screen text at the top; both start as set under View on
@@ -472,5 +472,10 @@ script's words. Every screen, tab, panel and window records how long it took to 
 listing is timed, and scrolling, dragging and any frame that freezes the page over 50 ms are recorded too. Playing
 records each take starting, the gap from row to row, and how far the sound and the timeline's video drift from the
 script's clock; exports, speech, waveforms, Find, the copies on this computer and the page's memory are timed too.
+
+Speed readings (`npm run speed`, tests/speed/README.md): the Speed workflow plays one fixed session on a made-up
+240-row script with the sensors on, three times at full speed and three with the processor slowed 4×, on every pull
+request and merge to main. A pull request's run summary compares each sensor with main's latest; each merge keeps its
+numbers on the `speed-readings` branch (`commits/<sha>.json`, `latest.json`, and a line a merge in `index.csv`).
 
 License: MIT.

@@ -40,3 +40,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Colours come from `app.css`'s variables (AR-12): never a shared colour's value copied into a screen, and a tint of
   one is `color-mix(in srgb, var(--accent) 22%, transparent)`. `rules.test.ts` fails a copy, and fails when the
   screens' hard-coded colours grow in number: use a variable, or add one to `app.css` for a colour that is shared.
+- `problem(message, …)` only notes the error for Copy details; it shows nothing. Its message must also reach the page
+  (a `failed` flag, `onNotice`, or the returned text in state), or a failure looks like nothing happened (FX-4: Save
+  video and Save .zip went silently back to Save).

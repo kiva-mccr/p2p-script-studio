@@ -115,6 +115,22 @@ test('the preview zooms in and scrolls sideways in its box; names show only wher
   await expect(preview.locator('.clip.take').first()).toHaveText('take-1');
 });
 
+test("a zip that can't be made says so in the page, with its details to copy", async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = Blob;
+    window.Blob = class extends Real {
+      constructor(parts?: BlobPart[], options?: BlobPropertyBag) {
+        if (options?.type === 'application/zip') throw new RangeError('Out of memory (a test)');
+        super(parts, options);
+      }
+    };
+  });
+  await openExport(page);
+  await page.getByRole('button', { name: 'Save .zip' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: "The .zip couldn't be made." })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Copy details' })).toBeVisible();
+});
+
 test('Save .zip gives the XML, the media (takes as WAV, .svg as PNG, cards, the collage) and the captions', async ({ page }) => {
   await openExport(page);
   await page.getByLabel('Dialogue as captions (.srt)').check();
