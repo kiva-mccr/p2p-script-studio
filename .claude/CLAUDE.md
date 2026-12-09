@@ -73,6 +73,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   AR-1 (Review shares Write's row drawing) is done; AR-1b (Review's comment cards) is queued after it.
   AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
   lib/takesound.md) is done.
+  HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
+  is done; HI-4b (lighting, base, Join Lines) is next; HI-4c changes what the folder stores: options to the user first.
   AR-11 (sensors across the app; the user put it next, 2026-12-09): AR-11a (tabs, windows, reads) done, AR-11b
   (media, playback and desync, exports, speech, memory) next.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,

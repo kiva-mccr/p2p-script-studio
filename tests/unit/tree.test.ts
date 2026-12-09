@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest';
+import type { Version } from '../../src/lib/history';
+import { layout, MAIN, newest, rowsLabel, sideLane, tree } from '../../src/lib/tree';
+
+// A version by its id and parents; `series` makes it official.
+function v(id: string, parents: string[], more: Partial<Version> = {}): Version {
+  return { v: 1, id, parents, who: 'Sam', when: '2026-12-09T10:00:00Z', kind: 'edit', note: '', sha256: '', text: '', ...more };
+}
+const official = (id: string, parents: string[], series: 'r' | 'w' | 'ap' = 'r') => v(id, parents, { kind: 'review', note: 'Sent for review', official: true, series });
+const chain = (n: number) => Array.from({ length: n }, (_, i) => v(`v${i}`, i ? [`v${i - 1}`] : []));
+
+describe('tree', () => {
+  it('puts saves on the working line and official versions on the main line', () => {
+    const t = tree([v('a', []), v('b', ['a']), official('r', ['b']), v('c', ['r'])]);
+    expect(t.branches.map((b) => [b.id, b.lane])).toEqual([[MAIN, 0], ['work', -1]]);
+    expect(t.nodes.map((x) => [x.b, x.kind, x.tag, x.from, x.also])).toEqual([
+      ['work', 'dot', '', -1, []],
+      ['work', 'dot', '', 0, []],
+      [MAIN, 'pill', 'r1', 1, []], // the first pill forks off the save it was made of
+      ['work', 'dot', '', 1, []], // a save after an official version carries on from the save under it
+    ]);
+    expect(t.mine).toBe('work');
+  });
+
+  it('joins a pill to the pill before it and to the save it was made of', () => {
+    const t = tree([v('a', []), official('r1', ['a']), v('b', ['r1']), official('r2', ['b'])]);
+    expect(t.nodes[3]).toMatchObject({ b: MAIN, from: 1, also: [2], tag: 'r2' });
+  });
+
+  it('starts a line for a second save made from the same version, and a merge closes it', () => {
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['a'], { who: 'Ana' }), v('m', ['b', 'c'], { kind: 'merge' }), v('d', ['m'])]);
+    expect(t.branches.map((b) => [b.id, b.who, b.lane, b.closed])).toEqual([['work', '', -1, false], ['side0', 'Ana', 1, true]]);
+    expect(t.nodes[2]).toMatchObject({ b: 'side0', from: 0 });
+    expect(t.nodes[3]).toMatchObject({ b: 'work', kind: 'ring', from: 1, also: [2] });
+    expect(t.nodes[4]).toMatchObject({ b: 'work', from: 3 });
+  });
+
+  it('follows the version before in time when a parent is not there', () => {
+    const t = tree([v('a', []), v('b', ['gone']), v('c', [])]);
+    expect(t.nodes.map((x) => x.from)).toEqual([-1, 0, 1]);
+    expect(t.branches.map((b) => b.id)).toEqual(['work']); // no main line until there is an official version
+  });
+
+  it('sends lines saved apart to alternate sides, further out each time', () => {
+    expect([0, 1, 2, 3, 4].map(sideLane)).toEqual([1, -2, 2, -3, 3]);
+  });
+});
+
+describe('newest', () => {
+  it('keeps the newest nodes, renumbered, and marks a line that began earlier', () => {
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['a']), v('d', ['b']), v('e', ['d', 'c'], { kind: 'merge' })]);
+    const cut = newest(t, 2);
+    expect(cut.start).toBe(3);
+    expect(cut.tree.nodes.map((x) => [x.id, x.from, x.also, x.cut])).toEqual([['d', -1, [], true], ['e', 0, [], false]]);
+    expect(cut.tree.branches.map((b) => b.id)).toEqual(['work']);
+    expect(newest(t, 9)).toEqual({ tree: t, start: 0 });
+  });
+});
+
+describe('rowsLabel', () => {
+  it('names the rows, shorter where dots sit close', () => {
+    expect(rowsLabel([])).toBe('');
+    expect(rowsLabel([5])).toBe('Row 5');
+    expect(rowsLabel([1, 3])).toBe('Rows 1, 3');
+    expect(rowsLabel([1, 3], true)).toBe('1, 3');
+    expect(rowsLabel([1, 2, 3, 4])).toBe('4 rows');
+  });
+});
+
+describe('layout', () => {
+  it('runs time left to right with the working line above the main line', () => {
+    const l = layout(tree([v('a', []), v('b', ['a']), official('r', ['b'])]), 1040);
+    expect(l.dots.map((d) => d.x)).toEqual([150, 214, 278]);
+    expect(l.dots[0].y).toBeLessThan(l.dots[2].y);
+    expect(l.dots[0].y).toBe(l.dots[1].y);
+    expect(l.lines).toHaveLength(2);
+    expect(l.short).toBe(false);
+  });
+
+  it('is only as tall as the lanes in use', () => {
+    expect(layout(tree(chain(3)), 1040).height).toBe(116);
+    expect(layout(tree([...chain(3), official('r', ['v2'])]), 1040).height).toBe(192);
+  });
+
+  it('squeezes the older part of a long history and keeps the newest dots their room', () => {
+    const l = layout(tree(chain(40)), 1040);
+    const gaps = l.dots.slice(1).map((d, i) => d.x - l.dots[i].x);
+    expect(Math.max(...gaps.slice(0, 27))).toBeLessThan(16);
+    expect(new Set(gaps.slice(28))).toEqual(new Set([36]));
+    expect(l.dots.at(-1)!.x).toBeLessThanOrEqual(1040 - 22);
+    expect(l.dots[0]).toMatchObject({ tiny: true, quiet: true });
+    expect(l.dots.at(-1)).toMatchObject({ tiny: false, quiet: false, half: 22 });
+  });
+
+  it('hops the lines a join crosses, with a white edge under the hop', () => {
+    // c is saved apart, below the main line; the merge takes it into the working line, across the main line
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['a']), official('r1', ['b']), v('d', ['b']), v('m', ['d', 'c'], { kind: 'merge' }), official('r2', ['m'])]);
+    const l = layout(t, 1040);
+    expect(l.lines.filter((x) => x.casing).length).toBeGreaterThan(0);
+    const firstCasing = l.lines.findIndex((x) => x.casing);
+    expect(l.lines.slice(firstCasing).filter((x) => !x.casing).every((x) => x.d.includes(' A'))).toBe(true);
+    expect(l.lines.slice(0, firstCasing).some((x) => x.d.includes(' A'))).toBe(false);
+  });
+
+  it('draws the line the newest save is on wide', () => {
+    const l = layout(tree([v('a', []), v('b', ['a']), v('c', ['a']), v('d', ['c'])]), 1040);
+    expect(l.lines.map((x) => x.wide)).toEqual([false, true, true]);
+  });
+
+  it('a line that began before what is shown comes in from the left', () => {
+    const l = layout(newest(tree(chain(5)), 2).tree, 1040);
+    expect(l.lines[0].d).toBe(`M126 ${l.dots[0].y} L150 ${l.dots[0].y}`);
+  });
+
+  // Histories made at random: every number is a number, every dot is in the box, and no two dots share a place.
+  it('holds for any history', () => {
+    let seed = 7;
+    const rand = (n: number) => (seed = (seed * 1103515245 + 12345) % 2147483648) % n;
+    for (let run = 0; run < 150; run++) {
+      const list: Version[] = [v('v0', [])];
+      const size = 2 + rand(70);
+      for (let i = 1; i < size; i++) {
+        const dice = rand(10);
+        const any = () => list[Math.max(0, list.length - 1 - rand(6))].id;
+        if (dice < 5) list.push(v(`v${i}`, [list.at(-1)!.id]));
+        else if (dice < 7) list.push(v(`v${i}`, [any()]));
+        else if (dice < 8) list.push(official(`v${i}`, [list.at(-1)!.id], (['r', 'w', 'ap'] as const)[rand(3)]));
+        else if (dice < 9) list.push(v(`v${i}`, [...new Set([any(), any(), any()])], { kind: 'merge' }));
+        else list.push(v(`v${i}`, ['gone']));
+      }
+      for (const width of [640, 1040, 1600]) {
+        const shown = newest(tree(list), 40).tree;
+        const l = layout(shown, width);
+        const where = `run ${run}, width ${width}`;
+        expect(l.lines.every((x) => !/NaN|undefined|Infinity/.test(x.d)), where).toBe(true);
+        expect(l.dots.every((d) => d.x >= 150 && d.x <= Math.max(width, 760) - 22 && d.y >= 22 && d.y <= l.height - 22), where).toBe(true);
+        expect(new Set(l.dots.map((d) => `${d.x},${d.y}`)).size, where).toBe(l.dots.length);
+        expect(l.names.every((x) => Number.isFinite(x.x) && Number.isFinite(x.y) && x.y >= 0), where).toBe(true);
+      }
+    }
+  });
+});
