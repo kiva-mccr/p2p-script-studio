@@ -4,8 +4,9 @@
 // notes beside it (src/**/*.md) and .claude/CLAUDE.md: what Claude reads to work on the app.
 const REPO = require('path').resolve(__dirname, '..');
 const ts = require(REPO + '/node_modules/typescript');
-const { execSync } = require('child_process');
-const git = (args) => execSync(`git -C ${REPO} ${args}`, { maxBuffer: 1 << 28 }).toString();
+const { execFileSync } = require('child_process');
+// No shell: git gets its arguments as a list, run in the repo.
+const git = (...args) => execFileSync('git', args, { cwd: REPO, maxBuffer: 1 << 28 }).toString();
 
 // A .svelte file's code for counting (not a sanitizer): its <script> parts, and the {… => …} expressions of the rest
 // with <script> and <style> parts cut out. Split with indexOf, as the tags in this repo's own files are plain.
@@ -33,12 +34,12 @@ function svelteCode(text) {
 }
 
 function measure(commit) {
-  const files = git(`ls-tree -r --name-only ${commit} src`).split('\n').filter((f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
+  const files = git('ls-tree', '-r', '--name-only', commit, 'src').split('\n').filter((f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
   let lines = 0, functions = 0, ts_ = 0, svelte = 0, codeChars = 0, sensors = 0;
-  const notes = git(`ls-tree -r --name-only ${commit} src .claude/CLAUDE.md`).split('\n').filter((f) => f.endsWith('.md'));
-  const noteChars = notes.reduce((n, f) => n + git(`show ${commit}:${f}`).length, 0);
+  const notes = git('ls-tree', '-r', '--name-only', commit, 'src', '.claude/CLAUDE.md').split('\n').filter((f) => f.endsWith('.md'));
+  const noteChars = notes.reduce((n, f) => n + git('show', `${commit}:${f}`).length, 0);
   for (const f of files) {
-    const text = git(`show ${commit}:${f}`);
+    const text = git('show', `${commit}:${f}`);
     f.endsWith('.svelte') ? svelte++ : ts_++;
     codeChars += text.length;
     // Sensors (lib/sense.ts): each place a function or action is wrapped, sensed('…') or sense('…').
