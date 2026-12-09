@@ -95,6 +95,8 @@ test('at the limit the oldest copy goes, and a limit of 0 copies nothing', async
   await expect.poll(() => kept(page)).toEqual({ 'Two/assets/other.bmp': bmp(300, 200).length });
   const window = await openSettings(page);
   await page.evaluate(() => localStorage.removeItem('copies-limit-bytes')); // from here the limit is the one in Settings
+  // The limit's box looks like the section's other number box (its styles went missing once).
+  expect((await window.getByLabel('Copies of scripts you open').boundingBox())!.height).toBe(44);
   await window.getByLabel('Copies of scripts you open').fill('0');
   await window.getByLabel('Copies of scripts you open').blur();
   await expect.poll(() => kept(page)).toEqual({});
