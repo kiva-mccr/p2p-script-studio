@@ -36,3 +36,6 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   `.in`, a 33 ms fade in from transparent (`BLEND`), over the layers under it, which go only once it has ended
   (`BLEND` + 30 ms); before, they went at once. None with "reduce motion" set. Preview only: the exported video's cuts
   stay instant.
+- The file-name chip (`.vid`, a picture with no URL yet) is `data-hide`: a file's name is the script's, so Feedback's
+  Cover hides it (lib/feedback.md). Since PB-1 a layer made ready ahead can hold one while its URL is still coming,
+  and Cover's test caught it showing "zoom-sketch.svg" in Review (CI, PR 511).

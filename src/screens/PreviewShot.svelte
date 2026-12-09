@@ -128,7 +128,7 @@
       {:else if layer.urls[path]}
         <img src={layer.urls[path]} alt="" use:ready={layer.id} />
       {:else}
-        <span class="vid">{path.split('/').at(-1)}</span>
+        <span class="vid" data-hide>{path.split('/').at(-1)}</span>
       {/if}
     {/each}
   </div>
