@@ -143,7 +143,7 @@
           <span class="label from" style:left="{dot.x - 60}px" style:top="{dot.y + 14}px"><span>from <span data-hide={of ? '' : undefined}>{of ? (named.get(of)?.name ?? 'Branch') : 'Working line'}</span></span></span>
         {/if}
         {#if labels[k] && (on || !dot.quiet)}
-          <span class="label" class:lit={k === base} style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>{labels[k]}</span></span>
+          <span class="label" class:lit={k === base} style:left="{dot.x - 40}px" style:top="{dot.y + (k === base ? 18 : 14)}px"><span>{labels[k]}</span></span>
         {/if}
       {/each}
       {#if ghost}
@@ -154,7 +154,7 @@
       {#if current !== base}
         <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y - 32}px"><span>committed</span></span>
       {/if}
-      {#if drag}<span class="carried" style:left="{drag.x - 14}px" style:top="{drag.y - 14}px"></span>{/if}
+      {#if drag}<span class="carried" style:left="{drag.x - 20}px" style:top="{drag.y - 20}px"></span>{/if}
     </div>
   </div>
   <p class="help">Each dot is the saves that changed the same rows, and a new dot starts when another row is first changed. Pills are official versions.{older
@@ -177,14 +177,16 @@
   .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: #fff; }
   .mark.tiny { width: 6px; height: 6px; box-shadow: 0 0 0 1px #fff; }
   .version-tag { box-shadow: 0 0 0 3px #fff; }
-  /* A lit one has the yellow ring; the base has its line's colour ringed close inside it, and can be dragged. */
+  /* A lit one has the yellow ring. The base, the version shown, is a dot twice the size in its line's colour, with a
+     white centre, inside the lit ring (the agreed option A, 2026-12-09); it can be dragged. */
   .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 9px #ffd24d; }
-  .base .mark, .base .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
+  .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
+  .base .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
   .base { cursor: grab; }
   .dragging, .dragging .dot { cursor: grabbing; }
   .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
   .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
-  .carried { position: absolute; width: 28px; height: 28px; box-sizing: border-box; border: 4px solid #ffd24d; border-radius: 50%; pointer-events: none; }
+  .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid #ffd24d; border-radius: 50%; pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
   .label { position: absolute; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
   .label span { padding: 0 4px; background: #fff; }
