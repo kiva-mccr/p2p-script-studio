@@ -400,6 +400,11 @@ and suggestions, keeps every version, and exports them for production.
   branch's name and who made it, a working copy and change files per branch (script.md stays the main line), going
   into a branch, a node per row first touched (today: every 5 minutes), and a pull that takes rows from several
   branches into one node with as many parents.
+  Chosen by the user so far (2026-12-08): review and approval happen on the main line only (a branch is a draft
+  until joined or pulled into it); a comment stays in its branch and follows its row when the row is pulled or joined;
+  merging is a navigator that flips each differing row through the branches' versions; two branches can grow together
+  at a node (the other ends there); lines that cross without a node hop over each other; the timeline is straight
+  lanes or top to bottom (not picked yet).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
