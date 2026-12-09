@@ -17,7 +17,7 @@ export const marked = (text: string): string => uncite(text);
 export type ShownFile = { line: string; ref: FileRef; edit: ClipEdit | null; credit: string | null; timeline: boolean };
 
 // One Files line, read once.
-export function shownFile(line: string, files: string[] = [line]): ShownFile {
+function shownFile(line: string, files: string[] = [line]): ShownFile {
   const { ref, credit, timeline } = readFileLine(line.trim());
   return { line, ref, edit: ref.kind === 'path' ? editIn(files, ref.target) : null, credit, timeline };
 }

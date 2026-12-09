@@ -88,7 +88,7 @@ function selectorOf(el: Element): string {
 }
 
 /** The row's number as the page shows it ("… row 3" in a label inside the row), or null outside a row. */
-export function rowOf(el: Element): number | null {
+function rowOf(el: Element): number | null {
   const row = el.closest('[data-row]');
   if (!row) return null;
   for (const e of [el, ...row.querySelectorAll('[aria-label]')]) {
@@ -188,7 +188,7 @@ const masked = (text: string) => text.replace(/\S/g, 'x');
 /** True when this element's own words are covered: only what is marked as the script's or a person's (`data-hide`),
  * and what is typed in place. Everything else is the app's own and shows (AP-65: an allow-list, so a new heading,
  * time or help line is never covered by default). */
-export function covered(el: Element): boolean {
+function covered(el: Element): boolean {
   return !!el.closest('[data-hide], [contenteditable="true"]');
 }
 

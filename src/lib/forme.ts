@@ -20,7 +20,7 @@ export function forMe(me: string, status: string, versions: Version[], notes: No
 // For me for everyone at once (PF-12, the shared summary): `by` holds each name it differs for (trimmed, lower
 // case), `anyone` holds the rest. Same answers as forMe.
 export type ForAll = { by: Record<string, ForMe>; anyone: ForMe };
-export const nameKey = (name: string) => name.trim().toLowerCase();
+const nameKey = (name: string) => name.trim().toLowerCase();
 
 export function forAll(status: string, versions: Version[], notes: Note[], finds: Record<string, number> = {}): ForAll {
   const anyone = forWho(() => false, status, versions, notes, 0);

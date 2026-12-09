@@ -7,7 +7,7 @@ import { setUp } from './folder';
 export const SCRIPT = 'Long/script.md';
 export const ROWS = 240;
 const words = (n: number) => Array.from({ length: n }, (_, k) => ['leaf', 'light', 'sugar', 'water', 'cell'][(n + k) % 5]).join(' ');
-export const text = `---\ntitle: A Long One\nstatus: draft\nauthors: [Sam]\n---\n\n# Part one\n\n${Array.from({ length: ROWS }, (_, i) => {
+const text = `---\ntitle: A Long One\nstatus: draft\nauthors: [Sam]\n---\n\n# Part one\n\n${Array.from({ length: ROWS }, (_, i) => {
   const n = i + 1;
   // Rows of very different heights, so a guessed height is wrong for most of them.
   const dialogue = n === 200 ? 'The needle row says chlorophyll here.' : `Row ${n} says ${words(4 + ((n * 37) % 90))}.`;

@@ -8,7 +8,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 
 ## Run and test
 - Svelte 5 + TypeScript, built with Vite. Install: `npm ci`. Run: `npm run dev`.
-- Checks: `npm run check` (types), `npm test` (Vitest, `tests/unit/`), `npm run e2e` (Playwright, `tests/e2e/`,
+- Checks: `npm run check` (types), `npm run knip` (dead code, knip.jsonc), `npm test` (Vitest, `tests/unit/`), `npm run e2e` (Playwright, `tests/e2e/`,
   builds and serves the app itself). Playwright is pinned to 1.63.0 to match this container's Chromium.
 - svelte-check needs TypeScript 6 (TypeScript 7 is not supported by it yet).
 - `.npmrc` skips onnxruntime-node's CUDA download (a dependency of transformers.js, never used by the app): its GPU

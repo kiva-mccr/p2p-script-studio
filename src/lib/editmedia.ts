@@ -129,7 +129,7 @@ export function free(d: Drawable) {
   if (d instanceof HTMLVideoElement) URL.revokeObjectURL(d.src);
 }
 
-export function openVideo(file: Blob): Promise<HTMLVideoElement> {
+function openVideo(file: Blob): Promise<HTMLVideoElement> {
   const v = document.createElement('video');
   v.muted = true;
   v.preload = 'auto';

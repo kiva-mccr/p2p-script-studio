@@ -85,9 +85,6 @@ export function readEdit(line: string): ClipEdit | null {
   return e;
 }
 
-// The line without its edit.
-export const withoutEdit = (line: string): string => setFileOption(line, 'edit', null);
-
 // The line with this edit (none: its brackets taken out). The edit goes right after the file, before a credit
 // (AP-8) and " (timeline)" (SB-1).
 export function withEdit(line: string, e: ClipEdit | null): string {
