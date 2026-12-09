@@ -9,6 +9,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   across restarts, whether Welcome back's one click gets the OK for both folders (or Settings' Allow is needed each
   time), "Allow on every visit", and Chrome and Edge sharing one settings.json are all unseen: test Chromium has no
   picker, and the folder is a stand-in in private storage. Unseen too in the sealed file opened from disk.
+- Copies on this computer (LF-1c) with a real network drive: that a second visit to a script reads its pictures,
+  videos and takes from the local disk was only seen with two folders of the browser's private storage standing in.
+  The gain over the VPN, real camera files of several GB, and what `resolve` costs on a mapped drive are unseen.
 - The sealed file (SE-10) in real Chrome/Edge on Windows: only test Chromium opened it from disk. Picking a folder
   there (no picker in headless tests), whether it remembers the folder across openings, and the attestation (made only
   in the deploy) are unseen. Its speech workers with a real models zip (SE-5) are unseen; a wrong zip refused in Settings and the example in

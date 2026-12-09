@@ -9,6 +9,7 @@
   import Setup from './screens/Setup.svelte';
   import LocalOffer from './screens/LocalOffer.svelte';
   import { loadAgain, offerLocal, startLocal } from './lib/localfolder.svelte';
+  import { watchCopies } from './lib/localcopies.svelte';
   import { openExample, startOver } from './lib/example';
   import { closed } from './lib/leaving';
   import { tick, untrack } from 'svelte';
@@ -79,6 +80,9 @@
   let swapping = $state(false); // the example's screens are closed while its folder is swapped (lib/leaving.md)
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
+
+  // Copies on this computer (LF-1c) are made of the open script's files only, never the example's.
+  $effect(() => watchCopies(screen === 'open' && !example ? folder : null, route));
 
   // The folder's name goes in an error's copied details (AP-41).
   $effect(() => setFolderName(example ? 'the example' : (folder?.name ?? '')));

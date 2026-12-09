@@ -11,3 +11,5 @@ it, and Allow when the browser wants its OK again. With no folder: what it is fo
 - A browser gives a picked folder's name, never its path, so only the name can be shown.
 - "Stop using it" leaves the files where they are; it only forgets the pick.
 - What is kept there is listed in words; add a line as later steps put more in the folder.
+- Copies of scripts you open (LF-1c): what they take (counted when Settings opens), the limit in GB, Clear, and
+  "Copying N files…" while any wait (`lib/localcopies.svelte.ts`).

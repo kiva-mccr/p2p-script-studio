@@ -43,7 +43,7 @@ test('a picked folder gets the settings, and each change after', async ({ page }
   await expect.poll(() => settings(page)).toMatchObject({ 'studio.name': 'Sam', 'tour-skipped': 'yes' });
   const window = await openSettings(page);
   await expect(window.getByText('Kept on this computer, in On this computer.')).toBeVisible();
-  await expect(window.getByText('Kept there: your settings and shortcuts (settings.json).')).toBeVisible();
+  await expect(window.getByText(/^Kept there: your settings and shortcuts \(settings\.json\)/)).toBeVisible();
   // The folder's name is the person's: Feedback's Cover hides it (AP-65) both places it shows.
   await expect(window.locator('[data-hide]', { hasText: 'On this computer' })).toHaveCount(2);
   await window.getByLabel('Hide help text').check();
@@ -115,6 +115,6 @@ test('when the browser wants its OK again, Settings has Allow, and a change made
   await expect(window.getByText('The browser asks once more before using it.')).toBeVisible();
   await window.getByLabel('Hide help text').check();
   await window.getByRole('button', { name: 'Allow' }).click();
-  await expect(window.getByText('Kept there: your settings and shortcuts (settings.json).')).toBeVisible();
+  await expect(window.getByText(/^Kept there: your settings and shortcuts \(settings\.json\)/)).toBeVisible();
   await expect.poll(async () => (await settings(page))?.['hide-help']).toBe('on');
 });

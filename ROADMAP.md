@@ -1939,9 +1939,17 @@ https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
     each change, taken when the app opens, so Chrome, Edge and the sealed file share them. Not the mock-up's sizes
     and Clear (nothing big is kept there yet), nor the full path (a browser gives only the folder's name).
   - [ ] **LF-1b** This computer's other things move there: small pictures, History and comments already read, unsaved
-    typing, temp files. Waits for the rebuild's file handler, record store and CR-5 (it changes their files).
-  - [ ] **LF-1c** Copies of the scripts you open (level B), with the size limit and Clear in Settings, and the top
-    bar's line. Waits for LF-1b.
+    typing, temp files. Asked of the user again (2026-12-09) before building: the browser's own store is already on
+    the computer and faster than files, and only it can save typing as a tab closes, so the suggestion is to leave
+    them where they are.
+  - [x] **LF-1c** Copies of the scripts you open (level B; 2026-12-09, on the rebuild's one file reader,
+    `lib/read.ts`). While a script is open, each file of 64 KB or more read from it (pictures, videos, takes, files on
+    comments) is copied to `copies/` in the local folder, one at a time; after that the team's folder is asked only
+    for the file's size and date and the bytes come from the copy, so a changed file is never read stale
+    (docs/local-folder.md). Settings › This computer shows what they take, the limit (10 GB to start, oldest go
+    first, 0 turns it off) and Clear. Not copied: small files and `.studio/`'s records (the browser keeps those).
+  - [ ] **LF-1d** The top bar's line from the mock-up ("Getting 14 new files…"). Settings says "Copying N files…"
+    meanwhile; the line waits for the rebuild's split of the Editor (CR-6), which changes the top bar.
   Found while studying it (for whoever builds it):
   - Each folder needs its own permission; after a restart Chrome asks once for both (one prompt lists every folder the
     site had), or never with "Allow on every visit" (Chrome 122). Never seen here: test Chromium has no picker.
