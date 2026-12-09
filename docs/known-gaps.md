@@ -216,5 +216,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - PB-1 (on-time cuts in the timeline's preview): measured only in the test browser, with the processor slowed 4× and
   the example's small files. Not seen: Edge on Windows, big photos and long HD videos from the network drive, and
   whether the blurry first frame Kiva saw is gone.
+- PB-4: Edge's picture-in-picture button and the big preview's jerky resize were never seen here (no Edge; the test
+  browser resized smoothly before the change too). Kiva to check both in Edge.
 - PB-2 (no gap between rows, two `<audio>` taking turns): measured only in the test browser with made-up takes; never
   heard with real takes from the network drive, nor in Edge.

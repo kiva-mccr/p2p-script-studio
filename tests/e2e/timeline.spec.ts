@@ -1073,3 +1073,27 @@ test("the preview's video plays and pauses with the script, not on its own", asy
   await timeline(page).getByRole('button', { name: /^Playhead at / }).press('Home');
   await expect.poll(async () => (await state()).at).toBeLessThan(0.1);
 });
+
+// PB-4: no picture-in-picture button on the preview's video (Edge shows one on hover), and resized by its corner the
+// big preview's video fills its box in the same frame (sized from a measurement, it trailed by a frame).
+test("the preview's video offers no picture-in-picture and keeps up with a resize", async ({ page }) => {
+  const clip = await webm(page, 3000);
+  const one = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it from behind.\n\nFiles:\n- assets/clip.webm\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': one, 'Clip/assets/clip.webm': clip });
+  const video = page.locator('.preview video');
+  await expect(video).toHaveCount(1);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.disablePictureInPicture)).toBe(true);
+  await timeline(page).getByRole('button', { name: 'Make the preview big' }).click();
+  const corner = page.getByRole('button', { name: 'Resize the preview' });
+  const c = (await corner.boundingBox())!;
+  await page.mouse.move(c.x + 12, c.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(c.x - 100, c.y - 60, { steps: 4 });
+  // In the frame the box changes, the video's box is the screen's.
+  const same = await page.evaluate(() => new Promise<boolean>((done) => requestAnimationFrame(() => {
+    const s = document.querySelector('.preview .screen')!.getBoundingClientRect(), v = document.querySelector('.preview video')!.getBoundingClientRect();
+    done(Math.abs(s.width - v.width) < 1 && Math.abs(s.height - v.height) < 1);
+  })));
+  await page.mouse.up();
+  expect(same).toBe(true);
+});

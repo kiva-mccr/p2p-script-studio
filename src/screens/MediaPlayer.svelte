@@ -168,9 +168,11 @@
   <video src={url} controls {autoplay} {preload} {muted} playsinline aria-label={label || undefined} onplay={claim} onended={onEnded} onerror={onError} {@attach watched}></video>
 {:else}
   <div class="edited" class:natural bind:clientWidth={boxW} bind:clientHeight={boxH} style:height={natural ? `${shown.height}px` : undefined}>
-    <div class="frame" style:width="{shown.width}px" style:height="{shown.height}px">
+    <!-- PB-4: uncropped and fitted, the frame is the box and the picture fits it by CSS, in the same frame as a resize;
+         sized from the box's measured size it trailed the big preview's corner by a frame. -->
+    <div class="frame" class:fit={!transform && !natural} style:width={transform || natural ? `${shown.width}px` : undefined} style:height={transform || natural ? `${shown.height}px` : undefined}>
       <!-- svelte-ignore a11y_media_has_caption -->
-      <video bind:this={video} src={url} playsinline preload="auto" muted={muted || !!edit?.muted || !!edit?.reversed} aria-label={label}
+      <video bind:this={video} src={url} playsinline disablepictureinpicture preload="auto" muted={muted || !!edit?.muted || !!edit?.reversed} aria-label={label}
         class:cropped={!!transform} style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
         style:transform={transform || undefined} onloadedmetadata={loaded} onplay={claim} onerror={onError} {@attach firstFrame}></video>
       {#if poster && !playing}
@@ -186,5 +188,7 @@
   .edited.natural { display: block; }
   .frame { position: relative; overflow: hidden; flex: none; }
   .frame video, img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
+  .frame.fit { width: 100%; height: 100%; }
+  .frame.fit video, .frame.fit img { object-fit: contain; }
   .cropped { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
 </style>
