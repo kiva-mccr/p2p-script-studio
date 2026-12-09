@@ -11,7 +11,7 @@ listed, a file or link opens in a new tab, and a script's name opens that script
 
 ## Rules and pitfalls
 
-- Built like the Settings window: a backdrop in the page, Esc or × closes it, no browser dialogs.
+- A `Window` (screens/Window.md): Esc or × closes it, no browser dialogs.
 - Thumbnails (PF-21) are made only when a tile comes into view, through `makePreview` with the picture's `thumbKey`, so
   they are small copies kept in this browser, never the photo itself drawn small (that read every photo in full on
   every opening, and looked harsh). Blob URLs, revoked when the window closes. One that won't draw is hidden.

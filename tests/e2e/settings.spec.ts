@@ -41,7 +41,7 @@ test('Settings opens at the top, with Done still focused', async ({ page }) => {
   await openSettings(page);
   await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Screen' })).toBeInViewport();
-  expect(await page.locator('.backdrop').evaluate((el) => el.scrollTop)).toBe(0);
+  expect(await page.locator('dialog').evaluate((el) => el.scrollTop)).toBe(0);
 });
 
 // AP-76: Settings in sections, one long page with the sections' names as a list down the left.

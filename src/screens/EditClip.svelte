@@ -9,6 +9,7 @@
   } from '../lib/clipedit';
   import Speed from './Speed.svelte';
   import { copiedText, copyParts, partsOf, sharedEdited, type Part } from '../lib/copyedit';
+  import Window from './Window.svelte';
 
   // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
@@ -430,10 +431,10 @@
 
 <svelte:window onkeydowncapture={keys} />
 
-<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && finish()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="edit-title" tabindex="-1" data-edit-clip
-    onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
-    <div class="top">
+<!-- Esc is this window's own (`keys`, above): it closes the copy list first. -->
+<Window labelledby="edit-title" width={940} gap={48} escape={() => false} onClose={finish} data-edit-clip
+  onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
+  {#snippet top()}
       <h2 id="edit-title">Edit <span data-hide>{name}</span> <span class="row">· row {row}</span></h2>
       {#if others.length}
         <button class="link copy" aria-expanded={copying} onclick={openCopy}>
@@ -441,8 +442,7 @@
           Copy from another video</button>
       {/if}
       <button class="link" onclick={reset}>Reset to the whole video</button>
-      <button class="close" aria-label="Close" onclick={finish}>×</button>
-    </div>
+  {/snippet}
     {#if copying && source}
       <div class="from" role="group" aria-label="Copy from another video">
         <b>Copy from</b>
@@ -600,15 +600,10 @@
       <span class="help">Space plays · ← → a frame · I / O set the cut · Shift keeps the video’s shape · Alt drags freely</span>
       <button class="done" onclick={finish}>Done</button>
     </div>
-  </div>
-</div>
+</Window>
 
 <style>
   button { font: inherit; cursor: pointer; }
-  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
-    padding: 48px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { position: relative; width: 100%; max-width: 940px; box-sizing: border-box; border-radius: 12px; background: var(--ground); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
-  .top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
   h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row { font-weight: 400; font-size: 13px; color: var(--muted); }
   .val { font-size: 12px; color: var(--muted); }
@@ -626,7 +621,6 @@
   .copied { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; border-radius: 8px; background: #eef2fb; line-height: 1.4; }
   .copied span { flex: 1; }
   .link { border: 0; background: none; color: var(--accent); font-size: 13px; padding: 8px; }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
   .body { display: flex; flex-wrap: wrap; gap: 24px; padding: 18px 20px; }
   .left { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .right { flex: 1 1 240px; display: flex; flex-direction: column; gap: 20px; font-size: 13px; }

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   // People (AP-31, board 50): everyone in the folder and how to reach them, from the script list's People button, so
@@ -11,6 +10,7 @@
   import { routeHash } from '../lib/route';
   import Contact from './Contact.svelte';
   import Loading from './Loading.svelte';
+  import Window from './Window.svelte';
 
   let { root, me, onClose }: { root: FileSystemDirectoryHandle; me: string; onClose: () => void } = $props();
 
@@ -72,16 +72,13 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && close()}
-  onkeydowncapture={(e) => undo.carryOn(e)} onclickcapture={(e) => undo.carryOn(e)} />
+<svelte:window onkeydowncapture={(e) => undo.carryOn(e)} onclickcapture={(e) => undo.carryOn(e)} />
 
-<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && close()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="people-title" tabindex="-1">
-    <div class="top">
+<Window labelledby="people-title" width={640} onClose={close}>
+  {#snippet top()}
       <h2 id="people-title">People</h2>
       <span class="count">{#if people}{people.length} in <span data-hide>{root.name}</span>{/if}</span>
-      <button class="close" aria-label="Close" onclick={close}>×</button>
-    </div>
+  {/snippet}
     <div class="body">
       {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
       {#if undo.shown}
@@ -123,19 +120,11 @@
       <span>Shared by every script in the folder.</span>
       <button class="dark" bind:this={done} onclick={close}>Done</button>
     </div>
-  </div>
-</div>
+</Window>
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
-    padding: 64px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { width: 100%; max-width: 640px; box-sizing: border-box; border-radius: 12px; background: var(--ground);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
-  .top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
   h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .count { flex: 1; font-size: 13px; color: var(--muted); }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
-  .close:hover { background: #f2f2f2; }
   .body { padding: 4px 20px 16px; }
   .person { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
   .name { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none;

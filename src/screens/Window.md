@@ -1,0 +1,24 @@
+# `src/screens/Window.svelte`
+
+The one window (CR-8): a box over the dimmed page, on the browser's own `<dialog>`, with its title bar and ×. It
+closes with ×, Esc or a press on the dimmed page around it. The window gives its title as the `top` snippet (its own
+`<h2 id={labelledby}>` and anything beside it), its width, and its body.
+
+- **Used by:** `screens/Settings.svelte`, `People.svelte`, `Credits.svelte`, `SharedFiles.svelte`,
+  `WikiWindow.svelte`, `SealedUpdate.svelte`, `EditClip.svelte`. **Tests:** `tests/unit/onewindow.test.ts` (no other
+  screen draws its own), and each window's own spec (settings, credits, shared, wiki, clipedit, sealedupdate).
+
+## Rules and pitfalls
+
+- The `<dialog>` is opened with `open`, not `showModal()`: a modal dialog sits in the browser's top layer and makes
+  the rest of the page inert, and Feedback (its panel and outline live outside the window) must draw over a window
+  and be used while one is open. So the backdrop, Esc and the press outside are this file's, as before.
+- Esc closes unless `escape(e)` says no: by default a key another part marked handled (the Microphone list closes
+  only itself). The wiki skips Esc in its text boxes; Edit clip handles Esc itself (`escape={() => false}`), as it
+  closes its copy list first.
+- `canClose` false (the sealed app's update while it works) greys × and ignores Esc and the press outside.
+- The `<h2>` stays in the window's own file, so its size and weight are that window's (part 3, styles, evens them).
+- The dimmed page scrolls (`glide`) only on a very short screen; tests reach it as `dialog`. Feedback names a part
+  inside a window by the window's title (`dialog, [role="dialog"]` in lib/feedback.ts), and the dimmed page itself as
+  "dialog".
+- Attributes the window doesn't know (a `data-` mark, `onpointerdown`) go on the box, `.window`.

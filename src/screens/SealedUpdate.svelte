@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { glide } from '../lib/glide';
   // Update… (SE-13, mock-up agreed 2026-12-02), in the sealed app's ? menu: copy the Download sealed page's link, drop
   // the downloaded file in (checked: the sealed app, which version), then the app writes it over its own file and
   // reloads. The write needs Chrome's Save window the first time, then only its Allow (the file is remembered).
@@ -7,6 +6,7 @@
   import { onMount } from 'svelte';
   import { loadFile, saveFile, askFile } from '../lib/remember';
   import { compare, fingerprint, markUpdated, ownFile, replaceSelf, stampLabel, stampOf, UPDATE_LINK, type Stamp } from '../lib/selfupdate';
+  import Window from './Window.svelte';
 
   let { onClose }: { onClose: () => void } = $props();
 
@@ -110,14 +110,10 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && !busy && onClose()} />
-
-<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && !busy && onClose()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="update-title" tabindex="-1">
-    <div class="top">
+<Window labelledby="update-title" width={640} canClose={!busy} bind:closeRef={done} {onClose}>
+  {#snippet top()}
       <h2 id="update-title">Update the sealed app</h2>
-      <button class="close" aria-label="Close" bind:this={done} disabled={busy} onclick={onClose}>×</button>
-    </div>
+  {/snippet}
     <div class="body">
       <p class="this">This is {stampLabel(now)}. The sealed app can't go online, so it can't see whether there's a newer one: the link shows you.</p>
 
@@ -169,18 +165,10 @@
         </div>
       </section>
     </div>
-  </div>
-</div>
+</Window>
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
-    padding: 64px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { width: 100%; max-width: 640px; box-sizing: border-box; border-radius: 12px; background: var(--ground);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
-  .top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
-  .top h2 { flex: 1; margin: 0; font-size: 18px; }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
-  .close:hover { background: #f2f2f2; }
+  h2 { flex: 1; margin: 0; font-size: 18px; }
   .body { padding: 12px 20px 16px; font-size: 14px; line-height: 1.5; }
   .this { margin: 0 0 4px; color: var(--muted); }
   .step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid #f0f0f0; }

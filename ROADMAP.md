@@ -1836,6 +1836,11 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     subtitles); `lib/media.ts` holds the length and speed helpers that three files each had. Left out, with the reason
     in MediaPlayer.md: the Edit window's stage and a take's sound. One small change: the subtitles' video now takes
     its turn to sound like every other player. `oneplayer.test.ts` fails a screen that draws its own `<video>`.
+  - [x] Part 2, one window (2026-12-09): `screens/Window.svelte`, on the browser's `<dialog>`, draws Settings, People,
+    Credits, Reuse a file, the wiki window, the sealed app's update and Edit clip: the backdrop, title bar, ×, Esc and
+    press outside, once. Opened with `open`, not as a modal: a modal would sit above Feedback and lock it out while a
+    window is open (Window.md). `onewindow.test.ts` fails a screen that draws its own. Feedback now calls the dimmed
+    page around a window "dialog" (was "presentation").
   The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
   reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):

@@ -9,6 +9,7 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
 
 ## Rules and pitfalls
 
+- Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the
   file's line once, so one Ctrl+Z takes it back. Esc in the speed box only leaves the box.
 - Sound and Direction are the app's segmented switches (the user, 2026-12-07: the mock-up's toggle "doesn't look right").

@@ -156,6 +156,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   a bare `scrollIntoView`; a place is kept by row (lib/tabplace.ts).
 - A screen that plays a video or a sound from a file uses `MediaPlayer` (CR-8, screens/MediaPlayer.md), never its own
   `<video>` or `<audio>`; lengths and speeds through lib/media.ts. `oneplayer.test.ts` holds it.
+- A box over the dimmed page is a `<Window>` (CR-8, screens/Window.md): never its own backdrop, ×, or Esc handling;
+  `onewindow.test.ts` holds it.
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
