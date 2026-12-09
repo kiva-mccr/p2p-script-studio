@@ -1,0 +1,21 @@
+---
+paths:
+  - "src/**"
+---
+# Videos, sound, pictures and speech
+
+Rules for anything that plays, times, shows or listens. Learnt from earlier steps: add a rule here when a step teaches one, and a test for it when a
+look at the files can hold it (`tests/unit/rules.test.ts`).
+
+- A screen that plays a video or a sound from a file uses `MediaPlayer` (CR-8, screens/MediaPlayer.md), never its own
+  `<video>` or `<audio>`; lengths and speeds through lib/media.ts. `oneplayer.test.ts` holds it.
+- A video's edit (AS-5, lib/clipedit.md) is on its Files line: a new place that plays, times or exports a row's video
+  asks `editIn(row.files, path)` (lengths: `editedClip`), never the file as it is.
+- Media on demand (CR-5): videos are copied into memory only when the Timeline `want`s them (lib/videokeep.svelte.md);
+  background work nobody waits for asks `await quiet(stop)` first (lib/quiet.md).
+- A new place that shows a folder picture as a thumbnail passes `thumbKey(folder, path)` to `makePreview` (PF-21,
+  lib/thumbs.md), never the file itself as an `<img>`: that reads the whole photo every time.
+- No AudioWorklet or other script made in the page (blob:/data:): the policy refuses it, silently in some cases
+  (lib/listen.md).
+- The speech models come from the site (SE-5): pinned in `src/lib/models.lock.json`, fetched only by the deploy
+  (`scripts/models.md`); a new model file the workers load must be pinned (`WANTED`) and stay under 100 MB.

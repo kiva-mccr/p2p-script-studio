@@ -1,0 +1,31 @@
+---
+paths:
+  - "src/screens/**"
+  - "src/App.svelte"
+  - "src/app.css"
+---
+# Screens
+
+Rules for anything drawn on the page. Learnt from earlier steps: add a rule here when a step teaches one, and a test for it when a
+look at the files can hold it (`tests/unit/rules.test.ts`).
+
+- A box over the dimmed page is a `<Window>` (CR-8, screens/Window.md): never its own backdrop, ×, or Esc handling;
+  `onewindow.test.ts` holds it.
+- Small helpers are written once (CR-8 part 4): lengths with `clock` and subtitle times with `stamp` (lib/time.ts), HTML
+  escaping with `escapeHtml` (lib/escape.ts; never the browser's old `escape()`), a menu's click-outside with
+  `{@attach outside(...)}` (lib/outside.ts).
+- There is one Undo (`undo`, lib/undo.svelte.ts): offer through it, show it with `UndoMessage`, and a screen that offers
+  calls `$effect(() => undo.listen())`. A toast for a script change takes back its Ctrl+Z step; never keep a copy.
+- The Editor shows the script (CR-6): a job that reads, counts or keeps something for it is a class in its own file
+  (`lib/playing.svelte.ts`, `notes.svelte.ts`, `tabnew.svelte.ts`), given the screen's values as getters, never one function.
+- An open script's background looks run on the session's one clock (lib/session.svelte.md): a new one goes in its
+  `check` or its `EVERY` table, never a `setInterval` in a screen (`session.test.ts` holds the Editor to none).
+- Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
+- In a script over 80 rows, rows far from the screen are empty boxes that guess their height (CR-10, lib/rowwindow.md):
+  code that needs a far row's fields calls `await draw(id)` first; a jump goes through `reveal` (lib/reveal.ts), never
+  a bare `scrollIntoView`; a place is kept by row (lib/tabplace.ts).
+- Settings is five sections, each its own file (AP-76, screens/Settings.md): a new setting goes in its section's
+  file under an `<h4>`; a new section is the user's call.
+- Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name
+  or a person's name goes in `data-hide`, else it shows in the picture; `cover.spec.ts` sweeps every screen. A new
+  screen or panel gets a step there.

@@ -1,0 +1,36 @@
+---
+paths:
+  - "tests/**"
+  - "playwright.config.ts"
+---
+# Tests
+
+Rules for writing and running the tests. Rules for the code itself are in the other files here. Learnt from earlier steps: add a rule here when a step teaches one, and a test for it when a
+look at the files can hold it (`tests/unit/rules.test.ts`).
+
+- Test Chromium crashes reading a folder handle back from IndexedDB: e2e tests fake it (`tests/e2e/folder.ts`),
+  with a real folder handle from the browser's private storage standing in for the picked folder.
+- e2e tests run as "Sam": use other names for other people's versions and editing files. Someone else's save is a
+  change file (`changeFile` / `writeChange` in `tests/e2e/folder.ts`), not a write to script.md (that's now an
+  outside edit). Typing saves after 1.5 s in tests (`save-every`), 30 s for real; script.md comes after, so poll it.
+- Checks look inside a script only when `.studio/news/` has a note about it (PF-15). `writeFile` in tests drops one as
+  another computer's app would; `{ outside: true }` (Notepad, Explorer) doesn't, and is found only by the full look
+  (2 min; `full-every` shortens it). A new writer of script files must call `announce` (lib/news.md). Others' takes
+  are looked at every 30 s (PF-8): a test that writes someone else's take sets `takes-every`. Alone in a script, the
+  check runs every 30 s (PF-16); tests run it every 5 s (`alone-every` in playwright.config.ts).
+- A script with no touch for 2 minutes is away (PF-14, lib/away.md): no checks, no editing file. Tests that wait over
+  2 minutes without moving the mouse must expect that; `away-after` shortens it.
+- The Undo toast lasts 30 s in e2e tests (`undo-for` in playwright.config.ts), 5 s for real (UX-16), and any key or
+  click outside it closes it: click Undo before typing or clicking elsewhere.
+- The timeline's drawer starts folded (SB-4): a test that uses the timeline sets `timeline-open` to '1' first
+  (timeline.spec's beforeEach), or clicks its bar (/^Timeline/).
+- e2e tests start with the example's tour skipped (playwright.config.ts); a feature named in the tour keeps its
+  `data-tour` mark, and its step in `lib/tour.ts` changes with it. The example opens on `samsVersion` of
+  docs/example's script.md (lib/example.md).
+- A file being written shows in a folder listing as "name.crswap" until it closes, and its real name is there, empty
+  (or briefly gone), from the start. Tests read a folder's JSON files with `readJsonFiles` (waits for whole files)
+  and count them with `expect.poll`, never `listFiles` + `readFile` + `JSON.parse`.
+- Flaky tests show up under load: `npx playwright test --repeat-each=6 --workers=8 --trace off` (about 5 minutes)
+  before handing over anything that touches saving, History or the folder. Fix the race, never add retries.
+- Since SB-25 a click on a timeline block (or a line) leaves the player paused there, so `player.started` is true
+  most of the time: test `player.on` for "sound is playing". There is no Stop button; Esc pauses.
