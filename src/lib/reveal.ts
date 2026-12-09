@@ -1,8 +1,9 @@
 // Brings an element into view and makes sure it got there. Rows far from the screen are drawn at a guessed height
-// (CR-4, lib/far.ts), so a scroll aimed at a far row is aimed at where it would be with every row 180 px tall; as the
+// (CR-10, lib/rowwindow.svelte.ts), so a scroll aimed at a far row is aimed at where it would be with every row 180 px tall; as the
 // rows on the way are drawn at their real heights, the target moves. After the scroll settles, the element is looked
 // at again for about a second and, whenever it is not in view, scrolled to without the glide (at most three times).
 import { floor } from './floor';
+import { draw } from './rowwindow.svelte';
 
 const TRIES = 3; // scrolls again at most this often
 const CHECKS = 30; // looks, two frames apart
@@ -44,6 +45,12 @@ export async function reveal(el: Element, block: ScrollLogicalPosition = 'center
   addEventListener('touchstart', yours, { passive: true, once: true });
   addEventListener('pointerdown', yours, { once: true });
   try {
+    // A far row's box (CR-10, lib/rowwindow.md) is drawn as its row first, and the row is brought.
+    const box = el as HTMLElement;
+    if (box.classList?.contains('far-row') && box.dataset.row) {
+      await draw(box.dataset.row);
+      el = document.querySelector(`[data-row="${CSS.escape(box.dataset.row)}"]`) ?? el;
+    }
     el.scrollIntoView({ block, behavior: smooth ? 'smooth' : 'auto' });
     if (smooth) await settled();
     // Rows near the place are drawn a frame or more after it is reached (later on a busy computer): watch for about a

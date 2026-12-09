@@ -1,6 +1,7 @@
 <script lang="ts">
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
+  import { draw } from '../lib/rowwindow.svelte';
   import { tick } from 'svelte';
   import { before, findAll, rangeAt, replaceAll, replaceOne, type Field, type Spot, type TitleMark } from '../lib/find';
   import type { Block, Script } from '../lib/script';
@@ -75,6 +76,7 @@
     if (!spot) return;
     if (spot.field !== 'title') onUnfold(spot.field);
     await tick();
+    await draw(spot.block); // a far row is a box until drawn (CR-10)
     const el = shown(spot);
     if (!el) return;
     const { top, bottom } = el.getBoundingClientRect();

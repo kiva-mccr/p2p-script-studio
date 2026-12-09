@@ -4,7 +4,7 @@
 </script>
 
 <script lang="ts">
-  import { far } from '../lib/far';
+  import { near } from '../lib/rowwindow.svelte';
   import { problem } from '../lib/problems';
   import { clock } from '../lib/readtime.svelte';
   import LevelMeter from './LevelMeter.svelte';
@@ -141,7 +141,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
-  {@attach far} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
+  {@attach near} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
     {#if canPlay}
       {#if here && player.on}
@@ -316,8 +316,6 @@
   /* Its columns are set on the element (`columns`), as a folded column is a thin strip. */
   .grid { display: grid; gap: 0 24px; padding-left: 12px; padding-right: 12px; }
   .row { align-items: start; min-height: calc(64px + var(--down, 0px)); padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0; }
-  /* CR-4 (lib/far.ts): a row far from the screen is skipped when the page is drawn, keeping the height it last had. */
-  .row:global(.far) { content-visibility: auto; contain-intrinsic-size: auto 180px; }
   /* The row being played (AU-2). */
   .row.here, .row.lit { border-radius: 8px; background: #eef2fb; }
   .from { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; }

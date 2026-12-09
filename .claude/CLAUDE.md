@@ -62,7 +62,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan, its chart and a News log (add an entry there
   for each update, the user's ask): https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Order agreed: stage 0 (measure,
   done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
-  4 (draw only rows near the screen, done; guards CR-9 after it), 2 (the row as shown), 7 (one of each thing: CR-8), 5 (media), 6 (split the Editor).
+  4 (draw only rows near the screen, done), 2 (the row as shown, done), 4b (CR-10, only near rows in the page;
+  guards CR-9 after it), 7 (one of each thing: CR-8), 5 (media), 6 (split the Editor).
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
@@ -145,8 +146,9 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   most of the time: test `player.on` for "sound is playing". There is no Stop button; Esc pauses.
 - A new place that shows a folder picture as a thumbnail passes `thumbKey(folder, path)` to `makePreview` (PF-21,
   lib/thumbs.md), never the file itself as an `<img>`: that reads the whole photo every time.
-- Rows far from the screen guess their height (CR-4, lib/far.md): a jump to a row in the page goes through `reveal`
-  (lib/reveal.ts), never a bare `scrollIntoView`, and a place is kept by row (lib/tabplace.ts).
+- In a script over 80 rows, rows far from the screen are empty boxes that guess their height (CR-10, lib/rowwindow.md):
+  code that needs a far row's fields calls `await draw(id)` first; a jump goes through `reveal` (lib/reveal.ts), never
+  a bare `scrollIntoView`; a place is kept by row (lib/tabplace.ts).
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.

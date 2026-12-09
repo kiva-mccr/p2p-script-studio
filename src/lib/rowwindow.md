@@ -1,0 +1,25 @@
+# `src/lib/rowwindow.svelte.ts`
+
+Only the rows near the screen are in the page (CR-10; the user chose it after the slowed-laptop run, which CR-4's
+`content-visibility` passed only partly: the page still held 64,600 elements). In a script of more than 80 rows
+(`window-from`), a Write row more than 1,500 px from the window is an empty box (`.far-row`) of the height it last
+had (180 px until drawn once), keeping `data-row` and `data-block`. A shorter script draws every row, as before.
+
+- **Used by:** `screens/Write.svelte` (the boxes, `rowsAre`), `screens/WriteRow.svelte` (`near`), `lib/reveal.ts`
+  (draws the row it brings), Find, the Editor's jumps, Write's Ctrl+Z and flag steps (`draw`).
+  **Tests:** `tests/e2e/longscript.spec.ts`.
+
+## Rules and pitfalls
+
+- Code that needs a far row's fields (a box has none: no textarea, no label "Dialogue, row 200") calls
+  `await draw(id or block index)` first. Code that only scrolls to a row can use the box: `reveal` draws it.
+- A row drawn by `draw` stays drawn until it has come near once (or 3 s): the observer's first look at it, before
+  the jump's scroll, would otherwise make it a box again at once.
+- A row holding the cursor or an open window (`[role="dialog"]` inside it) is never made a box, so typing and the
+  "Reuse a file…" window aren't lost when the page scrolls.
+- A box's height is a guess until its row has been drawn once, so a place is kept by row (`lib/tabplace.ts`) and a
+  jump checks it landed (`lib/reveal.ts`).
+- Sections are always drawn (one line each).
+- First tried (CR-4): every row in the page with `content-visibility: auto` on far ones. It halved the work per key,
+  but the browser still checked every element; boxes take the page from 64,600 elements to a few thousand.
+- e2e tests start with short scripts, all drawn; `window-from` sets the limit for a test that wants it lower.

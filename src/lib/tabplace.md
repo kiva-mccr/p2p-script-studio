@@ -5,7 +5,7 @@ window scroll for the tab shown and calls `go` when the tab changes: the tab's p
 
 ## Rules and pitfalls
 - The place is the row in the middle of the window and where its top was, as well as the scroll position (CR-4):
-  far rows only guess their height (lib/far.ts), so a pixel position alone lands on another row. No row there (a
+  far rows only guess their height (lib/rowwindow.md), so a pixel position alone lands on another row. No row there (a
   section heading, the top): the pixel position.
 - A tab comes back taller for a moment and settles a few hundred ms later; one `scrollTo` landed 250 px off. `go` holds
   the place each frame until the page's height has been still for 10 frames (2 s at most).

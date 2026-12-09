@@ -1,8 +1,8 @@
 import { expect, test, type Page } from './base';
 import { readFile, setUp } from './folder';
 
-// A long script (CR-4): rows far from the screen are skipped when the page is drawn (content-visibility) and only
-// guess their height until they are near it. Nothing may move because of it: a tab's place, jumps, typing, Find and a
+// A long script (CR-4, CR-10): rows far from the screen are empty boxes (lib/rowwindow.md) that only guess their
+// height until they have been drawn. Nothing may move because of it: a tab's place, jumps, typing, Find and a
 // window opened from a far row all work as on a short script.
 const SCRIPT = 'Long/script.md';
 const ROWS = 240;
@@ -17,7 +17,7 @@ const text = `---\ntitle: A Long One\nstatus: draft\nauthors: [Sam]\n---\n\n# Pa
 async function open(page: Page) {
   await page.setViewportSize({ width: 1280, height: 700 });
   await setUp(page, '#/Long', { [SCRIPT]: text });
-  await expect(page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true })).toBeAttached();
+  await expect(page.locator(`[data-row="r${String(ROWS).padStart(4, '0')}"]`)).toBeAttached();
 }
 const top = (page: Page, n: number) => page.getByLabel(`Dialogue, row ${n}`, { exact: true }).evaluate((el) => Math.round(el.getBoundingClientRect().top));
 // Waits for the page's glide to a row to end: in view is reached before the scroll stops.
@@ -26,22 +26,32 @@ async function still(page: Page, n: number) {
   await expect.poll(async () => last === (last = await top(page, n)), { intervals: [300], message: `row ${n} still` }).toBe(true);
 }
 
-test('far rows are skipped when drawing, and a row in use is always drawn whole', async ({ page }) => {
+test('only rows near the screen are in the page, and a row in use stays drawn', async ({ page }) => {
   await open(page);
-  const visibility = (n: number) => page.locator(`[data-row="r${String(n).padStart(4, '0')}"]`).evaluate((el) => getComputedStyle(el).contentVisibility);
-  expect(await visibility(200)).toBe('auto');
-  // A window opened from a far row covers the screen, not the row (paint containment would hold it inside the row).
+  // Far rows are empty boxes: no fields, a fraction of the elements.
+  await expect(page.locator('.far-row[data-row="r0200"]')).toHaveCount(1);
+  await expect(page.getByLabel('Dialogue, row 200', { exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => document.querySelectorAll('*').length)).toBeLessThan(15000);
+  // Scrolling to a box draws its row; a window opened from it stays whole and drawn while the page moves.
   const row = page.locator('[data-row="r0231"]');
   await row.scrollIntoViewIfNeeded();
+  await expect(row.getByRole('button', { name: '+ Add' })).toBeVisible();
   await row.getByRole('button', { name: '+ Add' }).click();
   await row.getByRole('button', { name: 'Reuse a file…' }).click();
   const dialog = page.getByRole('dialog', { name: 'Reuse a file' });
   await expect(dialog).toBeVisible();
-  await page.mouse.move(5, 5); // off the row: still drawn whole while its window is open
-  expect(await visibility(231)).toBe('visible');
   const box = (await dialog.boundingBox())!;
   expect(box.width).toBeGreaterThan(300);
   await expect(dialog).toBeInViewport({ ratio: 0.9 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(300);
+  await expect(dialog).toBeAttached();
+  // Typing keeps a row drawn while the page is scrolled away from it.
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Dialogue, row 1', { exact: true }).click();
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeFocused();
 });
 
 test('a tab keeps the row you were reading in a long script, through rows that only guess their height', async ({ page }) => {
@@ -86,4 +96,30 @@ test('Find reaches a far row, typing there is saved, and the row stays where it 
   await page.getByLabel('Find', { exact: true }).fill(`Row ${ROWS} says`);
   await expect(page.getByRole('search').getByRole('status')).toHaveText('1 of 1');
   await expect(page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true })).toBeInViewport();
+});
+
+test('Ctrl+Z far from the change, and a jump from Assets, draw the far row and land on it', async ({ page }) => {
+  await open(page);
+  await page.keyboard.press('Control+f');
+  await page.getByLabel('Find', { exact: true }).fill('chlorophyll');
+  const box = page.getByLabel('Dialogue, row 200', { exact: true });
+  await expect(box).toBeInViewport();
+  await page.keyboard.press('Escape');
+  await box.click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Undo me.', { delay: 20 });
+  await page.waitForTimeout(1200); // past the second that joins typing into one step
+  await page.locator('.head.grid').click(); // out of the box (it keeps its row drawn); Ctrl+Z is still Write's
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect(page.locator('.far-row[data-row="r0200"]')).toHaveCount(1); // scrolled far: a box again
+  await page.keyboard.press('Control+z');
+  await expect(box).toBeInViewport();
+  await expect(box).toHaveValue('The needle row says chlorophyll here.');
+  // Assets' "Row 238" (its sketch to find) lands on that row, with the cursor in it.
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.getByRole('button', { name: 'Assets', exact: true }).click();
+  await page.getByRole('button', { name: 'Row 238', exact: true }).first().click();
+  const last = page.getByLabel('Dialogue, row 238', { exact: true });
+  await expect(last).toBeFocused();
+  await expect(last).toBeInViewport();
 });
