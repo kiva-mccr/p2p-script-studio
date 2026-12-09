@@ -364,7 +364,7 @@ Status: a first working version. What it does today:
   zoom the picture, and a rectangle snaps to halves, thirds and quarters, with guide lines while you drag (hold Alt to
   drag freely, Shift to keep the video's shape). ▶ plays it in place, round and round the cut, and every control works
   while it plays; Whole frame or Result picks what you see. Copy from another video takes the crop, speed, sound,
-  direction or cut (tick which) from another edited video in the script. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
+  direction or cut (tick which) from another edited video in the script. A slowed video in the exported file mixes its neighbouring frames, so it moves smoothly rather than in steps. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
   script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the

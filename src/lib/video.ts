@@ -132,7 +132,8 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
 }
 
 // A video's frames in order, decoded as the clip plays; past its end it stays on its last frame. An edit (AS-5) picks
-// which of the file's frames (the cut, the speed, backwards) and crops each one.
+// which of the file's frames (the cut, the speed, backwards) and crops each one. Slowed down, a moment between two of
+// the file's frames is the two mixed by how far it is between them (`between`), so no frame is shown twice.
 async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Playing> {
   const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
@@ -145,19 +146,40 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
   const sink = new CanvasSink(track, { poolSize: 2 });
   const count = Math.ceil(item.seconds * fps);
   const edit = item.edit ?? null;
+  const at = (f: number) => Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
+  // The file's frame length, when slowed: each moment asks for its frame and the one after.
+  const step = edit && edit.speed < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
   const times = function* () {
-    for (let f = 0; f < count; f++) yield Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
+    for (let f = 0; f < count; f++) {
+      yield at(f);
+      if (step) yield Math.min(at(f) + step, end);
+    }
   };
   const crop = edit?.crop;
   const out = crop ? document.createElement('canvas') : undefined;
+  const mixed = step ? document.createElement('canvas') : undefined;
   const frames = sink.canvasesAtTimestamps(times());
+  let f = 0;
   let last: CanvasImageSource | null = null;
   return {
     kind: 'video',
     async next() {
-      const step = await frames.next();
-      if (!step.done && step.value) {
-        const c = step.value.canvas as HTMLCanvasElement;
+      const one = await frames.next();
+      const two = step && !one.done ? await frames.next() : null;
+      const now = at(f++);
+      if (!one.done && one.value) {
+        let c = one.value.canvas as HTMLCanvasElement;
+        const after = two && !two.done ? two.value : null;
+        const w = after ? between(now, one.value.timestamp, after.timestamp) : 0;
+        if (mixed && after && w > 0.01) {
+          if (mixed.width !== c.width || mixed.height !== c.height) [mixed.width, mixed.height] = [c.width, c.height];
+          const g = mixed.getContext('2d', { alpha: false })!;
+          g.drawImage(c, 0, 0);
+          g.globalAlpha = w;
+          g.drawImage(after.canvas, 0, 0, c.width, c.height);
+          g.globalAlpha = 1;
+          c = mixed;
+        }
         last = crop ? cropped(c, c.width, c.height, crop, most, out) : c;
       }
       return last;
@@ -167,6 +189,11 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
       input.dispose();
     },
   };
+}
+
+// How far `t` is from frame `a` to the next frame `b` (0 to 1; 0 when they're the same frame).
+export function between(t: number, a: number, b: number): number {
+  return b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : 0;
 }
 
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
