@@ -53,6 +53,10 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
 - Nothing stops it from the screen (SB-25: no ■; Esc pauses). It stops when the script is left, at its end (the
   playhead goes back to 0:00), and when a recording, a take alone or the teleprompter starts.
 - Never heard with real takes here: tests play the fake WAV takes (see `voice.md`).
+- PB-2: once a step's take plays (or a silent step starts), the next step's take is read and opened in the other
+  element, sought to its start (`#readyNext`, `#ahead`, with the plan it was made for). `#take` uses it only for that
+  step of the same plan, from its start (`#readied`); a seek part way, a new plan or a stop lets it go (`#unready`).
+  The speed is set again when it is used (it may have changed meanwhile).
 - `smooth` (PB-1): `now`, with a silent step's clock read to the moment rather than at the last tick; the timeline
   reads it every frame while playing. A silent step whose end falls before the next tick is looked at again then
   (`#due`), so the next row starts on time, not up to 100 ms late.

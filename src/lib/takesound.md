@@ -1,7 +1,7 @@
 # `src/lib/takesound.ts`
 
-A take's sound in the one player (AR-5): `takePlayer` is handed the `<audio>` the Editor draws with
-`<MediaPlayer kind="audio" led>`, and `Sound.open(file, take, rate)` puts a take in it: its cropped part (`span`), at
+A take's sound in the one player (AR-5): `takePlayer` is handed the two `<audio>` the Editor draws with
+`<MediaPlayer kind="audio" led>` (PB-2: they take turns), and `Sound.open(file, take, rate)` puts a take in it: its cropped part (`span`), at
 its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pause`, `time` (seconds into the take),
 `rate`, `onended`, `close`.
 
@@ -13,9 +13,13 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
 - Why (measured, perf/ar-5 in the project files): the take used to be decoded whole into its own AudioContext before
   every ▶ (58 ms for 8 s, 186 ms for 30 s, the silence between rows in Play), and at a speed other than 1× our own
   stretch ran on the page's thread (0.8 s for an 8 s take at 0.75×). The element streams, and keeps the pitch itself.
-- One element, one take at a time: `owner` is the `Sound` that holds it. Opening another closes the one before, and
-  everything a `Sound` does to the element is behind `#mine`, so one that lost the element (its load ended by the
-  next, or closed late by its caller's turn guard) can't pause or empty someone else's take.
+- Two elements, one take in each at a time (PB-2, Kiva's pick, 2026-12-09): `owners` holds the `Sound` in each. A take
+  opens in the element `keep` (else `live`, the take last played) isn't in, closing what was there, so the next row's
+  take is made ready (`cue`: sought to its start, `#cued`) while one plays, and its first `play()` from the start needs
+  no seek. Everything a `Sound` does to its element is behind `#mine`, so one that lost the element (its load ended
+  by the next, or closed late by its caller's turn guard) can't pause or empty someone else's take.
+- Why two (measured, the example with the processor slowed 4×): loading and seeking the next take after the row
+  before ended left 160 to 354 ms of silence between rows, with the clock waiting; made ready ahead, 33 to 44 ms.
 - `load` sets `src` and then listens: emptying the element for a new take fires `emptied` at once, which must end the
   load before, not this one.
 - `close` empties the element (`load()` with no `src`), and that throws away its waiting events: never count on a
@@ -32,6 +36,6 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   the element claimed too, it would pause the player that had just started it.
 - Never heard here: tests play made-up WAVs, the timing runs made-up webm recordings. A real voice at other speeds,
   takes recorded by older Chrome, and mp3 or m4a takes in this player are in docs/known-gaps.md.
-- Leaving the script, the Editor calls `takePlayer(null)`: the element is unwired from Web Audio and let go. Kept, the
+- Leaving the script, the Editor calls `takePlayer(null)`: both elements are unwired from Web Audio and let go. Kept, the
   page's AudioContext held the element, and Svelte's handlers on it held the whole script's screen in memory
   (`tests/e2e/memory.spec.ts` failed in CI, PR 491).

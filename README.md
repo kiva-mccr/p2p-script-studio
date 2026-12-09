@@ -339,7 +339,7 @@ Status: a first working version. What it does today:
   as loud as its start, moved at most 2x and slowly, pauses never raised; takes from before are measured again when the
   script opens). The recording itself is kept whole, so turning crop or loudness off brings it back.
 - **Play the script:** ▶ Play in the top bar, with or without takes, goes through the script line by line and plays
-  each take in time; the line being spoken is tinted and the page follows it, until you scroll yourself: then a
+  each take in time, the next one made ready while the one before plays so rows follow on without a gap; the line being spoken is tinted and the page follows it, until you scroll yourself: then a
   "↓ Back to row 6" button under the top bar takes you back and follows again. A row with no take waits in silence
   for its read time; a row with no dialogue shows for its On screen words' reading time (200 words a minute, at
   least 3 s), 3 s for a picture or a video's own length, whichever is longest; a row with nothing in it is skipped. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from

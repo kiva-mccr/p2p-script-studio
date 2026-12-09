@@ -2161,8 +2161,12 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   `ahead` when made ready). Measured at 4× slower: cuts 0 ms late when made ready ahead (up to 100 ms + decoding
   before). Also expected to fix the blurry first frame (the browser's rough first drawing now happens under the shot
   on show): only Kiva's computer can confirm that.
-- [ ] **PB-2** No gap between rows: the next take is loaded while the row before plays.
-- [ ] **PB-3** The blend (a length for Kiva to pick on the mock-up), the preview only.
+- [x] **PB-2** No gap between rows (Kiva's pick: "Read ahead, plus a second player"). The Editor draws two `<audio>`
+  for takes that take turns (lib/takesound.ts): while a take plays in one, the next row's take is read from the folder
+  and sought to its start in the other, so it starts as the row before ends. Measured at 4× slower on the example:
+  "play: row gap" 33 to 44 ms (160 to 354 ms before), and a video running on under the next row stayed within 18 ms
+  of the clock (it had drifted to 276 ms while the clock waited for the take).
+- [ ] **PB-3** The blend, the preview only: one frame, 33 ms (Kiva's pick, 2026-12-09).
 - [ ] **PB-4** Edge's picture-in-picture button off on the preview's videos; the big preview's video sized with its
   box as it is resized (it trailed by a frame).
 

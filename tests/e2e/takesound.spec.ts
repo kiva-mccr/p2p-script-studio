@@ -20,15 +20,14 @@ function script(rows: number): string {
   return md;
 }
 
-test('a cropped take plays only its cropped part, in the one <audio>, with no player of its own', async ({ page }) => {
+test('a cropped take plays only its cropped part, in the takes\' <audio>, with no player of its own', async ({ page }) => {
   await page.addInitScript(() => {
     const w = window as unknown as { heard: number[]; own: number };
     w.heard = [];
     w.own = 0;
     // Where the player is while it sounds, every few ms.
     setInterval(() => {
-      const audio = document.querySelector('audio');
-      if (audio && !audio.paused && !audio.seeking) w.heard.push(audio.currentTime);
+      for (const audio of document.querySelectorAll('audio')) if (!audio.paused && !audio.seeking) w.heard.push(audio.currentTime);
     }, 4);
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) { w.own++; return start.apply(this, args); };
@@ -47,7 +46,7 @@ test('a cropped take plays only its cropped part, in the one <audio>, with no pl
     const w = window as unknown as { heard: number[]; own: number };
     return { heard: w.heard, own: w.own, players: document.querySelectorAll('audio').length };
   });
-  expect(players).toBe(1);
+  expect(players).toBe(2); // the two that take turns (PB-2)
   expect(own).toBe(0);
   expect(heard.length).toBeGreaterThan(20);
   expect(Math.min(...heard)).toBeGreaterThanOrEqual(1); // from the crop's start
