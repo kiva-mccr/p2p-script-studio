@@ -2,15 +2,14 @@
 // By default sections become scene headings; each row's On screen is an action line and its Dialogue is spoken by its
 // speaker (#221), or by NARRATOR (the export screen's name) when it has none.
 // Files and row numbers are kept as [[notes]], which those apps keep but don't print.
+import { oneLine, screenplay, wordsOut, type Screenplay } from './exported';
 import type { Credit } from './people';
 import { frontList, type Script } from './script';
-import { marked } from './shown';
 
 const SPEAKER = 'NARRATOR';
 
 // The export screen's settings (EX-9, board 27), shared with Final Draft: who speaks the dialogue, sections as scene
 // headings (or Fountain sections, which apps hide when printing), and row numbers and files kept as notes.
-export type Screenplay = { speaker: string; scenes: boolean; numbers: boolean; files: boolean };
 export const SCREENPLAY: Screenplay = { speaker: SPEAKER, scenes: true, numbers: true, files: true };
 
 // The speaker as a screenplay writes it: one line, in capitals (Fountain reads a name in capitals as a speaker).
@@ -27,28 +26,22 @@ export function toFountain(script: Script, title: string, stand: string, date: s
   if (credits.length) out.push('Credits:', ...credits.map((c) => `    ${creditLine(c)}`));
   out.push(`Draft date: ${stand} · ${date}`, '');
   if (script.intro.trim()) out.push(action(script.intro), '');
-  let n = 0;
-  for (const block of script.blocks) {
-    if (block.type === 'section') {
-      out.push(how.scenes ? `.${oneLine(block.title).toUpperCase()}` : `# ${oneLine(block.title)}`, '');
+  for (const s of screenplay(script, how)) {
+    if ('section' in s) {
+      out.push(how.scenes ? `.${oneLine(s.section.title).toUpperCase()}` : `# ${oneLine(s.section.title)}`, '');
       continue;
     }
-    n++;
-    const head = [how.numbers && `[[Row ${n}]]`, block.note.trim() && `[[${oneLine(block.note)}]]`, block.onScreen.trim() && action(block.onScreen)];
-    const lines = [head.filter(Boolean).join(' '), how.files && block.files.length && `[[Files: ${block.files.map(oneLine).join(', ')}]]`];
+    const head = [s.n && `[[Row ${s.n}]]`, s.note && `[[${oneLine(s.note)}]]`, s.action && action(s.action)];
+    const lines = [head.filter(Boolean).join(' '), s.files.length && `[[Files: ${s.files.map(oneLine).join(', ')}]]`];
     if (lines.some(Boolean)) out.push(lines.filter(Boolean).join('\n'), '');
-    if (block.dialogue.trim()) out.push(speakerName(block.speaker || how.speaker), dialogue(block.dialogue), '');
+    if (s.dialogue) out.push(speakerName(s.speaker), dialogue(s.dialogue), '');
   }
   return out.join('\n').replace(/\n+$/, '\n');
 }
 
 // The app's marks as Fountain's: bold and italic are the same, underline is _x_; the rest become plain text.
 export function marks(text: string): string {
-  return marked(text) // citations stay in the app (AP-8)
-    .replace(/<u>(.+?)<\/u>/gs, '_$1_')
-    .replace(/~~(.+?)~~/gs, '$1')
-    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/g, '$1 ($2)')
-    .replace(/\$([^$\n]+)\$/g, '$1');
+  return wordsOut(text).replace(/<u>(.+?)<\/u>/gs, '_$1_');
 }
 
 // Action lines that Fountain would read as something else (a scene heading, a speaker in capitals, a transition,
@@ -79,8 +72,4 @@ function dialogue(text: string): string {
 // "Sam, Narrator", or just the name when there is no blurb.
 export function creditLine(credit: Credit): string {
   return [oneLine(credit.name), oneLine(credit.role)].filter(Boolean).join(', ');
-}
-
-function oneLine(text: string): string {
-  return text.replace(/\s*\n\s*/g, ' ').trim();
 }

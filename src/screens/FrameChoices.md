@@ -4,7 +4,7 @@ Frame size and Frames per second for the Resolve / Premiere and the video export
 choices ends with "Custom"; picking it shows a box beside it: your own rate (1 to 120, decimals allowed), or width ×
 height with its shape ("4:5") shown.
 
-- **Used by:** `screens/Export.svelte` (bound to `edit` and `video`). **Tests:** `tests/e2e/editexport.spec.ts`,
+- **Used by:** `screens/ExportEdit.svelte` and `screens/ExportVideo.svelte` (bound to `edit` and `video`). **Tests:** `tests/e2e/editexport.spec.ts`,
   `tests/e2e/video.spec.ts`.
 
 ## Rules and pitfalls

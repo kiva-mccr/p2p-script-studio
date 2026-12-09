@@ -3,8 +3,9 @@
 // again when the settings change, and the .mp3 from the same clips in a worker; the preview plays the .wav meanwhile,
 // and Save waits for the file it saves. Made in Export.svelte's setup (it uses $effect).
 import { problem } from './problems';
-import { countWords, speaking } from './readtime.svelte';
-import { rows, type Script } from './script';
+import { numbered, readSeconds } from './exported';
+import { speaking } from './readtime.svelte';
+import type { Script } from './script';
 import { lineUp, mp3File, readClips, wavFile, type Clip } from './voiceexport';
 
 export const RATE = 48000;
@@ -65,9 +66,9 @@ export class VoiceJoin {
   }
 
   // Each row's read time, for rows with no take ("silence for rows with no take").
-  reads = $derived.by(() => rows(this.#script).map((row) => (countWords(row.dialogue) / speaking.wpm) * 60));
+  reads = $derived.by(() => numbered(this.#script).map(({ row }) => readSeconds(row, speaking.wpm)));
   lined = $derived.by(() => this.clips ? lineUp(this.clips, this.reads, RATE, this.#silence) : []);
   gap = $derived.by(() => this.#gapOn ? GAP : 0);
   saved = $derived.by(() => this.#mp3On ? this.mp3 : this.file); // what Save saves, once made
-  missing = $derived.by(() => this.clips ? rows(this.#script).length - this.clips.length : 0); // rows with no take
+  missing = $derived.by(() => this.clips ? this.reads.length - this.clips.length : 0); // rows with no take
 }

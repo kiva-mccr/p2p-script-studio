@@ -5,7 +5,7 @@ the same code that makes the file), the picture track's clips underneath to pick
 video itself playing. While a video is being made: the progress and Cancel (AU-13: Stop is only for playing). Its player claims the
 one sound (lib/onesound.ts).
 
-- **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/video.spec.ts`.
+- **Used by:** `screens/ExportVideo.svelte`. **Tests:** `tests/e2e/video.spec.ts`.
 
 ## Rules and pitfalls
 
@@ -18,4 +18,4 @@ one sound (lib/onesound.ts).
 - Very many clips (the user's condition): each clip is a size container. Under 64 px the picture shows alone (the
   name stays in the hover text), under 20 px only the name's clipped text, under 12 px no padding. `.clips` has
   `overflow-x: clip`, so a clip thinner than its own border can't push past the row (or widen the page).
-- The made video's object URL belongs to Export.svelte, which frees it when a newer one is made or the screen closes.
+- The made video's object URL belongs to the export session (lib/exportsession.svelte.md): freed when a newer one is made or the screen closes.

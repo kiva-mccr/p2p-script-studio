@@ -9,17 +9,17 @@
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { hearVideo, type Heard } from '../lib/hear';
-  import { rows, type Script } from '../lib/script';
-  import { dialogueWords, estimateWords, layout } from '../lib/timeline';
-  import { clipSeconds } from '../lib/cliplength.svelte';
+  import { numbered, saidInTime, timedWords } from '../lib/exported';
+  import type { Row, Script } from '../lib/script';
+  import { dialogueWords, type TimeBlock, type Words } from '../lib/timeline';
   import { browserStore } from '../lib/versioncache';
-  import { speaking } from '../lib/readtime.svelte';
-  import { rowLength, type Take } from '../lib/voice.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
   import { combine, cueText, cut, fromTimeline, speed, subtitleFile, textOf, toLines, type Cue, type How, type Piece, type Use } from '../lib/subtitles';
 
-  let { script, dir, how, takes, out = $bindable(null) }: {
-    script: Script; dir: FileSystemDirectoryHandle; how: How; takes: Record<string, Take> | null; out?: { text: string; count: number } | null;
+  // inTime: the script laid out in time and each row's length (Export's session), null until the takes are read.
+  let { script, dir, how, inTime, out = $bindable(null) }: {
+    script: Script; dir: FileSystemDirectoryHandle; how: How; out?: { text: string; count: number } | null;
+    inTime: { blocks: TimeBlock[]; length: (row: Row) => { seconds: number; words?: Words | null } } | null;
   } = $props();
 
   // Kept in this browser (choice B), by script and video, so a video is heard once: what was heard, the chips
@@ -77,24 +77,13 @@
   }
 
   // The pieces: the video lined up with the script, or (EX-5) the script timed like the timeline.
-  const timeline = $derived.by(() => {
-    if (!takes) return null;
-    const length = rowLength(takes, speaking.wpm);
-    const all = rows(script);
-    const number = new Map(all.map((r, i) => [r.id, i + 1]));
-    return layout(script, length, clipSeconds).blocks.flatMap((b) => {
-      if (b.kind !== 'row') return [];
-      const row = all.find((r) => r.id === b.id)!;
-      const words = length(row).words ?? estimateWords(row.dialogue, b.seconds);
-      if (!words.length) return []; // a row with no dialogue (SB-22) is a silent placeholder: no subtitle
-      return [{ row: number.get(b.id)!, words: words.map((w) => ({ word: w.word, start: b.start + w.start })), end: b.start + b.seconds }];
-    });
-  });
+  const timeline = $derived(inTime ? timedWords(saidInTime(script, inTime.blocks, inTime.length)) : null);
+  const all = $derived(numbered(script));
   const fromVideo = $derived(how.from === 'video');
   const pieces = $derived.by((): Piece[] => {
     if (!fromVideo) return timeline ? fromTimeline(timeline) : [];
     if (!kept) return [];
-    const said = rows(script).map((r, i) => ({ row: i + 1, words: dialogueWords(r.dialogue) }));
+    const said = all.map(({ row, n }) => ({ row: n, words: dialogueWords(row.dialogue) }));
     return combine(said, kept.heard, how.spell).map((p) => (p.kind === 'same' ? p : { ...p, use: kept!.uses[pieceKey(p)] ?? p.use }));
   });
   const pieceKey = (p: Piece) => (p.kind === 'same' ? '' : `${p.start}|${p.heard}|${p.script}`);
@@ -187,7 +176,7 @@
     <p class="help">.mp4, .mov or .webm, as exported from Resolve or Premiere. It's heard on this computer and never uploaded; the script's dialogue is used to spell what's heard.</p>
   </div>
 {:else if fromVideo && video}
-  <p class="caption"><span data-hide>{video.name}</span>{kept ? ` · ${shown.length} subtitles from ${rows(script).length} rows` : ''}
+  <p class="caption"><span data-hide>{video.name}</span>{kept ? ` · ${shown.length} subtitles from ${all.length} rows` : ''}
     {#if progress === null}<button class="link" onclick={() => picker?.click()}>Change video</button>{/if}</p>
   <div class="stage">
     <!-- svelte-ignore a11y_media_has_caption (the subtitles being made are drawn over it) -->
@@ -203,7 +192,7 @@
 {/if}
 <input type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" hidden bind:this={picker} onchange={(e) => pick(e.currentTarget.files?.[0])} />
 
-{#if !fromVideo && !takes}
+{#if !fromVideo && !inTime}
   <p class="message">Reading the takes…</p>
 {:else if !fromVideo && !shown.length}
   <p class="message" role="alert">The script has no dialogue to make subtitles from yet.</p>
@@ -281,9 +270,7 @@
   .drop p { margin: 0; }
   .drop .big { font-size: 18px; font-weight: 600; }
   .drop .help { max-width: 52ch; font-size: 13px; color: var(--muted); }
-  .caption { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
   .link { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; }
-  .message { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
   .stage { position: relative; background: #000; border-radius: 8px; overflow: hidden; }
   .stage :global(video) { display: block; width: 100%; max-height: 50vh; }
   .sub { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); max-width: 92%; padding: 4px 10px; border-radius: 4px;

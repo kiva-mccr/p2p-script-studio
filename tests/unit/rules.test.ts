@@ -26,6 +26,12 @@ describe('standing rules', () => {
     expect(missing, 'Write a short note beside each: its purpose, then "Rules and pitfalls"').toEqual([]);
   });
 
+  it('an export never walks the script itself: rows and their numbers come from lib/exported.ts', () => {
+    const exports = code.filter((f) => /\/(Export\w*\.svelte|Print\.svelte|Subtitles\.svelte|(fountain|fdx|editxml|videotext|voiceexport|voicejoin\.svelte|exportsession\.svelte)\.ts)$/.test(f));
+    expect(exports.length).toBeGreaterThan(12);
+    expect(exports.filter((f) => /script\.blocks|\brows\(/.test(bare(text.get(f)!)))).toEqual([]);
+  });
+
   it('no browser dialogs: messages and checks are shown in the page', () => {
     expect(using(/(^|[^.\w])(window\.)?(alert|confirm|prompt)\(/m)).toEqual([]);
   });

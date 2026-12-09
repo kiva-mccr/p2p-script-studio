@@ -6,7 +6,7 @@ Citations (AP-8, mock-up agreed by the user): the tag `[@key]` in a field (`unci
 source's key (`keyFor`) and the picker's search. Pure; the files are `lib/sources.svelte.ts`. Format: docs/wiki.md.
 
 - **Used by:** `lib/sources.svelte.ts`, `lib/fountain.ts`, `lib/fdx.ts`, `lib/voice.svelte.ts`, `screens/Write.svelte`,
-  `Review.svelte`, `Print.svelte`, `Export.svelte`, `TextField.svelte`, `FilesCell.svelte`, the Cite screens.
+  `Review.svelte`, `Print.svelte`, `ExportPrint.svelte`, `TextField.svelte`, `FilesCell.svelte`, the Cite screens.
   **Tests:** `tests/unit/cite.test.ts`, `tests/unit/untrusted.test.ts`, `tests/e2e/citations.spec.ts`.
 
 ## Rules and pitfalls

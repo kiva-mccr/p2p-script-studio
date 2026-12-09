@@ -6,7 +6,7 @@ Sections row, #254, and never reaches the XML), `toXml` (Final Cut Pro 7 XML,
 "xmeml" version 5) and `toSrt` (the dialogue as captions). `EDIT` is the default settings; `editFrame` and `editFps` give the size and rate
 chosen, your own (#217) included, or null while a Custom box isn't one.
 
-- **Used by:** `screens/Export.svelte`, `screens/EditPreview.svelte`, `lib/editmedia.ts`.
+- **Used by:** `screens/ExportEdit.svelte`, `screens/ExportVideo.svelte`, `screens/EditPreview.svelte`, `lib/editmedia.ts`.
   **Tests:** `tests/unit/editxml.test.ts`, `tests/e2e/editexport.spec.ts`.
 
 ## Rules and pitfalls

@@ -1,6 +1,7 @@
 // Voice-over out of the app (asked by the user, for their work): every row's take in row order, joined in one WAV
 // file (the user's choice over a file per row). WAV because video editors don't take the browser's webm recordings.
 import { rideAt, span } from './cleanup.svelte';
+import { numbered } from './exported';
 import type { Script } from './script';
 import { subdir } from './dirs';
 import { readFile, readText } from './read';
@@ -16,13 +17,10 @@ export async function readClips(dir: FileSystemDirectoryHandle, script: Script, 
   } catch {
     return clips;
   }
-  let row = 0;
-  for (const block of script.blocks) {
-    if (block.type !== 'row') continue;
-    row++;
+  for (const { row, n } of numbered(script)) {
     try {
-      const file = await readFile(voice, `row-${block.id}.webm`);
-      clips.push({ row, samples: cleaned(await decode(await file.arrayBuffer()), await readTake(voice, block.id), rate) });
+      const file = await readFile(voice, `row-${row.id}.webm`);
+      clips.push({ row: n, samples: cleaned(await decode(await file.arrayBuffer()), await readTake(voice, row.id), rate) });
     } catch {
       // No take for this row, or one that can't be read: left out.
     }
