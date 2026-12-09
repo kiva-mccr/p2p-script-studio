@@ -1,6 +1,7 @@
 // Writing in the shared folder so that two computers never clash (FX-2): a file is written once, under a new name,
 // and never replaced. A Windows network share refuses to replace a file another computer has open, and OneDrive can
 // hold one while it syncs; a new name has no one reading it yet.
+import { readText } from './read';
 import { kind, sensed } from './sense';
 import { forgetFolders } from './dirs';
 
@@ -42,7 +43,7 @@ export const writeFile = sensed('writeFile', writeFileNow, (_, name, data) => ({
 // The JSON in a file, or null while it is still being written or synced (empty, cut short, or gone).
 export async function readJson<T>(folder: FileSystemDirectoryHandle, name: string): Promise<T | null> {
   try {
-    return JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text()) as T;
+    return JSON.parse(await readText(folder, name)) as T;
   } catch {
     return null;
   }

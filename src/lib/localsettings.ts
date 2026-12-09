@@ -50,9 +50,17 @@ export async function readSettings(folder: FileSystemDirectoryHandle): Promise<R
 
 /** Writes these keys' values in the browser to the folder (all of them by default). Every other key in the file
  * stays as it is: another browser's newer choice, or a key from a newer copy of the app. */
-export async function writeSettings(folder: FileSystemDirectoryHandle, keys: readonly string[] = SETTINGS): Promise<void> {
+export function writeSettings(folder: FileSystemDirectoryHandle, keys: readonly string[] = SETTINGS, storage: Pick<Storage, 'getItem'> = localStorage): Promise<void> {
+  // One at a time: each reads the file and writes it whole, so two at once would lose the first one's keys.
+  const mine = writing.then(() => write(folder, keys, storage));
+  writing = mine.catch(() => {});
+  return mine;
+}
+
+let writing: Promise<void> = Promise.resolve();
+async function write(folder: FileSystemDirectoryHandle, keys: readonly string[], storage: Pick<Storage, 'getItem'>): Promise<void> {
   const settings = (await readSettings(folder).catch(() => null)) ?? {};
-  const now = gather();
+  const now = gather(storage);
   for (const key of keys) {
     if (key in now) settings[key] = now[key];
     else delete settings[key];

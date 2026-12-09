@@ -18,6 +18,7 @@ import { follow } from './news';
 import { errorText, problem } from './problems';
 import type { SentNote } from './backnotes';
 import { knob } from './knobs';
+import { readFile, readText } from './read';
 
 // How long typing waits before it is saved (the user's pick: 30 s, or at once with Ctrl+S). Tests make it shorter
 // through `save-every` in this browser's storage.
@@ -152,7 +153,7 @@ export class Saving {
     try {
       for await (const name of dir.keys()) {
         if (!/^script-.+\.md$/i.test(name)) continue;
-        const copy = await (await (await dir.getFileHandle(name)).getFile()).text();
+        const copy = await readText(dir, name);
         return this.#offer(merge(this.last?.text ?? text, text, copy), {
           heading: 'Two copies of this script were found', mineLabel: 'script.md', theirsLabel: name,
           mineName: 'script.md', theirsName: name, copy: name, name,
@@ -596,7 +597,7 @@ export class Saving {
 // When script.md was last written (0 if it can't be read).
 async function scriptTime(dir: FileSystemDirectoryHandle): Promise<number> {
   try {
-    return (await (await dir.getFileHandle('script.md')).getFile()).lastModified;
+    return (await readFile(dir, 'script.md')).lastModified;
   } catch {
     return 0;
   }

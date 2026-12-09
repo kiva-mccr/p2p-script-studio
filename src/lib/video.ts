@@ -3,6 +3,7 @@
 // mediabunny). MP4 (H.264) where the computer can make it, else WebM. `frame` draws one moment for the preview,
 // with the same code as the file.
 
+import { readFile } from './read';
 import type { Fps, Plan, Source, Item } from './editxml';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { assetFile } from './folder';
@@ -240,7 +241,7 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
     if (source?.kind !== 'take') continue;
     try {
       voice ??= await subdir(dir, 'voice');
-      const file = await (await voice.getFileHandle(`row-${source.id}.webm`)).getFile();
+      const file = await readFile(voice, `row-${source.id}.webm`);
       put(cleaned(await decode(await file.arrayBuffer()), await readTake(voice, source.id), RATE), item.start, item.seconds, 1);
     } catch {
       // A take that can't be read is silent: its row still plays for its time.

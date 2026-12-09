@@ -7,6 +7,7 @@ import { findScript, listScripts, readScript, type ScriptInfo } from './folder';
 import { frontValue, parseScript, setFrontValue } from './script';
 import { studioFolder } from './dirs';
 import { randomId, writeFile } from './files';
+import { readText } from './read';
 
 export type Person = { id: string; name: string; role: string; email: string; linkedin: string };
 // One credit on a script. `name` is kept too, so the script reads on its own (exports, a text editor). `as` (#221):
@@ -23,7 +24,7 @@ export async function listPeople(root: FileSystemDirectoryHandle): Promise<Perso
   const entries: Entry[] = [];
   for (const name of names) {
     try {
-      const entry = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text()) as Entry;
+      const entry = JSON.parse(await readText(folder, name)) as Entry;
       if (entry.v === 1 && entry.id && typeof entry.name === 'string' && typeof entry.when === 'string') entries.push(entry);
     } catch {
       // Skipped: the shared folder may still be bringing it in.

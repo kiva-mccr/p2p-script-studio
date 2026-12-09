@@ -1,6 +1,7 @@
 // Voice-over per line (AU-1, mock-up 13): one take per row, recorded in the browser and kept in the script's folder
 // as voice/row-<id>.webm, beside voice/row-<id>.json (who, when, how long). By the row's id, so moving a row keeps
 // its take. OneDrive shares them like any asset; nothing is uploaded anywhere else.
+import { fileOf, readFile } from './read';
 import { cleaning, measure, played, rideAt, RIDE, span, type Measure } from './cleanup.svelte';
 import { chosenMic, openMic } from './mic';
 import { countWords, rowWords } from './readtime.svelte';
@@ -264,7 +265,7 @@ async function measureTake(blob: Blob): Promise<Measure | null> {
 
 // The sound of a row's take. Throws when there is none (or it hasn't synced yet).
 export async function takeFile(dir: FileSystemDirectoryHandle, id: string): Promise<File> {
-  return (await (await subdir(dir, FOLDER)).getFileHandle(`row-${id}.webm`)).getFile();
+  return readFile(await subdir(dir, FOLDER), `row-${id}.webm`);
 }
 
 // Each folder's take notes read so far, by file name, with the file's date and size when read: a note is opened again
@@ -286,7 +287,7 @@ export async function readTakes(dir: FileSystemDirectoryHandle): Promise<Record<
     // Eight at a time (PF-10): a take's date and size are a call each on the drive.
     await eachAtOnce(found, async ([name, id, handle]) => {
       try {
-        const file = await handle.getFile();
+        const file = await fileOf(handle);
         const stamp = `${file.lastModified} ${file.size}`;
         const take = had?.get(name)?.stamp === stamp ? had.get(name)!.take : readTake(await file.text());
         known.set(name, { stamp, take });

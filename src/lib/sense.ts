@@ -4,6 +4,7 @@
 // before, and the conditions at that moment (rows in the script, which tab…). Off, it only calls `run`.
 // Readings hold names and numbers, never the script's words.
 
+import { filesRead } from './read';
 import { rowsMade } from './rowmemo';
 
 export type Value = number | boolean | string;
@@ -153,6 +154,8 @@ export const sensors = {
   },
   // Row results made so far (lib/rowmemo.ts): the speed guard counts them per key press.
   rowsMade,
+  // Files read from a folder so far (lib/read.ts).
+  filesRead,
   // Every reading as a table, one column per condition, for a spreadsheet or a statistics program.
   csv(): string {
     const keys = [...new Set(readings.flatMap((r) => Object.keys(r.data)))].sort();

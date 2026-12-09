@@ -10,6 +10,7 @@ the readings can be analysed by path and by condition.
   `during` (what was still waiting when it started) and `data` (the conditions, plus the sensor's own numbers).
 - `sensors.rowsMade()`: row results made so far by every `perRow` (lib/rowmemo.ts), always counted; the speed guard
   reads it.
+- `sensors.filesRead()`: files read from any folder so far (lib/read.ts), always counted.
 - "input to frame" is recorded for every key and click: from the event to after the next frame is drawn.
 - Turn on in Settings > Speed sensors (`screens/SensorSettings.svelte`: a switch that stays on in this browser, the
   count of readings, Download for the table as a .csv, Clear), or in the console:

@@ -2,6 +2,7 @@
 // calculators they show (`wiki/assets/`), major versions (`wiki/.versions/<page>/<when> <who>.md`, written once) and
 // where a page or source is cited. Sources and citations.json are `lib/sources.svelte.ts` (AP-8).
 
+import { readFile } from './read';
 import { citedIn, keyFor } from './cite';
 import { titleOf } from './wikitext';
 import { subdir, subpath } from './dirs';
@@ -52,7 +53,7 @@ async function wikiDir(root: FileSystemDirectoryHandle, create = false): Promise
 
 async function text(dir: FileSystemDirectoryHandle, name: string): Promise<{ text: string; edited: number } | null> {
   try {
-    const file = await (await dir.getFileHandle(name)).getFile();
+    const file = await readFile(dir, name);
     return { text: await file.text(), edited: file.lastModified };
   } catch {
     return null; // gone, or still being brought in by the shared folder
@@ -166,7 +167,7 @@ export async function wikiFile(root: FileSystemDirectoryHandle, name: string): P
   if (!name || /[\\/]/.test(name) || name.startsWith('.')) return null;
   for (const at of [[WIKI, ASSETS], [WIKI]]) {
     try {
-      return await (await (await subpath(root, at)).getFileHandle(name)).getFile();
+      return await readFile(await subpath(root, at), name);
     } catch {
       // not here
     }

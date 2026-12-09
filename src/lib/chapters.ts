@@ -1,6 +1,7 @@
 // History in chapters (PF-13, docs/studio-folder.md): every 100 older versions packed into one compressed file in a
 // script's `.studio/chapters/`, written once by one keeper. The single files stay a few days, then go (lib/pack.ts).
 
+import { readFile } from './read';
 import { dbName } from '../appname';
 import type { Version } from './history';
 import { patiently, randomId, writeFile } from './files';
@@ -64,7 +65,7 @@ export async function readChapter(dir: FileSystemDirectoryHandle, name: string):
     const folder = await chaptersFolder(dir, false);
     if (!folder) return null;
     // Read whole first (arrayBuffer, as every other file is read), then unpacked.
-    const packed = new Blob([await (await (await folder.getFileHandle(name)).getFile()).arrayBuffer()]);
+    const packed = new Blob([await (await readFile(folder, name)).arrayBuffer()]);
     const chapter: Chapter = JSON.parse(await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).text());
     if (chapter?.v !== 1 || typeof chapter.packed !== 'string' || !chapter.versions) return null;
     const versions = Object.entries(chapter.versions).filter(

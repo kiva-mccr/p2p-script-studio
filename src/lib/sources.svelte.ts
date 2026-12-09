@@ -2,6 +2,7 @@
 // `wiki/sources/<key>.md` one per source (with its excerpt picture beside it), `wiki/citations.json` the team's
 // settings (the mark, the list's style), and every other `wiki/**/*.md` a page that can be cited. See docs/wiki.md.
 
+import { readFile, readText } from './read';
 import { DEFAULT_SETTINGS, keyFor, markFor, readSource, writeSource, type CiteKit, type CiteSettings, type Source, type WikiPage } from './cite';
 import { subdir } from './dirs';
 import { writeFile } from './files';
@@ -30,7 +31,7 @@ async function folder(root: FileSystemDirectoryHandle, path: string[], create: b
 
 async function text(dir: FileSystemDirectoryHandle, name: string): Promise<string | null> {
   try {
-    return await (await (await dir.getFileHandle(name)).getFile()).text();
+    return await readText(dir, name);
   } catch {
     return null; // gone, or still being brought in by the shared folder
   }
@@ -117,7 +118,7 @@ export async function pictureUrl(root: FileSystemDirectoryHandle, name: string):
   if (!name || name.includes('/') || name.startsWith('.')) return null;
   const dir = await folder(root, [WIKI, SOURCES], false);
   try {
-    return dir ? URL.createObjectURL(await (await dir.getFileHandle(name)).getFile()) : null;
+    return dir ? URL.createObjectURL(await readFile(dir, name)) : null;
   } catch {
     return null;
   }

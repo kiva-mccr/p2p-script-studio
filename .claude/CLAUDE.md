@@ -163,6 +163,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 - Small helpers are written once (CR-8 part 4): lengths with `clock` and subtitle times with `stamp` (lib/time.ts), HTML
   escaping with `escapeHtml` (lib/escape.ts; never the browser's old `escape()`), a menu's click-outside with
   `{@attach outside(...)}` (lib/outside.ts).
+- A file is read from a folder through lib/read.ts (CR-8 part 5): `readFile(dir, name)`, `readText`, or `fileOf(handle)`
+  for a handle in hand; never `.getFile()` elsewhere (`read.test.ts` holds it). It keeps nothing, on purpose (lib/read.md).
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.

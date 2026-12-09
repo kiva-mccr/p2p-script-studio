@@ -1,6 +1,7 @@
 // Reading and writing inside the picked folder: the scripts in it, one script's script.md, and its assets.
 // See docs/script-format.md for the layout.
 
+import { readFile, readText } from './read';
 import { findSame } from './samefile';
 import { addVersion, lastEditor } from './history';
 import { patiently, writeFile, writeText } from './files';
@@ -55,7 +56,7 @@ export async function findScript(root: FileSystemDirectoryHandle, path: string[]
 }
 
 export async function readScript(dir: FileSystemDirectoryHandle): Promise<string> {
-  return patiently(async () => (await (await dir.getFileHandle(SCRIPT)).getFile()).text());
+  return patiently(async () => readText(dir, SCRIPT));
 }
 
 // Only the keeper writes script.md (FX-2, lib/saving.svelte.ts); still retried, since the keeper can change hands.
@@ -156,7 +157,7 @@ export async function assetFile(dir: FileSystemDirectoryHandle, path: string): P
   const parts = path.split('/').filter((p) => p && p !== '.' && p !== '..');
   try {
     const at = await subpath(dir, parts.slice(0, -1));
-    return await (await at.getFileHandle(parts.at(-1)!)).getFile();
+    return await readFile(at, parts.at(-1)!);
   } catch {
     return null;
   }
@@ -184,7 +185,7 @@ export async function freeName(fileName: string, taken: (name: string) => boolea
 
 export async function fileIn(dir: FileSystemDirectoryHandle, name: string): Promise<File | null> {
   try {
-    return await (await dir.getFileHandle(name)).getFile();
+    return await readFile(dir, name);
   } catch {
     return null;
   }

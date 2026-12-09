@@ -1,6 +1,7 @@
 // No duplicate files (AS-4, the user, 2026-12-04: "if two files are the EXACT same aside from maybe meta data they
 // shouldn't be added at all"): the file already in a folder that is the same as one being added. Same bytes, or for
 // JPEG and PNG the same picture with only its metadata different (EXIF, XMP, comments, text chunks, the time).
+import { fileOf } from './read';
 
 const PIECE = 4 * 1024 * 1024;
 const NEAR = 1024 * 1024; // metadata can differ by this much (EXIF thumbnails, XMP)
@@ -86,7 +87,7 @@ export async function findSame(folder: FileSystemDirectoryHandle, file: File): P
     if (entry.kind !== 'file' || entry.name.endsWith('.crswap')) continue;
     const near = kind && picture(entry.name) === kind;
     if (!near && ext(entry.name) !== e) continue;
-    const other = await (entry as FileSystemFileHandle).getFile().catch(() => null);
+    const other = await fileOf(entry as FileSystemFileHandle).catch(() => null);
     if (!other || (other.size !== file.size && !(near && Math.abs(other.size - file.size) <= NEAR))) continue;
     if (other.size === file.size && (await sameBytes(other, file))) return entry.name;
     if (!near) continue;
