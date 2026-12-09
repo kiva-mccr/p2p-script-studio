@@ -10,19 +10,19 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
 - Issue #260: swapping a keyed `<img>` (or `<video>`) at a cut flickered black, as the browser drew the new element
   only once decoded. Folded, the pictures' blob URLs are only made when playing starts, so the next shot was never
   decoded before its cut. Each shot is now a layer over the last, `opacity: 0` until every picture in it is ready
-  (`img.decode()`, a video's `loadeddata`); then the older layers go. `data-ready` marks a shown layer (tests use it).
+  (`img.decode()`, a video's `onReady` from `MediaPlayer`); then the older layers go. `data-ready` marks a shown layer (tests use it).
 - A picture that can't be decoded counts as ready, and none keeps the old shot for more than a second (`late`).
 - A layer with no blob URLs (no pictures, or a missing file's name chip) shows at once. The card (`.pcard`, a row
   with no pictures or a placeholder) and the tag are Timeline's, drawn above the layers (`.pcard` is `relative`).
 - A video follows the player (SB-25 fix, Kiva, 2026-12-08), never `autoplay`: since the preview is there paused too,
   autoplay played a clip as soon as a block was clicked, and it had run out by the time Play was pressed. `playing`
-  plays and pauses it (`EditedVideo`'s `playing` for an edited one); `at` (seconds into the shot, from Timeline's
+  plays and pauses it (`MediaPlayer`, `follow` for one with no edit); `at` (seconds into the shot, from Timeline's
   `onScreen`) puts it at the playhead's moment while paused, and while playing only when it is over half a second off
-  (a seek). An ended clip isn't played again on each tick (`!node.ended`). An edited video isn't put at `at` yet.
-- A video plays at the script's speed (AU-15): `use:speed` sets its `playbackRate` (and follows a change); it's muted,
+  (a seek). An ended clip isn't played again on each tick. An edited video isn't put at `at` yet.
+- A video plays at the script's speed (AU-15): `MediaPlayer`'s `rate` sets its `playbackRate` (and follows a change); it's muted,
   so the pitch doesn't matter.
 - The layer's key is its paths, whether each has a URL, and the edits: the same picture over a cut (a hold after its
   row) keeps its layer. A layer keeps the URLs it was made with, so a video's URL moving to its copy in memory (PF-22)
   mid-shot doesn't restart it.
-- An edited video (AS-5) plays through `EditedVideo`; its layer shows once it has sought to the cut's start (or after a
+- Every video plays through `MediaPlayer` (CR-8); an edited one's (AS-5) layer shows once it has sought to the cut's start (or after a
   second). The edit is in the layer's key, so a change makes a new layer.

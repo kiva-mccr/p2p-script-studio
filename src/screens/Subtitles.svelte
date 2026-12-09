@@ -15,6 +15,7 @@
   import { browserStore } from '../lib/versioncache';
   import { speaking } from '../lib/readtime.svelte';
   import { rowLength, type Take } from '../lib/voice.svelte';
+  import MediaPlayer from './MediaPlayer.svelte';
   import { combine, cueText, cut, fromTimeline, speed, subtitleFile, textOf, toLines, type Cue, type How, type Piece, type Use } from '../lib/subtitles';
 
   let { script, dir, how, takes, out = $bindable(null) }: {
@@ -36,7 +37,7 @@
   let editing = $state(-1);
   let current = $state(-1);
   let time = $state(0);
-  let player = $state<HTMLVideoElement>();
+  let player = $state<HTMLMediaElement>();
   let picker = $state<HTMLInputElement>();
   let gone = false;
   $effect(() => () => {
@@ -190,7 +191,7 @@
     {#if progress === null}<button class="link" onclick={() => picker?.click()}>Change video</button>{/if}</p>
   <div class="stage">
     <!-- svelte-ignore a11y_media_has_caption (the subtitles being made are drawn over it) -->
-    <video src={url} bind:this={player} bind:currentTime={time} controls preload="metadata"></video>
+    <MediaPlayer {url} controls preload="metadata" bind:time onMedia={(m) => (player = m)} />
     {#if kept && atTime >= 0}<div class="sub" data-hide>{shown[atTime].lines.join('\n')}</div>{/if}
   </div>
   {#if progress !== null}
@@ -284,7 +285,7 @@
   .link { margin-left: 8px; padding: 0; border: 0; background: none; color: var(--accent); font-size: 13px; }
   .message { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
   .stage { position: relative; background: #000; border-radius: 8px; overflow: hidden; }
-  .stage video { display: block; width: 100%; max-height: 50vh; }
+  .stage :global(video) { display: block; width: 100%; max-height: 50vh; }
   .sub { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); max-width: 92%; padding: 4px 10px; border-radius: 4px;
     background: rgba(0, 0, 0, 0.78); color: #fff; font-size: 17px; line-height: 1.35; text-align: center; white-space: pre; pointer-events: none; }
   .bar { height: 8px; margin: 10px 0 6px; border-radius: 99px; background: #f0f0f0; overflow: hidden; }

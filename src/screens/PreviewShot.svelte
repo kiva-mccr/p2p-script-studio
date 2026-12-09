@@ -3,7 +3,7 @@
   import { isVideo } from '../lib/timeline';
   import { playback } from '../lib/speed.svelte';
   import type { ClipEdit } from '../lib/clipedit';
-  import EditedVideo from './EditedVideo.svelte';
+  import MediaPlayer from './MediaPlayer.svelte';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
@@ -39,9 +39,9 @@
     layers = layers.filter((l) => l.id >= id);
   }
 
-  // One picture of a layer is ready to be drawn: decoded, or a video's first frame there. A file that can't be
-  // decoded counts as ready too, and none holds the old shot for more than a second.
-  function ready(node: HTMLImageElement | HTMLVideoElement, id: number) {
+  // A still is ready to be drawn once decoded. One that can't be decoded counts as ready too, and none holds the old
+  // shot for more than a second.
+  function ready(node: HTMLImageElement, id: number) {
     let done = false;
     const finish = () => {
       if (done) return;
@@ -49,17 +49,13 @@
       const layer = layers.find((l) => l.id === id);
       if (layer && --layer.waiting <= 0) show(id);
     };
-    if (node instanceof HTMLImageElement) node.decode().then(finish, finish);
-    else if (node.readyState >= 2) finish();
-    else {
-      node.addEventListener('loadeddata', finish, { once: true });
-      node.addEventListener('error', finish, { once: true });
-    }
+    node.decode().then(finish, finish);
     const late = setTimeout(finish, 1000);
     return { destroy: () => { done = true; clearTimeout(late); } };
   }
 
-  // An edited video (AS-5) is ready once it has sought to its cut's start, or after a second at most.
+  // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's
+  // start), or after a second at most.
   const counted = new Set<string>();
   function readyFor(id: number, path: string) {
     const token = `${id}\n${path}`;
@@ -73,36 +69,13 @@
     return { destroy: () => clearTimeout(t) };
   }
 
-  // A clip plays at the script's speed (AU-15), and follows a change while it plays.
-  function speed(node: HTMLVideoElement) {
-    $effect(() => {
-      node.defaultPlaybackRate = node.playbackRate = playback.rate;
-    });
-  }
-  // A clip follows the player (SB-25): it plays while the script plays and pauses with it, at the playhead's moment.
-  // Paused, it is put at `at` (so a click on a block or a dragged playhead shows that frame); playing, only when it is
-  // more than half a second off (a seek), never every tick, which would stutter.
-  const DRIFT = 0.5;
-  function follow(node: HTMLVideoElement) {
-    $effect(() => {
-      const go = playing, t = at;
-      if (t !== undefined && Number.isFinite(t) && (!go || Math.abs(node.currentTime - t) > DRIFT) && node.readyState >= 1) node.currentTime = t;
-      if (go && node.paused && !node.ended) node.play().catch(() => {});
-      else if (!go && !node.paused) node.pause();
-    });
-    const start = () => { if (at !== undefined && Number.isFinite(at)) node.currentTime = at; if (playing) node.play().catch(() => {}); };
-    node.addEventListener('loadedmetadata', start, { once: true });
-    return { destroy: () => node.removeEventListener('loadedmetadata', start) };
-  }
 </script>
 
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
-      {#if isVideo(path) && layer.urls[path] && layer.edits[path]}
-        <span class="cut" use:late={[layer.id, path]}><EditedVideo url={layer.urls[path]} edit={layer.edits[path]} {playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
-      {:else if isVideo(path) && layer.urls[path]}
-        <video src={layer.urls[path]} muted playsinline preload="auto" use:ready={layer.id} use:speed use:follow></video>
+      {#if isVideo(path) && layer.urls[path]}
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} {at} {playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
       {:else if layer.urls[path]}
         <img src={layer.urls[path]} alt="" use:ready={layer.id} />
       {:else}
@@ -121,6 +94,6 @@
   /* Four make a 2×2 grid, wide or upright (lib/collage.ts collageBoxes). */
   .layer.grid, .layer.upright.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; padding: 3%; }
   .cut { display: block; }
-  img, video, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+  img, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
   .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }
 </style>
