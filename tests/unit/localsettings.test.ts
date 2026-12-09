@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { apply, gather, isSetting, SETTINGS } from '../../src/lib/localsettings';
+import { apply, gather, isSetting, readSettings, SETTINGS, writeSettings } from '../../src/lib/localsettings';
+import { memFolder } from '../../src/lib/memfolder';
 
 const storage = (start: Record<string, string> = {}) => {
   const kept = new Map(Object.entries(start));
@@ -19,6 +20,13 @@ describe('settings in the folder on this computer (LF-1)', () => {
     expect(apply({ 'hide-help': '', 'play-speed': '1.5' }, s)).toBe(true);
     expect(s.kept.get('hide-help')).toBe('');
     expect(s.kept.get('play-speed')).toBe('1.5');
+  });
+
+  it('two writes at once both land: the second waits for the first', async () => {
+    const folder = await memFolder('here');
+    const s = storage({ 'studio.name': 'Sam', 'hide-help': 'on', 'play-speed': '2' });
+    await Promise.all([writeSettings(folder, SETTINGS, s), writeSettings(folder, ['play-speed'], s)]);
+    expect(await readSettings(folder)).toEqual({ 'studio.name': 'Sam', 'hide-help': 'on', 'play-speed': '2' });
   });
 
   it("keeps the browser's own for a setting the file has never held, and treats never set as ''", () => {

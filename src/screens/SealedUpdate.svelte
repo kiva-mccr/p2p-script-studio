@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fileOf } from '../lib/read';
   // Update… (SE-13, mock-up agreed 2026-12-02), in the sealed app's ? menu: copy the Download sealed page's link, drop
   // the downloaded file in (checked: the sealed app, which version), then the app writes it over its own file and
   // reloads. The write needs Chrome's Save window the first time, then only its Allow (the file is remembered).
@@ -68,7 +69,7 @@
     const picker = (window as unknown as { showOpenFilePicker?: (o: object) => Promise<FileSystemFileHandle[]> }).showOpenFilePicker;
     try {
       const [handle] = await picker!({ id: 'sealed-download', startIn: 'downloads', types: [{ description: 'The sealed app', accept: { 'text/html': ['.html'] } }] });
-      await take(await handle.getFile(), handle);
+      await take(await fileOf(handle), handle);
     } catch (e) {
       if (!(e instanceof DOMException && e.name === 'AbortError')) problem = "The file couldn't be opened. Try dropping it here instead.";
     }
@@ -94,7 +95,7 @@
       if (!wrong) return finish(target);
       problem = wrong;
       // A new name makes an empty file: take it away again.
-      if ((await target.getFile()).size === 0) await (target as FileSystemFileHandle & { remove?: () => Promise<void> }).remove?.().catch(() => {});
+      if ((await fileOf(target)).size === 0) await (target as FileSystemFileHandle & { remove?: () => Promise<void> }).remove?.().catch(() => {});
     } catch {
       problem = "The new version couldn't be written. Nothing was changed: try again.";
     } finally {

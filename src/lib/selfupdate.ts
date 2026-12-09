@@ -1,6 +1,7 @@
 // The sealed app updates itself (SE-13, mock-up agreed 2026-12-02): the new file, downloaded by the person, is
 // checked and written over the app's own file (same name, same place, so shortcuts and pins keep working), and the
 // tab reloads. Chrome lets a page write only to a file the person picked or allowed, so that step is theirs.
+import { fileOf } from './read';
 import { SITE } from './headers';
 import { askFile } from './remember';
 import { SEALED_STAMP, UPDATE_HASH } from './sealedfile';
@@ -62,7 +63,7 @@ export async function replaceSelf(target: FileSystemFileHandle, next: Blob, now:
   download?: FileSystemFileHandle | null): Promise<string> {
   if (download && (await target.isSameEntry(download))) return `That's the downloaded copy. Pick this app's own file, ${own}.`;
   if (target.name !== own) return `That's ${target.name}, not this app's file (${own}).`;
-  const was = await stampOf(await target.getFile());
+  const was = await stampOf(await fileOf(target));
   if (!was || !sameStamp(was, now)) return `That ${own} isn't the app open in this tab. Pick the one in the folder shown above.`;
   const writable = await target.createWritable();
   await writable.write(next);

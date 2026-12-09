@@ -92,7 +92,7 @@ test('Settings › This computer: choose it later, then stop using it', async ({
   await expect(window.getByRole('button', { name: 'Choose a folder…' })).toBeVisible();
   await expect(window.getByText('Kept in this browser only.')).toBeVisible();
   // Its file stays, and the offer doesn't come back.
-  expect(await settings(page)).not.toBeNull();
+  await expect.poll(() => settings(page)).not.toBeNull(); // polled: one look can land while the file is being written
   await page.reload();
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 });

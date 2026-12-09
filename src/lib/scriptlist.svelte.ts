@@ -2,6 +2,7 @@
 // fingerprint of its files (names and dates, no file opened), so a script is read again only when its files changed.
 // Scripts on screen are read first.
 
+import { fileOf } from './read';
 import { assetList, countMissing, findsBy } from './assets';
 import { eachAtOnce } from './atonce';
 import { flags, listNotes } from './comments';
@@ -98,7 +99,7 @@ async function takeDates(dir: FileSystemDirectoryHandle): Promise<string> {
       if (handle.kind === 'file' && name.endsWith('.json')) handles.push(handle as FileSystemFileHandle);
     }
     const found = await eachAtOnce(handles, async (handle) => {
-      const file = await handle.getFile();
+      const file = await fileOf(handle);
       return `${handle.name}:${file.size}:${file.lastModified}`;
     });
     return found.sort().join('/');

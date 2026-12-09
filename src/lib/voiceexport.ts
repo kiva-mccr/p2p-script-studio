@@ -3,6 +3,7 @@
 import { rideAt, span } from './cleanup.svelte';
 import type { Script } from './script';
 import { subdir } from './dirs';
+import { readFile, readText } from './read';
 
 export type Clip = { row: number; samples: Float32Array; silent?: boolean };
 
@@ -20,7 +21,7 @@ export async function readClips(dir: FileSystemDirectoryHandle, script: Script, 
     if (block.type !== 'row') continue;
     row++;
     try {
-      const file = await (await voice.getFileHandle(`row-${block.id}.webm`)).getFile();
+      const file = await readFile(voice, `row-${block.id}.webm`);
       clips.push({ row, samples: cleaned(await decode(await file.arrayBuffer()), await readTake(voice, block.id), rate) });
     } catch {
       // No take for this row, or one that can't be read: left out.
@@ -32,7 +33,7 @@ export async function readClips(dir: FileSystemDirectoryHandle, script: Script, 
 // The take's notes (its crop and gain, AU-4), or none when they can't be read.
 export async function readTake(voice: FileSystemDirectoryHandle, id: string) {
   try {
-    return JSON.parse(await (await (await voice.getFileHandle(`row-${id}.json`)).getFile()).text());
+    return JSON.parse(await readText(voice, `row-${id}.json`));
   } catch {
     return {};
   }

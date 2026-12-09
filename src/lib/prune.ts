@@ -1,5 +1,6 @@
 // Files no row uses (AS-3, mock-up agreed by the user, 2026-12-04): the files in a script's assets/ that no row's
 // Files line names, moved out to the script's removed/ folder (the network drive has no Recycle Bin), and back.
+import { fileOf } from './read';
 import { assetList } from './assets';
 import { subdir } from './dirs';
 import { exists, freeName } from './folder';
@@ -33,7 +34,7 @@ export async function unusedFiles(dir: FileSystemDirectoryHandle, script: Script
   const found: Unused[] = [];
   for await (const entry of assets.values()) {
     if (entry.kind !== 'file' || entry.name.startsWith('.') || entry.name.endsWith('.crswap') || used.has(entry.name.toLowerCase())) continue;
-    const file = await (entry as FileSystemFileHandle).getFile().catch(() => null);
+    const file = await fileOf(entry as FileSystemFileHandle).catch(() => null);
     if (file) found.push({ name: entry.name, size: file.size, file });
   }
   return found.sort((a, b) => a.name.localeCompare(b.name));
@@ -47,7 +48,7 @@ export async function removedFiles(dir: FileSystemDirectoryHandle): Promise<{ co
     for await (const entry of (await subdir(dir, REMOVED)).values()) {
       if (entry.kind !== 'file' || entry.name.endsWith('.crswap')) continue;
       count++;
-      bytes += (await (entry as FileSystemFileHandle).getFile().catch(() => null))?.size ?? 0;
+      bytes += (await fileOf(entry as FileSystemFileHandle).catch(() => null))?.size ?? 0;
     }
   } catch {
     // no removed/ folder yet
@@ -81,7 +82,7 @@ async function move(from: FileSystemDirectoryHandle, name: string, to: FileSyste
       // not on this drive or browser: copy below
     }
   }
-  await writeFile(to, free, await handle.getFile());
+  await writeFile(to, free, await fileOf(handle));
   await from.removeEntry(name);
   return free;
 }

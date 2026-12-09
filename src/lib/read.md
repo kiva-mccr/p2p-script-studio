@@ -1,0 +1,17 @@
+# read.ts
+
+The one way a file is read from a folder (CR-8 part 5): the shared folder, a script's folder, `.studio/`, the
+example's folder in memory, or a file the person picked. `readFile(dir, name)` gives the file, `readText(dir, name)`
+its text, and `fileOf(handle)` the file behind a handle already in hand (from a folder's listing, a picker, a drop).
+`filesRead()` counts them since the page opened (`sensors.filesRead()` in the console).
+
+## Rules and pitfalls
+- Nothing else calls `.getFile()` (`tests/unit/read.test.ts` holds it; lib/memfolder.ts only defines its own).
+- All three throw as the browser does when the file isn't there or can't be read. The caller decides what that
+  means (`readJson` gives null, `assetFile` gives null, `readScript` tries again): don't catch here.
+- It keeps nothing, on purpose. A kept handle does not follow a file that was removed and written again (the
+  example's folder in memory makes a new one each time), and sharing a read in flight could hand a reader what was
+  there before a write that finished in between. What is worth keeping is kept by what knows when it goes stale
+  (lib/thumbs.md, lib/videokeep.svelte.md, lib/versioncache.md).
+- It imports nothing, so anything may import it.
+- The count holds a number only: never a name or a path (lib/sense.md).

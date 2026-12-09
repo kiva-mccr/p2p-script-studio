@@ -15,4 +15,6 @@ writing `settings.json`.
   copy of the app would be wiped by an older file. Never set and `''` are the same choice (`keep` writes `''` to clear).
 - `writeSettings` writes only the keys it is given into the file as it is, so another browser's other choices and a
   newer copy's keys survive.
+  Writes wait for one another: two at once each read the file before the other wrote, and the second lost the
+  first's keys (a pick's whole write against a changed setting's small one; found 2026-12-09).
 - Values are the browser's own strings, never parsed here: each setting's reader already copes with a bad value.

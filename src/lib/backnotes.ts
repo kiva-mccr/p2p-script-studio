@@ -1,6 +1,7 @@
 // Notes for the writer from several reviewers (#248, board 84): `.studio/notes/`, one file per note, change or tick
 // (docs/studio-folder.md). The newest file about a note counts.
 
+import { readText } from './read';
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { studioFolder } from './dirs';
@@ -21,7 +22,7 @@ export async function readBackNotes(dir: FileSystemDirectoryHandle): Promise<Map
   names.sort();
   const read = await eachAtOnce(names, async (name) => {
     try {
-      const note = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text());
+      const note = JSON.parse(await readText(folder, name));
       return note.v === 1 && note.id && typeof note.text === 'string' ? (note as BackNote) : null;
     } catch {
       return null;

@@ -11,6 +11,7 @@ import { studioFolder } from './dirs';
 import type { SentNote } from './backnotes';
 import { randomId, writeFile } from './files';
 import { hex } from './time';
+import { readText } from './read';
 
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
 // an approval, each counted on its own. Ones made before keep v1, v2 ….
@@ -193,7 +194,7 @@ async function readNamed(
   // Files not kept are read eight at a time (PF-10); the drive's wait overlaps, the calls are the same.
   const found = await eachAtOnce(unknown, async (name) => {
     try {
-      const read: Version = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text());
+      const read: Version = JSON.parse(await readText(folder, name));
       return read?.v === 1 && typeof read.text === 'string' ? read : null;
     } catch {
       return null; // Gone, or half-synced (the shared folder may still be bringing it in): read again next time.
@@ -304,7 +305,7 @@ export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string
   // Two made in the same second: only the full list knows which came last.
   if (names.at(-2)?.slice(0, 16) === newest.slice(0, 16)) return (await sinceSend(dir)).at(-1)?.who ?? '';
   try {
-    return JSON.parse(await (await (await folder.getFileHandle(newest)).getFile()).text()).who ?? '';
+    return JSON.parse(await readText(folder, newest)).who ?? '';
   } catch {
     return '';
   }

@@ -1,6 +1,7 @@
 // The .zip for Resolve and Premiere (EX-19, board 68): the plan's media made in the browser (files copied, .svg drawn
 // as PNG, cards and collages drawn, takes turned into WAV), measured for the XML, and zipped with the .xml beside them.
 
+import { readFile } from './read';
 import { assetFile } from './folder';
 import { collageBoxes } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
@@ -85,7 +86,7 @@ async function make(dir: FileSystemDirectoryHandle, source: Source, width: numbe
       } catch {
         return null;
       }
-      const file = await (await voice.getFileHandle(`row-${source.id}.webm`)).getFile();
+      const file = await readFile(voice, `row-${source.id}.webm`);
       const samples = cleaned(await decode(await file.arrayBuffer()), await readTake(voice, source.id), RATE);
       return { data: wav(samples, RATE), info: { seconds: samples.length / RATE } };
     }

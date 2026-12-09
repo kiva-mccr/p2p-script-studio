@@ -8,6 +8,7 @@
 // Files on comments (RV-11): a comment's or reply's attached files are kept in .studio/files/<its id>/, written once;
 // an edit lists the files it keeps and adds its own new ones under its own id.
 
+import { readText } from './read';
 import { dbName } from '../appname';
 import { freeName } from './folder';
 import { plain } from './format';
@@ -100,7 +101,7 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
   const unread = names.filter((name) => !had.has(name) && !recalled.has(nameKey(dir, name)) && !mine.has(name));
   const opened = new Map(await eachAtOnce(unread, async (name) => {
     try {
-      const note = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text());
+      const note = JSON.parse(await readText(folder, name));
       return [name, { note: note.v === 1 && note.id && note.kind ? (note as Note) : null }] as const;
     } catch {
       return [name, undefined] as const; // Skipped: the shared folder may still be bringing it in.

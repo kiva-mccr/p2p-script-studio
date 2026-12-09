@@ -1852,6 +1852,12 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     (`escapeHtml`, five copies before) and `lib/outside.ts` (closing a menu on a press outside, five copies). No library:
     each is a few lines, smaller than any package for it. Left as they are: dragging and arrow-key nudging (each place
     moves something different, so a shared helper would be a switch of cases) and percent (one expression).
+  - [x] Part 5, one file reader (2026-12-09): `lib/read.ts` (`readFile`, `readText`, `fileOf`): every read of a file
+    from a folder (over 30 places in 21 files before) passes through it, counted as `sensors.filesRead()`; a guard test
+    holds it. No library: the browser's own File System Access calls are the machinery, and this is a door in front of
+    them. On purpose it keeps nothing: a kept handle does not follow a file that was replaced (the example's folder),
+    and a shared read could hand a reader what was there before a write. The kept media (thumbnails, videos, versions)
+    stay where they are until stage 5 and the record store.
   The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
   reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
