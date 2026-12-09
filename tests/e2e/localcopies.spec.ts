@@ -85,6 +85,15 @@ test('Settings › This computer shows what the copies take, and Clear removes t
   await expect(window.getByRole('button', { name: 'Clear' })).toBeDisabled();
 });
 
+test('the top bar says how many files are still to copy, and stops when they are', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('copies-after', '1500')); // long enough to see the line
+  await start(page);
+  await openScript(page, 'One');
+  await expect(page.getByRole('banner').getByText('Getting 1 new file…')).toBeVisible();
+  await expect.poll(() => kept(page)).toEqual({ 'One/assets/photo.bmp': bmp(300, 200).length });
+  await expect(page.getByRole('banner').getByText(/^Getting/)).toHaveCount(0);
+});
+
 test('at the limit the oldest copy goes, and a limit of 0 copies nothing', async ({ page }) => {
   // Room for one photo, not two.
   await page.addInitScript((bytes) => localStorage.getItem('copies-limit-gb') ?? localStorage.setItem('copies-limit-bytes', String(bytes)), bmp(300, 200).length + 1000);

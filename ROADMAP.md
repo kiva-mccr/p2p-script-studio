@@ -1959,8 +1959,9 @@ https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
     for the file's size and date and the bytes come from the copy, so a changed file is never read stale
     (docs/local-folder.md). Settings › This computer shows what they take, the limit (10 GB to start, oldest go
     first, 0 turns it off) and Clear. Not copied: small files and `.studio/`'s records (the browser keeps those).
-  - [ ] **LF-1d** The top bar's line from the mock-up ("Getting 14 new files…"). Settings says "Copying N files…"
-    meanwhile; the line waits for the rebuild's split of the Editor (CR-6), which changes the top bar.
+  - [x] **LF-1d** The top bar's line from the mock-up, "Getting 14 new files…" (2026-12-09, `CopiesLine.svelte`):
+    beside Saved and the length while files wait to be copied, gone when none do. Not built: "Up to date" (it would
+    always be there) and "Can't reach the team's folder" (level C).
   Found while studying it (for whoever builds it):
   - Each folder needs its own permission; after a restart Chrome asks once for both (one prompt lists every folder the
     site had), or never with "Allow on every visit" (Chrome 122). Never seen here: test Chromium has no picker.

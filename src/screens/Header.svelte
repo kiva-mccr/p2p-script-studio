@@ -19,6 +19,7 @@
   import Settings from './Settings.svelte';
   import Presence from './Presence.svelte';
   import type { StatusAge } from '../lib/statusage';
+  import CopiesLine from './CopiesLine.svelte';
   import type { Snippet } from 'svelte';
   import { seriesOf } from '../lib/history';
   import Spin from './Spin.svelte';
@@ -144,6 +145,7 @@
     {#if ready}<span class="status" class:bad role="status" data-tour="saved" title={status === 'failed' ? problem : undefined}>{shownStatus}</span>{#if status === 'failed'}<CopyDetails message={SAVE_FAILED} />{/if}{/if}
     <!-- The length follows Saved as one grey line (mock-up 30, A), and steps aside for a red message. -->
     {#if ready && voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far / the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText}</span>{/if}
+    {#if ready && !bad}<CopiesLine />{/if}
     <!-- The browser took back its OK to edit the folder: only a click can ask again (mock-up 18, option A). -->
     {#if ready && status === 'locked'}<button class="allow" onclick={onAllow}>Allow editing</button>{/if}
   </nav>
