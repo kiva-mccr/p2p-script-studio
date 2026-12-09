@@ -1841,6 +1841,13 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     press outside, once. Opened with `open`, not as a modal: a modal would sit above Feedback and lock it out while a
     window is open (Window.md). `onewindow.test.ts` fails a screen that draws its own. Feedback now calls the dimmed
     page around a window "dialog" (was "presentation").
+  - [ ] Part 3, shared styles (2026-12-09, held for the user's review): the dark button, the small button and every
+    window's title written once (`app.css`, `Window.svelte`), and the grey line under a setting once for every Settings
+    section. Evened out: Send back's dark button and the sealed update's small buttons get the same padding as the
+    rest; the sealed update's and Edit clip's titles the size of the other windows'; Credits' Contact details (marked
+    small but drawn full size) now small; Keyboard shortcuts' note 4 px closer. Every other screen unchanged pixel for
+    pixel (the screen pictures). Left as they are, on purpose: `.hint`, `.error` and `.empty` elsewhere, whose look
+    differs by place (page against window).
   The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
   reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):

@@ -168,7 +168,6 @@
 </Window>
 
 <style>
-  h2 { flex: 1; margin: 0; font-size: 18px; }
   .body { padding: 12px 20px 16px; font-size: 14px; line-height: 1.5; }
   .this { margin: 0 0 4px; color: var(--muted); }
   .step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid #f0f0f0; }
@@ -179,7 +178,6 @@
   .done .n { border-color: #17703a; background: #17703a; color: #fff; }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   code { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #f7f7f7; font-size: 13px; overflow-wrap: anywhere; }
-  .small { min-height: 36px; padding: 0 14px; font-size: 13px; }
   .outline { background: #fff; }
   .drop { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1.5px dashed var(--line-strong);
     border-radius: 8px; }

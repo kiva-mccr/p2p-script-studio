@@ -77,6 +77,7 @@
 </div>
 
 <style>
+  .error { font-size: 13px; color: var(--danger); }
   p { margin: 0; }
   .lead { font-weight: 600; }
   .note { padding: 8px 10px; border-radius: 8px; background: #fff4e5; font-size: 13px; color: #3d3d3d; }
@@ -86,11 +87,8 @@
   .box:focus-within { border-color: var(--accent); }
   .box :global(textarea) { min-height: 72px; }
   .quiet { font-size: 13px; color: var(--muted); }
-  .error { font-size: 13px; color: var(--danger); }
   .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
   .link { margin-right: auto; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: 13px; }
   .link:hover { color: var(--ink); text-decoration: underline; }
-  .dark { min-height: 44px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover { background: #333; }
   button:disabled { opacity: 0.6; cursor: default; }
 </style>

@@ -110,5 +110,4 @@
   input, textarea { min-height: 36px; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; font-size: 14px; color: var(--ink); }
   .problem { margin: 0; color: var(--danger); font-size: 13px; }
   .acts { display: flex; justify-content: flex-end; gap: 6px; }
-  .small { min-height: 36px; padding: 0 12px; font-size: 13px; }
 </style>

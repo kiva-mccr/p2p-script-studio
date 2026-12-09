@@ -197,7 +197,6 @@
 {#snippet title(g: SharedScript)}{#if g.here || g.wiki}{g.title}{:else}<span data-hide>{g.title}</span>{/if}{/snippet}
 
 <style>
-  h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .sum { flex: 1; font-size: 13px; color: var(--muted); }
   .find { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
   .find input { width: 180px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #d0d0d0; border-radius: 6px;
@@ -221,7 +220,4 @@
   .uses { font-size: 12px; color: var(--muted); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #eee;
     font-size: 13px; color: var(--muted); }
-  .dark { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover:not(:disabled) { background: #333; }
-  .dark:disabled { opacity: 0.4; cursor: default; }
 </style>

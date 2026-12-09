@@ -116,5 +116,4 @@
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-weight: 400; line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
   .check small { display: block; font-size: 13px; color: var(--muted); }
-  .hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 </style>

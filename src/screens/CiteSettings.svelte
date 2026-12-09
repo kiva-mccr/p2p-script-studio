@@ -39,6 +39,5 @@
   .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   .eg { color: var(--accent); font-size: 13px; }
   select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid #d0d0d0; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
-  .hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
   .problem { color: var(--danger); }
 </style>

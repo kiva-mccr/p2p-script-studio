@@ -17,7 +17,8 @@ closes with ×, Esc or a press on the dimmed page around it. The window gives it
   only itself). The wiki skips Esc in its text boxes; Edit clip handles Esc itself (`escape={() => false}`), as it
   closes its copy list first.
 - `canClose` false (the sealed app's update while it works) greys × and ignores Esc and the press outside.
-- The `<h2>` stays in the window's own file, so its size and weight are that window's (part 3, styles, evens them).
+- The `<h2>` is in the window's own file (its id, and anything beside it), but its size and weight are set here, the
+  same for every window (CR-8 part 3).
 - The dimmed page scrolls (`glide`) only on a very short screen; tests reach it as `dialog`. Feedback names a part
   inside a window by the window's title (`dialog, [role="dialog"]` in lib/feedback.ts), and the dimmed page itself as
   "dialog".

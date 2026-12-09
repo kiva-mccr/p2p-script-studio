@@ -50,9 +50,7 @@
 
 <style>
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; color: #3d3d3d; }
-  .small { min-height: 36px; padding: 0 12px; font-size: 13px; }
   .file { display: inline-flex; align-items: center; cursor: pointer; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
   .bad { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
 </style>

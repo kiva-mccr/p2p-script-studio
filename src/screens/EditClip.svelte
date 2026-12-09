@@ -604,7 +604,7 @@
 
 <style>
   button { font: inherit; cursor: pointer; }
-  h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row { font-weight: 400; font-size: 13px; color: var(--muted); }
   .val { font-size: 12px; color: var(--muted); }
   .copy { display: flex; align-items: center; gap: 6px; }

@@ -15,6 +15,5 @@
 </Window>
 
 <style>
-  h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .body { padding: 12px 24px 24px; }
 </style>

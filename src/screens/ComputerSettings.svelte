@@ -25,5 +25,4 @@
   .speed { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3d3d3d; }
   #video-memory { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
     font: inherit; font-size: 14px; }
-  .hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
 </style>

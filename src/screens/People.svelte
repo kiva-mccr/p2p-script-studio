@@ -123,7 +123,6 @@
 </Window>
 
 <style>
-  h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .count { flex: 1; font-size: 13px; color: var(--muted); }
   .body { padding: 4px 20px 16px; }
   .person { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
@@ -144,6 +143,4 @@
   .undo p { margin: 0; flex: 1 1 200px; font-size: 14px; }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #eee;
     font-size: 12px; color: var(--muted); }
-  .dark { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover { background: #333; }
 </style>
