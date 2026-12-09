@@ -311,3 +311,26 @@ test("a collage's video moves in the file; a video that won't decode is named in
   sizes.sort((a, b) => a - b);
   expect(sizes[Math.floor(sizes.length / 2)]).toBeGreaterThan(500);
 });
+
+test('a clip slowed to 0.5× mixes neighbouring frames instead of showing each twice (PB-8)', async ({ page }) => {
+  test.setTimeout(90_000);
+  const own = '# Slow\n\n## 1 <!-- id: s1 -->\nDialogue:\nA few words.\n\nFiles:\n- assets/leaf-push-in.mp4 (edit: 0:00 to 0:02, 0.5×)\n';
+  await setUp(page, '#/Slow', { 'Slow/script.md': own, 'Slow/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'] });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+
+  // A repeated frame encodes to a few bytes; a mixed one carries the push-in's change. Over the clip's 4 s, almost no
+  // frame between key frames is a repeat (before, every other one was).
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  const { EncodedPacketSink } = await import('mediabunny');
+  const sizes: number[] = [];
+  for await (const packet of new EncodedPacketSink((await input.getPrimaryVideoTrack())!).packets()) {
+    if (packet.timestamp >= 3.9) break;
+    if (packet.type === 'delta') sizes.push(packet.byteLength);
+  }
+  expect(sizes.length).toBeGreaterThan(60);
+  expect(sizes.filter((n) => n < 200).length / sizes.length).toBeLessThan(0.1);
+});

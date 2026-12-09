@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VIDEO, frameSize, itemAt, megabytes, videoBits, videoFps, videoFrame, wrap } from '../../src/lib/video';
+import { VIDEO, between, frameSize, itemAt, megabytes, videoBits, videoFps, videoFrame, wrap } from '../../src/lib/video';
 import { shapeOf, withShape } from '../../src/lib/timeline';
 
 describe('the video (SB-3)', () => {
@@ -56,5 +56,12 @@ describe('the video (SB-3)', () => {
     expect(withShape('title: X\nshape: upright', 'wide')).toBe('title: X');
     expect(withShape('shape: upright', 'wide')).toBe(null);
     expect(withShape(null, 'upright')).toBe('shape: upright');
+  });
+
+  it("a slowed clip's moment between two frames is mixed by how far along it is (PB-8)", () => {
+    expect(between(1.0, 1.0, 1 + 1 / 30)).toBe(0);
+    expect(between(1 + 1 / 60, 1.0, 1 + 1 / 30)).toBeCloseTo(0.5);
+    expect(between(2, 1, 1.5)).toBe(1);
+    expect(between(1.2, 1.2, 1.2)).toBe(0); // the last frame: nothing after it to mix
   });
 });

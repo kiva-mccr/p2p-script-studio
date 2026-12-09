@@ -2194,6 +2194,10 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   HEVC, say) was quietly a still; the page now names it, with the H.264 hint. Seen in a test render of six kinds of
   clip (collage row: 1 unique frame before, 174 after); HEVC can't be decoded in the test browser at all, so whether
   Kiva's computer decodes it is still to see.
+- [x] **PB-8** A slowed clip in the exported file (Kiva: "slow down rendering is bad"; Kiva's pick, "Blend between
+  frames"): at 0.5× each of the file's frames was shown twice. Now a moment between two frames is the two mixed by how
+  far along it is (`between` in lib/video.ts). Seen in a test render of a 30 fps clip at 0.5×: 42% of the frames
+  were repeats before, none after. The live preview is the browser's own video and is unchanged.
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading

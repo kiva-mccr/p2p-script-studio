@@ -34,3 +34,6 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 - An edited video (AS-5) picks its frames with `sourceTime` (backwards too: mediabunny takes timestamps in any
   order, more slowly), crops each with `lib/warp.ts`, and its own sound (if asked) is cut, stretched at its pitch, or
   left out when muted or reversed.
+- Slowed down (speed under 1), each moment asks the sink for its frame and the one after (`computePacketStats` gives
+  the file's frame length) and mixes them by `between` with `globalAlpha` (PB-8; before, every frame showed twice at
+  0.5×). The pool holds two canvases, so both are drawn before the next is asked for. Sped up, frames are skipped.
