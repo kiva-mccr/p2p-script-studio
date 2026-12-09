@@ -1,5 +1,6 @@
 <script lang="ts">
   import { floor } from '../lib/floor';
+  import { reveal } from '../lib/reveal';
   import { tick } from 'svelte';
   import { before, findAll, rangeAt, replaceAll, replaceOne, type Field, type Spot, type TitleMark } from '../lib/find';
   import type { Block, Script } from '../lib/script';
@@ -77,7 +78,8 @@
     const el = shown(spot);
     if (!el) return;
     const { top, bottom } = el.getBoundingClientRect();
-    if (top < 160 || bottom > floor()) el.closest('[data-block]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const block = el.closest('[data-block]');
+    if (block && (top < 160 || bottom > floor())) void reveal(block);
   }
 
   function step(by: number) {

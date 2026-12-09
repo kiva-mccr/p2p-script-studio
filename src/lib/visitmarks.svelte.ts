@@ -1,7 +1,9 @@
+
 // What changed since you last looked (RV-15, board 45), while the script is open: worked out once on opening
 // (`visit`, from lib/visit.ts), then the marks still to see, the row stepped to, and Show the edits. Seen marks and
 // Got it last until the script is left; Show the edits is this browser's, shared with Review's (RV-4).
 import { keep, recall } from './remember';
+import { reveal } from './reveal';
 import { rows, type Script } from './script';
 import type { Marks, Visit } from './visit';
 
@@ -41,7 +43,8 @@ export class VisitMarks {
     if (!count) return;
     const at = this.ids.indexOf(this.on);
     this.on = this.ids[at < 0 ? (by > 0 ? 0 : count - 1) : (at + by + count) % count];
-    document.querySelector(`[data-visit="${this.on}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const el = document.querySelector(`[data-visit="${this.on}"]`);
+    if (el) void reveal(el);
   }
 
   // Got it: the bar and the marks go.

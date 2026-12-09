@@ -241,8 +241,8 @@ function layoutNow(
     const { seconds, take } = long;
     const { c, shown, collage, cut } = placed(block, long, words);
     if (seconds > 0) {
-      // Copies: the last one is lengthened below when its video runs on, and what is kept with the row must stay as made.
-      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut.map((shot) => ({ ...shot })), picks: shown };
+      // What is kept with the row is handed out as it is; the last shot is copied below before it is lengthened.
+      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, picks: shown };
       const covered = cover(t, seconds);
       if (covered) row.covered = covered;
       blocks.push(row);
@@ -254,7 +254,7 @@ function layoutNow(
         blocks.push({ kind: 'hold', id: `wait:${block.id}`, start: t, seconds: over, label: '', after: block.id, clip: last!.path });
         t += over;
       } else if (over) {
-        last!.seconds += over;
+        row.shots = [...row.shots.slice(0, -1), { ...last!, seconds: last!.seconds + over }];
         running = { end: t + over, path: last!.path, from: block.id };
       }
     }
@@ -271,7 +271,8 @@ function layoutNow(
   // A video still running at the end plays on to its end, in silence, as if its row waited for it.
   if (running && running.end > t + 0.05) {
     const row = blocks.find((b) => b.kind === 'row' && b.id === running!.from) as Extract<TimeBlock, { kind: 'row' }>;
-    row.shots.at(-1)!.seconds -= running.end - t;
+    const last = row.shots.at(-1)!;
+    row.shots = [...row.shots.slice(0, -1), { ...last, seconds: last.seconds - (running.end - t) }];
     blocks.push({ kind: 'hold', id: `wait:${running.from}`, start: t, seconds: running.end - t, label: '', after: running.from, clip: running.path });
     t = running.end;
     if (lane) lane.seconds = t - lane.start;

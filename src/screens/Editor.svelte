@@ -58,6 +58,7 @@
   import type { Place } from '../lib/steps';
   import { bring, watchScroll } from '../lib/followrow';
   import { floor } from '../lib/floor';
+  import { reveal } from '../lib/reveal';
   import { Places } from '../lib/tabplace';
   import { statusAge } from '../lib/statusage';
 
@@ -564,7 +565,7 @@
       await tick();
       places.stop();
       const row = document.querySelector(`[data-row="${id.slice(5)}"]`);
-      row?.scrollIntoView({ block: 'center' });
+      if (row) void reveal(row, 'center', false);
       return row?.querySelector<HTMLElement>('.flag-note input')?.focus({ preventScroll: true });
     }
     const card = document.querySelector<HTMLElement>(`article[data-id="${id}"]`);
@@ -578,7 +579,7 @@
     await tick();
     places.stop();
     const field = document.querySelector<HTMLElement>(`[aria-label="Dialogue, row ${row}"]`);
-    field?.scrollIntoView({ block: 'center' });
+    if (field) void reveal(field, 'center', false);
     field?.focus({ preventScroll: true });
   }
 
