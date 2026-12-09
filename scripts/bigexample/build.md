@@ -17,7 +17,7 @@ the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds 
 - Wikimedia Commons answers this container with 429 (its rule wants a contact in the User-Agent), so everything is
   NASA's; any new source needs its licence checked by hand and a line in `media.ts`'s SOURCES.
 - Row 4's and row 17's takes are Outdated on purpose (the join changed row 4; row 17 was read from an older line).
-- `build.test.ts` throws if a row names a file that isn't in the folder, or if the script stops reading as 19 rows:
+- `build.test.ts` throws if a row names a file that isn't in the folder, or a wiki page shows one (`![[…]]`) that isn't, or if the script stops reading as 19 rows:
   change `episode/script.md` and the History's `swap`s together.
 - `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
   example does.

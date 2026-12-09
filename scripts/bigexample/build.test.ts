@@ -135,6 +135,12 @@ it('makes the big example', async () => {
   await writeEditing(dir, { v: 1, who: 'Leo', since: '2026-12-08T08:00:00.000Z', seen: '2026-12-08T08:30:00.000Z', last_written: '', left: '2026-12-08T08:30:00.000Z' });
   await writeEditing(dir, { v: 1, who: 'Ana', since: '2026-12-08T09:30:00.000Z', seen: '2026-12-08T10:05:00.000Z', last_written: '', left: '2026-12-08T10:05:00.000Z' });
   await writeFile(dir, 'script.md', final);
+  // Every file a wiki page shows is there (the Style guide's calculator was once left out).
+  for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {
+    for (const [, shown] of readFileSync(join(top, 'wiki', name), 'utf8').matchAll(/!\[\[([^\]]+)\]\]/g)) {
+      if (!existsSync(join(top, 'wiki', 'assets', shown)) && !existsSync(join(top, 'wiki', shown))) throw new Error(`${name} shows ${shown}, which isn't there`);
+    }
+  }
   // Every row is read, and every file a row names is there.
   const read = rows(parseScript(final));
   if (read.length !== 19) throw new Error(`19 rows expected, ${read.length} read`);
