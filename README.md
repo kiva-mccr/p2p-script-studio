@@ -63,6 +63,9 @@ Status: a first working version. What it does today:
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
   moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. The strip stays at the top of the window as you scroll.
+- **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
+  playback and the export: download `big-example.zip` from the repo's Releases ("Big example"), unzip it and open the
+  **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
   It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,
   and reads again only the scripts that changed, the ones on screen first. A first visit reads each script's History

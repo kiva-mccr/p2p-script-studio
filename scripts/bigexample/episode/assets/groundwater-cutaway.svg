@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" font-family="sans-serif">
+  <rect width="640" height="80" fill="#cfe6f7"/>
+  <rect y="80" width="640" height="70" fill="#8a6a45"/>
+  <rect y="150" width="640" height="110" fill="#a88b62"/>
+  <rect y="260" width="640" height="100" fill="#6b6f78"/>
+  <g fill="#4d8fd1" opacity="0.8"><circle cx="80" cy="200" r="6"/><circle cx="150" cy="220" r="5"/><circle cx="230" cy="195" r="6"/><circle cx="320" cy="225" r="5"/><circle cx="410" cy="205" r="6"/><circle cx="500" cy="230" r="5"/><circle cx="580" cy="200" r="6"/></g>
+  <rect y="190" width="640" height="70" fill="#4d8fd1" opacity="0.35"/>
+  <rect x="300" y="40" width="20" height="200" fill="#ddd" stroke="#555"/>
+  <text x="20" y="120" fill="#fff" font-size="20">Soil</text>
+  <text x="20" y="250" fill="#fff" font-size="20">Groundwater (aquifer)</text>
+  <text x="20" y="320" fill="#fff" font-size="20">Rock</text>
+  <text x="330" y="60" fill="#223" font-size="20">Well</text>
+</svg>
