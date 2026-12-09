@@ -1964,8 +1964,8 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
 - [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
   panel, Find. Nothing is known to be slow there.
-- [ ] **AR-11** Prune (waiting on the user's yes to its five-line plan, 2026-12-09): five functions only tests use,
-  32 needless `export`s, `onnxruntime-web` listed in package.json, and knip in Tests so dead code fails a PR.
+
+Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
 
