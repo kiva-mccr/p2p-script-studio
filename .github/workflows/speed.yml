@@ -1,9 +1,10 @@
 name: Speed
 
 # The speed session (tests/speed/README.md): every pull request and merge to main plays one fixed session with the
-# sensors on, at full speed and slowed 4×, and sums up each sensor (scripts/speed.md). A pull request shows its
-# numbers against main's latest in the run's summary; a merge to main also keeps them on the `speed-readings`
-# branch. Never a required check: cloud machines vary by about 20% from run to run.
+# sensors on, at full speed and slowed 4×, and sums up each sensor (scripts/speed.md). A pull request also builds
+# main and plays the session on both in turn on the same machine (GitHub's machines differ by up to 2× from run to
+# run, 2026-12-09), with the table in the run's summary; a merge to main keeps its numbers on the `speed-readings`
+# branch. Never a required check.
 on:
   pull_request:
   push:
@@ -30,22 +31,33 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: sudo apt-get install -y --no-install-recommends fonts-inter
+      # A pull request: main's build beside this one, for the session to take turns on.
+      - if: github.event_name == 'pull_request'
+        env: { BASE: '${{ github.base_ref }}' }
+        run: |
+          git fetch -q --depth=1 origin "$BASE"
+          git worktree add -q ../main FETCH_HEAD
+          cd ../main && npm ci && npm run build
+          echo "SPEED_MAIN_DIR=$(pwd)" >> "$GITHUB_ENV"
       - run: npm run speed -- --trace off
       - id: sum
         run: |
-          node --experimental-strip-types --no-warnings scripts/speed.ts sum speed-results > speed.json
+          speed() { node --experimental-strip-types --no-warnings scripts/speed.ts "$@"; }
+          speed sum speed-results/this > speed.json
           echo "sum=$(jq -c . speed.json)" >> "$GITHUB_OUTPUT"
-      # Main's latest readings (none before the first merge), then the table.
-      - run: |
-          git fetch -q --depth=1 origin speed-readings && git show FETCH_HEAD:latest.json > main.json || echo 'No readings from main yet'
-          node --experimental-strip-types --no-warnings scripts/speed.ts compare main.json speed.json >> "$GITHUB_STEP_SUMMARY"
+          if [ -d speed-results/main ]; then
+            speed sum speed-results/main > main.json
+            { echo '## This pull request against main, on the same machine'; echo; speed compare main.json speed.json; } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # A merge to main: its readings under commits/, as latest.json, and a line in index.csv (the roadmap's chart). Its
-  # own job, so the session never runs with a token that can write.
+  # own job, so the session never runs with a token that can write. Each merge runs on whatever machine it gets: read
+  # the chart's trend over several merges, not one step.
   save:
     needs: speed
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    concurrency: speed-readings # two merges close together each add a line: one after the other
     permissions:
       contents: write # only to the speed-readings branch
     steps:
