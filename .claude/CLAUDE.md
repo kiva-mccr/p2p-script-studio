@@ -169,6 +169,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   for a handle in hand; never `.getFile()` elsewhere (`read.test.ts` holds it). It keeps nothing, on purpose (lib/read.md).
 - There is one Undo (`undo`, lib/undo.svelte.ts): offer through it, show it with `UndoMessage`, and a screen that offers
   calls `$effect(() => undo.listen())`. A toast for a script change takes back its Ctrl+Z step; never keep a copy.
+- Media on demand (CR-5): videos are copied into memory only when the Timeline `want`s them (lib/videokeep.svelte.md);
+  background work nobody waits for asks `await quiet(stop)` first (lib/quiet.md).
 - Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
 - The built page has a Content Security Policy (SE-1, lib/csp.md). e2e specs import `test` from `./base`, which fails
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.

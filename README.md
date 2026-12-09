@@ -384,7 +384,7 @@ Status: a first working version. What it does today:
   tracks (there playing or not), or above the folded drawer's right end while playing. ⤢ makes it big, floating over the script: drag its bar to move it and its
   corner to resize it (or use the arrow keys on its ⠿ and its corner), and this browser keeps it where you left it,
   always between the top bar and the drawer. ✕ closes it until you click Show preview in the drawer's bar; this browser
-  remembers whether it is closed, small or big, for every script. While a script is open its videos are copied into memory in the background (a thin bar
+  remembers whether it is closed, small or big, for every script. While the timeline is open the video at the playhead and the next two are copied into memory in the background (a thin bar
   on a video's block while it copies), so the preview plays them without waiting on the shared folder; Settings >
   Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While

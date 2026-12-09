@@ -53,3 +53,28 @@ test('the memory cap is set in Settings: 0 keeps none, raising it copies them', 
   await box.press('Enter');
   await expect.poll(() => keptCount(page)).toBe('0');
 });
+
+// CR-5: only the videos the timeline is about to need are copied (before, every video of the script on opening).
+const five = `---\ntitle: Five clips\n---\n\n${[1, 2, 3, 4, 5].map((n) => `## ${n} <!-- id: row0${n} -->\nDialogue:\nLine ${n} of the script, long enough to last.\n\nFiles:\n- assets/clip${n}.webm\n`).join('\n')}`;
+const fiveFiles = (clip: string) => ({ 'Episode 03/script.md': five, ...Object.fromEntries([1, 2, 3, 4, 5].map((n) => [`Episode 03/assets/clip${n}.webm`, clip])) });
+
+test('only the videos near the playhead are copied, and moving it copies the ones there (CR-5)', async ({ page }) => {
+  const clip = await webm(page, 600);
+  await setUp(page, '#/Episode%2003', fiveFiles(clip));
+  await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('3');
+  await page.waitForTimeout(1000);
+  expect(await keptCount(page)).toBe('3'); // clips 4 and 5 wait
+  await timeline(page).getByRole('button', { name: /^Row 5 · / }).click();
+  await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('4');
+});
+
+test('with the timeline folded no video is copied; unfolding copies the first ones (CR-5)', async ({ page }) => {
+  const clip = await webm(page, 600);
+  await page.addInitScript(() => sessionStorage.getItem('folded-once') ?? (sessionStorage.setItem('folded-once', '1'), localStorage.setItem('timeline-open', '')));
+  await setUp(page, '#/Episode%2003', fiveFiles(clip));
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.waitForTimeout(1500);
+  expect(await keptCount(page)).toBe('0');
+  await timeline(page).getByRole('button', { name: /^Timeline/ }).click();
+  await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('3');
+});

@@ -1815,8 +1815,13 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   Also `comments.spec.ts:183` (RV-18), about 1 in 40 under load on main: with the page's clock paused, a click on
   Reopen in Resolved lands but Ben's card stays resolved (snapshot: Reopen focused, no change), so the next Resolve
   never shows. Likely a step after the click waits on a timer the paused clock never runs; not yet traced.
-- [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
+- [x] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
+  Built (2026-12-09): `want` in lib/videokeep.svelte.ts copies the video at the playhead and the next two, and none
+  while the timeline is folded (before: every video on opening); `warmThumbs` waits for a second without a key, press
+  or wheel before each picture (`lib/quiet.ts`). No library: both are a few lines on the browser's own calls. One
+  visible change: "Loading videos … n of m" counts the videos being fetched now, not the script's. Not seen for real:
+  the VPN (docs/known-gaps.md).
 - [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
 - [ ] **CR-8** One of each thing (the plan's stage 7; the user, 2026-12-08: "if a type of element in style or function
   exists more than once then it should get a shared class/system/function"). Parts, each its own PR, in order: one

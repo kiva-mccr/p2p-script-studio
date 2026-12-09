@@ -4,7 +4,7 @@
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { readPictures } from '../lib/timelinepics';
-  import { hurry, kept } from '../lib/videokeep.svelte';
+  import { kept, want } from '../lib/videokeep.svelte';
   import Spin from './Spin.svelte';
   import { plain } from '../lib/format';
   import { countWords, speaking } from '../lib/readtime.svelte';
@@ -396,7 +396,19 @@
     const [paths, card, tag, edits] = JSON.parse(showingKey) as [string[], string, string, (ClipEdit | null)[]];
     return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null> };
   });
-  $effect(() => showing.paths.filter(isVideo).forEach(hurry));
+  // The videos about to be needed (CR-5): the one on show and the next ones in the script, copied into memory ahead of
+  // the playhead. Nothing while the drawer is folded with no preview on show: a script only typed in copies none.
+  const AHEAD = 3;
+  const soon = $derived.by(() => {
+    if ((hidden && !(previewOn && (big || player.started))) || !shown) return '';
+    const from = Math.max(0, now ? laid.blocks.indexOf(now) : 0);
+    const next = laid.blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
+    return [...new Set([...showing.paths, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
+  });
+  $effect(() => {
+    const list = soon ? soon.split('\n') : [];
+    untrack(() => want(list)); // it reads and sets `kept`: tracked, this effect would run itself again
+  });
 
   let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
   let tipEnd = $state(false); // the block is near the timeline's right edge: its text lines up with the block's right (UX-8)

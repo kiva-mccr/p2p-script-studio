@@ -138,3 +138,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - The preview's videos come from `kept.urls` (PF-22, lib/videokeep.svelte.md), kept while the script is open; only
   pictures come from `readPictures`, whose URLs are emptied when its effect stops. `data-videos-kept` counts the copies
   (tests).
+- It tells the cache which videos to copy (`want`, CR-5): the one on show and the next ones in the script, 3 in all
+  (`soon`), and none while folded with no preview on show.
