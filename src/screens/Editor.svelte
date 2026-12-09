@@ -21,7 +21,7 @@
   import { frontValue, rows, withLine } from '../lib/script';
   import { backNote, holdEnds, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
-  import { chooseBranch, chosenBranch, listBranches, splitOff } from '../lib/branches';
+  import { chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, splitOff, type Branch } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -204,7 +204,12 @@
       const wanted = chosenBranch(folder.name, path);
       if (!(await session.open(path, parts, wanted))) return void (missing = true);
       if (file.branch !== wanted) chooseBranch(folder.name, path, ''); // a branch that is gone: script.md from now on
-      if (file.branch && file.dir) branchNamed = (await listBranches(file.dir).catch(() => [])).find((b) => b.id === file.branch)?.name ?? 'Branch';
+      if (file.branch && file.dir) {
+        const mine = (await listBranches(file.dir).catch(() => [])).find((b) => b.id === file.branch);
+        // A branch closed meanwhile (its lines were joined into another): back to script.md.
+        if (mine?.closed) return void (chooseBranch(folder.name, path, ''), onBranch());
+        branchNamed = mine?.name ?? 'Branch';
+      }
       const key = visitKey(folder.name, path);
       const before = recall(key);
       keep(key, opened);
@@ -219,6 +224,8 @@
       await takes;
       if (d) void voice.levelAll(d); // takes from before AU-11 even out too
       session.start();
+      const waiting = landed(file.branch); // a join made from another branch lands here, now that this one is open
+      if (waiting) void joinHere(waiting.text, waiting.from, waiting.close);
       if (d && file.script) {
         const paths = assetList(file.script).filter((a) => a.kind === 'path').map((a) => a.target);
         void warmThumbs(d.name, paths, (p) => assetFile(d, p), warming.signal);
@@ -296,10 +303,32 @@
     }
   }
 
-  async function join(text: string, from: string[]) {
+  // Join Lines (HI-4b, HI-4c): into the branch open here at once; into another, or a new one that starts at `base`,
+  // by opening the script in that branch with the join waiting (`land`), where `joinHere` makes it.
+  type Joining = { text: string; from: string[]; close: Branch[] } & ({ onto: string } | { fresh: string; base: Version });
+  async function join(j: Joining) {
+    const close = j.close.map((b) => b.id);
+    if ('onto' in j && j.onto === file.branch) return joinHere(j.text, j.from, close);
+    try {
+      const onto = 'onto' in j ? j.onto : (await splitOff(dir!, j.fresh, name, j.base)).id;
+      land({ branch: onto, text: j.text, from: j.from, close });
+      await goInto(onto);
+    } catch (e) {
+      notice = problem("The lines couldn't be joined. If the shared folder is busy, wait a moment and try again.", 'joining lines into another branch', e);
+    }
+  }
+
+  // The join itself, in the branch open here; then the branches it closes. Undo puts the text back and opens them again.
+  async function joinHere(text: string, from: string[], close: string[]) {
     const before = await file.join(text, from);
-    if (before === null) return;
-    undo.offer({ what: 'Joined lines. Undo goes back to what you had.', back: () => file.putBack(before) });
+    if (before === null || !dir) return;
+    const d = dir;
+    const closed = (await listBranches(d).catch(() => [])).filter((b) => close.includes(b.id) && !b.closed);
+    for (const b of closed) await closeBranch(d, b, true).catch(() => {});
+    undo.offer({ what: 'Joined lines. Undo goes back to what you had.', back: async () => {
+      await file.putBack(before);
+      for (const b of closed) await closeBranch(d, b, false).catch(() => {});
+    } });
     switchMode('write');
   }
 

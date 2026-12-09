@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { readFile, readJsonFiles, setUp, writeChange } from './folder';
 
@@ -116,4 +117,117 @@ test('a branch that is no longer in the folder opens the script itself (HI-4c)',
   await page.reload();
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Slow push-in on a sunlit leaf.');
   await expect.poll(() => page.evaluate(() => localStorage.getItem('branch:Video Scripts/Episode 03'))).toBeNull();
+});
+
+// A script with a branch already split off: the working line changed row 1, "Shorter cut" (from the first version)
+// changed row 2. script.md and the branch's working copy are their newest texts.
+const VERSIONS = 'Episode 03/.studio/versions';
+const working = example.replace('Slow push-in on a sunlit leaf.', 'Wide shot of a forest.');
+const cut = example.replace('Sun, water drop and CO₂ icons slide in one at a time.', 'Only in the shorter cut.');
+function withBranch(more: Record<string, string> = {}): Record<string, string> {
+  const files: Record<string, string> = { [SCRIPT]: working, [`${BRANCHES}/cut00001/script.md`]: cut, ...more };
+  const list = [
+    { id: 'aaaaaaa1', parents: [], kind: 'restart', text: example },
+    { id: 'bbbbbbb1', parents: ['aaaaaaa1'], kind: 'edit', text: working },
+    { id: 'sssssss1', parents: ['aaaaaaa1'], kind: 'split', note: 'Split off', text: example, branch: 'cut00001' },
+    { id: 'ccccccc1', parents: ['sssssss1'], kind: 'edit', text: cut, branch: 'cut00001' },
+  ];
+  list.forEach((v, i) => {
+    const when = new Date(Date.UTC(2026, 10, 1) + i * 60_000).toISOString().replace(/\.\d+Z$/, 'Z');
+    const sha256 = createHash('sha256').update(v.text).digest('hex');
+    files[`${VERSIONS}/${when.replace(/[-:]/g, '')}_${v.id}.json`] = JSON.stringify({ v: 1, who: 'Sam', when, note: '', sha256, ...v });
+  });
+  files[`${BRANCHES}/20261101T000200000Z_cut00001.json`] = JSON.stringify({ v: 1, id: 'cut00001', name: 'Shorter cut', who: 'Sam', when: '2026-11-01T00:02:00.000Z', from: 'aaaaaaa1' });
+  return files;
+}
+// The joins made: the branch each is in, and what it took from (its first parent is the save the join was made on).
+const merged = async (page: Page) =>
+  (await readJsonFiles<{ kind: string; parents: string[]; branch?: string }>(page, VERSIONS)).filter((v) => v.kind === 'merge').map((v) => ({ branch: v.branch ?? '', took: v.parents.slice(1) }));
+
+test('a join with the base on another open branch lands in that branch (HI-4c)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', withBranch());
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  // The working line's newest save is lit to start with, though the branch saved later.
+  await expect(timeline.getByRole('button', { name: 'Version: Edited row 1' })).toHaveAttribute('aria-current', 'true');
+  await versions(page).filter({ hasText: 'Edited row 2' }).click(); // the base: the branch's newest
+  await timeline.getByRole('button', { name: 'Version: Edited row 1' }).click();
+  await expect(timeline.getByRole('heading')).toHaveText('Joining into Shorter cut');
+  await page.getByRole('button', { name: 'Take On screen of row 1 from Sam · Edited row 1' }).click();
+  await expect(timeline).toContainText('1 cell taken. Join Lines puts it into Shorter cut.');
+  await expect(page.getByLabel(/Close the branch/)).toHaveCount(0); // taken from the working line, which never closes
+  await page.getByRole('button', { name: 'Join Lines' }).click();
+
+  await expect(page.getByRole('banner')).toContainText('Shorter cut');
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Wide shot of a forest.');
+  await expect(page.getByLabel('On screen, row 2')).toHaveValue('Only in the shorter cut.');
+  await expect.poll(() => readFile(page, `${BRANCHES}/cut00001/script.md`)).toContain('Wide shot of a forest.');
+  expect(await readFile(page, SCRIPT)).not.toContain('Only in the shorter cut.');
+  await expect.poll(() => merged(page)).toEqual([{ branch: 'cut00001', took: ['bbbbbbb1'] }]);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Slow push-in on a sunlit leaf.');
+});
+
+test('a join can close the branch it took from, and Undo opens it again (HI-4c)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', withBranch());
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await timeline.getByRole('button', { name: 'Version: Edited row 2' }).click();
+  await expect(timeline.getByRole('heading')).toHaveText('Joining into the newest save');
+  await page.getByRole('button', { name: 'Take On screen of row 2 from Sam · Edited row 2' }).click();
+  await page.getByLabel(/Close the branch I took from/).check();
+  await page.getByRole('button', { name: 'Join Lines' }).click();
+
+  await expect(page.getByLabel('On screen, row 2')).toHaveValue('Only in the shorter cut.');
+  await expect(page.getByRole('banner')).not.toContainText('Shorter cut'); // still on the working line
+  await expect.poll(() => readFile(page, SCRIPT)).toContain('Only in the shorter cut.');
+  const records = () => readJsonFiles<{ id: string; closed?: string }>(page, BRANCHES);
+  await expect.poll(async () => (await records()).map((r) => !!r.closed)).toEqual([false, true]);
+  expect(await merged(page)).toEqual([{ branch: '', took: ['ccccccc1'] }]);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(page.getByLabel('On screen, row 2')).not.toHaveValue('Only in the shorter cut.');
+  await expect.poll(async () => (await records()).map((r) => !!r.closed)).toEqual([false, true, false]);
+});
+
+test('a closed branch ends on the timeline, cannot be gone into, and opens the script itself (HI-4c)', async ({ page }) => {
+  const closed = JSON.stringify({ v: 1, id: 'cut00001', name: 'Shorter cut', who: 'Sam', when: '2026-11-01T00:02:00.000Z', from: 'aaaaaaa1', closed: '2026-11-01T00:09:00.000Z' });
+  await setUp(page, '#/Episode%2003', withBranch({ [`${BRANCHES}/20261101T000900000Z_cut00001.json`]: closed }));
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('branch:Video Scripts/Episode 03', 'cut00001'));
+  await page.reload();
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Wide shot of a forest.'); // script.md, not the branch
+  await expect(page.getByRole('banner')).not.toContainText('Shorter cut');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await expect(timeline).toContainText('Shorter cut · closed');
+  await expect(timeline.getByRole('button', { name: 'Work in Shorter cut' })).toHaveCount(0);
+});
+
+test('a join from an older version starts a new branch, named first (HI-4c)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', withBranch());
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await versions(page).last().click(); // the base: the first version, no line's newest
+  await timeline.getByRole('button', { name: 'Version: Edited row 2' }).click();
+  await expect(timeline.getByRole('heading')).toHaveText('Joining from History starts here into a new branch');
+  await expect(timeline.getByText('New branch', { exact: true })).toBeVisible(); // previewed on a line of its own
+  await page.getByRole('button', { name: 'Take On screen of row 2 from Sam · Edited row 2' }).click();
+  await expect(timeline).toContainText('1 cell taken. Join Lines puts it into a new branch.');
+  await timeline.getByRole('button', { name: 'Join Lines' }).click();
+  const form = page.getByRole('form', { name: 'Join Lines' });
+  await form.getByRole('button', { name: 'Join Lines' }).click();
+  await expect(form.getByRole('alert')).toHaveText('Give it a name first.');
+  await form.getByLabel('Name the new branch').fill('Mix');
+  await form.getByLabel('Name the new branch').press('Enter');
+
+  await expect(page.getByRole('banner')).toContainText('Mix');
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Slow push-in on a sunlit leaf.');
+  await expect(page.getByLabel('On screen, row 2')).toHaveValue('Only in the shorter cut.');
+  const mix = (await readJsonFiles<{ id: string; name: string }>(page, BRANCHES)).find((b) => b.name === 'Mix')!;
+  await expect.poll(() => readFile(page, `${BRANCHES}/${mix.id}/script.md`)).toContain('Only in the shorter cut.');
+  const all = await readJsonFiles<{ id: string; kind: string; parents: string[]; branch?: string }>(page, VERSIONS);
+  const split = all.find((v) => v.kind === 'split' && v.branch === mix.id)!;
+  expect(split.parents).toEqual(['aaaaaaa1']);
+  await expect.poll(() => merged(page)).toEqual([{ branch: mix.id, took: ['ccccccc1'] }]);
+  expect(await readFile(page, SCRIPT)).toBe(working);
 });

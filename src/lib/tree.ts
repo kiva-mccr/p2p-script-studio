@@ -22,7 +22,7 @@ export const sideLane = (k: number) => (k % 2 ? -((k + 1) / 2 + 1) : k / 2 + 1);
 // second save made from the same version starts a line of its own, and a merge closes the line it took in.
 // A version saved in a named branch (HI-4c) is on that branch's line, named from `named`. `mine`: the branch this
 // person works in ('' is script.md).
-export function tree(versions: Version[], named = new Map<string, { name: string; who: string }>(), mine = ''): Tree {
+export function tree(versions: Version[], named = new Map<string, { name: string; who: string; closed?: string }>(), mine = ''): Tree {
   const names = versionNames(versions);
   const index = new Map(versions.map((v, i) => [v.id, i]));
   const branches: Branch[] = [{ id: MAIN, name: 'Main line', who: 'reviewed', lane: 0, closed: false, color: COLORS.main }];
@@ -54,8 +54,13 @@ export function tree(versions: Version[], named = new Map<string, { name: string
     nodes.push({ id: v.id, b, from: under, also, kind: also.length ? 'ring' : 'dot', tag: '', cut: false });
     tip.set(b, i);
     // A line whose newest dot was taken into another has ended.
-    for (const p of also) if (tip.get(nodes[p].b) === p && nodes[p].b !== b) branches.find((c) => c.id === nodes[p].b)!.closed = true;
+    // A named branch (HI-4c) ends only when its record says so: it can be joined from and worked on after.
+    for (const p of also) {
+      const taken = branches.find((c) => c.id === nodes[p].b)!;
+      if (tip.get(taken.id) === p && taken.id !== b && !taken.go) taken.closed = true;
+    }
   });
+  for (const b of branches) if (named.get(b.id)?.closed) b.closed = true;
   // The main line is there once there is an official version.
   const used = new Set(nodes.map((x) => x.b));
   // This person's line: the one their branch's newest save is on.

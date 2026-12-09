@@ -8,7 +8,8 @@ import { writeScriptFile } from './folder';
 import { addVersion, type Version } from './history';
 import { shelf } from './records';
 
-export type Branch = { v: 1; id: string; name: string; who: string; when: string; from: string };
+// `closed`: when it was closed (its lines were joined into another branch); absent while it is open.
+export type Branch = { v: 1; id: string; name: string; who: string; when: string; from: string; closed?: string };
 
 const records = shelf<Branch>({ folder: 'branches', whole: (b) => b.v === 1 && typeof b.id === 'string' && typeof b.name === 'string' });
 
@@ -39,6 +40,24 @@ export async function splitOff(dir: FileSystemDirectoryHandle, typed: string, wh
   await addVersion(dir, { parents: [from.id], who, kind: 'split', note: 'Split off', text: from.text, branch: branch.id }, now);
   await records.write(dir, `${stamp(now)}_${branch.id}.json`, branch);
   return branch;
+}
+
+/** Closes a branch whose lines were joined into another (or opens it again, for Undo): one more record, the newest
+ * about a branch counts. Its working copy and versions stay. */
+export async function closeBranch(dir: FileSystemDirectoryHandle, branch: Branch, closed: boolean, now = new Date()): Promise<void> {
+  const { closed: _was, ...rest } = branch;
+  await records.write(dir, `${stamp(now)}_${branch.id}.json`, { ...rest, ...(closed ? { closed: now.toISOString() } : {}) });
+}
+
+// A join that lands in another branch than the one open (HI-4c): kept while the script opens again in that branch,
+// then made there by the Editor. Only in this tab, and only for the next opening.
+export type Landing = { branch: string; text: string; from: string[]; close: string[] };
+let landing: Landing | null = null;
+export const land = (join: Landing) => void (landing = join);
+export function landed(branch: string): Landing | null {
+  const join = landing?.branch === branch ? landing : null;
+  landing = null;
+  return join;
 }
 
 // The branch this person works in, per script, kept in this browser: '' is script.md.

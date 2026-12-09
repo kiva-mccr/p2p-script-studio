@@ -125,11 +125,13 @@ Status: a first working version. What it does today:
   Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
   back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
   you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
-  Joining works from the newest save.
   Split Off starts a branch from an older version: light that one dot, press Split Off, name the branch, and you are
   in it. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
   another line's name on the timeline takes you into that one. Comments, takes and files are shared by all branches.
+  Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
+  there); at any older version it starts a new branch, which you name first. When you took cells from another
+  branch's newest version, a tick box offers to close that branch at the join; Undo opens it again.
   Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
   review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve

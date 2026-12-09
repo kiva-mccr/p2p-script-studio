@@ -70,6 +70,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   a branch folder arriving half-synced, and an older open copy of the app beside a branch are unseen. Review, the
   tab counts and "since your last visit" still read History as one line, so in a branch they can count another
   branch's saves (review on the main line is HI-4d). Each working copy has its own `status:`.
+- A join onto another branch (HI-4c, second part) while someone is typing in that branch: a join saves over the
+  branch's text as a restore does, so typing they had not saved to History yet is only in the version before. A
+  branch closed while someone has it open: they keep working in it until they open the script again.
 - History at scale (HI-3) on real OneDrive with "online only" files: only a made-up 2,000-version script in test
   Chromium was timed; a first visit on a new computer still reads every file.
 - The example's tour (AP-34) in real Chrome/Edge at other window sizes: only 1280 × 800 and 1920 × 1080 test Chromium
