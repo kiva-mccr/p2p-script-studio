@@ -2209,6 +2209,14 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   200 ms, 60 s of the 85 s it took for 71 s of video). The frames were made back to back without the page getting a
   turn; now it gets one every 16 ms. Measured in the test browser with the processor 4× slower, a 1080p export with a
   slowed video: 37 to 46 frames over 100 ms before, 2 after; the export took no longer.
+- [x] **PB-11** The playing preview drawn by Pixi.js (Kiva's pick, 2026-12-09, after asking whether a library could
+  do it: "pixelated, then it sharpens" on photos and videos; the plan agreed the same day). One WebGL canvas
+  (lib/shotstage.ts): a photo decoded off the page at the size shown, a video's frames copied from its unseen
+  element with smooth scaling, a cut one layer over another on the frame it is due, crop and flatten as a mesh. The
+  layout, the timing (PB-1 to PB-4) and the export are as they were. Pixi is 95 kB compressed, fetched with the first
+  preview. No WebGL: the page's own pictures, as before. Seen in the test browser (software WebGL): colours on
+  screen for a cut, a crop, a flatten, a 3000 × 2000 photo decoded at 256 px. Not seen: Kiva's graphics card, 4K
+  video, whether the pixelation is gone (docs/known-gaps.md).
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading

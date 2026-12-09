@@ -1,0 +1,39 @@
+# `src/lib/shotstage.ts`
+
+The playing preview's pictures on one canvas, drawn by the graphics card through Pixi.js (PB-11; Kiva's pick,
+2026-12-09, after "pixelated, then it sharpens" on photos and videos). `makeStage(host)` puts a WebGL canvas in the
+preview and gives a `Stage`: `arrange` (the layers now: which is on show, which is made ready ahead), `photo` and
+`video` (a picture in a place-holder element's box), `take`, `destroy`. Null where the browser has no WebGL.
+
+- **Used by:** `screens/PreviewShot.svelte` (imported when a preview first shows). **Tests:**
+  `tests/e2e/timeline.spec.ts` (the cut, the blend, a photo at the size shown, a resize, no WebGL),
+  `tests/e2e/clipedit.spec.ts` (a video whole, cropped, flattened); they read the screen's colours (`colourAt`).
+
+## Rules and pitfalls
+
+- Library: Pixi.js 8 (MIT, released monthly), 95 kB compressed in its own chunk. Others looked at (2026-12-09):
+  Diffusion Studio Core (a watermark unless paid), Twick ("sustainable use" licence, React), Etro (GPL), Remotion (paid
+  for companies, React), Motion Canvas (no release since early 2025), Revideo (animations written as code).
+- `pixi.js/unsafe-eval` is imported first: the page's policy allows no eval, and Pixi otherwise builds its shader
+  set-up with `new Function`. Only `WebGLRenderer` is made (no `Application`, no WebGPU, no ticker).
+- The page still lays the pictures out: each has a place-holder in PreviewShot's layers (`.pic`, `.cut`), and the
+  stage reads its box every drawing and fits the picture inside it, centred. A collage's shape is the layers' CSS.
+- Drawn on demand, never on a loop: `ask` draws once in a microtask (so a cut is on the canvas before the browser's
+  next frame, and a resize is drawn in the frame it happens), and again each frame only while a blend runs.
+- A photo is fetched from its blob URL, decoded off the page (`createImageBitmap`) and scaled down for its box in
+  screen pixels, rounded up to 128 px; never the whole photo on the graphics card. A box that grows past that
+  (the big preview) decodes it again and swaps it in. An SVG is drawn at the box's size, sharp at any. A GIF isn't
+  here: PreviewShot keeps it an `<img>` over the canvas, so it still moves.
+- A video's frames are copied from its element (MediaPlayer's, unseen in the page) on `requestVideoFrameCallback`,
+  and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a 4K frame in a small preview is
+  smooth. It is an `ImageSource`, not Pixi's `VideoSource`, which would play and time the element itself.
+- A crop (AS-5) is a mesh of 9 × 9 squares whose corners look up their place in the frame (`squareToQuad`): a
+  rectangle exactly, a flattened one bent between the corners. At most 100 corners, so Pixi batches it; a bigger mesh
+  uses Pixi's shared mesh shader, which warns when its last texture is destroyed.
+- The blend (PB-3) is the layer's alpha: half on its first frame, whole 17 ms later; none with "reduce motion". A
+  layer made ready ahead is drawn under the one on show (its pictures are then on the graphics card at its cut), and
+  not at all when nothing is on show above it.
+- `destroy` gives the WebGL context back at once (`WEBGL_lose_context`): browsers allow about 16, and the preview is
+  made again each time it moves between docked and big.
+- `data-drawn` on a place-holder (the texture's size) and `data-mix` on the canvas (how far the newest shot is
+  blended in) are for the tests.

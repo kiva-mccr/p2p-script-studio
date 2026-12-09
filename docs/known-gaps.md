@@ -225,3 +225,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   whether a phone clip plays on Kiva's computer, or is named as one that won't, is for Kiva to see.
 - PB-2 (no gap between rows, two `<audio>` taking turns): measured only in the test browser with made-up takes; never
   heard with real takes from the network drive, nor in Edge.
+- PB-11 (the playing preview drawn by Pixi.js on a WebGL canvas): seen only with the test browser's software WebGL
+  and small made-up clips. For Kiva to see: that photos and videos no longer show pixelated first, a 4K or phone
+  video in the small and big preview, cuts and the blend on a real graphics card, and Edge.

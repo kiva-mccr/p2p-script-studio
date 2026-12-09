@@ -5,6 +5,7 @@
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { readPictures } from '../lib/timelinepics';
+  import { quiet } from '../lib/quiet';
   import { kept, want } from '../lib/videokeep.svelte';
   import Spin from './Spin.svelte';
   import { plain } from '../lib/format';
@@ -186,6 +187,14 @@
     if (!opened) return;
     const stop = readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
     return () => (stop(), (urls = {})); // its URLs are freed: none is left for the preview as a dead link
+  });
+  // PB-11: what draws the preview (Pixi.js, lib/shotstage.ts) is fetched in a quiet moment once the script has
+  // pictures, so the first Play doesn't wait on it.
+  $effect(() => {
+    if (!paths) return;
+    const stop = new AbortController();
+    void quiet(stop.signal).then(() => (stop.signal.aborted ? null : import('../lib/shotstage'))).catch(() => {});
+    return () => stop.abort();
   });
   // Videos play from the copies kept while the script is open (PF-22, lib/videokeep.svelte.ts): never freed by folding
   // or playing, and the one on show is copied next.

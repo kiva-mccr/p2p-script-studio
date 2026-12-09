@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { readFile, setUp, webm } from './folder';
+import { colourAt, readFile, setUp, webm } from './folder';
 
 // AS-5 (mock-up agreed by the user): ✎ Edit on a video's tile opens a window to cut it, change its speed, mute it,
 // play it backwards and crop it (a rectangle, or four corners flattened). The edit is written on the file's line in
@@ -234,7 +234,8 @@ test('the timeline plays an edited video as edited', async ({ page }) => {
   const clip = await webm(page, 3000);
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
   await setUp(page, '#/Clip', {
-    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:01 to 0:02, crop 10% 10% 50% 50%)'),
+    // (The cut runs nearly 2 s: with 1 s the clip had ended, paused, before a loaded machine got to look at it.)
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:01 to 0:02.9, crop 10% 10% 50% 50%)'),
     'Clip/assets/clip.webm': clip,
   });
   await page.getByRole('button', { name: 'Play the script' }).click();
@@ -246,6 +247,25 @@ test('the timeline plays an edited video as edited', async ({ page }) => {
   // The muted preview playing doesn't pause the script (one sound at a time is for sounds; Kiva, 2026-12-08).
   await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
   await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+});
+
+// PB-11: the timeline's preview draws a video on its canvas as the edit crops it. A clip red on the left and blue on
+// the right: whole, both show; cropped to its right half, all blue; flattened from its left half, all red (a half is
+// narrower than the screen, so the colours are read either side of the middle).
+test("the timeline's preview draws a video whole, cropped and flattened", async ({ page }) => {
+  const clip = await webm(page, 1500, true);
+  const row = (n: number, edit: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/clip.webm${edit}\n`;
+  const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)')}\n${row(3, ' (edit: flatten 0% 0% 50% 0% 50% 100% 0% 100%)')}`;
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/clip.webm': clip });
+  const t = page.getByRole('region', { name: 'Timeline' });
+  const screen = t.locator('.preview .screen');
+  const sides = async () => (await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6]])).map(([r, , b]) => (r > 150 && b < 80 ? 'red' : b > 150 && r < 80 ? 'blue' : 'other'));
+  for (const [n, want] of [[1, ['red', 'blue']], [2, ['blue', 'blue']], [3, ['red', 'red']]] as const) {
+    await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
+    await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
+    await expect.poll(sides, { timeout: 10000 }).toEqual(want);
+  }
 });
 
 test('the video export plays an edited clip flattened, backwards and at its speed', async ({ page }) => {

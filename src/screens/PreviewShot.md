@@ -7,6 +7,13 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
 
 ## Rules and pitfalls
 
+- PB-11: the pictures are drawn on one canvas by `lib/shotstage.ts` (Pixi.js; read its note). The layers here stay
+  in the page as place-holders: they lay the pictures out (`.pic` for a photo, `.cut` for a video) and play the
+  videos through `MediaPlayer`, unseen (`.gl`), and the stage draws each picture in its place-holder's box. Everything
+  below about layers, readiness and order still holds; "decoded" for a photo now means the stage has it. `stage` is
+  null while Pixi is coming and false with no WebGL: then (and for a GIF, which must move) a picture is an `<img>` as
+  before. A file-name chip or a GIF in a layer not on show is hidden, as nothing opaque covers it any more.
+
 - Issue #260: swapping a keyed `<img>` (or `<video>`) at a cut flickered black, as the browser drew the new element
   only once decoded. Folded, the pictures' blob URLs are only made when playing starts, so the next shot was never
   decoded before its cut. Each shot is now a layer over the last, `opacity: 0` until every picture in it is ready
