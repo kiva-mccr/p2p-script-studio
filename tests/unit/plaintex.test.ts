@@ -1,0 +1,24 @@
+import { describe, expect, it } from 'vitest';
+import { plainEquations, plainTex } from '../../src/lib/plaintex';
+import { onScreenShown } from '../../src/lib/caption';
+
+describe('equations as plain text (on the preview and in the video)', () => {
+  it("makes the example's recipe readable", () => {
+    expect(plainTex('6\\,\\mathrm{CO_2} + 6\\,\\mathrm{H_2O} \\rightarrow \\mathrm{C_6H_{12}O_6} + 6\\,\\mathrm{O_2}')).toBe('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂');
+  });
+
+  it('turns powers, fractions, roots, operators and Greek letters into characters', () => {
+    expect(plainTex('E = mc^2')).toBe('E = mc²');
+    expect(plainTex('x^{-1} \\times 10^{23}')).toBe('x⁻¹ × 10²³');
+    expect(plainTex('\\frac{1}{2} \\pi r^2')).toBe('1/2 π r²');
+    expect(plainTex('\\sqrt{a^2 + b^2}')).toBe('√(a² + b²)');
+    expect(plainTex('\\Delta T \\approx 3^\\circ')).toBe('Δ T ≈ 3°');
+    expect(plainTex('x_{max}')).toBe('xₘₐₓ');
+    expect(plainTex('x_{b}^{q}')).toBe('x_(b)^(q)'); // letters with no small form stay readable
+  });
+
+  it('leaves text outside the dollars alone, and the on-screen title shows the plain form', () => {
+    expect(plainEquations('Area $\\pi r^2$ of a circle')).toBe('Area π r² of a circle');
+    expect(onScreenShown('The recipe: $\\mathrm{H_2O}$ **and** light.')).toBe('The recipe: H₂O and light.');
+  });
+});
