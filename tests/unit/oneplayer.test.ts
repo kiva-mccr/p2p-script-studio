@@ -10,8 +10,13 @@ const files = (dir: string): string[] =>
 
 test('only the player, and the Edit window\'s stage, draw a <video> or an <audio>', () => {
   const own = ['MediaPlayer.svelte', 'EditClip.svelte'];
+  // The page part of a file: what comes after its script.
+  const page = (f: string) => {
+    const text = readFileSync(f, 'utf8');
+    return text.slice(text.lastIndexOf('</script>') + 1);
+  };
   const found = files('src')
-    .filter((f) => f.endsWith('.svelte') && /<(video|audio)[\s>]/.test(readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '')))
+    .filter((f) => f.endsWith('.svelte') && /<(video|audio)[\s>]/.test(page(f)))
     .map((f) => f.split('/').at(-1));
   expect(found.sort(), 'a screen that plays a file uses <MediaPlayer> (screens/MediaPlayer.md)').toEqual(own.sort());
 });
