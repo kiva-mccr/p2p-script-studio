@@ -20,6 +20,10 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
   one back in place. Every change to the page that isn't this person's calls `steps.sync` (`#show`, the author added
   on a save, a status change); Restore and its Undo are steps (`#show(text, true)`).
 
+- A branch (HI-4c, lib/branches.md): `open(path, branch)` sets `work`, the folder the text, the change files and
+  "… is editing" are in: the script's own (`dir`), or `.studio/branches/<id>/`. History stays in `dir`; every entry
+  made here names the branch (`#add`) and follows the newest entry of this branch (`#mine`), never the newest of
+  all. Anything new that reads or writes the text, a change file or an editing file takes `work`, not `dir`.
 - `saved(before, after)` is called after each change file of this person's is written (RV-24: the Editor resolves
   comments on deleted rows and replaced words). Never for others' changes folded in.
 

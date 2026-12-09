@@ -55,6 +55,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `IndexedDB p2p-script-studio-thumbs` | Small copies (about 20 KB) of the pictures in the folder's scripts, so thumbnails show without reading the photos again. Dropped after 30 days unused. Pictures; no text. |
 | `IndexedDB p2p-script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
 | Private file storage | The example's made-up script, while you try it. |
+| `localStorage branch:…` | Which branch of a script this person works in, under the folder's and script's names. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |
@@ -154,6 +155,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `IndexedDB p2p-script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
 | `IndexedDB p2p-script-studio-models` | The speech models, if you added them in Settings, checked against their pinned SHA-256. |
 | `IndexedDB p2p-script-studio-example` | The example's made-up script, while you try it. |
+| `localStorage branch:…` | Which branch of a script this person works in, under the folder's and script's names. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |

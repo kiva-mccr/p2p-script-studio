@@ -57,10 +57,11 @@ export class Session {
 
   // Reads the script. False when it isn't there. The news folder is looked at first, so a note written while the
   // script is read is caught by the first check.
-  async open(path: string[], parts: Parts): Promise<boolean> {
+  // `branch`: the branch to work in (HI-4c), '' for script.md.
+  async open(path: string[], parts: Parts, branch = ''): Promise<boolean> {
     this.#parts = parts;
     await this.#news.look();
-    return this.file.open(path);
+    return this.file.open(path, branch);
   }
 
   // Once everything is read: the clock starts, and touches are listened for. `takes` were just read.
@@ -131,7 +132,7 @@ export class Session {
   close(who: string): void {
     clearInterval(this.#clock);
     this.#unlisten();
-    const dir = this.file.dir;
+    const dir = this.file.work;
     closing(this.file.leave().finally(() => this.file.here(true, who, dir)));
   }
 

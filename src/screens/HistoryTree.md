@@ -32,3 +32,5 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 - The dot's colour is `--dot`, not `--line`: that is the app's border colour.
 - The width is measured on the scrolling box, inside its border; measured outside, the drawing was 2 px too wide and
   a scroll bar showed.
+- HI-4c: a line that can be worked in and isn't this person's has its name as a button ("Work in …", `onGo`); a
+  named branch's name is in `data-hide`. "committed" marks the newest dot of this person's branch (`current`).

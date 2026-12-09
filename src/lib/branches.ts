@@ -1,0 +1,62 @@
+// Branches that hold their own text (HI-4c, docs/studio-folder.md): a record for each in `.studio/branches/`, and a
+// working copy beside it, `.studio/branches/<id>/`, shaped like a script folder (script.md, `.studio/changes/`,
+// `.studio/editing/`), so saving works in it as it does in the script's own folder. script.md itself is the first
+// working branch (the user's pick, 2026-12-09) and has no record. See branches.md.
+import { subpath } from './dirs';
+import { randomId, stamp } from './files';
+import { writeScriptFile } from './folder';
+import { addVersion, type Version } from './history';
+import { shelf } from './records';
+
+export type Branch = { v: 1; id: string; name: string; who: string; when: string; from: string };
+
+const records = shelf<Branch>({ folder: 'branches', whole: (b) => b.v === 1 && typeof b.id === 'string' && typeof b.name === 'string' });
+
+/** A script's branches, oldest first. The newest record about a branch counts. */
+export async function listBranches(dir: FileSystemDirectoryHandle): Promise<Branch[]> {
+  const found = new Map<string, Branch>();
+  for (const [, branch] of await records.readAll(dir)) found.set(branch.id, branch);
+  return [...found.values()];
+}
+
+/** The folder a branch's working copy is in, or null when it isn't there (not synced yet, or removed by hand). */
+export async function branchFolder(dir: FileSystemDirectoryHandle, id: string): Promise<FileSystemDirectoryHandle | null> {
+  try {
+    return await subpath(dir, ['.studio', 'branches', id]);
+  } catch {
+    return null;
+  }
+}
+
+/** A name as it is kept: trimmed, spaces evened out, at most 40 characters. */
+export const branchName = (typed: string) => typed.replace(/\s+/g, ' ').trim().slice(0, 40);
+
+/** Split Off: a new branch that starts as `from`'s text. Its working copy first, then its first version (a `split`,
+ * made from `from`), then its record: a branch is only listed once everything it needs is there. */
+export async function splitOff(dir: FileSystemDirectoryHandle, typed: string, who: string, from: Version, now = new Date()): Promise<Branch> {
+  const branch: Branch = { v: 1, id: randomId(8), name: branchName(typed), who, when: now.toISOString(), from: from.id };
+  await writeScriptFile(await subpath(dir, ['.studio', 'branches', branch.id], true), from.text);
+  await addVersion(dir, { parents: [from.id], who, kind: 'split', note: 'Split off', text: from.text, branch: branch.id }, now);
+  await records.write(dir, `${stamp(now)}_${branch.id}.json`, branch);
+  return branch;
+}
+
+// The branch this person works in, per script, kept in this browser: '' is script.md.
+const key = (folder: string, path: string[]) => `branch:${folder}/${path.join('/')}`;
+
+export function chosenBranch(folder: string, path: string[]): string {
+  try {
+    return localStorage.getItem(key(folder, path)) ?? '';
+  } catch {
+    return '';
+  }
+}
+
+export function chooseBranch(folder: string, path: string[], id: string): void {
+  try {
+    if (id) localStorage.setItem(key(folder, path), id);
+    else localStorage.removeItem(key(folder, path));
+  } catch {
+    // Storage blocked: this visit still works in the branch; the next opens script.md.
+  }
+}

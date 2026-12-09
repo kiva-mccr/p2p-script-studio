@@ -21,6 +21,7 @@
   import { frontValue, rows, withLine } from '../lib/script';
   import { backNote, holdEnds, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
+  import { chooseBranch, chosenBranch, listBranches, splitOff } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -60,7 +61,7 @@
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
-  let { folder, path, name, review = false, tour }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number } =
+  let { folder, path, name, review = false, tour, onBranch = () => {} }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number; onBranch?: () => void } =
     $props();
   opens('screen: script', () => !!script && !!dir);
 
@@ -200,7 +201,10 @@
     const opened = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     try {
       const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
-      if (!(await session.open(path, parts))) return void (missing = true);
+      const wanted = chosenBranch(folder.name, path);
+      if (!(await session.open(path, parts, wanted))) return void (missing = true);
+      if (file.branch !== wanted) chooseBranch(folder.name, path, ''); // a branch that is gone: script.md from now on
+      if (file.branch && file.dir) branchNamed = (await listBranches(file.dir).catch(() => [])).find((b) => b.id === file.branch)?.name ?? 'Branch';
       const key = visitKey(folder.name, path);
       const before = recall(key);
       keep(key, opened);
@@ -275,6 +279,23 @@
   }
 
   // Join Lines (HI-4b), with Undo as a restore has.
+  let branchNamed = $state(''); // the name of the branch worked in, for the top bar; '' in script.md
+  // Working in another branch (HI-4c): what is waiting is saved here first, then the script opens again in it.
+  async function goInto(branch: string) {
+    await file.leave();
+    chooseBranch(folder.name, path, branch);
+    onBranch();
+  }
+
+  // Split Off: a new branch from a version, then straight into it.
+  async function splitFrom(typed: string, from: Version) {
+    try {
+      await goInto((await splitOff(dir!, typed, name, from)).id);
+    } catch (e) {
+      notice = problem("The branch couldn't be made. If the shared folder is busy, wait a moment and try again.", 'splitting off a branch', e);
+    }
+  }
+
   async function join(text: string, from: string[]) {
     const before = await file.join(text, from);
     if (before === null) return;
@@ -545,7 +566,7 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} root={folder} title={title ?? ''} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
@@ -569,7 +590,7 @@
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
-    <History {dir} {notes} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
+    <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}

@@ -14,7 +14,7 @@ import { hex } from './time';
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
 // an approval, each counted on its own. Ones made before keep v1, v2 ….
 export type Series = 'r' | 'w' | 'ap';
-type Kind = 'edit' | 'review' | 'restore' | 'merge' | 'outside' | 'restart' | 'official';
+type Kind = 'edit' | 'review' | 'restore' | 'merge' | 'outside' | 'restart' | 'official' | 'split';
 export type Version = {
   v: 1;
   id: string;
@@ -26,6 +26,7 @@ export type Version = {
   message?: string; // the note with "Sent for review" (RV-8) or "Sent back to writer" (RV-13); absent when none was written
   notes?: SentNote[]; // a send back's notes from the other reviewers (#248); absent when none
   official?: true; // a send for review that is also the next official version (RV-9), or an approval (#240); absent otherwise
+  branch?: string; // the branch it was saved in (HI-4c, lib/branches.ts); absent in the first working branch, script.md
   series?: Series; // what made an official version (#240): its name's letters; absent on those made before (v1, v2 …)
   sha256: string;
   text: string;
@@ -246,7 +247,7 @@ export function sinceReview(before: Script, after: Script): { changed: Map<strin
 // Writes a new version file and returns it.
 export async function addVersion(
   dir: FileSystemDirectoryHandle,
-  entry: { parents: string[]; who: string; kind: Kind; text: string; note?: string; message?: string; notes?: SentNote[]; official?: boolean; series?: Series },
+  entry: { parents: string[]; who: string; kind: Kind; text: string; note?: string; message?: string; notes?: SentNote[]; official?: boolean; series?: Series; branch?: string },
   now = new Date(),
 ): Promise<Version> {
   const version: Version = {
@@ -261,6 +262,7 @@ export async function addVersion(
     ...(entry.notes?.length ? { notes: entry.notes } : {}),
     ...(entry.official ? { official: true as const } : {}),
     ...(entry.series ? { series: entry.series } : {}),
+    ...(entry.branch ? { branch: entry.branch } : {}),
     sha256: await sha256(entry.text),
     text: entry.text,
   };

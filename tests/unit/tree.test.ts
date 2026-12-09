@@ -41,6 +41,17 @@ describe('tree', () => {
     expect(t.branches.map((b) => b.id)).toEqual(['work']); // no main line until there is an official version
   });
 
+  it('puts a named branch on a line of its own that can be worked in (HI-4c)', () => {
+    const versions = [v('a', []), v('b', ['a']), v('s', ['a'], { kind: 'split', branch: 'cut' }), v('c', ['b']), v('d', ['s'], { branch: 'cut' })];
+    const named = new Map([['cut', { name: 'Shorter cut', who: 'Ana' }]]);
+    const t = tree(versions, named);
+    expect(t.branches.map((b) => [b.id, b.name, b.who, b.lane, b.go])).toEqual([['work', 'Working line', '', -1, ''], ['cut', 'Shorter cut', 'Ana', 1, 'cut']]);
+    expect(t.nodes.map((x) => [x.b, x.from])).toEqual([['work', -1], ['work', 0], ['cut', 0], ['work', 1], ['cut', 2]]);
+    expect(t.mine).toBe('work'); // script.md, though the branch has the newest save
+    expect(tree(versions, named, 'cut').mine).toBe('cut');
+    expect(tree(versions).branches[1].name).toBe('Branch'); // its record not synced yet
+  });
+
   it('sends lines saved apart to alternate sides, further out each time', () => {
     expect([0, 1, 2, 3, 4].map(sideLane)).toEqual([1, -2, 2, -3, 3]);
   });
@@ -145,6 +156,19 @@ describe('layout', () => {
     expect(shown.lines.filter((x) => x.dash)).toHaveLength(2); // from the base, and from the dot taken from
     expect(plain.lines.some((x) => x.dash)).toBe(false);
     expect(shown.lines.filter((x) => x.dash).every((x) => !x.wide)).toBe(true);
+  });
+
+  it('previews Split Off as a dot on a new line, in the first lane free (HI-4c)', () => {
+    const t = preview(tree(chain(3)), 0, [], 'Shorter cut');
+    expect(t.branches.at(-1)).toMatchObject({ name: 'Shorter cut', lane: 1 });
+    expect(t.nodes.at(-1)).toMatchObject({ kind: 'ghost', from: 0, b: t.branches.at(-1)!.id });
+    const drawn = layout(t, 900, 1);
+    expect(drawn.dots).toHaveLength(4);
+    expect(drawn.dots[3].y).toBeGreaterThan(drawn.dots[0].y); // below the working line
+    expect(drawn.names.map((n) => n.branch.name)).toContain('Shorter cut');
+    // A lane already taken is passed over.
+    const taken = tree([v('a', []), v('b', ['a']), v('s', ['a'], { branch: 'x' })]);
+    expect(preview(taken, 0, [], 'Next').branches.at(-1)!.lane).toBe(-2);
   });
 
   it('draws a stretch two dashed lines would share only once', () => {

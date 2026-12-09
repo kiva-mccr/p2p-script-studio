@@ -14,11 +14,15 @@
   import HistoryTree from './HistoryTree.svelte';
   import { joined, moveBase, offers, pickKey, taken, toggleLit, type Offer, type Picks } from '../lib/joining';
   import { knob } from '../lib/knobs';
+  import { branchName, listBranches } from '../lib/branches';
   import Loading from './Loading.svelte';
 
   let {
     dir,
     notes,
+    branch,
+    onGo,
+    onSplit,
     onRestore,
     onJoin,
     onPublish,
@@ -26,6 +30,9 @@
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
+    branch: string; // the branch this person works in (HI-4c): '' is script.md
+    onGo: (branch: string) => void; // work in another branch
+    onSplit: (name: string, from: Version) => Promise<void>; // Split Off: a new branch from this version, then work in it
     onRestore: (version: Version) => void;
     onJoin: (text: string, from: string[]) => void; // the newest save with cells taken from these versions (HI-4b)
     onPublish: (name: string) => Promise<Version | null>;
@@ -72,13 +79,20 @@
       versions = (await listVersions(dir)).reverse();
       // With official versions, History opens on the newest one.
       const newestOfficial = versions.findIndex(isOfficial);
-      picked = Math.max(newestOfficial, 0);
+      named = new Map((await listBranches(dir).catch(() => [])).map((b) => [b.id, b]));
+      // In a named branch, on its newest save.
+      picked = branch ? Math.max(versions.findIndex(inBranch), 0) : Math.max(newestOfficial, 0);
       [others, trail, picks] = [[], [], {}];
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
       error = problem("History couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading History', e);
     }
   }
+
+  // The newest version of the branch worked in is the script as it is: what a join lands on, and never restored.
+  let named = $state(new Map<string, { name: string; who: string }>());
+  const inBranch = (v: Version) => (v.branch ?? '') === branch;
+  const mineAt = $derived(Math.max((versions ?? []).findIndex(inBranch), 0));
 
   const names = $derived(versionNames([...(versions ?? [])].reverse())); // official versions' names (#240)
   const nextPublished = $derived(nextName(versions ?? [], 'w'));
@@ -155,7 +169,7 @@
     else delete picks[pickKey(row, cell)];
   }
   // A join lands on the newest save: the script as it is (the user's pick while branches can't hold their own text).
-  const atNewest = $derived(picked === 0);
+  const atNewest = $derived(picked === mineAt);
   const heading = $derived(others.length ? (atNewest ? 'Joining into the newest save' : `Joining from ${short(picked)}`) : atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`);
   const status = $derived.by(() => {
     if (!others.length) return 'Click a dot to light it. Lit dots can be joined into the script.';
@@ -166,9 +180,35 @@
   // A Join with nothing to join says so and the button shakes.
   let nothing = $state('');
   function join() {
-    if (atNewest && takes.length) return onJoin(writeScript(joined(parseScript(versions![0].text), takes)), others.map((i) => versions![i].id));
+    if (atNewest && takes.length) return onJoin(writeScript(joined(parseScript(versions![mineAt].text), takes)), others.map((i) => versions![i].id));
     nothing = !atNewest ? 'Join Lines works from the newest save. Drag the ring onto it first.' : others.length ? 'Nothing to join yet. Take a cell in the rows below first.' : 'Nothing to join yet. Click a dot, then take a cell in the rows below.';
     setTimeout(() => (nothing = ''), knob('join-notice', 3200));
+  }
+
+  // Split Off (HI-4c): one lit dot that is not the newest of its line starts a branch there. It asks for a name
+  // first (the user's pick), in the bar; the timeline previews the new line under that name while it is typed.
+  const tips = $derived(new Set([...new Set((versions ?? []).map((v) => v.branch ?? ''))].map((b) => versions!.findIndex((v) => (v.branch ?? '') === b))));
+  const canSplit = $derived(!others.length && !tips.has(picked));
+  let naming = $state(false);
+  let branchTyped = $state('');
+  let branchMissing = $state(false);
+  let branchInput = $state<HTMLInputElement>();
+  let splitting = $state(false);
+  $effect(() => void (canSplit || (naming = false)));
+  function startSplit() {
+    if (!canSplit) {
+      nothing = others.length ? 'Split Off starts from one version. Turn the other lit dots off first.' : 'Split Off starts a branch from an older version. Click a dot that is not the newest of its line first.';
+      return void setTimeout(() => (nothing = ''), knob('join-notice', 3200));
+    }
+    [naming, branchTyped, branchMissing] = [true, '', false];
+    queueMicrotask(() => branchInput?.focus());
+  }
+  async function split(e: SubmitEvent) {
+    e.preventDefault();
+    if (!branchName(branchTyped)) return void ((branchMissing = true), branchInput?.focus());
+    if (splitting) return;
+    splitting = true;
+    await onSplit(branchTyped, versions![picked]).finally(() => (splitting = false));
   }
 
   function startPublish() {
@@ -278,10 +318,22 @@
         {#if nothing}<span class="nothing" role="status">{nothing}</span>{/if}
         <button class="outline" disabled={!trail.length} onclick={back}>Return</button>
         <button class="primary" class:shake={nothing} class:off={!(atNewest && takes.length)} onclick={join}>Join Lines</button>
+        <button class="outline" class:off={!canSplit} onclick={startSplit}>Split Off</button>
       </div>
     </div>
+    {#if naming}
+      <form class="split" aria-label="Split Off" novalidate onsubmit={split}>
+        <label>Name the new branch
+          <input bind:this={branchInput} bind:value={branchTyped} maxlength="40" oninput={() => (branchMissing = false)} onkeydown={(e) => e.key === 'Escape' && (naming = false)} placeholder="Shorter cut" />
+        </label>
+        <button class="primary" type="submit" disabled={splitting}>Split Off</button>
+        <button class="link" type="button" onclick={() => (naming = false)}>Cancel</button>
+        {#if branchMissing}<p class="missing" role="alert">Give it a name first.</p>{/if}
+        <p class="meta help">It starts as {short(picked)} and keeps its own text. You go straight into it; the other lines stay as they are.</p>
+      </form>
+    {/if}
   {/snippet}
-  <HistoryTree {versions} {lit} joining={atNewest} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
+  <HistoryTree {versions} {lit} joining={atNewest} apart={canSplit ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} current={mineAt} {onGo} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">
@@ -335,7 +387,7 @@
       {/if}
       <div class="top">
         <h2>{#if names.get(selected.id)}{names.get(selected.id)} · {@render note(selected)}{:else}{title(picked)}{/if}</h2>
-        {#if picked > 0}
+        {#if picked !== mineAt}
           <button class="outline" onclick={() => onRestore(selected)}>Restore this version</button>
         {/if}
       </div>
@@ -343,7 +395,7 @@
         {selected.kind === 'official' ? 'Published by ' : ''}<span data-hide>{selected.who}</span>{` · `}{at(Date.parse(selected.when))}{before(picked)
           ? ` · changes compared with ${comparedWith ?? 'the version before'}`
           : ''}
-        {#if picked === 0}<br />This is the current version.{/if}
+        {#if picked === mineAt}<br />This is the current version.{/if}
       </p>
       {#snippet thread(t: Thread, inRest: boolean)}
         {@const suggestion = t.comment.kind === 'suggestion'}
@@ -411,6 +463,10 @@
   .bar h2 { font-size: 16px; }
   .bar .actions { align-items: center; }
   .bar .off { opacity: 0.4; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); }
+  .split label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+  .split input { font: inherit; font-size: 16px; font-weight: 400; width: 260px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--ground); }
+  .split p { flex-basis: 100%; }
   .nothing { padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; }
   .shake { animation: shake 0.4s; }
   @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
