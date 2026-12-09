@@ -1717,6 +1717,33 @@ the team writes leaves their computers.
   as `#update-sealed`, whose download is named with its version (script-studio-sealed-2026-12-02-pr383.html); a first
   install keeps script-studio-sealed.html.
 
+### Core rebuild (asked by the user, 2026-12-08: "the system is getting bogged down and slow with larger files, and with each new addition I get the impression we are building up tech debt")
+
+Rebuilt in place, one stage at a time, the tests as the safety net. Nothing on disk and nothing visible changes;
+no features meanwhile. The plan, its chart and a News log: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Built
+in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
+
+- [x] **CR-0** Measure first (2026-12-08). A made-up 300-row script with a take on every row, camera-size photos and
+  25 videos, in test Chromium: a key press takes 6 ms in a 20-row script and 83 ms in the 300-row one (almost all the
+  app's own sums, not drawing); with the processor slowed 4×, typing falls seconds behind. Scrolling is fine at full
+  speed. Opening copies every video into memory (130 MB to 600 MB) and spends 30 s of processor time on small picture
+  copies. The video export's memory is flat. Scripts and results: perf/stage-0/ in the project files.
+- [ ] **CR-1** One definition of the format. Part 1 (built 2026-12-08): a row's fields are one list
+  (`src/lib/fields.ts`) that reading, writing, change files, merging, Ctrl+Z and History's comparison loop over. A
+  field missing from a file reads as empty; lines under a label this copy doesn't know (a newer copy's field, after
+  Files) are kept byte for byte in the row's `more` and merged as "Other lines"; a new field is one entry at the end
+  of the list (tests/unit/fields.test.ts makes a newer copy with two more). Checked against the code before it on
+  20,000 made-up scripts: the same reading, the same bytes written, the same change files and merges. Part 2 (to
+  build): one reader and writer for a Files line (credit, "(timeline)", a video's edit), its parts by name.
+- [ ] **CR-3** Typing stays fast: each row keeps its own small results, whole-script figures are added up from them,
+  the timeline is laid out only while its drawer is open, the safety copy of unsaved typing is written on a pause.
+- [ ] **CR-4** Draw only what is near the screen (first by letting the browser skip far rows; rows stay in the page).
+- [ ] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
+  edits and small copies; a test fails if new code reaches past it.
+- [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
+  copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
+- [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

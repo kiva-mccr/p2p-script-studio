@@ -170,3 +170,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Text on the exported video (EX-30) in real Chrome/Edge: only test Chromium's canvas was seen; how burned-in subtitles
   read on a real camera .mp4 at 720p, and lit words with a real heard voice, are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
+- Fields a copy doesn't know (CR-1): a newer copy of the app sharing a folder with this one was only made up in unit
+  tests (two more fields); copies from before CR-1 still drop a newer field that comes to them in a change file.

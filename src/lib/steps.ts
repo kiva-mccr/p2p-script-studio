@@ -4,7 +4,8 @@
 // what others saved since stays.
 
 import { diff, fold } from './changes';
-import { parseScript, type Block, type Row, type Script } from './script';
+import { fieldText, ROW_PARTS, sameParts, setFieldText } from './fields';
+import { parseScript, rowFrom, type Block, type Row, type Script } from './script';
 
 type Step = { before: string; after: string };
 // A change outside the script's text (a take, a flag, UX-15): how to take it back and do it again. `row`: its row's id.
@@ -118,7 +119,6 @@ function turn(from: string, to: string, now: string): string | null {
   return merged.clashes.length ? null : merged.text({});
 }
 
-const FIELDS = ['speaker', 'dialogue', 'onScreen', 'files', 'timeline', 'note'] as const;
 
 // Puts `text` into the page in place: rows and sections that stay keep their objects (so their boxes, and the cursor,
 // stay), and only what differs is set (a space typed at the end of a box, which the file doesn't keep, stays).
@@ -134,11 +134,8 @@ export function settle(script: Script, nowText: string, text: string): Place | n
   for (const [id, [was, then]] of Object.entries(delta.rows)) {
     const row = rowsNow.get(id);
     if (!was || !then || !row) continue;
-    for (const field of FIELDS) {
-      if (JSON.stringify(was[field]) === JSON.stringify(then[field])) continue;
-      if (field === 'files') row.files = [...then.files];
-      else row[field] = then[field];
-    }
+    const [old, now] = [rowFrom(id, was), rowFrom(id, then)]; // a change file's rows, read as rows (lib/fields.md)
+    for (const part of ROW_PARTS) if (fieldText(old, part) !== fieldText(now, part)) setFieldText(row, part, fieldText(now, part));
   }
   if (delta.layout) {
     const used = new Set<Block>();
@@ -175,7 +172,7 @@ export function settle(script: Script, nowText: string, text: string): Place | n
   return place ?? { index: Math.min(target.blocks.length - 1, Math.max(0, firstMoved(before.blocks, target.blocks))), field: null, at: 0 };
 }
 
-const sameRow = (a: Row, b: Row) => FIELDS.every((f) => JSON.stringify(a[f]) === JSON.stringify(b[f]));
+const sameRow = (a: Row, b: Row) => sameParts(a, b);
 
 // Where the new words end: after what differs from the old, so the cursor sits just after the change.
 function ends(was: string, now: string): number {

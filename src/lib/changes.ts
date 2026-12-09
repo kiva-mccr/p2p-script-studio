@@ -2,9 +2,9 @@
 // each part before and after, so anyone can fold it into their own copy row by row, whatever else they have.
 
 import { merge, type Merged } from './merge';
-import { parseScript, writeScript, type Block, type Row, type Script } from './script';
+import { sameParts } from './fields';
+import { parseScript, rowData, rowFrom, writeScript, type Block, type Row, type RowData, type Script } from './script';
 
-type RowData = Omit<Row, 'type' | 'id'>;
 export type Delta = {
   front?: [string | null, string | null];
   intro?: [string, string];
@@ -20,7 +20,7 @@ export function diff(beforeText: string, afterText: string): Delta | null {
   const delta: Delta = { rows: {} };
   for (const id of new Set([...b.keys(), ...a.keys()])) {
     const [was, now] = [b.get(id), a.get(id)];
-    if (!was || !now || same(was, now) === false) delta.rows[id] = [was ? data(was) : null, now ? data(now) : null];
+    if (!was || !now || !sameParts(was, now)) delta.rows[id] = [was ? rowData(was) : null, now ? rowData(now) : null];
   }
   if (before.front !== after.front) delta.front = [before.front, after.front];
   if (before.intro !== after.intro) delta.intro = [before.intro, after.intro];
@@ -40,7 +40,7 @@ export function fold(delta: Delta, mineText: string): Merged {
 function side(delta: Delta, mine: Script, at: 0 | 1): Script {
   const rows = byId(mine);
   for (const [id, pair] of Object.entries(delta.rows)) {
-    if (pair[at]) rows.set(id, { type: 'row', id, ...clone(pair[at]!) });
+    if (pair[at]) rows.set(id, rowFrom(id, pair[at]!));
     else rows.delete(id);
   }
   let blocks: Block[];
@@ -77,12 +77,6 @@ function side(delta: Delta, mine: Script, at: 0 | 1): Script {
 }
 
 const key = (b: Block) => (b.type === 'row' ? `r:${b.id}` : `s:${b.title}\u0000${b.note}`);
-const data = ({ speaker, dialogue, onScreen, files, timeline, note }: Row): RowData => ({ speaker, dialogue, onScreen, files: [...files], timeline, note });
-// Change files from before SB-1 have no timeline, and from before #221 no speaker.
-const clone = (d: RowData): RowData => ({ ...d, files: [...d.files], timeline: d.timeline ?? '', speaker: d.speaker ?? '' });
-const same = (a: Row, b: Row) =>
-  a.speaker === b.speaker && a.dialogue === b.dialogue && a.onScreen === b.onScreen && a.note === b.note && a.timeline === b.timeline && a.files.join('\n') === b.files.join('\n');
-
 function byId(script: Script): Map<string, Row> {
-  return new Map(script.blocks.filter((b): b is Row => b.type === 'row').map((row) => [row.id, { ...row, files: [...row.files] }]));
+  return new Map(script.blocks.filter((b): b is Row => b.type === 'row').map((row) => [row.id, rowFrom(row.id, rowData(row))]));
 }

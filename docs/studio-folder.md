@@ -109,6 +109,10 @@ Typing is saved within **30 seconds** (or at once with Ctrl+S, on leaving, or wh
 
 Only what changed: each changed row before and after (`null` before: added; `null` after: deleted), and the front
 matter, intro or the order of blocks (`layout`, rows as `r:<id>`, sections as `s:<title>`) only when they changed.
+A row holds `speaker`, `dialogue`, `onScreen`, `files`, `timeline` and `note`; a key left out reads as empty (older
+change files have no `timeline` or `speaker`). Anything else in the row (a newer copy's fields, see "Fields this
+copy of the app doesn't know" in [the script format](script-format.md)) is in `more`, as its lines stand in
+script.md; `more` is left out when there is nothing.
 Until it is saved, typing is also kept in the browser, so a page closed first keeps it for next time.
 
 - **Everyone else** looks for new change files every 5 seconds and folds them in row by row, keeping their own

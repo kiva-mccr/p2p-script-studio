@@ -57,9 +57,11 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
 ## Status
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
   AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
-- Now: a rebuild of the core in place (the user, 2026-12-08), planned before anything is built: one definition of the
-  script's fields and of a Files line's options, per-row state so typing doesn't redo whole-script work, rows drawn
-  only near the screen, media read in pieces rather than whole. Baseline first: time a made-up 300-row script.
+- Now: a rebuild of the core in place (the user, 2026-12-08). The plan, its chart and a News log (add an entry there
+  for each update, the user's ask): https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Order agreed: stage 0 (measure,
+  done), 1 (one definition of the format; part 1, the fields, done; part 2, a Files line's options, next), 3 (per-row state so typing is cheap),
+  4 (draw only rows near the screen), 2 (the row as shown), 5 (media), 6 (split the Editor, optional). The stages are CR-0 to CR-6 in ROADMAP.md.
+  Each stage is agreed by the user before it starts; nothing on disk and nothing visible changes; no features meanwhile.
 - The user is running real-world checks with the field test checklist:
   https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
@@ -103,6 +105,13 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   (lib/listen.md).
 - Actions are pinned to commit hashes (SE-2; `tests/unit/supplychain.test.ts`), and Tests runs `npm audit --omit=dev`:
   a new advisory fails every PR (fix: update, or `overrides` for a Node-only package; docs/security.md).
+- A row's fields are one list (CR-1, lib/fields.md): a new field is one entry at its end (`tail`, never `base`). Make
+  a row with `blankRow()`, a change file's with `rowData`/`rowFrom`; compare with `fieldText`, never field by field.
+- `tests/fixtures/every-feature.md` uses every feature of the format; `everyfeature.test.ts` holds today's reading of it
+  to the golden .json made before the rebuild, with a message naming what broke. A new format feature goes in it
+  (`UPDATE_GOLDEN=1 npx vitest run everyfeature`, then read the .json's diff).
+  `variants.test.ts` does the same for 20,000 full scripts made from it (every tenth in `npm test`, all in CI or with
+  `VARIANTS=all`, about a minute); a failure writes the script and today's reading to test-results/variant-<n>/.
 - Citations (AP-8, lib/cite.md): a tag `[@key]` in a field is left out of anything read aloud, counted, timed or
   exported. A new place that reads or exports script text goes through `clearMarks`/`uncite` (or `toHtml` without a
   labeller), never the raw field.
