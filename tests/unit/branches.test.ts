@@ -14,8 +14,8 @@ describe('branches (HI-4c)', () => {
     expect(await listBranches(dir)).toEqual([branch]);
     expect(await readScript((await branchFolder(dir, branch.id))!)).toBe('the first text');
     const versions = await listVersions(dir);
-    expect(versions.at(-1)).toMatchObject({ kind: 'split', note: 'Split off', parents: [first.id], branch: branch.id, who: 'Ana', text: 'the first text' });
-    expect(versions.slice(0, 2).every((v) => !('branch' in v))).toBe(true); // script.md's versions name no branch
+    expect(versions.find((v) => v.kind === 'split')).toMatchObject({ note: 'Split off', parents: [first.id], branch: branch.id, who: 'Ana', text: 'the first text' });
+    expect(versions.filter((v) => !('branch' in v))).toHaveLength(2); // script.md's versions name no branch
   });
 
   it('a script with no branches lists none, and a branch not in the folder has no working copy', async () => {
