@@ -1,13 +1,13 @@
 # `src/lib/saving.svelte.ts`
 
-One open script on disk (`Saving`, made by `screens/Editor.svelte` as `file`), saved as change files (FX-2,
+One open script on disk (`Saving`, made by `lib/session.svelte.ts`, `file` in `screens/Editor.svelte`), saved as change files (FX-2,
 docs/studio-folder.md): it opens the script, saves this person's typing as a change file within 30 s or on Ctrl+S,
 folds in everyone else's every 5 s (`sync`), writes this person's "… is editing" file, and, on the keeper's computer,
 writes script.md, the keeper's note and History. The page and its messages are the Editor's: `notice` hands a message
 back, `onEntry` says a status change's entry was written. `script`, `dir`, `status`, `clash`, `editors`, `problem` and
 `folding` are `$state`, so the Editor's page follows them.
 
-- **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `conflict.spec.ts`, `handoff.spec.ts`,
+- **Used by:** `lib/session.svelte.ts`, `screens/Editor.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `conflict.spec.ts`, `handoff.spec.ts`,
   `history.spec.ts`, `review.spec.ts` (through the Editor; it needs a folder, so no unit test). The row-by-row work is
   `lib/changes.ts` (unit-tested).
 

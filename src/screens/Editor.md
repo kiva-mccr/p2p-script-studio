@@ -1,7 +1,7 @@
 # `src/screens/Editor.svelte`
 
 One script: its tabs, comments, flags, takes and messages. Opening, saving, History, "… is editing" and combining
-saves made at the same time are `lib/saving.svelte.ts` (a `Saving`, `file` here); a clash is shown with
+saves made at the same time are `lib/saving.svelte.ts` (a `Saving`, `file` here, made by the session); a clash is shown with
 `Conflict.svelte`. Its side jobs are their own files too (CR-6): the script's sound (`lib/playing.svelte.ts`, `playing`
 here, with `voice` and `player`), its comments and flags (`lib/notes.svelte.ts`, `noted`) and its tab counts
 (`lib/tabnew.svelte.ts`, `fresh`). The screens themselves are separate files: the bar at the top
@@ -26,30 +26,9 @@ bottom (`Toasts.svelte`).
 - Saving's rules (History, saves at the same time, a lost OK, status changes) are in `lib/saving.md`. The Editor
   reads `file.script`, `file.dir`, `file.status` and `file.clash` through `$derived`, and binds Write's and Credits'
   `script` with a function binding that sets `file.script`.
-- The 5 s check (`checkOutside`): access first (`file.checkAccess`), who else is editing (`file.readEditors`), then the
-  news folder (PF-15, `lib/news.ts`): only with a note about this script from someone else (and the round after), or
-  at the full look every 2 minutes, missing files, takes, comments, others' change files (`file.sync`), the tab
-  counts and the plan (`looks`, for `Planning.svelte`). So a keeper's History entry can come up to 2 minutes after
-  its 5 minutes when no one saves meanwhile. Ctrl+S saves at once (FX-2).
-- PF-8: such a round lists History once (the keeper's sync lists it for its entry; `file.listed()` hands that to
-  `readCounts`), and takes only every 30 s (`TAKES_EVERY`; `takes-every` in this browser's storage shortens it for
-  tests) after a round that looked inside, even if no note comes after it. Your own take is in `voice.takes` at once.
-  So someone else's new take can show up to 30 s late. Tests that write another person's take set `takes-every`.
-- The check reads only what is new (PF-1): comment files by new names, take notes by a changed date or size, the
-  Files column by one listing per folder. A round never starts while the last is still going (a slow drive made them
-  pile up), and `notes` is only replaced when a note came or went, so Review isn't redrawn every 5 s.
-- Pace (PF-16): the timer ticks every 5 s, but a round starts only while someone else's "… is editing" file is fresh
-  (`file.editors`, read at the start of each round) or `ALONE_EVERY` (30 s) has passed since the last one (`roundAt`).
-  So alone, someone who just opened the script is noticed up to 30 s later, and the next round is 5 s after that.
-  Coming back to the tab or rejoining checks at once. Tests run at 5 s (`alone-every` in playwright.config.ts); a
-  test that times the alone pace sets its own.
-- Away (PF-14, `lib/away.ts`): after 2 minutes with no mouse, key or scroll (and nothing playing), the check and the
-  heartbeat do nothing; the first touch, or coming back to the tab, rejoins (`file.back()`) and checks at once.
-- "… is editing": `file` writes yours on opening and every 60 s (`heartbeat` here, PF-18); leaving, the Editor writes a last
-  one marked `left` (`file.here(true, who, dir)`, AP-37), with the name and folder read as the editor closes (leaving
-  the example takes its props away first, which threw). Closing the tab tries the same from `beforeUnload`, best
-  effort: if the tab is gone first, the others see "last seen" instead of "was here". The closing `leave()` and that
-  file go through `closing()` (`lib/leaving.ts`), so the example's Start over and Undo wait for them.
+- Opening, the 5 s check, takes, the "… is editing" file, away and closing are the session's (`session`,
+  `lib/session.svelte.ts`; its rules are in that file's note). The Editor hands it what a look inside brings up to
+  date (`parts`: takes, comments, missing files, the counts) and has no timer of its own (`session.test.ts`).
 - No browser dialogs (the user's rule): deleting shows an Undo bar; messages sit at the bottom of the window.
   Only a failed save keeps the browser's "Leave site?" prompt, because leaving then would lose work.
 - Review and History are shown only once what is waiting is saved; `switchMode` keeps the newest mode asked for, so
