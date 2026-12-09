@@ -73,6 +73,17 @@ jobs:
       # The app's own font (Inter), so a test that measures the top bar sees what the app is drawn for (AP-16).
       - run: sudo apt-get install -y --no-install-recommends fonts-inter
       - run: npm run e2e -- --shard=${{ matrix.shard }}/4
+      # Screen pictures (CR-9, tests/screens/README.md): a new or changed picture is printed as one base64 line, to be
+      # looked at and committed. Nothing leaves the runner otherwise.
+      - if: failure()
+        run: |
+          files=$( { git ls-files --others tests/screens; find test-results -name '*-actual.png' 2>/dev/null; } | grep '\.png$' || true)
+          [ -z "$files" ] && exit 0
+          echo "$files"
+          echo SCREENS-BEGIN
+          tar czf - $files | base64 -w0
+          echo
+          echo SCREENS-END
 
   test:
     needs: [changes, unit, e2e]

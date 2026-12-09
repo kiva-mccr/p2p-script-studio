@@ -1822,8 +1822,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   - [x] A lasting speed-guard test: rows worked out again per key and elements drawn, held to a ceiling
     (`speedguard.spec.ts`, 2026-12-09: 6 row results a key, 2,262 elements, 4,884 with the timeline open; ceilings
     about twice those).
-  - [ ] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
-    runner.
+  - [x] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
+    runner (2026-12-09): `screens.spec.ts`, 16 screens of the example with the clock fixed, pictures in tests/screens/
+    (README there: a failing run prints new pictures in its log, to be looked at and committed). Runs only in CI.
   - [ ] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
     become tests.
   - Ideas only, for the user to rank: a fresh-session review of the risky stages before they merge; recorded sensor
