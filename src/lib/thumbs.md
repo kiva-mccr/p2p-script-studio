@@ -9,6 +9,9 @@ most 1,000) and in IndexedDB (`p2p-script-studio-thumbs`) for the next ones. Not
 
 ## Rules and pitfalls
 
+- The copies made on opening a script (`warmThumbs`, lib/preview.ts) each wait for a quiet moment (CR-5,
+  lib/quiet.md); a picture on screen is made at once.
+
 - A copy is used only while the file's size and date match (`stamp`): a picture replaced by someone else gets a new
   copy. Finding it costs a `getFile` (no bytes read), never a read of the photo.
 - The key is the folder's name, as History's cache (`nameKey`): two scripts with the same folder name (the example and

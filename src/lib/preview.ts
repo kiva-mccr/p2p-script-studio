@@ -1,6 +1,7 @@
 // Previews of files in Images & files, on comments and in Assets (AP-19, mock-up 41): what kind of preview a file
 // gets from its name, and the work to make one. PDF and TIFF readers are only fetched when such a file is shown.
 
+import { quiet } from './quiet';
 import { kind, sensed } from './sense';
 import { keepThumb, keptThumb, thumbKey } from './thumbs';
 
@@ -62,11 +63,15 @@ export const makePreview = sensed('makePreview', makePreviewNow, (file, name) =>
 
 // Kiva's idea (PF-21): on opening a script its pictures' small copies are made (or found) in the background, one at a
 // time, so the asset browser, the Assets tab and Write show them at once. Stops when `stop` aborts (the script is left).
+// Each waits for a quiet moment (CR-5, lib/quiet.ts): a first visit spent 30 s of the processor on these while the
+// person started typing.
 export async function warmThumbs(folder: string, paths: string[], read: (path: string) => Promise<File | null>, stop: AbortSignal) {
   for (const path of paths) {
     const kind = previewKind(path);
     if (stop.aborted) return;
     if (kind !== 'image' && kind !== 'tif') continue;
+    await quiet(stop);
+    if (stop.aborted) return;
     const file = await read(path).catch(() => null);
     if (file && !stop.aborted) revokePreview(await makePreview(file, path, thumbKey(folder, path)));
   }
