@@ -1,7 +1,7 @@
 # `src/lib/reveal.ts`
 
 `reveal(el, block = 'center', smooth = true)` brings an element into view and checks it got there. Rows far from
-the screen have a guessed height (CR-4, `lib/far.md`), so a plain `scrollIntoView` aimed at a far row can end
+the screen have a guessed height (CR-10, `lib/rowwindow.md`), so a plain `scrollIntoView` aimed at a far row can end
 somewhere else once the rows on the way are drawn. After the scroll ends (`scrollend`, or 1.2 s), `inView` looks
 again for about a second (30 looks two frames apart, stopping after three in view in a row); whenever the element
 is not between the top bar and the timeline's drawer, it scrolls there again without the glide, up to three times. `inView(el)` is exported for the callers' "only when not already in view" checks.

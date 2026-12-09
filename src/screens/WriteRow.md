@@ -9,8 +9,8 @@ flag's note.
 
 ## Rules and pitfalls
 
-- `{@attach far}` (lib/far.ts) marks a row far from the screen; only then does it get `content-visibility: auto`. Keep
-  the row's `class` attribute static, or Svelte rewriting it drops the mark.
+- `{@attach near}` (lib/rowwindow.md) watches the row: in a long script, Write swaps it for an empty box once it is
+  far from the screen (never while it holds the cursor or an open window).
 - Delete the take (UX-1) reads its sound first (`voice.hold`), deletes it, then offers Undo (`voice.putBack`), with
   `again` so Ctrl+Z and Ctrl+Y work on it too (UX-15). A file
   taken out with × (UX-10) offers Undo with the list as it was (`FilesCell`'s `onRemoved`).

@@ -59,6 +59,7 @@
   import { bring, watchScroll } from '../lib/followrow';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
+  import { draw } from '../lib/rowwindow.svelte';
   import { Places } from '../lib/tabplace';
   import { statusAge } from '../lib/statusage';
 
@@ -564,6 +565,7 @@
       switchMode('write');
       await tick();
       places.stop();
+      await draw(id.slice(5)); // a far row is a box until drawn (CR-10)
       const row = document.querySelector(`[data-row="${id.slice(5)}"]`);
       if (row) void reveal(row, 'center', false);
       return row?.querySelector<HTMLElement>('.flag-note input')?.focus({ preventScroll: true });
@@ -578,6 +580,8 @@
     switchMode('write');
     await tick();
     places.stop();
+    const id = script && rows(script)[row - 1]?.id;
+    if (id) await draw(id); // a far row is a box until drawn (CR-10)
     const field = document.querySelector<HTMLElement>(`[aria-label="Dialogue, row ${row}"]`);
     if (field) void reveal(field, 'center', false);
     field?.focus({ preventScroll: true });

@@ -25,6 +25,7 @@
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
   import WriteRow from './WriteRow.svelte';
+  import { draw, heightOf, isFar, near, rowsAre } from '../lib/rowwindow.svelte';
   import { citeKit } from '../lib/sources.svelte';
   import { editedFiles, shareEdited } from '../lib/copyedit';
   import { citeOrder, rowCites } from '../lib/cite';
@@ -105,6 +106,7 @@
     const place = await onStep(back);
     if (!place) return;
     await tick();
+    await draw('row' in place ? place.row : place.index); // a far row is a box until drawn (CR-10)
     if ('row' in place) return void table?.querySelector(`[data-row="${place.row}"]`)?.scrollIntoView({ block: 'nearest' });
     const block = table?.querySelector<HTMLElement>(`[data-block="${place.index}"]`);
     const box = place.field === 'title' ? block?.querySelector<HTMLInputElement>('.section-title')
@@ -177,6 +179,13 @@
 
   // The page follows the row being played, until you scroll yourself (UX-12).
   let table = $state<HTMLElement>();
+  // Long scripts draw only the rows near the screen (CR-10, lib/rowwindow.md): the blocks' ids, fresh on opening.
+  const blockIds = () => script.blocks.map((b) => (b.type === 'row' ? b.id : ''));
+  rowsAre(untrack(blockIds), true); // before the first drawing, so a long script never draws every row
+  $effect(() => {
+    const ids = blockIds();
+    untrack(() => rowsAre(ids, false));
+  });
   $effect(() => {
     const row = player.following && player.row && table?.querySelector(`[data-row="${player.row}"]`);
     if (row) bring(row);
@@ -218,7 +227,7 @@
   async function stepFrom(id: string, by: number) {
     current = id;
     step(by);
-    await tick();
+    await draw(current);
     table?.querySelector<HTMLElement>(`[data-row="${current}"] .flag-note [data-step="${by}"]`)?.focus({ preventScroll: true });
   }
 
@@ -525,6 +534,9 @@
           <button aria-label="Delete section" title={shortcuts.title('Delete', 'deleteRow')} onclick={() => remove(i)}>×</button>
         </span>
       </div>
+    {:else if isFar(block.id)}
+      <div class="far-row" data-row={block.id} data-block={i} style:height="{heightOf(block.id)}px" {@attach near}></div>
+      {@render removedRows(block.id)}
     {:else}
       <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} cite={kit} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay}
         lit={chosen === block.id && !player.on} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
@@ -570,6 +582,7 @@
   .section:hover .tools, .section:focus-within .tools { opacity: 1; }
   .tools button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 14px; }
   .tools button:hover { background: #f0f0f0; color: var(--ink); }
+  .far-row { border-bottom: 1px solid var(--line); }
   .section { display: flex; align-items: center; gap: 12px; padding: 28px 12px 8px; border-bottom: 1px solid var(--line); }
   .title-box { flex: 1; display: flex; position: relative; min-width: 0; }
   .title-box:focus-within { background: #f7f9ff; }

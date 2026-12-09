@@ -1781,9 +1781,14 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     go through it too. What is left reading Files lines itself changes them (FilesCell, Assets' finders, the collage
     order, edited copies) or searches their raw text (Find), so a third part wasn't needed. Small picture copies
     stay with `makePreview(thumbKey(…))` (PF-21), already one helper.
-- [ ] **CR-10** Only the rows near the screen are in the page (the user, 2026-12-09, after the slowed-laptop run: "Build
+- [x] **CR-10** Only the rows near the screen are in the page (the user, 2026-12-09, after the slowed-laptop run: "Build
   the full version"): after CR-2, Write keeps only the rows near the window in the page, with spacers for the rest;
-  Find, jumps, the tour and the tests reach far rows through the script, not the page.
+  Find, jumps, the tour and the tests reach far rows through the script, not the page. Built 2026-12-09
+  (`lib/rowwindow.svelte.ts`): in a script over 80 rows a far row is an empty box of its last height, keeping its
+  `data-row`; `draw(id)` draws one before code needs its fields (Find, Assets' jumps, Ctrl+Z, flag steps); `reveal`
+  draws the row it brings. A row with the cursor or an open window stays drawn. Replaces CR-4's `lib/far.ts`.
+- Flaky tests to watch (CI, 2026-12-09, passed on re-run): `copying.spec.ts:38` and `clipedit.spec.ts:91` each timed
+  out once on a 5 s wait for a video's still (run 48219737415). Fix when they get in the way.
 - [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
 - [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
