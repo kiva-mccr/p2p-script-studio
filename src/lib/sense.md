@@ -9,7 +9,9 @@ the readings can be analysed by path and by condition.
   returned a promise: `ms` runs until it is done), `input` and `since` (what the person did in the second before),
   `during` (what was still waiting when it started) and `data` (the conditions, plus the sensor's own numbers).
 - "input to frame" is recorded for every key and click: from the event to after the next frame is drawn.
-- Turn on in the console: `sensors.on()` (`sensors.on(true)` stays on after a reload; `sensors.off()`).
+- Turn on in Settings > Speed sensors (`screens/SensorSettings.svelte`: a switch that stays on in this browser, the
+  count of readings, Download for the table as a .csv, Clear), or in the console:
+- In the console: `sensors.on()` (`sensors.on(true)` stays on after a reload; `sensors.off()`).
   `console.table(sensors.summary())` lists each path, costliest own time first; `sensors.summary((r) => r.input ===
   'keydown')` narrows it; `copy(sensors.csv())` gives every reading as a table, one column per condition. Readings
   also show in the browser's Performance recording as "sense: …" measures.

@@ -1749,7 +1749,7 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   screens' whole-script values. Off unless turned on in the console (`sensors.on()`); then each reading holds its
   path, its time, its own time, what the person did just before, and the conditions (blocks, tab, timeline open),
   as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
-  sensors to what it builds. A switch in Settings with a download, for the team's computers, is the user's to ask for.
+  sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
 
 ## Last (the user's order: these wait until everything above is done)
 

@@ -47,3 +47,38 @@ test('off, nothing is recorded; on, typing and saving leave readings that say wh
   expect(read.csv.split('\n')[0]).toContain('blocks');
   expect(read.csv).not.toMatch(/zebra|glucose|Plants|Episode/i);
 });
+
+test('Settings > Speed sensors: the switch records, stays on after a reload, and Download saves the table', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: text });
+  const openSettings = async () => {
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('button', { name: 'Settings' }).click();
+  };
+  await openSettings();
+  const sw = page.getByRole('checkbox', { name: /Record how long things take/ });
+  await expect(sw).not.toBeChecked();
+  await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0);
+  await sw.check();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByLabel('Dialogue, row 1').click();
+  await page.keyboard.type(' zebra');
+
+  await page.reload();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.getByLabel('Dialogue, row 1').click();
+  await page.keyboard.type(' again');
+  await openSettings();
+  await expect(sw).toBeChecked();
+  await expect(page.getByText(/\d+ readings/)).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^speed-sensors-\d{8}T\d{4}\.csv$/);
+  const csv = (await (await import('node:fs/promises')).readFile(await download.path(), 'utf8'));
+  expect(csv.split('\n')[0]).toContain('path,name,at,ms,self');
+  expect(csv).toContain('"edited"');
+  expect(csv).not.toMatch(/zebra|glucose|Plants|Episode/i);
+
+  await page.getByRole('button', { name: 'Clear' }).click();
+  await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0);
+  await sw.uncheck();
+  expect(await page.evaluate(() => localStorage.getItem('sensors'))).toBeNull();
+});
