@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -14,6 +15,7 @@
   let { root, script = $bindable(), me, onChange, onClose }: {
     root: FileSystemDirectoryHandle; script: Script; me: string; onChange: () => void; onClose: () => void;
   } = $props();
+  opens('window: Credits');
 
   let people = $state<Person[]>([]);
   let on = $state<Map<string, unknown[]>>(new Map()); // the scripts that credit each person, for "On 3 scripts"

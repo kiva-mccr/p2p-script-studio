@@ -8,7 +8,7 @@
 import { eachAtOnce } from './atonce';
 import { studioFolder } from './dirs';
 import { patiently, writeFile } from './files';
-import { readText } from './read';
+import { listing, readText } from './read';
 
 type Spec<T> = {
   folder: string; // under `.studio/`: of a script, or of the picked folder (people, news)
@@ -43,7 +43,7 @@ export function shelf<T>(spec: Spec<T>): Shelf<T> {
   const names = async (dir: FileSystemDirectoryHandle) => {
     const at = await folder(dir);
     const found: string[] = [];
-    if (at) for await (const name of at.keys()) if (name.endsWith(ending)) found.push(name);
+    if (at) for (const { name } of await listing(at)) if (name.endsWith(ending)) found.push(name);
     return found.sort();
   };
   const readIn = async (at: FileSystemDirectoryHandle, name: string): Promise<T | null> => {

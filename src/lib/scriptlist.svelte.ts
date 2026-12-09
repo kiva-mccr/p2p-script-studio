@@ -2,7 +2,7 @@
 // fingerprint of its files (names and dates, no file opened), so a script is read again only when its files changed.
 // Scripts on screen are read first.
 
-import { fileOf } from './read';
+import { fileOf, listing } from './read';
 import { assetList, countMissing, findsBy } from './assets';
 import { eachAtOnce } from './atonce';
 import { flags, listNotes } from './comments';
@@ -84,7 +84,7 @@ async function names(dir: FileSystemDirectoryHandle, path: string[]): Promise<st
   try {
     const at = await subpath(dir, path);
     const found: string[] = [];
-    for await (const name of at.keys()) found.push(name);
+    for (const { name } of await listing(at)) found.push(name);
     return found.sort().join('/');
   } catch {
     return '-';
@@ -95,8 +95,8 @@ async function names(dir: FileSystemDirectoryHandle, path: string[]): Promise<st
 async function takeDates(dir: FileSystemDirectoryHandle): Promise<string> {
   try {
     const handles: FileSystemFileHandle[] = [];
-    for await (const [name, handle] of (await subdir(dir, 'voice')).entries()) {
-      if (handle.kind === 'file' && name.endsWith('.json')) handles.push(handle as FileSystemFileHandle);
+    for (const handle of await listing(await subdir(dir, 'voice'))) {
+      if (handle.kind === 'file' && handle.name.endsWith('.json')) handles.push(handle as FileSystemFileHandle);
     }
     const found = await eachAtOnce(handles, async (handle) => {
       const file = await fileOf(handle);
@@ -189,7 +189,7 @@ export class ScriptList {
     if (!watching.has(this.#root)) watching.set(this.#root, new News(this.#root));
     const fresh = await watching.get(this.#root)!.look(); // null: look at every script
     const folders: FileSystemDirectoryHandle[] = [];
-    for await (const entry of this.#root.values()) {
+    for (const entry of await listing(this.#root)) {
       if (entry.kind === 'directory' && !entry.name.startsWith('.')) folders.push(await known(this.#root, entry as FileSystemDirectoryHandle));
     }
     const here = new Set(folders.map((f) => f.name));

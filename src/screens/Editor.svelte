@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { sense, sensors } from '../lib/sense';
   import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
@@ -60,6 +61,7 @@
   // tour (AP-34), a count that goes up when Take the tour is clicked.
   let { folder, path, name, review = false, tour }: { folder: FileSystemDirectoryHandle; path: string[]; name: string; review?: boolean; tour?: number } =
     $props();
+  opens('screen: script', () => !!script && !!dir);
 
   // The wiki's sources and pages, for citations (AP-8, lib/sources.svelte.ts).
   $effect(() => void loadCites(folder));

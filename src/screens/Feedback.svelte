@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { shows } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { tick, untrack } from 'svelte';
   import { feedback } from '../lib/help.svelte';
@@ -10,6 +11,7 @@
   // note, and open GitHub's new issue page filled in (the picture is copied to paste in). Nothing is sent by the app.
 
   let mode = $state<'off' | 'picking' | 'paused' | 'open'>('off');
+  shows('panel: Feedback', () => mode === 'open');
   let hover = $state<DOMRect | null>(null);
   let picked: Element | null = null;
   let rect = $state<DOMRect | null>(null);

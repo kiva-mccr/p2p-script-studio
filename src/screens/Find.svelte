@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
   import { draw } from '../lib/rowwindow.svelte';
@@ -14,6 +15,7 @@
     titles: Map<number, TitleMark[]>;
     onUnfold: (field: Exclude<Field, 'title'>) => void; onChange: () => void; onDeleted: (what: string) => void; onClose: () => void;
   } = $props();
+  opens('panel: Find');
 
   let query = $state('');
   let typed = $state('');

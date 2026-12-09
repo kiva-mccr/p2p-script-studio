@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
   import { stepComment } from '../lib/shortcuts.svelte';
@@ -52,6 +53,7 @@
     onShow: (row: string) => void;
     onUse: (row: string, item: Attachment, from: string) => Promise<boolean>; // "Use in script" (RV-12)
   } = $props();
+  opens('panel: Comments', () => ready);
 
   const LABELS: Record<Field, string> = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' };
   // Decided, resolved or put on hold here: in place with Undo for 5 seconds, then into Resolved or On hold by itself

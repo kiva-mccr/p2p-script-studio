@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -32,6 +33,7 @@
     dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number | null; looks?: number; review?: boolean;
     open: boolean; tab: 'planning' | 'comments' | 'wiki';
   } = $props();
+  opens('panel: Planning', () => ready);
 
   const SAVE_AFTER = 1500; // ms after the last change, as the script
   const RETRY_AFTER = 6000;

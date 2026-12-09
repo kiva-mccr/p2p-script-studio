@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { subdir } from '../lib/dirs';
   import { problem } from '../lib/problems';
@@ -24,6 +25,7 @@
     root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; wiki?: boolean;
     onAdd?: (line: string, from: string) => void; onClose: () => void;
   } = $props();
+  opens('window: Shared files', () => !!groups);
 
   let groups = $state<SharedScript[] | null>(null);
   let failed = $state(''); // what went wrong, shown in place of the list or at the foot
