@@ -177,7 +177,7 @@ describe('layout', () => {
 });
 
 describe('placeholderLength (SB-22)', () => {
-  const r = (onScreen: string, files: string[] = [], timeline = ''): Row => ({ type: 'row', id: 'r', speaker: '', dialogue: '', onScreen, files, timeline, note: '' });
+  const r = (onScreen: string, files: string[] = [], timeline = ''): Row => ({ type: 'row', id: 'r', speaker: '', dialogue: '', onScreen, files, timeline, note: '', more: '' });
   const none = () => undefined;
   it('skips a row with nothing to show', () => {
     expect(placeholderLength(r(''), none)).toBe(0);

@@ -17,6 +17,7 @@ row, the timeline, credits, an accepted suggestion, Restore. `settle` puts a ste
   saves in `#show`, the author added on a save, a status change), or the next step would take it with it.
 - Typing in one box is one step while the gaps stay under a second. The box is the `input` event's target
   (`window.event`, in the Editor's `changed`); a formatting button or key is a step of its own (TextField's `apart`).
+- `settle` reads a step's rows with `rowFrom` and sets the parts in `ROW_PARTS` (lib/fields.ts) that differ.
 - `settle` keeps the rows' and sections' objects (Write's rows are keyed by them), so boxes and the cursor stay; it
   sets only fields that differ from the file's reading, so a space typed at the end of a box (which the file drops)
   is kept. It returns where the change is; Write puts the cursor at the end of it (or scrolls to it).

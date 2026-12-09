@@ -4,7 +4,7 @@
 import { findSame } from './samefile';
 import { addVersion, lastEditor } from './history';
 import { patiently, writeFile, writeText } from './files';
-import { frontValue, parseScript, readFileRef, rows, writeScript, type Block } from './script';
+import { blankRow, frontValue, parseScript, readFileRef, rows, writeScript, type Block } from './script';
 import { announce } from './news';
 import { known, subdir, subpath } from './dirs';
 import { eachAtOnce } from './atonce';
@@ -76,7 +76,7 @@ export async function createScript(
   if (!folderName) throw new Error(template ? 'Type a name for the template.' : 'Type a name for the script.');
   if (await exists(root, folderName)) throw new Error(`There is already a script called "${folderName}".`);
   const source = from ? parseScript(await readScript(from)) : null;
-  const empty: Block = { type: 'row', id: '', speaker: '', dialogue: '', onScreen: '', files: [], timeline: '', note: '' };
+  const empty: Block = blankRow();
   const blocks = source?.blocks.length ? source.blocks.map((b) => (b.type === 'row' ? { ...b, id: '' } : b)) : [empty];
   const front = [`title: ${name.trim()}`, 'status: draft', `authors: [${author}]`, ...(template ? ['template: true'] : [])];
   const text = writeScript({ front: front.join('\n'), intro: source?.intro ?? '', blocks });

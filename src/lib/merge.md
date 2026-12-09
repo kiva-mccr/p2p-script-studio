@@ -11,7 +11,8 @@ side changed is taken without asking; a field both sides changed differently is 
   (otherwise on "theirs").
 - A row one side deleted and the other changed is kept: losing an edit is worse than an extra row.
 - Rows the other side added go after the row (or section) that came before them on that side.
-- Clash keys are `rowid:field` and `front:title` / `front:status`. Authors are the union of both sides.
+- The fields compared are `COMPARED` (lib/fields.ts): every field, then `more` ("Other lines", what this copy
+  doesn't know). Clash keys are `rowid:field` and `front:title` / `front:status`. Authors are the union of both sides.
 - `text(picks)` writes into the merged rows: call it once, for the final save.
 - The timeline's shape (SB-3, front matter `shape`): whoever changed it wins, never a clash.
 - Credits (AP-31) in the front matter are combined person by person (`mergeCredits` in `lib/people.ts`), never a clash.

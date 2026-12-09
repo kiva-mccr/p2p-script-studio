@@ -59,10 +59,9 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan, its chart and a News log (add an entry there
   for each update, the user's ask): https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Order agreed: stage 0 (measure,
-  done: perf/stage-0/README.md in the project files; a key costs 6 ms in 20 rows, 83 ms in 300), 1 (one definition of
-  the format, data-driven, defaults for what's missing, unknown fields kept), 3 (per-row state so typing is cheap),
-  4 (draw only rows near the screen), 2 (the row as shown), 5 (media), 6 (split the Editor, optional). Each stage is
-  agreed by the user before it starts; nothing on disk and nothing visible changes; no features meanwhile.
+  done), 1 (one definition of the format; part 1, the fields, done; part 2, a Files line's options, next), 3 (per-row state so typing is cheap),
+  4 (draw only rows near the screen), 2 (the row as shown), 5 (media), 6 (split the Editor, optional). The stages are CR-0 to CR-6 in ROADMAP.md.
+  Each stage is agreed by the user before it starts; nothing on disk and nothing visible changes; no features meanwhile.
 - The user is running real-world checks with the field test checklist:
   https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
@@ -106,6 +105,8 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   (lib/listen.md).
 - Actions are pinned to commit hashes (SE-2; `tests/unit/supplychain.test.ts`), and Tests runs `npm audit --omit=dev`:
   a new advisory fails every PR (fix: update, or `overrides` for a Node-only package; docs/security.md).
+- A row's fields are one list (CR-1, lib/fields.md): a new field is one entry at its end (`tail`, never `base`). Make
+  a row with `blankRow()`, a change file's with `rowData`/`rowFrom`; compare with `fieldText`, never field by field.
 - Citations (AP-8, lib/cite.md): a tag `[@key]` in a field is left out of anything read aloud, counted, timed or
   exported. A new place that reads or exports script text goes through `clearMarks`/`uncite` (or `toHtml` without a
   labeller), never the raw field.

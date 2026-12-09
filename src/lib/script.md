@@ -10,6 +10,13 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
 
 ## Rules and pitfalls
 
+- The row's fields are not named here: `scriptFormat(fields)` reads and writes whatever `lib/fields.ts` lists (read
+  lib/fields.md before adding one). `parseScript` / `writeScript` are that for `ROW_FIELDS`; `rowData` / `rowFrom` turn
+  a row into a change file's and back; `blankRow` is a row with nothing in it. Never write a row out as
+  `{ type: 'row', dialogue: '', … }`.
+- A row's `more` holds the lines after its last field that start with a label this copy doesn't know (a newer copy's
+  field): kept as they are, written back after the fields, compared and merged as "Other lines".
+
 - Never drop text: anything the format does not describe is kept as a note and written back as it was.
 - `readFileRef`: only `http(s)://` is a link. A `[x](javascript:…)`, `data:` or `vbscript:` line is words (SE-3); it
   once became a live link in Images & files and Assets.

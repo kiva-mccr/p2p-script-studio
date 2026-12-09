@@ -1,6 +1,7 @@
 // A script's history: one file per version in .studio/versions/ (docs/studio-folder.md), written once and never
 // changed. Also what changed between two versions, in words.
 
+import { COMPARED, fieldText, ROW_FIELDS, type Compared } from './fields';
 import { frontValue, parseScript, type Row, type Script } from './script';
 import { keepVersions, nameKey, recallVersions, remembered } from './versioncache';
 import { announce } from './news';
@@ -443,18 +444,9 @@ export function changes(beforeText: string | undefined, afterText: string): Chan
   return list;
 }
 
-const FIELDS = [
-  ['speaker', 'Speaker'],
-  ['dialogue', 'Dialogue'],
-  ['onScreen', 'On screen'],
-  ['files', 'Images & files'],
-  ['timeline', 'Timeline'],
-] as const;
-const FIELD_KEY = { speaker: undefined, dialogue: 'dialogue', onScreen: 'on_screen', files: 'files', timeline: undefined } as const;
-
-function fieldText(row: Row, field: (typeof FIELDS)[number][0]): string {
-  return field === 'files' ? row.files.join('\n') : row[field];
-}
+const FIELDS = COMPARED;
+// The name comments know a column by (lib/comments.ts); the other fields have none.
+const FIELD_KEY: Partial<Record<Compared, 'dialogue' | 'on_screen' | 'files'>> = Object.fromEntries(ROW_FIELDS.flatMap((f) => ('comment' in f ? [[f.key, f.comment]] : [])));
 
 function numbered(script: Script): { row: Row; n: number }[] {
   return script.blocks.filter((b): b is Row => b.type === 'row').map((row, i) => ({ row, n: i + 1 }));

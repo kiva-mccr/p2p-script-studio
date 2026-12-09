@@ -2,6 +2,7 @@
 // matched by id. What only one side changed is taken without asking; a field both changed differently is a clash
 // the person picks for.
 
+import { COMPARED, fieldText as text, setFieldText as set, type Compared } from './fields';
 import { shapeOf, withShape } from './timeline';
 import { frontList, frontValue, parseScript, setFrontValue, writeScript, type Block, type Row, type Script } from './script';
 import { mergeCredits, readCredits, writeCredits } from './people';
@@ -16,14 +17,8 @@ export type Merged = {
   text: (picks: Record<string, Side>) => string;
 };
 
-const FIELDS = [
-  ['speaker', 'Speaker'],
-  ['dialogue', 'Dialogue'],
-  ['onScreen', 'On screen'],
-  ['files', 'Images & files'],
-  ['timeline', 'Timeline'],
-] as const;
-type Field = (typeof FIELDS)[number][0];
+type Field = Compared;
+const FIELDS = COMPARED;
 
 export function merge(baseText: string, mineText: string, theirsText: string): Merged {
   const base = parseScript(baseText);
@@ -146,13 +141,4 @@ function order(script: Script, keep: Map<string, Row>): string {
 
 function changedRow(a: Row, b: Row): boolean {
   return FIELDS.some(([field]) => text(a, field) !== text(b, field));
-}
-
-function text(row: Row, field: Field): string {
-  return field === 'files' ? row.files.join('\n') : row[field];
-}
-
-function set(row: Row, field: Field, value: string) {
-  if (field === 'files') row.files = value ? value.split('\n') : [];
-  else row[field] = value;
 }
