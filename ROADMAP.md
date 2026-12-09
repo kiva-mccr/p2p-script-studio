@@ -1787,6 +1787,10 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   (`lib/rowwindow.svelte.ts`): in a script over 80 rows a far row is an empty box of its last height, keeping its
   `data-row`; `draw(id)` draws one before code needs its fields (Find, Assets' jumps, Ctrl+Z, flag steps); `reveal`
   draws the row it brings. A row with the cursor or an open window stays drawn. Replaces CR-4's `lib/far.ts`.
+- [x] **CR-10b** Speed-aware drawing (the user, 2026-12-09: "make the load be speed dependent… predicts where it is
+  going and where it needs to prune and how quickly"): rows coming near are drawn only while the page is slow, those
+  ahead of the scroll first, a few ms a frame; rows behind stay drawn a moment. Slowed 4×, 300 rows: scroll frames 83
+  to 17 ms median (P95 133 to 33), frames over 50 ms 255 to 1.
 - Flaky tests to watch (CI, 2026-12-09, passed on re-run): `copying.spec.ts:38` and `clipedit.spec.ts:91` each timed
   out once on a 5 s wait for a video's still (run 48219737415). Fix when they get in the way.
 - [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache

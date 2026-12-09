@@ -20,6 +20,10 @@ had (180 px until drawn once), keeping `data-row` and `data-block`. A shorter sc
 - A box's height is a guess until its row has been drawn once, so a place is kept by row (`lib/tabplace.ts`) and a
   jump checks it landed (`lib/reveal.ts`).
 - Sections are always drawn (one line each).
+- Drawing is speed-aware (CR-10b, the user's ask): the observer only queues rows; a frame pump draws them while the
+  page moves under 2.5 px/ms, on screen and ahead of the scroll first, within 6 ms a frame (`flushSync` per row), and
+  makes a row a box only after 0.8 s far. A jump (more than a window in one scroll) counts as still, so places and
+  `reveal` land on drawn rows. Slowed 4×, scroll frames went from 83 to 17 ms (median).
 - First tried (CR-4): every row in the page with `content-visibility: auto` on far ones. It halved the work per key,
   but the browser still checked every element; boxes take the page from 64,600 elements to a few thousand.
 - e2e tests start with short scripts, all drawn; `window-from` sets the limit for a test that wants it lower.
