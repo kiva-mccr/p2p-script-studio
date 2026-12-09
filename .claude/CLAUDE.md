@@ -93,7 +93,7 @@ runs from GitHub Pages: no server, no database, no sign-in. The roadmap (steps, 
   user's pick (2026-12-09): the playing preview drawn by Pixi.js (plan first); the photo-at-size fix was set aside
   (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
   (hardware encoding in the export) are ideas to rank.
-  BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) is done; BX-2 (its Settings section) next.
+  BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,

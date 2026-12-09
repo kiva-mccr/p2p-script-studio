@@ -8,7 +8,7 @@ P2P Script Studio: what it does on a computer, and how to check it yourself. The
 
 - A static web page: no server of ours, no database, no accounts, no sign-in, no analytics, no tracking.
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
-- The page connects to one address, its own. It sends nothing there: it only downloads the app and the speech models.
+- The page connects to one address, its own. It sends nothing there: it only downloads the app, the speech models and, if asked for in Settings, the big example.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
 - Calculators the team keeps in its wiki (HTML files) run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and can't reach any address.
 
@@ -54,13 +54,14 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `IndexedDB p2p-script-studio-drafts` | Comments you've started in Review and not sent yet, with any files on them, kept until you send the script back or approve it. Comment text and the script's words they're on. |
 | `IndexedDB p2p-script-studio-thumbs` | Small copies (about 20 KB) of the pictures in the folder's scripts, so thumbnails show without reading the photos again. Dropped after 30 days unused. Pictures; no text. |
 | `IndexedDB p2p-script-studio-subtitles` | What the speech model heard in a video dropped onto Export's Subtitles, and the changes made to its subtitles, so the video isn't heard again. Words from the video and the script; not the video. |
-| Private file storage | The example's made-up script, while you try it. |
+| Private file storage | The example's made-up script, while you try it, and the big example once it is downloaded in Settings (until Remove). |
 | `localStorage branch:…` | Which branch of a script this person works in, under the folder's and script's names. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |
-| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
+| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
+| `sessionStorage studio.example-big` | Whether the example this tab is in is the big one. Gone when the tab closes. |
 | `sessionStorage local-taken` | That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes. |
 | Browser cache | The app's files and the speech models, as for any website. |
 
@@ -159,7 +160,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage studio.name` | Your name, as you typed it. |
-| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen. |
+| localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 | `sessionStorage local-taken` | That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes. |
 

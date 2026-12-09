@@ -83,7 +83,7 @@ export function forIt(sealed: boolean): Section[] {
       "Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.",
       sealed
         ? 'The sealed file connects to nothing at all: its policy allows no address.'
-        : 'The page connects to one address, its own. It sends nothing there: it only downloads the app and the speech models.',
+        : 'The page connects to one address, its own. It sends nothing there: it only downloads the app, the speech models and, if asked for in Settings, the big example.',
       "The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.",
       sealed
         ? "Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note."
@@ -116,10 +116,11 @@ export function forIt(sealed: boolean): Section[] {
       { p: 'On this computer, for this site only. Clearing the site\'s data (the padlock in the address bar › Site settings › Delete data) removes all of it; the scripts in the folder are untouched.' },
       { table: { head: ['Where', 'What'], rows: [
         ...dbs.map(([name, d]) => [code('IndexedDB ' + name), d.what]),
-        ...(sealed ? [] : [['Private file storage', "The example's made-up script, while you try it."]]),
+        ...(sealed ? [] : [['Private file storage', "The example's made-up script, while you try it, and the big example once it is downloaded in Settings (until Remove)."]]),
         ...Object.entries(LOCAL_KEYS).map(([key, what]) => [code('localStorage ' + key + (key.endsWith(':') || key.endsWith('-') ? '…' : '')), what]),
-        ['localStorage, other keys', 'Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen.'],
+        ['localStorage, other keys', 'Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded.'],
         [code('sessionStorage studio.example'), 'Whether this tab is in the example. Gone when the tab closes.'],
+        ...(sealed ? [] : [[code('sessionStorage studio.example-big'), 'Whether the example this tab is in is the big one. Gone when the tab closes.']]),
         [code('sessionStorage local-taken'), 'That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes.'],
         ...(sealed ? [] : [['Browser cache', "The app's files and the speech models, as for any website."]]),
       ] } },

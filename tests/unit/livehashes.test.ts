@@ -38,5 +38,7 @@ describe("the live files' fingerprints (SE-7)", () => {
       'org/model/config.json is listed with another hash',
       'org/model/onnx/m.onnx is not listed',
     ]);
+    // The big example's files (BX-2) are left out too: 145 MB a day.
+    expect(fetched({ 'index.html': A, 'big-example/files.json': A, 'big-example/big-example-1/0': B })).toEqual(['index.html']);
   });
 });

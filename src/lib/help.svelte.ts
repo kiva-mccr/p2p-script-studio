@@ -8,3 +8,7 @@ export const example = $state<{ asked: number; open: boolean }>({ asked: 0, open
 
 // Update… in the sealed app's ? menu (SE-13): App.svelte watches `asked` and opens SealedUpdate.
 export const update = $state<{ asked: number }>({ asked: 0 });
+
+// The big example (BX-2), from its Settings section: App.svelte watches each count and opens it, starts it over or
+// removes it (closing it first when it is open), and sets `open` while it is shown.
+export const big = $state<{ asked: number; restart: number; remove: number; open: boolean }>({ asked: 0, restart: 0, remove: 0, open: false });

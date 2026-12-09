@@ -33,5 +33,6 @@ export function modelProblems(files: Record<string, string>, lock: ModelsLock): 
   return problems;
 }
 
-/** The files the live check downloads and hashes: all but the models (big, and checked against their pins). */
-export const fetched = (files: Record<string, string>) => Object.keys(files).filter((p) => !p.startsWith('models/'));
+/** The files the live check downloads and hashes: all but the models (big, and checked against their pins) and the
+ * big example's (BX-2: 145 MB, a release's files). */
+export const fetched = (files: Record<string, string>) => Object.keys(files).filter((p) => !p.startsWith('models/') && !p.startsWith('big-example/'));

@@ -2237,7 +2237,7 @@ and a Settings section on the website).
   file no browser plays, a take on every row (two Outdated), comments of every kind, flags, a History of 14 versions
   with two branches and a join, a plan and a wiki. Made by `scripts/bigexample/build.sh` and published as a release by
   the "Big example" workflow; nothing in the app or the site (scripts/bigexample/build.md).
-- [ ] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
+- [x] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
   in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
   download steps instead.
 

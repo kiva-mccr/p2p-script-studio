@@ -28,7 +28,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   A long list of comment cards is windowed the same way (AR-1b, lib/cardwindow.md): code that looks for a card in
   the page calls `await drawCard(id)` first; a third long list uses `NearWindow` (lib/nearwindow.md), never its own.
   Quoted words are marked through `QuoteMarks` (lib/quotemarks.md), kept per cell, never found again on a key.
-- Settings is five sections, each its own file (AP-76, screens/Settings.md): a new setting goes in its section's
+- Settings is six sections (the sixth, Big example, BX-2), each its own file (AP-76, screens/Settings.md): a new setting goes in its section's
   file under an `<h4>`; a new section is the user's call.
 - Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name
   or a person's name goes in `data-hide`, else it shows in the picture; `cover.spec.ts` sweeps every screen. A new

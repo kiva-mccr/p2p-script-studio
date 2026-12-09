@@ -5,7 +5,7 @@ https://claude.ai/artifact/JFA8WLMmJfWnbL3DpMeRV3). Drawn in the page (no browse
 window and the list: the sections are one long page, each in its own file, with their names down the left. The list
 lights the section in view; a click glides to it. General (`GeneralSettings.svelte`), Voice-over
 (`VoiceSettings.svelte`), Citations (`CiteSettings.svelte`, the team's, marked "team"), Keyboard shortcuts
-(`Shortcuts.svelte`), This computer (`ComputerSettings.svelte`). A choice takes effect at once and is kept in this
+(`Shortcuts.svelte`), This computer (`ComputerSettings.svelte`), Big example (`BigSettings.svelte`, BX-2). A choice takes effect at once and is kept in this
 browser only, or also in the folder on this computer when one is picked; the foot says which, and says "For the
 whole team" while Citations is the section in view.
 
@@ -15,7 +15,7 @@ whole team" while Citations is the section in view.
 
 - Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - A new setting goes in its section's file, under a small heading (`<h4>`, styled here for every section). The grey
-  line under a setting is `class="hint"` (with `help` to hide it), also styled here once for every section. A sixth
+  line under a setting is `class="hint"` (with `help` to hide it), also styled here once for every section. A new
   section is the user's call: it is one entry in `NAMES`, one branch in the page and its own file.
 - The section in view is the last whose heading has reached the top of the box; at the very end it is the last one,
   which is too short to reach the top. While a click's glide is on its way the list shows the clicked one

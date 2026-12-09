@@ -22,7 +22,8 @@
   import SealedLinks from './screens/SealedLinks.svelte';
   import SealedUpdate from './screens/SealedUpdate.svelte';
   import SealedUpdated from './screens/SealedUpdated.svelte';
-  import { example as exampleAsk, update } from './lib/help.svelte';
+  import { big as bigAsk, example as exampleAsk, update } from './lib/help.svelte';
+  import { openBig, removeBig, startOverBig } from './lib/bigexample';
 
 
   let route = $state<string[]>([]);
@@ -55,7 +56,8 @@
   let unreachable = $state(''); // the remembered folder's check never answered (a drive not mounted): its name
   // The example to try (AP-33): open in place of the folder, never remembered as it. `fresh` restarts its screens.
   let tourAgain = $state(0); // the example's guided tour (AP-34): goes up when Take the tour is clicked
-  let example = $state<{ folder: FileSystemDirectoryHandle; name: string; fresh: number } | null>(null);
+  // `big`: the big example (BX-2), from Settings, in place of the small one.
+  let example = $state<{ folder: FileSystemDirectoryHandle; name: string; fresh: number; big?: true } | null>(null);
   // The example's bar stays at the top of the window (issue #203): the script's top bar sticks under it.
   $effect(() => {
     const h = example ? exampleBar.height : 0;
@@ -69,6 +71,35 @@
   // example opens at its list, as from the first screen; leaving it comes back to the list of your own folder.
   $effect(() => {
     exampleAsk.open = example !== null;
+    bigAsk.open = !!example?.big;
+  });
+  // The big example's Settings section (BX-2) asks to open it, start it over, or take it out of this browser.
+  $effect(() => {
+    if (!bigAsk.asked) return;
+    untrack(() => {
+      atList();
+      tryBig(name || 'Guest').catch(() => leaveExample());
+    });
+  });
+  $effect(() => {
+    if (!bigAsk.restart) return;
+    untrack(async () => {
+      if (!example?.big) {
+        const { folder } = await swap(startOverBig);
+        atList();
+        await tryBig(name || 'Guest', folder);
+      }
+      else await restart();
+    });
+  });
+  $effect(() => {
+    if (!bigAsk.remove) return;
+    untrack(async () => {
+      if (example?.big) {
+        await swap(async () => leaveExample());
+      }
+      await removeBig();
+    });
   });
   $effect(() => {
     if (!exampleAsk.asked) return;
@@ -100,7 +131,8 @@
     if (differed && loadAgain()) return;
     offering = offerLocal();
     const inExample = session('');
-    if (inExample) return tryExample(inExample).catch(() => leaveExample()); // a reload stays in the example
+    const big = (() => { try { return sessionStorage.getItem('studio.example-big') === 'yes'; } catch { return false; } })();
+    if (inExample) return (big ? tryBig(inExample) : tryExample(inExample)).catch(() => leaveExample()); // a reload stays in the example
     // Nothing shows while this looks, so it gives up after CHECK_FOR: on a drive that isn't mounted (seen on Fedora)
     // the browser never answered and the page stayed blank. The first-time screen then says so.
     let remembered: FileSystemDirectoryHandle | null = null;
@@ -146,6 +178,17 @@
     session(typed);
   }
 
+  // Opened from Settings, the big example starts at its list, as the small one does from the ? menu.
+  function atList() {
+    history.replaceState(null, '', location.pathname + location.search);
+    onHash();
+  }
+
+  async function tryBig(typed: string, folder?: FileSystemDirectoryHandle) {
+    example = { folder: folder ?? (await openBig()), name: typed, fresh: (example?.fresh ?? 0) + 1, big: true };
+    session(typed, true);
+  }
+
   // Back where it was opened from, at the list: the example's script names mean nothing in the real folder. That is
   // the first-time screen, or your folder's list when See the example (issue #239) was chosen with it open.
   function leaveExample() {
@@ -158,10 +201,12 @@
   }
 
   // Being in the example, for this tab only (sessionStorage): the name it was opened as. '' only reads; null forgets.
-  function session(set: string | null): string {
+  // `big`: it is the big example (BX-2); `session('')` then still says the name, and `bigSession()` which one.
+  function session(set: string | null, big = false): string {
     try {
       if (set === null) sessionStorage.removeItem('studio.example');
-      else if (set) sessionStorage.setItem('studio.example', set);
+      if (set === null || set) sessionStorage.setItem('studio.example-big', big ? 'yes' : '');
+      if (set) sessionStorage.setItem('studio.example', set);
       return sessionStorage.getItem('studio.example') ?? '';
     } catch {
       return '';
@@ -171,7 +216,7 @@
   // Start over goes through an Undo bar, like a delete.
   async function restart() {
     if (!example) return;
-    const { folder, undo } = await swap(startOver);
+    const { folder, undo } = await swap(() => (example?.big ? startOverBig() : startOver()));
     example = { ...example, folder, fresh: example.fresh + 1 };
     undoStart = undo;
     clearTimeout(undoTimer);
@@ -206,7 +251,7 @@
   <ForIT onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if example}
   <div class="example" bind:offsetHeight={exampleBar.height}>
-    <p><b>Example script.</b> Try anything: your changes stay in this browser and are never shared.</p>
+    <p><b>{example.big ? 'Big example.' : 'Example script.'}</b> Try anything: your changes stay in this browser and are never shared.</p>
     {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>{/if}
     <button class="link start" onclick={restart}>Start over</button>
     <button class="outline" onclick={leaveExample}>Open your scripts folder</button>
@@ -224,7 +269,7 @@
   {/key}
   {#if undoStart}
     <div class="undo" aria-live="polite">
-      <p>The example is back as new.</p>
+      <p>The {example.big ? 'big ' : ''}example is back as new.</p>
       <button class="outline" onclick={undoRestart}>Undo</button>
     </div>
   {/if}
