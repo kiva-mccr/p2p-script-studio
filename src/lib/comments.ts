@@ -11,7 +11,8 @@
 import { dbName } from '../appname';
 import { freeName } from './folder';
 import { plain } from './format';
-import { readFileRef, type Row } from './script';
+import { type Row } from './script';
+import { shown } from './shown';
 import { announce } from './news';
 import { browserStore, nameKey } from './versioncache';
 import { eachAtOnce } from './atonce';
@@ -220,7 +221,7 @@ export function flags(notes: Note[], rows: string[]): Map<string, Flag> {
 
 // What a cell shows; files by their names, as in Write (a quote in Images & files is of what is shown).
 export function fieldText(row: Row, field: Field): string {
-  return field === 'files' ? row.files.map((f) => readFileRef(f).label).join('\n') : field === 'on_screen' ? row.onScreen : row.dialogue;
+  return field === 'files' ? shown(row).files.map((f) => f.ref.label).join('\n') : field === 'on_screen' ? row.onScreen : row.dialogue;
 }
 
 // A comment's quote is no longer in its row: it is on text that has since changed.

@@ -18,7 +18,8 @@
   import ClipBar from './ClipBar.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
-  import { editIn, type ClipEdit } from '../lib/clipedit';
+  import { type ClipEdit } from '../lib/clipedit';
+  import { editOf } from '../lib/shown';
   import TimelineView from './TimelineView.svelte';
   import { near } from '../lib/near';
   import { pinDown } from '../lib/pindown';
@@ -387,8 +388,8 @@
   });
   // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
   const showingKey = $derived.by(() => {
-    const files = onScreen.from ? byId.get(onScreen.from)?.files ?? [] : [];
-    return JSON.stringify([onScreen.paths, onScreen.card, onScreen.tag, onScreen.paths.map((p) => (isVideo(p) ? editIn(files, p) : null))]);
+    const row = onScreen.from ? byId.get(onScreen.from) : undefined;
+    return JSON.stringify([onScreen.paths, onScreen.card, onScreen.tag, onScreen.paths.map((p) => (row && isVideo(p) ? editOf(row, p) : null))]);
   });
   const showing = $derived.by(() => {
     const [paths, card, tag, edits] = JSON.parse(showingKey) as [string[], string, string, (ClipEdit | null)[]];

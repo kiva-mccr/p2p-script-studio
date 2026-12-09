@@ -4,7 +4,8 @@
 import { findSame } from './samefile';
 import { addVersion, lastEditor } from './history';
 import { patiently, writeFile, writeText } from './files';
-import { blankRow, frontValue, parseScript, readFileRef, rows, writeScript, type Block } from './script';
+import { blankRow, frontValue, parseScript, rows, writeScript, type Block } from './script';
+import { shown } from './shown';
 import { announce } from './news';
 import { known, subdir, subpath } from './dirs';
 import { eachAtOnce } from './atonce';
@@ -91,7 +92,7 @@ export async function createScript(
 async function copyAssets(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle, blocks: Block[]): Promise<void> {
   const paths = new Set(
     rows({ front: null, intro: '', blocks })
-      .flatMap((row) => row.files.map(readFileRef))
+      .flatMap((row) => shown(row).files.map((f) => f.ref))
       .filter((ref) => ref.kind === 'path' && ref.target.startsWith('assets/'))
       .map((ref) => ref.target),
   );

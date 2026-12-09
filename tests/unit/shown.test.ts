@@ -57,24 +57,20 @@ describe('the one door', () => {
     expect(uses(/\b(clearMarks|uncite)\(/)).toEqual(['src/lib/cite.ts', 'src/lib/format.ts', 'src/lib/shown.ts', 'src/screens/TextField.svelte']);
   });
 
-  // Files lines are read in lib/fileline.ts, lib/clipedit.ts and lib/shown.ts. The others below edit Files lines or
-  // are still to move (CR-2's later parts take them off this list); a new file here fails.
+  // Files lines are read in lib/fileline.ts, lib/clipedit.ts and lib/shown.ts. The others below change Files lines
+  // (collage order, Assets' finders, FilesCell, edited copies) or search their raw text (Find); a new file here fails.
   it('reads Files lines only through lib/shown.ts, apart from the editors listed', () => {
     // A call, or the function handed on (`files.map(readFileRef)`).
     expect(uses(/(?<![.\w])(readFileRef|readFileLine|timelineOnly|editIn)(?=[()])/)).toEqual([
       'src/lib/clipedit.ts',
       'src/lib/collage.ts',
-      'src/lib/comments.ts',
       'src/lib/copyedit.ts',
       'src/lib/fileline.ts',
       'src/lib/find.ts',
       'src/lib/finders.ts',
-      'src/lib/folder.ts',
       'src/lib/shown.ts',
       'src/screens/Assets.svelte',
       'src/screens/FilesCell.svelte',
-      'src/screens/Print.svelte',
-      'src/screens/Timeline.svelte',
     ]);
   });
 });

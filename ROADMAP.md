@@ -1749,17 +1749,21 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   (`lib/tabplace.ts`), and a jump to a row checks it landed (`lib/reveal.ts`), since a far row's height is a guess
   (180 px, then remembered once drawn). The timeline's row maps are kept while typing. 300 made-up rows, test Chromium: a key press to
   the screen 41 ms after CR-3, 20 ms now (31 ms with the timeline open, 90 ms at the start); scrolling holds 17 ms frames.
-- [ ] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
+- [x] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
   edits and small copies; a test fails if new code reaches past it.
   - [x] Part 1 (2026-12-09): `lib/shown.ts` (`shown(row)`: text without citations, plain or with formatting, Files
     lines read once with their edits), kept with the row. The exports, captions, Assets' lines, read time, the
     timeline, voice and the teleprompter go through it; `shown.test.ts` fails a new file that cleans row text or
     reads Files lines itself.
-  - [ ] Part 2: the screens (Print, Timeline's preview, Find, comments' quotes, folder copies).
-  - [ ] Part 3: what is left on the list (editors stay).
+  - [x] Part 2 (2026-12-09): Print, the timeline's preview, comments' Files quotes and a new script's copied files
+    go through it too. What is left reading Files lines itself changes them (FilesCell, Assets' finders, the collage
+    order, edited copies) or searches their raw text (Find), so a third part wasn't needed. Small picture copies
+    stay with `makePreview(thumbKey(…))` (PF-21), already one helper.
 - [ ] **CR-10** Only the rows near the screen are in the page (the user, 2026-12-09, after the slowed-laptop run: "Build
   the full version"): after CR-2, Write keeps only the rows near the window in the page, with spacers for the rest;
   Find, jumps, the tour and the tests reach far rows through the script, not the page.
+  Waiting on CR-8's file reader and the record store: the local-folder feature ("Work locally and sync to the
+  network folder", approved by the user) starts once both are merged and checked live.
 - [ ] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
   copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
 - [ ] **CR-6** Split the Editor (optional): its side jobs into their own files.
