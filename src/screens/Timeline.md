@@ -156,3 +156,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   moves on the player's 100 ms tick: ten steps a second (Kiva, 2026-12-10: "the play bar isn't moving smoothly").
 - A block an earlier row's clip covers is asked through `coveredAt` (lib/timeline.md), never `t < covered.seconds`:
   one covered wholly shows the clip to its very end, and `nextCut` skips its own shots (Kiva saw its picture flash).
+- A video that ends before its turn (Kiva, 2026-12-10) is marked by `ClipEnd.svelte`, one per `clipEnds` entry, beside
+  the ClipBars; both read the clip's edited length through `clipOf`.

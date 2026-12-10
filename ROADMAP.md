@@ -695,6 +695,12 @@ and suggestions, keeps every version, and exports them for production.
   each on or off (Off goes); both on, the on-screen words sit at the top of the picture as a light title, the dialogue
   stays at the foot with its word lit. Front matter `preview text: dialogue, on screen`; closed, View reads
   "View · Dialogue + On screen". Done 2026-12-08.
+- [x] **SB-27** A clip that ends before its line is marked where it ends (asked by Kiva, 2026-12-10: "if a clip ends
+  before the line is over, it gets a lil marker where that happens in the timeline"). Mock-up agreed, option A
+  (https://claude.ai/artifact/B1YVi6eHdTA92omBy9AYpH): on the video's own tile, a dashed amber line where it ends, a
+  white box like SB-21's ("ends · 1.5 s early") just before it, and the rest of its turn hatched, where its last frame
+  holds. Any video in a row's sequence, not a collage, not one under an earlier row's clip. A picture only: a click
+  picks the row. Play and the exports unchanged (`clipEnds`, screens/ClipEnd.svelte). Done 2026-12-10.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

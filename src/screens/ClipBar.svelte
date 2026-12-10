@@ -84,7 +84,7 @@
   svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .tail { position: absolute; top: 6px; bottom: 6px; overflow: hidden; border-radius: 0 6px 6px 0; background: #3d3d3d; z-index: 2; pointer-events: none; }
   .tail img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); display: block; }
-  .tail::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); }
+  .tail::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
   .tail.on { box-shadow: 0 0 0 2px var(--accent); }
   .cut { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed #c92a2a; z-index: 3; pointer-events: none; }
   .menu { position: fixed; z-index: 30; width: 260px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line, #ddd); border-radius: 8px; background: #fff; box-shadow: 0 6px 18px rgb(0 0 0 / 0.18); font-size: 13px; }

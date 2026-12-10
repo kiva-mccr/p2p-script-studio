@@ -1027,6 +1027,26 @@ test('a clip longer than its row runs on under the next row, or the row waits, o
   await expect(t.locator('.tail')).toHaveCount(1);
 });
 
+// Kiva (2026-12-10): a clip that ends before its row's line is marked where it ends: a line, a box, the held part.
+test('a clip that ends before its line is marked where it ends, and a click on the mark picks the row', async ({ page }) => {
+  const clip = await webm(page, 1000);
+  const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nA leaf, close up, with the light coming through it from behind, read slowly.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf.\n\nFiles:\n- assets/leaf.svg\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
+  const t = timeline(page);
+  const mark = t.getByRole('img', { name: /^Row 1’s clip ends [\d.]+ s before its line$/ });
+  await expect(mark).toContainText(/ends · [\d.]+ s early/);
+  await expect(t.getByRole('button', { name: /^Row 1’s clip: / })).toHaveCount(0); // not a long clip: no bar
+  const [row1, line, held] = [await t.getByRole('button', { name: /^Row 1 · / }).boundingBox(), await t.locator('.line').boundingBox(), await t.locator('.held').boundingBox()];
+  expect(line!.x).toBeGreaterThan(row1!.x + 5); // on row 1's tile, short of its end…
+  expect(line!.x).toBeLessThan(row1!.x + row1!.width - 5);
+  expect(held!.x + held!.width).toBeCloseTo(row1!.x + row1!.width, -1); // …and held to the end of its turn
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await mark.scrollIntoViewIfNeeded(); // picking row 2 may scroll the tracks
+  const box = (await mark.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
+});
+
 // Kiva (2026-12-10, PB-11): a row wholly covered by the clip running on from the row before flashed its own picture
 // at its end (the clock stops at the row's length for a frame or two before the next row starts), then the clip came
 // back. Its own picture must never show, nor be made ready as the next shot.

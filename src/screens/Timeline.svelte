@@ -13,12 +13,13 @@
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { changeChoices, clipBars, coveredAt, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, clipBars, clipEnds, coveredAt, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
   import { waveform, wavePath } from '../lib/waveform';
   import ClipBar from './ClipBar.svelte';
+  import ClipEnd from './ClipEnd.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
   import { type ClipEdit } from '../lib/clipedit';
@@ -149,8 +150,12 @@
   const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
   const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
-  const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); })));
+  // A clip's length as the row uses it: its edited length (AS-5).
+  const clipOf = (path: string, id: string) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); };
+  const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipOf)));
   const barred = $derived(new Set(bars.map((b) => b.id)));
+  // Kiva (2026-12-10): each video that ends before its turn, marked where it ends (ClipEnd.svelte).
+  const ends = $derived(clipEnds(laid.blocks, clipOf));
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
   // more once the recording outgrows it, the tracks then widening by as much.
@@ -595,6 +600,7 @@
             {#each bars as bar (bar.id)}
               <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.on} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
             {/each}
+            {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} />{/each}
           </div>
           {#if now}
             <span class="head" aria-hidden="true" style:left="{pct(headTime)}%"></span>
@@ -771,7 +777,7 @@
   /* SB-21: the row waiting for its clip is the video's tile carried on: its still, faded and hatched. */
   .hold-in.clip { padding: 0; background: #3d3d3d; }
   .hold-in.clip img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); }
-  .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); }
+  .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
   .blk.barred .shot:last-child .badge { display: none; }
   /* SB-20: a clip running on, a dark band along the foot of the blocks it covers; clicks go through to them. */
   .ph-in { border: 1px dashed #9a9a9a; background: #fafafa; }
