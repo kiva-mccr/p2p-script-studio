@@ -2162,11 +2162,16 @@ One at a time, each merged and checked live. A step with anything visible gets i
     few a frame after; the timeline opens zoomed to no more than those 12 rows (Kiva's add). Measured here, opening
     from the list, 4 runs each, main then this: the freeze 231-270 → 128-149 ms, slowed 1.0-1.5 s → 0.64-0.87 s;
     every freeze while it settles, slowed, 1.7-2.0 s → 0.9-1.1 s. "open: freezes" is now in the per-PR speed session.
-  - [ ] **AR-10e** The script list with 31 scripts: "screen: script list" 116 / 376 ms.
+  - [x] **AR-10e** The script list with 31 scripts: "screen: script list" 116 / 376 ms. Closed with no change (Kiva,
+    2026-12-10): that reading was a browser that had never seen the folder, which reads every script's title before
+    the list shows (and leaves a shared summary for the next computer). Opened again it is 32 / 76 ms (measured on an
+    unminified build, 31 scripts, 2026-12-10).
   - [ ] **AR-10f** The wiki panel opening: 95 / 903 ms with the example's wiki beside the long script (it reads every
     script's citations while the script is still opening), 47 / 191 ms with no pages, from the list.
   - [ ] **AR-10g** The People window from the list: 87 / 250 ms (31 scripts).
-  - [ ] **AR-10h** The wiki's calculator: 96 / 258 ms from the page showing until it has run.
+  - [x] **AR-10h** The wiki's calculator: 96 / 258 ms from the page showing until it has run. Closed with no change
+    (Kiva, 2026-12-10): timed from the click on the page, its frame appears at 67 / 228 ms (the wiki page drawing and
+    the file read) and the calculator has run 13 / 100 ms after that; little is left to win.
   - [x] **AR-10i** Clicks in the wiki panel beside the long script (a page, Open wide and Narrow) freeze the page
     104-225 ms slowed with no code of ours in them: the browser laying the script out again beside the panel.
     Closed with no change (the user, 2026-12-10): it didn't come back in four runs slowed 4×, one with a browser
