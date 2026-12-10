@@ -9,9 +9,12 @@ ending on "Your turn". → and ← step, Esc skips. The steps are `lib/tour.ts`.
 
 ## Rules and pitfalls
 
-- A tab's tour waits for its first part to be drawn (the script takes a moment to open). A part that isn't on the
-  page then (a hidden note) is left out of that run. It first waits up to 1 s for the other parts: who was here
-  (`presence`) is read from the folder after the script shows, and was left out now and then before that wait.
+- A tab's tour waits only for its first part to be drawn (the script takes a moment to open), checked every frame, and
+  shows step 1 at once (AR-10k, the user's pick, 2026-12-10). It used to wait for that part to hold still (checked every
+  0.1 s) and for every later part (up to 1 s): 180-420 ms of the first step, the tab itself taking 16-50 ms. Now the
+  ring follows the part while pictures come in, and scrolls to it again if it moves off screen (`inView()` in the
+  follow loop). A later step's part is looked for when its step comes, up to 1 s (who was here is read from the
+  folder); one still missing then (a hidden note) is left out and the count drops by one.
 - Parts that only show on hover (a row's tools) are shown with the `tour-on` class (`app.css`). Pieces beside the part
   marked `data-tour-with` are ringed with it: a row's flag and § sit outside its tools. Never mark repeated
   siblings (every row) as pieces: the ring would cover them all.

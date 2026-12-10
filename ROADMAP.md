@@ -2108,9 +2108,17 @@ One at a time, each merged and checked live. A step with anything visible gets i
   Four sensors added where none was: "wiki: page", "wiki: calculator", "panel: side" (opening the side panel or a tab
   of it) and "feedback: picture". No library: web-vitals and Lighthouse only repeat our sensors. Each slow spot (over
   100 ms slowed, or a freeze over 50 ms) is a step below, biggest first, for the user to rank; numbers are 1× / 4×.
-  - [ ] **AR-10a** Feedback's picture: 7.4 s / 17.5 s on the long script, the page frozen 5.8 s / 11 s after the
-    click and twice more for 0.5 s / 2.3 s; typing the note meanwhile waits up to 227 / 335 ms a key. The part drawn
-    is one row (42 nodes), and the time is mostly modern-screenshot reading and setting computed styles.
+  Ranked by the user (2026-12-10), worst first; each gets its own thread: 1. Feedback's picture (AR-10a); 2. Find as
+  you type and Replace all (AR-10b, AR-10c); 3. clicks beside the long script laying it out again (AR-10i, AR-10j);
+  4. opening the long script, which the wiki panel waits on (AR-10d, AR-10f); 5. the tour's first step on each tab
+  (AR-10k); 6. the timeline's preview in the example (AR-10l); 7. the script list and the People window (AR-10e,
+  AR-10g); 8. the wiki's calculator (AR-10h).
+  - [x] **AR-10a** Feedback's picture: 7.4 s / 17.5 s on the long script, the page frozen 5.8 s / 11 s. That reading's
+    click landed on a row above the window, so the page itself was picked and all 240 rows drawn (46,000 px, too tall
+    for a canvas); a row on screen took 0.29 s / 1.2 s. Built (the user's picks, 2026-12-10): a part taller than the
+    window (such as the page beside the script) is drawn only where it shows on screen, now 0.7 s / 3.5 s;
+    modern-screenshot kept, loaded when Feedback starts, and one copy of the page for both pictures: a row 0.28 s /
+    0.8 s (lib/feedbackshot.md). The speed run now clicks a row on screen and then the page beside the script.
   - [x] **AR-10b** Find as you type on the long script: each letter freezes the page 123-195 ms slowed ("find" in the
     freeze), a key up to 40 / 165 ms to show. Done (the user's go, 2026-12-10, no library fits: they search only the
     text on the page): marks only on drawn rows, one read per field, kept between letters; slowed, each letter's
@@ -2132,13 +2140,21 @@ One at a time, each merged and checked live. A step with anything visible gets i
     script's citations while the script is still opening), 47 / 191 ms with no pages, from the list.
   - [ ] **AR-10g** The People window from the list: 87 / 250 ms (31 scripts).
   - [ ] **AR-10h** The wiki's calculator: 96 / 258 ms from the page showing until it has run.
-  - [ ] **AR-10i** Clicks in the wiki panel beside the long script (a page, Open wide and Narrow) freeze the page
+  - [x] **AR-10i** Clicks in the wiki panel beside the long script (a page, Open wide and Narrow) freeze the page
     104-225 ms slowed with no code of ours in them: the browser laying the script out again beside the panel.
+    Closed with no change (the user, 2026-12-10): it didn't come back in four runs slowed 4×, one with a browser
+    trace. Those clicks lay out in 2-13 ms (about 950 elements, 8 of 240 rows drawn), no task blocks over 50 ms,
+    and the few frames left are 50-68 ms with nothing blocking; the readings were the script still settling after
+    it opened (AR-10d).
   - [ ] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
     (the panel itself, "panel: side", is 71 ms slowed).
-  - [ ] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
+  - [x] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
     415 / 747 ms, History 182 / 316 ms, Assets 215 / 290 ms, the first Write step 276 / 867 ms with the script
-    opening; every other step 10-30 ms.
+    opening; every other step 10-30 ms. Done (the user's picks, 2026-12-10, no library: the wait was our own): step 1
+    shows once its part is drawn (checked every frame), the ring follows it and scrolls to it again if it moves off
+    screen; a later part is looked for when its step comes, left out if still missing after 1 s (src/screens/Tour.md).
+    At full speed the first step went from Review 386, History 181, Assets 215 ms to 82, 47, 17 ms, each within
+    30 ms of its tab; slowed 4×, within about 80 ms of the tab (Write's first step now shows with its tab).
   - [ ] **AR-10l** The timeline's preview on the example (the tour unfolds it): "preview: cut" 383 / 571 ms, freezes
     up to 151 ms slowed with it; thumbnails ("makePreview") up to 187 / 696 ms; waveforms ("timeline: waveform") up
     to 225 / 661 ms, which AR-5c would remove.

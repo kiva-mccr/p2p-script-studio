@@ -1,7 +1,7 @@
 # `src/lib/feedbackshot.ts`
 
 Feedback mode's picture (AP-48): `makePictures(el)` draws the clicked part and what is round it as two PNGs (words
-covered, and not), with an orange outline, from the page itself (modern-screenshot, MIT, loaded only when used), so the browser asks nothing.
+covered, and not), with an orange outline, from the page itself (modern-screenshot, MIT, loaded when Feedback starts: `warmPictures`), so the browser asks nothing.
 
 - **Used by:** `screens/Feedback.svelte`. **Tests:** `tests/e2e/feedback.spec.ts`.
 
@@ -19,9 +19,17 @@ covered, and not), with an orange outline, from the page itself (modern-screensh
   a background, else white), so a cell of a tinted row keeps the tint round it too.
 - The feedback panel, strip and outline (`data-feedback-ui`) are left out; the outline is drawn on afterwards.
 - `font: false`: the app's fonts are the computer's own, so nothing is fetched.
-- Both pictures are started at once when the part is picked, and Cover only chooses between them: making a new one
-  on each tick showed the page as it was by then, not as it was when picked (issue #244).
+- Both pictures come from one copy of the page (modern-screenshot's SVG), made when the part is picked; the covered
+  one covers a copy of that copy. Cover only chooses between them: making a new one on each tick showed the page as it
+  was by then, not as it was when picked (issue #244). One copy instead of two halved the work (AR-10a).
+- A part taller than the window (such as the page beside the script) is drawn only where it shows:
+  what is wholly above or below the window at the pick is left out of the copy, so what is on screen moves up to the
+  top, and the picture is cut at the window's height (the user's pick, 2026-12-10). Drawing all of the 240-row script
+  took 7.4 s (17.5 s slowed 4×) and was taller than a canvas allows. A row cut by the window's top shows from its own
+  top, and something drawn outside a parent that is left out (a menu placed absolutely) is left out with it.
 - A web link can't carry a picture, so Feedback copies it to the clipboard for the person to paste into the issue.
 - "feedback: picture" (AR-10) times each of the two pictures (`covered` true or false) from the pick until made. On the
-  240-row script it took 7.4 s (17.5 s slowed 4×), the page frozen 5.8 s, though the part drawn is a row of 42 nodes:
-  most of it is modern-screenshot reading and setting computed styles (AR-10a).
+  240-row script (`npm run speed:rest`, AR-10a): a row 0.28 s (0.8 s slowed 4×, was 1.2 s), the page beside the script
+  0.7 s (3.5 s slowed, was 7.4 / 17.5 s). AR-10's first reading clicked a row above the window, so it drew the page.
+- modern-screenshot's time is reading every computed style of every node it copies (about 500 a node): fewer nodes
+  is the big saving. A short list of styles (`includeStyleProperties`) would be faster but risks the looks: not used.

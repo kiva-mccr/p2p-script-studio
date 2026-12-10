@@ -238,3 +238,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   only on the live site.
 - Smooth tab switching (TS-1): Write kept while another tab is shown was measured in test Chromium with the processor
   slowed 4×, not on a real work laptop; how much memory a kept 1,000-row Write holds on a real machine is unseen.
+- Feedback's picture (AR-10a): a part taller than the window drawn only where it shows, and one copy for both
+  pictures, were seen only in test Chromium on the made-up 240-row script; Edge on Windows and a real script are unseen.
