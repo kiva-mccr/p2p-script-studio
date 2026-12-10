@@ -2,52 +2,28 @@
 // API the app uses (folders, files, writing, listing, removing), so every screen works on it as on a picked folder.
 // Each file is one record keyed by its path; a folder is a record of its own.
 
+import { entries, promisifyRequest, set, type UseStore } from 'idb-keyval';
+import { idbStore } from './versioncache';
+
 type Rec = { blob: Blob; modified: number } | { dir: true };
 
 const dom = (name: string, message: string) => new DOMException(message, name);
 
+// Writes go to IndexedDB in the order they are made: each one's transaction is opened in turn on the same database.
+// Storage blocked: nothing is kept, and the folder lasts until the page closes.
 class Store {
-  #db: Promise<IDBDatabase | null>;
-  #queue: Promise<unknown> = Promise.resolve();
+  #db: UseStore;
   constructor(name: string) {
-    this.#db = new Promise((resolve) => {
-      try {
-        const open = indexedDB.open(name, 1);
-        open.onupgradeneeded = () => open.result.createObjectStore('files');
-        open.onsuccess = () => resolve(open.result);
-        open.onerror = () => resolve(null); // storage blocked: the folder lasts until the page closes
-      } catch {
-        resolve(null);
-      }
-    });
+    this.#db = idbStore(name, 'files');
   }
-  async all(): Promise<[string, Rec][]> {
-    const db = await this.#db;
-    if (!db) return [];
-    return new Promise((resolve) => {
-      const s = db.transaction('files').objectStore('files');
-      const keys = s.getAllKeys();
-      const values = s.getAll();
-      values.onsuccess = () => resolve((keys.result as string[]).map((k, i) => [k, values.result[i] as Rec]));
-      values.onerror = () => resolve([]);
-    });
-  }
-  // Writes go in order, one after another.
-  #do(work: (s: IDBObjectStore) => void): Promise<void> {
-    const next = this.#queue.then(async () => {
-      const db = await this.#db;
-      if (!db) return;
-      await new Promise<void>((resolve) => {
-        const t = db.transaction('files', 'readwrite');
-        work(t.objectStore('files'));
-        t.oncomplete = t.onerror = t.onabort = () => resolve();
-      });
-    });
-    this.#queue = next;
-    return next;
-  }
-  put = (path: string, rec: Rec) => this.#do((s) => s.put(rec, path));
-  remove = (path: string) => this.#do((s) => (s.delete(path), s.delete(IDBKeyRange.bound(`${path}/`, `${path}/￿`))));
+  all = () => entries<string, Rec>(this.#db).catch(() => []);
+  put = (path: string, rec: Rec) => set(path, rec, this.#db).catch(() => {});
+  remove = (path: string) =>
+    this.#db('readwrite', (s) => {
+      s.delete(path);
+      s.delete(IDBKeyRange.bound(`${path}/`, `${path}/\uffff`));
+      return promisifyRequest(s.transaction);
+    }).catch(() => {});
 }
 
 abstract class Entry {

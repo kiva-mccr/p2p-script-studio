@@ -11,7 +11,8 @@ seek, truncate, close), and permissions that are always granted.
 ## Rules and pitfalls
 
 - Each file is one record keyed by its path ("Example/Episode …/script.md"), each folder a `{ dir: true }` record;
-  removing a folder removes every key under it. Writes go to IndexedDB in order, after the folder in memory changes.
+  removing a folder removes every key under it. Writes go to IndexedDB in order (idb-keyval, `idbStore`: each write's transaction is opened in turn), after the
+  folder in memory changes.
 - A file keeps its old bytes until its writable closes, as in the browser; it never shows as `.crswap`.
 - Errors are DOMExceptions with the browser's names (NotFoundError, TypeMismatchError, InvalidModificationError):
   the app's code checks those names.

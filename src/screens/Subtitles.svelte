@@ -25,7 +25,7 @@
   // Kept in this browser (choice B), by script and video, so a video is heard once: what was heard, the chips
   // swapped, and the subtitles nudged or typed over (by which pieces they hold).
   type Kept = { heard: Heard; uses: Record<string, Use>; edits: Record<string, { text?: string; start?: number; end?: number }> };
-  const store = browserStore<Kept>(dbName('subtitles'), 1);
+  const store = browserStore<Kept>(dbName('subtitles'));
 
   let video = $state<File | null>(null);
   let url = $state('');

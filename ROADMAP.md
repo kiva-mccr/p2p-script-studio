@@ -2260,11 +2260,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - Code a library could replace (Kiva, 2026-12-10: "any parts of the codebase that would really benefit from being
   replaced by a library"). A survey of src/ (about 36,500 lines): most hand-written code is the app's own logic, and
   earlier steps already checked libraries for most machinery. Two small wins were found, for Kiva to rank:
-  - [ ] **AR-14** The four IndexedDB wrappers as idb-keyval (Apache-2.0, 6.3.0 of 2026-07-08, about 0.5 KB gzipped):
+  - [x] **AR-14** The four IndexedDB wrappers as idb-keyval (Apache-2.0, 6.3.0 of 2026-07-08, about 0.5 KB gzipped):
     `browserStore` in lib/versioncache.ts (History, comments, thumbs, drafts), the folder store in lib/remember.ts,
     the models store in lib/sealedmodels.ts and the record store inside lib/memfolder.ts. About 90 lines fewer. The
     database names stay, so the picked folder and kept copies survive; "a new version empties the store" becomes a
     new name (lib/formernames.ts already deletes old ones). Low risk, small effort.
+    Done (Kiva's go, 2026-12-10): `idbStore` in lib/versioncache.ts is the one opening, turning a throw on open into a
+    refused promise; memfolder's own write queue went too (IndexedDB runs them in order). 152 lines out, 70 in.
   - [ ] **AR-15** The hand-made zip code as fflate (MIT, 0.8.4 of 2026-12-07, about 6 KB gzipped, loaded only with the
     Resolve / Premiere export and Word previews): lib/zip.ts (writing, stored) and `unzipEntry` in lib/preview.ts.
     About 80 lines fewer, and a read zip's checksums get checked. `zipIndex` in lib/sealedmodels.ts stays: it reads
