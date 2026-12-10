@@ -228,11 +228,14 @@
   .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
   /* A base pill keeps its own colours, a size up, with a thick border in its line's colour (option C, 2026-12-09). */
   .base .version-tag, .dragging .over .version-tag { padding: 2px 10px; border: 3px solid var(--dot); font-size: 13px; }
-  .base .mark.tick, .dragging .over .mark.tick { border-radius: 50%; }
   .base { cursor: grab; }
   .dragging, .dragging .dot { cursor: grabbing; }
   .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
   .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
+  /* A picked tick stays a bar (HI-5a, option C of the mock-up, 2026-12-10): a tick sits 18 px after the dot before it,
+     whose edge is 9 px out, so a bar's half-width, ground gap and ring stay within 9 px. The base is the taller one. */
+  .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: 3px; background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px #ffd24d; }
+  .base .mark.tick, .dragging .over .mark.tick { height: 28px; }
   .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid #ffd24d; border-radius: 50%; pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
   /* Join Lines (agreed 2026-12-10): the lines taken from glide into the new dot's line and fade, then the new dot

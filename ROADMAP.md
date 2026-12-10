@@ -497,10 +497,11 @@ and suggestions, keeps every version, and exports them for production.
     titles it by what it did ("Cut the video in row 3"; the user's pick of three), and a settings save now lists
     its change. Not picked: dashes along the line, one tick for a run. No library: gitgraph.js is unkept (2022);
     Mermaid, d3-dag and vis-timeline would each replace the timeline's own drawing (lib/styled.md, lib/tree.md).
-  - [ ] **HI-5a** A picked tick has room (found checking HI-5 live, 2026-12-10): picked, a tick is drawn as the big
-    ringed base dot (40 px across) 18 px after the dot before it, and covers that dot. Mock-up, waiting on Kiva:
-    https://claude.ai/artifact/H1eCbvoHU46ZDCxvzjLJFq (recommended: every tick takes 32 px, `TICK` 0.5, so nothing moves
-    when one is picked; or room only while picked, or a picked tick drawn as a bar). No library: two numbers in tree.ts.
+  - [x] **HI-5a**, built 2026-12-10 (found checking HI-5 live): picked, a tick was drawn as the big ringed base dot
+    (40 px across) 18 px after the dot before it, and covered that dot. Kiva picked option C of the mock-up,
+    https://claude.ai/artifact/H1eCbvoHU46ZDCxvzjLJFq: a picked tick stays a bar, thicker, with a thinner yellow ring,
+    taller as the base; no spacing changes. Not picked: more room for every tick, room only while picked. No
+    library: a few lines of CSS.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
