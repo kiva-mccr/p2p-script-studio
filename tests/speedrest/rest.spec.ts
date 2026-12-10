@@ -108,7 +108,9 @@ const AREAS: Record<string, (page: Page) => Promise<void>> = {
     await page.waitForTimeout(2500);
     await page.keyboard.press('Escape');
   },
-  // Feedback on the long script: pick a part in the middle of the script, the picture made, the note, then off.
+  // Feedback on the long script: pick a row on screen in the middle of the script, its pictures, the note; then pick the
+  // page beside the script (taller than the window), then off. AR-10a's first reading clicked a row that was above the
+  // window, so the page itself was picked and drawn whole.
   async feedback(page) {
     await page.context().route('https://github.com/**', (r) => r.fulfill({ body: 'GitHub' }));
     await open(page);
@@ -116,14 +118,24 @@ const AREAS: Record<string, (page: Page) => Promise<void>> = {
     for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 800);
     await page.getByRole('button', { name: 'Help and version' }).click();
     await page.getByRole('menuitem', { name: 'Feedback…' }).click();
-    const box = page.locator('[data-row] textarea').nth(3);
-    const at = await box.boundingBox();
-    for (let x = 0; x < 10; x++) await page.mouse.move(at!.x + 20 + x * 40, at!.y + 10 + x * 5);
-    await page.mouse.click(at!.x + 30, at!.y + 10);
+    const at = await page.evaluate(() => {
+      const r = [...document.querySelectorAll('[data-row] textarea')].map((e) => e.getBoundingClientRect()).find((b) => b.top > 150 && b.top < innerHeight - 200)!;
+      return { x: r.x, y: r.y };
+    });
+    for (let x = 0; x < 10; x++) await page.mouse.move(at.x + 20 + x * 40, at.y + 10 + x * 5);
+    await page.mouse.click(at.x + 30, at.y + 10);
     const panel = page.getByRole('region', { name: 'Feedback' });
+    await expect(panel.getByRole('heading')).toContainText('Dialogue');
     await expect(panel.getByRole('img', { name: 'The part, outlined' })).toBeVisible({ timeout: 30000 });
     await panel.getByRole('textbox').pressSequentially('Hard to read at this size.', { delay: 40 });
     await panel.getByLabel("Cover the script's words and names").uncheck();
+    await expect(panel.getByRole('img', { name: 'The part, outlined' })).toBeVisible({ timeout: 30000 });
+    await panel.getByRole('button', { name: 'Pick again' }).click();
+    const beside = await page.evaluate(() => {
+      for (let x = 2; x < innerWidth; x += 4) if (document.elementFromPoint(x, 400)!.getBoundingClientRect().height > 10 * innerHeight) return x;
+      return 0;
+    });
+    await page.mouse.click(beside, 400);
     await expect(panel.getByRole('img', { name: 'The part, outlined' })).toBeVisible({ timeout: 30000 });
     await page.keyboard.press('Escape');
     await page.keyboard.press('Escape');
