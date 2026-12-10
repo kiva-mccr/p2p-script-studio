@@ -8,8 +8,9 @@ import { writeScriptFile } from './folder';
 import { addVersion, listVersions, versionNames, type Version } from './history';
 import { shelf } from './records';
 
-// `closed`: when it was closed (its lines were joined into another branch); absent while it is open.
-export type Branch = { v: 1; id: string; name: string; who: string; when: string; from: string; closed?: string };
+// `closed`: when it was closed (its lines were joined into another branch); absent while it is open. `renamed`: on
+// the record a rename wrote, who renamed it and the name it had.
+export type Branch = { v: 1; id: string; name: string; who: string; when: string; from: string; closed?: string; renamed?: { by: string; was: string } };
 
 const records = shelf<Branch>({ folder: 'branches', whole: (b) => b.v === 1 && typeof b.id === 'string' && typeof b.name === 'string' });
 
@@ -47,8 +48,18 @@ export async function splitOff(dir: FileSystemDirectoryHandle, typed: string, wh
 /** Closes a branch whose lines were joined into another (or opens it again, for Undo): one more record, the newest
  * about a branch counts. Its working copy and versions stay. */
 export async function closeBranch(dir: FileSystemDirectoryHandle, branch: Branch, closed: boolean, now = new Date()): Promise<void> {
-  const { closed: _was, ...rest } = branch;
+  const { closed: _was, renamed: _renamed, ...rest } = branch;
   await records.write(dir, `${stamp(now)}_${branch.id}.json`, { ...rest, ...(closed ? { closed: now.toISOString() } : {}) });
+}
+
+/** Renames an open branch: one more record, the newest about a branch counts. Null, and nothing written, when the
+ * name typed is empty or the same, or the branch has been closed. */
+export async function renameBranch(dir: FileSystemDirectoryHandle, branch: Branch, typed: string, by: string, now = new Date()): Promise<Branch | null> {
+  const name = branchName(typed);
+  if (!name || name === branch.name || branch.closed) return null;
+  const next: Branch = { ...branch, name, renamed: { by, was: branch.name } };
+  await records.write(dir, `${stamp(now)}_${branch.id}.json`, next);
+  return next;
 }
 
 // A join that lands in another branch than the one open (HI-4c): kept while the script opens again in that branch,

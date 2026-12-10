@@ -22,7 +22,7 @@
   import { comeAlong } from '../lib/comealong';
   import { backNote, holdEnds, ofBranch, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
-  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, reviewed, splitOff, type Branch, type Reviewed } from '../lib/branches';
+  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, renameBranch, reviewed, splitOff, type Branch, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -302,6 +302,19 @@
       await goInto((await splitOff(dir!, typed, name, from)).id);
     } catch (e) {
       notice = problem("The branch couldn't be made. If the shared folder is busy, wait a moment and try again.", 'splitting off a branch', e);
+    }
+  }
+
+  // Renaming a branch from History's timeline: read fresh first, so a branch closed meanwhile isn't opened again.
+  async function renameLine(id: string, typed: string): Promise<Branch | null> {
+    try {
+      const now = (await listBranches(dir!)).find((b) => b.id === id);
+      const after = now ? await renameBranch(dir!, now, typed, name) : null;
+      if (after && id === file.branch) branchNamed = after.name;
+      return after;
+    } catch (e) {
+      notice = problem("The branch couldn't be renamed. If the shared folder is busy, wait a moment and try again.", 'renaming a branch', e);
+      return null;
     }
   }
 
@@ -651,7 +664,7 @@
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
-    <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
+    <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
