@@ -15,7 +15,7 @@ On screen:
 The planet from the space station, clouds sliding past.
 
 Files:
-- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:22)
+- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:13.5)
 
 ## 2 <!-- id: wc2bb -->
 Dialogue:
@@ -40,7 +40,7 @@ On screen:
 Title: **The Water Cycle**, over a misty lake.
 
 Files:
-- assets/misty-lake.mp4
+- assets/misty-lake.mp4 (edit: to 0:01.5)
 - Title card animation (to find: Maya)
 
 # Evaporation
@@ -63,7 +63,7 @@ On screen:
 The bright sea, cropped close.
 
 Files:
-- assets/sea-and-sun.mp4 (edit: crop 10% 0% 80% 55%)
+- assets/sea-and-sun.mp4 (edit: to 0:04, crop 10% 0% 80% 55%)
 
 ## 6 <!-- id: wc6ff -->
 Dialogue:
@@ -122,7 +122,7 @@ On screen:
 Looking out through one of the Cupola's windows, straightened.
 
 Files:
-- assets/cupola-windows.mp4 (edit: flatten 66% 15% 78% 25% 77% 54% 63% 47%)
+- assets/cupola-windows.mp4 (edit: to 0:06.5, flatten 66% 15% 78% 25% 77% 54% 63% 47%)
 
 # Precipitation
 
@@ -149,6 +149,8 @@ Hurricane Harvey's rainfall over Texas, measured from space, with the balance: $
 
 Files:
 - assets/harvey-rainfall.mp4
+
+Timeline: clip stops
 
 ## 13 <!-- id: wc13n -->
 Dialogue:
@@ -184,7 +186,7 @@ On screen:
 Columbia Glacier shrinking from 1986 to 2011, sped up and cropped.
 
 Files:
-- assets/columbia-glacier.mp4 (edit: crop 5% 10% 90% 80%, 2×)
+- assets/columbia-glacier.mp4 (edit: to 0:09, crop 5% 10% 90% 80%, 2×)
 - assets/field-notes.docx
 - assets/lesson-slides.pptx
 
@@ -196,8 +198,10 @@ On screen:
 The forest in the wind, with its own sound.
 
 Files:
-- assets/wind-in-the-forest.mp4
+- assets/wind-in-the-forest.mp4 (edit: to 0:08)
 - assets/music-bed.mp3
+
+Timeline: clip waits
 
 ## 17 <!-- id: wc17s -->
 Speaker: Ana
@@ -241,6 +245,6 @@ Back to the planet from orbit, then the sun rising over the clouds.
 Files:
 - assets/earth-from-orbit-4k.mp4 (edit: from 0:20)
 - assets/sunrise-over-clouds.jpg
-- assets/coast.webm (timeline)
+- assets/coast.webm (edit: to 0:01) (timeline)
 
 Timeline: then hold 2 s

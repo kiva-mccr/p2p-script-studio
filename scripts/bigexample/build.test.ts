@@ -7,6 +7,7 @@
 import { it } from 'vitest';
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { addVersion, listVersions, type Version } from '../../src/lib/history';
 import { addNote } from '../../src/lib/comments';
 import { newId, writeBackNote } from '../../src/lib/backnotes';
@@ -17,7 +18,8 @@ import { branchFolder, closeBranch, splitOff } from '../../src/lib/branches';
 import { saveVersion } from '../../src/lib/wiki';
 import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
-import { parseScript, readFileRef, rows } from '../../src/lib/script';
+import { parseScript, readFileRef, rows, type Script } from '../../src/lib/script';
+import { clipBars, layout, type Clip } from '../../src/lib/timeline';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const SCRIPT = 'Episode 07 - How the Water Cycle Works';
@@ -153,8 +155,37 @@ it('makes the big example', async () => {
     }
   }
   if (named < 30) throw new Error(`Only ${named} files named`);
+  clipsInView(parseScript(final), dirPath);
   console.log(`Made ${top}: ${count(top)} files`);
 });
+
+// Every row shows its own pictures (Kiva, 2026-12-10: clips running on "under next" hid most rows): no clip covers
+// a whole row or a hold, and only row 10's runs on, by at most RUN_ON s; row 12's is cut and row 16 waits, so all three
+// SB-20 choices are in. Checked on the takes as read and with half a second less each (the app crops their silence).
+const RUN_ON = 3;
+const RUNS_ON = 'wc10j';
+function clipsInView(script: Script, dirPath: string) {
+  const seconds = new Map<string, number>();
+  // A browser can't play the ProRes .mov, so the app never knows its length: it stops at its row's end.
+  const clip = (path: string) => {
+    if (!/\.(mp4|webm)$/i.test(path)) return undefined;
+    if (!seconds.has(path)) seconds.set(path, Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', join(dirPath, path)]).toString()));
+    return seconds.get(path);
+  };
+  const take = (id: string) => JSON.parse(readFileSync(join(dirPath, 'voice', `row-${id}.json`), 'utf8')).seconds as number;
+  const timeline = (id: string) => rows(script).find((r) => r.id === id)?.timeline ?? '';
+  for (const less of [0, 0.5]) {
+    const { blocks } = layout(script, (row) => ({ seconds: take(row.id) - less, take: true }), clip);
+    for (const b of blocks) {
+      if (!b.covered) continue;
+      if (b.covered.from !== RUNS_ON || b.covered.seconds > RUN_ON || b.covered.seconds >= b.seconds - 0.001) {
+        throw new Error(`${b.id} is hidden for ${b.covered.seconds.toFixed(1)} s by ${b.covered.from}'s clip: trim it (edit: to …)`);
+      }
+    }
+    const how = new Set<Clip>(clipBars(blocks, timeline, (path) => clip(path)).map((bar) => bar.how));
+    for (const want of ['runs', 'waits', 'stops'] as const) if (!how.has(want)) throw new Error(`No clip ${want} any more`);
+  }
+}
 
 // The first version of a branch (its "Split off").
 async function splitVersion(dir: FileSystemDirectoryHandle, branch: string): Promise<Version> {

@@ -19,6 +19,10 @@ the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds 
 - Row 4's and row 17's takes are Outdated on purpose (the join changed row 4; row 17 was read from an older line).
 - `build.test.ts` throws if a row names a file that isn't in the folder, or a wiki page shows one (`![[…]]`) that isn't, or if the script stops reading as 19 rows:
   change `episode/script.md` and the History's `swap`s together.
+- Every row shows its own pictures (BX-3): a clip is trimmed (`edit: to …`) to about its row's take, less half a
+  second for the silence the app crops. `build.test.ts` (`clipsInView`) lays the script out with the takes' and clips'
+  real lengths (ffprobe) and throws if a clip covers a whole row, or anything but row 10's run-on of up to 3 s, or if
+  one of runs on, waits and cut is gone. A new or longer take can trip it: trim the clip, don't loosen the check.
 - `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
   example does.
 - No file over 100 MB (the website serves these files too); the 4K clip is 41 MB.
