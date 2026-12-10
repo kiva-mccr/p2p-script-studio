@@ -35,3 +35,6 @@ Backspace just after a mark takes it off, and numbered lists renumber after ever
 - Cite (AP-8, with `cite`): a toolbar button opens `CitePicker.svelte` under the selection; the tag goes after the
   selected words, its own Ctrl+Z step (`apart`). The caret in a tag (nothing selected) shows `CiteCard.svelte` under
   the field, with Change source and Remove citation. The picker takes the focus, so `citing` keeps where the tag goes.
+- `locked` (YT-1c): the box is `readonly` and the formatting keys, the toolbar, the citation card and the paste
+  into rows do nothing. `put` must never run on a read-only box: `execCommand` fails there and it would write
+  `value` itself.

@@ -29,9 +29,10 @@
   // version: "r3", or "" for a draft (Editor's `version()`, which saved what was waiting).
   // missing: the script's files not in the folder (Editor's check), for what placeholders still need (#227).
   // published: the script's status is Published (YT-1). branch: the branch worked in, '' for script.md.
-  let { script, dir, folder, title, version, start, missing = new Set(), published = false, branch = '', onPrint, onBack, onPublish, onUnpublish }: {
+  let { script, dir, folder, title, version, start, missing = new Set(), published = false, branch = '', elsewhere = '', onPrint, onBack, onPublish, onUnpublish }: {
     script: Script; dir: FileSystemDirectoryHandle; folder: string; title: string; version: string; start: Format; missing?: Set<string>;
     published?: boolean; branch?: string;
+    elsewhere?: string; // the name of another branch the video was published from (YT-1c), '' when none
     onPrint: (choices: PrintChoices) => void; onBack: () => void;
     onPublish: (link: string) => Promise<boolean>; onUnpublish: () => Promise<boolean>;
   } = $props();
@@ -73,7 +74,7 @@
     <span aria-hidden="true">/</span>
     <span class="here">Export</span>
   </nav>
-  {#if published}<span class="stand on">Published{date ? ` · ${date}` : ''}</span>
+  {#if published || elsewhere}<span class="stand on">Published{date ? ` · ${date}` : ''}{#if elsewhere}{' · '}<span data-hide>{elsewhere}</span>{/if}</span>
   {:else if format === 'published'}<span class="stand">Not published yet</span>{/if}
   <button class="outline" onclick={onBack}>Back to the script</button>
   <HelpMenu tone="dim" />
@@ -98,7 +99,7 @@
   {:else if format === 'video'}
     <ExportVideo {session} {script} {dir} {name} {missing} />
   {:else if format === 'published'}
-    <ExportPublished {page} {session} {script} {dir} {name} {missing} {published} {branch} {onPublish} {onUnpublish} onSubtitles={() => (format = 'subtitles')} />
+    <ExportPublished {page} {session} {script} {dir} {name} {missing} {published} {branch} {elsewhere} {onPublish} {onUnpublish} onSubtitles={() => (format = 'subtitles')} />
   {:else}
     <ExportSubtitles {session} {script} {dir} {name} />
   {/if}

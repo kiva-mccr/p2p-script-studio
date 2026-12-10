@@ -10,8 +10,9 @@
   // The find and replace bar in Write (AP-32, board 44). Matches are marked in the formatted text with CSS highlights;
   // section titles are boxes, which highlights can't reach, so their matches go back to Write (`titles`), by block.
   // onUnfold: a match is in a folded column. onDeleted: Replace all, for the Undo bar.
-  let { script, table, titles = $bindable(), onUnfold, onChange, onDeleted, onClose }: {
-    script: Script; table: HTMLElement | undefined;
+  // findOnly: a published script (YT-1c), so Replace is left out.
+  let { script, table, titles = $bindable(), findOnly = false, onUnfold, onChange, onDeleted, onClose }: {
+    script: Script; table: HTMLElement | undefined; findOnly?: boolean;
     titles: Map<number, TitleMark[]>;
     onUnfold: (field: Exclude<Field, 'title'>) => void; onChange: () => void; onDeleted: (what: string) => void; onClose: () => void;
   } = $props();
@@ -164,9 +165,11 @@
   <button class="toggle" aria-pressed={matchCase} onclick={() => ((matchCase = !matchCase), search())}>Match case</button>
   <button class="toggle" aria-pressed={wholeWords} onclick={() => ((wholeWords = !wholeWords), search())}>Whole words</button>
   <span class="split"></span>
+  {#if !findOnly}
   <label>Replace with <input bind:value={typed} onkeydown={(e) => keys(e, replace)} aria-label="Replace with" /></label>
   <button disabled={!spots.length} onclick={replace}>Replace</button>
   <button disabled={!spots.length} onclick={all}>Replace all</button>
+  {/if}
   <button class="icon close" aria-label="Close find" title="Close (Esc)" onclick={onClose}>×</button>
 </div>
 

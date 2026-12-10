@@ -78,3 +78,6 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
 - Citations (AP-8): the kit for its fields (`citeKit`) is derived from the citation order as a string, so typing
   doesn't redraw every cell. A "Needs a source" flag clears itself once its row cites something (an effect that
   calls `onFlag(row, null)` once per row).
+- Published (YT-1c, lib/lock.svelte.md): with `lock.on` the section titles are read only, the tools, + Add row and
+  + Add section are not drawn, the row keys only go from row to row, Ctrl+Z does nothing, Find has no Replace and
+  the timeline is read only. A new way to change the script here reads `lock.on` too.

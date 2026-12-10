@@ -41,3 +41,6 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   corner. The third view, Published, is a grid of the videos, newest first; a card opens its script. The videos come
   from `lib/listvideos.svelte.ts`, after the list shows. The view is kept in `list-for-me` ('' All, '1' For me,
   'published'). A row is a `.line` holding the row's link and the icon side by side. **Tests:** `tests/e2e/publishedlist.spec.ts`.
+- A script counts as published whichever branch the video was made from (YT-1c): `isOut` is script.md's status,
+  or a video.md that names an open branch (`line`), and then the chip names it. video.md is read only for scripts
+  that are published or have open branches (`counts.lines`).

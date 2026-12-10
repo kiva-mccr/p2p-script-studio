@@ -29,3 +29,4 @@ Replace with, Replace, Replace all, ×. The logic is `lib/find.ts`.
   Ctrl+Z undoes the script, not the box's words, and the cursor stays in the bar.
 - A match in a folded column opens that column when stepped to (`onUnfold`).
 - Enter in Find steps, in Replace with replaces; Esc in either closes. The focus stays in the bar while stepping.
+- `findOnly` (YT-1c, a published script): Replace with, Replace and Replace all are not drawn.

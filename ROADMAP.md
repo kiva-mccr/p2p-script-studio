@@ -846,7 +846,7 @@ and suggestions, keeps every version, and exports them for production.
   orange outline on a row on screen), shown only, nothing caught. Both go when the step is left (`show` on a step in
   lib/tour.ts, `feedback.tour` in lib/help.svelte.ts). Also fixed: arrow keys pressed fast past the timeline's step
   could ring the timeline on a later step.
-- [ ] **YT-1** The published video: link the final video and keep its title, description and thumbnail with
+- [x] **YT-1** The published video: link the final video and keep its title, description and thumbnail with
   the script (agreed with Kiva, 2026-12-10; the brief is /mnt/project-files/yt-1/brief.md, the mock-up
   https://claude.ai/artifact/3hk5U9Nvq1PeymSyvmzU7N). Nothing is sent to a video site or fetched from one, and no
   site is named in the app. Kept beside the script as `video.md`. Three steps:
@@ -863,8 +863,15 @@ and suggestions, keeps every version, and exports them for production.
     beside All and For me, a grid of thumbnails, newest first, where a card opens its script; and icon C (a monitor on
     a stand with a play mark, no words, the tip "Watch the video") in the thumbnail's top corner, which opens the link
     in a new tab. video.md is read after the list shows.
-  - [ ] **YT-1c** The lock: the published branch is locked everywhere but the Published video page; comments and
-    flags stay open.
+  - [x] **YT-1c** The lock: the published branch is locked everywhere but the Published video page; comments and
+    flags stay open. Write shows a blue strip ("Published, so the script is locked. It stays as the video was made.
+    The Published video page can still be changed.") with "Open the Published video page" and "Unpublish to edit".
+    Gone while locked: typing in any cell, the row tools (the flag stays), + Add, recording and editing takes, clip
+    edits, Planning, naming files, Restore, Replace, Credits, joins into that branch and Send for review. Only that
+    branch is locked. From another branch (mock-up https://claude.ai/artifact/CvRWCUefVUzgUXyTnX7BBV, Kiva picked A
+    twice): the top bar's pill reads "Published · Dec 10 · Working line", and on the list the chip reads
+    "Published · Shorter cut" when the video was made from a named branch. Another branch cannot publish until that
+    one is unpublished. The lock is in the page (lib/lock.svelte.md), and anyone can Unpublish.
 - [x] **AU-1** Recording audio for each line: record the dialogue of a row in the browser, kept beside the script
   in its folder, played back from the row (a scratch read before the real voice-over). Mock-up: board 13, redrawn
   as the user asked (a plain mic in the user's style between the row number and the dialogue, grey with no take,

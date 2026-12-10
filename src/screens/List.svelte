@@ -59,8 +59,10 @@
   // Published videos (YT-1): each published script's video.md, read once the list shows and again with each look.
   // svelte-ignore state_referenced_locally
   const videos = new ListVideos(folder);
-  const isOut = (s: Entry) => !s.template && s.status === 'published';
-  const outNames = $derived((scripts ?? []).filter(isOut).map((s) => s.path[0]));
+  // A script counts as published whichever branch the video was made from (YT-1c): script.md's own status, or a
+  // video.md that names an open branch. Only a script with open branches is looked at for the second.
+  const isOut = (s: Entry) => !s.template && (s.status === 'published' || !!videos.found[s.path[0]]?.line);
+  const outNames = $derived((scripts ?? []).filter((s) => !s.template && (s.status === 'published' || !!s.counts?.lines)).map((s) => s.path[0]));
   $effect(() => {
     const names = outNames;
     untrack(() => void videos.read(names));
@@ -259,7 +261,7 @@
             {#if script.template}
               <span class="status"><span class="dot template" aria-hidden="true"></span>Template</span>
             {:else if isOut(script)}
-              <span class="status"><span class="chip">Published</span></span>
+              <span class="status"><span class="chip">Published{#if at?.line}{' · '}<span data-hide>{at.line}</span>{/if}</span></span>
             {:else}
               <span class="status"><span class="dot {script.status.replace(' ', '-')}" aria-hidden="true"></span>{label[script.status] ?? script.status}</span>
             {/if}

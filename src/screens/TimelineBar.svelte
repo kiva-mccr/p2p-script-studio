@@ -5,22 +5,23 @@
   // A hold or placeholder after a row, as a full-width bar in the script (SB-1, the user's ask on board 63). A click
   // opens the same editing as the timeline's panel under it (open); ✕ removes it at once (Undo in the Undo bar).
   // lit: it is playing.
-  let { after, n, open, lit = false, onToggle, onSet, onRemove }: {
-    after: After; n: number; open: boolean; lit?: boolean; onToggle: () => void; onSet: (after: After) => void; onRemove: () => void;
+  // locked: a published script (YT-1c), so it is only shown.
+  let { after, n, open, lit = false, locked = false, onToggle, onSet, onRemove }: {
+    after: After; n: number; open: boolean; lit?: boolean; locked?: boolean; onToggle: () => void; onSet: (after: After) => void; onRemove: () => void;
   } = $props();
   const name = $derived(after.kind === 'hold' ? 'Hold' : 'Placeholder');
 </script>
 
 <div class="bar" data-tour="timeline-bar" class:ph={after.kind === 'placeholder'} class:open class:lit data-after={n}>
   <div class="line">
-    <button class="main" aria-expanded={open} aria-label="{name} after row {n}, {after.seconds} seconds" onclick={onToggle}>
+    <button class="main" disabled={locked} aria-expanded={open} aria-label="{name} after row {n}, {after.seconds} seconds" onclick={onToggle}>
       <span class="name">{after.kind === 'hold' ? '❚❚ Hold' : 'Placeholder'}</span>
       <span class="what">{#if after.kind === 'hold'}The last picture stays on screen, in silence{:else if after.label}<span data-hide>{after.label}</span>{:else}Still to find{/if}</span>
       <span class="len">{after.seconds} s</span>
     </button>
-    <button class="x" aria-label="Remove this {name.toLowerCase()}" title="Remove" onclick={onRemove}>✕</button>
+    {#if !locked}<button class="x" aria-label="Remove this {name.toLowerCase()}" title="Remove" onclick={onRemove}>✕</button>{/if}
   </div>
-  {#if open}<div class="edit"><AfterEditor {after} {n} {onSet} /></div>{/if}
+  {#if open && !locked}<div class="edit"><AfterEditor {after} {n} {onSet} /></div>{/if}
 </div>
 
 <style>

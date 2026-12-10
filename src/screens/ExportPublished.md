@@ -20,3 +20,5 @@ from the sections", "Add the credits", the files to upload, the link (needed to 
   from the finished video they need that video heard, so the row opens Subtitles instead.
 - The thumbnail is a picture from the script's own files (`ThumbnailPick`), drawn by `Thumbnail`.
 - The typed title, description, link and the thumbnail's name are the person's words: `data-hide`.
+- `elsewhere` (YT-1c): another branch is the published one, so in place of Publish the page says where the video
+  was made. One video.md per script: two branches published at once would leave one of them locked for good.

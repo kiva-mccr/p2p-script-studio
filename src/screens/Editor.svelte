@@ -23,7 +23,7 @@
   import { comeAlong } from '../lib/comealong';
   import { backNote, holdEnds, ofBranch, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
-  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, renameBranch, reviewed, splitOff, type Branch, type Reviewed } from '../lib/branches';
+  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, renameBranch, reviewed, splitOff, WORKING, type Branch, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -62,6 +62,8 @@
   import { aside } from '../lib/aside';
   import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
+  import { lock, LOCKED } from '../lib/lock.svelte';
+  import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
@@ -289,6 +291,7 @@
 
   // Restore (History) with Undo (UX-11): Undo puts back the script as it was, as an ordinary save.
   async function restore(version: Version) {
+    if (locked) return void (notice = LOCKED);
     const before = await file.restore(version);
     if (before === null) return;
     const when = new Date(version.when).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -333,6 +336,8 @@
   type Joining = { text: string; from: string[]; close: Branch[] } & ({ onto: string } | { fresh: string; base: Version });
   async function join(j: Joining) {
     const close = j.close.map((b) => b.id);
+    // A join into the published branch is an edit of it: it waits for Unpublish (YT-1c).
+    if ('onto' in j && (j.onto === file.branch ? locked : outThere?.branch === j.onto)) return void (notice = 'That branch is published, so it is locked. Unpublish to join lines into it.');
     if ('onto' in j && j.onto === file.branch) return joinHere(j.text, j.from, close);
     try {
       const onto = 'onto' in j ? j.onto : (await splitOff(dir!, j.fresh, name, j.base)).id;
@@ -345,6 +350,7 @@
 
   // The join itself, in the branch open here; then the branches it closes. Undo puts the text back and opens them again.
   async function joinHere(text: string, from: string[], close: string[]) {
+    if (locked) return void (notice = LOCKED);
     const before = await file.join(text, from);
     if (before === null || !dir) return;
     const d = dir;
@@ -367,6 +373,7 @@
   function apply(row: string, field: Field, from: string, to: string): boolean {
     const block = script?.blocks.find((b) => b.type === 'row' && b.id === row);
     if (!block || block.type !== 'row' || field === 'files') return false;
+    if (locked) return void (notice = LOCKED), false;
     const key = field === 'on_screen' ? 'onScreen' : 'dialogue';
     if (!from || !block[key].includes(from)) {
       notice = 'That text has changed since the suggestion was made. Change it in Write instead.';
@@ -379,7 +386,7 @@
 
   // The text over the timeline's preview (SB-23), from Review: kept in the script's front matter, saved as usual.
   function setCaption(caption: Caption) {
-    if (!script) return;
+    if (!script || locked) return;
     script.front = withCaption(script.front, caption);
     changed();
   }
@@ -390,6 +397,7 @@
   async function useFile(row: string, item: Attachment, from: string): Promise<boolean> {
     const block = script?.blocks.find((b) => b.type === 'row' && b.id === row);
     if (!dir || !block || block.type !== 'row') return false;
+    if (locked) return void (notice = LOCKED), false;
     const file = await assetFile(dir, item.path);
     if (!file) {
       notice = `${item.name} isn't here yet. If it was just added, the shared folder may still be syncing.`;
@@ -409,6 +417,40 @@
 
   // Review status (RV-3): draft → in review → approved, or sent back to draft. Saved at once, with a History entry.
   const reviewStatus = $derived(script ? frontValue(script.front, 'status') || 'draft' : 'draft');
+  // The lock (YT-1c, lib/lock.svelte.ts): the published branch stays as the video was made, everywhere but on the
+  // Published video page. Comments, flags, Play, Find, History and the exports stay open.
+  const locked = $derived(reviewStatus === 'published');
+  $effect(() => {
+    lock.on = locked;
+    return () => (lock.on = false);
+  });
+  // video.md says which branch the video was made from: read on opening, after the Published video page and with
+  // each change of status. From another branch, the top bar's pill names it.
+  let video = $state<Video | null>(null);
+  $effect(() => {
+    void [reviewStatus, exporting];
+    const d = dir;
+    if (d) readVideo(d).then((v) => (video = v), () => {});
+  });
+  const outThere = $derived(!locked && video?.published && video.branch !== file.branch ? video : null);
+  let outName = $state('');
+  $effect(() => {
+    const [there, d] = [outThere, dir];
+    if (!there || !d) return void (outName = '');
+    if (!there.branch) return void (outName = WORKING);
+    listBranches(d).then((all) => (outName = all.find((b) => b.id === there.branch)?.name ?? 'Branch'), () => {});
+  });
+  async function unpublish() {
+    const d = dir;
+    if (!d) return;
+    try {
+      if (!(await file.unpublishVideo())) throw new Error('not saved');
+      const now = await readVideo(d);
+      video = await saveVideo(d, now, { ...now, published: '', branch: '' });
+    } catch (e) {
+      notice = problem("It couldn't be unpublished. If the shared folder is busy, wait a moment and try again.", 'unpublishing the script', e);
+    }
+  }
   // Read from History when Review opens, and again after a status change: the note sent with it for review
   // (RV-8, only while it is in review), and the version from when the last review ended (RV-4). In Write, the send
   // back (RV-13) while it is a draft again: its note tops the Comments tab, which opens by itself the first time this
@@ -476,6 +518,7 @@
   });
   async function setStatus(to: 'draft' | 'in review' | 'approved', note: string, message = '', sentNotes: SentNote[] = []) {
     // One branch is reviewed at a time (HI-4d, the user's pick): the button is off, and this holds if it is reached anyway.
+    if (locked) return void (notice = LOCKED);
     if (to === 'in review' && elsewhere) return void (notice = `${elsewhere.name} is in review. One branch is reviewed at a time.`);
     await file.setStatus(to, note, message, sentNotes);
     // Sent back or approved: your unsent drafts in Review are over (RV-32, the user's rule).
@@ -549,6 +592,7 @@
   // Ctrl+Z or Ctrl+Y in Write: the toast's Undo would now put back the wrong thing, so it goes. A take or a flag
   // (an act) is run here; Write is told its row, to scroll to.
   async function step(back: boolean): Promise<Place | { row: string } | null> {
+    if (locked) return null;
     const got = file.step(back);
     if (got === 'clash') notice = CLASH;
     if (!got || got === 'clash') return null;
@@ -642,7 +686,7 @@
 <Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
-  <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={reviewStatus === 'published'} branch={file.branch}
+  <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={locked} branch={file.branch} elsewhere={outThere ? outName : ''}
     onPrint={print} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />
 {:else}
 {#snippet backMenu(close: () => void)}
@@ -651,7 +695,7 @@
       onSend={(message, sentNotes) => (close(), (backDraft = ''), setStatus('draft', 'Sent back to writer', message, sentNotes))} />
   {/if}
 {/snippet}
-<Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
+<Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
   onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
@@ -680,6 +724,15 @@
   {:else if script && dir && mode === 'history'}
     <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}
+    {#if locked}
+      <div class="locked" role="note">
+        <span><b>Published, so the script is locked.</b> It stays as the video was made. The Published video page can still be changed.</span>
+        <span class="acts">
+          <button class="link" onclick={() => openExport('published')}>Open the Published video page</button>
+          <button class="link" onclick={unpublish}>Unpublish to edit</button>
+        </span>
+      </div>
+    {/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
   {:else if !openFailed}
     <Loading text="Opening the script…" big />
@@ -697,8 +750,8 @@
   <VisitBar visit={shown} left={visits.seen.size > 0} at={visits.ids.indexOf(visits.on)} bind:edits={visits.edits} onStep={(by) => visits.step(by)}
     onDone={() => visits.done()} />
 {/snippet}
-{#if script && dir && !clash && (mode === 'write' || mode === 'review')}
-  <Planning {dir} looks={session.looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
+{#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
+  <Planning {dir} {locked} looks={session.looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} />{/if}
 {#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
@@ -714,6 +767,11 @@
     padding: 0 16px; border: 1px solid #d6e0f7; border-radius: 999px; background: var(--ground); color: var(--accent); font-size: 14px;
     font-weight: 500; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); }
   .page { display: flex; }
+  .locked { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: 8px;
+    background: color-mix(in srgb, var(--accent) 8%, var(--ground)); color: var(--accent); font-size: 14px; line-height: 1.5; }
+  .locked > span:first-child { flex: 1; min-width: 280px; }
+  .locked .acts { display: flex; gap: 20px; }
+  .locked .link { border: 0; padding: 0; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; }
   main { flex: 1; max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
   /* With the timeline's drawer (Write, Review), the drawer is the end of the page: no room below it, or scrolled to
      the end it rested 64 px above the window's bottom, as if half open (#187). */

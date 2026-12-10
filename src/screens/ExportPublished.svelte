@@ -25,8 +25,9 @@
 
   // published: the script's status is Published. branch: the branch worked in ('' for script.md).
   // onPublish, onUnpublish: the Editor's, which save the status and write History's entry; true once saved.
-  let { page, session, script, dir, name, missing, published, branch, onPublish, onUnpublish, onSubtitles }: {
+  let { page, session, script, dir, name, missing, published, branch, elsewhere = '', onPublish, onUnpublish, onSubtitles }: {
     page: VideoPage; session: ExportSession; script: Script; dir: FileSystemDirectoryHandle; name: string; missing: Set<string>;
+    elsewhere?: string; // another branch is the published one (YT-1c), named: Publish waits for Unpublish there
     published: boolean; branch: string; onPublish: (link: string) => Promise<boolean>; onUnpublish: () => Promise<boolean>;
     onSubtitles: () => void;
   } = $props();
@@ -89,7 +90,7 @@
 </script>
 
 <ExportFrame heading="Published video" remembered={false} wide action={busy ? 'Publishing…' : 'Publish'} ready={open && !!link && !busy} onSave={() => publish(true)}
-  done={published ? done : undefined}>
+  done={published ? done : elsewhere ? there : undefined}>
   {#snippet preview()}
     <div class="middle">
       <div class="notice" role="note">
@@ -172,7 +173,7 @@
     {#if failed}<p class="bad" role="alert">{failed}<CopyDetails message={failed} /></p>{/if}
   {/snippet}
   {#snippet after()}
-    {#if !published}<p class="kept help">You move the script to Published yourself, from Draft, In review or Approved. Nothing else changes its status.</p>{/if}
+    {#if !published && !elsewhere}<p class="kept help">You move the script to Published yourself, from Draft, In review or Approved. Nothing else changes its status.</p>{/if}
   {/snippet}
 </ExportFrame>
 
@@ -185,6 +186,13 @@
   <div class="done">
     <span class="pill">Published{publishedOn(video.published) ? ` · ${publishedOn(video.published)}` : ''}</span>
     <button class="outline small" disabled={busy} onclick={() => publish(false)}>{busy ? 'Unpublishing…' : 'Unpublish'}</button>
+  </div>
+{/snippet}
+
+{#snippet there()}
+  <div class="done there">
+    <span class="pill">Published{publishedOn(video.published) ? ` · ${publishedOn(video.published)}` : ''} · <span data-hide>{elsewhere}</span></span>
+    <span class="help">The video was made from that branch. Unpublish it there to publish this one.</span>
   </div>
 {/snippet}
 
@@ -241,6 +249,7 @@
   .outline:disabled { opacity: 0.5; cursor: default; }
   .star { color: var(--danger); }
   .needed { font-weight: 400; font-size: 12px; color: var(--muted); }
+  .done.there { flex-direction: column; align-items: flex-start; }
   .done { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 4px; }
   .pill { padding: 6px 12px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, var(--ground)); color: var(--accent-dark); font-size: 14px; font-weight: 500; }
 </style>

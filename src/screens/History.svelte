@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -452,7 +453,7 @@
       {/if}
       <div class="top">
         <h2>{#if names.get(selected.id)}{names.get(selected.id)} · {@render note(selected)}{:else}{title(picked)}{/if}</h2>
-        {#if picked !== mineAt}
+        {#if picked !== mineAt && !lock.on}
           <button class="outline" onclick={() => onRestore(selected)}>Restore this version</button>
         {/if}
       </div>

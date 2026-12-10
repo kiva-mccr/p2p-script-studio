@@ -16,6 +16,7 @@
     onparagraphs,
     lists = false,
     cite,
+    locked = false,
   }: {
     // `apart`: a change of formatting, its own step for Write's Ctrl+Z rather than part of the typing (lib/steps.ts).
     value: string; label: string; placeholder: string; oninput: (apart?: boolean) => void;
@@ -27,6 +28,8 @@
     // Citations (AP-8): a Cite button on the toolbar, the marks drawn as `cite.label` says, and a card for the one the
     // caret is in. Write's Dialogue and On screen.
     cite?: CiteKit;
+    // Read only (YT-1c, a published script): the words can be selected and their quotes clicked, nothing typed.
+    locked?: boolean;
   } = $props();
 
   let box = $state<HTMLTextAreaElement>();
@@ -87,7 +90,7 @@
   }
 
   function apply(mark: Mark | 'clear' | List) {
-    if (!box) return;
+    if (!box || locked) return;
     const [start, end] = [box.selectionStart, box.selectionEnd];
     const next = mark === 'bullet' || mark === 'number' || mark === 'tick'
       ? toggleList(value, start, end, mark)
@@ -134,7 +137,7 @@
 
   function paste(e: ClipboardEvent) {
     const lines = paragraphs(e.clipboardData?.getData('text/plain') ?? '');
-    if (!onparagraphs || !box || lines.length < 2) return;
+    if (!onparagraphs || !box || locked || lines.length < 2) return;
     e.preventDefault();
     onparagraphs(lines, value.slice(0, box.selectionStart), value.slice(box.selectionEnd));
   }
@@ -177,6 +180,7 @@
   }
 
   function keydown(e: KeyboardEvent) {
+    if (locked) return;
     const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
     if (box && plain && (e.key === 'Enter' || e.key === 'Backspace') && box.selectionStart === box.selectionEnd) {
       const next = (e.key === 'Enter' ? continueList : unlist)(value, box.selectionStart);
@@ -201,7 +205,7 @@
   </div>
 {/if}
 <div class="field" class:focused class:empty={!value}>
-  {#if focused && selecting}
+  {#if focused && selecting && !locked}
     <div class="toolbar" role="toolbar" aria-label="Formatting" bind:this={toolbar} style:left="{at.x}px" style:top="{at.y}px"
       {@attach () => place()}>
       {#each TOOLS as tool (tool.mark)}
@@ -215,13 +219,13 @@
     <div class="pop" style:left="{citing.x}px" style:top="{citing.y}px">
       <CitePicker root={cite.root} onPick={putCite} onClose={() => ((citing = null), box?.focus())} />
     </div>
-  {:else if cite && focused && onTag}
+  {:else if cite && focused && onTag && !locked}
     <div class="pop under">
       <CiteCard key={onTag.key} label={cite.label(onTag.key) ?? '[?]'} found={cite.find(onTag.key)} root={cite.root}
         onChange={() => startCite(onTag!)} onRemove={dropCite} />
     </div>
   {/if}
-  <textarea bind:this={box} bind:value aria-label={label} {placeholder} oninput={input} onkeydown={keydown} onpaste={paste}
+  <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste}
     onfocus={() => (focused = true)} onblur={() => ((focused = false), (selecting = false))}
     onmouseup={look} onkeyup={look} onselect={look}></textarea>
   <div class="shown" aria-hidden="true" data-hide use:math={html}>{@html html}</div>

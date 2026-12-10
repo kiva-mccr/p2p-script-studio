@@ -27,6 +27,7 @@ export type Counts = {
   words: number; // dialogue words in rows with no take, timed at the speaking speed when shown
   dirs: string[]; // the folders the Files column points into, part of the fingerprint
   voice?: Voice; // which rows have a take, for the ring round the mic (#241); missing in counts kept before it
+  lines?: number; // open branches (YT-1c): the video may have been published from one, so the list looks; missing before it
 };
 export type Entry = ScriptInfo & { counts?: Counts };
 // `shared`: a summary with these counts is in the script's folder (PF-12), so none needs writing.
@@ -78,6 +79,7 @@ async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: st
     takeSeconds,
     words,
     voice,
+    lines: branches.length,
     dirs: [...new Set(paths.map((p) => parts(p).slice(0, -1).join('/')))].sort(),
   };
 }
@@ -274,7 +276,7 @@ export class ScriptList {
       const { path: _path, ...rest } = head;
       const shared = await writeSummary(dir, {
         print: await sharedPrint(base, dirs), head: rest, forAll, who: this.#me,
-        counts: { missing: counts.missing, flagged: counts.flagged, takeSeconds: counts.takeSeconds, words: counts.words, voice: counts.voice, dirs: counts.dirs },
+        counts: { missing: counts.missing, flagged: counts.flagged, takeSeconds: counts.takeSeconds, words: counts.words, voice: counts.voice, dirs: counts.dirs, lines: counts.lines },
       });
       this.#kept[dir.name] = { print: hash([this.#me, base, dirs].join('\n')), entry, shared };
       this.#put(dir.name, entry);

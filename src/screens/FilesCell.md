@@ -63,3 +63,5 @@ preview's bottom on hover or focus (#209, AP-58).
   looked for again when the row's files change.
 - A video with a preview gets ✎ Edit in its strip (AS-5): it opens `EditClip`, and the edit it hands back is written
   on the file's line with `withEdit` (nothing changed: no write). The tile then plays through `MediaPlayer`.
+- `locked` (YT-1c): no ×, Edit, + Add or new credit, and a drop or a pasted picture is left alone (nothing is
+  copied into the folder). Files still open, and a credit's card shows without Change or Remove.

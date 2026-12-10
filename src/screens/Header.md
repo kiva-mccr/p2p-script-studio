@@ -98,3 +98,5 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   In the branch that is in review the pill is as it always was.
 - YT-1: a published script's pill reads "Published · Dec 10" in blue (`.state.published`), the date from History's
   entry (lib/statusage.md); Export / Share's menu ends with Published video.
+- `locked` (YT-1c): no Send for review and no Credits. `outThere`: another branch is the published one, so a
+  pill names it ("Published · Dec 10 · Working line"); a named branch's name is the person's words (`data-hide`).
