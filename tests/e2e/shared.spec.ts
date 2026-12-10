@@ -194,6 +194,7 @@ test('Ctrl+V on a row\'s Images and files pastes a screen grab in as a file; pas
   await page.getByRole('button', { name: '+ Add', exact: true }).first().click();
   await page.keyboard.press('Control+V');
   await expect(page.getByLabel('Link or description')).toHaveValue('https://example.com/grab');
+  await expect(page.getByLabel('Name for the link')).toBeFocused(); // a pasted link opens its name box (AP-23)
   expect((await listFiles(page, 'Trailer/assets')).length).toBe(1);
 });
 

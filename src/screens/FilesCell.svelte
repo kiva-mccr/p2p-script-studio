@@ -14,7 +14,7 @@
   import { thumbKey } from '../lib/thumbs';
   import { sizeText } from '../lib/comments';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
-  import { setFileOption } from '../lib/fileline';
+  import { linkSite, namedLink, setFileOption, shortLink } from '../lib/fileline';
   import { near } from '../lib/near';
   import { fileDrag, tileDrag } from '../lib/filedrag.svelte';
   import { pastedName } from '../lib/pasted';
@@ -73,6 +73,7 @@
   const away = (e: PointerEvent) => {
     const at = e.target as Element;
     if (adding && !browsing && !form?.contains(at) && !at.closest?.('[data-feedback-ui]')) adding = false;
+    if (renaming && !renameForm?.contains(at) && !at.closest?.('[data-feedback-ui]')) renaming = null;
   };
   function escape(e: KeyboardEvent) {
     if (e.key !== 'Escape') return;
@@ -148,6 +149,28 @@
   const extraCount = $derived(files.filter(timelineOnly).length);
 
   let typed = $state('');
+  // AP-23: a link gets a name. Typing or pasting a link opens a name box under it (a paste moves the focus there);
+  // the pencil on a link's chip opens the same two boxes, filled in, in place of the chip.
+  let naming = $state('');
+  let nameBox = $state<HTMLInputElement>();
+  const isLink = (text: string) => /^https?:\/\/\S+$/i.test(text.trim());
+  function linkPasted(e: ClipboardEvent) {
+    if (isLink(e.clipboardData?.getData('text') ?? '')) requestAnimationFrame(() => nameBox?.focus());
+  }
+  let renaming = $state<{ i: number; link: string; name: string } | null>(null);
+  let renameForm = $state<HTMLFormElement>();
+  function rename(i: number) {
+    const ref = readFileRef(files[i]);
+    renaming = { i, link: ref.target, name: ref.label === ref.target ? '' : ref.label };
+  }
+  function renamed(event: SubmitEvent) {
+    event.preventDefault();
+    if (!renaming) return;
+    const { i, link, name } = renaming;
+    renaming = null;
+    const next = namedLink(files[i], name, link);
+    if (next !== files[i]) onChange(files.map((l, j) => (j === i ? next : l)));
+  }
   let picker: HTMLInputElement;
 
   async function openAsset(path: string) {
@@ -267,9 +290,9 @@
 
   function addTyped(event: SubmitEvent) {
     event.preventDefault();
-    const line = typed.trim();
+    const line = isLink(typed) ? namedLink(typed, naming) : typed.trim();
     if (line) onChange([...files, line]);
-    typed = '';
+    typed = naming = '';
     adding = false;
   }
 </script>
@@ -333,10 +356,28 @@
     {:else if waiting}
       <span class="stand-in {previewKind(ref.target)}" aria-hidden="true"></span>
     {/if}
-    {#if !waiting || previewKind(ref.target) === 'audio'}
+    {#if renaming?.i === i}
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <form class="add-form" bind:this={renameForm} onsubmit={renamed}
+        onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (renaming = null))}>
+        <input bind:value={renaming.link} aria-label="Link" />
+        <span class="name-line">
+          <!-- svelte-ignore a11y_autofocus -->
+          <input bind:value={renaming.name} placeholder="Name" aria-label="Name for the link" autofocus />
+          <button class="put">Save</button>
+        </span>
+        <span class="help drop-hint">Name it (optional), then Enter</span>
+      </form>
+    {:else if !waiting || previewKind(ref.target) === 'audio'}
     <span class="chip">
       {#if ref.kind === 'link'}
-        <a href={ref.target} target="_blank" rel="noopener noreferrer" title={ref.target}><span data-hide>{ref.label}</span></a>
+        <!-- AP-23: the name and the site it goes to (a link with no name: its address, site first); the whole address on hover. -->
+        {@const named = ref.label !== ref.target}
+        <a href={ref.target} target="_blank" rel="noopener noreferrer" title={ref.target} class:named><span data-hide>{named ? ref.label : shortLink(ref.target)}</span></a>
+        {#if named}<span class="site">· <span data-hide>{linkSite(ref.target)}</span></span>{/if}
+        <button class="remove rename" aria-label="Rename {ref.label}" title="Rename the link" onclick={() => rename(i)}>
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+        </button>
       {:else if ref.kind === 'path'}
         <button class="open" title={ref.target} onclick={() => openAsset(ref.target)}><span data-hide>{ref.label}</span>{#if sizes[ref.target] !== undefined && (previews[ref.target] === null || !previewKind(ref.target))}<span class="kind">{` · ${kindName(ref.target)}, ${sizeText(sizes[ref.target])}`}</span>{/if}</button>
       {:else}
@@ -394,7 +435,14 @@
         <button type="button" class="choose" onclick={() => (browsing = true)}>Reuse a file…</button>
       </span>
       <!-- svelte-ignore a11y_autofocus -->
-      <input bind:value={typed} placeholder="or paste a link, or describe it" aria-label="Link or description" autofocus />
+      <input bind:value={typed} placeholder="or paste a link, or describe it" aria-label="Link or description" autofocus onpaste={linkPasted} />
+      {#if isLink(typed)}
+        <span class="name-line">
+          <input bind:this={nameBox} bind:value={naming} placeholder="Name" aria-label="Name for the link" />
+          <button class="put">Add</button>
+        </span>
+        <span class="help drop-hint">Name it (optional), then Enter</span>
+      {/if}
       <span class="help drop-hint">or drop a file here, or paste a picture</span>
     </form>
   {:else}
@@ -444,7 +492,14 @@
   .chip > a { text-decoration: underline; text-decoration-color: var(--line-strong); }
   .open { border: 0; background: none; font-size: 13px; text-align: left; }
   .open:hover, .chip > a:hover { color: var(--accent); }
-  .kind { color: var(--muted); }
+  .kind, .site { color: var(--muted); }
+  /* In a narrow column the site gives way before the name (the whole address is on hover). */
+  .chip > a.named { flex-shrink: 0.01; }
+  .site { flex: 0 100 auto; min-width: 0; padding-right: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rename { display: inline-flex; padding: 4px 3px 4px 6px; }
+  .name-line { display: flex; gap: 6px; }
+  .name-line input { flex: 1; min-width: 0; }
+  .put { flex: none; padding: 5px 12px; border: 0; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 13px; }
   .words { color: var(--muted); font-style: italic; }
   .remove { border: 0; background: none; color: var(--muted); padding: 4px 8px; font-size: 15px; opacity: 0; }
   .chip:hover .remove, .remove:focus-visible { opacity: 1; }
