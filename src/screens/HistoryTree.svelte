@@ -18,6 +18,7 @@
     onLight,
     onBase,
     onGo,
+    onRename,
     bar,
   }: {
     versions: Version[]; // newest first, as History has them
@@ -33,6 +34,7 @@
     onLight: (i: number) => void; // a click on a dot: lights it, or turns it off
     onBase: (i: number) => void; // the base's ring dropped on a dot
     onGo: (branch: string) => void; // a click on another line's name: work in it
+    onRename: (branch: string, typed: string) => void; // an open branch's name edited in place
     bar: Snippet; // what is said and offered above the timeline
   } = $props();
 
@@ -92,6 +94,19 @@
     return k === base && k !== current && others.length ? (rowsOf ? `${rowsOf} · base` : 'base') : rowsOf;
   }));
   const older = $derived(recent.start + cut.start > 0);
+
+  // Renaming an open branch in place (agreed 2026-12-10, option A): the pencil beside its name turns the name into a
+  // field. Enter or leaving the field keeps the name, Esc puts the old one back.
+  let renaming = $state('');
+  function field(input: HTMLInputElement) {
+    input.focus();
+    input.select();
+  }
+  function keep(id: string, typed: string) {
+    if (renaming !== id) return; // already ended (Esc, or Enter before the blur)
+    renaming = '';
+    onRename(id, typed);
+  }
 </script>
 
 <svelte:window onpointermove={drag ? move : undefined} onpointerup={drag ? drop : undefined} onpointercancel={() => (drag = null)} />
@@ -115,12 +130,22 @@
         {@const sent = reviewing !== undefined && branch.go === reviewing && !branch.closed}
         {@const mine = branch.id === cut.tree.mine}
         {@const own = branch.go !== undefined && branch.go !== '' ? '' : undefined}
+        {@const renamable = !!branch.go && named.has(branch.go) && !branch.closed}
         <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}>
-          {#if branch.go !== undefined && !mine && !branch.closed}
+          {#if renamable && renaming === branch.go}
+            <input class="rename" aria-label="Rename {branch.name}" value={branch.name} maxlength="40" size={Math.max(branch.name.length, 8)} data-hide
+              style:border-color={branch.color} {@attach field}
+              onkeydown={(e) => {
+                if (e.key === 'Enter') keep(branch.go!, e.currentTarget.value);
+                else if (e.key === 'Escape') (e.stopPropagation(), (renaming = ''));
+              }}
+              onblur={(e) => keep(branch.go!, e.currentTarget.value)} />
+          {:else if branch.go !== undefined && !mine && !branch.closed}
             <button class="go" aria-label="Work in {branch.name}" style:color={branch.color} onclick={() => onGo(branch.go!)}><span data-hide={own}>{branch.name}</span></button>
           {:else}
             <span class:mine style:background={mine ? branch.color : undefined} data-hide={own}>{branch.name}</span>
-          {/if}{#if who}{' · '}<span
+          {/if}{#if renamable && renaming !== branch.go}<button class="pen" aria-label="Rename {branch.name}" title="Rename" onclick={() => (renaming = branch.go!)}>
+              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg></button>{/if}{#if who}{' · '}<span
               data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}
         </span>
       {/each}
@@ -168,12 +193,17 @@
   .tree { margin-bottom: 28px; }
   .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
   .box { position: relative; }
-  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .box > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
   .name { position: absolute; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; }
   .name.main { width: 100px; white-space: normal; line-height: 1.3; }
   .mine { padding: 2px 10px; border-radius: 999px; color: #fff; }
   .go { min-height: 0; padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px; background: var(--ground); font: inherit; }
   .go:hover { background: var(--line); }
+  /* The pencil shows while the name is hovered or it has the keyboard (the agreed option A, 2026-12-10). */
+  .pen { min-height: 0; padding: 4px; margin-left: 2px; border: 0; border-radius: 4px; background: none; color: var(--muted); vertical-align: middle; line-height: 0; opacity: 0; }
+  .name:hover .pen, .pen:focus-visible { opacity: 1; }
+  .pen:hover { color: var(--ink); background: var(--line); }
+  .rename { padding: 2px 9px; border: 1px solid; border-radius: 999px; background: var(--ground); color: var(--ink); font: inherit; outline: 2px solid color-mix(in srgb, var(--accent) 20%, transparent); }
   .dot { touch-action: none; user-select: none; position: absolute; display: flex; align-items: center; justify-content: center; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; }
   .mark { width: 12px; height: 12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px #fff; }
   .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: #fff; }

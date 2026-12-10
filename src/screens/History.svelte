@@ -16,6 +16,7 @@
   import { knob } from '../lib/knobs';
   import { branchName, listBranches, type Branch } from '../lib/branches';
   import Loading from './Loading.svelte';
+  import { undo } from '../lib/undo.svelte';
 
   let {
     dir,
@@ -23,6 +24,7 @@
     branch,
     onGo,
     onSplit,
+    onRename,
     onRestore,
     onJoin,
     onPublish,
@@ -33,6 +35,7 @@
     branch: string; // the branch this person works in (HI-4c): '' is script.md
     onGo: (branch: string) => void; // work in another branch
     onSplit: (name: string, from: Version) => Promise<void>; // Split Off: a new branch from this version, then work in it
+    onRename: (branch: string, typed: string) => Promise<Branch | null>; // a new name for an open branch, or null when none was written
     onRestore: (version: Version) => void;
     // A join (HI-4b, HI-4c): `text` is the base with cells taken from the versions `from`. It lands in the branch
     // `onto`, or in a new one named `fresh` that starts at the version `base`. `close`: branches to close after.
@@ -103,6 +106,17 @@
     const out = named.size ? outForReview([...(versions ?? [])].reverse()) : null;
     return out && !named.get(out.branch)?.closed ? out.branch : undefined;
   });
+  // A branch renamed on the timeline: one more record, offered back with Undo.
+  async function rename(id: string, typed: string) {
+    const was = named.get(id)?.name;
+    const after = await onRename(id, typed);
+    if (!after || !was) return;
+    named = new Map(named).set(id, after);
+    undo.offer({ name: was, what: ' renamed. Undo puts the old name back.', back: async () => {
+      const back = await onRename(id, was);
+      if (back) named = new Map(named).set(id, back);
+    } });
+  }
   const inBranch = (v: Version) => (v.branch ?? '') === branch;
   const mineAt = $derived(Math.max((versions ?? []).findIndex(inBranch), 0));
 
@@ -378,7 +392,7 @@
       <label class="closing"><input type="checkbox" bind:checked={closing} /><span>Close the {closable.length === 1 ? 'branch' : 'branches'} I took from ({#each closable as b, i (b.id)}{i ? ', ' : ''}<span data-hide>{b.name}</span>{/each})<span class="help">: {closable.length === 1 ? 'its line ends' : 'their lines end'} at this join.</span></span></label>
     {/if}
   {/snippet}
-  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
+  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} onRename={rename} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">

@@ -464,7 +464,7 @@ and suggestions, keeps every version, and exports them for production.
     last visit" per branch (`recentVersions` with a branch, `ofBranch`, `outForReview`, lib/history.ts), History's
     pills say "from …" and the line out says "in review", a new branch starts as a draft. Not in it (the second
     part): comments per branch that follow a joined row. The script list's "For me" listing a branch out for review
-    became HI-4g.
+    became HI-4h.
   - [x] **HI-4d**, second part, built 2026-12-09: a comment or suggestion carries the branch it was made in and
     shows only there (`notesIn`, lib/comments.ts); a join that takes a cell from another branch writes a `follow`
     for each open comment on it (lib/comealong.ts), shown with a "from …" chip; Undo, or replacing its words in
@@ -480,7 +480,12 @@ and suggestions, keeps every version, and exports them for production.
     line taken from glides into the new dot's line and fades, then the new dot pops in, solid, as "joined" (about
     0.75 s), and the join is made. Nothing moves, and nothing waits, when the computer asks for less motion. No
     library: CSS keyframes (`tree.ts` `glides` says what moves).
-  - [x] **HI-4g**, built 2026-12-10 (option A of the mock-up, https://claude.ai/artifact/3C8wuJU5S4aCz2CWTwA9kZ): a
+  - [x] **HI-4g**, built 2026-12-10 (renaming a branch; option A of two on the mock-up,
+    https://claude.ai/artifact/Q9ZFVxJQ7ZcXQguYHJzmGS): a pencil shows on hover beside an open branch's name on
+    History's timeline; a click turns the name into a field, Enter (or leaving it) keeps, Esc puts the old one back.
+    The rename is one more branch record (`renamed`: who and the old name), offered back with Undo; the top bar
+    follows. Closed branches and the working line keep their names. No library: a plain input.
+  - [x] **HI-4h**, built 2026-12-10 (option A of the mock-up, https://claude.ai/artifact/3C8wuJU5S4aCz2CWTwA9kZ): a
     branch someone else sent for review shows on its script's row in the script list as "Your review · <branch>",
     counts in For me, and the row opens the script in that branch, on Review (`branch` in lib/forme.ts). No library:
     a few lines on what the list already reads.

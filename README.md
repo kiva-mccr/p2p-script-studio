@@ -135,6 +135,8 @@ Status: a first working version. What it does today:
   in it. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
   another line's name on the timeline takes you into that one. Comments, takes and files are shared by all branches.
+  To rename an open branch, hover its name on the timeline and click the pencil: Enter keeps the new name, Esc puts
+  the old one back, and Undo is offered.
   Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
   there); at any older version it starts a new branch, which you name first. When you took cells from another
   branch's newest version, a tick box offers to close that branch at the join; Undo opens it again.

@@ -164,6 +164,8 @@ and its working copy in a folder beside it, shaped like a script folder:
 - `from` is the version the branch started from. The record is written last, after the working copy and the
   branch's first version, so a branch that is listed is whole. Records are written once; the newest about an id
   counts.
+- Renaming a branch is one more record with the new `name` and `"renamed": { "by": "Ana", "was": "Shorter cut" }`
+  (who renamed it, and the name it had); Undo writes another. A closed branch isn't renamed.
 - Closing a branch (a join can close the branches it took from) is one more record with `"closed"`, the time it
   was closed; opening it again (the join's Undo) is another without it. A closed branch keeps its working copy and
   versions, but nobody works in it: someone who had it open gets `script.md` at their next opening.

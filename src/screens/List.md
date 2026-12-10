@@ -18,7 +18,7 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
 - "2 flagged" (AP-9) is counted with the missing files, from the comment notes; flags on deleted rows don't count.
 - For me (RV-14, board 43): the labels ("Your review", "N replies", "Sent back to you") are worked out with the
   counts (`lib/forme.ts`), so they appear a moment after the list. History is read only for scripts not approved.
-  The All · For me choice is `list-for-me` in localStorage. A branch out for review (HI-4g) gets "Your review ·
+  The All · For me choice is `list-for-me` in localStorage. A branch out for review (HI-4h) gets "Your review ·
   <branch>"; a click on that row chooses the branch (`chooseBranch`) and `arriveOnReview` before the link opens it.
 - "Last edited by" is not shown yet: it comes from History's files (AP-6).
 - The length is kept as the takes' seconds plus the words in rows with none (`length` in `lib/scriptlist.svelte.ts`),
