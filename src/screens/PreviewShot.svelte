@@ -142,9 +142,10 @@
     return { destroy: () => { done = true; clearTimeout(late); if (stage) stage.take(node); } };
   }
   // A video's frames are drawn in its place-holder's box once its element is there.
-  function seen(id: number, path: string, video: HTMLMediaElement) {
+  // A reversed clip's frames come on a canvas instead, once its first is drawn (MediaPlayer's `onFrames`).
+  function seen(id: number, path: string, video: HTMLMediaElement | HTMLCanvasElement) {
     const slot = video.closest<HTMLElement>('.cut');
-    void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement, layers.find((l) => l.id === id)?.edits[path]?.crop));
+    void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement | HTMLCanvasElement, layers.find((l) => l.id === id)?.edits[path]?.crop));
   }
 
   // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's
@@ -168,7 +169,7 @@
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && layer.urls[path]}
-        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : at} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} /></span>
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : at} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
         <span class="pic" use:photo={[layer.id, path, layer.urls[path]]}></span>
       {:else if layer.urls[path]}

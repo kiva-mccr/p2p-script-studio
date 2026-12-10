@@ -2309,6 +2309,11 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   preview. No WebGL: the page's own pictures, as before. Seen in the test browser (software WebGL): colours on
   screen for a cut, a crop, a flatten, a 3000 × 2000 photo decoded at 256 px. Not seen: Kiva's graphics card, 4K
   video, whether the pixelation is gone (docs/known-gaps.md).
+- [x] **PB-12** Reversed clips played smoothly (Kiva, 2026-12-10: sped up and reversed, "chunky"; the plan agreed the
+  same day, everywhere they play). The frames are decoded ahead by Mediabunny in half-second chunks
+  (lib/backwards.ts) and drawn on a canvas over the paused video: Preview, the tiles, the timeline's preview and the
+  Edit window. Seen in the test browser: a 2× reversed clip gets a new frame most screen frames, going back. Not
+  seen: long HD or 4K camera files on Kiva's computer.
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading

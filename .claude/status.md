@@ -38,7 +38,8 @@ line; finished steps themselves go in ROADMAP.md.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
   then PB-8 (0.5× frame blend), PB-9 (video stills kept), PB-10 (the export no longer freezes the page). PB-11 (the
-  user's pick, 2026-12-09): the playing preview drawn by Pixi.js on one canvas (lib/shotstage.md), done; the
+  user's pick, 2026-12-09): the playing preview drawn by Pixi.js on one canvas (lib/shotstage.md), done, and PB-12
+  (reversed clips decoded ahead, lib/backwards.md, Kiva 2026-12-10), done; the
   photo-at-size fix was set aside (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
   (hardware encoding in the export) are ideas to rank.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done.

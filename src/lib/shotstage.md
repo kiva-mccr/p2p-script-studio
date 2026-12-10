@@ -27,6 +27,7 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
 - A video's frames are copied from its element (MediaPlayer's, unseen in the page) on `requestVideoFrameCallback`,
   and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a 4K frame in a small preview is
   smooth. It is an `ImageSource`, not Pixi's `VideoSource`, which would play and time the element itself.
+- A reversed clip is drawn from MediaPlayer's canvas instead (lib/backwards.md), copied on its `frame` event.
 - A crop (AS-5) is a mesh of 9 × 9 squares whose corners look up their place in the frame (`squareToQuad`): a
   rectangle exactly, a flattened one bent between the corners. At most 100 corners, so Pixi batches it; a bigger mesh
   uses Pixi's shared mesh shader, which warns when its last texture is destroyed.

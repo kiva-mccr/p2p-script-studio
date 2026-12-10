@@ -287,3 +287,74 @@ test('the video export plays an edited clip flattened, backwards and at its spee
   expect((await download.path()) && download.suggestedFilename()).toMatch(/^Clip\.(mp4|webm)$/);
   await expect(page.getByRole('region', { name: 'Preview' }).locator('video')).toBeVisible();
 });
+
+// Kiva (2026-12-10): sped up and reversed, a clip was "chunky": the paused element was sought back a frame at a time,
+// each seek decoding from the last keyframe. Its frames are now decoded ahead (lib/backwards.ts) and drawn on a canvas
+// over it. A clip whose red rises steadily is played 2× backwards for a second: the canvas gets a new frame most screen
+// frames (25 frames a second of file, 50 a second played), and its red falls.
+async function ramp(page: import('@playwright/test').Page, ms: number): Promise<string> {
+  await page.goto('about:blank');
+  return page.evaluate(async (ms) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 36 });
+    const ctx = canvas.getContext('2d')!;
+    const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' });
+    const parts: Blob[] = [];
+    recorder.ondataavailable = (e) => parts.push(e.data);
+    const began = performance.now();
+    const timer = setInterval(() => {
+      ctx.fillStyle = `rgb(${Math.min(250, Math.round(((performance.now() - began) / ms) * 250))} 0 120)`;
+      ctx.fillRect(0, 0, 64, 36);
+    }, 40);
+    recorder.start();
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    recorder.stop();
+    await new Promise((resolve) => (recorder.onstop = resolve));
+    clearInterval(timer);
+    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+    return 'base64:' + btoa(String.fromCharCode(...bytes));
+  }, ms);
+}
+// The red of each new frame drawn on `canvas` for a second.
+const watchBack = (canvas: import('@playwright/test').Locator) => canvas.evaluate((c: HTMLCanvasElement) => new Promise<number[]>((resolve) => {
+  const reds: number[] = [];
+  const drew = () => reds.push(c.getContext('2d')!.getImageData(c.width >> 1, c.height >> 1, 1, 1).data[0]);
+  c.addEventListener('frame', drew);
+  setTimeout(() => (c.removeEventListener('frame', drew), resolve(reds)), 1000);
+}));
+const backwardsSmooth = (reds: number[]) => {
+  expect(reds.length).toBeGreaterThan(25); // about one a screen frame; a seek a frame managed a handful
+  // Backwards: the red mostly falls (a step of under 2 is the encoder's noise; the Edit window may go round once).
+  const steps = reds.slice(1).map((r, i) => r - reds[i]).filter((d) => Math.abs(d) >= 2 && d < 100);
+  expect(steps.filter((d) => d < 0).length).toBeGreaterThan(3 * steps.filter((d) => d > 0).length + 10);
+};
+
+test('a clip sped up and reversed plays smoothly, in the timeline and in the Edit window', async ({ page }) => {
+  const clip = await ramp(page, 4000);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', {
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 2×, reversed)')
+      .replace('Look at this.', 'Look at this leaf, close up, as the light comes through it from behind, and wait a while longer before the next one.'),
+    'Clip/assets/clip.webm': clip,
+  });
+  // The timeline: its canvas is drawn by the stage, whose picture follows it.
+  await expect(page.locator('.cut video')).toBeAttached({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  const back = page.locator('.cut canvas.drawn');
+  await expect(back).toBeAttached({ timeout: 10000 });
+  const red = async () => (await colourAt(page, page.locator('.preview .screen'), [[0.5, 0.5]]))[0][0];
+  const before = await red();
+  backwardsSmooth(await watchBack(back));
+  expect(await red()).toBeLessThan(before - 40); // the stage drew the canvas's frames
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+
+  // The Edit window, playing in place round the cut.
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  await expect(window.getByText(/ of [34]\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  await window.getByRole('button', { name: 'Play', exact: true }).click();
+  const stage = window.locator('.frame > canvas.drawn');
+  await expect(stage).toBeAttached({ timeout: 10000 });
+  backwardsSmooth(await watchBack(stage));
+});
