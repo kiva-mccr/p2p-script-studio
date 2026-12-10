@@ -64,8 +64,8 @@ Status: a first working version. What it does today:
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
   moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. The strip stays at the top of the window as you scroll.
 - **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
-  playback and the export: Settings › Big example gets it into the browser (about 150 MB) and opens it, with Start
-  over and Remove. In the sealed app, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
+  playback and the export: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
+  glows until clicked; Start over (with Undo) and Remove. In the sealed app, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
   It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,

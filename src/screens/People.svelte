@@ -5,8 +5,7 @@
   // People (AP-31, board 50): everyone in the folder and how to reach them, from the script list's People button, so
   // nobody has to open a script to find someone. A name opens their contact details and the scripts that credit
   // them; someone no script credits can be taken out of the list. People are added from a script's Credits.
-  import type { ScriptInfo } from '../lib/folder';
-  import { creditedOn, linkedinUrl, listPeople, removePerson, savePerson, type Person } from '../lib/people';
+  import { creditedOn, linkedinUrl, listPeople, removePerson, savePerson, type CreditedScript, type Person } from '../lib/people';
   import { undo } from '../lib/undo.svelte';
   import UndoMessage from './UndoMessage.svelte';
   import { routeHash } from '../lib/route';
@@ -18,7 +17,8 @@
   opens('window: People', () => !!people || !!error);
 
   let people = $state<Person[] | null>(null);
-  let on = $state<Map<string, ScriptInfo[]>>(new Map());
+  // Which scripts credit whom (AR-10g): read after the people show, so the window never waits on every script.
+  let on = $state<Map<string, CreditedScript[]> | null>(null);
   let open = $state('');
   let contact = $state<Contact>();
   let error = $state('');
@@ -30,8 +30,9 @@
   });
 
   async function load() {
+    creditedOn(root).then((found) => (on = found));
     try {
-      [people, on] = await Promise.all([listPeople(root), creditedOn(root)]);
+      people = await listPeople(root);
     } catch (e) {
       people = [];
       error = problem("The people in the folder couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading the people in the folder', e);
@@ -39,6 +40,7 @@
   }
 
   function count(id: string): string {
+    if (!on) return '';
     const n = on.get(id)?.length ?? 0;
     return `On ${n} ${n === 1 ? 'script' : 'scripts'}`;
   }
@@ -91,7 +93,7 @@
         <p class="empty">Nobody yet.<span class="help"> People are added from a script: ⋯, then Credits.</span></p>
       {/if}
       {#each people ?? [] as person (person.id)}
-        {@const scripts = on.get(person.id) ?? []}
+        {@const scripts = on?.get(person.id) ?? []}
         <div class="person">
           <button class="name" aria-expanded={open === person.id} onclick={() => toggle(person.id)}>
             <b data-hide>{person.name}</b><span class="on">{count(person.id)}</span>
@@ -104,8 +106,10 @@
           </span>
           {#if open === person.id}
             <div class="details">
-              <Contact bind:this={contact} {root} {person} {me} uses={`${scripts.length} ${scripts.length === 1 ? 'script' : 'scripts'}`} onSaved={saved} />
-              {#if scripts.length}
+              <Contact bind:this={contact} {root} {person} {me} uses={on ? `${scripts.length} ${scripts.length === 1 ? 'script' : 'scripts'}` : 'scripts'} onSaved={saved} />
+              {#if !on}
+                <p class="credited">Finding the scripts that credit <span data-hide>{person.name}</span>…</p>
+              {:else if scripts.length}
                 <p class="credited">Credited on
                   {#each scripts as info, i (info.path.join('/'))}{i ? ', ' : ' '}<a href={routeHash(info.path)}><span data-hide>{info.title}</span></a>{/each}
                 </p>

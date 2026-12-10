@@ -33,12 +33,16 @@ test('the big example is fetched from Settings, picks up where it left off, open
   await page.getByRole('button', { name: 'Open the example' }).click();
   await page.getByText('How Photosynthesis Works').click();
   await settings(page);
-  await page.getByRole('button', { name: 'Open the big example' }).click();
+  await page.getByRole('button', { name: 'Get the big example' }).click();
   await expect(page.getByRole('alert')).toContainText("The big example couldn't be fetched");
-  await page.getByRole('button', { name: 'Open the big example' }).click();
-  // The second try fetches only the file the first one didn't get.
-  await expect(page.getByText('Big example.')).toBeVisible();
+  await page.getByRole('button', { name: 'Get the big example' }).click();
+  // The second try fetches only the file the first one didn't get. It doesn't open by itself: Open breathes.
+  const open = page.locator('#settings-big').getByRole('button', { name: 'Open', exact: true });
+  await expect(open).toHaveClass(/breathe/);
+  await expect(page.getByText('Big example.')).toBeHidden();
   expect(asked).toEqual(['0', '1', '1']);
+  await open.click();
+  await expect(page.getByText('Big example.')).toBeVisible();
   await page.getByText('How the Water Cycle Works').click();
   await expect(page.getByText('Every drop of water has been on a journey.')).toBeVisible();
 
@@ -60,4 +64,49 @@ test('the big example is fetched from Settings, picks up where it left off, open
     const root = await navigator.storage.getDirectory();
     return root.getDirectoryHandle('Big example').then(() => 'there', () => 'gone');
   })).toBe('gone');
+});
+
+// The bug (2026-12-10): with the big example in this browser but not open, Start over showed nothing for minutes (it
+// copies the old one for Undo and fetches it all again), and then opened it by itself.
+test('Start over while the big example is closed shows its progress, stays in Settings, and offers Undo', async ({ page }) => {
+  const asked = await website(page);
+  let release: () => void = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  await settings(page);
+  const section = page.locator('#settings-big');
+  await section.getByRole('button', { name: 'Get the big example' }).click();
+  await expect(section.getByRole('button', { name: 'Open', exact: true })).toBeVisible();
+  // The big example's script is changed, so Undo has something to bring back.
+  await page.evaluate(async () => {
+    const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('Big example');
+    const w = await (await dir.getFileHandle('CREDITS.md')).createWritable();
+    await w.write('changed');
+    await w.close();
+  });
+  await page.unroute('**/big-example/big-example-test/*');
+  await page.route('**/big-example/big-example-test/*', async (r) => {
+    asked.push(r.request().url().split('/').at(-1)!);
+    await held;
+    return r.fulfill({ body: r.request().url().endsWith('/0') ? SCRIPT : '# Credits' });
+  });
+  await section.getByRole('button', { name: 'Start over' }).click();
+  await expect(section.getByText(/^Starting over/)).toBeVisible();
+  await expect(section.getByRole('progressbar')).toBeVisible();
+  release();
+  await expect(section.getByText('Ready, as new.')).toBeVisible();
+  await expect(section.getByRole('button', { name: 'Open', exact: true })).toHaveClass(/breathe/);
+  await expect(page.getByText('Big example.')).toBeHidden();
+  const credits = () => page.evaluate(async () => {
+    const dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('Big example');
+    return (await (await dir.getFileHandle('CREDITS.md')).getFile()).text();
+  }).catch(() => 'not there yet'); // Undo takes the new copy away, then puts the old one back
+  expect(await credits()).toBe('# Credits');
+  await section.getByRole('button', { name: 'Undo' }).click();
+  await expect(section.getByRole('button', { name: 'Start over' })).toBeVisible();
+  await expect.poll(credits).toBe('changed');
+  await section.getByRole('button', { name: 'Open', exact: true }).click();
+  await expect(page.getByText('Big example.')).toBeVisible();
 });

@@ -38,7 +38,7 @@ line; finished steps themselves go in ROADMAP.md.
   you type and Replace all on the long script) are done (2026-12-10). AR-10k (the tour's
   first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
   freeze) is done. AR-10e (the script list) and AR-10h (the calculator) were closed with no change (Kiva,
-  2026-12-10); AR-10g (People) was agreed. AR-10i (clicks in the wiki beside the long
+  2026-12-10); AR-10g (People shows at once, credits fill in after, front matter only) is done. AR-10i (clicks in the wiki beside the long
   script) was closed with no change: it didn't come back.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
@@ -50,10 +50,11 @@ line; finished steps themselves go in ROADMAP.md.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done. BX-3 (clips trimmed so
   every row shows its own pictures, 2026-12-10) is done. BX-4 (Feedback in the big
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
-  media.ts, 2026-12-10) is done.
-  UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
+  media.ts, 2026-12-10) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
+  closed Start over that seemed dead, 2026-12-10) is done.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
+  UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,

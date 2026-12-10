@@ -31,3 +31,6 @@ and the files in its `assets/`.
 - `scriptHead` is one folder's line in the list (title, status, last edit, editor); `listScripts` is every folder's.
   The script list itself goes through `lib/scriptlist.svelte.ts` (AP-40), which calls `scriptHead` only for scripts
   the browser hasn't seen or whose files changed.
+- `scriptFronts` (AR-10g) is every script's title and front matter, for credits: only the start of script.md is read
+  (16 KB; a longer front matter reads the whole file), never its rows or History. `frontOf` (lib/script.ts) reads a
+  front matter only when its closing line is whole, since a slice can end mid-line.
