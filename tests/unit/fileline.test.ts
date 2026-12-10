@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FILE_OPTIONS, fileOption, markTimelineOnly, readFileLine, readFileRef, setFileOption, timelineOnly } from '../../src/lib/fileline';
+import { FILE_OPTIONS, fileOption, linkSite, markTimelineOnly, namedLink, readFileLine, readFileRef, setFileOption, shortLink, timelineOnly } from '../../src/lib/fileline';
 import { readEdit, withEdit, editIn } from '../../src/lib/clipedit';
 
 const FULL = 'assets/drone.mp4 (edit: 0:03 to 0:12, muted) [@okafor-leaf] (timeline)';
@@ -49,5 +49,28 @@ describe('a Files line', () => {
     expect(readEdit(FULL)).toMatchObject({ from: 3, to: 12, muted: true });
     expect(fileOption('assets/a.png[@tight]', 'credit')).toBe('tight');
     expect(readFileRef('assets/a.png[@tight]').target).toBe('assets/a.png');
+  });
+});
+
+describe('a named link (AP-23)', () => {
+  it('is written [name](link), keeps its options, and goes back to the bare link with no name', () => {
+    expect(namedLink('https://vimeo.com/812', 'Chloroplast animation')).toBe('[Chloroplast animation](https://vimeo.com/812)');
+    expect(namedLink('[Old](https://vimeo.com/812) [@k] (timeline)', 'New')).toBe('[New](https://vimeo.com/812) [@k] (timeline)');
+    expect(namedLink('[Old](https://vimeo.com/812) (timeline)', '  ')).toBe('https://vimeo.com/812 (timeline)');
+    expect(namedLink('[Old](https://vimeo.com/812)', 'Old', 'https://vimeo.com/999')).toBe('[Old](https://vimeo.com/999)');
+    expect(namedLink('[Old](https://vimeo.com/812)', 'Old', 'javascript:alert(1)')).toBe('[Old](https://vimeo.com/812)');
+    expect(namedLink('assets/leaf.jpg', 'Leaf')).toBe('assets/leaf.jpg'); // only a link is named
+  });
+
+  it('a name with brackets still reads back as the same link and name', () => {
+    const line = namedLink('https://example.com/a', 'Cells [part 2]');
+    expect(readFileRef(line)).toEqual({ kind: 'link', label: 'Cells (part 2)', target: 'https://example.com/a' });
+  });
+
+  it('shows the site, and a link with no name site first', () => {
+    expect(linkSite('https://www.vimeo.com/channels/1?t=4')).toBe('vimeo.com');
+    expect(linkSite('https://nasa.gov/earth')).toBe('nasa.gov');
+    expect(shortLink('https://www.nasa.gov/earth/leaf-data/')).toBe('nasa.gov/earth/leaf-data');
+    expect(shortLink('http://example.com')).toBe('example.com');
   });
 });

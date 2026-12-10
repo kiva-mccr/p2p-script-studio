@@ -174,8 +174,10 @@ and suggestions, keeps every version, and exports them for production.
   leaves its box, never while still typing in it; and the section button adds the section right after the box the
   cursor is in, or at the end when no box is in use. Built: the new section takes the cursor; from a section's title
   it goes after that section's rows; it gets an empty row only when no rows follow it.
-- [ ] **AP-23** Named links with a preview (asked by the user): a pasted link can be given a name, shown instead of
-  the address, and shows a preview of the page. Mock-up first; goes with AP-19.
+- [x] **AP-23** Named links with a preview (asked by the user): a pasted link can be given a name, shown instead of
+  the address, and shows a preview of the page. Mock-up first; goes with AP-19. Built as agreed (Kiva, 2026-12-10,
+  "name and site", https://claude.ai/artifact/K4cEWcAnKApWeAUe2KqWDo): no page preview (the app loads no other site);
+  a link shows its name and site, the pencil renames it, a link with no name drops the https://. Kept as `[name](link)`.
 - [x] **AP-25** Saving when the browser takes back access (a bug the user hit: "Couldn't save, trying again").
   Chrome and Edge take back the OK to edit the folder after the tab has been in the background a while, and only a
   click can ask again, so the retries never worked. Mock-up 18, option A: the status says "Not saved: the browser

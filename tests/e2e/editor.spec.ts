@@ -86,6 +86,29 @@ test('a link or a note can be added to the files', async ({ page }) => {
   expect(await readFile(page, SCRIPT)).toContain('- assets/leaf-push-in.mp4\n- Drone shot of a forest (to find)\n');
 });
 
+test('a link gets a name: it shows the name and its site, and the pencil renames it (AP-23)', async ({ page }) => {
+  await openExample(page);
+  await page.getByLabel('Dialogue, row 1').hover();
+  await page.getByRole('button', { name: '+ Add' }).first().click();
+  await expect(page.getByLabel('Name for the link')).toHaveCount(0); // words get no name box
+  await page.getByLabel('Link or description').fill('https://www.vimeo.com/channels/staffpicks/812345678?t=41');
+  await page.getByLabel('Name for the link').fill('Chloroplast animation');
+  await page.getByLabel('Name for the link').press('Enter');
+  await saved(page);
+  expect(await readFile(page, SCRIPT)).toContain('- [Chloroplast animation](https://www.vimeo.com/channels/staffpicks/812345678?t=41)\n');
+  const link = page.getByRole('link', { name: 'Chloroplast animation' });
+  await expect(link).toHaveAttribute('title', 'https://www.vimeo.com/channels/staffpicks/812345678?t=41');
+  await expect(page.locator('.chip', { has: link }).locator('.site')).toHaveText('· vimeo.com');
+
+  await page.getByRole('button', { name: 'Rename Chloroplast animation' }).click();
+  await expect(page.getByLabel('Name for the link')).toHaveValue('Chloroplast animation');
+  await page.getByLabel('Name for the link').fill('');
+  await page.getByLabel('Name for the link').press('Enter');
+  await saved(page);
+  expect(await readFile(page, SCRIPT)).toContain('- https://www.vimeo.com/channels/staffpicks/812345678?t=41\n');
+  await expect(page.getByRole('link', { name: 'vimeo.com/channels/staffpicks/812345678?t=41', exact: true })).toBeVisible();
+});
+
 test('the add menu closes on Escape from any of its controls, and on a click outside it (#263)', async ({ page }) => {
   await openExample(page);
   const add = page.getByRole('button', { name: '+ Add' }).first();

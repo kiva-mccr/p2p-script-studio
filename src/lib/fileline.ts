@@ -81,3 +81,25 @@ export function withLine(files: string[], line: string): string[] {
   const same = (l: string) => { const r = readFileRef(l.trim()); return r.kind === ref.kind && r.kind !== 'words' && r.target === ref.target; };
   return files.some(same) ? files : [...files, line];
 }
+
+// AP-23: a link's line with a name (and, when given, a new address), its options kept: `[name](link)`, or the bare
+// link when the name is empty. Brackets in a name become round ones, so the line still reads as a link.
+export function namedLink(line: string, name: string, link?: string): string {
+  const ref = readFileRef(line.trim());
+  if (ref.kind !== 'link') return line;
+  const target = link && /^https?:\/\/\S+$/i.test(link.trim()) ? link.trim() : ref.target;
+  const clean = name.replace(/\s+/g, ' ').replace(/\[/g, '(').replace(/\]/g, ')').trim();
+  const own = bare(line.trim());
+  const rest = line.trim().startsWith(own) ? line.trim().slice(own.length) : '';
+  return (clean ? `[${clean}](${target})` : target) + rest;
+}
+
+// AP-23: the site a link goes to, without "www.", and a link with no name as shown: no https:// or www., site first.
+export function linkSite(link: string): string {
+  try {
+    return new URL(link).hostname.replace(/^www\./i, '');
+  } catch {
+    return link;
+  }
+}
+export const shortLink = (link: string): string => link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
