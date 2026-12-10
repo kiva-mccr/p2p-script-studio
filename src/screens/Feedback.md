@@ -44,7 +44,9 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
   page, back when its tab is. The box itself stays open. Leaving the window (`blur`) clears the hover outline.
 - The picture can be marked to point at the spot (AP-78, MarkPicture.svelte): a click rings, a drag draws. `marks` is
   one list for both pictures (covered and plain are the same size), cleared with them by `clearPictures`. Open on GitHub
-  hands the clipboard `withMarks(...)` as a promise, so the click still counts while the marks are drawn on.
+  hands the clipboard `withMarks(...)` as a promise, so the click still counts while the marks are drawn on. The line
+  under the picture keeps the height of Undo and Clear before they show: else the box grew and moved 10 px at the first
+  mark, so a drag right after it started in the wrong place (seen on the live site).
 - The orange ring is kept inside the window (`ringBox` in lib/feedback.ts): a part as big as the window (the Settings
   or Assets backdrop) put its ring 3 px past every edge, so none of it showed (issue #216).
 - The tour's Feedback step (AP-53, issue #202) shows the strip and an outline on a row on screen while
