@@ -2466,9 +2466,14 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Settings > Speed sensors > "Watch the picture while it plays". The timeline's preview hands over a 16 × 9 px copy
     of every drawing, and "picture: frozen", "picture: black", "picture: cut" and "picture: pace" go in the sensors'
     table by type of content (photo, video, reversed, collage) and clip speed. No library fitted (pictures.md).
-  - **PB-17b** (agreed with PB-17, next) `npm run speed:pictures`: clips whose every frame carries its number, played
-    through each type of content and cut, for an exact table of frames shown, repeated, skipped, out of order, black
-    and late at a cut. Measures only.
+  - [x] **PB-17b** (2026-12-10) `npm run speed:pictures` (tests/speedpictures/README.md): clips whose every frame
+    carries its number are played through each type of content and cut while the screen is recorded, for an exact
+    table of frames shown, skipped, out of order, held, black, and what a cut showed. Measures only (Kiva's pick).
+    Its first reading and the picture sensors' first run on the big example are PB-18, for Kiva to rank.
+  - **PB-18** (from PB-17's first readings, 2026-12-10, test browser only; for Kiva to rank) A clip stands on its
+    first frame for 250 to 320 ms after Play and after every cut, then passes over 3 or 4 frames to catch up
+    (numbered clips; the big example showed the same 0.25 to 0.5 s hitch after cuts). Also seen on the big example:
+    0.4 s of black at row 19's last cut, and slowed collages stalling 0.3 to 0.9 s as they start.
   - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
     browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
