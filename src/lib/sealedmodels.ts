@@ -2,7 +2,9 @@
 // (IndexedDB: Chrome gives a file opened from the computer no other storage), checked file by file against the
 // SHA-256 pinned in models.lock.json. The zip stores its files as they are, so each one is a slice of it: nothing is
 // unpacked or copied, and the speech workers read their slices (lib/sealedruntime.ts, lib/models.ts).
+import { del, get, set } from 'idb-keyval';
 import { dbName } from '../appname';
+import { idbStore } from './versioncache';
 import lock from './models.lock.json';
 import { MODELS_ZIP, type ModelsLock } from './modelfiles';
 import { hex } from './time';
@@ -10,8 +12,7 @@ import { hex } from './time';
 type ModelsZipIndex = Record<string, [number, number]>; // "<model>/<path>": where its data starts, and its size
 type KeptModels = { blob: Blob; index: ModelsZipIndex };
 
-const DB = dbName('models');
-const STORE = 'models';
+const store = idbStore(dbName('models'), 'models');
 const KEY = 'zip';
 
 /** Where each stored file's data is in the zip, read from its central directory (the last bytes of the file). */
@@ -59,33 +60,20 @@ export async function checkModels(zip: Blob, index: ModelsZipIndex, pinned: Mode
   return problems;
 }
 
-function store<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open(DB, 1);
-    open.onupgradeneeded = () => open.result.createObjectStore(STORE);
-    open.onerror = () => reject(open.error);
-    open.onsuccess = () => {
-      const req = work(open.result.transaction(STORE, mode).objectStore(STORE));
-      req.onsuccess = () => (resolve(req.result), open.result.close());
-      req.onerror = () => (reject(req.error), open.result.close());
-    };
-  });
-}
-
 /** The zip added in Settings, if it is still the right one for this version (a new version pins new models). */
 export async function keptModels(): Promise<KeptModels | null> {
-  const kept = await store<(KeptModels & { lock?: string }) | undefined>('readonly', (s) => s.get(KEY)).catch(() => undefined);
+  const kept = await get<KeptModels & { lock?: string }>(KEY, store).catch(() => undefined);
   return kept && kept.lock === JSON.stringify(lock) ? { blob: kept.blob, index: kept.index } : null;
 }
 
 /** Whether a zip was added that a newer version no longer takes. */
 export async function outdatedModels(): Promise<boolean> {
-  const kept = await store<{ lock?: string } | undefined>('readonly', (s) => s.get(KEY)).catch(() => undefined);
+  const kept = await get<{ lock?: string }>(KEY, store).catch(() => undefined);
   return !!kept && kept.lock !== JSON.stringify(lock);
 }
 
-const keepModels = (m: KeptModels) => store('readwrite', (s) => s.put({ ...m, lock: JSON.stringify(lock) }, KEY));
-export const forgetModels = () => store('readwrite', (s) => s.delete(KEY));
+const keepModels = (m: KeptModels) => set(KEY, { ...m, lock: JSON.stringify(lock) }, store);
+export const forgetModels = () => del(KEY, store);
 
 /** Checks a picked zip file by file and keeps it. What's wrong with it, for the page; '' when it was kept. */
 export async function addModels(file: Blob, onFile: (done: number, of: number) => void = () => {}): Promise<string> {
@@ -105,8 +93,8 @@ const OFFERED = 'offered';
 
 /** Whether to offer the models: never offered on this computer, and none kept (an older version's count as offered). */
 export async function shouldOfferModels(): Promise<boolean> {
-  const offered = await store<unknown>('readonly', (s) => s.get(OFFERED)).catch(() => true);
-  return !offered && !(await store<unknown>('readonly', (s) => s.get(KEY)).catch(() => true));
+  const offered = await get(OFFERED, store).catch(() => true);
+  return !offered && !(await get(KEY, store).catch(() => true));
 }
 
-export const markModelsOffered = () => store('readwrite', (s) => s.put(true, OFFERED)).catch(() => {});
+export const markModelsOffered = () => set(OFFERED, true, store).catch(() => {});
