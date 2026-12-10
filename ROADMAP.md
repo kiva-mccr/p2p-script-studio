@@ -2320,8 +2320,11 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
 - [x] **TS-1** Write stays alive while another tab is shown (lib/aside.md): its elements are moved out of the page and
   put back, with its own row window (paused meanwhile). Back to Write lands exactly where you left it in one move, no
   row drawn again; slowed 4×, the longest frame went from 420-670 ms to 200-280 ms (the timeline, drawn again).
-- [ ] **TS-2** Review and History open at once when nothing changed since the last save and History check.
-- [ ] **TS-3** Resting the pointer on a script in the list starts reading it (the user's pick, 2026-12-10).
+- [x] **TS-2** Review and History open at once when nothing changed since the newest History entry (`leave()` stops
+  once the save is done; before, each switch listed History and read script.md, about 1 s on a slow drive).
+- [x] **TS-3** Resting the pointer on a script in the list starts reading it (the user's pick, 2026-12-10;
+  lib/readahead.md), and opening reads script.md once instead of twice. On a drive at 150 ms a call, opening went
+  from 1.4 s to 1.0 s, 0.9 s after a rest.
 
 ## Last (the user's order: these wait until everything above is done)
 

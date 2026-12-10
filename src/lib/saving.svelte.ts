@@ -5,7 +5,7 @@ import { untrack } from 'svelte';
 import { sense } from './sense';
 import { askAccess, hasAccess } from './remember';
 import { branchFolder } from './branches';
-import { findScript, readScript, writeScriptFile } from './folder';
+import { readScript, scriptAt, writeScriptFile } from './folder';
 import { newId, parseScript, rows, setFrontValue, withAuthor, writeScript, type Script } from './script';
 import { fileName, isEditing, readEditing, othersEditing, whoWasHere, writeEditing, writerOf, type Editing, type Seen } from './editing';
 import { addVersion, heads, listVersions, nextName, officialName, OUTSIDE, recentVersions, sendVersion, sha256, type Series, type Version } from './history';
@@ -88,8 +88,9 @@ export class Saving {
   }
 
   async #open(path: string[], branch: string): Promise<boolean> {
-    const dir = await findScript(this.folder, path);
-    if (!dir) return false;
+    const found = await scriptAt(this.folder, path);
+    if (!found) return false;
+    const dir = found.dir;
     const work = (this.work = (branch && (await branchFolder(dir, branch))) || dir);
     this.branch = work === dir ? '' : branch;
     this.dir = dir;
@@ -98,7 +99,8 @@ export class Saving {
     // Set before the page shows, since typing can start before opening is done; what was kept is read first.
     this.#backupKey = `unsaved:${this.folder.name}/${path.join('/')}${this.branch && `#${this.branch}`}`;
     const kept = this.#readBackup();
-    const text = await readScript(work);
+    // script.md as finding the folder just got it (TS-3: two drive calls fewer); read again if it changed meanwhile.
+    const text = work === dir ? await found.file.text().catch(() => readScript(work)) : await readScript(work);
     const folded = await readFolded(work).catch(() => null);
     for (const name of folded?.changes ?? []) this.#seen.add(name);
     this.shared = this.#wrote = text;

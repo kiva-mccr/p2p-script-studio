@@ -8,6 +8,9 @@ and the files in its `assets/`.
 
 ## Rules and pitfalls
 
+- `scriptAt(root, path)` finds a script folder with its script.md as found (TS-3): opening reads the text from that
+  file instead of asking the drive for it a second time. `findScript` is the same without the file.
+
 - `listScripts` reads the folders eight at a time (PF-21, `eachAtOnce`); the list is sorted after, so the order is as before.
 
 - `addAsset` copies nothing when assets/ already has the same file (AS-4, `lib/samefile.ts`): it returns that file's
