@@ -20,7 +20,7 @@ describe('picture sensors: the tracer', () => {
     t.look(1200, VIDEO);
     expect(named('picture: frozen')).toEqual([]);
     expect(named('picture: black')).toEqual([]);
-    expect(got).toEqual([{ name: 'picture: pace', ms: 40, data: { kind: 'video', speed: 2, frames: 30, repeats: 0, cost: 0.5 } }]);
+    expect(got).toEqual([{ name: 'picture: pace', ms: 40, data: { kind: 'video', speed: 2, frames: 30, repeats: 0, faint: 0, cost: 0.5, lag: 0 } }]);
   });
 
   it('a moving picture that stands still is frozen for as long as it stood, its drawings repeats', () => {
@@ -43,6 +43,15 @@ describe('picture sensors: the tracer', () => {
     expect(named('picture: frozen')).toEqual([]);
     t.look(900, PHOTO); // it ended, or the script was paused
     expect(named('picture: frozen').map((r) => r.ms)).toEqual([900 - (30 + FROZEN)]);
+  });
+
+  it('quiet footage, its changes under the threshold, is not frozen: only the very same picture is', () => {
+    const { t, named } = traced();
+    t.look(0, VIDEO);
+    for (let i = 0; i <= 20; i++) t.sample(i * 40, grey(80 + (i % 2)), 0);
+    t.look(1100, VIDEO);
+    expect(named('picture: frozen')).toEqual([]);
+    expect(named('picture: pace')[0].data).toMatchObject({ frames: 1, faint: 20, repeats: 0 });
   });
 
   it('a photo standing still is never frozen, and noise under the threshold is not a change', () => {
@@ -90,5 +99,38 @@ describe('picture sensors: the tracer', () => {
     expect(named('picture: cut')).toEqual([{ name: 'picture: cut', ms: STALE + 20, data: { kind: 'photo', stale: true } }]);
     t.sample(1500, grey(200), 0); // too late to count again
     expect(named('picture: cut')).toHaveLength(1);
+  });
+
+  it('cells that come late (read back a frame or two after the drawing) are placed by when they were drawn', () => {
+    const { t, named } = traced();
+    t.look(0, PHOTO);
+    t.sample(0, grey(60), 0);
+    t.cut(100, 105);
+    t.sample(101, grey(90), 0); // drawn before the cut's first drawing, come after: still the picture before
+    expect(named('picture: cut')).toEqual([]);
+    t.sample(112, grey(90), 0); // the same picture: nothing changed yet
+    t.sample(130, grey(200), 0);
+    expect(named('picture: cut')).toEqual([{ name: 'picture: cut', ms: 30, data: { kind: 'photo', stale: false } }]);
+    // A look later than a reading's own time never makes a time run backwards.
+    t.look(1000, VIDEO);
+    t.sample(990, grey(10), 0);
+    expect(named('picture: frozen')).toEqual([]);
+  });
+
+  it('one picture of a collage: its own readings carry its place, and only whether it moves', () => {
+    const got: { name: string; ms: number; data: Record<string, unknown> }[] = [];
+    const t = tracer((name, ms, data) => got.push({ name, ms, data }), true);
+    const part: Show = { kind: 'collage', moving: true, part: 3, speed: 0.5 };
+    t.look(0, part);
+    t.sample(0, grey(0), 1, 20); // black, and no reading for it
+    t.sample(40, grey(1), 1, 20); // faint: under the threshold, but not standing still
+    t.sample(80, grey(2), 1, 20);
+    t.sample(120, grey(2), 1, 20); // the same picture again
+    t.sample(500, grey(90), 1, 20);
+    t.look(1100, part);
+    expect(got).toEqual([
+      { name: 'picture: frozen', ms: 420, data: { kind: 'collage', speed: 0.5, part: 3 } },
+      { name: 'picture: pace', ms: 420, data: { kind: 'collage', speed: 0.5, part: 3, frames: 2, repeats: 1, faint: 2, cost: 1, lag: 20 } },
+    ]);
   });
 });

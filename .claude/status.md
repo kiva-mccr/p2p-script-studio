@@ -59,7 +59,8 @@ line; finished steps themselves go in ROADMAP.md.
   SB-27 (a clip that ends before its line is marked where it ends, ClipEnd.svelte, Kiva 2026-12-10) is done.
   PB-17 (picture sensors: lib/pictures.md, their own switch in Settings) is done (2026-12-10); PB-17b (the numbered-clip
   test run, `npm run speed:pictures`, tests/speedpictures/README.md, measure only) is done; what the two and Kiva's own reading (2026-12-10,
-  /mnt/project-files/picture-sensors/) found is PB-18 to PB-22 and PB-17c, for Kiva to rank; none built. Kiva wants the sensors to find playback's
+  /mnt/project-files/picture-sensors/) found is PB-18 to PB-22 and PB-17c, for Kiva to rank; PB-17c (the sensor
+  cheap, a reading per collage picture, quiet footage no longer frozen) is done, the rest wait on Kiva's next reading. Kiva wants the sensors to find playback's
   "small issues" unprompted: run them on the big example on the live site and report.
   SB-28 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
   Kiva's speed reading (2026-12-10) gave PB-13 to PB-16 (ROADMAP.md under PB-5). PB-13 (an undecodable video asked to
