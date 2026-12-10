@@ -1,7 +1,7 @@
 # `src/screens/ExportVideo.svelte`
 
 Export > Video (SB-3): the same plan as Resolve / Premiere (collages as one picture, no markers), made into an .mp4
-(`makeVideo`, lib/video.md) and played by `VideoPreview.svelte`. Its shape is the script's (`shapeOf`); its other
+(`VideoMake`, lib/videomake.svelte.md, shared with Published video) and played by `VideoPreview.svelte`. Its shape is the script's (`shapeOf`); its other
 settings are kept as `export-video`.
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/video.spec.ts`; `tests/unit/video.test.ts`,

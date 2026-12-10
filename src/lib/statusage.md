@@ -13,3 +13,4 @@ for review by Sam, Monday, Nov 16, 3:12 pm", from History's newest review entry.
   changed by hand in script.md (Notepad) has no such entry, so the pill shows no age rather than a wrong one.
 - The versions are the Editor's recent ones (PF-11, back to the newest send for review), which always hold the
   newest review entry.
+- Published (YT-1) fits the entry "Published" and reads its date ("Dec 10") in place of how long ago.

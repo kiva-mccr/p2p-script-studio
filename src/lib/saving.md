@@ -88,3 +88,5 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
   that branch's round.
 - `apart()` saves a change to the page that is not a step of its own (AS-10: a file renamed with its rows): the act
   offered with it is the step, so Ctrl+Z takes back the file and the text together.
+- YT-1: `publishVideo(link)` and `unpublishVideo()` are `setStatus` with the entry's `link` and `was`; `was` is read
+  from the branch's newest "Published" entry in the whole History, never guessed. Both return whether it was saved.

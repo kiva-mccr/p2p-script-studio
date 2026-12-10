@@ -182,7 +182,7 @@ Status: a first working version. What it does today:
 - **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video and Subtitles; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in five sections (General, Voice-over, Citations, Keyboard shortcuts, This computer) with their names down the left: click one to go there, and the list shows where you are. Settings > Hide
+  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in five sections (General, Voice-over, Citations, Keyboard shortcuts, This computer) with their names down the left: click one to go there, and the list shows where you are. Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the app.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
@@ -233,6 +233,13 @@ Status: a first working version. What it does today:
   silent for their read time or left out, videos' own sound kept under the voice, and placeholders (and rows with no
   picture) saying what their row still has to find or film, from Assets. The preview shows any moment
   (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early. The page stays usable while it is made.
+- **Published video:** Export › Published video keeps what goes with the finished video beside the script: its title
+  and description (each with a count of characters and a copy icon; chapters from the sections and the credits can be
+  added at a click), a thumbnail chosen from the script's own pictures, and the video's link. The app uploads nothing
+  and never signs in to a video site or reads from one: you save the video and the subtitles here (made as Export ›
+  Video and Subtitles last were), upload them yourself, then paste the link back. What you type is saved for everyone
+  as you type. Publish (once there is a link) moves the script to Published and marks that version in History;
+  Unpublish puts it back to the status it had.
 - **Subtitles:** drop the finished video (.mp4, .mov, .webm) onto Export › Subtitles and it is heard on this computer
   by the same speech model as cuts on a word (nothing is uploaded). What was heard is lined up with the script's
   dialogue: the video decides what was said, the script how it's spelled. A word that sounds like the script's

@@ -3,19 +3,13 @@
   // Export > Video (SB-3): the same plan as Resolve / Premiere (collages as one picture, no markers), made into an
   // .mp4 here. Rows with no take are silent for their read time, or left out (then the script is laid out again
   // without them). The video being made and the one made are the session's, so they outlive a look at another format.
-  import { stillToFind } from '../lib/assets';
   import { captionOf } from '../lib/caption';
-  import { clipSeconds } from '../lib/cliplength.svelte';
-  import { download } from '../lib/download';
-  import { EDIT, RATES, plan } from '../lib/editxml';
+  import { RATES } from '../lib/editxml';
   import { kept } from '../lib/exportkept.svelte';
   import type { ExportSession } from '../lib/exportsession.svelte';
-  import { problem } from '../lib/problems';
-  import type { Row, Script } from '../lib/script';
-  import { HOW } from '../lib/subtitles';
-  import { layout, shapeOf } from '../lib/timeline';
-  import { VIDEO, makeVideo, videoFps, videoFrame } from '../lib/video';
-  import { videoText } from '../lib/videotext';
+  import type { Script } from '../lib/script';
+  import { VIDEO } from '../lib/video';
+  import { VIDEO_FAILED as FAILED, VideoMake } from '../lib/videomake.svelte';
   import CopyDetails from './CopyDetails.svelte';
   import ExportFrame from './ExportFrame.svelte';
   import FrameChoices from './FrameChoices.svelte';
@@ -28,54 +22,20 @@
   session.needTakes();
 
   let how = $state(kept('export-video', VIDEO));
-  const subs = kept('export-subtitles', HOW); // the subtitles are cut as Export › Subtitles' settings say
-  const shape = $derived(shapeOf(script.front));
-  const length = $derived.by(() => {
-    const { takes, length } = session;
-    if (!takes || !length) return null;
-    return how.skip ? (row: Row) => (takes[row.id] ? length(row) : { seconds: 0, take: false }) : length;
-  });
-  const laid = $derived(how.skip ? (length ? layout(script, length, clipSeconds) : null) : session.laid);
-  const planned = $derived(laid ? plan(script, laid, { ...EDIT, stacked: false, markers: false, captions: false }, how.find ? (row) => stillToFind(row, missing) : undefined) : null);
   // Text on the picture (EX-30): Dialogue and On screen start as the timeline's View each time Export opens (the user's
   // pick, 2A), changed here for this export only.
   // svelte-ignore state_referenced_locally (a starting value: the ticks are this screen's own after that)
   let shows = $state(captionOf(script.front));
-  const words = $derived(session.takes && laid && length && (shows.dialogue || shows.onScreen)
-    ? videoText(script, laid.blocks, length, session.takes, subs, { ...shows, lit: how.lit }) : null);
+  // The plan, the text and Save (lib/videomake.svelte.ts), shared with Published video.
+  const make = new VideoMake(() => ({ session, script, dir, name, missing, how, shows }));
+  const planned = $derived(make.planned);
+  const shape = $derived(make.shape);
+  const words = $derived(make.words);
   const SIZES = [{ id: '720', name: '720p' }, { id: '1080', name: '1080p' }];
-  // Save stays greyed while a Custom box (#217) holds something that isn't a size or a rate.
-  const ready = $derived(!!videoFrame(how, shape) && !!videoFps(how));
   const video = $derived(session.video);
-  const FAILED = "The video couldn't be made. If the shared folder is still syncing, wait a moment and try again.";
-
-  async function save() {
-    if (!planned || video.progress !== null || !ready) return;
-    const v = session.video; // the session's, so the making carries on if another format is shown meanwhile
-    v.progress = 0;
-    v.stop = false;
-    v.missing = [];
-    v.stills = [];
-    v.failed = false;
-    try {
-      const out = await makeVideo(dir, planned, $state.snapshot(how), shape, words, (done) => (v.progress = done), () => v.stop);
-      if (out) {
-        if (v.made) URL.revokeObjectURL(v.made.url);
-        v.made = { url: URL.createObjectURL(out.video), mp4: out.mp4 };
-        v.missing = out.missing;
-        v.stills = out.stills;
-        download(`${name}.${out.mp4 ? 'mp4' : 'webm'}`, out.video);
-      }
-    } catch (e) {
-      problem(FAILED, 'making the video', e);
-      v.failed = true;
-    } finally {
-      v.progress = null;
-    }
-  }
 </script>
 
-<ExportFrame action={video.progress !== null ? 'Making the video…' : 'Save video'} ready={!!planned?.total && video.progress === null && ready} onSave={save}>
+<ExportFrame action={video.progress !== null ? 'Making the video…' : 'Save video'} ready={make.can} onSave={() => make.save()}>
   {#snippet preview()}
     {#if planned}
       <VideoPreview plan={planned} {dir} {shape} {how} text={words} {name} made={video.made} progress={video.progress} onStop={() => (video.stop = true)} />

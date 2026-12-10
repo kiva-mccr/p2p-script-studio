@@ -3,7 +3,8 @@
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onMount } from 'svelte';
-  import { changes, holdEnds, isOfficial, isSend, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
+  import { webLink } from '../lib/published';
+  import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
   import { threads, type Note, type Thread } from '../lib/comments';
   import { renderMath, toHtml } from '../lib/format';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
@@ -143,8 +144,8 @@
       group = [];
     };
     list.forEach((v, i) => {
-      if (!isOfficial(v) && !isSend(v)) return void group.push(i);
-      flush(isOfficial(v) ? `since ${names.get(v.id)}` : 'since sent for review');
+      if (!isOfficial(v) && !isSend(v) && !isUnpublish(v)) return void group.push(i);
+      flush(isOfficial(v) ? `since ${names.get(v.id)}` : isUnpublish(v) ? 'since unpublished' : 'since sent for review');
       out.push({ kind: 'one', i });
     });
     flush(`before ${names.get(officials.at(-1)!.id)}`);
@@ -364,6 +365,7 @@
       <span class="note">{#if n}<span class="tag version-tag {seriesOf(n)}">{n}</span>{@render note(version)}{:else}{title(i)}{/if}</span>
       <span class="meta">{version.kind === 'official' ? 'Published by ' : ''}<span data-hide>{version.who}</span>{` · `}{at(Date.parse(version.when))}{c ? ` · ${c === 1 ? '1 comment' : `${c} comments`}` : ''}</span>
       {#if version.message}<span class="message" data-hide>{version.message}</span>{/if}
+      {#if version.link}<span class="message" data-hide>{version.link}</span>{/if}
       {#each version.notes ?? [] as n (n.id)}<span class="message"><b><span data-hide>{n.by}</span>:</b> <span data-hide>{n.text}</span></span>{/each}
     </button>
   {/snippet}
@@ -460,6 +462,7 @@
           : ''}
         {#if picked === mineAt}<br />This is the current version.{/if}
       </p>
+      {#if webLink(selected.link ?? '')}<p class="meta"><a href={webLink(selected.link ?? '')} target="_blank" rel="noopener" data-hide>{selected.link}</a></p>{/if}
       {#snippet thread(t: Thread, inRest: boolean)}
         {@const suggestion = t.comment.kind === 'suggestion'}
         <div class="comment" role="group" aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}">
@@ -567,6 +570,7 @@
   .message { margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--line-strong); font-size: 13px; line-height: 1.5;
     color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
   .meta { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .meta a { color: var(--accent); overflow-wrap: anywhere; }
   .detail { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .top h2 { font-size: 20px; }

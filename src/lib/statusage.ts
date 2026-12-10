@@ -1,7 +1,8 @@
 // How long a script has been in its status (#230, board 87): "2 days" on the top bar's pill, and on hover who put it
 // there and when ("Sent for review by Sam, Monday, Nov 16, 3:12 pm"). Read from History's newest review entry.
 
-import type { Version } from './history';
+import { PUBLISHED, type Version } from './history';
+import { publishedOn } from './published';
 
 export type StatusAge = { age: string; title: string };
 
@@ -9,13 +10,15 @@ export type StatusAge = { age: string; title: string };
 export function statusAge(versions: Version[], status: string, now = Date.now()): StatusAge | null {
   const entry = versions.findLast((v) => v.kind === 'review');
   if (!entry) return null;
-  const fits = status === 'in review' ? entry.note === 'Sent for review' : status === 'approved' ? entry.note.startsWith('Approved') : false;
+  const fits = status === 'in review' ? entry.note === 'Sent for review' : status === 'approved' ? entry.note.startsWith('Approved')
+    : status === 'published' ? entry.note === PUBLISHED : false;
   const time = Date.parse(entry.when);
   if (!fits || !Number.isFinite(time)) return null;
   const date = new Date(time);
   const day = date.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: date.getFullYear() === new Date(now).getFullYear() ? undefined : 'numeric' });
   const clock = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }).replace(' AM', ' am').replace(' PM', ' pm');
-  return { age: howLong(now - time), title: `${entry.note} by ${entry.who}, ${day}, ${clock}` };
+  // Published (YT-1) reads its date, "Dec 10": the day the video went up matters more than how long ago.
+  return { age: status === 'published' ? publishedOn(entry.when, now) : howLong(now - time), title: `${entry.note} by ${entry.who}, ${day}, ${clock}` };
 }
 
 // "just now", "12 min", "3 h", "1 day", "5 days", "3 weeks", "4 months", "2 years".

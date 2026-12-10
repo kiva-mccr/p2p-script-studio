@@ -642,7 +642,8 @@
 <Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 
 {#if exporting && script && dir}
-  <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} onPrint={print} onBack={() => (exporting = null)} />
+  <Export {script} {dir} folder={folder.name} title={title ?? ''} version={exporting.version} start={exporting.to} missing={lostFiles} published={reviewStatus === 'published'} branch={file.branch}
+    onPrint={print} onBack={() => (exporting = null)} onPublish={(link) => file.publishVideo(link)} onUnpublish={() => file.unpublishVideo()} />
 {:else}
 {#snippet backMenu(close: () => void)}
   {#if dir}

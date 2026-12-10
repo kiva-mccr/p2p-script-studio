@@ -10,6 +10,7 @@ Video Scripts/                       the shared folder each person picks once
   Episode 03 - How Photosynthesis Works/
     script.md                        the script
     plan.md                          the planning panel's notes (AP-24): plain Markdown, not part of the script
+    video.md                         the published video's title, description, link and thumbnail (YT-1), see below
     assets/                          images and small files the script uses
     voice/                           voice-over takes, one per row: row-<id>.webm and row-<id>.json
     removed/                         files no row used, moved out from Assets (AS-3); emptied by hand
@@ -48,7 +49,7 @@ The block between the `---` lines at the very top.
 | Key | Meaning | Values |
 |-----|---------|--------|
 | `title` | Shown in the list and the editor | any text |
-| `status` | Where the script is in review | `draft`, `in review`, `approved` |
+| `status` | Where the script is in review, or that its video is out (YT-1) | `draft`, `in review`, `approved`, `published` |
 | `authors` | Who has written in it | a list of names |
 | `credits` | Who worked on it and what they did (AP-31), and the short name each speaker's rows go under (#221) | one line of JSON: `[{"id": "…", "name": "Ana Lima", "role": "Science reviewer", "as": "Ana"}]`; `as` only for someone who speaks |
 | `template` | A template to start new scripts from (AP-15) | `true`, or left out |
@@ -179,6 +180,39 @@ it is and shown as a note; the app never deletes what it does not understand.
 ### Text encoding
 
 UTF-8, with LF line endings when the app writes. Files with CRLF (Windows Notepad) are read the same.
+
+## video.md: the published video (YT-1)
+
+Typed on Export › Published video and kept beside script.md, for every branch of the script. The app sends nothing
+to a video site and reads nothing from one: this file is only what the team typed.
+
+```markdown
+---
+title: How Photosynthesis Works, in 30 Seconds
+link: https://videos.example/watch/abc
+thumbnail: assets/leaf-closeup.jpg
+published: 2026-12-10T22:40:00Z
+---
+
+Plants make their own food from sunlight, water and carbon dioxide.
+
+0:00 Intro
+0:08 Inside the leaf
+```
+
+| Key | Meaning |
+|-----|---------|
+| `title` | The video's title, as it is typed on the video site |
+| `link` | Where the video is: any http(s) link. Anything else is shown as text and never opened |
+| `thumbnail` | A picture in the script's own folder (a path, as in Files). Never a picture from another site |
+| `published` | When Publish was pressed (UTC); left out until then, and taken out again by Unpublish |
+| `branch` | The branch Publish was pressed in (its id, see [the .studio folder](studio-folder.md)); left out for script.md |
+
+Everything after the front matter is the description, as plain text. All keys are optional, other keys are kept as
+they are, and a script with no video.md simply has no video yet. The file is saved as it is typed, whether or not
+the video is published. Unlike `.studio/`, it is written whole each time; the app reads it first and keeps another
+person's change to a field you didn't touch. Publish also sets the script's `status` to `published` and leaves an
+entry in History (see `versions/` in [the .studio folder](studio-folder.md)).
 
 ## Why this shape
 

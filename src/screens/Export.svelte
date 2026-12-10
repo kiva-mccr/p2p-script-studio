@@ -5,7 +5,7 @@
   // print (EX-16), the page turned sideways (EX-18), and the credits after the rows (AP-31).
   export type PrintChoices = { column: boolean; lines: number; scale: number; hidden: Column[]; landscape: boolean; credits: boolean;
     citeMarks: boolean; citeSources: boolean }; // citations (AP-8): the marks, and the Sources page at the end
-  export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video' | 'subtitles';
+  export type Format = 'print' | 'fountain' | 'fdx' | 'voice' | 'edit' | 'video' | 'subtitles' | 'published';
 </script>
 <script lang="ts">
   // The export screen (EX-9, board 27): opened from Export / Share on one format, in place of the script. Formats
@@ -16,7 +16,10 @@
   import { safeName } from '../lib/folder';
   import type { Script } from '../lib/script';
   import ExportEdit from './ExportEdit.svelte';
+  import { publishedOn } from '../lib/published';
+  import { VideoPage } from '../lib/videopage.svelte';
   import ExportPrint from './ExportPrint.svelte';
+  import ExportPublished from './ExportPublished.svelte';
   import ExportScreenplay from './ExportScreenplay.svelte';
   import ExportSubtitles from './ExportSubtitles.svelte';
   import ExportVideo from './ExportVideo.svelte';
@@ -25,9 +28,12 @@
 
   // version: "r3", or "" for a draft (Editor's `version()`, which saved what was waiting).
   // missing: the script's files not in the folder (Editor's check), for what placeholders still need (#227).
-  let { script, dir, folder, title, version, start, missing = new Set(), onPrint, onBack }: {
+  // published: the script's status is Published (YT-1). branch: the branch worked in, '' for script.md.
+  let { script, dir, folder, title, version, start, missing = new Set(), published = false, branch = '', onPrint, onBack, onPublish, onUnpublish }: {
     script: Script; dir: FileSystemDirectoryHandle; folder: string; title: string; version: string; start: Format; missing?: Set<string>;
+    published?: boolean; branch?: string;
     onPrint: (choices: PrintChoices) => void; onBack: () => void;
+    onPublish: (link: string) => Promise<boolean>; onUnpublish: () => Promise<boolean>;
   } = $props();
   opens('window: Export');
 
@@ -39,6 +45,7 @@
     { id: 'edit', name: 'Resolve / Premiere (.zip)' },
     { id: 'video', name: 'Video (.mp4)' },
     { id: 'subtitles', name: 'Subtitles (.srt, .vtt)' },
+    { id: 'published', name: 'Published video' },
   ];
   // svelte-ignore state_referenced_locally (the screen opens on `start`; the list on the left changes it)
   let format = $state<Format>(start);
@@ -46,8 +53,15 @@
   // What outlives a change of format: the takes, the script laid out in time, the voice-over, a file being made.
   const session = new ExportSession(() => ({ dir, script, voiceShowing: format === 'voice' }));
 
+  // The published video's page (YT-1, video.md): read as the screen opens, for the top bar's date; what is still
+  // waiting to be saved goes as the screen closes.
+  // svelte-ignore state_referenced_locally (the page lasts as long as the export screen)
+  const page = new VideoPage(dir);
+  $effect(() => () => page.leave());
+  const date = $derived(publishedOn(page.video.published));
+
   // Esc goes back to the script, unless typing in a box (lib/keys.ts).
-  $effect(() => keys.on({ Escape: (e) => !(e.target as HTMLElement).closest?.('input') && (onBack(), true) }));
+  $effect(() => keys.on({ Escape: (e) => !(e.target as HTMLElement).closest?.('input, textarea') && (onBack(), true) }));
 </script>
 
 
@@ -59,6 +73,8 @@
     <span aria-hidden="true">/</span>
     <span class="here">Export</span>
   </nav>
+  {#if published}<span class="stand on">Published{date ? ` · ${date}` : ''}</span>
+  {:else if format === 'published'}<span class="stand">Not published yet</span>{/if}
   <button class="outline" onclick={onBack}>Back to the script</button>
   <HelpMenu tone="dim" />
 </header>
@@ -81,6 +97,8 @@
     <ExportEdit {session} {script} {dir} {title} {name} />
   {:else if format === 'video'}
     <ExportVideo {session} {script} {dir} {name} {missing} />
+  {:else if format === 'published'}
+    <ExportPublished {page} {session} {script} {dir} {name} {missing} {published} {branch} {onPublish} {onUnpublish} onSubtitles={() => (format = 'subtitles')} />
   {:else}
     <ExportSubtitles {session} {script} {dir} {name} />
   {/if}
@@ -94,6 +112,8 @@
   .crumbs a:hover, .crumbs .title:hover { color: var(--accent); }
   .crumbs span[aria-hidden] { color: #9a9a9a; }
   .here { font-size: 15px; font-weight: 600; }
+  .stand { padding: 4px 10px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 6%, var(--ground)); color: var(--muted); font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .stand.on { background: color-mix(in srgb, var(--accent) 9%, var(--ground)); color: var(--accent-dark); }
   .export { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; max-width: 1400px; margin: 0 auto; padding: 24px 24px 64px; }
   .formats { flex: 0 0 200px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; }
   .group { margin: 4px 10px; font-size: 12px; color: var(--muted); }
