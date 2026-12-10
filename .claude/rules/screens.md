@@ -52,3 +52,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page.
 - A new grey line that explains how a feature works gets `class="help"`, so Hide help text (AP-43) hides it
   (`src/lib/helptext.md`).
+- Never read a size (offsetHeight, getBoundingClientRect, clientWidth) while a screen is being made: in an action or
+  `$effect` it forces a layout of the half-built page (AR-10d: twice on opening the long script). Let a
+  ResizeObserver's first call measure (it comes before the first frame is drawn), and take sizes from its entries.

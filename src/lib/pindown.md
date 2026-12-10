@@ -13,5 +13,8 @@ page's end and the window's bottom, and the drawer adds it to its top margin. A 
   to the bottom, sticky moves it up, so a page that grew would keep its room) and not `html.scrollHeight` (never less
   than the window, so a page that shrank would get none). It relies on `body { margin: 0 }` and nothing after the
   drawer on the page (Editor drops `main`'s bottom padding when there is a timeline).
+- Never measured while the screen is being made (AR-10d): a read of the page's height then made the browser lay
+  out the whole script before it was finished, twice on opening the long script. The ResizeObserver's first call,
+  after the browser's own layout, is the first measure; it comes before the first frame is drawn.
 - Re-measured when the body or the drawer change size (rows, folding, the slide open) and on window resize; changing
   `--pin` doesn't change the page's height less the room, so it settles at once.

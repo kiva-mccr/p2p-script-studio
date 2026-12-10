@@ -107,10 +107,12 @@
   let drawerH = $state(0); // the drawer's height, px: the big preview stays above it
   function room(node: HTMLElement) {
     const html = document.documentElement;
-    const seen = new ResizeObserver(() => {
-      drawerH = node.offsetHeight;
-      html.style.scrollPaddingBottom = `${node.offsetHeight}px`;
-      html.style.setProperty('--drawer', `${node.offsetHeight}px`);
+    const seen = new ResizeObserver(([e]) => {
+      const h = Math.round(e.borderBoxSize[0].blockSize);
+      if (h === drawerH) return;
+      drawerH = h;
+      html.style.scrollPaddingBottom = `${h}px`;
+      html.style.setProperty('--drawer', `${h}px`);
     });
     seen.observe(node);
     return { destroy: () => { seen.disconnect(); html.style.scrollPaddingBottom = ''; html.style.removeProperty('--drawer'); } };

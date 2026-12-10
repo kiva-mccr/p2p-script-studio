@@ -68,6 +68,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   the section would clip the preview above it.
 - `use:room` keeps the drawer's height as the page's `scroll-padding-bottom` (so `scrollIntoView` lands rows above
   it) and as `--drawer`, which lifts Undo (App) and the messages (Editor) above it; code that scrolls only "when not in view" compares with `floor()` (`lib/floor.ts`), not `innerHeight`.
+  It takes the height from the observer's entry and sets the page's styles only when it changed (AR-10d): reading
+  `offsetHeight` there forced a layout of the whole script while it opened, and a style on `<html>` restyles it all.
 - Recording (SB-14, #251, board 84): the row being recorded lasts as long as it has been recording (`lengths`, a
   200 ms clock from `voice.started`), so its take shows red (`.vo.rec`) and grows, and the rows after it move right.
   Its old waveform isn't shown meanwhile.

@@ -96,6 +96,9 @@ test('Find marks only the rows drawn, and a far row gets its marks once it is dr
   await expect.poll(async () => (await marked()).length).toBeGreaterThan(0);
   expect((await marked()).length).toBeLessThan(33);
   expect(await marked()).not.toContain('r0210');
+  // A turn of the wheel first, as you would: the jump to the first match keeps it in view for about a second
+  // (lib/reveal.ts) and pulled a scroll of the test's own back there on a busy computer.
+  await page.mouse.wheel(0, 100);
   await page.getByLabel('Dialogue, row 210', { exact: true }).or(page.locator('[data-row="r0210"]')).first().scrollIntoViewIfNeeded();
   await expect.poll(marked).toContain('r0210');
 });

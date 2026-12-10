@@ -6,7 +6,8 @@ The storyboard timeline (SB-1, mock-up 63): reads and writes a row's `Timeline:`
 time between its pictures, on the cut words when the take's word timings are known (`cutTimes`), else equally.
 
 `fitZoom` (issue #243) picks the zoom the timeline opens at: the least, doubling from 1× to `ZOOM_MAX` (64×), that
-gives the median row `readable` (120) pixels.
+gives the median row `readable` (120) pixels, and shows no more than the first 12 rows (Kiva, 2026-12-10, AR-10d: the
+rows a long script opens with).
 
 A clip longer than its row (SB-20): `layout` takes each video's length (`clip`, from lib/cliplength.svelte.ts). A row's
 last picture that is a video outlasting the row runs on (its shot is longer than the row, and the blocks it covers carry

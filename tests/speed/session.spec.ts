@@ -13,7 +13,17 @@ const OUT = 'speed-results';
 // on the same machine, so the comparison isn't thrown off by GitHub giving each run a different computer.
 const SIDES = process.env.SPEED_MAIN_DIR ? ['main', 'this'] : ['this'];
 const URLS: Record<string, string> = { this: 'http://localhost:4173/', main: 'http://localhost:4174/' };
-type Win = { sensors: { readings(): { name: string; ms: number }[] } };
+type Win = { sensors: { readings(): { name: string; ms: number; at: number }[] } };
+
+// The page frozen while the script opens and settles (AR-10d, Kiva's pick, 2026-12-10), which no sensor of its own
+// covers: every freeze from "open script" starting until a second after it ends, added up, as one reading a run.
+function openFreezes(readings: { name: string; ms: number; at: number }[]): { name: string; ms: number }[] {
+  const open = readings.find((r) => r.name === 'open script');
+  if (!open) return [];
+  const end = open.at + open.ms + 1000;
+  const ms = readings.filter((r) => r.name === 'freeze' && r.at >= open.at && r.at < end).reduce((sum, r) => sum + r.ms, 0);
+  return [{ name: 'open: freezes', ms: Math.round(ms) }];
+}
 
 // The microphone is faked as in play.spec.ts: every take is the same 1.5 s WAV with a tone in its middle.
 async function fakeMicrophone(page: Page) {
@@ -96,7 +106,8 @@ for (const rate of RATES) {
           await cdp.send('Emulation.setCPUThrottlingRate', { rate });
           await fakeMicrophone(page);
           await session(page);
-          const readings = await page.evaluate(() => (window as unknown as Win).sensors.readings().map((r) => ({ name: r.name, ms: r.ms })));
+          const all = await page.evaluate(() => (window as unknown as Win).sensors.readings().map((r) => ({ name: r.name, ms: r.ms, at: r.at })));
+          const readings = [...all.map(({ name, ms }) => ({ name, ms })), ...openFreezes(all)];
           mkdirSync(`${OUT}/${side}`, { recursive: true });
           writeFileSync(`${OUT}/${side}/${rate}x-${run}.json`, JSON.stringify(readings));
           expect(readings.length).toBeGreaterThan(0);

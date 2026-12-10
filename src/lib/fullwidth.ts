@@ -28,8 +28,7 @@ export function fullWidth(node: HTMLElement, right = true) {
   const swapped = new MutationObserver(() => (watch(), fit()));
   if (page) swapped.observe(page, { childList: true });
   addEventListener('resize', fit);
-  watch();
-  fit();
+  watch(); // the observer's first call is the first fit (AR-10d): measuring now would force a layout of the script
   return {
     destroy: () => {
       seen.disconnect();
