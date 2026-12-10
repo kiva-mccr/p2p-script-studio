@@ -2,7 +2,7 @@
 
 A picture from a script's own files, filling its box (YT-1): the published video's thumbnail, wherever it shows.
 
-- **Used by:** `screens/ExportPublished.svelte`, `ThumbnailPick.svelte`. **Tests:** `tests/e2e/published.spec.ts`.
+- **Used by:** `screens/ExportPublished.svelte`, `ThumbnailPick.svelte`, `List.svelte`. **Tests:** `tests/e2e/published.spec.ts`.
 
 ## Rules and pitfalls
 
