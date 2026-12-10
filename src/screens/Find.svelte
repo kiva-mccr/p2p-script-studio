@@ -2,9 +2,9 @@
   import { opens } from '../lib/opening.svelte';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
-  import { draw } from '../lib/rowwindow.svelte';
+  import { draw, writeRows } from '../lib/rowwindow.svelte';
   import { tick } from 'svelte';
-  import { before, findAll, rangeAt, replaceAll, replaceOne, type Field, type Spot, type TitleMark } from '../lib/find';
+  import { before, findAll, rangesAt, replaceAll, replaceOne, type Field, type Spot, type TitleMark } from '../lib/find';
   import type { Script } from '../lib/script';
 
   // The find and replace bar in Write (AP-32, board 44). Matches are marked in the formatted text with CSS highlights;
@@ -43,27 +43,58 @@
     return table?.querySelector<HTMLElement>(`${block} ${spot.field === 'dialogue' ? '.dialogue' : '.screen'} .shown`);
   };
 
-  // The marks, again whenever the matches, the one you're on, or the drawn text change.
+  // The matches by field ("block field line"), in reading order: each field's text is found and read once (AR-10b).
+  const fields = $derived.by(() => {
+    const by = new Map<string, number[]>();
+    spots.forEach((s, i) => {
+      if (s.field === 'title') return;
+      const key = `${s.block} ${s.field} ${s.line}`;
+      by.set(key, [...(by.get(key) ?? []), i]);
+    });
+    return by;
+  });
+  // Each drawn field's marks, kept while its drawn text and its matches stay the same (as lib/quotemarks.ts does).
+  type Kept = { el: HTMLElement; first: Node | null; text: string; at: string; ranges: (StaticRange | null)[] };
+  let kept = new Map<string, Kept>();
+
+  // Section titles are boxes, which highlights can't reach: their matches go back to Write, by block.
   $effect(() => {
-    const [list, on] = [spots, at];
-    void JSON.stringify(script.blocks); // the fields' text, and so what is drawn
     const found = new Map<number, TitleMark[]>();
-    list.forEach((s, i) => {
-      if (s.field === 'title') found.set(s.block, [...(found.get(s.block) ?? []), { start: s.start, end: s.end, on: i === on }]);
+    spots.forEach((s, i) => {
+      if (s.field === 'title') found.set(s.block, [...(found.get(s.block) ?? []), { start: s.start, end: s.end, on: i === at }]);
     });
     titles = found;
+  });
+
+  // The marks, again whenever the matches, the one you're on, the drawn text or the rows drawn change. A row far
+  // from the screen is a box (lib/rowwindow.md): its marks come when it is drawn.
+  $effect(() => {
+    const [list, by, on] = [spots, fields, at];
+    void JSON.stringify(script.blocks); // the fields' text, and so what is drawn
+    const rows = script.blocks.map((b) => (b.type === 'row' && writeRows.isFar(b.id) ? null : b));
     tick().then(() => {
-      const marks: Range[] = [];
-      const onMark: Range[] = [];
-      list.forEach((spot, i) => {
-        const el = spot.field === 'title' ? null : shown(spot);
-        const range = el ? rangeAt(el, spot.start, spot.end) : null;
-        if (range) (i === on ? onMark : marks).push(range);
-      });
+      const now = new Map<string, Kept>();
+      const marks: StaticRange[] = [];
+      const onMark: StaticRange[] = [];
+      for (const [key, ids] of by) {
+        if (!rows[list[ids[0]].block]) continue;
+        const el = shown(list[ids[0]]);
+        if (!el) continue;
+        const text = el.textContent ?? '';
+        const spans = ids.map((i) => [list[i].start, list[i].end] as [number, number]);
+        const was = kept.get(key);
+        const sig = spans.join();
+        const field = was && was.el === el && was.first === el.firstChild && was.text === text && was.at === sig
+          ? was
+          : { el, first: el.firstChild, text, at: sig, ranges: rangesAt(el, spans) };
+        now.set(key, field);
+        field.ranges.forEach((range, k) => range && (ids[k] === on ? onMark : marks).push(range));
+      }
+      kept = now;
       // Above the comments' marks (priority 0), which are yellow too and hid a match in a quote (#215).
-      const [found, here] = [new Highlight(...marks), new Highlight(...onMark)];
-      [found.priority, here.priority] = [1, 2];
-      CSS.highlights.set('find', found);
+      const [all, here] = [new Highlight(...marks), new Highlight(...onMark)];
+      [all.priority, here.priority] = [1, 2];
+      CSS.highlights.set('find', all);
       CSS.highlights.set('find-on', here);
     });
   });

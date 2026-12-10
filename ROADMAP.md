@@ -2111,10 +2111,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [ ] **AR-10a** Feedback's picture: 7.4 s / 17.5 s on the long script, the page frozen 5.8 s / 11 s after the
     click and twice more for 0.5 s / 2.3 s; typing the note meanwhile waits up to 227 / 335 ms a key. The part drawn
     is one row (42 nodes), and the time is mostly modern-screenshot reading and setting computed styles.
-  - [ ] **AR-10b** Find as you type on the long script: each letter freezes the page 123-195 ms slowed ("find" in the
-    freeze), a key up to 40 / 165 ms to show.
-  - [ ] **AR-10c** Find's Replace all on the long script: "find: replace all" 67 / 282 ms, the page frozen
-    133 / 577 ms with the search run again.
+  - [x] **AR-10b** Find as you type on the long script: each letter freezes the page 123-195 ms slowed ("find" in the
+    freeze), a key up to 40 / 165 ms to show. Done (the user's go, 2026-12-10, no library fits: they search only the
+    text on the page): marks only on drawn rows, one read per field, kept between letters; slowed, each letter's
+    freeze 57-66 ms with our code under 16 ms, a key 34-79 ms to show (src/screens/Find.md).
+  - [x] **AR-10c** Find's Replace all on the long script: "find: replace all" 67 / 282 ms, the page frozen
+    133 / 577 ms with the search run again. Done with AR-10b: one pass per field (lib/find.md); this run's
+    "find: replace all" 114 / 591 ms became 16 / 86 ms, the freeze 237 / 1,103 ms became 97 / 382 ms (the rest is
+    Write drawing the changed rows).
   - [ ] **AR-10d** Opening the long script freezes the page 130-155 / 555-660 ms ("editor: planned", writeScript,
     parseScript in the freeze), in every area; "open script" is already in the per-PR speed session, the freeze isn't
     a step of its own yet.

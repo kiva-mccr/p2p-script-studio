@@ -85,6 +85,21 @@ test('Find reaches a far row, typing there is saved, and the row stays where it 
   await expect(page.getByLabel(`Dialogue, row ${ROWS}`, { exact: true })).toBeInViewport();
 });
 
+test('Find marks only the rows drawn, and a far row gets its marks once it is drawn (AR-10b)', async ({ page }) => {
+  await open(page);
+  await page.getByLabel('Dialogue, row 1', { exact: true }).click();
+  await page.keyboard.press('Control+f');
+  await page.getByLabel('Find', { exact: true }).fill('to find');
+  // Every seventh row's Files line says "a sketch of row n to find": 34 matches, most in rows far down.
+  await expect(page.getByRole('search').getByRole('status')).toHaveText('1 of 34');
+  const marked = () => page.evaluate(() => [...(CSS.highlights.get('find') ?? [])].map((r) => r.startContainer.parentElement?.closest('[data-row]')?.getAttribute('data-row')));
+  await expect.poll(async () => (await marked()).length).toBeGreaterThan(0);
+  expect((await marked()).length).toBeLessThan(33);
+  expect(await marked()).not.toContain('r0210');
+  await page.getByLabel('Dialogue, row 210', { exact: true }).or(page.locator('[data-row="r0210"]')).first().scrollIntoViewIfNeeded();
+  await expect.poll(marked).toContain('r0210');
+});
+
 test('Ctrl+Z far from the change, and a jump from Assets, draw the far row and land on it', async ({ page }) => {
   await open(page);
   await page.keyboard.press('Control+f');
