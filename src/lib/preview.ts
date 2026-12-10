@@ -1,6 +1,8 @@
 // Previews of files in Images & files, on comments and in Assets (AP-19, mock-up 41): what kind of preview a file
 // gets from its name, and the work to make one. PDF and TIFF readers are only fetched when such a file is shown.
 
+import { quiet } from './quiet';
+import { kind, sensed } from './sense';
 import { keepThumb, keptThumb, thumbKey } from './thumbs';
 
 type PreviewKind = 'image' | 'tif' | 'video' | 'audio' | 'pdf' | 'text' | 'word';
@@ -43,11 +45,12 @@ const LINES = 3;
 // revokes when done (revokePreview).
 // `key` (the script folder's name and the file's path, `thumbKey`) keeps a picture's small copy in this browser
 // (PF-21, lib/thumbs.ts): the next time it is made from the copy, without reading the file.
-export async function makePreview(file: File, name = file.name, key?: string): Promise<Preview | null> {
+async function makePreviewNow(file: File, name = file.name, key?: string): Promise<Preview | null> {
   const kind = previewKind(name);
-  if (key && (kind === 'image' || kind === 'tif')) {
+  if (key && (kind === 'image' || kind === 'tif' || kind === 'video')) {
     const kept = await keptThumb(key, file);
-    if (kept) return { kind, url: URL.createObjectURL(kept) };
+    if (kept && kind !== 'video') return { kind, url: URL.createObjectURL(kept.small) };
+    if (kept) return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(kept.small), duration: kept.seconds ?? NaN };
   }
   await turn();
   try {
@@ -57,14 +60,19 @@ export async function makePreview(file: File, name = file.name, key?: string): P
     queue.shift()?.();
   }
 }
+export const makePreview = sensed('makePreview', makePreviewNow, (file, name) => ({ file: kind(name ?? file.name), bytes: file.size }));
 
-// Kiva's idea (PF-21): on opening a script its pictures' small copies are made (or found) in the background, one at a
+// Kiva's idea (PF-21): on opening a script its pictures' small copies (and its videos' stills, PB-9) are made (or found) in the background, one at a
 // time, so the asset browser, the Assets tab and Write show them at once. Stops when `stop` aborts (the script is left).
+// Each waits for a quiet moment (CR-5, lib/quiet.ts): a first visit spent 30 s of the processor on these while the
+// person started typing.
 export async function warmThumbs(folder: string, paths: string[], read: (path: string) => Promise<File | null>, stop: AbortSignal) {
   for (const path of paths) {
     const kind = previewKind(path);
     if (stop.aborted) return;
-    if (kind !== 'image' && kind !== 'tif') continue;
+    if (kind !== 'image' && kind !== 'tif' && kind !== 'video') continue;
+    await quiet(stop);
+    if (stop.aborted) return;
     const file = await read(path).catch(() => null);
     if (file && !stop.aborted) revokePreview(await makePreview(file, path, thumbKey(folder, path)));
   }
@@ -91,7 +99,11 @@ async function make(file: File, name: string, key?: string): Promise<Preview | n
       if (key && small !== file) keepThumb(key, file, small);
       return { kind, url: URL.createObjectURL(small) };
     }
-    if (kind === 'video') return { kind, ...(await videoStill(file)) };
+    if (kind === 'video') {
+      const { still, duration } = await videoStill(file);
+      if (key) keepThumb(key, file, still, duration);
+      return { kind, url: URL.createObjectURL(file), still: URL.createObjectURL(still), duration };
+    }
     if (kind === 'audio') return { kind, url: URL.createObjectURL(file) };
     if (kind === 'text') return { kind, label: kindName(name), ...takeLines(await readStart(file)) };
     if (kind === 'word') return { kind, label: 'Word', ...takeLines(await wordText(new Uint8Array(await file.arrayBuffer()))) };
@@ -232,7 +244,7 @@ async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement
 // A video's preview is a still from its start and its length; the player is only made when ▶ is pressed (AP-39: a
 // <video> per row kept a decoder each, and 150 of them took 14 s to show). One the browser can't play gives no
 // preview (an error), so its chip says its kind and size.
-async function videoStill(file: File): Promise<{ url: string; still: string; duration: number }> {
+async function videoStill(file: File): Promise<{ still: Blob; duration: number }> {
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
   try {
@@ -251,22 +263,12 @@ async function videoStill(file: File): Promise<{ url: string; still: string; dur
     video.currentTime = 0.1;
     await seeked;
     if (!video.videoWidth) throw new Error('no picture');
-    const still = URL.createObjectURL(await shrink(video, video.videoWidth, video.videoHeight));
-    return { url, still, duration: Number.isFinite(video.duration) ? video.duration : NaN };
-  } catch (e) {
-    URL.revokeObjectURL(url);
-    throw e;
+    const still = await shrink(video, video.videoWidth, video.videoHeight);
+    return { still, duration: Number.isFinite(video.duration) ? video.duration : NaN };
   } finally {
+    URL.revokeObjectURL(url);
     video.removeAttribute('src');
     video.load();
   }
 }
 
-// "0:42", "1:05", "1:02:03".
-export function clock(seconds: number): string {
-  if (!Number.isFinite(seconds)) return '';
-  const s = Math.round(seconds);
-  const mm = Math.floor(s / 60) % 60;
-  const ss = String(s % 60).padStart(2, '0');
-  return s >= 3600 ? `${Math.floor(s / 3600)}:${String(mm).padStart(2, '0')}:${ss}` : `${Math.floor(s / 60)}:${ss}`;
-}

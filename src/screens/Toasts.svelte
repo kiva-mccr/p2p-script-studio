@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Offer } from '../lib/undo.svelte';
-  import BroomIcon from './BroomIcon.svelte';
+  import UndoMessage from './UndoMessage.svelte';
   import CopyDetails from './CopyDetails.svelte';
 
   // The script's messages, at the bottom of the window so they are seen wherever you have scrolled to, above the
@@ -11,8 +11,7 @@
 <div class="toasts">
   {#if undoShown}
     <div class="banner quiet" aria-live="polite" data-undo>
-      <p>{#if undoShown.icon === 'broom'}<BroomIcon />{' '}{/if}{#if undoShown.name}<span data-hide>{undoShown.name}</span>{/if}{undoShown.what}</p>
-      <button class="outline" onclick={onUndo}>{undoShown.label ?? 'Undo'}</button>
+      <UndoMessage offer={undoShown} {onUndo} />
     </div>
   {/if}
   {#if notice}
@@ -29,5 +28,5 @@
   .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-radius: 10px;
     background: #fff7ed; border: 1px solid #f5d9b5; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
   .banner.quiet { background: var(--ground); border-color: var(--line); }
-  .banner p { margin: 0; flex: 1 1 300px; font-size: 14px; }
+  .banner :global(p) { margin: 0; flex: 1 1 300px; font-size: 14px; }
 </style>

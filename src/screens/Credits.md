@@ -8,6 +8,7 @@ a usual role) or adds someone new; Contact details opens `Contact.svelte`.
 
 ## Rules and pitfalls
 
+- Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - The credits live in the script's front matter: a change sets `script.front` and calls `onChange`, so it saves,
   merges and gets History like any edit.
 - A blurb typed for someone with no usual role becomes it on leaving the box (a new people file); failing that is

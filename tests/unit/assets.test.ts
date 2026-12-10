@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
 import { assetList, assetRows, excerpt, stillToFind } from '../../src/lib/assets';
-import { parseScript, type Row } from '../../src/lib/script';
+import { blankRow, parseScript, type Row } from '../../src/lib/script';
 
 describe('assetRows', () => {
   it('gives each row its section and its files, links and notes', () => {
@@ -19,7 +19,7 @@ describe('assetRows', () => {
 });
 
 describe('excerpt', () => {
-  const row = (dialogue: string, onScreen = ''): Row => ({ type: 'row', speaker: '', id: 'a', dialogue, onScreen, files: [], timeline: '', note: '' });
+  const row = (dialogue: string, onScreen = ''): Row => ({ type: 'row', speaker: '', id: 'a', dialogue, onScreen, files: [], timeline: '', note: '', more: '' });
   it("is the row's dialogue on one line, marks taken out", () => {
     expect(excerpt(row('Inside each **cell**, *tiny* parts.\n\nThey are [green](https://x.org).'))).toBe('Inside each cell, tiny parts. They are green.');
   });
@@ -37,7 +37,7 @@ describe('excerpt', () => {
 
 describe('stillToFind', () => {
   it("lists a row's missing files by name and its notes, in the Files order, but not its files that are there or its links (#227)", () => {
-    const row = { files: ['assets/river-drone.mp4', '[Map](https://example.com/map)', 'a map of the river (to find)', 'assets/leaf.jpg'] } as Row;
+    const row = { ...blankRow(), files: ['assets/river-drone.mp4', '[Map](https://example.com/map)', 'a map of the river (to find)', 'assets/leaf.jpg'] };
     expect(stillToFind(row, new Set(['assets/river-drone.mp4']))).toEqual(['river-drone.mp4', 'a map of the river (to find)']);
     expect(stillToFind(row, new Set())).toEqual(['a map of the river (to find)']);
   });

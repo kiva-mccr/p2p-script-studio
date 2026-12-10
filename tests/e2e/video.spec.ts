@@ -192,6 +192,36 @@ test('Save video makes a video as long as the timeline, with sound, and plays it
   await expect(page.getByRole('region', { name: 'Preview' }).locator('video')).toBeVisible(); // the made video, ready to play
 });
 
+// Real Chrome says yes to AAC (test Chromium says no), and an encoder that says yes can still fail on its first frame.
+// Each format is tried on a few frames first, so a failing one is passed over for the next.
+test('an encoder that says yes but fails is passed over: the video is still an MP4, with Opus sound', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    const asked = AudioEncoder.isConfigSupported.bind(AudioEncoder);
+    AudioEncoder.isConfigSupported = async (config) => (config.codec.startsWith('mp4a') ? { supported: true, config } : asked(config));
+  });
+  await openVideo(page);
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  expect(download.suggestedFilename()).toBe('How Photosynthesis Works.mp4');
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  expect((await input.getPrimaryAudioTrack())!.codec).toBe('opus');
+  expect((await input.getPrimaryVideoTrack())!.codec).toBe('avc');
+});
+
+test("a video that can't be made says so in the page, with its details to copy", async ({ page }) => {
+  await page.addInitScript(() => {
+    VideoEncoder.prototype.encode = () => {
+      throw new DOMException('Encoding failed (a test)', 'EncodingError');
+    };
+  });
+  await openVideo(page);
+  await page.getByRole('button', { name: 'Save video' }).click();
+  await expect(page.getByRole('alert').filter({ hasText: "The video couldn't be made." })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Save video' })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Copy details/ })).toBeVisible();
+});
+
 test('a size and rate of your own (#217): the preview takes its shape, and the video is made at them', async ({ page }) => {
   test.setTimeout(90_000);
   await openVideo(page);
@@ -247,4 +277,81 @@ test('the timeline turns upright: its preview, the script and the video follow',
   await page.getByRole('button', { name: /^View/ }).click();
   await page.getByRole('group', { name: 'Video shape' }).getByRole('button', { name: 'Wide' }).click();
   await expect.poll(() => readFile(page, 'Episode 03/script.md')).not.toContain('shape:');
+});
+
+// A video in a collage plays in the file, as on its own (PB-7); one the browser can't decode (a phone's HEVC, say) is
+// named in the page instead of turning still unnoticed.
+test("a collage's video moves in the file; a video that won't decode is named in the page", async ({ page }) => {
+  test.setTimeout(90_000);
+  const row = (n: number, id: string, files: string) => `## ${n} <!-- id: ${id} -->\nDialogue:\nRow ${n} says a few words, so it lasts a few seconds on screen.\n\nFiles:\n${files}\n`;
+  const own = `# Moving\n\n${row(1, 'm1', '- assets/leaf-push-in.mp4\n- assets/glucose-model.png\n\nTimeline: collage')}\n${row(2, 'm2', '- assets/phone.mp4')}`;
+  await setUp(page, '#/Moving', {
+    'Moving/script.md': own,
+    'Moving/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'],
+    'Moving/assets/glucose-model.png': files['Episode 03/assets/glucose-model.png'],
+    'Moving/assets/phone.mp4': 'not a video the browser can decode',
+  });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  await expect(page.getByRole('alert').filter({ hasText: "this browser can't play one video, so it won't move: assets/phone.mp4" })).toBeVisible();
+  await expect(page.getByText("couldn't be read")).toHaveCount(0);
+
+  // Read back without decoding: in the collage's first two seconds, the frames between key frames carry the push-in's
+  // change (a still collage's are a few bytes each).
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  const { EncodedPacketSink } = await import('mediabunny');
+  const sizes: number[] = [];
+  for await (const packet of new EncodedPacketSink((await input.getPrimaryVideoTrack())!).packets()) {
+    if (packet.timestamp >= 2) break;
+    if (packet.type === 'delta') sizes.push(packet.byteLength);
+  }
+  sizes.sort((a, b) => a - b);
+  expect(sizes[Math.floor(sizes.length / 2)]).toBeGreaterThan(500);
+});
+
+test('a clip slowed to 0.5× mixes neighbouring frames instead of showing each twice (PB-8)', async ({ page }) => {
+  test.setTimeout(90_000);
+  const own = '# Slow\n\n## 1 <!-- id: s1 -->\nDialogue:\nA few words.\n\nFiles:\n- assets/leaf-push-in.mp4 (edit: 0:00 to 0:02, 0.5×)\n';
+  await setUp(page, '#/Slow', { 'Slow/script.md': own, 'Slow/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'] });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+
+  // A repeated frame encodes to a few bytes; a mixed one carries the push-in's change. Over the clip's 4 s, almost no
+  // frame between key frames is a repeat (before, every other one was).
+  const input = new Input({ source: new BufferSource(readFileSync(await download.path())), formats: ALL_FORMATS });
+  const { EncodedPacketSink } = await import('mediabunny');
+  const sizes: number[] = [];
+  for await (const packet of new EncodedPacketSink((await input.getPrimaryVideoTrack())!).packets()) {
+    if (packet.timestamp >= 3.9) break;
+    if (packet.type === 'delta') sizes.push(packet.byteLength);
+  }
+  expect(sizes.length).toBeGreaterThan(60);
+  expect(sizes.filter((n) => n < 200).length / sizes.length).toBeLessThan(0.1);
+});
+
+// PB-10: Kiva's export froze the page for 60 of its 85 s, in frames of about 200 ms: the frames were made one after
+// another without the page getting a turn. With the processor 4× slower (as in CI it was 46 frames over 100 ms, the
+// longest 306), the page now draws between them.
+test('the page stays responsive while a video is made (PB-10)', async ({ page }) => {
+  test.setTimeout(120_000);
+  const slow = script.replace('- assets/icons-ingredients.svg', '- assets/leaf-push-in.mp4 (edit: 0:00 to 0:03, 0.5×)');
+  await openVideo(page, { 'Episode 03/script.md': slow });
+  await page.getByLabel('1080p').check();
+  await page.evaluate(() => {
+    const w = window as unknown as { long: number[] };
+    w.long = [];
+    new PerformanceObserver((list) => list.getEntries().forEach((e) => w.long.push(e.duration))).observe({ type: 'long-animation-frame' });
+  });
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+  await Promise.all([page.waitForEvent('download', { timeout: 110_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+  const long = await page.evaluate(() => (window as unknown as { long: number[] }).long);
+  expect(long.filter((ms) => ms > 100).length).toBeLessThan(15);
 });

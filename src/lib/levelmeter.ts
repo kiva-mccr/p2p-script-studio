@@ -2,7 +2,7 @@
 const FLOOR = -60; // dBFS at the bar's left end
 export const QUIET = -30; // under this the voice is too quiet (grey)
 export const LOUD = -6; // over this it is close to clipping (red)
-export const HOLD = 1000; // ms the tick holds the loudest moment
+const HOLD = 1000; // ms the tick holds the loudest moment
 
 // Percent along the bar for a level in dBFS.
 export const percent = (db: number): number => Math.max(0, Math.min(100, ((db - FLOOR) / -FLOOR) * 100));

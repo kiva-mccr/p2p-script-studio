@@ -2,12 +2,14 @@
 // `wiki/sources/<key>.md` one per source (with its excerpt picture beside it), `wiki/citations.json` the team's
 // settings (the mark, the list's style), and every other `wiki/**/*.md` a page that can be cited. See docs/wiki.md.
 
+import { listing, readFile, readText } from './read';
 import { DEFAULT_SETTINGS, keyFor, markFor, readSource, writeSource, type CiteKit, type CiteSettings, type Source, type WikiPage } from './cite';
 import { subdir } from './dirs';
 import { writeFile } from './files';
+import { inTurn } from './inturn';
 import { titleOf } from './wikitext';
 
-export const WIKI = 'wiki';
+const WIKI = 'wiki';
 const SOURCES = 'sources';
 const SETTINGS = 'citations.json';
 
@@ -30,7 +32,7 @@ async function folder(root: FileSystemDirectoryHandle, path: string[], create: b
 
 async function text(dir: FileSystemDirectoryHandle, name: string): Promise<string | null> {
   try {
-    return await (await (await dir.getFileHandle(name)).getFile()).text();
+    return await readText(dir, name);
   } catch {
     return null; // gone, or still being brought in by the shared folder
   }
@@ -49,7 +51,7 @@ async function readSources(wiki: FileSystemDirectoryHandle): Promise<Source[]> {
   const dir = await folder(wiki, [SOURCES], false);
   if (!dir) return [];
   const names: string[] = [];
-  for await (const name of dir.keys()) if (name.endsWith('.md')) names.push(name);
+  for (const { name } of await listing(dir)) if (name.endsWith('.md')) names.push(name);
   const found = await Promise.all(names.map(async (name) => {
     const body = await text(dir, name);
     return body === null || !body.trim() ? null : readSource(name.slice(0, -3), body);
@@ -59,7 +61,7 @@ async function readSources(wiki: FileSystemDirectoryHandle): Promise<Source[]> {
 
 async function readPages(dir: FileSystemDirectoryHandle, path: string[]): Promise<WikiPage[]> {
   const pages: WikiPage[] = [];
-  for await (const entry of dir.values()) {
+  for (const entry of await listing(dir)) {
     if (entry.name.startsWith('.')) continue;
     if (entry.kind === 'directory') {
       if (!path.length && entry.name === SOURCES) continue;
@@ -95,8 +97,10 @@ async function readSettings(wiki: FileSystemDirectoryHandle): Promise<CiteSettin
 export async function saveSettings(root: FileSystemDirectoryHandle, settings: CiteSettings): Promise<void> {
   cites.settings = { ...settings };
   const wiki = (await folder(root, [WIKI], true))!;
-  await writeFile(wiki, SETTINGS, JSON.stringify(settings, null, 2) + '\n');
+  // In turn: a quick second change (the mark, then the style) could otherwise finish first and be overwritten.
+  await saving(() => writeFile(wiki, SETTINGS, JSON.stringify(settings, null, 2) + '\n'));
 }
+const saving = inTurn();
 
 // Saves a source: a new one (no key) gets one from its title. `picture`: a new excerpt picture, saved beside it.
 export async function saveSource(root: FileSystemDirectoryHandle, source: Source, picture?: File): Promise<Source> {
@@ -117,7 +121,7 @@ export async function pictureUrl(root: FileSystemDirectoryHandle, name: string):
   if (!name || name.includes('/') || name.startsWith('.')) return null;
   const dir = await folder(root, [WIKI, SOURCES], false);
   try {
-    return dir ? URL.createObjectURL(await (await dir.getFileHandle(name)).getFile()) : null;
+    return dir ? URL.createObjectURL(await readFile(dir, name)) : null;
   } catch {
     return null;
   }

@@ -1,0 +1,51 @@
+---
+paths:
+  - "src/screens/**"
+  - "src/App.svelte"
+  - "src/app.css"
+---
+# Screens
+
+Rules for anything drawn on the page. Learnt from earlier steps: add a rule here when a step teaches one, and a test for it when a
+look at the files can hold it (`tests/unit/rules.test.ts`).
+
+- A box over the dimmed page is a `<Window>` (CR-8, screens/Window.md): never its own backdrop, ×, or Esc handling;
+  `onewindow.test.ts` holds it.
+- Small helpers are written once (CR-8 part 4): lengths with `clock` and subtitle times with `stamp` (lib/time.ts), HTML
+  escaping with `escapeHtml` (lib/escape.ts; never the browser's old `escape()`), a menu's click-outside with
+  `{@attach outside(...)}` (lib/outside.ts).
+- There is one Undo (`undo`, lib/undo.svelte.ts): offer through it, show it with `UndoMessage`, and a screen that offers
+  calls `$effect(() => undo.listen())`. A toast for a script change takes back its Ctrl+Z step; never keep a copy.
+- The Editor shows the script (CR-6): a job that reads, counts or keeps something for it is a class in its own file
+  (`lib/playing.svelte.ts`, `notes.svelte.ts`, `tabnew.svelte.ts`), given the screen's values as getters, never one function.
+- An open script's background looks run on the session's one clock (lib/session.svelte.md): a new one goes in its
+  `check` or its `EVERY` table, never a `setInterval` in a screen (`session.test.ts` holds the Editor to none).
+- Every box that scrolls gets `{@attach glide}` (UX-17, lib/glide.md); `glide.spec.ts` sweeps the tabs for a browser bar.
+- In a script over 80 rows, Write's and Review's rows far from the screen are empty boxes that guess their height
+  (CR-10, AR-1, lib/rowwindow.md); another screen that lists the script's rows uses the same window, never its own:
+  code that needs a far row's fields calls `await draw(id)` first; a jump goes through `reveal` (lib/reveal.ts), never
+  a bare `scrollIntoView`; a place is kept by row (lib/tabplace.ts).
+  A long list of comment cards is windowed the same way (AR-1b, lib/cardwindow.md): code that looks for a card in
+  the page calls `await drawCard(id)` first; a third long list uses `NearWindow` (lib/nearwindow.md), never its own.
+  Quoted words are marked through `QuoteMarks` (lib/quotemarks.md), kept per cell, never found again on a key.
+- Settings is six sections (the sixth, Big example, BX-2), each its own file (AP-76, screens/Settings.md): a new setting goes in its section's
+  file under an `<h4>`; a new section is the user's call.
+- Feedback's Cover is an allow-list (AP-65, lib/feedback.md): text showing the script's words, a comment, a file's name
+  or a person's name goes in `data-hide`, else it shows in the picture; `cover.spec.ts` sweeps every screen. A new
+  screen or panel gets a step there.
+- History's lit dots change only through `light` (screens/History.md, HI-4b), and what a join offers, takes and makes
+  is `lib/joining.ts`; a new thing to take (a row, a file) goes there with a test, never worked out in the screen.
+- "The script as it is" in History is the newest version of the branch worked in (`mineAt`, HI-4c), never `versions[0]`:
+  another branch may have saved since. A branch's name is the person's words: `data-hide`. A join is made only by
+  `joinHere` in the Editor, in the branch it lands in; into another branch it waits (`land`) until that one is open.
+- Colours come from `app.css`'s variables (AR-12): never a shared colour's value copied into a screen, and a tint of
+  one is `color-mix(in srgb, var(--accent) 22%, transparent)`. `rules.test.ts` fails a copy, and fails when the
+  screens' hard-coded colours grow in number: use a variable, or add one to `app.css` for a colour that is shared.
+- `problem(message, …)` only notes the error for Copy details; it shows nothing. Its message must also reach the page
+  (a `failed` flag, `onNotice`, or the returned text in state), or a failure looks like nothing happened (FX-4: Save
+  video and Save .zip went silently back to Save).
+- Keep screen files small: a new screen, panel or chunk of logic gets its own file rather than growing
+  `Editor.svelte` or `Write.svelte`.
+- No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page.
+- A new grey line that explains how a feature works gets `class="help"`, so Hide help text (AP-43) hides it
+  (`src/lib/helptext.md`).

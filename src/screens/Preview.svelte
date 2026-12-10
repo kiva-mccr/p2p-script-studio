@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { claimMedia } from '../lib/onesound';
-  import { clock, type Preview } from '../lib/preview';
+  import { type Preview } from '../lib/preview';
+  import { clock } from '../lib/time';
   import { badges, editedLength, type ClipEdit } from '../lib/clipedit';
-  import EditedVideo from './EditedVideo.svelte';
+  import MediaPlayer from './MediaPlayer.svelte';
 
   // One file's preview (AP-19, mock-up 41): a picture (also a TIFF, or a PDF's page 1 with its page count), a small
   // video that plays in place, a slim sound player, or the first lines of a text or Word file. onOpen opens the file;
@@ -42,7 +42,7 @@
   </button>
 {:else if preview.kind === 'video' && edit}
   <div class="video edited">
-    <EditedVideo url={preview.url} {edit} poster={preview.still} playing={started && !paused} label={name} onEnded={() => (started = false)} />
+    <MediaPlayer url={preview.url} {edit} poster={preview.still} playing={started && !paused} label={name} onEnded={() => (started = false)} />
     {#if started && !paused}
       <button type="button" class="play-over" aria-label="Pause {name}" onclick={() => (paused = true)}></button>
     {:else}
@@ -56,8 +56,7 @@
 {:else if preview.kind === 'video'}
   <div class="video">
     {#if started}
-      <!-- svelte-ignore a11y_media_has_caption -->
-      <video src={preview.url} autoplay playsinline controls aria-label={name} onplay={claimMedia} onerror={onFail}></video>
+      <MediaPlayer url={preview.url} controls autoplay label={name} onError={onFail} />
     {:else}
       <!-- The still from the start (AP-39): the player is only made when ▶ is pressed. -->
       <img src={preview.still} alt="" />
@@ -69,9 +68,7 @@
   </div>
 {:else if preview.kind === 'audio'}
   <div class="sound">
-    <audio bind:this={media} src={preview.url} preload="metadata" onloadedmetadata={() => (duration = media!.duration)}
-      ontimeupdate={() => (time = media!.currentTime)} onplay={(e) => ((playing = true), claimMedia(e))} onpause={() => (playing = false)}
-      onended={() => (playing = false)} onerror={onFail}></audio>
+    <MediaPlayer kind="audio" url={preview.url} preload="metadata" bind:time bind:on={playing} bind:length={duration} onMedia={(m) => (media = m)} onError={onFail} />
     <button type="button" class="round" aria-label="{playing ? 'Pause' : 'Play'} {name}"
       onclick={() => (playing ? media?.pause() : play())}>
       {#if playing}
@@ -100,7 +97,7 @@
   .pdf { display: flex; align-items: flex-end; gap: 8px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; text-align: left; }
   .pdf img { display: block; height: 112px; border: 1px solid var(--line-strong); border-radius: 3px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
   .video { position: relative; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; line-height: 0; }
-  .video video, .video img { display: block; max-width: 100%; width: 213px; max-height: 120px; object-fit: contain; }
+  .video :global(video), .video img { display: block; max-width: 100%; width: 213px; max-height: 120px; object-fit: contain; }
   .video.edited { width: 213px; height: 120px; }
   .badges { position: absolute; left: 5px; bottom: 5px; right: 52px; display: flex; flex-wrap: wrap-reverse; gap: 3px; pointer-events: none; }
   .badges span { padding: 1px 5px; border-radius: 4px; background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 11px; line-height: 1.4; white-space: nowrap; }

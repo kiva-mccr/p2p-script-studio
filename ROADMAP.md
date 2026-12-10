@@ -43,6 +43,7 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **AP-1** Set-up: stack, tests, GitHub Pages deploy, CI that skips docs-only pushes.
   Built: Svelte 5 + TypeScript with Vite (picked by default: small and readable; React and plain JS offered);
   Vitest for logic, Playwright for the app in Chromium; tests.yml and deploy.yml skip `.md` and docs-only pushes.
+  The browser tests run on 4 machines at once, and a pull request of notes only skips them.
   A placeholder page reads the link (`#/Episode%2003`) through src/lib/route.ts.
 - [x] **AP-2** First-time screen: OneDrive set-up instructions ("Add shortcut to My files"), pick the folder,
   remember it.
@@ -390,6 +391,90 @@ and suggestions, keeps every version, and exports them for production.
 
 - [ ] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
   saves were combined.
+- [ ] **HI-4** Branching versions (asked by the user, 2026-12-09: "clean up the version system and make it capable of
+  handling multiple branches like a timeline branching out from the center, able to go into a branch and make a node
+  that pulls from others", and "any time a different line is first affected to be a node"). Takes in HI-2 (the graph
+  is History's view). Mock-up agreed 2026-12-09 ("Looks good, ready to implement"):
+  https://claude.ai/artifact/PPCoEAeVVXPHxH1QSiqRCk. What is there today: a version is
+  a whole copy with `parents` (git's commit), `heads` and `ancestor` (branch tips and the merge base) and the
+  row-by-row merge (lib/merge.ts) exist, but every entry's parent is the newest, so History is one line. Missing: a
+  branch's name and who made it, a working copy and change files per branch (script.md stays the main line), a node
+  per row first touched (today: every 5 minutes), and a join that takes cells from several dots into one node with
+  as many parents.
+  The agreed design (the user, 2026-12-08 and 09), all playable in the mock-up:
+  - The timeline is straight lanes, left to right. The main line is the review line: nobody types on it, every
+    script has at least one working branch, a branch lands on it when sent for review (r) and an approval is marked
+    there (ap). A comment stays in its branch and follows its row when the row is joined elsewhere.
+  - One rule for the dots. A click lights a dot, a click on a lit dot turns it off; the committed dot (the newest of
+    the branch last worked on) starts lit. The oldest lit dot is the base, with a double ring; dragging the ring onto
+    another dot makes that one the base (the old one goes dark), with a ring following the pointer and the result
+    previewed live. The other lit dots are what can be taken from. There is no separate "you are here".
+  - A base at the newest dot of any open branch joins onto that branch; anywhere else (an older dot, the main line,
+    a closed branch) it starts a new branch. One lit dot that is not a newest dot lights Split Off and previews the
+    new branch.
+  - Below the timeline, the script at the base with every differing cell of Dialogue, On screen and Files laid out
+    as each lit dot has it (words added and dropped marked, files as thumbnails), taken column by column. What was
+    taken from a dot is remembered if the dot is turned off and on again, until a join, an edit or Clear. Join Lines
+    lights only once a cell is taken; too early it shakes and a notice says what is missing. "Close the branches I
+    took from" makes branches grow together.
+  - Buttons: Return (one step back, as many times as there were steps), Join Lines, Split Off. One short line under
+    the heading says the next step.
+  - Drawing: the preview is one more dot, dashed, drawn by the same code as a real one. Lines that cross without a
+    node hop over each other with a thin white edge. Once a closed branch has ended, the branches outside it move a
+    lane in with a bend. A long history squeezes its older part on the left. Room for the preview is always held, so
+    nothing shifts under the pointer. A join draws its lines in, pops and flashes the changed rows.
+  - A miniplayer of the timeline floats at the bottom, folded to its name and links while the timeline is on screen;
+    "Back to the lines" lands the changed rows mid-window, and a link that leads nowhere new shakes.
+  Stages (each agreed before it starts): HI-4a the timeline in History, read-only, as tested functions (nothing
+  stored changes); HI-4b lighting, the base, taking cells and Join Lines (a version with several parents, as merges
+  already are); HI-4c branches that hold their own text (Split Off, working in one, closing one: a change to what
+  the folder stores, options to the user first; after CR-8's script session); HI-4d review on the main line and
+  comments following their row. Settled 2026-12-09: one dot per row first changed; a Files cell is taken whole.
+  Building waited for the rebuild of the core; the user said to start 2026-12-09.
+  - [x] **HI-4a** built 2026-12-09: the timeline at the top of History (lib/tree.ts, screens/HistoryTree.svelte), the
+    newest 40 versions, read-only; a click picks a version. Lines come from today's files: official versions on the
+    main line, saves on the working line, a save made at the same time on its own line until merged. Not in it yet:
+    lighting several dots, the base, Return / Join Lines / Split Off, the preview, the miniplayer, named branches.
+  - HI-4b, first part, built 2026-12-09: one dot per row first changed (the user's pick on a card; a Files cell is
+    taken whole, also picked): saves that changed only rows their dot already changed fold into it (`fold`, lib/tree.ts).
+  - [x] **HI-4b** built 2026-12-09: a click lights a dot or turns it off, the first lit is the base (double ring,
+    dragged onto another dot with a ring following the pointer), Return steps back; with more lit, the rows that differ
+    are laid out per cell (lib/joining.ts, screens/HistoryJoin.svelte), picks kept by words and source; Join Lines
+    writes the newest save with the taken cells as a `merge` version made from all of them, with Undo, previewed in
+    dashes; with nothing to join it shakes and says why. Join Lines works only with the base on the newest save until
+    branches hold their own text (HI-4c). Not in it: Split Off and its preview, joining onto a new branch, the join
+    animation, the miniplayer, rows only another version has, thumbnails in a Files cell.
+  - HI-4c, first part, built 2026-12-09 (the user's picks on cards: a working copy per branch; script.md stays the
+    first working branch, nothing existing moved; Split Off asks for a name; a click on a line's name goes into it):
+    lib/branches.ts, `.studio/branches/` (docs/studio-folder.md). Split Off from one lit dot that is not the newest
+    of its line, previewed as a new line; saving, the keeper and "… is editing" per working copy; versions name
+    their branch; the top bar names the branch. Not in it (the second part): joining onto any open branch, a new
+    branch from a join on an older dot, closing and renaming a branch. Review and the tab counts in a branch wait
+    for HI-4d.
+  - [x] **HI-4c**, second part, built 2026-12-09: a join lands where the base is: at the newest version of an open
+    branch it joins onto that branch (the script opens there, then the join is made), anywhere else it starts a new
+    branch, named first (the user's pick on a card, as for Split Off), previewed on its own line. "Close the
+    branches I took from" closes the named branches whose newest version a cell came from (a new record; Undo opens
+    them again); a closed branch ends on the timeline and cannot be gone into. Not built: renaming a branch, the
+    join animation, the miniplayer, thumbnails in a Files cell (unranked, with HI-4d next).
+  - HI-4d, first part, built 2026-12-09 (the user's picks on cards: one branch out for review at a time; in another
+    branch Review shows a strip with a button into the branch that was sent; a comment stays in its branch and
+    follows a joined row). The reading side: the top bar names the branch out for review, Send for review waits
+    meanwhile, Review's strip (screens/ReviewElsewhere.svelte), the tab counts, "what's changed" and "since your
+    last visit" per branch (`recentVersions` with a branch, `ofBranch`, `outForReview`, lib/history.ts), History's
+    pills say "from …" and the line out says "in review", a new branch starts as a draft. Not in it (the second
+    part): comments per branch that follow a joined row. Side idea, unranked: the script list's "For me" could
+    list a branch that is out for review.
+  - [x] **HI-4d**, second part, built 2026-12-09: a comment or suggestion carries the branch it was made in and
+    shows only there (`notesIn`, lib/comments.ts); a join that takes a cell from another branch writes a `follow`
+    for each open comment on it (lib/comealong.ts), shown with a "from …" chip; Undo, or replacing its words in
+    that branch, writes an `unfollow` (docs/studio-folder.md). Found on the way, not fixed (unranked): two
+    `listNotes` at once can drop a just-written note from one answer until the next check (lib/comments.md); flags
+    per branch; History placing a branch's comments only on its own versions.
+  - [x] **HI-4e**, built 2026-12-09 (the user: "the current one isn't clear enough"; option A of three on a card):
+    the version shown in History's timeline is a dot twice the size in its line's colour, with a white centre,
+    inside a wider yellow ring; an official version's pill keeps its own colours, a size up, with a thick border in
+    its line's colour (option C, the user's pick: "revisions need an equivalent").
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -994,6 +1079,9 @@ and suggestions, keeps every version, and exports them for production.
 - [x] **AP-55** Copy and Open on contact details (issue #224, board 88 agreed by the user): each box in Contact details
   (Credits and People) gets Copy, and Write ↗ (a new email) or Open ↗ (the LinkedIn page) in a new tab; shown only
   once the box has something in it.
+- [x] **AP-77** Copy as an icon in the box (asked by the user, 2026-12-09, mock-up agreed:
+  https://claude.ai/artifact/E1JeXM61YhQoFUrey2uLvw): Contact details' Copy is the grey copy icon of the error
+  messages, inside the right end of the Email and LinkedIn boxes, a tick once copied.
 - [x] **AP-57** How long in the status (issue #230, board 87 agreed by the user): the top bar's pill says how long
   it has been in review or approved, "In review · 2 days", and on hover who put it there and when ("Sent for review
   by Sam, Monday, Nov 16, 3:12 pm"), from History's newest review entry (`lib/statusage.ts`). The age goes first
@@ -1179,7 +1267,8 @@ and suggestions, keeps every version, and exports them for production.
   makes from the timeline, cut and broken into lines by its settings, at most two lines), with "Light the word being
   said" under it (off by default, remembered; only from the take's heard times), and On screen, a title at the top
   while the row's pictures show. Both start as the script's View each time Export opens, for this export only.
-  Built 2026-12-08 (lib/videotext.ts).
+  Built 2026-12-08 (lib/videotext.ts). Then (Kiva, 2026-12-08): an equation in the on-screen text shows as plain
+  characters ("6 CO₂ + 6 H₂O → C₆H₁₂O₆") on the preview and in the video, not its LaTeX code (lib/plaintex.ts).
 - [x] **EX-29** Voice-over rows light up, with waveforms, and .mp3 by default (issue #237, board 86 agreed by the user):
   while Export > Voice-over plays, the row being heard is lit and scrolled into view, and its take's waveform fills in
   as it plays; every row shows its take's waveform (a flat grey line for none). File type: .mp3 (128 kbps, the
@@ -1235,6 +1324,14 @@ and suggestions, keeps every version, and exports them for production.
   it goes in, with a message when it does; the report names the file that failed. Timeline: the recording row grows
   every frame (was every 0.2 s), from the cue (■) rather than the click, at the scale it had when recording started
   (everything used to shrink a little on each tick), and keeps its length while the take is saved.
+- [x] **FX-4** Save video did nothing (Kiva's report, 2026-12-09: "it makes the rendering popup but then it
+  immediately disappears and I never see the output download"). Two faults: a video (or Resolve / Premiere .zip)
+  that failed was only noted for Copy details, never shown, so the page just went back to Save; and the format was
+  picked on the browser's word alone, though real Chrome says yes to AAC sound (test Chromium says no, so no test
+  went that way) and an encoder that says yes can still fail on its first frame. Now each format (MP4 with AAC, MP4
+  with Opus, WebM VP9, WebM VP8) is tried on three black frames first and a failing one passed over, and a failure
+  shows in the page with Copy details. Seen in test Chromium with AAC made to say yes and fail: the old code did
+  just what Kiva saw. Real Chrome's own AAC is still unseen here (docs/known-gaps.md).
 - [x] **PF-1** The 5 s check stops rereading everything (fix 1 of 7 from the speed check, asked by the user,
   2026-11-14): it opened every comment file, every take's note and every picture's file each time, so on a slow
   network drive one round took longer than 5 s and the folder never went quiet. Now comment files are opened only
@@ -1715,6 +1812,435 @@ the team writes leaves their computers.
   Then (the user, 2026-12-02, after the new download landed on top of the app): Update's link opens Download sealed
   as `#update-sealed`, whose download is named with its version (script-studio-sealed-2026-12-02-pr383.html); a first
   install keeps script-studio-sealed.html.
+
+### Core rebuild (asked by the user, 2026-12-08: "the system is getting bogged down and slow with larger files, and with each new addition I get the impression we are building up tech debt")
+
+Rebuilt in place, one stage at a time, the tests as the safety net. Nothing on disk and nothing visible changes;
+no features meanwhile. The plan, its chart and a News log: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. Built
+in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
+
+- [x] **CR-0** Measure first (2026-12-08). A made-up 300-row script with a take on every row, camera-size photos and
+  25 videos, in test Chromium: a key press takes 6 ms in a 20-row script and 83 ms in the 300-row one (almost all the
+  app's own sums, not drawing); with the processor slowed 4×, typing falls seconds behind. Scrolling is fine at full
+  speed. Opening copies every video into memory (130 MB to 600 MB) and spends 30 s of processor time on small picture
+  copies. The video export's memory is flat. Scripts and results: perf/stage-0/ in the project files.
+- [x] **CR-1** One definition of the format. Part 1 (built 2026-12-08): a row's fields are one list
+  (`src/lib/fields.ts`) that reading, writing, change files, merging, Ctrl+Z and History's comparison loop over. A
+  field missing from a file reads as empty; lines under a label this copy doesn't know (a newer copy's field, after
+  Files) are kept byte for byte in the row's `more` and merged as "Other lines"; a new field is one entry at the end
+  of the list (tests/unit/fields.test.ts makes a newer copy with two more). Checked against the code before it on
+  20,000 made-up scripts: the same reading, the same bytes written, the same change files and merges. Part 2 (built
+  2026-12-08): one reader and writer for a Files line (`src/lib/fileline.ts`): its options (edit, credit,
+  "(timeline)") are one list, a new one is one entry, and an option from a newer copy is read past and kept.
+- [x] **CR-3** Typing stays fast (2026-12-08): each row keeps its own small results (`src/lib/rowmemo.ts`: its length
+  and when each word is said, its part of the timeline, its word counts, its citations) and whole-script figures are
+  added up from them; the page's text for an undo step is written without first copying the whole script. On the
+  made-up 300-row script (test Chromium): a key press to the screen 83 ms before, 41 ms after; the app's own work per
+  key 51 ms before, 12 ms after. What is left is the browser drawing 64,600 elements, CR-4's job, so one frame
+  (16 ms) is not reached by this stage alone. Found already done: the safety copy of unsaved typing is written
+  after a second's pause. Not done: the timeline is still laid out while folded (its bar shows the length), now 1 ms.
+- [x] **CR-4** Draw only what is near the screen (2026-12-08): a Write row more than 1,500 px from the window is marked
+  far (`src/lib/far.ts`) and skipped when the page is drawn (`content-visibility: auto`, keeping its last height); it
+  stays in the page, so Find, jumps and the tests reach it. A tab's place is kept by the row being read
+  (`lib/tabplace.ts`), and a jump to a row checks it landed (`lib/reveal.ts`), since a far row's height is a guess
+  (180 px, then remembered once drawn). The timeline's row maps are kept while typing. 300 made-up rows, test Chromium: a key press to
+  the screen 41 ms after CR-3, 20 ms now (31 ms with the timeline open, 90 ms at the start); scrolling holds 17 ms frames.
+- [x] **CR-2** The row as shown: one helper hands screens and exports text already cleaned and safe, files with their
+  edits and small copies; a test fails if new code reaches past it.
+  - [x] Part 1 (2026-12-09): `lib/shown.ts` (`shown(row)`: text without citations, plain or with formatting, Files
+    lines read once with their edits), kept with the row. The exports, captions, Assets' lines, read time, the
+    timeline, voice and the teleprompter go through it; `shown.test.ts` fails a new file that cleans row text or
+    reads Files lines itself.
+  - [x] Part 2 (2026-12-09): Print, the timeline's preview, comments' Files quotes and a new script's copied files
+    go through it too. What is left reading Files lines itself changes them (FilesCell, Assets' finders, the collage
+    order, edited copies) or searches their raw text (Find), so a third part wasn't needed. Small picture copies
+    stay with `makePreview(thumbKey(…))` (PF-21), already one helper.
+- [x] **CR-10** Only the rows near the screen are in the page (the user, 2026-12-09, after the slowed-laptop run: "Build
+  the full version"): after CR-2, Write keeps only the rows near the window in the page, with spacers for the rest;
+  Find, jumps, the tour and the tests reach far rows through the script, not the page. Built 2026-12-09
+  (`lib/rowwindow.svelte.ts`): in a script over 80 rows a far row is an empty box of its last height, keeping its
+  `data-row`; `draw(id)` draws one before code needs its fields (Find, Assets' jumps, Ctrl+Z, flag steps); `reveal`
+  draws the row it brings. A row with the cursor or an open window stays drawn. Replaces CR-4's `lib/far.ts`.
+- [x] **CR-10b** Speed-aware drawing (the user, 2026-12-09: "make the load be speed dependent… predicts where it is
+  going and where it needs to prune and how quickly"): rows coming near are drawn only while the page is slow, those
+  ahead of the scroll first, a few ms a frame; rows behind stay drawn a moment. Slowed 4×, 300 rows: scroll frames 83
+  to 17 ms median (P95 133 to 33), frames over 50 ms 255 to 1.
+- Flaky tests to watch (CI, 2026-12-09, passed on re-run): `copying.spec.ts:38` and `clipedit.spec.ts:91` each timed
+  out once on a 5 s wait for a video's still (run 48219737415). Fix when they get in the way.
+  Also `comments.spec.ts:183` (RV-18), about 1 in 40 under load on main: with the page's clock paused, a click on
+  Reopen in Resolved lands but Ben's card stays resolved (snapshot: Reopen focused, no change), so the next Resolve
+  never shows. Traced further (2026-12-09, CR-6): no reopen note is written, no message shows and the card isn't
+  busy, so the button's click never runs at all (nothing waits on a timer). Next guess: the press and the release
+  land on different things while the just-opened Resolved list settles.
+  Also `editor.spec.ts:215` (UX-3), once in 468 under load (2026-12-09): the page was 92 px higher after focusing
+  the Review button than just before (the rows were still settling); 96 of 96 on its own. Not traced.
+- [x] **CR-5** Videos and pictures on demand (shrunk after CR-0, the user: "Def gotta fix this"): the video cache
+  copies only what the timeline is about to need; small picture copies never hold up typing. The export is left alone.
+  Built (2026-12-09): `want` in lib/videokeep.svelte.ts copies the video at the playhead and the next two, and none
+  while the timeline is folded (before: every video on opening); `warmThumbs` waits for a second without a key, press
+  or wheel before each picture (`lib/quiet.ts`). No library: both are a few lines on the browser's own calls. One
+  visible change: "Loading videos … n of m" counts the videos being fetched now, not the script's. Not seen for real:
+  the VPN (docs/known-gaps.md).
+- [x] **CR-6** Split the Editor: its side jobs into their own files. Built (2026-12-09): the script's sound (takes,
+  the player, the top bar's length, Space and Esc, "Back to row N") is `lib/playing.svelte.ts`, its comments and flags
+  `lib/notes.svelte.ts`, its tab counts `lib/tabnew.svelte.ts`; Editor.svelte went from 819 lines to 667. Nothing
+  visible changes. No library: the code only moved. Left for the script session (next): opening, the 5 s check, the
+  "is editing" file and being away.
+- [ ] **CR-8** One of each thing (the plan's stage 7; the user, 2026-12-08: "if a type of element in style or function
+  exists more than once then it should get a shared class/system/function"). Parts, each its own PR, in order: one
+  media player; one window; shared styles (near-copies evened out, before/after shots of every screen, these PRs held
+  for the user's review); small helpers (time, escaping, percent, outside clicks, dragging, nudging); one file
+  handler with one cache; one interaction system (each object or view declares its hover, double-click, right-click,
+  scroll, zoom, drag and keys; today's gestures only, plus a table of objects against gestures for the user to tick
+  new ones later); one script session; one `.studio/` record store; one clock for background checks; one keyboard
+  registry; one export pipeline; one undo; one settings list; one way to tell the user things; shared test helpers.
+  Order agreed: CR-0, 1, 3, 4, 2, 8, 5, 6. Models: Opus, Fable for the player, file handler, script session and CR-5.
+  Narrowed (the user, 2026-12-09, from the industry-practice review): CR-8 itself is players, windows (built on the
+  native `<dialog>`), styles, small helpers and the file reader. Undo, the script session and the `.studio/` record
+  store each get their own five-line plan, agreed by the user before building. Agreed 2026-12-09: the script session
+  (one object for an open script's life, its six timers as one clock; built after CR-6) and the record store (one
+  write-once store under `.studio/`, each folder a short spec, files byte for byte as today). Undo: Ctrl+Z already
+  undoes everything in Write; the plan joins the toast's fallback and the People window's own undo into its list
+  (comment cards keep theirs), nothing visible; agreed.
+  Script session built (2026-12-09): `lib/session.svelte.ts` makes the saver, opens the script, runs every background
+  look on one clock (the 5 s check, the 30 s alone pace, takes every 30 s, the "is editing" file every 60 s; one
+  `EVERY` table), knows away, and closes. Editor.svelte has no timer and is 594 lines (819 before CR-6). Nothing
+  visible or on disk changes. No library: a clock that counts in ticks is a dozen lines.
+  Finish (2026-12-09): the rules learnt from earlier steps moved out of `.claude/CLAUDE.md` into six files in
+  `.claude/rules/`, each loaded only when a matching file is worked on (tests, the script's format, screens, the
+  folder, media, security and the build); five rules a look at the files can hold are now tests
+  (`tests/unit/rules.test.ts`: a note beside every code file, no browser dialogs, no AudioWorklet, workers made the
+  one way, no allow-same-origin). The rebuild is complete.
+  - [x] Part 1, one media player (2026-12-09): `screens/MediaPlayer.svelte` plays every video and sound a screen
+    plays from a file (the file preview, an edited clip, the timeline's preview, Export's video, voice-over and
+    subtitles); `lib/media.ts` holds the length and speed helpers that three files each had. Left out, with the reason
+    in MediaPlayer.md: the Edit window's stage and a take's sound. One small change: the subtitles' video now takes
+    its turn to sound like every other player. `oneplayer.test.ts` fails a screen that draws its own `<video>`.
+  - [x] Part 2, one window (2026-12-09): `screens/Window.svelte`, on the browser's `<dialog>`, draws Settings, People,
+    Credits, Reuse a file, the wiki window, the sealed app's update and Edit clip: the backdrop, title bar, ×, Esc and
+    press outside, once. Opened with `open`, not as a modal: a modal would sit above Feedback and lock it out while a
+    window is open (Window.md). `onewindow.test.ts` fails a screen that draws its own. Feedback now calls the dimmed
+    page around a window "dialog" (was "presentation").
+  - [x] Part 3, shared styles (2026-12-09, agreed by the user from before/after pictures): the dark button, the small button and every
+    window's title written once (`app.css`, `Window.svelte`), and the grey line under a setting once for every Settings
+    section. Evened out: Send back's dark button and the sealed update's small buttons get the same padding as the
+    rest; the sealed update's and Edit clip's titles the size of the other windows'; Credits' Contact details (marked
+    small but drawn full size) now small; Keyboard shortcuts' note 4 px closer. Every other screen unchanged pixel for
+    pixel (the screen pictures). Left as they are, on purpose: `.hint`, `.error` and `.empty` elsewhere, whose look
+    differs by place (page against window).
+  - [x] Part 4, small helpers (2026-12-09): `lib/time.ts` (`clock`, `stamp`, `two`, `hex`), `lib/escape.ts`
+    (`escapeHtml`, five copies before) and `lib/outside.ts` (closing a menu on a press outside, five copies). No library:
+    each is a few lines, smaller than any package for it. Left as they are: dragging and arrow-key nudging (each place
+    moves something different, so a shared helper would be a switch of cases) and percent (one expression).
+  - [x] Part 5, one file reader (2026-12-09): `lib/read.ts` (`readFile`, `readText`, `fileOf`): every read of a file
+    from a folder (over 30 places in 21 files before) passes through it, counted as `sensors.filesRead()`; a guard test
+    holds it. No library: the browser's own File System Access calls are the machinery, and this is a door in front of
+    them. On purpose it keeps nothing: a kept handle does not follow a file that was replaced (the example's folder),
+    and a shared read could hand a reader what was there before a write. The kept media (thumbnails, videos, versions)
+    stay where they are until stage 5 and the record store.
+  - [x] Undo tidy (2026-12-09, agreed plan): one `undo` (lib/undo.svelte.ts) for the script's toast and the People
+    window, its words and button in `screens/UndoMessage.svelte`, and the toast's deletes take back their own Ctrl+Z
+    step: no copy of the blocks is kept (Write, Find and the timeline made one for every delete, paste and Replace
+    all). When other steps came after it, Undo takes that one step back where it is (`Steps.takeBack`), so later
+    changes stay; before, it put back the copy and lost them. Comment cards keep their own Undo. No library: this is
+    the app's own list of steps.
+  - [x] Record store (2026-12-09, agreed plan): `lib/records.ts`, one `shelf` per `.studio/` folder (versions,
+    chapters, comments, changes, editing, notes, summary, people, news) that finds the folder, lists finished files,
+    reads (null while half-written), reads eight at a time, writes and removes. Each module keeps its own names and
+    which record counts. Files on disk are byte for byte as before: `studiofolder.test.ts` writes every kind with a
+    fixed clock and compares with a golden folder made by the app before the change. No library: none works on the
+    browser's folder handles. Left off on purpose (lib/records.md): News' own listing, the list's fingerprint, comment
+    attachments.
+  The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
+  reader and the record store: tell its thread once both are merged and checked live.
+- [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
+  - [x] After CR-4: the slowed-laptop run again (processor 4× slower), to decide whether rows skipped by
+    `content-visibility` are enough or the page must draw only the rows near the screen. 300 rows: a key press went
+    from 7 to 12 s behind to 101 ms (200 ms with the timeline open); work per key 322 to 127 ms; the page still holds
+    64,600 elements. Asked the user whether that is enough.
+  - [x] A lasting speed-guard test: rows worked out again per key and elements drawn, held to a ceiling
+    (`speedguard.spec.ts`, 2026-12-09: 6 row results a key, 2,262 elements, 4,884 with the timeline open; ceilings
+    about twice those).
+  - [x] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
+    runner (2026-12-09): `screens.spec.ts`, 16 screens of the example with the clock fixed, pictures in tests/screens/
+    (README there: a failing run prints new pictures in its log, to be looked at and committed). Runs only in CI.
+  - [ ] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
+    become tests.
+  - Ideas only, for the user to rank: a fresh-session review of the risky stages before they merge; recorded sensor
+    sessions from teammates' computers.
+- [x] **CR-7** Sensors in the code (the user, 2026-12-08: "add sensors to functions/actions… turn them on for
+  debugging… multivariate path analysis to plan optimizations based on the finished product"). `lib/sense.ts`: a
+  timer around reading, writing, changes, merging, the timeline's layout, saving, file writes, picture copies and the
+  screens' whole-script values. Off unless turned on in the console (`sensors.on()`); then each reading holds its
+  path, its time, its own time, what the person did just before, and the conditions (blocks, tab, timeline open),
+  as a summary or a table (`sensors.csv()`). Names and numbers only, never the script's words. Each later stage adds
+  sensors to what it builds. Settings > Speed sensors (the user: "Yes") is the switch for the team's computers, with Download (a .csv) and Clear.
+  The switch lasts for that page only, off again after a reload (the user, 2026-12-09: "should only happen once… not
+  save between sessions").
+- [x] **CR-11** Leftover dead code pruned, and kept out (the user, 2026-12-09: "have we pruned the old code?", then
+  "yes" to the plan). A knip scan after the rebuild found no dead files; it took out five functions only tests used
+  (`withoutEdit`, which `withEdit(line, null)` already does; `ancestor`, which no merge used; `headingsOf`; `wordsOf`
+  and `pageHtml` became small helpers in their tests), dropped `export` from 32 things used only in their own file,
+  and listed onnxruntime-web (used by the sealed build) at transformers' exact version. Tests now runs `npm run knip`
+  (knip.jsonc), so a PR that brings in dead code fails. No behaviour changed.
+
+- [x] **AP-76** Settings in sections (asked by the user, 2026-12-09: "Settings is getting big, add a plan to make it
+  into sections instead of one long list"). Today it is one scrolling window with nine headings (Screen, Voice-over,
+  Read time, Timeline, This computer, Speed sensors, Citations, Keyboard shortcuts, and Speech models in the sealed
+  file). Mock-up, agreed by the user's picks (2026-12-09): https://claude.ai/artifact/JFA8WLMmJfWnbL3DpMeRV3. A wider
+  window with the sections as a list down the left (above, on a narrow window). Five sections, the small ones merged,
+  each old heading kept as a small heading inside: General (Screen, Read time) · Voice-over (the microphone and
+  clean-up, Speech models in the sealed file) · Citations (marked "team") · Keyboard shortcuts · This computer (the
+  folder, Timeline's videos kept in memory, Speed sensors). Scrolling, the user's pick of three: one long page, the
+  list lights up the section in view and a click glides to it; it opens at the top, as today. Each section becomes
+  its own file, so Settings.svelte is only the list. Nothing about any setting changes. Built 2026-12-09, alongside
+  the core rebuild at the user's word ("Now, alongside the rebuild"), as drawn: `GeneralSettings`, `VoiceSettings`,
+  `ComputerSettings` beside `CiteSettings` and `Shortcuts`; the window keeps one height and its page scrolls inside;
+  the foot says "For the whole team, kept in the wiki." while Citations is in view.
+
+### After the rebuild: areas still to go through (the user, 2026-12-09: "we need to keep track of these so we can go through them one by one, in order of impact")
+
+What the rebuild did not reach, or reached only with shared helpers and no speed pass. In order of impact as guessed
+by Claude (only AR-1's place is the user's pick); each starts by measuring, and the order is redone from the numbers.
+One at a time, each merged and checked live. A step with anything visible gets its mock-up agreed first.
+
+- [x] **AR-1** Review on a long script (the user: "I'd do review first and it has to share code with editor otherwise
+  it's gonna get overcomplicated"). Review got the row-as-shown helper and the one player but still draws every row;
+  Write draws only rows near the screen (CR-10, CR-10b). Review uses Write's row drawing code, not a copy of it.
+  Built (2026-12-09): Review draws its rows through `lib/rowwindow` (one row is `ReviewRow.svelte`) and marks quotes
+  and drafts through `lib/quotemarks`, widened for suggestions, drafts and Files; its two effects that found every
+  quote again on each key and each card picked are gone. No library: the point was the two helpers Write has. Found
+  on the way and fixed with the same helper: in Write a far row's quote stayed unmarked until the comments next
+  changed. Made-up 300-row script with 221 open cards, test Chromium, before to after (slowed 4× in brackets):
+  elements 10,128 to 4,328; switching to Review 0.6 to 0.4 s (3.1 to 1.6 s); scroll frames over 50 ms (126 of 402 to
+  4 of 276); a key in the comment box 24 to 16 ms (67 to 51); picking a card 36 to 12 ms (193 to 67). Selecting a
+  word is as before (about 110 ms): that is the comment box opening, AR-1b's. Scripts and results: perf/ar-1/.
+- [x] **AR-1b** Review's comment cards on a long script (the user, 2026-12-09: "we can't forget about comment cards
+  in the long run"): after AR-1 the 221 cards were 3,400 of Review's 4,300 elements.
+  Measured first (2026-12-09, perf/ar-1b): a selected word showed in 20 ms, 127 ms slowed 4× (AR-1's 110 ms was a
+  slowed figure too, and its clicks sometimes missed the word); about half of it went with the cards hidden.
+  Built (the user: "Build it as planned"): in a list of more than 40 cards, Review's list and Write's Comments tab
+  draw only the cards near the list's view (`lib/cardwindow`); a far card is an empty box in its slot. The window is
+  the rows' own, taken out of `lib/rowwindow` into `lib/nearwindow` for both; no library. A card with a box open,
+  a button being written or a reason unfolded stays drawn; a click on a comment's words, Alt+N and Alt+P, the list
+  before Approve and History's link draw the card first. `contain: layout paint` on Review's list went in with it and
+  came out the same day: the live check showed the picked card's ring cut 3 px short at the right edge, and its
+  gain was within the noise. Before to after (slowed 4× in brackets): elements 4,348 to 1,540; a selected word
+  20 to 12 ms (about 120 to between 85 and 110, runs differ that much); a key in the comment box 11 to 6 ms (29 to 21); picking a card 15 to 13 ms (66 to
+  54); Alt+N 20 to 16 ms (50 to 45). Slowed, the word is short of the 60 ms hoped for: what is left is not the
+  cards (AR-1c, AR-1d).
+  The page moving down about 500 px after a click in a test (seen before AR-1): in the test folder the comments sit
+  under the script (AR-1d), so the box or the card a click asks for is at the bottom of the page and the page goes to
+  it. As built for a narrow window, not a fault.
+- [ ] **AR-1c** A click on a row in Review (found measuring AR-1b, 2026-12-09; not ranked by the user yet): slowed
+  4×, a selected word still takes about 105 ms to show and about 50 ms of it stays with the cards hidden and
+  nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
+  answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
+  user's ask in #214), which lays the column out on each frame. Measure the click alone first.
+- [ ] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
+  2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
+  yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
+  becomes the reason's whole length (765 px there) and the column wraps under the script. Visible, so a mock-up or
+  before/after shots first.
+- [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
+  never been measured.
+- [x] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
+  way (all through `shown(row)` since CR-2).
+  Measured first (2026-12-09): 8 loops over the script, rows numbered in 9 places. Found and fixed ahead of the rest:
+  after Voice-over was opened, every change of format made the .mp3 again (0.6 s of freeze on 300 takes).
+  Built (2026-12-09, the user's go on the five-line plan): `lib/exported.ts` is the one walk (rows and numbers, title
+  lines, the screenplay's settings, the rows in time); the takes are read and the script laid out in time once per
+  visit (`lib/exportsession.svelte.ts`); each format is its own small file in `ExportFrame`, mounted only while it
+  shows (Export.svelte 524 lines to 98). Every saved file, page and screen compared with before on a 300-row script.
+  - [x] **AR-3a** Voice-over on long scripts (2026-12-09, the user's go on the five-line plan; perf/voice-over in the
+    project files). The takes are decoded four at a time and moved once to one worker for the visit
+    (lib/voicefile.ts), which makes the .wav and the .mp3; a tick sends only the rows' order. 300 takes, full speed:
+    opening 9.2 s to 5.2 s, longest freeze 0.9 s to 0.06 s, a tick's freeze 0.5 s to none (4× slower: 4 s to 0.15 s).
+    The saved .wav and .mp3 are the same bytes as before.
+  - [x] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): lamejs replaced by
+    wasm-media-encoders (LAME 3.100 as WebAssembly, MIT). 300 takes: Save ready 15 to 18 s after a tick instead of
+    55 s, the same length, size and quality (compared against the .wav), not the same bytes.
+- [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
+- [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
+  the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
+  player: no whole-take decode before each ▶, the browser keeps the pitch at other speeds, and the voice store's second
+  player is gone. The timeline makes waveforms only near its view, two at a time. lib/stretch.ts stays for the video
+  export alone. Recording itself was quick and is as it was. Not looked at, and ideas for the user to rank:
+  - [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
+    its two workers repeat the same set-up (graphics card first, then the processor).
+  - [ ] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
+  - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
+- [ ] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
+- [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
+  objects against gestures from CR-8's first list.
+- [ ] **AR-8** One way to tell the user things, and one settings list.
+- [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
+- [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
+  panel, Find. Nothing is known to be slow there.
+- [x] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
+  "could you come up with more sensor ideas that would help in the optimizing of the app", "looks good, also make sure
+  we have sensors for all the existing tabs and interactions that could cause significant delays", and "Build it
+  next" on the five-line plan). Two PRs, each merged and checked live:
+  - [x] **AR-11a** Tabs, windows, reads (2026-12-09). Every screen, tab, panel and window says how long it took to
+    show, from the click until what it waits for is in and the next frame is drawn (`lib/opening.svelte.ts`: "screen:
+    script list", "tab: History", "panel: Comments", "window: Settings"…, and "startup" from the page loading;
+    `tests/unit/opening.test.ts` fails on a tab or `<Window>` without one). Every file read ("readFile": its ending
+    and bytes) and every folder listed ("listFolder": its entries), the folder listings brought into one `listing` in
+    lib/read.ts. "scroll frame" and "drag frame" (one a frame) beside "input to frame", and "freeze" for any frame
+    over 50 ms, with the sensors that ran in it.
+  - [x] **AR-11b** Media and the rest (2026-12-09). Play: "play: take" (asking for a take until it is heard),
+    "play: seek", "play: row gap" (a row ending until the next is heard) and "play: drift" (once a second while a take
+    plays: where the sound is against the clock, + ahead or - behind, in ms). The timeline's video: "video: start",
+    "video: drift" against the script's clock, and "video: resync" each time it had to be put back. Each export
+    format's opening ("export: Voice-over"…) and build ("build: mp3", "build: zip", "build: video", "build: read
+    takes"…); "readTakes"; speech ("speech: word times", "speech: hear video", "speech: start listening": the
+    microphone and the models); "timeline: waveform"; "find" and "find: replace all"; "memory" every 30 s
+    (Chromium); the copies on this computer ("local copy", "local copies: measure"). Thumbnails were already
+    "makePreview". Tally: 55 to 82 sensors.
+- [x] **AR-12** Shared colours kept (the user, 2026-12-09: "we haven't left shared styles behind with all our UI
+  changes right?"). An audit of PRs 488 to 499: Review, export, comment cards and sensors kept to the shared styles;
+  History's branching screens copied `#141414`, the accent as `rgba(…)`, and the green and red of added and taken-out
+  words. Folded back (the user's pick): `app.css` gains `--added`, `--added-bg` and `--removed` (the version tag and
+  suggestions use them); every exact copy of a shared colour in a screen's styles is its `var(--…)` (16 screens), the
+  accent's tints are `color-mix`. Two tests in `rules.test.ts` guard it: no screen copies a shared colour, and the
+  screens' hard-coded colours (684) never grow. Nothing looks different (the CI picture comparison holds it).
+- [x] **AR-13** Speed readings on every PR (the user, 2026-12-09: "we need to be taking data for the sensor speeds to
+  see what effect the code is having"; "Sounds good, go ahead" on the five-line plan). The Speed workflow plays one
+  fixed session on the 240-row script (open, three takes, type, scroll to the end and back, every tab, Play, Find,
+  Settings, three exports) with the sensors on, three runs at 1× and three at 4× slower (`tests/speed/`); each
+  sensor's median, p95 and readings a run (`scripts/speed.ts`, `tests/unit/speedreadings.test.ts`). A PR's run summary compares with main's latest; each
+  merge keeps its numbers on the `speed-readings` branch, `index.csv` a line a merge for the roadmap's chart. Never a
+  required check. GitHub's machines differed by up to 2× between the first merges, so (the user's pick, 2026-12-09)
+  a PR builds main too and the two take turns on the same machine; a change counts only when every run is apart.
+  No library: github-action-benchmark wants a few benchmarks and its own chart page, not 160 series.
+Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
+
+### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
+
+Agreed by the user (2026-12-09: "Everything sounds good we can go ahead"); built once the core rebuild's file
+handler and record store have landed, since both change the same files. Two steps, each merged and checked live:
+the folder and this computer's things first, then the copies of opened scripts. Mock-up:
+https://claude.ai/artifact/TLat5gMoJczv6nvRzTcbSw.
+
+- [x] **LF-1** A second, optional folder on each computer, beside the team's folder on the network drive. The team's
+  folder stays the one place scripts live and is only asked "anything new?"; the local folder holds what is that
+  computer's alone: settings, caches (small pictures, the timeline's videos, History and comments already read),
+  unsaved typing, temp files. Today those are in the browser's storage (IndexedDB and localStorage, lib/forit.ts lists
+  them), one set per browser, lost when its data is cleared. Three levels for the user to pick from:
+  - A: only the per-device things move to the local folder; scripts are read and saved as today.
+  - B: A, plus a copy of every script opened (its `.studio/` files are written once, so a copy never goes stale; the
+    team's folder is asked only for names not held yet). Saves still go straight to the team's folder.
+  - C: B, plus saves written locally first and sent on, so work carries on when the VPN drops.
+  Picked by the user (2026-12-09): level B; the local folder is optional (Setup offers it with "Skip for now", and
+  without it the app works as today); only scripts that were opened are copied, up to a size limit set in Settings.
+  Built in steps, each merged and checked live:
+  - [x] **LF-1a** The folder itself, and the settings in it (2026-12-09; started before the rebuild ended, at the
+    user's word, in files the rebuild doesn't touch). Offered once after the team's folder opens (Choose a folder… or
+    Skip for now) and in Settings › This computer afterwards (Change folder…, Stop using it, Allow when the browser
+    wants its OK again). Settings and shortcuts are kept there as `settings.json` (docs/local-folder.md): written on
+    each change, taken when the app opens, so Chrome, Edge and the sealed file share them. Not the mock-up's sizes
+    and Clear (nothing big is kept there yet), nor the full path (a browser gives only the folder's name).
+  - **LF-1b** (not built, the user's pick, 2026-12-09: "Leave them in the browser") This computer's other things
+    would have moved there: small pictures, History and comments already read, unsaved typing, temp files. The
+    browser's own store is already on the computer and faster than files, and only it can save typing as a tab closes.
+  - [x] **LF-1c** Copies of the scripts you open (level B; 2026-12-09, on the rebuild's one file reader,
+    `lib/read.ts`). While a script is open, each file of 64 KB or more read from it (pictures, videos, takes, files on
+    comments) is copied to `copies/` in the local folder, one at a time; after that the team's folder is asked only
+    for the file's size and date and the bytes come from the copy, so a changed file is never read stale
+    (docs/local-folder.md). Settings › This computer shows what they take, the limit (10 GB to start, oldest go
+    first, 0 turns it off) and Clear. Not copied: small files and `.studio/`'s records (the browser keeps those).
+  - [x] **LF-1d** The top bar's line from the mock-up, "Getting 14 new files…" (2026-12-09, `CopiesLine.svelte`):
+    beside Saved and the length while files wait to be copied, gone when none do. Not built: "Up to date" (it would
+    always be there) and "Can't reach the team's folder" (level C).
+  Found while studying it (for whoever builds it):
+  - Each folder needs its own permission; after a restart Chrome asks once for both (one prompt lists every folder the
+    site had), or never with "Allow on every visit" (Chrome 122). Never seen here: test Chromium has no picker.
+  - B and C put script text and media on each laptop's disk, where they stay after someone loses the drive: For IT
+    (SE-8) must say so, and the user decides whether that is acceptable. A changes nothing IT hasn't seen.
+  - A local folder inside a synced Documents (OneDrive) would upload the cache: Setup must warn.
+  - B: a copy must follow removals too (the keeper removes folded change files, packed versions, old news), and
+    script.md, plan.md, the wiki and assets are not written once, so they are compared by size and date.
+  - C: "a change file over a minute older than script.md that the keeper's note doesn't list is taken to be in it"
+    (docs/studio-folder.md) would drop saves sent late; a computer on its own thinks it is the keeper; two people
+    away can both make "r3"; `freeName` only sees the local names. Each needs a new rule and two real computers.
+  - It sits on the rebuild's one file handler and record store: a local folder is a second place behind the same door.
+
+### Timeline playback (asked by the user, 2026-12-09: "I'd like to prioritize any timeline playback or export features as that's what I need next")
+
+Kiva's six problems with the timeline's preview (2026-12-09): cuts a little late and out of time with the timeline;
+items in a sequence cutting in at different times; the instant cut not smooth enough (a blend about a frame long);
+Edge's picture-in-picture button over a video; the big preview not resizing smoothly; a shot starting blurry and
+sharpening a moment later. Measured first (the example, the processor slowed 4×): the preview cut on the player's
+100 ms tick (up to 100 ms late, a different amount each time); each shot showed only once its own files were decoded
+(photos 17 to 50 ms, a video 83 ms); a video ran up to 84 ms off; 160 to 250 ms between a row's end and the next take.
+Plan agreed by Kiva (2026-12-09, "Begin, in this order"), one PR each, merged and checked live. The export's output
+stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt.
+
+- [x] **PB-1** On-time cuts. The timeline reads the player's clock every frame while playing (`Player.smooth`, a
+  silent row's clock too) and a silent row's end is met on time, not at the next tick; the shot after the one on show
+  is made ready under it (pictures decoded, a video paused at its first frame), so at its cut it only comes to the
+  top, every picture in it together. A video a little off the clock is run up to 10% faster or slower until it is back,
+  never sought (that stutters); over half a second it is still sought. Sensor "preview: cut" (ms from due to shown,
+  `ahead` when made ready). Measured at 4× slower: cuts 0 ms late when made ready ahead (up to 100 ms + decoding
+  before). Also expected to fix the blurry first frame (the browser's rough first drawing now happens under the shot
+  on show): only Kiva's computer can confirm that.
+- [x] **PB-2** No gap between rows (Kiva's pick: "Read ahead, plus a second player"). The Editor draws two `<audio>`
+  for takes that take turns (lib/takesound.ts): while a take plays in one, the next row's take is read from the folder
+  and sought to its start in the other, so it starts as the row before ends. Measured at 4× slower on the example:
+  "play: row gap" 33 to 44 ms (160 to 354 ms before), and a video running on under the next row stayed within 18 ms
+  of the clock (it had drifted to 276 ms while the clock waited for the take).
+- [x] **PB-3** The blend, the preview only: one frame, 33 ms (Kiva's pick, 2026-12-09, after the mock-up's
+  side-by-side of 33 and 67 ms). The new shot fades in over the old one, which stays whole beneath it until the fade
+  ends; none with the computer's "reduce motion" set. The exported video keeps its instant cuts.
+- [x] **PB-4** Edge's picture-in-picture button off on the preview's videos (`disablepictureinpicture` on every video
+  MediaPlayer plays as edited or following; the bare ones with the browser's controls keep it). The big preview's
+  video, uncropped, is now sized by CSS (`object-fit: contain` in a frame the size of the box) rather than from the
+  box's measured size, so it is laid out in the same frame as the resize. The jerky resize Kiva saw could not be
+  made to happen in the test browser (60 frames a second there before and after, 4× slower too): whether this cures
+  it is for Kiva to see in Edge.
+- [x] **PB-7** Videos in the exported file that didn't play (Kiva, 2026-12-09): a video in a collage was drawn as
+  its first frame; now each plays (from its start, uncut) in its place. A video the browser can't decode (a phone's
+  HEVC, say) was quietly a still; the page now names it, with the H.264 hint. Seen in a test render of six kinds of
+  clip (collage row: 1 unique frame before, 174 after); HEVC can't be decoded in the test browser at all, so whether
+  Kiva's computer decodes it is still to see.
+- [x] **PB-8** A slowed clip in the exported file (Kiva: "slow down rendering is bad"; Kiva's pick, "Blend between
+  frames"): at 0.5× each of the file's frames was shown twice. Now a moment between two frames is the two mixed by how
+  far along it is (`between` in lib/video.ts). Seen in a test render of a 30 fps clip at 0.5×: 42% of the frames
+  were repeats before, none after. The live preview is the browser's own video and is unchanged.
+- [x] **PB-9** The timeline's media made again on reopening (Kiva, 2026-12-09: "resizing or reopening timeline
+  causes all media to reload from scratch"). A video's still (and its length) is now kept in this browser as a
+  picture's small copy is (lib/thumbs.ts), and made in the background on opening a script; the timeline's pictures
+  stay read while the script is open, folded too (before, folding freed them, and opening again read every file and
+  made every video's still again: 1.4 to 1.9 s a video on Kiva's computer). Seen in the test browser: no still made
+  again after folding and opening, or after a reload. Making the preview big or small still makes it again (it moves
+  between two places in the page); with the files read already, that is the browser loading a video from memory.
+- [x] **PB-10** The page froze while a video was made (Kiva's sensor reading, 2026-12-09: 305 frozen frames of about
+  200 ms, 60 s of the 85 s it took for 71 s of video). The frames were made back to back without the page getting a
+  turn; now it gets one every 16 ms. Measured in the test browser with the processor 4× slower, a 1080p export with a
+  slowed video: 37 to 46 frames over 100 ms before, 2 after; the export took no longer.
+- Ideas from PB's round (for Kiva to rank, 2026-12-09):
+  - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
+    with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading
+    ("preview: cut") from Kiva's computer. Likely fix: decode the preview's photos at the size shown
+    (`createImageBitmap` with a size) rather than whole, which would also make the preview lighter.
+  - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
+    browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
+    WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
+    ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
+
+### The big example (asked by the user, 2026-12-09: "the fanciest version for the example so that I can debug all of these changes on one big file that has all the edge cases")
+
+Mock-up agreed 2026-12-09: https://claude.ai/artifact/DZZHadohUJHWF1WN32RpYh (the episode, the sealed app's download,
+and a Settings section on the website).
+
+- [x] **BX-1** The big example as a zip to download, unzip and open as a folder: "How the Water Cycle Works", 19 rows,
+  NASA footage (public domain, CREDITS.md), collages of 3 and 4, every clip edit, a 4K clip, H.264, VP9 and a ProRes
+  file no browser plays, a take on every row (two Outdated), comments of every kind, flags, a History of 14 versions
+  with two branches and a join, a plan and a wiki. Made by `scripts/bigexample/build.sh` and published as a release by
+  the "Big example" workflow; nothing in the app or the site (scripts/bigexample/build.md).
+- [x] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
+  in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
+  download steps instead.
 
 ## Last (the user's order: these wait until everything above is done)
 

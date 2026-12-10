@@ -112,6 +112,18 @@ Each row has three fields, each starting with its label at the start of a line, 
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 
+### Fields this copy of the app doesn't know
+
+The app's fields are one list (`src/lib/fields.ts`), and a newer copy may have more of them, written after
+`Timeline:`. A copy that doesn't know a label there (one to three words, the first with a capital, then a colon, at
+the start of a line after `Files:`) keeps that line and everything under it exactly as it is, and writes it back
+after the fields it knows. So two copies of different ages can share a folder without either losing the other's
+work. A field left out of a file reads as empty, and an empty optional field is not written.
+
+A Files line works the same way. What comes after the file or link is a list of options (`src/lib/fileline.ts`:
+the edit, the credit, ` (timeline)`), and a newer copy may add one, written `(word: value)` before the credit. A
+copy that doesn't know it still reads the file, and leaves the option on the line when it changes another.
+
 ### Citations (AP-8)
 
 A citation is a tag right after the words it backs, in Dialogue or On screen: `[@key]` for a source in the team's

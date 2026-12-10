@@ -1,19 +1,20 @@
 // A script's history: one file per version in .studio/versions/ (docs/studio-folder.md), written once and never
 // changed. Also what changed between two versions, in words.
 
+import { COMPARED, fieldText, ROW_FIELDS, type Compared } from './fields';
 import { frontValue, parseScript, type Row, type Script } from './script';
 import { keepVersions, nameKey, recallVersions, remembered } from './versioncache';
 import { announce } from './news';
-import { eachAtOnce } from './atonce';
 import { contents, listChapters, range, readChapter, type Contents } from './chapters';
-import { studioFolder } from './dirs';
 import type { SentNote } from './backnotes';
-import { randomId, writeFile } from './files';
+import { randomId } from './files';
+import { shelf } from './records';
+import { hex } from './time';
 
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
 // an approval, each counted on its own. Ones made before keep v1, v2 ….
 export type Series = 'r' | 'w' | 'ap';
-type Kind = 'edit' | 'review' | 'restore' | 'merge' | 'outside' | 'restart' | 'official';
+type Kind = 'edit' | 'review' | 'restore' | 'merge' | 'outside' | 'restart' | 'official' | 'split';
 export type Version = {
   v: 1;
   id: string;
@@ -25,6 +26,7 @@ export type Version = {
   message?: string; // the note with "Sent for review" (RV-8) or "Sent back to writer" (RV-13); absent when none was written
   notes?: SentNote[]; // a send back's notes from the other reviewers (#248); absent when none
   official?: true; // a send for review that is also the next official version (RV-9), or an approval (#240); absent otherwise
+  branch?: string; // the branch it was saved in (HI-4c, lib/branches.ts); absent in the first working branch, script.md
   series?: Series; // what made an official version (#240): its name's letters; absent on those made before (v1, v2 …)
   sha256: string;
   text: string;
@@ -43,22 +45,40 @@ export function listVersions(dir: FileSystemDirectoryHandle): Promise<Version[]>
 // that ended before it (or the send before that, whichever is newer), so Review's "What's changed" and the tab counts
 // find the last round's end. With `since` (when this person last opened it here, RV-15), back to that too. Saving
 // needs only the newest. History, Print and Send for review (official numbers count every version) read it all. With
-// no send in History, every version.
-export function recentVersions(dir: FileSystemDirectoryHandle, since = ''): Promise<Version[]> {
+// no send in History, every version. With `branch` (HI-4d) the sends and ends are that branch's own (one never sent
+// starts at its split), and it still reaches the newest send of any branch: that says which branch is in review.
+export function recentVersions(dir: FileSystemDirectoryHandle, since = '', branch?: string): Promise<Version[]> {
+  const mine = (v: Version) => branch === undefined || (v.branch ?? '') === branch;
   return inTurn(dir, () =>
     readBack(dir, (newest) => {
-      const send = newest.findIndex(isSend);
-      if (send < 0) return -1;
+      const any = newest.findIndex(isSend);
+      if (any < 0) return -1;
+      const start = branch ? newest.findIndex((v) => v.kind === 'split' && v.branch === branch) : -1;
+      const send = newest.findIndex((v) => mine(v) && isSend(v));
       let cut = send;
-      if (!newest.slice(0, send + 1).some(isEnd)) {
-        cut = newest.findIndex((v, i) => i > send && (isSend(v) || isEnd(v)));
-        if (cut < 0) return -1;
+      if (send >= 0 && !newest.slice(0, send + 1).some((v) => mine(v) && isEnd(v))) {
+        cut = newest.findIndex((v, i) => i > send && mine(v) && (isSend(v) || isEnd(v)));
       }
+      if (cut < 0) cut = start;
+      if (cut < 0) return -1;
+      cut = Math.max(cut, any);
       if (!since) return cut;
       const seen = newest.findIndex((v) => v.when <= since);
       return seen < 0 ? -1 : Math.max(cut, seen);
     }),
   );
+}
+
+// A branch's own versions (HI-4d): a version is its branch's when it names it (none: script.md's).
+export const ofBranch = (versions: Version[], branch: string) => versions.filter((v) => (v.branch ?? '') === branch);
+
+// The branch out for review (HI-4d), with the send that put it there: the newest send for review of any branch,
+// unless that branch's review has ended since (versions oldest first). One branch is reviewed at a time.
+export function outForReview(versions: Version[]): { branch: string; sent: Version } | null {
+  const at = versions.findLastIndex(isSend);
+  if (at < 0) return null;
+  const branch = versions[at].branch ?? '';
+  return versions.slice(at + 1).some((v) => (v.branch ?? '') === branch && isEnd(v)) ? null : { branch, sent: versions[at] };
 }
 
 // One read of a script at a time: several screens ask at once when it opens, and the first read is the slow one.
@@ -74,15 +94,13 @@ function inTurn(dir: FileSystemDirectoryHandle, read: () => Promise<Version[]>):
 const reading = new WeakMap<FileSystemDirectoryHandle, Promise<Version[]>>();
 
 async function readVersions(dir: FileSystemDirectoryHandle): Promise<Version[]> {
-  const folder = await versionsFolder(dir, false);
-  if (!folder) return [];
-  const singles = await jsonNames(folder);
+  const singles = await versions.names(dir);
   const chapterOf = new Map<string, string>();
   for (const chapter of await listChapters(dir)) {
     for (const name of (await chapterNames(dir, chapter)) ?? []) chapterOf.set(name, chapter);
   }
   const names = [...new Set([...singles, ...chapterOf.keys()])].sort();
-  const read = await readNamed(dir, folder, names, chapterOf);
+  const read = await readNamed(dir, names, chapterOf);
   return inOrder(names.flatMap((name) => read.get(name) ?? []));
 }
 
@@ -97,21 +115,19 @@ export function sinceSend(dir: FileSystemDirectoryHandle): Promise<Version[]> {
 // holds only versions older than every single file not packed yet. Names keep only the second, so versions made in
 // the same second as the oldest needed come too. Oldest first; everything when `enough` never says so.
 async function readBack(dir: FileSystemDirectoryHandle, enough: (newest: Version[]) => number): Promise<Version[]> {
-  const folder = await versionsFolder(dir, false);
-  if (!folder) return [];
-  const singles = (await jsonNames(folder)).reverse();
+  const singles = (await versions.names(dir)).reverse();
   const read = new Map<string, Version>();
   const add = (found: Map<string, Version>) => found.forEach((version, name) => read.set(name, version));
   const second = (name: string) => name.slice(0, 16); // 20261109T144100Z
   let chapters: string[] | null = null; // newest first, listed only once the single files aren't enough
   const chapter = async (name: string) => {
     const chapterOf = new Map(((await chapterNames(dir, name)) ?? []).map((single) => [single, name]));
-    add(await readNamed(dir, folder, [...chapterOf.keys()].filter((single) => !read.has(single)), chapterOf));
+    add(await readNamed(dir, [...chapterOf.keys()].filter((single) => !read.has(single)), chapterOf));
   };
   let found: Version | undefined;
   for (let i = 0, c = 0; !found; ) {
     if (i < singles.length) {
-      add(await readNamed(dir, folder, singles.slice(i, (i += BACK_BATCH))));
+      add(await readNamed(dir, singles.slice(i, (i += BACK_BATCH))));
     } else {
       chapters ??= (await listChapters(dir)).reverse();
       if (c >= chapters.length) break;
@@ -125,7 +141,7 @@ async function readBack(dir: FileSystemDirectoryHandle, enough: (newest: Version
   const oldest = found;
   // Versions in the same second as the oldest needed, not read yet: single files, and chapters that may hold some.
   const at = oldest.when.replace(/[-:]/g, '');
-  add(await readNamed(dir, folder, singles.filter((name) => second(name) === at && !read.has(name))));
+  add(await readNamed(dir, singles.filter((name) => second(name) === at && !read.has(name))));
   if (!singles.length || second(singles.at(-1)!) >= at) {
     chapters ??= (await listChapters(dir)).reverse();
     for (const name of chapters) if (second(range(name).last) >= at) await chapter(name);
@@ -136,14 +152,15 @@ const BACK_BATCH = 25;
 
 // The single file names in History, oldest first (for packing chapters, lib/pack.ts).
 export async function singleNames(dir: FileSystemDirectoryHandle): Promise<string[]> {
-  const folder = await versionsFolder(dir, false);
-  return folder ? jsonNames(folder) : [];
+  return versions.names(dir);
 }
+
+// Removes a single file once its chapter holds it (lib/pack.ts). Gone already (another keeper) or busy: no matter.
+export const removeSingle = (dir: FileSystemDirectoryHandle, name: string) => versions.remove(dir, name);
 
 // The versions in these single files, by name (for packing chapters, lib/pack.ts).
 export async function versionsNamed(dir: FileSystemDirectoryHandle, names: string[]): Promise<Map<string, Version>> {
-  const folder = await versionsFolder(dir, false);
-  return folder ? readNamed(dir, folder, names) : new Map();
+  return readNamed(dir, names);
 }
 
 // What a chapter holds (null while it can't be read); its versions are remembered as it is opened.
@@ -158,18 +175,11 @@ function remember(dir: FileSystemDirectoryHandle, versions: [string, Version][])
   void keepVersions(versions.map(([name, version]) => [nameKey(dir, name), version]));
 }
 
-async function jsonNames(folder: FileSystemDirectoryHandle): Promise<string[]> {
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  return names.sort();
-}
-
 // The versions in the named files, by name. Files never change, so only files not read before are read (HI-3): first
 // this visit's, then this browser's, found by name alone (PF-2), so a script opened again opens only its new files.
 // A name in `chapterOf` is read from its chapter (PF-13), opened once for all its versions.
 async function readNamed(
   dir: FileSystemDirectoryHandle,
-  folder: FileSystemDirectoryHandle,
   names: string[],
   chapterOf = new Map<string, string>(),
 ): Promise<Map<string, Version>> {
@@ -188,21 +198,11 @@ async function readNamed(
   }
   unknown = unknown.filter((name) => !known.has(name));
   const fresh: [string, Version][] = [];
-  // Files not kept are read eight at a time (PF-10); the drive's wait overlaps, the calls are the same.
-  const found = await eachAtOnce(unknown, async (name) => {
-    try {
-      const read: Version = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text());
-      return read?.v === 1 && typeof read.text === 'string' ? read : null;
-    } catch {
-      return null; // Gone, or half-synced (the shared folder may still be bringing it in): read again next time.
-    }
-  });
-  unknown.forEach((name, i) => {
-    const got = found[i];
-    if (!got) return;
+  // Files not kept are read eight at a time (PF-10). One gone or half-synced is left out: read again next time.
+  for (const [name, got] of await versions.readAll(dir, unknown)) {
     fresh.push([nameKey(dir, name), got]);
     known.set(name, got);
-  });
+  }
   void keepVersions(fresh);
   return new Map(names.flatMap((name) => (known.has(name) ? [[name, known.get(name)!] as const] : [])));
 }
@@ -265,7 +265,7 @@ export function sinceReview(before: Script, after: Script): { changed: Map<strin
 // Writes a new version file and returns it.
 export async function addVersion(
   dir: FileSystemDirectoryHandle,
-  entry: { parents: string[]; who: string; kind: Kind; text: string; note?: string; message?: string; notes?: SentNote[]; official?: boolean; series?: Series },
+  entry: { parents: string[]; who: string; kind: Kind; text: string; note?: string; message?: string; notes?: SentNote[]; official?: boolean; series?: Series; branch?: string },
   now = new Date(),
 ): Promise<Version> {
   const version: Version = {
@@ -280,37 +280,28 @@ export async function addVersion(
     ...(entry.notes?.length ? { notes: entry.notes } : {}),
     ...(entry.official ? { official: true as const } : {}),
     ...(entry.series ? { series: entry.series } : {}),
+    ...(entry.branch ? { branch: entry.branch } : {}),
     sha256: await sha256(entry.text),
     text: entry.text,
   };
-  const folder = (await versionsFolder(dir, true))!;
-  const name = `${version.when.replace(/[-:]/g, '')}_${version.id}.json`;
-  await writeFile(folder, name, JSON.stringify(version, null, 2) + '\n');
+  await versions.write(dir, `${version.when.replace(/[-:]/g, '')}_${version.id}.json`, version);
   await announce(dir, 'version');
   return version;
 }
 
 // The newest version's author, without reading every version (for the list).
 export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string> {
-  const folder = await versionsFolder(dir, false);
-  if (!folder) return '';
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  names.sort();
+  const names = await versions.names(dir);
   const newest = names.at(-1);
   if (!newest) return '';
   // Two made in the same second: only the full list knows which came last.
   if (names.at(-2)?.slice(0, 16) === newest.slice(0, 16)) return (await sinceSend(dir)).at(-1)?.who ?? '';
-  try {
-    return JSON.parse(await (await (await folder.getFileHandle(newest)).getFile()).text()).who ?? '';
-  } catch {
-    return '';
-  }
+  return (await versions.read(dir, newest))?.who ?? '';
 }
 
 export async function sha256(text: string): Promise<string> {
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('');
+  return hex(hash);
 }
 
 // An official version: published from History, or made by a send for review (RV-9).
@@ -369,24 +360,6 @@ export function heads(versions: Version[]): Version[] {
   return versions.filter((v) => !used.has(v.id));
 }
 
-// The newest version both were made from.
-export function ancestor(versions: Version[], a: Version, b: Version): Version | undefined {
-  const byId = new Map(versions.map((v) => [v.id, v]));
-  const above = (v: Version) => {
-    const seen = new Set<string>();
-    const todo = [...v.parents];
-    while (todo.length) {
-      const id = todo.shift()!;
-      if (seen.has(id)) continue;
-      seen.add(id);
-      todo.push(...(byId.get(id)?.parents ?? []));
-    }
-    return seen;
-  };
-  const fromA = above(a);
-  return versions.filter((v) => fromA.has(v.id) && above(b).has(v.id)).at(-1);
-}
-
 // What History shows as a version's title.
 export function summary(version: Version, before: Version | undefined): string {
   if (version.note) return version.note;
@@ -410,6 +383,15 @@ export function describe(before: Script, after: Script): string {
   if (!parts.length) return 'No changes to the rows';
   const text = parts.join(', ');
   return text[0].toUpperCase() + text.slice(1);
+}
+
+// The numbers of the rows a version edited or added, by the script after it: a dot's label on the timeline (HI-4a).
+// `ids` name the same rows however they are numbered later.
+export function touched(before: Script, after: Script): { numbers: number[]; ids: string[] } {
+  const { edited, added } = compareRows(before, after);
+  const numbers = [...edited, ...added].sort((a, b) => a - b);
+  const all = numbered(after);
+  return { numbers, ids: numbers.map((n) => all[n - 1].row.id) };
 }
 
 // Each changed field, old and new, for the History screen.
@@ -443,18 +425,9 @@ export function changes(beforeText: string | undefined, afterText: string): Chan
   return list;
 }
 
-const FIELDS = [
-  ['speaker', 'Speaker'],
-  ['dialogue', 'Dialogue'],
-  ['onScreen', 'On screen'],
-  ['files', 'Images & files'],
-  ['timeline', 'Timeline'],
-] as const;
-const FIELD_KEY = { speaker: undefined, dialogue: 'dialogue', onScreen: 'on_screen', files: 'files', timeline: undefined } as const;
-
-function fieldText(row: Row, field: (typeof FIELDS)[number][0]): string {
-  return field === 'files' ? row.files.join('\n') : row[field];
-}
+const FIELDS = COMPARED;
+// The name comments know a column by (lib/comments.ts); the other fields have none.
+const FIELD_KEY: Partial<Record<Compared, 'dialogue' | 'on_screen' | 'files'>> = Object.fromEntries(ROW_FIELDS.flatMap((f) => ('comment' in f ? [[f.key, f.comment]] : [])));
 
 function numbered(script: Script): { row: Row; n: number }[] {
   return script.blocks.filter((b): b is Row => b.type === 'row').map((row, i) => ({ row, n: i + 1 }));
@@ -486,4 +459,5 @@ function sectionTitles(script: Script): string {
   return script.blocks.flatMap((b) => (b.type === 'section' ? [b.title] : [])).join(' · ');
 }
 
-const versionsFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'versions', create);
+// `.studio/versions/`: <time to the second>_<id>.json, indented.
+const versions = shelf<Version>({ folder: 'versions', whole: (v) => v.v === 1 && typeof v.text === 'string' });

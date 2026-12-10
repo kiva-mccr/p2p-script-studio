@@ -1,7 +1,7 @@
 # `src/lib/follow.ts`
 
 Following a voice through the script (EX-8): `follow(script, heard, at)` matches the last words heard to the
-script's words near the marker and gives the word the speaker is at. `normal` and `wordsOf` make words comparable.
+script's words near the marker and gives the word the speaker is at. `normal` makes words comparable.
 
 - **Used by:** `screens/Teleprompter.svelte`. **Tests:** `tests/unit/follow.test.ts`.
 

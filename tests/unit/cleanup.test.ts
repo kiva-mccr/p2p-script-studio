@@ -105,7 +105,7 @@ describe('span', () => {
   it('times the take, its words a minute and Play the script by the cropped part', () => {
     const t = { by: 'Sam', at: 0, seconds: 6, text: 'one two three four five', from: 0.5, to: 2.5, gain: 1 };
     expect(wpm(t, '')).toBe(150); // 5 words in 2 s
-    const script: Script = { front: null, intro: '', blocks: [{ type: 'row', speaker: '', id: 'a', dialogue: 'one two three four five', onScreen: '', files: [], timeline: '', note: '' }] };
+    const script: Script = { front: null, intro: '', blocks: [{ type: 'row', speaker: '', id: 'a', dialogue: 'one two three four five', onScreen: '', files: [], timeline: '', note: '', more: '' }] };
     expect(plan(script, { a: t }, 150)[0].seconds).toBe(2);
   });
 });
@@ -124,5 +124,16 @@ describe('cleaned', () => {
     const out = cleaned(samples, { seconds: 4, from: 0, to: 4, gain: 1, ride: [1, 1, 2, 2, 2, 2, 2, 2] }, 10);
     expect(out[0]).toBeCloseTo(0.1);
     expect(out[30]).toBeCloseTo(0.2);
+  });
+});
+
+describe('played', () => {
+  it('agrees with span on where a take starts and how long it plays, cropped or whole', async () => {
+    const { played, span } = await import('../../src/lib/cleanup.svelte');
+    const takes = [{ seconds: 5 }, { seconds: 5, from: 0.4, to: 4.25 }, { seconds: 5, from: 0.4 }, { seconds: 3.333, from: 0.111, to: 2.999, gain: 2 }];
+    for (const take of takes) for (const crop of [true, false]) {
+      const whole = span(take, { crop, noise: true, level: true });
+      expect(played(take, crop), JSON.stringify({ take, crop })).toEqual({ from: whole.from, seconds: whole.seconds });
+    }
   });
 });

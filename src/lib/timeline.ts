@@ -2,9 +2,11 @@
 // blocks in time. The line holds only what differs from the default: a sequence of every image in the row's Files,
 // sharing the row's time equally, with nothing after it.
 
-import { clearMarks } from './format';
-import { editIn, editedLength } from './clipedit';
-import { frontValue, readFileRef, setFrontValue, timelineOnly, type Row, type Script } from './script';
+import { sensed } from './sense';
+import { perRow } from './rowmemo';
+import { editedLength } from './clipedit';
+import { editOf, plain as unmarked, shown } from './shown';
+import { frontValue, setFrontValue, type Row, type Script } from './script';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
 export type Shape = 'wide' | 'upright';
@@ -79,16 +81,15 @@ export const isVideo = (path: string) => VIDEO.test(path);
 
 // The pictures a row can show: its Files paths that are images or videos, in order.
 export function pictureFiles(row: Row): { path: string; timelineOnly: boolean; video: boolean }[] {
-  return row.files
-    .map((line) => ({ ref: readFileRef(line), only: timelineOnly(line) }))
-    .filter(({ ref }) => ref.kind === 'path' && (IMAGE.test(ref.target) || VIDEO.test(ref.target)))
-    .map(({ ref, only }) => ({ path: ref.target, timelineOnly: only, video: VIDEO.test(ref.target) }));
+  return shown(row)
+    .files.filter(({ ref }) => ref.kind === 'path' && (IMAGE.test(ref.target) || VIDEO.test(ref.target)))
+    .map(({ ref, timeline }) => ({ path: ref.target, timelineOnly: timeline, video: VIDEO.test(ref.target) }));
 }
 
 // A video's length as a row's Files line edits it (AS-5: the cut and the speed), from the file's own length.
 export function editedClip(row: Row, path: string, clip: (path: string) => number | undefined): number | undefined {
   const raw = clip(path);
-  return raw === undefined ? undefined : editedLength(editIn(row.files, path), raw);
+  return raw === undefined ? undefined : editedLength(editOf(row, path), raw);
 }
 
 // The pictures a row shows on the timeline: its pictures less the ones left out.
@@ -103,12 +104,12 @@ export function picks(row: Row): string[] {
 const READ_WPM = 200;
 const STILL = 3;
 export function placeholderLength(row: Row, clip: (path: string) => number | undefined): number {
-  const words = clearMarks(row.onScreen).split(/\s+/).filter(Boolean).length; // as countWords (no runes here: e2e specs import this file)
+  const words = shown(row).seen.split(/\s+/).filter(Boolean).length; // as countWords (no runes here: e2e specs import this file)
   const reading = words ? Math.max(STILL, (words / READ_WPM) * 60) : 0;
-  const shown = picks(row);
-  const last = shown.at(-1);
+  const pictures = picks(row);
+  const last = pictures.at(-1);
   const video = last && isVideo(last) ? editedClip(row, last, clip) ?? 0 : 0;
-  return Math.max(reading, shown.length ? video || STILL : 0);
+  return Math.max(reading, pictures.length ? video || STILL : 0);
 }
 
 export type Shot = { path: string; start: number; seconds: number }; // one picture's turn in a sequence, in seconds from the row's start
@@ -127,7 +128,7 @@ export type Words = { word: string; start: number }[];
 // Word timings estimated from the dialogue: each word starts as far into the row as it is into the line, by letters
 // (a long word takes longer to say). For a row with no take, or one not heard yet (SB-8, `heardWords`).
 export function estimateWords(dialogue: string, seconds: number): Words {
-  const words = [...plainText(dialogue).matchAll(/\S+/g)];
+  const words = [...unmarked(dialogue).matchAll(/\S+/g)];
   const letters = (w: string) => Math.max(1, plain(w).length);
   const all = words.reduce((n, w) => n + letters(w[0]), 0);
   let before = 0;
@@ -143,7 +144,7 @@ export function estimateWords(dialogue: string, seconds: number): Words {
 // long it plays. Each dialogue word the model heard takes its time; the words between (misheard, or numbers said
 // as words) share the time between them by letters, as `estimateWords`. Null when none of the words were heard.
 export function heardWords(dialogue: string, heard: Heard, from: number, seconds: number): Words | null {
-  const said = [...plainText(dialogue).matchAll(/\S+/g)].map((w) => w[0]);
+  const said = [...unmarked(dialogue).matchAll(/\S+/g)].map((w) => w[0]);
   const n = said.length;
   const at: (number | null)[] = Array(n).fill(null);
   let last = 0;
@@ -194,18 +195,33 @@ export type Heard = [string, number, number?][];
 
 // The dialogue's words as said, marks taken out (bold, links, equations' dollars).
 export function dialogueWords(dialogue: string): string[] {
-  return plainText(dialogue).split(/\s+/).filter(Boolean);
+  return unmarked(dialogue).split(/\s+/).filter(Boolean);
 }
 
 // The whole script in time: rows (take length, or read time without one; a row with neither is left out) and the
 // holds and placeholders after them. Matches Play the script (lib/play.svelte.ts plan). `clip` gives a video's
 // length when known (lib/cliplength.svelte.ts): a row's last picture that is a video longer than the row runs on
 // under what follows (SB-20), or the row waits for it, as its Timeline line says. Unknown, it stops at the row's end.
-export function layout(
+// A row's part of the layout that only the row decides (its choices, its pictures and when each shows), kept with the
+// row (CR-3, lib/rowmemo.ts): typing in one row lays out that row again and only adds the others up.
+type Long = { seconds: number; take: boolean; words?: Words | null };
+const placed = perRow(
+  (row: Row, long: Long, words: (row: Row, seconds: number) => Words | null) => {
+    const c = readChoices(row.timeline);
+    const shown = long.seconds > 0 ? picks(row) : [];
+    return { c, shown, collage: c.collage && shown.length > 1, cut: long.seconds > 0 ? shots(shown, long.seconds, c, long.words ?? words(row, long.seconds)) : [] };
+  },
+  (row, long, words) => [row.timeline, row.files.join('\n'), row.dialogue, long.seconds, long.words, words],
+);
+
+// One function, not one made per call: `placed` keeps a row's result only while it is asked with the same one.
+const estimated = (row: Row, seconds: number): Words | null => estimateWords(row.dialogue, seconds);
+
+function layoutNow(
   script: Script,
   length: (row: Row) => { seconds: number; take: boolean; words?: Words | null },
   clip: (path: string) => number | undefined = () => undefined,
-  words: (row: Row, seconds: number) => Words | null = (row, seconds) => estimateWords(row.dialogue, seconds),
+  words: (row: Row, seconds: number) => Words | null = estimated,
 ): { blocks: TimeBlock[]; lanes: Lane[]; total: number } {
   const blocks: TimeBlock[] = [];
   const lanes: Lane[] = [];
@@ -220,12 +236,12 @@ export function layout(
       lanes.push(lane);
       continue;
     }
-    const { seconds, take, words: heard } = length(block);
-    const c = readChoices(block.timeline);
+    const long = length(block);
+    const { seconds, take } = long;
+    const { c, shown, collage, cut } = placed(block, long, words);
     if (seconds > 0) {
-      const shown = picks(block);
-      const collage = c.collage && shown.length > 1;
-      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: shots(shown, seconds, c, heard ?? words(block, seconds)), picks: shown };
+      // What is kept with the row is handed out as it is; the last shot is copied below before it is lengthened.
+      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, picks: shown };
       const covered = cover(t, seconds);
       if (covered) row.covered = covered;
       blocks.push(row);
@@ -237,7 +253,7 @@ export function layout(
         blocks.push({ kind: 'hold', id: `wait:${block.id}`, start: t, seconds: over, label: '', after: block.id, clip: last!.path });
         t += over;
       } else if (over) {
-        last!.seconds += over;
+        row.shots = [...row.shots.slice(0, -1), { ...last!, seconds: last!.seconds + over }];
         running = { end: t + over, path: last!.path, from: block.id };
       }
     }
@@ -254,13 +270,15 @@ export function layout(
   // A video still running at the end plays on to its end, in silence, as if its row waited for it.
   if (running && running.end > t + 0.05) {
     const row = blocks.find((b) => b.kind === 'row' && b.id === running!.from) as Extract<TimeBlock, { kind: 'row' }>;
-    row.shots.at(-1)!.seconds -= running.end - t;
+    const last = row.shots.at(-1)!;
+    row.shots = [...row.shots.slice(0, -1), { ...last, seconds: last.seconds - (running.end - t) }];
     blocks.push({ kind: 'hold', id: `wait:${running.from}`, start: t, seconds: running.end - t, label: '', after: running.from, clip: running.path });
     t = running.end;
     if (lane) lane.seconds = t - lane.start;
   }
   return { blocks, lanes: lanes.filter((l) => l.seconds > 0), total: t };
 }
+export const layout = sensed('layout', layoutNow, (script) => ({ blocks: script.blocks.length }));
 
 // How far a row's last picture, a video of `length` seconds, outlasts the row (SB-20); 0 when it doesn't (by more
 // than a twentieth of a second) or its length isn't known.
@@ -353,7 +371,6 @@ function findFrom(said: string[], want: string[], from: number): number {
   return -1;
 }
 
-const plainText = (text: string) => clearMarks(text);
 export const plain = (word: string): string => word.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
 
 // Commas split parts, except inside quotes.

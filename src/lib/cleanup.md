@@ -5,12 +5,13 @@ Settings, kept in this browser), `measure` (where the speech is in a recording, 
 out inside the take), `rideAt` (the ride's gain at a moment) and `span` (what of a take to play, and how loud, as the
 switches say).
 
-- **Used by:** `lib/voice.svelte.ts` (measures each new take; `Sound`, `takeLength`, `wpm`), `lib/voiceexport.ts`
+- **Used by:** `lib/voice.svelte.ts` (measures each new take; `takeLength`, `wpm`), `lib/takesound.ts` (`Sound`), `lib/voiceexport.ts`
   (`cleaned`), `screens/Settings.svelte`, `screens/Write.svelte`. **Tests:** `tests/unit/cleanup.test.ts`,
   `tests/e2e/cleanup.spec.ts`.
 
 ## Rules and pitfalls
 
+- `played(take, crop)` is `span`'s from and seconds alone, for loops over every row (CR-3); the two must agree.
 - Never cut the recording itself: the webm stays whole and the crop and gain are notes in the take's JSON, so a crop
   that cuts too much is undone by a switch (the user's choice over rewriting the file).
 - Crop and loudness apply when played, to every take that was measured; noise reduction is Chrome's own while
@@ -26,7 +27,7 @@ switches say).
   0.25 and 8. Peaks are found on the 16 kHz decode, so a real 48 kHz peak can be a little higher: exports clamp at 1.
 - The ride (AU-11): a gain every 0.5 s (`RIDE`), each set by the speech within 1 s of it against the whole take,
   at most 6 dB either way, smoothed over three steps; a step with no speech near it holds the one before, so pauses
-  are never raised on their own. Play (`Sound`) ramps the gain between steps; `cleaned` (joined WAV, .mp3, video,
+  are never raised on their own. Play (`Sound`) sets the gain from the ride every 10 ms; `cleaned` (joined WAV, .mp3, video,
   Resolve, waveforms) does the same per sample. "Even out the loudness" off turns gain and ride off together.
 - Takes without a ride (from before AU-11) are measured again once a visit by `VoiceOver.levelAll` when the script
   opens, keeping who, when, the text and the heard words.

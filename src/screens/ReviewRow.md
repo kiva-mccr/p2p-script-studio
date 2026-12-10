@@ -1,0 +1,22 @@
+# `src/screens/ReviewRow.svelte`
+
+One row of Review (mock-up 4): its number (▶ while the script can play), RV-4's and RV-15's marks, Comment, the three
+columns to read (or a dot for a folded one), the take to listen to, and the flag's note. Read only.
+
+- **Used by:** `screens/Review.svelte`. **Tests:** `tests/e2e/review.spec.ts`, `longreview.spec.ts`, `play.spec.ts`,
+  `visit.spec.ts`, `quoteclick.spec.ts`.
+
+## Rules and pitfalls
+
+- Split out of `Review.svelte` (AR-1), as `WriteRow` was out of Write: same markup and look. Its CSS is its own, so
+  `.grid` and `.tag` are also in Review for the heading and removed rows.
+- `{@attach near}` (lib/rowwindow.md) watches the row: in a long script Review swaps it for an empty box
+  (`.far-row`) once it is far from the screen. The row and its box both carry `data-row` (the row window, `reveal`
+  and a tab's place look them up by it) and `data-play` (Review's own look-ups); a cell has `data-row` with
+  `data-field`, so a cell is always found with both.
+- `onShown` is called after the cells are drawn, and again once their equations are (`renderMath`, here since a far
+  row has none to fill in): Review then looks for the quotes in them. The effect lists everything that draws a cell
+  again; a new thing that does must be added to it, or its quotes go unmarked.
+- `in:grow` only while `growing()` (Only changed rows turned off): a row drawn as it comes near the screen must not
+  grow in, or scrolling would push the page about.
+- `text` is the cell-text function (`fieldText as text`): never name a snippet `text`.

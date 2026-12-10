@@ -3,8 +3,10 @@
 // before and after, so taking one back is folding its change backwards into the page as it is now (`lib/changes.ts`):
 // what others saved since stays.
 
+import { sensed } from './sense';
 import { diff, fold } from './changes';
-import { parseScript, type Block, type Row, type Script } from './script';
+import { fieldText, ROW_PARTS, sameParts, setFieldText } from './fields';
+import { parseScript, rowFrom, type Block, type Row, type Script } from './script';
 
 type Step = { before: string; after: string };
 // A change outside the script's text (a take, a flag, UX-15): how to take it back and do it again. `row`: its row's id.
@@ -74,6 +76,21 @@ export class Steps {
     return this.#undo.at(-1);
   }
 
+  // One step taken back wherever it is in the list (the Undo toast's delete, when other steps came after it): its
+  // change folded backwards into the page as it is now, so later steps stay. The page's text, null when the step is no
+  // longer kept (or made no change), or 'clash' when a later change touched the same place. It can't be done again.
+  takeBack(mark: object, now: string): string | null | 'clash' {
+    const i = this.#undo.indexOf(mark as Item);
+    const step = this.#undo[i];
+    if (!step || 'act' in step) return null;
+    const text = turn(step.after, step.before, now);
+    if (text === null) return 'clash';
+    this.#undo.splice(i, 1);
+    this.#at = text;
+    this.#key = null;
+    return text;
+  }
+
   get canUndo() {
     return this.#undo.length > 0;
   }
@@ -118,12 +135,11 @@ function turn(from: string, to: string, now: string): string | null {
   return merged.clashes.length ? null : merged.text({});
 }
 
-const FIELDS = ['speaker', 'dialogue', 'onScreen', 'files', 'timeline', 'note'] as const;
 
 // Puts `text` into the page in place: rows and sections that stay keep their objects (so their boxes, and the cursor,
 // stay), and only what differs is set (a space typed at the end of a box, which the file doesn't keep, stays).
 // Returns where the change is, for the cursor, or null if nothing changed.
-export function settle(script: Script, nowText: string, text: string): Place | null {
+function settleNow(script: Script, nowText: string, text: string): Place | null {
   const delta = diff(nowText, text);
   if (!delta) return null;
   const target = parseScript(text);
@@ -134,11 +150,8 @@ export function settle(script: Script, nowText: string, text: string): Place | n
   for (const [id, [was, then]] of Object.entries(delta.rows)) {
     const row = rowsNow.get(id);
     if (!was || !then || !row) continue;
-    for (const field of FIELDS) {
-      if (JSON.stringify(was[field]) === JSON.stringify(then[field])) continue;
-      if (field === 'files') row.files = [...then.files];
-      else row[field] = then[field];
-    }
+    const [old, now] = [rowFrom(id, was), rowFrom(id, then)]; // a change file's rows, read as rows (lib/fields.md)
+    for (const part of ROW_PARTS) if (fieldText(old, part) !== fieldText(now, part)) setFieldText(row, part, fieldText(now, part));
   }
   if (delta.layout) {
     const used = new Set<Block>();
@@ -174,8 +187,9 @@ export function settle(script: Script, nowText: string, text: string): Place | n
   });
   return place ?? { index: Math.min(target.blocks.length - 1, Math.max(0, firstMoved(before.blocks, target.blocks))), field: null, at: 0 };
 }
+export const settle = sensed('settle', settleNow, (script) => ({ blocks: script.blocks.length }));
 
-const sameRow = (a: Row, b: Row) => FIELDS.every((f) => JSON.stringify(a[f]) === JSON.stringify(b[f]));
+const sameRow = (a: Row, b: Row) => sameParts(a, b);
 
 // Where the new words end: after what differs from the old, so the cursor sits just after the change.
 function ends(was: string, now: string): number {

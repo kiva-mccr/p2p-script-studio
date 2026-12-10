@@ -5,7 +5,7 @@ written-once note in the picked folder's `.studio/news/` after a write in a scri
 about (Saving.open does it); `News.look()` lists that folder and says which scripts have notes it hasn't seen.
 
 - **Used by:** the writers (`changefiles`, `folder`, `history`, `comments`, `voice`, `planning`), `lib/saving` (follow),
-  `screens/Editor.svelte` (the 5 s check) and `lib/scriptlist` (the list). **Tests:** `tests/e2e/news.spec.ts`,
+  `lib/session.svelte.ts` (the 5 s check) and `lib/scriptlist` (the list). **Tests:** `tests/e2e/news.spec.ts`,
   `tests/unit/news.test.ts`.
 
 ## Rules and pitfalls
@@ -22,3 +22,5 @@ about (Saving.open does it); `News.look()` lists that folder and says which scri
   in its listing of the picked folder anyway.
 - Tests: `writeFile` in `tests/e2e/folder.ts` drops a note for any file in a script folder, as another computer's app
   would; `{ outside: true }` stands for Notepad or Explorer.
+- A branch's working copy (HI-4c) is followed under its script's name (`follow(root, work, script)`): its own
+  folder name is the branch's id, which no list or Editor looks for.

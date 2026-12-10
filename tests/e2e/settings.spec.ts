@@ -41,7 +41,55 @@ test('Settings opens at the top, with Done still focused', async ({ page }) => {
   await openSettings(page);
   await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
   await expect(page.getByRole('heading', { name: 'Screen' })).toBeInViewport();
-  expect(await page.locator('.backdrop').evaluate((el) => el.scrollTop)).toBe(0);
+  expect(await page.locator('dialog').evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+// AP-76: Settings in sections, one long page with the sections' names as a list down the left.
+const lit = (page: Page) => page.getByRole('navigation', { name: 'Sections' }).locator('[aria-current]');
+const section = (page: Page, name: string) => page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name });
+
+test('Settings lists its sections, glides to the one clicked and lights the one in view', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
+    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'This computer', 'Big example']);
+  await expect(lit(page)).toHaveText('General');
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings.getByText('Kept in this browser only.')).toBeVisible();
+
+  // A click glides there and lights it; the foot says whose the section's settings are.
+  await section(page, 'Citations').click();
+  await expect(lit(page)).toHaveText('Citationsteam');
+  await expect(settings.getByRole('heading', { name: 'Citations' })).toBeInViewport();
+  await expect(settings.getByText('For the whole team, kept in the wiki.').last()).toBeVisible();
+  await expect(settings.locator('.foot')).toHaveText(/For the whole team/);
+
+  // Scrolling through the page moves the light: to the end, then back to the top.
+  const body = settings.locator('.body');
+  await body.evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(lit(page)).toHaveText('Big example');
+  await expect(settings.getByRole('heading', { name: 'Big example', exact: true })).toBeInViewport();
+  await body.evaluate((el) => el.scrollTo(0, 0));
+  await expect(lit(page)).toHaveText('General');
+
+  // The last section is too short to reach the top: a click still lights it.
+  await section(page, 'Big example').click();
+  await expect(lit(page)).toHaveText('Big example');
+  await expect(settings.getByRole('heading', { name: 'Big example', exact: true })).toBeInViewport();
+  await section(page, 'Keyboard shortcuts').click();
+  await expect(lit(page)).toHaveText('Keyboard shortcuts');
+  await expect(settings.getByText('Rows, in Write')).toBeInViewport();
+});
+
+test('In a narrow window the list of sections sits above them', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 800 });
+  await open(page, mics);
+  await openSettings(page);
+  const nav = (await page.getByRole('navigation', { name: 'Sections' }).boundingBox())!;
+  const body = (await page.locator('.window .body').boundingBox())!;
+  expect(nav.y + nav.height).toBeLessThanOrEqual(body.y + 1);
+  await section(page, 'This computer').click();
+  await expect(lit(page)).toHaveText('This computer');
 });
 
 test('Settings picks the microphone, takes record with it, and the browser remembers it', async ({ page }) => {

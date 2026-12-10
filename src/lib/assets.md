@@ -7,7 +7,7 @@ video's placeholder cards, #227). Each row also carries its `excerpt` (#212): it
 words, as one line without marks or bullets. A "to find" note's `who` is the people on it in any row (AS-2, #211);
 `findsBy` counts each person's notes for For me, and `assetKey` says which lines are the same asset.
 
-- **Used by:** `screens/Assets.svelte`, `screens/Editor.svelte`, `screens/List.svelte`, `screens/Export.svelte`. **Tests:**
+- **Used by:** `screens/Assets.svelte`, `screens/Editor.svelte`, `screens/List.svelte`, `screens/ExportVideo.svelte`. **Tests:**
   `tests/unit/assets.test.ts`, `tests/unit/checkreads.test.ts`, `tests/e2e/assets.spec.ts`.
 
 ## Rules and pitfalls

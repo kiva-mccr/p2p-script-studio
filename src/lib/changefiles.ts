@@ -2,10 +2,10 @@
 // file each, and the keeper's notes of which of them script.md already holds.
 
 import type { Delta } from './changes';
-import { jsonNames, randomId, readJson, stamp, writeText } from './files';
+import { randomId, stamp } from './files';
 import { fileName } from './editing';
 import { announce } from './news';
-import { studioFolder } from './dirs';
+import { line, shelf } from './records';
 
 export type Change = { v: 1; id: string; who: string; when: string; delta: Delta };
 // Written by the keeper with each script.md it writes: the changes in it, and its fingerprint (sha256).
@@ -19,46 +19,43 @@ export async function writeChange(dir: FileSystemDirectoryHandle, who: string, d
   const id = randomId(6);
   const name = `${stamp(at)}_${id}_${fileName(who)}`;
   const change: Change = { v: 1, id, who, when: at.toISOString(), delta };
-  await writeText((await changesFolder(dir, true))!, name, JSON.stringify(change) + '\n');
+  await changes.write(dir, name, change);
   await announce(dir, 'change');
   return name;
 }
 
 // The change files there now, oldest first.
 export async function listChanges(dir: FileSystemDirectoryHandle): Promise<string[]> {
-  const folder = await changesFolder(dir, false);
-  return folder ? (await jsonNames(folder)).filter((name) => CHANGE.test(name)) : [];
+  return (await changes.names(dir)).filter((name) => CHANGE.test(name));
 }
 
 // One change, or null while it is still being written or synced.
 export async function readChange(dir: FileSystemDirectoryHandle, name: string): Promise<Change | null> {
-  const folder = await changesFolder(dir, false);
-  const change = folder ? await readJson<Change>(folder, name) : null;
-  return change?.v === 1 && change.delta ? change : null;
+  return changes.read(dir, name);
 }
 
 export async function removeChange(dir: FileSystemDirectoryHandle, name: string): Promise<void> {
-  await (await changesFolder(dir, false))?.removeEntry(name).catch(() => {});
+  await changes.remove(dir, name);
 }
 
 // The keeper's newest note of what script.md holds, or null.
 export async function readFolded(dir: FileSystemDirectoryHandle): Promise<Folded | null> {
-  const folder = await changesFolder(dir, false);
-  if (!folder) return null;
-  const names = (await jsonNames(folder)).filter((name) => FOLDED.test(name));
+  const names = (await folds.names(dir)).filter((name) => FOLDED.test(name));
   for (const name of names.reverse()) {
-    const folded = await readJson<Folded>(folder, name);
-    if (folded?.v === 1) return folded;
+    const folded = await folds.read(dir, name);
+    if (folded) return folded;
   }
   return null;
 }
 
 // A new note of what script.md holds; older notes are removed.
 export async function writeFolded(dir: FileSystemDirectoryHandle, folded: Omit<Folded, 'v'>): Promise<void> {
-  const folder = (await changesFolder(dir, true))!;
   const name = `folded_${stamp()}.json`;
-  await writeText(folder, name, JSON.stringify({ v: 1, ...folded }) + '\n');
-  for (const old of await jsonNames(folder)) if (FOLDED.test(old) && old < name) await folder.removeEntry(old).catch(() => {});
+  await folds.write(dir, name, { v: 1, ...folded });
+  for (const old of await folds.names(dir)) if (FOLDED.test(old) && old < name) await folds.remove(dir, old);
 }
 
-const changesFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'changes', create);
+// `.studio/changes/` holds both: each save (<time>_<id>_<person>.json) and the keeper's notes (folded_<time>.json),
+// one line of JSON each.
+const changes = shelf<Change>({ folder: 'changes', whole: (c) => c.v === 1 && !!c.delta, text: line, patient: true });
+const folds = shelf<Folded>({ folder: 'changes', whole: (f) => f.v === 1, text: line, patient: true });

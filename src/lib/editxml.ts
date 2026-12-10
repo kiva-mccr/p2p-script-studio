@@ -2,12 +2,15 @@
 // track (`plan`), written as Final Cut Pro 7 XML (`toXml`), which both import, and the dialogue as captions
 // (`toSrt`). Only reads the script and the timeline's layout; the media files themselves are made by lib/editmedia.ts.
 
-import { clearMarks } from './format';
-import { readFileRef, rows, type Row, type Script } from './script';
-import { corners, editIn, editedLength, type ClipEdit } from './clipedit';
+import { editOf, shown } from './shown';
+import { numberedById } from './exported';
+import type { Row, Script } from './script';
+import { corners, editedLength, type ClipEdit } from './clipedit';
 import type { Lane, TimeBlock } from './timeline';
 import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
+import { escapeHtml } from './escape';
+import { stamp } from './time';
 
 type FrameSize = '1920x1080' | '3840x2160' | '1080x1920';
 export type Fps = '24' | '25' | '29.97' | '30';
@@ -48,8 +51,8 @@ export type Item = { name: string; start: number; seconds: number; edit?: ClipEd
 // box: a collage's picture on its own track, scaled and moved to its place in the frame (lib/collage.ts)
 type Marker = { start: number; name: string; comment: string };
 type Caption = { start: number; seconds: number; text: string };
-export type Link = { row: number; label: string; target: string };
-export type Section = { start: number; seconds: number; title: string; row: number }; // a named section's span, for the preview
+type Link = { row: number; label: string; target: string };
+type Section = { start: number; seconds: number; title: string; row: number }; // a named section's span, for the preview
 export type Plan = {
   total: number;
   video: Item[][]; // V1 first
@@ -63,7 +66,7 @@ export type Plan = {
 
 const SVG = /\.svg$/i;
 const base = (path: string) => path.split('/').at(-1) || path;
-const plainText = (text: string) => clearMarks(text).replace(/\s+/g, ' ').trim();
+const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 // A flattened crop (AS-5) has no plain counterpart in the XML: the clip is cropped to the corners' box, and a marker
 // gives the corners for the editor's corner pin.
 const flatNote = (e: ClipEdit) =>
@@ -72,9 +75,8 @@ const flatNote = (e: ClipEdit) =>
 // What goes where. `laid` is the timeline's `layout` of the script (the same timings as under the script). With
 // `toFind` (the video, #227), a placeholder's card and a row's with no pictures list what that row still has to find.
 export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[]; total: number }, how: EditHow, toFind?: (row: Row) => string[]): Plan {
-  const all = rows(script);
-  const number = new Map(all.map((r, i) => [r.id, i + 1]));
-  const byId = new Map(all.map((r) => [r.id, r]));
+  const byId = numberedById(script);
+  const number = (id: string) => byId.get(id)?.n ?? 0;
   const firstOf = new Map(laid.lanes.filter((l) => l.first).map((l) => [l.first, l.title]));
   const media = new Map<string, Source>();
   const keys = new Map<string, string>();
@@ -110,8 +112,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
   let last: { track: number; item: Item }[] = []; // what is on screen as the previous block ends
   for (const b of laid.blocks) {
     if (b.kind === 'row') {
-      const row = byId.get(b.id)!;
-      const n = number.get(b.id)!;
+      const { row, n } = byId.get(b.id)!;
       const isVideo = (path: string) => /\.(mp4|webm|mov|m4v)$/i.test(path);
       // SB-20: an earlier row's video running on covers the start of this one; its pictures start after it.
       const from = b.covered?.seconds ?? 0;
@@ -119,7 +120,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (seconds <= 0.001) {
         // wholly covered: the running video stays on screen
       } else if (!b.picks.length) {
-        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(plainText(row.onScreen) || `Row ${n}`, row)), start, seconds })];
+        last = [put(0, { name: file(`card-row-${n}.png`, cardOf(oneLine(shown(row).seen) || `Row ${n}`, row)), start, seconds })];
       } else if (b.collage && !how.stacked) {
         last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start, seconds })];
       } else if (b.collage) {
@@ -130,7 +131,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const shots = b.shots.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
           if (end - at <= 0.001) return [];
-          const edit = isVideo(s.path) ? editIn(row.files, s.path) : null;
+          const edit = isVideo(s.path) ? editOf(row, s.path) : null;
           const item: Item = { name: picture(s.path, isVideo(s.path)), start: b.start + at, seconds: end - at };
           if (edit) item.edit = edit;
           if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
@@ -139,9 +140,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         last = shots.slice(-1);
       }
       if (b.take) audio.push({ name: file(`take-${n}.wav`, { kind: 'take', id: b.id }), start: b.start, seconds: b.seconds });
-      const text = plainText(row.dialogue);
+      const text = oneLine(shown(row).said);
       if (text && how.captions) captions.push({ start: b.start, seconds: b.seconds, text });
-      const linked = row.files.map(readFileRef).filter((f) => f.kind === 'link');
+      const linked = shown(row).files.map((f) => f.ref).filter((f) => f.kind === 'link');
       for (const l of linked) links.push({ row: n, label: l.label, target: l.target });
       if (how.markers) {
         const section = firstOf.get(b.id);
@@ -168,12 +169,12 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         return { track, item };
       });
     } else {
-      const n = number.get(b.after) ?? 0;
+      const n = number(b.after);
       const start = b.start + (b.covered?.seconds ?? 0), seconds = b.start + b.seconds - start;
-      if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after))), start, seconds })];
+      if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after)?.row)), start, seconds })];
     }
   }
-  const sections = how.markers ? laid.lanes.filter((l) => l.title && l.seconds > 0).map((l) => ({ start: l.start, seconds: l.seconds, title: l.title, row: number.get(l.first) ?? 0 })) : [];
+  const sections = how.markers ? laid.lanes.filter((l) => l.title && l.seconds > 0).map((l) => ({ start: l.start, seconds: l.seconds, title: l.title, row: number(l.first) })) : [];
   return { total: laid.total, video, audio, markers, sections, captions, media, links };
 }
 
@@ -202,7 +203,7 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     const mediaXml = kind === 'audio'
       ? `<media><audio><samplecharacteristics><depth>16</depth><samplerate>48000</samplerate></samplecharacteristics><channelcount>1</channelcount></audio></media>`
       : `<media><video><samplecharacteristics>${rate}${about.width ? `<width>${about.width}</width><height>${about.height}</height>` : ''}</samplecharacteristics></video></media>`;
-    return `<file id="${id}"><name>${esc(name)}</name><pathurl>${esc(`media/${encodeURI(name)}`)}</pathurl>${rate}<duration>${length}</duration>${mediaXml}</file>`;
+    return `<file id="${id}"><name>${escapeHtml(name)}</name><pathurl>${escapeHtml(`media/${encodeURI(name)}`)}</pathurl>${rate}<duration>${length}</duration>${mediaXml}</file>`;
   };
 
   const clipXml = (item: Item, kind: 'video' | 'audio'): string => {
@@ -241,16 +242,16 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
       ? `<filter><effect><name>Crop</name><effectid>crop</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>${param('left', pct(l), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('right', pct(1 - r), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('top', pct(t), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('bottom', pct(1 - b), '<valuemin>0</valuemin><valuemax>100</valuemax>')}</effect></filter>`
       : '';
     const track = kind === 'audio' ? '<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>' : '';
-    return `<clipitem id="clipitem-${++clipId}"><name>${esc(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>${inAt}</in><out>${edit ? outAt : length}</out>${still}${fileXml(item.name, kind)}${track}${motion}${crop}${remap}</clipitem>`;
+    return `<clipitem id="clipitem-${++clipId}"><name>${escapeHtml(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>${inAt}</in><out>${edit ? outAt : length}</out>${still}${fileXml(item.name, kind)}${track}${motion}${crop}${remap}</clipitem>`;
   };
 
   const tracks = p.video.map((items) => `<track>${items.map((i) => clipXml(i, 'video')).join('')}</track>`).join('');
-  const markers = p.markers.map((m) => `<marker><name>${esc(m.name)}</name><comment>${esc(m.comment)}</comment><in>${f(m.start)}</in><out>-1</out></marker>`).join('');
+  const markers = p.markers.map((m) => `<marker><name>${escapeHtml(m.name)}</name><comment>${escapeHtml(m.comment)}</comment><in>${f(m.start)}</in><out>-1</out></marker>`).join('');
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE xmeml>
 <xmeml version="5">
 <sequence id="sequence-1">
-<name>${esc(title)}</name>
+<name>${escapeHtml(title)}</name>
 <duration>${f(p.total)}</duration>
 ${rate}
 <media>
@@ -265,13 +266,8 @@ ${markers}
 
 // The dialogue as captions, one per row, timed like the timeline.
 export function toSrt(captions: Caption[]): string {
-  const time = (s: number) => {
-    const ms = Math.round(s * 1000);
-    const two = (n: number) => String(n).padStart(2, '0');
-    return `${two(Math.floor(ms / 3600000))}:${two(Math.floor(ms / 60000) % 60)}:${two(Math.floor(ms / 1000) % 60)},${String(ms % 1000).padStart(3, '0')}`;
-  };
+  const time = (s: number) => stamp(s, ',');
   return captions.map((c, i) => `${i + 1}\n${time(c.start)} --> ${time(c.start + c.seconds)}\n${c.text}\n`).join('\n');
 }
 
 const round = (n: number) => Math.round(n * 100) / 100;
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

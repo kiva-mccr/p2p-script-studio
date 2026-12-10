@@ -1,29 +1,46 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import { onMount } from 'svelte';
-  import { changes, holdEnds, isOfficial, isSend, listVersions, nextName, officialName, seriesOf, summary, versionNames, type Version } from '../lib/history';
+  import { changes, holdEnds, isOfficial, isSend, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
   import { threads, type Note, type Thread } from '../lib/comments';
   import { renderMath, toHtml } from '../lib/format';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
-  import { parseScript, rows } from '../lib/script';
+  import { parseScript, rows, writeScript } from '../lib/script';
   import { at } from '../lib/when';
   import Attached from './Attached.svelte';
+  import HistoryJoin from './HistoryJoin.svelte';
+  import HistoryTree from './HistoryTree.svelte';
+  import { joined, moveBase, offers, pickKey, taken, toggleLit, type Offer, type Picks } from '../lib/joining';
+  import { knob } from '../lib/knobs';
+  import { branchName, listBranches, type Branch } from '../lib/branches';
   import Loading from './Loading.svelte';
 
   let {
     dir,
     notes,
+    branch,
+    onGo,
+    onSplit,
     onRestore,
+    onJoin,
     onPublish,
     onOpen,
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
+    branch: string; // the branch this person works in (HI-4c): '' is script.md
+    onGo: (branch: string) => void; // work in another branch
+    onSplit: (name: string, from: Version) => Promise<void>; // Split Off: a new branch from this version, then work in it
     onRestore: (version: Version) => void;
+    // A join (HI-4b, HI-4c): `text` is the base with cells taken from the versions `from`. It lands in the branch
+    // `onto`, or in a new one named `fresh` that starts at the version `base`. `close`: branches to close after.
+    onJoin: (join: { text: string; from: string[]; close: Branch[] } & ({ onto: string } | { fresh: string; base: Version })) => void;
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
   } = $props();
+  opens('tab: History', () => !!versions);
 
   let versions = $state<Version[] | null>(null); // newest first
   let picked = $state(0);
@@ -61,15 +78,32 @@
 
   async function load() {
     try {
-      versions = (await listVersions(dir)).reverse();
-      // With official versions, History opens on the newest one.
-      const newestOfficial = versions.findIndex(isOfficial);
-      picked = Math.max(newestOfficial, 0);
+      // Read together, then shown in one go: between the two, the newest save of all showed as picked for a moment,
+      // which in another branch reads "Starting from …" (seen on the live site, 2026-12-09).
+      const [read, branches] = await Promise.all([listVersions(dir), listBranches(dir).catch(() => [])]);
+      const list = read.reverse();
+      // With official versions, History opens on the newest one. In a named branch, or with no official version
+      // of script.md's yet (another branch's is not its own, HI-4d), on the newest save of the branch worked in.
+      const newestOfficial = list.findIndex((v) => isOfficial(v) && inBranch(v));
+      named = new Map(branches.map((b) => [b.id, b]));
+      picked = branch || newestOfficial < 0 ? Math.max(list.findIndex(inBranch), 0) : newestOfficial;
+      versions = list;
+      [others, trail, picks] = [[], [], {}];
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
       error = problem("History couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading History', e);
     }
   }
+
+  // The newest version of the branch worked in is the script as it is: what a join lands on, and never restored.
+  let named = $state(new Map<string, Branch>());
+  // The branch out for review (HI-4d), for the timeline; only once the script has named branches.
+  const reviewing = $derived.by(() => {
+    const out = named.size ? outForReview([...(versions ?? [])].reverse()) : null;
+    return out && !named.get(out.branch)?.closed ? out.branch : undefined;
+  });
+  const inBranch = (v: Version) => (v.branch ?? '') === branch;
+  const mineAt = $derived(Math.max((versions ?? []).findIndex(inBranch), 0));
 
   const names = $derived(versionNames([...(versions ?? [])].reverse())); // official versions' names (#240)
   const nextPublished = $derived(nextName(versions ?? [], 'w'));
@@ -120,6 +154,89 @@
     const name = names.get(v.id);
     if (name) return `${name} · ${v.note}`;
     return still(i) ? `${v.note} (still ${still(i)})` : summary(v, before(i));
+  }
+
+  // Lit dots (HI-4b, lib/joining.md): `picked` is the base, the first lit; `others` are lit after it, to take from.
+  let others = $state<number[]>([]);
+  let trail = $state<number[][]>([]); // what was lit before each click, for Return
+  let picks = $state<Picks>({});
+  const lit = $derived([picked, ...others]);
+  // The list reaches as far back as anything lit.
+  function light(next: number[], back = false) {
+    if (next.join() === lit.join()) return; // the last lit dot clicked: nothing changes, nothing to step back to
+    if (!back) trail.push(lit);
+    [picked, ...others] = next;
+    shown = Math.max(shown, ...next.map((i) => i + 1));
+  }
+  const back = () => trail.length && light(trail.pop()!, true);
+
+  // What the lit versions offer for each cell of the base's rows, and what has been taken.
+  const sources = $derived(lit.map((i) => versions![i]));
+  const joinRows = $derived(others.length ? offers(sources.map((v) => parseScript(v.text))) : []);
+  const takes = $derived(taken(joinRows, picks, sources.map((v) => v.id)));
+  const short = (i: number) => names.get(versions![i].id) ?? title(i);
+  function take(row: string, cell: string, offer: Offer | null) {
+    if (offer) picks[pickKey(row, cell)] = { text: offer.text, from: offer.from.map((s) => sources[s].id) };
+    else delete picks[pickKey(row, cell)];
+  }
+  // Where a join lands (HI-4c, the agreed design): with the base at the newest version of an open branch, onto that
+  // branch; anywhere else (an older dot, a closed branch) it starts a new branch there.
+  const branchOf = (i: number) => versions![i].branch ?? '';
+  const tips = $derived(new Set([...new Set((versions ?? []).map((v) => v.branch ?? ''))].map((b) => versions!.findIndex((v) => (v.branch ?? '') === b))));
+  const onto = $derived(tips.has(picked) && !named.get(branchOf(picked))?.closed ? branchOf(picked) : null);
+  const atNewest = $derived(picked === mineAt);
+  const lineName = (b: string) => named.get(b)?.name ?? 'the working line';
+  const heading = $derived.by(() => {
+    if (!others.length) return atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`;
+    return atNewest ? 'Joining into the newest save' : onto !== null ? `Joining into ${lineName(onto)}` : `Joining from ${short(picked)} into a new branch`;
+  });
+  const status = $derived.by(() => {
+    if (!others.length) return 'Click a dot to light it. Lit dots can be joined into the script.';
+    if (!takes.length) return `${others.length === 1 ? '1 dot' : `${others.length} dots`} to take from. Take a cell in the rows below to join.`;
+    const into = atNewest ? 'the script' : onto !== null ? lineName(onto) : 'a new branch';
+    return `${takes.length === 1 ? '1 cell taken. Join Lines puts it' : `${takes.length} cells taken. Join Lines puts them`} into ${into}.`;
+  });
+  // The open named branches whose newest version was taken from: a join can close them ("grow together").
+  const tookFrom = $derived(new Set(takes.flatMap((t) => picks[pickKey(t.row, t.cell)]?.from ?? [])));
+  const closable = $derived([...named.values()].filter((b) => !b.closed && b.id !== onto && [...tips].some((i) => branchOf(i) === b.id && tookFrom.has(versions![i].id))));
+  let closing = $state(false);
+  // A Join with nothing to join says so and the button shakes.
+  let nothing = $state('');
+  const say = (why: string) => ((nothing = why), void setTimeout(() => (nothing = ''), knob('join-notice', 3200)));
+  const joinText = () => writeScript(joined(parseScript(versions![picked].text), takes));
+  const joining = () => ({ text: joinText(), from: others.map((i) => versions![i].id), close: closing ? closable : [] });
+  function join() {
+    if (!takes.length) return say(others.length ? 'Nothing to join yet. Take a cell in the rows below first.' : 'Nothing to join yet. Click a dot, then take a cell in the rows below.');
+    if (onto !== null) return onJoin({ ...joining(), onto });
+    startNaming('join'); // from an older dot: a new branch, named first
+  }
+
+  // Split Off (HI-4c): one lit dot that is not the newest of its line starts a branch there. A new branch asks for
+  // a name first (the user's pick), in the bar, whether Split Off or a join starts it; the timeline previews the
+  // new line under that name while it is typed.
+  const canSplit = $derived(!others.length && !tips.has(picked));
+  const fresh = $derived(canSplit || (others.length > 0 && onto === null)); // what is lit would start a new branch
+  let naming = $state<'split' | 'join' | null>(null);
+  let branchTyped = $state('');
+  let branchMissing = $state(false);
+  let branchInput = $state<HTMLInputElement>();
+  let splitting = $state(false);
+  $effect(() => void (fresh || (naming = null)));
+  function startNaming(what: 'split' | 'join') {
+    [naming, branchTyped, branchMissing] = [what, '', false];
+    queueMicrotask(() => branchInput?.focus());
+  }
+  function startSplit() {
+    if (canSplit) return startNaming('split');
+    say(others.length ? 'Split Off starts from one version. Turn the other lit dots off first.' : 'Split Off starts a branch from an older version. Click a dot that is not the newest of its line first.');
+  }
+  async function split(e: SubmitEvent) {
+    e.preventDefault();
+    if (!branchName(branchTyped)) return void ((branchMissing = true), branchInput?.focus());
+    if (naming === 'join') return onJoin({ ...joining(), fresh: branchTyped, base: versions![picked] });
+    if (splitting) return;
+    splitting = true;
+    await onSplit(branchTyped, versions![picked]).finally(() => (splitting = false));
   }
 
   function startPublish() {
@@ -212,13 +329,43 @@
     {@const n = names.get(version.id)}
     {@const c = commentCount(i)}
     <button class="entry" class:official={n} class:picked={i === picked} aria-current={i === picked ? 'true' : undefined}
-      onclick={() => (picked = i)}>
+      onclick={() => light([i])}>
       <span class="note">{#if n}<span class="tag version-tag {seriesOf(n)}">{n}</span>{@render note(version)}{:else}{title(i)}{/if}</span>
       <span class="meta">{version.kind === 'official' ? 'Published by ' : ''}<span data-hide>{version.who}</span>{` · `}{at(Date.parse(version.when))}{c ? ` · ${c === 1 ? '1 comment' : `${c} comments`}` : ''}</span>
       {#if version.message}<span class="message" data-hide>{version.message}</span>{/if}
       {#each version.notes ?? [] as n (n.id)}<span class="message"><b><span data-hide>{n.by}</span>:</b> <span data-hide>{n.text}</span></span>{/each}
     </button>
   {/snippet}
+  {#snippet bar()}
+    <div class="bar">
+      <div>
+        <h2>{heading}</h2>
+        <p class="meta help">{status}</p>
+      </div>
+      <div class="actions">
+        {#if nothing}<span class="nothing" role="status">{nothing}</span>{/if}
+        <button class="outline" disabled={!trail.length} onclick={back}>Return</button>
+        <button class="primary" class:shake={nothing} class:off={!takes.length} onclick={join}>Join Lines</button>
+        <button class="outline" class:off={!canSplit} onclick={startSplit}>Split Off</button>
+      </div>
+    </div>
+    {#if naming}
+      {@const does = naming === 'join' ? 'Join Lines' : 'Split Off'}
+      <form class="split" aria-label={does} novalidate onsubmit={split}>
+        <label>Name the new branch
+          <input bind:this={branchInput} bind:value={branchTyped} maxlength="40" oninput={() => (branchMissing = false)} onkeydown={(e) => e.key === 'Escape' && (naming = null)} placeholder="Shorter cut" />
+        </label>
+        <button class="primary" type="submit" disabled={splitting}>{does}</button>
+        <button class="link" type="button" onclick={() => (naming = null)}>Cancel</button>
+        {#if branchMissing}<p class="missing" role="alert">Give it a name first.</p>{/if}
+        <p class="meta help">It starts as {short(picked)}{naming === 'join' ? ', with the cells you took,' : ''} and keeps its own text. You go straight into it; the other lines stay as they are.</p>
+      </form>
+    {/if}
+    {#if closable.length && takes.length}
+      <label class="closing"><input type="checkbox" bind:checked={closing} /><span>Close the {closable.length === 1 ? 'branch' : 'branches'} I took from ({#each closable as b, i (b.id)}{i ? ', ' : ''}<span data-hide>{b.name}</span>{/each})<span class="help">: {closable.length === 1 ? 'its line ends' : 'their lines end'} at this join.</span></span></label>
+    {/if}
+  {/snippet}
+  <HistoryTree {versions} {lit} joining={onto !== null} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">
@@ -252,6 +399,9 @@
         </div>
       {/if}
     </div>
+    {#if others.length}
+    <HistoryJoin rows={joinRows} labels={lit.map((i) => ({ who: versions![i].who, what: short(i) }))} chosen={(row, cell) => takes.find((t) => t.row === row && t.cell === cell)?.text} onTake={take} />
+    {:else}
     <section class="detail" aria-label="Changes">
       {#if publishing}
         <form class="publish" aria-label="Publish official version" novalidate onsubmit={publish}>
@@ -269,7 +419,7 @@
       {/if}
       <div class="top">
         <h2>{#if names.get(selected.id)}{names.get(selected.id)} · {@render note(selected)}{:else}{title(picked)}{/if}</h2>
-        {#if picked > 0}
+        {#if picked !== mineAt}
           <button class="outline" onclick={() => onRestore(selected)}>Restore this version</button>
         {/if}
       </div>
@@ -277,7 +427,7 @@
         {selected.kind === 'official' ? 'Published by ' : ''}<span data-hide>{selected.who}</span>{` · `}{at(Date.parse(selected.when))}{before(picked)
           ? ` · changes compared with ${comparedWith ?? 'the version before'}`
           : ''}
-        {#if picked === 0}<br />This is the current version.{/if}
+        {#if picked === mineAt}<br />This is the current version.{/if}
       </p>
       {#snippet thread(t: Thread, inRest: boolean)}
         {@const suggestion = t.comment.kind === 'suggestion'}
@@ -330,6 +480,7 @@
         </section>
       {/if}
     </section>
+    {/if}
   </div>
 {/if}
 
@@ -340,13 +491,25 @@
 {#snippet state(t: Thread)}{@const p = stateParts(t)}{p.what}{#if p.by}{' by '}<span data-hide>{p.by}</span>{/if}{/snippet}
 
 <style>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 10px; }
+  .bar h2 { font-size: 16px; }
+  .bar .actions { align-items: center; }
+  .bar .off { opacity: 0.4; }
+  .split { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px 12px; margin-bottom: 12px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground); }
+  .split label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500; }
+  .split input { font: inherit; font-size: 16px; font-weight: 400; width: 260px; max-width: 100%; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--ground); }
+  .split p { flex-basis: 100%; }
+  .closing { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 14px; }
+  .closing .help { color: var(--muted); }
+  .nothing { padding: 6px 12px; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; }
+  .shake { animation: shake 0.4s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
   .history { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
   .versions { flex: 1 1 280px; }
   nav { display: flex; flex-direction: column; gap: 4px; }
   h2 { margin: 0; font-size: 14px; font-weight: 600; }
   .nav-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
   .versions .nav-top h2 { margin: 0; }
-  .small { min-height: 36px; padding: 0 12px; font-size: 13px; }
   .group { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border: 1px dashed var(--line-strong); border-radius: 8px; }
   .more { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 8px; padding: 14px 14px 0; border-top: 1px solid var(--line); }
   .fold { min-height: 32px; padding: 0 6px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 500; text-align: left; }
@@ -374,9 +537,9 @@
   .where { padding: 10px 16px; font-size: 13px; color: var(--muted); background: #fafafa; border-bottom: 1px solid var(--line); }
   .body { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
   .body p { margin: 0; font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
-  .old { color: #8a2b2b; }
+  .old { color: var(--removed); }
   .struck { text-decoration: line-through; }
-  .new { color: #1b6b3e; }
+  .new { color: var(--added); }
   .sign { display: inline-block; width: 18px; font-weight: 600; }
   .why { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-top: 1px dashed var(--line); }
   .rest { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
@@ -388,7 +551,7 @@
   .state { padding: 1px 8px; border-radius: 999px; background: #f2f2f2; color: #3d3d3d; font-size: 12px; font-weight: 500; }
   .comment blockquote { margin: 0; padding-left: 10px; border-left: 3px solid #e0b100; font-size: 13px; color: #3d3d3d; }
   .comment .text { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .was { color: #8a2b2b; text-decoration: line-through; }
+  .was { color: var(--removed); text-decoration: line-through; }
   .is { color: var(--accent); }
   .comment .why { font-size: 13px; color: #3d3d3d; }
   .why b { font-weight: 600; }

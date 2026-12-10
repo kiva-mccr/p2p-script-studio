@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -9,10 +10,12 @@
   import { creditedOn, listPeople, readCredits, savePerson, shortName, writeCredits, contactLine, type Credit, type Person } from '../lib/people';
   import { frontList, rows, type Script } from '../lib/script';
   import Contact from './Contact.svelte';
+  import Window from './Window.svelte';
 
   let { root, script = $bindable(), me, onChange, onClose }: {
     root: FileSystemDirectoryHandle; script: Script; me: string; onChange: () => void; onClose: () => void;
   } = $props();
+  opens('window: Credits');
 
   let people = $state<Person[]>([]);
   let on = $state<Map<string, unknown[]>>(new Map()); // the scripts that credit each person, for "On 3 scripts"
@@ -143,15 +146,11 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && !e.defaultPrevented && close()} />
-
-<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && close()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="credits-title" tabindex="-1">
-    <div class="top">
+<Window labelledby="credits-title" width={760} onClose={close}>
+  {#snippet top()}
       <h2 id="credits-title">Credits</h2>
       <span class="count">{credits.length === 1 ? '1 person' : `${credits.length} people`} on this script</span>
-      <button class="close" aria-label="Close" onclick={close}>×</button>
-    </div>
+  {/snippet}
     <div class="body">
       {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
       {#each credits as credit (credit.id)}
@@ -216,19 +215,11 @@
       <span>Contact details are shared by every script in the folder.</span>
       <button class="dark" bind:this={done} onclick={close}>Done</button>
     </div>
-  </div>
-</div>
+</Window>
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
-    padding: 64px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { width: 100%; max-width: 760px; box-sizing: border-box; border-radius: 12px; background: var(--ground);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
-  .top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
-  h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .count { flex: 1; font-size: 13px; color: var(--muted); }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
-  .close:hover, .remove:hover { background: #f2f2f2; }
+  .remove:hover { background: #f2f2f2; }
   .body { padding: 8px 20px 20px; }
   .credit { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr) minmax(0, 130px) auto; gap: 14px; align-items: end; padding: 12px 0;
     border-bottom: 1px solid #f0f0f0; }
@@ -262,6 +253,4 @@
   .error { margin: 12px 0 0; font-size: 13px; color: var(--danger); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #eee;
     font-size: 12px; color: var(--muted); }
-  .dark { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover { background: #333; }
 </style>

@@ -3,8 +3,10 @@
 import { APP_NAME } from '../appname';
 import { creditLine } from './fountain';
 import { shownCredits } from './people';
-import { clock, scriptWords, speaking } from './readtime.svelte';
+import { scriptWords, speaking } from './readtime.svelte';
+import { clock } from './time';
 import type { Script } from './script';
+import { escapeHtml } from './escape';
 
 export type Facts = {
   title: string;
@@ -38,13 +40,13 @@ export function share(facts: Facts, script: Script, now = Date.now()): Shared {
   ].filter(Boolean);
   // The credits (AP-31): names and blurbs only, never contact details.
   const credits = shownCredits(script.front).map(creditLine).join(' · ');
-  const link = escape(facts.link);
+  const link = escapeHtml(facts.link);
   const html = [
     // data-hide (the preview only): the title, names and credits are the script's; the app's words show.
-    `<a href="${link}"><b data-hide>${escape(title)}</b></a>`,
-    [`<b>${escape(status)}</b>`, ...facts1.map(escape)].join(' · '), // all from the script's files (SE-3)
-    ...(facts2.length ? [`<span data-hide>${escape(facts2.join(' · '))}</span>`] : []),
-    ...(credits ? [`<span data-hide>${escape(`Credits: ${credits}`)}</span>`] : []),
+    `<a href="${link}"><b data-hide>${escapeHtml(title)}</b></a>`,
+    [`<b>${escapeHtml(status)}</b>`, ...facts1.map(escapeHtml)].join(' · '), // all from the script's files (SE-3)
+    ...(facts2.length ? [`<span data-hide>${escapeHtml(facts2.join(' · '))}</span>`] : []),
+    ...(credits ? [`<span data-hide>${escapeHtml(`Credits: ${credits}`)}</span>`] : []),
     `<a href="${link}">Open in ${APP_NAME}</a>`,
   ].join('<br>');
   const text = [title, [status, ...facts1].join(' · '), ...(facts2.length ? [facts2.join(' · ')] : []), ...(credits ? [`Credits: ${credits}`] : []), facts.link].join('\n');
@@ -58,6 +60,3 @@ function day(time: number, now: number): string {
   return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: sameYear ? undefined : 'numeric' });
 }
 
-function escape(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}

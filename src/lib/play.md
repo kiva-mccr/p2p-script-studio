@@ -21,7 +21,7 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
   (SB-22: On screen words' reading time, a picture 3 s, a video its length; `placeholderLength` in lib/timeline.ts);
   only a row with nothing to show is skipped. No gap between rows. An outdated take still plays.
 - Play is there with no takes at all (SB-22): the Editor's `canPlay` asks for a plan with any step, not a take.
-- A take plays as `Sound` (cropped, at its gain, AU-4) and lasts `takeLength`; `start` is handed the takes for that.
+- A take plays as `Sound` (lib/takesound.ts, AR-5: in the one `<audio>`; cropped, at its gain, AU-4) and lasts `takeLength`; `start` is handed the takes for that.
 - A take ends when its sound ends (`onended`), not when its noted length is up: the length in the JSON is timed
   by the clock while recording and can be a little off. The time shown is capped at the noted length meanwhile.
 - A take that can't be read or played (still syncing) passes in silence for its noted length.
@@ -36,6 +36,10 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
   then plays it again.
 - While a take's sound loads, the clock waits (`#loading`): it used to count on in silence and step back when the
   sound arrived (the bar jumped back, seen with a take's ▶ pressed twice, #265).
+- Sensors (AR-11b, lib/sense.md): "play: take" (asking for a take until it is heard), "play: seek", "play: row gap"
+  (a row ending until the next is heard, or its silence begins) and "play: drift" (once a second while a take plays:
+  where the sound is against the clock since it last started, `drift` in ms, + ahead). The drift's starting point is
+  set again on every play, pause, speed change and take; a take held at its end is not drift.
 - Starting or carrying on calls `claim` (lib/onesound.ts), so a file preview playing is paused, and `pause` lets it
   pause the script. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
 - Playback speed (AU-15, `lib/speed.svelte.ts`): a take opens at `playback.rate`, a silent step's clock counts real time
@@ -49,3 +53,10 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
 - Nothing stops it from the screen (SB-25: no ■; Esc pauses). It stops when the script is left, at its end (the
   playhead goes back to 0:00), and when a recording, a take alone or the teleprompter starts.
 - Never heard with real takes here: tests play the fake WAV takes (see `voice.md`).
+- PB-2: once a step's take plays (or a silent step starts), the next step's take is read and opened in the other
+  element, sought to its start (`#readyNext`, `#ahead`, with the plan it was made for). `#take` uses it only for that
+  step of the same plan, from its start (`#readied`); a seek part way, a new plan or a stop lets it go (`#unready`).
+  The speed is set again when it is used (it may have changed meanwhile).
+- `smooth` (PB-1): `now`, with a silent step's clock read to the moment rather than at the last tick; the timeline
+  reads it every frame while playing. A silent step whose end falls before the next tick is looked at again then
+  (`#due`), so the next row starts on time, not up to 100 ms late.

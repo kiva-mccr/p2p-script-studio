@@ -3,9 +3,9 @@
   // 12 min ago", "Sam last seen 3 min ago" when they went quiet without leaving). A click lists everyone.
   import { editingWords, lastHereText, seenWhen, type Seen } from '../lib/editing';
   import { at } from '../lib/when';
+  import { outside } from '../lib/outside';
   let { editors, folding = '', seen }: { editors: string[]; folding?: string; seen: Seen[] } = $props();
   let open = $state(false);
-  let el = $state<HTMLElement>();
   // Worked out again at each 5 s check, which brings a new list, so "2 min ago" moves on.
   const now = $derived.by(() => (void seen, void editors, Date.now()));
   const last = $derived(editors.length ? '' : lastHereText(seen, now));
@@ -16,14 +16,11 @@
   $effect(() => {
     if (!editors.length && !last) open = false;
   });
-  function away(event: Event) {
-    if (open && !el?.contains(event.target as Node)) open = false;
-  }
 </script>
 
-<svelte:window onpointerdown={away} onkeydown={(e) => e.key === 'Escape' && (open = false)} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 {#if editors.length || last}
-  <span class="presence" data-tour="presence" bind:this={el}>
+  <span class="presence" data-tour="presence" {@attach outside(() => (open = false))}>
     {#if editors.length}
       <button class="editing" aria-expanded={open} onclick={() => (open = !open)}>
         <span class="dot" aria-hidden="true"></span><span>{#each editingWords(editors) as word, i (i)}{#if word.name}<span data-hide>{word.text}</span>{:else}{word.text}{/if}{/each}</span>{#if folding}<span class="spin" role="img" aria-label="Bringing in {folding}’s changes" title="Bringing in {folding}’s changes"></span>{/if}

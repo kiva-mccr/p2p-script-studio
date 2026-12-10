@@ -2,9 +2,10 @@
 // fingerprint of its files (names and dates, no file opened), so a script is read again only when its files changed.
 // Scripts on screen are read first.
 
+import { fileOf, listing } from './read';
 import { assetList, countMissing, findsBy } from './assets';
 import { eachAtOnce } from './atonce';
-import { flags, listNotes } from './comments';
+import { flags, listNotes, notesIn } from './comments';
 import { fileIn, readScript, scriptHead, type ScriptInfo } from './folder';
 import { forAll, pick, type ForAll, type ForMe } from './forme';
 import { sinceSend } from './history';
@@ -45,7 +46,7 @@ export function length(counts: Counts, wpm: number): { seconds: number; recorded
 
 // Everything the list shows that comes from inside a script, read from its files; For me for everyone too, for the
 // shared summary (PF-12).
-export async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: string): Promise<Counts & { forAll: ForAll }> {
+async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: string): Promise<Counts & { forAll: ForAll }> {
   const script = parseScript(await readScript(dir));
   const takes = await readTakes(dir);
   let takeSeconds = 0;
@@ -58,7 +59,7 @@ export async function readCounts(dir: FileSystemDirectoryHandle, me: string, sta
     else words += said;
     voice.push(take ? Math.max(1, said) : -said);
   }
-  const notes = await listNotes(dir);
+  const notes = notesIn(await listNotes(dir), ''); // the list reads script.md, so its own comments (HI-4d)
   // History only matters for a review or a send back, so an approved script's isn't read, and the rest only back
   // to the newest send for review (PF-3).
   const versions = status === 'approved' ? [] : await sinceSend(dir);
@@ -83,7 +84,7 @@ async function names(dir: FileSystemDirectoryHandle, path: string[]): Promise<st
   try {
     const at = await subpath(dir, path);
     const found: string[] = [];
-    for await (const name of at.keys()) found.push(name);
+    for (const { name } of await listing(at)) found.push(name);
     return found.sort().join('/');
   } catch {
     return '-';
@@ -94,11 +95,11 @@ async function names(dir: FileSystemDirectoryHandle, path: string[]): Promise<st
 async function takeDates(dir: FileSystemDirectoryHandle): Promise<string> {
   try {
     const handles: FileSystemFileHandle[] = [];
-    for await (const [name, handle] of (await subdir(dir, 'voice')).entries()) {
-      if (handle.kind === 'file' && name.endsWith('.json')) handles.push(handle as FileSystemFileHandle);
+    for (const handle of await listing(await subdir(dir, 'voice'))) {
+      if (handle.kind === 'file' && handle.name.endsWith('.json')) handles.push(handle as FileSystemFileHandle);
     }
     const found = await eachAtOnce(handles, async (handle) => {
-      const file = await handle.getFile();
+      const file = await fileOf(handle);
       return `${handle.name}:${file.size}:${file.lastModified}`;
     });
     return found.sort().join('/');
@@ -188,7 +189,7 @@ export class ScriptList {
     if (!watching.has(this.#root)) watching.set(this.#root, new News(this.#root));
     const fresh = await watching.get(this.#root)!.look(); // null: look at every script
     const folders: FileSystemDirectoryHandle[] = [];
-    for await (const entry of this.#root.values()) {
+    for (const entry of await listing(this.#root)) {
       if (entry.kind === 'directory' && !entry.name.startsWith('.')) folders.push(await known(this.#root, entry as FileSystemDirectoryHandle));
     }
     const here = new Set(folders.map((f) => f.name));

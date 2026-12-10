@@ -1,0 +1,11 @@
+// Knip finds dead code: files nothing imports, exports nothing uses, packages used but not listed (Tests runs it).
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Reached other than by an import: the tally is run by hand, and the sealed build adds sealedruntime to its
+  // workers (lib/sealed.ts), with `sealed-ort-wasm` an alias in vite.config.ts's sealed mode. The big example's
+  // scripts (BX-1) are run by scripts/bigexample/build.sh.
+  "entry": ["scripts/tally.cjs", "src/lib/sealedruntime.ts", "scripts/bigexample/media.ts", "scripts/bigexample/vitest.config.ts"],
+  "ignoreDependencies": ["sealed-ort-wasm"],
+  // The big example's media.ts runs ffmpeg, installed by its workflow, not npm.
+  "ignoreBinaries": ["ffmpeg"]
+}

@@ -1,12 +1,15 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
+  import { sense, sensors } from '../lib/sense';
   import { glide } from '../lib/glide';
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { readPictures } from '../lib/timelinepics';
-  import { hurry, kept } from '../lib/videokeep.svelte';
+  import { kept, want } from '../lib/videokeep.svelte';
   import Spin from './Spin.svelte';
   import { plain } from '../lib/format';
-  import { clock, countWords, speaking } from '../lib/readtime.svelte';
+  import { countWords, speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
   import { changeChoices, clipBars, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
@@ -17,7 +20,8 @@
   import ClipBar from './ClipBar.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
-  import { editIn, type ClipEdit } from '../lib/clipedit';
+  import { type ClipEdit } from '../lib/clipedit';
+  import { editOf } from '../lib/shown';
   import TimelineView from './TimelineView.svelte';
   import { near } from '../lib/near';
   import { pinDown } from '../lib/pindown';
@@ -40,11 +44,13 @@
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[]) => void; onRemoveAfter?: (id: string) => void;
     onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
+  opens('panel: Timeline');
 
   // The drawer (SB-4): folded or open at any time, playing or not; this browser remembers it for every script. It
   // starts folded. It replaced SB-2's Unpin and the old Hide.
   const KEY = 'timeline-open';
   let hidden = $state(recall(KEY) !== '1');
+  $effect(() => sensors.conditions(() => untrack(() => ({ timelineOpen: !hidden }))));
   const fold = (on: boolean) => ((auto = false), (byTour = false), keep(KEY, (hidden = on) ? '' : '1'));
   // The tour (Tour.svelte) opens the drawer for its timeline step and folds it again after, only if it opened it.
   // Neither is remembered.
@@ -80,10 +86,12 @@
   // Issue #245 (board 80): open, the strip shows a box around the part in view, in % of the whole; kept up to date as
   // the tracks scroll, zoom (they change width) or the window resizes.
   let view = $state({ left: 0, width: 100 });
+  let viewKnown = $state(false); // the tracks have been measured: till then `view` says everything is in view
   function inView(node: HTMLElement) {
     const see = () => {
       const w = node.scrollWidth || 1;
       view = { left: (node.scrollLeft / w) * 100, width: Math.min(100, (node.clientWidth / w) * 100) };
+      viewKnown = true;
     };
     const seen = new ResizeObserver(see);
     seen.observe(node);
@@ -132,10 +140,13 @@
   });
   const laid = $derived(layout(script, lengths, clipSeconds));
   const total = $derived(laid.total);
-  const byId = $derived(new Map(rows(script).map((r) => [r.id, r])));
-  const numbers = $derived(new Map(rows(script).map((r, i) => [r.id, i + 1])));
+  // Made again only when rows are added, deleted or moved (CR-4): a new map on every key made each of the 300 blocks
+  // that reads it work out its text and label again. The rows themselves stay the same objects while typing.
+  const order = $derived(rows(script).map((r) => r.id).join(' '));
+  const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
+  const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
-  const bars = $derived(clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); }));
+  const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); })));
   const barred = $derived(new Set(bars.map((b) => b.id)));
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
@@ -162,10 +173,17 @@
   // video's still from its start (#205: a dark chip with its name looked unloaded).
   let urls = $state<Record<string, string>>({});
   let small = $state<Record<string, string>>({});
-  const paths = $derived([...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n'));
+  const paths = $derived(sense('timeline: paths', () => [...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n')));
+  // Read once the drawer is first open (or a preview on show), then kept while the script is open (PB-9): folding and
+  // opening again read every file and made every video's still again.
+  const looked = $derived.by(() => shown && (!hidden || (previewOn && (big || player.started))));
+  let opened = $state(false);
+  $effect(() => {
+    if (looked) opened = true;
+  });
   $effect(() => {
     const list = paths ? paths.split('\n') : [];
-    if ((hidden && !(previewOn && (big || player.started))) || !shown) return; // folded, still made for a preview on show
+    if (!opened) return;
     const stop = readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
     return () => (stop(), (urls = {})); // its URLs are freed: none is left for the preview as a dead link
   });
@@ -173,15 +191,23 @@
   // or playing, and the one on show is copied next.
   const playUrls = $derived({ ...urls, ...kept.urls });
 
-  // Waveforms of the takes, by row id, made once each.
+  // Waveforms of the takes, by row id, made once each, and only for the takes in view or a view's width either side
+  // (AR-5): every take was read and decoded on every visit. Asked for once the view has kept still for a moment: on
+  // opening it is measured before the zoom fits (when everything looks in view), and a scroll passes many takes by.
   let waves = $state<Record<string, string>>({});
   $effect(() => {
-    if (hidden || !shown) return;
-    for (const [id, take] of Object.entries(voice.takes)) {
-      waveform(dir, id, take).then((peaks) => {
-        if (peaks && waves[id] !== wavePath(peaks)) waves = { ...waves, [id]: wavePath(peaks) };
-      });
-    }
+    if (hidden || !shown || !span || !viewKnown) return;
+    const from = ((view.left - view.width) / 100) * span, to = ((view.left + 2 * view.width) / 100) * span;
+    const near = laid.blocks.filter((b) => b.kind === 'row' && b.take && voice.takes[b.id] && b.start <= to && b.start + b.seconds >= from);
+    const takes = voice.takes;
+    const ask = setTimeout(() => {
+      for (const b of near) {
+        waveform(dir, b.id, takes[b.id]).then((peaks) => {
+          if (peaks && waves[b.id] !== wavePath(peaks)) waves = { ...waves, [b.id]: wavePath(peaks) };
+        });
+      }
+    }, 150);
+    return () => clearTimeout(ask);
   });
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
@@ -196,7 +222,20 @@
   const at = (t: number) => laid.blocks.findLast((b) => b.start <= t) ?? laid.blocks[0];
   const now = $derived(drag !== null ? at(drag) : !player.started ? laid.blocks[0]
     : laid.blocks.find((b) => b.id === player.row) ?? at(player.time));
-  const into = $derived(Math.min(drag === null ? player.elapsed : drag - (now?.start ?? 0), now?.seconds ?? 0));
+  // Playing, the player's clock read every frame (PB-1; AU-14 for the lit word): its 100 ms tick cut up to 100 ms late,
+  // a different amount each time, and skipped short words. `row` keeps a reading from the step before from counting for the new one.
+  let frame = $state({ row: '', t: 0 });
+  $effect(() => {
+    if (!player.started || !player.on) return;
+    let ask = requestAnimationFrame(function look() {
+      frame = { row: player.row, t: player.smooth };
+      ask = requestAnimationFrame(look);
+    });
+    return () => cancelAnimationFrame(ask);
+  });
+  // Seconds into `now`: dragged, where the playhead is; playing, read every frame (`frame`, PB-1) so a cut shows on
+  // the frame it is due; paused, the player's own.
+  const into = $derived(Math.min(drag !== null ? drag - (now?.start ?? 0) : frame.row === player.row && player.on ? frame.t : player.elapsed, now?.seconds ?? 0));
   const headTime = $derived(drag ?? player.time);
 
   // The playhead can be dragged (#207, board 80), playing or paused. Grabbing its dot, or pressing anywhere on the
@@ -333,63 +372,93 @@
   const showPreview = (on: boolean) => keep(PREVIEW, (previewOn = on) ? '' : 'closed');
   // The text over the preview (SB-23): the row being said's dialogue (the sentence of the word heard, lit, when its take
   // has heard times) and / or its on-screen text (SB-26: both can show); none on a hold or placeholder, nor On screen
-  // where the card already shows it. Read every frame from the sound's own clock while the dialogue shows, as the
-  // script's lit word (AU-14): the player's 100 ms tick skipped short words, more so on a busy computer.
-  let soundAt = $state(0);
-  $effect(() => {
-    if (!caption.dialogue || !player.started) return;
-    let frame = requestAnimationFrame(function look() {
-      soundAt = player.now;
-      frame = requestAnimationFrame(look);
-    });
-    return () => cancelAnimationFrame(frame);
-  });
+  // where the card already shows it. Read every frame (`frame`), as the script's lit word (AU-14): the player's 100 ms
+  // tick skipped short words, more so on a busy computer.
   const nowRow = $derived(now?.kind === 'row' ? byId.get(now.id) : undefined);
   const words = $derived.by(() => {
     if (!caption.dialogue || !nowRow || now?.kind !== 'row') return null;
     const take = voice.takes[now.id];
-    const t = drag === null && player.started && player.row === now.id ? soundAt : into;
-    const shown = dialogueShown(nowRow.dialogue, take ? spokenTimes(nowRow.dialogue, take) : [], t);
+    const shown = dialogueShown(nowRow.dialogue, take ? spokenTimes(nowRow.dialogue, take) : [], into);
     return shown.words.length ? shown : null;
   });
   const title = $derived(caption.onScreen && nowRow && now?.kind === 'row' && now.picks.length ? onScreenShown(nowRow.onScreen) || null : null);
-  // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it.
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
   // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
   // shows that moment (SB-25: the preview is there paused too, and its video must follow the playhead, not autoplay).
   // A row's last shot from the top of the script: where a video running on (SB-20) or held after its row started.
+  type OnScreen = { paths: string[]; card: string; tag: string; from?: string; at?: number };
   const lastShotStart = (rowId: string) => {
     const b = laid.blocks.find((x) => x.id === rowId);
     return b?.kind === 'row' && b.shots.length ? b.start + b.shots.at(-1)!.start : null;
   };
-  const sinceShot = (rowId: string) => { const s = lastShotStart(rowId); return s === null || !now ? undefined : Math.max(0, now.start + into - s); };
-  const onScreen = $derived.by((): { paths: string[]; card: string; tag: string; from?: string; at?: number } => {
-    if (!now) return { paths: [], card: '', tag: '' };
+  const sinceShot = (rowId: string, b: TimeBlock, t: number) => { const s = lastShotStart(rowId); return s === null ? undefined : Math.max(0, b.start + t - s); };
+  // What block `b` shows `t` seconds into it.
+  function shotOf(b: TimeBlock, t: number): OnScreen {
     // SB-20: a video running on from an earlier row (or its row waiting for it) stays on screen.
-    if (now.kind === 'hold' && now.clip) return { paths: [now.clip], card: '', tag: `Row ${numbers.get(now.after)} · clip plays on`, from: now.after, at: sinceShot(now.after) };
-    if (now.covered && into < now.covered.seconds) return { paths: [now.covered.path], card: '', tag: `Row ${numbers.get(now.covered.from)} · clip runs on`, from: now.covered.from, at: sinceShot(now.covered.from) };
-    if (now.kind !== 'row') {
-      if (now.kind === 'placeholder') return { paths: [], card: `Placeholder${now.label ? `: ${now.label}` : ''}`, tag: 'Placeholder' };
-      const before = laid.blocks.slice(0, laid.blocks.indexOf(now)).findLast((b) => b.kind === 'row');
-      const last = before?.kind === 'row' ? (before.collage ? before.picks : before.shots.slice(-1).map((s) => s.path)) : [];
-      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? sinceShot(before.id) : undefined };
+    if (b.kind === 'hold' && b.clip) return { paths: [b.clip], card: '', tag: `Row ${numbers.get(b.after)} · clip plays on`, from: b.after, at: sinceShot(b.after, b, t) };
+    if (b.covered && t < b.covered.seconds) return { paths: [b.covered.path], card: '', tag: `Row ${numbers.get(b.covered.from)} · clip runs on`, from: b.covered.from, at: sinceShot(b.covered.from, b, t) };
+    if (b.kind !== 'row') {
+      if (b.kind === 'placeholder') return { paths: [], card: `Placeholder${b.label ? `: ${b.label}` : ''}`, tag: 'Placeholder' };
+      const before = laid.blocks.slice(0, laid.blocks.indexOf(b)).findLast((x) => x.kind === 'row');
+      const last = before?.kind === 'row' ? (before.collage ? before.picks : before.shots.slice(-1).map((x) => x.path)) : [];
+      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? sinceShot(before.id, b, t) : undefined };
     }
-    const n = numbers.get(now.id);
-    if (!now.picks.length) return { paths: [], card: plain(byId.get(now.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };
-    if (now.collage) return { paths: now.picks, card: '', tag: `Row ${n} · collage`, from: now.id };
-    const i = Math.max(0, now.shots.findLastIndex((s) => s.start <= into));
-    return { paths: [now.shots[i].path], card: '', tag: `Row ${n}${now.shots.length > 1 ? ` · ${i + 1} of ${now.shots.length}` : ''}`, from: now.id, at: Math.max(0, into - now.shots[i].start) };
-  });
-  // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
-  const showingKey = $derived.by(() => {
-    const files = onScreen.from ? byId.get(onScreen.from)?.files ?? [] : [];
-    return JSON.stringify([onScreen.paths, onScreen.card, onScreen.tag, onScreen.paths.map((p) => (isVideo(p) ? editIn(files, p) : null))]);
-  });
-  const showing = $derived.by(() => {
-    const [paths, card, tag, edits] = JSON.parse(showingKey) as [string[], string, string, (ClipEdit | null)[]];
+    const n = numbers.get(b.id);
+    if (!b.picks.length) return { paths: [], card: plain(byId.get(b.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };
+    if (b.collage) return { paths: b.picks, card: '', tag: `Row ${n} · collage`, from: b.id };
+    const i = Math.max(0, b.shots.findLastIndex((x) => x.start <= t));
+    return { paths: [b.shots[i].path], card: '', tag: `Row ${n}${b.shots.length > 1 ? ` · ${i + 1} of ${b.shots.length}` : ''}`, from: b.id, at: Math.max(0, t - b.shots[i].start) };
+  }
+  // Where the next cut after `t` seconds into `b` falls: the block, and seconds into it.
+  function nextCut(b: TimeBlock, t: number): { b: TimeBlock; t: number } | null {
+    if (b.covered && t < b.covered.seconds && !(b.kind === 'hold' && b.clip)) return { b, t: b.covered.seconds };
+    if (b.kind === 'row' && !b.collage) {
+      const next = b.shots.find((x) => x.start > t);
+      if (next) return { b, t: next.start };
+    }
+    const after = laid.blocks[laid.blocks.indexOf(b) + 1];
+    return after ? { b: after, t: 0 } : null;
+  }
+  // A shot's pictures, card, tag and each video's edit: what makes it a new layer in the preview.
+  function describe(shot: OnScreen) {
+    const row = shot.from ? byId.get(shot.from) : undefined;
+    return JSON.stringify([shot.paths, shot.card, shot.tag, shot.paths.map((p) => (row && isVideo(p) ? editOf(row, p) : null))]);
+  }
+  function unpack(key: string) {
+    const [paths, card, tag, edits] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[]];
     return { paths, card, tag, edits: Object.fromEntries(paths.map((p, i) => [p, edits[i]])) as Record<string, ClipEdit | null> };
+  }
+  const onScreen = $derived(now ? shotOf(now, into) : { paths: [], card: '', tag: '' });
+  // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
+  const showingKey = $derived(describe(onScreen));
+  const showing = $derived(unpack(showingKey));
+  // PB-1: the shot after this one, made ready under it (decoded, a video at its first frame), so its cut shows on the
+  // frame it is due and every picture in it cuts together. Not while the playhead is dragged.
+  const upcomingKey = $derived.by(() => {
+    const cut = now && drag === null ? nextCut(now, into) : null;
+    if (!cut) return '';
+    const shot = shotOf(cut.b, cut.t);
+    return JSON.stringify([describe(shot), shot.at ?? null]);
   });
-  $effect(() => showing.paths.filter(isVideo).forEach(hurry));
+  const upcoming = $derived.by(() => {
+    if (!upcomingKey) return null;
+    const [key, at] = JSON.parse(upcomingKey) as [string, number | null];
+    const { paths, edits } = unpack(key);
+    return { paths, edits, at: at ?? undefined };
+  });
+  // The videos about to be needed (CR-5): the one on show and the next ones in the script, copied into memory ahead of
+  // the playhead. Nothing while the drawer is folded with no preview on show: a script only typed in copies none.
+  const AHEAD = 3;
+  const soon = $derived.by(() => {
+    if (!looked) return '';
+    const from = Math.max(0, now ? laid.blocks.indexOf(now) : 0);
+    const next = laid.blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
+    return [...new Set([...showing.paths, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
+  });
+  $effect(() => {
+    const list = soon ? soon.split('\n') : [];
+    untrack(() => want(list)); // it reads and sets `kept`: tracked, this effect would run itself again
+  });
 
   let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
   let tipEnd = $state(false); // the block is near the timeline's right edge: its text lines up with the block's right (UX-8)
@@ -575,7 +644,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview paths={showing.paths} edits={showing.edits} at={onScreen.at} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} said={words} {title}
+  <TimelinePreview paths={showing.paths} edits={showing.edits} at={onScreen.at} next={upcoming} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} said={words} {title}
     time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
@@ -626,7 +695,7 @@
   .strip.open .mark-s { top: 3px; bottom: auto; height: 6px; background: #d4d4d4; }
   .strip.open .mark-b { top: 12px; bottom: auto; height: 8px; }
   .strip.open .head { top: 0; bottom: 0; }
-  .strip .view { top: 0; bottom: 0; border: 1.5px solid #6b7fa8; border-radius: 4px; background: rgba(42, 91, 215, 0.08); }
+  .strip .view { top: 0; bottom: 0; border: 1.5px solid #6b7fa8; border-radius: 4px; background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: #3d3d3d; }
   .step svg { width: 10px; height: 10px; fill: currentColor; }
   .step:disabled { opacity: 0.4; }
@@ -695,10 +764,10 @@
   .n { left: 4px; font-weight: 600; }
   .mode { right: 4px; font-size: 10px; color: #3d3d3d; }
   .tip.end { left: auto; right: 0; }
-  .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: 8px; background: #141414; color: #f5f5f5; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+  .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #f5f5f5; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
   .vo { display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #fafafa; overflow: hidden; }
   .vo.said { background: #f3f6fd; }
-  .vo.rec { background: #f04438; box-shadow: inset 0 0 0 1px #b42318; }
+  .vo.rec { background: #f04438; box-shadow: inset 0 0 0 1px var(--danger); }
   .recording { width: 100%; height: 100%; }
   .vo svg { width: 100%; height: 30px; }
   .vo path { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }

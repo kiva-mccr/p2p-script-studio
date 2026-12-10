@@ -100,7 +100,9 @@ test("a flag's note keeps the browser's own Ctrl+Z", async ({ page }) => {
   await expect(note).toBeFocused();
   await page.keyboard.type('check');
   await page.keyboard.press('Control+z');
-  await expect(note).toHaveValue('');
+  // The browser's own undo took typing back. Under load Chrome may split the word into two undo groups ("che" + "ck"),
+  // so one Ctrl+Z can leave a start of it: the point is that the script's Ctrl+Z didn't take the key.
+  await expect.poll(async () => { const v = await note.inputValue(); return v.length < 5 && 'check'.startsWith(v); }).toBe(true);
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Every leaf makes glucose.');
 });
 

@@ -13,4 +13,4 @@ listens (AU-9).
 - The delete × shows on hover of the row (`:global(.row:hover)`), so the parent's row must have the class `row`.
 - `note` (AU-14, `lib/spoken.ts` `timingNote`): a line under the take on its words: "Words timed from the take" (help
   text), "Timing the words…" with a spinner, or why they aren't lit. Nothing while a take waits its turn.
-- `at` (0 to 1) is the parent's choice: the script's place when Play the script is on that row, else the take's own.
+- `at` (0 to 1) is the parent's: the script's player's place when it is on that row, else 0.

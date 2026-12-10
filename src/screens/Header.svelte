@@ -18,14 +18,17 @@
   import { shareLink } from '../lib/route';
   import Settings from './Settings.svelte';
   import Presence from './Presence.svelte';
+  import type { Reviewed } from '../lib/branches';
   import type { StatusAge } from '../lib/statusage';
+  import CopiesLine from './CopiesLine.svelte';
   import type { Snippet } from 'svelte';
   import { seriesOf } from '../lib/history';
   import Spin from './Spin.svelte';
+  import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
-    folder: string; root?: FileSystemDirectoryHandle; title: string; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
+  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
+    folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
@@ -61,12 +64,7 @@
   let sendNote = $state('');
   let sendMakes = $state<{ name: string; still: boolean } | null>(null); // shown in the send panel once known
   let approveMakes = $state(''); // "ap1": what Approve makes (#240), on its button's hover and in its panel
-  let sendEl = $state<HTMLElement>();
-  let backEl = $state<HTMLElement>();
   let settings = $state(false); // the Settings window (AU-3), opened from ⋯
-  let moreEl = $state<HTMLElement>();
-  let exportEl = $state<HTMLElement>();
-  let approveEl = $state<HTMLElement>();
 
   // Approve at once when nothing is open; otherwise list what is (mock-up 20), and History says how much was left.
   function approve(anyway = false) {
@@ -131,14 +129,11 @@
     return () => document.documentElement.style.removeProperty('--bar-h');
   });
 
-  // A click outside the menu or Esc closes it.
-  function away(event: Event) {
-    const inside = (el?: HTMLElement) => el?.contains(event.target as Node);
-    if (menu && !inside(moreEl) && !inside(exportEl) && !inside(approveEl) && !inside(sendEl) && !inside(backEl)) menu = '';
-  }
+  // A click outside the open menu's box (lib/outside.ts), or Esc, closes it.
+  const shut = (which: string) => outside(() => menu === which && (menu = ''));
 </script>
 
-<svelte:window onpointerdown={away} onkeydown={(e) => e.key === 'Escape' && (menu = '')} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && (menu = '')} />
 
 <header bind:offsetHeight={barHeight} style:top="{exampleBar.height}px">
   <nav class="crumbs" class:locked={ready && status === 'locked'} aria-label="Breadcrumb">
@@ -147,10 +142,13 @@
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
     </a>
     <span class="title" title={title} data-hide>{title}</span>
+    <!-- The branch worked in, when it isn't script.md (HI-4c): picked on History's timeline. -->
+    {#if branch}<span class="branch" title="The branch you are working in. History's timeline changes it."><span data-hide>{branch}</span></span>{/if}
     <!-- Beside the title, where Word and Google Docs put it (AP-16, the user's pick): it is about the script, not an action. -->
     {#if ready}<span class="status" class:bad role="status" data-tour="saved" title={status === 'failed' ? problem : undefined}>{shownStatus}</span>{#if status === 'failed'}<CopyDetails message={SAVE_FAILED} />{/if}{/if}
     <!-- The length follows Saved as one grey line (mock-up 30, A), and steps aside for a red message. -->
     {#if ready && voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far / the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText}</span>{/if}
+    {#if ready && !bad}<CopiesLine />{/if}
     <!-- The browser took back its OK to edit the folder: only a click can ask again (mock-up 18, option A). -->
     {#if ready && status === 'locked'}<button class="allow" onclick={onAllow}>Allow editing</button>{/if}
   </nav>
@@ -172,7 +170,7 @@
     <div class="right" data-tour="actions" data-tour-pieces>
       <Presence {editors} {folding} {seen} />
       {#if reviewStatus === 'in review' && mode === 'review'}
-        <span class="more" bind:this={backEl} data-tour-piece>
+        <span class="more" {@attach shut('back')} data-tour-piece>
           <button class="outline" aria-label="Send back to writer" aria-expanded={menu === 'back'} onclick={() => (menu = menu === 'back' ? '' : 'back')}>Send back</button>
           {#if menu === 'back'}
             <div class="menu approve-menu" role="region" aria-label="Send back to writer">
@@ -180,7 +178,7 @@
             </div>
           {/if}
         </span>
-        <span class="more" bind:this={approveEl} data-tour-piece>
+        <span class="more" {@attach shut('approve')} data-tour-piece>
           <button class="dark" aria-expanded={loose.length ? menu === 'approve' : undefined} onclick={() => approve()}
             onpointerenter={knowApprove} onfocus={knowApprove} title={approveMakes ? `It becomes ${approveMakes} in History.` : undefined}>Approve</button>
           {#if menu === 'approve'}
@@ -203,8 +201,8 @@
           {/if}
         </span>
       {:else if reviewStatus !== 'in review' && mode === 'write'}
-        <span class="more" bind:this={sendEl} data-tour-piece>
-          <button class="outline" aria-expanded={menu === 'send'} onclick={openSend}>Send for review</button>
+        <span class="more" {@attach shut('send')} data-tour-piece>
+          <button class="outline" aria-expanded={menu === 'send'} disabled={elsewhere} title={elsewhere ? 'Another branch is in review. One is reviewed at a time.' : undefined} onclick={openSend}>Send for review</button>
           {#if menu === 'send'}
             <div class="menu approve-menu" role="region" aria-label="Send for review">
               <label class="lead" for="send-note">A note for the reviewers</label>
@@ -223,14 +221,16 @@
           {/if}
         </span>
       {/if}
-      {#if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
+      <!-- Another branch is the one in review (HI-4d): the pill names it, whichever branch is open here. -->
+      {#if elsewhere && reviewed}<span class="state" title="One branch is reviewed at a time. Review takes you to it."><span>In review{#if reviewed.version}{' · '}{reviewed.version}{/if}{' · '}<span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></span>
+      {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
       {#if play}
         <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
           <PlayIcon pause={play.on} /> {play.time || 'Play'}{#if play.only}<span class="only">Row {play.only} only</span>{/if}{#if playback.shown !== 1}<span class="rate" title="Playback speed, set on the timeline">{rateText(playback.shown)}</span>{/if}
         </button>
       {/if}
-      <span class="more" bind:this={exportEl} data-tour-piece>
+      <span class="more" {@attach shut('export')} data-tour-piece>
         <button class="outline" aria-expanded={menu === 'export'} onclick={openShare}>Export / Share</button>
         {#if menu === 'export'}
           <div class="menu share-menu">
@@ -263,7 +263,7 @@
           </div>
         {/if}
       </span>
-      <span class="more" bind:this={moreEl} data-tour-piece>
+      <span class="more" {@attach shut('more')} data-tour-piece>
         <button class="outline dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}>⋯</button>
         {#if menu === 'more'}
           <div class="menu">
@@ -294,6 +294,7 @@
   .back { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px;
     border-radius: 8px; color: var(--muted); }
   .back:hover { background: #f2f2f2; color: var(--accent); }
+  .branch { flex: none; max-width: 160px; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* The title side and the buttons side grow alike, so the tabs sit in the middle of the window (#188, the user's
      pick); a side with more in it than its half pushes them over; it wraps whole onto a line of its own (fit-content) before its buttons wrap. */
@@ -307,10 +308,9 @@
     background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
   .checking { --spin: var(--accent); margin-left: 6px; color: var(--muted); }
   .count.bad { background: var(--danger); }
-  .dark { min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover { background: #333; }
-  .state { padding: 4px 10px; border-radius: 999px; background: #e7f4ec; color: #1b6b3e; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .state { padding: 4px 10px; border-radius: 999px; background: var(--added-bg); color: var(--added); font-size: 13px; font-weight: 500; white-space: nowrap; }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
+  .outline:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
   .age { font-weight: 400; }
   .age::before { content: ' · '; white-space: pre; }
   @media (max-width: 1180px) { .age { display: none; } }

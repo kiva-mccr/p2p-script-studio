@@ -3,7 +3,7 @@ import { parseScript, writeScript, type Row } from '../../src/lib/script';
 import { settle, Steps } from '../../src/lib/steps';
 
 const script = (...rows: [string, string][]) =>
-  writeScript({ front: 'title: T', intro: '', blocks: rows.map(([id, dialogue]) => ({ type: 'row', speaker: '', id, dialogue, onScreen: '', files: [], timeline: '', note: '' })) });
+  writeScript({ front: 'title: T', intro: '', blocks: rows.map(([id, dialogue]) => ({ type: 'row', speaker: '', id, dialogue, onScreen: '', files: [], timeline: '', note: '', more: '' })) });
 
 describe('Steps (Ctrl+Z and Ctrl+Y)', () => {
   afterEach(() => vi.useRealTimers());
@@ -66,6 +66,28 @@ describe('Steps (Ctrl+Z and Ctrl+Y)', () => {
   });
 });
 
+describe('Steps.takeBack (the Undo toast, one list with Ctrl+Z)', () => {
+  it('takes back one step where it is, leaving the later ones, and says when it clashes or is gone', () => {
+    const steps = new Steps();
+    const a = script(['r1', 'leaf'], ['r2', 'sun']);
+    steps.reset(a);
+    const b = script(['r2', 'sun']); // row 1 deleted
+    steps.note(b);
+    const mark = steps.top!;
+    const c = script(['r2', 'sunlight']); // then row 2 typed in
+    steps.note(c);
+    expect(steps.takeBack(mark, c)).toBe(script(['r1', 'leaf'], ['r2', 'sunlight']));
+    expect(steps.takeBack(mark, c)).toBeNull(); // already taken back
+    expect(steps.undo(script(['r1', 'leaf'], ['r2', 'sunlight']))).toBe(script(['r1', 'leaf'], ['r2', 'sun']));
+
+    const d = script(['r1', 'one']);
+    steps.reset(script(['r1', 'zero']));
+    steps.note(d);
+    const typed = steps.top!;
+    expect(steps.takeBack(typed, script(['r1', 'someone else']))).toBe('clash');
+  });
+});
+
 describe('Steps with acts (UX-15)', () => {
   it('keeps a take or flag in order with the text, and hands it back to run', () => {
     const steps = new Steps();
@@ -106,7 +128,7 @@ describe('settle', () => {
   });
 
   it('keeps a section whose title changed, and points at its title', () => {
-    const text = (title: string) => writeScript({ front: null, intro: '', blocks: [{ type: 'section', title, note: '' }, { type: 'row', speaker: '', id: 'r1', dialogue: 'x', onScreen: '', files: [], timeline: '', note: '' }] });
+    const text = (title: string) => writeScript({ front: null, intro: '', blocks: [{ type: 'section', title, note: '' }, { type: 'row', speaker: '', id: 'r1', dialogue: 'x', onScreen: '', files: [], timeline: '', note: '', more: '' }] });
     const page = parseScript(text('Glucose basics'));
     const section = page.blocks[0];
     const place = settle(page, writeScript(page), text('Glucose'));

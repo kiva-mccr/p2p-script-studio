@@ -4,7 +4,7 @@
 import { sinceReview, type Version } from './history';
 import { parseScript, type Row, type Script } from './script';
 
-export type By = { who: string; when: string };
+type By = { who: string; when: string };
 export type Visit = {
   since: string; // when this person last opened the script here
   changed: Map<string, Row | null>; // row id → the row as it was (null: a new row)

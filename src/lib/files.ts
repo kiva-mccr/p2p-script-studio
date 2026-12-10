@@ -1,6 +1,8 @@
 // Writing in the shared folder so that two computers never clash (FX-2): a file is written once, under a new name,
 // and never replaced. A Windows network share refuses to replace a file another computer has open, and OneDrive can
 // hold one while it syncs; a new name has no one reading it yet.
+import { readText } from './read';
+import { kind, sensed } from './sense';
 import { forgetFolders } from './dirs';
 
 // Tried again quietly (0.3, 0.7, 1.5, 3 s) before it counts as failed. A lost OK to edit the folder isn't: only a
@@ -26,7 +28,7 @@ export async function writeText(folder: FileSystemDirectoryHandle, name: string,
 }
 
 // Writes a file once, without trying again (writeText tries again). A write that fails is aborted, as above.
-export async function writeFile(folder: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
+async function writeFileNow(folder: FileSystemDirectoryHandle, name: string, data: string | Blob): Promise<void> {
   const writable = await (await folder.getFileHandle(name, { create: true })).createWritable();
   try {
     await writable.write(data);
@@ -36,21 +38,15 @@ export async function writeFile(folder: FileSystemDirectoryHandle, name: string,
     throw e;
   }
 }
+export const writeFile = sensed('writeFile', writeFileNow, (_, name, data) => ({ file: kind(name), bytes: typeof data === 'string' ? data.length : data.size }));
 
 // The JSON in a file, or null while it is still being written or synced (empty, cut short, or gone).
 export async function readJson<T>(folder: FileSystemDirectoryHandle, name: string): Promise<T | null> {
   try {
-    return JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text()) as T;
+    return JSON.parse(await readText(folder, name)) as T;
   } catch {
     return null;
   }
-}
-
-// The names of the finished .json files in a folder, sorted (oldest first, for names that start with the time).
-export async function jsonNames(folder: FileSystemDirectoryHandle): Promise<string[]> {
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  return names.sort();
 }
 
 // A time that sorts as text, to the millisecond: 20261113T204500123Z.

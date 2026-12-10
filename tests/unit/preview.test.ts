@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clock, kindName, previewKind, takeLines, unzipEntry, wordText } from '../../src/lib/preview';
+import { kindName, previewKind, takeLines, unzipEntry, wordText } from '../../src/lib/preview';
 import { docx, makeZip } from '../zip';
 
 describe('previews (AP-19)', () => {
@@ -41,12 +41,5 @@ describe('previews (AP-19)', () => {
   it("reads a Word file's paragraphs and entities", async () => {
     const text = await wordText(new Uint8Array(docx(['Notes from Dr. Patel', 'Say &quot;carbon dioxide&quot; &amp; not CO2'])));
     expect(takeLines(text).lines).toEqual(['Notes from Dr. Patel', 'Say "carbon dioxide" & not CO2']);
-  });
-
-  it('writes lengths as a clock', () => {
-    expect(clock(42.4)).toBe('0:42');
-    expect(clock(65)).toBe('1:05');
-    expect(clock(3723)).toBe('1:02:03');
-    expect(clock(NaN)).toBe('');
   });
 });

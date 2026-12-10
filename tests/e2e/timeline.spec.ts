@@ -194,6 +194,45 @@ test('a video in the timeline shows a still from it, not a chip', async ({ page 
   await expect(row1.locator('.vid')).toHaveCount(0);
 });
 
+// PB-9 (Kiva: reopening the timeline reloaded all its media): a video's still is made once and kept in this browser,
+// and folding and opening the drawer reads nothing again.
+test("a video's still is kept: folding and opening the drawer, or coming back, doesn't make it again", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { stills: number; createImageBitmap: typeof createImageBitmap };
+    w.stills = 0;
+    const make = w.createImageBitmap;
+    w.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => (args[0] instanceof HTMLVideoElement && w.stills++, make(...args))) as typeof createImageBitmap;
+  });
+  const clip = await webm(page);
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('leaf-push-in.mp4', 'clip.webm'),
+    'Episode 03/assets/clip.webm': clip });
+  const t = timeline(page);
+  const still = t.getByRole('button', { name: /^Row 1 · / }).locator('.still img');
+  await expect(still).toBeVisible();
+  const stills = () => page.evaluate(() => (window as unknown as { stills: number }).stills);
+  expect(await stills()).toBeGreaterThan(0);
+  const src = await still.getAttribute('src');
+  const bar = t.getByRole('button', { name: /^Timeline/ });
+  await bar.click();
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await bar.click();
+  await expect(still).toBeVisible();
+  expect(await still.getAttribute('src')).toBe(src); // the same picture: nothing read or made again
+  // Kept in the browser's store: after a reload, shown without making it again.
+  await expect.poll(() => page.evaluate(() => new Promise<number>((resolve) => {
+    const open = indexedDB.open('p2p-script-studio-thumbs');
+    open.onsuccess = () => {
+      const db = open.result;
+      const count = db.transaction(db.objectStoreNames[0]).objectStore(db.objectStoreNames[0]).count();
+      count.onsuccess = () => (resolve(count.result), db.close());
+    };
+  }))).toBeGreaterThan(0);
+  await page.reload();
+  await expect(still).toBeVisible();
+  expect(await still.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await stills()).toBe(0);
+});
+
 // A photo's block shows its small copy, as Write's previews do (AP-39): camera photos shown as themselves were decoded
 // again each time they scrolled back into view, which made scrolling the timeline lag.
 test('a big photo on the timeline is shown from a small copy', async ({ page }) => {
@@ -639,6 +678,59 @@ test('playing: a cut in a sequence keeps a decoded picture on show', async ({ pa
   expect(gaps).toEqual([]);
 });
 
+// PB-1: the shot after the one on show is made ready under it, so its cut shows on the frame it is due: before the
+// cut it is already there (decoded, not data-ready), and the "preview: cut" sensor reads it as made ready ahead, on
+// time. The clock is read every frame, not on the player's 100 ms tick.
+test('playing: the next shot is made ready under the one on show and cuts in on time', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('sensors', 'on'));
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  const preview = timeline(page).locator('.preview');
+  await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 1 of 2' })).toBeVisible();
+  // Two layers: the shot on show and the next one, ready beneath it.
+  await expect(preview.locator('.layer')).toHaveCount(2);
+  await expect(preview.locator('.layer:not([data-ready]) img')).toHaveCount(1);
+  await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
+  await page.keyboard.press('Escape');
+  const cuts = await page.evaluate(() => (window as unknown as { sensors: { readings(): { name: string; ms: number; data?: { ahead?: boolean } }[] } })
+    .sensors.readings().filter((r) => r.name === 'preview: cut'));
+  const ahead = cuts.filter((r) => r.data?.ahead);
+  expect(ahead.length).toBeGreaterThan(0);
+  for (const r of ahead) expect(r.ms).toBeLessThan(50);
+});
+
+// PB-3 (Kiva's pick): a cut is a one-frame blend. The new shot fades in over 33 ms while the one before stays beneath
+// it, then the one before goes.
+test('playing: a cut blends the new shot in over one frame, the old one beneath it', async ({ page }) => {
+  await fakeTake(page);
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await page.evaluate(() => {
+    const w = window as unknown as { under: boolean; blend: string };
+    w.under = false; w.blend = '';
+    const look = () => {
+      const shown = [...document.querySelectorAll('.preview .layer[data-ready]')];
+      if (shown.length > 1) w.under = true; // the shot before still there, under the new one
+      const tag = document.querySelector('.preview .tag')?.textContent ?? '';
+      const top = shown.sort((a, b) => Number((b as HTMLElement).style.zIndex) - Number((a as HTMLElement).style.zIndex))[0];
+      if (tag.includes('2 of 2') && top && !w.blend) w.blend = getComputedStyle(top).animationDuration;
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  });
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
+  await page.keyboard.press('Escape');
+  const { under, blend } = await page.evaluate(() => { const w = window as unknown as { under: boolean; blend: string }; return { under: w.under, blend: w.blend }; });
+  expect(under).toBe(true);
+  expect(blend).toBe('0.033s');
+  await expect(timeline(page).locator('.preview .layer[data-ready]')).toHaveCount(1); // then the one before goes
+});
+
 test('upright and big, the preview stays between the top bar and the drawer in a short window', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await fakeTake(page);
@@ -1019,4 +1111,28 @@ test("the preview's video plays and pauses with the script, not on its own", asy
   // Paused, the playhead moved back to the start puts the video there too.
   await timeline(page).getByRole('button', { name: /^Playhead at / }).press('Home');
   await expect.poll(async () => (await state()).at).toBeLessThan(0.1);
+});
+
+// PB-4: no picture-in-picture button on the preview's video (Edge shows one on hover), and resized by its corner the
+// big preview's video fills its box in the same frame (sized from a measurement, it trailed by a frame).
+test("the preview's video offers no picture-in-picture and keeps up with a resize", async ({ page }) => {
+  const clip = await webm(page, 3000);
+  const one = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it from behind.\n\nFiles:\n- assets/clip.webm\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': one, 'Clip/assets/clip.webm': clip });
+  const video = page.locator('.preview video');
+  await expect(video).toHaveCount(1);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.disablePictureInPicture)).toBe(true);
+  await timeline(page).getByRole('button', { name: 'Make the preview big' }).click();
+  const corner = page.getByRole('button', { name: 'Resize the preview' });
+  const c = (await corner.boundingBox())!;
+  await page.mouse.move(c.x + 12, c.y + 12);
+  await page.mouse.down();
+  await page.mouse.move(c.x - 100, c.y - 60, { steps: 4 });
+  // In the frame the box changes, the video's box is the screen's.
+  const same = await page.evaluate(() => new Promise<boolean>((done) => requestAnimationFrame(() => {
+    const s = document.querySelector('.preview .screen')!.getBoundingClientRect(), v = document.querySelector('.preview video')!.getBoundingClientRect();
+    done(Math.abs(s.width - v.width) < 1 && Math.abs(s.height - v.height) < 1);
+  })));
+  await page.mouse.up();
+  expect(same).toBe(true);
 });

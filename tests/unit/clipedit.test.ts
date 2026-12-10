@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, badges, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, withoutEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
+import { apply, badges, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
 import { flatten } from '../../src/lib/warp';
 import { parseScript, readFileRef, timelineOnly, type Row } from '../../src/lib/script';
 import { clipBars, editedClip, layout } from '../../src/lib/timeline';
@@ -30,7 +30,6 @@ describe('the edit on a Files line (AS-5)', () => {
     expect(readFileRef(edited)).toEqual({ kind: 'path', label: 'a.mp4', target: 'assets/a.mp4' });
     expect(timelineOnly(edited)).toBe(true);
     expect(withEdit(edited, NO_EDIT)).toBe(line);
-    expect(withoutEdit(edited)).toBe(line);
     expect(isPlain(NO_EDIT)).toBe(true);
     expect(editIn(['assets/b.png', edited], 'assets/a.mp4')).toEqual({ ...NO_EDIT, muted: true });
   });

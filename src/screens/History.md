@@ -4,6 +4,14 @@ The History screen (mock-up 5): versions newest first (what changed, who, when);
 struck through and new in green, compared with the version it was made from; Restore this version. Publish
 official version (mock-up 7): a named version, w1, w2 … (#240; r for sends, ap for approvals, v for older ones); with any, the small saves between them fold into one line.
 
+The timeline above the list is `HistoryTree.svelte` (HI-4a); a click there is `pick`, which also lets the list reach
+that far back.
+
+Lit dots (HI-4b): `picked` is the base and `others` are lit after it; `light` is the one way they change (the list, the
+timeline, a drag, Return), and it keeps `trail` for Return. With others lit, `HistoryJoin.svelte` takes the place of the
+changes. Join Lines works when the base is the newest save (index 0) and a cell is taken: `onJoin` (Editor, `file.join`).
+Otherwise it says why in a dark line beside it and shakes; it is never `disabled`, so the click can explain.
+
 - **Used by:** `screens/Editor.svelte` (the Write · History switch). **Tests:** `tests/e2e/history.spec.ts`.
 
 ## Rules and pitfalls
@@ -28,3 +36,17 @@ official version (mock-up 7): a named version, w1, w2 … (#240; r for sends, ap
 - HI-3: only the newest 50 are listed, then "Show 50 older"; after that click a hidden marker under the list loads
   50 more whenever it comes within 400 px of view. It is watched again after each load, since older saves can fold
   into one line and leave the marker still in view. The picked version (the newest official one) is always shown.
+- HI-4c: "current" is `mineAt`, the newest version of the branch worked in (`branch`), which a join lands on and
+  which has no Restore; in a named branch History opens on it. Split Off is offered for one lit dot that is not the
+  newest of any branch (`tips`); it asks for a name in the bar (the user's pick), and the timeline previews the line
+  under the name as it is typed. Off, a click says why, like Join Lines. The split itself and going into a branch are
+  the Editor's (`onSplit`, `onGo`): the script opens again in that branch.
+- HI-4c, second part: a join lands where the base is (`onto`): the newest version of an open branch joins onto that
+  branch, anything else starts a new branch (named first, in the same box as Split Off, `naming`). The base's text
+  is the join's base, never `versions[mineAt]`. `closable` are the open named branches whose newest version a taken
+  cell came from; the tick box hands them to the Editor (`onJoin`'s `close`), which closes them after the join.
+- `load` sets `picked` before `versions`: with the versions shown first, index 0 (the newest save of all, maybe
+  another branch's) was the base for a moment and the bar read "Starting from …".
+- HI-4d: History opens on the newest official version of the branch worked in, not of any branch: on the working
+  line with another branch's r version newest it read "Starting from r1". `reviewing` is `outForReview` of what
+  is loaded, left out when that branch is closed or there are no named branches.

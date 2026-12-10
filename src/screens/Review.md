@@ -10,6 +10,14 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 
 ## Rules and pitfalls
 
+- A long script draws only the rows near the screen (AR-1), with Write's own row window (lib/rowwindow.md): one row
+  is `ReviewRow.svelte`, a far one an empty `.far-row` box. Never look a row's cells up and expect them there: find
+  the row or its box with `rowEl(id)` and bring it with `bring` or `reveal`, which draw a box first.
+- Quotes and drafts' words are marked by Write's own helper (lib/quotemarks.md), one `QuoteMarks` each, kept per
+  cell: `now()` when the comments or what draws the cells changes, `paint()` when only the card picked or the open
+  draft does, `soon(100)` when rows were drawn (`shown`, from `ReviewRow`). Never a second effect that finds every
+  quote again: on 300 rows that made each key in the comment box repaint the page.
+
 - What's changed (RV-4, mock-up 28): rows changed since `reviewedAt` (the last Sent back or Approved, from
   `Editor.svelte`) get `.changed` and a "Changed"/"New" tag; removed rows a grey line after the row they followed.
   On by default; "What's changed" off and "Show the edits" are kept per computer (`review-changes`, `review-edits`),
@@ -39,19 +47,18 @@ shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Hea
 - Takes and Play the script (AU-9, board 36): only to listen. The take line is `Take.svelte` with no `onCurrent` or
   `onDrop` (no × on Outdated, no delete); no mic. The Editor's `Player` and `VoiceOver` are shared with Write, so
   Play carries on across the switch. The number button is `.playfrom`, not `.from`: `.sent .from` is the note's line.
-  The row carries `data-play` for the page to follow it; `data-row` is the cells' (the highlights look them up).
+  The row carries `data-play` for the page to follow it, and `data-row` for the row window; a cell is `data-row` with `data-field`.
 - Flagged rows (AP-9) show their note under the row, with no buttons: flags are set and cleared in Write.
 - Changed since you last looked (RV-15): with no `reviewedAt` the Editor passes `visit`, and its marks are drawn as
   RV-4's (`marks`), plus who and ✓ Seen under the tag. Show the edits then follows the Editor's bar (`edits`), not
   Review's own tick. The bar itself is the Editor's (`VisitBar.svelte`), so the RV-4 bar and it never show together.
-- A click on a comment's highlighted words (RV-29, `lib/quotehit.md`) goes to its card: `quotes` keeps each cell's
-  marks from the highlights effect; `lit` is every card on the clicked words, `active` the one gone to
+- A click on a comment's highlighted words (RV-29, `lib/quotehit.md`) goes to its card: `quotes.under` gives the marks under
+  the mouse; `lit` is every card on the clicked words, `active` the one gone to
   (`ReviewComments`' `show` scrolls and flashes it). `pick` (a card picked there) clears `lit`. The hand is
   `.quoted`, set by `mousemove`, so it is `:global` in the style.
 - The comment box is opened through `ReviewComments`' `start` (a row's Comment, or words selected);
   `active` is bound both ways, since a card picked there brightens its quote here. The open comments for the
   highlights are worked out here from `notes` too (leaving out deleted, resolved and held ones), not taken from it.
-- `text` is the cell-text function here (`fieldText as text`): never name a snippet `text`.
 - The storyboard timeline (SB-1) comes after the rows, read only (`Timeline.svelte` with `readOnly`): a click on a
   block opens a comment on its row "on the timeline" (`on: 'timeline'` in the note).
 - The review note and each row grow in (`in:grow`, issue #214): a row only when it's shown again (Only changed rows

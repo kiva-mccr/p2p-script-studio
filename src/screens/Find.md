@@ -18,7 +18,7 @@ Replace with, Replace, Replace all, ×. The logic is `lib/find.ts`.
 - The marks are set again after every change to the script (`JSON.stringify(script.blocks)`), and removed with the bar.
 - Replace goes on to the first match not before the words just put in, so replacing "leaf" with "leaves" never stops on
   its own replacement.
-- Replace all hands the Editor copies of the blocks it changes (files arrays too, they are changed in place) for Undo.
+- Replace all tells the Editor what it did (`onDeleted`); the Undo bar takes back its Ctrl+Z step, so nothing is copied.
 - Replace and Replace all are steps for Ctrl+Z (`lib/steps.ts`), also with the cursor in Find or Replace with: there
   Ctrl+Z undoes the script, not the box's words, and the cursor stays in the bar.
 - A match in a folded column opens that column when stepped to (`onUnfold`).

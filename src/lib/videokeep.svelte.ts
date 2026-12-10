@@ -1,7 +1,9 @@
 // The timeline's videos kept in memory while a script is open (PF-22, plan agreed by Kiva, 2026-12-08): played from
-// the network drive, every cut and seek read the file again over the VPN and a shot often came up black. Each video
-// is copied into memory once, in the background, one at a time, nearest the playhead first, and played from there.
-// Up to a cap set in Settings (`videoMemory`); past it a video plays from the drive as before.
+// the network drive, every cut and seek read the file again over the VPN and a shot often came up black. A video is
+// copied into memory once, in the background, one at a time, and played from there: only the ones the timeline is
+// about to need (CR-5: the one at the playhead and the next few, `want`), never all of them on opening (25 videos
+// took 500 MB before the timeline was even looked at). Up to a cap set in Settings (`videoMemory`); past it a video
+// plays from the drive as before.
 import { assetFile } from './folder';
 import { keep, recall } from './remember';
 
@@ -12,7 +14,7 @@ export const MEMORY_MAX = 16000;
 // The cap in MB, kept in this browser (0: none kept, every video plays from the drive).
 export const videoMemory = $state({ mb: memoryFrom(recall(KEY)) });
 
-export function memoryFrom(text: string): number {
+function memoryFrom(text: string): number {
   if (text.trim() === '') return MEMORY_MB;
   const n = Math.round(Number(text));
   return Number.isFinite(n) ? Math.min(MEMORY_MAX, Math.max(0, n)) : MEMORY_MB;
@@ -33,7 +35,7 @@ export function setVideoMemory(mb: number): void {
 
 // urls: every video's URL by path, kept the whole time the script is open (never revoked before `forgetVideos`, so a
 // <video> never holds a dead link): the file on the drive at first, its copy in memory once made. loading: how far
-// the copy being made has got (0 to 1), by path. inMemory: the paths copied. total: the script's videos.
+// the copy being made has got (0 to 1), by path. inMemory: the paths copied. total: those copied and those about to be.
 export const kept = $state<{ urls: Record<string, string>; loading: Record<string, number>; inMemory: string[]; total: number }>({
   urls: {}, loading: {}, inMemory: [], total: 0,
 });
@@ -42,7 +44,9 @@ type Entry = { stamp: string; url: string; bytes: number; memory: boolean };
 let forDir: FileSystemDirectoryHandle | null = null;
 let entries = new Map<string, Entry>();
 let stale: string[] = []; // URLs replaced while a <video> may still be playing them: revoked on leaving
-let queue: string[] = [];
+let queue: string[] = []; // wanted and not copied yet, the nearest first
+let wanted: string[] = []; // what the timeline is about to need, as last told
+let copying = ''; // the one being copied now
 let listed: string[] = []; // the script's videos, as last asked for
 let running = false;
 let round = 0; // bumped by forgetVideos: a copy still running for the script left stops
@@ -53,15 +57,16 @@ const used = () => [...entries.values()].reduce((sum, e) => sum + (e.memory ? e.
 function publish() {
   kept.urls = Object.fromEntries([...entries].map(([path, e]) => [path, e.url]));
   kept.inMemory = [...entries].filter(([, e]) => e.memory).map(([path]) => path);
+  kept.total = kept.inMemory.length + queue.length + (copying ? 1 : 0);
 }
 
-// The script's videos, in its order: each is opened (its date and size only) and given a URL at once, then copied
-// into memory one at a time. Called again when the list changes; a file whose date or size changed is copied again.
+// The script's videos, in its order: each is opened (its date and size only) and given a URL at once (the file on
+// the drive). Called again when the list changes; a file whose date or size changed gets a new URL, and is copied
+// again if it is wanted.
 export async function keepVideos(dir: FileSystemDirectoryHandle, paths: string[]): Promise<void> {
   if (dir !== forDir) forgetVideos(), (forDir = dir);
   const mine = round;
   listed = paths;
-  kept.total = paths.length;
   for (const path of [...entries.keys()]) if (!paths.includes(path)) drop(path);
   for (const path of paths) {
     const file = await assetFile(dir, path);
@@ -71,22 +76,20 @@ export async function keepVideos(dir: FileSystemDirectoryHandle, paths: string[]
       if (had) drop(path);
       continue;
     }
-    if (had?.stamp === stampOf(file)) {
-      if (!had.memory && !queue.includes(path)) queue.push(path); // left out by the cap before: tried again
-      continue;
-    }
+    if (had?.stamp === stampOf(file)) continue;
     if (had) stale.push(had.url);
     entries.set(path, { stamp: stampOf(file), url: URL.createObjectURL(file), bytes: file.size, memory: false });
-    if (!queue.includes(path)) queue.push(path);
   }
-  publish();
-  copyNext(dir);
+  want(wanted); // told before the files were opened, or left out by the cap before: tried again
 }
 
-// Copy this video next (the shot the playhead is at, or about to be).
-export function hurry(path: string): void {
-  if (!queue.includes(path) || queue[0] === path) return;
-  queue = [path, ...queue.filter((p) => p !== path)];
+/** The videos the timeline is about to need, the nearest first: these are copied next, and nothing else is. One
+ * already copied stays until the script is left. */
+export function want(paths: string[]): void {
+  wanted = paths;
+  queue = paths.filter((path, i) => paths.indexOf(path) === i && entries.has(path) && !entries.get(path)!.memory && path !== copying);
+  publish();
+  if (forDir) void copyNext(forDir);
 }
 
 async function copyNext(dir: FileSystemDirectoryHandle) {
@@ -99,16 +102,19 @@ async function copyNext(dir: FileSystemDirectoryHandle) {
       const entry = entries.get(path);
       if (!entry || entry.memory) continue;
       if (used() + entry.bytes > videoMemory.mb * 1024 * 1024) continue; // past the cap: it plays from the drive
+      copying = path;
       const copy = await copyIn(dir, path, entry, mine);
       if (mine !== round) return;
+      copying = '';
       kept.loading = Object.fromEntries(Object.entries(kept.loading).filter(([p]) => p !== path));
-      if (!copy || entries.get(path) !== entry) continue; // unreadable, or replaced while copying (queued again)
-      stale.push(entry.url);
-      entries.set(path, { ...entry, url: URL.createObjectURL(copy), memory: true });
+      if (copy && entries.get(path) === entry) {
+        stale.push(entry.url);
+        entries.set(path, { ...entry, url: URL.createObjectURL(copy), memory: true });
+      } else if (entries.has(path) && wanted.includes(path) && !queue.includes(path)) queue.push(path); // replaced while copying
       publish();
     }
   } finally {
-    if (mine === round) running = false;
+    if (mine === round) (running = false), publish();
   }
 }
 
@@ -152,6 +158,8 @@ export function forgetVideos(): void {
   entries = new Map();
   stale = [];
   queue = [];
+  wanted = [];
+  copying = '';
   listed = [];
   forDir = null;
   kept.urls = {};

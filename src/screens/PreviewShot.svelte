@@ -3,7 +3,8 @@
   import { isVideo } from '../lib/timeline';
   import { playback } from '../lib/speed.svelte';
   import type { ClipEdit } from '../lib/clipedit';
-  import EditedVideo from './EditedVideo.svelte';
+  import MediaPlayer from './MediaPlayer.svelte';
+  import { sample } from '../lib/sense';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
@@ -12,115 +13,143 @@
   // edits: each video's edit (AS-5), played as it says.
   // playing: the script is playing (a video plays only then: SB-25's preview is there paused too); at: seconds into
   // the shot, where a video is put while paused and when it has drifted (a seek, a drag of the playhead).
-  let { paths, urls, edits = {}, upright = false, playing = true, at }: { paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean; playing?: boolean; at?: number } = $props();
+  // next (PB-1): the shot after this one, made ready under it: its pictures decoded and a video at its first frame, so
+  // at its cut it only has to come to the top, on the frame it is due, every picture in it together.
+  let { paths, urls, edits = {}, upright = false, playing = true, at, next = null }: {
+    paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean; playing?: boolean; at?: number;
+    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number } | null;
+  } = $props();
 
-  type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number; ready: boolean };
+  // z: the order on screen (a layer made ready ahead, `ahead`, is 0, under the shot on show). Layers are never moved
+  // in the page: a <video> taken out and put back is paused by the browser. decoded: every picture in it is ready.
+  // due: when it was asked for on screen (the "preview: cut" sensor).
+  type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number;
+    decoded: boolean; ready: boolean; ahead: boolean; z: number; at?: number; due: number; early: boolean };
   let layers = $state<Layer[]>([]);
+  const BLEND = 33; // ms: a cut is a one-frame blend (Kiva's pick, 2026-12-09), `.in` in the styles below
   let count = 0;
   // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
   // start it again. Each layer keeps the URLs it was made with.
-  const key = $derived(paths.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(edits[p] ?? null)}`).join('\n'));
+  const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>) => list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(cuts[p] ?? null)}`).join('\n');
+  const key = $derived(keyOf(paths, edits));
+  const nextKey = $derived(next ? keyOf(next.paths, next.edits) : '');
+
+  function make(k: string, list: string[], cuts: Record<string, ClipEdit | null>, ahead: boolean, from?: number): Layer {
+    const id = ++count;
+    const layer: Layer = { id, key: k, paths: [...list], urls: Object.fromEntries(list.map((p) => [p, urls[p] ?? ''])), edits: { ...cuts },
+      waiting: list.filter((p) => urls[p]).length, decoded: false, ready: false, ahead, z: ahead ? 0 : id, at: from, due: performance.now(), early: false };
+    layer.decoded = !layer.waiting;
+    return layer;
+  }
 
   $effect(() => {
     const k = key;
     untrack(() => {
-      if (layers.at(-1)?.key === k) return;
-      const layer: Layer = { id: ++count, key: k, paths: [...paths], urls: Object.fromEntries(paths.map((p) => [p, urls[p] ?? ''])), edits: { ...edits }, waiting: paths.filter((p) => urls[p]).length, ready: false };
+      const top = layers.reduce<Layer | null>((t, l) => (!l.ahead && (!t || l.z > t.z) ? l : t), null);
+      if (top?.key === k) return;
+      const made = layers.find((l) => l.ahead && l.key === k);
+      if (made) {
+        // Made ready ahead: it comes to the top now.
+        made.ahead = false;
+        made.z = ++count;
+        made.due = performance.now();
+        made.early = made.decoded;
+        if (made.decoded) show(made.id);
+        return;
+      }
+      const layer = make(k, paths, edits, false);
       layers = [...layers, layer];
-      if (!layer.waiting) show(layer.id);
+      if (layer.decoded) show(layer.id);
+    });
+  });
+  // The shot after this one: made ready under it; one no longer next goes.
+  $effect(() => {
+    const k = nextKey, list = next?.paths ?? [], cuts = next?.edits ?? {}, from = next?.at;
+    untrack(() => {
+      layers = layers.filter((l) => !l.ahead || l.key === k);
+      if (k && !layers.some((l) => l.key === k)) layers = [make(k, list, cuts, true, from), ...layers];
     });
   });
 
-  // A layer whose pictures are all ready shows, and the layers under it go.
+  // A layer whose pictures are all ready shows, and the layers under it go (not one made ready ahead).
   function show(id: number) {
     const layer = layers.find((l) => l.id === id);
-    if (!layer) return;
+    if (!layer || layer.ahead) return;
     layer.ready = true;
-    layers = layers.filter((l) => l.id >= id);
+    // Sensor (lib/sense.ts): from a cut being due to it being on screen, and whether it was made ready ahead.
+    sample('preview: cut', Math.round(performance.now() - layer.due), { ahead: layer.early }, 0);
+    // PB-3: it fades in over the shot before (`.in`, one frame), which goes once that is done.
+    const z = layer.z;
+    setTimeout(() => (layers = layers.filter((l) => l.ahead || l.z >= z)), BLEND + 30);
+  }
+  function decoded(id: number) {
+    const layer = layers.find((l) => l.id === id);
+    if (!layer || --layer.waiting > 0) return;
+    layer.decoded = true;
+    show(id);
   }
 
-  // One picture of a layer is ready to be drawn: decoded, or a video's first frame there. A file that can't be
-  // decoded counts as ready too, and none holds the old shot for more than a second.
-  function ready(node: HTMLImageElement | HTMLVideoElement, id: number) {
+  // A still is ready to be drawn once decoded. One that can't be decoded counts as ready too, and none holds the old
+  // shot for more than a second.
+  function ready(node: HTMLImageElement, id: number) {
     let done = false;
     const finish = () => {
       if (done) return;
       done = true;
-      const layer = layers.find((l) => l.id === id);
-      if (layer && --layer.waiting <= 0) show(id);
+      decoded(id);
     };
-    if (node instanceof HTMLImageElement) node.decode().then(finish, finish);
-    else if (node.readyState >= 2) finish();
-    else {
-      node.addEventListener('loadeddata', finish, { once: true });
-      node.addEventListener('error', finish, { once: true });
-    }
+    node.decode().then(finish, finish);
     const late = setTimeout(finish, 1000);
     return { destroy: () => { done = true; clearTimeout(late); } };
   }
 
-  // An edited video (AS-5) is ready once it has sought to its cut's start, or after a second at most.
+  // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's
+  // start), or after a second at most.
   const counted = new Set<string>();
   function readyFor(id: number, path: string) {
     const token = `${id}\n${path}`;
     if (counted.has(token)) return;
     counted.add(token);
-    const layer = layers.find((l) => l.id === id);
-    if (layer && --layer.waiting <= 0) show(id);
+    decoded(id);
   }
   function late(_node: HTMLElement, [id, path]: [number, string]) {
     const t = setTimeout(() => readyFor(id, path), 1000);
     return { destroy: () => clearTimeout(t) };
   }
 
-  // A clip plays at the script's speed (AU-15), and follows a change while it plays.
-  function speed(node: HTMLVideoElement) {
-    $effect(() => {
-      node.defaultPlaybackRate = node.playbackRate = playback.rate;
-    });
-  }
-  // A clip follows the player (SB-25): it plays while the script plays and pauses with it, at the playhead's moment.
-  // Paused, it is put at `at` (so a click on a block or a dragged playhead shows that frame); playing, only when it is
-  // more than half a second off (a seek), never every tick, which would stutter.
-  const DRIFT = 0.5;
-  function follow(node: HTMLVideoElement) {
-    $effect(() => {
-      const go = playing, t = at;
-      if (t !== undefined && Number.isFinite(t) && (!go || Math.abs(node.currentTime - t) > DRIFT) && node.readyState >= 1) node.currentTime = t;
-      if (go && node.paused && !node.ended) node.play().catch(() => {});
-      else if (!go && !node.paused) node.pause();
-    });
-    const start = () => { if (at !== undefined && Number.isFinite(at)) node.currentTime = at; if (playing) node.play().catch(() => {}); };
-    node.addEventListener('loadedmetadata', start, { once: true });
-    return { destroy: () => node.removeEventListener('loadedmetadata', start) };
-  }
 </script>
 
+<div class="shots">
 {#each layers as layer (layer.id)}
-  <div class="layer" class:waiting={!layer.ready} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright data-ready={layer.ready || undefined}>
+  <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
-      {#if isVideo(path) && layer.urls[path] && layer.edits[path]}
-        <span class="cut" use:late={[layer.id, path]}><EditedVideo url={layer.urls[path]} edit={layer.edits[path]} {playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
-      {:else if isVideo(path) && layer.urls[path]}
-        <video src={layer.urls[path]} muted playsinline preload="auto" use:ready={layer.id} use:speed use:follow></video>
+      {#if isVideo(path) && layer.urls[path]}
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : at} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
       {:else if layer.urls[path]}
         <img src={layer.urls[path]} alt="" use:ready={layer.id} />
       {:else}
-        <span class="vid">{path.split('/').at(-1)}</span>
+        <span class="vid" data-hide>{path.split('/').at(-1)}</span>
       {/if}
     {/each}
   </div>
 {/each}
+</div>
 
 <style>
+  /* Its own stacking order (the layers' z-index), under the preview's card, tag and words. */
+  .shots { position: absolute; inset: 0; z-index: 0; }
   .layer { position: absolute; inset: 0; display: flex; gap: 3px; background: #0b0b0b; }
   .layer.waiting { opacity: 0; }
+  /* PB-3: a cut fades the new shot in over the old one in one frame (BLEND, 33 ms); the old stays whole beneath it. */
+  .layer.in { animation: cut-in 33ms linear; }
+  @keyframes cut-in { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .layer.in { animation: none; } }
   .layer.collage-on { padding: 8% 6%; box-sizing: border-box; }
   .layer.upright { flex-direction: column; }
   .layer.upright.collage-on { padding: 6% 8%; }
   /* Four make a 2×2 grid, wide or upright (lib/collage.ts collageBoxes). */
   .layer.grid, .layer.upright.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; padding: 3%; }
   .cut { display: block; }
-  img, video, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+  img, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
   .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }
 </style>

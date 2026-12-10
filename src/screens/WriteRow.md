@@ -9,6 +9,8 @@ flag's note.
 
 ## Rules and pitfalls
 
+- `{@attach near}` (lib/rowwindow.md) watches the row: in a long script, Write swaps it for an empty box once it is
+  far from the screen (never while it holds the cursor or an open window).
 - Delete the take (UX-1) reads its sound first (`voice.hold`), deletes it, then offers Undo (`voice.putBack`), with
   `again` so Ctrl+Z and Ctrl+Y work on it too (UX-15). A file
   taken out with × (UX-10) offers Undo with the list as it was (`FilesCell`'s `onRemoved`).
@@ -39,8 +41,7 @@ flag's note.
   ("Play from row n") only while there is something to play (`canPlay`). It shows ▶ while the mouse is anywhere on
   the row (AU-7, CSS only: `.n` and `.go`), and ❚❚ ("Pause at row n", pauses) on the row playing; paused there, ▶ stays shown ("Carry on at row n",
   `.paused`, AU-13). A take's ▶ plays that take alone through the player (`playOnly`); on the row being played its
-  name is "Pause row n": tests tell it from the top bar's "Pause the script". Only during a clash (`canPlay` false)
-  does it play through `voice.play`.
+  name is "Pause row n": tests tell it from the top bar's "Pause the script".
 - A click on the row outside its fields and buttons (`pickLine`, AU-13) puts the playhead on it; never a click into
   the text (that is for typing) or with words selected.
 - Flags (AP-9, mock-up 22): the flag button sits in the third slot of the row tools' top line (left 50px, clear of

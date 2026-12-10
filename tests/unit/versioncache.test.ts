@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
-import { backNote, heads, holdEnds, listVersions, recentVersions, reviewEnd, reviewNote, sinceSend } from '../../src/lib/history';
+import { backNote, heads, holdEnds, listVersions, ofBranch, outForReview, recentVersions, reviewEnd, reviewNote, sinceSend } from '../../src/lib/history';
 import { forMe } from '../../src/lib/forme';
 import { threads, type Note } from '../../src/lib/comments';
 import { parseScript } from '../../src/lib/script';
@@ -13,6 +13,9 @@ function script(files: Record<string, string>) {
   const versions = {
     async *keys() {
       yield* Object.keys(files);
+    },
+    async *values() {
+      for (const name of Object.keys(files)) yield { kind: 'file', name };
     },
     async getFileHandle(name: string) {
       if (!(name in files)) throw new DOMException('Gone', 'NotFoundError');
@@ -145,6 +148,36 @@ describe('recentVersions: an open script reads only recent History (PF-11)', () 
     expect(await oldest(history(200, { 20: send, 120: send, 150: back }), iso(40))).toBe(id(40));
     expect(await oldest(history(200, { 20: send, 120: send, 150: back }), '2026-11-11T16:30:00Z')).toBe(id(40));
     expect(await recentVersions(script(history(60, {})).dir)).toHaveLength(60);
+  });
+
+  // HI-4d: with a branch, the round is that branch's own, and the newest send of any branch is always there.
+  it("with a branch, reads back by that branch's own sends and ends, and to the newest send of any", async () => {
+    const cut = { branch: 'cut00001' };
+    const special = { 20: send, 60: back, 100: { ...cut, kind: 'split', note: 'Split off' }, 110: cut, 130: { ...send, ...cut }, 150: cut };
+    const of = async (branch?: string) => (await recentVersions(script(history(200, special)).dir, '', branch))[0].id;
+    expect(await of()).toBe(id(60)); // as before: every send counts
+    expect(await of('')).toBe(id(20)); // script.md's own newest send, whose review ended at 60
+    expect(await of('cut00001')).toBe(id(100)); // sent once: back to where the branch starts
+    // A branch never sent reads back to the newest send of any branch, not to the start of History.
+    const never = { 20: send, 60: back, 100: { ...cut, kind: 'split', note: 'Split off' }, 150: cut };
+    expect((await recentVersions(script(history(200, never)).dir, '', 'cut00001'))[0].id).toBe(id(20));
+    const all = await listVersions(script(history(200, special)).dir);
+    for (const branch of ['', 'cut00001']) {
+      const recent = await recentVersions(script(history(200, special)).dir, '', branch);
+      expect(outForReview(recent)).toEqual(outForReview(all));
+      for (const read of [reviewEnd, backNote, reviewNote]) expect(read(ofBranch(recent, branch))).toEqual(read(ofBranch(all, branch)));
+    }
+    expect(outForReview(all)).toMatchObject({ branch: 'cut00001', sent: { id: id(130) } });
+  });
+
+  it('no branch is out for review once its own review ended, whatever other branches did since (HI-4d)', async () => {
+    const cut = { branch: 'cut00001' };
+    const out = async (special: Record<number, object>) => outForReview(await listVersions(script(history(40, special)).dir));
+    expect(await out({})).toBeNull();
+    expect(await out({ 10: send })).toMatchObject({ branch: '', sent: { id: id(10) } });
+    expect(await out({ 10: send, 20: { ...back, ...cut } })).toMatchObject({ branch: '' }); // another branch's end is not its end
+    expect(await out({ 10: send, 20: back })).toBeNull();
+    expect(await out({ 10: { ...send, ...cut }, 20: { kind: 'review', note: 'Approved', ...cut } })).toBeNull();
   });
 
   it('gives saving, Review, the tab counts and holds the same answers as the whole History', async () => {

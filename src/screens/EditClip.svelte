@@ -1,13 +1,16 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { onDestroy, onMount } from 'svelte';
   import { glide } from '../lib/glide';
-  import { drawLoupe, drawStills, fullLength } from '../lib/clipmedia';
+  import { drawLoupe, drawStills } from '../lib/clipmedia';
+  import { mediaLength, mediaRate } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
   import {
     NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
   } from '../lib/clipedit';
   import Speed from './Speed.svelte';
   import { copiedText, copyParts, partsOf, sharedEdited, type Part } from '../lib/copyedit';
+  import Window from './Window.svelte';
 
   // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
@@ -15,6 +18,7 @@
   let { name, path, url, row, start, onDone, onNotice }: {
     name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
   } = $props();
+  opens('window: Edit clip');
 
   let edit = $state<ClipEdit>({ ...NO_EDIT });
   onMount(() => (edit = structuredClone($state.snapshot(start) ?? NO_EDIT)));
@@ -71,7 +75,7 @@
   async function loaded() {
     const v = stage!;
     size = { width: v.videoWidth || 16, height: v.videoHeight || 9 };
-    raw = await fullLength(v);
+    raw = await mediaLength(v);
     scrub = edit.from ?? 0;
     v.currentTime = scrub;
     void strip();
@@ -181,7 +185,7 @@
       scrub = t;
       if (!v.seeking) v.currentTime = t;
     } else {
-      v.playbackRate = Math.min(16, Math.max(0.0625, speed));
+      v.playbackRate = mediaRate(speed);
       const t = v.currentTime;
       if (v.ended || t >= to - 0.01 || t < from - 0.05) v.currentTime = from;
       if (v.paused || v.ended) void v.play().catch(() => {});
@@ -429,10 +433,10 @@
 
 <svelte:window onkeydowncapture={keys} />
 
-<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && finish()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="edit-title" tabindex="-1" data-edit-clip
-    onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
-    <div class="top">
+<!-- Esc is this window's own (`keys`, above): it closes the copy list first. -->
+<Window labelledby="edit-title" width={940} gap={48} escape={() => false} onClose={finish} data-edit-clip
+  onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
+  {#snippet top()}
       <h2 id="edit-title">Edit <span data-hide>{name}</span> <span class="row">· row {row}</span></h2>
       {#if others.length}
         <button class="link copy" aria-expanded={copying} onclick={openCopy}>
@@ -440,8 +444,7 @@
           Copy from another video</button>
       {/if}
       <button class="link" onclick={reset}>Reset to the whole video</button>
-      <button class="close" aria-label="Close" onclick={finish}>×</button>
-    </div>
+  {/snippet}
     {#if copying && source}
       <div class="from" role="group" aria-label="Copy from another video">
         <b>Copy from</b>
@@ -599,16 +602,11 @@
       <span class="help">Space plays · ← → a frame · I / O set the cut · Shift keeps the video’s shape · Alt drags freely</span>
       <button class="done" onclick={finish}>Done</button>
     </div>
-  </div>
-</div>
+</Window>
 
 <style>
   button { font: inherit; cursor: pointer; }
-  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
-    padding: 48px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { position: relative; width: 100%; max-width: 940px; box-sizing: border-box; border-radius: 12px; background: var(--ground); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
-  .top { display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
-  h2 { flex: 1; margin: 0; font-size: 16px; font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row { font-weight: 400; font-size: 13px; color: var(--muted); }
   .val { font-size: 12px; color: var(--muted); }
   .copy { display: flex; align-items: center; gap: 6px; }
@@ -625,7 +623,6 @@
   .copied { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; border-radius: 8px; background: #eef2fb; line-height: 1.4; }
   .copied span { flex: 1; }
   .link { border: 0; background: none; color: var(--accent); font-size: 13px; padding: 8px; }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
   .body { display: flex; flex-wrap: wrap; gap: 24px; padding: 18px 20px; }
   .left { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .right { flex: 1 1 240px; display: flex; flex-direction: column; gap: 20px; font-size: 13px; }
@@ -639,7 +636,7 @@
   .frame > video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
   .frame.cropped > video { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
   .mark { position: absolute; transform: translate(-50%, -50%); padding: 0 3px; border-radius: 3px; color: #9a9a9a; font-size: 10px; line-height: 14px; pointer-events: none; }
-  .mark.lit { background: #f2b705; color: #141414; font-weight: 700; }
+  .mark.lit { background: #f2b705; color: var(--ink); font-weight: 700; }
   .guides line { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
   .guides line.size { stroke: rgba(140, 180, 255, 0.85); }
   .guides line.lit { stroke: #f2b705; stroke-width: 2; stroke-dasharray: none; }
@@ -674,7 +671,7 @@
   .end:focus-visible { outline: 2px solid var(--accent); }
   .head { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); pointer-events: none; }
   .head.moving { width: 3px; margin-left: -1.5px; background: #e0322b; box-shadow: 0 0 0 1px #fff; }
-  .began { position: absolute; top: 0; bottom: 0; border-left: 2px dotted #141414; margin-left: -1px; pointer-events: none; }
+  .began { position: absolute; top: 0; bottom: 0; border-left: 2px dotted var(--ink); margin-left: -1px; pointer-events: none; }
   .times { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding-left: 42px; font-size: 13px; color: var(--muted); }
   .times label { display: flex; align-items: center; gap: 6px; }
   .times input { width: 66px; min-height: 30px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 6px;

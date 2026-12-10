@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from './lib/opening.svelte';
   import { knob } from './lib/knobs';
   import { setFolderName } from './lib/problems';
   import { onMount } from 'svelte';
@@ -7,6 +8,9 @@
   import Editor from './screens/Editor.svelte';
   import List from './screens/List.svelte';
   import Setup from './screens/Setup.svelte';
+  import LocalOffer from './screens/LocalOffer.svelte';
+  import { askAtFirstClick, loadAgain, local, offerLocal, startLocal } from './lib/localfolder.svelte';
+  import { watchCopies } from './lib/localcopies.svelte';
   import { openExample, startOver } from './lib/example';
   import { closed } from './lib/leaving';
   import { tick, untrack } from 'svelte';
@@ -18,11 +22,13 @@
   import SealedLinks from './screens/SealedLinks.svelte';
   import SealedUpdate from './screens/SealedUpdate.svelte';
   import SealedUpdated from './screens/SealedUpdated.svelte';
-  import { example as exampleAsk, update } from './lib/help.svelte';
+  import { big as bigAsk, example as exampleAsk, update } from './lib/help.svelte';
+  import { openBig, removeBig, startOverBig } from './lib/bigexample';
 
 
   let route = $state<string[]>([]);
   let review = $state(false); // a shared link: the script opens on Review (RV-10)
+  let branchAt = $state(0); // counts each change of branch (HI-4c): the script opens again in the one picked
   let downloading = $state(false); // the Download sealed page (SE-10), from the ? menu on the website
   const DOWNLOAD = '#download-sealed';
   let forUpdate = $state(false); // reached from the sealed app's Update… (SE-13): the download is named with its version
@@ -42,13 +48,16 @@
 
   // checking: looking for a remembered folder. setup: the first-time screen. open: a folder is open.
   let screen = $state<'checking' | 'setup' | 'open'>('checking');
+  opens('startup', () => screen !== 'checking', 0); // from the page starting to load until its first screen (lib/opening.svelte.md)
   let folder = $state<FileSystemDirectoryHandle | null>(null);
   let name = $state(loadName());
+  let offering = $state(false); // the folder on this computer is offered once, after the team's folder opens (LF-1)
   let needsOk = $state(false); // a remembered folder the browser wants permission for again
   let unreachable = $state(''); // the remembered folder's check never answered (a drive not mounted): its name
   // The example to try (AP-33): open in place of the folder, never remembered as it. `fresh` restarts its screens.
   let tourAgain = $state(0); // the example's guided tour (AP-34): goes up when Take the tour is clicked
-  let example = $state<{ folder: FileSystemDirectoryHandle; name: string; fresh: number } | null>(null);
+  // `big`: the big example (BX-2), from Settings, in place of the small one.
+  let example = $state<{ folder: FileSystemDirectoryHandle; name: string; fresh: number; big?: true } | null>(null);
   // The example's bar stays at the top of the window (issue #203): the script's top bar sticks under it.
   $effect(() => {
     const h = example ? exampleBar.height : 0;
@@ -62,6 +71,35 @@
   // example opens at its list, as from the first screen; leaving it comes back to the list of your own folder.
   $effect(() => {
     exampleAsk.open = example !== null;
+    bigAsk.open = !!example?.big;
+  });
+  // The big example's Settings section (BX-2) asks to open it, start it over, or take it out of this browser.
+  $effect(() => {
+    if (!bigAsk.asked) return;
+    untrack(() => {
+      atList();
+      tryBig(name || 'Guest').catch(() => leaveExample());
+    });
+  });
+  $effect(() => {
+    if (!bigAsk.restart) return;
+    untrack(async () => {
+      if (!example?.big) {
+        const { folder } = await swap(startOverBig);
+        atList();
+        await tryBig(name || 'Guest', folder);
+      }
+      else await restart();
+    });
+  });
+  $effect(() => {
+    if (!bigAsk.remove) return;
+    untrack(async () => {
+      if (example?.big) {
+        await swap(async () => leaveExample());
+      }
+      await removeBig();
+    });
   });
   $effect(() => {
     if (!exampleAsk.asked) return;
@@ -77,12 +115,24 @@
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
 
+  // Copies on this computer (LF-1c) are made of the open script's files only, never the example's.
+  $effect(() => watchCopies(screen === 'open' && !example ? folder : null, route));
+
+  // The folder on this computer wants the browser's OK again and Welcome back didn't get it: the first click asks.
+  $effect(() => (screen === 'open' && local.folder && !local.ok ? askAtFirstClick() : undefined));
+
   // The folder's name goes in an error's copied details (AP-41).
   $effect(() => setFolderName(example ? 'the example' : (folder?.name ?? '')));
 
   onMount(async () => {
+    // This computer's folder (LF-1): its settings are read before any screen reads them. When they differ from the
+    // browser's (another browser changed one), the page loads once more with them, never twice in a visit.
+    const differed = await Promise.race([startLocal().catch(() => false), new Promise<false>((r) => setTimeout(() => r(false), checkFor()))]);
+    if (differed && loadAgain()) return;
+    offering = offerLocal();
     const inExample = session('');
-    if (inExample) return tryExample(inExample).catch(() => leaveExample()); // a reload stays in the example
+    const big = (() => { try { return sessionStorage.getItem('studio.example-big') === 'yes'; } catch { return false; } })();
+    if (inExample) return (big ? tryBig(inExample) : tryExample(inExample)).catch(() => leaveExample()); // a reload stays in the example
     // Nothing shows while this looks, so it gives up after CHECK_FOR: on a drive that isn't mounted (seen on Fedora)
     // the browser never answered and the page stayed blank. The first-time screen then says so.
     let remembered: FileSystemDirectoryHandle | null = null;
@@ -128,6 +178,17 @@
     session(typed);
   }
 
+  // Opened from Settings, the big example starts at its list, as the small one does from the ? menu.
+  function atList() {
+    history.replaceState(null, '', location.pathname + location.search);
+    onHash();
+  }
+
+  async function tryBig(typed: string, folder?: FileSystemDirectoryHandle) {
+    example = { folder: folder ?? (await openBig()), name: typed, fresh: (example?.fresh ?? 0) + 1, big: true };
+    session(typed, true);
+  }
+
   // Back where it was opened from, at the list: the example's script names mean nothing in the real folder. That is
   // the first-time screen, or your folder's list when See the example (issue #239) was chosen with it open.
   function leaveExample() {
@@ -140,10 +201,12 @@
   }
 
   // Being in the example, for this tab only (sessionStorage): the name it was opened as. '' only reads; null forgets.
-  function session(set: string | null): string {
+  // `big`: it is the big example (BX-2); `session('')` then still says the name, and `bigSession()` which one.
+  function session(set: string | null, big = false): string {
     try {
       if (set === null) sessionStorage.removeItem('studio.example');
-      else if (set) sessionStorage.setItem('studio.example', set);
+      if (set === null || set) sessionStorage.setItem('studio.example-big', big ? 'yes' : '');
+      if (set) sessionStorage.setItem('studio.example', set);
       return sessionStorage.getItem('studio.example') ?? '';
     } catch {
       return '';
@@ -153,7 +216,7 @@
   // Start over goes through an Undo bar, like a delete.
   async function restart() {
     if (!example) return;
-    const { folder, undo } = await swap(startOver);
+    const { folder, undo } = await swap(() => (example?.big ? startOverBig() : startOver()));
     example = { ...example, folder, fresh: example.fresh + 1 };
     undoStart = undo;
     clearTimeout(undoTimer);
@@ -188,7 +251,7 @@
   <ForIT onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if example}
   <div class="example" bind:offsetHeight={exampleBar.height}>
-    <p><b>Example script.</b> Try anything: your changes stay in this browser and are never shared.</p>
+    <p><b>{example.big ? 'Big example.' : 'Example script.'}</b> Try anything: your changes stay in this browser and are never shared.</p>
     {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>{/if}
     <button class="link start" onclick={restart}>Start over</button>
     <button class="outline" onclick={leaveExample}>Open your scripts folder</button>
@@ -199,25 +262,27 @@
     {:else if route.length === 0}
       <List folder={example.folder} name={example.name} onChangeFolder={leaveExample} />
     {:else}
-      {#key route.join('/')}
-        <Editor folder={example.folder} path={route} name={example.name} {review} tour={tourAgain} />
+      {#key route.join('/') + branchAt}
+        <Editor folder={example.folder} path={route} name={example.name} {review} tour={tourAgain} onBranch={() => branchAt++} />
       {/key}
     {/if}
   {/key}
   {#if undoStart}
     <div class="undo" aria-live="polite">
-      <p>The example is back as new.</p>
+      <p>The {example.big ? 'big ' : ''}example is back as new.</p>
       <button class="outline" onclick={undoRestart}>Undo</button>
     </div>
   {/if}
 {:else if screen === 'setup'}
   <Setup {name} remembered={needsOk ? folder : null} {unreachable} onOpen={open} onExample={tryExample} />
+{:else if screen === 'open' && folder && offering}
+  <LocalOffer team={folder} onDone={() => (offering = false)} />
 {:else if screen === 'open' && folder}
   {#if route.length === 0}
     <List {folder} {name} onChangeFolder={() => (screen = 'setup')} />
   {:else}
-    {#key route.join('/')}
-      <Editor {folder} path={route} {name} {review} />
+    {#key route.join('/') + branchAt}
+      <Editor {folder} path={route} {name} {review} onBranch={() => branchAt++} />
     {/key}
   {/if}
 {/if}

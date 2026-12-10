@@ -2,7 +2,9 @@
 // folding in everyone else's, "… is editing", and, on the keeper's computer, script.md and History. The screens are
 // Editor.svelte's; this file has no page of its own.
 import { untrack } from 'svelte';
+import { sense } from './sense';
 import { askAccess, hasAccess } from './remember';
+import { branchFolder } from './branches';
 import { findScript, readScript, writeScriptFile } from './folder';
 import { newId, parseScript, rows, setFrontValue, withAuthor, writeScript, type Script } from './script';
 import { fileName, isEditing, readEditing, othersEditing, whoWasHere, writeEditing, writerOf, type Editing, type Seen } from './editing';
@@ -17,6 +19,7 @@ import { follow } from './news';
 import { errorText, problem } from './problems';
 import type { SentNote } from './backnotes';
 import { knob } from './knobs';
+import { listing, readFile, readText } from './read';
 
 // How long typing waits before it is saved (the user's pick: 30 s, or at once with Ctrl+S). Tests make it shorter
 // through `save-every` in this browser's storage.
@@ -40,6 +43,8 @@ export type Clash = { merged: Merged; heading: string; mineLabel: string; theirs
 
 export class Saving {
   dir = $state<FileSystemDirectoryHandle | null>(null);
+  branch = $state(''); // the branch worked in (HI-4c, lib/branches.ts): '' is script.md, the first working branch
+  work: FileSystemDirectoryHandle | null = null; // where the text, the change files and "… is editing" are: `dir`, or the branch's folder
   script = $state<Script | null>(null);
   status = $state<Status>('saved');
   clash = $state<Clash | null>(null);
@@ -77,15 +82,24 @@ export class Saving {
   ) {}
 
   // Opens the script: false when there is none at that path. Throws when it can't be read (mid-sync).
-  async open(path: string[]): Promise<boolean> {
-    const dir = (this.dir = await findScript(this.folder, path));
+  // `branch`: the branch to work in; one that isn't in the folder (any more) opens script.md instead.
+  open(path: string[], branch = ''): Promise<boolean> {
+    return sense('open script', () => this.#open(path, branch));
+  }
+
+  async #open(path: string[], branch: string): Promise<boolean> {
+    const dir = await findScript(this.folder, path);
     if (!dir) return false;
+    const work = (this.work = (branch && (await branchFolder(dir, branch))) || dir);
+    this.branch = work === dir ? '' : branch;
+    this.dir = dir;
     follow(this.folder, dir); // its writes leave a note in the news folder (PF-15)
+    follow(this.folder, work, dir.name);
     // Set before the page shows, since typing can start before opening is done; what was kept is read first.
-    this.#backupKey = `unsaved:${this.folder.name}/${path.join('/')}`;
+    this.#backupKey = `unsaved:${this.folder.name}/${path.join('/')}${this.branch && `#${this.branch}`}`;
     const kept = this.#readBackup();
-    const text = await readScript(dir);
-    const folded = await readFolded(dir).catch(() => null);
+    const text = await readScript(work);
+    const folded = await readFolded(work).catch(() => null);
     for (const name of folded?.changes ?? []) this.#seen.add(name);
     this.shared = this.#wrote = text;
     this.load(text);
@@ -95,7 +109,7 @@ export class Saving {
     await this.#started;
     await this.here();
     await this.readEditors();
-    await this.#lookForCopies(dir, text);
+    await this.#lookForCopies(work, text);
     await this.#sync();
     this.#restoreBackup(kept);
     return true;
@@ -103,7 +117,7 @@ export class Saving {
 
   // "… is editing": a new file for this person, with when they were last here and what they last wrote. Leaving,
   // a last one marked `left` ("Sam was here", AP-37); the name and folder are passed then, as the props may be gone.
-  async here(left = false, who = this.name(), dir = this.dir) {
+  async here(left = false, who = this.name(), dir = this.work) {
     if (!dir) return;
     const now = new Date().toISOString();
     const entry: Editing = { v: 1, who, since: this.#since, seen: now, last_written: await sha256(this.#wrote), ...(left ? { left: now } : {}) };
@@ -122,32 +136,45 @@ export class Saving {
   // or it was changed outside the app (Notepad), which gets its own entry. No versions: History starts.
   async #startHistory(dir: FileSystemDirectoryHandle, text: string, foldedSha: string) {
     try {
-      const versions = await recentVersions(dir);
+      const versions = await this.#mine(dir);
       const newest = versions.at(-1);
       const sha = await sha256(text);
       const matching = heads(versions).findLast((v) => v.sha256 === sha);
-      if (!newest) this.last = await addVersion(dir, { parents: [], who: this.name(), kind: 'restart', text });
+      if (!newest) this.last = await this.#add(dir, { parents: [], who: this.name(), kind: 'restart', text });
       else if (matching) this.last = matching;
       else if (sha === foldedSha) this.last = newest; // the app's own; its entry comes with the keeper's next one
       else {
         // Someone's last save that never got its entry (their laptop closed): credit it to them.
-        const writer = writerOf(await readEditing(dir), sha, this.name());
+        const writer = writerOf(await readEditing(this.work!), sha, this.name());
         this.last = writer
-          ? await addVersion(dir, { parents: [newest.id], who: writer, kind: 'edit', text })
-          : await addVersion(dir, { parents: [newest.id], who: OUTSIDE, kind: 'outside', text });
+          ? await this.#add(dir, { parents: [newest.id], who: writer, kind: 'edit', text })
+          : await this.#add(dir, { parents: [newest.id], who: OUTSIDE, kind: 'outside', text });
       }
     } catch {
       // History can't be written (read-only folder?): editing still works.
     }
   }
 
+  // This branch's versions, oldest first: a version is its branch's when it names it (none: script.md's). Read from
+  // the recent ones, or from all of History when the branch has none there (a branch left alone for a while).
+  async #mine(dir: FileSystemDirectoryHandle, recent?: Version[]): Promise<Version[]> {
+    const here = (versions: Version[]) => versions.filter((v) => (v.branch ?? '') === this.branch);
+    const found = here(recent ?? (await recentVersions(dir, '', this.branch)));
+    return found.length || !this.branch ? found : here(await listVersions(dir));
+  }
+
+  // A new version, in this branch.
+  #add(dir: FileSystemDirectoryHandle, entry: Parameters<typeof addVersion>[1]): Promise<Version> {
+    return addVersion(dir, { ...entry, ...(this.branch ? { branch: this.branch } : {}) });
+  }
+
   // On opening: a copy a sync tool (OneDrive) kept beside script.md (script-LAPTOP-SAM.md) is combined row by row, then saved as
   // a change of this person's; the copy is removed once that is saved.
   async #lookForCopies(dir: FileSystemDirectoryHandle, text: string) {
     try {
-      for await (const name of dir.keys()) {
+      for (const { name } of await listing(dir)) {
         if (!/^script-.+\.md$/i.test(name)) continue;
-        const copy = await (await (await dir.getFileHandle(name)).getFile()).text();
+        const copy = await readText(dir, name);
         return this.#offer(merge(this.last?.text ?? text, text, copy), {
           heading: 'Two copies of this script were found', mineLabel: 'script.md', theirsLabel: name,
           mineName: 'script.md', theirsName: name, copy: name, name,
@@ -178,7 +205,7 @@ export class Saving {
     this.#show(text);
     if (this.status !== 'waiting') return;
     await this.save();
-    if (copy && (this.status as Status) === 'saved') await this.dir?.removeEntry(copy).catch(() => {}); // only once it is saved
+    if (copy && (this.status as Status) === 'saved') await this.work?.removeEntry(copy).catch(() => {}); // only once it is saved
   }
 
   // The person's picks in Conflict.svelte.
@@ -191,11 +218,11 @@ export class Saving {
   // the page with this person's own unsaved changes kept; a place both changed is shown to pick (`clash`). Then the
   // keeper's work. The 5 s check, and on opening; in line with saves, which change `shared` too.
   sync(): Promise<void> {
-    return (this.#saving = this.#saving.then(() => this.#sync()));
+    return (this.#saving = this.#saving.then(() => sense('sync', () => this.#sync())));
   }
 
   async #sync() {
-    const dir = this.dir;
+    const dir = this.work;
     this.#listed = null;
     if (!dir || this.status === 'conflict' || this.status === 'locked') return;
     const names = await listChanges(dir).catch(() => []);
@@ -238,8 +265,10 @@ export class Saving {
   // A change this person made in the page (the Editor's `changed`): a step for Ctrl+Z, then saved as any edit.
   // `key`: the box typed in, so typing on in it is the same step.
   edited(key?: unknown) {
-    if (this.script) this.steps.note(this.#pageText(false), key);
-    this.changed();
+    sense('edited', () => {
+      if (this.script) this.steps.note(this.#pageText(false), key);
+      this.changed();
+    });
   }
 
   // Ctrl+Z (back) or Ctrl+Y: the step put into the page in place and saved as any edit. Returns where it landed
@@ -250,6 +279,17 @@ export class Saving {
     const now = this.#pageText(false);
     const text = back ? this.steps.undo(now) : this.steps.redo(now);
     if (text === null || text === 'clash' || typeof text !== 'string') return text;
+    const place = settle(this.script, now, text);
+    this.changed();
+    return place;
+  }
+
+  // The Undo toast's delete, taken back where it is in the steps (lib/deletes.ts): put into the page and saved like a step.
+  takeBack(mark: object): Place | null | 'clash' {
+    if (!this.script || this.status === 'conflict') return null;
+    const now = this.#pageText(false);
+    const text = this.steps.takeBack(mark, now);
+    if (text === null || text === 'clash') return text;
     const place = settle(this.script, now, text);
     this.changed();
     return place;
@@ -271,7 +311,7 @@ export class Saving {
   // which change files it holds, a History entry every 5 minutes (or now, when leaving), and old change files
   // removed.
   async #keep(leaving = false) {
-    const dir = this.dir;
+    const dir = this.work;
     if (!dir || this.status === 'conflict' || this.status === 'locked' || !this.#keeper()) return;
     try {
       const now = await readScript(dir);
@@ -302,7 +342,7 @@ export class Saving {
       for (const name of await listChanges(dir)) {
         if (this.#seen.has(name) && Date.now() - Date.parse(fromStamp(name)) > KEEP_CHANGES) await removeChange(dir, name);
       }
-      this.#tidy(dir);
+      if (this.dir) this.#tidy(this.dir);
     } catch {
       // Tried again at the next check (the next keeper, if this computer goes).
     }
@@ -329,13 +369,13 @@ export class Saving {
     await this.#started; // an edit made just after opening waits for History to start, or it gets no entry
     const dir = this.dir;
     if (!dir) return;
-    const versions = await recentVersions(dir);
+    const versions = await recentVersions(dir, '', this.branch);
     this.#listed = versions;
-    const newest = versions.at(-1) ?? this.last;
+    const newest = (await this.#mine(dir, versions)).at(-1) ?? this.last;
     if (!newest || (await sha256(text)) === newest.sha256) return;
     if (!now && Date.now() - Date.parse(newest.when) < ENTRY_EVERY) return;
     const authors = who || [...this.#authors].join(' and ') || this.name();
-    this.last = await addVersion(dir, { parents: [newest.id], who: authors, kind: who === OUTSIDE ? 'outside' : 'edit', text });
+    this.last = await this.#add(dir, { parents: [newest.id], who: authors, kind: who === OUTSIDE ? 'outside' : 'edit', text });
     this.#listed = [...versions, this.last];
     if (!who) this.#authors.clear();
   }
@@ -370,6 +410,24 @@ export class Saving {
     }
   }
 
+  // Join Lines (HI-4b): the script becomes `text`, the newest save with cells taken from other versions (`from`,
+  // their ids), as a version made from the newest and from them. Returns the script as it was, for Undo, or null.
+  async join(text: string, from: string[]): Promise<string | null> {
+    if (!this.dir) return null;
+    try {
+      await this.leave();
+      const before = this.shared;
+      this.#show(text, true);
+      await this.save();
+      if (this.status !== 'saved') throw new Error('not saved');
+      await this.#entry('merge', 'Joined lines', { also: from });
+      return before;
+    } catch (e) {
+      this.notice(problem("The lines couldn't be joined. If the shared folder is busy, wait a moment and try again.", 'joining lines', e));
+      return null;
+    }
+  }
+
   // Undo of a restore (UX-11): the script as it was goes back into the page and is saved, as an ordinary save.
   async putBack(text: string) {
     this.#show(text, true);
@@ -377,10 +435,10 @@ export class Saving {
   }
 
   // An entry of its own kind, now, for the script as everyone has it.
-  async #entry(kind: 'restore' | 'official' | 'review', note: string, extra: { message?: string; notes?: SentNote[]; official?: boolean; series?: Series } = {}) {
+  async #entry(kind: 'restore' | 'official' | 'review' | 'merge', note: string, { also = [], ...extra }: { message?: string; notes?: SentNote[]; official?: boolean; series?: Series; also?: string[] } = {}) {
     const dir = this.dir!;
-    const newest = (await recentVersions(dir)).at(-1) ?? this.last;
-    this.last = await addVersion(dir, { parents: newest ? [newest.id] : [], who: this.name(), kind, text: this.shared, note, ...extra });
+    const newest = (await this.#mine(dir)).at(-1) ?? this.last;
+    this.last = await this.#add(dir, { parents: [...(newest ? [newest.id] : []), ...also], who: this.name(), kind, text: this.shared, note, ...extra });
     this.#authors.clear();
     return this.last;
   }
@@ -478,7 +536,7 @@ export class Saving {
 
   // One save at a time: a second one started mid-write would write the same change twice.
   save(): Promise<void> {
-    return (this.#saving = this.#saving.then(() => this.#write()));
+    return (this.#saving = this.#saving.then(() => sense('save', () => this.#write())));
   }
 
   // What is typed, saved: a save already being written is waited for (without that, History opened mid-save got
@@ -494,8 +552,10 @@ export class Saving {
   // The page as a script.md text. `forSave`: with this person among the authors and empty sections left out (a
   // copy: Write removes an empty section from the page once the cursor leaves it, AP-22).
   #pageText(forSave: boolean): string {
+    // Read from the page as it is (CR-3): a copy of the whole script on every key cost more than writing it out.
+    // `untrack`: whoever asks never comes to depend on every field of the script.
+    if (!forSave) return untrack(() => writeScript(this.script!));
     const kept = $state.snapshot(this.script) as Script;
-    if (!forSave) return writeScript(kept);
     kept.front = withAuthor(kept, this.name()).front;
     kept.blocks = kept.blocks.filter((b) => b.type === 'row' || b.title.trim() || b.note);
     return writeScript(kept);
@@ -503,7 +563,7 @@ export class Saving {
 
   // Saves what changed since `shared` as a new change file (never a file someone else could be reading).
   async #write() {
-    if (!this.dir || !this.script || this.status === 'conflict' || this.status === 'locked') return;
+    if (!this.work || !this.script || this.status === 'conflict' || this.status === 'locked') return;
     clearTimeout(this.#timer);
     this.#timer = undefined;
     this.status = 'saving';
@@ -511,7 +571,7 @@ export class Saving {
       const text = this.#pageText(true);
       const delta = diff(this.shared, text);
       if (delta) {
-        this.#seen.add(await writeChange(this.dir, this.name(), delta));
+        this.#seen.add(await writeChange(this.work, this.name(), delta));
         const before = this.shared;
         this.shared = text;
         this.saved(before, text);
@@ -562,8 +622,8 @@ export class Saving {
 
   // The 5 s check: who else has the script open (and so who the keeper is).
   async readEditors() {
-    if (!this.dir) return;
-    this.#entries = await readEditing(this.dir).catch(() => this.#entries);
+    if (!this.work) return;
+    this.#entries = await readEditing(this.work).catch(() => this.#entries);
     this.editors = othersEditing(this.#entries, this.name());
     this.seen = whoWasHere(this.#entries, this.name());
   }
@@ -587,7 +647,7 @@ export class Saving {
 // When script.md was last written (0 if it can't be read).
 async function scriptTime(dir: FileSystemDirectoryHandle): Promise<number> {
   try {
-    return (await (await dir.getFileHandle('script.md')).getFile()).lastModified;
+    return (await readFile(dir, 'script.md')).lastModified;
   } catch {
     return 0;
   }

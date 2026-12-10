@@ -14,6 +14,9 @@ function computer(root: Tree, opened: Record<string, number> = {}) {
       async *keys() {
         yield* [...tree.keys()];
       },
+      async *values() {
+        for (const [child, sub] of tree) yield { kind: sub instanceof Map ? 'directory' : 'file', name: child };
+      },
       async getDirectoryHandle(child: string, { create = false } = {}) {
         let sub = tree.get(child);
         if (!sub && create) tree.set(child, (sub = new Map()));

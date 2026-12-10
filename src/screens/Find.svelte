@@ -1,17 +1,21 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { floor } from '../lib/floor';
+  import { reveal } from '../lib/reveal';
+  import { draw } from '../lib/rowwindow.svelte';
   import { tick } from 'svelte';
   import { before, findAll, rangeAt, replaceAll, replaceOne, type Field, type Spot, type TitleMark } from '../lib/find';
-  import type { Block, Script } from '../lib/script';
+  import type { Script } from '../lib/script';
 
   // The find and replace bar in Write (AP-32, board 44). Matches are marked in the formatted text with CSS highlights;
   // section titles are boxes, which highlights can't reach, so their matches go back to Write (`titles`), by block.
-  // onUnfold: a match is in a folded column. onDeleted: Replace all, with the blocks as they were, for the Undo bar.
+  // onUnfold: a match is in a folded column. onDeleted: Replace all, for the Undo bar.
   let { script, table, titles = $bindable(), onUnfold, onChange, onDeleted, onClose }: {
     script: Script; table: HTMLElement | undefined;
     titles: Map<number, TitleMark[]>;
-    onUnfold: (field: Exclude<Field, 'title'>) => void; onChange: () => void; onDeleted: (before: Block[], what: string) => void; onClose: () => void;
+    onUnfold: (field: Exclude<Field, 'title'>) => void; onChange: () => void; onDeleted: (what: string) => void; onClose: () => void;
   } = $props();
+  opens('panel: Find');
 
   let query = $state('');
   let typed = $state('');
@@ -74,10 +78,12 @@
     if (!spot) return;
     if (spot.field !== 'title') onUnfold(spot.field);
     await tick();
+    await draw(spot.block); // a far row is a box until drawn (CR-10)
     const el = shown(spot);
     if (!el) return;
     const { top, bottom } = el.getBoundingClientRect();
-    if (top < 160 || bottom > floor()) el.closest('[data-block]')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const block = el.closest('[data-block]');
+    if (block && (top < 160 || bottom > floor())) void reveal(block);
   }
 
   function step(by: number) {
@@ -104,12 +110,10 @@
   }
 
   function all() {
-    const changing = new Set(spots.map((s) => s.block));
-    if (!changing.size) return;
-    const was = script.blocks.map((b, i) => (!changing.has(i) ? b : b.type === 'row' ? { ...b, files: [...b.files] } : { ...b }));
+    if (!spots.length) return;
     const done = replaceAll(script.blocks, query, typed, options);
     const rows = spots.every((s) => s.field !== 'title');
-    onDeleted(was, done.count === 1 ? 'Replaced 1.' : `Replaced ${done.count} in ${done.blocks} ${rows ? (done.blocks === 1 ? 'row' : 'rows') : 'places'}.`);
+    onDeleted(done.count === 1 ? 'Replaced 1.' : `Replaced ${done.count} in ${done.blocks} ${rows ? (done.blocks === 1 ? 'row' : 'rows') : 'places'}.`);
     onChange();
   }
 
@@ -141,7 +145,7 @@
   label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   input { width: 200px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #bdbdbd; border-radius: 8px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; }
   .count { min-width: 76px; font-size: 13px; color: var(--muted); }
-  .count.none { color: #b42318; }
+  .count.none { color: var(--danger); }
   button { min-height: 36px; padding: 0 12px; border: 1px solid #dadada; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 500; }
   button:disabled { color: #9a9a9a; }
   .icon { width: 36px; padding: 0; }

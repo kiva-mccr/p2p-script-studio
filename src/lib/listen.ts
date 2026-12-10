@@ -1,5 +1,6 @@
 // Listening to the microphone for the teleprompter (EX-8): a few seconds of sound at a time go to Moonshine
 // (`speech.worker.ts`), and what it hears comes back as text. Everything stays in the browser.
+import { sensed } from './sense';
 
 export type Listening = { stop: () => void };
 type Hooks = { onText: (text: string) => void; onProgress: (loaded: number, total: number) => void; onFail?: () => void };
@@ -14,7 +15,7 @@ const WINDOW = 4 * RATE; // each time, the last 4 s are heard
 const EVERY = RATE / 4; // as soon as the last hearing is done, and at most 4 times a second (EX-12)
 const QUIET = 0.01; // below this loudness it is silence (speech models make up words in silence)
 
-export async function listen(hooks: Hooks): Promise<Listening> {
+async function listenNow(hooks: Hooks): Promise<Listening> {
   // Tests stand in for the microphone and the speech model (tests/e2e/teleprompter.spec.ts).
   const fake = (window as unknown as { studioListen?: (h: Hooks) => Promise<Listening> }).studioListen;
   if (fake) return fake(hooks);
@@ -92,6 +93,7 @@ export async function listen(hooks: Hooks): Promise<Listening> {
   worker.onerror = () => hooks.onFail?.(); // the worker itself stopped (out of memory on a phone)
   return { stop };
 }
+export const listen = sensed('speech: start listening', listenNow);
 
 // A piece of sound at `step` times 16 kHz brought down to 16 kHz (straight lines between samples). `carry`: where the
 // first new sample falls, left over from the piece before. Returns the samples and the carry for the next piece.

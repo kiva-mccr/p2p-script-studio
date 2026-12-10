@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import PlayIcon from './PlayIcon.svelte';
   import Spin from './Spin.svelte';
   import { span } from '../lib/cleanup.svelte';

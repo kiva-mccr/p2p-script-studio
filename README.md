@@ -30,6 +30,14 @@ policy, watching its network traffic, and a malware scan. The sealed file has th
 cuts timed from the take, pick "The app and the speech models" and add `speech-models.zip` once: the app offers it
 on its first open, or later in its Settings. It's checked file by file and kept by the browser.
 
+**A folder on this computer (optional):** after you pick the team's folder the app offers a second folder, on your
+own computer. It is best when the team's folder is on a network drive: the pictures, videos and takes of a script you
+open are copied there and read from there after, so only the first visit waits on the drive (a file changed on the
+drive is noticed and copied again); the top bar says "Getting 3 new files…" while it copies. Your settings and keyboard shortcuts are kept there too (`settings.json`), so
+Chrome and Edge share them. Skip it and everything works as before; choose, change or stop using it in ⋯ > Settings >
+This computer, which also shows what the copies take, a limit (10 GB to start) and Clear. Pick an empty folder that
+isn't synced. Nothing in it is shared with the team. What it holds: [docs/local-folder.md](docs/local-folder.md).
+
 **What's running:** each update publishes `sha256sums.txt`, the SHA-256 of every file the site serves, signed by
 GitHub's build attestation, and a daily check compares the live files against it. How to check it yourself:
 [docs/security.md](docs/security.md#se-7-checking-what-the-site-serves).
@@ -55,6 +63,10 @@ Status: a first working version. What it does today:
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
   moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. The strip stays at the top of the window as you scroll.
+- **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
+  playback and the export: Settings › Big example gets it into the browser (about 150 MB) and opens it, with Start
+  over and Remove. In the sealed app, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
+  open the **Water Cycle** folder (scripts/bigexample/build.md).
 - **The list:** every script in the folder, its status, and who last edited it and when. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
   It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,
   and reads again only the scripts that changed, the ones on screen first. A first visit reads each script's History
@@ -85,7 +97,7 @@ Status: a first working version. What it does today:
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
   fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Previews are small copies
   (a video shows a still until you press ▶), made as their rows come near the screen; until then a grey box holds
-  the place, so long scripts with big photos scroll smoothly. A picture's small copy is kept in this browser (about
+  the place, so long scripts with big photos scroll smoothly. A picture's small copy, or a video's still, is kept in this browser (about
   20 KB, dropped after 30 days unused), and a script's are made in the background when it opens, so thumbnails
   in Write, Assets and "Reuse a file…" come without reading the photos from the shared folder again. Select text for bold, italic, underline,
   strikethrough, a link, an equation (LaTeX) or Clear (the toolbar shows just above the words, or below them at the
@@ -111,6 +123,28 @@ Status: a first working version. What it does today:
   can go straight into the script: "Use in script" under it copies it into assets/ and adds it to that comment's row.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
   and what changed, word for word. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the app (say, in Notepad) are noted.
+  At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
+  a dot; a new dot starts when another row is first changed), official versions as pills
+  on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
+  Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
+  back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
+  you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
+  Split Off starts a branch from an older version: light that one dot, press Split Off, name the branch, and you are
+  in it. A branch keeps its own text, so two people can work in different branches at once without touching each
+  other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
+  another line's name on the timeline takes you into that one. Comments, takes and files are shared by all branches.
+  Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
+  there); at any older version it starts a new branch, which you name first. When you took cells from another
+  branch's newest version, a tick box offers to close that branch at the join; Undo opens it again.
+  One branch is out for review at a time. Whichever branch you are in, the top bar names the one that is ("In review
+  · r2 · Shorter cut") and Send for review waits until that review is over. Review, in another branch, says where
+  the review is and has a button that takes you into that branch to review it. The tab counts, "what's changed" and
+  "since your last visit" count only the branch you are in. On History's timeline each official version says which
+  branch it came from, and the line that is out says "in review". A new branch always starts as a draft.
+  A comment or suggestion belongs to the branch it is made in and shows only there, so a note on one branch's
+  wording never sits on another's. When Join Lines takes a cell from another branch, the open comments on that cell
+  come along, each marked "from Shorter cut"; Undo sends them back. It is still one comment: a reply or a resolve
+  shows wherever it does. Comments made before a script had branches belong to the working line.
   Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
   review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve
@@ -139,13 +173,13 @@ Status: a first working version. What it does today:
 - **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video and Subtitles; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings > Hide
+  Voice-over, Resolve / Premiere, Video and Subtitles; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in five sections (General, Voice-over, Citations, Keyboard shortcuts, This computer) with their names down the left: click one to go there, and the list shows where you are. Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the app.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
   it. Add someone from the folder's people (Find narrows by name or role) or someone new by name. Each person's email
   and LinkedIn are kept once for the whole folder: change them from any script (Contact details) and every script
-  shows the change. Each box there has Copy, and Write ↗ (a new email) or Open ↗ (the LinkedIn page). A new person's first blurb becomes their usual role, which fills in the blurb in the next script.
+  shows the change. Each box there has a grey copy icon at its right end, and Write ↗ (a new email) or Open ↗ (the LinkedIn page). A new person's first blurb becomes their usual role, which fills in the blurb in the next script.
   The script list's People button shows everyone, how to reach them and the scripts that credit them; someone no
   script credits can be removed there. Print, Fountain, Final Draft and Copy for Teams carry the names and blurbs,
   never the contact details; a Credits switch in the export settings leaves them out.
@@ -181,15 +215,15 @@ Status: a first working version. What it does today:
   until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's
   name shows where it fits (hover gives it and its length).
 - **Video:** saves the storyboard timeline as a video, made in the browser, faster than playing it: each row's
-  pictures (videos play, collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
-  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so). Settings:
+  pictures (videos play, in collages too; collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
+  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy; a clip the browser can't play (a phone's HEVC, say) is named in the page. Settings:
   720p or 1080p (wide or upright, as set on the timeline) or a size of your own, 24, 25, 29.97 or 30 frames a second
   or a rate of your own, text on the picture (the dialogue as subtitles at the foot, cut as Export › Subtitles cuts
   them, with the word being said lit if you like, and the On screen text at the top; both start as set under View on
   the timeline), rows with no take
   silent for their read time or left out, videos' own sound kept under the voice, and placeholders (and rows with no
   picture) saying what their row still has to find or film, from Assets. The preview shows any moment
-  (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early.
+  (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early. The page stays usable while it is made.
 - **Subtitles:** drop the finished video (.mp4, .mov, .webm) onto Export › Subtitles and it is heard on this computer
   by the same speech model as cuts on a word (nothing is uploaded). What was heard is lined up with the script's
   dialogue: the video decides what was said, the script how it's spelled. A word that sounds like the script's
@@ -318,7 +352,7 @@ Status: a first working version. What it does today:
   as loud as its start, moved at most 2x and slowly, pauses never raised; takes from before are measured again when the
   script opens). The recording itself is kept whole, so turning crop or loudness off brings it back.
 - **Play the script:** ▶ Play in the top bar, with or without takes, goes through the script line by line and plays
-  each take in time; the line being spoken is tinted and the page follows it, until you scroll yourself: then a
+  each take in time, the next one made ready while the one before plays so rows follow on without a gap; the line being spoken is tinted and the page follows it, until you scroll yourself: then a
   "↓ Back to row 6" button under the top bar takes you back and follows again. A row with no take waits in silence
   for its read time; a row with no dialogue shows for its On screen words' reading time (200 words a minute, at
   least 3 s), 3 s for a picture or a video's own length, whichever is longest; a row with nothing in it is skipped. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
@@ -334,7 +368,7 @@ Status: a first working version. What it does today:
   zoom the picture, and a rectangle snaps to halves, thirds and quarters, with guide lines while you drag (hold Alt to
   drag freely, Shift to keep the video's shape). ▶ plays it in place, round and round the cut, and every control works
   while it plays; Whole frame or Result picks what you see. Copy from another video takes the crop, speed, sound,
-  direction or cut (tick which) from another edited video in the script. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
+  direction or cut (tick which) from another edited video in the script. A slowed video in the exported file mixes its neighbouring frames, so it moves smoothly rather than in steps. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
   script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
@@ -348,7 +382,7 @@ Status: a first working version. What it does today:
   (`preview text:`), so everyone sees the same; exports don't change.
 - **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, across the whole width of the window (in Review up to the comments), the script laid out in time:
   sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
-  a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start; a row with none shows its On screen words, or else a small crossed-out
+  a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start (kept, so folding the timeline or coming back doesn't make it again); a row with none shows its On screen words, or else a small crossed-out
   picture), then the voice-over as a waveform (a row with no take gets its read time, a row with no dialogue "no words" and its placeholder length; the row being recorded shows red and grows as you speak, pushing the rows after it right). Click its bar, or Fold at its far right, to fold or
   unfold it, playing or not; folded, it is one slim bar with a thin strip of the blocks; open, the strip is the timeline's scroll bar,
   under the tracks: grey sections above the blue rows, a box around the part in view and the picked row lit. Click it,
@@ -372,11 +406,12 @@ Status: a first working version. What it does today:
   take never heard when the script opens), and keeps the word timings with the take, so no other computer hears it again
   ("Words timed from the take" under it); until then, and for rows with no take, they are estimated. The row's panel says which.
   A playhead runs along it as the script plays (along the strip when folded), and a small preview shows the
-  picture at the playhead, cutting from one to the next without a flicker: inside the open drawer, right of the
+  picture at the playhead, cutting from one to the next without a flicker, on the frame it is due, with a one-frame blend (the next picture
+  is made ready under the one on show, so every picture in a collage or sequence cuts together): inside the open drawer, right of the
   tracks (there playing or not), or above the folded drawer's right end while playing. ⤢ makes it big, floating over the script: drag its bar to move it and its
   corner to resize it (or use the arrow keys on its ⠿ and its corner), and this browser keeps it where you left it,
   always between the top bar and the drawer. ✕ closes it until you click Show preview in the drawer's bar; this browser
-  remembers whether it is closed, small or big, for every script. While a script is open its videos are copied into memory in the background (a thin bar
+  remembers whether it is closed, small or big, for every script. While the timeline is open the video at the playhead and the next two are copied into memory in the background (a thin bar
   on a video's block while it copies), so the preview plays them without waiting on the shared folder; Settings >
   Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
@@ -437,12 +472,27 @@ and clicking opens it on GitHub.
 The app's name is set once, in `src/appname.ts`: the tab title, the text, the sealed file's name and the browser's
 saved data all follow it.
 
-`npm ci`, then `npm run dev`. Checks: `npm run check`, `npm test`, `npm run e2e`. `npm run build` makes the website in
+`npm ci`, then `npm run dev`. Checks: `npm run check`, `npm test`, `npm run e2e`,
+`npm run knip` (dead code: unused files, exports and unlisted packages fail Tests). `npm run build` makes the website in
 `dist/`, then the sealed file beside it (`vite build --mode sealed`, `src/lib/sealed.ts`). The deploy also puts the
 speech models pinned in `src/lib/models.lock.json` beside the site, and their zip in a release (`scripts/models.ts`;
 a new pin: run "Pin the speech models" in Actions and commit what it prints). The live site's security headers
 (added by Cloudflare) are checked daily against `src/lib/headers.ts`: `node --experimental-strip-types scripts/livecheck.ts`.
 Supply chain (SE-2, docs/security.md): Actions are pinned to commit hashes (a test checks), Dependabot proposes updates
 monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan the repo, and Tests fails on `npm audit --omit=dev`.
+
+Sensors (`src/lib/sense.ts`): timers built into the app's functions and actions, off until turned on, for that page only (a reload turns them off), in
+Settings > Speed sensors (Download saves the readings as a .csv) or in the browser's console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
+`copy(sensors.csv())` copies every reading with its conditions as a table. Readings hold names and numbers, never a
+script's words. Every screen, tab, panel and window records how long it took to show, every file read and folder
+listing is timed, and scrolling, dragging and any frame that freezes the page over 50 ms are recorded too. Playing
+records each take starting, the gap from row to row, and how far the sound and the timeline's video drift from the
+script's clock; exports, speech, waveforms, Find, the copies on this computer and the page's memory are timed too.
+
+Speed readings (`npm run speed`, tests/speed/README.md): the Speed workflow plays one fixed session on a made-up
+240-row script with the sensors on, three times at full speed and three with the processor slowed 4×, on every pull
+request and merge to main. A pull request also builds main and runs both in turn on the same machine, with a table of
+each sensor in the run's summary; each merge keeps its
+numbers on the `speed-readings` branch (`commits/<sha>.json`, `latest.json`, and a line a merge in `index.csv`).
 
 License: MIT.

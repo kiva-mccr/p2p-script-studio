@@ -3,6 +3,7 @@
 // (SE-10) has no private storage (Chrome gives a file opened from the computer none): its example is a folder of the
 // app's own in IndexedDB (lib/memfolder.ts), never one on the computer (the user, 2026-11-19).
 
+import { fileOf, listing } from './read';
 import { dbName } from '../appname';
 import { addNote } from './comments';
 import { newId, writeBackNote } from './backnotes';
@@ -190,7 +191,7 @@ async function fill(folder: FileSystemDirectoryHandle, now = new Date()): Promis
 // The open script may be writing a file in the example just then (its 30 s "here" or a History entry): removing a
 // folder with a file being written fails (NoModificationAllowedError, or InvalidModificationError when a file is
 // added to it while it is being removed), so it is tried again a moment later.
-async function removeWhenFree(root: FileSystemDirectoryHandle, name: string) {
+export async function removeWhenFree(root: FileSystemDirectoryHandle, name: string) {
   for (let tries = 0; ; tries++) {
     try {
       return await root.removeEntry(name, { recursive: true });
@@ -203,9 +204,10 @@ async function removeWhenFree(root: FileSystemDirectoryHandle, name: string) {
 }
 
 
-async function copy(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle) {
-  for await (const [name, handle] of from.entries()) {
+export async function copy(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle) {
+  for (const handle of await listing(from)) {
+    const { name } = handle;
     if (handle.kind === 'directory') await copy(handle as FileSystemDirectoryHandle, await to.getDirectoryHandle(name, { create: true }));
-    else await writeFile(to, name, await (handle as FileSystemFileHandle).getFile());
+    else await writeFile(to, name, await fileOf(handle as FileSystemFileHandle));
   }
 }

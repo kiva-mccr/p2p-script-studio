@@ -3,37 +3,42 @@
 // picked folder's `.studio/news/`, named after the script. The 5 s check and the script list list that one folder
 // and look inside a script only when it has a new note, with a slow full look every 2 minutes for edits made
 // outside the app, which leave no note.
-import { randomId, stamp, writeText } from './files';
+import { randomId, stamp } from './files';
+import { line, shelf } from './records';
 import { subpath } from './dirs';
 import { knob } from './knobs';
+import { listing } from './read';
 
 const KEEP = 60 * 60 * 1000; // notes older than this (by their name's time) are removed by whoever looks fully
 /** A full look this often: what changed outside the app (Notepad, Explorer) left no note. Tests shorten it. */
 const FULL_EVERY = knob('full-every', 2 * 60 * 1000);
 
 // Script folders opened in this tab, with the picked folder they're in: only their writes leave a note.
-const roots = new WeakMap<FileSystemDirectoryHandle, FileSystemDirectoryHandle>();
+const roots = new WeakMap<FileSystemDirectoryHandle, { root: FileSystemDirectoryHandle; script: string }>();
 const mine = new Set<string>(); // notes this tab wrote, which its own Editor needn't look at
 
-/** From now on, writes in `dir` (a script folder in `root`) leave a note. */
-export function follow(root: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle) {
-  roots.set(dir, root);
+/** From now on, writes in `dir` (a script folder in `root`) leave a note. `script`: the script folder's name, for
+ * a branch's working copy inside it (HI-4c), whose own name is its id. */
+export function follow(root: FileSystemDirectoryHandle, dir: FileSystemDirectoryHandle, script = dir.name) {
+  roots.set(dir, { root, script });
 }
 
-async function newsFolder(root: FileSystemDirectoryHandle, create: boolean): Promise<FileSystemDirectoryHandle> {
-  return subpath(root, ['.studio', 'news'], create);
-}
+// The picked folder's `.studio/news/`: <time>_<random>_<script folder>.json, one line of JSON. Only names are read.
+// Its listing (`News`) is its own: it must tell a folder it can't read (look at everything) from one not made yet.
+type Note = { v: 1; script: string; what: string; when: string };
+const notes = shelf<Note>({ folder: 'news', whole: (n) => n.v === 1, text: line, patient: true });
+const newsFolder = (root: FileSystemDirectoryHandle) => subpath(root, ['.studio', 'news'], false);
 
 /** A note that `dir` changed: `<time>_<random>_<script folder>.json`. Never throws: a missed note is caught by the
  * next full look. */
 export async function announce(dir: FileSystemDirectoryHandle, what: string): Promise<void> {
-  const root = roots.get(dir);
+  const { root, script } = roots.get(dir) ?? {};
   if (!root) return;
   try {
     const when = new Date();
-    const name = `${stamp(when)}_${randomId(6)}_${dir.name}.json`;
+    const name = `${stamp(when)}_${randomId(6)}_${script}.json`;
     mine.add(name);
-    await writeText(await newsFolder(root, true), name, JSON.stringify({ v: 1, script: dir.name, what, when: when.toISOString() }) + '\n');
+    await notes.write(root, name, { v: 1, script: script!, what, when: when.toISOString() });
   } catch {
     // Read-only folder or a busy drive: the full look finds the change.
   }
@@ -79,14 +84,14 @@ export class News {
   // The notes' names, oldest first ([] while nobody has written one). Throws when the folder can't be read.
   async #names(): Promise<string[]> {
     try {
-      this.#folder ??= await newsFolder(this.root, false);
+      this.#folder ??= await newsFolder(this.root);
     } catch (e) {
       if ((e as DOMException).name === 'NotFoundError') return [];
       throw e;
     }
     const names: string[] = [];
     // A note being written shows as "name.crswap" until it closes; its real name is there from the start.
-    for await (const name of this.#folder.keys()) if (name.endsWith('.json')) names.push(name);
+    for (const { name } of await listing(this.#folder)) if (name.endsWith('.json')) names.push(name);
     return names.sort();
   }
 }
@@ -96,13 +101,8 @@ async function tidy(root: FileSystemDirectoryHandle, names: string[]) {
   const old = stamp(new Date(Date.now() - KEEP));
   const gone = names.filter((n) => n < old);
   if (!gone.length) return;
-  try {
-    const folder = await newsFolder(root, false);
-    for (const name of gone) {
-      await folder.removeEntry(name).catch(() => {});
-      mine.delete(name);
-    }
-  } catch {
-    // Next full look.
+  for (const name of gone) {
+    await notes.remove(root, name);
+    mine.delete(name);
   }
 }

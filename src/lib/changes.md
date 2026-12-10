@@ -8,6 +8,10 @@ changed), and `fold` takes such a change into anyone's copy, even one with chang
 
 ## Rules and pitfalls
 
+- A row in a change file is `rowData(row)` and is read with `rowFrom` (lib/script.ts), never spread into a row: a key
+  the file leaves out is that field's empty value, and fields added after the first five come in `more`
+  (lib/fields.md). `more` is left out when empty, so change files are written as they were before it existed.
+
 - `fold` is `merge` (`lib/merge.ts`) with a made-up base and "theirs": the copy as it was before the change and
   after it, everything the change doesn't touch taken from the copy. So the rules are merge's: a field both changed
   is a clash, a row deleted there but changed here is kept, a row added here stays after the block before it.

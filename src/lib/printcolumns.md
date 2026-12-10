@@ -2,7 +2,7 @@
 
 Which of the three columns print (EX-16, board 38) and how wide each printed column is.
 
-- **Used by:** `screens/Export.svelte` (the ticks, remembered as `print-hide`) and `screens/Print.svelte` (the widths).
+- **Used by:** `screens/ExportPrint.svelte` (the ticks, remembered as `print-hide`) and `screens/Print.svelte` (the widths).
   **Tests:** `tests/unit/printcolumns.test.ts`, `tests/e2e/print.spec.ts`.
 
 ## Rules and pitfalls

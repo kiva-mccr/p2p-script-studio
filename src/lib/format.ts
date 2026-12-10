@@ -1,3 +1,4 @@
+import { escapeHtml } from './escape';
 // Formatting in a field (docs/script-format.md): plain marks in script.md, shown as formatting.
 // **bold**, *italic*, <u>underline</u>, ~~strikethrough~~, [link](https://…) and $equation$ (LaTeX).
 
@@ -12,10 +13,10 @@ const patterns = (cite?: CiteLabel): [RegExp, (m: RegExpExecArray) => string][] 
   [/<u>(.+?)<\/u>/s, (m) => `<u>${toHtml(m[1], cite)}</u>`],
   [/ ?\[@([^\]\n]+)\]/, (m) => {
     const label = cite?.(m[1].trim());
-    return label ? `<sup class="cite" data-cite="${esc(m[1].trim())}">${esc(label)}</sup>` : '';
+    return label ? `<sup class="cite" data-cite="${escapeHtml(m[1].trim())}">${escapeHtml(label)}</sup>` : '';
   }],
-  [/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/, (m) => `<a href="${esc(m[2])}" target="_blank" rel="noopener">${toHtml(m[1], cite)}</a>`],
-  [/\$([^$\n]+)\$/, (m) => `<span class="math" data-tex="${esc(m[1])}">${esc(m[1])}</span>`],
+  [/\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)/, (m) => `<a href="${escapeHtml(m[2])}" target="_blank" rel="noopener">${toHtml(m[1], cite)}</a>`],
+  [/\$([^$\n]+)\$/, (m) => `<span class="math" data-tex="${escapeHtml(m[1])}">${escapeHtml(m[1])}</span>`],
   [/\*([^*\n]+)\*/, (m) => `<em>${toHtml(m[1], cite)}</em>`],
 ];
 const PLAIN = patterns();
@@ -32,8 +33,8 @@ export function toHtml(text: string, cite?: CiteLabel): string {
       const m = re.exec(rest);
       if (m && (!best || m.index < best.m.index)) best = { m, make };
     }
-    if (!best) return out + esc(rest);
-    out += esc(rest.slice(0, best.m.index)) + best.make(best.m);
+    if (!best) return out + escapeHtml(rest);
+    out += escapeHtml(rest.slice(0, best.m.index)) + best.make(best.m);
     rest = rest.slice(best.m.index + best.m[0].length);
   }
 }
@@ -109,9 +110,6 @@ export function rangeOf(el: HTMLElement, quote: string): Range | null {
   return null;
 }
 
-function esc(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
 
 // Lists in the planning panel (AP-24): plain Markdown line starts, "- " bullets, "1. " numbers and "- [ ] " /
 // "- [x] " tick boxes.

@@ -1,13 +1,16 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { assetFile } from '../lib/folder';
   import { renderMath, toHtml } from '../lib/format';
   import { authors as people, citedIn, citeOrder, entry, isPage, markFor, type Source } from '../lib/cite';
   import { cites, findCite } from '../lib/sources.svelte';
   import type { Credit } from '../lib/people';
   import { COLUMNS, widths, type Column } from '../lib/printcolumns';
-  import { frontList, frontValue, readFileRef, type Script } from '../lib/script';
+  import { standOf, today, walk } from '../lib/exported';
+  import { frontList, type Script } from '../lib/script';
+  import { shown, type ShownFile } from '../lib/shown';
 
   // The print version (EX-1, mock-up 9): only shown when printing. `version` is "r3", or "" for a draft.
   // For notes during production (asked by the user): column, a blank Notes column on each row; lines, how many
@@ -21,6 +24,8 @@
     citeMarks?: boolean; citeSources?: boolean; // citations (AP-8): their marks, and the Sources page after the rows
     onScreen?: boolean; onReady?: () => void;
   } = $props();
+  let drawn = $state(false); // images and equations in: the print window's reading ends (lib/opening.svelte.md)
+  opens(untrack(() => onScreen) ? 'export: Print preview' : 'window: Print', () => drawn);
 
   // Citations (AP-8): only sources print; a plain wiki page is the team's own, so its mark is left out and the rest
   // are numbered without it. The Sources list: in the order cited with numbers, alphabetical with author and year.
@@ -36,12 +41,7 @@
   });
 
   const IMAGE = /\.(png|jpe?g|gif|webp|svg|avif|bmp)$/i;
-  const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  const stand = $derived.by(() => {
-    const status = frontValue(script.front, 'status');
-    const shown = status && status !== 'draft' ? status[0].toUpperCase() + status.slice(1) : '';
-    return [version || 'Draft', shown].filter(Boolean).join(' · ');
-  });
+  const stand = $derived(standOf(script.front, version));
   const authors = $derived(frontList(script.front, 'authors').join(', '));
   // The footer is drawn by the browser on every page (@page margin boxes), so it is a CSS string.
   const footer = $derived(`${title} · ${version || 'Draft'}`.replace(/[\\"]/g, '\\$&').replace(/</g, '\\3C '));
@@ -50,16 +50,13 @@
   let previews = $state<Record<string, string>>({}); // image files in the script's folder, as blob URLs
   const cols = $derived(COLUMNS.filter((c) => !hidden.includes(c.id)));
   const width = $derived(widths(hidden, column));
-  const numbers = $derived.by(() => {
-    let n = 0;
-    return script.blocks.map((b) => (b.type === 'row' ? ++n : 0));
-  });
+  const walked = $derived(walk(script));
 
   onMount(() => {
     const made: string[] = [];
     (async () => {
-      const paths = script.blocks.flatMap((b) => (b.type === 'row' ? b.files : []))
-        .map(readFileRef).filter((r) => r.kind === 'path' && IMAGE.test(r.target)).map((r) => r.target);
+      const paths = walked.flatMap((w) => ('row' in w ? shown(w.row).files : []))
+        .map((f) => f.ref).filter((r) => r.kind === 'path' && IMAGE.test(r.target)).map((r) => r.target);
       const next: Record<string, string> = {};
       for (const path of new Set(paths)) {
         const file = await assetFile(dir, path);
@@ -70,6 +67,7 @@
       await renderMath(page).catch(() => {});
       // A missing or broken image is hidden, not waited for.
       await Promise.all([...page.querySelectorAll('img')].map((img) => img.decode().catch(() => (img.hidden = true))));
+      drawn = true;
       onReady();
     })();
     return () => made.forEach((url) => URL.revokeObjectURL(url));
@@ -86,8 +84,7 @@
     return () => (document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet));
   });
 
-  function preview(line: string): string {
-    const ref = readFileRef(line);
+  function preview({ ref }: ShownFile): string {
     if (!IMAGE.test(ref.target)) return '';
     return ref.kind === 'path' ? (previews[ref.target] ?? '') : ''; // never a picture on another site (SE-1)
   }
@@ -101,7 +98,7 @@
         <h1 data-hide>{title}</h1>
         {#if authors}<p data-hide>{authors}</p>{/if}
       </div>
-      <p class="stand">{stand}<br />{today}</p>
+      <p class="stand">{stand}<br />{today()}</p>
     </div>
     {#if script.intro}<p class="note" data-hide>{script.intro}</p>{/if}
     <table>
@@ -111,12 +108,13 @@
         {#if column}<th style:width="{width.notes}%">Notes</th>{/if}
       </tr></thead>
       <tbody>
-        {#each script.blocks as block, i (block)}
-          {#if block.type === 'section'}
-            <tr class="section"><td colspan={cols.length + (column ? 2 : 1)} data-hide>{block.title}</td></tr>
+        {#each walked as w ('row' in w ? w.row : w.section)}
+          {#if 'section' in w}
+            <tr class="section"><td colspan={cols.length + (column ? 2 : 1)} data-hide>{w.section.title}</td></tr>
           {:else}
+            {@const block = w.row}
             <tr>
-              <td class="num">{numbers[i]}</td>
+              <td class="num">{w.n}</td>
               {#each cols as c, k (c.id)}
                 <td class={c.id}>
                   <!-- A row's note goes in the first column that prints. -->
@@ -127,9 +125,9 @@
                   {:else if c.id === 'screen'}
                     <div class="text" data-hide>{@html toHtml(block.onScreen, citeMarks ? label : undefined)}</div>
                   {:else}
-                    {#each block.files as line, j (j + line)}
-                      {@const ref = readFileRef(line)}
-                      {@const src = preview(line)}
+                    {#each shown(block).files as file, j (j + file.line)}
+                      {@const { ref, line } = file}
+                      {@const src = preview(file)}
                       <div class:words={ref.kind === 'words'}>
                         {#if src}<img {src} alt="" />{/if}
                         {#if ref.kind === 'words'}{'To find: '}{/if}<span data-hide>{ref.label}</span>{#if citeMarks && citedIn(line)[0] && label(citedIn(line)[0])}<sup class="cite">{label(citedIn(line)[0])}</sup>{/if}
@@ -176,21 +174,21 @@
   /* Only while a print view is mounted: every screen's styles are in one stylesheet, so a bare #app > :not(.print-view)
      blanked every other page printed, For IT's among them (#365). */
   @media print { :global(#app:has(> .print-view) > :not(.print-view)) { display: none !important; } }
-  .sheet { font: 10pt/1.5 Inter, system-ui, sans-serif; color: #141414; }
-  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 8px; border-bottom: 1.5px solid #141414; }
+  .sheet { font: 10pt/1.5 Inter, system-ui, sans-serif; color: var(--ink); }
+  .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 8px; border-bottom: 1.5px solid var(--ink); }
   /* Sizes in em, so the text size choice scales them all. */
   h1 { margin: 0; font-size: 1.6em; font-weight: 600; }
-  .top p { margin: 2px 0 0; color: #5f5f5f; }
+  .top p { margin: 2px 0 0; color: var(--muted); }
   .stand { text-align: right; white-space: nowrap; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  th { padding: 8px 6px 4px; text-align: left; font-size: 0.8em; font-weight: 600; color: #5f5f5f; text-transform: uppercase;
+  th { padding: 8px 6px 4px; text-align: left; font-size: 0.8em; font-weight: 600; color: var(--muted); text-transform: uppercase;
     letter-spacing: 0.04em; border-bottom: 1px solid #cfcfcf; }
-  .blank { border-left: 1px solid #e6e6e6; }
+  .blank { border-left: 1px solid var(--line); }
   tr { break-inside: avoid; }
-  td { padding: 8px 6px; vertical-align: top; border-bottom: 1px solid #e6e6e6; overflow-wrap: break-word; }
+  td { padding: 8px 6px; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
   /* Line breaks typed in a field are kept; only the text itself, or the template's spaces would show. */
   .text { white-space: pre-wrap; }
-  .num { color: #5f5f5f; }
+  .num { color: var(--muted); }
   .dialogue { font-size: 1.05em; }
   /* Who says the row (#221), above its dialogue; none is the narrator. */
   .who { margin: 0 0 2px; font-size: 0.8em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
@@ -198,7 +196,7 @@
   .files { font-size: 0.9em; }
   .files div + div { margin-top: 4px; }
   .files img { display: block; max-width: 100%; max-height: 22mm; margin-bottom: 2px; border-radius: 2px; }
-  .words, .target, .note { color: #5f5f5f; }
+  .words, .target, .note { color: var(--muted); }
   .target { display: block; }
   .note { margin: 0 0 4px; font-size: 0.9em; white-space: pre-wrap; }
   .section td { padding-top: 14px; font-size: 1.1em; font-weight: 600; border-bottom: 1px solid #cfcfcf; }

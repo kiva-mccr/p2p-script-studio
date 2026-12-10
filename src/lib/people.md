@@ -4,7 +4,7 @@ Credits and contacts (AP-31, board 50): the folder's people (`.studio/people/` a
 file per change, the newest counts) and a script's credits (a `credits:` line of JSON in its front matter).
 
 - **Used by:** `screens/Credits.svelte`, `screens/People.svelte`, `screens/Contact.svelte`, `lib/merge.ts`,
-  `lib/share.ts`, `screens/Export.svelte`, `screens/Editor.svelte` (Print). **Tests:** `tests/unit/people.test.ts`,
+  `lib/share.ts`, `screens/ExportPrint.svelte`, `screens/ExportScreenplay.svelte`, `screens/Editor.svelte` (Print). **Tests:** `tests/unit/people.test.ts`,
   `tests/e2e/credits.spec.ts`.
 
 ## Rules and pitfalls

@@ -12,6 +12,7 @@ function folder(tree: Tree, dates: Record<string, number> = {}) {
   const make = (node: Tree, path: string): FileSystemDirectoryHandle =>
     ({
       kind: 'directory',
+      name: path.split('/').filter(Boolean).pop() ?? '',
       async getDirectoryHandle(name: string) {
         looks++;
         if (typeof node[name] !== 'object') throw new DOMException('Gone', 'NotFoundError');
@@ -30,9 +31,13 @@ function folder(tree: Tree, dates: Record<string, number> = {}) {
           yield [name, typeof node[name] === 'string' ? file(node, name, `${path}${name}`) : make(node[name] as Tree, `${path}${name}/`)];
         }
       },
+      async *values() {
+        for (const name of Object.keys(node)) yield typeof node[name] === 'string' ? file(node, name, `${path}${name}`) : make(node[name] as Tree, `${path}${name}/`);
+      },
     }) as unknown as FileSystemDirectoryHandle;
   const file = (node: Tree, name: string, path: string) => ({
     kind: 'file',
+    name,
     async getFile() {
       const text = node[name] as string;
       return { size: text.length, lastModified: dates[path] ?? 1, text: async () => ((reads[path] = (reads[path] ?? 0) + 1), text) };

@@ -2,13 +2,14 @@
 
 import { announce } from './news';
 import { writeFile } from './files';
+import { readText } from './read';
 
 const PLAN = 'plan.md';
 
 // The plan's text, '' if the script has none yet.
 export async function readPlan(dir: FileSystemDirectoryHandle): Promise<string> {
   try {
-    return await (await (await dir.getFileHandle(PLAN)).getFile()).text();
+    return await readText(dir, PLAN);
   } catch (e) {
     if ((e as DOMException).name === 'NotFoundError') return '';
     throw e;

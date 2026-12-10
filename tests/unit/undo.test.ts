@@ -40,3 +40,16 @@ describe('Undo (UX-1)', () => {
     undo.clear();
   });
 });
+
+describe('one Undo', () => {
+  it('is made once, in lib/undo.svelte.ts; screens show an offer with UndoMessage', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? files(`${dir}/${f.name}`) : [`${dir}/${f.name}`]));
+    const src = files('src').filter((f) => /\.(ts|svelte)$/.test(f));
+    const made = src.filter((f) => !f.endsWith('lib/undo.svelte.ts') && /new Undo\(/.test(readFileSync(f, 'utf8')));
+    expect(made, 'offer through `undo` from lib/undo.svelte.ts').toEqual([]);
+    const drawn = src.filter((f) => !f.endsWith('UndoMessage.svelte') && /\.label \?\? 'Undo'|\.shown\.what\}/.test(readFileSync(f, 'utf8')));
+    expect(drawn, "show an offer's words with UndoMessage.svelte").toEqual([]);
+  });
+});

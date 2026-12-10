@@ -1,0 +1,27 @@
+# `scripts/bigexample/` (BX-1)
+
+The big example: one long episode, "How the Water Cycle Works" (19 rows), that uses every feature at once with real
+NASA footage, for finding bugs in playback and the export. It is never in the repo or the app: `build.sh` makes
+`big-example.zip`, and the "Big example" workflow publishes it as a release (tag `big-example-<tree hash>`) when
+anything here changes on main. People download it, unzip it and open the **Water Cycle** folder.
+
+`build.sh` runs, in order: `media.ts` (footage and photos, `media.md`), `made.py` (the handout, notes and slides),
+`takes.py` (one take per row, Kokoro 1.0 int8 as for the small example; the model's SHA-256 is checked), then
+`build.test.ts` through `vitest.config.ts`, which copies everything into the folder and writes `.studio/` through
+the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds the text: script, plan, wiki, drawings.
+
+## Rules and pitfalls
+
+- Releases can't be made from a Claude session (403): only the workflow publishes. A zip made by hand goes in the
+  project's files.
+- Wikimedia Commons answers this container with 429 (its rule wants a contact in the User-Agent), so everything is
+  NASA's; any new source needs its licence checked by hand and a line in `media.ts`'s SOURCES.
+- Row 4's and row 17's takes are Outdated on purpose (the join changed row 4; row 17 was read from an older line).
+- `build.test.ts` throws if a row names a file that isn't in the folder, or a wiki page shows one (`![[…]]`) that isn't, or if the script stops reading as 19 rows:
+  change `episode/script.md` and the History's `swap`s together.
+- `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
+  example does.
+- No file over 100 MB (the website serves these files too); the 4K clip is 41 MB.
+- The deploy runs `serve.ts`: it takes the newest `big-example-*` release, unzips it and puts its files at
+  `dist/big-example/<tag>/<n>` with `files.json` (`src/lib/bigfiles.md`), for Settings › Big example (BX-2).
+  With no release the deploy stops, so deleting every big-example release breaks deploys.

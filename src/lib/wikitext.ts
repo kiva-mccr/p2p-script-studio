@@ -13,7 +13,7 @@ const PICTURE = /^!\[([^\]\n]*)\]\((?:assets\/)?([^)\s/\\]+)\)$/; // ![words](as
 export const RUNS = /\.html?$/i;
 
 /** One line's words: the field marks, and links to other pages. */
-export function inline(text: string): string {
+function inline(text: string): string {
   let out = '';
   let last = 0;
   for (const m of text.matchAll(LINK)) {
@@ -37,16 +37,6 @@ export function embedsOf(text: string): string[] {
   return bodyOf(text).split('\n').map((l) => l.trim()).flatMap((l) => {
     const m = EMBED.exec(l) ?? PICTURE.exec(l);
     return m ? [EMBED.test(l) ? m[1].trim() : m[2]] : [];
-  });
-}
-
-/** The page's headings, as typed, in order. */
-export function headingsOf(text: string): string[] {
-  let code = false;
-  return bodyOf(text).split('\n').flatMap((l) => {
-    if (/^\s*```/.test(l)) code = !code;
-    const m = !code && /^(#{1,6})\s+(.+?)\s*#*\s*$/.exec(l);
-    return m ? [m[2]] : [];
   });
 }
 
@@ -121,11 +111,6 @@ export function pageChunks(text: string): Chunk[] {
   flush();
   if (out.length) chunks.push({ html: out.join('\n') });
   return chunks;
-}
-
-/** The page as HTML, files as their names (tests, and anything that can't show files). */
-export function pageHtml(text: string): string {
-  return pageChunks(text).map((c) => ('html' in c ? c.html : `<p class="file">${esc(c.file)}</p>`)).join('\n');
 }
 
 /** Words to search a page by: its text without marks. */

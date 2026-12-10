@@ -2,9 +2,8 @@
 // (docs/studio-folder.md). The newest file about a note counts.
 
 import { announce } from './news';
-import { eachAtOnce } from './atonce';
-import { studioFolder } from './dirs';
-import { randomId, writeFile } from './files';
+import { randomId } from './files';
+import { shelf } from './records';
 
 // `by` wrote the note; `who` wrote this file (a tick in Write is the writer's). `made`: when the note was first added.
 export type BackNote = { v: 1; id: string; by: string; who: string; when: string; made: string; text: string; removed?: true };
@@ -13,21 +12,8 @@ export type SentNote = { id: string; by: string; made: string; text: string };
 
 // Every note, newest file each. A file still being written is skipped; the next read finds it.
 export async function readBackNotes(dir: FileSystemDirectoryHandle): Promise<Map<string, BackNote>> {
-  const folder = await notesFolder(dir, false);
   const notes = new Map<string, BackNote>();
-  if (!folder) return notes;
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
-  names.sort();
-  const read = await eachAtOnce(names, async (name) => {
-    try {
-      const note = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text());
-      return note.v === 1 && note.id && typeof note.text === 'string' ? (note as BackNote) : null;
-    } catch {
-      return null;
-    }
-  });
-  for (const note of read) if (note) notes.set(note.id, note); // names sort by time: the last one counts
+  for (const [, note] of await shelved.readAll(dir)) notes.set(note.id, note); // names sort by time: the last one counts
   return notes;
 }
 
@@ -35,9 +21,7 @@ export async function readBackNotes(dir: FileSystemDirectoryHandle): Promise<Map
 export async function writeBackNote(dir: FileSystemDirectoryHandle, note: Omit<BackNote, 'v' | 'when'>, now = new Date()): Promise<BackNote> {
   const when = now.toISOString();
   const file: BackNote = { v: 1, ...note, when };
-  const folder = (await notesFolder(dir, true))!;
-  const name = `${when.replace(/[-:.]/g, '')}_${note.id}_${randomId()}.json`;
-  await writeFile(folder, name, JSON.stringify(file, null, 2) + '\n');
+  await shelved.write(dir, `${when.replace(/[-:.]/g, '')}_${note.id}_${randomId()}.json`, file);
   await announce(dir, 'note');
   return file;
 }
@@ -52,4 +36,5 @@ export function newId(): string {
   return randomId();
 }
 
-const notesFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'notes', create);
+// `.studio/notes/`: <time>_<note's id>_<random>.json, indented.
+const shelved = shelf<BackNote>({ folder: 'notes', whole: (n) => n.v === 1 && !!n.id && typeof n.text === 'string' });

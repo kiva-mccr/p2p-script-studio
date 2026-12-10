@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { APP_NAME } from '../appname';
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
@@ -7,6 +8,7 @@
   import { untrack } from 'svelte';
   import { askAccess, canOpenFolders, cleanName, pickFolder } from '../lib/remember';
   import { exampleFolded, foldExample } from '../lib/example';
+  import { allowLocal, loadAgain, local } from '../lib/localfolder.svelte';
 
   // remembered: a folder picked on an earlier visit that the browser wants permission for again.
   let {
@@ -22,6 +24,7 @@
     onOpen: (folder: FileSystemDirectoryHandle, name: string) => void;
     onExample: (name: string) => Promise<void>; // the example to try (AP-33), as `name`, or "Guest" when it is empty
   } = $props();
+  opens('screen: setup');
 
   // Starting values only: the screen is made fresh each time it is shown.
   let name = $state(untrack(() => savedName));
@@ -64,7 +67,16 @@
   async function reopen() {
     error = '';
     try {
-      if (remembered && (await askAccess(remembered))) onOpen(remembered, savedName);
+      // The same click asks for this computer's folder too (LF-1), and both asks start before either is answered: a
+      // browser counts the click for one answer only, so an ask made after the first left Allow in Settings on every
+      // visit (seen by the user in Chrome). Refused by the browser that way round: asked once more, after.
+      const team = remembered ? askAccess(remembered) : false;
+      const own = allowLocal().catch(() => false);
+      if (remembered && (await team)) {
+        // Its settings differed: the page loads once more with them.
+        if (((await own) || (await allowLocal().catch(() => false))) && local.found && loadAgain()) return;
+        onOpen(remembered, savedName);
+      }
       else error = 'The browser needs your OK to open the folder. Click the button again and choose Allow.';
     } catch (e) {
       error = problem("That folder couldn't be opened. It may have moved: choose it again.", 'reopening the remembered folder', e);

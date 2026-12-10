@@ -1,17 +1,16 @@
 <script lang="ts">
   // Export > Voice-over's preview (EX-11, #237 on board 86): the joined file's player, and every row with its take's
   // waveform. While it plays, the row being heard is lit, scrolled into view, and its waveform fills in.
-  import { claimMedia } from '../lib/onesound';
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import type { Row } from '../lib/script';
   import type { Clip } from '../lib/voiceexport';
-  import { peaksOf, wavePath } from '../lib/waveform';
+  import { wavePath } from '../lib/waveform';
+  import MediaPlayer from './MediaPlayer.svelte';
 
   // rows: the script's rows. lined: the clips in the file, in order. sound: the file's URL.
   let { rows, lined, gap, rate, sound }: { rows: Row[]; lined: Clip[]; gap: number; rate: number; sound: string } = $props();
 
-  const BARS = 60;
-  let audio = $state<HTMLAudioElement>();
+  let audio = $state<HTMLMediaElement>();
   let now = $state(0);
   let playing = $state(false);
 
@@ -21,33 +20,14 @@
     let at = 0;
     for (const clip of lined) {
       out.push(at);
-      at += clip.samples.length / rate + gap;
+      at += clip.length / rate + gap;
     }
     return out;
   });
   // Each take's waveform (a silent row has none: a flat line).
-  const waves = $derived(lined.map((c) => (c.silent ? '' : wavePath(peaksOf(c.samples, BARS)))));
+  const waves = $derived(lined.map((c) => (c.silent ? '' : wavePath(c.peaks))));
   // The clip being heard (none in a pause, before playing, or after the end).
-  const lit = $derived(playing || now > 0 ? starts.findIndex((s, i) => now >= s && now < s + lined[i].samples.length / rate) : -1);
-
-  // The time, followed every frame while playing so the fill moves smoothly.
-  $effect(() => {
-    const a = audio;
-    if (!a) return;
-    let frame = 0;
-    const tick = () => {
-      now = a.currentTime;
-      playing = !a.paused;
-      if (playing) frame = requestAnimationFrame(tick);
-    };
-    const start = () => (cancelAnimationFrame(frame), tick());
-    const events = ['play', 'pause', 'seeked', 'timeupdate', 'ended', 'emptied'];
-    for (const e of events) a.addEventListener(e, start);
-    return () => {
-      cancelAnimationFrame(frame);
-      for (const e of events) a.removeEventListener(e, start);
-    };
-  });
+  const lit = $derived(playing || now > 0 ? starts.findIndex((s, i) => now >= s && now < s + lined[i].length / rate) : -1);
 
   let list = $state<HTMLOListElement>();
   $effect(() => {
@@ -63,7 +43,7 @@
 </script>
 
 <div class="voice">
-  <audio bind:this={audio} src={sound} controls onplay={claimMedia}></audio>
+  <MediaPlayer kind="audio" url={sound} controls bind:time={now} bind:on={playing} onMedia={(m) => (audio = m)} />
   <ol bind:this={list}>
     {#each rows as row, r (row.id)}
       {@const i = lined.findIndex((c) => c.row === r + 1)}
@@ -71,7 +51,7 @@
       <li class:lit={i >= 0 && i === lit}>
         <span class="num">{r + 1}</span>
         {#if i >= 0}
-          {@const seconds = lined[i].samples.length / rate}
+          {@const seconds = lined[i].length / rate}
           <button class="row" class:silent={lined[i].silent} onclick={() => from(i)}>{#if row.dialogue.trim()}<span data-hide>{row.dialogue.trim()}</span>{:else}(no dialogue){/if}</button>
           <span class="missing">{lined[i].silent ? 'no take yet, silence' : ''}</span>
           {@render wave(waves[i], i === lit ? (now - starts[i]) / seconds : null)}
@@ -101,7 +81,7 @@
 
 <style>
   .voice { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  audio { display: block; box-sizing: border-box; width: 100%; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .voice > :global(audio) { display: block; box-sizing: border-box; width: 100%; padding: 12px 16px; border-bottom: 1px solid var(--line); }
   ol { margin: 0; padding: 8px; list-style: none; font-size: 13px; }
   li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 120px 48px; gap: 12px; align-items: center; padding: 0 8px; border-radius: 6px; }
   li > :last-child { text-align: right; }

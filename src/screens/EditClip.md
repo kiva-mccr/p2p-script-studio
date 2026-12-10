@@ -9,6 +9,7 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
 
 ## Rules and pitfalls
 
+- Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the
   file's line once, so one Ctrl+Z takes it back. Esc in the speed box only leaves the box.
 - Sound and Direction are the app's segmented switches (the user, 2026-12-07: the mock-up's toggle "doesn't look right").
@@ -23,7 +24,7 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
   playing plays on from there. Another player starting pauses it (`paused`, one sound at a time); our own pauses set
   `back` so they aren't taken for that.
 - Whole frame / Result: one video element; Result sizes it to the file and moves it with `cropTransform` inside a box
-  of the cropped size (as EditedVideo does). Result is never zoomed and shows no handles.
+  of the cropped size (as MediaPlayer does). Result is never zoomed and shows no handles.
 - Sliding the cut (AS-8, Kiva, 2026-12-08, pick A): the yellow box (a `slider`) is grabbed anywhere but its ends and
   moves the whole cut, its length kept. Only a move of 4 px starts a slide, so a plain click still reaches `look` (the
   playhead); the click that ends a slide is skipped (`slid`). ← → on the focused box slide it (Shift: 1 s), so the

@@ -15,7 +15,7 @@ const JOIN = 0.25; // gaps shorter than this are inside the speech
 const SOUND = 0.15; // a sound shorter than this on its own (a mouse click, a breath) isn't speech
 const TARGET = -16; // the speech's loudness to aim for, in LUFS (spoken word online)
 const CEILING = 0.89; // the loudest sample never goes past this (-1 dBFS)
-export const RIDE = 0.5; // seconds per step of the ride
+const RIDE = 0.5; // seconds per step of the ride
 const RIDE_WINDOW = 1; // seconds of speech either side of a step that set its level, so it follows slowly
 const RIDE_MAX = 6; // dB the ride may raise or lower a part of a take (2x)
 
@@ -177,6 +177,13 @@ function biquad(x: Float32Array, [b0, b1, b2, a1, a2]: number[]): Float32Array {
     y[i] = out;
   }
   return y;
+}
+
+// How long a take plays and from where, cropped or whole: all the timeline needs of `span`, for every row on every
+// key (CR-3), so it reads as little of the take as it can. `crop`: Settings' switch, read once by a caller in a loop.
+export function played(take: { seconds: number } & Partial<Measure>, crop = cleaning.crop): { from: number; seconds: number } {
+  const from = take.from, to = take.to;
+  return crop && to !== undefined && from !== undefined ? { from, seconds: round(to - from, 10) } : { from: 0, seconds: take.seconds };
 }
 
 // What to play of a take, as set in Settings: the whole recording (`seconds` long, as timed) or its measured part.

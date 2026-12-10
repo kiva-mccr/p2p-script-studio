@@ -1,25 +1,32 @@
 # `src/screens/Settings.svelte`
 
-The Settings window (AU-3, mock-up 19), opened from ⋯ in the top bar. Drawn in the page (no browser dialog). Each
-kind of setting has its own small heading; the first is Screen, with Hide help text (AP-43, board 64, `lib/helptext.ts`); then Voice-over, with the Microphone drop-down (`lib/mic.ts`; our own list since AU-5, board 33, so "(default)" sits on the right of the computer's default mic) and the three clean-up switches (AU-4, board 31, `lib/cleanup.svelte.ts`); then Read time (AP-12, board 21), the speaking
-speed with − and + (10 at a time) and "Use N", the takes' speed, when the script has takes and N isn't the speed already. Then Timeline: Videos kept in memory, in MB (PF-22, `lib/videokeep.svelte.ts`).
-A choice takes effect at once and is kept in this browser only.
+The Settings window (AU-3), opened from ⋯ in the top bar, in sections (AP-76, mock-up
+https://claude.ai/artifact/JFA8WLMmJfWnbL3DpMeRV3). Drawn in the page (no browser dialog). This file is only the
+window and the list: the sections are one long page, each in its own file, with their names down the left. The list
+lights the section in view; a click glides to it. General (`GeneralSettings.svelte`), Voice-over
+(`VoiceSettings.svelte`), Citations (`CiteSettings.svelte`, the team's, marked "team"), Keyboard shortcuts
+(`Shortcuts.svelte`), This computer (`ComputerSettings.svelte`), Big example (`BigSettings.svelte`, BX-2). A choice takes effect at once and is kept in this
+browser only, or also in the folder on this computer when one is picked; the foot says which, and says "For the
+whole team" while Citations is the section in view.
 
 - **Used by:** `screens/Header.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls
 
-- A new setting goes under its own heading here. If the window grows long, the headings become a list down the
-  left (the agreed way to grow it).
+- Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
+- A new setting goes in its section's file, under a small heading (`<h4>`, styled here for every section). The grey
+  line under a setting is `class="hint"` (with `help` to hide it), also styled here once for every section. A new
+  section is the user's call: it is one entry in `NAMES`, one branch in the page and its own file.
+- The section in view is the last whose heading has reached the top of the box; at the very end it is the last one,
+  which is too short to reach the top. While a click's glide is on its way the list shows the clicked one
+  (`gliding`), and `scrollend` reads the place again (a scroll that cut the glide short left the list wrong: bug
+  fixed while building).
+- The window keeps one height and its page scrolls inside (`.body`, with `glide`); the backdrop scrolls only on a
+  very short screen. Under 640 px wide the list sits above the page, in a row.
 - Opens at the top with Done focused: the focus uses `preventScroll`, or the backdrop scrolls down to Done (bug fixed
   2026-11-16).
-- Closes with ×, Done, Esc or a click on the dimmed page around it.
-- The picked mic stays in the drop-down while it is unplugged, marked "(unplugged)", so it still shows as picked.
-- The Microphone list is a button (role combobox) and a listbox: its keys are on the button, like a browser's
-  drop-down. Esc there closes only the list (it marks the key handled, and the window's Esc skips handled keys).
+- Closes with ×, Done, Esc or a click on the dimmed page around it. Esc in the Microphone list closes only the list
+  (it marks the key handled, and the window's Esc skips handled keys).
 - The Write screen has a file chip called "leaf-closeup.jpg": tests pick ×'s "Close" with `exact: true`.
-- Keyboard shortcuts (AP-44) is the last part, `Shortcuts.svelte`, with its own rules.
-- The speed box sets the speed on change (leaving the box or Enter), then shows the speed as kept (60 to 400).
-- The line under Hide help text is never marked `help`, so it can be found again; the other hints here are.
-- Citations (AP-8, `CiteSettings.svelte`) show only inside a script (`root`, passed from the Header): they are the
-  team's, kept in the wiki, not this browser's.
+- Citations show only inside a script (`root`, passed from the Header): they are the team's, kept in the wiki, not
+  this browser's.

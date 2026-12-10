@@ -1,15 +1,19 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
+  import { sense } from '../lib/sense';
   import { floor } from '../lib/floor';
+  import { reveal } from '../lib/reveal';
   import { problem } from '../lib/problems';
   import { tick, untrack } from 'svelte';
   import { shortcuts, type Action } from '../lib/shortcuts.svelte';
-  import { clock, dialogueWords, sectionWords, speaking } from '../lib/readtime.svelte';
+  import { dialogueWords, sectionWords, speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { emptyRow, type Block, type Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
   import type { Act, Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
   import { plain } from '../lib/format';
-  import { QuoteMarks } from '../lib/quotemarks';
+  import { QuoteMarks, quotesOf } from '../lib/quotemarks';
   import { SpokenMark } from '../lib/spoken';
   import type { Marks } from '../lib/visit';
   import type { Words } from '../lib/started';
@@ -23,6 +27,7 @@
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
   import WriteRow from './WriteRow.svelte';
+  import { draw, heightOf, isFar, near, rowsAre } from '../lib/rowwindow.svelte';
   import { citeKit } from '../lib/sources.svelte';
   import { editedFiles, shareEdited } from '../lib/copyedit';
   import { citeOrder, rowCites } from '../lib/cite';
@@ -33,7 +38,7 @@
   import { withCaption, type Caption } from '../lib/caption';
 
   // onChange: something was edited (the Editor saves). onDeleted: a row or section was deleted, or a paste made rows,
-  // with the blocks as they were before, so the Editor can offer Undo. onNotice: a message for the person.
+  // said in words, so the Editor can offer Undo (it takes back that Ctrl+Z step). onNotice: a message for the person.
   // voice: the rows' voice-over takes (AU-1), kept by the Editor; `name` signs a new take.
   // player: Play the script (AU-2), kept by the Editor; canPlay: a row's number plays from that row (onPlayFrom).
   // flagged: the flagged rows (AP-9), in row order; onFlag flags a row with a note, or clears it (null).
@@ -51,13 +56,14 @@
     talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
     onChange: (apart?: boolean) => void; onPlayFrom: (id: string) => void;
-    onDeleted: (before: Block[], what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
+    onDeleted: (what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
     onStep: (back: boolean) => Promise<Place | { row: string } | null>; onAct: (act: Act) => void;
   } = $props();
+  opens('tab: Write');
 
-  const words = $derived(sectionWords(script)); // each section's read time (AP-12)
-  const wordCount = $derived(dialogueWords(script)); // the word count by + Add row (#253)
-  const citing = $derived(citeOrder(script).join('\n')); // the citations' order (AP-8): the kit changes only with it
+  const words = $derived(sense('write: words', () => sectionWords(script))); // each section's read time (AP-12)
+  const wordCount = $derived(sense('write: wordCount', () => dialogueWords(script))); // the word count by + Add row (#253)
+  const citing = $derived(sense('write: citing', () => citeOrder(script).join('\n'))); // the citations' order (AP-8): the kit changes only with it
   const kit = $derived(citeKit(citing, root));
   const numbers = $derived.by(() => {
     const map = new Map<Block, number>();
@@ -66,7 +72,7 @@
     return map;
   });
   // The script's edited videos, for the Edit window's Copy from (AS-7).
-  const edited = $derived(editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : []))));
+  const edited = $derived(sense('write: edited', () => editedFiles(script.blocks.flatMap((b) => (b.type === 'row' ? [b] : [])))));
   shareEdited(() => edited);
 
   // Columns folded away to a thin strip (AP-17), remembered in this browser for every script, never in the script.
@@ -103,6 +109,7 @@
     const place = await onStep(back);
     if (!place) return;
     await tick();
+    await draw('row' in place ? place.row : place.index); // a far row is a box until drawn (CR-10)
     if ('row' in place) return void table?.querySelector(`[data-row="${place.row}"]`)?.scrollIntoView({ block: 'nearest' });
     const block = table?.querySelector<HTMLElement>(`[data-block="${place.index}"]`);
     const box = place.field === 'title' ? block?.querySelector<HTMLInputElement>('.section-title')
@@ -175,6 +182,13 @@
 
   // The page follows the row being played, until you scroll yourself (UX-12).
   let table = $state<HTMLElement>();
+  // Long scripts draw only the rows near the screen (CR-10, lib/rowwindow.md): the blocks' ids, fresh on opening.
+  const blockIds = () => script.blocks.map((b) => (b.type === 'row' ? b.id : ''));
+  rowsAre(untrack(blockIds), true); // before the first drawing, so a long script never draws every row
+  $effect(() => {
+    const ids = blockIds();
+    untrack(() => rowsAre(ids, false));
+  });
   $effect(() => {
     const row = player.following && player.row && table?.querySelector(`[data-row="${player.row}"]`);
     if (row) bring(row);
@@ -208,14 +222,15 @@
     const count = flagIds.length;
     if (!count) return;
     current = flagIds[at < 0 ? (by > 0 ? 0 : count - 1) : (at + by + count) % count];
-    table?.querySelector(`[data-row="${current}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const el = table?.querySelector(`[data-row="${current}"]`);
+    if (el) void reveal(el);
   }
 
   // A flag's own ‹ › (#256, board 81) step from that flag, and the same arrow on the next flag takes the focus.
   async function stepFrom(id: string, by: number) {
     current = id;
     step(by);
-    await tick();
+    await draw(current);
     table?.querySelector<HTMLElement>(`[data-row="${current}"] .flag-note [data-step="${by}"]`)?.focus({ preventScroll: true });
   }
 
@@ -228,8 +243,12 @@
   });
   const talkRow = $derived(talk.find((t) => t.comment.id === talking)?.comment.row ?? '');
   // Typing redoes only the fields that changed, once it pauses (PF-5, `lib/quotemarks.ts`).
-  const quotes = new QuoteMarks(() => table, () => talk, () => talking);
-  const rowsById = $derived(new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : []))));
+  const quotes = new QuoteMarks(() => table, () => quotesOf(talk), {
+    cell: (table, row, field) => (field === 'files' ? null : table.querySelector(`[data-row="${row}"] .${field === 'on_screen' ? 'screen' : 'dialogue'} .shown`)),
+    name: (id) => (id === talking ? 'comment-on' : 'comment'),
+    names: ['comment', 'comment-on'],
+  });
+  const rowsById = $derived(sense('write: rowsById', () => new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : [])))));
   $effect(() => {
     void [talk, rowsById, folds.folded]; // the comments, the rows' order and which columns are drawn
     tick().then(() => quotes.now());
@@ -240,6 +259,11 @@
       void (t.comment.field === 'on_screen' ? row?.onScreen : row?.dialogue);
     }
     untrack(() => quotes.soon());
+  });
+  $effect(() => {
+    // A quoted row drawn as it comes near the screen (lib/rowwindow.md): its quote is looked for a moment later.
+    for (const t of talk) if (t.comment.row) void isFar(t.comment.row);
+    untrack(() => quotes.soon(100));
   });
   $effect(() => {
     void talking;
@@ -271,7 +295,6 @@
   // its own row below, and what followed the cursor ends the last one, as in a word processor. Undo puts it back.
   async function pasteRows(block: Block, lines: string[], head: string, tail: string) {
     if (block.type !== 'row') return;
-    const before = script.blocks.map((b) => (b === block ? { ...b } : b));
     const at = script.blocks.indexOf(block);
     block.dialogue = head + lines[0];
     // Two or more lines, so the last one is always a new row. Each id is picked once the row before is in.
@@ -283,7 +306,7 @@
       id = row.id;
     });
     const end = rest[rest.length - 1].length;
-    onDeleted(before, `Pasted as ${lines.length} rows.`);
+    onDeleted(`Pasted as ${lines.length} rows.`);
     onChange();
     // The cursor goes to the end of what was pasted.
     await tick();
@@ -296,18 +319,16 @@
   function putBack(block: Block, field: 'dialogue' | 'onScreen') {
     const was = block.type === 'row' && started.get(block.id);
     if (!was) return;
-    const before = script.blocks.map((b) => (b === block ? { ...b } : b));
     block[field] = was[field];
-    onDeleted(before, `Row ${numbers.get(block)}: ${field === 'dialogue' ? 'Dialogue' : 'On screen'} put back.`);
+    onDeleted(`Row ${numbers.get(block)}: ${field === 'dialogue' ? 'Dialogue' : 'On screen'} put back.`);
     onChange();
   }
 
   function remove(i: number) {
     const block = script.blocks[i];
     const what = block.type === 'row' ? `Row ${numbers.get(block)} deleted.` : `Section "${block.title}" deleted (its rows stay).`;
-    const before = [...script.blocks];
     script.blocks.splice(i, 1);
-    onDeleted(before, what);
+    onDeleted(what);
     onChange();
   }
 
@@ -317,22 +338,20 @@
   function toSection(i: number) {
     const row = script.blocks[i];
     if (row.type !== 'row') return;
-    const before = [...script.blocks];
     const what = `Row ${numbers.get(row)} is now a section.`; // before the splice renumbers
     const title = plain(row.dialogue).replace(/\s+/g, ' ').trim();
     const section: Block = { type: 'section', title, note: row.note };
     const rest = row.onScreen || row.files.length ? [{ ...emptyRow(script), onScreen: row.onScreen, files: [...row.files] }] : [];
     script.blocks.splice(i, 1, section, ...rest);
-    onDeleted(before, what);
+    onDeleted(what);
     onChange();
   }
 
   function toRow(i: number) {
     const section = script.blocks[i];
     if (section.type !== 'section') return;
-    const before = [...script.blocks];
     script.blocks.splice(i, 1, { ...emptyRow(script), dialogue: section.title, note: section.note });
-    onDeleted(before, `Section "${section.title}" is now a row.`);
+    onDeleted(`Section "${section.title}" is now a row.`);
     onChange();
   }
 
@@ -464,17 +483,16 @@
     const row = rowOf(id);
     const after = row && readChoices(row.timeline).after;
     if (!row || !after) return;
-    const before = script.blocks.map((b) => (b === row ? { ...b } : b));
     row.timeline = changeChoices(row, (c) => (c.after = null));
     if (chosen.endsWith(`:${id}`)) chosen = '';
-    onDeleted(before, `${after.kind === 'hold' ? 'Hold' : 'Placeholder'} after row ${numbers.get(row)} removed.`);
+    onDeleted(`${after.kind === 'hold' ? 'Hold' : 'Placeholder'} after row ${numbers.get(row)} removed.`);
     onChange();
   }
   function showRow(id: string) {
     const el = table?.querySelector(`[data-row="${id}"]`);
     if (!el) return;
     const { top, bottom } = el.getBoundingClientRect();
-    if (top < 140 || bottom > floor()) el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (top < 140 || bottom > floor()) void reveal(el);
   }
 
   const focusIf = (node: HTMLInputElement, on: boolean) => {
@@ -522,6 +540,9 @@
           <button aria-label="Delete section" title={shortcuts.title('Delete', 'deleteRow')} onclick={() => remove(i)}>×</button>
         </span>
       </div>
+    {:else if isFar(block.id)}
+      <div class="far-row" data-row={block.id} data-block={i} style:height="{heightOf(block.id)}px" {@attach near}></div>
+      {@render removedRows(block.id)}
     {:else}
       <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} cite={kit} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay}
         lit={chosen === block.id && !player.on} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
@@ -567,6 +588,7 @@
   .section:hover .tools, .section:focus-within .tools { opacity: 1; }
   .tools button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 14px; }
   .tools button:hover { background: #f0f0f0; color: var(--ink); }
+  .far-row { border-bottom: 1px solid var(--line); }
   .section { display: flex; align-items: center; gap: 12px; padding: 28px 12px 8px; border-bottom: 1px solid var(--line); }
   .title-box { flex: 1; display: flex; position: relative; min-width: 0; }
   .title-box:focus-within { background: #f7f9ff; }

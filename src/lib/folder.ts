@@ -1,10 +1,12 @@
 // Reading and writing inside the picked folder: the scripts in it, one script's script.md, and its assets.
 // See docs/script-format.md for the layout.
 
+import { listing, readFile, readText } from './read';
 import { findSame } from './samefile';
 import { addVersion, lastEditor } from './history';
 import { patiently, writeFile, writeText } from './files';
-import { frontValue, parseScript, readFileRef, rows, writeScript, type Block } from './script';
+import { blankRow, frontValue, parseScript, rows, writeScript, type Block } from './script';
+import { shown } from './shown';
 import { announce } from './news';
 import { known, subdir, subpath } from './dirs';
 import { eachAtOnce } from './atonce';
@@ -20,7 +22,7 @@ const BAD_NAME = /[\\/:*?"<>|]/g;
 // Folders are read eight at a time (PF-21, as PF-10): one after another, the asset browser waited on each in turn.
 export async function listScripts(root: FileSystemDirectoryHandle): Promise<ScriptInfo[]> {
   const dirs: FileSystemDirectoryHandle[] = [];
-  for await (const entry of root.values()) {
+  for (const entry of await listing(root)) {
     if (entry.kind === 'directory' && !entry.name.startsWith('.')) dirs.push(entry as FileSystemDirectoryHandle);
   }
   const found = await eachAtOnce(dirs, async (dir) => scriptHead(await known(root, dir)));
@@ -54,7 +56,7 @@ export async function findScript(root: FileSystemDirectoryHandle, path: string[]
 }
 
 export async function readScript(dir: FileSystemDirectoryHandle): Promise<string> {
-  return patiently(async () => (await (await dir.getFileHandle(SCRIPT)).getFile()).text());
+  return patiently(async () => readText(dir, SCRIPT));
 }
 
 // Only the keeper writes script.md (FX-2, lib/saving.svelte.ts); still retried, since the keeper can change hands.
@@ -76,7 +78,7 @@ export async function createScript(
   if (!folderName) throw new Error(template ? 'Type a name for the template.' : 'Type a name for the script.');
   if (await exists(root, folderName)) throw new Error(`There is already a script called "${folderName}".`);
   const source = from ? parseScript(await readScript(from)) : null;
-  const empty: Block = { type: 'row', id: '', speaker: '', dialogue: '', onScreen: '', files: [], timeline: '', note: '' };
+  const empty: Block = blankRow();
   const blocks = source?.blocks.length ? source.blocks.map((b) => (b.type === 'row' ? { ...b, id: '' } : b)) : [empty];
   const front = [`title: ${name.trim()}`, 'status: draft', `authors: [${author}]`, ...(template ? ['template: true'] : [])];
   const text = writeScript({ front: front.join('\n'), intro: source?.intro ?? '', blocks });
@@ -91,7 +93,7 @@ export async function createScript(
 async function copyAssets(from: FileSystemDirectoryHandle, to: FileSystemDirectoryHandle, blocks: Block[]): Promise<void> {
   const paths = new Set(
     rows({ front: null, intro: '', blocks })
-      .flatMap((row) => row.files.map(readFileRef))
+      .flatMap((row) => shown(row).files.map((f) => f.ref))
       .filter((ref) => ref.kind === 'path' && ref.target.startsWith('assets/'))
       .map((ref) => ref.target),
   );
@@ -155,7 +157,7 @@ export async function assetFile(dir: FileSystemDirectoryHandle, path: string): P
   const parts = path.split('/').filter((p) => p && p !== '.' && p !== '..');
   try {
     const at = await subpath(dir, parts.slice(0, -1));
-    return await (await at.getFileHandle(parts.at(-1)!)).getFile();
+    return await readFile(at, parts.at(-1)!);
   } catch {
     return null;
   }
@@ -183,13 +185,13 @@ export async function freeName(fileName: string, taken: (name: string) => boolea
 
 export async function fileIn(dir: FileSystemDirectoryHandle, name: string): Promise<File | null> {
   try {
-    return await (await dir.getFileHandle(name)).getFile();
+    return await readFile(dir, name);
   } catch {
     return null;
   }
 }
 
 export async function exists(dir: FileSystemDirectoryHandle, name: string): Promise<boolean> {
-  for await (const key of dir.keys()) if (key.toLowerCase() === name.toLowerCase()) return true;
+  for (const { name: key } of await listing(dir)) if (key.toLowerCase() === name.toLowerCase()) return true;
   return false;
 }

@@ -1,38 +1,46 @@
 // Voice-over out of the app (asked by the user, for their work): every row's take in row order, joined in one WAV
 // file (the user's choice over a file per row). WAV because video editors don't take the browser's webm recordings.
 import { rideAt, span } from './cleanup.svelte';
+import { eachAtOnce } from './atonce';
+import { numbered } from './exported';
 import type { Script } from './script';
 import { subdir } from './dirs';
+import { readFile, readText } from './read';
+import { sensed } from './sense';
 
-export type Clip = { row: number; samples: Float32Array; silent?: boolean };
+// A take decoded (`samples`), and a row as the page keeps it once its take is in the worker (lib/voicefile.md): its
+// length in samples and its waveform's 60 bars, or `silent` for its read time.
+export type Take = { row: number; samples: Float32Array };
+export type Clip = { row: number; length: number; peaks: number[]; silent?: boolean };
 
-// The takes of the rows that have one, in row order, decoded to mono at `rate`. Tests can pass their own decoder.
-export async function readClips(dir: FileSystemDirectoryHandle, script: Script, rate: number, decode = decoder(rate)): Promise<Clip[]> {
-  const clips: Clip[] = [];
+// The takes of the rows that have one, in row order, decoded to mono at `rate`, each handed to `keep` as it is decoded
+// (four at a time: one by one, 300 took 9 s). Tests can pass their own decoder.
+async function readClipsNow<T>(dir: FileSystemDirectoryHandle, script: Script, rate: number, keep: (take: Take) => T, decode = decoder(rate)): Promise<T[]> {
   let voice: FileSystemDirectoryHandle;
   try {
     voice = await subdir(dir, 'voice');
   } catch {
-    return clips;
+    return [];
   }
-  let row = 0;
-  for (const block of script.blocks) {
-    if (block.type !== 'row') continue;
-    row++;
+  const kept = await eachAtOnce(numbered(script), async ({ row, n }) => {
     try {
-      const file = await (await voice.getFileHandle(`row-${block.id}.webm`)).getFile();
-      clips.push({ row, samples: cleaned(await decode(await file.arrayBuffer()), await readTake(voice, block.id), rate) });
+      const file = await readFile(voice, `row-${row.id}.webm`);
+      return [keep({ row: n, samples: cleaned(await decode(await file.arrayBuffer()), await readTake(voice, row.id), rate) })];
     } catch {
-      // No take for this row, or one that can't be read: left out.
+      return []; // No take for this row, or one that can't be read: left out.
     }
-  }
-  return clips;
+  }, AT_ONCE);
+  return kept.flat();
 }
+export const readClips = sensed('build: read takes', readClipsNow) as typeof readClipsNow;
+
+// Takes decoded at once: 300 took 4.3 s one at a time, 2.0 s two at a time, 1.2 s four, no better at eight.
+const AT_ONCE = 4;
 
 // The take's notes (its crop and gain, AU-4), or none when they can't be read.
 export async function readTake(voice: FileSystemDirectoryHandle, id: string) {
   try {
-    return JSON.parse(await (await (await voice.getFileHandle(`row-${id}.json`)).getFile()).text());
+    return JSON.parse(await readText(voice, `row-${id}.json`));
   } catch {
     return {};
   }
@@ -64,92 +72,11 @@ export function decoder(rate: number) {
 // time (EX-9). Otherwise a row with no take is left out, as is one with neither a take nor words.
 export function lineUp(clips: Clip[], seconds: number[], rate: number, silence: boolean): Clip[] {
   if (!silence) return clips;
+  const byRow = new Map(clips.map((c) => [c.row, c]));
   return seconds.flatMap((s, i) => {
-    const clip = clips.find((c) => c.row === i + 1);
+    const clip = byRow.get(i + 1);
     if (clip) return [clip];
     const length = Math.round(s * rate);
-    return length > 0 ? [{ row: i + 1, samples: new Float32Array(length), silent: true }] : [];
-  });
-}
-
-// Mono 16-bit PCM WAV.
-export function wav(samples: Float32Array, rate: number): Uint8Array<ArrayBuffer> {
-  const bytes = new Uint8Array(44 + samples.length * 2);
-  bytes.set(header(samples.length, rate));
-  bytes.set(pcm(samples), 44);
-  return bytes;
-}
-
-// The clips one after another as a WAV, with `gap` seconds of silence between them (not after the last). Made a
-// slice at a time with a pause between slices, so the page never freezes (PF-6: 150 takes in one go held it for
-// 0.7 s). Gives null if `stale()` turns true meanwhile.
-export async function wavFile(clips: Clip[], rate: number, gap: number, stale = () => false): Promise<Blob | null> {
-  const pause = new Uint8Array(Math.round(gap * rate) * 2);
-  const length = clips.reduce((n, c) => n + c.samples.length, 0) + (pause.length / 2) * Math.max(0, clips.length - 1);
-  const parts: Uint8Array<ArrayBuffer>[] = [header(length, rate)];
-  let since = 0;
-  for (const [i, clip] of clips.entries()) {
-    if (i && pause.length) parts.push(pause);
-    for (let at = 0; at < clip.samples.length; at += SLICE) {
-      const part = clip.samples.subarray(at, at + SLICE);
-      parts.push(pcm(part));
-      since += part.length;
-      if (since < SLICE) continue;
-      since = 0;
-      await new Promise((r) => setTimeout(r));
-      if (stale()) return null;
-    }
-  }
-  return new Blob(parts, { type: 'audio/wav' });
-}
-
-// About 20 ms of work between pauses.
-const SLICE = 1 << 20;
-
-function header(length: number, rate: number): Uint8Array<ArrayBuffer> {
-  const bytes = new Uint8Array(44);
-  const view = new DataView(bytes.buffer);
-  const text = (at: number, s: string) => [...s].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
-  text(0, 'RIFF');
-  view.setUint32(4, 36 + length * 2, true);
-  text(8, 'WAVEfmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true); // PCM
-  view.setUint16(22, 1, true); // mono
-  view.setUint32(24, rate, true);
-  view.setUint32(28, rate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  text(36, 'data');
-  view.setUint32(40, length * 2, true);
-  return bytes;
-}
-
-// The samples as 16-bit little-endian PCM.
-function pcm(samples: Float32Array): Uint8Array<ArrayBuffer> {
-  const bytes = new Uint8Array(samples.length * 2);
-  const view = new DataView(bytes.buffer);
-  for (let i = 0; i < samples.length; i++) {
-    const s = Math.max(-1, Math.min(1, samples[i]));
-    view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-  }
-  return bytes;
-}
-
-// The clips as an .mp3 (#237), made in a worker (lib/mp3.ts). Gives null if `stale()` turns true meanwhile (the
-// worker is stopped then).
-export function mp3File(clips: Clip[], rate: number, gap: number, stale = () => false): Promise<Blob | null> {
-  const worker = new Worker(new URL('./mp3.worker.ts', import.meta.url), { type: 'module' });
-  return new Promise<Blob | null>((resolve, reject) => {
-    const check = setInterval(() => stale() && done(null), 200);
-    const done = (blob: Blob | null, error?: unknown) => {
-      clearInterval(check);
-      worker.terminate();
-      if (error) reject(error);
-      else resolve(blob);
-    };
-    worker.onmessage = (e: MessageEvent<Blob>) => done(e.data);
-    worker.onerror = (e) => done(null, e.error ?? new Error(e.message));
-    worker.postMessage({ clips: clips.map((c) => c.samples), rate, gap });
+    return length > 0 ? [{ row: i + 1, length, peaks: [], silent: true }] : [];
   });
 }

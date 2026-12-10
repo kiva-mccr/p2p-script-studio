@@ -62,6 +62,5 @@
   .updated p { margin: 0 0 8px; color: #1f3b2a; }
   .updated .bad { color: var(--danger); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .small { min-height: 36px; padding: 0 14px; font-size: 13px; }
   .outline { background: #fff; }
 </style>

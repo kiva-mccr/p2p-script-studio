@@ -1,0 +1,166 @@
+// The big example's folder (BX-1): the episode's text, wiki and plan from scripts/bigexample/episode/, and everything
+// the app keeps in .studio/ (people, a History of 14 versions with two branches and a join, comments of every kind,
+// flags, back notes, visits, a wiki version), written through the app's own functions so it stays in the real format.
+// The footage (media.ts), documents (made.py) and takes (takes.py) are made first, into the same folder. Run by hand:
+//   BIG_EXAMPLE=<folder> npx vitest run -c scripts/bigexample/vitest.config.ts
+// <folder> then holds "Water Cycle/" (the folder to open) with the script in "Episode 07 - How the Water Cycle Works".
+import { it } from 'vitest';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { addVersion, listVersions, type Version } from '../../src/lib/history';
+import { addNote } from '../../src/lib/comments';
+import { newId, writeBackNote } from '../../src/lib/backnotes';
+import { writeEditing } from '../../src/lib/editing';
+import { creditData, savePerson, type Credit } from '../../src/lib/people';
+import { writePlan } from '../../src/lib/planning';
+import { branchFolder, closeBranch, splitOff } from '../../src/lib/branches';
+import { saveVersion } from '../../src/lib/wiki';
+import { writeFile } from '../../src/lib/files';
+import { diskFolder } from './diskfolder';
+import { parseScript, readFileRef, rows } from '../../src/lib/script';
+
+const HERE = dirname(new URL(import.meta.url).pathname);
+const SCRIPT = 'Episode 07 - How the Water Cycle Works';
+const PEOPLE = [
+  { name: 'Kiva', role: 'Writer and narrator', email: 'kiva@example.org' },
+  { name: 'Sam', role: 'Writer', email: 'sam@example.org' },
+  { name: 'Ana', role: 'Science reviewer', email: 'ana@example.org' },
+  { name: 'Leo', role: 'Teacher reviewer', email: 'leo@example.org' },
+  { name: 'Maya', role: 'Animator', email: 'maya@example.org' },
+  { name: 'Jordan', role: 'Camera', email: 'jordan@example.org' },
+];
+const at = (when: string) => new Date(when);
+const draft = (text: string) => text.replace('status: in review', 'status: draft');
+// The script's text with only its first n rows (the History's early versions).
+const firstRows = (text: string, n: number) => {
+  const cut = text.split(/^(?=## )/m);
+  return cut.slice(0, n + 1).join('').trimEnd().replace(/\n# [^\n]*$/, '') + '\n';
+};
+const swap = (text: string, from: string, to: string) => {
+  if (!text.includes(from)) throw new Error(`The big example's script no longer has "${from}"`);
+  return text.replace(from, to);
+};
+
+it('makes the big example', async () => {
+  const out = process.env.BIG_EXAMPLE;
+  if (!out) throw new Error('Set BIG_EXAMPLE to the folder that holds assets/, voice/ and CREDITS.md');
+  const top = join(out, 'Water Cycle');
+  rmSync(top, { recursive: true, force: true });
+  const dirPath = join(top, SCRIPT);
+  mkdirSync(dirPath, { recursive: true });
+  for (const sub of ['assets', 'voice']) cpSync(join(out, sub), join(dirPath, sub), { recursive: true });
+  cpSync(join(HERE, 'episode', 'assets'), join(dirPath, 'assets'), { recursive: true });
+  cpSync(join(HERE, 'episode', 'wiki'), join(top, 'wiki'), { recursive: true });
+  cpSync(join(out, 'CREDITS.md'), join(top, 'CREDITS.md'));
+  const music = join(HERE, '..', '..', 'docs', 'example', 'Episode 03 - How Photosynthesis Works', 'assets', 'music-bed.mp3');
+  cpSync(music, join(dirPath, 'assets', 'music-bed.mp3'));
+
+  const folder = diskFolder(top);
+  const dir = await folder.getDirectoryHandle(SCRIPT);
+  const people: Credit[] = [];
+  for (const [i, person] of PEOPLE.entries()) {
+    people.push(await savePerson(folder, { ...person, linkedin: '' }, 'Kiva', new Date(Date.parse('2026-11-24T14:00:00Z') + i * 1000)));
+  }
+  const raw = readFileSync(join(HERE, 'episode', 'script.md'), 'utf8');
+  const sent = raw.replace(/^(authors: .*\n)/m, `$1credits: ${JSON.stringify(people.map((p) => creditData(p.name === 'Ana' ? { ...p, as: 'Ana' } : p)))}\n`);
+  await writePlan(dir, readFileSync(join(HERE, 'episode', 'plan.md'), 'utf8'));
+  await saveVersion(folder, 'Glossary', readFileSync(join(top, 'wiki', 'Glossary.md'), 'utf8').replace(/- \*\*Collection[^\n]*\n/, ''), 'Ana', at('2026-11-26T10:00:00Z'));
+
+  // The History: Kiva's first rows, Sam finishing it, a send, a send back, two branches (one joined back and closed),
+  // and a second send. The texts differ where people changed them, so every step shows a change.
+  const early = swap(sent, 'more than a thousand cubic kilometres', 'about a thousand cubic kilometres');
+  const v1 = await addVersion(dir, { parents: [], who: 'Kiva', kind: 'edit', text: draft(firstRows(early, 6)) }, at('2026-11-25T09:00:00Z'));
+  const v2 = await addVersion(dir, { parents: [v1.id], who: 'Kiva', kind: 'edit', text: draft(firstRows(early, 12)) }, at('2026-11-26T09:30:00Z'));
+  const v3 = await addVersion(dir, { parents: [v2.id], who: 'Sam', kind: 'edit', text: draft(early) }, at('2026-11-27T11:00:00Z'));
+  const v4 = await addVersion(dir, { parents: [v3.id], who: 'Sam', kind: 'edit', text: draft(sent) }, at('2026-11-28T15:00:00Z'));
+  const send1 = await addVersion(dir, { parents: [v4.id], who: 'Sam', kind: 'review', text: sent, note: 'Sent for review',
+    message: 'First full cut with the NASA footage. Is row 9 too fast at 2×?', official: true, series: 'r' }, at('2026-11-29T10:00:00Z'));
+  const fast = await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc9ii', field: 'on_screen', quote: 'swirling',
+    text: 'At 2× this is hard to follow.' }, at('2026-11-29T13:00:00Z'));
+  await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc1aa', field: 'dialogue', quote: 'older than the dinosaurs',
+    text: 'My class loved this line.' }, at('2026-11-29T14:00:00Z'));
+  const leos = await writeBackNote(dir, { id: newId(), by: 'Leo', who: 'Leo', made: '2026-11-30T08:00:00.000Z',
+    text: 'Rows 11 and 18 are a lot to take in at once, but **students liked them**.' }, at('2026-11-30T08:00:00Z'));
+  const back = await addVersion(dir, { parents: [send1.id], who: 'Ana', kind: 'review', text: draft(sent), note: 'Sent back to writer',
+    message: 'Row 9 is too fast, and please check the figure in row 5.', notes: [{ id: leos.id, by: leos.by, made: leos.made, text: leos.text }] },
+  at('2026-11-30T09:00:00Z'));
+
+  // Two branches from the send back: Maya's simpler words for younger viewers, and Sam's shorter cut.
+  const kids = await splitOff(dir, "Kids' version", 'Maya', back, at('2026-12-01T10:00:00Z'));
+  const kidsText = swap(draft(sent), 'turns into an invisible gas called water vapour', 'floats up as water vapour, which you can\'t see');
+  const kidsDir = (await branchFolder(dir, kids.id))!;
+  await writeFile(kidsDir, 'script.md', kidsText);
+  const kidsEdit = await addVersion(dir, { parents: [(await splitVersion(dir, kids.id)).id], who: 'Maya', kind: 'edit', text: kidsText, branch: kids.id },
+    at('2026-12-02T11:00:00Z'));
+  const short = await splitOff(dir, 'Shorter cut', 'Sam', back, at('2026-12-02T15:00:00Z'));
+  const shortText = draft(sent).replace(/## 13 <!-- id: wc13n -->[^]*?(?=## 14 )/, '').replace(/## 17 <!-- id: wc17s -->[^]*?(?=# Wrap-up)/, '');
+  await writeFile((await branchFolder(dir, short.id))!, 'script.md', shortText);
+  await addVersion(dir, { parents: [(await splitVersion(dir, short.id)).id], who: 'Sam', kind: 'edit', text: shortText, branch: short.id },
+    at('2026-12-03T09:00:00Z'));
+
+  // Back on the working line: row 9 slowed, then Maya's row 4 joined in and her branch closed.
+  const slowed = swap(draft(sent), 'harvey-swirl.webm (edit: to 0:08, 2×)', 'harvey-swirl.webm (edit: to 0:08, 1.5×)');
+  const v9 = await addVersion(dir, { parents: [back.id], who: 'Sam', kind: 'edit', text: slowed }, at('2026-12-04T10:00:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: fast.id, text: 'Slowed to 1.5×.' }, at('2026-12-04T10:05:00Z'));
+  await addNote(dir, { kind: 'resolve', who: 'Sam', about: fast.id }, at('2026-12-04T10:06:00Z'));
+  const joinedText = swap(slowed, 'turns into an invisible gas called water vapour', 'floats up as water vapour, which you can\'t see');
+  const joined = await addVersion(dir, { parents: [v9.id, kidsEdit.id], who: 'Sam', kind: 'merge', note: 'Joined lines', text: joinedText },
+    at('2026-12-05T10:00:00Z'));
+  await closeBranch(dir, kids, true, at('2026-12-05T10:00:01Z'));
+  // Row 4's take was read before the join, so it shows as Outdated, like row 17's.
+  const final = joinedText.replace('status: draft', 'status: in review');
+  const v11 = await addVersion(dir, { parents: [joined.id], who: 'Sam', kind: 'edit', text: draft(final) }, at('2026-12-06T16:00:00Z'));
+  await addVersion(dir, { parents: [v11.id], who: 'Sam', kind: 'review', text: final, note: 'Sent for review',
+    message: 'Row 9 slowed, the kids\' wording joined into row 4. The well shot is still to film.', official: true, series: 'r' },
+  at('2026-12-07T09:00:00Z'));
+
+  // This round's comments: one of each kind, on several rows.
+  await addNote(dir, { kind: 'suggestion', who: 'Ana', row: 'wc5ee', field: 'dialogue', quote: 'more than a thousand', replace: 'about 1,400',
+    text: 'NASA gives about 1,400 km³ a day.' }, at('2026-12-07T13:00:00Z'));
+  const photo = new File([readFileSync(join(dirPath, 'assets', 'thunderheads.jpg'))], 'better-cloud-photo.jpg', { type: 'image/jpeg' });
+  await addNote(dir, { kind: 'comment', who: 'Ana', row: 'wc8hh', field: 'on_screen', quote: 'thunderheads from orbit',
+    text: 'This one might read better at this size.' }, at('2026-12-07T13:10:00Z'), [photo]);
+  const quiz = await addNote(dir, { kind: 'comment', who: 'Leo', row: 'wc19u', field: 'dialogue', quote: '',
+    text: 'Could we end on a question for the class?' }, at('2026-12-07T14:00:00Z'));
+  await addNote(dir, { kind: 'reply', who: 'Sam', about: quiz.id, text: 'Next episode.' }, at('2026-12-07T14:20:00Z'));
+  await addNote(dir, { kind: 'hold', who: 'Sam', about: quiz.id }, at('2026-12-07T14:21:00Z'));
+  await addNote(dir, { kind: 'comment', who: 'Jordan', row: 'wc17s', field: 'files', quote: '',
+    text: 'Waiting for a dry morning to fly the drone over the well.' }, at('2026-12-07T15:00:00Z'));
+  await addNote(dir, { kind: 'comment', who: 'Maya', row: 'wc13n', field: 'on_screen', quote: "it won't play",
+    text: 'This is the camera original on purpose, to check the "can\'t play" label.' }, at('2026-12-07T15:30:00Z'));
+  await addNote(dir, { kind: 'flag', who: 'Ana', row: 'wc5ee', text: 'Needs a source' }, at('2026-12-07T13:01:00Z'));
+  await addNote(dir, { kind: 'flag', who: 'Sam', row: 'wc17s', text: 'Well shot still to film.' }, at('2026-12-07T09:05:00Z'));
+  await writeBackNote(dir, { id: newId(), by: 'Ana', who: 'Ana', made: '2026-12-08T10:00:00.000Z',
+    text: 'Science checks out apart from row 5.' }, at('2026-12-08T10:00:00Z'));
+  await writeEditing(dir, { v: 1, who: 'Leo', since: '2026-12-08T08:00:00.000Z', seen: '2026-12-08T08:30:00.000Z', last_written: '', left: '2026-12-08T08:30:00.000Z' });
+  await writeEditing(dir, { v: 1, who: 'Ana', since: '2026-12-08T09:30:00.000Z', seen: '2026-12-08T10:05:00.000Z', last_written: '', left: '2026-12-08T10:05:00.000Z' });
+  await writeFile(dir, 'script.md', final);
+  // Every file a wiki page shows is there (the Style guide's calculator was once left out).
+  for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {
+    for (const [, shown] of readFileSync(join(top, 'wiki', name), 'utf8').matchAll(/!\[\[([^\]]+)\]\]/g)) {
+      if (!existsSync(join(top, 'wiki', 'assets', shown)) && !existsSync(join(top, 'wiki', shown))) throw new Error(`${name} shows ${shown}, which isn't there`);
+    }
+  }
+  // Every row is read, and every file a row names is there.
+  const read = rows(parseScript(final));
+  if (read.length !== 19) throw new Error(`19 rows expected, ${read.length} read`);
+  let named = 0;
+  for (const row of read) {
+    for (const line of row.files.filter((l) => l.startsWith('assets/'))) {
+      const { target } = readFileRef(line);
+      if (!existsSync(join(dirPath, target))) throw new Error(`Row ${row.id} names ${target}, which isn't there`);
+      named++;
+    }
+  }
+  if (named < 30) throw new Error(`Only ${named} files named`);
+  console.log(`Made ${top}: ${count(top)} files`);
+});
+
+// The first version of a branch (its "Split off").
+async function splitVersion(dir: FileSystemDirectoryHandle, branch: string): Promise<Version> {
+  return (await listVersions(dir)).find((v) => v.kind === 'split' && v.branch === branch)!;
+}
+
+function count(path: string): number {
+  return readdirSync(path).reduce((n, name) => n + (statSync(join(path, name)).isDirectory() ? count(join(path, name)) : 1), 0);
+}

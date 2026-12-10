@@ -63,7 +63,6 @@
   .offer b { font-weight: 600; }
   .line { margin: 0; color: #3d3d3d; }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .small { min-height: 36px; padding: 0 14px; font-size: 13px; }
   .file { display: inline-flex; align-items: center; cursor: pointer; position: relative; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .outline { background: #fff; }

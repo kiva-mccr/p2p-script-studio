@@ -11,11 +11,12 @@
 import { dbName } from '../appname';
 import { freeName } from './folder';
 import { plain } from './format';
-import { readFileRef, type Row } from './script';
+import { type Row } from './script';
+import { shown } from './shown';
 import { announce } from './news';
 import { browserStore, nameKey } from './versioncache';
-import { eachAtOnce } from './atonce';
-import { studioFolder, subdir, subpath } from './dirs';
+import { subdir, subpath } from './dirs';
+import { shelf } from './records';
 import { randomId, writeFile } from './files';
 
 export type Field = 'dialogue' | 'on_screen' | 'files';
@@ -27,7 +28,7 @@ export type Note = {
   id: string;
   kind:
     | 'comment' | 'reply' | 'resolve' | 'reopen' | 'suggestion' | 'accept' | 'reject' | 'flag' | 'unflag'
-    | 'edit' | 'delete' | 'undelete' | 'hold';
+    | 'edit' | 'delete' | 'undelete' | 'hold' | 'follow' | 'unfollow';
   who: string;
   when: string; // 2026-11-09T14:30:00.123Z
   row?: string;
@@ -37,6 +38,11 @@ export type Note = {
   text?: string; // a comment's words, or a flag's note (may be empty)
   replace?: string; // a suggestion's new text for `quote`
   about?: string; // the comment a reply, resolve, reopen, hold, edit or delete is about
+  // Branches (HI-4d): on a comment or suggestion, the branch it was made in (absent: script.md). On a `follow` or
+  // `unfollow`, the branch the comment `about` came into with a join (or left again, at the join's Undo).
+  branch?: string;
+  // On a `follow`: the name of the branch the comment came from. On a comment: worked out by notesIn(), never written.
+  from?: string;
   files?: Attachment[]; // a comment's or reply's files; on an edit, the whole new list
   // A resolve written by a save (RV-24, lib/autoresolve.ts): the row was deleted or the words it was on replaced.
   why?: 'deleted' | 'replaced';
@@ -84,10 +90,8 @@ export function withNote(notes: Note[], note: Note): Note[] {
 }
 
 export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]> {
-  const folder = await commentsFolder(dir, false);
-  if (!folder) return [];
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (name.endsWith('.json')) names.push(name);
+  if (!(await shelved.folder(dir))) return [];
+  const names = await shelved.names(dir);
   const listed = new Set(names);
   const mine = writtenIn(dir);
   const had = read.get(dir) ?? new Map<string, Note | null>();
@@ -95,16 +99,10 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
   const known = new Map<string, Note | null>();
   const fresh: [string, Note | null][] = [];
   const notes: Note[] = [];
-  // Notes not known yet are read eight at a time (PF-10).
+  // Notes not known yet are read eight at a time (PF-10). One that can't be read whole yet is left out: the shared
+  // folder may still be bringing it in, and the next listing reads it again.
   const unread = names.filter((name) => !had.has(name) && !recalled.has(nameKey(dir, name)) && !mine.has(name));
-  const opened = new Map(await eachAtOnce(unread, async (name) => {
-    try {
-      const note = JSON.parse(await (await (await folder.getFileHandle(name)).getFile()).text());
-      return [name, { note: note.v === 1 && note.id && note.kind ? (note as Note) : null }] as const;
-    } catch {
-      return [name, undefined] as const; // Skipped: the shared folder may still be bringing it in.
-    }
-  }));
+  const opened = new Map(await shelved.readAll(dir, unread));
   // Taken after the reads, so a note this tab wrote meanwhile is in the answer too.
   for (const name of mine.keys()) if (!listed.has(name)) names.push(name);
   names.sort();
@@ -116,8 +114,8 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
       known.set(name, had.get(name)!);
     } else if (recalled.has(key)) {
       known.set(name, recalled.get(key)!);
-    } else if (opened.get(name)) {
-      known.set(name, opened.get(name)!.note);
+    } else if (opened.has(name)) {
+      known.set(name, opened.get(name)!);
       fresh.push([key, known.get(name)!]);
     }
     const note = known.get(name);
@@ -143,9 +141,8 @@ export async function addNote(
   const when = now.toISOString();
   const note: Note = { v: 1, id: randomId(), ...entry, when };
   if (attach.length) note.files = [...(entry.files ?? []), ...(await saveFiles(dir, note.id, attach))];
-  const folder = (await commentsFolder(dir, true))!;
   const name = fileName(note);
-  await writeFile(folder, name, JSON.stringify(note, null, 2) + '\n');
+  await shelved.write(dir, name, note);
   writtenIn(dir).set(name, note);
   read.get(dir)?.set(name, note);
   void kept.keep([[nameKey(dir, name), note]]);
@@ -164,6 +161,7 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
   const byId = new Map(list.map((t) => [t.comment.id, t]));
   const own = new Map<string, Note>(list.map((t) => [t.comment.id, t.comment])); // comments, suggestions and replies
   for (const note of byTime(notes)) {
+    if (note.kind === 'follow' || note.kind === 'unfollow') continue; // where it shows, not what happened to it
     if (note.kind === 'edit' || note.kind === 'delete' || note.kind === 'undelete') {
       const target = own.get(note.about ?? '');
       if (!target || target.who !== note.who) continue; // only the author may change it
@@ -207,6 +205,28 @@ export function threads(notes: Note[], withDeleted = false, ends: string[] = [])
 
 // The flagged rows among `rows` (the script's row ids, in order), in that order: the newest flag or unflag about
 // each row decides. A flag on a row no longer in the script is left out (Undo of a delete brings it back).
+/** The notes a branch shows (HI-4d), oldest first as given: its own comments and suggestions (a note with no
+ * `branch` is script.md's, `''`) and the ones that came into it with a join (the newest `follow` or `unfollow` about
+ * one into this branch counts), each with everything about them; flags are every branch's. One that came along is a
+ * copy with `from`, the name of the branch it came from. A script whose notes name no branch gets `notes` back as it is. */
+export function notesIn(notes: Note[], branch: string): Note[] {
+  if (!branch && !notes.some((n) => n.branch !== undefined)) return notes;
+  const came = new Map<string, string>();
+  for (const n of byTime(notes)) {
+    if (!n.about || (n.branch ?? '') !== branch) continue;
+    if (n.kind === 'follow') came.set(n.about, n.from ?? '');
+    else if (n.kind === 'unfollow') came.delete(n.about);
+  }
+  // Other branches' comments, and through them their replies and the rest. Found first: a reply written in the same
+  // second as its comment can come before it in the list (names keep seconds).
+  const top = (n: Note) => n.kind === 'comment' || n.kind === 'suggestion';
+  const away = new Set(notes.filter((n) => top(n) && (n.branch ?? '') !== branch && !came.has(n.id)).map((n) => n.id));
+  return notes.flatMap((n) => {
+    if (n.kind === 'follow' || n.kind === 'unfollow' || away.has(top(n) ? n.id : (n.about ?? ''))) return [];
+    return top(n) && came.has(n.id) && (n.branch ?? '') !== branch ? [{ ...n, from: came.get(n.id) || 'another branch' }] : [n];
+  });
+}
+
 export function flags(notes: Note[], rows: string[]): Map<string, Flag> {
   const newest = new Map<string, Note>();
   for (const note of byTime(notes)) if ((note.kind === 'flag' || note.kind === 'unflag') && note.row) newest.set(note.row, note);
@@ -220,7 +240,7 @@ export function flags(notes: Note[], rows: string[]): Map<string, Flag> {
 
 // What a cell shows; files by their names, as in Write (a quote in Images & files is of what is shown).
 export function fieldText(row: Row, field: Field): string {
-  return field === 'files' ? row.files.map((f) => readFileRef(f).label).join('\n') : field === 'on_screen' ? row.onScreen : row.dialogue;
+  return field === 'files' ? shown(row).files.map((f) => f.ref.label).join('\n') : field === 'on_screen' ? row.onScreen : row.dialogue;
 }
 
 // A comment's quote is no longer in its row: it is on text that has since changed.
@@ -260,4 +280,5 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
 
 const byTime = (notes: Note[]) => [...notes].sort((a, b) => (a.when < b.when ? -1 : a.when > b.when ? 1 : 0));
 
-const commentsFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'comments', create);
+// `.studio/comments/`: <time to the second>_<id>.json, indented.
+const shelved = shelf<Note>({ folder: 'comments', whole: (n) => n.v === 1 && !!n.id && !!n.kind });

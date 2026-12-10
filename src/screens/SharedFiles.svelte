@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { subdir } from '../lib/dirs';
   import { problem } from '../lib/problems';
@@ -16,6 +17,7 @@
   import { makePreview } from '../lib/preview';
   import { thumbKey } from '../lib/thumbs';
   import Spin from './Spin.svelte';
+  import Window from './Window.svelte';
 
   // The wiki's files come first (AP-69). `wiki`: adding to a wiki page, so a picked file goes into wiki/assets and
   // onAdd gets its name (links are left out: a page links with Markdown).
@@ -23,6 +25,7 @@
     root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; wiki?: boolean;
     onAdd?: (line: string, from: string) => void; onClose: () => void;
   } = $props();
+  opens('window: Shared files', () => !!groups);
 
   let groups = $state<SharedScript[] | null>(null);
   let failed = $state(''); // what went wrong, shown in place of the list or at the foot
@@ -146,16 +149,12 @@
   }
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && onClose()} />
-
-<div {@attach glide} class="backdrop" role="presentation" onpointerdown={(e) => e.target === e.currentTarget && onClose()}>
-  <div class="window" role="dialog" aria-modal="true" aria-labelledby="shared-title" tabindex="-1">
-    <div class="top">
+<Window labelledby="shared-title" width={860} escape={() => true} {onClose}>
+  {#snippet top()}
       <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>
       <span class="sum">{#if groups && !looking}{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}{/if}</span>
       <label class="find">Find <input bind:this={find} bind:value={query} placeholder="file name" /></label>
-      <button class="close" aria-label="Close" onclick={onClose}>×</button>
-    </div>
+  {/snippet}
     <div {@attach glide} class="body">
       {#if !groups}
         <p class="empty">{failed || 'Looking through the scripts…'}<CopyDetails message={failed} /></p>
@@ -193,26 +192,17 @@
       </span>
       {#if onAdd}<button class="dark" disabled={!picked || adding} onclick={add}>{wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
     </div>
-  </div>
-</div>
+</Window>
 
 
 <!-- A script's title is covered in Feedback's picture; "In this script" is the app's. -->
 {#snippet title(g: SharedScript)}{#if g.here || g.wiki}{g.title}{:else}<span data-hide>{g.title}</span>{/if}{/snippet}
 
 <style>
-  .backdrop { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start;
-    padding: 64px 16px; background: rgba(20, 20, 20, 0.25); overflow: auto; }
-  .window { width: 100%; max-width: 860px; box-sizing: border-box; border-radius: 12px; background: var(--ground);
-    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18); }
-  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid #eee; }
-  h2 { margin: 0; font-size: 17px; font-weight: 600; }
   .sum { flex: 1; font-size: 13px; color: var(--muted); }
   .find { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
   .find input { width: 180px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #d0d0d0; border-radius: 6px;
     font: inherit; font-size: 13px; color: var(--ink); }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 20px; }
-  .close:hover { background: #f2f2f2; }
   .body { max-height: 60vh; overflow: auto; padding: 4px 20px 16px; }
   .more { display: flex; align-items: center; gap: 8px; }
   .empty { margin: 16px 0; font-size: 14px; color: var(--muted); }
@@ -232,7 +222,4 @@
   .uses { font-size: 12px; color: var(--muted); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #eee;
     font-size: 13px; color: var(--muted); }
-  .dark { min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 500; }
-  .dark:hover:not(:disabled) { background: #333; }
-  .dark:disabled { opacity: 0.4; cursor: default; }
 </style>

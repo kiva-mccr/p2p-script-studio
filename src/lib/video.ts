@@ -3,6 +3,7 @@
 // mediabunny). MP4 (H.264) where the computer can make it, else WebM. `frame` draws one moment for the preview,
 // with the same code as the file.
 
+import { readFile } from './read';
 import type { Fps, Plan, Source, Item } from './editxml';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { assetFile } from './folder';
@@ -14,6 +15,7 @@ import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
 import { textAt, type TextNow, type Tone, type VideoText } from './videotext';
+import { sensed } from './sense';
 
 type VideoSize = '720' | '1080';
 // The video's settings: its size (its shape comes from the script, unless a size of your own is set, #217) and frame
@@ -70,27 +72,43 @@ export function wrap(text: string, room: number, measure: (s: string) => number,
   return lines;
 }
 
-// What a clip shows, ready to draw: pictures (one, or a collage's), a card, or a video playing.
+// What a clip shows, ready to draw: pictures (one, or a collage's, whose videos play: `videos`), a card, or a video
+// playing.
+type Playing = { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
 type Ready =
-  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean }
+  | { kind: 'pics'; pics: (Drawable | null)[]; collage: boolean; videos?: (Playing | null)[] }
   | { kind: 'card'; text: string; find?: string[] }
-  | { kind: 'video'; next: (local: number) => Promise<CanvasImageSource | null>; done: () => void };
+  | Playing;
+// What went wrong reading the media: files that can't be read (`missing`), and videos the browser can't decode, so
+// they show still, or as a card with their name if not even a still can be had (`stills`).
+type Trouble = { missing: Set<string>; stills: Set<string> };
 
 // Reads a clip's media from the folder. A file that can't be read is a card with its name (and named in `missing`).
-async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, missing: Set<string>, fps = 30, most = { width: 1920, height: 1920 }): Promise<Ready> {
-  const lost = (path: string): Ready => (missing.add(path), { kind: 'card', text: path.split('/').at(-1) || path });
+async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item, playing: boolean, trouble: Trouble, fps = 30, most = { width: 1920, height: 1920 }): Promise<Ready> {
+  // (A video that won't decode is named in `stills` alone, even when it falls back to a card.)
+  const lost = (path: string): Ready => (trouble.stills.has(path) || trouble.missing.add(path), { kind: 'card', text: path.split('/').at(-1) || path });
   const one = async (path: string, last = false, edit?: ClipEdit) => {
     const file = await assetFile(dir, path).catch(() => null);
     if (!file) return null;
     return await (isVideo(path) ? picture(file, path, last, edit, most) : loadImage(file)).catch(() => null);
   };
+  // A video played frame by frame, or null (with its path in `stills` when the file is there but won't decode).
+  const play = async (path: string, clip: Item): Promise<Playing | null> => {
+    const file = await assetFile(dir, path).catch(() => null);
+    if (!file) return null;
+    const video = await playVideo(file, clip, fps, most).catch(() => null);
+    if (!video) trouble.stills.add(path);
+    return video;
+  };
   switch (source.kind) {
     case 'card':
       return { kind: 'card', text: source.text, find: source.find };
     case 'collage': {
-      const pics = await Promise.all(source.paths.map((path) => one(path)));
-      source.paths.forEach((path, i) => !pics[i] && missing.add(path));
-      return { kind: 'pics', pics, collage: true };
+      // Each video in it plays (from its start, uncut: a collage keeps no edit); a still stands in until its first frame.
+      const videos = await Promise.all(source.paths.map((path) => (playing && isVideo(path) ? play(path, { ...item, edit: undefined }) : null)));
+      const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path))));
+      source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
+      return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined };
     }
     case 'last': {
       const pic = await one(source.path, true, source.edit);
@@ -102,8 +120,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
     }
     case 'copy': {
       if (source.video && playing) {
-        const file = await assetFile(dir, source.path).catch(() => null);
-        const video = file ? await playVideo(file, item, fps, most).catch(() => null) : null;
+        const video = await play(source.path, item);
         if (video) return video;
       }
       const pic = await one(source.path, false, item.edit);
@@ -115,8 +132,9 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
 }
 
 // A video's frames in order, decoded as the clip plays; past its end it stays on its last frame. An edit (AS-5) picks
-// which of the file's frames (the cut, the speed, backwards) and crops each one.
-async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Ready> {
+// which of the file's frames (the cut, the speed, backwards) and crops each one. Slowed down, a moment between two of
+// the file's frames is the two mixed by how far it is between them (`between`), so no frame is shown twice.
+async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Playing> {
   const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   const track = await input.getPrimaryVideoTrack();
@@ -128,19 +146,40 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
   const sink = new CanvasSink(track, { poolSize: 2 });
   const count = Math.ceil(item.seconds * fps);
   const edit = item.edit ?? null;
+  const at = (f: number) => Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
+  // The file's frame length, when slowed: each moment asks for its frame and the one after.
+  const step = edit && edit.speed < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
   const times = function* () {
-    for (let f = 0; f < count; f++) yield Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
+    for (let f = 0; f < count; f++) {
+      yield at(f);
+      if (step) yield Math.min(at(f) + step, end);
+    }
   };
   const crop = edit?.crop;
   const out = crop ? document.createElement('canvas') : undefined;
+  const mixed = step ? document.createElement('canvas') : undefined;
   const frames = sink.canvasesAtTimestamps(times());
+  let f = 0;
   let last: CanvasImageSource | null = null;
   return {
     kind: 'video',
     async next() {
-      const step = await frames.next();
-      if (!step.done && step.value) {
-        const c = step.value.canvas as HTMLCanvasElement;
+      const one = await frames.next();
+      const two = step && !one.done ? await frames.next() : null;
+      const now = at(f++);
+      if (!one.done && one.value) {
+        let c = one.value.canvas as HTMLCanvasElement;
+        const after = two && !two.done ? two.value : null;
+        const w = after ? between(now, one.value.timestamp, after.timestamp) : 0;
+        if (mixed && after && w > 0.01) {
+          if (mixed.width !== c.width || mixed.height !== c.height) [mixed.width, mixed.height] = [c.width, c.height];
+          const g = mixed.getContext('2d', { alpha: false })!;
+          g.drawImage(c, 0, 0);
+          g.globalAlpha = w;
+          g.drawImage(after.canvas, 0, 0, c.width, c.height);
+          g.globalAlpha = 1;
+          c = mixed;
+        }
         last = crop ? cropped(c, c.width, c.height, crop, most, out) : c;
       }
       return last;
@@ -152,12 +191,22 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
   };
 }
 
+// How far `t` is from frame `a` to the next frame `b` (0 to 1; 0 when they're the same frame).
+export function between(t: number, a: number, b: number): number {
+  return b > a ? Math.min(1, Math.max(0, (t - a) / (b - a))) : 0;
+}
+
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
-function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null) {
+// `shots`: a collage's videos' frames now, in its pictures' places.
+function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, shots?: (CanvasImageSource | null)[]) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
-  else if (look?.kind === 'pics') look.collage ? collage(g, look.pics, width, height) : look.pics[0] && fit(g, look.pics[0], 0, 0, width, height);
+  else if (look?.kind === 'pics') {
+    const pics = shots ? look.pics.map((pic, i) => (shots[i] as Drawable | null) ?? pic) : look.pics;
+    if (look.collage) collage(g, pics, width, height);
+    else if (pics[0]) fit(g, pics[0], 0, 0, width, height);
+  }
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
   if (text?.title) drawTitle(g, text.title, width, height);
   if (text?.lines.length) drawSub(g, text.lines, width, height);
@@ -219,7 +268,7 @@ function drawSub(g: CanvasRenderingContext2D, lines: { word: string; tone: Tone 
 export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, canvas: HTMLCanvasElement, text: VideoText | null): Promise<void> {
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
-  const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, new Set()) : null;
+  const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, { missing: new Set(), stills: new Set() }) : null;
   const g = canvas.getContext('2d')!;
   paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t));
   if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
@@ -240,7 +289,7 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
     if (source?.kind !== 'take') continue;
     try {
       voice ??= await subdir(dir, 'voice');
-      const file = await (await voice.getFileHandle(`row-${source.id}.webm`)).getFile();
+      const file = await readFile(voice, `row-${source.id}.webm`);
       put(cleaned(await decode(await file.arrayBuffer()), await readTake(voice, source.id), RATE), item.start, item.seconds, 1);
     } catch {
       // A take that can't be read is silent: its row still plays for its time.
@@ -271,24 +320,68 @@ function edited(samples: Float32Array, edit: ClipEdit | undefined): Float32Array
   return edit.speed === 1 ? cut : stretch([cut], RATE, edit.speed)[0];
 }
 
-// The format this computer can make: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus).
-async function pickFormat(width: number, height: number, bitrate: number) {
+type Kind = { mp4: boolean; video: 'avc' | 'vp9' | 'vp8'; audio: 'aac' | 'opus'; format: () => import('mediabunny').OutputFormat };
+
+// The format this computer can make: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus). A browser
+// can say yes to an encoder and then fail on the first frame (real Chrome's AAC, a hardware H.264), so each is tried
+// on a few black frames and a tenth of a second of silence before the video is made with it.
+async function pickFormat(width: number, height: number, bitrate: number, fps: number): Promise<Kind | null> {
   const m = await import('mediabunny');
-  const audioOk = async (codecs: ('aac' | 'opus')[]) => m.getFirstEncodableAudioCodec(codecs, { numberOfChannels: 1, sampleRate: RATE, bitrate: AUDIO_BITS });
-  if (await m.canEncodeVideo('avc', { width, height, bitrate })) {
-    const audio = await audioOk(['aac', 'opus']);
-    if (audio) return { mp4: true, video: 'avc' as const, audio, format: new m.Mp4OutputFormat({ fastStart: 'in-memory' }) };
+  const mp4 = () => new m.Mp4OutputFormat({ fastStart: 'in-memory' });
+  const webm = () => new m.WebMOutputFormat();
+  const kinds: Kind[] = [
+    { mp4: true, video: 'avc', audio: 'aac', format: mp4 },
+    { mp4: true, video: 'avc', audio: 'opus', format: mp4 },
+    { mp4: false, video: 'vp9', audio: 'opus', format: webm },
+    { mp4: false, video: 'vp8', audio: 'opus', format: webm },
+  ];
+  for (const kind of kinds) {
+    if (!(await m.canEncodeVideo(kind.video, { width, height, bitrate }))) continue;
+    if (!(await m.canEncodeAudio(kind.audio, { numberOfChannels: 1, sampleRate: RATE, bitrate: AUDIO_BITS }))) continue;
+    if (await encodes(m, kind, width, height, bitrate, fps)) return kind;
   }
-  const video = await m.getFirstEncodableVideoCodec(['vp9', 'vp8'], { width, height, bitrate });
-  const audio = await audioOk(['opus']);
-  if (!video || !audio) return null;
-  return { mp4: false, video, audio, format: new m.WebMOutputFormat() };
+  return null;
 }
 
-export type Made = { video: Blob; mp4: boolean; missing: string[] };
+// Whether `kind` really makes a file here: three black frames and a little silence, thrown away.
+async function encodes(m: typeof import('mediabunny'), kind: Kind, width: number, height: number, bitrate: number, fps: number) {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  canvas.getContext('2d', { alpha: false })!.fillRect(0, 0, width, height);
+  const output = new m.Output({ format: kind.format(), target: new m.BufferTarget() });
+  const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2 });
+  const sound = new m.AudioBufferSource({ codec: kind.audio, bitrate: AUDIO_BITS });
+  output.addVideoTrack(picture, { frameRate: fps });
+  output.addAudioTrack(sound);
+  try {
+    await output.start();
+    for (let f = 0; f < 3; f++) await picture.add(f / fps, 1 / fps);
+    await sound.add(new AudioBuffer({ length: RATE / 10, numberOfChannels: 1, sampleRate: RATE }));
+    await output.finalize();
+    return true;
+  } catch {
+    await output.cancel().catch(() => {});
+    return false;
+  }
+}
+
+// PB-10: the frames are made one after another in promises that are mostly done already, so nothing else ran until
+// the video was finished (Kiva's export: 305 frozen frames of about 200 ms, 60 of its 85 s). Every 16 ms the page gets
+// a turn to draw and answer clicks. Gives the time it came back.
+const BREATH = 16;
+const breathe = (): Promise<number> =>
+  new Promise((resolve) => {
+    const port = new MessageChannel(); // a task, not a microtask; setTimeout would wait at least 4 ms
+    port.port1.onmessage = () => (port.port1.close(), resolve(performance.now()));
+    port.port2.postMessage(null);
+  });
+
+// `stills`: videos the browser couldn't decode (a phone's HEVC, say), shown as their first frame.
+export type Made = { video: Blob; mp4: boolean; missing: string[]; stills: string[] };
 
 // Makes the video. `progress` gets 0 to 1; `stopped` is asked between frames and ends it with null.
-export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape, text: VideoText | null,
+async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoHow, shape: Shape, text: VideoText | null,
   progress: (done: number) => void, stopped: () => boolean): Promise<Made | null> {
   const m = await import('mediabunny');
   const size = videoFrame(how, shape);
@@ -296,18 +389,18 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
   if (!size || !fps) throw new Error('The frame size or rate is not one the video can be made at.');
   const { width, height } = size;
   const bitrate = videoBits(how, size);
-  const kind = await pickFormat(width, height, bitrate);
+  const kind = await pickFormat(width, height, bitrate, fps);
   if (!kind) throw new Error("This browser can't make a video (no WebCodecs encoder for MP4 or WebM).");
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
   const g = canvas.getContext('2d', { alpha: false })!;
-  const output = new m.Output({ format: kind.format, target: new m.BufferTarget() });
+  const output = new m.Output({ format: kind.format(), target: new m.BufferTarget() });
   const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2 });
   const sound = new m.AudioBufferSource({ codec: kind.audio, bitrate: AUDIO_BITS });
   output.addVideoTrack(picture, { frameRate: fps });
   output.addAudioTrack(sound);
-  const missing = new Set<string>();
+  const trouble: Trouble = { missing: new Set(), stills: new Set() };
   const items = p.video[0] ?? [];
   const samples = await mix(dir, p, how.sound);
   await output.start();
@@ -316,10 +409,14 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
   let look: Ready | null = null;
   const letGo = () => {
     if (look?.kind === 'video') look.done();
-    if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
+    if (look?.kind === 'pics') {
+      look.pics.forEach((pic) => pic && free(pic));
+      look.videos?.forEach((v) => v?.done());
+    }
     look = null;
   };
   let sent = 0; // seconds of sound given to the encoder, kept about a second ahead of the picture
+  let breath = performance.now();
   try {
     for (let f = 0; f < frames; f++) {
       if (stopped()) {
@@ -331,10 +428,12 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
       if (i !== current) {
         letGo();
         current = i;
-        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, missing, fps, { width, height });
+        if (i >= 0) look = await ready(dir, p.media.get(items[i].name)!, items[i], true, trouble, fps, { width, height });
       }
-      const shot = look?.kind === 'video' ? await look.next(t - items[i].start) : null;
-      paint(g, width, height, look, shot, text && textAt(text, t));
+      const local = i >= 0 ? t - items[i].start : 0;
+      const shot = look?.kind === 'video' ? await look.next(local) : null;
+      const shots = look?.kind === 'pics' && look.videos ? await Promise.all(look.videos.map((v) => v?.next(local) ?? null)) : undefined;
+      paint(g, width, height, look, shot, text && textAt(text, t), shots);
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);
@@ -346,6 +445,7 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
         sent = to / RATE;
       }
       if (f % 15 === 0) progress(f / frames);
+      if (performance.now() - breath > BREATH) breath = await breathe();
     }
     letGo();
     await output.finalize();
@@ -356,5 +456,6 @@ export async function makeVideo(dir: FileSystemDirectoryHandle, p: Plan, how: Vi
   }
   progress(1);
   const buffer = (output.target as InstanceType<typeof m.BufferTarget>).buffer!;
-  return { video: new Blob([buffer], { type: kind.mp4 ? 'video/mp4' : 'video/webm' }), mp4: kind.mp4, missing: [...missing] };
+  return { video: new Blob([buffer], { type: kind.mp4 ? 'video/mp4' : 'video/webm' }), mp4: kind.mp4, missing: [...trouble.missing], stills: [...trouble.stills] };
 }
+export const makeVideo = sensed('build: video', makeVideoNow, (_, p) => ({ seconds: Math.round(p.total) }));

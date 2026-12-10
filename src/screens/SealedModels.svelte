@@ -33,7 +33,7 @@
   }
 </script>
 
-<h3 class="next">Speech models</h3>
+<h4>Speech models</h4>
 {#if status === 'added'}
   <p class="line">Added ({Math.round(size / 1e6)} MB). Follow my voice and cuts timed from the take work offline.
     <button class="outline small" onclick={remove}>Remove</button></p>
@@ -49,11 +49,8 @@
 {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
 
 <style>
-  h3 { margin: 24px 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; color: #3d3d3d; }
-  .small { min-height: 36px; padding: 0 12px; font-size: 13px; }
   .file { display: inline-flex; align-items: center; cursor: pointer; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .hint { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
   .bad { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
 </style>

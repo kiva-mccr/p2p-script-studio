@@ -1,8 +1,10 @@
 # `src/screens/Editor.svelte`
 
 One script: its tabs, comments, flags, takes and messages. Opening, saving, History, "… is editing" and combining
-saves made at the same time are `lib/saving.svelte.ts` (a `Saving`, `file` here); a clash is shown with
-`Conflict.svelte`. The screens themselves are separate files: the bar at the top
+saves made at the same time are `lib/saving.svelte.ts` (a `Saving`, `file` here, made by the session); a clash is shown with
+`Conflict.svelte`. Its side jobs are their own files too (CR-6): the script's sound (`lib/playing.svelte.ts`, `playing`
+here, with `voice` and `player`), its comments and flags (`lib/notes.svelte.ts`, `noted`) and its tab counts
+(`lib/tabnew.svelte.ts`, `fresh`). The screens themselves are separate files: the bar at the top
 (`Header.svelte`), Write (`Write.svelte`), Review (`Review.svelte`), History (`History.svelte`), Assets (`Assets.svelte`), the print
 version (`Print.svelte`), the teleprompter (`Teleprompter.svelte`, saves what is waiting first) and the messages at the
 bottom (`Toasts.svelte`).
@@ -24,30 +26,9 @@ bottom (`Toasts.svelte`).
 - Saving's rules (History, saves at the same time, a lost OK, status changes) are in `lib/saving.md`. The Editor
   reads `file.script`, `file.dir`, `file.status` and `file.clash` through `$derived`, and binds Write's and Credits'
   `script` with a function binding that sets `file.script`.
-- The 5 s check (`checkOutside`): access first (`file.checkAccess`), who else is editing (`file.readEditors`), then the
-  news folder (PF-15, `lib/news.ts`): only with a note about this script from someone else (and the round after), or
-  at the full look every 2 minutes, missing files, takes, comments, others' change files (`file.sync`), the tab
-  counts and the plan (`looks`, for `Planning.svelte`). So a keeper's History entry can come up to 2 minutes after
-  its 5 minutes when no one saves meanwhile. Ctrl+S saves at once (FX-2).
-- PF-8: such a round lists History once (the keeper's sync lists it for its entry; `file.listed()` hands that to
-  `readCounts`), and takes only every 30 s (`TAKES_EVERY`; `takes-every` in this browser's storage shortens it for
-  tests) after a round that looked inside, even if no note comes after it. Your own take is in `voice.takes` at once.
-  So someone else's new take can show up to 30 s late. Tests that write another person's take set `takes-every`.
-- The check reads only what is new (PF-1): comment files by new names, take notes by a changed date or size, the
-  Files column by one listing per folder. A round never starts while the last is still going (a slow drive made them
-  pile up), and `notes` is only replaced when a note came or went, so Review isn't redrawn every 5 s.
-- Pace (PF-16): the timer ticks every 5 s, but a round starts only while someone else's "… is editing" file is fresh
-  (`file.editors`, read at the start of each round) or `ALONE_EVERY` (30 s) has passed since the last one (`roundAt`).
-  So alone, someone who just opened the script is noticed up to 30 s later, and the next round is 5 s after that.
-  Coming back to the tab or rejoining checks at once. Tests run at 5 s (`alone-every` in playwright.config.ts); a
-  test that times the alone pace sets its own.
-- Away (PF-14, `lib/away.ts`): after 2 minutes with no mouse, key or scroll (and nothing playing), the check and the
-  heartbeat do nothing; the first touch, or coming back to the tab, rejoins (`file.back()`) and checks at once.
-- "… is editing": `file` writes yours on opening and every 60 s (`heartbeat` here, PF-18); leaving, the Editor writes a last
-  one marked `left` (`file.here(true, who, dir)`, AP-37), with the name and folder read as the editor closes (leaving
-  the example takes its props away first, which threw). Closing the tab tries the same from `beforeUnload`, best
-  effort: if the tab is gone first, the others see "last seen" instead of "was here". The closing `leave()` and that
-  file go through `closing()` (`lib/leaving.ts`), so the example's Start over and Undo wait for them.
+- Opening, the 5 s check, takes, the "… is editing" file, away and closing are the session's (`session`,
+  `lib/session.svelte.ts`; its rules are in that file's note). The Editor hands it what a look inside brings up to
+  date (`parts`: takes, comments, missing files, the counts) and has no timer of its own (`session.test.ts`).
 - No browser dialogs (the user's rule): deleting shows an Undo bar; messages sit at the bottom of the window.
   Only a failed save keeps the browser's "Leave site?" prompt, because leaving then would lose work.
 - Review and History are shown only once what is waiting is saved; `switchMode` keeps the newest mode asked for, so
@@ -62,10 +43,12 @@ bottom (`Toasts.svelte`).
   `flag` or `unflag` note. Before Approve they come first, as `flag:<row id>`, and `showLoose` takes them back to
   Write, to that row's note.
 - Before Approve (RV-5): `loose` lists open comments and suggestions, then missing files, for the Header's panel;
-  `showLoose` scrolls to and clicks that card in Review (`article[data-id]`), or opens Assets for the files.
+  `showLoose` draws (`drawCard`: a far card is a box, AR-1b), scrolls to and clicks that card in Review (`article[data-id]`), or opens Assets for the files.
 - In tests the person is Sam: a test version by "Sam" counts as yours (a test failed on this).
+- A new job that isn't showing the script (something read, counted or kept for it) goes in a file of its own, given
+  what it needs as getters (CR-6; `tests/unit/notes.test.ts` holds the three moved so far out of this file).
 - Split up (cleanup asked by the user, twice): the header and Print's choices are `Header.svelte`, the rows are
-  `Write.svelte` and `WriteRow.svelte`, finding two saves' heads and ancestor is `lib/history.ts`, and saving and
+  `Write.svelte` and `WriteRow.svelte`, finding two saves' heads is `lib/history.ts`, and saving and
   History are `lib/saving.svelte.ts`. Put a new screen or panel in its own file, not in this one.
 - Each tab keeps its place (UX-3, `lib/tabplace.ts`): the mode effect calls `places.go`, and a jump to a row after a
   switch (`showRow`, `showLoose`, `jump`) calls `places.stop()` first, or the held place would pull the page back.
@@ -76,7 +59,7 @@ bottom (`Toasts.svelte`).
 - Ctrl+Z in Write (`step`, lib/steps.md): text steps come back as a place for the cursor; takes and flags as an act,
   run here. `flag` pushes an act for every flag set, cleared or changed; `offer` pushes one for a toast with `again`.
 - Deleting happens in Write, but the Undo bar, its 5 s timer and the carry-on listeners (capture phase) are here (`lib/undo.svelte.ts`, UX-1), so it stays up
-  across the tabs. Write's `onDeleted` (blocks as they were) and `onUndo` (any `Offer`: a take, a file) feed it, and so
+  across the tabs. Write's `onDeleted` (a delete's words; Undo takes its Ctrl+Z step back) and `onUndo` (any `Offer`: a take, a file) feed it, and so
   does Restore (UX-11: `file.restore` returns the text before, Undo is `file.putBack`). A failed Undo shows a message.
   Several deletes in a row are undone one by one from the bar (`lib/deletes.ts`, each marked with its Ctrl+Z step).
 - `Print.svelte` is mounted here, at the top level, never inside another element (its print CSS needs that).
@@ -129,3 +112,12 @@ bottom (`Toasts.svelte`).
 - Loading signs (AP-75): on opening, comments, takes and the missing-files check start together; `notesRead` and
   `filesChecked` turn the panels' and tabs' spinners off (`voice.read` for the takes). "Opening the script…" shows until
   the script is read, or `openFailed`. `going` spins the Review or History tab while `file.leave()` saves first.
+- The takes' player (AR-5): one `<MediaPlayer kind="audio" led>` above `<main>`, handed to lib/takesound.ts
+  (`takePlayer`); every take the script's player plays sounds in it. Nothing else may play in it.
+- HI-4d: everything read of History for the open script is the open branch's own (`recentVersions` with
+  `file.branch`, then `ofBranch`); only holds' ends and `out` look at every branch. `out` (the branch out for
+  review, named by `reviewed`) is read again only when another send becomes the newest; `elsewhere` is it when it
+  is not the branch open here: the top bar's pill, Review's strip (`ReviewElsewhere.svelte`), and `setStatus`
+  refuses a send meanwhile.
+- HI-4d: `joinHere` lets the comments on the taken cells come along (`comeAlong`) after the join is written, and
+  its Undo sends them back before it puts the text back: the other way round the save saw their words go.

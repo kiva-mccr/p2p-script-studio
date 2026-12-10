@@ -2,6 +2,7 @@
 // calculators they show (`wiki/assets/`), major versions (`wiki/.versions/<page>/<when> <who>.md`, written once) and
 // where a page or source is cited. Sources and citations.json are `lib/sources.svelte.ts` (AP-8).
 
+import { listing, readFile } from './read';
 import { citedIn, keyFor } from './cite';
 import { titleOf } from './wikitext';
 import { subdir, subpath } from './dirs';
@@ -52,7 +53,7 @@ async function wikiDir(root: FileSystemDirectoryHandle, create = false): Promise
 
 async function text(dir: FileSystemDirectoryHandle, name: string): Promise<{ text: string; edited: number } | null> {
   try {
-    const file = await (await dir.getFileHandle(name)).getFile();
+    const file = await readFile(dir, name);
     return { text: await file.text(), edited: file.lastModified };
   } catch {
     return null; // gone, or still being brought in by the shared folder
@@ -67,7 +68,7 @@ export async function listPages(root: FileSystemDirectoryHandle): Promise<Page[]
   const pages: Page[] = [];
   const walk = async (dir: FileSystemDirectoryHandle, path: string[]) => {
     const reads: Promise<void>[] = [];
-    for await (const entry of dir.values()) {
+    for (const entry of await listing(dir)) {
       if (entry.name.startsWith('.')) continue;
       if (entry.kind === 'directory') {
         if (!path.length && (entry.name === SOURCES || entry.name === ASSETS)) continue;
@@ -131,7 +132,7 @@ export async function listVersions(root: FileSystemDirectoryHandle, path: string
   try {
     const dir = await versionsOf(root, path);
     const found: Version[] = [];
-    for await (const name of dir.keys()) {
+    for (const { name } of await listing(dir)) {
       const v = readVersionName(name);
       if (v) found.push(v);
     }
@@ -154,7 +155,7 @@ export async function listAssets(root: FileSystemDirectoryHandle): Promise<strin
   try {
     const dir = await subpath(root, [WIKI, ASSETS]);
     const names: string[] = [];
-    for await (const entry of dir.values()) if (entry.kind === 'file' && !entry.name.startsWith('.') && !entry.name.endsWith('.crswap')) names.push(entry.name);
+    for (const entry of await listing(dir)) if (entry.kind === 'file' && !entry.name.startsWith('.') && !entry.name.endsWith('.crswap')) names.push(entry.name);
     return names.sort((a, b) => a.localeCompare(b));
   } catch {
     return [];
@@ -166,7 +167,7 @@ export async function wikiFile(root: FileSystemDirectoryHandle, name: string): P
   if (!name || /[\\/]/.test(name) || name.startsWith('.')) return null;
   for (const at of [[WIKI, ASSETS], [WIKI]]) {
     try {
-      return await (await (await subpath(root, at)).getFileHandle(name)).getFile();
+      return await readFile(await subpath(root, at), name);
     } catch {
       // not here
     }
@@ -178,7 +179,7 @@ export async function wikiFile(root: FileSystemDirectoryHandle, name: string): P
 export async function addWikiFile(root: FileSystemDirectoryHandle, file: File): Promise<string> {
   const dir = await subpath(root, [WIKI, ASSETS], true);
   const taken = new Set<string>();
-  for await (const key of dir.keys()) taken.add(key.toLowerCase());
+  for (const { name: key } of await listing(dir)) taken.add(key.toLowerCase());
   const name = await freeName(file.name, (name) => taken.has(name.toLowerCase()));
   await writeFile(dir, name, file);
   return name;

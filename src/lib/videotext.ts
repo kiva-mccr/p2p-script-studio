@@ -4,17 +4,18 @@
 // while its row's pictures show. Lit (the user's toggle): the word being said is yellow, as on the preview, only from
 // the take's heard times (never by estimate).
 import { onScreenShown } from './caption';
-import { rows, type Row, type Script } from './script';
+import { numberedById, saidInTime, timedWords } from './exported';
+import type { Row, Script } from './script';
 import { spokenTimes } from './spoken';
 import { cueText, cut, fromTimeline, toLines, type How } from './subtitles';
-import { estimateWords, type TimeBlock, type Words } from './timeline';
+import type { TimeBlock, Words } from './timeline';
 import type { Take } from './voice.svelte';
 
 export type TextHow = { dialogue: boolean; onScreen: boolean; lit: boolean };
 // A subtitle's word: when it is said (seconds in the video), only if heard in the take.
-export type Word = { word: string; said: { start: number; end: number } | null };
-export type Sub = { start: number; end: number; lines: Word[][] };
-export type Title = { start: number; end: number; text: string };
+type Word = { word: string; said: { start: number; end: number } | null };
+type Sub = { start: number; end: number; lines: Word[][] };
+type Title = { start: number; end: number; text: string };
 export type VideoText = { subs: Sub[]; titles: Title[]; lit: boolean };
 // A word as drawn: before the word being said white, it yellow, after it grey; with nothing heard, all white.
 export type Tone = 'said' | 'lit' | 'later';
@@ -24,26 +25,23 @@ export function videoText(
   script: Script, blocks: TimeBlock[], length: (row: Row) => { seconds: number; words?: Words | null },
   takes: Record<string, Take>, how: Pick<How, 'lines' | 'perLine'>, text: TextHow,
 ): VideoText {
-  const all = rows(script);
-  const byId = new Map(all.map((r, i) => [r.id, { row: r, n: i + 1 }]));
+  const byId = numberedById(script);
   const subs: Sub[] = [];
   const titles: Title[] = [];
-  const timed: { row: number; words: { word: string; start: number }[]; end: number }[] = [];
+  if (text.onScreen) {
+    for (const b of blocks) {
+      const shown = b.kind === 'row' && b.picks.length ? onScreenShown(byId.get(b.id)!.row.onScreen) : '';
+      if (shown) titles.push({ start: b.start, end: b.start + b.seconds, text: shown });
+    }
+  }
+  const said = text.dialogue ? saidInTime(script, blocks, length) : [];
   const heard: ({ start: number; end: number } | null)[] = []; // by piece, as `fromTimeline` lays them out
-  for (const b of blocks) {
-    if (b.kind !== 'row') continue;
-    const { row, n } = byId.get(b.id)!;
-    const shown = onScreenShown(row.onScreen);
-    if (text.onScreen && b.picks.length && shown) titles.push({ start: b.start, end: b.start + b.seconds, text: shown });
-    if (!text.dialogue) continue;
-    const words = length(row).words ?? estimateWords(row.dialogue, b.seconds);
-    if (!words.length) continue;
-    timed.push({ row: n, words: words.map((w) => ({ word: w.word, start: b.start + w.start })), end: b.start + b.seconds });
+  for (const { row, block: b, words } of said) {
     const spoken = takes[row.id] ? spokenTimes(row.dialogue, takes[row.id]) : [];
     const at = new Map(spoken.map((s) => [s.i, { start: b.start + s.start, end: b.start + s.end }]));
     words.forEach((_, i) => heard.push(at.get(i) ?? null));
   }
-  const pieces = fromTimeline(timed);
+  const pieces = fromTimeline(timedWords(said));
   for (const c of cut(pieces, how)) {
     let k = c.from;
     const lines = toLines(cueText(pieces, c), how).map((line) => line.split(/\s+/).filter(Boolean).map((word) => ({ word, said: heard[k++] ?? null })));

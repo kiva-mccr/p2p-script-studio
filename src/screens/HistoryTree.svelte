@@ -1,0 +1,200 @@
+<script lang="ts">
+  import { glide } from '../lib/glide';
+  import { seriesOf, touched, type Version } from '../lib/history';
+  import { parseScript, type Script } from '../lib/script';
+  import { fold, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
+  import type { Snippet } from 'svelte';
+
+  let {
+    versions,
+    lit,
+    joining,
+    apart,
+    named,
+    branch,
+    reviewing,
+    current: newestMine,
+    title,
+    onLight,
+    onBase,
+    onGo,
+    bar,
+  }: {
+    versions: Version[]; // newest first, as History has them
+    lit: number[]; // the lit versions, the base first
+    joining: boolean; // a join from the base would land on its line: preview it
+    apart: string | undefined; // Split Off, or a join from an older dot, would start a line with this name from the base: preview it (HI-4c)
+    named: Map<string, { name: string; who: string; closed?: string }>; // the named branches, by id
+    branch: string; // the branch this person works in: '' is script.md
+    reviewing: string | undefined; // the branch out for review (HI-4d), once the script has named branches
+    current: number; // the newest version of that branch
+    title: (i: number) => string;
+    onLight: (i: number) => void; // a click on a dot: lights it, or turns it off
+    onBase: (i: number) => void; // the base's ring dropped on a dot
+    onGo: (branch: string) => void; // a click on another line's name: work in it
+    bar: Snippet; // what is said and offered above the timeline
+  } = $props();
+
+  const SHOWN = 40; // dots drawn
+  const READ = 120; // versions looked at to make them: each one's rows are read
+  let width = $state(0);
+
+  const oldestFirst = $derived([...versions].reverse());
+  const whole = $derived(tree(oldestFirst, named, branch));
+  const recent = $derived(newest(whole, READ));
+
+  // A version is written once, so its rows are read once.
+  const read = new Map<string, Script>();
+  function script(v: Version): Script {
+    if (!read.has(v.id)) read.set(v.id, parseScript(v.text));
+    return read.get(v.id)!;
+  }
+  // The rows each save changed, against the save it was made from. Only plain edits fold into the dot before.
+  const rows = $derived(recent.tree.nodes.map((x, k) => {
+    const v = oldestFirst[recent.start + k];
+    const from = whole.nodes[recent.start + k].from;
+    return x.kind === 'pill' || from < 0 ? null : { ...touched(script(oldestFirst[from]), script(v)), folds: v.kind === 'edit' };
+  }));
+  const folded = $derived(fold(recent.tree, rows.map((r) => (r?.folds ? r.ids : null))));
+  const cut = $derived(newest(folded.tree, SHOWN));
+  // The saves a dot stands for, as places in `versions`, oldest first; a click picks the newest.
+  const saves = $derived(folded.members.slice(cut.start).map((list) => list.map((m) => versions.length - 1 - recent.start - m)));
+  const at = (k: number) => saves[k].at(-1)!;
+  // The lit version a dot holds (a dot is lit when any of its saves is), and the dots of the lit versions.
+  const litIn = (k: number) => lit.find((i) => saves[k].includes(i));
+  const dotOf = (i: number) => saves.findIndex((list) => list.includes(i));
+  const base = $derived(dotOf(lit[0]));
+  // This person's newest dot: the newest of all when theirs is further back than what is drawn.
+  const current = $derived(dotOf(newestMine) >= 0 ? dotOf(newestMine) : cut.tree.nodes.length - 1);
+  const others = $derived(lit.slice(1).map(dotOf).filter((k) => k >= 0));
+  // What a join would make is one more dot, in dashes; its place is held open all the time, so nothing moves.
+  // Split Off's, and a join's from an older dot, is the same dot on a line of its own.
+  const ghost = $derived(base >= 0 && (apart !== undefined || (joining && others.length > 0)));
+  const shownTree = $derived(ghost ? preview(cut.tree, base, others, apart) : cut.tree);
+  const drawn = $derived(layout(shownTree, width, 1));
+
+  // The base's ring can be dragged onto another dot: a ring follows the pointer, and the dot under it is the one
+  // that would be the base.
+  let drag = $state<{ x: number; y: number; over: number } | null>(null);
+  let box = $state<HTMLElement>();
+  const dotAt = (e: PointerEvent) => Number((document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-dot]') as HTMLElement | null)?.dataset.dot ?? -1);
+  function move(e: PointerEvent) {
+    if (!drag || !box) return;
+    const edge = box.getBoundingClientRect();
+    drag = { x: e.clientX - edge.left, y: e.clientY - edge.top, over: dotAt(e) };
+  }
+  function drop(e: PointerEvent) {
+    if (!drag) return;
+    const k = dotAt(e);
+    drag = null;
+    if (k >= 0 && k !== base) onBase(litIn(k) ?? at(k));
+  }
+  // Under a dot: the rows it first changed.
+  const labels = $derived(folded.members.slice(cut.start).map((list, k) => {
+    const rowsOf = rowsLabel(rows[list[0]]?.numbers ?? [], drawn.short);
+    return k === base && k !== current && others.length ? (rowsOf ? `${rowsOf} · base` : 'base') : rowsOf;
+  }));
+  const older = $derived(recent.start + cut.start > 0);
+</script>
+
+<svelte:window onpointermove={drag ? move : undefined} onpointerup={drag ? drop : undefined} onpointercancel={() => (drag = null)} />
+
+<section class="tree" aria-label="Timeline">
+  {@render bar()}
+  <div class="scroll" bind:clientWidth={width} {@attach glide}>
+    <div class="box" class:dragging={drag} bind:this={box} style:width="{drawn.width}px" style:height="{drawn.height}px">
+      <svg viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true">
+        {#each drawn.lines as line, i (i)}
+          <path d={line.d} fill="none" stroke={line.color} stroke-width={line.casing ? 7 : line.wide ? 4 : 2} stroke-dasharray={line.dash ? '6 5' : undefined} />
+        {/each}
+      </svg>
+      {#each drawn.names as { x, y, branch } (branch.id)}
+        {@const who = branch.closed ? 'closed' : branch.who}
+        {@const sent = reviewing !== undefined && branch.go === reviewing && !branch.closed}
+        {@const mine = branch.id === cut.tree.mine}
+        {@const own = branch.go !== undefined && branch.go !== '' ? '' : undefined}
+        <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}>
+          {#if branch.go !== undefined && !mine && !branch.closed}
+            <button class="go" aria-label="Work in {branch.name}" style:color={branch.color} onclick={() => onGo(branch.go!)}><span data-hide={own}>{branch.name}</span></button>
+          {:else}
+            <span class:mine style:background={mine ? branch.color : undefined} data-hide={own}>{branch.name}</span>
+          {/if}{#if who}{' · '}<span
+              data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}
+        </span>
+      {/each}
+      {#each cut.tree.nodes as node, k (node.id)}
+        {@const dot = drawn.dots[k]}
+        {@const on = litIn(k) !== undefined}
+        {@const color = cut.tree.branches.find((b) => b.id === node.b)!.color}
+        <button class="dot" class:lit={on} class:base={k === base} class:over={drag?.over === k && k !== base} data-dot={k}
+          aria-label="Version: {title(at(k))}{saves[k].length > 1 ? ` · ${saves[k].length} saves` : ''}" aria-pressed={on} aria-current={k === base ? 'true' : undefined}
+          style:left="{dot.x - dot.half}px" style:top="{dot.y - 22}px" style:width="{dot.half * 2}px" style:--dot={color}
+          onpointerdown={(e) => k === base && e.button === 0 && (drag = { x: dot.x, y: dot.y, over: k })}
+          onclick={() => onLight(litIn(k) ?? at(k))}>
+          {#if node.kind === 'pill'}
+            <span class="version-tag {seriesOf(node.tag)}">{node.tag}</span>
+          {:else}
+            <span class="mark" class:ring={node.kind === 'ring'} class:tiny={dot.tiny && !on}></span>
+          {/if}
+        </button>
+        {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
+          <!-- Where an official version came from (HI-4d), once the script has named branches. -->
+          {@const of = versions[at(k)].branch}
+          <span class="label from" style:left="{dot.x - 60}px" style:top="{dot.y + 14}px"><span>from <span data-hide={of ? '' : undefined}>{of ? (named.get(of)?.name ?? 'Branch') : 'Working line'}</span></span></span>
+        {/if}
+        {#if labels[k] && (on || !dot.quiet)}
+          <span class="label" class:lit={k === base} style:left="{dot.x - 40}px" style:top="{dot.y + (k === base ? 18 : 14)}px"><span>{labels[k]}</span></span>
+        {/if}
+      {/each}
+      {#if ghost}
+        {@const dot = drawn.dots[shownTree.nodes.length - 1]}
+        <span class="new" style:left="{dot.x - 7}px" style:top="{dot.y - 7}px" style:--dot={shownTree.branches.find((b) => b.id === shownTree.nodes.at(-1)!.b)!.color}></span>
+        <span class="label lit" style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>new</span></span>
+      {/if}
+      {#if current !== base}
+        <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y - 32}px"><span>committed</span></span>
+      {/if}
+      {#if drag}<span class="carried" style:left="{drag.x - 20}px" style:top="{drag.y - 20}px"></span>{/if}
+    </div>
+  </div>
+  <p class="help">Each dot is the saves that changed the same rows, and a new dot starts when another row is first changed. Pills are official versions.{older
+      ? ' Older versions are in the list.'
+      : ''}</p>
+</section>
+
+<style>
+  .tree { margin-bottom: 28px; }
+  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+  .box { position: relative; }
+  svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .name { position: absolute; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; }
+  .name.main { width: 100px; white-space: normal; line-height: 1.3; }
+  .mine { padding: 2px 10px; border-radius: 999px; color: #fff; }
+  .go { min-height: 0; padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px; background: var(--ground); font: inherit; }
+  .go:hover { background: var(--line); }
+  .dot { touch-action: none; user-select: none; position: absolute; display: flex; align-items: center; justify-content: center; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; }
+  .mark { width: 12px; height: 12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px #fff; }
+  .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: #fff; }
+  .mark.tiny { width: 6px; height: 6px; box-shadow: 0 0 0 1px #fff; }
+  .version-tag { box-shadow: 0 0 0 3px #fff; }
+  /* A lit one has the yellow ring. The base, the version shown, is a dot twice the size in its line's colour, with a
+     white centre, inside the lit ring (the agreed option A, 2026-12-09); it can be dragged. */
+  .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 9px #ffd24d; }
+  .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
+  /* A base pill keeps its own colours, a size up, with a thick border in its line's colour (option C, 2026-12-09). */
+  .base .version-tag, .dragging .over .version-tag { padding: 2px 10px; border: 3px solid var(--dot); font-size: 13px; }
+  .base { cursor: grab; }
+  .dragging, .dragging .dot { cursor: grabbing; }
+  .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
+  .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid #ffd24d; border-radius: 50%; pointer-events: none; }
+  .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
+  .label { position: absolute; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
+  .label span { padding: 0 4px; background: #fff; }
+  .label.from { width: 120px; font-size: 11px; line-height: 15px; }
+  .label.from span span { padding: 0; }
+  .label.lit { font-weight: 600; color: var(--ink); }
+  .label.committed { font-size: 11px; line-height: 16px; font-weight: 600; }
+  .label.committed span { padding: 1px 6px; border-radius: 999px; background: var(--ink); color: #fff; }
+  .help { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+</style>

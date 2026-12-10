@@ -2,6 +2,7 @@
 // dialogue, so the video decides what was said and the script how it's spelled; then cut into subtitles the way
 // broadcasters and YouTube expect, and written as .srt or .vtt. Pure: the screen is screens/Subtitles.svelte.
 import { plain, type Heard } from './timeline';
+import { stamp } from './time';
 
 // One stretch of the subtitles, in order:
 // - same: heard as the script has it; the script's spelling and punctuation.
@@ -22,9 +23,9 @@ export const HOW: How = { lines: 2, perLine: 42, cps: 17, file: 'srt', from: 'vi
 // A subtitle: pieces `from` to `to` (inclusive), shown from `start` to `end`; `text` when it was typed over.
 export type Cue = { from: number; to: number; start: number; end: number; text?: string };
 
-export const MIN = 1; // a subtitle stays at least a second
+const MIN = 1; // a subtitle stays at least a second
 const MAX = 7; // and at most seven
-export const GAP = 0.08; // two frames between subtitles
+const GAP = 0.08; // two frames between subtitles
 const PAUSE = 1.5; // a silence this long ends a subtitle
 
 export function textOf(p: Piece): string {
@@ -249,16 +250,11 @@ export function speed(text: string, cue: Cue): number {
   return text.replace(/\s+/g, ' ').length / Math.max(0.1, cue.end - cue.start);
 }
 
-const two = (n: number) => String(n).padStart(2, '0');
-function clockOf(seconds: number, mark: ',' | '.'): string {
-  const ms = Math.max(0, Math.round(seconds * 1000));
-  return `${two(Math.floor(ms / 3600000))}:${two(Math.floor(ms / 60000) % 60)}:${two(Math.floor(ms / 1000) % 60)}${mark}${String(ms % 1000).padStart(3, '0')}`;
-}
 
 // The file: SubRip (.srt: YouTube, Resolve, Premiere) or WebVTT (.vtt: web players).
 export function subtitleFile(cues: { start: number; end: number; lines: string[] }[], file: 'srt' | 'vtt'): string {
   const mark = file === 'srt' ? ',' : '.';
-  const body = cues.map((c, i) => `${file === 'srt' ? `${i + 1}\n` : ''}${clockOf(c.start, mark)} --> ${clockOf(c.end, mark)}\n${c.lines.join('\n')}\n`).join('\n');
+  const body = cues.map((c, i) => `${file === 'srt' ? `${i + 1}\n` : ''}${stamp(c.start, mark)} --> ${stamp(c.end, mark)}\n${c.lines.join('\n')}\n`).join('\n');
   return file === 'vtt' ? `WEBVTT\n\n${body}` : body;
 }
 

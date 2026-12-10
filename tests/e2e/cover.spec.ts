@@ -155,6 +155,15 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'History');
   await page.locator('button.entry').nth(2).click();
   await check(page, 'History, an older version');
+  await page.getByRole('region', { name: 'Timeline' }).locator('[data-dot]').last().click();
+  await expect(page.getByRole('region', { name: 'Rows to join' })).toBeVisible();
+  await check(page, 'History, rows to join');
+  // Split Off (HI-4c): the name typed is the person's, in the box and on the previewed line.
+  await page.getByRole('navigation', { name: 'Versions' }).getByRole('button').last().click();
+  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: 'Split Off' }).click();
+  await page.getByLabel('Name the new branch').fill('Shorter cut');
+  await check(page, 'History, Split Off');
+  await page.getByRole('button', { name: 'Cancel' }).click();
 
   await page.getByRole('button', { name: /^Assets/ }).click();
   await check(page, 'Assets');

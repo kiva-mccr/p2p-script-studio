@@ -10,6 +10,8 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 
 ## Rules and pitfalls
 
+- "Getting N new files…" after the length is `CopiesLine.svelte` (LF-1d): copies to the folder on this computer.
+
 - "Couldn't save" has the copy icon (AP-41), keyed by `SAVE_FAILED` from `lib/saving.svelte.ts`, which records
   the error with `problem()`.
 - One menu is open at a time (`menu`). It closes on Esc, on a click outside both menus, after choosing, and a
@@ -24,7 +26,7 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   the bar's `.right > *` nowrap ran the preview's credits line out of its box (seen on the live site).
 - Copy for Teams hands the clipboard promises (`ClipboardItem`) and asks `onShare` for the text, so the click still
   counts while the Editor saves and reads History. The text itself is `lib/share.ts`.
-- A new export goes in the Export menu and in `Export.svelte`'s formats (`Format`).
+- A new export goes in the Export menu and in `Export.svelte`'s formats (`Format`), with its own `Export<Name>.svelte` (Export.md).
 
 - Approve with something still open (`loose`: comments, suggestions, missing files) opens a panel under it, like the
   menus (mock-up 20, RV-5): each line goes to that item (`onLoose`), Keep reviewing or Esc closes, Approve anyway
@@ -89,3 +91,8 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   the review state's age goes below 1360 px wide, or the bar would wrap at 1280.
 - Spinners (AP-75): on Assets until `filesChecked`, on Review or History while `going` (saving first). They carry no
   label, so the tabs keep their names; the title says why.
+- The branch worked in (HI-4c) shows as a small pill after the title, only when it isn't script.md; its name is in
+  `data-hide`.
+- HI-4d: when another branch is the one in review (`elsewhere`), the status pill reads "In review · r2 · Shorter
+  cut" in every tab, and Send for review is disabled with a title saying why (one branch is reviewed at a time).
+  In the branch that is in review the pill is as it always was.

@@ -1,10 +1,10 @@
 # `src/lib/onesound.ts`
 
 One sound at a time (AU-13): `claim(who)` pauses whatever was playing before `who` starts. `claimMedia` is the
-`onplay` of an `<audio>` or `<video>`.
+`onplay` of an `<audio>` or `<video>`: `screens/MediaPlayer.svelte` does it for every screen (CR-8).
 
-- **Used by:** `lib/play.svelte.ts` (the script's player, on start and carry on), `screens/Preview.svelte` (file
-  previews), `screens/VoicePreview.svelte` and `screens/VideoPreview.svelte` (Export). **Tests:** `tests/unit/onesound.test.ts`,
+- **Used by:** `lib/play.svelte.ts` (the script's player, on start and carry on), `screens/MediaPlayer.svelte` (every
+  video and sound played from a file), `screens/EditClip.svelte` (its stage). **Tests:** `tests/unit/onesound.test.ts`,
   `tests/e2e/previews.spec.ts`.
 
 ## Rules and pitfalls

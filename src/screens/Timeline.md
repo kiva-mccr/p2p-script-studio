@@ -12,6 +12,9 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 
 ## Rules and pitfalls
 
+- `byId` and `numbers` are made again only when rows are added, deleted or moved (`order`, CR-4): new maps on every
+  key made all 300 blocks work out their text again. Still open (for stage 7's player): each key tears down and
+  remakes the blocks' picture parts, about 13 ms on 300 rows with the drawer open.
 - Feedback's Cover (lib/feedback.md): the section titles, a block's On screen words, a placeholder's label and the hover
   text, the cut words and the picked pictures' names are the script's, so they sit in `data-hide`; the ruler's times
   are the app's and show (issue #334).
@@ -29,7 +32,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   time the tracks show; once set (or zoomed by hand) it isn't refitted, so editing or folding never jumps the zoom.
 - Pictures and waveforms are only made once the timeline comes near the screen (`use:near`, as AP-39): made at
   once, they slowed opening a script enough to fail tests under load.
-- Pictures (`lib/timelinepics.ts`, CU-2) are blob URLs from the script's folder, made while the timeline is shown and revoked after; a missing
+- Pictures (`lib/timelinepics.ts`, CU-2) are blob URLs from the script's folder, made once the timeline is first open (or a preview on show) and kept while the script is open, folded too (PB-9:
+  folding and opening again read every file and remade every still), revoked when its files change or it is left; a missing
   file, or one whose small copy isn't made yet, is a grey stand-in. Blocks never show the file itself: a photo shows
   its small copy (`small`, made by `makePreview` as Assets' thumbnails, two at a time, at most 240 px tall). Camera
   photos shown as themselves were decoded again each time they scrolled back into view: 60 of them spent about 21 s
@@ -135,3 +139,12 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - The preview's videos come from `kept.urls` (PF-22, lib/videokeep.svelte.md), kept while the script is open; only
   pictures come from `readPictures`, whose URLs are emptied when its effect stops. `data-videos-kept` counts the copies
   (tests).
+- It tells the cache which videos to copy (`want`, CR-5): the one on show and the next ones in the script, 3 in all
+  (`soon`), and none while folded with no preview on show.
+- Waveforms (AR-5) are asked for only for takes in view or a view's width either side, 150 ms after the view last
+  moved, and never before the tracks were measured (`viewKnown`): on opening, the view is read before the zoom fits,
+  when every take looks in view, and all were decoded.
+- PB-1: playing, `into` is the player's `smooth` clock read every frame (`frame`, with its row, so a reading from the
+  step before never counts for the new one); paused, the player's `elapsed`. `shotOf(block, t)` is what a block shows
+  t seconds in, `nextCut` where the next cut falls, and `upcoming` (that shot, with its `at`) goes to the preview to be
+  made ready under the one on show. Both keys are strings so the preview's layers change only at a cut.

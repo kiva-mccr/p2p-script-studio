@@ -98,7 +98,8 @@ test('a closed laptop’s last save is credited to its owner, not “outside the
   await openExample(page, {
     [SCRIPT]: example.replace(leaf, 'Lee’s change.'),
     'Episode 03/.studio/versions/20261109T100000Z_base0000.json': version('base0000', [], 'Kiva', '2026-11-09T10:00:00Z', example),
-    'Episode 03/.studio/editing/lee.json': JSON.stringify({ v: 1, who: 'Lee', since: '2026-11-09T10:00:00Z', seen: '2026-11-09T10:10:00Z', last_written: sha(example.replace(leaf, 'Lee’s change.')) }),
+    // Seen an hour ago, not on a fixed date: an editing file over 30 days old is removed (AP-37), and the test then fails.
+    'Episode 03/.studio/editing/lee.json': JSON.stringify({ v: 1, who: 'Lee', since: new Date(Date.now() - 2 * 3600e3).toISOString(), seen: new Date(Date.now() - 3600e3).toISOString(), last_written: sha(example.replace(leaf, 'Lee’s change.')) }),
   });
   await page.getByRole('button', { name: 'History' }).click();
   const newest = page.getByRole('navigation', { name: 'Versions' }).getByRole('button').first();

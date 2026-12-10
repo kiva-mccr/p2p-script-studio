@@ -294,3 +294,31 @@ test('Export > Voice-over shows each take\'s waveform and lights the row being h
   await expect(rows.nth(0)).toHaveClass(/lit/);
   await expect(rows.nth(2)).not.toHaveClass(/lit/);
 });
+
+test('Export > Voice-over is made once, by one worker: changing format makes nothing again, a setting starts no new worker (AR-3)', async ({ page }) => {
+  let made = 0;
+  page.on('worker', (w) => w.url().includes('voicefile.worker') && made++);
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 2' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 2 again' })).toBeVisible();
+  await page.getByRole('button', { name: 'Export' }).click();
+  await page.getByRole('button', { name: 'Voice-over (.mp3, .wav)' }).click();
+  await expect(page.getByRole('button', { name: 'Save .mp3' })).toBeEnabled();
+  expect(made).toBe(1);
+  for (const name of ['Fountain (.fountain)', 'Video (.mp4)', 'Subtitles (.srt, .vtt)']) {
+    await page.getByRole('button', { name }).click();
+    await expect(page.getByRole('button', { name, pressed: true })).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Voice-over (.mp3, .wav)' }).click();
+  // Still there from before: Save is ready at once, and no second worker was started.
+  await expect(page.getByRole('button', { name: 'Save .mp3' })).toBeEnabled({ timeout: 100 });
+  expect(made).toBe(1);
+  // Its own setting makes it again, in the same worker.
+  const size = page.getByLabel('Preview').locator('.caption').first();
+  const before = await size.innerText();
+  await page.getByLabel('Silence for rows with no take').check();
+  await expect(size).not.toHaveText(before);
+  await expect(page.getByRole('button', { name: 'Save .mp3' })).toBeEnabled();
+  expect(made).toBe(1);
+});

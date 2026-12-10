@@ -1,27 +1,37 @@
 # `src/lib/saving.svelte.ts`
 
-One open script on disk (`Saving`, made by `screens/Editor.svelte` as `file`), saved as change files (FX-2,
+One open script on disk (`Saving`, made by `lib/session.svelte.ts`, `file` in `screens/Editor.svelte`), saved as change files (FX-2,
 docs/studio-folder.md): it opens the script, saves this person's typing as a change file within 30 s or on Ctrl+S,
 folds in everyone else's every 5 s (`sync`), writes this person's "… is editing" file, and, on the keeper's computer,
 writes script.md, the keeper's note and History. The page and its messages are the Editor's: `notice` hands a message
 back, `onEntry` says a status change's entry was written. `script`, `dir`, `status`, `clash`, `editors`, `problem` and
 `folding` are `$state`, so the Editor's page follows them.
 
-- **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `conflict.spec.ts`, `handoff.spec.ts`,
+- **Used by:** `lib/session.svelte.ts`, `screens/Editor.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `conflict.spec.ts`, `handoff.spec.ts`,
   `history.spec.ts`, `review.spec.ts` (through the Editor; it needs a folder, so no unit test). The row-by-row work is
   `lib/changes.ts` (unit-tested).
 
 ## Rules and pitfalls
 
+- The page's text for an undo step, a fold or the safety copy is written from the page as it is, inside `untrack`
+  (CR-3): `$state.snapshot` of the whole script on every key cost more than writing it. Only a save takes a copy,
+  since it changes it (the author, empty sections).
 - Ctrl+Z (`steps`, lib/steps.md): the Editor's edits come in through `edited` (a step, then `changed`); `step` puts
   one back in place. Every change to the page that isn't this person's calls `steps.sync` (`#show`, the author added
   on a save, a status change); Restore and its Undo are steps (`#show(text, true)`).
 
+- A branch (HI-4c, lib/branches.md): `open(path, branch)` sets `work`, the folder the text, the change files and
+  "… is editing" are in: the script's own (`dir`), or `.studio/branches/<id>/`. History stays in `dir`; every entry
+  made here names the branch (`#add`) and follows the newest entry of this branch (`#mine`), never the newest of
+  all. Anything new that reads or writes the text, a change file or an editing file takes `work`, not `dir`.
 - `saved(before, after)` is called after each change file of this person's is written (RV-24: the Editor resolves
   comments on deleted rows and replaced words). Never for others' changes folded in.
 
 - `restore` returns the text as it was before (for Undo, UX-11) or null; `putBack(text)` saves it again as an ordinary
   save, with no History entry of its own.
+- `join(text, from)` (HI-4b) is a restore's twin: the script becomes `text`, saved as usual, then a `merge` entry
+  "Joined lines" whose parents are the newest version and each version cells were taken from (`also` in `#entry`).
+  It returns the text before, for Undo.
 - A failed save, restore or publish records its error with `problem()` (AP-41) for the copy icon. The copy OneDrive
   keeps beside script.md is headed "Two copies of this script were found": other sync tools may name copies alike.
 - Nothing but the keeper writes script.md, and no file is ever written by two computers (the field test on a Windows
@@ -66,3 +76,5 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
 - `started` (AP-38, `lib/started.ts`): taken on opening; every place that folds someone else's change into `shared`
   calls `started.follow(before, after)`, so "Before you started" shows only this person's own changes. A new place
   that changes `shared` from others must do the same.
+- HI-4d: the saver reads `recentVersions` for its own branch, so what it hands the tab counts (`listed`) reaches
+  that branch's round.

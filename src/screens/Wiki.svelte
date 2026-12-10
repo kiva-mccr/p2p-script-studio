@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { untrack } from 'svelte';
   import { cites, loadCites } from '../lib/sources.svelte';
   import { search, type Source } from '../lib/cite';
@@ -16,6 +17,7 @@
   // shared folder's wiki/ (docs/wiki.md). The same screen sits in Write's side panel and opens from the script list.
   // A citation's card opens it at a page (`wikiNav`).
   let { root, me }: { root: FileSystemDirectoryHandle; me: string } = $props();
+  opens('panel: Wiki', () => !!pages);
 
   type View = { kind: 'home' } | { kind: 'page'; path: string; heading?: string } | { kind: 'source'; key: string } | { kind: 'new-page' } | { kind: 'new-source' };
   let view = $state<View>({ kind: 'home' });
@@ -169,5 +171,4 @@
   .new label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
   .new input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; color: var(--ink); }
   .problem { margin: 0; color: var(--danger); font-size: 13px; }
-  .small { min-height: 36px; padding: 0 12px; font-size: 13px; }
 </style>

@@ -5,6 +5,14 @@ two computers, the shared drive, Resolve or Premiere). Confirm them when the use
 say what was not verified, or before touching one of these features. The team now uses a Windows mapped network
 drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the real shared folder".
 
+- The folder on this computer (LF-1) in real Chrome/Edge: the user saw it work in their browser (2026-12-09): the
+  second folder is asked for after the team's, and it is in Settings. After a restart Settings wanted Allow each
+  time (the user, 2026-12-09); Welcome back now asks for both folders at once, and with no Welcome back the
+  first click in the app asks; both unseen yet in a real browser. Still unseen: "Allow on every visit",
+  and Chrome and Edge sharing one settings.json. Unseen too in the sealed file opened from disk.
+- Copies on this computer (LF-1c) with a real network drive: that a second visit to a script reads its pictures,
+  videos and takes from the local disk was only seen with two folders of the browser's private storage standing in.
+  The gain over the VPN, real camera files of several GB, and what `resolve` costs on a mapped drive are unseen.
 - The sealed file (SE-10) in real Chrome/Edge on Windows: only test Chromium opened it from disk. Picking a folder
   there (no picker in headless tests), whether it remembers the folder across openings, and the attestation (made only
   in the deploy) are unseen. Its speech workers with a real models zip (SE-5) are unseen; a wrong zip refused in Settings and the example in
@@ -53,6 +61,25 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   unit-tested; whether screenplay apps show Fountain's "Credits:" title-page key is unseen.
 - Comments in History (RV-6) with real OneDrive: versions and comments from others are only simulated by writing
   their files in tests.
+- History's timeline (HI-4a) on a real team's History: only made-up histories were drawn (a same-time save, a merge,
+  70 versions, and 150 random ones in unit tests); how a real script's many small saves read as dots is unseen.
+- Join Lines (HI-4b) with a second person: only one browser was used, with other people's versions written as
+  files. Someone saving while a join is made is unseen (a join saves over the script as a restore does), and so is
+  dragging the base's ring by touch.
+- Branches (HI-4c, first part) on the real shared drive: one browser only. Two people in different branches at once,
+  a branch folder arriving half-synced, and an older open copy of the app beside a branch are unseen. Each working
+  copy has its own `status:`.
+- Review on the main line (HI-4d, first part): one browser only. Two people sending two branches for review in the
+  same few seconds both get through (each saw nothing out yet): the newer send is the one named, and the other
+  branch stays "in review" on its own until it is sent back. A branch closed while it is out for review stops
+  counting as out only when the script is opened again. The script list's "For me" still reads only script.md's
+  status, so a branch out for review is not listed there.
+- Comments per branch (HI-4d, second part): one browser only. An older open copy of the app does not know
+  branches' comments: it shows every branch's comments on script.md until it is reloaded. Flags on rows are still
+  every branch's. History places a branch's comments on the versions of every branch, not only its own.
+- A join onto another branch (HI-4c, second part) while someone is typing in that branch: a join saves over the
+  branch's text as a restore does, so typing they had not saved to History yet is only in the version before. A
+  branch closed while someone has it open: they keep working in it until they open the script again.
 - History at scale (HI-3) on real OneDrive with "online only" files: only a made-up 2,000-version script in test
   Chromium was timed; a first visit on a new computer still reads every file.
 - The example's tour (AP-34) in real Chrome/Edge at other window sizes: only 1280 × 800 and 1920 × 1080 test Chromium
@@ -91,7 +118,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Kept folders (PF-17) on the real network drive: a kept handle is trusted until a try in `patiently` fails; that a
   folder renamed or removed and made again on SMB behaves as in test Chromium (handles name a path) is unseen.
 - The video export (SB-3) in real Chrome/Edge: only test Chromium's H.264 (software) and Opus were seen, read back
-  with ffmpeg; real Chrome's AAC, hardware H.264, real camera .mov/.mp4 clips and a long script's memory are unseen.
+  with ffmpeg; real Chrome's AAC, hardware H.264, real camera .mov/.mp4 clips and a long script's memory are unseen. Since FX-4
+  each format is tried on a few frames first; which one real Chrome lands on (MP4 with AAC or with Opus) is unseen.
 - Feedback mode (AP-48) in real Chrome/Edge: the issue link was only caught in tests (no GitHub here); pasting the
   copied picture into a real GitHub issue and the `feedback` label (applied only for people who may label) are unseen.
 - The policy (SE-1) in real Chrome/Edge with the real speech models: only a tiny ONNX session was seen loading the
@@ -148,8 +176,14 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Saving a comment sooner (PF-20) over Kiva's VPN: only counted folder listings in test Chromium; the real wait is unseen.
 - A take kept and tried again (FX-3): Kiva's NoModificationAllowedError on Chrome/Linux was only faked in tests; its real
   cause (a file open elsewhere, or permissions) is unconfirmed.
-- Playback speed (AU-15) with a real voice: the stretch (lib/stretch.ts) was only checked on tones (length, pitch,
-  loudness) and a fake WAV take played in test Chromium; how a voice sounds at 3× and 4×, or 0.25×, is unheard.
+- Playback speed (AU-15) with a real voice: since AR-5 the browser changes a take's speed itself (an `<audio>` with
+  its pitch kept); only a fake WAV take's timing was seen in test Chromium, and how a voice sounds at 0.25× to 4× is unheard.
+- Voice-over's export on long scripts (AR-3a): timed only in test Chromium on a made-up 300-take script; not on a real
+  laptop, real webm takes or the shared drive.
+- Takes in the one player (AR-5): timed and tested in test Chromium on made-up WAVs and on webm recordings made there
+  from noise. Never tried: takes recorded by an older Chrome (no length in the file, so a seek to the crop's start may
+  be slow or land off), mp3 and m4a takes brought in as files, a gain over 1 and the ride by ear, and the crop's ends
+  by ear (they land within about 10 ms now, not on the sample).
 - Loading signs (AP-75) on the real VPN and network drive: only reads held back on purpose in test Chromium were seen;
   how often they show for real (over half a second) is unseen.
 - Gliding scroll bars (UX-17) with a real mouse in Edge on Windows: only test Chromium's mouse was used; the feel of
@@ -164,9 +198,36 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Kept picture copies (PF-21) over Kiva's VPN: only a 10 ms delay per call in test Chromium was measured; whether the
   harsh, pixelated look Kiva saw in the asset browser is gone is unseen (headless Chromium drew both alike).
 - Videos kept in memory (PF-22) over Kiva's VPN with real camera files: only small recorded webm clips were copied in
-  test Chromium; the wait, memory use near the cap and a long script's many big videos are unseen.
+  test Chromium; the wait, memory use near the cap and a long script's many big videos are unseen. Since CR-5 only
+  the video at the playhead and the next two are copied: whether that is far enough ahead while playing over the VPN
+  (a copy must finish before its shot starts) is unseen. Small picture copies now wait for a second without a key or
+  click (CR-5): the feel of that on a slow laptop is unseen.
 - A collage on its own tracks (AS-9) in real Resolve or Premiere: Basic Motion's Center as a fraction of the frame
   (down positive) comes from an old Final Cut list post; only the XML was checked.
 - Text on the exported video (EX-30) in real Chrome/Edge: only test Chromium's canvas was seen; how burned-in subtitles
   read on a real camera .mp4 at 720p, and lit words with a real heard voice, are unseen.
 - Allow editing (AP-25) after Chrome really takes back access: tests fake the lost OK; how long Chrome waits is unseen.
+- Fields a copy doesn't know (CR-1): a newer copy of the app sharing a folder with this one was only made up in unit
+  tests (two more fields); copies from before CR-1 still drop a newer field that comes to them in a change file.
+- A Files line's option from a newer copy (CR-1, part 2) was only made up in unit tests; copies from before it read
+  such a line as a file that is missing.
+- Comment cards drawn only near the list's view (AR-1b): measured and tested in test Chromium on made-up scripts
+  (221 and 60 cards); never seen on a real laptop or with a real script's comments. The figures are in perf/ar-1b.
+- Sensors across the app (AR-11): seen only in headless Chromium here and on the live site's start. "play: drift",
+  "video: drift", "freeze" (long-animation-frame) and "memory" were never read on a real computer, the network drive or
+  Edge on Windows; "speech: …" never ran (the models can't run in Claude's container); "memory" every 30 s has no test.
+- PB-1 (on-time cuts in the timeline's preview): measured only in the test browser, with the processor slowed 4× and
+  the example's small files. Not seen: Edge on Windows, big photos and long HD videos from the network drive, and
+  whether the blurry first frame Kiva saw is gone.
+- PB-4: Edge's picture-in-picture button and the big preview's jerky resize were never seen here (no Edge; the test
+  browser resized smoothly before the change too). Kiva to check both in Edge.
+- PB-7 (collage videos move in the export; undecodable videos named): HEVC never decodes in the test browser, so
+  whether a phone clip plays on Kiva's computer, or is named as one that won't, is for Kiva to see.
+- PB-2 (no gap between rows, two `<audio>` taking turns): measured only in the test browser with made-up takes; never
+  heard with real takes from the network drive, nor in Edge.
+- The big example (BX-1, 2026-12-09) was checked only by the app's own parser (19 rows, every named file there) and
+  by looking at frames: it was never opened in a browser here, and its zip from the workflow was not seen before it
+  merged. Its takes' words are left for the app to hear.
+- Settings › Big example (BX-2, 2026-12-09) was tested with made-up files routed in the test browser; the 150 MB
+  download into real Chrome's private storage, and the deploy step that puts the release beside the site, are seen
+  only on the live site.

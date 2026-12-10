@@ -4,8 +4,9 @@
 </script>
 
 <script lang="ts">
+  import { near } from '../lib/rowwindow.svelte';
   import { problem } from '../lib/problems';
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import LevelMeter from './LevelMeter.svelte';
   import type { Row } from '../lib/script';
   import { rangeOf, toHtml } from '../lib/format';
@@ -76,7 +77,7 @@
   }
   const recording = $derived(voice.recording === block.id);
   const here = $derived(player.row === block.id);
-  const sounding = $derived(voice.playing === block.id || (here && player.on));
+  const sounding = $derived(here && player.on);
   const was = $derived(visit?.changed.get(block.id));
   const by = $derived(was !== undefined ? visit?.by.get(block.id) : undefined);
 
@@ -93,11 +94,8 @@
   });
 
   // A take's own ▶ (AU-13): that take alone, through the script's player (Space pauses it, the top bar shows it);
-  // on the row the player is at, it pauses and carries on. Only when the script can't play (a clash) on its own.
-  async function play() {
-    if (canPlay) return player.playOnly(block.id);
-    await voice.play(dir, block.id).catch((e) => onNotice(problem("That take couldn't be played. If someone just recorded it, the shared folder may still be syncing.", 'playing a take', e)));
-  }
+  // on the row the player is at, it pauses and carries on.
+  const play = () => player.playOnly(block.id);
 
   // A click on the row, not in its fields or on a button, puts the playhead on it (AU-13): playing plays on from its
   // start; paused or stopped, ▶ and Space play from there. Clicking into the text to type never moves it.
@@ -140,7 +138,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
-  data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
+  {@attach near} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
     {#if canPlay}
       {#if here && player.on}
@@ -226,7 +224,7 @@
       {:else}<p class="take rec"><span role="status">● Recording {block.speaker ? `${block.speaker}, ` : ''}{clock((now - voice.started) / 1000)} · ■ stops</span>
         <LevelMeter level={() => voice.level()} /></p>{/if}
     {:else if take}
-      <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : voice.playing === block.id ? voice.at : 0}
+      <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : 0}
         onPlay={play}
         onCurrent={() => voice.current(dir, block.id, block.dialogue).catch((e) => onNotice(problem("Outdated couldn't be hidden.", 'hiding Outdated on a take', e)))}
         onDrop={dropTake} />
@@ -384,7 +382,7 @@
   .seen { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; margin: 2px 0 0 -4px; padding: 0;
     border: 1px solid #c9d5f2; border-radius: 6px; background: #fff; color: var(--accent); font-size: 13px; }
   .seen:hover { border-color: var(--accent); }
-  .was { margin: 0 0 4px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; color: #8a2b2b; text-decoration: line-through; }
+  .was { margin: 0 0 4px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; color: var(--removed); text-decoration: line-through; }
   /* Before you started (AP-38): small and grey under the cell; the old words read as plainly as the new. */
   .start { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-top: 4px; }
   .start button { min-height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font-size: 13px; font-weight: 500; }

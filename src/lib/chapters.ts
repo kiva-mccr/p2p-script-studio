@@ -1,11 +1,12 @@
 // History in chapters (PF-13, docs/studio-folder.md): every 100 older versions packed into one compressed file in a
 // script's `.studio/chapters/`, written once by one keeper. The single files stay a few days, then go (lib/pack.ts).
 
+import { readFile } from './read';
 import { dbName } from '../appname';
 import type { Version } from './history';
 import { patiently, randomId, writeFile } from './files';
 import { browserStore, nameKey } from './versioncache';
-import { studioFolder } from './dirs';
+import { shelf } from './records';
 
 // The versions in it by their single file's name (so they line up with `.studio/versions/`), and when it was packed.
 export type Chapter = { v: 1; packed: string; versions: Record<string, Version> };
@@ -25,11 +26,7 @@ export function range(name: string): { first: string; last: string } {
 
 // The chapters there now, oldest first. A chapter still being written shows as name.crswap, so it isn't listed.
 export async function listChapters(dir: FileSystemDirectoryHandle): Promise<string[]> {
-  const folder = await chaptersFolder(dir, false);
-  if (!folder) return [];
-  const names: string[] = [];
-  for await (const name of folder.keys()) if (isChapter(name)) names.push(name);
-  return names.sort();
+  return (await shelved.names(dir)).filter(isChapter);
 }
 
 // What a chapter holds: this visit's memory, then this browser's, then the file itself (whose versions go to
@@ -61,10 +58,10 @@ const store = browserStore<Contents>(dbName('chapters'), 1);
 // The whole chapter, or null if it can't be read whole. Only versions whose id matches their name are kept.
 export async function readChapter(dir: FileSystemDirectoryHandle, name: string): Promise<Chapter | null> {
   try {
-    const folder = await chaptersFolder(dir, false);
+    const folder = await shelved.folder(dir);
     if (!folder) return null;
     // Read whole first (arrayBuffer, as every other file is read), then unpacked.
-    const packed = new Blob([await (await (await folder.getFileHandle(name)).getFile()).arrayBuffer()]);
+    const packed = new Blob([await (await readFile(folder, name)).arrayBuffer()]);
     const chapter: Chapter = JSON.parse(await new Response(packed.stream().pipeThrough(new DecompressionStream('gzip'))).text());
     if (chapter?.v !== 1 || typeof chapter.packed !== 'string' || !chapter.versions) return null;
     const versions = Object.entries(chapter.versions).filter(
@@ -82,9 +79,11 @@ export async function writeChapter(dir: FileSystemDirectoryHandle, versions: [st
   const name = `${names[0].replace(/\.json$/, '')}_${names.at(-1)!.replace(/\.json$/, '')}_${randomId(6)}.json.gz`;
   const chapter: Chapter = { v: 1, packed: now.toISOString(), versions: Object.fromEntries(versions) };
   const packed = await new Response(new Blob([JSON.stringify(chapter)]).stream().pipeThrough(new CompressionStream('gzip'))).blob();
-  const folder = (await chaptersFolder(dir, true))!;
+  const folder = (await shelved.folder(dir, true))!;
   await patiently(() => writeFile(folder, name, packed));
   return name;
 }
 
-const chaptersFolder = (dir: FileSystemDirectoryHandle, create: boolean) => studioFolder(dir, 'chapters', create);
+// `.studio/chapters/`. A chapter is packed (gzip), so it is read and written whole here, in the shelf's folder; the
+// shelf lists them.
+const shelved = shelf<Chapter>({ folder: 'chapters', whole: (c) => c.v === 1, ending: '.json.gz' });

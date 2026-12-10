@@ -50,3 +50,12 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   `listNotes` adds notes this tab wrote (`written`) that its listing doesn't show yet, read after its awaits, so a
   check that started before the write, or a drive slow to list a new file, never drops one; they are forgotten once
   a listing shows them. Keep `withNote`'s order the same as the file names' (both from `fileName`).
+- Branches (HI-4d): a comment or suggestion made in a named branch carries `branch` (its id); script.md's carry
+  none, as before. `notesIn(notes, branch)` is what a branch shows: its own, plus the ones a `follow` note brought
+  in with a join (the newest `follow`/`unfollow` about one into that branch counts), as copies with `from` (never
+  the cached note itself: notes are shared by every reader). Replies and the rest go where their comment goes;
+  flags are every branch's. A script whose notes name no branch gets the same array back, so nothing is redrawn.
+  `threads()` skips `follow` and `unfollow`: they say where a comment shows, and must never end a hold.
+- Known race, older than HI-4d (found 2026-12-09, in ROADMAP.md): two `listNotes` of one folder running at once can
+  drop a note this tab just wrote from the slower one's answer (the faster one clears `written` first); the next
+  listing has it again.

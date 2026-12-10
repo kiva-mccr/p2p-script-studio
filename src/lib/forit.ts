@@ -10,7 +10,7 @@ import { REPO } from './version';
 import { SEALED_FILE } from './sealedfile';
 
 /** Text with `code` and [links](https://…), the only markup a paragraph or a cell may have. */
-export type Block =
+type Block =
   | { p: string }
   | { list: string[] }
   | { table: { head: string[]; rows: string[][] } }
@@ -22,7 +22,7 @@ export const HOST = new URL(SITE).host;
 
 /** Every IndexedDB database the app opens, and what's in it (the test checks this against the code). */
 export const DATABASES: Record<string, { what: string; sealed?: true }> = {
-  [dbName()]: { what: "The picked folder's handle, so the app can ask for it again next time. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's." },
+  [dbName()]: { what: "The picked folder's handle, so the app can ask for it again next time, and the handle of the folder on this computer if you picked one. Not the files. In the sealed app, after an update, its own file's handle and the downloaded copy's." },
   [dbName('history')]: { what: 'Copies of older versions already read from the folder, so History opens quickly. Script text.' },
   [dbName('chapters')]: { what: "Copies of History's packed chapters already read from the folder. Script text." },
   [dbName('comments')]: { what: 'Comments already read from the folder, so a script opens quickly. Comment text.' },
@@ -35,6 +35,7 @@ export const DATABASES: Record<string, { what: string; sealed?: true }> = {
 
 /** The kinds of keys the app keeps in localStorage that name or hold a script (the rest are settings). */
 export const LOCAL_KEYS: Record<string, string> = {
+  'branch:': "Which branch of a script this person works in, under the folder's and script's names.",
   'unsaved:': "Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved.",
   'seen-': 'When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs).',
   'studio.name': 'Your name, as you typed it.',
@@ -82,7 +83,7 @@ export function forIt(sealed: boolean): Section[] {
       "Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.",
       sealed
         ? 'The sealed file connects to nothing at all: its policy allows no address.'
-        : 'The page connects to one address, its own. It sends nothing there: it only downloads the app and the speech models.',
+        : 'The page connects to one address, its own. It sends nothing there: it only downloads the app, the speech models and, if asked for in Settings, the big example.',
       "The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.",
       sealed
         ? "Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note."
@@ -93,6 +94,7 @@ export function forIt(sealed: boolean): Section[] {
       : 'The arrows are the only ways data moves. The website is downloaded like any page and never receives anything from the app: no form, no upload, no analytics.' }] },
     { id: 'permissions', title: 'What it asks permission for', blocks: [{ table: { head: ['Permission', 'Why, and when', 'Browser feature'], rows: [
       ['One folder, read and write', 'The folder you pick, nothing above or beside it. The browser asks, and asks again after a restart.', 'File System Access'],
+      ['A second folder, optional', 'A folder on the same computer, if the person picks one. Their settings are kept there as `settings.json`, and the pictures, videos and voice takes of scripts they open are copied there (`copies/`, 10 GB at most to start) so they are read over the network once. The copies stay on that computer until cleared in Settings. Nothing from the folder goes to the team\'s folder or anywhere else.', 'File System Access'],
       ['Microphone', 'Only when you record a take or turn on Follow my voice. The sound is saved to the folder or heard on the computer, never sent.', code('getUserMedia')],
       ['Clipboard', 'Writes when you press a Copy button; reads only when you paste.', 'Clipboard'],
       sealed
@@ -114,10 +116,12 @@ export function forIt(sealed: boolean): Section[] {
       { p: 'On this computer, for this site only. Clearing the site\'s data (the padlock in the address bar › Site settings › Delete data) removes all of it; the scripts in the folder are untouched.' },
       { table: { head: ['Where', 'What'], rows: [
         ...dbs.map(([name, d]) => [code('IndexedDB ' + name), d.what]),
-        ...(sealed ? [] : [['Private file storage', "The example's made-up script, while you try it."]]),
+        ...(sealed ? [] : [['Private file storage', "The example's made-up script, while you try it, and the big example once it is downloaded in Settings (until Remove)."]]),
         ...Object.entries(LOCAL_KEYS).map(([key, what]) => [code('localStorage ' + key + (key.endsWith(':') || key.endsWith('-') ? '…' : '')), what]),
-        ['localStorage, other keys', 'Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen.'],
+        ['localStorage, other keys', 'Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded.'],
         [code('sessionStorage studio.example'), 'Whether this tab is in the example. Gone when the tab closes.'],
+        ...(sealed ? [] : [[code('sessionStorage studio.example-big'), 'Whether the example this tab is in is the big one. Gone when the tab closes.']]),
+        [code('sessionStorage local-taken'), 'That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes.'],
         ...(sealed ? [] : [['Browser cache', "The app's files and the speech models, as for any website."]]),
       ] } },
     ] },

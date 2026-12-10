@@ -2,7 +2,7 @@
 
 Writing and reading in the shared folder so that two computers never clash (FX-2): `writeText` (retried quietly by
 `patiently`, aborted on failure), `writeFile` (the same, once, for a file or a Blob; the one place a file is written),
-`readJson` (null while a file is half-written), `jsonNames`, `randomId` (letters and digits for a new name or id), and
+`readJson` (null while a file is half-written; reads through lib/read.ts, as every read does), `randomId` (letters and digits for a new name or id), and
 `stamp`, a time that sorts as text.
 
 - **Used by:** every file that writes in the shared folder (`lib/folder.ts`, `lib/history.ts`, `lib/comments.ts`,

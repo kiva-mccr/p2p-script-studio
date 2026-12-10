@@ -2,14 +2,14 @@
   // The video export's preview (SB-3, board 70): one moment of the video, drawn by the same code that makes the file
   // (lib/video.ts `frame`), with the picture track's clips underneath to pick the moment. Once a video is made, it
   // plays here; a click on a clip goes back to the stills. While making: the progress and Cancel (AU-13: Stop is only for playing).
-  import { claimMedia } from '../lib/onesound';
   import type { Plan } from '../lib/editxml';
   import { assetFile } from '../lib/folder';
   import { makePreview, revokePreview } from '../lib/preview';
-  import { clock } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import type { Shape } from '../lib/timeline';
   import { frame, megabytes, videoBits, videoFps, videoFrame, type VideoHow } from '../lib/video';
   import type { VideoText } from '../lib/videotext';
+  import MediaPlayer from './MediaPlayer.svelte';
 
   let { plan, dir, shape, how, text, name, made, progress, onStop }: {
     plan: Plan; text: VideoText | null; dir: FileSystemDirectoryHandle; shape: Shape; how: VideoHow; name: string;
@@ -98,8 +98,7 @@
 <div class="box">
   <div class="screen" style:aspect-ratio="{size.width} / {size.height}" style:width="min(100%, 720px, {Math.round((427 * size.width) / size.height)}px)">
     {#if made && watching}
-      <!-- svelte-ignore a11y_media_has_caption (the captions, if any, are in the picture) -->
-      <video src={made.url} controls onplay={claimMedia}></video>
+      <MediaPlayer url={made.url} controls />
     {:else}
       <canvas bind:this={canvas} aria-label="Preview of the video at {clock(items[shown]?.start ?? 0)}"></canvas>
     {/if}
@@ -127,10 +126,9 @@
 {/if}
 
 <style>
-  .caption { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
   .box { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; }
   .screen { background: #000; border-radius: 6px; overflow: hidden; } /* sized by the frame's shape: at most 720 wide, 427 high */
-  canvas, video { display: block; width: 100%; height: 100%; }
+  canvas, .screen :global(video) { display: block; width: 100%; height: 100%; }
   /* Many clips (#220): each is a size container, so a narrow one shows its picture alone, a sliver drops it, then its padding; a clip too narrow
      for its own border can't push past the row's ends (overflow-x: clip, which keeps focus rings above and below). */
   .clips { position: relative; width: 100%; height: 40px; overflow-x: clip; overflow-clip-margin: 3px; }

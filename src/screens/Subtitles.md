@@ -2,10 +2,10 @@
 
 Export's middle for Subtitles (CC-1, EX-5, the mock-up https://claude.ai/artifact/VDfaUyxbwcoMPwTmT8fD21): the drop
 area, the video with the subtitle drawn over it as it plays, the hearing's progress, then the strip, the counts and
-the list of subtitles to check. Its settings (`How`, kept as `export-subtitles`) are in Export's right-hand card;
+the list of subtitles to check. Its settings (`How`, kept as `export-subtitles`) are in `ExportSubtitles.svelte`; the rows' times for "the script's timeline" come in as `inTime` (the export session's layout, lib/exported.md `saidInTime`);
 it gives Export the file to save through `out`.
 
-- **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/subtitles.spec.ts`, `cover.spec.ts`, `untrusted.spec.ts`.
+- **Used by:** `screens/ExportSubtitles.svelte`. **Tests:** `tests/e2e/subtitles.spec.ts`, `cover.spec.ts`, `untrusted.spec.ts`.
 
 ## Rules and pitfalls
 

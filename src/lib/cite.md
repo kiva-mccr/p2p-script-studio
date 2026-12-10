@@ -6,11 +6,12 @@ Citations (AP-8, mock-up agreed by the user): the tag `[@key]` in a field (`unci
 source's key (`keyFor`) and the picker's search. Pure; the files are `lib/sources.svelte.ts`. Format: docs/wiki.md.
 
 - **Used by:** `lib/sources.svelte.ts`, `lib/fountain.ts`, `lib/fdx.ts`, `lib/voice.svelte.ts`, `screens/Write.svelte`,
-  `Review.svelte`, `Print.svelte`, `Export.svelte`, `TextField.svelte`, `FilesCell.svelte`, the Cite screens.
+  `Review.svelte`, `Print.svelte`, `ExportPrint.svelte`, `TextField.svelte`, `FilesCell.svelte`, the Cite screens.
   **Tests:** `tests/unit/cite.test.ts`, `tests/unit/untrusted.test.ts`, `tests/e2e/citations.spec.ts`.
 
 ## Rules and pitfalls
 
+- `citeOrder` keeps each row's cited keys with the row (CR-3, `rowCited`, `lib/rowmemo.ts`).
 - `CITE` takes the space before a tag with it, so a mark sits against its word ("factory.[1]") and taking a tag out
   leaves no double space. The same pattern is in `lib/format.ts` (toHtml, clearMarks) and `lib/script.ts` (a file's
   credit); keep them alike.

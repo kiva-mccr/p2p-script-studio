@@ -72,7 +72,7 @@
     color: #22479f; font-size: 12px; }
   .person button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 14px; line-height: 1; }
   .person button:hover { background: #dbe4f8; }
-  .add { min-height: 26px; padding: 0 8px; border: 1px dashed #c9c9c9; border-radius: 999px; background: var(--ground); color: var(--muted); font-size: 12px; }
+  .add { min-height: 26px; padding: 0 8px; border: 1px dashed var(--line-strong); border-radius: 999px; background: var(--ground); color: var(--muted); font-size: 12px; }
   .add:hover { border-color: var(--accent); color: var(--accent); }
   .picker { order: 1; flex: 1 0 100%; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-bottom: 1px solid #f0f0f0; background: #fafafa; }

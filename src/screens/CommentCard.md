@@ -13,7 +13,10 @@ the same card.
 - The lists are the parent's: `onDecided` keeps a decided one in place with Undo (`recent`), `onGone` keeps a
   deleted one as "… deleted. Undo". With `undoResolve` (Write) Resolve does the same; Review moves it to Resolved.
 - Carries `data-id` (the comment's id): Approve's list (RV-5) and the Comments tab find a card by it.
-- Reply and edit boxes are each card's own, so two cards can have a box open at once.
+- Reply and edit boxes are each card's own, so two cards can have a box open at once. In a long list a card far
+  from the view is not in the page (AR-1b, `lib/cardwindow.md`), and what a card keeps in itself would go with it:
+  `held` there keeps a card with a `form`, a `.busy` button or something `aria-expanded="true"` drawn. A new thing
+  kept in the card must show in `held` too.
 - Edit and Delete show only on `me`'s own while open. While its own edit box is open its other actions are hidden.
 - `use` (Write only, RV-12) passes "Use in script" to its files and its replies' files, naming who it came from.
 - A click anywhere on it calls `onActivate` (marks it, and in Write goes to its row), buttons included.
@@ -29,3 +32,5 @@ the same card.
 - Every button that writes goes through `add(what, …)` (AP-75): `busy` names the one being written, which shows a
   spinner and "Resolving…" (the `act` snippet), and every button on the card is disabled meanwhile, so a slow drive
   can't take a second click. A new button that writes uses `add` too.
+- HI-4d: a comment that came into this branch with a join shows a small "from Shorter cut" chip under its first
+  line (`t.comment.from`, set by `notesIn`); the name is in `data-hide`.

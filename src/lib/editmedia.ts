@@ -1,20 +1,23 @@
 // The .zip for Resolve and Premiere (EX-19, board 68): the plan's media made in the browser (files copied, .svg drawn
 // as PNG, cards and collages drawn, takes turned into WAV), measured for the XML, and zipped with the .xml beside them.
 
+import { readFile } from './read';
 import { assetFile } from './folder';
 import { collageBoxes } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
 import { cropped } from './warp';
 import { editFrame, toSrt, toXml, type EditHow, type Info, type Plan, type Source } from './editxml';
-import { cleaned, decoder, readTake, wav } from './voiceexport';
+import { cleaned, decoder, readTake } from './voiceexport';
+import { wav } from './wav';
 import { zip, type ZipEntry } from './zip';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
+import { sensed } from './sense';
 
 const RATE = 48000;
 
 // Makes the zip. `missing` lists the files that couldn't be read: the editor sees those clips offline.
-export async function editZip(dir: FileSystemDirectoryHandle, p: Plan, title: string, name: string, how: EditHow): Promise<{ zip: Blob; missing: string[] }> {
+async function editZipNow(dir: FileSystemDirectoryHandle, p: Plan, title: string, name: string, how: EditHow): Promise<{ zip: Blob; missing: string[] }> {
   const { width, height } = editFrame(how) ?? { width: 1920, height: 1080 };
   const entries: ZipEntry[] = [];
   const info: Record<string, Info> = {};
@@ -33,6 +36,7 @@ export async function editZip(dir: FileSystemDirectoryHandle, p: Plan, title: st
   if (p.captions.length) top.push({ name: `${name}.srt`, data: text.encode(toSrt(p.captions)) });
   return { zip: zip([...top, ...entries]), missing };
 }
+export const editZip = sensed('build: zip', editZipNow);
 
 type Made = { data: Uint8Array; info: Info };
 
@@ -85,7 +89,7 @@ async function make(dir: FileSystemDirectoryHandle, source: Source, width: numbe
       } catch {
         return null;
       }
-      const file = await (await voice.getFileHandle(`row-${source.id}.webm`)).getFile();
+      const file = await readFile(voice, `row-${source.id}.webm`);
       const samples = cleaned(await decode(await file.arrayBuffer()), await readTake(voice, source.id), RATE);
       return { data: wav(samples, RATE), info: { seconds: samples.length / RATE } };
     }
@@ -128,7 +132,7 @@ export function free(d: Drawable) {
   if (d instanceof HTMLVideoElement) URL.revokeObjectURL(d.src);
 }
 
-export function openVideo(file: Blob): Promise<HTMLVideoElement> {
+function openVideo(file: Blob): Promise<HTMLVideoElement> {
   const v = document.createElement('video');
   v.muted = true;
   v.preload = 'auto';

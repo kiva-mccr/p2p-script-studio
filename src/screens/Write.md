@@ -17,8 +17,8 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
 - Split up (the user asked for the large screen files to be split): one row is `WriteRow.svelte`, with its own
   rules. Write keeps everything that changes the blocks round a row (move, add, delete, § and ¶, paste) and the mic
   (stopping a take on another row needs that row's dialogue), and hands them to the row as callbacks.
-- No browser dialogs (the user's rule): a delete is handed to the Editor with the blocks as they were
-  (`onDeleted`), which shows the Undo bar. A take recorded again offers "Undo, keep the old take" (`stopTake`, UX-2,
+- No browser dialogs (the user's rule): a delete is told to the Editor in words (`onDeleted`, before `onChange`
+  notes its Ctrl+Z step), which shows the Undo bar; Undo takes that step back. Nothing is copied for it. A take recorded again offers "Undo, keep the old take" (`stopTake`, UX-2,
   through `onUndo`). Both, and a first take (`onAct`, no toast), are Ctrl+Z steps (UX-15): the new take is read back
   into memory after it is saved, so Ctrl+Y can write it again. A sound file used as a take (#228, `soundFile`) goes
   through the same `newTake`, so it has the same Undo; one that isn't sound says so (`NotSound`).
@@ -32,7 +32,7 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   leaves empty sections out of the file but not out of the page, so a save can't pull one from under the cursor.
 - Paste a draft (AP-13): two or more paragraphs pasted into Dialogue (`TextField`'s `onparagraphs`, split by
   `paragraphs` in `lib/script.ts`) make rows (`pasteRows`); one line pastes as usual. It goes through the Undo bar
-  (`onDeleted`), not Ctrl+Z, so the row pasted into is copied for Undo, not kept by reference. New rows are set up
+  (`onDeleted`), and is one Ctrl+Z step. New rows are set up
   in full before going into `script.blocks`: changing the plain object afterwards would not show (Svelte's proxy).
 - Keyboard flow (AP-14) is one `keydown` on the table (`keys`), for its text boxes only (section titles and
   textareas). Tab goes to the next box in the page, past the buttons and files; from the last box the browser carries
@@ -63,9 +63,9 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
 - A section's read time (AP-12) sits after its title: its rows' dialogue at the speaking speed, hidden when 0.
 - The storyboard timeline (SB-1): `Timeline.svelte` comes after the table; holds and placeholders are also a
   `TimelineBar.svelte` after their row. `chosen` (the block picked) is shared by both, and lights up its row
-  (`lit` on `WriteRow`). Removing one goes through the Undo bar (`onDeleted`), copying the row first.
+  (`lit` on `WriteRow`). Removing one goes through the Undo bar (`onDeleted`).
 - Before you started (AP-38): `started` (the Editor's `file.started.rows`) goes to each row as `start`; Put it back
-  (`putBack`) copies the row for the Undo bar (`onDeleted`) before setting the field, like a paste.
+  (`putBack`) sets the field and goes through the Undo bar (`onDeleted`), like a paste.
 - Find's matches in a section title (#190) are a see-through copy of the title behind its box (`.title-marks`), with
   the matched words tinted; the copy must keep the box's font and padding or the tint drifts off the letters. A title
   longer than its box and scrolled sideways while typing can drift; Find's marks are for reading, not typing.

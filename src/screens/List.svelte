@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
@@ -13,7 +14,8 @@
   import FlagIcon from './FlagIcon.svelte';
   import MicRing from './MicRing.svelte';
   import { createScript, findScript } from '../lib/folder';
-  import { clock, speaking } from '../lib/readtime.svelte';
+  import { speaking } from '../lib/readtime.svelte';
+  import { clock } from '../lib/time';
   import { length, ScriptList, type Entry } from '../lib/scriptlist.svelte';
   import { routeHash } from '../lib/route';
   import { ago } from '../lib/when';
@@ -21,6 +23,7 @@
 
   let { folder, name, onChangeFolder }: { folder: FileSystemDirectoryHandle; name: string; onChangeFolder: () => void } =
     $props();
+  opens('screen: script list', () => !!scripts);
 
   // Each script's facts, remembered in this browser and checked against its files (AP-40).
   // svelte-ignore state_referenced_locally

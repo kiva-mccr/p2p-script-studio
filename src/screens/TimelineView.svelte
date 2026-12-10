@@ -4,6 +4,7 @@
   import type { Shape } from '../lib/timeline';
   import PreviewText from './PreviewText.svelte';
   import Speed from './Speed.svelte';
+  import { outside } from '../lib/outside';
 
   // The timeline bar's View button (SB-24, mock-up agreed by the user, pick A): Speed, Text and Wide / Upright,
   // set once in a while, fold into one small panel. Closed, the button names whatever isn't at its usual setting.
@@ -14,7 +15,6 @@
   } = $props();
 
   let open = $state(false);
-  let box = $state<HTMLElement>();
 
   const changed = $derived([
     canPlay && playback.rate !== 1 ? rateText(playback.rate) : '',
@@ -22,18 +22,15 @@
     shape === 'upright' ? 'Upright' : '',
   ].filter(Boolean));
 
-  // A click anywhere else, or Esc, closes it (the menus' way, ClipBar and the header).
-  function away(e: Event) {
-    if (open && !box?.contains(e.target as Node)) open = false;
-  }
+  // A click anywhere else (lib/outside.ts), or Esc, closes it.
   function keys(e: KeyboardEvent) {
     if (open && e.key === 'Escape' && !(e.target instanceof HTMLInputElement && e.target.classList.contains('value'))) open = false;
   }
 </script>
 
-<svelte:window onpointerdown={away} onkeydown={keys} />
+<svelte:window onkeydown={keys} />
 
-<span class="view" bind:this={box}>
+<span class="view" {@attach outside(() => (open = false))}>
   <button class="open" class:on={open} aria-expanded={open} aria-label="View{changed.length ? `: ${changed.join(', ')}` : ''}"
     title="Speed, text on the preview{shape ? ' and the video’s shape' : ''}" onclick={() => (open = !open)}>
     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>

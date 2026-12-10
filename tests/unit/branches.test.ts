@@ -1,0 +1,88 @@
+import { describe, expect, it } from 'vitest';
+import { memFolder } from '../../src/lib/memfolder';
+import { arrivedOnReview, arriveOnReview, branchFolder, branchName, closeBranch, land, landed, listBranches, reviewed, splitOff } from '../../src/lib/branches';
+import { addVersion, listVersions, outForReview } from '../../src/lib/history';
+import { readScript } from '../../src/lib/folder';
+
+describe('branches (HI-4c)', () => {
+  it('Split Off makes a working copy, a first version and a record', async () => {
+    const dir = await memFolder('Episode 03');
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'the first text' });
+    await addVersion(dir, { parents: [first.id], who: 'Sam', kind: 'edit', text: 'the newest text' });
+    const branch = await splitOff(dir, '  Shorter   cut ', 'Ana', first);
+    expect(branch).toMatchObject({ name: 'Shorter cut', who: 'Ana', from: first.id });
+    expect(await listBranches(dir)).toEqual([branch]);
+    expect(await readScript((await branchFolder(dir, branch.id))!)).toBe('the first text');
+    const versions = await listVersions(dir);
+    expect(versions.find((v) => v.kind === 'split')).toMatchObject({ note: 'Split off', parents: [first.id], branch: branch.id, who: 'Ana', text: 'the first text' });
+    expect(versions.filter((v) => !('branch' in v))).toHaveLength(2); // script.md's versions name no branch
+  });
+
+  it('a branch starts as a draft, whatever the version it starts from was (HI-4d)', async () => {
+    const dir = await memFolder('Episode 03');
+    const text = '---\ntitle: Status: in review\nstatus: in review\n---\n\n## 1\n\nstatus: in review\n';
+    const sent = await addVersion(dir, { parents: [], who: 'Sam', kind: 'review', note: 'Sent for review', text });
+    const branch = await splitOff(dir, 'Shorter cut', 'Ana', sent);
+    const draft = '---\ntitle: Status: in review\nstatus: draft\n---\n\n## 1\n\nstatus: in review\n';
+    expect(await readScript((await branchFolder(dir, branch.id))!)).toBe(draft);
+    expect((await listVersions(dir)).find((v) => v.kind === 'split')!.text).toBe(draft);
+  });
+
+  it('names the branch out for review and the version its send made, and none once it is closed (HI-4d)', async () => {
+    const dir = await memFolder('Episode 03');
+    const at = (minute: number) => new Date(Date.UTC(2026, 11, 9, 10, minute));
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'one' }, at(0));
+    const out = async () => reviewed(dir, outForReview(await listVersions(dir)));
+    expect(await out()).toBeNull();
+    const r1 = await addVersion(dir, { parents: [first.id], who: 'Sam', kind: 'review', note: 'Sent for review', text: 'one', official: true, series: 'r' }, at(1));
+    expect(await out()).toEqual({ branch: '', name: 'Working line', version: 'r1' });
+    await addVersion(dir, { parents: [r1.id], who: 'Ana', kind: 'review', note: 'Sent back to writer', text: 'one' }, at(2));
+    const branch = await splitOff(dir, 'Shorter cut', 'Ana', first, at(3));
+    const two = await addVersion(dir, { parents: [first.id], who: 'Ana', kind: 'edit', text: 'two', branch: branch.id }, at(4));
+    await addVersion(dir, { parents: [two.id], who: 'Ana', kind: 'review', note: 'Sent for review', text: 'two', official: true, series: 'r', branch: branch.id }, at(5));
+    expect(await out()).toEqual({ branch: branch.id, name: 'Shorter cut', version: 'r2' });
+    await closeBranch(dir, branch, true, at(6));
+    expect(await out()).toBeNull();
+  });
+
+  it('going into a branch to review it opens it on Review, once (HI-4d)', () => {
+    expect(arrivedOnReview()).toBe(false);
+    arriveOnReview();
+    expect(arrivedOnReview()).toBe(true);
+    expect(arrivedOnReview()).toBe(false);
+  });
+
+  it('a script with no branches lists none, and a branch not in the folder has no working copy', async () => {
+    const dir = await memFolder('Episode 03');
+    expect(await listBranches(dir)).toEqual([]);
+    expect(await branchFolder(dir, 'nothere1')).toBeNull();
+  });
+
+  it('closing is one more record, the newest counts, and opening again is another', async () => {
+    const dir = await memFolder('Episode 03');
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'text' });
+    const branch = await splitOff(dir, 'Shorter cut', 'Ana', first, new Date('2026-12-09T10:00:00Z'));
+    await closeBranch(dir, branch, true, new Date('2026-12-09T10:05:00Z'));
+    const [closed] = await listBranches(dir);
+    expect(closed).toEqual({ ...branch, closed: '2026-12-09T10:05:00.000Z' });
+    await closeBranch(dir, closed, false, new Date('2026-12-09T10:06:00Z'));
+    expect(await listBranches(dir)).toEqual([branch]);
+    expect(await branchFolder(dir, branch.id)).not.toBeNull(); // its working copy stays
+  });
+
+  it('a join waiting to land is handed over once, and only to its branch', () => {
+    const join = { branch: 'cut00001', text: 'joined', from: ['a'], close: [] };
+    land(join);
+    expect(landed('other001')).toBeNull();
+    expect(landed('cut00001')).toBeNull(); // asked for by another branch first: dropped, never made in the wrong one
+    land(join);
+    expect(landed('cut00001')).toEqual(join);
+    expect(landed('cut00001')).toBeNull();
+  });
+
+  it('keeps a name short and tidy', () => {
+    expect(branchName('  a   b ')).toBe('a b');
+    expect(branchName('x'.repeat(60))).toHaveLength(40);
+    expect(branchName('   ')).toBe('');
+  });
+});

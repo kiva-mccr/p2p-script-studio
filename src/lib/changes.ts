@@ -1,10 +1,11 @@
 // One person's change to a script, as written in a change file (FX-2, docs/studio-folder.md): only what changed,
 // each part before and after, so anyone can fold it into their own copy row by row, whatever else they have.
 
+import { sensed } from './sense';
 import { merge, type Merged } from './merge';
-import { parseScript, writeScript, type Block, type Row, type Script } from './script';
+import { sameParts } from './fields';
+import { parseScript, rowData, rowFrom, writeScript, type Block, type Row, type RowData, type Script } from './script';
 
-type RowData = Omit<Row, 'type' | 'id'>;
 export type Delta = {
   front?: [string | null, string | null];
   intro?: [string, string];
@@ -13,14 +14,14 @@ export type Delta = {
 };
 
 // What changed from `before` to `after`, or null if nothing did.
-export function diff(beforeText: string, afterText: string): Delta | null {
+function diffNow(beforeText: string, afterText: string): Delta | null {
   const before = parseScript(beforeText);
   const after = parseScript(afterText);
   const [b, a] = [byId(before), byId(after)];
   const delta: Delta = { rows: {} };
   for (const id of new Set([...b.keys(), ...a.keys()])) {
     const [was, now] = [b.get(id), a.get(id)];
-    if (!was || !now || same(was, now) === false) delta.rows[id] = [was ? data(was) : null, now ? data(now) : null];
+    if (!was || !now || !sameParts(was, now)) delta.rows[id] = [was ? rowData(was) : null, now ? rowData(now) : null];
   }
   if (before.front !== after.front) delta.front = [before.front, after.front];
   if (before.intro !== after.intro) delta.intro = [before.intro, after.intro];
@@ -28,19 +29,21 @@ export function diff(beforeText: string, afterText: string): Delta | null {
   if (lb.join('\n') !== la.join('\n')) delta.layout = [lb, la];
   return delta.front || delta.intro || delta.layout || Object.keys(delta.rows).length ? delta : null;
 }
+export const diff = sensed('diff', diffNow, (before, after) => ({ chars: before.length + after.length }));
 
 // Folds someone's change into `mine` (which may have changes of its own): the same row-by-row combination as two
 // saves at once (`lib/merge.ts`), so a field both changed is a clash to pick, and anything else is taken.
-export function fold(delta: Delta, mineText: string): Merged {
+function foldNow(delta: Delta, mineText: string): Merged {
   const mine = parseScript(mineText);
   return merge(writeScript(side(delta, mine, 0)), mineText, writeScript(side(delta, mine, 1)));
 }
+export const fold = sensed('fold', foldNow, (_, mine) => ({ chars: mine.length }));
 
 // `mine` as it was before the change (0) or after it (1): the changed parts replaced, the rest as `mine` has it.
 function side(delta: Delta, mine: Script, at: 0 | 1): Script {
   const rows = byId(mine);
   for (const [id, pair] of Object.entries(delta.rows)) {
-    if (pair[at]) rows.set(id, { type: 'row', id, ...clone(pair[at]!) });
+    if (pair[at]) rows.set(id, rowFrom(id, pair[at]!));
     else rows.delete(id);
   }
   let blocks: Block[];
@@ -77,12 +80,6 @@ function side(delta: Delta, mine: Script, at: 0 | 1): Script {
 }
 
 const key = (b: Block) => (b.type === 'row' ? `r:${b.id}` : `s:${b.title}\u0000${b.note}`);
-const data = ({ speaker, dialogue, onScreen, files, timeline, note }: Row): RowData => ({ speaker, dialogue, onScreen, files: [...files], timeline, note });
-// Change files from before SB-1 have no timeline, and from before #221 no speaker.
-const clone = (d: RowData): RowData => ({ ...d, files: [...d.files], timeline: d.timeline ?? '', speaker: d.speaker ?? '' });
-const same = (a: Row, b: Row) =>
-  a.speaker === b.speaker && a.dialogue === b.dialogue && a.onScreen === b.onScreen && a.note === b.note && a.timeline === b.timeline && a.files.join('\n') === b.files.join('\n');
-
 function byId(script: Script): Map<string, Row> {
-  return new Map(script.blocks.filter((b): b is Row => b.type === 'row').map((row) => [row.id, { ...row, files: [...row.files] }]));
+  return new Map(script.blocks.filter((b): b is Row => b.type === 'row').map((row) => [row.id, rowFrom(row.id, rowData(row))]));
 }

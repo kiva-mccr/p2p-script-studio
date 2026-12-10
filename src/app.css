@@ -9,6 +9,9 @@
   --danger: #b42318;
   --flag: #8a4b0b; /* flag text, on #fff7ed (AP-9) */
   --flag-mark: #b45309; /* the flag itself */
+  --added: #1b6b3e; /* words added, an approved version's name */
+  --added-bg: #e7f4ec;
+  --removed: #8a2b2b; /* words taken out */
   font-family: Inter, system-ui, sans-serif;
   color: var(--ink);
   background: var(--ground);
@@ -34,6 +37,15 @@ button { font: inherit; cursor: pointer; }
   font-size: 14px; font-weight: 500;
 }
 .outline:hover { border-color: var(--accent); }
+/* The dark button: a window's Done, Save, Send (CR-8 part 3: one of each). */
+button.dark {
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px;
+  font-weight: 500;
+}
+button.dark:hover:not(:disabled) { background: #333; }
+button.dark:disabled { opacity: 0.4; cursor: default; }
+/* A smaller button (also a label that picks a file), beside text or in a tight row. */
+:is(button, label).small { min-height: 36px; padding: 0 12px; font-size: 13px; }
 /* A button whose action is still being written (AP-75): a spinner and "Adding…"; it can't be pressed again meanwhile. */
 button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progress; }
 
@@ -42,7 +54,7 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 
 /* Quotes of open comments (CSS highlights): marked in Review's cells and Write's fields (RV-13). */
 ::highlight(comment) { background: #fff1c2; text-decoration: underline 2px #e0b100; }
-::highlight(suggestion) { background: #fdecec; color: #8a2b2b; text-decoration: line-through; }
+::highlight(suggestion) { background: #fdecec; color: var(--removed); text-decoration: line-through; }
 ::highlight(comment-on) { background: #ffe38a; text-decoration: underline 2px #e0b100; }
 ::highlight(spoken) { background: #d6e2fb; color: #1b44a8; text-decoration: underline 2px #2457d6; } /* the word being said (AU-14) */
 ::highlight(comment-draft) { background: #ffe38a; } /* the words a new comment is on, while its box is open (RV-31) */
@@ -56,7 +68,7 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 
 /* An official version's name (#240): r (sent for review) blue, w (published while writing) amber, ap (approved) and
    the older v green. The second class is the name's letters (lib/history.ts, seriesOf). */
-.version-tag { padding: 2px 8px; border-radius: 999px; background: #e7f4ec; color: #1b6b3e; font-size: 12px; font-weight: 600; }
+.version-tag { padding: 2px 8px; border-radius: 999px; background: var(--added-bg); color: var(--added); font-size: 12px; font-weight: 600; }
 .version-tag.r { background: #eef2fc; color: #22479f; }
 .version-tag.w { background: #fff4e5; color: #6b4a00; }
 

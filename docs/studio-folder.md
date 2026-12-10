@@ -13,6 +13,7 @@ Episode 03 - How Photosynthesis Works/
     comments/   one file per comment, reply, or change to one
     changes/    each person's saves: one file per save, only what changed (FX-2)
     editing/    a file for each person who has the script open, a new one every 60 s
+    branches/   a record for each branch split off, and its working copy in a folder beside it (HI-4c)
     files/      files attached to comments, one folder per comment or reply
     summary/    what the script list shows, for computers new to the folder (PF-12)
     notes/      the reviewers' notes for the writer, and the writer's ticks on them (#248)
@@ -109,6 +110,10 @@ Typing is saved within **30 seconds** (or at once with Ctrl+S, on leaving, or wh
 
 Only what changed: each changed row before and after (`null` before: added; `null` after: deleted), and the front
 matter, intro or the order of blocks (`layout`, rows as `r:<id>`, sections as `s:<title>`) only when they changed.
+A row holds `speaker`, `dialogue`, `onScreen`, `files`, `timeline` and `note`; a key left out reads as empty (older
+change files have no `timeline` or `speaker`). Anything else in the row (a newer copy's fields, see "Fields this
+copy of the app doesn't know" in [the script format](script-format.md)) is in `more`, as its lines stand in
+script.md; `more` is left out when there is nothing.
 Until it is saved, typing is also kept in the browser, so a page closed first keeps it for next time.
 
 - **Everyone else** looks for new change files every 5 seconds and folds them in row by row, keeping their own
@@ -134,6 +139,39 @@ with `"v": 1`, so the format can change later.
 Each person types their name once on each computer. The browser keeps it; it is never stored in the folder
 except as the `who` of what they write.
 
+## branches/: branches that hold their own text (HI-4c)
+
+`script.md` is the first working branch, and stays where it is. Split Off in History starts another from any older
+version, under a name: a record, `branches/20261209T190000000Z_k3f9a1b2.json` (time, the branch's id),
+
+```json
+{ "v": 1, "id": "k3f9a1b2", "name": "Shorter cut", "who": "Sam", "when": "2026-12-09T19:00:00.000Z", "from": "ab12cd34" }
+```
+
+and its working copy in a folder beside it, shaped like a script folder:
+
+```
+.studio/branches/k3f9a1b2/
+  script.md          the branch's text, written only by the branch's keeper
+  .studio/changes/   saves made in this branch
+  .studio/editing/   who has this branch open
+```
+
+- Saving in a branch works exactly as in the script's own folder (see "changes/"), only inside this folder: its own
+  keeper, its own change files and its own "… is editing". People in different branches never write the same files.
+- History, comments, takes, notes and `assets/` are not copied: every branch shares the script's own. A version says
+  which branch it was saved in (`branch`).
+- `from` is the version the branch started from. The record is written last, after the working copy and the
+  branch's first version, so a branch that is listed is whole. Records are written once; the newest about an id
+  counts.
+- Closing a branch (a join can close the branches it took from) is one more record with `"closed"`, the time it
+  was closed; opening it again (the join's Undo) is another without it. A closed branch keeps its working copy and
+  versions, but nobody works in it: someone who had it open gets `script.md` at their next opening.
+- A join made in a branch is a `merge` version there, as in `script.md`. A join that starts a new branch is a
+  `split` from the base, then the `merge` in the new branch.
+- Which branch a person works in is kept in their browser, per script. A copy of the app from before branches knows
+  only `script.md` and works on unchanged.
+
 ## versions/: History
 
 `versions/20261109T144100Z_ab12cd34.json`:
@@ -154,7 +192,11 @@ except as the `who` of what they write.
 
 - `text` is the whole `script.md` as it was: a full copy, not a list of changes. Simple, and any one file is
   enough to restore from. A 10-minute script is about 10 KB, so 1,000 versions are about 10 MB.
-- `parents` is the version (or versions) it was made from: empty for the first, two for a merge.
+- `parents` is the version (or versions) it was made from: empty for the first, two for a merge, and for a join (Join Lines in History) the version it was made on, then each
+  version cells were taken from.
+- `branch` is the branch it was saved in (its id, see "branches/"); left out for script.md, the first working
+  branch. A branch's first version has kind `split`, note "Split off", the text of the version it was made from, and
+  that version as its parent.
 - `notes` is only on a send back that takes other reviewers' notes (#248): `[{ "id", "by", "made", "text" }]`.
 - `message` is only there on a send for review with a note for the reviewers (RV-8), or a send back with a note for
   the writer (RV-13): what they should look at.
@@ -166,7 +208,7 @@ except as the `who` of what they write.
 | `edit` | editing (see below) | "Edited rows 3 and 4" (worked out from the text) |
 | `review` | sent for review, approved, or sent back | "Sent for review" or "Sent back to writer" (and its note, `message`) |
 | `restore` | an earlier version restored | "Restored the version from Nov 6" |
-| `merge` | a conflict resolved | "Combined Sam's and Ana's changes" |
+| `merge` | a conflict resolved, or lines joined in History | "Combined Sam's and Ana's changes", "Joined lines" |
 | `outside` | `script.md` changed outside the app | "Changed outside the app" |
 | `restart` | `.studio/` was missing or empty | "History starts here" (also for scripts made before History existed) |
 | `official` | someone publishes an official version, `note` its name | "w2 · Sent to the narrator" (numbered by publish order) |
@@ -297,6 +339,13 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
   list: the ones it keeps keep their paths, and new ones go in `.studio/files/<the edit's id>/`. Up to 50 MB each.
 - `row` and `field` say where it belongs (`dialogue`, `on_screen` or `files`); the row id keeps it attached when
   rows move. If its quote is no longer in the row, it shows as "on text that has since changed".
+- Branches (HI-4d): a `comment` or `suggestion` made in a branch carries `"branch": "<branch id>"`; one with no
+  `branch` belongs to script.md. A comment shows only in its own branch, until a join takes the cell it is on into
+  another: then a `follow` is written (`"about": "<id>"`, `"branch"`: the branch it comes into, `""` for
+  script.md, and `"from"`: the name of the branch it came from) and it shows there too, marked "from …". An
+  `unfollow` (same `about` and `branch`) takes it out again: the join's Undo writes one, and so does a save in that
+  branch that replaces its words or deletes its row. The newest of the two about a comment and a branch counts.
+  Replies, resolves and the rest carry no branch: they go wherever their comment shows. Flags are every branch's.
 - Deleting a row, or replacing the words a comment is on, resolves it (RV-24): the `resolve` is written by whoever
   saved that change and keeps what was there: `"why": "deleted"` with `was` (the row's words), `n` (its number then)
   and `after` (the row before it, `""` if it was first, so it keeps its place), or `"why": "replaced"` with `was`
