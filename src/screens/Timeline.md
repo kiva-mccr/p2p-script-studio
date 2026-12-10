@@ -32,6 +32,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   time the tracks show; once set (or zoomed by hand) it isn't refitted, so editing or folding never jumps the zoom.
 - Pictures and waveforms are only made once the timeline comes near the screen (`use:near`, as AP-39): made at
   once, they slowed opening a script enough to fail tests under load.
+- PB-11: the preview's pictures are drawn by `lib/shotstage.ts` (Pixi.js); Timeline only fetches that file ahead, in
+  a quiet moment once the script has pictures, so the first Play doesn't wait on it.
 - Pictures (`lib/timelinepics.ts`, CU-2) are blob URLs from the script's folder, made once the timeline is first open (or a preview on show) and kept while the script is open, folded too (PB-9:
   folding and opening again read every file and remade every still), revoked when its files change or it is left; a missing
   file, or one whose small copy isn't made yet, is a grey stand-in. Blocks never show the file itself: a photo shows
@@ -148,3 +150,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   step before never counts for the new one); paused, the player's `elapsed`. `shotOf(block, t)` is what a block shows
   t seconds in, `nextCut` where the next cut falls, and `upcoming` (that shot, with its `at`) goes to the preview to be
   made ready under the one on show. Both keys are strings so the preview's layers change only at a cut.
+- A block an earlier row's clip covers is asked through `coveredAt` (lib/timeline.md), never `t < covered.seconds`:
+  one covered wholly shows the clip to its very end, and `nextCut` skips its own shots (Kiva saw its picture flash).

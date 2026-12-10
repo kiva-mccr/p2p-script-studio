@@ -16,6 +16,9 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 
 ## Rules and pitfalls
 
+- Join Lines goes through `land`: the timeline plays the join (HI-4f) for `join-glide` ms (750), then `onJoin`.
+  With less motion asked for it doesn't wait at all; a second press while it plays does nothing.
+
 - Old and new text show formatting, as Write does.
 - AR-2: `versions` is `$state.raw` (a deep proxy of 2,000 slowed every lookup): replace the list, never change a
   version in place. Lookups by id go through `placeOf` and `officialAt`, never `find` or `indexOf` on the list: each

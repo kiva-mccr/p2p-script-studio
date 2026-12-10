@@ -538,6 +538,34 @@ test('Join Lines takes cells from another line into the script, as a version mad
   await expect(page.getByLabel('Dialogue, row 4')).toHaveValue(/They turn it into sugar/);
 });
 
+// Join Lines plays the join first (agreed 2026-12-10): the line taken from glides into the base's, the new dot pops.
+// `glided` notes whether the glide was ever drawn, so the still case can be told apart.
+for (const still of [false, true]) {
+  test(`Join Lines ${still ? 'with less motion asked for joins at once' : 'glides the line taken from into the new dot first'} (the join animation)`, async ({ page }) => {
+    if (still) await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.addInitScript(() => {
+      new MutationObserver(() => {
+        if (document.querySelector('svg.glide path')) (window as unknown as { glided: boolean }).glided = true;
+      }).observe(document, { childList: true, subtree: true });
+    });
+    await setUp(page, '#/Episode%2003', twoLines().files);
+    await page.getByRole('button', { name: 'History', exact: true }).click();
+    const timeline = page.getByRole('region', { name: 'Timeline' });
+    await timeline.getByRole('button', { name: 'Version: Edited rows 1 and 4' }).click();
+    await page.getByRole('region', { name: 'Rows to join' }).getByRole('button', { name: 'Take Dialogue of row 4 from Ana · Edited rows 1 and 4' }).click();
+    await expect(timeline).toContainText('new');
+    await page.getByRole('button', { name: 'Join Lines' }).click();
+    if (!still) {
+      const glide = timeline.locator('svg.glide path');
+      await expect(glide).toHaveCount(1);
+      expect(await glide.evaluate((e) => getComputedStyle(e).animationName)).toMatch(/rise/);
+      await expect(timeline).toContainText('joined');
+    }
+    await expect(page.getByLabel('Dialogue, row 4')).toHaveValue(/They make sugar/);
+    expect(await page.evaluate(() => (window as unknown as { glided?: boolean }).glided ?? false)).toBe(!still);
+  });
+}
+
 test('a long History draws its newest 40 dots and says so (HI-4a)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', historyFiles(Array.from({ length: 70 }, (_, i) => ({
     id: `v${String(i).padStart(7, '0')}`, parents: i ? [`v${String(i - 1).padStart(7, '0')}`] : [], who: 'Jo',

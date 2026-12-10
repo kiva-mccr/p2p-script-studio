@@ -13,7 +13,8 @@ line; finished steps themselves go in ROADMAP.md.
   Finish (rules into `.claude/rules/`, testable ones into `rules.test.ts`; done). The rebuild is complete.
   Next (the user, 2026-12-09): the areas it didn't reach, one by one in order of impact: AR-1 to AR-10 in ROADMAP.md,
   AR-1 (Review shares Write's row drawing) and AR-1b (comment cards drawn only near the list's view,
-  lib/cardwindow.md, on the rows' own window, lib/nearwindow.md) are done; AR-1c and AR-1d came out of it, unranked.
+  lib/cardwindow.md, on the rows' own window, lib/nearwindow.md) are done; AR-1d (a long reason kept the comments
+  under the script) is done (2026-12-10); AR-1c came out of it, unranked.
   AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
   lib/takesound.md) is done. AR-2 (History on a long History: only the rows two versions differ in are read,
   lib/rowspan.md) is done.
@@ -24,13 +25,13 @@ line; finished steps themselves go in ROADMAP.md.
   it took from); HI-4d (mock-up agreed 2026-12-09: https://claude.ai/artifact/36YH4kmZEWW1ygocbNh7VS): done in two parts: one
   branch in review at a time and the reading side per branch (lib/history.md), then comments that stay in their
   branch and follow a joined row (lib/comealong.md). HI-4's stages are all built; left unranked: renaming a branch,
-  the join animation, the miniplayer.
+  the miniplayer. The join animation (HI-4f, option A of the mock-up, 2026-12-10) is done.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
-  then PB-8 (0.5× frame blend), PB-9 (video stills kept), PB-10 (the export no longer freezes the page). Next, the
-  user's pick (2026-12-09): the playing preview drawn by Pixi.js (plan first); the photo-at-size fix was set aside
-  (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
+  then PB-8 (0.5× frame blend), PB-9 (video stills kept), PB-10 (the export no longer freezes the page). PB-11 (the
+  user's pick, 2026-12-09): the playing preview drawn by Pixi.js on one canvas (lib/shotstage.md), done; the
+  photo-at-size fix was set aside (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
   (hardware encoding in the export) are ideas to rank.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,

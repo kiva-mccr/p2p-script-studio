@@ -5,6 +5,7 @@
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { readPictures } from '../lib/timelinepics';
+  import { quiet } from '../lib/quiet';
   import { kept, want } from '../lib/videokeep.svelte';
   import Spin from './Spin.svelte';
   import { plain } from '../lib/format';
@@ -12,7 +13,7 @@
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { changeChoices, clipBars, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, clipBars, coveredAt, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
@@ -186,6 +187,14 @@
     if (!opened) return;
     const stop = readPictures(dir, list, { urls: (next) => (urls = next), small: (next) => (small = next) });
     return () => (stop(), (urls = {})); // its URLs are freed: none is left for the preview as a dead link
+  });
+  // PB-11: what draws the preview (Pixi.js, lib/shotstage.ts) is fetched in a quiet moment once the script has
+  // pictures, so the first Play doesn't wait on it.
+  $effect(() => {
+    if (!paths) return;
+    const stop = new AbortController();
+    void quiet(stop.signal).then(() => (stop.signal.aborted ? null : import('../lib/shotstage'))).catch(() => {});
+    return () => stop.abort();
   });
   // Videos play from the copies kept while the script is open (PF-22, lib/videokeep.svelte.ts): never freed by folding
   // or playing, and the one on show is copied next.
@@ -396,7 +405,8 @@
   function shotOf(b: TimeBlock, t: number): OnScreen {
     // SB-20: a video running on from an earlier row (or its row waiting for it) stays on screen.
     if (b.kind === 'hold' && b.clip) return { paths: [b.clip], card: '', tag: `Row ${numbers.get(b.after)} · clip plays on`, from: b.after, at: sinceShot(b.after, b, t) };
-    if (b.covered && t < b.covered.seconds) return { paths: [b.covered.path], card: '', tag: `Row ${numbers.get(b.covered.from)} · clip runs on`, from: b.covered.from, at: sinceShot(b.covered.from, b, t) };
+    const covered = coveredAt(b, t);
+    if (covered) return { paths: [covered.path], card: '', tag: `Row ${numbers.get(covered.from)} · clip runs on`, from: covered.from, at: sinceShot(covered.from, b, t) };
     if (b.kind !== 'row') {
       if (b.kind === 'placeholder') return { paths: [], card: `Placeholder${b.label ? `: ${b.label}` : ''}`, tag: 'Placeholder' };
       const before = laid.blocks.slice(0, laid.blocks.indexOf(b)).findLast((x) => x.kind === 'row');
@@ -411,8 +421,10 @@
   }
   // Where the next cut after `t` seconds into `b` falls: the block, and seconds into it.
   function nextCut(b: TimeBlock, t: number): { b: TimeBlock; t: number } | null {
-    if (b.covered && t < b.covered.seconds && !(b.kind === 'hold' && b.clip)) return { b, t: b.covered.seconds };
-    if (b.kind === 'row' && !b.collage) {
+    // Covered wholly by an earlier row's clip: no cut until the block after (its own pictures never show).
+    const whole = !!coveredAt(b, b.seconds);
+    if (b.covered && t < b.covered.seconds && !whole && !(b.kind === 'hold' && b.clip)) return { b, t: b.covered.seconds };
+    if (b.kind === 'row' && !b.collage && !whole) {
       const next = b.shots.find((x) => x.start > t);
       if (next) return { b, t: next.start };
     }

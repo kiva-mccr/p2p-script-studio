@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { diff } from '../../src/lib/changes';
 
 // The real folder picker can't be clicked in a test, so it is swapped for a folder in the browser's private
@@ -170,15 +170,21 @@ export async function writeChange(page: Page, scriptDir: string, who: string, be
 }
 
 // A real webm, recorded from a canvas in the test's browser, `ms` long.
-export async function webm(page: Page, ms = 600): Promise<string> {
+// `halves`: its left half red and its right half blue, steady (to see a crop); else one colour that changes.
+export async function webm(page: Page, ms = 600, halves = false): Promise<string> {
   await page.goto('about:blank');
-  return page.evaluate(async (ms) => {
+  return page.evaluate(async ([ms, halves]) => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 36 });
     const ctx = canvas.getContext('2d')!;
     const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' });
     const parts: Blob[] = [];
     recorder.ondataavailable = (e) => parts.push(e.data);
-    const timer = setInterval(() => ((ctx.fillStyle = `hsl(${Date.now() % 360} 60% 50%)`), ctx.fillRect(0, 0, 64, 36)), 40);
+    const timer = setInterval(() => {
+      ctx.fillStyle = halves ? '#d00000' : `hsl(${Date.now() % 360} 60% 50%)`;
+      ctx.fillRect(0, 0, 64, 36);
+      ctx.fillStyle = '#0000d0';
+      if (halves) ctx.fillRect(32, Date.now() % 2, 32, 36); // a pixel's change, so every frame is a new one
+    }, 40);
     recorder.start();
     await new Promise((resolve) => setTimeout(resolve, ms));
     recorder.stop();
@@ -186,7 +192,22 @@ export async function webm(page: Page, ms = 600): Promise<string> {
     clearInterval(timer);
     const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
     return 'base64:' + btoa(String.fromCharCode(...bytes));
-  }, ms);
+  }, [ms, halves] as const);
+}
+
+// The colour on screen at a place in `box` (fractions of its width and height), from a screenshot: what is really
+// drawn there, whatever drew it (the timeline preview's pictures are on a WebGL canvas).
+export async function colourAt(page: Page, box: Locator, places: [number, number][]): Promise<[number, number, number][]> {
+  // The window as it is, cut to the box: a screenshot of the element itself scrolls it into view first, which moves
+  // the timeline's drawer under it.
+  const shot = (await page.screenshot({ clip: (await box.boundingBox())! })).toString('base64');
+  return page.evaluate(async ([shot, places]) => {
+    const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob());
+    const canvas = new OffscreenCanvas(picture.width, picture.height);
+    const g = canvas.getContext('2d')!;
+    g.drawImage(picture, 0, 0);
+    return places.map(([x, y]) => [...g.getImageData(Math.floor(x * picture.width), Math.floor(y * picture.height), 1, 1).data.slice(0, 3)] as [number, number, number]);
+  }, [shot, places] as const);
 }
 
 // A plain BMP picture, left half green and right half blue, for previews of a given size.

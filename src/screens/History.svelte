@@ -209,9 +209,18 @@
   const say = (why: string) => ((nothing = why), void setTimeout(() => (nothing = ''), knob('join-notice', 3200)));
   const joinText = () => writeScript(joined(parseScript(versions![picked].text), takes));
   const joining = () => ({ text: joinText(), from: others.map((i) => versions![i].id), close: closing ? closable : [] });
+  // Join Lines first plays the join on the timeline (HistoryTree: about 0.75 s, none with less motion), then makes it.
+  let landing = $state(false);
+  async function land(j: Parameters<typeof onJoin>[0]) {
+    if (landing) return;
+    landing = true;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) await new Promise((done) => setTimeout(done, knob('join-glide', 750)));
+    landing = false;
+    onJoin(j);
+  }
   function join() {
     if (!takes.length) return say(others.length ? 'Nothing to join yet. Take a cell in the rows below first.' : 'Nothing to join yet. Click a dot, then take a cell in the rows below.');
-    if (onto !== null) return onJoin({ ...joining(), onto });
+    if (onto !== null) return land({ ...joining(), onto });
     startNaming('join'); // from an older dot: a new branch, named first
   }
 
@@ -237,7 +246,7 @@
   async function split(e: SubmitEvent) {
     e.preventDefault();
     if (!branchName(branchTyped)) return void ((branchMissing = true), branchInput?.focus());
-    if (naming === 'join') return onJoin({ ...joining(), fresh: branchTyped, base: versions![picked] });
+    if (naming === 'join') return land({ ...joining(), fresh: branchTyped, base: versions![picked] });
     if (splitting) return;
     splitting = true;
     await onSplit(branchTyped, versions![picked]).finally(() => (splitting = false));
@@ -369,7 +378,7 @@
       <label class="closing"><input type="checkbox" bind:checked={closing} /><span>Close the {closable.length === 1 ? 'branch' : 'branches'} I took from ({#each closable as b, i (b.id)}{i ? ', ' : ''}<span data-hide>{b.name}</span>{/each})<span class="help">: {closable.length === 1 ? 'its line ends' : 'their lines end'} at this join.</span></span></label>
     {/if}
   {/snippet}
-  <HistoryTree {versions} {lit} joining={onto !== null} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
+  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">

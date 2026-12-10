@@ -475,6 +475,11 @@ and suggestions, keeps every version, and exports them for production.
     the version shown in History's timeline is a dot twice the size in its line's colour, with a white centre,
     inside a wider yellow ring; an official version's pill keeps its own colours, a size up, with a thick border in
     its line's colour (option C, the user's pick: "revisions need an equivalent").
+  - [x] **HI-4f**, built 2026-12-10 (the join animation; option A of three on the mock-up,
+    https://claude.ai/artifact/XZsBDf3iLhnTULvC1fdJwm): Join Lines first plays the join on the previewed timeline, each
+    line taken from glides into the new dot's line and fades, then the new dot pops in, solid, as "joined" (about
+    0.75 s), and the join is made. Nothing moves, and nothing waits, when the computer asks for less motion. No
+    library: CSS keyframes (`tree.ts` `glides` says what moves).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -2037,11 +2042,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
   nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
   answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
   user's ask in #214), which lays the column out on each frame. Measure the click alone first.
-- [ ] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
+- [x] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
   2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
   yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
   becomes the reason's whole length (765 px there) and the column wraps under the script. Visible, so a mock-up or
-  before/after shots first.
+  before/after shots first. Built 2026-12-10 (the user picked it on the mock-up): the reason stays one line with an
+  ellipsis, and its text is `width: 0; flex: 1` so it no longer sets the column's least width; review.spec's #242
+  test checks the card stays beside the script at 1280.
 - [x] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
   Measured first (2026-12-10, perf/ar-2 in the project files): fast on the big example (0.13 s); on a 300-row script
@@ -2225,6 +2232,14 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   200 ms, 60 s of the 85 s it took for 71 s of video). The frames were made back to back without the page getting a
   turn; now it gets one every 16 ms. Measured in the test browser with the processor 4× slower, a 1080p export with a
   slowed video: 37 to 46 frames over 100 ms before, 2 after; the export took no longer.
+- [x] **PB-11** The playing preview drawn by Pixi.js (Kiva's pick, 2026-12-09, after asking whether a library could
+  do it: "pixelated, then it sharpens" on photos and videos; the plan agreed the same day). One WebGL canvas
+  (lib/shotstage.ts): a photo decoded off the page at the size shown, a video's frames copied from its unseen
+  element with smooth scaling, a cut one layer over another on the frame it is due, crop and flatten as a mesh. The
+  layout, the timing (PB-1 to PB-4) and the export are as they were. Pixi is 95 kB compressed, fetched with the first
+  preview. No WebGL: the page's own pictures, as before. Seen in the test browser (software WebGL): colours on
+  screen for a cut, a crop, a flatten, a 3000 × 2000 photo decoded at 256 px. Not seen: Kiva's graphics card, 4K
+  video, whether the pixelation is gone (docs/known-gaps.md).
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading

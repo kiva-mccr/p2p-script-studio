@@ -276,3 +276,19 @@ export function layout(t: Tree, wide: number, room = 0): Layout {
   // Lines that hop go on top, over the white edges of their bridges.
   return { width, height: cy + maxLane * LANE + 52, lines: [...under, ...casings, ...over], dots, names, short: step < 44 };
 }
+
+// The join animation (agreed 2026-12-10): on Join Lines each line the preview takes from glides into the line the
+// new dot is on. One stretch per dot taken from, along its own line from the first dot of it drawn: `dy` is how far
+// it moves to reach the new dot's line.
+export function glides(t: Tree, l: Layout): { d: string; color: string; dy: number }[] {
+  const k = t.nodes.length - 1;
+  const ghost = t.nodes[k];
+  if (ghost?.kind !== 'ghost') return [];
+  return ghost.also.map((p) => {
+    const b = t.nodes[p].b;
+    const first = t.nodes.findIndex((x) => x.b === b);
+    const a = t.nodes[first].cut ? LEFT - 24 : l.dots[first].x;
+    const { x, y } = l.dots[p];
+    return { d: `M${Math.min(a, x - 12)} ${y} L${x} ${y}`, color: t.branches.find((c) => c.id === b)!.color, dy: l.dots[k].y - y };
+  });
+}
