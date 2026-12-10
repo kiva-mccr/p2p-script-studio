@@ -2150,7 +2150,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
     `openMic`'s third argument overrides a take's sound settings, so listening keeps echo cancellation and auto gain.
     When the picked mic is unplugged the default listens and the teleprompter says so, in a take's words. No library:
     one browser call.
-  - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
+  - [x] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
+    Built (Kiva's go, 2026-12-10; no library: wavesurfer.js, waveform-data and peaks.js would add code and still need
+    saved points): a take's JSON keeps `wave`, the loudest sample of every 25 ms of the whole recording, made in the
+    same decode as its measure (lib/cleanup.svelte.ts `waveOf`). The timeline crops and evens it out as Settings says
+    when it draws (lib/waveform.ts `keptPeaks`), so the crop and the switches need no new one. Takes from before get
+    theirs once, from `levelAll`, the rest of their note kept; until then, or in a folder that can't be written, the
+    timeline decodes them as before.
 - [x] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
   Built 2026-12-10 (Kiva picked tinykeys, MIT): lib/keys.ts, one window listener per phase; the 21 page-wide
   listeners became layers (`keys.on`) or watchers (`keys.watch`). The newest layer hears a key first and one that

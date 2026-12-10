@@ -32,6 +32,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Fountain and Final Draft files opened in a real screenplay program: only the text and the XML were checked.
 - Even out the loudness (AU-11) with a real voice and mic: the LUFS measure and the ride were only tuned on made-up
   tones; that auto gain off cures the user's fade, and the live level's zones (-30 / -6 dBFS) on a real mic, are unseen.
+- Kept waveforms (AR-5c) on real takes and the shared drive: only made-up tones were drawn; how quickly older takes get
+  theirs on a script with many takes, and the bigger take notes (about 4 kB for 30 s) over the drive, are unseen.
 - Voice-over takes (AU-1) and the joined WAV (EX-11) with a real microphone and real OneDrive: tests fake the
   recording (a WAV); decoding Chrome's real webm takes was never seen here.
 - A sound file as a take (AU-10): only made-up WAVs and an ffmpeg .mp3 tone were picked in test Chromium; a real

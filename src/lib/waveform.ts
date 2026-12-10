@@ -1,6 +1,8 @@
 // A take's waveform for the storyboard timeline (SB-1): its loudest moments in a few hundred bars, cropped as it
-// plays (lib/voiceexport.ts cleaned), made once per take and kept for the visit.
+// plays (lib/voiceexport.ts cleaned). Drawn from the waveform kept in the take's JSON (AR-5c, `wave`); a take from
+// before has its sound decoded once for the visit, until the take is measured again (VoiceOver.levelAll).
 import { decoder, cleaned } from './voiceexport';
+import { WAVE_STEP, cleaning, rideAt, span } from './cleanup.svelte';
 import { takeFile, type Take } from './voice.svelte';
 import { eachAtOnce } from './atonce';
 import { sensed } from './sense';
@@ -20,6 +22,7 @@ async function work() {
 
 // Up to `bars` peaks from 0 to 1, or null when the take can't be read (still syncing).
 function waveformNow(dir: FileSystemDirectoryHandle, id: string, take: Take, bars = 200): Promise<number[] | null> {
+  if (take.wave) return Promise.resolve(keptPeaks(take, bars));
   const key = `${id}:${take.at}:${take.from ?? ''}:${take.to ?? ''}:${take.ride?.length ?? ''}`;
   let peaks = made.get(key);
   if (!peaks) {
@@ -35,6 +38,17 @@ function waveformNow(dir: FileSystemDirectoryHandle, id: string, take: Take, bar
   return peaks;
 }
 export const waveform = sensed('timeline: waveform', waveformNow);
+
+// The peaks from a take's kept waveform, cropped and evened out as set in Settings, as `cleaned` does with the sound.
+export function keptPeaks(take: Take, bars = 200, how = cleaning): number[] {
+  const wave = take.wave ?? [];
+  const { from, to, gain, ride } = span(take, how);
+  const first = Math.min(wave.length - 1, Math.floor(from / WAVE_STEP + 1e-6));
+  const end = to === null ? wave.length : Math.max(first + 1, Math.min(wave.length, Math.ceil(to / WAVE_STEP - 1e-6)));
+  const part = new Float32Array(Math.max(0, end - first));
+  for (let i = 0; i < part.length; i++) part[i] = Math.min(1, (wave[first + i] / 1000) * gain * rideAt(ride, (first + i + 0.5) * WAVE_STEP));
+  return peaksOf(part, bars);
+}
 
 // The loudest sample in each of `bars` equal parts, scaled so the loudest part is 1.
 export function peaksOf(samples: Float32Array, bars: number): number[] {

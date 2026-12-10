@@ -1,6 +1,7 @@
 # `src/lib/waveform.ts`
 
-A take's waveform for the storyboard timeline (SB-1): the take decoded at 8 kHz, cropped and made louder as it plays
+A take's waveform for the storyboard timeline (SB-1): from the waveform kept in the take's JSON (`wave`, AR-5c,
+`keptPeaks`), or for a take from before, the take decoded at 8 kHz; either way cropped and made louder as it plays
 (`cleaned`), then the loudest sample in each of 200 parts (`peaksOf`), drawn as an SVG path (`wavePath`).
 
 - **Used by:** `screens/Timeline.svelte`; `lib/voicejoin.svelte.ts` uses `peaksOf` on each take as it is decoded,
@@ -13,3 +14,7 @@ A take's waveform for the storyboard timeline (SB-1): the take decoded at 8 kHz,
   processor).
 - Made once per take for the visit (keyed by row, recording time and crop); a take that can't be read gives null
   and the timeline shows no waveform for it.
+- AR-5c: a take keeps its waveform in its JSON (`wave`, made by `waveOf` in lib/cleanup.svelte.ts when it is
+  measured), so the timeline draws it without reading or decoding the sound. Only a take from before AR-5c is still
+  decoded here, and only until `VoiceOver.levelAll` has added its `wave` (once, for everyone). The decode path stays
+  for a folder that can't be written. `keptPeaks` must stay a match for `peaksOf(cleaned(…))` (`waveform.test.ts`).

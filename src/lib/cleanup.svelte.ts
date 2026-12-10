@@ -37,6 +37,21 @@ export function setCleaning(change: Partial<typeof cleaning>): void {
   keep(KEY, JSON.stringify(cleaning));
 }
 
+// A take's waveform (AR-5c), kept in its JSON so the timeline never decodes a take to draw it: the loudest sample of
+// every WAVE_STEP seconds of the whole recording, in thousandths. The crop and the gain are put on when it is drawn
+// (lib/waveform.ts), so Settings' switches and a new crop need no new one.
+export const WAVE_STEP = 0.025;
+export function waveOf(samples: Float32Array, rate: number): number[] {
+  const size = rate * WAVE_STEP;
+  const wave: number[] = [];
+  for (let at = 0; at < samples.length; at += size) {
+    let top = 0;
+    for (let i = Math.floor(at); i < Math.min(samples.length, Math.floor(at + size)); i++) top = Math.max(top, Math.abs(samples[i]));
+    wave.push(Math.min(1000, Math.round(top * 1000)));
+  }
+  return wave;
+}
+
 // Where the speech is in a recording (mono samples at `rate`) and how loud it is. null when nothing is heard.
 export function measure(samples: Float32Array, rate: number): Measure | null {
   const size = Math.max(1, Math.round(rate * FRAME));
