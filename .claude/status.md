@@ -50,7 +50,7 @@ line; finished steps themselves go in ROADMAP.md.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done. BX-3 (clips trimmed so
   every row shows its own pictures, 2026-12-10) is done. BX-4 (Feedback in the big
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
-  media.ts, 2026-12-10) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
+  media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
