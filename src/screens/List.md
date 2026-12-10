@@ -8,6 +8,8 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
 
 ## Rules and pitfalls
 
+- A row the pointer rests on is read ahead (`resting`, `readAhead`, TS-3, lib/readahead.md).
+
 - What the list shows comes from `lib/scriptlist.svelte.ts` (AP-40): remembered in this browser, then checked
   against each script's file names and dates, reading only scripts that changed, rows on screen first (an
   IntersectionObserver on each row). Coming back to the window checks again. `aria-busy` on the table is true while

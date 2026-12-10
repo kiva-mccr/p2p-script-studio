@@ -46,13 +46,19 @@ export async function scriptHead(dir: FileSystemDirectoryHandle): Promise<Script
 
 // The script folder a link names, or null if there is none.
 export async function findScript(root: FileSystemDirectoryHandle, path: string[]): Promise<FileSystemDirectoryHandle | null> {
+  return (await scriptAt(root, path))?.dir ?? null;
+}
+
+// The same, with its script.md as just found: opening reads its text from it instead of asking the drive again (TS-3).
+export async function scriptAt(root: FileSystemDirectoryHandle, path: string[]): Promise<{ dir: FileSystemDirectoryHandle; file: File } | null> {
   let dir: FileSystemDirectoryHandle;
   try {
     dir = await subpath(root, path);
   } catch {
     return null;
   }
-  return (await fileIn(dir, SCRIPT)) ? dir : null;
+  const file = await fileIn(dir, SCRIPT);
+  return file && { dir, file };
 }
 
 export async function readScript(dir: FileSystemDirectoryHandle): Promise<string> {
