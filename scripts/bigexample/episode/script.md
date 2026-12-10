@@ -63,7 +63,7 @@ On screen:
 The bright sea, cropped close.
 
 Files:
-- assets/sea-and-sun.mp4 (edit: to 0:04.65, crop 10% 25% 80% 45%)
+- assets/sea-and-sun.mp4 (edit: to 0:03, crop 10% 25% 80% 45%)
 
 ## 6 <!-- id: wc6ff -->
 Dialogue:

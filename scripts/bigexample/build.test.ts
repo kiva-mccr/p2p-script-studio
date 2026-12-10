@@ -162,10 +162,12 @@ it('makes the big example', async () => {
 // Every row shows its own pictures (Kiva, 2026-12-10: clips running on "under next" hid most rows): no clip covers
 // a whole row or a hold, and only row 10's runs on, by at most RUN_ON s; row 12's is cut and row 16 waits, so all three
 // SB-20 choices are in. And no clip stops before its turn ends (BX-8, Kiva: clips "too short for their speaking time"
-// looked like a freeze). The takes play whole: they have no measure, so the app doesn't crop them (lib/cleanup.md).
+// looked like a freeze), except ENDS_EARLY's, which shows it once. The takes play whole: they have no measure, so the app doesn't crop them (lib/cleanup.md).
 const RUN_ON = 3;
 const RUNS_ON = 'wc10j';
 const FROZEN = 0.1; // a clip ending this much before its turn ends shows a still picture
+// The one clip that ends before its line on purpose (Kiva, 2026-12-10: "only do that once to show it off"): row 5's waves.
+const ENDS_EARLY = 'wc5ee';
 function clipsInView(script: Script, dirPath: string) {
   const seconds = new Map<string, number>();
   // A browser can't play the ProRes .mov, so the app never knows its length: it stops at its row's end.
@@ -183,16 +185,18 @@ function clipsInView(script: Script, dirPath: string) {
       throw new Error(`${b.id} is hidden for ${b.covered.seconds.toFixed(1)} s by ${b.covered.from}'s clip: trim it (edit: to …)`);
     }
   }
+  let early = false;
   for (const b of blocks) {
     if (b.kind !== 'row') continue;
     const row = rows(script).find((r) => r.id === b.id)!;
     for (const shot of b.shots) {
       const seconds = editedClip(row, shot.path, clip);
-      if (seconds !== undefined && seconds < shot.seconds - FROZEN) {
-        throw new Error(`${b.id}'s ${shot.path} plays ${seconds.toFixed(2)} s of its ${shot.seconds.toFixed(2)} s, then stands still: lengthen or slow it`);
-      }
+      if (seconds === undefined || seconds >= shot.seconds - FROZEN) continue;
+      if (b.id === ENDS_EARLY) early = true;
+      else throw new Error(`${b.id}'s ${shot.path} plays ${seconds.toFixed(2)} s of its ${shot.seconds.toFixed(2)} s, then stands still: lengthen or slow it`);
     }
   }
+  if (!early) throw new Error(`${ENDS_EARLY}'s clip no longer ends before its line: the example shows that once`);
   const how = new Set<Clip>(clipBars(blocks, timeline, (path) => clip(path)).map((bar) => bar.how));
   for (const want of ['runs', 'waits', 'stops'] as const) if (!how.has(want)) throw new Error(`No clip ${want} any more`);
 }

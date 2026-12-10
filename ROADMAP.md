@@ -2435,7 +2435,9 @@ and a Settings section on the website).
   speaking time" looked like a freeze). BX-3 had trimmed clips to each take less half a second, but the example's takes
   aren't cropped; each clip now lasts its take. Row 4 plays the waves at 1.5× (4× of a 12 s shot can't fill 7.4 s),
   row 18's snowfall and coast at 1.5×, and the 4× moved to row 12's Harvey rainfall, which still stops at the row's end.
-  `build.test.ts` stops the build if a clip ends more than 0.1 s before its turn.
+  Only row 5's waves end before the line (3 s of 4.6 s), to show that once (Kiva: "only do that once to show it
+  off"). `build.test.ts` stops the build if any other clip ends more than 0.1 s before its turn, or if row 5's no
+  longer does.
 - [x] **BX-5** Each clip of the big example sits inside one shot (Kiva, 2026-12-10, "Go: all six clips + a guard"):
   six clips started or ended on another shot (sea-and-sun's waves, coast repeating row 4, misty-lake, the forest
   clips, the snowplough). They start where the cuts allow now (clouds-over-forest is 11.5 s, as its shot is 11.9 s);
