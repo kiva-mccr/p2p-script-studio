@@ -4,7 +4,8 @@
 // works through 30 s, so a few seconds are heard several times faster. On the graphics card (WebGPU) where there is
 // one, otherwise on the processor (WebAssembly).
 import type { AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
-import { pipeline } from './models';
+import { speechPipeline } from './models';
+import { startSpeech, type Device } from './speechstart';
 
 const MODEL = 'onnx-community/moonshine-base-ONNX';
 // Per device, as Hugging Face's own Moonshine demo runs it: the encoder at full precision, the decoder squeezed.
@@ -15,19 +16,8 @@ const DTYPE = {
 let asr: Promise<AutomaticSpeechRecognitionPipeline> | null = null;
 const files = new Map<string, { loaded: number; total: number }>();
 
-async function gpu() {
-  try {
-    const gpu = (navigator as unknown as { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu;
-    return !!(await gpu?.requestAdapter());
-  } catch {
-    return false;
-  }
-}
-
-function make(device: 'webgpu' | 'wasm') {
-  // Typed loosely: the pipeline's own types are too large for the checker.
-  const make = pipeline as unknown as (task: string, model: string, options: object) => Promise<AutomaticSpeechRecognitionPipeline>;
-  return make('automatic-speech-recognition', MODEL, {
+function make(device: Device) {
+  return speechPipeline<AutomaticSpeechRecognitionPipeline>(MODEL, {
     dtype: DTYPE[device],
     device,
     progress_callback: (p: { status: string; file?: string; loaded?: number; total?: number }) => {
@@ -40,18 +30,8 @@ function make(device: 'webgpu' | 'wasm') {
   });
 }
 
-async function start() {
-  if (await gpu()) {
-    try {
-      const ready = await make('webgpu');
-      await ready(new Float32Array(16000)); // a graphics card that can't run it fails here, not mid-script
-      return ready;
-    } catch {
-      files.clear(); // the processor's files are counted afresh
-    }
-  }
-  return make('wasm');
-}
+// After a graphics card that can't run it, the processor's files are counted afresh.
+const start = () => startSpeech(make, (ready, silence) => ready(silence), () => files.clear());
 
 const load = () => (asr ??= start());
 

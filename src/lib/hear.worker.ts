@@ -1,8 +1,8 @@
 // Whisper with word timings (SB-8), in a worker so the page stays smooth while a take is heard. On the graphics card
 // (WebGPU) where there is one, otherwise on the processor (WebAssembly), as Follow my voice (speech.worker.ts).
 // Whisper rather than Moonshine: only Whisper says when each word starts.
-import type { AutomaticSpeechRecognitionPipeline } from '@huggingface/transformers';
-import { pipeline } from './models';
+import { speechPipeline } from './models';
+import { startSpeech, type Device } from './speechstart';
 
 const MODEL = 'onnx-community/whisper-base_timestamped';
 // q8 on both (SE-5): the q4 decoder is 124 MB, over GitHub Pages' 100 MB a file, so the app can't serve it.
@@ -15,33 +15,8 @@ type Hear = (audio: Float32Array, options: object) => Promise<Out | Out[]>;
 let asr: Promise<Hear> | null = null;
 const OPTIONS = { return_timestamps: 'word', chunk_length_s: 30, stride_length_s: 5 };
 
-async function gpu() {
-  try {
-    const gpu = (navigator as unknown as { gpu?: { requestAdapter: () => Promise<unknown> } }).gpu;
-    return !!(await gpu?.requestAdapter());
-  } catch {
-    return false;
-  }
-}
-
-async function make(device: 'webgpu' | 'wasm'): Promise<Hear> {
-  // Typed loosely: the pipeline's own types are too large for the checker.
-  const make = pipeline as unknown as (task: string, model: string, options: object) => Promise<AutomaticSpeechRecognitionPipeline>;
-  return (await make('automatic-speech-recognition', MODEL, { dtype: DTYPE[device], device })) as unknown as Hear;
-}
-
-async function start(): Promise<Hear> {
-  if (await gpu()) {
-    try {
-      const ready = await make('webgpu');
-      await ready(new Float32Array(16000), OPTIONS); // a graphics card that can't run it fails here, not on a take
-      return ready;
-    } catch {
-      // the processor takes over
-    }
-  }
-  return make('wasm');
-}
+const make = (device: Device) => speechPipeline<Hear>(MODEL, { dtype: DTYPE[device], device });
+const start = () => startSpeech(make, (ready, silence) => ready(silence, OPTIONS));
 
 onmessage = async (event: MessageEvent<{ audio: Float32Array }>) => {
   try {
