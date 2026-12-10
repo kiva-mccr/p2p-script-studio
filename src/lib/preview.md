@@ -19,6 +19,10 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
 - AP-39: pictures and TIFFs bigger than 240 × 640 px become a small WebP copy (`shrink`); SVG and GIF stay as they
   are. A video becomes a still from 0.1 s plus its length (`videoStill`, 15 s at most); the file's URL is kept for ▶.
   One the browser can't decode gives null. Camera photos shown as themselves made scrolling crawl.
+- On a busy page `seeked` can come before the sought frame is there, and createImageBitmap then calls the video "not
+  usable": a video got only its chip (clipedit and previews e2e tests, about 1 run in 8 under load, 2026-12-10). The
+  still then waits for the next frame shown (`nextFrame`, `requestVideoFrameCallback`) and is taken again. Waiting
+  for a frame every time hung instead: the sought frame had often been shown before `seeked`, and none came after.
 - PB-9: a video's still (and its length) is kept with a `key` as a picture's small copy is, and `warmThumbs` makes
   them too: each took 1.4 to 1.9 s on Kiva's computer, every time the timeline opened. `url` is still the file's own.
 - PF-21: given a `key` (`thumbKey`: script folder name and path), a picture's or TIFF's small copy is kept in this

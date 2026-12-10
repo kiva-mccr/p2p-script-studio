@@ -2365,6 +2365,10 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
+  - **PB-7** (found fixing flaky tests, 2026-12-10, unranked) The video Edit window's filmstrip (`drawStills`,
+    lib/clipmedia.ts) and a video's frame in exports and collages (`picture`, lib/editmedia.ts) draw right after
+    `seeked`, as the row's still did: on a busy page the frame may not be there yet. The still now waits for it
+    (lib/preview.md); these two would draw a blank or the frame before. Never seen; not in any test.
 
 ### The big example (asked by the user, 2026-12-09: "the fanciest version for the example so that I can debug all of these changes on one big file that has all the edge cases")
 

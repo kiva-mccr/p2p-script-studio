@@ -241,6 +241,15 @@ async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement
   return canvasBlob(canvas, 'image/webp');
 }
 
+// The next frame the browser shows of `video`. After `seeked` a busy page may not have the sought frame yet, and
+// createImageBitmap then calls the video "not usable" (seen under load, 2026-12-10): the still waits for it.
+function nextFrame(video: HTMLVideoElement): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('too slow')), 15000);
+    video.requestVideoFrameCallback(() => (clearTimeout(timer), resolve()));
+  });
+}
+
 // A video's preview is a still from its start and its length; the player is only made when ▶ is pressed (AP-39: a
 // <video> per row kept a decoder each, and 150 of them took 14 s to show). One the browser can't play gives no
 // preview (an error), so its chip says its kind and size.
@@ -263,7 +272,12 @@ async function videoStill(file: File): Promise<{ still: Blob; duration: number }
     video.currentTime = 0.1;
     await seeked;
     if (!video.videoWidth) throw new Error('no picture');
-    const still = await shrink(video, video.videoWidth, video.videoHeight);
+    const shown = nextFrame(video); // asked for before the first try, so a frame that comes during it isn't missed
+    shown.catch(() => {});
+    const still = await shrink(video, video.videoWidth, video.videoHeight).catch(async () => {
+      await shown; // not usable yet: the sought frame is still on its way
+      return shrink(video, video.videoWidth, video.videoHeight);
+    });
     return { still, duration: Number.isFinite(video.duration) ? video.duration : NaN };
   } finally {
     URL.revokeObjectURL(url);
