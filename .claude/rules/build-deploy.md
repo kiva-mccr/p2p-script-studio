@@ -36,3 +36,6 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
   Cloudflare adds the security headers, SE-4, lib/headers.md; the domain is registered at Hostinger). vite.config.ts
   `base` is `./`, so a build works at any address. `deploy.yml` publishes every push to main that changes code (Pages'
   source: "GitHub Actions").
+- deploy.yml builds and uploads in a `build` job and publishes in a `deploy` job (`needs: build`): in one job,
+  deploy-pages asked for the 420 MB artifact a second after its upload and was told there was none, then two on a
+  re-run (2026-12-10). A failed publish is started again with a new run (Actions › Deploy › Run workflow), not a re-run.
