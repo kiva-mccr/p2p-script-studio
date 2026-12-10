@@ -44,6 +44,7 @@ preview's bottom on hover or focus (#209, AP-58).
   a name box under it (a paste moves the focus there); the pencil opens the same two boxes in place of the chip, and
   Enter writes the line with `namedLink` (options kept; an empty name goes back to the bare link). In a narrow column
   the site gives way before the name.
+  Cover's `data-hide` wraps the site alone, never the "· " in front (the app's own word: the cover test fails on it).
 - A picture linked from another site is never shown (SE-1, the user's pick): only its link. See lib/csp.md.
 - A file opens through `openFile` (lib/openfile.md, SE-3), never its own blob: tab: an `.html` or `.svg` from the
   folder would run as a page of the app. Links are only http(s) (`readFileRef`).

@@ -374,7 +374,7 @@
         <!-- AP-23: the name and the site it goes to (a link with no name: its address, site first); the whole address on hover. -->
         {@const named = ref.label !== ref.target}
         <a href={ref.target} target="_blank" rel="noopener noreferrer" title={ref.target} class:named><span data-hide>{named ? ref.label : shortLink(ref.target)}</span></a>
-        {#if named}<span class="site" data-hide>· {linkSite(ref.target)}</span>{/if}
+        {#if named}<span class="site">· <span data-hide>{linkSite(ref.target)}</span></span>{/if}
         <button class="remove rename" aria-label="Rename {ref.label}" title="Rename the link" onclick={() => rename(i)}>
           <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
         </button>
