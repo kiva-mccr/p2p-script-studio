@@ -1,6 +1,7 @@
 <script lang="ts">
   import { opens } from '../lib/opening.svelte';
   import { onDestroy, onMount } from 'svelte';
+  import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
   import { drawLoupe, drawStills } from '../lib/clipmedia';
   import { mediaLength, mediaRate } from '../lib/media';
@@ -413,12 +414,14 @@
   // Keys (round 2): Space plays and pauses, ← → step a frame, I and O set the cut at the playhead. Not while typing,
   // and the arrows are left to a focused handle, cut end or the cut itself, which move with them. Caught before the page's own keys
   // (the script's player also plays on Space) and kept from them.
-  function keys(e: KeyboardEvent) {
+  // Heard before the window's boxes (a capture layer, lib/keys.ts), and kept from everything else once used.
+  function clipKeys(e: KeyboardEvent) {
     const t = e.target as HTMLElement;
     if (e.key === 'Escape' && !(t instanceof HTMLInputElement && t.classList.contains('value'))) {
       e.stopPropagation();
-      if (copying) return void (copying = false);
-      return finish();
+      if (copying) copying = false;
+      else finish();
+      return true;
     }
     if (t instanceof HTMLInputElement || t instanceof HTMLTextAreaElement || e.ctrlKey || e.metaKey || e.altKey || !raw) return;
     if (e.key === ' ') play();
@@ -428,12 +431,12 @@
     else return;
     e.preventDefault();
     e.stopPropagation();
+    return true;
   }
+  $effect(() => keys.on({ '*': clipKeys }, { capture: true }));
 </script>
 
-<svelte:window onkeydowncapture={keys} />
-
-<!-- Esc is this window's own (`keys`, above): it closes the copy list first. -->
+<!-- Esc is this window’s own (`clipKeys`, above): it closes the copy list first. -->
 <Window labelledby="edit-title" width={940} gap={48} escape={() => false} onClose={finish} data-edit-clip
   onpointerdown={(e) => copying && !(e.target as Element).closest('.from, .copy') && (copying = false)}>
   {#snippet top()}

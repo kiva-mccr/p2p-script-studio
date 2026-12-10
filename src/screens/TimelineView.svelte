@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keys } from '../lib/keys';
   import type { Caption } from '../lib/caption';
   import { playback, rateText } from '../lib/speed.svelte';
   import type { Shape } from '../lib/timeline';
@@ -22,13 +23,12 @@
     shape === 'upright' ? 'Upright' : '',
   ].filter(Boolean));
 
-  // A click anywhere else (lib/outside.ts), or Esc, closes it.
-  function keys(e: KeyboardEvent) {
-    if (open && e.key === 'Escape' && !(e.target instanceof HTMLInputElement && e.target.classList.contains('value'))) open = false;
-  }
+  // A click anywhere else (lib/outside.ts), or Esc, closes it (lib/keys.ts: a layer on top while it is open). Esc in the
+  // speed's box is that box's.
+  $effect(() => {
+    if (open) return keys.on({ Escape: (e) => !(e.target instanceof HTMLInputElement && e.target.classList.contains('value')) && ((open = false), true) });
+  });
 </script>
-
-<svelte:window onkeydown={keys} />
 
 <span class="view" {@attach outside(() => (open = false))}>
   <button class="open" class:on={open} aria-expanded={open} aria-label="View{changed.length ? `: ${changed.join(', ')}` : ''}"

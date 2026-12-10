@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keys } from '../lib/keys';
   import { opens } from '../lib/opening.svelte';
   import { sense } from '../lib/sense';
   import { floor } from '../lib/floor';
@@ -88,8 +89,9 @@
   let finder = $state<{ focus: () => void }>();
   let findHeight = $state(0);
   let titles = $state(new Map<number, TitleMark[]>());
+  // Write's keys (lib/keys.ts), heard only while its table is on screen: a Write kept while another tab shows is deaf.
+  $effect(() => keys.on({ 'Ctrl+f': findKey, 'Ctrl+z': stepKey, 'Ctrl+Shift+z': stepKey, 'Ctrl+y': stepKey }, { within: () => table }));
   function findKey(e: KeyboardEvent) {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'f') return;
     if (finding && (e.target as HTMLElement).closest?.('.find')) return;
     e.preventDefault();
     if (finding) finder?.focus();
@@ -98,10 +100,8 @@
   // Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z, undo and redo any change to the script (lib/steps.ts), from its boxes, the
   // find bar, a button or nowhere in particular. Other boxes (a flag's note, a comment) keep the browser's own.
   async function stepKey(e: KeyboardEvent) {
-    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.isComposing) return;
-    const key = e.key.toLowerCase();
-    const back = key === 'z' && !e.shiftKey;
-    if (!back && !(key === 'y' && !e.shiftKey) && !(key === 'z' && e.shiftKey)) return;
+    if (e.isComposing) return;
+    const back = e.key.toLowerCase() === 'z' && !e.shiftKey;
     const at = e.target as HTMLElement;
     const typing = at.matches?.('input, textarea, select, [contenteditable]');
     if (typing && !(table?.contains(at) && at.matches(BOXES)) && !at.closest('.find')) return;
@@ -389,7 +389,7 @@
   const boxAt = (j: number, column: string) =>
     table?.querySelector<HTMLTextAreaElement | HTMLInputElement>(`[data-block="${j}"] :is(.${column} textarea, .section-title)`)
     ?? table?.querySelector<HTMLTextAreaElement>(`[data-block="${j}"] textarea`);
-  async function keys(e: KeyboardEvent) {
+  async function tableKeys(e: KeyboardEvent) {
     const box = e.target as HTMLElement;
     const block = box.closest<HTMLElement>('[data-block]');
     if (!table || !block || !box.matches(BOXES)) return;
@@ -500,7 +500,6 @@
   };
 </script>
 
-<svelte:window onkeydown={(e) => (findKey(e), stepKey(e))} />
 {#if finding}
   <div class="find-wrap" bind:offsetHeight={findHeight}>
     <Find bind:this={finder} {script} {table} bind:titles onUnfold={unfold} {onChange} {onDeleted} onClose={() => (finding = false)} />
@@ -518,7 +517,7 @@
   </div>
 {/if}
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="table" bind:this={table} onkeydown={keys} style:--find-h="{finding ? findHeight : 0}px">
+<div class="table" bind:this={table} onkeydown={tableKeys} style:--find-h="{finding ? findHeight : 0}px">
   <div class="head grid" style:grid-template-columns={columns}>
     <span>#</span><span></span>
     <FoldHeads {folds} speaker={speakerColumn} />

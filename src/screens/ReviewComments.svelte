@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
   import { onDestroy, tick } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
@@ -112,6 +113,8 @@
   });
 
   // Next and previous comment (AP-44): pick it as a click would, and bring its card and its row into view.
+  // Heard through lib/keys.ts: the blank box's keys, and Alt+N, Alt+P (lib/shortcuts).
+  $effect(() => keys.on({ '*': (e) => (draftKeys(e), stepKeys(e)) }));
   async function stepKeys(e: KeyboardEvent) {
     const id = stepComment(e, sorted.filter((t) => !t.deleted && !t.resolved && !t.held).map((t) => t.comment.id), active);
     if (!id) return;
@@ -181,9 +184,9 @@
     if (cur && !form?.contains(at) && !at?.closest?.('[data-field], .folded-draft')) dismiss();
   }
   // Esc puts a blank box away; a letter typed while the box waits goes into it.
-  function keys(e: KeyboardEvent) {
+  function draftKeys(e: KeyboardEvent) {
     if (!cur) return;
-    if (e.key === 'Escape') return dismiss();
+    if (e.key === 'Escape') return void dismiss();
     const on = document.activeElement;
     if (typesText(e) && !on?.closest('input, textarea, select, [contenteditable]')) box?.focus();
   }
@@ -238,7 +241,6 @@
   const setGone = (id: string, deleted: boolean) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id));
 </script>
 
-<svelte:window onkeydown={(e) => (keys(e), stepKeys(e))} />
 <svelte:document onmousedown={pressed} />
 <aside aria-label="Comments" data-tour="review-cards" class:under={!beside} bind:this={aside}>
   <div class="top">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keys } from '../lib/keys';
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import HelpMenu from './HelpMenu.svelte';
@@ -102,9 +103,14 @@
   let reading = $state(false); // the wiki (AP-69)
   let meeting = $state(false); // People in the folder (AP-31)
   const label: Record<string, string> = { draft: 'Draft', 'in review': 'In review', approved: 'Approved' };
+
+  // Esc closes the menu (lib/keys.ts: a layer on top while it is open).
+  $effect(() => {
+    if (menu) return keys.on({ Escape: () => ((menu = false), true) });
+  });
 </script>
 
-<svelte:window onfocus={load} onkeydown={(e) => e.key === 'Escape' && (menu = false)} onclick={(e) => menu && !(e.target as Element).closest('.split') && (menu = false)} />
+<svelte:window onfocus={load} onclick={(e) => menu && !(e.target as Element).closest('.split') && (menu = false)} />
 
 <header>
   <span class="folder" data-hide>{folder.name}</span>

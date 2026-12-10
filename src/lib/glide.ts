@@ -2,6 +2,7 @@
 // moves the list straight to the mouse while its own bar is dragged, which jumps on a long list, and it can't be told
 // otherwise. So the browser's bar is made see-through (its room is kept, nothing moves) and a bar of the app's own is
 // drawn over that room: dragging it glides there as the wheel does. The wheel, keys and touch are left to the browser.
+import { keys } from './keys';
 
 const MIN_THUMB = 24; // px: a thumb never gets shorter than this
 const OVERLAY = 10; // px: the bar's width where the browser keeps no room for one (overlay scroll bars)
@@ -208,7 +209,7 @@ function attach(el: HTMLElement, page: boolean): () => void {
   const wheelOn = page ? window : el;
   wheelOn.addEventListener('wheel', stop, { passive: true });
   wheelOn.addEventListener('touchstart', stop, { passive: true });
-  wheelOn.addEventListener('keydown', stop);
+  const unwatch = keys.watch((e) => (page || el.contains(e.target as Node)) && stop()); // a scroll key
   draw(); // first, so it's placed before the page's bar looks whether it's covered
   drawn.add(draw);
   drawn.forEach((d) => d()); // a box opened over the page may cover the page's bar
@@ -224,7 +225,7 @@ function attach(el: HTMLElement, page: boolean): () => void {
     el.removeEventListener('input', draw, true);
     wheelOn.removeEventListener('wheel', stop);
     wheelOn.removeEventListener('touchstart', stop);
-    wheelOn.removeEventListener('keydown', stop);
+    unwatch();
     Object.assign(el.style, { scrollbarColor: was.color, scrollbarWidth: was.width, paddingRight: was.pad });
     for (const b of bars) { b.stop(); b.track.remove(); }
   };

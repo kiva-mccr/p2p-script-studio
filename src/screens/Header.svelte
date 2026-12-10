@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+  import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
   import { exampleBar } from '../lib/examplebar.svelte';
   import CopyDetails from './CopyDetails.svelte';
@@ -131,9 +132,13 @@
 
   // A click outside the open menu's box (lib/outside.ts), or Esc, closes it.
   const shut = (which: string) => outside(() => menu === which && (menu = ''));
+
+  // Esc closes the open menu (lib/keys.ts: a layer on top while it is open).
+  $effect(() => {
+    if (menu) return keys.on({ Escape: () => ((menu = ''), true) });
+  });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (menu = '')} />
 
 <header bind:offsetHeight={barHeight} style:top="{exampleBar.height}px">
   <nav class="crumbs" class:locked={ready && status === 'locked'} aria-label="Breadcrumb">

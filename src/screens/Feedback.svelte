@@ -1,6 +1,7 @@
 <script lang="ts">
   import { shows } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
+  import { keys } from '../lib/keys';
   import { tick, untrack } from 'svelte';
   import { feedback } from '../lib/help.svelte';
   import { describe, onScrollbar, partOf, placePanel, ringBox, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
@@ -120,17 +121,19 @@
   });
 
   // Esc stops and U switches, while picking or paused; every other key is the page's.
+  // A capture layer (lib/keys.ts), on top while it lasts: a window's own Esc never hears it.
   $effect(() => {
     if (mode !== 'picking' && mode !== 'paused') return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' && !isU(e)) return;
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (e.key === 'Escape') stop();
-      else if (!e.repeat) pause();
-    };
-    addEventListener('keydown', key, true);
-    return () => removeEventListener('keydown', key, true);
+    return keys.on({
+      '*': (e) => {
+        if (e.key !== 'Escape' && !isU(e)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (e.key === 'Escape') stop();
+        else if (!e.repeat) pause();
+        return true;
+      },
+    }, { capture: true });
   });
 
   // A press on a scroll bar (the timeline's, issue #252) drags it whatever preventDefault says, and no click follows:

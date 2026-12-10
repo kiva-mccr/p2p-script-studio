@@ -1,6 +1,7 @@
 <script lang="ts">
   import { shows } from '../lib/opening.svelte';
   import { tick, untrack } from 'svelte';
+  import { keys } from '../lib/keys';
   import { feedback } from '../lib/help.svelte';
   import { skipTours, TABS, TOURS, tourDue, tourSeen, YOUR_TURN, type Step, type Tab } from '../lib/tour';
 
@@ -247,14 +248,18 @@
   // The page doesn't scroll while the tour shows (Kiva: scrolling in the tour caused lots of issues): the tour scrolls
   // each step's part into view itself. Wheel, touch and the scroll keys are stopped; the card's buttons still work.
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+  // While a step shows its keys are on top (lib/keys.ts): the page under it doesn't scroll or play.
   function key(e: KeyboardEvent) {
-    if (!playing) return;
     if (e.key === 'Escape') skip();
     else if (e.key === 'ArrowRight') next();
     else if (e.key === 'ArrowLeft') back();
     else if (!(SCROLL_KEYS.has(e.key) && !(e.key === ' ' && (e.target as Element | null)?.closest?.('button')))) return;
     e.preventDefault();
+    return true;
   }
+  $effect(() => {
+    if (playing) return keys.on({ '*': key });
+  });
   $effect(() => {
     if (!playing) return;
     const stop = (e: Event) => e.preventDefault();
@@ -267,7 +272,6 @@
   });
 </script>
 
-<svelte:window onkeydown={key} />
 
 {#if playing}
   {@const end = at >= steps.length}

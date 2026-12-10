@@ -1,6 +1,7 @@
 <script lang="ts">
   // Who else is here (AP-37, board 62): "Sam is editing" as before, or else the last person here ("Sam was here
   // 12 min ago", "Sam last seen 3 min ago" when they went quiet without leaving). A click lists everyone.
+  import { keys } from '../lib/keys';
   import { editingWords, lastHereText, seenWhen, type Seen } from '../lib/editing';
   import { at } from '../lib/when';
   import { outside } from '../lib/outside';
@@ -16,9 +17,13 @@
   $effect(() => {
     if (!editors.length && !last) open = false;
   });
+
+  // Esc closes the list (lib/keys.ts: a layer on top while it is open).
+  $effect(() => {
+    if (open) return keys.on({ Escape: () => ((open = false), true) });
+  });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 {#if editors.length || last}
   <span class="presence" data-tour="presence" {@attach outside(() => (open = false))}>
     {#if editors.length}
