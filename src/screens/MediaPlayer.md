@@ -31,6 +31,8 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
 - Bare, `on` is false once ended; `time` is read every frame while it plays (`timeupdate` comes only four times a
   second). `length` is the element's own `duration` (NaN until known, Infinity for a recorded webm): nothing is
   sought to find it, as that would move a player the user is watching.
+- In the timeline's preview the video is unseen and drawn on a canvas instead (PB-11, lib/shotstage.md), cropped
+  there; the CSS crop below is what Preview and the tiles show.
 - Crops are a CSS `matrix3d` on the `<video>` drawn at the file's own size (transform-origin 0 0), inside a box of the
   cropped picture's shape: the GPU straightens it, nothing is drawn by script.
 - Browsers can't play backwards: reversed, the element stays paused and is stepped back a frame at a time as the clock

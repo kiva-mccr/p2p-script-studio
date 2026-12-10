@@ -5,6 +5,7 @@
   import type { ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';
   import { sample } from '../lib/sense';
+  import type { Stage } from '../lib/shotstage';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
@@ -26,7 +27,31 @@
   type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number;
     decoded: boolean; ready: boolean; ahead: boolean; z: number; at?: number; due: number; early: boolean };
   let layers = $state<Layer[]>([]);
-  const BLEND = 33; // ms: a cut is a one-frame blend (Kiva's pick, 2026-12-09), `.in` in the styles below
+  const BLEND = 33; // ms: a cut is a one-frame blend (Kiva's pick, 2026-12-09), drawn by the stage (`.in` without one)
+
+  // PB-11: the pictures are drawn on one canvas by the graphics card (lib/shotstage.ts, Pixi.js, fetched when a
+  // preview first shows). The layers below stay in the page as place-holders: they lay the pictures out and play the
+  // videos, unseen, and the stage draws each picture in its place-holder's box. `stage` is null while it is coming
+  // and false where the browser has no WebGL: then the layers are shown as themselves, as before.
+  let stage = $state<Stage | null | false>(null);
+  let give!: (s: Stage | null) => void;
+  const staged = new Promise<Stage | null>((resolve) => (give = resolve));
+  function staging(host: HTMLElement) {
+    let made: Stage | null = null, gone = false;
+    import('../lib/shotstage').then((m) => m.makeStage(host)).catch(() => null).then((s) => {
+      if (gone) return s?.destroy();
+      stage = (made = s) ?? false;
+      give(s);
+    });
+    return () => {
+      gone = true;
+      made?.destroy();
+    };
+  }
+  $effect(() => {
+    const list = layers.map((l) => ({ id: l.id, z: l.z, on: l.ready, ahead: l.ahead }));
+    if (stage) stage.arrange(list);
+  });
   let count = 0;
   // A picture's URL counts only as there or not (PF-22): a video's URL changing to its copy in memory mid-shot doesn't
   // start it again. Each layer keeps the URLs it was made with.
@@ -103,6 +128,25 @@
     return { destroy: () => { done = true; clearTimeout(late); } };
   }
 
+  // A photo's place-holder: the stage draws it there, decoded at the size shown. Ready once it is (or can't be read),
+  // and after a second at most.
+  function photo(node: HTMLElement, [id, path, url]: [number, string, string]) {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      decoded(id);
+    };
+    void staged.then((s) => s?.photo(node, id, url, path)).then((there) => there !== undefined && finish());
+    const late = setTimeout(finish, 1000);
+    return { destroy: () => { done = true; clearTimeout(late); if (stage) stage.take(node); } };
+  }
+  // A video's frames are drawn in its place-holder's box once its element is there.
+  function seen(id: number, path: string, video: HTMLMediaElement) {
+    const slot = video.closest<HTMLElement>('.cut');
+    void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement, layers.find((l) => l.id === id)?.edits[path]?.crop));
+  }
+
   // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's
   // start), or after a second at most.
   const counted = new Set<string>();
@@ -114,18 +158,21 @@
   }
   function late(_node: HTMLElement, [id, path]: [number, string]) {
     const t = setTimeout(() => readyFor(id, path), 1000);
-    return { destroy: () => clearTimeout(t) };
+    return { destroy: () => { clearTimeout(t); if (stage) stage.take(_node); } };
   }
 
 </script>
 
-<div class="shots">
+<div class="shots" class:gl={!!stage} {@attach staging}>
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && layer.urls[path]}
-        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : at} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} /></span>
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : at} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} /></span>
+      {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
+        <span class="pic" use:photo={[layer.id, path, layer.urls[path]]}></span>
       {:else if layer.urls[path]}
+        <!-- No WebGL, or a GIF (it may move: the browser plays it, over the canvas). -->
         <img src={layer.urls[path]} alt="" use:ready={layer.id} />
       {:else}
         <span class="vid" data-hide>{path.split('/').at(-1)}</span>
@@ -150,6 +197,12 @@
   /* Four make a 2×2 grid, wide or upright (lib/collage.ts collageBoxes). */
   .layer.grid, .layer.upright.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; padding: 3%; }
   .cut { display: block; }
-  img, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+  img, .pic, .vid, .cut { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
+  /* PB-11: with the stage, the canvas under the layers shows the pictures; the layers only hold their places (and
+     play the videos), unseen. A file-name chip still shows, in the shot on show. */
+  .shots :global(canvas.stage) { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+  .gl .layer { background: none; animation: none; }
+  .gl .cut, .pic { opacity: 0; }
+  .gl .layer:not([data-ready]) :is(.vid, img) { visibility: hidden; }
   .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }
 </style>

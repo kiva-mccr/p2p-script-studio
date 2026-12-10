@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { readFile, readJsonFiles, setUp, webm } from './folder';
+import { colourAt, readFile, readJsonFiles, setUp, webm } from './folder';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;
@@ -245,6 +245,46 @@ test('a big photo on the timeline is shown from a small copy', async ({ page }) 
   const photo = timeline(page).getByRole('button', { name: /^Row 2 · / }).locator('.shot').first().locator('img');
   await expect(photo).toBeVisible({ timeout: 15000 });
   await expect.poll(() => photo.evaluate((img: HTMLImageElement) => [img.naturalWidth, img.naturalHeight])).toEqual([320, 240]);
+});
+
+// PB-11 (Kiva: pictures in the preview pixelated, then sharpened): the preview's pictures are drawn on one canvas by
+// the graphics card. A photo is decoded for the size it is shown, never the whole photo; made big, it is decoded again.
+test("the preview draws a big photo from a copy the size it's shown, sharper when the preview is made big", async ({ page }) => {
+  const width = 3000, height = 2000, rowBytes = width * 3, bmp = Buffer.alloc(54 + rowBytes * height).fill(0x80, 54);
+  bmp.write('BM', 0); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(width, 18); bmp.writeInt32LE(height, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('icons-ingredients.svg', 'photo.bmp'),
+    'Episode 03/assets/photo.bmp': 'base64:' + bmp.toString('base64') });
+  await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  const shown = timeline(page).locator('.preview .layer[data-ready] .pic[data-drawn]');
+  await expect(shown).toHaveCount(1, { timeout: 15000 });
+  const drawn = async () => (await shown.getAttribute('data-drawn'))!.split('x').map(Number);
+  const [w, h] = await drawn();
+  expect(w).toBeLessThanOrEqual(384); // the docked preview is 220 px wide: decoded for that, in steps of 128
+  expect(Math.abs(w / h - 1.5)).toBeLessThan(0.02); // its own shape
+  // On screen: the photo's grey in the middle, and no <img> of the whole photo anywhere in the preview.
+  const [[r, g, b]] = await colourAt(page, timeline(page).locator('.preview .screen'), [[0.5, 0.5]]);
+  expect([r, g, b].every((c) => Math.abs(c - 0x80) < 6)).toBe(true);
+  await expect(timeline(page).locator('.preview .shots img')).toHaveCount(0);
+  await timeline(page).getByRole('button', { name: 'Make the preview big' }).click();
+  await expect.poll(async () => (await drawn())[0]).toBeGreaterThan(w);
+});
+
+// PB-11: where the browser has no WebGL (a blocked graphics card), the preview shows its pictures as the page's own,
+// as it did before the canvas.
+test('with no WebGL the preview still shows its pictures, as images in the page', async ({ page }) => {
+  await page.addInitScript(() => {
+    const get = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      return /webgl/.test(kind) ? null : (get as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+    } as typeof get;
+  });
+  await setUp(page, '#/Episode%2003', files);
+  await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  const picture = timeline(page).locator('.preview .layer[data-ready] img');
+  await expect(picture).toBeVisible({ timeout: 15000 });
+  expect(await picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  await expect(timeline(page).locator('.preview canvas.stage')).toHaveCount(0);
 });
 
 test('a click on a block brings its row into view above the drawer, and the panel stays at hand', async ({ page }) => {
@@ -646,7 +686,7 @@ test('recording: the take shows red on the timeline and grows, pushing the next 
 
 // #260: a cut swapped the picture for a new <img>, which the browser showed only once decoded: a flicker of black.
 // Now the old shot stays until the next one is decoded: on every frame from the first picture to the end of the
-// row, a decoded (data-ready) picture is on show. Folded, as the drawer starts, the pictures are made only once
+// row, a decoded (data-ready) picture is on show (PB-11: on the stage's canvas, `data-drawn`). Folded, as the drawer starts, the pictures are made only once
 // playing starts.
 test('playing: a cut in a sequence keeps a decoded picture on show', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('timeline-open', '0'));
@@ -660,8 +700,7 @@ test('playing: a cut in a sequence keeps a decoded picture on show', async ({ pa
     const look = () => {
       const tag = document.querySelector('.preview .tag')?.textContent ?? '';
       if (/^Row 2/.test(tag)) {
-        const on = [...document.querySelectorAll('.preview [data-ready] img')].some((img) => (img as HTMLImageElement).complete
-          && (img as HTMLImageElement).naturalWidth > 0);
+        const on = !!document.querySelector('.preview [data-ready] [data-drawn]');
         if (on && !w.seen.includes(tag)) w.seen.push(tag);
         if (!on && w.seen.length) w.gaps.push(tag);
       }
@@ -687,12 +726,14 @@ test('playing: the next shot is made ready under the one on show and cuts in on 
   await setUp(page, '#/Episode%2003', files);
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
-  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  // Paused on row 2's first shot, two layers: the shot on show and the next one, ready beneath it (on the stage's
+  // canvas, PB-11). Looked at paused: playing, the shot is gone in under a second.
+  await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
   const preview = timeline(page).locator('.preview');
   await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 1 of 2' })).toBeVisible();
-  // Two layers: the shot on show and the next one, ready beneath it.
   await expect(preview.locator('.layer')).toHaveCount(2);
-  await expect(preview.locator('.layer:not([data-ready]) img')).toHaveCount(1);
+  await expect(preview.locator('.layer:not([data-ready]) .pic[data-drawn]')).toHaveCount(1);
+  await timeline(page).getByRole('button', { name: 'Play from here' }).click();
   await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
   await page.keyboard.press('Escape');
   const cuts = await page.evaluate(() => (window as unknown as { sensors: { readings(): { name: string; ms: number; data?: { ahead?: boolean } }[] } })
@@ -710,25 +751,37 @@ test('playing: a cut blends the new shot in over one frame, the old one beneath 
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
   await page.evaluate(() => {
-    const w = window as unknown as { under: boolean; blend: string };
-    w.under = false; w.blend = '';
+    const w = window as unknown as { under: boolean; mixes: number[] };
+    w.under = false; w.mixes = [];
     const look = () => {
       const shown = [...document.querySelectorAll('.preview .layer[data-ready]')];
       if (shown.length > 1) w.under = true; // the shot before still there, under the new one
       const tag = document.querySelector('.preview .tag')?.textContent ?? '';
-      const top = shown.sort((a, b) => Number((b as HTMLElement).style.zIndex) - Number((a as HTMLElement).style.zIndex))[0];
-      if (tag.includes('2 of 2') && top && !w.blend) w.blend = getComputedStyle(top).animationDuration;
+      // How far the stage had the new shot blended in, each frame of the cut (PB-11: the canvas draws the blend).
+      if (tag.includes('2 of 2')) w.mixes.push(Number((document.querySelector('.preview canvas.stage') as HTMLElement).dataset.mix));
       requestAnimationFrame(look);
     };
     requestAnimationFrame(look);
   });
   await page.getByRole('button', { name: 'Play from row 2' }).click();
   await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(200); // the blend's 33 ms, with room
   await page.keyboard.press('Escape');
-  const { under, blend } = await page.evaluate(() => { const w = window as unknown as { under: boolean; blend: string }; return { under: w.under, blend: w.blend }; });
+  const { under, mixes } = await page.evaluate(() => { const w = window as unknown as { under: boolean; mixes: number[] }; return { under: w.under, mixes: w.mixes }; });
   expect(under).toBe(true);
-  expect(blend).toBe('0.033s');
+  const part = mixes.filter((m) => m > 0 && m < 1);
+  expect(part.length).toBeGreaterThan(0); // partly in on its first frame...
+  expect(part.length).toBeLessThanOrEqual(3); // ...and whole within the 33 ms
+  expect(mixes.at(-1)).toBe(1);
   await expect(timeline(page).locator('.preview .layer[data-ready]')).toHaveCount(1); // then the one before goes
+  // And a picture is really on screen: paused on row 2's first, its own colour (icons-ingredients.svg) is there.
+  await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 1 of 2' })).toBeVisible();
+  const off = async () => {
+    const [[r, g, b]] = await colourAt(page, timeline(page).locator('.preview .screen'), [[0.5, 0.6]]);
+    return Math.abs(r - 0x2b) + Math.abs(g - 0x67) + Math.abs(b - 0xa8);
+  };
+  await expect.poll(off).toBeLessThan(12);
 });
 
 test('upright and big, the preview stays between the top bar and the drawer in a short window', async ({ page }) => {
@@ -1106,6 +1159,10 @@ test("the preview's video plays and pauses with the script, not on its own", asy
   await page.getByRole('button', { name: 'Play the script' }).click();
   await expect.poll(async () => (await state()).paused).toBe(false);
   await expect.poll(async () => (await state()).at).toBeGreaterThan(0.3);
+  // PB-11: its frames reach the canvas as it plays (the clip changes colour all the time): two looks differ.
+  const colour = async () => (await colourAt(page, page.locator('.preview .screen'), [[0.5, 0.6]]))[0].join();
+  const first = await colour();
+  await expect.poll(colour).not.toBe(first);
   await page.keyboard.press('Escape');
   await expect.poll(async () => (await state()).paused).toBe(true);
   // Paused, the playhead moved back to the start puts the video there too.
@@ -1127,12 +1184,17 @@ test("the preview's video offers no picture-in-picture and keeps up with a resiz
   const c = (await corner.boundingBox())!;
   await page.mouse.move(c.x + 12, c.y + 12);
   await page.mouse.down();
+  // In the frame the box changes, the canvas is drawn again at the screen's new size (PB-11), before it is painted.
+  const sized = page.evaluate(() => new Promise<boolean>((done) => {
+    const screen = document.querySelector('.preview .screen')!, canvas = document.querySelector<HTMLCanvasElement>('.preview canvas.stage')!;
+    const was = canvas.width;
+    new ResizeObserver((_, o) => {
+      if (canvas.width === was) return; // its first call, before anything changed
+      o.disconnect();
+      done(canvas.width === Math.round(screen.clientWidth * devicePixelRatio) && canvas.height === Math.round(screen.clientHeight * devicePixelRatio));
+    }).observe(screen);
+  }));
   await page.mouse.move(c.x - 100, c.y - 60, { steps: 4 });
-  // In the frame the box changes, the video's box is the screen's.
-  const same = await page.evaluate(() => new Promise<boolean>((done) => requestAnimationFrame(() => {
-    const s = document.querySelector('.preview .screen')!.getBoundingClientRect(), v = document.querySelector('.preview video')!.getBoundingClientRect();
-    done(Math.abs(s.width - v.width) < 1 && Math.abs(s.height - v.height) < 1);
-  })));
   await page.mouse.up();
-  expect(same).toBe(true);
+  expect(await sized).toBe(true);
 });

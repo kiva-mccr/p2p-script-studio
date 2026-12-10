@@ -225,6 +225,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   whether a phone clip plays on Kiva's computer, or is named as one that won't, is for Kiva to see.
 - PB-2 (no gap between rows, two `<audio>` taking turns): measured only in the test browser with made-up takes; never
   heard with real takes from the network drive, nor in Edge.
+- PB-11 (the playing preview drawn by Pixi.js on a WebGL canvas): seen only with the test browser's software WebGL
+  and small made-up clips. For Kiva to see: that photos and videos no longer show pixelated first, a 4K or phone
+  video in the small and big preview, cuts and the blend on a real graphics card, and Edge.
 - The big example (BX-1, 2026-12-09) was checked only by the app's own parser (19 rows, every named file there) and
   by looking at frames: it was never opened in a browser here, and its zip from the workflow was not seen before it
   merged. Its takes' words are left for the app to hear.
