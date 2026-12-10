@@ -50,3 +50,7 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
 - Copy from another video (AS-7, lib/copyedit.md): the list comes from Write through a Svelte context
   (`sharedEdited`), leaving out this file on this row. Esc or a click elsewhere in the window closes the panel first.
   The values beside the tick boxes are `.val`, not `.help`, so Hide help text keeps them.
+- Played in place backwards, the stage's frames come decoded ahead from lib/backwards.ts and are drawn on a canvas
+  over the paused `<video>` (hidden while paused, when the element is sought to the playhead); the cut's end is kept
+  warm so going round doesn't wait. Before that the element was sought a frame at a time: chunky sped up (Kiva,
+  2026-12-10).

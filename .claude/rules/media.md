@@ -21,3 +21,5 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   (lib/listen.md).
 - The speech models come from the site (SE-5): pinned in `src/lib/models.lock.json`, fetched only by the deploy
   (`scripts/models.md`); a new model file the workers load must be pinned (`WANTED`) and stay under 100 MB.
+- A video played backwards takes its frames from `backwards` (lib/backwards.md, PB-12), never by seeking the element
+  a frame at a time: every seek decodes from the last keyframe, which was chunky sped up (Kiva, 2026-12-10).

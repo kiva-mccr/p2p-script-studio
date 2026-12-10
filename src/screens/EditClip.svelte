@@ -6,6 +6,7 @@
   import { drawLoupe, drawStills } from '../lib/clipmedia';
   import { mediaLength, mediaRate } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
+  import { backwards, paint, type Backwards } from '../lib/backwards';
   import {
     NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
   } from '../lib/clipedit';
@@ -150,10 +151,21 @@
   });
 
   // Playing in place. Forwards the element plays at the edit's speed and jumps back to the cut's start at its end;
-  // backwards it is paused and stepped back a frame at a time (browsers can't play backwards), muted.
+  // backwards it is paused (browsers can't play backwards), muted, and the file's frames, decoded ahead by
+  // lib/backwards.ts, are drawn on a canvas over it; until the first is there (or where the file can't be decoded that
+  // way) the element is stepped back a frame at a time.
   const FRAME = 1 / 30; // ← and → step this much (the file's own rate isn't known)
   let startAt = $state(0); // where Play was pressed: Pause comes back here
   let loop = 0, last = 0, back = false;
+  let decoded: Promise<Backwards | null> | null = null, opened: Backwards | null | undefined; // undefined: still opening
+  let canvas = $state<HTMLCanvasElement>();
+  let drawn = $state(false); // the canvas shows a decoded frame, over the element
+  function openBackwards() {
+    if (decoded) return;
+    decoded = backwards(url, Math.ceil((box.width * (devicePixelRatio || 1)) / 128) * 128).catch(() => null);
+    void decoded.then((b) => (opened = b));
+  }
+  onDestroy(() => void decoded?.then((b) => b?.close()));
   function play() {
     if (playing) return pause();
     if (!stage || !raw) return;
@@ -170,6 +182,7 @@
     stage?.pause();
     back = false;
     playing = false;
+    drawn = false;
     scrub = startAt;
   }
   function tick(now: number) {
@@ -181,11 +194,16 @@
     v.muted = !!edit.muted || !!edit.reversed;
     if (edit.reversed) {
       if (!v.paused) ((back = true), v.pause(), (back = false));
+      openBackwards();
       let t = scrub - dt * speed;
       if (t < from || t > to + 0.05) t = to - (t < from ? (from - t) % Math.max(MIN, to - from) : 0);
       scrub = t;
-      if (!v.seeking) v.currentTime = t;
+      opened?.warm(to); // where it goes round to
+      const c = opened?.frame(t);
+      if (c && canvas) ((drawn = true), paint(canvas, c));
+      else if (opened === null && !v.seeking) v.currentTime = t;
     } else {
+      drawn = false;
       v.playbackRate = mediaRate(speed);
       const t = v.currentTime;
       if (v.ended || t >= to - 0.01 || t < from - 0.05) v.currentTime = from;
@@ -495,6 +513,8 @@
               aria-label={result ? `${name}, as edited` : undefined}
               style:width={result ? `${size.width}px` : undefined} style:height={result ? `${size.height}px` : undefined}
               style:transform={result?.transform}></video>
+            <canvas bind:this={canvas} class:drawn aria-hidden="true" style:width={result ? `${size.width}px` : undefined} style:height={result ? `${size.height}px` : undefined}
+              style:transform={result?.transform}></canvas>
           </div>
           {#if showing === 'whole' && rect}
             {#each GUIDES as [f, mark] (f)}
@@ -636,8 +656,9 @@
   .view.zoomed { overflow: auto; }
   .sheet { position: relative; }
   .frame { position: absolute; overflow: hidden; }
-  .frame > video { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
-  .frame.cropped > video { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
+  .frame > :is(video, canvas) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
+  .frame > canvas:not(.drawn) { visibility: hidden; }
+  .frame.cropped > :is(video, canvas) { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
   .mark { position: absolute; transform: translate(-50%, -50%); padding: 0 3px; border-radius: 3px; color: #9a9a9a; font-size: 10px; line-height: 14px; pointer-events: none; }
   .mark.lit { background: #f2b705; color: var(--ink); font-weight: 700; }
   .guides line { stroke: rgba(255, 255, 255, 0.7); stroke-width: 1; stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }

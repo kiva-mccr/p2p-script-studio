@@ -20,7 +20,7 @@ type Raster = { image: ImageBitmap | HTMLCanvasElement; whole: boolean };
 type Pic = {
   el: Element; layer: number; view: Sprite | Mesh; source: ImageSource;
   width: number; height: number; // the picture's own size (a video's after its crop), px
-  video?: HTMLVideoElement; crop?: Crop; fresh: boolean; stop?: () => void;
+  video?: HTMLVideoElement | HTMLCanvasElement; crop?: Crop; fresh: boolean; stop?: () => void;
   photo?: { url: string; path: string; made: number; whole: boolean; busy: boolean };
 };
 type Layer = { box: Container; ground: Sprite; z: number; on: boolean; ahead: boolean; since: number };
@@ -30,12 +30,15 @@ export type Stage = {
   arrange(list: Shown[]): void;
   /** A photo in `el`'s box, decoded at the size shown. Resolves once it is there (false: it can't be read). */
   photo(el: HTMLElement, layer: number, url: string, path: string): Promise<boolean>;
-  /** A video's frames in `el`'s box, as its element plays or is sought; `crop` as its edit says. */
-  video(el: HTMLElement, layer: number, video: HTMLVideoElement, crop?: Crop): void;
+  /** A video's frames in `el`'s box, as its element plays or is sought (or, played backwards, as its canvas is drawn
+   * on: lib/backwards.ts); `crop` as its edit says. */
+  video(el: HTMLElement, layer: number, video: HTMLVideoElement | HTMLCanvasElement, crop?: Crop): void;
   take(el: Element): void;
   destroy(): void;
 };
 
+// A video element's or canvas's picture size, px (0 while a video has none yet).
+const sizeOf = (v: HTMLVideoElement | HTMLCanvasElement) => (v instanceof HTMLCanvasElement ? [v.width, v.height] : [v.videoWidth, v.videoHeight]);
 const stepped = (n: number) => Math.max(STEP, Math.ceil(n / STEP) * STEP);
 
 // A picture's file as something to draw, fitted inside `w` × `h` px. A photo is decoded off the page and scaled down
@@ -191,12 +194,12 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     }
     const origin = host.getBoundingClientRect();
     for (const pic of pics.values()) {
-      const v = pic.video;
-      if (v && pic.fresh && v.readyState >= 2 && v.videoWidth) {
+      const v = pic.video, [vw, vh] = v ? sizeOf(v) : [0, 0];
+      if (v && pic.fresh && vw && (v instanceof HTMLCanvasElement || v.readyState >= 2)) {
         pic.fresh = false;
-        if (pic.source.pixelWidth !== v.videoWidth || pic.source.pixelHeight !== v.videoHeight) {
-          pic.source.resize(v.videoWidth, v.videoHeight, 1);
-          ({ width: pic.width, height: pic.height } = croppedSize(pic.crop, v.videoWidth, v.videoHeight));
+        if (pic.source.pixelWidth !== vw || pic.source.pixelHeight !== vh) {
+          pic.source.resize(vw, vh, 1);
+          ({ width: pic.width, height: pic.height } = croppedSize(pic.crop, vw, vh));
         }
         // Copied whole each time, never into the texture as it stands: when the element has no frame to hand over yet
         // (it can say it has, under load), the browser copies nothing and says nothing, the texture has no size, and
@@ -247,10 +250,18 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     },
     video(el, layer, video, crop) {
       // Small in a small preview, so every level between is kept (mipmaps): a 4K frame drawn 220 px wide stays smooth.
-      const source = new ImageSource({ resource: video, width: video.videoWidth || 16, height: video.videoHeight || 9, resolution: 1, autoGenerateMipmaps: true, mipmapFilter: 'linear' });
+      const [w, h] = sizeOf(video).map((x, i) => x || [16, 9][i]);
+      const source = new ImageSource({ resource: video, width: w, height: h, resolution: 1, autoGenerateMipmaps: true, mipmapFilter: 'linear' });
       const texture = new Texture({ source });
       const view = crop ? new Mesh({ geometry: cropShape(crop), texture }) : new Sprite(texture);
-      const pic: Pic = { el, layer, view, source, crop, video, fresh: true, ...croppedSize(crop, video.videoWidth || 16, video.videoHeight || 9) };
+      const pic: Pic = { el, layer, view, source, crop, video, fresh: true, ...croppedSize(crop, w, h) };
+      if (video instanceof HTMLCanvasElement) {
+        // Played backwards: MediaPlayer says when it has drawn a frame on the canvas.
+        const drew = () => ((pic.fresh = true), ask());
+        video.addEventListener('frame', drew);
+        pic.stop = () => video.removeEventListener('frame', drew);
+        return add(pic);
+      }
       // Each new frame the element has (playing, or after a seek while paused) is copied to the canvas.
       let turn = 0, again = 0, left = 0;
       const next = () => {

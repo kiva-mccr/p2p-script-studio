@@ -35,8 +35,11 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   there; the CSS crop below is what Preview and the tiles show.
 - Crops are a CSS `matrix3d` on the `<video>` drawn at the file's own size (transform-origin 0 0), inside a box of the
   cropped picture's shape: the GPU straightens it, nothing is drawn by script.
-- Browsers can't play backwards: reversed, the element stays paused and is stepped back a frame at a time as the clock
-  runs (it can look choppy on long HD clips); it is always muted then.
+- Browsers can't play backwards: reversed, the element stays paused (always muted) and the file's frames, decoded
+  ahead by lib/backwards.ts on the first play backwards, are drawn on a canvas over it as the clock runs (`onFrames`
+  hands the canvas to the timeline's stage). Until the first frame is there, or where the file can't be decoded that
+  way, the element is stepped back a frame at a time, which was "chunky" sped up (Kiva, 2026-12-10): every seek
+  decodes from the last keyframe.
 - The end of the cut is watched every animation frame.
 - `onReady`: as edited, once it has sought to the cut's start; following, once its first frame can be drawn (or it
   can't be decoded). That is when the timeline's preview shows the new layer.

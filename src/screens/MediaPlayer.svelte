@@ -4,6 +4,7 @@
   import { claimMedia } from '../lib/onesound';
   import { sample, sense } from '../lib/sense';
   import { croppedSize, cropTransform, editedLength, sourceTime, type ClipEdit } from '../lib/clipedit';
+  import { backwards, paint, type Backwards } from '../lib/backwards';
 
   // The one player (CR-8): every video or sound a screen plays from a file goes through here. Three ways to use it:
   // - `controls` or `kind="audio"`: the bare element, played by the browser's own controls or by the screen (which
@@ -20,12 +21,14 @@
     url, kind = 'video', edit = null, poster = '', playing = true, rate = 1, muted = false, natural = false, seconds, label = '',
     controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at,
     time = $bindable(0), on = $bindable(false), length = $bindable(NaN),
-    onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onError = () => {},
+    onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onFrames = () => {}, onError = () => {},
   }: {
     url?: string; kind?: 'video' | 'audio'; edit?: ClipEdit | null; poster?: string; playing?: boolean; rate?: number; muted?: boolean; natural?: boolean;
     seconds?: number; label?: string; controls?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; led?: boolean; at?: number;
     time?: number; on?: boolean; length?: number;
     onEnded?: () => void; onReady?: () => void; onMedia?: (media: HTMLMediaElement) => void; onError?: () => void;
+    // Reversed: the canvas its frames are drawn on, once the first is (the timeline's stage draws from it instead).
+    onFrames?: (canvas: HTMLCanvasElement) => void;
   } = $props();
 
   const bare = $derived(controls || kind === 'audio');
@@ -115,9 +118,43 @@
     else if (!go && !v.paused) v.pause();
   });
 
-  // Forwards: the element plays at the edit's speed and stops at the cut's end. Backwards: it is paused and stepped
-  // back a frame at a time (browsers can't play backwards), as the clock runs.
+  // Forwards: the element plays at the edit's speed and stops at the cut's end. Backwards (browsers can't play
+  // backwards): the element is paused and the file's frames, decoded ahead by lib/backwards.ts, are drawn on a canvas
+  // over it as the clock runs. Until the first is there, or where the file can't be decoded that way, the element is
+  // stepped back a frame at a time, as before.
   let frame = 0;
+  let back: Promise<Backwards | null> | null = null, opened: Backwards | null | undefined; // undefined: still opening
+  let canvas = $state<HTMLCanvasElement>();
+  let drawn = $state(false); // the canvas has a frame: it shows over the element
+  // Opened on the first play backwards, at the size shown; closed when the file or the direction changes.
+  $effect(() => {
+    void url;
+    if (!edit?.reversed) return;
+    return () => {
+      void back?.then((b) => b?.close());
+      [back, opened, drawn] = [null, undefined, false];
+    };
+  });
+  function open(e: ClipEdit, whole: number) {
+    if (back) return;
+    const width = Math.max(boxW, shown.width, 160) * (devicePixelRatio || 1);
+    back = backwards(url!, Math.ceil(width / 128) * 128).catch(() => null);
+    const mine = back;
+    void mine.then((b) => {
+      if (back !== mine) return b?.close();
+      opened = b;
+      b?.warm(sourceTime(e, whole, 0)); // the cut's end, where it starts again
+    });
+  }
+  function draw(c: HTMLCanvasElement) {
+    const out = canvas;
+    if (!out) return;
+    paint(out, c);
+    if (!drawn) {
+      drawn = true;
+      untrack(() => onFrames(out));
+    }
+  }
   let began = 0, at0 = 0, backRate = 0; // backwards: where it was when last started, when, and at what rate (0: not running)
   function stop() {
     cancelAnimationFrame(frame);
@@ -137,6 +174,7 @@
     if (!go) return v.pause();
     if (e?.reversed) {
       v.pause();
+      open(e, whole);
       at0 = Math.min(at0, total);
       if (at0 >= total - 0.01) at0 = 0;
       began = performance.now();
@@ -144,7 +182,9 @@
       const tick = () => {
         const t = into();
         if (t >= total) return ((backRate = 0), (at0 = total), onEnded());
-        if (!v.seeking) v.currentTime = sourceTime(e, whole, t);
+        const c = opened?.frame(sourceTime(e, whole, t));
+        if (c) draw(c);
+        else if (opened === null && !v.seeking) v.currentTime = sourceTime(e, whole, t);
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
@@ -175,6 +215,10 @@
       <video bind:this={video} src={url} playsinline disablepictureinpicture preload="auto" muted={muted || !!edit?.muted || !!edit?.reversed} aria-label={label}
         class:cropped={!!transform} style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
         style:transform={transform || undefined} onloadedmetadata={loaded} onplay={claim} onerror={onError} {@attach firstFrame}></video>
+      {#if edit?.reversed}
+        <canvas bind:this={canvas} class:cropped={!!transform} class:drawn style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
+          style:transform={transform || undefined} aria-hidden="true"></canvas>
+      {/if}
       {#if poster && !playing}
         <img src={poster} alt="" class:cropped={!!transform} style:width={transform ? `${size.width}px` : undefined} style:height={transform ? `${size.height}px` : undefined}
           style:transform={transform || undefined} />
@@ -187,8 +231,9 @@
   .edited { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
   .edited.natural { display: block; }
   .frame { position: relative; overflow: hidden; flex: none; }
-  .frame video, img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
+  .frame video, img, canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: fill; }
   .frame.fit { width: 100%; height: 100%; }
-  .frame.fit video, .frame.fit img { object-fit: contain; }
+  .frame.fit video, .frame.fit img, .frame.fit canvas { object-fit: contain; }
+  canvas:not(.drawn) { visibility: hidden; }
   .cropped { inset: auto; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
 </style>

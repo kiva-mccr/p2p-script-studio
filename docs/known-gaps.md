@@ -192,7 +192,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   the glide, the bar's width on a real screen (measured from the browser's) and a touch screen are unseen.
 - The View panel (SB-24) with a real mouse in Edge: only test Chromium's clicks opened and closed it.
 - Editing a video (AS-5) with real camera .mp4/.mov files in Chrome/Edge: only recorded webm clips were seen here (test
-  Chromium has no H.264). Reverse stepping on long HD clips, the CPU flatten's speed in a long video export, and the
+  Chromium has no H.264). Reversed clips (PB-12, decoded ahead) with long HD or 4K camera files, the CPU flatten's speed in a long video export, and the
   XML's Time Remap, in point and Crop filter in real Resolve or Premiere are unseen.
 - Sliding the cut (AS-8) with a real mouse or touch screen in Edge: only test Chromium's mouse and keys were used.
 - Dragging a picture tile between rows (2026-12-07) with a real mouse in Chrome/Edge: headless test Chromium's drag
