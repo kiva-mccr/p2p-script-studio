@@ -32,6 +32,9 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
 - The strip sits at the bottom of the window, not under the top bar, so it never covers a part to pick.
 - Both pictures (covered and not) are taken once per pick, from the same moment; the ticks only choose which one
   shows (issue #244). A slow picture from an earlier pick never lands (`made` counts picks); old URLs are revoked.
+- In the big example (BX-4, `big.open` from lib/help.svelte.ts) the ticks start uncovered and naming the script, as
+  it is public; elsewhere covered and unnamed. They're set in `start()`, so a tick changed stays for Pick again and
+  goes back to the default once Feedback is closed.
 - Nothing is sent by the app: GitHub's page shows everything before the person presses Submit.
 - The note starts empty for each piece of feedback: Cancel or Close clears it, and so does picking again after it was
   sent or copied. It used to be one value for the whole visit, so the last note came back (a bug the user hit).

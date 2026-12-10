@@ -16,6 +16,8 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 
 ## Rules and pitfalls
 
+- A Files change shows previews (`FilePreviews`, Kiva 2026-12-10) only of the files put in (under the + lines) or
+  taken out (grey, under the − lines), compared by path: a file whose credit or edit changed gets none.
 - Join Lines goes through `land`: the timeline plays the join (HI-4f) for `join-glide` ms (750), then `onJoin`.
   With less motion asked for it doesn't wait at all; a second press while it plays does nothing.
 

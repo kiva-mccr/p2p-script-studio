@@ -1140,6 +1140,12 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-33** Media previews in Review and History (the user, 2026-12-10: "I don't see media previews in review,
+  or history"; never built, not a regression. Mock-up agreed: https://claude.ai/artifact/6yzerV1QrSQcoaTFnJ55bK).
+  Review's Images & files column shows Write's previews (120 px, the user's pick of two sizes) above the file names,
+  which stay as text to quote; timeline-only files keep just their name. History's Files changes show previews only
+  for files put in (in colour) or taken out (grey), by path (the user's pick over every file of the cell).
+  `screens/FilePreviews.svelte`, `filesNotIn` in lib/shown.ts. Built 2026-12-10.
 - [x] **RV-32** A started comment stays open (the user, 2026-12-02, mock-up agreed by the user:
   https://claude.ai/artifact/AUXiB4FZuBeJW4z8KdGioy). In Review a comment with anything written keeps its own words:
   selecting other words opens a fresh box, and the started one folds to a line under it ("Your draft · row 1 · …"
@@ -2358,6 +2364,14 @@ and a Settings section on the website).
 - [x] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
   in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
   download steps instead.
+- [x] **BX-3** Every row shows its own pictures (Kiva, 2026-12-10: "an awful lot of under next"): most clips were far
+  longer than their row's take and ran on under the rows after them (row 12's 48 s clip hid rows 13 to 19). Each is
+  trimmed to its row now; Kiva's pick kept one of each SB-20 choice: row 10 runs about 2 s under row 11, row 12 is cut
+  (`clip stops`), row 16 waits for its wind. `build.test.ts` lays the script out with the real lengths and stops the build
+  if a clip hides a row again.
+- [x] **BX-4** In the big example, Feedback starts with "Cover the script's words and names" off and "Say which
+  script" on, since it is public (Kiva, 2026-12-10); other scripts keep covered and unnamed. A tick changed stays
+  until Feedback is closed.
 
 ### Smooth tab switching (asked by the user, 2026-12-10: "most of the slow is actually the feeling of swapping between tabs, like the transitions and resets between different screens don't feel completely smooth")
 

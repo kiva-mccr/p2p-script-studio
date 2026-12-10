@@ -4,7 +4,7 @@ One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (als
 "Page 1 of N", a video with ▶ and its length that plays in place with the browser's controls, a slim sound player
 (play/pause, a bar to click, the time), or the first lines of a text or Word file under its kind.
 
-- **Used by:** `screens/FilesCell.svelte`, `Attached.svelte`. **Tests:** `tests/e2e/previews.spec.ts`, `attach.spec.ts`.
+- **Used by:** `screens/FilesCell.svelte`, `Attached.svelte`, `FilePreviews.svelte` (Review, History). **Tests:** `tests/e2e/previews.spec.ts`, `attach.spec.ts`.
 
 ## Rules and pitfalls
 

@@ -40,3 +40,13 @@ export const shown = perRow(
 
 // The edit of the video `path` in a row (the first Files line naming it), or null: what plays, times and exports.
 export const editOf = (row: Fields, path: string): ClipEdit | null => shown(row).files.find((f) => f.ref.target === path)?.edit ?? null;
+
+// Files lines that are not a row's (History's change text), read as a row's are.
+export const shownFiles = (lines: string[]): ShownFile[] => lines.map((line) => shownFile(line, lines));
+
+// The files (not links or words) of `files` that `others` doesn't have, by path: History previews only the files put
+// in or taken out (Kiva's pick, 2026-12-10); a line whose credit or edit changed is the same file.
+export function filesNotIn(files: ShownFile[], others: ShownFile[]): ShownFile[] {
+  const there = new Set(others.filter((f) => f.ref.kind === 'path').map((f) => f.ref.target));
+  return files.filter((f) => f.ref.kind === 'path' && !there.has(f.ref.target));
+}

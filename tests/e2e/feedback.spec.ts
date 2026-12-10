@@ -532,3 +532,39 @@ test("the picked part's outline goes with its tab, and comes back with it (TS-1 
   const [r, row] = await Promise.all([ring.boundingBox(), page.getByLabel('Dialogue, row 1').boundingBox()]);
   expect(Math.abs(r!.y - row!.y)).toBeLessThan(200);
 });
+
+test("in the big example, Feedback starts uncovered and naming the script; other scripts keep their defaults (Kiva, 2026-12-10)", async ({ page }) => {
+  const script = '---\ntitle: How the Water Cycle Works\n---\n\n## 1 <!-- id: wc1aa -->\nDialogue:\nEvery drop of water has been on a journey.\n\nOn screen:\nThe planet.\n\nFiles:\n';
+  await page.route('**/big-example/files.json', (r) => r.fulfill({ json: { tag: 'big-example-test', files: [{ path: 'Episode 07 - How the Water Cycle Works/script.md', bytes: script.length }] } }));
+  await page.route('**/big-example/big-example-test/*', (r) => r.fulfill({ body: script }));
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  const panel = page.getByRole('region', { name: 'Feedback' });
+  const cover = panel.getByLabel("Cover the script's words and names");
+  const named = panel.getByLabel('Say which script');
+
+  // The small example keeps the usual defaults.
+  await startFeedback(page);
+  await page.getByLabel('Dialogue, row 1').click();
+  await expect(cover).toBeChecked();
+  await expect(named).not.toBeChecked();
+  await panel.getByRole('button', { name: 'Cancel' }).click();
+
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Big example', exact: true }).click();
+  await page.getByRole('button', { name: 'Open the big example' }).click();
+  await page.getByText('How the Water Cycle Works').click();
+  await expect(page.getByText('Every drop of water has been on a journey.')).toBeVisible();
+  await startFeedback(page);
+  await page.getByLabel('Dialogue, row 1').click();
+  await expect(cover).not.toBeChecked();
+  await expect(named).toBeChecked();
+
+  // A tick changed stays for the next pick, until Feedback is closed.
+  await cover.check();
+  await panel.getByRole('button', { name: 'Pick again' }).click();
+  await page.getByLabel('On screen, row 1').click();
+  await expect(cover).toBeChecked();
+});
