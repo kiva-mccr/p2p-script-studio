@@ -19,3 +19,4 @@ Undo), `bringBack` (a missing file a row names, found in removed/, goes back on 
 - `move` uses `FileSystemHandle.move` where the browser has it (one rename, however big the file), else copies and
   deletes (the sealed app's IndexedDB folder has no move).
 - Every move calls `announce`, so others' apps look at the script.
+- `move` is also the rename of AS-10 (lib/naming.ts), given the free name it is to have.

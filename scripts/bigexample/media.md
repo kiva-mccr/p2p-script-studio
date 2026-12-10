@@ -10,3 +10,6 @@ at 720p or 1080p, one ProRes .mov, the 4K clip copied as filmed), and `CREDITS.m
 - Each source was checked by hand for third-party footage, logos and music before it went in (Hurricane Matthew's
   video was left out: it holds a third-party aerial shot). The videos' sound is dropped, except the OLYMPEX wind.
 - A file already in the output folder isn't made again: delete it to remake it.
+- Every clip sits inside one shot (BX-5): a clip with a shot cut stops the build (`cuts.ts`) and is deleted. Places
+  were picked from the cut times listed in `cuts.md`; the same view twice (rows 4 and 19 once both showed the
+  coast) is worth avoiding too.

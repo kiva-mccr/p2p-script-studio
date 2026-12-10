@@ -675,7 +675,7 @@
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
     <Review {dir} root={folder} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} />
   {:else if script && dir && mode === 'assets'}
-    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onUndo={offer} />
+    <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
     <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}

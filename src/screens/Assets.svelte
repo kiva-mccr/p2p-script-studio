@@ -15,14 +15,16 @@
   import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
   import Loading from './Loading.svelte';
+  import NameFiles from './NameFiles.svelte';
+  import { toName } from '../lib/naming';
 
   // The Assets tab (EX-6, mock-up 12). `missing`: the paths not in the folder, worked out by the Editor so the tab's
   // count and this list always agree; `checked` is false till it has looked once (AP-75: no "missing" can show yet).
   // onJump: go to a row in Write. Giving a missing shot to people (#211) changes the script's Files lines and calls
   // onChange, so it saves, merges and gets History like any edit.
-  let { script = $bindable(), dir, root, missing, checked = true, onJump, onNotice, onChange, onUndo }: {
+  let { script = $bindable(), dir, root, missing, checked = true, onJump, onNotice, onChange, onApart, onUndo }: {
     script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; checked?: boolean; onJump: (row: number) => void;
-    onNotice: (message: string) => void; onChange: () => void; onUndo: (offer: Offer) => void;
+    onNotice: (message: string) => void; onChange: () => void; onApart: () => void; onUndo: (offer: Offer) => void;
   } = $props();
   opens('tab: Assets', () => checked);
 
@@ -50,6 +52,10 @@
   const used = $derived(rows.filter((r) => r.assets.length).length);
   // The words of the first row a file is used in (#212, board 82), shown beside it under "In the folder or linked".
   const words = $derived(new Map(rows.map((r) => [r.n, r.excerpt])));
+  // Files with a camera's name (AS-10): the button counts them and isn't shown when there are none. The window takes
+  // the list as it is when opened.
+  const unnamed = $derived(checked ? toName(script, missing) : []);
+  let naming = $state<{ path: string; rows: number[] }[] | null>(null);
 
   // Thumbnails (AP-19): pictures, TIFFs, a PDF's page 1 and a frame of a video in the folder, as short-lived blob
   // URLs; linked images use their link. Each shows as soon as it's made (PF-21), pictures from their kept small copy,
@@ -143,6 +149,9 @@
     <p class="sum">
       {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lost.length}{' · '}<span class="bad">{lost.length} missing</span>{/if}{#if toFind.length}{` · ${toFind.length} to find`}{/if}{#if !checked && all.length}<Loading text="Checking for missing files…" inline />{/if}
     </p>
+    {#if unnamed.length}
+      <button class="primary name-files" onclick={() => (naming = unnamed.map((a) => ({ path: a.target, rows: a.rows })))}>Name files one by one · {unnamed.length}</button>
+    {/if}
     <button class="outline" data-tour="assets-order" onclick={order}>Order: {byRow ? 'by row' : 'by what needs doing'}</button>
   </div>
 
@@ -190,13 +199,17 @@
   <Prune {script} {dir} {onUndo} {onNotice} />
 </section>
 
+{#if naming}
+  <NameFiles script={() => script} {dir} files={naming} {words} {onApart} {onUndo} {onNotice} onClose={() => (naming = null)} />
+{/if}
+
 <style>
   .assets { max-width: 820px; margin: 0 auto; }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
   h1 { margin: 0; font-size: 18px; font-weight: 600; }
   .sum { flex: 1 1 200px; margin: 0; font-size: 13px; color: var(--muted); }
   .bad, .lost .open, li.lost { color: var(--danger); }
-  .outline { min-height: 40px; padding: 0 12px; font-size: 13px; }
+  .outline, .name-files { min-height: 40px; padding: 0 12px; font-size: 13px; }
   .box { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
   h2 { margin: 0; padding: 10px 16px; background: #fafafa; font-size: 12px; font-weight: 600; color: var(--muted);
     text-transform: uppercase; letter-spacing: 0.04em; }

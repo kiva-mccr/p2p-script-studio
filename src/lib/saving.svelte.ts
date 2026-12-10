@@ -273,6 +273,13 @@ export class Saving {
     });
   }
 
+  // A change made with a file outside the text (AS-10: a file renamed and the rows that name it): saved as any edit,
+  // but not a step of its own. The act that made it (an Undo offer with `again`) takes back the file and rows together.
+  apart() {
+    if (this.script) this.steps.sync(this.#pageText(false));
+    this.changed();
+  }
+
   // Ctrl+Z (back) or Ctrl+Y: the step put into the page in place and saved as any edit. Returns where it landed
   // (for the cursor), null with nothing to do, or 'clash' when someone else changed that place since.
   // A take or flag (an `Act`) is handed back to be run, with its row.

@@ -23,6 +23,8 @@ the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds 
   second for the silence the app crops. `build.test.ts` (`clipsInView`) lays the script out with the takes' and clips'
   real lengths (ffprobe) and throws if a clip covers a whole row, or anything but row 10's run-on of up to 3 s, or if
   one of runs on, waits and cut is gone. A new or longer take can trip it: trim the clip, don't loosen the check.
+- Every clip is one shot (BX-5): `media.ts` runs the scene filter on each clip it makes (`cuts.md`) and stops the
+  build if a cut falls inside, so a row never ends on the next shot. Move the clip's `at`, don't loosen the check.
 - `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
   example does.
 - No file over 100 MB (the website serves these files too); the 4K clip is 41 MB.
