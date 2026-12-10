@@ -32,5 +32,8 @@ screen first, four at a time.
   too. A script with no usable summary has its fingerprint taken once a round (`tried`), not twice.
 - The counts in localStorage never hold `forAll` (everyone's For me), only yours.
 - Changes waiting in `.studio/changes/` (FX-2) aren't counted until the keeper writes script.md, as before.
+- HI-4h: the names in `.studio/branches/` are in the fingerprint (so a rename, HI-4g, shows) only when that folder exists, so a script with no
+  branches keeps its old fingerprint (not read again). An approved script's History is read when it has an open
+  branch, since that branch may be out for review.
 - HI-4d: the list reads script.md, so For me and the counts use script.md's own comments (`notesIn(notes, '')`), not
   other branches'.

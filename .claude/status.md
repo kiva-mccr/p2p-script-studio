@@ -26,7 +26,8 @@ line; finished steps themselves go in ROADMAP.md.
   branch in review at a time and the reading side per branch (lib/history.md), then comments that stay in their
   branch and follow a joined row (lib/comealong.md). HI-4's stages are all built; left unranked:
   the miniplayer. The join animation (HI-4f, option A of the mock-up, 2026-12-10) and renaming a branch (HI-4g, the
-  pencil on the timeline, 2026-12-10) are done.
+  pencil on the timeline, 2026-12-10) are done. HI-4h (For me lists a branch out
+  for review, "Your review · <branch>", 2026-12-10) is done.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
@@ -41,6 +42,9 @@ line; finished steps themselves go in ROADMAP.md.
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
   Track the tally after each stage (`node scripts/tally.cjs b5b5fc5 HEAD`: files, lines, functions, sensors, tokens).
+- Smooth tab switching (TS-1 to TS-3 in ROADMAP.md, the user, 2026-12-10, agreed to build overnight): TS-1 (Write
+  stays alive while another tab is shown, lib/aside.md) is done; TS-2 (Review and History open at once when nothing
+  changed) and TS-3 (resting the pointer on a script in the list starts reading it) are next.
 - The user is running real-world checks with the field test checklist:
   https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).

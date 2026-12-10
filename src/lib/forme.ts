@@ -5,16 +5,20 @@
 import { threads, type Note } from './comments';
 import { holdEnds, isSend, type Version } from './history';
 
-// `finds` is missing in counts kept before #211.
-export type ForMe = { review: boolean; replies: number; back: boolean; finds?: number };
+// `finds` is missing in counts kept before #211. `branch`: a branch (HI-4c) someone else sent for review, waiting
+// for yours (the one out for review, HI-4d); its id and name.
+export type ForMe = { review: boolean; replies: number; back: boolean; finds?: number; branch?: InReview };
+type InReview = { id: string; name: string };
+// The branch out for review (not script.md), open, with who sent it: as the script list reads it.
+export type BranchOut = InReview & { who: string };
 const NONE: ForMe = { review: false, replies: 0, back: false, finds: 0 };
 
 const same = (a: string, b: string) => nameKey(a) === nameKey(b);
 
 // `versions` oldest first, `notes` as listScripts and listNotes give them; `finds` as findsBy (lib/assets.ts) gives it.
-export function forMe(me: string, status: string, versions: Version[], notes: Note[], finds: Record<string, number> = {}): ForMe {
+export function forMe(me: string, status: string, versions: Version[], notes: Note[], finds: Record<string, number> = {}, out: BranchOut | null = null): ForMe {
   if (!me.trim()) return { ...NONE };
-  return forWho((who) => same(who, me), status, versions, notes, finds[nameKey(me)] ?? 0);
+  return forWho((who) => same(who, me), status, versions, notes, finds[nameKey(me)] ?? 0, out);
 }
 
 // For me for everyone at once (PF-12, the shared summary): `by` holds each name it differs for (trimmed, lower
@@ -22,13 +26,13 @@ export function forMe(me: string, status: string, versions: Version[], notes: No
 export type ForAll = { by: Record<string, ForMe>; anyone: ForMe };
 const nameKey = (name: string) => name.trim().toLowerCase();
 
-export function forAll(status: string, versions: Version[], notes: Note[], finds: Record<string, number> = {}): ForAll {
-  const anyone = forWho(() => false, status, versions, notes, 0);
+export function forAll(status: string, versions: Version[], notes: Note[], finds: Record<string, number> = {}, out: BranchOut | null = null): ForAll {
+  const anyone = forWho(() => false, status, versions, notes, 0, out);
   const by: Record<string, ForMe> = {};
-  for (const name of new Set([...[...versions, ...notes].map((x) => nameKey(x.who)), ...Object.keys(finds)])) {
+  for (const name of new Set([...[...versions, ...notes, ...(out ? [out] : [])].map((x) => nameKey(x.who)), ...Object.keys(finds)])) {
     if (!name) continue;
-    const f = forWho((who) => nameKey(who) === name, status, versions, notes, finds[name] ?? 0);
-    if (f.review !== anyone.review || f.replies !== anyone.replies || f.back !== anyone.back || f.finds) by[name] = f;
+    const f = forWho((who) => nameKey(who) === name, status, versions, notes, finds[name] ?? 0, out);
+    if (f.review !== anyone.review || f.replies !== anyone.replies || f.back !== anyone.back || !f.branch !== !anyone.branch || f.finds) by[name] = f;
   }
   return { by, anyone };
 }
@@ -37,7 +41,7 @@ export function pick(all: ForAll, me: string): ForMe {
   return me.trim() ? (all.by[nameKey(me)] ?? all.anyone) : { ...NONE };
 }
 
-function forWho(isMe: (who: string) => boolean, status: string, versions: Version[], notes: Note[], finds: number): ForMe {
+function forWho(isMe: (who: string) => boolean, status: string, versions: Version[], notes: Note[], finds: number, out: BranchOut | null): ForMe {
   const reviews = versions.filter((v) => v.kind === 'review');
   const newest = reviews.at(-1);
   const send = reviews.findLast(isSend);
@@ -52,7 +56,9 @@ function forWho(isMe: (who: string) => boolean, status: string, versions: Versio
     const said = [t.comment, ...t.replies];
     return said.some((n) => isMe(n.who)) && !isMe(said.at(-1)!.who);
   }).length;
-  return { review, replies, back, finds };
+  // A branch someone else sent for review waits for everyone else, like script.md's own review.
+  const branch = out && !isMe(out.who) ? { id: out.id, name: out.name } : undefined;
+  return { review, replies, back, finds, ...(branch ? { branch } : {}) };
 }
 
-export const waiting = (f: ForMe | undefined) => !!f && (f.review || f.back || f.replies > 0 || (f.finds ?? 0) > 0);
+export const waiting = (f: ForMe | undefined) => !!f && (f.review || !!f.branch || f.back || f.replies > 0 || (f.finds ?? 0) > 0);

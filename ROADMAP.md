@@ -463,8 +463,8 @@ and suggestions, keeps every version, and exports them for production.
     meanwhile, Review's strip (screens/ReviewElsewhere.svelte), the tab counts, "what's changed" and "since your
     last visit" per branch (`recentVersions` with a branch, `ofBranch`, `outForReview`, lib/history.ts), History's
     pills say "from …" and the line out says "in review", a new branch starts as a draft. Not in it (the second
-    part): comments per branch that follow a joined row. Side idea, unranked: the script list's "For me" could
-    list a branch that is out for review.
+    part): comments per branch that follow a joined row. The script list's "For me" listing a branch out for review
+    became HI-4h.
   - [x] **HI-4d**, second part, built 2026-12-09: a comment or suggestion carries the branch it was made in and
     shows only there (`notesIn`, lib/comments.ts); a join that takes a cell from another branch writes a `follow`
     for each open comment on it (lib/comealong.ts), shown with a "from …" chip; Undo, or replacing its words in
@@ -485,6 +485,10 @@ and suggestions, keeps every version, and exports them for production.
     History's timeline; a click turns the name into a field, Enter (or leaving it) keeps, Esc puts the old one back.
     The rename is one more branch record (`renamed`: who and the old name), offered back with Undo; the top bar
     follows. Closed branches and the working line keep their names. No library: a plain input.
+  - [x] **HI-4h**, built 2026-12-10 (option A of the mock-up, https://claude.ai/artifact/3C8wuJU5S4aCz2CWTwA9kZ): a
+    branch someone else sent for review shows on its script's row in the script list as "Your review · <branch>",
+    counts in For me, and the row opens the script in that branch, on Review (`branch` in lib/forme.ts). No library:
+    a few lines on what the list already reads.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -2268,6 +2272,19 @@ and a Settings section on the website).
 - [x] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
   in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
   download steps instead.
+
+### Smooth tab switching (asked by the user, 2026-12-10: "most of the slow is actually the feeling of swapping between tabs, like the transitions and resets between different screens don't feel completely smooth")
+
+Measured first (240 rows, the processor slowed 4×): back to Write rebuilt every row (about 0.6 s, a frozen frame of
+up to 0.65 s, then 3 to 9 jumps over 1.5 s while heights settled); Review and History first save and check History,
+about 1 s on a drive at 150 ms a call even with nothing typed. Plan agreed overnight ("feel free to build this
+overnight according to your recommendations"); no library fits (Svelte has no keep-alive; it is an attachment).
+
+- [x] **TS-1** Write stays alive while another tab is shown (lib/aside.md): its elements are moved out of the page and
+  put back, with its own row window (paused meanwhile). Back to Write lands exactly where you left it in one move, no
+  row drawn again; slowed 4×, the longest frame went from 420-670 ms to 200-280 ms (the timeline, drawn again).
+- [ ] **TS-2** Review and History open at once when nothing changed since the last save and History check.
+- [ ] **TS-3** Resting the pointer on a script in the list starts reading it (the user's pick, 2026-12-10).
 
 ## Last (the user's order: these wait until everything above is done)
 

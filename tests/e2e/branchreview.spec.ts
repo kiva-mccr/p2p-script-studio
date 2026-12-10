@@ -147,3 +147,26 @@ test("a join's Undo sends the comments that came along back, and a new comment n
   const mine = async () => (await readJsonFiles<{ text?: string; branch?: string }>(page, COMMENTS)).filter((n) => n.text === 'Is this too fast?').map((n) => n.branch);
   await expect.poll(mine).toEqual(['cut00001']);
 });
+
+test('For me lists a branch someone else sent for review, and the row opens it on Review (HI-4d)', async ({ page }) => {
+  const files = sentFromBranch();
+  // Ana sent the branch; the working line is approved, so its own History would not be read without the branch.
+  for (const [name, text] of Object.entries(files)) if (name.endsWith('_rrrrrrr1.json')) files[name] = text.replace('"who":"Sam"', '"who":"Ana"');
+  files[SCRIPT] = status(working, 'approved');
+  await setUp(page, '', files);
+  const row = page.getByRole('link', { name: /How Photosynthesis Works\s*Your review · Shorter cut\s*Approved/ });
+  await expect(row).toBeVisible();
+  await page.getByRole('button', { name: 'For me 1' }).click();
+  await expect(page.locator('a.row')).toHaveCount(1);
+  await row.click();
+  await expect(tab(page, 'Review')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByText('Only in the shorter cut.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible();
+});
+
+test('a branch you sent yourself does not wait for you in For me (HI-4d)', async ({ page }) => {
+  await setUp(page, '', sentFromBranch());
+  await expect(page.getByRole('link', { name: /How Photosynthesis Works/ })).toBeVisible();
+  await expect(page.getByText('Your review')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'For me', exact: true })).toBeVisible();
+});

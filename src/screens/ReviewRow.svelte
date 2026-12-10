@@ -4,7 +4,8 @@
   import type { Column, Folds } from '../lib/folds.svelte';
   import { renderMath, toHtml } from '../lib/format';
   import type { Player } from '../lib/play.svelte';
-  import { near } from '../lib/rowwindow.svelte';
+  import { reviewRows } from '../lib/rowwindow.svelte';
+  const { near } = reviewRows;
   import type { Row } from '../lib/script';
   import { grow } from '../lib/slide';
   import type { CiteKit } from '../lib/cite';

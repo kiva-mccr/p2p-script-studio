@@ -34,6 +34,9 @@ bottom (`Toasts.svelte`).
 - Review and History are shown only once what is waiting is saved; `switchMode` keeps the newest mode asked for, so
   one that finishes late never replaces a mode picked meanwhile (History then Write at once stayed on History).
   Every change of mode goes through `switchMode` (or `showReview`/`showHistory`), never `mode = …`.
+- Write stays alive once shown (TS-1): another tab puts it aside (`aside`, lib/aside.md) instead of ending it, so
+  coming back draws nothing again. `switchMode` notes the tab's place as you leave it (rows drawn since the last
+  scroll move it), and `Places` puts it back. The Export screen still ends it.
 - Comments are read on opening and every 5 s (`lib/comments.ts`); the Comments panel's tab shows how many are open.
 - Tab counts (RV-21, `lib/tabcounts.ts`): Write's and Review's "what's new for you", worked out on opening, with the
   5 s check, and on a change of mode or status (`readCounts`; Review's only there, never per keystroke, since it

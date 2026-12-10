@@ -49,6 +49,7 @@ export class NearWindow {
   #lastAt = 0;
   #speed = 0;
   #ahead = 1;
+  #paused = false;
 
   constructor(private readonly o: Options) {}
 
@@ -81,6 +82,13 @@ export class NearWindow {
       if (i >= this.o.first) this.#far.add(id);
     });
   }
+
+  /** Put aside (TS-1: Write, while another tab is shown, its elements out of the page): what the observer says
+   *  then is about the page leaving, not the view moving, so it is ignored, and every thing keeps its state. */
+  pause = (on: boolean): void => {
+    this.#paused = on;
+    if (on) this.#coming.clear(), this.#going.clear();
+  };
 
   isFar = (id: string): boolean => this.#on && this.#far.has(id);
   heightOf = (id: string): number => this.#heights.get(id) ?? this.o.guess;
@@ -130,7 +138,7 @@ export class NearWindow {
 
   #frame = () => {
     this.#pumping = false;
-    if (!this.#on) return void (this.#coming.clear(), this.#going.clear());
+    if (!this.#on || this.#paused) return void (this.#coming.clear(), this.#going.clear());
     const now = performance.now();
     if (now - this.#lastAt > 120) this.#speed = 0;
     // Far long enough, and not in use: a box.
@@ -169,7 +177,7 @@ export class NearWindow {
     (this.#root ?? window).addEventListener('scroll', this.#moved, { passive: true });
     return (this.#watch = new IntersectionObserver(
       (seen) => {
-        if (!this.#on) return;
+        if (!this.#on || this.#paused) return;
         for (const e of seen) {
           const id = (e.target as HTMLElement).dataset[this.o.attr];
           if (!id) continue;
