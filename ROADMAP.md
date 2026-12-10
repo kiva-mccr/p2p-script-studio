@@ -2255,6 +2255,27 @@ One at a time, each merged and checked live. A step with anything visible gets i
   required check. GitHub's machines differed by up to 2× between the first merges, so (the user's pick, 2026-12-09)
   a PR builds main too and the two take turns on the same machine; a change counts only when every run is apart.
   No library: github-action-benchmark wants a few benchmarks and its own chart page, not 160 series.
+- Code a library could replace (Kiva, 2026-12-10: "any parts of the codebase that would really benefit from being
+  replaced by a library"). A survey of src/ (about 36,500 lines): most hand-written code is the app's own logic, and
+  earlier steps already checked libraries for most machinery. Two small wins were found, for Kiva to rank:
+  - [ ] **AR-14** The four IndexedDB wrappers as idb-keyval (Apache-2.0, 6.3.0 of 2026-07-08, about 0.5 KB gzipped):
+    `browserStore` in lib/versioncache.ts (History, comments, thumbs, drafts), the folder store in lib/remember.ts,
+    the models store in lib/sealedmodels.ts and the record store inside lib/memfolder.ts. About 90 lines fewer. The
+    database names stay, so the picked folder and kept copies survive; "a new version empties the store" becomes a
+    new name (lib/formernames.ts already deletes old ones). Low risk, small effort.
+  - [ ] **AR-15** The hand-made zip code as fflate (MIT, 0.8.4 of 2026-12-07, about 6 KB gzipped, loaded only with the
+    Resolve / Premiere export and Word previews): lib/zip.ts (writing, stored) and `unzipEntry` in lib/preview.ts.
+    About 80 lines fewer, and a read zip's checksums get checked. `zipIndex` in lib/sealedmodels.ts stays: it reads
+    the large models zip in place by slices, and fflate would load all of it into memory. Low risk, small effort.
+  - Checked and not worth it: OverlayScrollbars or SimpleBar for lib/glide.ts (they jump to the mouse, and the glide
+    was the point of UX-17); the browser's own private file system for lib/memfolder.ts (tried: Chrome refuses it
+    on a file:// page, where the sealed app runs); zip.js for all three zip readers (about 72 KB gzipped);
+    markdown-it, marked or micromark for lib/format.ts and lib/wikitext.ts (the app's own marks and `[[links]]`,
+    and lib/find.ts mirrors `toHtml` letter for letter); citation-js for lib/cite.ts (a CSL engine many times the
+    size of four styles); soundtouchjs for lib/stretch.ts (LGPL, and only the video export uses it);
+    @floating-ui/dom for the tour card (its avoid and floor rules are its own; about 6 KB to save ten lines);
+    node-diff3 for lib/merge.ts (it merges rows by id and field, not lines of text); wavefile for lib/wav.ts and
+    textarea-caret for lib/caret.ts (neither released since 2022).
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
