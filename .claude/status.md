@@ -28,6 +28,7 @@ line; finished steps themselves go in ROADMAP.md.
   the miniplayer. The join animation (HI-4f, option A of the mock-up, 2026-12-10) and renaming a branch (HI-4g, the
   pencil on the timeline, 2026-12-10) are done. HI-4h (For me lists a branch out
   for review, "Your review · <branch>", 2026-12-10) is done.
+  HI-5 (style-only saves as ticks on the timeline, titled by what they did, lib/styled.md, 2026-12-10) is done.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   AR-10 (the rest, measured once, 2026-12-10: `npm run speed:rest`) is done; its slow spots are AR-10a to AR-10l,
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part

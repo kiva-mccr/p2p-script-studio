@@ -12,6 +12,11 @@ versions' `parents` as they are today.
 
 ## Rules and pitfalls
 
+- HI-5: `fold`'s `small` makes a plain save a tick (`small` on its node): it never folds and nothing folds into it,
+  so a save of words after a tick starts a dot even on the same row. `layout` counts places in dots' rooms (`at`): a
+  tick takes `TICK` of one and the dot after it `AFTER_TICK`; with no tick every place is its index, as before.
+  Compare `at[i]` with `old`, never `i`. A tick's `half` is at most 9, so two never share a click.
+
 - Official versions (`isOfficial`) are the pills of the main line (lane 0). Every other version is a dot on the
   working line (lane -1, above). A save made after an official version carries on from the save under it (`work`):
   the pill is not on the working line.

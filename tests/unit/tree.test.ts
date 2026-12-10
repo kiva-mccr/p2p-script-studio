@@ -88,6 +88,24 @@ describe('fold', () => {
     expect(f.tree.nodes[3]).toMatchObject({ kind: 'ring', from: 1, also: [2] });
   });
 
+  it('makes a tick of a save that only styled: it never folds, and nothing folds into it (HI-5)', () => {
+    const f = fold(tree(chain(5)), [null, ['a'], ['a'], ['a'], ['a']], [false, false, true, true, false]);
+    expect(f.members).toEqual([[0], [1], [2], [3], [4]]);
+    expect(f.tree.nodes.map((x) => !!x.small)).toEqual([false, false, true, true, false]);
+    // A pill is never a tick, whatever is asked.
+    expect(fold(tree([v('a', []), official('r', ['a'])]), [null, null], [true, true]).tree.nodes[1].small).toBeUndefined();
+  });
+
+  it('gives a tick about a quarter of a dot\'s room, and no more than its own width to click (HI-5)', () => {
+    const f = fold(tree(chain(5)), [null, null, null, null, null], [false, false, true, true, false]).tree;
+    const l = layout(f, 1280);
+    const steps = l.dots.slice(1).map((d, i) => d.x - l.dots[i].x);
+    expect(steps).toEqual([64, 18, 18, 40]);
+    expect(l.dots.map((d) => [d.small, d.half])).toEqual([[false, 22], [false, 22], [true, 9], [true, 9], [false, 22]]);
+    // With no tick, nothing moves.
+    expect(layout(tree(chain(5)), 1280).dots.map((d) => d.x)).toEqual([150, 214, 278, 342, 406]);
+  });
+
   it('keeps every line joined to the dot its save folded into', () => {
     // b and c fold; the pill is made of c and the side line forks from b: both now hang off the one dot
     const t = tree([v('a', []), v('b', ['a']), v('c', ['b']), official('r', ['c']), v('s', ['b']), v('d', ['r'])]);
@@ -214,7 +232,9 @@ describe('layout', () => {
         else list.push(v(`v${i}`, ['gone']));
       }
       for (const width of [640, 1040, 1600]) {
-        const shown = newest(tree(list), 40).tree;
+        // Some plain saves are ticks (HI-5): each third run.
+        const whole = tree(list);
+        const shown = newest(run % 3 ? whole : fold(whole, whole.nodes.map(() => null), whole.nodes.map(() => rand(3) === 0)).tree, 40).tree;
         const l = layout(shown, width);
         const where = `run ${run}, width ${width}`;
         expect(l.lines.every((x) => !/NaN|undefined|Infinity/.test(x.d)), where).toBe(true);

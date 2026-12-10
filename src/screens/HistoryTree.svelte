@@ -1,5 +1,6 @@
 <script lang="ts">
   import { glide } from '../lib/glide';
+  import { at as clock } from '../lib/when';
   import { seriesOf, touched, type Version } from '../lib/history';
   import { fold, glides, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
   import type { Snippet } from 'svelte';
@@ -53,7 +54,8 @@
     const from = whole.nodes[recent.start + k].from;
     return x.kind === 'pill' || from < 0 ? null : { ...touched(oldestFirst[from].text, v.text), folds: v.kind === 'edit' };
   }));
-  const folded = $derived(fold(recent.tree, rows.map((r) => (r?.folds ? r.ids : null))));
+  // A plain edit that only changed how the video looks is a tick (HI-5).
+  const folded = $derived(fold(recent.tree, rows.map((r) => (r?.folds ? r.ids : null)), rows.map((r) => !!r?.folds && r.style)));
   const cut = $derived(newest(folded.tree, SHOWN));
   // The saves a dot stands for, as places in `versions`, oldest first; a click picks the newest.
   const saves = $derived(folded.members.slice(cut.start).map((list) => list.map((m) => versions.length - 1 - recent.start - m)));
@@ -90,7 +92,7 @@
   }
   // Under a dot: the rows it first changed.
   const labels = $derived(folded.members.slice(cut.start).map((list, k) => {
-    const rowsOf = rowsLabel(rows[list[0]]?.numbers ?? [], drawn.short);
+    const rowsOf = cut.tree.nodes[k].small ? '' : rowsLabel(rows[list[0]]?.numbers ?? [], drawn.short);
     return k === base && k !== current && others.length ? (rowsOf ? `${rowsOf} · base` : 'base') : rowsOf;
   }));
   const older = $derived(recent.start + cut.start > 0);
@@ -161,9 +163,13 @@
           {#if node.kind === 'pill'}
             <span class="version-tag {seriesOf(node.tag)}">{node.tag}</span>
           {:else}
-            <span class="mark" class:ring={node.kind === 'ring'} class:tiny={dot.tiny && !on}></span>
+            <span class="mark" class:ring={node.kind === 'ring'} class:tiny={dot.tiny && !on} class:tick={dot.small}></span>
           {/if}
         </button>
+        {#if dot.small}
+          <!-- A tick has no label: its note shows while the pointer or the keyboard is on it (HI-5). -->
+          <span class="note" style:left="{Math.min(Math.max(dot.x, 170), drawn.width - 170)}px" style:top="{dot.y + 16}px">{title(at(k))} · <span data-hide>{versions[at(k)].who}</span> · {clock(Date.parse(versions[at(k)].when))}</span>
+        {/if}
         {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
           <!-- Where an official version came from (HI-4d), once the script has named branches. -->
           {@const of = versions[at(k)].branch}
@@ -184,7 +190,9 @@
       {#if drag}<span class="carried" style:left="{drag.x - 20}px" style:top="{drag.y - 20}px"></span>{/if}
     </div>
   </div>
-  <p class="help">Each dot is the saves that changed the same rows, and a new dot starts when another row is first changed. Pills are official versions.{older
+  <p class="help">Each dot is the saves that changed the same rows, and a new dot starts when another row is first changed. Pills are official versions.{cut.tree.nodes.some((x) => x.small)
+      ? ' A tick is a save that only changed how the video looks.'
+      : ''}{older
       ? ' Older versions are in the list.'
       : ''}</p>
 </section>
@@ -208,6 +216,11 @@
   .mark { width: 12px; height: 12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px #fff; }
   .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: #fff; }
   .mark.tiny { width: 6px; height: 6px; box-shadow: 0 0 0 1px #fff; }
+  /* A save that only changed how the video looks (HI-5, option A of the mock-up, 2026-12-10): a tick across the line. */
+  .mark.tick { width: 3px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 2px var(--ground); }
+  .dot:not(.lit):hover .mark.tick, .dot:not(.lit):focus-visible .mark.tick { box-shadow: 0 0 0 2px var(--ground), 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .note { position: absolute; z-index: 1; display: none; padding: 4px 9px; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 12px; line-height: 18px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  .dot:hover + .note, .dot:focus-visible + .note { display: block; }
   .version-tag { box-shadow: 0 0 0 3px #fff; }
   /* A lit one has the yellow ring. The base, the version shown, is a dot twice the size in its line's colour, with a
      white centre, inside the lit ring (the agreed option A, 2026-12-09); it can be dragged. */
@@ -215,6 +228,7 @@
   .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
   /* A base pill keeps its own colours, a size up, with a thick border in its line's colour (option C, 2026-12-09). */
   .base .version-tag, .dragging .over .version-tag { padding: 2px 10px; border: 3px solid var(--dot); font-size: 13px; }
+  .base .mark.tick, .dragging .over .mark.tick { border-radius: 50%; }
   .base { cursor: grab; }
   .dragging, .dragging .dot { cursor: grabbing; }
   .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }

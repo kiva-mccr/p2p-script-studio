@@ -16,6 +16,11 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 
 ## Rules and pitfalls
 
+- HI-5 (option A of the mock-up, agreed 2026-12-10): a plain edit that only changed how the video looks
+  (`touched`'s `style`, lib/styled.md) is a tick across the line (`.mark.tick`), with no label. Its note (what it
+  did, who, when) is the `.note` right after its button, shown by CSS while the pointer or the keyboard is on the
+  button: keep the two next to each other. Lit, it has the ring; as the base it is drawn as the base dot.
+
 - `versions` come newest first, as History holds them; the tree wants oldest first. `at(k)` turns a dot's place into
   History's index: use it for anything passed back.
 - Three steps, each on the one before: the newest 120 versions (`recent`: each one's rows are read, about 0.15 s for

@@ -7,7 +7,8 @@ import { isOfficial, versionNames, type Version } from './history';
 type Branch = { id: string; name: string; who: string; lane: number; closed: boolean; color: string; go?: string };
 // `from` is the dot a node continues (-1: none in sight), `also` the dots it took from as well; `cut` says its line
 // comes from further back than what is shown.
-type Node = { id: string; b: string; from: number; also: number[]; kind: 'dot' | 'pill' | 'ring' | 'ghost'; tag: string; cut: boolean };
+// `small`: a save that only changed how the video looks (HI-5), drawn as a tick in a quarter of a dot's room.
+type Node = { id: string; b: string; from: number; also: number[]; kind: 'dot' | 'pill' | 'ring' | 'ghost'; tag: string; cut: boolean; small?: true };
 export type Tree = { nodes: Node[]; branches: Branch[]; mine: string };
 
 export const MAIN = 'main';
@@ -85,14 +86,16 @@ export function newest(t: Tree, count: number): { tree: Tree; start: number } {
 
 // One dot per row first changed (the user's pick, 2026-12-09): a save folds into the dot before it on its line when
 // it changed only rows that dot already changed. `keys[i]` is the rows node i changed, or null for one that never
-// folds. `members` lists, for each dot left, the nodes it stands for, oldest first.
-export function fold(t: Tree, keys: (string[] | null)[]): { tree: Tree; members: number[][] } {
+// folds. `members` lists, for each dot left, the nodes it stands for, oldest first. `small[i]` makes node i a tick
+// (HI-5): it never folds, and nothing folds into it.
+export function fold(t: Tree, keys: (string[] | null)[], small: boolean[] = []): { tree: Tree; members: number[][] } {
   const place: number[] = []; // each node's dot in the folded list
   const rows: (Set<string> | null)[] = [];
   const members: number[][] = [];
   const nodes: Node[] = [];
   t.nodes.forEach((x, i) => {
-    const mine = x.kind === 'dot' && keys[i]?.length ? keys[i] : null;
+    const tick = x.kind === 'dot' && small[i];
+    const mine = x.kind === 'dot' && !tick && keys[i]?.length ? keys[i] : null;
     const g = x.from >= 0 ? place[x.from] : -1;
     if (mine && g >= 0 && nodes[g].b === x.b && members[g].at(-1) === x.from && mine.every((k) => rows[g]?.has(k))) {
       place.push(g);
@@ -100,7 +103,7 @@ export function fold(t: Tree, keys: (string[] | null)[]): { tree: Tree; members:
       return;
     }
     place.push(nodes.length);
-    nodes.push({ ...x, from: g, also: [...new Set(x.also.map((p) => place[p]))].filter((p) => p !== g) });
+    nodes.push({ ...x, from: g, also: [...new Set(x.also.map((p) => place[p]))].filter((p) => p !== g), ...(tick ? { small: true as const } : {}) });
     members.push([i]);
     rows.push(mine && new Set(mine));
   });
@@ -127,7 +130,7 @@ export function rowsLabel(numbers: number[], short = false): string {
 }
 
 type Line = { d: string; color: string; casing: boolean; wide: boolean; dash: boolean };
-type Dot = { x: number; y: number; half: number; tiny: boolean; quiet: boolean };
+type Dot = { x: number; y: number; half: number; tiny: boolean; quiet: boolean; small: boolean };
 type Name = { x: number; y: number; branch: Branch };
 export type Layout = { width: number; height: number; lines: Line[]; dots: Dot[]; names: Name[]; short: boolean };
 
@@ -139,6 +142,8 @@ const NEAR = 12; // in a long history the newest dots keep NEAR_STEP each, and t
 const NEAR_STEP = 36;
 const TIGHT = 26; // a step under this squeezes the older part
 const NARROWEST = 760; // under this the box scrolls instead
+const TICK = 0.28; // a tick's room, as a part of a dot's (HI-5): 18 px of 64
+const AFTER_TICK = 0.625; // a dot's room after a tick: 40 px of 64
 
 // Where everything is drawn, in a box `width` wide: time runs left to right, the main line through the middle.
 // `room` holds places open after the newest dot (for a preview), so nothing moves under the pointer when one shows.
@@ -174,12 +179,15 @@ export function layout(t: Tree, wide: number, room = 0): Layout {
 
   // A long history stays in the box: the newest dots keep their room, everything older is squeezed on the left.
   const track = width - SIDES;
-  const slots = n + (nodes.at(-1)?.kind === 'ghost' ? Math.max(room - 1, 0) : room);
+  // Each node's place, counted in dots' rooms: a tick takes a part of one, and so does the dot after it.
+  const at: number[] = [];
+  nodes.forEach((x, i) => at.push(i ? at[i - 1] + (x.small ? TICK : nodes[i - 1].small ? AFTER_TICK : 1) : 0));
+  const slots = (n ? at[n - 1] + 1 : 0) + (nodes.at(-1)?.kind === 'ghost' ? Math.max(room - 1, 0) : room);
   const even = Math.min(STEP, Math.floor(track / Math.max(slots, 1)));
   const old = even < TIGHT ? Math.max(slots - NEAR, 0) : 0;
   const step = old ? NEAR_STEP : even;
   const tight = old ? (track - NEAR * NEAR_STEP) / old : step;
-  const T = (i: number) => Math.round(LEFT + (i < old ? i * tight : old * tight + (i - old) * step));
+  const T = (i: number) => Math.round(LEFT + (at[i] < old ? at[i] * tight : old * tight + (at[i] - old) * step));
   const cy = 64 - minLane * LANE;
   const L = (lane: number) => cy + lane * LANE;
   const P = (t: number, l: number) => `${t} ${l}`;
@@ -209,7 +217,7 @@ export function layout(t: Tree, wide: number, room = 0): Layout {
   const over: Line[] = [];
   // A bridge is an arc with a thin white edge, so the line it hops shows through; arcs shrink where lines sit close.
   const bridges = (t: number, crossed: number[], s: number, k: number) => {
-    const r = k < old ? Math.max(4, Math.min(9, Math.floor(tight / 2) - 2)) : 9;
+    const r = at[k] < old ? Math.max(4, Math.min(9, Math.floor(tight / 2) - 2)) : 9;
     return crossed.map((lane) => {
       const h = L(lane);
       const arc = ` L${P(t, h - s * r)} A${r} ${r} 0 0 1 ${P(t, h + s * r)}`;
@@ -262,12 +270,13 @@ export function layout(t: Tree, wide: number, room = 0): Layout {
     });
   });
 
-  const dots = nodes.map((_, i) => ({
+  const dots = nodes.map((x, i) => ({
     x: T(i),
     y: L(lanes[i]),
-    half: i < old && tight < 44 ? Math.max(4, Math.floor(tight / 2)) : 22,
-    tiny: i < old && tight < 16,
-    quiet: i < old && tight < 22,
+    half: x.small ? Math.min(9, Math.max(2, Math.round(((at[i] < old ? tight : step) * TICK) / 2))) : at[i] < old && tight < 44 ? Math.max(4, Math.floor(tight / 2)) : 22,
+    tiny: at[i] < old && tight < 16,
+    quiet: at[i] < old && tight < 22,
+    small: !!x.small,
   }));
   const names = branches.map((b) => {
     const first = dotsOf.get(b.id)![0] ?? -1;

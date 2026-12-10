@@ -2,6 +2,7 @@
 // hand-made edge cases and on the every-feature variants with each person's later edits.
 import { describe, expect, it } from 'vitest';
 import { rowSpan } from '../../src/lib/rowspan';
+import { styled } from '../../src/lib/styled';
 import { describe as say, summary, touched, type Version } from '../../src/lib/history';
 import { placeComments } from '../../src/lib/historycomments';
 import { COMPARED, fieldText } from '../../src/lib/fields';
@@ -34,7 +35,8 @@ function touchedWhole(a: string, b: string) {
   const was = new Map(rows(parseScript(a)).map((r) => [r.id, r]));
   const now = rows(parseScript(b));
   const numbers = now.flatMap((r, i) => (!was.has(r.id) || COMPARED.some(([f]) => fieldText(was.get(r.id)!, f) !== fieldText(r, f)) ? [i + 1] : []));
-  return { numbers, ids: numbers.map((n) => now[n - 1].id) };
+  // `style` (HI-5) is read from the stretch too: held to the whole scripts here.
+  return { numbers, ids: numbers.map((n) => now[n - 1].id), style: styled(parseScript(a), parseScript(b)) !== null };
 }
 
 let count = 0;
@@ -43,7 +45,11 @@ const version = (text: string, parent?: Version): Version => ({ v: 1, id: `v${co
 function agrees(a: string, b: string) {
   holds(a, b);
   const [va, vb] = [version(a), version(b)];
-  expect(summary(vb, va)).toBe(say(parseScript(a), parseScript(b)));
+  // A save that only styled (HI-5) has a title of its own: there the stretch must say what the whole scripts say.
+  const style = styled(parseScript(a), parseScript(b));
+  const span = rowSpan(a, b);
+  if (style && span) expect(styled(parseScript(span.before), parseScript(span.after), span.rows)).toEqual(style);
+  if (!style) expect(summary(vb, va)).toBe(say(parseScript(a), parseScript(b)));
   expect(touched(a, b)).toEqual(touchedWhole(a, b));
 }
 

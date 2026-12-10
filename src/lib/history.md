@@ -8,6 +8,10 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
 
 ## Rules and pitfalls
 
+- HI-5: `summary` titles a save that only changed how the video looks by what it did ("Cut the video in row 3",
+  "Styled rows 2 and 3", lib/styled.md) before any other title; `touched` says so too (`style`), for the timeline's
+  ticks. `changes` lists the video's settings (`shape`, `preview text`) beside the title and status.
+
 - File names only sort to the second. Versions made in the same second are ordered parent first (by how many
   versions lie before them); sorting by name alone put them in a random order (bug found while building).
 - A file that can't be read (half-synced) is skipped, never an error.

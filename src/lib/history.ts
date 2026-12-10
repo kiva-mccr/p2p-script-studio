@@ -9,6 +9,7 @@ import { contents, listChapters, range, readChapter, type Contents } from './cha
 import type { SentNote } from './backnotes';
 import { randomId } from './files';
 import { shelf } from './records';
+import { styled, type Styled } from './styled';
 import { hex } from './time';
 import { rowSpan } from './rowspan';
 
@@ -371,8 +372,8 @@ export function summary(version: Version, before: Version | undefined): string {
   const kept = described.get(key);
   if (kept && kept.was === before.text && kept.now === version.text) return kept.words;
   const span = rowSpan(before.text, version.text);
-  const quick = span && sentence(rowParts(parseScript(span.before), parseScript(span.after), span.rows));
-  const words = quick || describe(parseScript(before.text), parseScript(version.text));
+  const [was, now, above] = span ? [parseScript(span.before), parseScript(span.after), span.rows] : [parseScript(before.text), parseScript(version.text), 0];
+  const words = styleWords(styled(was, now, above)) || (span && sentence(rowParts(was, now, above))) || describe(span ? parseScript(before.text) : was, span ? parseScript(version.text) : now);
   described.set(key, { was: before.text, now: version.text, words });
   return words;
 }
@@ -380,6 +381,15 @@ export function summary(version: Version, before: Version | undefined): string {
 // scripts only when no row changed (the status, the title or the sections may have). Kept by both ids and checked
 // against both texts, as test scripts reuse ids.
 const described = new Map<string, { was: string; now: string; words: string }>();
+
+// A save that only changed how the video looks says what it did (HI-5, lib/styled.ts): "Cut the video in row 3";
+// several at once are "Styled rows 2 and 3".
+function styleWords(style: Styled | null): string {
+  if (!style) return '';
+  const settings = style.settings.length > 1 ? 'Changed the video settings' : (style.settings[0] ?? '');
+  if (style.said.length < 2) return style.said[0] ? sentence([style.said[0], settings.toLowerCase()].filter(Boolean)) : settings;
+  return sentence([`styled ${rowList(style.rows)}`, settings.toLowerCase()].filter(Boolean));
+}
 
 // "Edited rows 3 and 4, added row 5", worked out by matching rows by id.
 export function describe(before: Script, after: Script): string {
@@ -409,13 +419,14 @@ function sentence(parts: string[]): string {
 // The numbers of the rows a version edited or added, by the script after it: a dot's label on the timeline (HI-4a).
 // `ids` name the same rows however they are numbered later.
 // Texts, not scripts: only the rows they differ in are read (AR-2, lib/rowspan.ts).
-export function touched(beforeText: string, afterText: string): { numbers: number[]; ids: string[] } {
+// `style`: the save only changed how the video looks (HI-5, lib/styled.ts), which the timeline draws as a tick.
+export function touched(beforeText: string, afterText: string): { numbers: number[]; ids: string[]; style: boolean } {
   const span = rowSpan(beforeText, afterText);
   const [before, after, above] = span ? [parseScript(span.before), parseScript(span.after), span.rows] : [parseScript(beforeText), parseScript(afterText), 0];
   const { edited, added } = compareRows(before, after, above);
   const numbers = [...edited, ...added].sort((a, b) => a - b);
   const all = numbered(after);
-  return { numbers, ids: numbers.map((n) => all[n - above - 1].row.id) };
+  return { numbers, ids: numbers.map((n) => all[n - above - 1].row.id), style: styled(before, after, above) !== null };
 }
 
 // Each changed field, old and new, for the History screen.
@@ -424,10 +435,11 @@ export function changes(beforeText: string | undefined, afterText: string): Chan
   if (beforeText === undefined) return [{ where: 'Script', old: '(new file)', new: frontValue(after.front, 'title') || '' }];
   const before = parseScript(beforeText);
   const list: Change[] = [];
-  for (const key of ['title', 'status']) {
+  // The video's settings too (HI-5): a save that only changed one would otherwise show no change at all.
+  for (const [key, where] of [['title', 'Title'], ['status', 'Status'], ['shape', 'Shape'], ['preview text', 'Text over the preview']]) {
     const old = frontValue(before.front, key);
     const now = frontValue(after.front, key);
-    if (old !== now) list.push({ where: key === 'title' ? 'Title' : 'Status', old: old || '(none)', new: now || '(none)' });
+    if (old !== now) list.push({ where, old: old || '(none)', new: now || '(none)' });
   }
   const oldRows = new Map(numbered(before).map((r) => [r.row.id, r]));
   const newRows = numbered(after);
