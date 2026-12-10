@@ -52,7 +52,11 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
   `describe`, so a moved row is not changed (RV-4).
 - `touched` is the rows a version edited or added, by number (a dot's label) and by id (which saves share a dot),
   for the timeline (HI-4a, lib/tree.md); it shares
-  `compareRows` with `describe`, so the two never disagree.
+  `compareRows` with `describe`, so the two never disagree. It takes texts, not scripts (AR-2).
+- AR-2: `summary` and `touched` read only the rows two versions differ in (`rowSpan`, lib/rowspan.md), numbered from
+  the rows above them; whole scripts when `rowSpan` gives up or no row changed (the status, title or sections may
+  have). `summary` keeps each title for the visit, by both ids and checked against both texts. `rowspan.test.ts`
+  holds both to reading whole.
 - `heads` are the versions nothing was made from: two mean two saves at the same time. A merge version has two
   parents, or more when it is a join (HI-4b: the newest version, then each one cells were taken from).
 - `isSend` and `holdEnds` (RV-19): a send for review is a `review` entry noted "Sent for review"; holds on comments

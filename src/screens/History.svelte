@@ -42,7 +42,8 @@
   } = $props();
   opens('tab: History', () => !!versions);
 
-  let versions = $state<Version[] | null>(null); // newest first
+  // Newest first. Raw (AR-2): versions are never changed, only replaced, and a deep proxy of 2,000 slowed every lookup.
+  let versions = $state.raw<Version[] | null>(null);
   let picked = $state(0);
   let error = $state('');
   let open = $state<Record<number, boolean>>({}); // folded groups opened, by the index of their first version
@@ -109,6 +110,9 @@
   const nextPublished = $derived(nextName(versions ?? [], 'w'));
   // The official versions, newest first.
   const officials = $derived((versions ?? []).filter((v) => names.has(v.id)));
+  // Where each version is, and each official one among the officials (AR-2: looked up for every entry shown).
+  const placeOf = $derived(new Map((versions ?? []).map((v, i) => [v.id, i] as const).reverse())); // the first of a doubled id
+  const officialAt = $derived(new Map(officials.map((v, k) => [v.id, k])));
 
   // Without official versions: every version. With them: the official ones and the sends for review, and the small
   // saves between them folded into one line until opened.
@@ -143,10 +147,10 @@
   // parent, else the one before it in time.
   function before(i: number): Version | undefined {
     const list = versions!;
-    const k = officials.indexOf(list[i]);
+    const k = officialAt.get(list[i].id) ?? -1;
     if (k >= 0 && officials[k + 1]) return officials[k + 1];
-    const parent = list[i].parents[0];
-    return (parent && list.find((v) => v.id === parent)) || list[i + 1];
+    const parent = placeOf.get(list[i].parents[0] ?? '');
+    return (parent === undefined ? undefined : list[parent]) || list[i + 1];
   }
 
   function title(i: number): string {
@@ -272,7 +276,7 @@
   const selected = $derived(versions?.[picked]);
   const selectedChanges = $derived(versions && selected ? changes(before(picked)?.text, selected.text) : []);
   // An official version is compared with the official one before it, named.
-  const comparedWith = $derived(selected && names.has(selected.id) ? names.get(officials[officials.indexOf(selected) + 1]?.id ?? '') : undefined);
+  const comparedWith = $derived(selected && names.has(selected.id) ? names.get(officials[officialAt.get(selected.id)! + 1]?.id ?? '') : undefined);
 
   // Comments in History (RV-6, board 48): each on the version whose change it led to, or on the one current when it
   // was made. A version shows those of every version since the one it is compared with (an official one gathers
@@ -285,7 +289,7 @@
   });
   function coveredEnd(i: number): number {
     const b = before(i);
-    return Math.max(b ? versions!.indexOf(b) : versions!.length, i + 1);
+    return Math.max(b ? placeOf.get(b.id)! : versions!.length, i + 1);
   }
   function covered(i: number): number[] {
     return Array.from({ length: coveredEnd(i) - i }, (_, k) => i + k);

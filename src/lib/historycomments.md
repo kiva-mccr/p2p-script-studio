@@ -21,6 +21,7 @@ the label History shows (Open, Resolved by Sam, Accepted by Sam …), with who a
   undone later (a restore) still takes the comment, and the made-up speed-check script undoes every edit.
 - Rows are compared as text (the lines after each row's heading) and parsed only when they differ: parsing all 2,000
   versions whole froze History for over a second and took 300 MB. A row's heading line itself (its number) is not a
-  cell, so renumbering rows changes nothing.
+  cell, so renumbering rows changes nothing. Only the stretch the two texts differ in is split into rows (AR-2,
+  `rowSpan`, lib/rowspan.md): splitting every row of 2,000 versions took most of a second on opening.
 - A comment on hold (RV-19) shows "On hold by …"; History passes `holdEnds` of its loaded versions, so one held before
   a send it hasn't loaded yet (HI-3) can still show as on hold.
