@@ -2432,6 +2432,32 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading
     ("preview: cut") from Kiva's computer. Likely fix: decode the preview's photos at the size shown
     (`createImageBitmap` with a size) rather than whole, which would also make the preview lighter.
+    Kiva's reading (2026-12-10, Chrome, the timeline played about 90 s): every cut after the first was made ready
+    ahead ("preview: cut" 0 ms, 23 of 24), photos decoded in 26-74 ms, so the photos' decode is not it. What stands
+    out instead is PB-13: on one row with a photo and a video (1:16-1:19 into the reading) the video was started
+    again on every screen frame. PB-5 waits on PB-13.
+  - **PB-13** (Kiva's reading, 2026-12-10) A video in the timeline's preview started again on every screen frame:
+    "video: start" 380 times in 3.2 s (120 a second, the screen's rate) on one row with a photo and a video, and into
+    the next row; 20 other readings in 90 s. Each play() is cheap (0.4 ms), but a video restarted every frame may
+    stutter, and it matches PB-5's "collages slower". Guess, not checked: the edited video's run effect
+    (MediaPlayer.svelte) runs again every frame because its edit or clock changes identity. Plan: reproduce with the
+    big example's collage rows in the test browser, count "video: start" a second as a sensor check, fix the cause.
+  - **PB-14** (Kiva's reading, 2026-12-10) At two cuts the preview's video was 2.9 s and 6.5 s from the script's
+    clock ("video: drift", "video: resync") and was sought on the cut: a seek is a visible hitch. Every other second
+    the video was within half a second. Guess: the layer made ready ahead is measured against the clock of the row
+    before for one frame. Plan: reproduce at a cut between two clips of the same file, or a hold, and check.
+  - **PB-15** (Kiva's reading, 2026-12-10) The first take after Play ran 0.68 s behind the clock for its whole row
+    ("play: drift" -683 ms, 0:21-0:26), every later row 0-11 ms. It stalled once just after it began, while the next
+    take was being read beside it (PB-2). Plan: reproduce on a fresh page, try readying the next take only once the
+    first is heard steadily.
+  - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
+    to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
+    of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and
+    whether the freezes go when it is idle (a reading with it finished).
+  Also in that reading, as expected: Save 187 ms and a small JSON written in 61-193 ms, the shared drive's own speed
+  (our code 0.1 ms); the first cut 129 ms, down from 396 ms before AR-10l (#579), with freezes of 115 and 148 ms as
+  the preview starts; 14 waveforms drawn in one go, the last after 368 ms; scrolling smooth (2 of 537 frames over
+  17 ms); a click shown in 5 ms (median).
   - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
     browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
