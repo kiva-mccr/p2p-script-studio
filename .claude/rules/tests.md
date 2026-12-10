@@ -44,3 +44,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   off-page videos get each frame 300 ms after `seeked`, and a blank drawn is counted (PB-7).
 - After a click on a tab (Write, Review, History, Assets), wait for its `aria-current` in the Mode bar before the next
   click, or the next tab can come before this one was ever drawn (sensors.spec: no "tab: History" reading).
+- e2e tests never reach the files site (BX-9, lib/filesite.md): `tests/e2e/base.ts` answers it with 404 for every
+  test, as the test build's own server did before; a test that needs its files routes them itself. Without that,
+  CI downloaded the real speech models and Follow my voice's "couldn't be downloaded" tests failed (2026-12-10).
