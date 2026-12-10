@@ -31,7 +31,8 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
 - Sensor "preview: draw" (lib/sense.md): the drawing after a layer comes on show, once per cut, not every frame.
 - Picture sensors (PB-17, lib/pictures.md): while they are on, `read` draws every drawing once more into a 16 × 9 px
   texture, in the same go as the drawing (the canvas keeps no picture afterwards: `preserveDrawingBuffer` is off),
-  and asks for its cells; `fetch` takes them a frame or two later, once the graphics card is done (PB-17c: a pixel
+  and asks for its cells (PB-17d: only when lib/pictures.ts's `budget` says a reading is due, the others are
+  counted as unread); `fetch` takes them a frame or two later, once the graphics card is done (PB-17c: a pixel
   buffer and a fence, WebGL's own calls beside Pixi's; the framebuffer is bound through Pixi's adaptor so its
   book-keeping stays true). Off, it is one test a drawing. `showing` says what is on show: the top layer's pictures,
   moving while a video's element plays (a reversed one: `data-running` on MediaPlayer's canvas); `partsOf` gives a

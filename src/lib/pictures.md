@@ -35,6 +35,13 @@ video is also followed on its own, its readings carrying `part` (its place in th
   clue the wait used to give. So cells come late: `sample` takes the time of the drawing, a cut takes when it was
   asked for (cells drawn before that are still the picture before), and no time runs backwards after a later look.
   With more than four readings on their way a drawing goes unread. WebGL 1 reads at once, as before.
+- PB-17d: not every drawing is read. Asked for late, a reading still cost 8 to 17 ms on a 4K clip and on the
+  collages on Kiva's computer (0.5 to 1 ms on light shots, 0.7 ms in the test browser), and the page froze 65 times
+  in a play against 20 without the sensor. `budget` gives readings a tenth of the page's time: after one that cost
+  5 ms, 50 ms of drawings go unread. Two limits keep the readings true: never more than `SELDOM` (120 ms) apart,
+  under half of `FROZEN`, so a moving picture read that seldom still never looks stuck; and every drawing is read
+  for 300 ms after a cut, so "picture: cut" stays to the frame. `unread` in "picture: pace" counts the drawings
+  left out: with any, `frames` is the new pictures among those read, not the video's own pace.
 - Frozen is the very same picture, never "not much change": at first anything under the threshold counted as
   standing still, and quiet footage (wind in a forest, a slow glacier) read as frozen for seconds, in every run on
   two computers. A stuck video is drawn again from the same frame and comes back identical; footage never does.

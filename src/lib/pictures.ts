@@ -27,6 +27,9 @@ export const FROZEN = 250; // ms a moving picture may stand still before it is a
 export const STALE = 1000; // ms after which a cut that changed nothing is given up on
 const PACE = 1000; // ms: a "picture: pace" reading this often while a picture moves
 const NOISE = 3; // of 255: a cell must change by this much for a new picture (an encoder's noise, averaged over a cell, is under 1)
+export const SELDOM = 120; // ms: the longest a moving picture goes unread, however dear a reading is (under half of FROZEN)
+const SHARE = 10; // a reading may take a tenth of the page's time: one that cost 5 ms is followed by 50 ms unread
+const HURRY = 300; // ms after a cut in which every drawing is read, so the cut's own reading stays to the frame
 const DARK = 16; // of 255: every cell at or under this is black (the stage's own ground is 11)
 
 // The most any cell's colour moved between two pictures, of 255 (255 when they can't be compared).
@@ -41,13 +44,32 @@ const dark = (cells: Cells) => {
   for (let i = 0; i < cells.length; i++) if (i % 4 !== 3 && cells[i] > DARK) return false;
   return true;
 };
+/**
+ * When to read (PB-17d). A reading costs 0.5 to 1 ms on most shots, but 8 to 17 ms on a 4K clip or a collage on
+ * Kiva's computer (2026-12-10): read every drawing, the sensor itself slowed those shots. So the dearer the last
+ * readings were, the more drawings go unread: `due(t)` says whether the drawing at `t` is read, `cost(ms)` is told
+ * what a reading took, `cut(t)` reads every drawing for a moment.
+ */
+export function budget() {
+  let dear = 0, last = -Infinity, hurry = -Infinity;
+  return {
+    due(t: number): boolean {
+      if (t >= hurry && t - last < Math.min(SELDOM, SHARE * dear)) return false;
+      last = t;
+      return true;
+    },
+    cost(ms: number) { dear = dear ? dear * 0.8 + ms * 0.2 : ms; },
+    cut(t: number) { hurry = t + HURRY; },
+  };
+}
+
 const told: Report = (name, ms, data) => sample(name, Math.round(ms), data, 0);
 
 /**
  * Follows one stage's picture. `look(t, show)`: what is on show at `t` (asked often, no pixels needed);
  * `sample(t, cells, cost, lag)`: the picture drawn at `t`, as RGBA cells, the ms of the page's time reading it took
  * and the ms until the graphics card had it (the cells may come a few frames after `t`); `cut(due, asked)`: a shot
- * came on show, due at `due`, drawn from `asked` on; `end(t)`: the stage is going. Times are ms on one clock.
+ * came on show, due at `due`, drawn from `asked` on; `unread()`: a drawing was not read; `end(t)`: the stage is going. Times are ms on one clock.
  * `motion`: only whether it moves (one picture of a collage): no black, no cut.
  */
 export function tracer(report: Report = told, motion = false) {
@@ -56,13 +78,13 @@ export function tracer(report: Report = told, motion = false) {
   let stillFrom = 0; // moving: when the picture last changed (or began to move)
   let blackFrom = -1;
   let cutting: { due: number; asked: number; from: Cells | null } | null = null;
-  const fresh = (t: number) => ({ from: t, frames: 0, repeats: 0, gap: 0, cost: 0, lag: 0, reads: 0, faint: 0 });
+  const fresh = (t: number) => ({ from: t, frames: 0, repeats: 0, gap: 0, cost: 0, lag: 0, reads: 0, faint: 0, unread: 0 });
   let pace = fresh(0);
   const about = (s = show) => ({ kind: s.kind, ...(s.speed === undefined ? {} : { speed: s.speed }), ...(s.part === undefined ? {} : { part: s.part }) });
   const mean = (sum: number) => Math.round((sum / pace.reads) * 100) / 100;
 
   function paced(t: number) {
-    if (pace.reads) report('picture: pace', pace.gap, { ...about(), frames: pace.frames, repeats: pace.repeats, faint: pace.faint, cost: mean(pace.cost), lag: mean(pace.lag) });
+    if (pace.reads) report('picture: pace', pace.gap, { ...about(), frames: pace.frames, repeats: pace.repeats, faint: pace.faint, unread: pace.unread, cost: mean(pace.cost), lag: mean(pace.lag) });
     pace = fresh(t);
   }
   function moved(t: number) {
@@ -115,6 +137,10 @@ export function tracer(report: Report = told, motion = false) {
         cutting = null;
       }
       if (changed) last = before;
+    },
+    // A drawing that went unread (lib/pictures.ts's budget, or the graphics card was behind): the pace says how many.
+    unread() {
+      if (show.moving) pace.unread++;
     },
     // The picture before the cut is the last one read; a cut still waiting when the next comes (a dragged playhead) is dropped.
     cut(due: number, asked = due) {
