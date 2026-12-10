@@ -22,9 +22,13 @@ function script(rows: number): string {
 
 test('a cropped take plays only its cropped part, in the takes\' <audio>, with no player of its own', async ({ page }) => {
   await page.addInitScript(() => {
-    const w = window as unknown as { heard: number[]; own: number };
+    const w = window as unknown as { heard: number[]; own: number; from: number[] };
     w.heard = [];
     w.own = 0;
+    w.from = [];
+    // Where each play() starts, read as it's called: the 4 ms samples below can land 100 ms late under load.
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () { w.from.push(this.currentTime); return play.call(this); };
     // Where the player is while it sounds, every few ms.
     setInterval(() => {
       for (const audio of document.querySelectorAll('audio')) if (!audio.paused && !audio.seeking) w.heard.push(audio.currentTime);
@@ -42,15 +46,15 @@ test('a cropped take plays only its cropped part, in the takes\' <audio>, with n
   await play.click();
   await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
   await expect(play).toBeVisible({ timeout: 5000 }); // played to the crop's end
-  const { heard, own, players } = await page.evaluate(() => {
-    const w = window as unknown as { heard: number[]; own: number };
-    return { heard: w.heard, own: w.own, players: document.querySelectorAll('audio').length };
+  const { heard, own, from, players } = await page.evaluate(() => {
+    const w = window as unknown as { heard: number[]; own: number; from: number[] };
+    return { heard: w.heard, own: w.own, from: w.from, players: document.querySelectorAll('audio').length };
   });
   expect(players).toBe(2); // the two that take turns (PB-2)
   expect(own).toBe(0);
   expect(heard.length).toBeGreaterThan(20);
   expect(Math.min(...heard)).toBeGreaterThanOrEqual(1); // from the crop's start
-  expect(Math.min(...heard)).toBeLessThan(1.1);
+  expect(from).toEqual([1]); // played once, from the crop's start
   expect(Math.max(...heard)).toBeGreaterThan(1.9); // to its end, and no further
   expect(Math.max(...heard)).toBeLessThan(2.1);
 });
