@@ -66,6 +66,33 @@ test('the Wiki tab lists pages and sources, searches them, and shows a page with
   await expect(wiki.getByText('2 pages · 1 source')).toBeVisible();
 });
 
+test('the wiki shows its pages and sources at once, and what cites them once every script is read (AR-10f)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: cited, 'wiki/Style guide.md': STYLE, 'wiki/sources/how-leaves.md': SOURCE });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  // Every script.md read waits from here until `release()`.
+  await page.evaluate(() => {
+    const getFile = FileSystemFileHandle.prototype.getFile;
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    (window as unknown as { release: () => void }).release = release;
+    FileSystemFileHandle.prototype.getFile = async function () {
+      if (this.name === 'script.md') await held;
+      return getFile.call(this);
+    };
+  });
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await expect(wiki.getByText('1 page · 1 source')).toBeVisible();
+  await expect(wiki.getByRole('button', { name: /^How Leaves Make Food$/ })).toBeVisible();
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  await expect(wiki.getByRole('heading', { name: 'Numbers' })).toBeVisible();
+  await expect(wiki.getByText(/Cited in:/)).toHaveCount(0);
+  await page.evaluate(() => (window as unknown as { release: () => void }).release());
+  await expect(wiki.getByText(/Cited in:.*row 1/)).toBeVisible();
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await expect(wiki.getByRole('button', { name: /How Leaves Make Food\s*not cited/ })).toBeVisible();
+});
+
 test('a new page is written to wiki/, saved as you type; a major version is kept and can be brought back', async ({ page }) => {
   const wiki = await openWiki(page);
   await wiki.getByRole('button', { name: '+ New page' }).click();

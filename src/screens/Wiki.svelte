@@ -22,20 +22,27 @@
   type View = { kind: 'home' } | { kind: 'page'; path: string; heading?: string } | { kind: 'source'; key: string } | { kind: 'new-page' } | { kind: 'new-source' };
   let view = $state<View>({ kind: 'home' });
   let pages = $state<Page[] | null>(null);
-  let citations = $state(new Map<string, Citing[]>());
+  // Every script's citations (AR-10f): read after the pages and sources show, so the panel never waits on every script.
+  let citations = $state<Map<string, Citing[]> | null>(null);
   let query = $state('');
   let title = $state('');
   let failed = $state('');
 
+  const unread = (e: unknown) => (failed = problem("The wiki couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading the wiki', e));
+  // The pages show as soon as they are read (AR-10f). The sources (`cites`, kept for the whole folder and already read
+  // when a script opens) fill in beside them, and what cites each page and source after, once every script is read.
+  let sourcesRead = $state(false);
+  let reads = 0;
   async function load() {
+    const seq = ++reads;
+    loadCites(root).then(() => (sourcesRead = true), unread);
     try {
-      const [p, c] = await Promise.all([listPages(root), allCitations(root), loadCites(root)]);
-      pages = p;
-      citations = c;
+      pages = await listPages(root);
     } catch (e) {
-      failed = problem("The wiki couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading the wiki', e);
+      unread(e);
       pages ??= [];
     }
+    allCitations(root).then((c) => seq === reads && (citations = c), unread);
   }
   $effect(() => {
     void root;
@@ -65,7 +72,7 @@
   const q = $derived(query.trim().toLowerCase());
   const shownPages = $derived((pages ?? []).filter((p) => !q || p.title.toLowerCase().includes(q) || searchText(p.text).includes(q)));
   const shownSources = $derived(q ? search(cites.sources, q) : cites.sources);
-  const rowsCiting = (key: string) => (citations.get(key) ?? []).reduce((n, c) => n + c.rows.length, 0);
+  const rowsCiting = (key: string) => (citations?.get(key) ?? []).reduce((n, c) => n + c.rows.length, 0);
   const runs = (p: Page) => embedsOf(p.text).some((f) => RUNS.test(f));
 
   const openPath = $derived(view.kind === 'page' ? view.path : '');
@@ -100,7 +107,7 @@
 
   {#if view.kind === 'home'}
     <div class="top">
-      {#if pages}<span class="sum">{`${pages.length} ${pages.length === 1 ? 'page' : 'pages'} · ${cites.sources.length} ${cites.sources.length === 1 ? 'source' : 'sources'}`}</span>{:else}<Loading text="Reading the wiki…" />{/if}
+      {#if pages}<span class="sum">{`${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`}{sourcesRead ? ` · ${cites.sources.length} ${cites.sources.length === 1 ? 'source' : 'sources'}` : ''}</span>{:else}<Loading text="Reading the wiki…" />{/if}
     </div>
     <label class="find">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
@@ -118,13 +125,13 @@
       {/each}
     </ul>
     <h3>Sources · {cites.sources.length}</h3>
-    {#if pages && !shownSources.length}<p class="help">{q ? `No source has "${query.trim()}".` : 'No sources yet. A source added here or with Cite is kept once for every script.'}</p>{/if}
+    {#if sourcesRead && !shownSources.length}<p class="help">{q ? `No source has "${query.trim()}".` : 'No sources yet. A source added here or with Cite is kept once for every script.'}</p>{/if}
     <ul>
       {#each shownSources as s (s.key)}
         {@const n = rowsCiting(s.key)}
         <li><button class="item" onclick={() => (view = { kind: 'source', key: s.key })}>
           <span class="name" data-hide>{s.title || s.key}</span>
-          <span class="when">{n ? `cited in ${n} ${n === 1 ? 'row' : 'rows'}` : 'not cited'}</span>
+          <span class="when">{!citations ? '' : n ? `cited in ${n} ${n === 1 ? 'row' : 'rows'}` : 'not cited'}</span>
         </button></li>
       {/each}
     </ul>
@@ -143,10 +150,10 @@
   {:else if view.kind === 'page'}
     {#key view.path}
       <WikiPage {root} path={view.path} heading={view.heading} {me} edited={here?.edited ?? 0}
-        citing={citations.get(citeTarget(`wiki/${view.path}`)) ?? []} {linkedFrom} onPage={toPage} onSaved={load} />
+        citing={citations?.get(citeTarget(`wiki/${view.path}`)) ?? []} {linkedFrom} onPage={toPage} onSaved={load} />
     {/key}
   {:else if view.kind === 'source'}
-    <WikiSource {root} key={view.key} citing={citations.get(view.key) ?? []} />
+    <WikiSource {root} key={view.key} citing={citations?.get(view.key) ?? []} />
   {/if}
 </div>
 

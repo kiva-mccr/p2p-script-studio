@@ -2203,8 +2203,11 @@ One at a time, each merged and checked live. A step with anything visible gets i
     2026-12-10): that reading was a browser that had never seen the folder, which reads every script's title before
     the list shows (and leaves a shared summary for the next computer). Opened again it is 32 / 76 ms (measured on an
     unminified build, 31 scripts, 2026-12-10).
-  - [ ] **AR-10f** The wiki panel opening: 95 / 903 ms with the example's wiki beside the long script (it reads every
-    script's citations while the script is still opening), 47 / 191 ms with no pages, from the list.
+  - [x] **AR-10f** The wiki panel opening: 95 / 903 ms with the example's wiki beside the long script (it reads every
+    script's citations while the script is still opening), 47 / 191 ms with no pages, from the list. Built (Kiva's go,
+    2026-12-10, no library fits: it was our own reading order): the pages show as soon as they are read, the sources
+    beside them, and "cited in" fills in after, its reading started once the pages show. "panel: Wiki" 90-97 →
+    60-69 ms, 523-602 → 358-382 ms slowed 4× (three runs each of `npm run speed:rest`, wiki area).
   - [x] **AR-10g** The People window from the list: 87 / 250 ms (31 scripts). Built (Kiva, 2026-12-10): the people
     show as soon as they are read, and "On 3 scripts" and "Credited on" fill in after (Remove waits for it). Which
     scripts credit whom reads only each script.md's front matter (its first 16 KB), eight at a time, no longer every
