@@ -27,7 +27,8 @@ the same card.
   Sam deleted the row" / "Resolved when the words were replaced" beside Reopen. A resolved suggestion shows no
   Accept or Reject.
 - A suggestion's reason (`text`, RV-27) is a button, folded to one line with an ellipsis until clicked (`aria-expanded`);
-  Edit changes only the new words, not the reason.
+  Edit changes only the new words, not the reason. Its text is `width: 0; flex: 1` (AR-1d): a nowrap line with a
+  width of its own becomes the comments column's least width and pushes the column under the script.
 - `active` is a solid blue outline, ring and tint (RV-20): a pale border alone was too hard to see.
 - Every button that writes goes through `add(what, …)` (AP-75): `busy` names the one being written, which shows a
   spinner and "Resolving…" (the `act` snippet), and every button on the card is disabled meanwhile, so a slow drive

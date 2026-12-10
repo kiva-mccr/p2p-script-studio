@@ -2037,11 +2037,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
   nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
   answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
   user's ask in #214), which lays the column out on each frame. Measure the click alone first.
-- [ ] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
+- [x] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
   2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
   yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
   becomes the reason's whole length (765 px there) and the column wraps under the script. Visible, so a mock-up or
-  before/after shots first.
+  before/after shots first. Built 2026-12-10 (the user picked it on the mock-up): the reason stays one line with an
+  ellipsis, and its text is `width: 0; flex: 1` so it no longer sets the column's least width; review.spec's #242
+  test checks the card stays beside the script at 1280.
 - [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
 - [x] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own

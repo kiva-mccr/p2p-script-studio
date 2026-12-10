@@ -287,7 +287,8 @@
   .why b { font-weight: 600; }
   .chev { display: inline-block; color: var(--muted); transition: transform 0.15s; }
   .why.open .chev { transform: rotate(90deg); }
-  .why-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* Width 0 and grow (AR-1d): a nowrap line would otherwise set the column's least width and push it under the script. */
+  .why-text { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .why.open .why-text { white-space: pre-wrap; overflow-wrap: anywhere; }
   .decided { display: inline-flex; align-items: center; flex: 1; font-size: 14px; color: #3d3d3d; }
   .reply { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 2px solid var(--line); }

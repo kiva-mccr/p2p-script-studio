@@ -229,6 +229,11 @@ test('a suggestion can carry a reason, folded to one line on its card (#242)', a
   const card = page.getByRole('article', { name: 'Suggestion by Sam' });
   const why = card.getByRole('button', { name: /^Why:/ });
   await expect(why).toHaveAttribute('aria-expanded', 'false');
+  // AR-1d: the long folded reason keeps the comments beside the script, not wrapped under it.
+  const scriptBox = await page.locator('.review > .script').boundingBox();
+  const cardBox = await card.boundingBox();
+  expect(cardBox!.x).toBeGreaterThan(scriptBox!.x + scriptBox!.width);
+  expect(cardBox!.y).toBeLessThan(scriptBox!.y + scriptBox!.height);
   const line = await why.evaluate((el) => el.getBoundingClientRect().height);
   await why.click();
   await expect(why).toHaveAttribute('aria-expanded', 'true');
