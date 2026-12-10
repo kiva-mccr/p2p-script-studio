@@ -44,3 +44,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - `problem(message, …)` only notes the error for Copy details; it shows nothing. Its message must also reach the page
   (a `failed` flag, `onNotice`, or the returned text in state), or a failure looks like nothing happened (FX-4: Save
   video and Save .zip went silently back to Save).
+- Keep screen files small: a new screen, panel or chunk of logic gets its own file rather than growing
+  `Editor.svelte` or `Write.svelte`.
+- No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page.
+- A new grey line that explains how a feature works gets `class="help"`, so Hide help text (AP-43) hides it
+  (`src/lib/helptext.md`).
