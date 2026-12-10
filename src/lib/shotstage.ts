@@ -198,6 +198,11 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
           pic.source.resize(v.videoWidth, v.videoHeight, 1);
           ({ width: pic.width, height: pic.height } = croppedSize(pic.crop, v.videoWidth, v.videoHeight));
         }
+        // Copied whole each time, never into the texture as it stands: when the element has no frame to hand over yet
+        // (it can say it has, under load), the browser copies nothing and says nothing, the texture has no size, and
+        // every later copy into it fails just as quietly (a paused video stayed black). Pixi copies whole when the
+        // size it remembers differs, so that is forgotten first.
+        renderer.texture.getGlSource(pic.source).width = -1;
         pic.source.update();
       }
       // Fitted inside its place-holder's box, centred, as `object-fit: contain` did.
@@ -247,19 +252,25 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       const view = crop ? new Mesh({ geometry: cropShape(crop), texture }) : new Sprite(texture);
       const pic: Pic = { el, layer, view, source, crop, video, fresh: true, ...croppedSize(crop, video.videoWidth || 16, video.videoHeight || 9) };
       // Each new frame the element has (playing, or after a seek while paused) is copied to the canvas.
-      let turn = 0;
+      let turn = 0, again = 0, left = 0;
       const next = () => {
         pic.fresh = true;
+        left = 0; // a frame really came: no need to keep looking
         ask();
         turn = video.requestVideoFrameCallback(next);
       };
-      // (Once more a frame later: at the event the element doesn't always have the new frame to hand over yet.)
-      let again = 0;
-      const now = () => {
+      // Loaded, or sought while paused: the element says so before it always has the frame to hand over (seen under
+      // load: a paused video stayed black on the canvas), and an unseen, paused one isn't sure to call `next`. So it
+      // is copied again each frame for half a second, or until `next` says a frame came.
+      const look = () => {
         pic.fresh = true;
         ask();
+        if (--left > 0) again = requestAnimationFrame(look);
+      };
+      const now = () => {
         cancelAnimationFrame(again);
-        again = requestAnimationFrame(() => ((pic.fresh = true), ask()));
+        left = 30;
+        look();
       };
       turn = video.requestVideoFrameCallback(next);
       video.addEventListener('loadeddata', now);
@@ -270,6 +281,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
         video.removeEventListener('loadeddata', now);
         video.removeEventListener('seeked', now);
       };
+      now();
       add(pic);
     },
     take,

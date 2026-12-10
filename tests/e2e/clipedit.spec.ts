@@ -234,18 +234,20 @@ test('the timeline plays an edited video as edited', async ({ page }) => {
   const clip = await webm(page, 3000);
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
   await setUp(page, '#/Clip', {
-    // (The cut runs nearly 2 s: with 1 s the clip had ended, paused, before a loaded machine got to look at it.)
-    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:01 to 0:02.9, crop 10% 10% 50% 50%)'),
+    // (A long line, so the row is still playing when the test looks: with three words it was over within a second.)
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:01 to 0:02, crop 10% 10% 50% 50%)')
+      .replace('Look at this.', 'Look at this leaf, close up, as the light comes through it from behind, and wait a while longer before the next one.'),
     'Clip/assets/clip.webm': clip,
   });
-  await page.getByRole('button', { name: 'Play the script' }).click();
+  // Paused, the preview's video waits at the cut's start; whether it then plays is noted as it happens (its cut is
+  // over in a second).
   const shown = page.locator('.cut video');
   await expect(shown).toBeAttached({ timeout: 10000 });
-  // Cropped: drawn larger than its box and moved, starting at the cut's start.
-  await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.style.transform)).toMatch(/^matrix3d/);
   await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThanOrEqual(0.9);
+  await shown.evaluate((v: HTMLVideoElement) => v.addEventListener('playing', () => (v.dataset.played = '1')));
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(shown).toHaveAttribute('data-played', '1');
   // The muted preview playing doesn't pause the script (one sound at a time is for sounds; Kiva, 2026-12-08).
-  await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.paused)).toBe(false);
   await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
 });
 
@@ -264,11 +266,7 @@ test("the timeline's preview draws a video whole, cropped and flattened", async 
   for (const [n, want] of [[1, ['red', 'blue']], [2, ['blue', 'blue']], [3, ['red', 'red']]] as const) {
     await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
     await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
-    await expect.poll(sides, { timeout: 10000 }).toEqual(want).catch(async (e) => {
-      console.log('DIAG', n, JSON.stringify(await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6], [0.5, 0.5]])), await t.locator('.preview .shots').evaluate((el) => JSON.stringify([...el.querySelectorAll('.layer')].map((l) => [l.getAttribute('data-ready'), (l as HTMLElement).style.zIndex, l.querySelector('.cut')?.getAttribute('data-drawn'), (l.querySelector('video') as HTMLVideoElement | null)?.readyState, (l.querySelector('video') as HTMLVideoElement | null)?.currentTime, (l.querySelector('video') as HTMLVideoElement | null)?.seeking])) + (el.querySelector('canvas') as HTMLElement)?.dataset.mix));
-      await page.screenshot({ path: `/tmp/scratch/diag${n}.png` });
-      throw e;
-    });
+    await expect.poll(sides, { timeout: 10000 }).toEqual(want);
   }
 });
 

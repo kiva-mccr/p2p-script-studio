@@ -37,3 +37,8 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   made again each time it moves between docked and big.
 - `data-drawn` on a place-holder (the texture's size) and `data-mix` on the canvas (how far the newest shot is
   blended in) are for the tests.
+- A video's frame is copied whole every time (the size Pixi remembers for the texture is forgotten first, in `draw`),
+  never into the texture as it stands. Seen under load (2026-12-09): a paused video said it had a frame before the
+  browser could hand it over, the first copy did nothing and said nothing, Pixi noted the size as set, and every later
+  copy into the sizeless texture failed as quietly: black on the canvas for good. The test is clipedit.spec.ts's
+  "draws a video whole, cropped and flattened", run under load (rules/tests.md).

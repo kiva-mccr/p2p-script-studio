@@ -726,12 +726,14 @@ test('playing: the next shot is made ready under the one on show and cuts in on 
   await setUp(page, '#/Episode%2003', files);
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   await page.getByRole('button', { name: 'Stop recording row 2' }).click();
-  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  // Paused on row 2's first shot, two layers: the shot on show and the next one, ready beneath it (on the stage's
+  // canvas, PB-11). Looked at paused: playing, the shot is gone in under a second.
+  await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
   const preview = timeline(page).locator('.preview');
   await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 1 of 2' })).toBeVisible();
-  // Two layers: the shot on show and the next one, ready beneath it.
   await expect(preview.locator('.layer')).toHaveCount(2);
-  await expect(preview.locator('.layer:not([data-ready]) [data-drawn]')).toHaveCount(1);
+  await expect(preview.locator('.layer:not([data-ready]) .pic[data-drawn]')).toHaveCount(1);
+  await timeline(page).getByRole('button', { name: 'Play from here' }).click();
   await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
   await page.keyboard.press('Escape');
   const cuts = await page.evaluate(() => (window as unknown as { sensors: { readings(): { name: string; ms: number; data?: { ahead?: boolean } }[] } })
@@ -763,6 +765,7 @@ test('playing: a cut blends the new shot in over one frame, the old one beneath 
   });
   await page.getByRole('button', { name: 'Play from row 2' }).click();
   await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
+  await page.waitForTimeout(200); // the blend's 33 ms, with room
   await page.keyboard.press('Escape');
   const { under, mixes } = await page.evaluate(() => { const w = window as unknown as { under: boolean; mixes: number[] }; return { under: w.under, mixes: w.mixes }; });
   expect(under).toBe(true);
