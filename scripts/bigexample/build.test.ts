@@ -19,7 +19,7 @@ import { saveVersion } from '../../src/lib/wiki';
 import { writeFile } from '../../src/lib/files';
 import { diskFolder } from './diskfolder';
 import { parseScript, readFileRef, rows, type Script } from '../../src/lib/script';
-import { clipBars, layout, type Clip } from '../../src/lib/timeline';
+import { clipBars, editedClip, layout, type Clip } from '../../src/lib/timeline';
 
 const HERE = dirname(new URL(import.meta.url).pathname);
 const SCRIPT = 'Episode 07 - How the Water Cycle Works';
@@ -101,7 +101,7 @@ it('makes the big example', async () => {
     at('2026-12-03T09:00:00Z'));
 
   // Back on the working line: row 9 slowed, then Maya's row 4 joined in and her branch closed.
-  const slowed = swap(draft(sent), 'harvey-swirl.webm (edit: to 0:08, 2×)', 'harvey-swirl.webm (edit: to 0:08, 1.5×)');
+  const slowed = swap(draft(sent), 'harvey-swirl.webm (edit: to 0:10.85, 2×)', 'harvey-swirl.webm (edit: to 0:10.85, 1.5×)');
   const v9 = await addVersion(dir, { parents: [back.id], who: 'Sam', kind: 'edit', text: slowed }, at('2026-12-04T10:00:00Z'));
   await addNote(dir, { kind: 'reply', who: 'Sam', about: fast.id, text: 'Slowed to 1.5×.' }, at('2026-12-04T10:05:00Z'));
   await addNote(dir, { kind: 'resolve', who: 'Sam', about: fast.id }, at('2026-12-04T10:06:00Z'));
@@ -161,9 +161,11 @@ it('makes the big example', async () => {
 
 // Every row shows its own pictures (Kiva, 2026-12-10: clips running on "under next" hid most rows): no clip covers
 // a whole row or a hold, and only row 10's runs on, by at most RUN_ON s; row 12's is cut and row 16 waits, so all three
-// SB-20 choices are in. Checked on the takes as read and with half a second less each (the app crops their silence).
+// SB-20 choices are in. And no clip stops before its turn ends (BX-8, Kiva: clips "too short for their speaking time"
+// looked like a freeze). The takes play whole: they have no measure, so the app doesn't crop them (lib/cleanup.md).
 const RUN_ON = 3;
 const RUNS_ON = 'wc10j';
+const FROZEN = 0.1; // a clip ending this much before its turn ends shows a still picture
 function clipsInView(script: Script, dirPath: string) {
   const seconds = new Map<string, number>();
   // A browser can't play the ProRes .mov, so the app never knows its length: it stops at its row's end.
@@ -174,17 +176,25 @@ function clipsInView(script: Script, dirPath: string) {
   };
   const take = (id: string) => JSON.parse(readFileSync(join(dirPath, 'voice', `row-${id}.json`), 'utf8')).seconds as number;
   const timeline = (id: string) => rows(script).find((r) => r.id === id)?.timeline ?? '';
-  for (const less of [0, 0.5]) {
-    const { blocks } = layout(script, (row) => ({ seconds: take(row.id) - less, take: true }), clip);
-    for (const b of blocks) {
-      if (!b.covered) continue;
-      if (b.covered.from !== RUNS_ON || b.covered.seconds > RUN_ON || b.covered.seconds >= b.seconds - 0.001) {
-        throw new Error(`${b.id} is hidden for ${b.covered.seconds.toFixed(1)} s by ${b.covered.from}'s clip: trim it (edit: to …)`);
+  const { blocks } = layout(script, (row) => ({ seconds: take(row.id), take: true }), clip);
+  for (const b of blocks) {
+    if (!b.covered) continue;
+    if (b.covered.from !== RUNS_ON || b.covered.seconds > RUN_ON || b.covered.seconds >= b.seconds - 0.001) {
+      throw new Error(`${b.id} is hidden for ${b.covered.seconds.toFixed(1)} s by ${b.covered.from}'s clip: trim it (edit: to …)`);
+    }
+  }
+  for (const b of blocks) {
+    if (b.kind !== 'row') continue;
+    const row = rows(script).find((r) => r.id === b.id)!;
+    for (const shot of b.shots) {
+      const seconds = editedClip(row, shot.path, clip);
+      if (seconds !== undefined && seconds < shot.seconds - FROZEN) {
+        throw new Error(`${b.id}'s ${shot.path} plays ${seconds.toFixed(2)} s of its ${shot.seconds.toFixed(2)} s, then stands still: lengthen or slow it`);
       }
     }
-    const how = new Set<Clip>(clipBars(blocks, timeline, (path) => clip(path)).map((bar) => bar.how));
-    for (const want of ['runs', 'waits', 'stops'] as const) if (!how.has(want)) throw new Error(`No clip ${want} any more`);
   }
+  const how = new Set<Clip>(clipBars(blocks, timeline, (path) => clip(path)).map((bar) => bar.how));
+  for (const want of ['runs', 'waits', 'stops'] as const) if (!how.has(want)) throw new Error(`No clip ${want} any more`);
 }
 
 // The first version of a branch (its "Split off").
