@@ -320,23 +320,36 @@ function edited(samples: Float32Array, edit: ClipEdit | undefined): Float32Array
   return edit.speed === 1 ? cut : stretch([cut], RATE, edit.speed)[0];
 }
 
-type Kind = { mp4: boolean; video: 'avc' | 'vp9' | 'vp8'; audio: 'aac' | 'opus'; format: () => import('mediabunny').OutputFormat };
+type Codecs = { mp4: boolean; video: 'avc' | 'vp9' | 'vp8'; audio: 'aac' | 'opus' };
+// `hardware`: the encoder is asked to use the graphics card (PB-6); without it the browser chooses.
+export type Try = Codecs & { hardware: boolean };
+type Kind = Try & { format: () => import('mediabunny').OutputFormat };
 
-// The format this computer can make: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus). A browser
-// can say yes to an encoder and then fail on the first frame (real Chrome's AAC, a hardware H.264), so each is tried
-// on a few black frames and a tenth of a second of silence before the video is made with it.
+// The order formats are tried in: MP4 (H.264, with AAC or Opus) first, else WebM (VP9 or VP8, Opus), each first on
+// the graphics card, then as the browser chooses (PB-6: a card that says yes can still fail, and some have none).
+export function tries(): Try[] {
+  const codecs: Codecs[] = [
+    { mp4: true, video: 'avc', audio: 'aac' },
+    { mp4: true, video: 'avc', audio: 'opus' },
+    { mp4: false, video: 'vp9', audio: 'opus' },
+    { mp4: false, video: 'vp8', audio: 'opus' },
+  ];
+  return codecs.flatMap((c) => [{ ...c, hardware: true }, { ...c, hardware: false }]);
+}
+
+// The encoder's options for `kind`: the graphics card asked for, or nothing said (the browser's own choice).
+const accel = (kind: Try) => (kind.hardware ? { hardwareAcceleration: 'prefer-hardware' as const } : {});
+
+// The format this computer can make, in the order of `tries`. A browser can say yes to an encoder and then fail on
+// the first frame (real Chrome's AAC, a hardware H.264), so each is tried on a few black frames and a tenth of a
+// second of silence before the video is made with it.
 async function pickFormat(width: number, height: number, bitrate: number, fps: number): Promise<Kind | null> {
   const m = await import('mediabunny');
   const mp4 = () => new m.Mp4OutputFormat({ fastStart: 'in-memory' });
   const webm = () => new m.WebMOutputFormat();
-  const kinds: Kind[] = [
-    { mp4: true, video: 'avc', audio: 'aac', format: mp4 },
-    { mp4: true, video: 'avc', audio: 'opus', format: mp4 },
-    { mp4: false, video: 'vp9', audio: 'opus', format: webm },
-    { mp4: false, video: 'vp8', audio: 'opus', format: webm },
-  ];
-  for (const kind of kinds) {
-    if (!(await m.canEncodeVideo(kind.video, { width, height, bitrate }))) continue;
+  for (const t of tries()) {
+    const kind: Kind = { ...t, format: t.mp4 ? mp4 : webm };
+    if (!(await m.canEncodeVideo(kind.video, { width, height, bitrate, ...accel(kind) }))) continue;
     if (!(await m.canEncodeAudio(kind.audio, { numberOfChannels: 1, sampleRate: RATE, bitrate: AUDIO_BITS }))) continue;
     if (await encodes(m, kind, width, height, bitrate, fps)) return kind;
   }
@@ -350,7 +363,7 @@ async function encodes(m: typeof import('mediabunny'), kind: Kind, width: number
   canvas.height = height;
   canvas.getContext('2d', { alpha: false })!.fillRect(0, 0, width, height);
   const output = new m.Output({ format: kind.format(), target: new m.BufferTarget() });
-  const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2 });
+  const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2, ...accel(kind) });
   const sound = new m.AudioBufferSource({ codec: kind.audio, bitrate: AUDIO_BITS });
   output.addVideoTrack(picture, { frameRate: fps });
   output.addAudioTrack(sound);
@@ -396,7 +409,7 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   canvas.height = height;
   const g = canvas.getContext('2d', { alpha: false })!;
   const output = new m.Output({ format: kind.format(), target: new m.BufferTarget() });
-  const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2 });
+  const picture = new m.CanvasSource(canvas, { codec: kind.video, bitrate, keyFrameInterval: 2, ...accel(kind) });
   const sound = new m.AudioBufferSource({ codec: kind.audio, bitrate: AUDIO_BITS });
   output.addVideoTrack(picture, { frameRate: fps });
   output.addAudioTrack(sound);
