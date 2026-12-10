@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { editOf, marked, plain, shown } from '../../src/lib/shown';
+import { editOf, filesNotIn, marked, plain, shown, shownFiles } from '../../src/lib/shown';
 
 const row = (dialogue: string, onScreen = '', files: string[] = []) => ({ dialogue, onScreen, files });
 
@@ -72,5 +72,15 @@ describe('the one door', () => {
       'src/screens/Assets.svelte',
       'src/screens/FilesCell.svelte',
     ]);
+  });
+});
+
+describe('filesNotIn (History previews only files put in or taken out)', () => {
+  it('gives the files one list has and the other has not, by path, never links or words', () => {
+    const before = shownFiles(['assets/leaf.jpg', 'assets/scan.tif', 'https://example.com/a.png', 'a real leaf']);
+    const after = shownFiles(['assets/leaf.jpg [@okafor-leaf]', 'assets/zoom.svg (timeline)', 'https://example.com/b.png', 'another note']);
+    expect(filesNotIn(after, before).map((f) => f.line)).toEqual(['assets/zoom.svg (timeline)']);
+    expect(filesNotIn(before, after).map((f) => f.line)).toEqual(['assets/scan.tif']);
+    expect(filesNotIn([], before)).toEqual([]);
   });
 });

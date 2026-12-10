@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { bmp, setUp, webm } from './folder';
+import { bmp, setUp, webm, writeFile } from './folder';
 import { docx } from '../zip';
 
 // AP-19 (mock-up 41): files in Images & files get a preview of their kind. All the files are made here: a 2×2 TIFF,
@@ -209,4 +209,36 @@ test('starting one preview pauses the one playing (AU-13)', async ({ page }) => 
   await page.getByRole('button', { name: 'Play birdsong.wav' }).click();
   await expect(page.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
   expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+});
+
+test('Review and History show the files\' previews too, History only for files put in or taken out (Kiva, 2026-12-10)', async ({ page }) => {
+  const shots = (files: string[]) => `---\ntitle: Shots\nstatus: draft\n---\n\n# Files\n\n${row(1, files)}`;
+  const picture = b64(bmp(4, 3));
+  await setUp(page, '#/Shots', {
+    'Shots/script.md': shots(['old.bmp', 'kept.bmp', 'sketch.bmp (timeline)']),
+    'Shots/assets/old.bmp': picture,
+    'Shots/assets/kept.bmp': picture,
+    'Shots/assets/new.bmp': picture,
+    'Shots/assets/sketch.bmp': picture,
+  });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+
+  // Review: the previews above the names, which stay as text to quote; a timeline-only file keeps just its name.
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const files = page.locator('[data-play]').filter({ has: page.getByLabel('Images & files, row 1') });
+  await expect(files.getByRole('button', { name: 'Open old.bmp' })).toBeVisible();
+  await expect(files.getByRole('button', { name: 'Open kept.bmp' })).toBeVisible();
+  await expect(page.getByLabel('Images & files, row 1')).toContainText('sketch.bmp');
+  await expect(files.getByRole('button', { name: 'Open sketch.bmp' })).toHaveCount(0);
+
+  // History: old.bmp taken out (grey), new.bmp put in; kept.bmp, there both times, gets no preview.
+  await page.getByRole('link', { name: 'Video Scripts' }).click();
+  await writeFile(page, 'Shots/script.md', shots(['kept.bmp', 'new.bmp', 'sketch.bmp (timeline)']), { outside: true });
+  await page.getByRole('link', { name: /Shots/ }).click();
+  await page.getByRole('button', { name: 'History' }).click();
+  const changes = page.getByRole('region', { name: 'Changes' });
+  await expect(changes.locator('.gone').getByRole('button', { name: 'Open old.bmp' })).toBeVisible();
+  await expect(changes.getByRole('button', { name: 'Open new.bmp' })).toBeVisible();
+  await expect(changes.locator('.gone').getByRole('button', { name: 'Open new.bmp' })).toHaveCount(0);
+  await expect(changes.getByRole('button', { name: 'Open kept.bmp' })).toHaveCount(0);
 });

@@ -10,6 +10,8 @@
   import { parseScript, rows, writeScript } from '../lib/script';
   import { at } from '../lib/when';
   import Attached from './Attached.svelte';
+  import FilePreviews from './FilePreviews.svelte';
+  import { filesNotIn, shownFiles } from '../lib/shown';
   import HistoryJoin from './HistoryJoin.svelte';
   import HistoryTree from './HistoryTree.svelte';
   import { joined, moveBase, offers, pickKey, taken, toggleLit, type Offer, type Picks } from '../lib/joining';
@@ -338,6 +340,8 @@
     const n = rowNumbers.get(t.comment.row ?? '');
     return n ? `row ${n}, ${t.comment.on === 'timeline' ? 'on the timeline' : FIELD[t.comment.field ?? 'dialogue']}` : 'a removed row';
   }
+  // A Files change's lines (HI previews, Kiva's pick 2026-12-10: only the files put in or taken out get one).
+  const files = (text: string) => shownFiles(['(empty)', '(new file)'].includes(text) ? [] : text.split('\n'));
   // An accepted suggestion says so in its change's header.
   const accepted = (list: Thread[] | undefined) => list?.find((t) => t.decision === 'accepted');
   // A change's words, unless it is the app's own: a status, or what stands for nothing.
@@ -491,7 +495,13 @@
           <div class="where">{change.where}{#if accepted(why.under.get(i))}{@const t = accepted(why.under.get(i))!}{' · '}<span data-hide>{t.comment.who}</span>’s suggestion, accepted{#if t.by}{' by '}<span data-hide>{t.by}</span>{/if}{/if}</div>
           <div class="body">
             {#if change.old}<p class="old"><span class="sign" aria-label="Removed">−</span><span class="struck" data-hide={theScripts(change, change.old) || undefined} use:math={change.old}>{@html toHtml(change.old)}</span></p>{/if}
+            {#if change.field === 'files' && filesNotIn(files(change.old), files(change.new)).length}
+              <div class="moved"><FilePreviews {dir} files={filesNotIn(files(change.old), files(change.new))} gone /></div>
+            {/if}
             {#if change.new}<p class="new"><span class="sign" aria-label="Added">+</span><span data-hide={theScripts(change, change.new) || undefined} use:math={change.new}>{@html toHtml(change.new)}</span></p>{/if}
+            {#if change.field === 'files' && filesNotIn(files(change.new), files(change.old)).length}
+              <div class="moved"><FilePreviews {dir} files={filesNotIn(files(change.new), files(change.old))} /></div>
+            {/if}
           </div>
           {#if why.under.get(i)?.length}
             <div class="why">{#each why.under.get(i)! as t (t.comment.id)}{@render thread(t, false)}{/each}</div>
@@ -567,6 +577,8 @@
   .old { color: var(--removed); }
   .struck { text-decoration: line-through; }
   .new { color: var(--added); }
+  .moved { padding-left: 18px; }
+  .moved :global(.previews) { margin-bottom: 0; }
   .sign { display: inline-block; width: 18px; font-weight: 600; }
   .why { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-top: 1px dashed var(--line); }
   .rest { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }

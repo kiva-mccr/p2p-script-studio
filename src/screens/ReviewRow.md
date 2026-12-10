@@ -19,4 +19,6 @@ columns to read (or a dot for a folded one), the take to listen to, and the flag
   again; a new thing that does must be added to it, or its quotes go unmarked.
 - `in:grow` only while `growing()` (Only changed rows turned off): a row drawn as it comes near the screen must not
   grow in, or scrolling would push the page about.
+- The files' previews (`FilePreviews`, Kiva 2026-12-10) sit above the Images & files cell, outside it: the cell's
+  text and its quotes are as before.
 - `text` is the cell-text function (`fieldText as text`): never name a snippet `text`.

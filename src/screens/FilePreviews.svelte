@@ -1,0 +1,67 @@
+<script lang="ts">
+  import { onDestroy } from 'svelte';
+  import { assetFile } from '../lib/folder';
+  import { near } from '../lib/near';
+  import { openFile } from '../lib/openfile';
+  import { makePreview, revokePreview, type Preview as Made } from '../lib/preview';
+  import type { ShownFile } from '../lib/shown';
+  import { thumbKey } from '../lib/thumbs';
+  import Preview from './Preview.svelte';
+
+  // Read-only previews of a row's files, as Write shows them (120 px, AP-19), for Review's Images & files column and
+  // History's changes (Kiva's picks, 2026-12-10). Only files in the folder with a preview show; the names stay as
+  // text beside it (Review's cell can still be quoted). gone: files taken out, drawn grey.
+  let { dir, files, gone = false }: { dir: FileSystemDirectoryHandle; files: ShownFile[]; gone?: boolean } = $props();
+
+  const refs = $derived(files.filter((f) => f.ref.kind === 'path'));
+  let shown = $state(false);
+  let previews = $state<Record<string, Made | null>>({});
+  // Kept by path while their line is here, so a new line makes only its own (as FilesCell's `made`).
+  const made = new Map<string, Made | null>();
+  let stopped = false;
+  $effect(() => {
+    const paths = refs.map((f) => f.ref.target);
+    if (!shown) return;
+    for (const [path, preview] of made) if (!paths.includes(path)) (revokePreview(preview), made.delete(path));
+    void fill(paths);
+  });
+  async function fill(paths: string[]) {
+    for (const path of paths) {
+      if (made.has(path)) continue;
+      made.set(path, null);
+      const file = await assetFile(dir, path);
+      const preview = file ? await makePreview(file, path, thumbKey(dir.name, path)) : null;
+      if (stopped || made.get(path) !== null || !paths.includes(path)) revokePreview(preview);
+      else (made.set(path, preview), (previews = { ...previews, [path]: preview }));
+    }
+  }
+  onDestroy(() => {
+    stopped = true;
+    made.forEach(revokePreview);
+    made.clear();
+  });
+
+  const some = $derived(refs.some(({ ref }) => previews[ref.target] && previews[ref.target]!.kind !== 'audio'));
+
+  async function open(path: string, name: string) {
+    const file = await assetFile(dir, path);
+    if (file) openFile(file, name);
+  }
+</script>
+
+<!-- A sound keeps its name only: its slim player would sit apart from the name it belongs to. -->
+<div class="previews" class:gone class:some use:near={() => (shown = true)}>
+  {#each refs as { ref, edit } (ref.target)}
+    {@const preview = previews[ref.target]}
+    {#if preview && preview.kind !== 'audio'}
+      <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? edit : null} onOpen={() => open(ref.target, ref.label)}
+        onFail={() => (previews = { ...previews, [ref.target]: null })} />
+    {/if}
+  {/each}
+</div>
+
+<style>
+  .previews { display: flex; flex-wrap: wrap; gap: 6px; }
+  .some { margin-bottom: 8px; }
+  .gone { opacity: 0.45; filter: grayscale(1); }
+</style>
