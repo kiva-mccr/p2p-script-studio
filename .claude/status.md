@@ -13,7 +13,8 @@ line; finished steps themselves go in ROADMAP.md.
   Finish (rules into `.claude/rules/`, testable ones into `rules.test.ts`; done). The rebuild is complete.
   Next (the user, 2026-12-09): the areas it didn't reach, one by one in order of impact: AR-1 to AR-10 in ROADMAP.md,
   AR-1 (Review shares Write's row drawing) and AR-1b (comment cards drawn only near the list's view,
-  lib/cardwindow.md, on the rows' own window, lib/nearwindow.md) are done; AR-1c and AR-1d came out of it, unranked.
+  lib/cardwindow.md, on the rows' own window, lib/nearwindow.md) are done; AR-1d (a long reason kept the comments
+  under the script) is done (2026-12-10); AR-1c came out of it, unranked.
   AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
   lib/takesound.md) is done.
   HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
