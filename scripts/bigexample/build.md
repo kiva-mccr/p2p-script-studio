@@ -33,3 +33,5 @@ the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds 
 - The deploy runs `serve.ts`: it takes the newest `big-example-*` release, unzips it and puts its files at
   `dist/big-example/<tag>/<n>` with `files.json` (`src/lib/bigfiles.md`), for Settings › Big example (BX-2).
   With no release the deploy stops, so deleting every big-example release breaks deploys.
+- The workflow starts Deploy itself once it has published a release (BX-7): the Deploy the same push started ran
+  before the release existed. When the release was already there, nothing more runs.

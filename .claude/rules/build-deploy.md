@@ -43,3 +43,7 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
 - deploy.yml builds and uploads in a `build` job and publishes in a `deploy` job (`needs: build`): in one job,
   deploy-pages asked for the 420 MB artifact a second after its upload and was told there was none, then two on a
   re-run (2026-12-10). A failed publish is started again with a new run (Actions › Deploy › Run workflow), not a re-run.
+- A new big example starts Deploy itself (BX-7): the Deploy from the same push runs before the release exists, so
+  bigexample.yml runs `gh workflow run deploy.yml` right after `gh release create` (`actions: write`; workflow_dispatch
+  is the one event a workflow's own token may start). No release made, no Deploy started. An overlapping Deploy is
+  cancelled by the `pages` concurrency group.
