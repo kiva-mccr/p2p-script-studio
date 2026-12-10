@@ -48,3 +48,7 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   next word). `cutTimes` goes through `cutPositions`, so the timeline, the preview and the exports always agree.
 - A video's length here is its edited length (AS-5): `editedClip(row, path, clip)` applies the row's edit to the
   file's length; `clipBars` takes a `clip(path, rowId)` for the same reason.
+- `coveredAt(b, t)`: the clip covering block `b` at `t`. A block covered wholly stays covered at `t` = its length too:
+  the playing clock stops there for a frame or two before the next block starts, and the preview once showed the
+  covered row's own picture then, and made it ready as the next shot, so the running clip's layer went and came back
+  late (Kiva, 2026-12-10; read in the speed sensors as a "preview: cut" ~20 ms before "play: row gap").

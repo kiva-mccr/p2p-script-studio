@@ -1027,6 +1027,33 @@ test('a clip longer than its row runs on under the next row, or the row waits, o
   await expect(t.locator('.tail')).toHaveCount(1);
 });
 
+// Kiva (2026-12-10, PB-11): a row wholly covered by the clip running on from the row before flashed its own picture
+// at its end (the clock stops at the row's length for a frame or two before the next row starts), then the clip came
+// back. Its own picture must never show, nor be made ready as the next shot.
+test('a row wholly covered by the clip running on never flashes its own picture', async ({ page }) => {
+  const clip = await webm(page, 3000);
+  const three = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf.\n\nFiles:\n- assets/leaf.svg\n\n## 3 <!-- id: c -->\nDialogue:\nThe end of it all, read slowly and with care.\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': three, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
+  const t = timeline(page);
+  await expect(t.getByRole('button', { name: /^Row 1’s clip: under next/ })).toBeVisible();
+  await page.evaluate(() => {
+    const seen: string[] = ((window as unknown as { seen: string[] }).seen = []);
+    const look = () => {
+      const tag = document.querySelector('.preview .tag')?.textContent ?? '';
+      if (seen.at(-1) !== tag) seen.push(tag);
+      if (document.querySelector('.preview .layer .pic')) seen.push('leaf');
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  await page.getByRole('button', { name: 'Play from row 1' }).click();
+  await expect(t.locator('.preview .tag')).toHaveText('Row 3', { timeout: 15000 });
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen).not.toContain('leaf');
+  expect(seen).not.toContain('Row 2');
+  expect(seen).toContain('Row 1 · clip runs on');
+});
+
 // SB-23 (mock-up agreed by the user, 2026-12-07): Text over the preview, kept in the script for everyone, set from
 // Write or Review. SB-26 (mock-up agreed by the user, pick A, 2026-12-08): Dialogue and On screen are two switches, so
 // both can show, the on-screen text at the top and the dialogue at the foot.
