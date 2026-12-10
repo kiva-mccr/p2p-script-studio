@@ -242,8 +242,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Settings › Big example (BX-2, 2026-12-09) was tested with made-up files routed in the test browser; the 150 MB
   download into real Chrome's private storage, and the deploy step that puts the release beside the site, are seen
   only on the live site.
-- BX-7 (Big example starts Deploy after a new release, 2026-12-10): seen only as a run that made no release and
-  started nothing; Deploy started by Big example's own token waits on the next real change to scripts/bigexample/.
 - Smooth tab switching (TS-1): Write kept while another tab is shown was measured in test Chromium with the processor
   slowed 4×, not on a real work laptop; how much memory a kept 1,000-row Write holds on a real machine is unseen.
 - Feedback's picture (AR-10a): a part taller than the window drawn only where it shows, and one copy for both
