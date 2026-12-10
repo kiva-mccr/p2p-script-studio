@@ -1,6 +1,6 @@
 # `src/screens/Settings.svelte`
 
-The Settings window (AU-3), opened from ⋯ in the top bar, in sections (AP-76, mock-up
+The Settings window (AU-3), opened from ⋯ in a script's top bar or the gear on the script list (UX-18), in sections (AP-76, mock-up
 https://claude.ai/artifact/JFA8WLMmJfWnbL3DpMeRV3). Drawn in the page (no browser dialog). This file is only the
 window and the list: the sections are one long page, each in its own file, with their names down the left. The list
 lights the section in view; a click glides to it. General (`GeneralSettings.svelte`), Voice-over
@@ -9,7 +9,7 @@ lights the section in view; a click glides to it. General (`GeneralSettings.svel
 browser only, or also in the folder on this computer when one is picked; the foot says which, and says "For the
 whole team" while Citations is the section in view.
 
-- **Used by:** `screens/Header.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Used by:** `screens/Header.svelte` (⋯ in a script) and `screens/List.svelte` (the gear, UX-18). **Tests:** `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls
 
@@ -28,5 +28,5 @@ whole team" while Citations is the section in view.
 - Closes with ×, Done, Esc or a click on the dimmed page around it. Esc in the Microphone list closes only the list
   (it marks the key handled, and the window's Esc skips handled keys).
 - The Write screen has a file chip called "leaf-closeup.jpg": tests pick ×'s "Close" with `exact: true`.
-- Citations show only inside a script (`root`, passed from the Header): they are the team's, kept in the wiki, not
-  this browser's.
+- Citations show only when given `root` (the Header and the List both pass the team's folder): they are the team's,
+  kept in the wiki, not this browser's.

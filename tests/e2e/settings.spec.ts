@@ -167,3 +167,17 @@ test('a picked mic that is unplugged stays in the list, marked "(unplugged)"', a
   await field(page).click();
   await expect(page.getByRole('listbox', { name: 'Microphone' }).getByRole('option')).toHaveText(['Blue Yeti', 'MacBook Pro Microphone (default)', '✓Rode NT-USB (unplugged)']);
 });
+
+// Settings from the script list too (the gear beside ?, Kiva's pick, 2026-12-10): the same window and sections.
+test('the gear on the script list opens Settings, with every section', async ({ page }) => {
+  await setUp(page, '', { 'Episode 03/script.md': example });
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings).toBeVisible();
+  await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
+    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'This computer', 'Big example']);
+  await expect(settings.getByLabel('Speaking speed')).toBeVisible();
+  await settings.getByRole('button', { name: 'Done' }).click();
+  await expect(settings).toHaveCount(0);
+  await expect(page.locator('a.row')).toHaveCount(1);
+});

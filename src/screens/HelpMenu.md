@@ -12,6 +12,9 @@ Download sealed (SE-10), and For IT (SE-8, here and in the sealed app); the seal
 
 ## Rules and pitfalls
 
+- The ? is a `.round` button (app.css), shared with the list's Settings gear (UX-18); the `dim` and `dark` tones
+  restyle it here.
+
 - Feedback mode itself stays in `Feedback.svelte`, mounted once by App: the menu only raises `feedback.asked`
   (`lib/help.svelte.ts`). Mounted inside a top bar, its strip and panel would vanish when the bar changes.
 - Closes on a press outside it, on Esc, and when an item is chosen.

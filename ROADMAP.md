@@ -1766,6 +1766,10 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   every scroll bar is the app's own thin grey bar that glides to where it's dragged, as the wheel does; the browser's
   bar keeps its room, so nothing moves (lib/glide.md). Done 2026-12-07. Then (Kiva: the glide lagged on a fast drag)
   the thumb stays under the cursor and the list catches up faster the further behind it is.
+- [x] **UX-18** Settings from the script list (Kiva, 2026-12-10: reaching it only from inside a script was annoying).
+  Mock-up https://claude.ai/artifact/5rG8fCFePFDyyfmAPPJmAK, Kiva picked A: a round gear beside ? on the list's bar opens
+  the same Settings window, every section included (Citations too: the list knows the team's folder). Only "Use N"
+  under Read time needs an open script's takes, so it doesn't show there. ? and the gear share `.round` (app.css).
 
 ### Security (asked by the user, 2026-11-18, issue #267)
 

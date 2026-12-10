@@ -23,7 +23,7 @@
 
 
 <span class="help-menu {tone}" {@attach outside(() => (open = false))}>
-  <button class="q" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-expanded={shown} onclick={() => (open = !open)}>?</button>
+  <button class="q round" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-expanded={shown} onclick={() => (open = !open)}>?</button>
   {#if shown}
     <div class="list" role="menu" data-tour-with="help" aria-label="Help and version">
       <button role="menuitem" onclick={() => ((open = false), feedback.asked++)}>Feedback…</button>
@@ -50,8 +50,7 @@
 
 <style>
   .help-menu { position: relative; flex: none; }
-  .q { width: 36px; height: 36px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: #fff; color: #3d3d3d; font-size: 15px; font-weight: 600; }
-  .q:hover, .q[aria-expanded='true'] { color: var(--accent); border-color: #c9d5f2; }
+  .q { font-size: 15px; font-weight: 600; }
   .dim .q:not(:hover, [aria-expanded='true']) { border-color: var(--line); color: var(--muted); }
   .dark .q { border-color: #555; background: none; color: #bbb; }
   .dark .q:hover, .dark .q[aria-expanded='true'] { border-color: #999; color: #eee; }
