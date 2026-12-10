@@ -43,8 +43,10 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
 - The end of the cut is watched every animation frame.
 - `onReady`: as edited, once it has sought to the cut's start; following, once its first frame can be drawn (or it
   can't be decoded). That is when the timeline's preview shows the new layer.
-- Following: never `autoplay`; an ended clip isn't played again on each tick; it is put at `at` while paused, and
-  while playing only when over half a second off (PreviewShot.md). An edited video isn't put at `at` yet.
+- Following: never `autoplay`; an ended clip, or one the browser can't decode (`error`), isn't played again on each
+  tick (PB-13: an undecodable video was asked to play on every frame, 120 times a second on Kiva's computer); it is
+  put at `at` while paused, and while playing only when over half a second off (PreviewShot.md). An edited video
+  isn't put at `at` yet.
 - `onMedia` and `onReady` are called inside `untrack`: an attachment runs in an effect, and a screen's state read in
   those would run it again.
 - Following (PB-1): under half a second off while playing, it runs up to 10% faster or slower until it's back (under

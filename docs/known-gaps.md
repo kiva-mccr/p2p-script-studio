@@ -250,3 +250,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The timeline preview's first cut (AR-10l): measured only in test Chromium with software WebGL, where starting Pixi
   slows the photo's decoding beside it; on a real graphics card both are likely quicker. The renderer started ahead
   in a quiet moment was seen only with a 1.5 s pause per tour step added by hand (the speed run clicks too fast for one).
+- PB-13 (an undecodable video no longer asked to play every frame): seen with random bytes and HEVC in test
+  Chromium; not which of Kiva's files on that collage row Chrome couldn't decode, nor a new speed reading after it.
