@@ -1690,9 +1690,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   moved to its place (Basic Motion Center, unseen in the real apps).
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
-- [ ] **AS-10** Name the files one by one (asked by the user, 2026-12-10: "a button in assets that takes you through
-  assets one by one to give them names"): a button in Assets that steps through the script's files in turn, each shown
-  large with a box to type its name, then on to the next. Not ranked or designed yet; mock-up first.
+- [x] **AS-10** Name the files one by one (asked by the user, 2026-12-10: "a button in assets that takes you through
+  assets one by one to give them names"). Built (Kiva's picks, mock-up https://claude.ai/artifact/UnhKLdNuTyLg9Zdjqw6BMq,
+  layout A): "Name files one by one · n" in Assets, shown only when files in assets/ have a camera's name (IMG_, DSC,
+  PXL_, Screenshot, long numbers); one large picture, the row's words, a name box, Back, Skip, Rename and next. A
+  rename changes the file and every row that names it (Files and Timeline), as one Undo / Ctrl+Z step
+  (lib/naming.md). No library fits (PhotoSwipe, GLightbox only repeat the app's own window).
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

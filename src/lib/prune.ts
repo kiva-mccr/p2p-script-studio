@@ -68,11 +68,12 @@ export function lastUsed(versions: Version[], names: string[]): Map<string, { na
   return found;
 }
 
-// Moves one file from `from` to `to` under a free name; returns that name. The browser's move where it has one (one
-// rename on the drive, however big the file), else a copy and a delete.
-async function move(from: FileSystemDirectoryHandle, name: string, to: FileSystemDirectoryHandle): Promise<string> {
+// Moves one file from `from` to `to` under a free name (or as `free`, already known to be free: a rename, AS-10);
+// returns that name. The browser's move where it has one (one rename on the drive, however big the file), else a copy
+// and a delete.
+export async function move(from: FileSystemDirectoryHandle, name: string, to: FileSystemDirectoryHandle, free?: string): Promise<string> {
   const handle = await from.getFileHandle(name);
-  const free = await freeName(name, (n) => exists(to, n));
+  free ??= await freeName(name, (n) => exists(to, n));
   const moving = handle as FileSystemFileHandle & { move?: (dir: FileSystemDirectoryHandle, name: string) => Promise<void> };
   if (typeof moving.move === 'function') {
     try {

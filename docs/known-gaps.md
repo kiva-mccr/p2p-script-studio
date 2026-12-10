@@ -22,6 +22,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   two real computers there are unseen (no SMB share here; others are simulated by writing change files in tests).
 - The editor's saves and the 5 s check for others' saves with real OneDrive sync delays.
 - Conflicts and "… is editing" with two real computers (only simulated by writing files in tests).
+- Name the files one by one (AS-10) on the real network drive: the rename uses the browser's `move`, seen only in
+  test Chromium's private folder; a teammate's app showing the renamed file is simulated, not seen on two computers.
 - Follow my voice (EX-8, EX-12) with real Moonshine, WebGPU and a real microphone: since SE-5 the live site's models
   were seen loading and hearing (empty text) in headless Chromium with its made-up beep microphone, on WebAssembly;
   real speech and WebGPU are unseen. The following itself was tested with a fake. Whisper
