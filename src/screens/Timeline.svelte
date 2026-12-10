@@ -184,7 +184,7 @@
   const paths = $derived(sense('timeline: paths', () => [...new Set(rows(script).flatMap((r) => pictureFiles(r).map((p) => p.path)))].join('\n')));
   // Read once the drawer is first open (or a preview on show), then kept while the script is open (PB-9): folding and
   // opening again read every file and made every video's still again.
-  const looked = $derived.by(() => shown && (!hidden || (previewOn && (big || player.started))));
+  const looked = $derived.by(() => shown && (!hidden || (previewOn && (big || player.started || scrub))));
   let opened = $state(false);
   $effect(() => {
     if (looked) opened = true;
@@ -303,6 +303,55 @@
     if (!by || !canPlay) return;
     e.preventDefault();
     player.cue(Math.min(Math.max(0, headTime + by), Math.max(0, total - 0.01)));
+  }
+  // SB-28 (Kiva, 2026-12-10, option A of https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): folded, a drag along
+  // the strip moves the playhead, and the script with it (a row comes into view as the playhead enters it); a plain
+  // click still opens the drawer. The press becomes a drag once it has moved SLOP px: only then is the pointer
+  // captured and the playing paused, and the click that follows the let-go is swallowed. `peek` is the time under
+  // the pointer, for the label over the strip; `scrub` keeps the preview on show until the player is there.
+  const SLOP = 4;
+  const rowOf = (b: TimeBlock) => (b.kind === 'row' ? b.id : b.after);
+  let pressX: number | null = null;
+  let scrub = $state(false);
+  let swallow = false;
+  let peek = $state<number | null>(null);
+  function reachMove(e: PointerEvent) {
+    const el = e.currentTarget as HTMLElement, r = el.getBoundingClientRect();
+    const t = Math.min(Math.max(0, total - 0.01), Math.max(0, ((e.clientX - r.left) / (r.width || 1)) * span));
+    peek = t;
+    if (pressX === null || !(e.buttons & 1)) return void (pressX = null);
+    if (!scrub) {
+      if (Math.abs(e.clientX - pressX) <= SLOP) return;
+      el.setPointerCapture(e.pointerId);
+      scrub = true;
+      wasOn = player.on;
+      heldStarted = player.started;
+      if (player.on) player.toggle();
+    }
+    const before = drag === null ? null : at(drag);
+    drag = t;
+    const b = at(t);
+    if (b && b !== before) onShow(rowOf(b));
+  }
+  function reachUp() {
+    pressX = null;
+    if (!scrub) return;
+    swallow = true;
+    setTimeout(() => (swallow = false)); // the click comes before this; from the keyboard none is ever swallowed
+    const time = drag;
+    void Promise.resolve(time !== null && canPlay ? player.cue(time) : null)
+      .finally(() => ((drag = null), (scrub = false)))
+      .then(() => wasOn && !player.on && player.toggle());
+  }
+  const barClick = () => (swallow ? (swallow = false) : fold(!hidden));
+  // Folded, ← and → on the bar step the playhead a block at a time.
+  function barKey(e: KeyboardEvent) {
+    const by = ({ ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[e.key];
+    const b = by && hidden && now ? laid.blocks[laid.blocks.indexOf(now) + by] : null;
+    if (!b) return;
+    e.preventDefault();
+    if (canPlay) player.pick(b.id);
+    onShow(rowOf(b));
   }
   // SB-25: Space plays and pauses in the timeline too, even on its buttons (the Editor's Space leaves buttons alone,
   // and a block clicked keeps the focus). Not on its menus and fields (View's panel, the block's panel).
@@ -513,10 +562,10 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section class="timeline" class:folded={hidden} onkeydown={space} aria-label="Timeline" data-videos-kept={kept.inMemory.length} data-tour={readOnly ? 'review-timeline' : 'timeline'} bind:this={section} use:near={() => (shown = true)} use:room use:pinDown use:fullWidth={!readOnly}>
-  {#if now && previewOn && (big || (hidden && player.started))}{@render preview(false)}{/if}
+  {#if now && previewOn && (big || (hidden && (player.started || scrub)))}{@render preview(false)}{/if}
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
-    <button class="foldbar" aria-expanded={!hidden} onclick={() => fold(!hidden)}>
+    <button class="foldbar" aria-expanded={!hidden} onclick={barClick} onkeydown={barKey}>
       <svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg>
       <span class="title">Timeline</span>
       {#if total}<span class="sum" title={readOnly ? 'Click a block to comment on its row' : 'From the takes, read time where there is none'}>{clock(total)}</span>{/if}
@@ -687,7 +736,13 @@
       <span class="view" style:left="{view.left}%" style:width="{view.width}%"></span>
     </span>
   {:else}
-    <span class="strip" aria-hidden="true">{@render marks()}</span>
+    <!-- Folded (SB-28): a drag along it moves the playhead; a click is the bar's, and opens the drawer. -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <span class="reach" onpointerdown={(e) => e.button === 0 && (pressX = e.clientX)} onpointermove={reachMove} onpointerup={reachUp} onpointercancel={reachUp}
+      onpointerleave={() => scrub || ((peek = null), (pressX = null))}>
+      <span class="strip" aria-hidden="true">{@render marks()}</span>
+      {#if peek !== null}{@const b = at(drag ?? peek)}<span class="at" style:left="{pct(drag ?? peek)}%">{clock(drag ?? peek)}{b ? ` · row ${numbers.get(rowOf(b))}` : ''}</span>{/if}
+    </span>
   {/if}
 {/snippet}
 
@@ -704,6 +759,9 @@
   .folded .chev { transform: none; }
   .title { font-size: 14px; font-weight: 600; }
   .strip { position: relative; flex: 1; min-width: 60px; height: 8px; }
+  /* Folded (SB-28): the strip is reached over the bar's whole height, and a label says where the pointer is. */
+  .reach { position: relative; flex: 1; min-width: 60px; align-self: stretch; display: flex; align-items: center; cursor: ew-resize; touch-action: none; }
+  .at { position: absolute; bottom: calc(100% - 6px); z-index: 6; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
   .strip span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-right: 2px solid var(--ground); border-radius: 3px; background: #c9d7f2; }
   .strip .mark-b.on { background: var(--accent); }
   .strip .mark-b.now { background: #f2c3ad; }

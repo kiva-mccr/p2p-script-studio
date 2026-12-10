@@ -56,6 +56,7 @@ line; finished steps themselves go in ROADMAP.md.
   change to scripts/bigexample/ (docs/known-gaps.md).
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   SB-27 (a clip that ends before its line is marked where it ends, ClipEnd.svelte, Kiva 2026-12-10) is done.
+  SB-28 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
   AR-14 (every IndexedDB store on idb-keyval, `idbStore` in lib/versioncache.ts, Kiva 2026-12-10) is done; AR-15

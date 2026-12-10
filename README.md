@@ -367,7 +367,7 @@ Status: a first working version. What it does today:
   for its read time; a row with no dialogue shows for its On screen words' reading time (200 words a minute, at
   least 3 s), 3 s for a picture or a video's own length, whichever is longest; a row with nothing in it is skipped. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
   there; a take's own ▶ plays just that take and waits at its end (the top bar says "Row 3 only"); click a line (not
-  in its text) or the timeline's ruler to move the playhead there, playing or not. ▶ always shows what a click does:
+  in its text) or the timeline's ruler to move the playhead there, playing or not. With the timeline folded, drag along its thin strip to move the playhead (the script follows, and a label says the time and row); a click on the bar still opens it, and ← → step a row at a time. ▶ always shows what a click does:
   paused, every ▶ for that place carries on. The word being said is lit light blue in Write and Review as it plays,
   from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped; on the timeline's blocks and playhead too), Esc pauses. There is no Stop: the playhead stays where you paused (Home on the timeline's playhead goes back to the start). Only
   one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same

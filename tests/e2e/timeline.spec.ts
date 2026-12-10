@@ -825,6 +825,58 @@ test('folded while playing: the strip shows the playhead, the preview sits above
   await page.keyboard.press('Escape');
 });
 
+// SB-28 (Kiva, 2026-12-10): folded, a drag along the strip moves the playhead and brings its row into view; a plain
+// click still opens the drawer; ← → on the bar step a block; playing, it plays on from where it's dropped.
+test('folded, a drag along the strip moves the playhead and the script; a click still opens (SB-28)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  const bar = t.getByRole('button', { name: /^Timeline/ });
+  await bar.click();
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await expect(t.locator('.body')).toHaveCount(0);
+  const reach = t.locator('.foldbar .reach'), label = t.locator('.foldbar .at');
+  const drag = async (from: number, to: number) => {
+    const r = (await reach.boundingBox())!, y = r.y + r.height / 2;
+    await page.mouse.move(r.x + r.width * from, y);
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width * to, y, { steps: 6 });
+  };
+  // Hovering says where the pointer is; nothing moves yet.
+  await reach.hover();
+  await expect(label).toHaveText(/^\d+:\d\d · row \d+$/);
+  await expect(page.locator('.row.here')).toHaveCount(0);
+  // Dragged: the label follows, and the preview shows above the bar. Let go: the playhead waits there, paused, its
+  // row in view, and the drawer is still folded.
+  await drag(0.1, 0.8);
+  await expect(t.getByRole('img', { name: /^Preview: / })).toBeVisible();
+  const row = Number((await label.innerText()).match(/row (\d+)/)![1]);
+  expect(row).toBeGreaterThan(2);
+  await page.mouse.up();
+  await expect(page.locator('.row.here').getByLabel(`Dialogue, row ${row}`)).toBeInViewport();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  await expect(t.locator('.foldbar .strip .head')).toBeVisible();
+  // ← on the bar steps back a block.
+  await bar.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.locator('.row.here').getByLabel(`Dialogue, row ${row}`)).toHaveCount(0);
+  await expect(page.locator('.row.here')).toHaveCount(1);
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  // Playing, a drag plays on from where it is dropped.
+  await page.keyboard.press(' ');
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await drag(0.5, 0.05);
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible(); // held: paused
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  // A plain click on the strip still opens the drawer.
+  await reach.click();
+  await expect(bar).toHaveAttribute('aria-expanded', 'true');
+});
+
 // #207 (board 80): playing, the playhead's dot can be dragged: held, it pauses (the preview shows what's under it);
 // let go, it plays from there. A press on the ruler grabs it too; at the tracks' edge they scroll; playing, they
 // keep the playhead in view. The dot sits above the ruler's times.

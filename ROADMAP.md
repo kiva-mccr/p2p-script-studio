@@ -701,6 +701,12 @@ and suggestions, keeps every version, and exports them for production.
   white box like SB-21's ("ends · 1.5 s early") just before it, and the rest of its turn hatched, where its last frame
   holds. Any video in a row's sequence, not a collage, not one under an earlier row's clip. A picture only: a click
   picks the row. Play and the exports unchanged (`clipEnds`, screens/ClipEnd.svelte). Done 2026-12-10.
+- [x] **SB-28** Move along the timeline while it's folded (asked by the user, 2026-12-10: "navigate the timeline while
+  it's folded, like maybe some sort of only navigate on drag, open on click"). Mock-up agreed, pick A
+  (https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): a drag along the folded strip moves the playhead, the script
+  follows row by row and the preview shows above the bar; a plain click still opens the drawer; a label over the
+  strip says the time and row under the pointer; ← → on the bar step a block. The user picked "playhead and the
+  script" over the script alone. No library (four checked, none fit). Done 2026-12-10.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
