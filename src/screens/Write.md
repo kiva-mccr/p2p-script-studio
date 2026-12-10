@@ -14,7 +14,7 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   window is paused, and its timeline isn't drawn.
 
 - It changes the script it is given (`bind:script`) and calls `onChange`; saving is `Editor.svelte`'s.
-- Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (`stepKey`, on the window) undo and redo any change to the script through the
+- Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (`stepKey`, a layer of lib/keys.ts) undo and redo any change to the script through the
   Editor's `onStep` (`lib/steps.ts`), then put the cursor where the change is. Not in boxes outside the table and the
   find bar, nor in a flag's note: those keep the browser's own. A section title's `oninput` calls `onChange()` with
   nothing, since an argument of `true` means a formatting step.
@@ -38,7 +38,7 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   `paragraphs` in `lib/script.ts`) make rows (`pasteRows`); one line pastes as usual. It goes through the Undo bar
   (`onDeleted`), and is one Ctrl+Z step. New rows are set up
   in full before going into `script.blocks`: changing the plain object afterwards would not show (Svelte's proxy).
-- Keyboard flow (AP-14) is one `keydown` on the table (`keys`), for its text boxes only (section titles and
+- Keyboard flow (AP-14) is one `keydown` on the table (`tableKeys`), for its text boxes only (section titles and
   textareas). Tab goes to the next box in the page, past the buttons and files; from the last box the browser carries
   on. Moving a row takes its box out of the page for a moment, so the cursor (box and selection) is put back after
   `tick()`, found again by `data-block`. Alt+Up/Down swaps with the block next to it, a section too, like ↑ and ↓.
@@ -56,7 +56,7 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   across marks) opens its card (`onTalk`, given every comment on those words: the Editor goes to the next one and
   lights them all, RV-29). Over a quote's marked words, while the box isn't focused, the box shows a hand. The row of the card being read is tinted (`.talking`).
 - Find and replace (AP-32): `Find.svelte` sits above the table in a sticky wrapper; the column headings stick below
-  it (`--find-h`, its height). Ctrl+F is caught on the window (`findKey`): it opens the bar, or comes back to it, but
+  it (`--find-h`, its height). Ctrl+F is a layer of lib/keys.ts (`findKey`): it opens the bar, or comes back to it, but
   from inside the bar it is left to the browser. ⋯ › Find and replace opens it through the Editor (`finding`).
 - Changed since you last looked (RV-15, board 45; the marks are `WriteRow.svelte`'s): `visit` (from the Editor) marks a row with RV-4's blue bar,
   "Changed"/"New", who and a ✓ Seen under the number (`.mark`, `.seen`); `data-visit` is what the bar's ‹ › scroll to,

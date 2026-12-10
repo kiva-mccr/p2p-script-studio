@@ -2093,7 +2093,11 @@ One at a time, each merged and checked live. A step with anything visible gets i
     (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
   - [ ] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
   - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
-- [ ] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
+- [x] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
+  Built 2026-12-10 (Kiva picked tinykeys, MIT): lib/keys.ts, one window listener per phase; the 21 page-wide
+  listeners became layers (`keys.on`) or watchers (`keys.watch`). The newest layer hears a key first and one that
+  takes it keeps it from the rest, so Esc closes only the window or menu on top. Write put aside is deaf (`within`).
+  `rules.test.ts` fails a key listener of its own.
 - [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
   objects against gestures from CR-8's first list.
 - [ ] **AR-8** One way to tell the user things, and one settings list.

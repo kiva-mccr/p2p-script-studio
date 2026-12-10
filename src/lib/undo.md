@@ -15,7 +15,7 @@ there is one, `undo` (made once; `undo.test.ts` holds it). Its words and button 
   A take's sound is read into memory before it is deleted or replaced (`voice.hold`), so Undo writes the same bytes.
 - `take` clears the toast before running `back`, so a second click can't run it twice. A `back` that fails is
   reported by the caller (the Editor shows the message).
-- A screen that offers Undo calls `$effect(() => undo.listen())`: `carryOn` on the window in the capture phase while
+- A screen that offers Undo calls `$effect(() => undo.listen())`: `carryOn` watches keys (lib/keys.ts, capture) and clicks while
   it is open, and the offer cleared when it closes. `carryOn` runs in the capture phase, so a step that offers a new Undo runs
   after it and its toast stays. The toast needs `data-undo`, or clicking Undo would close it first. Tab and lone
   modifiers don't count (keyboard users reach Undo with Tab).
