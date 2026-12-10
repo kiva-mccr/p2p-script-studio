@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Version } from '../../src/lib/history';
-import { fold, layout, MAIN, newest, preview, rowsLabel, sideLane, tree } from '../../src/lib/tree';
+import { fold, glides, layout, MAIN, newest, preview, rowsLabel, sideLane, tree } from '../../src/lib/tree';
 
 // A version by its id and parents; `series` makes it official.
 function v(id: string, parents: string[], more: Partial<Version> = {}): Version {
@@ -160,6 +160,20 @@ describe('layout', () => {
     expect(shown.lines.filter((x) => x.dash)).toHaveLength(2); // from the base, and from the dot taken from
     expect(plain.lines.some((x) => x.dash)).toBe(false);
     expect(shown.lines.filter((x) => x.dash).every((x) => !x.wide)).toBe(true);
+  });
+
+  it('glides each line a join takes from onto the new dot\'s line (the join animation)', () => {
+    const t = tree([v('a', []), v('b', ['a']), v('c', ['a']), v('e', ['c']), v('d', ['b'])]);
+    const shown = preview(t, 4, [3]);
+    const l = layout(shown, 1040, 1);
+    const [g] = glides(shown, l);
+    expect(glides(shown, l)).toHaveLength(1);
+    // Along the saved-apart line, from its first dot to the dot taken from, then up to the new dot's line.
+    expect(g.d).toBe(`M${l.dots[2].x} ${l.dots[3].y} L${l.dots[3].x} ${l.dots[3].y}`);
+    expect(g.color).toBe(shown.branches.find((b) => b.id === shown.nodes[3].b)!.color);
+    expect(g.dy).toBe(l.dots[5].y - l.dots[3].y);
+    expect(g.dy).not.toBe(0);
+    expect(glides(t, layout(t, 1040, 1))).toEqual([]); // nothing to glide without a preview
   });
 
   it('previews Split Off as a dot on a new line, in the first lane free (HI-4c)', () => {

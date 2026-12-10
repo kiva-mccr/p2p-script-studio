@@ -24,7 +24,7 @@ line; finished steps themselves go in ROADMAP.md.
   it took from); HI-4d (mock-up agreed 2026-12-09: https://claude.ai/artifact/36YH4kmZEWW1ygocbNh7VS): done in two parts: one
   branch in review at a time and the reading side per branch (lib/history.md), then comments that stay in their
   branch and follow a joined row (lib/comealong.md). HI-4's stages are all built; left unranked: renaming a branch,
-  the join animation, the miniplayer.
+  the miniplayer. The join animation (HI-4f, option A of the mock-up, 2026-12-10) is done.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);

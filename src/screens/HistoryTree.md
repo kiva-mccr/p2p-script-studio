@@ -38,6 +38,11 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   a scroll bar showed.
 - HI-4c: a line that can be worked in and isn't this person's has its name as a button ("Work in …", `onGo`); a
   named branch's name is in `data-hide`. "committed" marks the newest dot of this person's branch (`current`).
+- The join animation (HI-4f, agreed 2026-12-10): with `landing` (Join Lines pressed) the preview plays the join:
+  each line taken from (`glides`, lib/tree.ts) is drawn again in its own svg and glides by `--dy` into the new
+  dot's line, then the dashed new dot pops in solid as "joined". It plays on the preview, not the real join,
+  because the join switches to Write; History waits for it (`land`, `join-glide`). Svelte names the keyframes
+  apart (`svelte-…-rise`): a test matches the name, never equals it.
 - HI-4d: once the script has named branches, each pill says "from …" under it (the branch its version names,
   "Working line" for none) and the line out for review (`reviewing`) says "in review" after its name. A script
   with no named branches shows neither, so it looks as it did.

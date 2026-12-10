@@ -49,5 +49,7 @@ versions' `parents` as they are today.
   dot, so what is seen before a join is what is got after. `layout`'s `room` holds its place open all the time:
   nothing moves under the pointer when it shows. Dashes over dashes look darker (the user saw it in the mock-up), so
   a stretch two dashed lines would share is drawn once.
+- `glides` (the join animation, HI-4f) is one stretch per dot a preview takes from, along its line from the first
+  dot of it drawn, with `dy` to the new dot's line; nothing without a ghost.
 - A named branch ends only when its record says `closed`; taking its newest dot into a join does not end it (that
   rule is for saves made apart, which have nowhere to go on).
