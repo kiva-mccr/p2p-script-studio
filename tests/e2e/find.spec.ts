@@ -35,11 +35,17 @@ async function open(page: Page) {
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 }
 
-// The text under each highlight, the one you're on last.
-const marks = (page: Page) => page.evaluate(() => [
-  ...[...(CSS.highlights.get('find') ?? [])].map((r) => (r as Range).toString()),
-  `on:${[...(CSS.highlights.get('find-on') ?? [])].map((r) => (r as Range).toString()).join()}`,
-]);
+// The text under each highlight, the one you're on last. The marks are StaticRanges (AR-10b), which have no
+// toString, so each is read through a Range.
+const marks = (page: Page) => page.evaluate(() => {
+  const words = (name: string) => [...(CSS.highlights.get(name) ?? [])].map((r) => {
+    const range = document.createRange();
+    range.setStart(r.startContainer, r.startOffset);
+    range.setEnd(r.endContainer, r.endOffset);
+    return range.toString();
+  });
+  return [...words('find'), `on:${words('find-on').join()}`];
+});
 
 test('Ctrl+F finds in every column but file names, steps through, and Esc closes', async ({ page }) => {
   await open(page);
