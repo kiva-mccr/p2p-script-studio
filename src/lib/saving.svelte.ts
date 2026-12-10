@@ -6,9 +6,9 @@ import { sense } from './sense';
 import { askAccess, hasAccess } from './remember';
 import { branchFolder } from './branches';
 import { readScript, scriptAt, writeScriptFile } from './folder';
-import { newId, parseScript, rows, setFrontValue, withAuthor, writeScript, type Script } from './script';
+import { frontValue, newId, parseScript, rows, setFrontValue, withAuthor, writeScript, type Script } from './script';
 import { fileName, isEditing, readEditing, othersEditing, whoWasHere, writeEditing, writerOf, type Editing, type Seen } from './editing';
-import { addVersion, heads, listVersions, nextName, officialName, OUTSIDE, recentVersions, sendVersion, sha256, type Series, type Version } from './history';
+import { addVersion, heads, listVersions, nextName, officialName, OUTSIDE, PUBLISHED, recentVersions, sendVersion, sha256, UNPUBLISHED, type Series, type Version } from './history';
 import { merge, type Merged, type Side } from './merge';
 import { diff, fold } from './changes';
 import { tidyHistory } from './pack';
@@ -35,6 +35,8 @@ const STALE_AFTER = 60 * 1000; // a change this much older than script.md was su
 // locked: the browser took back its OK to edit the folder; only a click (Allow editing) can ask again.
 /** The top bar's copy icon (AP-41) copies what went wrong behind this. */
 export const SAVE_FAILED = "Couldn't save, trying again";
+// Where a script stands in review (RV-3), or Published (YT-1).
+export type Stand = 'draft' | 'in review' | 'approved' | 'published';
 export type Status = 'saved' | 'waiting' | 'saving' | 'failed' | 'conflict' | 'locked';
 
 // `name`: the other person's or the copy's name, wherever it shows, covered in Feedback's picture.
@@ -447,7 +449,7 @@ export class Saving {
   }
 
   // An entry of its own kind, now, for the script as everyone has it.
-  async #entry(kind: 'restore' | 'official' | 'review' | 'merge', note: string, { also = [], ...extra }: { message?: string; notes?: SentNote[]; official?: boolean; series?: Series; also?: string[] } = {}) {
+  async #entry(kind: 'restore' | 'official' | 'review' | 'merge', note: string, { also = [], ...extra }: { message?: string; notes?: SentNote[]; official?: boolean; series?: Series; also?: string[]; link?: string; was?: string } = {}) {
     const dir = this.dir!;
     const newest = (await this.#mine(dir)).at(-1) ?? this.last;
     this.last = await this.#add(dir, { parents: [...(newest ? [newest.id] : []), ...also], who: this.name(), kind, text: this.shared, note, ...extra });
@@ -469,14 +471,28 @@ export class Saving {
 
   // Review status (RV-3): saved at once, with a History entry.
   // `notes`: a send back's notes from the other reviewers (#248).
-  async setStatus(to: 'draft' | 'in review' | 'approved', note: string, message = '', notes: SentNote[] = []) {
+  async setStatus(to: Stand, note: string, message = '', notes: SentNote[] = [], video: { link?: string; was?: string } = {}) {
     const [dir, script] = [this.dir, this.script];
     if (!dir || !script) return;
     await this.leave();
-    await (this.#changingStatus = this.#changeStatus(dir, script, to, note, message, notes));
+    await (this.#changingStatus = this.#changeStatus(dir, script, to, note, message, notes, video));
   }
 
-  async #changeStatus(dir: FileSystemDirectoryHandle, script: Script, to: string, note: string, message: string, notes: SentNote[]) {
+  // The published video (YT-1): Publish moves the status to Published by hand, as p1, p2 … in History with the link
+  // and the status it had; Unpublish puts that status back. True once it is saved.
+  async publishVideo(link: string): Promise<boolean> {
+    const was = this.script ? frontValue(this.script.front, 'status') || 'draft' : 'draft';
+    if (was !== 'published') await this.setStatus('published', PUBLISHED, '', [], { link, was });
+    return this.status === 'saved';
+  }
+  async unpublishVideo(): Promise<boolean> {
+    if (!this.dir) return false;
+    const was = (await this.#mine(this.dir, await listVersions(this.dir))).findLast((v) => v.note === PUBLISHED)?.was;
+    await this.setStatus(was === 'in review' || was === 'approved' ? was : 'draft', UNPUBLISHED);
+    return this.status === 'saved';
+  }
+
+  async #changeStatus(dir: FileSystemDirectoryHandle, script: Script, to: Stand, note: string, message: string, notes: SentNote[], video: { link?: string; was?: string }) {
     script.front = setFrontValue(script.front, 'status', to);
     this.steps.sync(this.#pageText(false)); // not a step: Ctrl+Z never changes the status
     this.changed();
@@ -485,8 +501,10 @@ export class Saving {
     try {
       // A send for review is also the next official version (r), unless nothing changed since the newest one (RV-9).
       // An approval always is one (ap, #240), even when nothing changed since the send: it marks what was approved.
-      const series: Series | undefined = to === 'approved' ? 'ap' : to === 'in review' && !sendVersion(await listVersions(dir), this.shared).still ? 'r' : undefined;
-      await this.#entry('review', note, { message, notes, ...(series ? { official: true, series } : {}) });
+      // So is a published video (p, YT-1): it marks the script the video was made from.
+      const series: Series | undefined = to === 'approved' ? 'ap' : to === 'published' ? 'p'
+        : to === 'in review' && !sendVersion(await listVersions(dir), this.shared).still ? 'r' : undefined;
+      await this.#entry('review', note, { message, notes, ...video, ...(series ? { official: true, series } : {}) });
       untrack(this.onEntry); // the new entry: the review note, or the marks start again from here
     } catch {
       // History can't be written: the status itself is saved.

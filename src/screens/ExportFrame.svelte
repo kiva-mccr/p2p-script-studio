@@ -3,10 +3,13 @@
   // "Remembered…" and the one button that prints or saves. Each format (Export*.svelte) fills it in.
   import type { Snippet } from 'svelte';
 
-  let { preview, settings, after, action, ready = true, onSave }: {
+  let { preview, settings, after, action, ready = true, onSave, heading = 'Settings', remembered = true, wide = false, done }: {
     preview: Snippet; settings: Snippet;
     after?: Snippet; // under the button
     action: string; ready?: boolean; onSave: () => void;
+    // Published video (YT-1) is a page to fill in, not settings: its own heading, nothing kept in this browser, a
+    // wider card, and `done` in place of the button once it is published.
+    heading?: string; remembered?: boolean; wide?: boolean; done?: Snippet;
   } = $props();
 </script>
 
@@ -14,12 +17,12 @@
   {@render preview()}
 </section>
 
-<aside aria-label="Settings">
+<aside aria-label={heading} class:wide>
   <div class="card">
-    <h2>Settings</h2>
+    <h2>{heading}</h2>
     {@render settings()}
-    <p class="kept">Remembered on this computer for next time.</p>
-    <button class="primary" disabled={!ready} onclick={onSave}>{action}</button>
+    {#if remembered}<p class="kept">Remembered on this computer for next time.</p>{/if}
+    {#if done}{@render done()}{:else}<button class="primary" disabled={!ready} onclick={onSave}>{action}</button>{/if}
     {@render after?.()}
   </div>
 </aside>
@@ -31,6 +34,7 @@
   .preview :global(:where(.caption)) { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
   .preview :global(:where(.message)) { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
   aside { flex: 0 1 300px; min-width: 260px; }
+  aside.wide { flex-basis: 400px; }
   .card { display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
   h2 { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
   .card :global(:where(label)) { display: flex; align-items: center; gap: 8px; min-height: 32px; }

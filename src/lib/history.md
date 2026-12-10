@@ -71,3 +71,6 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
   `ofBranch` keeps one branch's. Without `branch` it is as before (pack's and the script list's tests use it so).
 - `outForReview` trusts the user's rule that one branch is reviewed at a time: the newest send of any branch, unless
   that same branch's review ended after it. Another branch's end never ends it.
+- YT-1: a published video is an official version of its own series, `p` ("p1 · Published"), with the `link` as
+  pasted and `was`, the status Unpublish puts back. "Unpublished" (`isUnpublish`) is a plain review entry. Neither
+  brings comments on hold back (`holdEnds`).

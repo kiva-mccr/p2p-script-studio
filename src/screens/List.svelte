@@ -113,7 +113,7 @@
     chooseBranch(folder.name, script.path, branch.id);
     arriveOnReview();
   }
-  const label: Record<string, string> = { draft: 'Draft', 'in review': 'In review', approved: 'Approved' };
+  const label: Record<string, string> = { draft: 'Draft', 'in review': 'In review', approved: 'Approved', published: 'Published' };
 
   // Esc closes the menu (lib/keys.ts: a layer on top while it is open).
   $effect(() => {
@@ -255,6 +255,7 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #b8b8b8; }
   .dot.in-review { background: #e08a1e; }
   .dot.approved { background: #1f8a4c; }
+  .dot.published { background: var(--accent); }
   .dot.template { border-radius: 2px; background: #7a7a7a; }
   .split { position: relative; display: inline-flex; }
   .split > .small:first-child { border-radius: 8px 0 0 8px; padding-right: 16px; }

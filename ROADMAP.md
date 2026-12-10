@@ -846,8 +846,22 @@ and suggestions, keeps every version, and exports them for production.
   orange outline on a row on screen), shown only, nothing caught. Both go when the step is left (`show` on a step in
   lib/tour.ts, `feedback.tour` in lib/help.svelte.ts). Also fixed: arrow keys pressed fast past the timeline's step
   could ring the timeline on a later step.
-- [ ] **YT-1** The published video: link the final YouTube video and keep its title, description and thumbnail with
-  the script.
+- [ ] **YT-1** The published video: link the final video and keep its title, description and thumbnail with
+  the script (agreed with Kiva, 2026-12-10; the brief is /mnt/project-files/yt-1/brief.md, the mock-up
+  https://claude.ai/artifact/3hk5U9Nvq1PeymSyvmzU7N). Nothing is sent to a video site or fetched from one, and no
+  site is named in the app. Kept beside the script as `video.md`. Three steps:
+  - [x] **YT-1a** The page in Export: "Published video" joins Export's formats. The large notice "Nothing here is
+    uploaded for you" and a preview (thumbnail, title, description, link, the subtitles line); Title and Description
+    with a plain count and the copy icon, "Add chapters from the sections", "Add the credits"; the files to upload
+    (the video and subtitles made as Export › Video and Subtitles last were, the thumbnail chosen from the script's
+    pictures); the link, needed to publish; Publish, a manual move of the status to Published, with Unpublish putting
+    back the status it had. The fields save as typed, published or not. History shows "p1 · Published" with the link,
+    and "Unpublished"; the top bar reads "Published · Dec 10". Left out of the mock-up: "English" on the subtitles
+    line (the app knows no language) and "Subtitles in another language" (not included).
+  - [ ] **YT-1b** The script list: the Published chip, thumbnail, video title and date on a published row; a
+    Published view (a grid, newest first); the screen icon that opens the video.
+  - [ ] **YT-1c** The lock: the published branch is locked everywhere but the Published video page; comments and
+    flags stay open.
 - [x] **AU-1** Recording audio for each line: record the dialogue of a row in the browser, kept beside the script
   in its folder, played back from the row (a scratch read before the real voice-over). Mock-up: board 13, redrawn
   as the user asked (a plain mic in the user's style between the row number and the dialogue, grey with no take,

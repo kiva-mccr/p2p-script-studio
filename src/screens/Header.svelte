@@ -228,7 +228,8 @@
       {/if}
       <!-- Another branch is the one in review (HI-4d): the pill names it, whichever branch is open here. -->
       {#if elsewhere && reviewed}<span class="state" title="One branch is reviewed at a time. Review takes you to it."><span>In review{#if reviewed.version}{' · '}{reviewed.version}{/if}{' · '}<span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></span>
-      {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
+      {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
+      {:else if reviewStatus === 'published'}<span class="state published" title={stateAge?.title}><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
       {#if play}
         <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
@@ -265,6 +266,7 @@
             <button onclick={() => ((menu = ''), onExport('edit'))}>Resolve / Premiere (.zip)</button>
             <button onclick={() => ((menu = ''), onExport('video'))}>Video (.mp4)</button>
             <button onclick={() => ((menu = ''), onExport('subtitles'))}>Subtitles (.srt, .vtt)</button>
+            <button onclick={() => ((menu = ''), onExport('published'))}>Published video</button>
           </div>
         {/if}
       </span>
@@ -316,6 +318,7 @@
   .state { padding: 4px 10px; border-radius: 999px; background: var(--added-bg); color: var(--added); font-size: 13px; font-weight: 500; white-space: nowrap; }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
   .outline:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
+  .state.published { background: color-mix(in srgb, var(--accent) 9%, var(--ground)); color: var(--accent-dark); }
   .age { font-weight: 400; }
   .age::before { content: ' · '; white-space: pre; }
   @media (max-width: 1180px) { .age { display: none; } }

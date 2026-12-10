@@ -259,3 +259,11 @@ export function subtitleFile(cues: { start: number; end: number; lines: string[]
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000;
+
+// The subtitle file made from the script's own words timed like the timeline (EX-5), with nothing heard: what
+// Export › Subtitles saves "from the script's timeline", for Published video (YT-1) too. Null with no subtitles.
+export function timelineFile(rows: Parameters<typeof fromTimeline>[0], how: How): { text: string; count: number } | null {
+  const pieces = fromTimeline(rows);
+  const cues = cut(pieces, how).map((c) => ({ start: c.start, end: c.end, lines: toLines(cueText(pieces, c), how) }));
+  return cues.length ? { text: subtitleFile(cues, how.file), count: cues.length } : null;
+}

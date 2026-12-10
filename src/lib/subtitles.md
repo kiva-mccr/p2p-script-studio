@@ -23,3 +23,5 @@ makes subtitles from either, `toLines` breaks one into lines, and `subtitleFile`
   line 1 on a small word ("the", "of"). Text typed with a line break keeps its own lines.
 - The screen keeps a user's swaps by the piece (`start|heard|script`) and edits by the cue's pieces (`from-to`), so a
   change to Each subtitle's settings, which cuts again, can drop typed-over text and nudges.
+- `timelineFile` is the file "from the script's timeline" in one call, for Published video (YT-1): the same
+  `fromTimeline`, `cut` and `toLines` the Subtitles screen uses, so the two can't drift apart.

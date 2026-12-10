@@ -17,3 +17,5 @@ button's words (`action`), whether it can be pressed (`ready`) and what it does 
   Subtitles) has for the same thing, so nothing depends on the order the stylesheets load in.
 - A caption after something in the preview gets its 8 px above from the format's own `.caption:not(:first-child)`.
 - A new setting that is the same in two formats goes in a shared piece (as `FrameChoices.svelte`), not copied.
+- Published video (YT-1) is a page to fill in, not settings: `heading`, `remembered={false}` (nothing is kept in this
+  browser), `wide`, and `done` in place of the button once it is published. The other formats pass none of them.

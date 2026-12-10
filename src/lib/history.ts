@@ -14,8 +14,8 @@ import { hex } from './time';
 import { rowSpan } from './rowspan';
 
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
-// an approval, each counted on its own. Ones made before keep v1, v2 ….
-export type Series = 'r' | 'w' | 'ap';
+// an approval, p for a published video (YT-1), each counted on its own. Ones made before keep v1, v2 ….
+export type Series = 'r' | 'w' | 'ap' | 'p';
 type Kind = 'edit' | 'review' | 'restore' | 'merge' | 'outside' | 'restart' | 'official' | 'split';
 export type Version = {
   v: 1;
@@ -30,6 +30,8 @@ export type Version = {
   official?: true; // a send for review that is also the next official version (RV-9), or an approval (#240); absent otherwise
   branch?: string; // the branch it was saved in (HI-4c, lib/branches.ts); absent in the first working branch, script.md
   series?: Series; // what made an official version (#240): its name's letters; absent on those made before (v1, v2 …)
+  link?: string; // on "Published" (YT-1): the video's link as it was pasted
+  was?: string; // on "Published": the status it had before, which Unpublish puts back
   sha256: string;
   text: string;
 };
@@ -267,7 +269,7 @@ export function sinceReview(before: Script, after: Script): { changed: Map<strin
 // Writes a new version file and returns it.
 export async function addVersion(
   dir: FileSystemDirectoryHandle,
-  entry: { parents: string[]; who: string; kind: Kind; text: string; note?: string; message?: string; notes?: SentNote[]; official?: boolean; series?: Series; branch?: string },
+  entry: { parents: string[]; who: string; kind: Kind; text: string; note?: string; message?: string; notes?: SentNote[]; official?: boolean; series?: Series; branch?: string; link?: string; was?: string },
   now = new Date(),
 ): Promise<Version> {
   const version: Version = {
@@ -283,6 +285,8 @@ export async function addVersion(
     ...(entry.official ? { official: true as const } : {}),
     ...(entry.series ? { series: entry.series } : {}),
     ...(entry.branch ? { branch: entry.branch } : {}),
+    ...(entry.link ? { link: entry.link } : {}),
+    ...(entry.was ? { was: entry.was } : {}),
     sha256: await sha256(entry.text),
     text: entry.text,
   };
@@ -309,11 +313,16 @@ export async function sha256(text: string): Promise<string> {
 // An official version: published from History, or made by a send for review (RV-9).
 export const isOfficial = (v: Version) => v.kind === 'official' || !!v.official;
 export const isSend = (v: Version) => v.kind === 'review' && v.note === 'Sent for review';
+// The published video (YT-1): Publish is an official version (p1, p2 …), Unpublish a plain entry History still shows.
+export const PUBLISHED = 'Published';
+export const UNPUBLISHED = 'Unpublished';
+export const isUnpublish = (v: Version) => v.kind === 'review' && v.note === UNPUBLISHED;
 
 // When comments on hold come back (RV-19): the times of every send for review and official version. An approval's
 // version (#240) is not one: holds come back when the script goes back for review, as before approvals made versions.
+// Nor is a published video's (YT-1).
 export const holdEnds = (versions: Version[]) =>
-  versions.filter((v) => isSend(v) || (isOfficial(v) && v.series !== 'ap')).map((v) => v.when);
+  versions.filter((v) => isSend(v) || (isOfficial(v) && v.series !== 'ap' && v.series !== 'p')).map((v) => v.when);
 
 // Official versions' names (#240), by the order they were made (versions oldest first): "r2", "w1", "ap1", each
 // series counted on its own; ones made before #240 have no series and keep "v1", "v2" ….

@@ -220,8 +220,14 @@ in the numbering ("r3 · Sent for review"). It has none when the script is the s
 leaving out the `status` and `authors` lines, so a version is never made twice. An approval always is one (AP-60):
 `official: true` on its `review` entry ("ap1 · Approved").
 
-Every official version made since AP-60 has `series`: `"r"` (a send for review), `"w"` (published by hand) or
-`"ap"` (approved). Each series is counted on its own: r1, r2 …, w1 …, ap1 …. Official versions with no `series`
+Every official version made since AP-60 has `series`: `"r"` (a send for review), `"w"` (published by hand),
+`"ap"` (approved) or `"p"` (the video was published, YT-1). Each series is counted on its own: r1, r2 …, w1 …,
+ap1 …, p1 ….
+
+A published video (YT-1, Export › Published video) is a `review` entry with note "Published", `official: true`,
+`series: "p"`, `link` (the video's link as pasted) and `was` (the status the script had, which Unpublish puts back):
+"p1 · Published". Unpublish is a `review` entry with note "Unpublished" and no version of its own. Publishing again
+later makes p2 on the newer script; p1 stays in History. Official versions with no `series`
 (made before) keep their old count: v1, v2 ….
 
 ### chapters/: older History packed (PF-13)

@@ -96,3 +96,5 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
 - HI-4d: when another branch is the one in review (`elsewhere`), the status pill reads "In review · r2 · Shorter
   cut" in every tab, and Send for review is disabled with a title saying why (one branch is reviewed at a time).
   In the branch that is in review the pill is as it always was.
+- YT-1: a published script's pill reads "Published · Dec 10" in blue (`.state.published`), the date from History's
+  entry (lib/statusage.md); Export / Share's menu ends with Published video.

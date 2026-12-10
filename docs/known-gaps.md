@@ -264,3 +264,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   move, wait on Kiva's computer.
 - The export asking for the graphics card (PB-6): test Chromium has no card, so the card's failure and fallback were
   faked; whether Chrome or Edge on Kiva's computer takes the card, and how much faster the export is, are unseen.
+- The published video (YT-1a): the page, Publish and Unpublish were tried by one person in test Chromium. Two people
+  typing on the page at once (each keeps the fields they changed) is held by a unit test only, never seen on two
+  computers; someone else's change shows only when the page is opened again or at your next save. Saving video.md
+  on the Windows network drive is unseen.

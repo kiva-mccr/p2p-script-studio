@@ -185,6 +185,13 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await expect(page.getByRole('list', { name: 'Subtitles' })).toBeVisible();
   await check(page, 'Export, Subtitles from the timeline');
   await page.getByRole('button', { name: 'Back to the script' }).click();
+  // Published video (YT-1): the title and description typed are the person's words (here, the script's own).
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Published video' }).click();
+  await page.getByRole('textbox', { name: 'Title', exact: true }).fill('How Photosynthesis Works');
+  await page.getByRole('textbox', { name: 'Description' }).fill('Every leaf you have ever seen is running a tiny factory.');
+  await check(page, 'Export, Published video');
+  await page.getByRole('button', { name: 'Back to the script' }).click();
 
   await page.getByRole('button', { name: /^Write/ }).first().click();
   await more(page, 'Credits');
