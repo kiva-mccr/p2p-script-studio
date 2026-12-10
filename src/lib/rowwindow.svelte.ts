@@ -7,11 +7,24 @@
 import { knob } from './knobs';
 import { NearWindow } from './nearwindow.svelte';
 
-const rows = new NearWindow({ attr: 'row', near: 1500, guess: 180, first: 40 });
+// Write and Review each have their own (TS-1): Write stays alive, put aside, while another tab is shown, so its rows'
+// heights and boxes must outlive Review's.
+function rowWindow() {
+  const rows = new NearWindow({ attr: 'row', near: 1500, guess: 180, first: 40 });
+  return {
+    // The script's blocks ('' for a section), on opening and whenever they change. A new script starts with only
+    // its first rows.
+    rowsAre: (ids: string[], fresh: boolean): void => rows.are(ids, knob('window-from', 80), fresh),
+    isFar: rows.isFar,
+    heightOf: rows.heightOf,
+    near: rows.near,
+    draw: rows.draw,
+    pause: rows.pause,
+  };
+}
 
-// The script's blocks ('' for a section), from the screen showing them (Write or Review), on opening and whenever
-// they change. A new script starts with only its first rows.
-export const rowsAre = (ids: string[], fresh: boolean): void => rows.are(ids, knob('window-from', 80), fresh);
+export const writeRows = rowWindow();
+export const reviewRows = rowWindow();
 
-// Draws a row (by id) or a block (by index) now, if it is a box.
-export const { isFar, heightOf, draw, near } = rows;
+/** Draws a row (by id) or a block (by index) now, if it is a box, in whichever screen holds it. */
+export const draw = async (at: string | number): Promise<void> => void (await Promise.all([writeRows.draw(at), reviewRows.draw(at)]));

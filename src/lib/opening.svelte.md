@@ -6,7 +6,8 @@ key or click that opened it until `ready()` is true and the next frame is drawn:
 
 ## Rules and pitfalls
 - Call it as the component starts (it makes effects). Off, it is one test and nothing else. `shows(name, when)` is
-  for something that stays mounted and opens inside it (Feedback's panel, the tour's steps).
+  for something that stays mounted and opens inside it (Feedback's panel, the tour's steps, Write kept aside by
+  TS-1); it looks at whether the sensors are on each time, since it may have been mounted before they were.
 - `ready` is what the screen waits for before it is of use (History's versions read, the list's scripts), not every
   late part; leave it out when the first frame is the whole of it.
 - Closed before ready, the reading is kept with `left: true` (someone gave up waiting).

@@ -4,7 +4,8 @@
 </script>
 
 <script lang="ts">
-  import { near } from '../lib/rowwindow.svelte';
+  import { writeRows } from '../lib/rowwindow.svelte';
+  const { near } = writeRows;
   import { problem } from '../lib/problems';
   import { clock } from '../lib/time';
   import LevelMeter from './LevelMeter.svelte';

@@ -9,6 +9,10 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
 
 ## Rules and pitfalls
 
+- Put aside while another tab is shown (`shown` false, TS-1, lib/aside.md): it keeps its rows and state, but its
+  window keys, following the player, the spoken word and its quote highlights wait until it is shown again, its row
+  window is paused, and its timeline isn't drawn.
+
 - It changes the script it is given (`bind:script`) and calls `onChange`; saving is `Editor.svelte`'s.
 - Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z (`stepKey`, on the window) undo and redo any change to the script through the
   Editor's `onStep` (`lib/steps.ts`), then put the cursor where the change is. Not in boxes outside the table and the

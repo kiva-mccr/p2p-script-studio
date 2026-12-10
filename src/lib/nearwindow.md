@@ -11,6 +11,10 @@ as an empty box of the height it last had (`isFar`, `heightOf`), and `{@attach w
 
 ## Rules and pitfalls
 
+- `pause(true)` while its screen is put aside (TS-1, lib/aside.md): elements out of the page all read as far, which
+  would make every one a box of 0 px. What the observer says meanwhile is ignored; shown again, it reports what came
+  near.
+
 - A third long list uses this, never its own observer: give it the `data-` name carrying the id, how near, a guessed
   height, how many to draw first, and `inBox` when the list scrolls in a box of its own.
 - `are(ids, from, fresh)` is for a list shown whole at once (the rows: `fresh` starts over, '' is something always

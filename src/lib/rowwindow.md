@@ -8,15 +8,17 @@ had (180 px until drawn once), keeping `data-row` and `data-block`. A shorter sc
 The window itself is `lib/nearwindow.svelte.ts` (AR-1b), shared with the comment cards (`lib/cardwindow.md`): this
 file is the rows' one, with the page as its view.
 
-- **Used by:** `screens/Write.svelte` and `screens/Review.svelte` (the boxes, `rowsAre`), `screens/WriteRow.svelte`
+- **Used by:** `screens/Write.svelte` and `screens/Review.svelte` (the boxes, `rowsAre`, each its own window), `screens/WriteRow.svelte`
   and `screens/ReviewRow.svelte` (`near`), `lib/reveal.ts`
   (draws the row it brings), Find, the Editor's jumps, Write's Ctrl+Z and flag steps (`draw`).
   **Tests:** `tests/e2e/longscript.spec.ts`, `longreview.spec.ts`.
 
 ## Rules and pitfalls
 
-- One window for the page: Write and Review are never shown together, and each starts it fresh (`rowsAre(ids, true)`)
-  when it is shown, since their rows' heights differ. A screen's row and its box both carry `data-row`.
+- Write and Review each have their own window (`writeRows`, `reviewRows`, TS-1): Write stays alive while Review is
+  shown (lib/aside.md), so its heights and boxes must outlive Review's. Each starts fresh (`rowsAre(ids, true)`)
+  when its screen is made; Write's is paused while put aside. `draw` draws in both. A screen's row and its box both
+  carry `data-row`.
 
 - Code that needs a far row's fields (a box has none: no textarea, no label "Dialogue, row 200") calls
   `await draw(id or block index)` first. Code that only scrolls to a row can use the box: `reveal` draws it.
