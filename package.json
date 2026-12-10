@@ -12,7 +12,8 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "knip": "knip",
-    "speed": "playwright test -c playwright.speed.config.ts"
+    "speed": "playwright test -c playwright.speed.config.ts",
+    "speed:rest": "playwright test -c playwright.speedrest.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { opens } from '../lib/opening.svelte';
+  import { opens, shows } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -74,6 +74,9 @@
   $effect(() => keep('planning-open', open ? '1' : ''));
   $effect(() => keep('side-tab', tab === 'planning' ? '' : tab));
   const showing = $derived(comments && tab === 'comments' ? 'comments' : wiki && tab === 'wiki' ? 'wiki' : 'planning');
+  // Opening the panel, or another of its tabs, from the click until it shows (AR-10): `panel: Planning` above is the
+  // panel made with the script, open or not.
+  shows('panel: side', () => open && ready && !!showing);
   const show = (to: 'planning' | 'comments' | 'wiki') => ((tab = to), (open = true));
   // The tour's Wiki step (Tour.svelte) shows the Wiki tab, then puts the panel back as it was. Neither is remembered
   // beyond what the panel always keeps.

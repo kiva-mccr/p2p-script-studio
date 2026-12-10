@@ -9,6 +9,7 @@
   import { ago, at } from '../lib/when';
   import { problem } from '../lib/problems';
   import WikiFile from './WikiFile.svelte';
+  import { shows } from '../lib/opening.svelte';
   import SharedFiles from './SharedFiles.svelte';
 
   // One wiki page (AP-69, board B): shown with its pictures and calculators, its links to other pages, and where it is
@@ -33,6 +34,7 @@
   let reusing = $state(false);
   let box = $state<HTMLTextAreaElement>();
   let shown = $state<HTMLElement>();
+  shows('wiki: page', () => text !== null); // each page from the click until it shows (AR-10)
 
   $effect(() => {
     void path;

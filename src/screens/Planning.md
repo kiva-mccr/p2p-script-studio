@@ -48,3 +48,5 @@ double-click with a hint and chose one click). Enter on the focused plan opens i
   they were before it (only if the tour changed them).
 - `count` null: the comments aren't read yet; the tab shows a spinner and the edge tab is named "Open comments, still
   reading them" (AP-75).
+- `panel: side` (AR-10): opening the panel or switching its tab, from the click until it shows. `panel: Planning` is
+  the panel made with the script, open or folded.

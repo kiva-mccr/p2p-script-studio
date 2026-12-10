@@ -4,5 +4,6 @@ test-results/
 playwright-report/
 .models-cache/
 speed-results/
+speed-rest/
 .bigexample-cache/
 .bigexample-out/

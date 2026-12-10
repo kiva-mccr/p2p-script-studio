@@ -11,3 +11,4 @@ A file a wiki page shows (AP-69): a picture, a calculator or simulation (`.html`
 - Only messages from its own frame are read; the HTML is posted when the frame says it's ready.
 - The sealed app has no sandbox.html: a note instead (`__SEALED__`).
 - A missing file says so in the page; a picture's object URL is revoked when it goes.
+- "wiki: calculator" (AR-10): from the page showing a calculator until its frame has run it and said its height.
