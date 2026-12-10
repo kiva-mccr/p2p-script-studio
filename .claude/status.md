@@ -39,6 +39,9 @@ line; finished steps themselves go in ROADMAP.md.
   News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
   Track the tally after each stage (`node scripts/tally.cjs b5b5fc5 HEAD`: files, lines, functions, sensors, tokens).
+- Smooth tab switching (TS-1 to TS-3 in ROADMAP.md, the user, 2026-12-10, agreed to build overnight): TS-1 (Write
+  stays alive while another tab is shown, lib/aside.md) is done; TS-2 (Review and History open at once when nothing
+  changed) and TS-3 (resting the pointer on a script in the list starts reading it) are next.
 - The user is running real-world checks with the field test checklist:
   https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).

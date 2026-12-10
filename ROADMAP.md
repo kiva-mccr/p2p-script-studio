@@ -2258,6 +2258,19 @@ and a Settings section on the website).
   in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
   download steps instead.
 
+### Smooth tab switching (asked by the user, 2026-12-10: "most of the slow is actually the feeling of swapping between tabs, like the transitions and resets between different screens don't feel completely smooth")
+
+Measured first (240 rows, the processor slowed 4×): back to Write rebuilt every row (about 0.6 s, a frozen frame of
+up to 0.65 s, then 3 to 9 jumps over 1.5 s while heights settled); Review and History first save and check History,
+about 1 s on a drive at 150 ms a call even with nothing typed. Plan agreed overnight ("feel free to build this
+overnight according to your recommendations"); no library fits (Svelte has no keep-alive; it is an attachment).
+
+- [x] **TS-1** Write stays alive while another tab is shown (lib/aside.md): its elements are moved out of the page and
+  put back, with its own row window (paused meanwhile). Back to Write lands exactly where you left it in one move, no
+  row drawn again; slowed 4×, the longest frame went from 420-670 ms to 200-280 ms (the timeline, drawn again).
+- [ ] **TS-2** Review and History open at once when nothing changed since the last save and History check.
+- [ ] **TS-3** Resting the pointer on a script in the list starts reading it (the user's pick, 2026-12-10).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

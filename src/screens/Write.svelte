@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { opens } from '../lib/opening.svelte';
+  import { shows } from '../lib/opening.svelte';
   import { sense } from '../lib/sense';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
@@ -27,7 +27,8 @@
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
   import WriteRow from './WriteRow.svelte';
-  import { draw, heightOf, isFar, near, rowsAre } from '../lib/rowwindow.svelte';
+  import { draw, writeRows } from '../lib/rowwindow.svelte';
+  const { heightOf, isFar, near, rowsAre } = writeRows;
   import { citeKit } from '../lib/sources.svelte';
   import { editedFiles, shareEdited } from '../lib/copyedit';
   import { citeOrder, rowCites } from '../lib/cite';
@@ -50,8 +51,8 @@
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
   // started: each row's words when the script was opened (AP-38), shown under a cell you changed; Put it back.
-  let { script = $bindable(), finding = $bindable(), dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
-    script: Script; finding: boolean; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
+  let { script = $bindable(), finding = $bindable(), shown = true, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
+    script: Script; finding: boolean; shown?: boolean; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
     talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
@@ -59,7 +60,7 @@
     onDeleted: (what: string) => void; onUndo: (offer: Offer) => void; onNotice: (message: string) => void;
     onStep: (back: boolean) => Promise<Place | { row: string } | null>; onAct: (act: Act) => void;
   } = $props();
-  opens('tab: Write');
+  shows('tab: Write', () => shown); // kept while aside (TS-1): each time it is shown again
 
   const words = $derived(sense('write: words', () => sectionWords(script))); // each section's read time (AP-12)
   const wordCount = $derived(sense('write: wordCount', () => dialogueWords(script))); // the word count by + Add row (#253)
@@ -189,8 +190,17 @@
     const ids = blockIds();
     untrack(() => rowsAre(ids, false));
   });
+  // Put aside while another tab is shown (TS-1, the Editor keeps it): its rows keep their state, and coming back
+  // marks the quotes again, which the other tab's own marks replaced.
   $effect(() => {
-    const row = player.following && player.row && table?.querySelector(`[data-row="${player.row}"]`);
+    const now = shown;
+    untrack(() => {
+      writeRows.pause(!now);
+      if (now) tick().then(() => quotes.now());
+    });
+  });
+  $effect(() => {
+    const row = shown && player.following && player.row && table?.querySelector(`[data-row="${player.row}"]`);
     if (row) bring(row);
   });
 
@@ -243,7 +253,8 @@
   });
   const talkRow = $derived(talk.find((t) => t.comment.id === talking)?.comment.row ?? '');
   // Typing redoes only the fields that changed, once it pauses (PF-5, `lib/quotemarks.ts`).
-  const quotes = new QuoteMarks(() => table, () => quotesOf(talk), {
+  // Put aside (TS-1), it marks nothing: Review's quotes use the same highlights.
+  const quotes = new QuoteMarks(() => (shown ? table : undefined), () => quotesOf(talk), {
     cell: (table, row, field) => (field === 'files' ? null : table.querySelector(`[data-row="${row}"] .${field === 'on_screen' ? 'screen' : 'dialogue'} .shown`)),
     name: (id) => (id === talking ? 'comment-on' : 'comment'),
     names: ['comment', 'comment-on'],
@@ -267,14 +278,14 @@
   });
   $effect(() => {
     void talking;
-    untrack(() => quotes.paint());
+    if (shown) untrack(() => quotes.paint());
   });
   $effect(() => () => quotes.stop());
   // The word being said lit while the script plays (AU-14, lib/spoken.ts).
   const spoken = new SpokenMark(() => player, () => voice.takes, (id) => rowsById.get(id)?.dialogue ?? '',
     (id) => table?.querySelector<HTMLElement>(`[data-row="${id}"] .dialogue .shown`) ?? null);
   $effect(() => {
-    if (player.started) spoken.run();
+    if (player.started && shown) spoken.run();
     else spoken.stop();
   });
   $effect(() => () => spoken.stop());
@@ -500,7 +511,7 @@
   };
 </script>
 
-<svelte:window onkeydown={(e) => (findKey(e), stepKey(e))} />
+<svelte:window onkeydown={(e) => shown && (findKey(e), stepKey(e))} />
 {#if finding}
   <div class="find-wrap" bind:offsetHeight={findHeight}>
     <Find bind:this={finder} {script} {table} bind:titles onUnfold={unfold} {onChange} {onDeleted} onClose={() => (finding = false)} />
@@ -566,8 +577,11 @@
     <span class="count" title="The dialogue. Equations aren't counted.">{wordCount.toLocaleString('en')} {wordCount === 1 ? 'word' : 'words'}</span>
   </div>
 </div>
-<Timeline {script} {dir} {voice} {player} {canPlay} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
-  onShow={showRow} {onPlayFrom} {onNotice} />
+<!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
+{#if shown}
+  <Timeline {script} {dir} {voice} {player} {canPlay} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
+    onShow={showRow} {onPlayFrom} {onNotice} />
+{/if}
 
 {#snippet removedRows(after: string)}
   {#each removedAfter.get(after) ?? [] as row (row)}

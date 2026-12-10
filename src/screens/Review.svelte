@@ -17,7 +17,8 @@
   import { plain } from '../lib/format';
   import { nextOf } from '../lib/quotehit';
   import { QuoteMarks, quotesOf } from '../lib/quotemarks';
-  import { heightOf, isFar, near, rowsAre } from '../lib/rowwindow.svelte';
+  import { reviewRows } from '../lib/rowwindow.svelte';
+  const { heightOf, isFar, near, rowsAre } = reviewRows;
   import { parseScript, type Row, type Script } from '../lib/script';
   import { keep, recall } from '../lib/remember';
   import { Folds, type Column } from '../lib/folds.svelte';
@@ -139,7 +140,7 @@
   const numbers = $derived(new Map(rowList.map((row, i) => [row.id, i + 1])));
 
   let table = $state<HTMLElement>();
-  // A long script draws only the rows near the screen, with Write's own row window (AR-1, lib/rowwindow.md).
+  // A long script draws only the rows near the screen, with a row window like Write's, its own (AR-1, TS-1, lib/rowwindow.md).
   const blockIds = () => script.blocks.map((b) => (b.type === 'row' ? b.id : ''));
   rowsAre(untrack(blockIds), true); // before the first drawing, so a long script never draws every row
   $effect(() => {

@@ -58,6 +58,7 @@
   import { bring } from '../lib/followrow';
   import { reveal } from '../lib/reveal';
   import { draw } from '../lib/rowwindow.svelte';
+  import { aside } from '../lib/aside';
   import { drawCard } from '../lib/cardwindow.svelte';
   import { Places } from '../lib/tabplace';
 
@@ -249,11 +250,19 @@
     session.close(name);
   });
 
+  // Write is kept once shown (TS-1, lib/aside.md): another tab puts it aside instead of ending it.
+  const writeShown = $derived(!!script && !!dir && !clash && mode === 'write');
+  let writeKept = $state(false);
+  $effect(() => {
+    if (writeShown) writeKept = true;
+  });
+
   // The newest mode asked for: Review or History, shown only once what is waiting is saved, never replaces a mode
   // picked meanwhile (History then straight to Write stayed on History).
   let asked = 0;
   let going = $state<'' | 'review' | 'history'>(''); // the tab asked for while that save is written: its spinner (AP-75)
   function switchMode(to: typeof mode) {
+    places.note(mode, scrollY); // where you were as you leave: rows drawn since the last scroll moved it (TS-1)
     if (to === 'review') return showReview();
     if (to === 'history') return showHistory();
     asked++;
@@ -654,10 +663,16 @@
     <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
   {:else if script && dir}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
-      talk={noted.open} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
   {:else if !openFailed}
     <Loading text="Opening the script…" big />
+  {/if}
+  <!-- Write stays alive once shown (TS-1): put aside out of the page while another tab is shown, so coming back is
+       instant and lands where you were, with no rows drawn again. -->
+  {#if script && dir && !missing && (writeKept || writeShown)}
+    <div class="write" {@attach aside(writeShown)}>
+      <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
+        talk={noted.open} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
+    </div>
   {/if}
 </main>
 {#snippet visitBar(shown: Marks)}
