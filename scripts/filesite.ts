@@ -27,7 +27,8 @@ async function newest(): Promise<string> {
 }
 
 async function live(): Promise<FilesState | null> {
-  const res = await fetch(FILES_SITE + FILES_STATE, { cache: 'no-store' }).catch(() => null);
+  const res = await fetch(FILES_SITE + FILES_STATE, { cache: 'no-store' }).catch((e: Error) => (console.error(`${FILES_SITE}: ${e.cause ?? e}`), null));
+  if (res && !res.ok) console.error(`${FILES_SITE}${FILES_STATE}: ${res.status}`);
   return res?.ok ? ((await res.json()) as FilesState) : null;
 }
 
