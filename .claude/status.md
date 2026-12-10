@@ -52,6 +52,8 @@ line; finished steps themselves go in ROADMAP.md.
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
   media.ts, 2026-12-10) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
+  BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is built; its first real run waits on the next
+  change to scripts/bigexample/ (docs/known-gaps.md).
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.

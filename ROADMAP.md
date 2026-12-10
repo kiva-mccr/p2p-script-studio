@@ -2416,9 +2416,9 @@ and a Settings section on the website).
 - [x] **BX-4** In the big example, Feedback starts with "Cover the script's words and names" off and "Say which
   script" on, since it is public (Kiva, 2026-12-10); other scripts keep covered and unnamed. A tick changed stays
   until Feedback is closed.
-- [ ] **BX-7** A new big example reaches the site by itself (found 2026-12-10): a change to scripts/bigexample/ runs
+- [x] **BX-7** A new big example reaches the site by itself (found 2026-12-10, built 2026-12-10): a change to scripts/bigexample/ runs
   Deploy and Big example at once, and Deploy finishes before the release exists, so someone has to run Deploy again by
-  hand. Plan, waiting on Kiva: once Big example publishes a release, it starts Deploy itself (`gh workflow run`, with
+  hand. Built as agreed: once Big example publishes a release, it starts Deploy itself (`gh workflow run`, with
   `actions: write`; a run started by the workflow's own token is allowed to start another). Nothing runs when no
   release was made. No library: one step in the workflow.
 
