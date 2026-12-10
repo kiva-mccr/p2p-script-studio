@@ -231,3 +231,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The big example (BX-1, 2026-12-09) was checked only by the app's own parser (19 rows, every named file there) and
   by looking at frames: it was never opened in a browser here, and its zip from the workflow was not seen before it
   merged. Its takes' words are left for the app to hear.
+- Settings › Big example (BX-2, 2026-12-09) was tested with made-up files routed in the test browser; the 150 MB
+  download into real Chrome's private storage, and the deploy step that puts the release beside the site, are seen
+  only on the live site.

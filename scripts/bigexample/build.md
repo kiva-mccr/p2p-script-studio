@@ -21,4 +21,7 @@ the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds 
   change `episode/script.md` and the History's `swap`s together.
 - `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
   example does.
-- No file over 100 MB (the website will serve these files too, later); the 4K clip is 41 MB.
+- No file over 100 MB (the website serves these files too); the 4K clip is 41 MB.
+- The deploy runs `serve.ts`: it takes the newest `big-example-*` release, unzips it and puts its files at
+  `dist/big-example/<tag>/<n>` with `files.json` (`src/lib/bigfiles.md`), for Settings › Big example (BX-2).
+  With no release the deploy stops, so deleting every big-example release breaks deploys.

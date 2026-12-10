@@ -52,7 +52,7 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   await open(page, mics);
   await openSettings(page);
   await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
-    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'This computer']);
+    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'This computer', 'Big example']);
   await expect(lit(page)).toHaveText('General');
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByText('Kept in this browser only.')).toBeVisible();
@@ -67,15 +67,15 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   // Scrolling through the page moves the light: to the end, then back to the top.
   const body = settings.locator('.body');
   await body.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-  await expect(lit(page)).toHaveText('This computer');
-  await expect(settings.getByRole('heading', { name: 'Speed sensors' })).toBeInViewport();
+  await expect(lit(page)).toHaveText('Big example');
+  await expect(settings.getByRole('heading', { name: 'Big example', exact: true })).toBeInViewport();
   await body.evaluate((el) => el.scrollTo(0, 0));
   await expect(lit(page)).toHaveText('General');
 
   // The last section is too short to reach the top: a click still lights it.
-  await section(page, 'This computer').click();
-  await expect(lit(page)).toHaveText('This computer');
-  await expect(settings.getByRole('heading', { name: 'This computer', exact: true })).toBeInViewport();
+  await section(page, 'Big example').click();
+  await expect(lit(page)).toHaveText('Big example');
+  await expect(settings.getByRole('heading', { name: 'Big example', exact: true })).toBeInViewport();
   await section(page, 'Keyboard shortcuts').click();
   await expect(lit(page)).toHaveText('Keyboard shortcuts');
   await expect(settings.getByText('Rows, in Write')).toBeInViewport();

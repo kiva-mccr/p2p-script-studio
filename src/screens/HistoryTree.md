@@ -6,7 +6,8 @@ dot or pill picks that version, exactly as a click in the list does; the picked 
 newest save carries "committed" when another is picked. Read-only: joining and splitting are HI-4b and HI-4c.
 
 A click lights a dot or turns it off (HI-4b); the first lit is the base, the version shown: a dot twice the size in its
-line's colour, with a white centre, inside a wider yellow ring (agreed 2026-12-09, "the current one isn't clear enough").
+line's colour, with a white centre, inside a wider yellow ring (agreed 2026-12-09, "the current one isn't clear enough"). A pill keeps its
+own colours, a size up, with a thick border in its line's colour (option C, the same day).
 The base's ring can be dragged onto another dot: a ring follows the pointer. With more than one dot lit and the base
 on the newest save, the join is previewed in dashes. What is said and offered above the timeline is History's (`bar`).
 
