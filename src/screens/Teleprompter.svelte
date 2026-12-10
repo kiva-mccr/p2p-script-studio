@@ -185,12 +185,13 @@
   const bigger = (by: number) => (size = Math.min(96, Math.max(24, size + by)));
 
   // Follow my voice: the marker heads for where the voice probably is now, worked out from the last few seconds heard
-  // (EX-12), and moves there smoothly each frame (`move`) instead of jumping from hearing to hearing.
+  // (EX-12), and moves there smoothly each frame (`move`) instead of jumping from hearing to hearing, never faster
+  // than the words a minute set (EX-13).
   function glide(time: number) {
     if (voice !== 'on') return;
     if (marks.length) {
       const now = voiceAt(marks, time, pace);
-      read = Math.min(total, move(read, Math.min(total, now.at), now.speed, (time - lastTime) / 1000));
+      read = Math.min(total, move(read, Math.min(total, now.at), now.speed, (time - lastTime) / 1000, speed / 60));
     }
     lastTime = time;
     place();

@@ -75,10 +75,13 @@ export function voiceAt(marks: Mark[], now: number, pace: number): { at: number;
 
 // One frame of the marker's move (`seconds` long) toward `target`, which itself moves at `speed` words a second. It
 // never snaps: it goes at the target's speed, a little faster when behind and slower when ahead, and only steps back
-// for more than LEAD words (a line read again). A big gap (a skipped line) closes within about a second.
-export function move(read: number, target: number, speed: number, seconds: number): number {
+// for more than LEAD words (a line read again). Going forward it never passes `limit` words a second, the speed set
+// for playing (EX-13), so a mishearing or a skipped line can't race the text away: a big gap closes at that speed.
+export function move(read: number, target: number, speed: number, seconds: number, limit: number): number {
   const gap = target - read;
-  if (gap < -LEAD || gap > 2 * LEAD) return read + gap * Math.min(1, seconds * 3);
-  if (gap > -0.05 && gap < 0.05 && !speed) return Math.max(read, target); // arrived (it would only ever come close)
-  return read + Math.max(0, speed + gap * 1.5) * seconds;
+  const most = read + Math.max(0, limit) * seconds;
+  if (gap < -LEAD) return read + gap * Math.min(1, seconds * 3);
+  if (gap > 2 * LEAD) return Math.min(most, read + gap * Math.min(1, seconds * 3));
+  if (gap > -0.05 && gap < 0.05 && !speed) return Math.min(most, Math.max(read, target)); // arrived (it would only ever come close)
+  return Math.min(most, read + Math.max(0, speed + gap * 1.5) * seconds);
 }

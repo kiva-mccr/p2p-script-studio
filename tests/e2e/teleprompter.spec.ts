@@ -107,7 +107,11 @@ test('Follow my voice: downloads once with progress, then the marker follows the
   await page.waitForTimeout(500);
   await expect(prompter.locator('.said')).toHaveCount(18);
   await say('inside each cell tiny parts'); // heard again, a word on: now it goes there
-  await expect(prompter.locator('.said')).toHaveCount(29);
+  // ...but no faster than the speed set (EX-13): at 150 words a minute, 11 words take over 4 s, where without the
+  // limit it was nearly there within a second.
+  await page.waitForTimeout(1000);
+  expect(await prompter.locator('.said').count()).toBeLessThan(26);
+  await expect(prompter.locator('.said')).toHaveCount(29, { timeout: 15_000 });
   await expect(prompter.locator('.said').nth(25)).toHaveText('parts');
   const after = await scrollTop(page);
   expect(after).toBeGreaterThan(50);
