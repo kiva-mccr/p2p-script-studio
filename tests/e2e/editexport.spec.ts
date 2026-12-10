@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readdirSync, readFileSync } from 'node:fs';
-import { setUp } from './folder';
+import { setUp, slowFrames } from './folder';
 
 // The example with its pictures and real takes (a made-up voice), row 2 as a collage with a hold after it.
 const dir = 'docs/example/Episode 03 - How Photosynthesis Works';
@@ -185,4 +185,23 @@ test('a frame rate and size of your own: a box beside Custom, checked in the pag
   await page.getByRole('button', { name: 'Resolve / Premiere (.zip)' }).click();
   await expect(page.getByLabel('Width')).toHaveValue('1080');
   await expect(page.getByLabel('Your own frame rate')).toHaveValue('23.976');
+});
+
+// PB-7: a video's frame in a collage (and a hold's last frame) is drawn only once it has really come, never as a blank
+// (slowFrames makes every frame of the export's own copies 300 ms late).
+test("a collage's video frame waits for the sought frame on a busy page", async ({ page }) => {
+  await slowFrames(page);
+  const own = '# Busy\n\n## 1 <!-- id: b1 -->\nDialogue:\nA few words.\n\nFiles:\n- assets/leaf-push-in.mp4\n- assets/glucose-model.png\n\nTimeline: collage\n';
+  await setUp(page, '#/Busy', {
+    'Busy/script.md': own,
+    'Busy/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'],
+    'Busy/assets/glucose-model.png': files['Episode 03/assets/glucose-model.png'],
+  });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Resolve / Premiere (.zip)' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .zip' }).click()]);
+  expect(Object.keys(unzip(readFileSync(await download.path())))).toContain('media/row-1-collage.png');
+  expect(await page.evaluate(() => (window as unknown as { framesDrawn: number }).framesDrawn)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => (window as unknown as { blanks: number }).blanks)).toBe(0);
 });

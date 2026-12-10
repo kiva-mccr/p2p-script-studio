@@ -2478,10 +2478,12 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
-  - **PB-7** (found fixing flaky tests, 2026-12-10, unranked) The video Edit window's filmstrip (`drawStills`,
-    lib/clipmedia.ts) and a video's frame in exports and collages (`picture`, lib/editmedia.ts) draw right after
-    `seeked`, as the row's still did: on a busy page the frame may not be there yet. The still now waits for it
-    (lib/preview.md); these two would draw a blank or the frame before. Never seen; not in any test.
+  - [x] **PB-7** (found fixing flaky tests, 2026-12-10; Kiva's go the same day, plan 2 of the easy wins) The video
+    Edit window's filmstrip (`drawStills`, lib/clipmedia.ts) and a video's frame in exports and collages (`picture`,
+    lib/editmedia.ts) drew right after `seeked`: on a busy page the frame may not be there yet. They now wait for it
+    as the row's still does (`onFrame`, `frameThere` in lib/preview.ts). Tested with frames made 300 ms late
+    (`slowFrames`): both tests failed on the old code. A frame drawn usable but still the one before can't be told
+    apart by the browser and is not caught.
 
 ### The big example (asked by the user, 2026-12-09: "the fanciest version for the example so that I can debug all of these changes on one big file that has all the edge cases")
 

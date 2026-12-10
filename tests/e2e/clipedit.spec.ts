@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { colourAt, readFile, setUp, webm } from './folder';
+import { colourAt, readFile, setUp, slowFrames, webm } from './folder';
 
 // AS-5 (mock-up agreed by the user): ✎ Edit on a video's tile opens a window to cut it, change its speed, mute it,
 // play it backwards and crop it (a rectangle, or four corners flattened). The edit is written on the file's line in
@@ -86,6 +86,24 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await expect(window).toBeHidden();
   await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('- assets/clip.webm\n');
   await expect(tile.locator('.badges')).toHaveCount(0);
+});
+
+// PB-7: on a busy page the sought frame can come after `seeked`; the filmstrip waits for each one instead of drawing a
+// blank (slowFrames makes every frame of its hidden copy 300 ms late).
+test('the filmstrip waits for each sought frame on a busy page, and draws all ten', async ({ page }) => {
+  const clip = await webm(page, 2000);
+  await slowFrames(page);
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  const stills = window.locator('.film canvas');
+  await expect(stills).toHaveCount(10);
+  // Every still has a picture: the canvas starts see-through, and a blank stays so.
+  await expect.poll(() => stills.evaluateAll((all: HTMLCanvasElement[]) =>
+    all.filter((c) => c.getContext('2d')!.getImageData(48, 27, 1, 1).data[3] > 0).length), { timeout: 15000 }).toBe(10);
+  expect(await page.evaluate(() => (window as unknown as { blanks: number }).blanks)).toBe(0);
 });
 
 test('a rectangle crop snaps to half the picture while dragged, and the magnifier shows a corner close up', async ({ page }) => {

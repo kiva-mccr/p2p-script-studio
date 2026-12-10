@@ -40,5 +40,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Where a sound or video was, read the element's own `played` ranges (kept before `pause()` or `load()` empties
   them), never a timer polling `currentTime`: a busy page skips the start (takesound.spec failed 7 runs in 20). An end
   found by the app's own 10 ms look can be 0.4 s late under load.
+- A race on a video's frame (drawn before the sought frame came) is tested with `slowFrames` (tests/e2e/folder.ts):
+  off-page videos get each frame 300 ms after `seeked`, and a blank drawn is counted (PB-7).
 - After a click on a tab (Write, Review, History, Assets), wait for its `aria-current` in the Mode bar before the next
   click, or the next tab can come before this one was ever drawn (sensors.spec: no "tab: History" reading).
