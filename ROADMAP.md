@@ -473,7 +473,8 @@ and suggestions, keeps every version, and exports them for production.
     per branch; History placing a branch's comments only on its own versions.
   - [x] **HI-4e**, built 2026-12-09 (the user: "the current one isn't clear enough"; option A of three on a card):
     the version shown in History's timeline is a dot twice the size in its line's colour, with a white centre,
-    inside a wider yellow ring.
+    inside a wider yellow ring; an official version's pill keeps its own colours, a size up, with a thick border in
+    its line's colour (option C, the user's pick: "revisions need an equivalent").
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

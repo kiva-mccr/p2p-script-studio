@@ -181,7 +181,8 @@
      white centre, inside the lit ring (the agreed option A, 2026-12-09); it can be dragged. */
   .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 9px #ffd24d; }
   .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
-  .base .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
+  /* A base pill keeps its own colours, a size up, with a thick border in its line's colour (option C, 2026-12-09). */
+  .base .version-tag, .dragging .over .version-tag { padding: 2px 10px; border: 3px solid var(--dot); font-size: 13px; }
   .base { cursor: grab; }
   .dragging, .dragging .dot { cursor: grabbing; }
   .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }

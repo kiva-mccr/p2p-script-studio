@@ -407,6 +407,8 @@ test('History draws its versions as a timeline: lines, pills, and saves on the s
   await expect(timeline).toContainText('Saved apart · closed'); // the merge took it in
   // History opens on the newest official version: its pill is lit, and the newest save is marked.
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' })).toHaveAttribute('aria-current', 'true');
+  // The pill shown stands out: a thick border in its line's colour (option C, 2026-12-09).
+  await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' }).locator('.version-tag')).toHaveCSS('border-top-width', '3px');
   await expect(timeline.getByText('committed')).toBeVisible();
   await expect(timeline.getByText('Row 4', { exact: true })).toHaveCount(2); // Ana's save, and the merge that took it in
   // Two saves on the same row are one dot (the user's pick): either one lights it.
@@ -416,6 +418,7 @@ test('History draws its versions as a timeline: lines, pills, and saves on the s
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('Wide shot of a forest at dawn.');
   await expect(dots.last()).toHaveAttribute('aria-current', 'true');
   await expect(timeline.getByText('committed')).toHaveCount(0); // the newest dot is the base
+  await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' }).locator('.version-tag')).toHaveCSS('border-top-width', '0px');
 });
 
 // The history the joining tests share: Sam's line, and Ana's save apart that was never merged.
