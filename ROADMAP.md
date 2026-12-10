@@ -2355,6 +2355,9 @@ and a Settings section on the website).
   trimmed to its row now; Kiva's pick kept one of each SB-20 choice: row 10 runs about 2 s under row 11, row 12 is cut
   (`clip stops`), row 16 waits for its wind. `build.test.ts` lays the script out with the real lengths and stops the build
   if a clip hides a row again.
+- [x] **BX-4** In the big example, Feedback starts with "Cover the script's words and names" off and "Say which
+  script" on, since it is public (Kiva, 2026-12-10); other scripts keep covered and unnamed. A tick changed stays
+  until Feedback is closed.
 
 ### Smooth tab switching (asked by the user, 2026-12-10: "most of the slow is actually the feeling of swapping between tabs, like the transitions and resets between different screens don't feel completely smooth")
 

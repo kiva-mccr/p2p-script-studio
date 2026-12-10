@@ -3,7 +3,7 @@
   import { glide } from '../lib/glide';
   import { keys } from '../lib/keys';
   import { tick, untrack } from 'svelte';
-  import { feedback } from '../lib/help.svelte';
+  import { big, feedback } from '../lib/help.svelte';
   import { describe, onScrollbar, partOf, placePanel, ringBox, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
   import { makePictures, warmPictures } from '../lib/feedbackshot';
   import { parseRoute } from '../lib/route';
@@ -48,6 +48,10 @@
     if (mode !== 'off') return stop();
     mode = 'picking';
     hover = null;
+    // The big example is public, so nothing needs covering and naming it helps (Kiva, 2026-12-10); a tick changed
+    // stays until Feedback is closed.
+    cover = !big.open;
+    withName = big.open;
     warmPictures();
   }
 
