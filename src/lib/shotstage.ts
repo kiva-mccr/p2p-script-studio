@@ -7,9 +7,10 @@
 // its box is read from there. Imported only when a preview first shows: the app doesn't carry Pixi.
 
 import 'pixi.js/unsafe-eval'; // the page's policy allows no eval (lib/csp.ts): Pixi's shaders are set up without it
-import { Container, ImageSource, Mesh, MeshGeometry, Sprite, Texture, WebGLRenderer } from 'pixi.js';
+import { Container, ImageSource, Matrix, Mesh, MeshGeometry, RenderTexture, Sprite, Texture, WebGLRenderer } from 'pixi.js';
 import { apply, corners, croppedSize, squareToQuad, type Crop } from './clipedit';
 import { sample } from './sense';
+import { pictures, tracer, type Show, type Tracer } from './pictures';
 import { raster, rasterFor, stepped, type Early } from './raster';
 
 const GROUND = 0x0b0b0b; // behind a shot's pictures, as the layers' own background was
@@ -20,11 +21,11 @@ const GRID = 9; // a cropped video is a mesh of this many squares each way (a fl
 type Pic = {
   el: Element; layer: number; view: Sprite | Mesh; source: ImageSource;
   width: number; height: number; // the picture's own size (a video's after its crop), px
-  video?: HTMLVideoElement | HTMLCanvasElement; crop?: Crop; fresh: boolean; stop?: () => void;
+  video?: HTMLVideoElement | HTMLCanvasElement; crop?: Crop; speed?: number; fresh: boolean; stop?: () => void;
   photo?: { url: string; path: string; made: number; whole: boolean; busy: boolean };
 };
 type Layer = { box: Container; ground: Sprite; z: number; on: boolean; ahead: boolean; since: number };
-export type Shown = { id: number; z: number; on: boolean; ahead: boolean };
+export type Shown = { id: number; z: number; on: boolean; ahead: boolean; due?: number }; // due: when it was asked for on screen (the picture sensors' cut)
 export type Stage = {
   /** The layers now: `on` is on show (it fades in over the ones under it), `ahead` is made ready under the top one. */
   arrange(list: Shown[]): void;
@@ -32,8 +33,8 @@ export type Stage = {
    * it can't be read). */
   photo(el: HTMLElement, layer: number, url: string, path: string, early?: Early): Promise<boolean>;
   /** A video's frames in `el`'s box, as its element plays or is sought (or, played backwards, as its canvas is drawn
-   * on: lib/backwards.ts); `crop` as its edit says. */
-  video(el: HTMLElement, layer: number, video: HTMLVideoElement | HTMLCanvasElement, crop?: Crop): void;
+   * on: lib/backwards.ts); `crop` as its edit says, `speed` its edit's speed (for the picture sensors). */
+  video(el: HTMLElement, layer: number, video: HTMLVideoElement | HTMLCanvasElement, crop?: Crop, speed?: number): void;
   take(el: Element): void;
   destroy(): void;
 };
@@ -114,6 +115,44 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   watch.observe(host);
   addEventListener('resize', ask); // the screen's zoom, or a move to another screen
   canvas.addEventListener('webglcontextrestored', ask); // the graphics card was taken away and given back: Pixi loads the pictures again
+
+  // Picture sensors (lib/pictures.ts): while they are on, every drawing is drawn once more 16 × 9 px small and read
+  // back, and a tracer follows that run of pictures. Off, this is one test a drawing.
+  const SMALL = [16, 9];
+  let trace: Tracer | null = null, small: RenderTexture | null = null, looking = 0;
+  // What is on show: the top layer's pictures. A video should move while its element plays (a reversed one: while
+  // MediaPlayer says its clock runs, `data-running` on its canvas).
+  function showing(): Show {
+    let top: [number, Layer] | undefined;
+    for (const entry of layers) if (entry[1].on && (!top || entry[1].z > top[1].z)) top = entry;
+    const list = [...pics.values()].filter((p) => p.layer === top?.[0]);
+    const clip = list.find((p) => p.video);
+    const moving = list.some((p) => (p.video instanceof HTMLCanvasElement ? !!p.video.dataset.running : !!p.video && !p.video.paused && !p.video.ended));
+    const kind = !list.length ? 'none' : list.length > 1 ? 'collage' : !clip ? 'photo' : clip.video instanceof HTMLCanvasElement ? 'reversed' : 'video';
+    return { kind, moving, ...(clip?.speed === undefined ? {} : { speed: clip.speed }) };
+  }
+  // The tracer while the sensors are on (made, and asked ten times a second what is on show, from then); none once off.
+  function tracing(): Tracer | null {
+    if (!pictures.isOn) {
+      trace?.end(performance.now());
+      clearInterval(looking);
+      [trace, looking] = [null, 0];
+      return null;
+    }
+    looking ||= window.setInterval(() => tracing()?.look(performance.now(), showing()), 100);
+    return (trace ??= tracer());
+  }
+  function read(width: number, height: number) {
+    const to = tracing();
+    if (!to) return;
+    const from = performance.now();
+    small ??= RenderTexture.create({ width: SMALL[0], height: SMALL[1], resolution: 1 });
+    renderer.render({ container: root, target: small, transform: new Matrix().scale(SMALL[0] / width, SMALL[1] / height) });
+    const { pixels } = renderer.texture.getPixels(small);
+    const t = performance.now();
+    to.look(t, showing());
+    to.sample(t, pixels, t - from);
+  }
 
   function layerOf(id: number): Layer {
     let layer = layers.get(id);
@@ -216,6 +255,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       if (pic.photo) sharper(pic, box.width * dpr, box.height * dpr);
     }
     renderer.render(root);
+    read(width, height);
     // Sensor: the stage's drawing of a cut, the shot's pictures put on the graphics card and drawn (AR-10l).
     if (sensing) sample('preview: draw', Math.round(performance.now() - from), {}, 0);
     if (canvas.dataset.mix !== String(mix)) canvas.dataset.mix = String(mix); // how far the newest shot is blended in (tests read it)
@@ -232,7 +272,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       }
       for (const s of list) {
         const l = layerOf(s.id);
-        if (s.on && !l.on) (l.since = now), (cut = true);
+        if (s.on && !l.on) (l.since = now), (cut = true), tracing()?.cut(s.due ?? now);
         [l.z, l.on, l.ahead] = [s.z, s.on, s.ahead];
       }
       ask();
@@ -246,13 +286,13 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
         photo: { url, path, made: early.made, whole: made.whole, busy: false } });
       return true;
     },
-    video(el, layer, video, crop) {
+    video(el, layer, video, crop, speed) {
       // Small in a small preview, so every level between is kept (mipmaps): a 4K frame drawn 220 px wide stays smooth.
       const [w, h] = sizeOf(video).map((x, i) => x || [16, 9][i]);
       const source = new ImageSource({ resource: video, width: w, height: h, resolution: 1, autoGenerateMipmaps: true, mipmapFilter: 'linear' });
       const texture = new Texture({ source });
       const view = crop ? new Mesh({ geometry: cropShape(crop), texture }) : new Sprite(texture);
-      const pic: Pic = { el, layer, view, source, crop, video, fresh: true, ...croppedSize(crop, w, h) };
+      const pic: Pic = { el, layer, view, source, crop, speed, video, fresh: true, ...croppedSize(crop, w, h) };
       if (video instanceof HTMLCanvasElement) {
         // Played backwards: MediaPlayer says when it has drawn a frame on the canvas.
         const drew = () => ((pic.fresh = true), ask());
@@ -296,6 +336,9 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     take,
     destroy() {
       dead = true;
+      trace?.end(performance.now());
+      clearInterval(looking);
+      small?.destroy(true);
       cancelAnimationFrame(frame);
       watch.disconnect();
       removeEventListener('resize', ask);

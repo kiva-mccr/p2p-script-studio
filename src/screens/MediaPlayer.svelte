@@ -160,6 +160,7 @@
     cancelAnimationFrame(frame);
     if (backRate) at0 += ((performance.now() - began) / 1000) * backRate;
     backRate = 0;
+    delete canvas?.dataset.running;
   }
   $effect(() => {
     const v = video, total = raw, go = playing, e = edit, r = rate;
@@ -179,9 +180,10 @@
       if (at0 >= total - 0.01) at0 = 0;
       began = performance.now();
       backRate = r;
+      if (canvas) canvas.dataset.running = '1'; // the picture sensors: its frames should be coming (lib/pictures.ts)
       const tick = () => {
         const t = into();
-        if (t >= total) return ((backRate = 0), (at0 = total), onEnded());
+        if (t >= total) return ((backRate = 0), (at0 = total), delete canvas?.dataset.running, onEnded());
         const c = opened?.frame(sourceTime(e, whole, t));
         if (c) draw(c);
         else if (opened === null && !v.seeking) v.currentTime = sourceTime(e, whole, t);

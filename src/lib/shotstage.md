@@ -29,6 +29,10 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   Starting it as the timeline unfolded slowed the first photo's decoding beside it. One never taken is given back
   (`cool`) when the script is left: kept, it held the left script's page in memory (memory.spec.ts caught it in CI).
 - Sensor "preview: draw" (lib/sense.md): the drawing after a layer comes on show, once per cut, not every frame.
+- Picture sensors (PB-17, lib/pictures.md): while they are on, `read` draws every drawing once more into a 16 × 9 px
+  texture and reads it back for the tracer, in the same go as the drawing (the canvas keeps no picture afterwards:
+  `preserveDrawingBuffer` is off). Off, it is one test a drawing. `showing` says what is on show: the top layer's
+  pictures, moving while a video's element plays (a reversed one: `data-running` on MediaPlayer's canvas).
 - A video's frames are copied from its element (MediaPlayer's, unseen in the page) on `requestVideoFrameCallback`,
   and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a 4K frame in a small preview is
   smooth. It is an `ImageSource`, not Pixi's `VideoSource`, which would play and time the element itself.

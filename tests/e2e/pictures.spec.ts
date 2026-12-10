@@ -1,0 +1,111 @@
+import { expect, test } from './base';
+import { bmp, setUp } from './folder';
+
+// The picture sensors (lib/pictures.ts, PB-17): while they are on, the timeline's preview is watched as it plays, and
+// a picture that stands still, a black one, a cut and the pace of a video leave readings, by type of content.
+const SCRIPT = `# Clip
+
+## 1 <!-- id: a -->
+Dialogue:
+Look at this leaf, close up, as the light comes through it from behind, and wait a while longer before the next one.
+
+Files:
+- assets/clip.webm
+
+## 2 <!-- id: b -->
+Dialogue:
+And now a photo of the same leaf.
+
+Files:
+- assets/photo.bmp
+`;
+type Reading = { name: string; ms: number; data: Record<string, unknown> };
+type Win = { sensors: { readings(): Reading[]; csv(): string }; pictures: { on(): void; isOn: boolean } };
+const named = (page: import('@playwright/test').Page, name: string) =>
+  page.evaluate((name) => (window as unknown as Win).sensors.readings().filter((r) => r.name === name), name);
+
+// A clip with planted faults: its colour changes for 0.8 s, stands still for 1.2 s, changes for 0.6 s, is black for
+// 0.5 s, then changes to its end at 3.9 s. (Nothing is drawn while it stands, so the recording has no frame there.)
+async function faulty(page: import('@playwright/test').Page): Promise<string> {
+  await page.goto('about:blank');
+  return page.evaluate(async () => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 36 });
+    const ctx = canvas.getContext('2d')!;
+    const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' });
+    const parts: Blob[] = [];
+    recorder.ondataavailable = (e) => parts.push(e.data);
+    const began = performance.now();
+    const paint = () => {
+      const t = performance.now() - began;
+      if (t >= 800 && t < 2000) return;
+      ctx.fillStyle = t >= 2600 && t < 3100 ? '#000' : `hsl(${Math.round(t / 4) % 360} 70% 50%)`;
+      ctx.fillRect(0, 0, 64, 36);
+    };
+    paint();
+    const timer = setInterval(paint, 40);
+    recorder.start();
+    await new Promise((resolve) => setTimeout(resolve, 3900));
+    recorder.stop();
+    await new Promise((resolve) => (recorder.onstop = resolve));
+    clearInterval(timer);
+    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+    let text = '';
+    for (const b of bytes) text += String.fromCharCode(b);
+    return 'base64:' + btoa(text);
+  });
+}
+
+test('a frozen picture, a black one, a cut and the pace of a video leave readings, by type of content, and no words', async ({ page }) => {
+  const clip = await faulty(page);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip, 'Clip/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64') });
+  await expect(page.locator('.preview .cut[data-drawn]')).toBeAttached({ timeout: 15000 });
+
+  await page.evaluate(() => (window as unknown as Win).pictures.on());
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect.poll(async () => (await named(page, 'picture: black')).length, { timeout: 15000 }).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+
+  const frozen = await named(page, 'picture: frozen');
+  expect(frozen.length).toBeGreaterThan(0);
+  expect(Math.max(...frozen.map((r) => r.ms))).toBeGreaterThan(700);
+  expect(frozen[0].data).toMatchObject({ kind: 'video', speed: 1 });
+  const black = await named(page, 'picture: black');
+  expect(black[0].ms).toBeGreaterThan(150);
+  expect(black[0].ms).toBeLessThan(1500);
+  expect(black[0].data).toMatchObject({ kind: 'video' });
+  const pace = await named(page, 'picture: pace');
+  expect(pace.length).toBeGreaterThan(0);
+  expect(Math.max(...pace.map((r) => r.data.frames as number))).toBeGreaterThan(5);
+  expect(pace.every((r) => typeof r.data.cost === 'number')).toBe(true);
+
+  // A cut to the photo: timed until the pixels changed.
+  await page.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect.poll(async () => (await named(page, 'picture: cut')).filter((r) => r.data.kind === 'photo')).toMatchObject([{ data: { stale: false } }]);
+  const csv = await page.evaluate(() => (window as unknown as Win).sensors.csv());
+  expect(csv.split('\n')[0]).toContain('kind');
+  expect(csv).not.toMatch(/leaf|photo\.bmp|clip\.webm/i);
+});
+
+test('off, the picture is not watched; Settings turns it on with the speed sensors, and off with them', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT.replace('- assets/clip.webm', '- assets/photo.bmp'), 'Clip/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64') });
+  await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
+  await page.getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(page.locator('.preview .layer[data-ready] .pic[data-drawn]')).toHaveCount(1, { timeout: 15000 });
+  expect((await named(page, 'preview: cut')).length).toBeGreaterThan(0);
+  expect(await page.evaluate(() => (window as unknown as Win).sensors.readings().filter((r) => r.name.startsWith('picture: ')).length)).toBe(0);
+  await page.evaluate(() => (window as unknown as { sensors: { off(): void } }).sensors.off());
+
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  const speed = page.getByRole('checkbox', { name: /Record how long things take/ });
+  const picture = page.getByRole('checkbox', { name: /Watch the picture while it plays/ });
+  await expect(picture).not.toBeChecked();
+  await picture.check();
+  await expect(speed).toBeChecked();
+  expect(await page.evaluate(() => (window as unknown as Win).pictures.isOn)).toBe(true);
+  await speed.uncheck();
+  await expect(picture).not.toBeChecked();
+  expect(await page.evaluate(() => (window as unknown as Win).pictures.isOn)).toBe(false);
+});
