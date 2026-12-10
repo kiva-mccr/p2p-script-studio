@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
-import { arrivedOnReview, arriveOnReview, branchFolder, branchName, closeBranch, land, landed, listBranches, reviewed, splitOff } from '../../src/lib/branches';
+import { arrivedOnReview, arriveOnReview, branchFolder, branchName, closeBranch, land, landed, listBranches, renameBranch, reviewed, splitOff } from '../../src/lib/branches';
 import { addVersion, listVersions, outForReview } from '../../src/lib/history';
 import { readScript } from '../../src/lib/folder';
 
@@ -84,5 +84,22 @@ describe('branches (HI-4c)', () => {
     expect(branchName('  a   b ')).toBe('a b');
     expect(branchName('x'.repeat(60))).toHaveLength(40);
     expect(branchName('   ')).toBe('');
+  });
+
+  it('a rename is one more record, the newest counts; an empty, unchanged or closed one writes nothing', async () => {
+    const dir = await memFolder('Episode 03');
+    const at = (minute: number) => new Date(Date.UTC(2026, 11, 10, 10, minute));
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'one' }, at(0));
+    const branch = await splitOff(dir, 'Shorter cut', 'Sam', first, at(1));
+    const after = await renameBranch(dir, branch, ' 60-second   cut ', 'Ana', at(2));
+    expect(after).toMatchObject({ id: branch.id, name: '60-second cut', who: 'Sam', from: first.id, renamed: { by: 'Ana', was: 'Shorter cut' } });
+    expect(await listBranches(dir)).toEqual([after]);
+    expect(await renameBranch(dir, after!, '  ', 'Ana', at(3))).toBeNull();
+    expect(await renameBranch(dir, after!, '60-second cut', 'Ana', at(3))).toBeNull();
+    await closeBranch(dir, after!, true, at(4));
+    const [closed] = await listBranches(dir);
+    expect(closed.renamed).toBeUndefined(); // a close isn't a rename
+    expect(await renameBranch(dir, closed, 'Reopened?', 'Ana', at(5))).toBeNull();
+    expect((await listBranches(dir))[0].closed).toBeDefined();
   });
 });

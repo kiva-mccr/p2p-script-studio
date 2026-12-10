@@ -241,3 +241,56 @@ test('a join from an older version starts a new branch, named first (HI-4c)', as
   await expect.poll(() => merged(page)).toEqual([{ branch: mix.id, took: ['ccccccc1'] }]);
   expect(await readFile(page, SCRIPT)).toBe(working);
 });
+
+test('an open branch is renamed in place on the timeline: Enter keeps, Esc puts it back, Undo too (HI-4)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', withBranch());
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const records = () => readJsonFiles<{ id: string; name: string; renamed?: { by: string; was: string } }>(page, BRANCHES);
+  // The working line has no pencil: it isn't a named branch.
+  await expect(timeline.getByRole('button', { name: 'Rename Working line' })).toHaveCount(0);
+  const pen = timeline.getByRole('button', { name: 'Rename Shorter cut' });
+  await expect(pen).toHaveCSS('opacity', '0');
+  await timeline.getByRole('button', { name: 'Work in Shorter cut' }).hover();
+  await expect(pen).toHaveCSS('opacity', '1');
+
+  // Esc puts the old name back and writes nothing.
+  await pen.click();
+  const field = timeline.getByRole('textbox', { name: 'Rename Shorter cut' });
+  await expect(field).toBeFocused();
+  await field.fill('Never kept');
+  await field.press('Escape');
+  await expect(timeline.getByRole('button', { name: 'Work in Shorter cut' })).toBeVisible();
+  expect(await records()).toHaveLength(1);
+
+  // Enter keeps it: one more record, and the line goes by its new name.
+  await pen.click();
+  await field.fill('60-second cut');
+  await field.press('Enter');
+  await expect(timeline.getByRole('button', { name: 'Work in 60-second cut' })).toBeVisible();
+  await expect.poll(async () => (await records()).map((r) => r.name)).toEqual(['Shorter cut', '60-second cut']);
+  expect((await records())[1].renamed).toEqual({ by: 'Sam', was: 'Shorter cut' });
+  await expect(page.locator('[data-undo]')).toContainText('Shorter cut renamed.');
+
+  // Undo puts the old name back, as one more record.
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(timeline.getByRole('button', { name: 'Work in Shorter cut' })).toBeVisible();
+  await expect.poll(async () => (await records()).map((r) => r.name)).toEqual(['Shorter cut', '60-second cut', 'Shorter cut']);
+
+  // In the branch, the top bar follows the new name.
+  await timeline.getByRole('button', { name: 'Work in Shorter cut' }).click();
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await timeline.getByRole('button', { name: 'Rename Shorter cut' }).click();
+  await timeline.getByRole('textbox', { name: 'Rename Shorter cut' }).fill('Short one');
+  await timeline.getByRole('textbox', { name: 'Rename Shorter cut' }).press('Enter');
+  await expect(page.getByRole('banner')).toContainText('Short one');
+});
+
+test('a closed branch has no pencil (HI-4)', async ({ page }) => {
+  const closed = JSON.stringify({ v: 1, id: 'cut00001', name: 'Shorter cut', who: 'Sam', when: '2026-11-01T00:02:00.000Z', from: 'aaaaaaa1', closed: '2026-11-01T00:09:00.000Z' });
+  await setUp(page, '#/Episode%2003', withBranch({ [`${BRANCHES}/20261101T000900000Z_cut00001.json`]: closed }));
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await expect(timeline).toContainText('Shorter cut · closed');
+  await expect(timeline.getByRole('button', { name: /^Rename/ })).toHaveCount(0);
+});
