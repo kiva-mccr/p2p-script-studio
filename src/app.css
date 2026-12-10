@@ -37,6 +37,12 @@ button { font: inherit; cursor: pointer; }
   font-size: 14px; font-weight: 500;
 }
 .outline:hover { border-color: var(--accent); }
+/* The round icon button at the right of a top bar: ? (HelpMenu) and the list's Settings gear. */
+.round {
+  display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 50%; background: var(--ground); color: #3d3d3d;
+}
+.round:hover, .round[aria-expanded='true'] { color: var(--accent); border-color: #c9d5f2; }
 /* The dark button: a window's Done, Save, Send (CR-8 part 3: one of each). */
 button.dark {
   min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px;

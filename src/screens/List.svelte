@@ -7,6 +7,7 @@
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   import People from './People.svelte';
+  import Settings from './Settings.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import WikiWindow from './WikiWindow.svelte';
   import { onMount } from 'svelte';
@@ -104,6 +105,7 @@
   let browsing = $state(false); // Files in every script (AS-1b)
   let reading = $state(false); // the wiki (AP-69)
   let meeting = $state(false); // People in the folder (AP-31)
+  let tuning = $state(false); // Settings, from the list as from a script's ⋯
   // A branch waiting for your review (HI-4d): the row opens the script in that branch, on Review.
   function open(script: Entry) {
     const branch = script.counts?.mine.branch;
@@ -147,12 +149,16 @@
       </div>
     {/if}
   </span>
+  <button class="round" aria-label="Settings" title="Settings" onclick={() => (tuning = true)}>
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+  </button>
   <HelpMenu />
 </header>
 {#if __SEALED__}<ModelsOffer />{/if}
 {#if reading}<WikiWindow root={folder} me={name} onClose={() => (reading = false)} />{/if}
 {#if browsing}<SharedFiles root={folder} onClose={() => (browsing = false)} />{/if}
 {#if meeting}<People root={folder} me={name} onClose={() => (meeting = false)} />{/if}
+{#if tuning}<Settings root={folder} onClose={() => (tuning = false)} />{/if}
 
 <main>
   {#if adding}

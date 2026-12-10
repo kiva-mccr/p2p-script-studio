@@ -33,3 +33,6 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
   The menu closes on Escape or a click outside it. **Tests:** `tests/e2e/templates.spec.ts`.
 - People (AP-31) opens `People.svelte`, beside Files.
 - Wiki (AP-69) opens `WikiWindow.svelte` over the list.
+- The gear beside ? (UX-18) opens `Settings.svelte` with `root` = the folder, so Citations shows; no `voiceWpm`, so
+  Read time's "Use N" (the open script's takes) doesn't. It is a `.round` button (app.css), like ?. Tests pick it by
+  its name, "Settings" (`settings.spec.ts`).

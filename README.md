@@ -67,7 +67,7 @@ Status: a first working version. What it does today:
   playback and the export: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. In the sealed app, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
   open the **Water Cycle** folder (scripts/bigexample/build.md).
-- **The list:** every script in the folder, its status, and who last edited it and when. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
+- **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
   It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,
   and reads again only the scripts that changed, the ones on screen first. A first visit reads each script's History
   only back to its latest send for review, not all of it. Each script also keeps a small summary of what the list
