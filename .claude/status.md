@@ -49,7 +49,8 @@ line; finished steps themselves go in ROADMAP.md.
   (hardware encoding in the export) are ideas to rank.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done. BX-3 (clips trimmed so
   every row shows its own pictures, 2026-12-10) is done. BX-4 (Feedback in the big
-  example starts uncovered and naming the script, 2026-12-10) is done.
+  example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
+  media.ts, 2026-12-10) is done.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,

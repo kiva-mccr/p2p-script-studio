@@ -3,8 +3,9 @@
 //   node --experimental-strip-types scripts/bigexample/media.ts <folder>
 // writes <folder>/assets/… and <folder>/CREDITS.md. Downloads are kept in .bigexample-cache/ between runs.
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { cutsIn } from './cuts.ts';
 
 const NASA = 'https://images-assets.nasa.gov';
 const CACHE = '.bigexample-cache';
@@ -39,21 +40,21 @@ type Clip = Made & { at: number; seconds: number; encode: string[]; sound?: stri
 const CLIPS: Clip[] = [
   // The one big file: 30 s of 4K straight from NASA's master, not re-encoded (about 40 MB).
   { file: 'earth-from-orbit-4k.mp4', from: 'earth', what: '30 s from 39:50, as filmed (4096×2160)', at: 2390, seconds: 30, encode: ['-c', 'copy'] },
-  { file: 'sea-and-sun.mp4', from: 'olympex', what: '0:00 to 0:14', at: 0, seconds: 14, encode: h264() },
-  { file: 'wind-in-the-forest.mp4', from: 'olympex', what: '0:16 to 0:30, with its own sound (raised 18 dB)', at: 16, seconds: 14, encode: h264(),
+  { file: 'sea-and-sun.mp4', from: 'olympex', what: '1:00.5 to 1:12.5, the waves', at: 60.5, seconds: 12, encode: h264() },
+  { file: 'wind-in-the-forest.mp4', from: 'olympex', what: '0:18 to 0:32, with its own sound (raised 18 dB)', at: 18, seconds: 14, encode: h264(),
     sound: ['-c:a', 'aac', '-b:a', '128k', '-af', 'volume=18dB'] },
-  { file: 'misty-forest.webm', from: 'olympex', what: '0:24 to 0:40', at: 24, seconds: 16, encode: vp9() },
+  { file: 'misty-forest.webm', from: 'olympex', what: '0:21 to 0:37', at: 21, seconds: 16, encode: vp9() },
   { file: 'forest-upright.mp4', from: 'olympex', what: '0:24 to 0:34, cropped upright (9:16) at 60 frames a second', at: 24, seconds: 10,
     encode: ['-vf', 'crop=ih*9/16:ih,scale=720:1280,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] },
-  { file: 'clouds-over-forest.mp4', from: 'olympex', what: '0:40 to 0:52, at 25 frames a second', at: 40, seconds: 12, encode: h264(720, 25) },
-  { file: 'coast.webm', from: 'olympex', what: '0:57 to 1:10', at: 57, seconds: 13, encode: vp9() },
+  { file: 'clouds-over-forest.mp4', from: 'olympex', what: '0:37.5 to 0:49, at 25 frames a second', at: 37.5, seconds: 11.5, encode: h264(720, 25) },
+  { file: 'coast.webm', from: 'olympex', what: '0:49.5 to 1:00, the sea from the hill', at: 49.5, seconds: 10.5, encode: vp9() },
   { file: 'raindrop.mp4', from: 'raindrop', what: '0:00 to 0:20', at: 0, seconds: 20, encode: h264() },
   // Apple ProRes in a .mov: no browser plays it, so the app names it as a file it can't play.
   { file: 'raindrop-camera-original.mov', from: 'raindrop', what: '0:00 to 0:04 as Apple ProRes (no browser plays it)', at: 0, seconds: 4,
     encode: ['-vf', 'scale=640:360', '-c:v', 'prores_ks', '-profile:v', '0'] },
-  { file: 'misty-lake.mp4', from: 'snow', what: '0:42 to 0:58', at: 42, seconds: 16, encode: h264() },
+  { file: 'misty-lake.mp4', from: 'snow', what: '0:43.5 to 0:59.5', at: 43.5, seconds: 16, encode: h264() },
   { file: 'snowfall.webm', from: 'snow', what: '0:12 to 0:22', at: 12, seconds: 10, encode: vp9() },
-  { file: 'snowplough.mp4', from: 'snow', what: '0:27 to 0:35', at: 27, seconds: 8, encode: h264() },
+  { file: 'snowplough.mp4', from: 'snow', what: '0:29.5 to 0:37.5', at: 29.5, seconds: 8, encode: h264() },
   { file: 'snowy-sunset.mp4', from: 'snow', what: '1:08 to 1:16', at: 68, seconds: 8, encode: h264() },
   { file: 'harvey-swirl.webm', from: 'harvey', what: '0:03 to 0:18 (1080p)', at: 3, seconds: 15, encode: vp9(1080) },
   { file: 'harvey-rainfall.mp4', from: 'harvey', what: '0:22 to 1:10 (1080p)', at: 22, seconds: 48, encode: h264(1080) },
@@ -113,6 +114,12 @@ async function main(out: string) {
     if (existsSync(to)) continue;
     console.log(c.file);
     ff('-ss', String(c.at), '-i', await fileOf(SOURCES[c.from]), '-t', String(c.seconds), ...c.encode, ...(c.sound ?? ['-an']), to);
+    // Each clip is one shot (BX-5): a cut inside it would show half of the next shot under its row.
+    const cuts = cutsIn(to);
+    if (cuts.length) {
+      rmSync(to);
+      throw new Error(`${c.file} holds a shot cut at ${cuts.map((t) => t.toFixed(2)).join(', ')} s: move its start (at) or shorten it`);
+    }
   }
   for (const p of PHOTOS) {
     const to = join(assets, p.file);
