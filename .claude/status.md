@@ -55,6 +55,7 @@ line; finished steps themselves go in ROADMAP.md.
   closed Start over that seemed dead, 2026-12-10) is done.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
+  AR-15 (the app's zips on fflate; the models' zip keeps its bytes, scripts/storedzip.md) is done (2026-12-10).
   SB-27 (a clip that ends before its line is marked where it ends, ClipEnd.svelte, Kiva 2026-12-10) is done.
   SB-28 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.

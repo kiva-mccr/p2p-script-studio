@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { zip } from '../../src/lib/zip';
+import { zip } from '../../scripts/storedzip';
 import { checkModels, zipIndex } from '../../src/lib/sealedmodels';
 import { modelsTag, type ModelsLock } from '../../src/lib/modelfiles';
 import lock from '../../src/lib/models.lock.json';

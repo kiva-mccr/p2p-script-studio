@@ -2286,7 +2286,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
     new name (lib/formernames.ts already deletes old ones). Low risk, small effort.
     Done (Kiva's go, 2026-12-10): `idbStore` in lib/versioncache.ts is the one opening, turning a throw on open into a
     refused promise; memfolder's own write queue went too (IndexedDB runs them in order). 152 lines out, 70 in.
-  - [ ] **AR-15** The hand-made zip code as fflate (MIT, 0.8.4 of 2026-12-07, about 6 KB gzipped, loaded only with the
+  - [x] **AR-15** The hand-made zip code as fflate (MIT, 0.8.4 of 2026-12-07, about 6 KB gzipped, loaded only with the
     Resolve / Premiere export and Word previews): lib/zip.ts (writing, stored) and `unzipEntry` in lib/preview.ts.
     About 80 lines fewer, and a read zip's checksums get checked. `zipIndex` in lib/sealedmodels.ts stays: it reads
     the large models zip in place by slices, and fflate would load all of it into memory. Low risk, small effort.
@@ -2294,6 +2294,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
     also writes speech-models.zip at deploy (scripts/models.ts), byte for byte the same for a lock, and its SHA-256 is
     published against a release made once; fflate writes other bytes, so the deploy would need a new release. A
     draft of the rest is in the project files (library-survey/ar15-fflate-draft.patch).
+    Done (Kiva's go, 2026-12-10, after BX-7): the export's zip and the Word previews' unzip are fflate, a 10 KB chunk
+    fetched only then. fflate's zip differs from ours only by the UTF-8 flag on plain-ASCII names (4 bytes a file,
+    no option to set it), so the models' zip keeps its own writer in scripts/storedzip.ts, never shipped, with a test
+    holding a known zip's SHA-256: the published checksum and release stay as they are.
   - Checked and not worth it: OverlayScrollbars or SimpleBar for lib/glide.ts (they jump to the mouse, and the glide
     was the point of UX-17); the browser's own private file system for lib/memfolder.ts (tried: Chrome refuses it
     on a file:// page, where the sealed app runs); zip.js for all three zip readers (about 72 KB gzipped);

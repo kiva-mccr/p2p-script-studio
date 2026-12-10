@@ -34,7 +34,7 @@ async function editZipNow(dir: FileSystemDirectoryHandle, p: Plan, title: string
   const text = new TextEncoder();
   const top: ZipEntry[] = [{ name: `${name}.xml`, data: text.encode(toXml(p, title, how, info)) }];
   if (p.captions.length) top.push({ name: `${name}.srt`, data: text.encode(toSrt(p.captions)) });
-  return { zip: zip([...top, ...entries]), missing };
+  return { zip: await zip([...top, ...entries]), missing };
 }
 export const editZip = sensed('build: zip', editZipNow);
 
