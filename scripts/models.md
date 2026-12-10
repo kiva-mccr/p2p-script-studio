@@ -1,8 +1,10 @@
 # `scripts/models.ts`
 
-The speech models from the app (SE-5): in the deploy, downloads every file pinned in `src/lib/models.lock.json` from
-Hugging Face, checks its SHA-256, and writes `dist/models/<revision>/<model>/…`, `dist/speech-models.json` and
-`.models-cache/speech-models.zip` (a release asset, made once for each pin). `--pin` prints a new lock for the
+The speech models from the app (SE-5): downloads every file pinned in `src/lib/models.lock.json` from Hugging Face,
+checks its SHA-256, and writes `<dir>/models/<revision>/<model>/…`, `<dir>/speech-models.json` and
+`.models-cache/speech-models.zip` (a release asset, made once for each pin). The deploy runs it into `.models-out`
+and keeps only `speech-models.json` and the zip; the files site's build (BX-9, scripts/filesite.md) runs it into its
+own folder and publishes the models. `--pin` prints a new lock for the
 models' latest revisions: run by hand from Actions ("Pin the speech models"), reviewed and committed.
 
 ## Rules and pitfalls

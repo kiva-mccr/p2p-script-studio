@@ -1,8 +1,9 @@
-// The big example (BX-2): the long episode with NASA footage (BX-1, scripts/bigexample/build.md), fetched from beside
-// the website one file at a time into the browser's private storage, next to the small example (lib/example.ts). Only
+// The big example (BX-2): the long episode with NASA footage (BX-1, scripts/bigexample/build.md), fetched from the files
+// site (BX-9, lib/filesite.md) one file at a time into the browser's private storage, next to the small example (lib/example.ts). Only
 // on the website: the sealed app shows the steps to download its zip instead (screens/BigSettings.svelte).
 
 import { BIG_FILES, type BigFiles } from './bigfiles';
+import { FILES_SITE } from './filesite';
 import { subpath } from './dirs';
 import { copy, removeWhenFree } from './example';
 import { writeFile } from './files';
@@ -16,9 +17,9 @@ const READY = 'studio.big-example'; // the tag of the release fetched in full, o
 /** The big example's size and whether it is all in this browser. */
 export const bigReady = (): boolean => recall(READY) !== '';
 
-/** The list of files beside the website. */
+/** The list of files on the files site. */
 async function bigFiles(signal?: AbortSignal): Promise<BigFiles> {
-  const res = await fetch(BIG_FILES, { signal, cache: 'no-cache' });
+  const res = await fetch(FILES_SITE + BIG_FILES, { signal, cache: 'no-cache' });
   if (!res.ok) throw new Error(`The big example's list: ${res.status}`);
   return res.json();
 }
@@ -37,7 +38,7 @@ export async function getBig(onProgress: (done: number, total: number) => void, 
     const name = parts.at(-1)!;
     const there = await readFile(at, name).then((f) => f.size, () => -1);
     if (there !== bytes) {
-      const res = await fetch(`big-example/${tag}/${n}`, { signal });
+      const res = await fetch(`${FILES_SITE}big-example/${tag}/${n}`, { signal });
       if (!res.ok) throw new Error(`${path}: ${res.status}`);
       await writeFile(at, name, await res.blob());
     }

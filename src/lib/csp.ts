@@ -1,8 +1,10 @@
 // The Content Security Policy (SE-1): the browser itself refuses anything the app doesn't need, so a script can only
-// run from this site and the page can only reach this site (the speech models are served from it too, SE-5).
+// run from this site and the page can only reach this site and the files site, where the speech models (SE-5) and the big example are
+// served from (BX-9).
 // Added to index.html as a <meta> tag when the app is built: GitHub Pages can't send headers. A Vite plugin.
 
 import type { Plugin } from 'vite';
+import { FILES_SITE } from './filesite.ts';
 
 /** Each directive and what it allows. Anything not named falls back to default-src: nothing. */
 export const POLICY: Record<string, string[]> = {
@@ -13,7 +15,9 @@ export const POLICY: Record<string, string[]> = {
   'img-src': ["'self'", 'blob:', 'data:'], // pictures from the script's folder are blob: URLs
   'media-src': ["'self'", 'blob:'], // takes and video clips from the folder
   'font-src': ["'self'", 'data:'], // KaTeX's fonts, one inlined in its CSS
-  'connect-src': ["'self'", 'blob:', 'data:'], // data: is the example's small files that Vite builds into the app
+  // data: is the example's small files that Vite builds into the app; the files site holds the speech models and the
+  // big example (BX-9, lib/filesite.md)
+  'connect-src': ["'self'", 'blob:', 'data:', FILES_SITE.replace(/\/$/, '')],
   'worker-src': ["'self'", 'blob:'],
   'manifest-src': ["'self'"],
   'frame-src': ["'self'"], // the wiki's calculators run in sandbox.html, a locked frame of this site (AP-69)
