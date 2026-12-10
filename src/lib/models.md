@@ -4,7 +4,7 @@ The speech models' loader (SE-1, SE-5), imported by `speech.worker.ts` (Follow m
 a word) instead of Transformers.js's own `pipeline`: `speechPipeline<T>(model, options)` makes a speech-recognition
 pipeline, typed loosely (Transformers.js's own types are too large for the checker). Which device it runs on is
 lib/speechstart.md. Everything comes from the app: the runtime's WebAssembly and the
-models, pinned in `models.lock.json` and put beside the site by the deploy (`scripts/models.ts`).
+models, pinned in `models.lock.json` and served from the files site (BX-9, lib/filesite.md; built by `scripts/models.ts`).
 
 - **Used by:** both speech workers. **Tests:** none run the real model here (no Hugging Face); the stand-ins are in
   `tests/e2e/heard.spec.ts` and `teleprompter.spec.ts`.
@@ -12,7 +12,7 @@ models, pinned in `models.lock.json` and put beside the site by the deploy (`scr
 ## Rules and pitfalls
 
 - Never Hugging Face (`allowRemoteModels = false`; the policy no longer allows it either). The website reads
-  `models/<revision>/<model>/…` beside it: a new pin is a new address, so a browser's kept copy is never mixed in.
+  `models/<revision>/<model>/…` on the files site: a new pin is a new address, so a browser's kept copy is never mixed in.
 - `npm run build` doesn't fetch the models (only the deploy can reach Hugging Face): in tests and `npm run preview`
   the model files are missing, and the stand-ins replace the workers anyway.
 - In the sealed app (SE-10) there's nothing beside the page: `pipeline` waits for the page to hand over the runtime

@@ -1,6 +1,7 @@
 // The live files' fingerprints (SE-7): the deploy's last step before the attestation writes dist/sha256sums.txt, the
-// SHA-256 of every file it publishes (the website, the sealed file, the speech models).
-//   node --experimental-strip-types scripts/hashes.ts
+// SHA-256 of every file it publishes (the website and the sealed file); the files site's build does the same for its
+// own (the speech models and the big example, BX-9).
+//   node --experimental-strip-types scripts/hashes.ts [dir]
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve, sep } from 'node:path';
@@ -21,7 +22,8 @@ export function hashDir(dir: string): Record<string, string> {
 
 // Run as a script (the deploy), not when a test imports hashDir.
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const files = hashDir('dist');
-  writeFileSync(join('dist', HASHES_FILE), hashList(files));
-  console.log(`dist/${HASHES_FILE}: ${Object.keys(files).length} files`);
+  const dir = process.argv[2] ?? 'dist'; // dist, or the files site's folder (BX-9)
+  const files = hashDir(dir);
+  writeFileSync(join(dir, HASHES_FILE), hashList(files));
+  console.log(`${dir}/${HASHES_FILE}: ${Object.keys(files).length} files`);
 }

@@ -8,7 +8,7 @@ P2P Script Studio: what it does on a computer, and how to check it yourself. The
 
 - A static web page: no server of ours, no database, no accounts, no sign-in, no analytics, no tracking.
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
-- The page connects to one address, its own. It sends nothing there: it only downloads the app, the speech models and, if asked for in Settings, the big example.
+- The page connects to two addresses, its own and its files site. It sends nothing to either: it only downloads the app, the speech models and, if asked for in Settings, the big example.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
 - Calculators the team keeps in its wiki (HTML files) run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and can't reach any address.
 
@@ -35,11 +35,12 @@ The arrows are the only ways data moves. The website is downloaded like any page
 
 | Address (HTTPS, port 443) | What for |
 | --- | --- |
-| `p2p-script-studio.kivamccr.xyz` | The app's files and the speech models. The only address the page may connect to (`connect-src 'self'`). Served by GitHub Pages behind Cloudflare. |
+| `p2p-script-studio.kivamccr.xyz` | The app's files (`connect-src 'self'`). Served by GitHub Pages behind Cloudflare. |
+| `p2p-files.kivamccr.xyz` | The speech models and the big example, downloaded only (the files site). The only other address the page may connect to. Served by GitHub Pages. |
 | `a.nel.cloudflare.com` | Not the app: Cloudflare's Network Error Logging header asks Chrome to report a failed connection to the site (the address and the error, never the page's content). |
 | `github.com` | Only a link you click, opened in a new tab: Feedback (a new issue with what you typed), the code, the version, the speech models for the sealed file. |
 
-To let it through a proxy or filter, allow `p2p-script-studio.kivamccr.xyz`. Blocking github.com loses nothing but those links.
+To let it through a proxy or filter, allow `p2p-script-studio.kivamccr.xyz` and `p2p-files.kivamccr.xyz`. Blocking github.com loses nothing but those links.
 
 ## What the browser keeps
 
