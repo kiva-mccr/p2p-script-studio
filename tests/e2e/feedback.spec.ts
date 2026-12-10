@@ -583,6 +583,9 @@ test('a click on the picture rings the spot, a drag draws, and the copied pictur
   // A click: a ring.
   await page.mouse.click(box.x + 40, box.y + box.height / 2);
   await expect(marks.locator('circle')).toHaveCount(1);
+  // Undo and Clear come in without moving the picture: a drag right after the ring started 10 px off (seen live).
+  await expect(panel.getByRole('button', { name: 'Undo' })).toBeVisible();
+  expect((await marks.boundingBox())!.y).toBe(box.y);
   // A drag: a line.
   await page.mouse.move(box.x + 80, box.y + 10);
   await page.mouse.down();

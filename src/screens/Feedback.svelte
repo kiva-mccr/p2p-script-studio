@@ -473,7 +473,7 @@
   .extras { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
   .picture { flex: none; width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--line); border-radius: 6px; background: #fafafa; font-size: 12px; color: var(--muted); text-align: center; }
-  .draw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; margin: -6px 0 0; font-size: 12px; }
+  .draw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 28px; margin: -6px 0 0; font-size: 12px; }
   .draw .link { min-height: 28px; padding: 0; font-size: 13px; }
   .ticks { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #3d3d3d; }
   .ticks label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
