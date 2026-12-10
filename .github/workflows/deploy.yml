@@ -21,7 +21,7 @@ jobs:
   # asked for the artifact a second after its upload and, with the big example beside the site (420 MB), was told
   # there was none ("No artifacts named github-pages"), and on a re-run that there were two (2026-12-10).
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -57,7 +57,7 @@ jobs:
         with: { path: dist }
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

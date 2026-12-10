@@ -31,6 +31,10 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
 - Tests (about 4 minutes): types and unit tests on one machine, the browser tests over 4 (`--shard`, 2 at a time each),
   and `test` passes when all have. A PR of only `.md` files outside `docs/example/` and `tests/` skips the browser tests.
 
+- Every job runs on `ubuntu-24.04`, never `ubuntu-latest` (`supplychain.test.ts`): ubuntu-latest began landing on
+  26.04, where `playwright install --with-deps` fails on missing font packages (the speed check on PR 568,
+  2026-12-10). Move to a newer Ubuntu on purpose, in one PR, once Playwright supports it.
+
 ## Deploy and the live site
 - Live at https://p2p-script-studio.kivamccr.xyz/ (DNS at Cloudflare, a proxied CNAME to kiva-mccr.github.io;
   Cloudflare adds the security headers, SE-4, lib/headers.md; the domain is registered at Hostinger). vite.config.ts
