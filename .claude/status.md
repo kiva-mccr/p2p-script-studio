@@ -56,7 +56,7 @@ line; finished steps themselves go in ROADMAP.md.
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
   AR-14 (every IndexedDB store on idb-keyval, `idbStore` in lib/versioncache.ts, Kiva 2026-12-10) is done; AR-15
-  (zip on fflate) is next.
+  (zip on fflate) waits until the deploy work is done (Kiva, 2026-12-10).
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,

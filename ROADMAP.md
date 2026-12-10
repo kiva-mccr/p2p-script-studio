@@ -2271,6 +2271,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
     Resolve / Premiere export and Word previews): lib/zip.ts (writing, stored) and `unzipEntry` in lib/preview.ts.
     About 80 lines fewer, and a read zip's checksums get checked. `zipIndex` in lib/sealedmodels.ts stays: it reads
     the large models zip in place by slices, and fflate would load all of it into memory. Low risk, small effort.
+    Waiting (Kiva, 2026-12-10: "delay AR-15 until we are done touching the deploy, then reevaluate"): lib/zip.ts
+    also writes speech-models.zip at deploy (scripts/models.ts), byte for byte the same for a lock, and its SHA-256 is
+    published against a release made once; fflate writes other bytes, so the deploy would need a new release. A
+    draft of the rest is in the project files (library-survey/ar15-fflate-draft.patch).
   - Checked and not worth it: OverlayScrollbars or SimpleBar for lib/glide.ts (they jump to the mouse, and the glide
     was the point of UX-17); the browser's own private file system for lib/memfolder.ts (tried: Chrome refuses it
     on a file:// page, where the sealed app runs); zip.js for all three zip readers (about 72 KB gzipped);
