@@ -35,6 +35,10 @@ blur the script's words, say which script), Open on GitHub, Copy instead, Cancel
 - Nothing is sent by the app: GitHub's page shows everything before the person presses Submit.
 - The note starts empty for each piece of feedback: Cancel or Close clears it, and so does picking again after it was
   sent or copied. It used to be one value for the whole visit, so the last note came back (a bug the user hit).
+- The picked part's outline goes with its tab (AP-79, Kiva, 2026-12-10): Write is moved out of the page while another
+  tab shows (TS-1, lib/aside.ts), with no scroll to say so, so the outline stayed where the row had been. While the box
+  is open a MutationObserver on the page places it again (once a frame at most): gone while the part is out of the
+  page, back when its tab is. The box itself stays open. Leaving the window (`blur`) clears the hover outline.
 - The orange ring is kept inside the window (`ringBox` in lib/feedback.ts): a part as big as the window (the Settings
   or Assets backdrop) put its ring 3 px past every edge, so none of it showed (issue #216).
 - The tour's Feedback step (AP-53, issue #202) shows the strip and an outline on a row on screen while

@@ -735,8 +735,10 @@ and suggestions, keeps every version, and exports them for production.
   https://claude.ai/artifact/6k56JLLA3C3ZhBqzF4pwRG): a pen in the Feedback box to circle the spot or draw an arrow on
   the picture, Undo and Clear, the marks kept in the copied picture. Library: perfect-freehand (MIT). Waiting on
   Kiva's go before building.
-- [ ] **AP-79** Feedback's outline goes with its tab (Kiva, 2026-12-10): since TS-1 keeps Write aside, the picked
-  part's outline stayed where the row was after switching tabs. Fix and test on the branch, waiting on Kiva's go.
+- [x] **AP-79** Feedback's outline goes with its tab (Kiva, 2026-12-10, "Go: outline follows its tab"): since TS-1
+  keeps Write aside, the picked part's outline stayed where the row was after switching tabs. Now the box stays open,
+  the outline hides while the part's tab is away and comes back with it; leaving the window clears the hover outline.
+  Done 2026-12-10.
 - [x] **AP-66** Feedback's Use the page toggle (issue #354, board 94 agreed by the user, 2026-11-20): holding Shift to
   use the page (AP-49) took Shift+click (a new tab) away from links. A Use the page button beside Stop, and U, pause
   picking: the strip turns grey, the crosshair goes and the page works as usual; Pick (or U) goes back. U is a letter
