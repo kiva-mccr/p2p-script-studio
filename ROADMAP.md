@@ -2130,9 +2130,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
     133 / 577 ms with the search run again. Done with AR-10b: one pass per field (lib/find.md); this run's
     "find: replace all" 114 / 591 ms became 16 / 86 ms, the freeze 237 / 1,103 ms became 97 / 382 ms (the rest is
     Write drawing the changed rows).
-  - [ ] **AR-10d** Opening the long script freezes the page 130-155 / 555-660 ms ("editor: planned", writeScript,
+  - [x] **AR-10d** Opening the long script freezes the page 130-155 / 555-660 ms ("editor: planned", writeScript,
     parseScript in the freeze), in every area; "open script" is already in the per-PR speed session, the freeze isn't
-    a step of its own yet.
+    a step of its own yet. Done (Kiva's picks, 2026-12-10, no library: the cost was our own code): the drawer no
+    longer measures the page while the script is being made (pindown, fullwidth, its height from the observer's
+    entry), which laid the whole script out twice more; a long script opens with 12 rows drawn, not 40, the rest a
+    few a frame after; the timeline opens zoomed to no more than those 12 rows (Kiva's add). Measured here, opening
+    from the list, 4 runs each, main then this: the freeze 231-270 → 128-149 ms, slowed 1.0-1.5 s → 0.64-0.87 s;
+    every freeze while it settles, slowed, 1.7-2.0 s → 0.9-1.1 s. "open: freezes" is now in the per-PR speed session.
   - [ ] **AR-10e** The script list with 31 scripts: "screen: script list" 116 / 376 ms.
   - [ ] **AR-10f** The wiki panel opening: 95 / 903 ms with the example's wiki beside the long script (it reads every
     script's citations while the script is still opening), 47 / 191 ms with no pages, from the list.

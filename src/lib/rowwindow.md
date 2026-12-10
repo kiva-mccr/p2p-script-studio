@@ -26,6 +26,9 @@ file is the rows' one, with the page as its view.
   the jump's scroll, would otherwise make it a box again at once.
 - A row holding the cursor or an open window (`[role="dialog"]` inside it) is never made a box, so typing and the
   "Reuse a file…" window aren't lost when the page scrolls.
+- A long script opens with its first 12 rows drawn (AR-10d, 2026-12-10: 40 made the opening freeze twice as long),
+  the ones that fill a screen; the rest near the view come a few a frame after, as they do when you scroll. The
+  timeline opens zoomed to show no more than those 12 (`fitZoom`, lib/timeline.md).
 - A box's height is a guess until its row has been drawn once, so a place is kept by row (`lib/tabplace.ts`) and a
   jump checks it landed (`lib/reveal.ts`).
 - Sections are always drawn (one line each).

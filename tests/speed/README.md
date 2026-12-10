@@ -13,6 +13,9 @@ served on 4174 too and the two take turns, run by run, on the same machine: resu
 
 Not in `npm run e2e` (its own config, `playwright.speed.config.ts`): it measures, it doesn't check behaviour.
 
+"open: freezes" (AR-10d) is the session's own, not a sensor's: every freeze from "open script" starting until a second
+after it ends, added up, one reading a run.
+
 ## Rules and pitfalls
 - Keep the session fixed: a new step makes every sensor it touches jump in the comparison. Add steps rarely, at the
   end, and say so in the PR.

@@ -403,13 +403,16 @@ const round = (n: number) => String(Math.round(n * 10) / 10);
 
 // Issue #243: the zoom a timeline opens at. The most of it on screen (the smallest zoom, doubling from 1) that still
 // gives a typical row (the median) `readable` pixels for its words and pictures; a few short rows don't zoom it all in.
+// No more than the first `most` rows in view (Kiva, 2026-12-10: the 12 rows a long script opens with, AR-10d).
 export const ZOOM_MAX = 64;
-export function fitZoom(seconds: number[], total: number, width: number, readable = 120): number {
+const OPEN_ROWS = 12;
+export function fitZoom(seconds: number[], total: number, width: number, readable = 120, most = OPEN_ROWS): number {
   if (!seconds.length || !total || width <= 0) return 1;
   const sorted = [...seconds].sort((a, b) => a - b);
   const median = sorted[Math.floor((sorted.length - 1) / 2)];
+  const first = seconds.length > most ? seconds.slice(0, most).reduce((sum, s) => sum + s, 0) : total;
   let zoom = 1;
-  while (zoom < ZOOM_MAX && (median / total) * width * zoom < readable) zoom *= 2;
+  while (zoom < ZOOM_MAX && ((median / total) * width * zoom < readable || total / zoom > first)) zoom *= 2;
   return zoom;
 }
 

@@ -22,7 +22,7 @@ export function pinDown(node: HTMLElement) {
   seen.observe(document.body);
   seen.observe(node);
   addEventListener('resize', fit);
-  fit();
+  // No fit() here (AR-10d): the observer's first call, after the browser's own layout, measures without forcing one.
   return {
     destroy: () => {
       seen.disconnect();

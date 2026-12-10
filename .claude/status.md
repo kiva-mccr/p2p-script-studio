@@ -33,7 +33,8 @@ line; finished steps themselves go in ROADMAP.md.
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
   you type and Replace all on the long script) are done (2026-12-10). AR-10k (the tour's
-  first step shows once its part is drawn, Tour.md) is done. AR-10i (clicks in the wiki beside the long
+  first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
+  freeze) is done. AR-10i (clicks in the wiki beside the long
   script) was closed with no change: it didn't come back.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);

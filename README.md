@@ -419,7 +419,7 @@ Status: a first working version. What it does today:
   on a video's block while it copies), so the preview plays them without waiting on the shared folder; Settings >
   Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
-  playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read; − and + zoom. View holds what's set
+  playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read and no further out than its first 12 rows; − and + zoom. View holds what's set
   once in a while (Speed, Text, Wide / Upright) in a small panel; closed, it names anything not at its usual setting
   ("View · 1.50× · Upright"). Wide / Upright sets the video's
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the

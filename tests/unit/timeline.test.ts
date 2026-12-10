@@ -249,10 +249,16 @@ describe('fitZoom (issue #243)', () => {
   });
   it('zooms a long one in until a typical row has room to read', () => {
     const rows = Array.from({ length: 200 }, () => 9); // 30 minutes of 9 s rows, 1,800 px wide: 9 px each
-    expect(fitZoom(rows, 1800, 1800)).toBe(16); // 144 px: the least zoom with 120 px or more
+    expect(fitZoom(rows, 1800, 1800, 120, Infinity)).toBe(16); // 144 px: the least zoom with 120 px or more
+    expect(fitZoom(rows, 1800, 1800)).toBe(32); // and no more than 12 rows in view: 56 s, about 6 rows
   });
   it('goes by the median, so a few short rows do not zoom it all in', () => {
     expect(fitZoom([1, 1, 20, 20, 20], 62, 1240)).toBe(1); // 20 s is 400 px
+  });
+  it('shows no more than the first 12 rows on opening (AR-10d)', () => {
+    const rows = Array.from({ length: 240 }, () => 30); // 2 hours of 30 s rows: 120 px each at 2×
+    expect(fitZoom(rows, 7200, 1800)).toBe(32); // 225 s in view: 7.5 rows (16× would show 15)
+    expect(fitZoom(Array.from({ length: 12 }, () => 30), 360, 1800)).toBe(1); // 12 rows or fewer: as before
   });
   it('stops at the most zoom, and at 1 with nothing to measure', () => {
     expect(fitZoom(Array.from({ length: 5000 }, () => 1), 5000, 1000)).toBe(64);

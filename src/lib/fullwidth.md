@@ -13,4 +13,6 @@ stops at the comments column on the right: reaching over it squeezed the comment
   that at the end of the script it rests under the last row (SB-4) and `pinDown` can still measure it.
 - Measured from the column's content box (its padding left out) and `.page > aside`; the right edge is never past
   the window's `clientWidth` (the browser's scroll bar).
+- Never measured while the screen is being made (AR-10d, as lib/pindown.md): the ResizeObserver's first call is the
+  first fit, before the first frame is drawn.
 - Opening a side panel swaps its `aside`, so a MutationObserver on `.page` watches it again.
