@@ -2,15 +2,11 @@
 paths:
   - "src/**"
   - "public/**"
-  - "scripts/**"
-  - ".github/**"
-  - "package.json"
-  - "package-lock.json"
-  - "vite.config.ts"
 ---
-# Security and the build
+# Security
 
-Rules that keep the page's policy, the sealed file and the supply chain sound. Learnt from earlier steps: add a rule here when a step teaches one, and a test for it when a
+Rules that keep the page's policy, the sealed file and untrusted script text sound. The build, CI and the deploy
+are in build-deploy.md. Learnt from earlier steps: add a rule here when a step teaches one, and a test for it when a
 look at the files can hold it (`tests/unit/rules.test.ts`).
 
 - Script files are untrusted (SE-3): script text reaches HTML only through `toHtml` (or another escaper); links only
@@ -26,12 +22,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   `new Worker(new URL('./x.worker.ts', import.meta.url), { type: 'module' })` breaks it.
 - A worker never imports a `.svelte.ts` file, even through another file: `$state` is not defined in a worker (found
   by the voice-over's worker, 2026-12-09; `rules.test.ts` follows the imports).
-- A worker never imports a `.svelte.ts` file, even through another file: `$state` is not defined in a worker (found
-  by the voice-over's worker, 2026-12-09; `rules.test.ts` follows the imports).
 - Tests runs knip (knip.jsonc): an export nothing outside its file uses drops `export`, a function only tests use
   goes (or moves into the test), and a package imported anywhere is listed in package.json. Something reached other
   than by an import goes in knip.jsonc's `entry`, with why.
-- onnxruntime-web is listed only for vite.config.ts's sealed build, at exactly the version transformers uses
-  (`supplychain.test.ts`): update it with transformers, never alone (Dependabot ignores it).
-- Actions are pinned to commit hashes (SE-2; `tests/unit/supplychain.test.ts`), and Tests runs `npm audit --omit=dev`:
-  a new advisory fails every PR (fix: update, or `overrides` for a Node-only package; docs/security.md).
