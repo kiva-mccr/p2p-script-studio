@@ -3,6 +3,8 @@
   import { RUNS } from '../lib/wikitext';
   import { wikiFile } from '../lib/wiki';
   import { openFile } from '../lib/openfile';
+  import { opens } from '../lib/opening.svelte';
+  import { untrack } from 'svelte';
 
   // A file a wiki page shows (AP-69): a picture, or a calculator or simulation that runs in the locked box
   // (public/sandbox.html, framed with sandbox="allow-scripts": no folder, no storage, no network). Anything else is
@@ -16,6 +18,9 @@
   let html = '';
   let frame = $state<HTMLIFrameElement>();
   let height = $state(160);
+  let sized = $state(false);
+  // A calculator, from the page showing it until it has run and said its height (AR-10).
+  if (untrack(() => runs) && !__SEALED__) opens('wiki: calculator', () => sized);
 
   $effect(() => {
     let gone = false;
@@ -33,7 +38,7 @@
   function heard(e: MessageEvent) {
     if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
     if (e.data.ready && html) frame.contentWindow?.postMessage({ html }, '*');
-    else if (typeof e.data.height === 'number') height = Math.max(60, Math.min(2000, e.data.height));
+    else if (typeof e.data.height === 'number') ((height = Math.max(60, Math.min(2000, e.data.height))), (sized = true));
   }
 </script>
 

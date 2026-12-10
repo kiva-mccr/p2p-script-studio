@@ -2102,8 +2102,41 @@ One at a time, each merged and checked live. A step with anything visible gets i
   objects against gestures from CR-8's first list.
 - [ ] **AR-8** One way to tell the user things, and one settings list.
 - [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
-- [ ] **AR-10** The rest, measured once: wiki pages and calculators, Feedback, the tour, the script list, the Planning
-  panel, Find. Nothing is known to be slow there.
+- [x] **AR-10** The rest, measured once (the user's go, 2026-12-10: a one-off run): wiki pages and calculators,
+  Feedback, the tour, the script list, the Planning panel, Find, on the 240-row script (the list: 31 scripts; the
+  tour: the example), at full speed and slowed 4× (`npm run speed:rest`, tests/speedrest/README.md, never on a PR).
+  Four sensors added where none was: "wiki: page", "wiki: calculator", "panel: side" (opening the side panel or a tab
+  of it) and "feedback: picture". No library: web-vitals and Lighthouse only repeat our sensors. Each slow spot (over
+  100 ms slowed, or a freeze over 50 ms) is a step below, biggest first, for the user to rank; numbers are 1× / 4×.
+  - [ ] **AR-10a** Feedback's picture: 7.4 s / 17.5 s on the long script, the page frozen 5.8 s / 11 s after the
+    click and twice more for 0.5 s / 2.3 s; typing the note meanwhile waits up to 227 / 335 ms a key. The part drawn
+    is one row (42 nodes), and the time is mostly modern-screenshot reading and setting computed styles.
+  - [ ] **AR-10b** Find as you type on the long script: each letter freezes the page 123-195 ms slowed ("find" in the
+    freeze), a key up to 40 / 165 ms to show.
+  - [ ] **AR-10c** Find's Replace all on the long script: "find: replace all" 67 / 282 ms, the page frozen
+    133 / 577 ms with the search run again.
+  - [ ] **AR-10d** Opening the long script freezes the page 130-155 / 555-660 ms ("editor: planned", writeScript,
+    parseScript in the freeze), in every area; "open script" is already in the per-PR speed session, the freeze isn't
+    a step of its own yet.
+  - [ ] **AR-10e** The script list with 31 scripts: "screen: script list" 116 / 376 ms.
+  - [ ] **AR-10f** The wiki panel opening: 95 / 903 ms with the example's wiki beside the long script (it reads every
+    script's citations while the script is still opening), 47 / 191 ms with no pages, from the list.
+  - [ ] **AR-10g** The People window from the list: 87 / 250 ms (31 scripts).
+  - [ ] **AR-10h** The wiki's calculator: 96 / 258 ms from the page showing until it has run.
+  - [ ] **AR-10i** Clicks in the wiki panel beside the long script (a page, Open wide and Narrow) freeze the page
+    104-225 ms slowed with no code of ours in them: the browser laying the script out again beside the panel.
+  - [ ] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
+    (the panel itself, "panel: side", is 71 ms slowed).
+  - [ ] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
+    415 / 747 ms, History 182 / 316 ms, Assets 215 / 290 ms, the first Write step 276 / 867 ms with the script
+    opening; every other step 10-30 ms.
+  - [ ] **AR-10l** The timeline's preview on the example (the tour unfolds it): "preview: cut" 383 / 571 ms, freezes
+    up to 151 ms slowed with it; thumbnails ("makePreview") up to 187 / 696 ms; waveforms ("timeline: waveform") up
+    to 225 / 661 ms, which AR-5c would remove.
+  The wiki's pages (32-64 / 54-85 ms), the Planning panel's typing (keys under 18 / 71 ms), the Files and Wiki windows
+  (under 50 ms slowed) and the tour's other steps were fine.
+  Run three times (the last after AR-6 merged): each reading within about 20% of the others, the first tour step
+  up to 1,058 ms slowed.
 - [x] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
   "could you come up with more sensor ideas that would help in the optimizing of the app", "looks good, also make sure
   we have sensors for all the existing tabs and interactions that could cause significant delays", and "Build it

@@ -16,3 +16,5 @@ major version", Versions and Bring this version back.
   mode. Either puts `![[name]]` on its own line after the caret's line.
 - Each HTML piece is wrapped in `data-hide`, not the whole page, so a calculator's caption (the app's words) shows in
   Feedback's picture.
+- "wiki: page" (AR-10): each page from the click until its text is read and drawn (`shows`, as the page stays
+  mounted from one page to the next).

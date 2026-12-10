@@ -46,7 +46,8 @@ the readings can be analysed by path and by condition.
   ("write: words"…); every screen, tab, panel and window opening; startup; input, scroll and drag frames; freezes;
   (AR-11b) play: take, play: seek, play: row gap, play: drift; video: start, video: drift, video: resync; readTakes;
   build: read takes, wav, mp3, zip, video, fdx, fountain; each export format opening; speech: word times, hear
-  video, start listening; timeline: waveform; find, find: replace all; local copy, local copies: measure; memory; (PB-1) preview: cut.
+  video, start listening; timeline: waveform; find, find: replace all; local copy, local copies: measure; memory; (PB-1) preview: cut; (AR-10) wiki: page,
+  wiki: calculator, panel: side, feedback: picture.
 - Openings, frames and freezes are what the person waits for, not work of their own: their `self` is 0, so
   `summary()` still ranks the work first.
 - A freeze's `sensed` only finds sensors that don't wait: a slow frame with nothing sensed in it is a place to add one.

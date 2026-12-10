@@ -22,3 +22,6 @@ covered, and not), with an orange outline, from the page itself (modern-screensh
 - Both pictures are started at once when the part is picked, and Cover only chooses between them: making a new one
   on each tick showed the page as it was by then, not as it was when picked (issue #244).
 - A web link can't carry a picture, so Feedback copies it to the clipboard for the person to paste into the issue.
+- "feedback: picture" (AR-10) times each of the two pictures (`covered` true or false) from the pick until made. On the
+  240-row script it took 7.4 s (17.5 s slowed 4×), the page frozen 5.8 s, though the part drawn is a row of 42 nodes:
+  most of it is modern-screenshot reading and setting computed styles (AR-10a).

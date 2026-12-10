@@ -2,6 +2,7 @@
 // prompt), outlined in orange, with the script's words and people's names covered if asked. modern-screenshot is loaded only when used.
 
 import { coverWords } from './feedback';
+import { sensed } from './sense';
 
 const OUTLINE = '#e8590c';
 const PAD = 12;
@@ -43,7 +44,7 @@ function groundOf(root: Element): string {
   return '#ffffff';
 }
 
-async function draw(lib: Promise<typeof import('modern-screenshot')>, root: Element, ground: string, at: DOMRect, part: DOMRect, cover: boolean): Promise<Blob> {
+async function drawNow(lib: Promise<typeof import('modern-screenshot')>, root: Element, ground: string, at: DOMRect, part: DOMRect, cover: boolean): Promise<Blob> {
   const { domToCanvas } = await lib;
   const scale = Math.min(2, devicePixelRatio || 1);
   const drawn = await domToCanvas(root, {
@@ -66,3 +67,5 @@ async function draw(lib: Promise<typeof import('modern-screenshot')>, root: Elem
   c.strokeRect((part.left - at.left + PAD - 4) * scale, (part.top - at.top + PAD - 4) * scale, (part.width + 8) * scale, (part.height + 8) * scale);
   return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('No picture'))), 'image/png'));
 }
+// From the pick until this picture is made (AR-10): the page can't move while it is drawn.
+const draw = sensed('feedback: picture', drawNow, (...a) => ({ covered: a[5] }));

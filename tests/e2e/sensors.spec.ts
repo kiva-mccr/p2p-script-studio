@@ -116,3 +116,22 @@ test('every tab and window says how long it took to show, and file reads, folder
   const csv = await page.evaluate(() => (window as unknown as Sensors).sensors.csv());
   expect(csv).not.toMatch(/glucose|Plants|Episode/i);
 });
+
+test('a wiki page, its calculator, the side panel and Feedback\'s picture each say how long they took (AR-10)', async ({ page }) => {
+  await page.context().route('https://github.com/**', (r) => r.fulfill({ body: 'GitHub' }));
+  const calc = '<!doctype html><html><body><output>1 min</output></body></html>';
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: text, 'wiki/Style guide.md': '# Style guide\n\n![[time.html]]\n', 'wiki/assets/time.html': calc });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.evaluate(() => (window as unknown as Sensors).sensors.on());
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: /^Style guide/ }).click();
+  await page.getByRole('button', { name: 'Help and version' }).click();
+  await page.getByRole('menuitem', { name: 'Feedback…' }).click();
+  await page.getByLabel('Dialogue, row 1', { exact: true }).click();
+  await expect(page.getByRole('region', { name: 'Feedback' }).getByRole('img', { name: 'The part, outlined' })).toBeVisible();
+  const named = async (name: string) => (await page.evaluate(() => (window as unknown as Sensors).sensors.readings())).filter((r) => r.name === name);
+  for (const name of ['panel: side', 'wiki: page', 'wiki: calculator', 'feedback: picture']) {
+    await expect.poll(async () => (await named(name)).length, name).toBeGreaterThan(0);
+  }
+  expect((await named('feedback: picture')).map((r) => r.data.covered).sort()).toEqual([false, true]);
+});
