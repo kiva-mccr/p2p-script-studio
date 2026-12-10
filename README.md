@@ -441,6 +441,10 @@ Status: a first working version. What it does today:
   their size and the last version that used them; the broom button moves the ticked ones into the script's removed/
   folder (Undo for a few seconds; empty removed/ in Explorer when you're sure). A moved file that a row names again
   goes back to assets/ by itself.
+  When some files still have a camera's name (IMG_, DSC, PXL_, Screenshot, long numbers), "Name files one by one · 3"
+  shows each in turn, large, with its row's words and a box for its new name (Back, Skip, Rename and next; Enter
+  renames and moves on). A rename changes the file in assets/ and every row that names it, as one change that Undo
+  or Ctrl+Z takes back.
 - **Two people:** the top of a script says who else is editing it, with a small spinner while their changes come in.
   When nobody else is, it says who was last here ("Sam · 12 min ago"), with an amber ring
   when Sam's computer went quiet without leaving (asleep, or off the drive), so their last typing may not be in yet.

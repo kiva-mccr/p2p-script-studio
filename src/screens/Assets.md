@@ -3,7 +3,8 @@
 The Assets tab (EX-6, board 12): every file, link and "still to find" note in the script, grouped by what needs
 doing (missing, still to find, in the folder or linked) or by row under the section names. A row number goes to
 that row in Write; a name opens the file or link. Each item still to find or film can be given to people
-(`Finders.svelte`, AS-2, #211). Below the list, files no row uses (`Prune.svelte`, AS-3).
+(`Finders.svelte`, AS-2, #211). Below the list, files no row uses (`Prune.svelte`, AS-3). Files with a camera's name are named one by one from
+the "Name files one by one" button (`NameFiles.svelte`, AS-10), shown only when there are some.
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/assets.spec.ts`.
 
