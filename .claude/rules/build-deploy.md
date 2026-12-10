@@ -1,0 +1,38 @@
+---
+paths:
+  - "package.json"
+  - "package-lock.json"
+  - ".npmrc"
+  - "vite.config.ts"
+  - "knip.jsonc"
+  - "playwright.config.ts"
+  - "scripts/**"
+  - ".github/**"
+---
+# The build, CI and the deploy
+
+How the app is built, tested on GitHub and published, and the rules that keep the supply chain sound. Security rules
+for the app's own code are in security.md. Learnt from earlier steps: add a rule here when a step teaches one, and a
+test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
+
+## Pins and dependencies
+- Playwright is pinned to 1.63.0 to match this container's Chromium.
+- svelte-check needs TypeScript 6 (TypeScript 7 is not supported by it yet).
+- `.npmrc` skips onnxruntime-node's CUDA download (a dependency of transformers.js, never used by the app): its GPU
+  binary went 404 and broke `npm ci` (2026-11-18).
+- onnxruntime-web is listed only for vite.config.ts's sealed build, at exactly the version transformers uses
+  (`supplychain.test.ts`): update it with transformers, never alone (Dependabot ignores it).
+- Actions are pinned to commit hashes (SE-2; `tests/unit/supplychain.test.ts`), and Tests runs `npm audit --omit=dev`:
+  a new advisory fails every PR (fix: update, or `overrides` for a Node-only package; docs/security.md).
+
+## CI
+- Pushes to main that change only `.md` files or `docs/` skip the workflows; pull requests always run Tests, because
+  the main ruleset requires the `test` check (merge only through a PR, no force-push or deletion).
+- Tests (about 4 minutes): types and unit tests on one machine, the browser tests over 4 (`--shard`, 2 at a time each),
+  and `test` passes when all have. A PR of only `.md` files outside `docs/example/` and `tests/` skips the browser tests.
+
+## Deploy and the live site
+- Live at https://p2p-script-studio.kivamccr.xyz/ (DNS at Cloudflare, a proxied CNAME to kiva-mccr.github.io;
+  Cloudflare adds the security headers, SE-4, lib/headers.md; the domain is registered at Hostinger). vite.config.ts
+  `base` is `./`, so a build works at any address. `deploy.yml` publishes every push to main that changes code (Pages'
+  source: "GitHub Actions").

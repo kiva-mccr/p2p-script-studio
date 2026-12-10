@@ -1,0 +1,44 @@
+# Status: where the work stands
+
+Read this before starting a step (CLAUDE.md points here). Keep it current: after a step lands, say so here in a
+line; finished steps themselves go in ROADMAP.md.
+
+- Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
+  AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
+- Now: a rebuild of the core in place (the user, 2026-12-08). The plan: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. News and the
+  per-PR chart now live on the coordinator's roadmap (2026-12-09): after each merge send the coordinator the tally
+  row and a short news item, instead of writing News in the plan. Order agreed: stage 0 (measure,
+  done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
+  4 (draw only rows near the screen, done), 2 (the row as shown, done), 4b (CR-10, done), 7 (CR-8, done), 5 (media, done), 6 (split the Editor, done), the script session (done),
+  Finish (rules into `.claude/rules/`, testable ones into `rules.test.ts`; done). The rebuild is complete.
+  Next (the user, 2026-12-09): the areas it didn't reach, one by one in order of impact: AR-1 to AR-10 in ROADMAP.md,
+  AR-1 (Review shares Write's row drawing) and AR-1b (comment cards drawn only near the list's view,
+  lib/cardwindow.md, on the rows' own window, lib/nearwindow.md) are done; AR-1c and AR-1d came out of it, unranked.
+  AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
+  lib/takesound.md) is done.
+  HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
+  and HI-4b (lit dots, the base, Join Lines from the newest save, lib/joining.md) are done; HI-4c (branches that hold
+  their own text) is done (lib/branches.md: a working copy per branch in `.studio/branches/<id>/`, script.md stays
+  the first working branch, a new branch is named first, a join lands where the base is and can close the branches
+  it took from); HI-4d (mock-up agreed 2026-12-09: https://claude.ai/artifact/36YH4kmZEWW1ygocbNh7VS): done in two parts: one
+  branch in review at a time and the reading side per branch (lib/history.md), then comments that stay in their
+  branch and follow a joined row (lib/comealong.md). HI-4's stages are all built; left unranked: renaming a branch,
+  the join animation, the miniplayer.
+  AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
+  Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
+  blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
+  then PB-8 (0.5× frame blend), PB-9 (video stills kept), PB-10 (the export no longer freezes the page). PB-11 (the
+  user's pick, 2026-12-09): the playing preview drawn by Pixi.js on one canvas (lib/shotstage.md), done; the
+  photo-at-size fix was set aside (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
+  (hardware encoding in the export) are ideas to rank.
+  BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done.
+  AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
+  `npm run speed`, the `speed-readings` branch) is done.
+  The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,
+  News entry each; Opus, Fable for the player, file handler, script session and stage 5; style PRs held for review.
+  Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
+  Track the tally after each stage (`node scripts/tally.cjs b5b5fc5 HEAD`: files, lines, functions, sensors, tokens).
+- The user is running real-world checks with the field test checklist:
+  https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):
+  https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
+

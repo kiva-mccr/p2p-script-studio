@@ -1,7 +1,9 @@
 # `src/lib/models.ts`
 
 The speech models' loader (SE-1, SE-5), imported by `speech.worker.ts` (Follow my voice) and `hear.worker.ts` (cuts on
-a word) instead of Transformers.js's own `pipeline`. Everything comes from the app: the runtime's WebAssembly and the
+a word) instead of Transformers.js's own `pipeline`: `speechPipeline<T>(model, options)` makes a speech-recognition
+pipeline, typed loosely (Transformers.js's own types are too large for the checker). Which device it runs on is
+lib/speechstart.md. Everything comes from the app: the runtime's WebAssembly and the
 models, pinned in `models.lock.json` and put beside the site by the deploy (`scripts/models.ts`).
 
 - **Used by:** both speech workers. **Tests:** none run the real model here (no Hugging Face); the stand-ins are in

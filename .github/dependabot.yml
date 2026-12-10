@@ -11,9 +11,9 @@ updates:
     groups:
       npm: { patterns: ['*'] }
     ignore:
-      # Pinned to match the test container's Chromium (CLAUDE.md).
+      # Pinned to match the test container's Chromium (.claude/rules/build-deploy.md).
       - dependency-name: '@playwright/test'
-      # svelte-check doesn't support TypeScript 7 yet (CLAUDE.md).
+      # svelte-check doesn't support TypeScript 7 yet (.claude/rules/build-deploy.md).
       - dependency-name: typescript
         update-types: ['version-update:semver-major']
       # The speech models' library: a major version waits for SE-12 (checked with the real models).

@@ -46,10 +46,15 @@ const runtime = __SEALED__
       }))
   : null;
 
-export const pipeline = (async (task: string, model: string, options: object) => {
+const pipeline = (async (task: string, model: string, options: object) => {
   await runtime;
   // Without the zip there's nothing to read (and reaching for a file beside the page would be refused).
   if (!added) throw new Error('The speech models aren\'t added: add speech-models.zip in Settings');
   place(model);
   return (make as (...a: unknown[]) => unknown)(task, model, options);
 }) as unknown as typeof make;
+
+/** A speech-recognition pipeline from the site's pinned files. Typed loosely: the pipeline's own types are too large
+ *  for the checker, so each worker names what it gets back. */
+export const speechPipeline = <T>(model: string, options: object) =>
+  (pipeline as unknown as (task: string, model: string, options: object) => Promise<T>)('automatic-speech-recognition', model, options);

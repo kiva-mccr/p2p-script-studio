@@ -21,7 +21,7 @@ Run through this before handing a round over.
 ## 4. Docs and hand-over
 - [ ] ROADMAP.md: step ticked `[x]` with what was actually built and what the user picked.
 - [ ] README.md: any feature a user sees, in plain words.
-- [ ] `.claude/CLAUDE.md`: Status and rules current; anything left unverified added to docs/known-gaps.md.
+- [ ] `.claude/status.md` current, a rule learnt in its `.claude/rules/` file, `.claude/CLAUDE.md` only if a command or hard rule changed; anything left unverified added to docs/known-gaps.md.
 - [ ] Summary to the user: what changed, what was verified and how, what was NOT verified (and why), the next step.
 
 ## 5. On the user's machine (ask them; Claude cannot check these)

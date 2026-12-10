@@ -2067,7 +2067,8 @@ One at a time, each merged and checked live. A step with anything visible gets i
   player is gone. The timeline makes waveforms only near its view, two at a time. lib/stretch.ts stays for the video
   export alone. Recording itself was quick and is as it was. Not looked at, and ideas for the user to rank:
   - [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
-    its two workers repeat the same set-up (graphics card first, then the processor).
+    its two workers repeated the same set-up (graphics card first, then the processor). The set-up is now shared
+    (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
   - [ ] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
   - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
 - [ ] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
