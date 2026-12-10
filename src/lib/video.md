@@ -4,7 +4,7 @@ The storyboard timeline as a video (SB-3, board 70): `makeVideo` draws the Resol
 V1 and the captions) frame by frame on a canvas, mixes the takes (and, if asked, videos' own sound) into one mono
 track, and encodes both in the browser with WebCodecs, packed by mediabunny. `frame` draws one moment for the preview
 with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `videoBits`, `megabytes`, `itemAt`,
-`wrap`. Text over the picture (subtitles, on-screen titles) comes from lib/videotext.ts.
+`wrap`, `tries`. Text over the picture (subtitles, on-screen titles) comes from lib/videotext.ts.
 
 - **Used by:** `screens/ExportVideo.svelte`, `screens/VideoPreview.svelte`. **Tests:** `tests/unit/video.test.ts`,
   `tests/e2e/video.spec.ts`.
@@ -14,7 +14,9 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 - MP4 (H.264, with AAC or Opus) if the browser can encode H.264 at that size, else WebM (VP9 or VP8, Opus); the page
   says when it fell back. A yes from the browser isn't trusted (FX-4: real Chrome says yes to AAC, and an encoder can
   still fail on its first frame, so Save did nothing): `pickFormat` makes three black frames and a little silence
-  with each format in turn and takes the first that works. Test Chromium can't make AAC: tests make it say yes. Test Chromium encodes H.264 (with Opus) but can't play it: tests read the file back with
+  with each format in turn and takes the first that works. Each format is tried on the graphics card first
+  (`hardwareAcceleration: 'prefer-hardware'`, PB-6), then as the browser chooses; `tries` gives the order, and the
+  video is made with the same choice as its trial. Test Chromium can't make AAC: tests make it say yes. Test Chromium encodes H.264 (with Opus) but can't play it: tests read the file back with
   mediabunny in Node, never in a `<video>`.
 - mediabunny is imported only when a video is made or read (`await import`), so the app doesn't carry it (~760 kB).
 - 30 fps unless another rate is picked (#217; NTSC rates exactly, `videoFps`); the frame is 720p or 1080p in the

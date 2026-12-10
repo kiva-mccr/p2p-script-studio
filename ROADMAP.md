@@ -2493,8 +2493,10 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     on Kiva's computer (3 ms elsewhere), and the page froze 101 times against 27 without it: the read-back waits for
     the graphics card to finish the frame. Plan: read back without waiting (WebGL2's fence and a pixel buffer), or
     every few drawings on heavy shots; and a reading per picture in a collage, so it says which one stalled.
-  - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
-    browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
+  - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
+    (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
+    tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's
+    computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
   - [x] **PB-7** (found fixing flaky tests, 2026-12-10; Kiva's go the same day, plan 2 of the easy wins) The video
