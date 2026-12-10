@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { zip } from '../src/lib/zip.ts';
+import { zip } from './storedzip.ts';
 import { MODELS_ZIP, modelsTag, type ModelsLock, type ModelsZip } from '../src/lib/modelfiles.ts';
 
 const HF = 'https://huggingface.co';

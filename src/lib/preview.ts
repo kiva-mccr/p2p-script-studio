@@ -141,34 +141,12 @@ export async function wordText(zip: Uint8Array): Promise<string> {
     .join('\n');
 }
 
-// Reads one file out of a zip with the browser's own inflate (no library): the central directory at the end names
-// each file, its size, how it is packed and where its data starts.
+// Reads one file out of a zip with fflate (MIT, fetched only now): only the wanted file is unpacked.
 export async function unzipEntry(zip: Uint8Array, wanted: string): Promise<Uint8Array> {
-  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
-  let end = zip.length - 22;
-  while (end >= 0 && view.getUint32(end, true) !== 0x06054b50) end--;
-  if (end < 0) throw new Error('not a zip');
-  const count = view.getUint16(end + 10, true);
-  let at = view.getUint32(end + 16, true);
-  for (let i = 0; i < count; i++) {
-    if (view.getUint32(at, true) !== 0x02014b50) break;
-    const method = view.getUint16(at + 10, true);
-    const size = view.getUint32(at + 20, true);
-    const nameLength = view.getUint16(at + 28, true);
-    const skip = nameLength + view.getUint16(at + 30, true) + view.getUint16(at + 32, true);
-    const local = view.getUint32(at + 42, true);
-    const name = new TextDecoder().decode(zip.subarray(at + 46, at + 46 + nameLength));
-    if (name === wanted) {
-      const start = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
-      const data = zip.slice(start, start + size);
-      if (method === 0) return data;
-      if (method !== 8) throw new Error('unknown packing');
-      const stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-      return new Uint8Array(await new Response(stream).arrayBuffer());
-    }
-    at += 46 + skip;
-  }
-  throw new Error(`${wanted} not in the zip`);
+  const { unzipSync } = await import('fflate');
+  const found = unzipSync(zip, { filter: (f) => f.name === wanted })[wanted];
+  if (!found) throw new Error(`${wanted} not in the zip`);
+  return found;
 }
 
 // Chrome can't draw TIFF itself: UTIF (small, fetched only now) reads the first page, a canvas makes it a PNG.

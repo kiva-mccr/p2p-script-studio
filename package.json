@@ -30,6 +30,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
+    "fflate": "0.8.4",
     "idb-keyval": "6.3.0",
     "katex": "^0.19.1",
     "mediabunny": "^1.66.0",

@@ -11,5 +11,6 @@ models' latest revisions: run by hand from Actions ("Pin the speech models"), re
 - `WANTED` must match what the workers load (`speech.worker.ts`, `hear.worker.ts`): a file they ask for that isn't
   pinned is a 404 on the site and missing from the zip.
 - No file over 100 MB (GitHub Pages refuses it): Whisper's q4 decoder is 124 MB, so it isn't pinned.
-- The zip has a fixed date, so the same lock always makes the same bytes: an existing release stays right.
+- The zip has a fixed date, so the same lock always makes the same bytes: an existing release stays right. Its
+  writer is scripts/storedzip.ts, kept our own (not fflate) so not a byte changes (storedzip.md).
 - `.models-cache/` is kept between deploys (actions/cache, keyed on the lock): Hugging Face is asked only after a new pin.

@@ -11,8 +11,8 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
 
 - pdf.js (about 1.7 MB with its worker) and UTIF (about 80 KB) are imported dynamically, so they are fetched only
   when a PDF or TIFF is shown, never on the app's first load.
-- A .docx is unzipped with the browser's own `DecompressionStream('deflate-raw')`: no zip library. Only stored and
-  deflated entries are read; the CRC is not checked.
+- A .docx is unzipped by fflate (MIT, AR-15), imported only then; only the wanted file is unpacked, and its CRC is
+  checked.
 - Text files: only the first 16 KB is read.
 - Anything that fails (a damaged file, a .pdf that isn't one) gives null: no preview, never an error.
 - The caller revokes each preview's URL (`revokePreview`) when done; a video's still too.
