@@ -2337,6 +2337,11 @@ and a Settings section on the website).
 - [x] **BX-2** A "Big example" section at the bottom of Settings on the website: open it (fetched from the site, kept
   in this browser), Start over, Remove. The deploy puts the release's files beside the site. The sealed app shows the
   download steps instead.
+- [x] **BX-3** Every row shows its own pictures (Kiva, 2026-12-10: "an awful lot of under next"): most clips were far
+  longer than their row's take and ran on under the rows after them (row 12's 48 s clip hid rows 13 to 19). Each is
+  trimmed to its row now; Kiva's pick kept one of each SB-20 choice: row 10 runs about 2 s under row 11, row 12 is cut
+  (`clip stops`), row 16 waits for its wind. `build.test.ts` lays the script out with the real lengths and stops the build
+  if a clip hides a row again.
 
 ### Smooth tab switching (asked by the user, 2026-12-10: "most of the slow is actually the feeling of swapping between tabs, like the transitions and resets between different screens don't feel completely smooth")
 

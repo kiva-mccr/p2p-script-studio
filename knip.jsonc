@@ -6,6 +6,6 @@
   // scripts (BX-1) are run by scripts/bigexample/build.sh.
   "entry": ["scripts/tally.cjs", "src/lib/sealedruntime.ts", "scripts/bigexample/media.ts", "scripts/bigexample/vitest.config.ts"],
   "ignoreDependencies": ["sealed-ort-wasm"],
-  // The big example's media.ts runs ffmpeg, installed by its workflow, not npm.
-  "ignoreBinaries": ["ffmpeg"]
+  // The big example runs ffmpeg (media.ts) and ffprobe (build.test.ts), installed by its workflow, not npm.
+  "ignoreBinaries": ["ffmpeg", "ffprobe"]
 }
