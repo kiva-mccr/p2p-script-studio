@@ -17,22 +17,26 @@ export const pictures = {
   off(): void { on = false; },
 };
 
-/** What is on show: its type of content, whether it should be moving now, and a clip's own speed. */
-export type Show = { kind: 'none' | 'photo' | 'video' | 'reversed' | 'collage'; moving: boolean; speed?: number };
+/** What is on show: its type of content, whether it should be moving now, and a clip's own speed. `part`: one
+ * picture of a collage, counted from 1 (its own tracer, fed its own cells). */
+export type Show = { kind: 'none' | 'photo' | 'video' | 'reversed' | 'collage'; moving: boolean; speed?: number; part?: number };
 type Cells = Uint8Array | Uint8ClampedArray; // RGBA, a cell after another
 type Report = (name: string, ms: number, data: Record<string, Value>) => void;
 
 export const FROZEN = 250; // ms a moving picture may stand still before it is a reading (a 0.5× clip's frames are 80 ms apart)
 export const STALE = 1000; // ms after which a cut that changed nothing is given up on
 const PACE = 1000; // ms: a "picture: pace" reading this often while a picture moves
-const NOISE = 3; // of 255: a cell must change by this much to count (an encoder's noise, averaged over a cell, is under 1)
+const NOISE = 3; // of 255: a cell must change by this much for a new picture (an encoder's noise, averaged over a cell, is under 1)
 const DARK = 16; // of 255: every cell at or under this is black (the stage's own ground is 11)
 
-const differs = (a: Cells | null, b: Cells) => {
-  if (!a || a.length !== b.length) return true;
-  for (let i = 0; i < a.length; i++) if (Math.abs(a[i] - b[i]) >= NOISE) return true;
-  return false;
+// The most any cell's colour moved between two pictures, of 255 (255 when they can't be compared).
+const change = (a: Cells | null, b: Cells) => {
+  if (!a || a.length !== b.length) return 255;
+  let most = 0;
+  for (let i = 0; i < a.length; i++) most = Math.max(most, Math.abs(a[i] - b[i]));
+  return most;
 };
+const differs = (a: Cells | null, b: Cells) => change(a, b) >= NOISE;
 const dark = (cells: Cells) => {
   for (let i = 0; i < cells.length; i++) if (i % 4 !== 3 && cells[i] > DARK) return false;
   return true;
@@ -41,24 +45,28 @@ const told: Report = (name, ms, data) => sample(name, Math.round(ms), data, 0);
 
 /**
  * Follows one stage's picture. `look(t, show)`: what is on show at `t` (asked often, no pixels needed);
- * `sample(t, cells, cost)`: the picture just drawn, as RGBA cells, and the ms reading it took; `cut(due)`: a shot came
- * on show, due at `due`; `end(t)`: the stage is going. Times are ms on one clock.
+ * `sample(t, cells, cost, lag)`: the picture drawn at `t`, as RGBA cells, the ms of the page's time reading it took
+ * and the ms until the graphics card had it (the cells may come a few frames after `t`); `cut(due, asked)`: a shot
+ * came on show, due at `due`, drawn from `asked` on; `end(t)`: the stage is going. Times are ms on one clock.
+ * `motion`: only whether it moves (one picture of a collage): no black, no cut.
  */
-export function tracer(report: Report = told) {
+export function tracer(report: Report = told, motion = false) {
   let show: Show = { kind: 'none', moving: false };
-  let last: Cells | null = null;
+  let last: Cells | null = null, before: Cells | null = null; // the last new picture, and the last drawing
   let stillFrom = 0; // moving: when the picture last changed (or began to move)
   let blackFrom = -1;
-  let cutting: { due: number; from: Cells | null } | null = null;
-  let pace = { from: 0, frames: 0, repeats: 0, gap: 0, cost: 0, reads: 0 };
-  const about = (s = show) => ({ kind: s.kind, ...(s.speed === undefined ? {} : { speed: s.speed }) });
+  let cutting: { due: number; asked: number; from: Cells | null } | null = null;
+  const fresh = (t: number) => ({ from: t, frames: 0, repeats: 0, gap: 0, cost: 0, lag: 0, reads: 0, faint: 0 });
+  let pace = fresh(0);
+  const about = (s = show) => ({ kind: s.kind, ...(s.speed === undefined ? {} : { speed: s.speed }), ...(s.part === undefined ? {} : { part: s.part }) });
+  const mean = (sum: number) => Math.round((sum / pace.reads) * 100) / 100;
 
   function paced(t: number) {
-    if (pace.reads) report('picture: pace', pace.gap, { ...about(), frames: pace.frames, repeats: pace.repeats, cost: Math.round((pace.cost / pace.reads) * 100) / 100 });
-    pace = { from: t, frames: 0, repeats: 0, gap: 0, cost: 0, reads: 0 };
+    if (pace.reads) report('picture: pace', pace.gap, { ...about(), frames: pace.frames, repeats: pace.repeats, faint: pace.faint, cost: mean(pace.cost), lag: mean(pace.lag) });
+    pace = fresh(t);
   }
   function moved(t: number) {
-    const gap = t - stillFrom;
+    const gap = Math.max(0, t - stillFrom); // a reading can come after a later look
     if (gap >= FROZEN) report('picture: frozen', gap, about());
     pace.gap = Math.max(pace.gap, gap);
     stillFrom = t;
@@ -69,7 +77,7 @@ export function tracer(report: Report = told) {
   }
 
   function look(t: number, now: Show) {
-    if (now.moving !== show.moving || now.kind !== show.kind || now.speed !== show.speed) {
+    if (now.moving !== show.moving || now.kind !== show.kind || now.speed !== show.speed || now.part !== show.part) {
       if (show.moving) moved(t), paced(t);
       if (now.kind === 'none') lit(t);
       show = now;
@@ -83,25 +91,34 @@ export function tracer(report: Report = told) {
 
   return {
     look,
-    sample(t: number, cells: Cells, cost: number) {
-      const changed = differs(last, cells);
+    sample(t: number, cells: Cells, cost: number, lag = 0) {
+      // Three kinds of drawing: a new picture (a cell moved by NOISE or more since the last new one), a faint change
+      // (anything less: quiet footage, never a stall), and a repeat (the very picture drawn before, cell for cell).
+      const changed = differs(last, cells), same = !changed && change(before, cells) === 0;
+      before = cells.slice();
       if (show.moving) {
         pace.cost += cost;
+        pace.lag += lag;
         pace.reads++;
-        if (changed) moved(t), pace.frames++;
-        else pace.repeats++;
+        if (!same) moved(t);
+        if (changed) pace.frames++;
+        else if (same) pace.repeats++;
+        else pace.faint++;
       }
+      if (motion) return void (changed && (last = before));
       if (show.kind !== 'none' && dark(cells)) blackFrom = blackFrom < 0 ? t : blackFrom;
       else lit(t);
-      if (cutting && differs(cutting.from, cells)) {
+      // A picture drawn before the cut was asked for (its cells came late) is still the one before it.
+      if (cutting && t < cutting.asked) cutting.from = cells.slice();
+      else if (cutting && differs(cutting.from, cells)) {
         report('picture: cut', Math.max(0, t - cutting.due), { ...about(), stale: false });
         cutting = null;
       }
-      if (changed) last = cells.slice();
+      if (changed) last = before;
     },
     // The picture before the cut is the last one read; a cut still waiting when the next comes (a dragged playhead) is dropped.
-    cut(due: number) {
-      cutting = { due, from: last };
+    cut(due: number, asked = due) {
+      cutting = { due, asked, from: last };
     },
     end(t: number) {
       look(t, { kind: 'none', moving: false });

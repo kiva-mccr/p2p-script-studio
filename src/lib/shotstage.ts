@@ -114,44 +114,132 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   const watch = new ResizeObserver(ask);
   watch.observe(host);
   addEventListener('resize', ask); // the screen's zoom, or a move to another screen
-  canvas.addEventListener('webglcontextrestored', ask); // the graphics card was taken away and given back: Pixi loads the pictures again
+  canvas.addEventListener('webglcontextrestored', ask);
+  canvas.addEventListener('webglcontextlost', () => (pending.length = spare.length = 0)); // the picture sensors' buffers went with it // the graphics card was taken away and given back: Pixi loads the pictures again
 
   // Picture sensors (lib/pictures.ts): while they are on, every drawing is drawn once more 16 × 9 px small and read
   // back, and a tracer follows that run of pictures. Off, this is one test a drawing.
-  const SMALL = [16, 9];
-  let trace: Tracer | null = null, small: RenderTexture | null = null, looking = 0;
+  // PB-17c: the cells are asked for and fetched a frame or two later, once the graphics card has them (WebGL 2's
+  // pixel buffer and fence). Read at once, the page waited for the card to finish the whole frame: 28 to 40 ms a
+  // drawing on a 4K clip on Kiva's computer, which slowed what was being measured.
+  const SMALL = [16, 9], BYTES = SMALL[0] * SMALL[1] * 4, WAITING = 4; // at most this many readings on their way
+  type Part = { el: Element; cells: number[]; show: Show };
+  type Asked = { t: number; from: number; cost: number; show: Show; parts: Part[]; buffer: WebGLBuffer; sync: WebGLSync };
+  let trace: Tracer | null = null, small: RenderTexture | null = null, looking = 0, fetching = 0;
+  const partTraces = new Map<Element, Tracer>(), pending: Asked[] = [], spare: WebGLBuffer[] = [];
   // What is on show: the top layer's pictures. A video should move while its element plays (a reversed one: while
   // MediaPlayer says its clock runs, `data-running` on its canvas).
-  function showing(): Show {
+  const moves = (p: Pic) => (p.video instanceof HTMLCanvasElement ? !!p.video.dataset.running : !!p.video && !p.video.paused && !p.video.ended);
+  function onShow(): Pic[] {
     let top: [number, Layer] | undefined;
     for (const entry of layers) if (entry[1].on && (!top || entry[1].z > top[1].z)) top = entry;
-    const list = [...pics.values()].filter((p) => p.layer === top?.[0]);
+    return [...pics.values()].filter((p) => p.layer === top?.[0]);
+  }
+  function showing(list = onShow()): Show {
     const clip = list.find((p) => p.video);
-    const moving = list.some((p) => (p.video instanceof HTMLCanvasElement ? !!p.video.dataset.running : !!p.video && !p.video.paused && !p.video.ended));
     const kind = !list.length ? 'none' : list.length > 1 ? 'collage' : !clip ? 'photo' : clip.video instanceof HTMLCanvasElement ? 'reversed' : 'video';
-    return { kind, moving, ...(clip?.speed === undefined ? {} : { speed: clip.speed }) };
+    return { kind, moving: list.some(moves), ...(clip?.speed === undefined ? {} : { speed: clip.speed }) };
+  }
+  // A collage's videos, each with the cells its place-holder covers: one that stalls beside one that plays is told apart.
+  function partsOf(list: Pic[], origin: DOMRect): Part[] {
+    if (list.length < 2) return [];
+    return list.flatMap((p) => {
+      if (!p.video) return [];
+      const place = [...(p.el.parentElement?.children ?? [])].indexOf(p.el) + 1; // its place in the row's Files, not the order the videos came ready in
+      const box = p.el.getBoundingClientRect(), cells: number[] = [];
+      for (let y = 0; y < SMALL[1]; y++) {
+        for (let x = 0; x < SMALL[0]; x++) {
+          const cx = origin.left + ((x + 0.5) / SMALL[0]) * origin.width, cy = origin.top + ((y + 0.5) / SMALL[1]) * origin.height;
+          // The small picture's rows come top first: Pixi draws into a texture upside down for WebGL (pictures.spec.ts's
+          // collage holds it).
+          if (cx > box.left && cx < box.right && cy > box.top && cy < box.bottom) cells.push(y * SMALL[0] + x);
+        }
+      }
+      return [{ el: p.el, cells, show: { kind: 'collage', moving: moves(p), part: place, ...(p.speed === undefined ? {} : { speed: p.speed }) } }];
+    });
+  }
+  function lookParts(t: number, parts: Part[]) {
+    for (const [el, tr] of partTraces) if (!parts.some((p) => p.el === el)) tr.end(t), partTraces.delete(el);
+    for (const p of parts) {
+      if (!partTraces.has(p.el)) partTraces.set(p.el, tracer(undefined, true));
+      partTraces.get(p.el)!.look(t, p.show);
+    }
   }
   // The tracer while the sensors are on (made, and asked ten times a second what is on show, from then); none once off.
   function tracing(): Tracer | null {
     if (!pictures.isOn) {
-      trace?.end(performance.now());
+      const t = performance.now();
+      trace?.end(t);
+      lookParts(t, []);
       clearInterval(looking);
       [trace, looking] = [null, 0];
       return null;
     }
-    looking ||= window.setInterval(() => tracing()?.look(performance.now(), showing()), 100);
+    looking ||= window.setInterval(() => {
+      const list = onShow(), t = performance.now();
+      tracing()?.look(t, showing(list));
+      if (trace) lookParts(t, partsOf(list, host.getBoundingClientRect()));
+    }, 100);
     return (trace ??= tracer());
   }
-  function read(width: number, height: number) {
+  function given(a: Pick<Asked, 't' | 'show' | 'parts'>, pixels: Uint8Array | Uint8ClampedArray, cost: number, lag: number) {
     const to = tracing();
     if (!to) return;
-    const from = performance.now();
+    to.look(a.t, a.show);
+    to.sample(a.t, pixels, cost, lag);
+    lookParts(a.t, a.parts);
+    for (const p of a.parts) {
+      const own = new Uint8Array(p.cells.length * 4);
+      p.cells.forEach((c, i) => own.set(pixels.subarray(c * 4, c * 4 + 4), i * 4));
+      partTraces.get(p.el)!.sample(a.t, own, cost, lag);
+    }
+  }
+  // The readings the graphics card has finished are fetched, oldest first; looked at again next frame while any wait.
+  function fetch() {
+    fetching = 0;
+    const gl = renderer.gl as WebGL2RenderingContext;
+    while (pending.length && !dead) {
+      const a = pending[0], from = performance.now();
+      const state = gl.clientWaitSync(a.sync, 0, 0);
+      if (state === gl.TIMEOUT_EXPIRED) break;
+      pending.shift();
+      gl.deleteSync(a.sync);
+      spare.push(a.buffer);
+      if (state === gl.WAIT_FAILED) continue;
+      const pixels = new Uint8Array(BYTES);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, a.buffer);
+      gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, pixels);
+      gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+      const now = performance.now();
+      given(a, pixels, a.cost + now - from, now - a.t);
+    }
+    if (pending.length && !dead) fetching = requestAnimationFrame(fetch);
+  }
+  function read(width: number, height: number) {
+    if (!tracing()) return;
+    const from = performance.now(), list = onShow();
+    const about = { t: from, show: showing(list), parts: partsOf(list, host.getBoundingClientRect()) };
+    const later = renderer.context.webGLVersion === 2;
+    if (later && pending.length >= WAITING) return; // the card is behind: this drawing goes unread
     small ??= RenderTexture.create({ width: SMALL[0], height: SMALL[1], resolution: 1 });
     renderer.render({ container: root, target: small, transform: new Matrix().scale(SMALL[0] / width, SMALL[1] / height) });
-    const { pixels } = renderer.texture.getPixels(small);
-    const t = performance.now();
-    to.look(t, showing());
-    to.sample(t, pixels, t - from);
+    if (!later) {
+      // WebGL 1 has no way to wait: read at once, as before.
+      const { pixels } = renderer.texture.getPixels(small);
+      const t = performance.now();
+      return given(about, pixels, t - from, t - from);
+    }
+    const gl = renderer.gl as WebGL2RenderingContext;
+    renderer.renderTarget.adaptor.bindFramebuffer(renderer.renderTarget.getGpuRenderTarget(renderer.renderTarget.getRenderTarget(small)).resolveTargetFramebuffer);
+    const buffer = spare.pop() ?? gl.createBuffer()!;
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, buffer);
+    gl.bufferData(gl.PIXEL_PACK_BUFFER, BYTES, gl.STREAM_READ);
+    gl.readPixels(0, 0, SMALL[0], SMALL[1], gl.RGBA, gl.UNSIGNED_BYTE, 0);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+    gl.flush();
+    pending.push({ ...about, from, cost: performance.now() - from, buffer, sync });
+    fetching ||= requestAnimationFrame(fetch);
   }
 
   function layerOf(id: number): Layer {
@@ -272,7 +360,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       }
       for (const s of list) {
         const l = layerOf(s.id);
-        if (s.on && !l.on) (l.since = now), (cut = true), tracing()?.cut(s.due ?? now);
+        if (s.on && !l.on) (l.since = now), (cut = true), tracing()?.cut(s.due ?? now, now);
         [l.z, l.on, l.ahead] = [s.z, s.on, s.ahead];
       }
       ask();
@@ -337,7 +425,9 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     destroy() {
       dead = true;
       trace?.end(performance.now());
+      lookParts(performance.now(), []);
       clearInterval(looking);
+      cancelAnimationFrame(fetching);
       small?.destroy(true);
       cancelAnimationFrame(frame);
       watch.disconnect();
