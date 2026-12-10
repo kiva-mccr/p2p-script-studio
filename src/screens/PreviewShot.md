@@ -42,6 +42,7 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   AR-10l split it: "preview: start" (Pixi's file and `makeStage`, from the preview showing), "preview: decode" (a
   photo read and decoded, `kind` its ending) and "preview: draw" (lib/shotstage.ts). A cut on screen is about the
   slower of start and decode, plus draw.
+- PB-17: each layer's `due` and a video's edit speed go to the stage for the picture sensors (lib/pictures.md).
 - AR-10l: a photo starts decoding as soon as its place-holder is there (`rasterFor`, lib/raster.md), not once the
   stage has come: the first shot after the timeline unfolds waited for Pixi, then for its file. With no stage, the
   early bitmap is closed.

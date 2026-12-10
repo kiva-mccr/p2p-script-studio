@@ -53,7 +53,7 @@
     };
   }
   $effect(() => {
-    const list = layers.map((l) => ({ id: l.id, z: l.z, on: l.ready, ahead: l.ahead }));
+    const list = layers.map((l) => ({ id: l.id, z: l.z, on: l.ready, ahead: l.ahead, due: l.due }));
     if (stage) stage.arrange(list);
   });
   let count = 0;
@@ -154,7 +154,8 @@
   // A reversed clip's frames come on a canvas instead, once its first is drawn (MediaPlayer's `onFrames`).
   function seen(id: number, path: string, video: HTMLMediaElement | HTMLCanvasElement) {
     const slot = video.closest<HTMLElement>('.cut');
-    void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement | HTMLCanvasElement, layers.find((l) => l.id === id)?.edits[path]?.crop));
+    const edit = layers.find((l) => l.id === id)?.edits[path];
+    void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement | HTMLCanvasElement, edit?.crop, edit?.speed ?? 1));
   }
 
   // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's

@@ -41,6 +41,8 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   way, the element is stepped back a frame at a time, which was "chunky" sped up (Kiva, 2026-12-10): every seek
   decodes from the last keyframe.
 - The end of the cut is watched every animation frame.
+- Reversed, the canvas has `data-running` while its clock runs: the picture sensors (lib/pictures.md) read it to know
+  frames should be coming.
 - `onReady`: as edited, once it has sought to the cut's start; following, once its first frame can be drawn (or it
   can't be decoded). That is when the timeline's preview shows the new layer.
 - Following: never `autoplay`; an ended clip isn't played again on each tick; it is put at `at` while paused, and

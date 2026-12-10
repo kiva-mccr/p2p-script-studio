@@ -2,8 +2,10 @@
   // Settings > Speed sensors (CR-7; the user: "Yes" to a switch with a Download, 2026-12-08): turns the sensors
   // built into the code on in this browser (lib/sense.ts) and saves what they recorded as a table.
   import { sensors } from '../lib/sense';
+  import { pictures } from '../lib/pictures';
 
   let on = $state(sensors.isOn);
+  let watching = $state(pictures.isOn);
   let count = $state(sensors.readings().length);
   // The count follows the recording while the window is open.
   $effect(() => {
@@ -14,9 +16,16 @@
 
   function turn(to: boolean) {
     if (to) sensors.on();
-    else sensors.off();
-    on = to;
+    else sensors.off(), pictures.off();
+    [on, watching] = [to, pictures.isOn];
     count = sensors.readings().length;
+  }
+
+  // The picture sensors (PB-17) put their readings in the same table, so they turn the speed sensors on with them.
+  function watch(to: boolean) {
+    if (to) pictures.on();
+    else pictures.off();
+    [on, watching] = [sensors.isOn, to];
   }
 
   function download() {
@@ -36,6 +45,8 @@
 <h4>Speed sensors</h4>
 <label class="check"><input type="checkbox" checked={on} onchange={(e) => turn(e.currentTarget.checked)} />
   <span>Record how long things take<small class="help">For finding what is slow on this computer. Records what the app did and for how long, never the script's words or a file's name. Turns off again when the page is reloaded.</small></span></label>
+<label class="check"><input type="checkbox" checked={watching} onchange={(e) => watch(e.currentTarget.checked)} />
+  <span>Watch the picture while it plays<small class="help">For finding a frozen picture, a black flash or a late cut in the timeline's preview. Reads a tiny copy of the preview each time it is drawn and keeps numbers only, never the picture. It costs a little, so leave it off when timing other things.</small></span></label>
 {#if count > 0}
   <p class="row"><span>{count.toLocaleString('en')} {count === 1 ? 'reading' : 'readings'}</span>
     <button class="outline" onclick={download}>Download</button>

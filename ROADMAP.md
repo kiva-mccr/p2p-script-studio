@@ -2458,6 +2458,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   (our code 0.1 ms); the first cut 129 ms, down from 396 ms before AR-10l (#579), with freezes of 115 and 148 ms as
   the preview starts; 14 waveforms drawn in one go, the last after 368 ms; scrolling smooth (2 of 537 frames over
   17 ms); a click shown in 5 ms (median).
+  - [x] **PB-17** Picture sensors (Kiva, 2026-12-10: "sensors that check if unexpected behavior happens on a pixel
+    vs. time for a type of content", to judge speed work on videos and cuts). Kiva's picks: in the app and as a test
+    run, the app first; a switch of their own; the test run measures only, no guard on PRs yet. Built (lib/pictures.md):
+    Settings > Speed sensors > "Watch the picture while it plays". The timeline's preview hands over a 16 × 9 px copy
+    of every drawing, and "picture: frozen", "picture: black", "picture: cut" and "picture: pace" go in the sensors'
+    table by type of content (photo, video, reversed, collage) and clip speed. No library fitted (pictures.md).
+  - **PB-17b** (agreed with PB-17, next) `npm run speed:pictures`: clips whose every frame carries its number, played
+    through each type of content and cut, for an exact table of frames shown, repeated, skipped, out of order, black
+    and late at a cut. Measures only.
   - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
     browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
