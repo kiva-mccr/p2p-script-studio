@@ -513,6 +513,26 @@ test('a part taller than the window, like the page beside the script, is picture
   expect(size[1] / scale).toBeLessThanOrEqual(700 + 24 + 1);
 });
 
+test("the picked part's outline goes with its tab, and comes back with it (TS-1 keeps Write aside)", async ({ page }) => {
+  await openScript(page);
+  await startFeedback(page);
+  await page.getByLabel('Dialogue, row 1').click();
+  const panel = page.getByRole('region', { name: 'Feedback' });
+  await expect(panel).toBeVisible();
+  const ring = page.locator('[data-feedback-ring]');
+  await expect(ring).toHaveCount(1);
+  // The panel isn't a window: the page's tabs still work, and the row is out of the page while History shows.
+  await page.getByRole('button', { name: /^History/ }).click();
+  await expect(page.getByLabel('Dialogue, row 1')).toHaveCount(0);
+  await expect(ring).toHaveCount(0);
+  await expect(panel).toBeVisible();
+  await page.getByRole('button', { name: /^Write/ }).click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await expect(ring).toHaveCount(1);
+  const [r, row] = await Promise.all([ring.boundingBox(), page.getByLabel('Dialogue, row 1').boundingBox()]);
+  expect(Math.abs(r!.y - row!.y)).toBeLessThan(200);
+});
+
 test("in the big example, Feedback starts uncovered and naming the script; other scripts keep their defaults (Kiva, 2026-12-10)", async ({ page }) => {
   const script = '---\ntitle: How the Water Cycle Works\n---\n\n## 1 <!-- id: wc1aa -->\nDialogue:\nEvery drop of water has been on a journey.\n\nOn screen:\nThe planet.\n\nFiles:\n';
   await page.route('**/big-example/files.json', (r) => r.fulfill({ json: { tag: 'big-example-test', files: [{ path: 'Episode 07 - How the Water Cycle Works/script.md', bytes: script.length }] } }));

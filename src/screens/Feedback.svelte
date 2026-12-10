@@ -113,12 +113,16 @@
       if (e.target instanceof Element) pick(partOf(e.target));
     };
     const held = ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'dblclick', 'auxclick', 'contextmenu'];
+    // Away to another browser tab or window, the outline under the pointer goes: it came back stale (Kiva, 2026-12-10).
+    const away = () => (hover = null);
     addEventListener('pointermove', move, true);
+    addEventListener('blur', away);
     held.forEach((t) => addEventListener(t, hold, true));
     addEventListener('click', click, true);
     document.documentElement.classList.add('feedback-picking');
     return () => {
       removeEventListener('pointermove', move, true);
+      removeEventListener('blur', away);
       held.forEach((t) => removeEventListener(t, hold, true));
       removeEventListener('click', click, true);
       document.documentElement.classList.remove('feedback-picking');
@@ -234,13 +238,21 @@
     return rows.find((el) => at(el).top >= top && at(el).bottom <= bottom) ?? rows.find((el) => at(el).bottom > top && at(el).top < bottom);
   }
 
-  // The picked part keeps its outline as the page scrolls or the window changes size.
+  // The picked part keeps its outline as the page scrolls or the window changes size, and the outline goes with the
+  // part's tab: Write is moved out of the page while another tab shows (TS-1, lib/aside.ts), with no scroll to say so,
+  // so a change to the page is watched too (once a frame at most), and the outline comes back with the tab.
   $effect(() => {
     if (mode !== 'open') return;
     const place = () => (rect = picked?.isConnected ? picked.getBoundingClientRect() : null);
+    let frame = 0;
+    const soon = () => (frame ||= requestAnimationFrame(() => ((frame = 0), place())));
+    const changes = new MutationObserver(soon);
+    changes.observe(document.body, { childList: true, subtree: true });
     addEventListener('scroll', place, true);
     addEventListener('resize', place);
     return () => {
+      changes.disconnect();
+      cancelAnimationFrame(frame);
       removeEventListener('scroll', place, true);
       removeEventListener('resize', place);
     };
