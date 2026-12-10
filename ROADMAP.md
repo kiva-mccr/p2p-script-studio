@@ -2381,6 +2381,11 @@ and a Settings section on the website).
   trimmed to its row now; Kiva's pick kept one of each SB-20 choice: row 10 runs about 2 s under row 11, row 12 is cut
   (`clip stops`), row 16 waits for its wind. `build.test.ts` lays the script out with the real lengths and stops the build
   if a clip hides a row again.
+- [x] **BX-6** Settings › Big example never opens it by itself (Kiva, 2026-12-10, mock-up
+  https://claude.ai/artifact/Ex3ABDpZQdVfAHEn3zRVeF, "Go, build it"): Get (was "Open the big example") and Start over
+  show their progress, then Open breathes until clicked. Start over with it closed seemed to do nothing (bug): it copied
+  and fetched 150 MB with nothing on screen, then jumped into the example; now it runs in the section with Undo for
+  10 s and a failure in red. With it open, Start over works in place as before.
 - [x] **BX-5** Each clip of the big example sits inside one shot (Kiva, 2026-12-10, "Go: all six clips + a guard"):
   six clips started or ended on another shot (sea-and-sun's waves, coast repeating row 4, misty-lake, the forest
   clips, the snowplough). They start where the cuts allow now (clouds-over-forest is 11.5 s, as its shot is 11.9 s);
