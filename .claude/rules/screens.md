@@ -14,6 +14,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Small helpers are written once (CR-8 part 4): lengths with `clock` and subtitle times with `stamp` (lib/time.ts), HTML
   escaping with `escapeHtml` (lib/escape.ts; never the browser's old `escape()`), a menu's click-outside with
   `{@attach outside(...)}` (lib/outside.ts).
+- Keys heard on the page go through `keys` (AR-6, lib/keys.md): a layer from an `$effect` (`keys.on`), returning
+  `true` when it took the key; a menu registers only while open. Never a `svelte:window onkeydown` or a window
+  `addEventListener('keydown')`: `rules.test.ts` fails one. A box's own `onkeydown` stays the box's.
 - There is one Undo (`undo`, lib/undo.svelte.ts): offer through it, show it with `UndoMessage`, and a screen that offers
   calls `$effect(() => undo.listen())`. A toast for a script change takes back its Ctrl+Z step; never keep a copy.
 - The Editor shows the script (CR-6): a job that reads, counts or keeps something for it is a class in its own file

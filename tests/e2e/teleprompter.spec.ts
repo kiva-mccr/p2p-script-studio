@@ -173,3 +173,14 @@ test('the row the cursor was in still counts after scrolling back up to ⋯ (AU-
   await expect(prompter.locator('.past')).toHaveCount(3); // rows 1 to 3 come before row 4
   await expect(prompter.locator('.line').nth(3)).not.toHaveClass(/past/);
 });
+
+test('Esc closes only what is on top: the help menu first, then the teleprompter (AR-6, lib/keys.ts)', async ({ page }) => {
+  const prompter = await openPrompter(page);
+  await prompter.getByRole('button', { name: 'Help and version' }).click();
+  await expect(prompter.getByRole('menu', { name: 'Help and version' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(prompter.getByRole('menu', { name: 'Help and version' })).toHaveCount(0);
+  await expect(prompter).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(prompter).toHaveCount(0);
+});

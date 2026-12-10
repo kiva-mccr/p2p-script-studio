@@ -1,6 +1,7 @@
 <script lang="ts">
   import { opens } from '../lib/opening.svelte';
   import { glide as glideBar } from '../lib/glide';
+  import { keys } from '../lib/keys';
   import PlayIcon from './PlayIcon.svelte';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
@@ -251,18 +252,15 @@
 
   const mb = (bytes: number) => Math.round(bytes / 1e6);
 
-  function key(event: KeyboardEvent) {
-    if (event.key === ' ' && voice) return;
-    if (event.key === ' ') toggle();
-    else if (event.key === 'ArrowUp') faster(10);
-    else if (event.key === 'ArrowDown') faster(-10);
-    else if (event.key === 'Escape') onClose();
-    else return;
-    event.preventDefault();
-  }
+  // Its keys are on top of the script's (lib/keys.ts): Space here never plays the script underneath.
+  const took = (event: KeyboardEvent, act: () => void) => (act(), event.preventDefault(), true);
+  $effect(() => keys.on({
+    Space: (e) => voice ? true : took(e, toggle),
+    ArrowUp: (e) => took(e, () => faster(10)),
+    ArrowDown: (e) => took(e, () => faster(-10)),
+    Escape: (e) => took(e, onClose),
+  }));
 </script>
-
-<svelte:window onkeydown={key} />
 
 <div class="prompter" role="dialog" aria-modal="true" aria-label="Teleprompter" tabindex="-1" bind:this={root}>
   <div {@attach glideBar} data-glide="dark" class="scroller" bind:this={scroller} onscroll={scrolled}>

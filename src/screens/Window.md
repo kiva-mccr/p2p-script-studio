@@ -13,6 +13,7 @@ closes with ×, Esc or a press on the dimmed page around it. The window gives it
 - The `<dialog>` is opened with `open`, not `showModal()`: a modal dialog sits in the browser's top layer and makes
   the rest of the page inert, and Feedback (its panel and outline live outside the window) must draw over a window
   and be used while one is open. So the backdrop, Esc and the press outside are this file's, as before.
+- Esc is a layer of lib/keys.ts, so it closes only the window on top (AR-6); a menu opened in it closes first.
 - Esc closes unless `escape(e)` says no: by default a key another part marked handled (the Microphone list closes
   only itself). The wiki skips Esc in its text boxes; Edit clip handles Esc itself (`escape={() => false}`), as it
   closes its copy list first.

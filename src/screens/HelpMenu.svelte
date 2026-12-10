@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keys } from '../lib/keys';
   import { example, feedback, update } from '../lib/help.svelte';
   import { REPO, versionLabel, versionTip, type Version } from '../lib/version';
   import { outside } from '../lib/outside';
@@ -13,9 +14,13 @@
 
   let open = $state(false);
   const shown = $derived(open || feedback.tour === 'menu'); // the tour's ? step holds it open (issue #202)
+
+  // Esc closes the menu (lib/keys.ts: a layer on top while it is open).
+  $effect(() => {
+    if (open) return keys.on({ Escape: () => ((open = false), true) });
+  });
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (open = false)} />
 
 <span class="help-menu {tone}" {@attach outside(() => (open = false))}>
   <button class="q" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-expanded={shown} onclick={() => (open = !open)}>?</button>

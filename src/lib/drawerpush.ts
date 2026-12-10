@@ -4,6 +4,7 @@
 // changing as the drawer opens can't make it flicker (wheel events are passive, so the one that scrolls to the bottom
 // can arrive after that scroll; and a flick's momentum keeps sending them, which counts as the same push).
 // Returns the function that stops listening.
+import { keys } from './keys';
 
 const PAUSE = 200; // ms: a gap longer than this between wheels, keys or touches starts a new push
 const DOWN = new Set(['PageDown', 'End', 'ArrowDown', ' ']);
@@ -37,13 +38,13 @@ export function watchPushes(push: (down: boolean, pastBottom: boolean, target: E
   onScroll();
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('wheel', wheel, { passive: true });
-  addEventListener('keydown', key);
+  const unwatch = keys.watch(key);
   addEventListener('touchstart', touchStart, { passive: true });
   addEventListener('touchmove', touchMove, { passive: true });
   return () => {
     removeEventListener('scroll', onScroll);
     removeEventListener('wheel', wheel);
-    removeEventListener('keydown', key);
+    unwatch();
     removeEventListener('touchstart', touchStart);
     removeEventListener('touchmove', touchMove);
   };

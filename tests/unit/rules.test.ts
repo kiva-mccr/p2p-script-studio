@@ -32,6 +32,13 @@ describe('standing rules', () => {
     expect(exports.filter((f) => /script\.blocks|\brows\(/.test(bare(text.get(f)!)))).toEqual([]);
   });
 
+  it('keys on the page are heard only through lib/keys.ts (AR-6): no listener of its own on the window or the document', () => {
+    const own = code.filter((f) => f !== 'src/lib/keys.ts' && (
+      /addEventListener\(\s*['"`]key(down|up|press)|\.onkey(down|up|press)\s*=|onkey(down|up|press)capture/.test(bare(text.get(f)!))
+      || (bare(text.get(f)!).match(/<svelte:(window|document|body)\b[\s\S]*?\/>/g) ?? []).some((tag) => /\bonkey/.test(tag))));
+    expect(own, 'add a layer with keys.on (or keys.watch to only see keys): lib/keys.md').toEqual([]);
+  });
+
   it('no browser dialogs: messages and checks are shown in the page', () => {
     expect(using(/(^|[^.\w])(window\.)?(alert|confirm|prompt)\(/m)).toEqual([]);
   });

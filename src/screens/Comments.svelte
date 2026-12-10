@@ -3,6 +3,7 @@
   import { onDestroy, tick, untrack } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
   import { stepComment } from '../lib/shortcuts.svelte';
+  import { keys } from '../lib/keys';
   import { flash } from '../lib/quotehit';
   import { grow, slideAway } from '../lib/slide';
   import { quoteGone, threads, type Attachment, type Field, type Note } from '../lib/comments';
@@ -99,6 +100,7 @@
   }
 
   // Next and previous comment (AP-44), even while typing in Write: pick it as a click would (Write goes to its row).
+  $effect(() => keys.on({ '*': stepKeys })); // Alt+N, Alt+P (lib/shortcuts), heard through lib/keys.ts
   async function stepKeys(e: KeyboardEvent) {
     const id = stepComment(e, sorted.filter((t) => !t.deleted && !t.resolved && !t.held).map((t) => t.comment.id), active);
     if (!id) return;
@@ -143,7 +145,6 @@
   }
 </script>
 
-<svelte:window onkeydown={stepKeys} />
 {#snippet backed(n: SentNote, head: string)}
   <div class="back" role="note" aria-label="Note from {n.by}">
     <p><b data-hide>{n.by}</b>{head} · {ago(Date.parse(n.made))}</p>

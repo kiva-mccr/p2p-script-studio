@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { keys } from '../lib/keys';
   import { opens } from '../lib/opening.svelte';
   import type { Caption } from '../lib/caption';
   import { citeOrder } from '../lib/cite';
@@ -297,6 +298,11 @@
     lit = ids;
     comments?.show(active);
   }
+
+  // Esc closes a source's card (lib/keys.ts: a layer on top while it is open).
+  $effect(() => {
+    if (card) return keys.on({ Escape: () => ((card = null), true) });
+  });
 </script>
 
 <div class="review">
@@ -361,7 +367,7 @@
     <CiteCard key={card.key} label={kit.label(card.key) ?? '[?]'} found={kit.find(card.key)} {root} />
   </div>
 {/if}
-<svelte:window onkeydown={(e) => e.key === 'Escape' && (card = null)} onscroll={() => (card = null)}
+<svelte:window onscroll={() => (card = null)}
   onpointerdown={(e) => card && !(e.target as Element).closest?.('.cite-card, sup.cite') && (card = null)} />
 
 <!-- Rows removed since the last review (RV-4): one grey struck line each, where they were. -->

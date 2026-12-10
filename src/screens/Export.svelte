@@ -11,6 +11,7 @@
   // The export screen (EX-9, board 27): opened from Export / Share on one format, in place of the script. Formats
   // on the left; the format showing draws the real result in the middle and its settings and Print… or Save on the
   // right (AR-3: each in its own Export*.svelte, inside ExportFrame). Settings are remembered in this browser.
+  import { keys } from '../lib/keys';
   import { ExportSession } from '../lib/exportsession.svelte';
   import { safeName } from '../lib/folder';
   import type { Script } from '../lib/script';
@@ -44,9 +45,11 @@
   const name = $derived(safeName(title) || 'script');
   // What outlives a change of format: the takes, the script laid out in time, the voice-over, a file being made.
   const session = new ExportSession(() => ({ dir, script, voiceShowing: format === 'voice' }));
+
+  // Esc goes back to the script, unless typing in a box (lib/keys.ts).
+  $effect(() => keys.on({ Escape: (e) => !(e.target as HTMLElement).closest?.('input') && (onBack(), true) }));
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && !(e.target as HTMLElement).closest?.('input') && onBack()} />
 
 <header>
   <nav class="crumbs" aria-label="Breadcrumb">

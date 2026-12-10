@@ -1,4 +1,5 @@
 import { knob } from './knobs';
+import { keys } from './keys';
 // The one Undo toast (UX-1, board 72): an action says what it did and how to take it back; the toast offers Undo for
 // 5 seconds, or until the person carries on working, and a newer action replaces it. No browser dialogs anywhere (the
 // user's rule): Undo instead.
@@ -38,10 +39,10 @@ export class Undo {
   // offer, so nothing is offered on a screen it doesn't belong to.
   listen(): () => void {
     const on = (e: Event) => this.carryOn(e as KeyboardEvent);
-    window.addEventListener('keydown', on, true);
+    const unwatch = keys.watch(on, { capture: true });
     window.addEventListener('click', on, true);
     return () => {
-      window.removeEventListener('keydown', on, true);
+      unwatch();
       window.removeEventListener('click', on, true);
       this.clear();
     };

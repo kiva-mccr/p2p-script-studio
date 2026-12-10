@@ -1,5 +1,6 @@
 <script lang="ts">
   import { opens } from '../lib/opening.svelte';
+  import { keys } from '../lib/keys';
   import { sense, sensors } from '../lib/sense';
   import { loadCites } from '../lib/sources.svelte';
   import { forgetDrafts } from '../lib/drafts';
@@ -601,22 +602,25 @@
 
   // Ctrl+S saves now (FX-2), never the browser's Save page window.
   function saveKey(e: KeyboardEvent) {
-    if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 's') return;
     e.preventDefault();
     if (status === 'waiting' || status === 'failed') save();
+    return true;
   }
 
   // Ctrl+F in Review: Find and replace is Write's, so go there and open it (UX-13, board 75). Write catches it itself.
   function findKey(e: KeyboardEvent) {
-    if (mode !== 'review' || !(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'f') return;
+    if (mode !== 'review') return;
     e.preventDefault();
     switchMode('write');
     finding = true;
+    return true;
   }
+  // The script's keys (lib/keys.ts), under any window or menu opened over it.
+  $effect(() => keys.on({ 'Ctrl+s': saveKey, 'Ctrl+f': findKey, '*': playing.keys }));
 
 </script>
 
-<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && playing.look())} onbeforeunload={(e) => session.unload(e)} onafterprint={() => (printing = null)} onkeydown={(e) => (saveKey(e), findKey(e), playing.keys(e))} />
+<svelte:window onscroll={() => (places.note(mode, scrollY), player.started && !player.following && playing.look())} onbeforeunload={(e) => session.unload(e)} onafterprint={() => (printing = null)} />
 <svelte:document onfocusin={(e) => { const at = (e.target as HTMLElement).closest?.<HTMLElement>('[data-block]'); if (at) cursorBlock = Number(at.dataset.block); }} onvisibilitychange={() => (document.hidden ? status === 'waiting' && save() : session.shown())} />
 
 {#if prompting && script}

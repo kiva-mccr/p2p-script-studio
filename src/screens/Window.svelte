@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { glide } from '../lib/glide';
+  import { keys } from '../lib/keys';
 
   // The one window (CR-8): a box over the dimmed page, on the browser's own <dialog>, with its title bar and ×.
   // It closes with ×, Esc, or a press on the dimmed page around it, each only when `canClose`. `top` is the title and
@@ -14,9 +15,10 @@
     labelledby: string; width: number; gap?: number; canClose?: boolean; escape?: (e: KeyboardEvent) => boolean;
     closeRef?: HTMLButtonElement; onClose: () => void; top: Snippet; children: Snippet;
   } & HTMLAttributes<HTMLDivElement> = $props();
-</script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && canClose && escape(e) && onClose()} />
+  // Esc closes the window on top (lib/keys.ts): the layers under it (a menu, the player) don't hear it.
+  $effect(() => keys.on({ Escape: (e) => canClose && escape(e) && (onClose(), true) }));
+</script>
 
 <dialog open {@attach glide} aria-modal="true" aria-labelledby={labelledby} style:padding="{gap}px 16px"
   onpointerdown={(e) => e.target === e.currentTarget && canClose && onClose()}>

@@ -4,6 +4,7 @@
 import { askAccess, forgetFolder, hasAccess, keep, loadFolder, pickFolder, recall, saveFolder, watchKept } from './remember';
 import { apply, isSetting, readSettings, SETTINGS, writeSettings } from './localsettings';
 import { knob } from './knobs';
+import { keys } from './keys';
 
 const OFFER = 'local-folder'; // 'skipped' once the offer was answered with Skip for now
 const WAITING = 'local-waiting'; // settings changed while the folder couldn't be written: the browser's are newer
@@ -93,9 +94,9 @@ export function askAtFirstClick(): () => void {
     asked = true;
     void allowLocal().catch(() => false);
   };
-  const stop = () => (removeEventListener('click', ask, true), removeEventListener('keydown', ask, true));
+  const stop = () => (removeEventListener('click', ask, true), unwatch());
   addEventListener('click', ask, true);
-  addEventListener('keydown', ask, true);
+  const unwatch = keys.watch(ask, { capture: true });
   return stop;
 }
 
@@ -117,8 +118,8 @@ function changed(key: string) {
   waiting.add(key);
   timer ??= setTimeout(() => {
     timer = undefined;
-    const keys = [...waiting];
+    const names = [...waiting];
     waiting = new Set();
-    void writeSettings(local.folder!, keys).catch(() => keep(WAITING, '1'));
+    void writeSettings(local.folder!, names).catch(() => keep(WAITING, '1'));
   }, knob('settings-every', 1000));
 }

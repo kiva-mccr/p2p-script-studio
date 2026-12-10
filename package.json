@@ -34,6 +34,7 @@
     "modern-screenshot": "^4.7.0",
     "pdfjs-dist": "^6.5.438",
     "pixi.js": "8.23.0",
+    "tinykeys": "4.0.1",
     "utif": "^3.1.0",
     "wasm-media-encoders": "^0.7.0"
   },

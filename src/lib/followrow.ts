@@ -4,6 +4,7 @@
 import { floor } from './floor';
 import { reveal } from './reveal';
 import type { Player } from './play.svelte';
+import { keys } from './keys';
 
 // Brings a row into view, only when it isn't all in view between the top bar and the timeline's drawer (SB-4).
 export function bring(el: Element) {
@@ -36,12 +37,12 @@ export function watchScroll(player: Player): () => void {
   };
   addEventListener('wheel', panel, { passive: true });
   addEventListener('touchmove', panel, { passive: true });
-  addEventListener('keydown', key);
+  const unwatch = keys.watch(key);
   addEventListener('pointerdown', bar);
   return () => {
     removeEventListener('wheel', panel);
     removeEventListener('touchmove', panel);
-    removeEventListener('keydown', key);
+    unwatch();
     removeEventListener('pointerdown', bar);
   };
 }
