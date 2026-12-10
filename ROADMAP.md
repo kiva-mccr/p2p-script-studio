@@ -858,8 +858,11 @@ and suggestions, keeps every version, and exports them for production.
     back the status it had. The fields save as typed, published or not. History shows "p1 · Published" with the link,
     and "Unpublished"; the top bar reads "Published · Dec 10". Left out of the mock-up: "English" on the subtitles
     line (the app knows no language) and "Subtitles in another language" (not included).
-  - [ ] **YT-1b** The script list: the Published chip, thumbnail, video title and date on a published row; a
-    Published view (a grid, newest first); the screen icon that opens the video.
+  - [x] **YT-1b** The script list, all three together (Kiva: "I actually like all 3"): a published row is taller,
+    with the Published chip, the thumbnail and the video's title and date under the script's name; a Published view
+    beside All and For me, a grid of thumbnails, newest first, where a card opens its script; and icon C (a monitor on
+    a stand with a play mark, no words, the tip "Watch the video") in the thumbnail's top corner, which opens the link
+    in a new tab. video.md is read after the list shows.
   - [ ] **YT-1c** The lock: the published branch is locked everywhere but the Published video page; comments and
     flags stay open.
 - [x] **AU-1** Recording audio for each line: record the dialogue of a row in the browser, kept beside the script

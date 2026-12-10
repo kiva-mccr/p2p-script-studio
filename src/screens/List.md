@@ -36,3 +36,8 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
 - The gear beside ? (UX-18) opens `Settings.svelte` with `root` = the folder, so Citations shows; no `voiceWpm`, so
   Read time's "Use N" (the open script's takes) doesn't. It is a `.round` button (app.css), like ?. Tests pick it by
   its name, "Settings" (`settings.spec.ts`).
+- Published (YT-1): a published row is taller, with the thumbnail, the video's title and date under the script's
+  name, a blue Published chip (status only, not a link) and the screen icon (`WatchVideo`) in the thumbnail's top
+  corner. The third view, Published, is a grid of the videos, newest first; a card opens its script. The videos come
+  from `lib/listvideos.svelte.ts`, after the list shows. The view is kept in `list-for-me` ('' All, '1' For me,
+  'published'). A row is a `.line` holding the row's link and the icon side by side. **Tests:** `tests/e2e/publishedlist.spec.ts`.

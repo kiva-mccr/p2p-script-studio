@@ -240,6 +240,10 @@ Status: a first working version. What it does today:
   Video and Subtitles last were), upload them yourself, then paste the link back. What you type is saved for everyone
   as you type. Publish (once there is a link) moves the script to Published and marks that version in History;
   Unpublish puts it back to the status it had.
+- **Published videos on the list:** a published script's row shows the video's thumbnail, its title and the date it
+  went up, with a Published chip. The Published view beside All and For me shows every published video as a grid,
+  newest first; a click on a card opens its script. The small screen icon in a thumbnail's corner opens the video
+  itself in a new tab.
 - **Subtitles:** drop the finished video (.mp4, .mov, .webm) onto Export › Subtitles and it is heard on this computer
   by the same speech model as cuts on a word (nothing is uploaded). What was heard is lined up with the script's
   dialogue: the video decides what was said, the script how it's spelled. A word that sounds like the script's

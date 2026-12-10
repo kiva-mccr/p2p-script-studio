@@ -81,7 +81,7 @@ line; finished steps themselves go in ROADMAP.md.
   Nothing on disk changes; nothing visible either, except near-identical styles evened out (with before/after shots).
   Track the tally after each stage (`node scripts/tally.cjs b5b5fc5 HEAD`: files, lines, functions, sensors, tokens).
 - YT-1 (the published video, Kiva 2026-12-10, the brief /mnt/project-files/yt-1/brief.md): three PRs. YT-1a (the page in
-  Export, video.md, lib/published.md) is done. Next: YT-1b (the script list), then YT-1c (the lock: show Kiva a
+  Export, video.md, lib/published.md) and YT-1b (the script list, lib/listvideos.svelte.md) are done. Next: YT-1c (the lock: show Kiva a
   mock-up of how the published branch is named from another branch first).
 - Smooth tab switching (TS-1 to TS-3 in ROADMAP.md, the user, 2026-12-10, agreed to build overnight): TS-1 (Write
   stays alive while another tab is shown, lib/aside.md), TS-2 (Review and History open at once when nothing changed)

@@ -24,6 +24,11 @@
   import { routeHash } from '../lib/route';
   import { ago } from '../lib/when';
   import Loading from './Loading.svelte';
+  import { untrack } from 'svelte';
+  import { ListVideos } from '../lib/listvideos.svelte';
+  import { publishedOn, webLink } from '../lib/published';
+  import Thumbnail from './Thumbnail.svelte';
+  import WatchVideo from './WatchVideo.svelte';
 
   let { folder, name, onChangeFolder }: { folder: FileSystemDirectoryHandle; name: string; onChangeFolder: () => void } =
     $props();
@@ -43,11 +48,27 @@
   let makingTemplate = $state(false);
   let newName = $state('');
   let addError = $state('');
-  let onlyMine = $state(recall('list-for-me') === '1'); // the All · For me switch, kept in this browser
-  const show = (forMeOnly: boolean) => keep('list-for-me', (onlyMine = forMeOnly) ? '1' : '');
+  // The All · For me · Published switch, kept in this browser ('' all, '1' For me, as before YT-1 added the third).
+  type View = '' | '1' | 'published';
+  let view = $state<View>(((v) => (v === '1' || v === 'published' ? v : ''))(recall('list-for-me')));
+  const show = (to: View) => keep('list-for-me', (view = to));
   const forMe = (s: Entry) => !s.template && waiting(s.counts?.mine);
   let mineCount = $derived(scripts?.filter(forMe).length ?? 0);
-  let shown = $derived(onlyMine ? (scripts ?? []).filter(forMe) : (scripts ?? []));
+  let shown = $derived(view === '1' ? (scripts ?? []).filter(forMe) : (scripts ?? []));
+
+  // Published videos (YT-1): each published script's video.md, read once the list shows and again with each look.
+  // svelte-ignore state_referenced_locally
+  const videos = new ListVideos(folder);
+  const isOut = (s: Entry) => !s.template && s.status === 'published';
+  const outNames = $derived((scripts ?? []).filter(isOut).map((s) => s.path[0]));
+  $effect(() => {
+    const names = outNames;
+    untrack(() => void videos.read(names));
+  });
+  const videoOf = (s: Entry) => (isOut(s) ? videos.found[s.path[0]] : undefined);
+  // The Published view: newest video first.
+  const out = $derived((scripts ?? []).filter(isOut).map((script) => ({ script, at: videos.found[script.path[0]] }))
+    .sort((a, b) => (Date.parse(b.at?.video.published ?? '') || b.script.edited) - (Date.parse(a.at?.video.published ?? '') || a.script.edited)));
 
   // The script's length as Play times it, at the speaking speed. Recorded once every row has a take.
   function lengthOf(script: Entry): { text: string; recorded: boolean } | null {
@@ -58,6 +79,7 @@
   async function load() {
     try {
       await list.refresh();
+      void videos.read(outNames);
       isOneScript = !Object.keys(list.entries).length && (await findScript(folder, [])) !== null;
       error = '';
     } catch (e) {
@@ -191,14 +213,36 @@
     </div>
   {:else if scripts}
     <div class="switch" role="group" aria-label="Show">
-      <button type="button" aria-pressed={!onlyMine} onclick={() => show(false)}>All <span class="count">{scripts.length}</span></button>
-      <button type="button" aria-pressed={onlyMine} onclick={() => show(true)}>For me{#if mineCount}<span class="badge">{mineCount}</span>{/if}</button>
+      <button type="button" aria-pressed={view === ''} onclick={() => show('')}>All <span class="count">{scripts.length}</span></button>
+      <button type="button" aria-pressed={view === '1'} onclick={() => show('1')}>For me{#if mineCount}<span class="badge">{mineCount}</span>{/if}</button>
+      <button type="button" aria-pressed={view === 'published'} onclick={() => show('published')}>Published{#if out.length}{' '}<span class="count">{out.length}</span>{/if}</button>
     </div>
-    {#if onlyMine && shown.length === 0}
+    {#if view === '1' && shown.length === 0}
       <div class="empty nothing">
         <h1>Nothing waiting for you</h1>
-        <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show(false)}>Show all {scripts.length}</button></p>
+        <p>No scripts to review, no unanswered replies and nothing to find. <button type="button" class="link" onclick={() => show('')}>Show all {scripts.length}</button></p>
       </div>
+    {:else if view === 'published' && out.length === 0}
+      <div class="empty nothing">
+        <h1>No published videos yet</h1>
+        <p>A script comes here once it is published, from Export / Share › Published video in the script. <button type="button" class="link" onclick={() => show('')}>Show all {scripts.length}</button></p>
+      </div>
+    {:else if view === 'published'}
+      <!-- The Published view (YT-1): a grid of the videos, newest first. A card opens its script; the screen icon opens the video. -->
+      <div class="grid" aria-busy={list.busy}>
+        {#each out as { script, at } (script.path.join('/'))}
+          {@const link = webLink(at?.video.link ?? '')}
+          <div class="card">
+            <a class="open" href={routeHash(script.path)} {@attach resting(() => readAhead(folder, script.path))}>
+              <span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>
+              <span class="card-title" data-hide>{at?.video.title || script.title}</span>
+              {#if at && publishedOn(at.video.published)}<span class="card-date">{publishedOn(at.video.published)}</span>{/if}
+            </a>
+            {#if link}<WatchVideo {link} big />{/if}
+          </div>
+        {/each}
+      </div>
+      {#if list.busy}<Loading text="Checking the scripts for changes…" />{/if}
     {:else}
     <div {@attach glide} class="scroll">
       <div class="table" aria-busy={list.busy}>
@@ -206,10 +250,16 @@
         {#each shown as script (script.path.join('/'))}
           {@const long = lengthOf(script)}
           {@const me = script.counts?.mine}
+          {@const at = videoOf(script)}
+          {@const link = webLink(at?.video.link ?? '')}
+          <!-- A published row (YT-1) is taller: the thumbnail, and the video's title and date under the script's name. -->
+          <div class="line" class:out={isOut(script)}>
           <a class="row" href={routeHash(script.path)} data-name={script.path[0]} use:watch onclick={() => open(script)} {@attach resting(() => readAhead(folder, script.path))}>
-            <span class="title-cell"><span class="title" data-hide>{script.title}</span>{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Your review</span>{/if}{#if me?.branch}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6.2A8 8 0 1 1 21 12z"></path></svg>{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>{me.finds} to find</span>{/if}</span>
+            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{script.title}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Your review</span>{/if}{#if me?.branch}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6.2A8 8 0 1 1 21 12z"></path></svg>{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>{me.finds} to find</span>{/if}</span>
             {#if script.template}
               <span class="status"><span class="dot template" aria-hidden="true"></span>Template</span>
+            {:else if isOut(script)}
+              <span class="status"><span class="chip">Published</span></span>
             {:else}
               <span class="status"><span class="dot {script.status.replace(' ', '-')}" aria-hidden="true"></span>{label[script.status] ?? script.status}</span>
             {/if}
@@ -218,6 +268,8 @@
             </span>
             <span class="when">{#if script.who}<span data-hide>{script.who}</span>{' · '}{/if}{ago(script.edited)}</span>
           </a>
+          {#if link}<WatchVideo {link} />{/if}
+          </div>
         {/each}
       </div>
     </div>
@@ -236,6 +288,26 @@
   .head, .row { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1.1fr) minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 16px; padding: 0 12px; }
   .head { padding-bottom: 10px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); }
   .row { align-items: center; min-height: 56px; border-bottom: 1px solid #f0f0f0; color: var(--ink); text-decoration: none; }
+  /* A published row (YT-1): the thumbnail, the video's title and date under the name, and the screen icon in the
+     thumbnail's top corner (WatchVideo, beside the row's link, never inside it). */
+  .line { position: relative; }
+  .line.out .row { min-height: 70px; }
+  .line.out .title-cell { flex-wrap: nowrap; }
+  .line :global(.watch) { left: 64px; top: calc(50% - 18.5px); }
+  .thumb { flex: none; display: block; width: 80px; height: 45px; border-radius: 6px; background: var(--line); overflow: hidden; }
+  .names { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .video { display: flex; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .video-title { overflow: hidden; text-overflow: ellipsis; }
+  .video-date { flex: none; white-space: pre; }
+  .chip { padding: 3px 9px; border-radius: 999px; background: color-mix(in srgb, var(--accent) 9%, var(--ground)); color: var(--accent-dark); font-size: 12px; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px 16px; }
+  .card { position: relative; min-width: 0; }
+  .card :global(.watch) { right: 6px; top: 6px; }
+  .open { display: flex; flex-direction: column; gap: 6px; color: var(--ink); text-decoration: none; }
+  .open .thumb { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+  .open:hover .card-title { color: var(--accent); }
+  .card-title { font-size: 14px; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+  .card-date { font-size: 12px; color: var(--muted); }
   .row:hover { background: #fafafa; }
   .row:hover .title { color: var(--accent); }
   .title-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; min-width: 0; padding: 8px 0; }
@@ -255,7 +327,6 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #b8b8b8; }
   .dot.in-review { background: #e08a1e; }
   .dot.approved { background: #1f8a4c; }
-  .dot.published { background: var(--accent); }
   .dot.template { border-radius: 2px; background: #7a7a7a; }
   .split { position: relative; display: inline-flex; }
   .split > .small:first-child { border-radius: 8px 0 0 8px; padding-right: 16px; }
