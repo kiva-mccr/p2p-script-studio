@@ -5,6 +5,7 @@
 import { env, pipeline as make } from '@huggingface/transformers';
 import lock from './models.lock.json';
 import type { ModelsLock } from './modelfiles';
+import { FILES_SITE } from './filesite';
 
 const onnx = env.backends.onnx as { wasm?: { wasmPaths?: unknown; wasmBinary?: ArrayBuffer } };
 // No path at all: ONNX Runtime then uses its glue built into this worker and the .wasm file Vite put beside it.
@@ -12,11 +13,11 @@ if (onnx.wasm) onnx.wasm.wasmPaths = {};
 env.allowRemoteModels = false; // never Hugging Face
 env.allowLocalModels = true;
 
-/** Where a model's files are read: models/<revision>/ beside the website (a new revision is a new address, so the
+/** Where a model's files are read: models/<revision>/ on the files site (BX-9) (a new revision is a new address, so the
  *  browser's kept copy of an older one is never mixed in), or the sealed app's zip. */
 function place(model: string) {
   const revision = (lock as ModelsLock)[model]?.revision ?? 'none';
-  env.localModelPath = __SEALED__ ? 'sealed:/models/' : new URL(`../models/${revision}/`, self.location.href).href;
+  env.localModelPath = __SEALED__ ? 'sealed:/models/' : `${FILES_SITE}models/${revision}/`;
 }
 
 type Zip = { blob: Blob; index: Record<string, [number, number]> };

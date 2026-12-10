@@ -3,8 +3,9 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   // Reached other than by an import: the tally is run by hand, and the sealed build adds sealedruntime to its
   // workers (lib/sealed.ts), with `sealed-ort-wasm` an alias in vite.config.ts's sealed mode. The big example's
-  // scripts (BX-1) are run by scripts/bigexample/build.sh.
-  "entry": ["scripts/tally.cjs", "src/lib/sealedruntime.ts", "scripts/bigexample/media.ts", "scripts/bigexample/vitest.config.ts"],
+  // scripts (BX-1) are run by scripts/bigexample/build.sh; serve.ts by the files site's own workflow (BX-9,
+  // scripts/filesite.md), in its repo.
+  "entry": ["scripts/tally.cjs", "src/lib/sealedruntime.ts", "scripts/bigexample/media.ts", "scripts/bigexample/vitest.config.ts", "scripts/bigexample/serve.ts"],
   "ignoreDependencies": ["sealed-ort-wasm"],
   // The big example runs ffmpeg (media.ts) and ffprobe (build.test.ts), installed by its workflow, not npm.
   "ignoreBinaries": ["ffmpeg", "ffprobe"]

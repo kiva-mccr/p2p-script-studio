@@ -9,8 +9,8 @@ at `big-example/<tag>/<n>`, numbered, with their real paths in `big-example/file
 
 ## Rules and pitfalls
 
-- Fetched from the site itself: the policy allows no other address (`connect-src 'self'`), and GitHub's release
-  downloads send no CORS header anyway.
+- Fetched from the files site (BX-9, lib/filesite.md), the one address beside its own the policy allows; GitHub's
+  release downloads send no CORS header, so the release's zip can't be fetched directly.
 - Pages drops files whose names start with a dot (`.studio/`), so the served files are numbers and `files.json`
   names them.
 - A file already there at its full size is skipped, so a Get cut off (or cancelled) picks up where it stopped.

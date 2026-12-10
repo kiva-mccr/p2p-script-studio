@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FILES_SITE } from '../../src/lib/filesite';
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DATABASES, LOCAL_KEYS, forIt, forItMarkdown, otherHosts, pieces, refused } from '../../src/lib/forit';
@@ -52,7 +53,8 @@ describe('the For IT page', () => {
 
   it('lists every address the policy lets the page connect to', () => {
     expect(otherHosts({ 'connect-src': ["'self'", 'blob:', 'data:', 'https://example.org'] })).toEqual(['https://example.org']);
-    expect(otherHosts()).toEqual([]); // today only the site itself: a new address must be shown on the page
+    expect(otherHosts()).toEqual([FILES_SITE.slice(0, -1)]); // the site and its files site (BX-9): a new address must be shown on the page
+    expect(text(false)).toContain(new URL(FILES_SITE).host);
   });
 
   it('turns `code` and [links](…) into pieces, and nothing else', () => {

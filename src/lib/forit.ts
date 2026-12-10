@@ -66,7 +66,7 @@ export function refused(header = HEADERS['permissions-policy']): string[] {
   return header.split(',').map((p) => p.trim()).filter((p) => p.endsWith('=()')).map((p) => words[p.slice(0, -3)] ?? p.slice(0, -3));
 }
 
-/** Addresses other than the site's own that the policy lets the page connect to (none today). */
+/** Addresses other than the site's own that the policy lets the page connect to (the files site, BX-9). */
 export function otherHosts(policy = POLICY): string[] {
   return (policy['connect-src'] ?? []).filter((s) => !s.startsWith("'") && !/^(blob|data):$/.test(s));
 }
@@ -83,7 +83,7 @@ export function forIt(sealed: boolean): Section[] {
       "Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.",
       sealed
         ? 'The sealed file connects to nothing at all: its policy allows no address.'
-        : 'The page connects to one address, its own. It sends nothing there: it only downloads the app, the speech models and, if asked for in Settings, the big example.',
+        : 'The page connects to two addresses, its own and its files site. It sends nothing to either: it only downloads the app, the speech models and, if asked for in Settings, the big example.',
       "The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.",
       sealed
         ? "Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note."
@@ -105,12 +105,12 @@ export function forIt(sealed: boolean): Section[] {
       ? [{ p: "None. The sealed file's policy names no address at all, so the browser refuses every request. Links to other sites show as text with Copy, and Feedback copies its text and picture instead of opening GitHub." }]
       : [
         { table: { head: ['Address (HTTPS, port 443)', 'What for'], rows: [
-          [code(HOST), `The app's files and the speech models. The only address the page may connect to (${code("connect-src 'self'")}). Served by GitHub Pages behind Cloudflare.`],
-          ...hosts.map((h) => [code(h), 'Allowed by the policy too.']),
+          [code(HOST), `The app's files (${code("connect-src 'self'")}). Served by GitHub Pages behind Cloudflare.`],
+          ...hosts.map((h) => [code(h.replace(/^https:\/\//, '')), 'The speech models and the big example, downloaded only (the files site). The only other address the page may connect to. Served by GitHub Pages.']),
           [code('a.nel.cloudflare.com'), "Not the app: Cloudflare's Network Error Logging header asks Chrome to report a failed connection to the site (the address and the error, never the page's content)."],
           [code('github.com'), 'Only a link you click, opened in a new tab: Feedback (a new issue with what you typed), the code, the version, the speech models for the sealed file.'],
         ] } },
-        { p: `To let it through a proxy or filter, allow ${code(HOST)}. Blocking github.com loses nothing but those links.` },
+        { p: `To let it through a proxy or filter, allow ${code(HOST)} and ${hosts.map((h) => code(h.replace(/^https:\/\//, ''))).join(', ')}. Blocking github.com loses nothing but those links.` },
       ] },
     { id: 'keeps', title: 'What the browser keeps', blocks: [
       { p: 'On this computer, for this site only. Clearing the site\'s data (the padlock in the address bar › Site settings › Delete data) removes all of it; the scripts in the folder are untouched.' },

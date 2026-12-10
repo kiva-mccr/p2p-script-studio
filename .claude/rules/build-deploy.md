@@ -43,6 +43,11 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
 - deploy.yml builds and uploads in a `build` job and publishes in a `deploy` job (`needs: build`): in one job,
   deploy-pages asked for the 420 MB artifact a second after its upload and was told there was none, then two on a
   re-run (2026-12-10). A failed publish is started again with a new run (Actions › Deploy › Run workflow), not a re-run.
+- BX-9: the speech models and the big example are on the files site (https://p2p-files.kivamccr.xyz/, the repo
+  kiva-mccr/p2p-script-studio-files, src/lib/filesite.md), not in the deploy: every merge published 420 MB and
+  GitHub's publishing ran past its 10 minutes (2026-12-10). The deploy fails before publishing if the files site
+  lacks the pinned models (`filesite.ts ready`): after a new pin, run the files repo's Publish by hand first.
+  Don't edit anything under scripts/bigexample/ for a change elsewhere: Big example builds a new release on any change there.
 - A new big example starts Deploy itself (BX-7): the Deploy from the same push runs before the release exists, so
   bigexample.yml runs `gh workflow run deploy.yml` right after `gh release create` (`actions: write`; workflow_dispatch
   is the one event a workflow's own token may start). No release made, no Deploy started. An overlapping Deploy is
