@@ -2373,6 +2373,11 @@ and a Settings section on the website).
   trimmed to its row now; Kiva's pick kept one of each SB-20 choice: row 10 runs about 2 s under row 11, row 12 is cut
   (`clip stops`), row 16 waits for its wind. `build.test.ts` lays the script out with the real lengths and stops the build
   if a clip hides a row again.
+- [x] **BX-5** Each clip of the big example sits inside one shot (Kiva, 2026-12-10, "Go: all six clips + a guard"):
+  six clips started or ended on another shot (sea-and-sun's waves, coast repeating row 4, misty-lake, the forest
+  clips, the snowplough). They start where the cuts allow now (clouds-over-forest is 11.5 s, as its shot is 11.9 s);
+  row 5's crop is `crop 10% 25% 80% 45%` on the waves. `media.ts` runs ffmpeg's scene filter (above 0.3) on every
+  clip it makes and stops the build if a cut falls inside (`scripts/bigexample/cuts.md`).
 - [x] **BX-4** In the big example, Feedback starts with "Cover the script's words and names" off and "Say which
   script" on, since it is public (Kiva, 2026-12-10); other scripts keep covered and unnamed. A tick changed stays
   until Feedback is closed.
