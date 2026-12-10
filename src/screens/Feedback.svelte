@@ -7,6 +7,8 @@
   import { describe, onScrollbar, partOf, placePanel, ringBox, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
   import { makePictures, warmPictures } from '../lib/feedbackshot';
   import { parseRoute } from '../lib/route';
+  import { withMarks, type Mark } from '../lib/drawn';
+  import MarkPicture from './MarkPicture.svelte';
 
   // Feedback mode (AP-48, board 71): Feedback… in the ? menu of the top bar (SB-5), click the part that's the trouble, write a
   // note, and open GitHub's new issue page filled in (the picture is copied to paste in). Nothing is sent by the app.
@@ -28,6 +30,8 @@
   const picture = $derived(shot && typeof shot === 'object' ? shot : null);
   const making = $derived(shot === 'making');
   const pictureFailed = $derived(shot === 'failed');
+  // Rings and lines drawn on the picture to point at the spot (AP-78): on both pictures, cleared with them.
+  let marks = $state<Mark[]>([]);
   let done = $state<'' | 'sent' | 'sent-alone' | 'copied' | 'failed'>('');
   let box = $state<HTMLTextAreaElement>();
   let made = 0; // which pick the pictures are for, so a slow one never replaces a newer one
@@ -78,6 +82,7 @@
     made++;
     for (const s of [shots.covered, shots.plain]) if (s && typeof s === 'object') URL.revokeObjectURL(s.url);
     shots = { covered: null, plain: null };
+    marks = [];
   }
 
   // While picking, the page's own clicks and keys are held back: the click only says which part. Use the page (or U)
@@ -296,7 +301,7 @@
     let pasted = false;
     if (withPicture && picture) {
       try {
-        await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture.blob })]);
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': withMarks(picture.blob, marks) })]);
         pasted = true;
       } catch {
         // Clipboard blocked: the issue goes without the picture.
@@ -397,10 +402,15 @@
     <div class="extras">
       {#if withPicture}
         <div class="picture">
-          {#if picture}<img src={picture.url} alt="The part, outlined" />
+          {#if picture}<MarkPicture src={picture.url} bind:marks />
           {:else if making}<span>Making the picture…</span>
           {:else if pictureFailed}<span>The picture couldn't be made.</span>{/if}
         </div>
+        {#if picture}
+          <p class="draw"><span class="help">Click to ring the spot, or drag to draw.</span>
+            {#if marks.length}<button type="button" class="link" onclick={() => (marks = marks.slice(0, -1))}>Undo</button>
+              <button type="button" class="link" onclick={() => (marks = [])}>Clear</button>{/if}</p>
+        {/if}
       {/if}
       <div class="ticks">
         <label><input type="checkbox" bind:checked={withPicture} onchange={drawPictures} /> Add a picture of this part</label>
@@ -461,9 +471,10 @@
   textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #cfcfcf; border-radius: 8px;
     font: 14px/1.5 inherit; font-family: inherit; color: var(--ink); resize: vertical; }
   .extras { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
-  .picture { flex: none; width: 160px; min-height: 60px; display: flex; align-items: center; justify-content: center;
+  .picture { flex: none; width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center;
     border: 1px solid var(--line); border-radius: 6px; background: #fafafa; font-size: 12px; color: var(--muted); text-align: center; }
-  .picture img { display: block; max-width: 100%; max-height: 120px; }
+  .draw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; margin: -6px 0 0; font-size: 12px; }
+  .draw .link { min-height: 28px; padding: 0; font-size: 13px; }
   .ticks { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #3d3d3d; }
   .ticks label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

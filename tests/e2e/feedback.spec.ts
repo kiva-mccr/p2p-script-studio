@@ -568,3 +568,49 @@ test("in the big example, Feedback starts uncovered and naming the script; other
   await page.getByLabel('On screen, row 1').click();
   await expect(cover).toBeChecked();
 });
+
+test('a click on the picture rings the spot, a drag draws, and the copied picture has both (AP-78)', async ({ page }) => {
+  await openScript(page);
+  await startFeedback(page);
+  await page.getByLabel('Dialogue, row 1').click();
+  const panel = page.getByRole('region', { name: 'Feedback' });
+  const picture = panel.getByRole('img', { name: 'The part, outlined' });
+  await expect(picture).toBeVisible();
+  const marks = panel.getByRole('img', { name: 'Marks on the picture' });
+  const box = (await marks.boundingBox())!;
+  await expect(panel.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+
+  // A click: a ring.
+  await page.mouse.click(box.x + 40, box.y + box.height / 2);
+  await expect(marks.locator('circle')).toHaveCount(1);
+  // A drag: a line.
+  await page.mouse.move(box.x + 80, box.y + 10);
+  await page.mouse.down();
+  for (let i = 1; i <= 8; i++) await page.mouse.move(box.x + 80 + i * 10, box.y + 10 + i * 3);
+  await page.mouse.up();
+  await expect(marks.locator('path')).toHaveCount(1);
+  await expect(marks).toHaveAttribute('data-marks', '2');
+
+  // Undo takes the last off; Clear takes them all.
+  await panel.getByRole('button', { name: 'Undo' }).click();
+  await expect(marks.locator('path')).toHaveCount(0);
+  await expect(marks.locator('circle')).toHaveCount(1);
+
+  // The picture copied for GitHub has the ring drawn on, in the app's blue, where it shows.
+  await issueFrom(page, () => panel.getByRole('button', { name: 'Open on GitHub' }).click());
+  const scale = await picture.evaluate((img: HTMLImageElement) => img.naturalWidth / img.getBoundingClientRect().width);
+  const pixel = await page.evaluate(async ([x, y]) => {
+    const [item] = await navigator.clipboard.read();
+    const bmp = await createImageBitmap(await item.getType('image/png'));
+    const ctx = new OffscreenCanvas(bmp.width, bmp.height).getContext('2d')!;
+    ctx.drawImage(bmp, 0, 0);
+    return [...ctx.getImageData(Math.round(x), Math.round(y), 1, 1).data];
+  }, [(40 + 18) * scale, (box.height / 2) * scale]);
+  // --accent is #2a5bd7.
+  expect(pixel[2]).toBeGreaterThan(180);
+  expect(pixel[0]).toBeLessThan(120);
+
+  await panel.getByRole('button', { name: 'Clear' }).click();
+  await expect(marks.locator('circle, path')).toHaveCount(0);
+  await expect(panel.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+});

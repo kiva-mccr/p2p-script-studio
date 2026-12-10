@@ -240,3 +240,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   slowed 4×, not on a real work laptop; how much memory a kept 1,000-row Write holds on a real machine is unseen.
 - Feedback's picture (AR-10a): a part taller than the window drawn only where it shows, and one copy for both
   pictures, were seen only in test Chromium on the made-up 240-row script; Edge on Windows and a real script are unseen.
+- Drawing on Feedback's picture (AP-78) was tried with a mouse in Chromium on Linux only: not with a touchpad, a pen or in Edge on Windows.
