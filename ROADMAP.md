@@ -731,10 +731,12 @@ and suggestions, keeps every version, and exports them for production.
   with a "Double-click to edit" hint; the user didn't like it and picked one click, no hint); Esc or a click outside
   the box shows the plan again. No Edit button. Selecting words to copy doesn't open it. The same in Review.
   An empty plan is the text box straight away. Enter on the focused plan opens it from the keyboard. Done 2026-12-04.
-- [ ] **AP-78** Draw on Feedback's picture (Kiva's pick, 2026-12-10, option B of
-  https://claude.ai/artifact/6k56JLLA3C3ZhBqzF4pwRG): a pen in the Feedback box to circle the spot or draw an arrow on
-  the picture, Undo and Clear, the marks kept in the copied picture. Library: perfect-freehand (MIT). Waiting on
-  Kiva's go before building.
+- [x] **AP-78** Draw on Feedback's picture (Kiva's pick, 2026-12-10, "Draw on picture if you want, ring by default",
+  mock-up https://claude.ai/artifact/6k56JLLA3C3ZhBqzF4pwRG, then "Go, build it"): a click on the picture puts a blue
+  ring on the spot, a drag draws a line (perfect-freehand, MIT, for the strokes); Undo and Clear under it. The marks
+  are kept in the picture's own pixels, drawn on the PNG that Open on GitHub copies (lib/drawn.ts,
+  screens/MarkPicture.svelte), the same on the covered and plain picture, and cleared by a new pick. The picture now
+  spans the box's width, so there is room to draw. Done 2026-12-10.
 - [x] **AP-79** Feedback's outline goes with its tab (Kiva, 2026-12-10, "Go: outline follows its tab"): since TS-1
   keeps Write aside, the picked part's outline stayed where the row was after switching tabs. Now the box stays open,
   the outline hides while the part's tab is away and comes back with it; leaving the window clears the hover outline.
