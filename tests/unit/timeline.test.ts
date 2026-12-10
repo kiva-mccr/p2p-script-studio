@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, clipBars, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, placeholderLength, readChoices, shots, writeChoices } from '../../src/lib/timeline';
+import { changeChoices, clipBars, coveredAt, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, placeholderLength, readChoices, shots, writeChoices } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -304,6 +304,15 @@ Files:
     expect(first.kind === 'row' && first.shots).toEqual([{ path: 'assets/drone.mp4', start: 0, seconds: 9 }]);
     expect(second.covered).toEqual({ seconds: 5, path: 'assets/drone.mp4', from: 'aaaaa' });
     expect(third.covered).toBeUndefined();
+  });
+
+  it('keeps a wholly covered row covered to its last moment, and a partly covered one only for its start (PB-11)', () => {
+    const whole = layout(parseScript(three), len, clip).blocks[1];
+    for (const t of [0, 4.99, 5]) expect(coveredAt(whole, t)?.path).toBe('assets/drone.mp4'); // the clock stops at 5
+    const part = layout(parseScript(three), (row) => ({ seconds: row.id === 'bbbbb' ? 8 : 4, take: true }), clip).blocks[1];
+    expect(coveredAt(part, 4.9)?.path).toBe('assets/drone.mp4');
+    expect(coveredAt(part, 5)).toBeUndefined();
+    expect(coveredAt(layout(parseScript(three), len, clip).blocks[2], 0)).toBeUndefined();
   });
 
   it('covers only the start of a longer next row', () => {

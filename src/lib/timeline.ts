@@ -280,6 +280,15 @@ function layoutNow(
 }
 export const layout = sensed('layout', layoutNow, (script) => ({ blocks: script.blocks.length }));
 
+// The clip an earlier row's video covers block `b` with, `t` seconds in (SB-20). A block it covers wholly stays covered
+// to its very end: the clock stops there (`into` is capped at the block's length) for the frames before the next block
+// starts, and those frames once showed the covered row's own picture, a flash before the clip came back (Kiva,
+// 2026-12-10, PB-11).
+export function coveredAt(b: TimeBlock, t: number): Covered | undefined {
+  const c = b.covered;
+  return c && (t < c.seconds || c.seconds >= b.seconds - 0.001) ? c : undefined;
+}
+
 // How far a row's last picture, a video of `length` seconds, outlasts the row (SB-20); 0 when it doesn't (by more
 // than a twentieth of a second) or its length isn't known.
 export function overrun(last: Shot, seconds: number, length: number | undefined): number {
