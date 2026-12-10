@@ -497,6 +497,10 @@ and suggestions, keeps every version, and exports them for production.
     titles it by what it did ("Cut the video in row 3"; the user's pick of three), and a settings save now lists
     its change. Not picked: dashes along the line, one tick for a run. No library: gitgraph.js is unkept (2022);
     Mermaid, d3-dag and vis-timeline would each replace the timeline's own drawing (lib/styled.md, lib/tree.md).
+  - [ ] **HI-5a** A picked tick has room (found checking HI-5 live, 2026-12-10): picked, a tick is drawn as the big
+    ringed base dot (40 px across) 18 px after the dot before it, and covers that dot. Mock-up, waiting on Kiva:
+    https://claude.ai/artifact/H1eCbvoHU46ZDCxvzjLJFq (recommended: every tick takes 32 px, `TICK` 0.5, so nothing moves
+    when one is picked; or room only while picked, or a picked tick drawn as a bar). No library: two numbers in tree.ts.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -2126,6 +2130,9 @@ One at a time, each merged and checked live. A step with anything visible gets i
     its two workers repeated the same set-up (graphics card first, then the processor). The set-up is now shared
     (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
   - [ ] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
+    Plan (2026-12-10, waiting on Kiva): `lib/listen.ts` asks `getUserMedia` for any microphone; it opens the chosen one
+    through `openMic` (lib/mic.ts) like a take, keeping its echo cancellation, and falls back to the default with the
+    same notice a take gives when the picked one is unplugged. No library: one browser call.
   - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
 - [x] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
   Built 2026-12-10 (Kiva picked tinykeys, MIT): lib/keys.ts, one window listener per phase; the 21 page-wide
@@ -2190,6 +2197,8 @@ One at a time, each merged and checked live. A step with anything visible gets i
     it opened (AR-10d).
   - [ ] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
     (the panel itself, "panel: side", is 71 ms slowed).
+    Measured again (2026-12-10, after the player work): "panel: side" 23 / 101 ms, the freezes after it 54-90 ms
+    slowed with up to 32 ms of script, the rest layout. About as before; proposed to close with no change, like AR-10i.
   - [x] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
     415 / 747 ms, History 182 / 316 ms, Assets 215 / 290 ms, the first Write step 276 / 867 ms with the script
     opening; every other step 10-30 ms. Done (the user's picks, 2026-12-10, no library: the wait was our own): step 1
@@ -2200,6 +2209,12 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [ ] **AR-10l** The timeline's preview on the example (the tour unfolds it): "preview: cut" 383 / 571 ms, freezes
     up to 151 ms slowed with it; thumbnails ("makePreview") up to 187 / 696 ms; waveforms ("timeline: waveform") up
     to 225 / 661 ms, which AR-5c would remove.
+    Measured again (2026-12-10, after PB-11 and PB-12): no better. "preview: cut" 396 / 691 ms and 39 / 488 ms in
+    Review, never made ready ahead (the first shot after the timeline unfolds); one freeze of 422 ms slowed with
+    "timeline: bars" and the cut in it (359 ms of script); thumbnails up to 237 / 910 ms (the PDF); waveforms up to
+    310 / 838 ms. Plan, waiting on Kiva: split the cut's time into Pixi's start, the decode and the stage; make the
+    first shot ready as the timeline unfolds (as PB-1 does for the next one) and fetch Pixi when the timeline is
+    first opened; work out `timeline: bars` once per change, not per frame. Waveforms stay with AR-5c.
   The wiki's pages (32-64 / 54-85 ms), the Planning panel's typing (keys under 18 / 71 ms), the Files and Wiki windows
   (under 50 ms slowed) and the tour's other steps were fine.
   Run three times (the last after AR-6 merged): each reading within about 20% of the others, the first tour step
@@ -2401,6 +2416,11 @@ and a Settings section on the website).
 - [x] **BX-4** In the big example, Feedback starts with "Cover the script's words and names" off and "Say which
   script" on, since it is public (Kiva, 2026-12-10); other scripts keep covered and unnamed. A tick changed stays
   until Feedback is closed.
+- [ ] **BX-7** A new big example reaches the site by itself (found 2026-12-10): a change to scripts/bigexample/ runs
+  Deploy and Big example at once, and Deploy finishes before the release exists, so someone has to run Deploy again by
+  hand. Plan, waiting on Kiva: once Big example publishes a release, it starts Deploy itself (`gh workflow run`, with
+  `actions: write`; a run started by the workflow's own token is allowed to start another). Nothing runs when no
+  release was made. No library: one step in the workflow.
 
 ### Smooth tab switching (asked by the user, 2026-12-10: "most of the slow is actually the feeling of swapping between tabs, like the transitions and resets between different screens don't feel completely smooth")
 
