@@ -245,8 +245,13 @@ test('the actions step rings only the buttons, in Write and in Review', async ({
     await expect(card(page)).toContainText(`${TABS[tab]} · 1 of`);
     for (let i = 0; i < at; i++) await page.keyboard.press('ArrowRight');
     await expect(card(page).getByRole('heading', { name: TOURS[tab][at].title })).toBeVisible();
-    await page.waitForTimeout(400); // the ring slides 0.2 s
-    const hole = (await page.locator('.tour .hole').boundingBox())!;
+    // The ring slides 0.2 s once the step has measured its target: under load a fixed wait caught it still on the
+    // step before, so wait for it to arrive on the buttons and for its slide to end.
+    const ring = page.locator('.tour .hole');
+    const first = page.locator('[data-tour="actions"] > [data-tour-piece]').first();
+    await expect.poll(async () => (await ring.boundingBox())!.x - (await first.boundingBox())!.x).toBeGreaterThan(-10);
+    await ring.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)));
+    const hole = (await ring.boundingBox())!;
     const pieces = await page.locator('[data-tour="actions"] > [data-tour-piece]').evaluateAll((els) => {
       const rs = els.map((el) => el.getBoundingClientRect());
       return { left: Math.min(...rs.map((r) => r.left)), right: Math.max(...rs.map((r) => r.right)) };
