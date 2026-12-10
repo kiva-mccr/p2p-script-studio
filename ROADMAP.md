@@ -2470,10 +2470,29 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     carries its number are played through each type of content and cut while the screen is recorded, for an exact
     table of frames shown, skipped, out of order, held, black, and what a cut showed. Measures only (Kiva's pick).
     Its first reading and the picture sensors' first run on the big example are PB-18, for Kiva to rank.
-  - **PB-18** (from PB-17's first readings, 2026-12-10, test browser only; for Kiva to rank) A clip stands on its
-    first frame for 250 to 320 ms after Play and after every cut, then passes over 3 or 4 frames to catch up
-    (numbered clips; the big example showed the same 0.25 to 0.5 s hitch after cuts). Also seen on the big example:
-    0.4 s of black at row 19's last cut, and slowed collages stalling 0.3 to 0.9 s as they start.
+  - **PB-18** (PB-17's first readings and Kiva's own, 2026-12-10: "these issues … match my viewed behavior"; for Kiva
+    to rank) A clip stands on its first frame after Play and after every cut, then passes over 3 or 4 frames to catch
+    up: 250 to 320 ms with the numbered clips, 0.25 to 0.45 s on Kiva's computer (the big example's rows 3, 4, 9, 10,
+    18, 19).
+  - **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
+    stalls the take's sound: "play: drift" climbs a second every second (to 20.9 s in Kiva's reading), the row waits
+    for a take that never ends, and its clip ends and stands. Pause and Play recovers. Plan: notice the take standing
+    still (or the device change) and start it again where the clock is.
+  - **PB-20** (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
+    videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
+    clock at its end. Still there after PB-13. Beside PB-14 (the 6.5 s at row 19's cut, which also shows 0.27 to
+    0.48 s of black).
+  - **PB-21** (Kiva's reading, 2026-12-10; PB-5 measured) Row 2, a collage of four with slowed clips: its cut took
+    329 ms (a photo still decoding, not made ready ahead), the picture stood 1.1 s, and the page ran at about 10
+    frames a second for 4 s. The very first shot after opening: a 300 ms cut, then 0.6 s of black. Part of row 2's
+    slowness is the picture sensor's own cost (PB-17c): read again once that is cheap.
+  - **PB-22** (the same in three runs on two computers, 2026-12-10) The 4× clip (row 12) stalls three times, 0.44 to
+    0.75 s. Row 15 (2×, cropped) stands 1.8 s after its cut and row 16 shows 2 to 3 new pictures a second for 8 s:
+    the footage or a steady fault, the files not yet looked at (16 × 9 cells can miss faint movement).
+  - **PB-17c** (Kiva's reading, 2026-12-10) A pixel reading took 28 to 40 ms on the 4K clip and the four-way collage
+    on Kiva's computer (3 ms elsewhere), and the page froze 101 times against 27 without it: the read-back waits for
+    the graphics card to finish the frame. Plan: read back without waiting (WebGL2's fence and a pixel buffer), or
+    every few drawings on heavy shots; and a reading per picture in a collage, so it says which one stalled.
   - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
     browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
