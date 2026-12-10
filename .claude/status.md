@@ -66,7 +66,7 @@ line; finished steps themselves go in ROADMAP.md.
   Kiva's speed reading (2026-12-10) gave PB-13 to PB-16 (ROADMAP.md under PB-5). PB-13 (an undecodable video asked to
   play every frame) is done; PB-14 to PB-16 and PB-5 are for Kiva to rank.
   BX-9 (the speech models and the big example on their own site, p2p-files.kivamccr.xyz, so deploys stay small) is done.
-  Easy wins (/mnt/project-files/easy-wins/plans.md, Kiva's go 2026-12-10): 1 (the listNotes race, lib/comments.md) is done. 2 (PB-7: filmstrip and exports wait for the sought frame, `onFrame` in lib/preview.ts) is done.
+  Easy wins (/mnt/project-files/easy-wins/plans.md, Kiva's go 2026-12-10): 1 (the listNotes race, lib/comments.md) is done. 2 (PB-7: filmstrip and exports wait for the sought frame, `onFrame` in lib/preview.ts) is done. 4 (EX-13: Follow my voice never scrolls faster than the set speed, lib/follow.md) is done.
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
   AR-14 (every IndexedDB store on idb-keyval, `idbStore` in lib/versioncache.ts, Kiva 2026-12-10) is done; AR-15

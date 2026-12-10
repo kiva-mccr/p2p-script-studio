@@ -26,7 +26,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   test Chromium's private folder; a teammate's app showing the renamed file is simulated, not seen on two computers.
 - Follow my voice (EX-8, EX-12) with real Moonshine, WebGPU and a real microphone: since SE-5 the live site's models
   were seen loading and hearing (empty text) in headless Chromium with its made-up beep microphone, on WebAssembly;
-  real speech and WebGPU are unseen. The following itself was tested with a fake. Whisper
+  real speech and WebGPU are unseen. The following itself was tested with a fake; its speed limit (EX-13) only in unit tests on `move`. Whisper
   worked on the user's desktop; the user is to check Moonshine's speed and accuracy (fallback: Whisper on WebGPU).
   Didn't follow on a Pixel 8 in Chrome (issue #24, shelved).
 - Fountain and Final Draft files opened in a real screenplay program: only the text and the XML were checked.
