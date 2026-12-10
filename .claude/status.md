@@ -32,7 +32,8 @@ line; finished steps themselves go in ROADMAP.md.
   AR-10 (the rest, measured once, 2026-12-10: `npm run speed:rest`) is done; its slow spots are AR-10a to AR-10l,
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
-  you type and Replace all on the long script) are done (2026-12-10).
+  you type and Replace all on the long script) are done (2026-12-10). AR-10i (clicks in the wiki beside the long
+  script) was closed with no change: it didn't come back.
   Timeline playback (PB-1 to PB-4 in ROADMAP.md, the user's next priority, 2026-12-09): PB-1 to PB-4 are done (on-time cuts, no gap between rows, the one-frame
   blend, Edge's picture-in-picture and resizing), and PB-7 (collage videos move in the export, undecodable ones named);
   then PB-8 (0.5× frame blend), PB-9 (video stills kept), PB-10 (the export no longer freezes the page). PB-11 (the
