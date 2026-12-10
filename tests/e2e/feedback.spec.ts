@@ -554,7 +554,8 @@ test("in the big example, Feedback starts uncovered and naming the script; other
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Big example', exact: true }).click();
-  await page.getByRole('button', { name: 'Open the big example' }).click();
+  await page.getByRole('button', { name: 'Get the big example' }).click();
+  await page.locator('#settings-big').getByRole('button', { name: 'Open', exact: true }).click();
   await page.getByText('How the Water Cycle Works').click();
   await expect(page.getByText('Every drop of water has been on a journey.')).toBeVisible();
   await startFeedback(page);

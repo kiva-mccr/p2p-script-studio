@@ -73,7 +73,8 @@
     exampleAsk.open = example !== null;
     bigAsk.open = !!example?.big;
   });
-  // The big example's Settings section (BX-2) asks to open it, start it over, or take it out of this browser.
+  // The big example's Settings section (BX-2) asks to open it, start it over while it is open, or take it out of this
+  // browser.
   $effect(() => {
     if (!bigAsk.asked) return;
     untrack(() => {
@@ -83,13 +84,8 @@
   });
   $effect(() => {
     if (!bigAsk.restart) return;
-    untrack(async () => {
-      if (!example?.big) {
-        const { folder } = await swap(startOverBig);
-        atList();
-        await tryBig(name || 'Guest', folder);
-      }
-      else await restart();
+    untrack(() => {
+      if (example?.big) restart(); // closed, Settings starts it over itself (BigSettings.svelte)
     });
   });
   $effect(() => {
