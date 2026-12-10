@@ -463,8 +463,8 @@ and suggestions, keeps every version, and exports them for production.
     meanwhile, Review's strip (screens/ReviewElsewhere.svelte), the tab counts, "what's changed" and "since your
     last visit" per branch (`recentVersions` with a branch, `ofBranch`, `outForReview`, lib/history.ts), History's
     pills say "from …" and the line out says "in review", a new branch starts as a draft. Not in it (the second
-    part): comments per branch that follow a joined row. Side idea, unranked: the script list's "For me" could
-    list a branch that is out for review.
+    part): comments per branch that follow a joined row. The script list's "For me" listing a branch out for review
+    became HI-4g.
   - [x] **HI-4d**, second part, built 2026-12-09: a comment or suggestion carries the branch it was made in and
     shows only there (`notesIn`, lib/comments.ts); a join that takes a cell from another branch writes a `follow`
     for each open comment on it (lib/comealong.ts), shown with a "from …" chip; Undo, or replacing its words in
@@ -480,6 +480,10 @@ and suggestions, keeps every version, and exports them for production.
     line taken from glides into the new dot's line and fades, then the new dot pops in, solid, as "joined" (about
     0.75 s), and the join is made. Nothing moves, and nothing waits, when the computer asks for less motion. No
     library: CSS keyframes (`tree.ts` `glides` says what moves).
+  - [x] **HI-4g**, built 2026-12-10 (option A of the mock-up, https://claude.ai/artifact/3C8wuJU5S4aCz2CWTwA9kZ): a
+    branch someone else sent for review shows on its script's row in the script list as "Your review · <branch>",
+    counts in For me, and the row opens the script in that branch, on Review (`branch` in lib/forme.ts). No library:
+    a few lines on what the list already reads.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

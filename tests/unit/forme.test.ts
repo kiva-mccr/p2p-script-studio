@@ -55,6 +55,22 @@ describe('forMe', () => {
   });
 });
 
+describe('a branch out for review (HI-4d)', () => {
+  const out = { id: 'cut00001', name: 'Shorter cut', who: 'Sam' };
+  it('waits for everyone but the one who sent it, named, whatever script.md’s own status', () => {
+    expect(forMe('Kiva', 'draft', [], [], {}, out).branch).toEqual({ id: 'cut00001', name: 'Shorter cut' });
+    expect(waiting(forMe('Kiva', 'approved', [], [], {}, out))).toBe(true);
+    expect(forMe(' sam', 'draft', [], [], {}, out).branch).toBeUndefined();
+    expect(waiting(forMe('Sam', 'draft', [], [], {}, out))).toBe(false);
+    expect(forMe('Kiva', 'draft', [], []).branch).toBeUndefined();
+  });
+
+  it('forAll gives each person the same as forMe', () => {
+    const all = forAll('draft', [], [], {}, out);
+    for (const me of ['Kiva', 'Sam', 'Lee', '']) expect(pick(all, me)).toEqual(forMe(me, 'draft', [], [], {}, out));
+  });
+});
+
 describe('forAll (PF-12, the shared summary)', () => {
   it('gives each person what forMe gives them, keeping only the names that differ from anyone', () => {
     const versions = [version('Ana', 'Sent for review'), version('Kiva', 'Sent back to writer')];

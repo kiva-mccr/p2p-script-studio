@@ -21,5 +21,8 @@ them ("For me").
 - `forAll` (PF-12) gives everyone's at once for the list's shared summary: each name in History or the comments
   whose answer differs from a stranger's, plus `anyone`. `pick` reads yours back; it must stay what `forMe` says
   (unit test compares them).
+- HI-4g: `branch` is the branch out for review (not script.md), open, sent by someone else: the list reads it with
+  `outForReview` and the branch records and passes it in (`BranchOut`). Its sender is added to forAll's names, so
+  `pick` still matches `forMe`. `review` stays script.md's own.
 - Comments on hold (RV-19) don't count as answered replies until a send or a version brings them back
   (`holdEnds(versions)`).
