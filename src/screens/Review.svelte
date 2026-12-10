@@ -347,7 +347,7 @@
         {#if isFar(block.id)}
           <div class="far-row" data-row={block.id} data-play={block.id} data-visit={by ? block.id : undefined} style:height="{heightOf(block.id)}px" {@attach near}></div>
         {:else}
-          <ReviewRow {block} n={numbers.get(block.id) ?? 0} {grid} {shut} {kit} {was} {by} stepped={!!by && visit?.on === block.id} {edits} flag={flagged.get(block.id)} {voice} {player} {canPlay}
+          <ReviewRow {dir} {block} n={numbers.get(block.id) ?? 0} {grid} {shut} {kit} {was} {by} stepped={!!by && visit?.on === block.id} {edits} flag={flagged.get(block.id)} {voice} {player} {canPlay}
             active={activeRow === block.id} growing={() => growing} onPick={(e) => pickLine(e, block.id)} onPlay={() => play(block.id)} {onPlayFrom} onSeen={() => visit?.onSeen(block.id)}
             onComment={() => start({ row: block.id, field: 'dialogue', quote: '' })} onSelect={(field, cell) => selecting(block.id, field, cell)} onQuote={goToQuote} onHover={hover} onShown={shown} />
         {/if}

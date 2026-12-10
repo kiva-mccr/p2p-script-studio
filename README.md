@@ -95,7 +95,9 @@ Status: a first working version. What it does today:
   Files show a small preview: a picture (also .tif, and a PDF's first page with its page count), a video that plays
   in place, a slim player for sound, or the first lines of a Word, text, Markdown or CSV file. Other kinds
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
-  fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Previews are small copies
+  fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Review
+  shows the same previews above the file names, and History shows them for the files a version put in or took out
+  (taken out in grey). Previews are small copies
   (a video shows a still until you press ▶), made as their rows come near the screen; until then a grey box holds
   the place, so long scripts with big photos scroll smoothly. A picture's small copy, or a video's still, is kept in this browser (about
   20 KB, dropped after 30 days unused), and a script's are made in the background when it opens, so thumbnails

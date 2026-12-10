@@ -1124,6 +1124,12 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-33** Media previews in Review and History (the user, 2026-12-10: "I don't see media previews in review,
+  or history"; never built, not a regression. Mock-up agreed: https://claude.ai/artifact/6yzerV1QrSQcoaTFnJ55bK).
+  Review's Images & files column shows Write's previews (120 px, the user's pick of two sizes) above the file names,
+  which stay as text to quote; timeline-only files keep just their name. History's Files changes show previews only
+  for files put in (in colour) or taken out (grey), by path (the user's pick over every file of the cell).
+  `screens/FilePreviews.svelte`, `filesNotIn` in lib/shown.ts. Built 2026-12-10.
 - [x] **RV-32** A started comment stays open (the user, 2026-12-02, mock-up agreed by the user:
   https://claude.ai/artifact/AUXiB4FZuBeJW4z8KdGioy). In Review a comment with anything written keeps its own words:
   selecting other words opens a fresh box, and the started one folds to a line under it ("Your draft · row 1 · …"

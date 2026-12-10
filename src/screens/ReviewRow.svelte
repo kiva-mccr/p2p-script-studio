@@ -7,19 +7,22 @@
   import { reviewRows } from '../lib/rowwindow.svelte';
   const { near } = reviewRows;
   import type { Row } from '../lib/script';
+  import { shown as asShown } from '../lib/shown';
   import { grow } from '../lib/slide';
   import type { CiteKit } from '../lib/cite';
   import { timingNote } from '../lib/spoken';
   import { clock } from '../lib/time';
   import type { VoiceOver } from '../lib/voice.svelte';
   import { at } from '../lib/when';
+  import FilePreviews from './FilePreviews.svelte';
   import FlagIcon from './FlagIcon.svelte';
   import PlayIcon from './PlayIcon.svelte';
   import Take from './Take.svelte';
 
   // One row of Review (mock-up 4): its number (▶ while the script can play), RV-4's and RV-15's marks, Comment, the
   // three columns to read (or a dot for a folded one), the take to listen to, and the flag's note.
-  let { block, n, grid, shut, kit, was, by, stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
+  let { dir, block, n, grid, shut, kit, was, by, stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
+    dir: FileSystemDirectoryHandle; // the script's folder: the files' previews are read from it
     block: Row;
     n: number;
     grid: string; // the grid's columns, as the heading has them
@@ -86,8 +89,11 @@
         data-hide onmouseup={(e) => onSelect(field, e.currentTarget)} onclick={onQuote} onmousemove={onHover}>{@html toHtml(text(block, field), kit.label)}</p>
     {/snippet}
     {#snippet content()}
-      <!-- Who says the row (#221), above its dialogue; none is the narrator. -->
-      {#if field === 'dialogue' && block.speaker}<div><p class="who" data-hide>{block.speaker}</p>{@render shown()}</div>{:else}{@render shown()}{/if}
+      <!-- Who says the row (#221), above its dialogue; none is the narrator. The files' previews above their names, as
+           big as in Write (Kiva, 2026-12-10); timeline-only files keep just their name, as Write folds them away. -->
+      {#if field === 'dialogue' && block.speaker}<div><p class="who" data-hide>{block.speaker}</p>{@render shown()}</div>
+      {:else if field === 'files'}<div><FilePreviews {dir} files={asShown(block).files.filter((f) => !f.timeline)} />{@render shown()}</div>
+      {:else}{@render shown()}{/if}
     {/snippet}
     {#snippet shown()}
       {#if edits && was && text(was, field) !== text(block, field)}
