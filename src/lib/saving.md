@@ -13,6 +13,11 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
 
 ## Rules and pitfalls
 
+- `leave()` (going to Review or History, leaving the script) does nothing more once the save is done when the text is
+  the newest History entry this page knows (TS-2): before, each switch listed History, read script.md and the change
+  files even with nothing typed (about 1 s on a drive at 150 ms a call). The keeper's look for an outside edit comes
+  with the next check instead.
+
 - The page's text for an undo step, a fold or the safety copy is written from the page as it is, inside `untrack`
   (CR-3): `$state.snapshot` of the whole script on every key cost more than writing it. Only a save takes a copy,
   since it changes it (the author, empty sections).

@@ -387,6 +387,9 @@ export class Saving {
     // Typing that came in while that save was written (a slow folder, the person already back in Write) goes in too.
     for (let i = 0; i < 2 && this.status === 'waiting'; i++) await this.saveWaiting();
     if (this.status !== 'saved') return;
+    // Nothing since the newest History entry this page knows (TS-2): Review and History open without waiting on the
+    // drive. The keeper's look for an edit made outside the app still comes with the next check.
+    if (this.last && (await sha256(this.shared)) === this.last.sha256) return;
     // In line with saves and the 5 s check: two History entries worked out at once could both be made.
     await (this.#saving = this.#saving.then(() => (this.#keeper() ? this.#keep(true) : this.#record(this.shared, '', true).catch(() => {}))));
   }

@@ -101,6 +101,9 @@ test('missing files are found on opening; History\'s tab turns while what is wai
   await expect(page.getByLabel('1 missing')).toBeVisible({ timeout: 3000 });
   await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible(); // all read
 
+  // Something typed, so there is something to save (with nothing new, History opens at once, TS-2).
+  await page.getByLabel('Dialogue, row 1').click();
+  await page.keyboard.type(' More.');
   await page.evaluate(() => ((window as unknown as { hold: string[] }).hold = ['versions']));
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByTitle('Saving first, then opening it')).toBeVisible();

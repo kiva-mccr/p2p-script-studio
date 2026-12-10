@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
-import { readText } from '../../src/lib/read';
+import { filesRead, readText } from '../../src/lib/read';
 import { Session, type Parts } from '../../src/lib/session.svelte';
 
 // An open script's life (lib/session.svelte.ts), against a folder in memory with the clock in the test's hands.
@@ -98,5 +98,13 @@ describe('Editor.svelte', () => {
   const editor = readFileSync('src/screens/Editor.svelte', 'utf8');
   it.each(['setInterval(', 'new News(', 'new Away(', 'new Saving('])('leaves %s to the session', (word) => {
     expect(editor.includes(word), `Editor.svelte uses ${word} itself`).toBe(false);
+  });
+
+  it('leaving twice with nothing changed reads nothing the second time (TS-2)', async () => {
+    const { session } = await opened();
+    await session.file.leave();
+    const before = filesRead();
+    await session.file.leave();
+    expect(filesRead()).toBe(before);
   });
 });
