@@ -99,3 +99,28 @@ describe('titlePieces', () => {
     expect(titlePieces('Light', [])).toEqual([{ text: 'Light', mark: false, on: false }]);
   });
 });
+
+// Replace all goes one field at a time (AR-10c); it must leave every field as replacing the matches one by one, last
+// first, did: with marks around, inside and next to the matches, capitals, and words made of marks.
+describe('replace all in one pass per field', () => {
+  const pick = <T>(list: T[], n: number) => list[n % list.length];
+  const pieces = ['leaf', 'Leaf', 'LEAF', ' ', 'sugar', '**', '*', '~~', '<u>', '</u>', '[', '](https://a.b)', '$x$', 'le', 'af', '.', '(', ')'];
+  it('gives the same text as replacing one by one', () => {
+    let seed = 7;
+    const next = () => (seed = (seed * 1103515245 + 12345) % 2147483648);
+    for (let n = 0; n < 400; n++) {
+      const field = () => Array.from({ length: 3 + (next() % 14) }, () => pick(pieces, next())).join('');
+      const blocks = (): Block[] => [row('a', dialogue, screen)];
+      const [dialogue, screen] = [field(), field()];
+      const typed = pick(['bud', 'Bud', '*x*', 'a(', 'leaves', ''], next());
+      const options = { matchCase: next() % 2 === 0, wholeWords: next() % 3 === 0 };
+      const query = pick(['leaf', 'le', 'af', 'leaf leaf', 'sugar'], next());
+      const once = blocks();
+      const byOne = blocks();
+      replaceAll(once, query, typed, options);
+      for (const spot of findAll(byOne, query, options).reverse()) replaceOne(byOne, spot, typed, options.matchCase);
+      expect(once, `${JSON.stringify([dialogue, screen])} ${query} -> ${typed}`).toEqual(byOne);
+    }
+  });
+});
+

@@ -151,31 +151,70 @@ export function replaceOne(blocks: Block[], spot: Spot, typed: string, matchCase
 }
 
 // Replaces every match, last first so the places of the others hold. Returns how many, and in how many blocks.
+// One pass per field (AR-10c): its text as it reads is worked out once, not again for every match in it.
 function replaceAllNow(blocks: Block[], query: string, typed: string, options: Options): { count: number; blocks: number } {
   const spots = findAll(blocks, query, options);
-  for (const spot of [...spots].reverse()) replaceOne(blocks, spot, typed, options.matchCase);
+  const fields = new Map<string, Spot[]>();
+  for (const spot of spots) {
+    const key = `${spot.block} ${spot.field} ${spot.line}`;
+    fields.set(key, [...(fields.get(key) ?? []), spot]);
+  }
+  for (const list of fields.values()) {
+    const { block, field } = list[0];
+    const b = blocks[block];
+    if (b.type === 'section' || field === 'files') for (const spot of list.reverse()) replaceOne(blocks, spot, typed, options.matchCase);
+    else {
+      const key = field === 'dialogue' ? 'dialogue' : 'onScreen';
+      b[key] = replaceIn(b[key], list, typed, options.matchCase);
+    }
+  }
   return { count: spots.length, blocks: new Set(spots.map((s) => s.block)).size };
+}
+
+// The characters a mark is made of (format.ts). A replacement next to or made of one could change how the marks
+// pair up, so it goes the long way (`replaceRaw`, the text as it reads worked out again).
+const MARKY = /[*~<>[\]()$\n]/;
+
+// A Dialogue or On screen field's raw text with each of its matches (in reading order) replaced, last first. While
+// neither the match, the words nor the letters on either side are marks, the text as it reads before the match
+// stays the same, so the one worked out at the start still holds.
+function replaceIn(raw: string, list: Spot[], typed: string, matchCase: boolean): string {
+  let seen = visible(raw);
+  for (const { start, end } of [...list].reverse()) {
+    const words = fitCase(seen.text.slice(start, end), typed, matchCase);
+    const from = seen.at[start];
+    const to = seen.at[end - 1] + 1;
+    const plain = to - from === end - start && !MARKY.test(raw.slice(Math.max(from - 1, 0), to + 1) + words);
+    if (plain) raw = raw.slice(0, from) + words + raw.slice(to);
+    else (raw = replaceRaw(raw, start, end, words), (seen = visible(raw)));
+  }
+  return raw;
 }
 export const replaceAll = sensed('find: replace all', replaceAllNow, (blocks) => ({ blocks: blocks.length }));
 
-// A DOM range for [start, end) of an element's text, leaving out equations (`.math`), as `visible` does.
-export function rangeAt(el: HTMLElement, start: number, end: number): Range | null {
+// Static ranges for spans [start, end) of an element's text, in order and not overlapping, leaving out equations
+// (`.math`), as `visible` does: one walk for all of a field's matches (AR-10b), not one from the top for each. A span
+// past the drawn text gets null.
+export function rangesAt(el: HTMLElement, spans: [number, number][]): (StaticRange | null)[] {
   const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
     acceptNode: (node) => (node.parentElement?.closest('.math') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT),
   });
-  const range = document.createRange();
+  const out: (StaticRange | null)[] = spans.map(() => null);
   let seen = 0;
-  let started = false;
-  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+  let k = 0;
+  let begin: { node: Node; offset: number } | null = null;
+  for (let node = walker.nextNode(); node && k < spans.length; node = walker.nextNode()) {
     const len = node.textContent!.length;
-    if (!started && start < seen + len) (range.setStart(node, start - seen), (started = true));
-    if (started && end <= seen + len) {
-      range.setEnd(node, end - seen);
-      return range;
+    while (k < spans.length) {
+      const [start, end] = spans[k];
+      if (!begin && start < seen + len) begin = { node, offset: start - seen };
+      if (!begin || end > seen + len) break;
+      out[k++] = new StaticRange({ startContainer: begin.node, startOffset: begin.offset, endContainer: node, endOffset: end - seen });
+      begin = null;
     }
     seen += len;
   }
-  return null;
+  return out;
 }
 
 // A section title cut into plain pieces and matches (#190), for the marks drawn behind its box: a highlight can't reach
