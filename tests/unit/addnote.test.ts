@@ -6,7 +6,7 @@ import { addNote, listNotes, withNote, type Note } from '../../src/lib/comments'
 // from listings (as a far drive can for a moment), `reads` counts files opened.
 type Tree = { [name: string]: Tree | string };
 function folder(tree: Tree) {
-  const state = { lagging: false, reads: 0 };
+  const state = { lagging: false, reads: 0, held: null as Promise<void> | null };
   const hidden = new Set<string>();
   const make = (node: Tree): FileSystemDirectoryHandle =>
     ({
@@ -27,6 +27,9 @@ function folder(tree: Tree) {
         return {
           kind: 'file',
           async getFile() {
+            const held = state.held;
+            state.held = null; // only the first read waits
+            if (held) await held;
             return { text: async () => (state.reads++, node[name] as string) };
           },
           async createWritable() {
@@ -75,5 +78,18 @@ describe('a saved comment', () => {
     const listing = listNotes(dir);
     const added = await addNote(dir, { kind: 'reply', who: 'Sam', about: 'old', text: 'Done' }, at('05:00.000'));
     expect((await listing).map((n) => n.id)).toEqual(['old', added.id]);
+  });
+
+  it('stays in the answer of a slower listing that ran beside a faster one (the listNotes race)', async () => {
+    const { dir, state } = folder({ '.studio': { comments: { '20261207T130000Z_old.json': JSON.stringify(note('old', '00:00.000')) } } });
+    let release = () => {};
+    state.held = new Promise<void>((done) => (release = done));
+    const slower = listNotes(dir); // lists the folder before the write, then waits on its read of the old note
+    await new Promise((done) => setTimeout(done));
+    const added = await addNote(dir, { kind: 'reply', who: 'Sam', about: 'old', text: 'Done' }, at('05:00.000'));
+    expect((await listNotes(dir)).map((n) => n.id)).toEqual(['old', added.id]); // the faster one sees the file
+    release();
+    expect((await slower).map((n) => n.id)).toEqual(['old', added.id]);
+    expect((await listNotes(dir)).map((n) => n.id)).toEqual(['old', added.id]);
   });
 });

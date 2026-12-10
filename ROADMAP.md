@@ -468,8 +468,9 @@ and suggestions, keeps every version, and exports them for production.
   - [x] **HI-4d**, second part, built 2026-12-09: a comment or suggestion carries the branch it was made in and
     shows only there (`notesIn`, lib/comments.ts); a join that takes a cell from another branch writes a `follow`
     for each open comment on it (lib/comealong.ts), shown with a "from …" chip; Undo, or replacing its words in
-    that branch, writes an `unfollow` (docs/studio-folder.md). Found on the way, not fixed (unranked): two
-    `listNotes` at once can drop a just-written note from one answer until the next check (lib/comments.md); flags
+    that branch, writes an `unfollow` (docs/studio-folder.md). Found on the way (unranked): two
+    `listNotes` at once could drop a just-written note from one answer until the next check (fixed 2026-12-10, easy
+    win 1, lib/comments.md); flags
     per branch; History placing a branch's comments only on its own versions.
   - [x] **HI-4e**, built 2026-12-09 (the user: "the current one isn't clear enough"; option A of three on a card):
     the version shown in History's timeline is a dot twice the size in its line's colour, with a white centre,
