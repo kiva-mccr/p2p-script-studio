@@ -95,6 +95,7 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
   const listed = new Set(names);
   const mine = writtenIn(dir);
   const had = read.get(dir) ?? new Map<string, Note | null>();
+  const before = new Set(had.keys());
   const recalled = await kept.recall(names.filter((name) => !had.has(name)).map((name) => nameKey(dir, name)));
   const known = new Map<string, Note | null>();
   const fresh: [string, Note | null][] = [];
@@ -105,6 +106,10 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
   const opened = new Map(await shelved.readAll(dir, unread));
   // Taken after the reads, so a note this tab wrote meanwhile is in the answer too.
   for (const name of mine.keys()) if (!listed.has(name)) names.push(name);
+  // And so is every note another listing (or a save) came to know meanwhile: a faster listing may already have
+  // cleared it from `mine`, and notes are never removed, so this slower one keeps it too.
+  const now = read.get(dir) ?? had;
+  for (const name of now.keys()) if (!before.has(name) && !listed.has(name) && !mine.has(name)) names.push(name);
   names.sort();
   for (const name of names) {
     const key = nameKey(dir, name);
@@ -117,6 +122,8 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
     } else if (opened.has(name)) {
       known.set(name, opened.get(name)!);
       fresh.push([key, known.get(name)!]);
+    } else if (now.has(name)) {
+      known.set(name, now.get(name)!);
     }
     const note = known.get(name);
     if (note) notes.push(note);

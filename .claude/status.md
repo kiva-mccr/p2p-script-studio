@@ -60,6 +60,7 @@ line; finished steps themselves go in ROADMAP.md.
   SB-28 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
   Kiva's speed reading (2026-12-10) gave PB-13 to PB-16 (ROADMAP.md under PB-5). PB-13 (an undecodable video asked to
   play every frame) is done; PB-14 to PB-16 and PB-5 are for Kiva to rank.
+  Easy wins (/mnt/project-files/easy-wins/plans.md, Kiva's go 2026-12-10): 1 (the listNotes race, lib/comments.md) is done.
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
   AR-14 (every IndexedDB store on idb-keyval, `idbStore` in lib/versioncache.ts, Kiva 2026-12-10) is done; AR-15
