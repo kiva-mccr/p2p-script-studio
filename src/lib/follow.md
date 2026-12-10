@@ -19,5 +19,8 @@ script's words near the marker and gives the word the speaker is at. `normal` ma
   (where the voice is now, and its pace), at most `LEAD` words past the last place heard, and `move` goes there at
   that pace, a little faster when behind and slower when ahead, never snapping. Tuned in a simulation (noisy
   hearings at 150 words a minute): the speed's wobble went from 1.8 to 0.3 words a second, with no stops.
+- A speed limit (EX-13, asked by the user): going forward, `move` never passes its `limit`, the words a minute set
+  for Start (a mishearing or a jump ahead raced the text away). So a skipped line is now caught up at that speed, not
+  within a second. Stepping back (a line read again) is not limited.
 - The script's words must be counted exactly as `countWords` counts them (split on spaces after `clearMarks`),
   or the marker drifts from the line it shows: keep empty normal words, don't filter them out.

@@ -259,7 +259,7 @@ Status: a first working version. What it does today:
   stands in, and says so, when that one isn't plugged in) and keeps up with you as you read
   (Moonshine speech recognition runs in the browser, on the graphics card when there is one; the first time it
   downloads about 100 MB, and no sound leaves the computer). It moves smoothly at your pace and doesn't skip ahead on look-alike
-  sentences. Its scroll bar moves through the script. Words
+  sentences, and never scrolls faster than the words a minute set for Start, so a misheard word can't race the text away. Its scroll bar moves through the script. Words
   grey out once said.
 - **Links:** Export / Share shows the link and the Teams message as it will look, each with its Copy. Copy link gives a link straight to the script, for anyone with the same folder; it opens on Review. Copy for Teams copies a
   short message to paste into a Teams chat: the title as a link (which also opens on Review), status, version, rows, read-aloud time, who edited

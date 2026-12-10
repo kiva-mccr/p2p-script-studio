@@ -326,8 +326,10 @@ and suggestions, keeps every version, and exports them for production.
   The user tried it: "much better", but it skipped ahead on repeated "The …" sentences, jumped instead of gliding,
   and the scroll bar did nothing. Polished: a far place needs 4 words and two hearings in a row; the marker follows
   a line fitted to the last 4 s heard, smoothly; the page behind loses its scroll bar, the teleprompter shows its own.
-- [ ] **EX-13** A speed limit for Follow my voice (asked by the user): while following, the teleprompter never moves
+- [x] **EX-13** A speed limit for Follow my voice (asked by the user): while following, the teleprompter never moves
   faster than the words a minute set for playing it, so a mishearing or a jump ahead can't race the text away.
+  Built (2026-12-10): `move` in lib/follow.ts takes the set speed as a limit going forward; a skipped line is caught
+  up at that speed. Going back is not limited. The feel is the user's to judge (speech can't run in a test browser).
 - [ ] **EX-14** Follow my voice, smoother still (asked by the user: "still a little choppy, much better though").
   Shelved by the user. Ideas, to measure on the user's computer first: a gentler catch-up and a longer window for
   the pace; scrolling by the line's real height instead of its share of words (a long line moves faster); allowing

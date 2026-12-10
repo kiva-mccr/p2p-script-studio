@@ -82,12 +82,29 @@ describe('between hearings (EX-12)', () => {
     expect(addMark(steady, { at: 30, time: 2250 })).toEqual([{ at: 30, time: 2250 }]);
   });
   it('moves smoothly: at the voice speed, faster when behind, slower when ahead, never snapping', () => {
-    expect(move(10, 10, 2, 0.1)).toBeCloseTo(10.2);
-    expect(move(10, 11, 2, 0.1)).toBeCloseTo(10.35); // behind: catches up gently
-    expect(move(10, 9, 2, 0.1)).toBeCloseTo(10.05); // a word ahead: slows down
-    expect(move(10, 8, 2, 0.1)).toBe(10); // further ahead: waits, doesn't step back
-    expect(move(10, 4, 2, 0.1)).toBeCloseTo(8.2); // a line read again: goes back
-    expect(move(10, 30, 2, 0.1)).toBeCloseTo(16); // a skipped line: glides there within about a second
-    expect(move(10, 10.02, 0, 0.1)).toBe(10.02); // arrived
+    expect(move(10, 10, 2, 0.1, Infinity)).toBeCloseTo(10.2);
+    expect(move(10, 11, 2, 0.1, Infinity)).toBeCloseTo(10.35); // behind: catches up gently
+    expect(move(10, 9, 2, 0.1, Infinity)).toBeCloseTo(10.05); // a word ahead: slows down
+    expect(move(10, 8, 2, 0.1, Infinity)).toBe(10); // further ahead: waits, doesn't step back
+    expect(move(10, 4, 2, 0.1, Infinity)).toBeCloseTo(8.2); // a line read again: goes back
+    expect(move(10, 30, 2, 0.1, Infinity)).toBeCloseTo(16); // a skipped line: glides there within about a second
+    expect(move(10, 10.02, 0, 0.1, Infinity)).toBe(10.02); // arrived
+  });
+
+  it('never moves forward faster than the speed set (EX-13)', () => {
+    const limit = 150 / 60; // 150 words a minute
+    expect(move(10, 30, 2, 0.1, limit)).toBeCloseTo(10.25); // a skipped line: catches up at the set speed, no faster
+    expect(move(10, 15, 6, 0.1, limit)).toBeCloseTo(10.25); // a misheard rush within reach: the same cap
+    expect(move(10, 10.2, 1, 0.1, limit)).toBe(move(10, 10.2, 1, 0.1, Infinity)); // slower than the cap: unchanged
+    expect(move(10, 10.02, 0, 0.1, limit)).toBe(10.02); // arrived: unchanged
+    expect(move(10, 4, 2, 0.1, limit)).toBeCloseTo(8.2); // a line read again: still goes back
+    // A far jump, frame by frame for a second at 60 frames a second, never passes the set speed.
+    let read = 10;
+    for (let i = 0; i < 60; i++) {
+      const next = move(read, 60, 6, 1 / 60, limit);
+      expect(next - read).toBeLessThanOrEqual(limit / 60 + 1e-9);
+      read = next;
+    }
+    expect(read).toBeCloseTo(10 + limit);
   });
 });
