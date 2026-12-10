@@ -2195,10 +2195,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
     trace. Those clicks lay out in 2-13 ms (about 950 elements, 8 of 240 rows drawn), no task blocks over 50 ms,
     and the few frames left are 50-68 ms with nothing blocking; the readings were the script still settling after
     it opened (AR-10d).
-  - [ ] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
+  - [x] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
     (the panel itself, "panel: side", is 71 ms slowed).
     Measured again (2026-12-10, after the player work): "panel: side" 23 / 101 ms, the freezes after it 54-90 ms
-    slowed with up to 32 ms of script, the rest layout. About as before; proposed to close with no change, like AR-10i.
+    slowed with up to 32 ms of script, the rest layout. About as before. Closed with no change (Kiva, 2026-12-10), like AR-10i.
   - [x] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
     415 / 747 ms, History 182 / 316 ms, Assets 215 / 290 ms, the first Write step 276 / 867 ms with the script
     opening; every other step 10-30 ms. Done (the user's picks, 2026-12-10, no library: the wait was our own): step 1
