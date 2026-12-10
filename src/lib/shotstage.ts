@@ -9,14 +9,14 @@
 import 'pixi.js/unsafe-eval'; // the page's policy allows no eval (lib/csp.ts): Pixi's shaders are set up without it
 import { Container, ImageSource, Mesh, MeshGeometry, Sprite, Texture, WebGLRenderer } from 'pixi.js';
 import { apply, corners, croppedSize, squareToQuad, type Crop } from './clipedit';
+import { sample } from './sense';
+import { raster, rasterFor, stepped, type Early } from './raster';
 
 const GROUND = 0x0b0b0b; // behind a shot's pictures, as the layers' own background was
 const BLEND = 33; // ms: a cut is a one-frame blend (PB-3)
-const STEP = 128; // px: a photo is decoded for its box rounded up to this, so a resize doesn't decode at every pixel
 const GRID = 9; // a cropped video is a mesh of this many squares each way (a flattened one bends between them); at most 100
 // corners, so Pixi draws it in the same batch as the rest
 
-type Raster = { image: ImageBitmap | HTMLCanvasElement; whole: boolean };
 type Pic = {
   el: Element; layer: number; view: Sprite | Mesh; source: ImageSource;
   width: number; height: number; // the picture's own size (a video's after its crop), px
@@ -28,8 +28,9 @@ export type Shown = { id: number; z: number; on: boolean; ahead: boolean };
 export type Stage = {
   /** The layers now: `on` is on show (it fades in over the ones under it), `ahead` is made ready under the top one. */
   arrange(list: Shown[]): void;
-  /** A photo in `el`'s box, decoded at the size shown. Resolves once it is there (false: it can't be read). */
-  photo(el: HTMLElement, layer: number, url: string, path: string): Promise<boolean>;
+  /** A photo in `el`'s box, decoded at the size shown (or already started, `early`). Resolves once it is there (false:
+   * it can't be read). */
+  photo(el: HTMLElement, layer: number, url: string, path: string, early?: Early): Promise<boolean>;
   /** A video's frames in `el`'s box, as its element plays or is sought (or, played backwards, as its canvas is drawn
    * on: lib/backwards.ts); `crop` as its edit says. */
   video(el: HTMLElement, layer: number, video: HTMLVideoElement | HTMLCanvasElement, crop?: Crop): void;
@@ -39,33 +40,6 @@ export type Stage = {
 
 // A video element's or canvas's picture size, px (0 while a video has none yet).
 const sizeOf = (v: HTMLVideoElement | HTMLCanvasElement) => (v instanceof HTMLCanvasElement ? [v.width, v.height] : [v.videoWidth, v.videoHeight]);
-const stepped = (n: number) => Math.max(STEP, Math.ceil(n / STEP) * STEP);
-
-// A picture's file as something to draw, fitted inside `w` × `h` px. A photo is decoded off the page and scaled down
-// with the best filter (never up: `whole` says it is all there); an SVG is drawn at that size, sharp at any.
-async function raster(url: string, path: string, w: number, h: number): Promise<Raster | null> {
-  try {
-    if (/\.svg$/i.test(path)) {
-      const img = new Image();
-      img.src = url;
-      await img.decode();
-      const k = Math.min(w / (img.naturalWidth || 300), h / (img.naturalHeight || 150));
-      const canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round((img.naturalWidth || 300) * k));
-      canvas.height = Math.max(1, Math.round((img.naturalHeight || 150) * k));
-      canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return { image: canvas, whole: false };
-    }
-    const all = await createImageBitmap(await (await fetch(url)).blob());
-    const k = Math.min(1, w / all.width, h / all.height);
-    if (k === 1) return { image: all, whole: true };
-    const small = await createImageBitmap(all, { resizeWidth: Math.max(1, Math.round(all.width * k)), resizeHeight: Math.max(1, Math.round(all.height * k)), resizeQuality: 'high' });
-    all.close();
-    return { image: small, whole: false };
-  } catch {
-    return null;
-  }
-}
 
 // A cropped picture's shape: a unit square of GRID × GRID squares, each corner looking up its place in the frame.
 function cropShape(crop: Crop): MeshGeometry {
@@ -89,14 +63,36 @@ function cropShape(crop: Crop): MeshGeometry {
   return new MeshGeometry({ positions, uvs, indices });
 }
 
+// A renderer started ahead by `warm` (AR-10l), taken by the next stage: starting one (its WebGL context and shaders)
+// took 110-280 ms when the timeline unfolded, and slowed the first shot's decoding beside it.
+let warmed: Promise<WebGLRenderer | null> | null = null;
+function start(): Promise<WebGLRenderer | null> {
+  const renderer = new WebGLRenderer();
+  return renderer.init({ backgroundAlpha: 0, antialias: false, width: 1, height: 1, resolution: devicePixelRatio || 1, autoDensity: false })
+    .then(() => renderer, () => null);
+}
+/** Starts the next stage's renderer now, in a quiet moment, so a preview showing later doesn't wait for it. */
+export function warm(): void {
+  warmed ??= start();
+}
+/** Gives back a renderer started ahead and not taken (the script was left): it would keep the page it was started on. */
+export function cool(): void {
+  const ahead = warmed;
+  warmed = null;
+  void ahead?.then((r) => {
+    const lose = r?.gl?.getExtension('WEBGL_lose_context');
+    r?.destroy(true);
+    lose?.loseContext();
+  });
+}
+
 /** The stage in `host` (its canvas fills it), or null when this browser has no WebGL to draw with. */
 export async function makeStage(host: HTMLElement): Promise<Stage | null> {
-  const renderer = new WebGLRenderer();
-  try {
-    await renderer.init({ backgroundAlpha: 0, antialias: false, width: 1, height: 1, resolution: devicePixelRatio || 1, autoDensity: false });
-  } catch {
-    return null;
-  }
+  const ahead = warmed;
+  warmed = null;
+  const made = await (ahead ?? start());
+  if (!made) return null;
+  const renderer = made;
   const canvas = renderer.canvas as HTMLCanvasElement;
   canvas.className = 'stage';
   canvas.setAttribute('aria-hidden', 'true');
@@ -105,7 +101,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   const layers = new Map<number, Layer>();
   const pics = new Map<Element, Pic>();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches; // no blend then
-  let dead = false, asked = false, frame = 0;
+  let dead = false, asked = false, frame = 0, cut = false; // cut: a layer came on show, its first drawing is sensed
   let sized: [number, number, number] = [0, 0, 0]; // the canvas's width and height (CSS px) and the screen's pixels per px
 
   // Drawn once after whatever asked (several in one go make one drawing), before the browser's next frame.
@@ -178,6 +174,8 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     if (dead) return;
     const width = host.clientWidth, height = host.clientHeight, dpr = devicePixelRatio || 1;
     if (!width || !height) return;
+    const from = performance.now(), sensing = cut;
+    cut = false;
     if (width !== sized[0] || height !== sized[1] || dpr !== sized[2]) renderer.resize(...(sized = [width, height, dpr]));
     const now = performance.now();
     let top = -1, fading = false, mix = 1;
@@ -218,6 +216,8 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       if (pic.photo) sharper(pic, box.width * dpr, box.height * dpr);
     }
     renderer.render(root);
+    // Sensor: the stage's drawing of a cut, the shot's pictures put on the graphics card and drawn (AR-10l).
+    if (sensing) sample('preview: draw', Math.round(performance.now() - from), {}, 0);
     if (canvas.dataset.mix !== String(mix)) canvas.dataset.mix = String(mix); // how far the newest shot is blended in (tests read it)
     if (fading) frame = requestAnimationFrame(ask);
   }
@@ -232,20 +232,18 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       }
       for (const s of list) {
         const l = layerOf(s.id);
-        if (s.on && !l.on) l.since = now;
+        if (s.on && !l.on) (l.since = now), (cut = true);
         [l.z, l.on, l.ahead] = [s.z, s.on, s.ahead];
       }
       ask();
     },
-    async photo(el, layer, url, path) {
-      const dpr = devicePixelRatio || 1;
-      const w = stepped(el.clientWidth * dpr), h = stepped(el.clientHeight * dpr);
-      const made = await raster(url, path, w, h);
+    async photo(el, layer, url, path, early = rasterFor(el, url, path)) {
+      const made = await early.image;
       if (!made) return false;
       if (dead || !el.isConnected) return made.image instanceof ImageBitmap ? (made.image.close(), false) : false;
       const source = new ImageSource({ resource: made.image });
       add({ el, layer, view: new Sprite(new Texture({ source })), source, width: made.image.width, height: made.image.height, fresh: false,
-        photo: { url, path, made: Math.max(w, h), whole: made.whole, busy: false } });
+        photo: { url, path, made: early.made, whole: made.whole, busy: false } });
       return true;
     },
     video(el, layer, video, crop) {
