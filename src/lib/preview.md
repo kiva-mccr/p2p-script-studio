@@ -4,7 +4,7 @@ What preview a file gets (AP-19, mock-up 41), and making it: a blob URL for pict
 TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines of a text or Word file. Also
 `kindName` for chips with no preview (lengths are written by `clock`, lib/time.ts).
 
-- **Used by:** `screens/Preview.svelte`, `FilesCell.svelte`, `Attached.svelte`, `Assets.svelte`.
+- **Used by:** `screens/Preview.svelte`, `lib/clipmedia.ts` and `lib/editmedia.ts` (`onFrame`, `frameThere`), `FilesCell.svelte`, `Attached.svelte`, `Assets.svelte`.
   **Tests:** `tests/unit/preview.test.ts`, `tests/e2e/previews.spec.ts`.
 
 ## Rules and pitfalls
@@ -21,8 +21,10 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
   One the browser can't decode gives null. Camera photos shown as themselves made scrolling crawl.
 - On a busy page `seeked` can come before the sought frame is there, and createImageBitmap then calls the video "not
   usable": a video got only its chip (clipedit and previews e2e tests, about 1 run in 8 under load, 2026-12-10). The
-  still then waits for the next frame shown (`nextFrame`, `requestVideoFrameCallback`) and is taken again. Waiting
+  still then waits for the next frame shown (`onFrame`, `requestVideoFrameCallback`) and is taken again. Waiting
   for a frame every time hung instead: the sought frame had often been shown before `seeked`, and none came after.
+- `onFrame` and `frameThere` are shared: the filmstrip (lib/clipmedia.ts) and a video's frame in exports
+  (lib/editmedia.ts `picture`) wait the same way (PB-7, tested with `slowFrames` in tests/e2e/folder.ts).
 - PB-9: a video's still (and its length) is kept with a `key` as a picture's small copy is, and `warmThumbs` makes
   them too: each took 1.4 to 1.9 s on Kiva's computer, every time the timeline opened. `url` is still the file's own.
 - PF-21: given a `key` (`thumbKey`: script folder name and path), a picture's or TIFF's small copy is kept in this

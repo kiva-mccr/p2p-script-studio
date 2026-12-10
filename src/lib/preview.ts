@@ -219,8 +219,24 @@ async function shrink(source: ImageBitmap | HTMLCanvasElement | HTMLVideoElement
   return canvasBlob(canvas, 'image/webp');
 }
 
-// The next frame the browser shows of `video`. After `seeked` a busy page may not have the sought frame yet, and
-// createImageBitmap then calls the video "not usable" (seen under load, 2026-12-10): the still waits for it.
+// `take` (a still, a bitmap) of `video` right after `seeked`. On a busy page the sought frame may not be there yet,
+// and createImageBitmap then calls the video "not usable" (seen under load, 2026-12-10): `take` is tried again once
+// the next frame is shown. Waiting for a frame every time hung instead: the sought frame had often been shown before
+// `seeked`, and none came after.
+export async function onFrame<T>(video: HTMLVideoElement, take: () => Promise<T>): Promise<T> {
+  const shown = nextFrame(video); // asked for before the first try, so a frame that comes during it isn't missed
+  shown.catch(() => {});
+  return take().catch(async () => {
+    await shown; // not usable yet: the sought frame is still on its way
+    return take();
+  });
+}
+
+// Waits until `video`'s sought frame can really be drawn (drawImage draws a blank, without an error, before that).
+export function frameThere(video: HTMLVideoElement): Promise<void> {
+  return onFrame(video, async () => (await createImageBitmap(video)).close());
+}
+
 function nextFrame(video: HTMLVideoElement): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error('too slow')), 15000);
@@ -250,12 +266,7 @@ async function videoStill(file: File): Promise<{ still: Blob; duration: number }
     video.currentTime = 0.1;
     await seeked;
     if (!video.videoWidth) throw new Error('no picture');
-    const shown = nextFrame(video); // asked for before the first try, so a frame that comes during it isn't missed
-    shown.catch(() => {});
-    const still = await shrink(video, video.videoWidth, video.videoHeight).catch(async () => {
-      await shown; // not usable yet: the sought frame is still on its way
-      return shrink(video, video.videoWidth, video.videoHeight);
-    });
+    const still = await onFrame(video, () => shrink(video, video.videoWidth, video.videoHeight));
     return { still, duration: Number.isFinite(video.duration) ? video.duration : NaN };
   } finally {
     URL.revokeObjectURL(url);

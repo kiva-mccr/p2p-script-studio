@@ -225,3 +225,52 @@ export function bmp(width: number, height: number): Buffer {
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) buf.writeUIntLE(x < width / 2 ? 0x30a050 : 0x2050c0, 54 + y * rowBytes + x * 3, 3);
   return buf;
 }
+
+// A busy page, made on purpose (PB-7): a video kept off the page (a filmstrip's or an export's copy) gets its sought
+// frame only 300 ms after `seeked`. Until then createImageBitmap calls it "not usable", as Chrome does, and a drawImage
+// of it draws nothing and is counted in `window.blanks`; `window.framesDrawn` counts the ones drawn for real.
+export async function slowFrames(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { blanks: number; framesDrawn: number };
+    w.blanks = 0;
+    w.framesDrawn = 0;
+    const late = new WeakMap<HTMLVideoElement, VideoFrameRequestCallback[]>(); // a video whose frame is on its way
+    const away = (v: unknown): v is HTMLVideoElement => v instanceof HTMLVideoElement && !v.isConnected;
+    const time = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', {
+      ...time,
+      set(this: HTMLMediaElement, t: number) {
+        if (away(this)) {
+          const v = this;
+          late.set(v, late.get(v) ?? []);
+          v.addEventListener('seeked', () => setTimeout(() => {
+            const waiting = late.get(v) ?? [];
+            late.delete(v);
+            for (const call of waiting) call(performance.now(), {} as VideoFrameCallbackMetadata);
+          }, 300), { once: true });
+        }
+        time.set!.call(this, t);
+      },
+    });
+    const ask = HTMLVideoElement.prototype.requestVideoFrameCallback;
+    HTMLVideoElement.prototype.requestVideoFrameCallback = function (this: HTMLVideoElement, call: VideoFrameRequestCallback) {
+      const waiting = late.get(this);
+      if (!waiting) return ask.call(this, call);
+      waiting.push(call);
+      return 0;
+    };
+    const bitmap = window.createImageBitmap;
+    window.createImageBitmap = function (source: ImageBitmapSource, ...rest: unknown[]) {
+      if (away(source) && late.has(source)) return Promise.reject(new DOMException('The video is not usable.', 'InvalidStateError'));
+      return (bitmap as (...a: unknown[]) => Promise<ImageBitmap>)(source, ...rest);
+    } as typeof createImageBitmap;
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, source: CanvasImageSource, ...rest: number[]) {
+      if (away(source)) {
+        if (late.has(source)) return void w.blanks++;
+        w.framesDrawn++;
+      }
+      return (draw as (...a: unknown[]) => void).call(this, source, ...rest);
+    } as typeof draw;
+  });
+}

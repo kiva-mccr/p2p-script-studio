@@ -1,4 +1,5 @@
 import type { Point } from './clipedit';
+import { onFrame } from './preview';
 
 // Drawing for the video Edit window (AS-5), split out of EditClip.svelte in CU-2.
 
@@ -16,7 +17,13 @@ export async function drawStills(url: string, seconds: number, count: number, ca
       setTimeout(done, 2000);
     });
     const c = canvas(i);
-    if (c && v.videoWidth) c.getContext('2d')?.drawImage(v, 0, 0, c.width, c.height);
+    if (!c || !v.videoWidth) continue;
+    // Drawn from a bitmap taken once the sought frame is really there: drawImage(v) right after `seeked` could draw
+    // a blank on a busy page (PB-7, as the row's still in lib/preview.ts).
+    const frame = await onFrame(v, () => createImageBitmap(v)).catch(() => null);
+    if (!frame) continue;
+    c.getContext('2d')?.drawImage(frame, 0, 0, c.width, c.height);
+    frame.close();
   }
   v.removeAttribute('src');
   v.load();
