@@ -51,6 +51,7 @@ test('the mic records at once, a ring fills for a second, then ■ is the cue; t
   expect(take.to).toBeCloseTo(0.95, 1);
   expect(take.gain).toBeGreaterThan(0);
   expect(take.ride.length).toBeGreaterThan(0); // AU-11: the level inside the take, a step every half second
+  expect(take.wave).toHaveLength(40); // AR-5c: its waveform for the timeline, 40 steps a second of the recording
   expect(take.seconds).toBeGreaterThan(1.2); // the whole recording, as timed
   await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText(/^\s*0:01\s*$/);
   // The crop is the take's timed length less the part kept: the timing grows when the machine is busy (seen at 1 s).
@@ -143,4 +144,25 @@ test('a take recorded before AU-11 is measured again on open, so it evens out to
   // Who, when, the text and the heard words are kept; the crop is measured the same way.
   expect(take).toMatchObject({ by: 'Alex', at: old.at, text: 'x', words: old.words });
   expect(take.from).toBeCloseTo(0.05, 1);
+  expect(take.wave).toHaveLength(40); // AR-5c: and its waveform
+});
+
+test('a take with a ride but no waveform (before AR-5c) gets its waveform, the rest of its note kept', async ({ page }) => {
+  const rate = 8000, n = rate, buf = Buffer.alloc(44 + n * 2);
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) buf.writeInt16LE(i > 0.3 * rate && i < 0.7 * rate ? Math.round(8000 * Math.sin(i / 3)) : 0, 44 + i * 2);
+  const old = { by: 'Alex', at: 1700000000000, seconds: 1, text: 'x', from: 0.2, to: 0.8, gain: 1.3, ride: [1.1, 0.9] };
+  await setUp(page, '#/Episode%2003', {
+    'Episode 03/script.md': example,
+    'Episode 03/voice/row-k3f9a.webm': 'base64:' + buf.toString('base64'),
+    'Episode 03/voice/row-k3f9a.json': JSON.stringify(old),
+  });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await expect.poll(async () => JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json')).wave?.length ?? 0, { timeout: 10000 }).toBe(40);
+  const take = JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'));
+  expect(take).toMatchObject(old); // the crop and the evening out stay as they were measured
+  expect(take.wave[5]).toBe(0); // silence
+  expect(take.wave[20]).toBeGreaterThan(200); // the tone, at about a quarter of full scale
 });

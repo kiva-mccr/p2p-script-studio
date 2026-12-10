@@ -51,7 +51,10 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   (`decodeAudioData`), never by the name, so keep it that way. `seconds` is the decoded length, not timed.
 - Never tried with a real microphone here: the test browser has none.
 - AU-11: `measure` also gives `ride` (the loudness inside the take), kept in the JSON; `readTake` keeps it only when
-  every step is a positive number. `Sound` ramps its gain node through the ride from where it starts (`#follow`); the
+  every step is a positive number.
+- AR-5c: `stop`, `useFile` and `levelAll` decode a take once (`study`) for its measure and its waveform (`wave`,
+  lib/cleanup.md `waveOf`), both kept in the JSON. `levelAll` also gives a take with a ride but no `wave` its
+  waveform, and leaves the rest of its note as it was (measuring again could move an agreed crop). `Sound` ramps its gain node through the ride from where it starts (`#follow`); the
   context's clock stops while paused, so the ramps stay in step. `levelAll` measures again, one at a time, the takes
   with no ride (from before), once a visit, and writes their JSON only if the take wasn't recorded again meanwhile.
 - AU-11: `record` hangs an AnalyserNode on the mic for the live level (`level`, the loudest sample of the last

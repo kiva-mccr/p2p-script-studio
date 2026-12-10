@@ -622,6 +622,21 @@ test('playing from a picked block lights only the playing row (#335)', async ({ 
   await expect(t.locator('.panel')).toBeVisible();
 });
 
+// AR-5c: a take's waveform comes from its JSON, so the timeline draws it without decoding the take: here the sound
+// can't even be decoded.
+test('a take is drawn from the waveform kept in its JSON, never decoded for it (AR-5c)', async ({ page }) => {
+  const wave = Array.from({ length: 80 }, (_, i) => (i < 10 || i > 70 ? 2 : 300 + 200 * Math.sin(i / 4)) | 0);
+  await setUp(page, '#/Episode%2003', {
+    ...files,
+    'Episode 03/voice/row-k3f9a.webm': 'not a sound',
+    'Episode 03/voice/row-k3f9a.json': JSON.stringify({ by: 'Alex', at: 1, seconds: 2, text: 'x', from: 0.2, to: 1.8, gain: 1.2, ride: [1, 1, 1, 1], wave }),
+  });
+  const take = timeline(page).getByRole('img', { name: /^Take, / });
+  await expect(take).toBeVisible();
+  // The crop takes the quiet ends off: 64 steps of the 80 draw as 64 bars.
+  await expect.poll(async () => ((await take.locator('path').getAttribute('d')) ?? '').split('M').length - 1).toBe(64);
+});
+
 // #226 (board 85): with the drawer open, the preview sits in it, right of the tracks.
 test('playing: the preview sits in the open drawer beside the tracks, follows, a hold plays in silence', async ({ page }) => {
   await fakeTake(page);

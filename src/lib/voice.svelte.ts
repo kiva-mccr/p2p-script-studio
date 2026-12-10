@@ -2,7 +2,7 @@
 // as voice/row-<id>.webm, beside voice/row-<id>.json (who, when, how long). By the row's id, so moving a row keeps
 // its take. OneDrive shares them like any asset; nothing is uploaded anywhere else.
 import { fileOf, listing, readFile } from './read';
-import { cleaning, measure, played, span, type Measure } from './cleanup.svelte';
+import { cleaning, measure, played, span, waveOf, type Measure } from './cleanup.svelte';
 import { chosenMic, openMic } from './mic';
 import { countWords, rowWords } from './readtime.svelte';
 import { decoder } from './voiceexport';
@@ -24,7 +24,8 @@ import { sensed } from './sense';
 // words: each word the speech model heard, with when it starts and ends (seconds from the recording's start), for cuts
 // on a word (SB-8) and the word lit as it's spoken (AU-14); a take not heard yet has none.
 // file: the sound file it came from, when it was brought in rather than recorded (#228).
-export type Take = { by: string; at: number; seconds: number; text: string; words?: Heard; file?: string } & Partial<Measure>;
+// wave: its waveform for the timeline (AR-5c, `waveOf`), made when it was measured.
+export type Take = { by: string; at: number; seconds: number; text: string; words?: Heard; file?: string; wave?: number[] } & Partial<Measure>;
 export type Held = { take: Take; sound: Blob }; // a take kept in memory for Undo (UX-1, UX-2)
 // fellBack: the mic picked in Settings wasn't there, so the default is recording (AU-3). level: how loud the mic is
 // right now, in dBFS (its loudest sample of the last moment), for the live level (AU-11).
@@ -128,14 +129,16 @@ export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path:
   };
 }
 
-// Where the speech is in a recording and how loud, or null when it can't be read or nothing is heard.
-async function measureTake(blob: Blob): Promise<Measure | null> {
+// A recording decoded once for what is kept with it: where the speech is and how loud (`measure`, null when nothing
+// is heard), and its waveform (AR-5c). Null when it can't be read.
+async function study(blob: Blob): Promise<{ measured: Measure | null; wave: number[] } | null> {
   try {
-    return measure(await decoder(MEASURE_RATE)(await blob.arrayBuffer()), MEASURE_RATE);
+    return studied(await decoder(MEASURE_RATE)(await blob.arrayBuffer()));
   } catch {
     return null;
   }
 }
+const studied = (samples: Float32Array) => ({ measured: measure(samples, MEASURE_RATE), wave: waveOf(samples, MEASURE_RATE) });
 
 // The sound of a row's take. Throws when there is none (or it hasn't synced yet).
 export async function takeFile(dir: FileSystemDirectoryHandle, id: string): Promise<File> {
@@ -190,6 +193,8 @@ function readTake(text: string): Take | null {
   if (Array.isArray(take.words) && take.words.every((w: unknown) => Array.isArray(w) && typeof w[0] === 'string' && typeof w[1] === 'number'))
     found.words = take.words;
   if (typeof take.file === 'string' && take.file) found.file = take.file;
+  // AR-5c: the waveform, kept only if every step is a number.
+  if (Array.isArray(take.wave) && take.wave.length && take.wave.every((n: unknown) => typeof n === 'number' && n >= 0)) found.wave = take.wave;
   return found;
 }
 
@@ -232,7 +237,8 @@ export class VoiceOver {
   }
 
   // Takes measured before AU-11 (no ride) are measured again, one at a time, and their notes kept, so they even out
-  // too. Once per take a visit: one that can't be read or has nothing heard isn't tried again until the next.
+  // too; takes from before AR-5c (no waveform) get their waveform, keeping the rest of their note as it is. Once per
+  // take a visit: one that can't be read or has nothing heard isn't tried again until the next.
   #levelled = new Set<string>();
   #levelling = false;
   async levelAll(dir: FileSystemDirectoryHandle) {
@@ -240,14 +246,15 @@ export class VoiceOver {
     this.#levelling = true;
     try {
       for (;;) {
-        const id = Object.keys(this.takes).find((id) => !this.takes[id].ride && !this.#levelled.has(id) && id !== this.recording);
+        const id = Object.keys(this.takes).find((id) => (!this.takes[id].ride || !this.takes[id].wave) && !this.#levelled.has(id) && id !== this.recording);
         if (!id) return;
         this.#levelled.add(id);
         const take = this.takes[id];
-        const found = await measureTake(await takeFile(dir, id).catch(() => new Blob()));
+        const found = await study(await takeFile(dir, id).catch(() => new Blob()));
         const now = this.takes[id];
         if (!found || !now || now.at !== take.at) continue;
-        const next = { ...now, ...found };
+        if (now.ride && now.wave) continue;
+        const next = { ...now, ...(now.ride ? {} : found.measured), wave: found.wave };
         await writeFile(await subdir(dir, FOLDER), `row-${id}.json`, JSON.stringify(next));
         await announce(dir, 'take');
         this.takes = { ...this.takes, [id]: next };
@@ -299,8 +306,8 @@ export class VoiceOver {
       this.#take = null;
       this.#end();
       const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
-      const found = await measureTake(blob);
-      if (found) Object.assign(take, found);
+      const found = await study(blob);
+      if (found) Object.assign(take, found.measured, { wave: found.wave });
       await this.#keep(dir, id, blob, take);
     } finally {
       this.#take = null;
@@ -320,8 +327,8 @@ export class VoiceOver {
     }
     if (!samples.length) throw new NotSound(file.name);
     const take: Take = { by, at: Date.now(), seconds: Math.round((samples.length / MEASURE_RATE) * 10) / 10, text, file: file.name };
-    const found = measure(samples, MEASURE_RATE);
-    if (found) Object.assign(take, found);
+    const found = studied(samples);
+    Object.assign(take, found.measured, { wave: found.wave });
     await this.#keep(dir, id, file, take);
   }
 

@@ -2,7 +2,7 @@
 
 Clean-up for voice-over takes (AU-4, board 31; AU-11, board 97): `cleaning` and `setCleaning` (the three switches in
 Settings, kept in this browser), `measure` (where the speech is in a recording, how loud, and the ride that evens it
-out inside the take), `rideAt` (the ride's gain at a moment) and `span` (what of a take to play, and how loud, as the
+out inside the take), `waveOf` (a take's waveform, kept in its JSON for the timeline, AR-5c), `rideAt` (the ride's gain at a moment) and `span` (what of a take to play, and how loud, as the
 switches say).
 
 - **Used by:** `lib/voice.svelte.ts` (measures each new take; `takeLength`, `wpm`), `lib/takesound.ts` (`Sound`), `lib/voiceexport.ts`
@@ -34,3 +34,6 @@ switches say).
 - Bug fixed (AU-11): takes started loud and faded. Chrome's auto gain was on (never asked off), and one gain per take
   kept the fade. Auto gain is now off in `openMic`; keep a fading-take test.
 - Tuned on made-up tones in tests only: never tried on a real voice or a noisy room.
+- `waveOf` (AR-5c): the loudest sample of every 25 ms of the whole recording, in thousandths (a 30 s take is about
+  4 kB of JSON). Whole and as recorded, so the crop, the gain and the ride go on when it is drawn (`keptPeaks` in
+  lib/waveform.ts) and Settings' switches never need a new one.
