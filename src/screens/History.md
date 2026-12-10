@@ -17,6 +17,9 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 ## Rules and pitfalls
 
 - Old and new text show formatting, as Write does.
+- AR-2: `versions` is `$state.raw` (a deep proxy of 2,000 slowed every lookup): replace the list, never change a
+  version in place. Lookups by id go through `placeOf` and `officialAt`, never `find` or `indexOf` on the list: each
+  shown entry asks, and walking 2,000 for each made listing every older version take four minutes.
 - A send for review with a note shows the note under its entry (`message`, RV-8), lines kept.
 - Comments (RV-6, board 48): placed by `lib/historycomments.ts`; a version shows those placed on every version since
   the one it is compared with, so an official one gathers its folded saves. One placed under a cell the picked

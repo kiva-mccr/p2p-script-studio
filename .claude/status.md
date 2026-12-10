@@ -15,7 +15,8 @@ line; finished steps themselves go in ROADMAP.md.
   AR-1 (Review shares Write's row drawing) and AR-1b (comment cards drawn only near the list's view,
   lib/cardwindow.md, on the rows' own window, lib/nearwindow.md) are done; AR-1c and AR-1d came out of it, unranked.
   AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
-  lib/takesound.md) is done.
+  lib/takesound.md) is done. AR-2 (History on a long History: only the rows two versions differ in are read,
+  lib/rowspan.md) is done.
   HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
   and HI-4b (lit dots, the base, Join Lines from the newest save, lib/joining.md) are done; HI-4c (branches that hold
   their own text) is done (lib/branches.md: a working copy per branch in `.studio/branches/<id>/`, script.md stays

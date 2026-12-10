@@ -2042,8 +2042,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
   yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
   becomes the reason's whole length (765 px there) and the column wraps under the script. Visible, so a mock-up or
   before/after shots first.
-- [ ] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
+- [x] **AR-2** History on a long script or a long History: its record store is shared, the screen (398 lines) has
   never been measured.
+  Measured first (2026-12-10, perf/ar-2 in the project files): fast on the big example (0.13 s); on a 300-row script
+  with 2,000 versions, opening took 1.5 to 2 s and listing every version took 2 to 4 minutes of frozen page.
+  Built (the user's go on the five-line plan): titles, the timeline's labels and comment placement read only the rows
+  two versions differ in (lib/rowspan.ts, held to reading whole by `rowspan.test.ts`); titles kept for the visit;
+  History's lookups by id use maps and its versions are `$state.raw`. After: every version listed in 2 to 4 s with
+  no frame over 120 ms; opening 1.0 s (the rest is listing the folder's 2,000 files).
 - [x] **AR-3** One export pipeline: Print, the exports, the voice-over and the video each walk the script their own
   way (all through `shown(row)` since CR-2).
   Measured first (2026-12-09): 8 loops over the script, rows numbered in 9 places. Found and fixed ahead of the rest:

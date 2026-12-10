@@ -10,6 +10,7 @@ import type { SentNote } from './backnotes';
 import { randomId } from './files';
 import { shelf } from './records';
 import { hex } from './time';
+import { rowSpan } from './rowspan';
 
 // An official version's name (#240): r for a send for review, w for one published by hand while writing, ap for
 // an approval, each counted on its own. Ones made before keep v1, v2 ….
@@ -366,32 +367,55 @@ export function summary(version: Version, before: Version | undefined): string {
   if (version.kind === 'restart') return 'History starts here';
   if (version.kind === 'outside') return 'Changed outside the app';
   if (!before) return 'Created the script';
-  return describe(parseScript(before.text), parseScript(version.text));
+  const key = `${before.id}>${version.id}`;
+  const kept = described.get(key);
+  if (kept && kept.was === before.text && kept.now === version.text) return kept.words;
+  const span = rowSpan(before.text, version.text);
+  const quick = span && sentence(rowParts(parseScript(span.before), parseScript(span.after), span.rows));
+  const words = quick || describe(parseScript(before.text), parseScript(version.text));
+  described.set(key, { was: before.text, now: version.text, words });
+  return words;
 }
+// AR-2: a title is worked out once a visit, from only the rows two versions differ in (lib/rowspan.ts); whole
+// scripts only when no row changed (the status, the title or the sections may have). Kept by both ids and checked
+// against both texts, as test scripts reuse ids.
+const described = new Map<string, { was: string; now: string; words: string }>();
 
 // "Edited rows 3 and 4, added row 5", worked out by matching rows by id.
 export function describe(before: Script, after: Script): string {
-  const { edited, added, removed, moved } = compareRows(before, after);
+  const parts = rowParts(before, after);
+  if (!parts.length && frontValue(before.front, 'status') !== frontValue(after.front, 'status')) parts.push('changed the status');
+  if (!parts.length && frontValue(before.front, 'title') !== frontValue(after.front, 'title')) parts.push('changed the title');
+  if (!parts.length && sectionTitles(before) !== sectionTitles(after)) parts.push('changed the sections');
+  return sentence(parts) || 'No changes to the rows';
+}
+
+// Rows numbered from `above` + 1: a stretch of a script (lib/rowspan.ts) counts the rows above it.
+function rowParts(before: Script, after: Script, above = 0): string[] {
+  const { edited, added, removed, moved } = compareRows(before, after, above);
   const parts: string[] = [];
   if (edited.length) parts.push(`edited ${rowList(edited)}`);
   if (added.length) parts.push(`added ${rowList(added)}`);
   if (removed.length) parts.push(`removed ${rowList(removed)}`);
   if (!parts.length && moved) parts.push('moved rows');
-  if (!parts.length && frontValue(before.front, 'status') !== frontValue(after.front, 'status')) parts.push('changed the status');
-  if (!parts.length && frontValue(before.front, 'title') !== frontValue(after.front, 'title')) parts.push('changed the title');
-  if (!parts.length && sectionTitles(before) !== sectionTitles(after)) parts.push('changed the sections');
-  if (!parts.length) return 'No changes to the rows';
+  return parts;
+}
+
+function sentence(parts: string[]): string {
   const text = parts.join(', ');
-  return text[0].toUpperCase() + text.slice(1);
+  return text && text[0].toUpperCase() + text.slice(1);
 }
 
 // The numbers of the rows a version edited or added, by the script after it: a dot's label on the timeline (HI-4a).
 // `ids` name the same rows however they are numbered later.
-export function touched(before: Script, after: Script): { numbers: number[]; ids: string[] } {
-  const { edited, added } = compareRows(before, after);
+// Texts, not scripts: only the rows they differ in are read (AR-2, lib/rowspan.ts).
+export function touched(beforeText: string, afterText: string): { numbers: number[]; ids: string[] } {
+  const span = rowSpan(beforeText, afterText);
+  const [before, after, above] = span ? [parseScript(span.before), parseScript(span.after), span.rows] : [parseScript(beforeText), parseScript(afterText), 0];
+  const { edited, added } = compareRows(before, after, above);
   const numbers = [...edited, ...added].sort((a, b) => a - b);
   const all = numbered(after);
-  return { numbers, ids: numbers.map((n) => all[n - 1].row.id) };
+  return { numbers, ids: numbers.map((n) => all[n - above - 1].row.id) };
 }
 
 // Each changed field, old and new, for the History screen.
@@ -429,13 +453,13 @@ const FIELDS = COMPARED;
 // The name comments know a column by (lib/comments.ts); the other fields have none.
 const FIELD_KEY: Partial<Record<Compared, 'dialogue' | 'on_screen' | 'files'>> = Object.fromEntries(ROW_FIELDS.flatMap((f) => ('comment' in f ? [[f.key, f.comment]] : [])));
 
-function numbered(script: Script): { row: Row; n: number }[] {
-  return script.blocks.filter((b): b is Row => b.type === 'row').map((row, i) => ({ row, n: i + 1 }));
+function numbered(script: Script, above = 0): { row: Row; n: number }[] {
+  return script.blocks.filter((b): b is Row => b.type === 'row').map((row, i) => ({ row, n: above + i + 1 }));
 }
 
-function compareRows(before: Script, after: Script) {
+function compareRows(before: Script, after: Script, above = 0) {
   const oldRows = new Map(numbered(before).map((r) => [r.row.id, r.row]));
-  const newRows = numbered(after);
+  const newRows = numbered(after, above);
   const edited: number[] = [];
   const added: number[] = [];
   for (const { row, n } of newRows) {
@@ -444,7 +468,7 @@ function compareRows(before: Script, after: Script) {
     else if (FIELDS.some(([field]) => fieldText(old, field) !== fieldText(row, field))) edited.push(n);
   }
   const kept = new Set(newRows.map((r) => r.row.id));
-  const removed = numbered(before).filter((r) => !kept.has(r.row.id)).map((r) => r.n);
+  const removed = numbered(before, above).filter((r) => !kept.has(r.row.id)).map((r) => r.n);
   const order = (s: Script) => numbered(s).map((r) => r.row.id).filter((id) => kept.has(id) && oldRows.has(id)).join();
   return { edited, added, removed, moved: order(before) !== order(after) };
 }

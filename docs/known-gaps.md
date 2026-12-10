@@ -110,6 +110,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Eight reads at once (PF-10) on the real network drive: only a made-up 10 ms delay per call was timed; how SMB
   takes bursts of up to ~32 reads (first visit to the list) is unseen.
 - Recent History on open (PF-11) on the real network drive: only the made-up folder with a 10 ms delay was measured.
+- History on a long History (AR-2): measured only in test Chromium in a cloud container on made-up scripts, never on a
+  real laptop or a real script with a long History.
 - The list's summary per script (PF-12) with two real computers: a summary matches only if both see the same file
   dates (script.md, takes); whether SMB gives every computer the same dates is unseen.
 - History in chapters (PF-13) on the real network drive and with older app tabs open: packing and the 3-day removal

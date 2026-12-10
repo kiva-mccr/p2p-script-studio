@@ -23,8 +23,8 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   those drawn (`cut`). `saves[k]` is the versions dot k stands for: a click picks the newest, and the dot is lit
   when any of them is picked. Only plain edits (`kind: 'edit'`) fold; a send, a restore or an outside change is
   its own dot.
-- A dot's label is the rows its first save changed against the save it was made from (`touched`, lib/history.ts), so
-  each version's text is parsed once and kept (`read`): versions are never rewritten.
+- A dot's label is the rows its first save changed against the save it was made from (`touched`, lib/history.ts),
+  which reads only the rows the two texts differ in (AR-2, lib/rowspan.md).
 - Dots carry `data-dot` (their place): tests find dots by it, since the bar's buttons are in the same region, and a
   drag finds the dot under the pointer by it (`elementFromPoint`, so it works whatever the pointer is over).
 - A dot is `aria-pressed` when lit and `aria-current` when it is the base. "committed" marks the newest dot when the

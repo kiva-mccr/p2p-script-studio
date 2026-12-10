@@ -1,7 +1,6 @@
 <script lang="ts">
   import { glide } from '../lib/glide';
   import { seriesOf, touched, type Version } from '../lib/history';
-  import { parseScript, type Script } from '../lib/script';
   import { fold, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
   import type { Snippet } from 'svelte';
 
@@ -43,17 +42,12 @@
   const whole = $derived(tree(oldestFirst, named, branch));
   const recent = $derived(newest(whole, READ));
 
-  // A version is written once, so its rows are read once.
-  const read = new Map<string, Script>();
-  function script(v: Version): Script {
-    if (!read.has(v.id)) read.set(v.id, parseScript(v.text));
-    return read.get(v.id)!;
-  }
-  // The rows each save changed, against the save it was made from. Only plain edits fold into the dot before.
+  // The rows each save changed, against the save it was made from (only the rows the two differ in are read, AR-2).
+  // Only plain edits fold into the dot before.
   const rows = $derived(recent.tree.nodes.map((x, k) => {
     const v = oldestFirst[recent.start + k];
     const from = whole.nodes[recent.start + k].from;
-    return x.kind === 'pill' || from < 0 ? null : { ...touched(script(oldestFirst[from]), script(v)), folds: v.kind === 'edit' };
+    return x.kind === 'pill' || from < 0 ? null : { ...touched(oldestFirst[from].text, v.text), folds: v.kind === 'edit' };
   }));
   const folded = $derived(fold(recent.tree, rows.map((r) => (r?.folds ? r.ids : null))));
   const cut = $derived(newest(folded.tree, SHOWN));

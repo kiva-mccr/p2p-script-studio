@@ -5,6 +5,7 @@
 import { fieldText, type Field, type Thread } from './comments';
 import type { Version } from './history';
 import { parseScript, rows } from './script';
+import { rowSpan } from './rowspan';
 
 // A version's comments: `changed` under the cell they led to (key `row:field`), `open` the rest.
 export type Placed = { changed: Map<string, Thread[]>; open: Thread[] };
@@ -50,7 +51,9 @@ function changedCells(v: Version, before: Version | undefined): Set<string> {
   const kept = changedMemo.get(memoKey);
   if (kept && kept.was === before.text && kept.now === v.text) return kept.keys;
   const keys = new Set<string>();
-  const was = rowBodies(before.text), now = rowBodies(v.text);
+  // AR-2: only the rows the two differ in (lib/rowspan.ts); reading every row of 2,000 versions took most of a second.
+  const span = rowSpan(before.text, v.text);
+  const was = rowBodies(span ? span.before : before.text), now = rowBodies(span ? span.after : v.text);
   for (const id of new Set([...was.keys(), ...now.keys()])) {
     const a = was.get(id), b = now.get(id);
     if (a === b) continue;

@@ -25,6 +25,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Citations (AP-8, lib/cite.md): a tag `[@key]` in a field is left out of anything read aloud, counted, timed or
   exported. A new place that shows, reads aloud, counts, times or exports a row goes through `shown(row)` (CR-2,
   lib/shown.md; `plain`/`marked` for other text, `toHtml` for the page), never the raw field; shown.test.ts holds it.
+- Two versions of a script are compared through `rowSpan` first (AR-2, lib/rowspan.md), reading whole only when it
+  gives up: a new comparison over a long History that parses both scripts whole makes History slow again.
 - An export never walks the script itself (AR-3, lib/exported.md): which rows, their numbers, the title lines, the
   screenplay's settings and the rows in time come from `lib/exported.ts`; rules.test.ts holds it. A format's settings,
   preview and Save are its own `screens/Export<Name>.svelte` in an `ExportFrame`; what is slow to make again lives in
