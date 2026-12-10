@@ -16,7 +16,7 @@ line; finished steps themselves go in ROADMAP.md.
   lib/cardwindow.md, on the rows' own window, lib/nearwindow.md) are done; AR-1d (a long reason kept the comments
   under the script) is done (2026-12-10); AR-1c came out of it, unranked.
   AR-3 (one export pipeline: lib/exported.md, one file per format) is done. AR-5 (takes in the one player,
-  lib/takesound.md) is done. AR-2 (History on a long History: only the rows two versions differ in are read,
+  lib/takesound.md) is done. AR-5b (Follow my voice on the mic picked in Settings) is done. AR-2 (History on a long History: only the rows two versions differ in are read,
   lib/rowspan.md) is done.
   HI-4 (branching versions) is built in stages, each agreed first: HI-4a (History's timeline, read-only, lib/tree.md)
   and HI-4b (lit dots, the base, Join Lines from the newest save, lib/joining.md) are done; HI-4c (branches that hold
@@ -30,7 +30,7 @@ line; finished steps themselves go in ROADMAP.md.
   for review, "Your review · <branch>", 2026-12-10) is done.
   AP-79 (Feedback's outline goes with its tab, 2026-12-10) is done; AP-78 (draw on Feedback's picture: a click rings,
   a drag draws, lib/drawn.md) is done.
-  HI-5 (style-only saves as ticks on the timeline, titled by what they did, lib/styled.md, 2026-12-10) is done.
+  HI-5 (style-only saves as ticks on the timeline, titled by what they did, lib/styled.md, 2026-12-10) is done; HI-5a (a picked tick stays a bar, option C) is done.
   AR-11 (sensors across the app, AR-11a and AR-11b; the user put it next, 2026-12-09) is done.
   AR-10 (the rest, measured once, 2026-12-10: `npm run speed:rest`) is done; its slow spots are AR-10a to AR-10l,
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
@@ -50,13 +50,16 @@ line; finished steps themselves go in ROADMAP.md.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done. BX-3 (clips trimmed so
   every row shows its own pictures, 2026-12-10) is done. BX-4 (Feedback in the big
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
-  media.ts, 2026-12-10) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
+  media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is built; its first real run waits on the next
   change to scripts/bigexample/ (docs/known-gaps.md).
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
+  SB-27 (a clip that ends before its line is marked where it ends, ClipEnd.svelte, Kiva 2026-12-10) is done.
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
+  AR-14 (every IndexedDB store on idb-keyval, `idbStore` in lib/versioncache.ts, Kiva 2026-12-10) is done; AR-15
+  (zip on fflate) waits until the deploy work is done (Kiva, 2026-12-10).
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,

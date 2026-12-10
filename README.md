@@ -130,7 +130,7 @@ Status: a first working version. What it does today:
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
   A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
   video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
-  the list names it the same way ("Cut the video in row 3").
+  the list names it the same way ("Cut the video in row 3"). Picked, it stays a bar, with the yellow ring.
   Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
   back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
   you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
@@ -255,7 +255,8 @@ Status: a first working version. What it does today:
 - **Teleprompter:** reads the dialogue full screen, scrolling at the speaking speed (words a minute, the same as read time). Space starts
   and pauses, ↑ and ↓ change the speed, Esc leaves. It opens at the row your cursor was last in (else the top); ⤒ From the top
   goes back to the start. Mirror flips it for a teleprompter glass; On-screen cues show
-  the On screen column small. Follow my voice listens through the microphone and keeps up with you as you read
+  the On screen column small. Follow my voice listens through the microphone picked in Settings (the default
+  stands in, and says so, when that one isn't plugged in) and keeps up with you as you read
   (Moonshine speech recognition runs in the browser, on the graphics card when there is one; the first time it
   downloads about 100 MB, and no sound leaves the computer). It moves smoothly at your pace and doesn't skip ahead on look-alike
   sentences. Its scroll bar moves through the script. Words
@@ -408,7 +409,7 @@ Status: a first working version. What it does today:
   voice-over carries on, and the next row's pictures start when it ends. It shows on the video's own tile: its ▶ grows
   into a bar to where the clip ends, over a faded tail of the video, finished by a white box saying what it does
   ("under next", "waits" or "cut", with its length). Click the bar (or use the row's panel) to choose: "The row waits
-  for it" holds the row in silence until the clip ends (the tile grows), and "Stop at the row's end" cuts it there. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
+  for it" holds the row in silence until the clip ends (the tile grows), and "Stop at the row's end" cuts it there. A video shorter than its turn is marked where it ends: a dashed line and "ends · 1.5 s early", with the rest of its turn hatched, where its last frame holds. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
   with the picture's number marks the cut, and with every cut used a click
   moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
   browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any

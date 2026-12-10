@@ -497,10 +497,11 @@ and suggestions, keeps every version, and exports them for production.
     titles it by what it did ("Cut the video in row 3"; the user's pick of three), and a settings save now lists
     its change. Not picked: dashes along the line, one tick for a run. No library: gitgraph.js is unkept (2022);
     Mermaid, d3-dag and vis-timeline would each replace the timeline's own drawing (lib/styled.md, lib/tree.md).
-  - [ ] **HI-5a** A picked tick has room (found checking HI-5 live, 2026-12-10): picked, a tick is drawn as the big
-    ringed base dot (40 px across) 18 px after the dot before it, and covers that dot. Mock-up, waiting on Kiva:
-    https://claude.ai/artifact/H1eCbvoHU46ZDCxvzjLJFq (recommended: every tick takes 32 px, `TICK` 0.5, so nothing moves
-    when one is picked; or room only while picked, or a picked tick drawn as a bar). No library: two numbers in tree.ts.
+  - [x] **HI-5a**, built 2026-12-10 (found checking HI-5 live): picked, a tick was drawn as the big ringed base dot
+    (40 px across) 18 px after the dot before it, and covered that dot. Kiva picked option C of the mock-up,
+    https://claude.ai/artifact/H1eCbvoHU46ZDCxvzjLJFq: a picked tick stays a bar, thicker, with a thinner yellow ring,
+    taller as the base; no spacing changes. Not picked: more room for every tick, room only while picked. No
+    library: a few lines of CSS.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -694,6 +695,12 @@ and suggestions, keeps every version, and exports them for production.
   each on or off (Off goes); both on, the on-screen words sit at the top of the picture as a light title, the dialogue
   stays at the foot with its word lit. Front matter `preview text: dialogue, on screen`; closed, View reads
   "View · Dialogue + On screen". Done 2026-12-08.
+- [x] **SB-27** A clip that ends before its line is marked where it ends (asked by Kiva, 2026-12-10: "if a clip ends
+  before the line is over, it gets a lil marker where that happens in the timeline"). Mock-up agreed, option A
+  (https://claude.ai/artifact/B1YVi6eHdTA92omBy9AYpH): on the video's own tile, a dashed amber line where it ends, a
+  white box like SB-21's ("ends · 1.5 s early") just before it, and the rest of its turn hatched, where its last frame
+  holds. Any video in a row's sequence, not a collage, not one under an earlier row's clip. A picture only: a click
+  picks the row. Play and the exports unchanged (`clipEnds`, screens/ClipEnd.svelte). Done 2026-12-10.
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
@@ -2129,10 +2136,11 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
     its two workers repeated the same set-up (graphics card first, then the processor). The set-up is now shared
     (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
-  - [ ] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
-    Plan (2026-12-10, waiting on Kiva): `lib/listen.ts` asks `getUserMedia` for any microphone; it opens the chosen one
-    through `openMic` (lib/mic.ts) like a take, keeping its echo cancellation, and falls back to the default with the
-    same notice a take gives when the picked one is unplugged. No library: one browser call.
+  - [x] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
+    Built (Kiva's go, 2026-12-10): `lib/listen.ts` opens the chosen mic through `openMic` (lib/mic.ts) like a take;
+    `openMic`'s third argument overrides a take's sound settings, so listening keeps echo cancellation and auto gain.
+    When the picked mic is unplugged the default listens and the teleprompter says so, in a take's words. No library:
+    one browser call.
   - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
 - [x] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
   Built 2026-12-10 (Kiva picked tinykeys, MIT): lib/keys.ts, one window listener per phase; the 21 page-wide
@@ -2195,10 +2203,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
     trace. Those clicks lay out in 2-13 ms (about 950 elements, 8 of 240 rows drawn), no task blocks over 50 ms,
     and the few frames left are 50-68 ms with nothing blocking; the readings were the script still settling after
     it opened (AR-10d).
-  - [ ] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
+  - [x] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
     (the panel itself, "panel: side", is 71 ms slowed).
     Measured again (2026-12-10, after the player work): "panel: side" 23 / 101 ms, the freezes after it 54-90 ms
-    slowed with up to 32 ms of script, the rest layout. About as before; proposed to close with no change, like AR-10i.
+    slowed with up to 32 ms of script, the rest layout. About as before. Closed with no change (Kiva, 2026-12-10), like AR-10i.
   - [x] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
     415 / 747 ms, History 182 / 316 ms, Assets 215 / 290 ms, the first Write step 276 / 867 ms with the script
     opening; every other step 10-30 ms. Done (the user's picks, 2026-12-10, no library: the wait was our own): step 1
@@ -2255,6 +2263,33 @@ One at a time, each merged and checked live. A step with anything visible gets i
   required check. GitHub's machines differed by up to 2× between the first merges, so (the user's pick, 2026-12-09)
   a PR builds main too and the two take turns on the same machine; a change counts only when every run is apart.
   No library: github-action-benchmark wants a few benchmarks and its own chart page, not 160 series.
+- Code a library could replace (Kiva, 2026-12-10: "any parts of the codebase that would really benefit from being
+  replaced by a library"). A survey of src/ (about 36,500 lines): most hand-written code is the app's own logic, and
+  earlier steps already checked libraries for most machinery. Two small wins were found, for Kiva to rank:
+  - [x] **AR-14** The four IndexedDB wrappers as idb-keyval (Apache-2.0, 6.3.0 of 2026-07-08, about 0.5 KB gzipped):
+    `browserStore` in lib/versioncache.ts (History, comments, thumbs, drafts), the folder store in lib/remember.ts,
+    the models store in lib/sealedmodels.ts and the record store inside lib/memfolder.ts. About 90 lines fewer. The
+    database names stay, so the picked folder and kept copies survive; "a new version empties the store" becomes a
+    new name (lib/formernames.ts already deletes old ones). Low risk, small effort.
+    Done (Kiva's go, 2026-12-10): `idbStore` in lib/versioncache.ts is the one opening, turning a throw on open into a
+    refused promise; memfolder's own write queue went too (IndexedDB runs them in order). 152 lines out, 70 in.
+  - [ ] **AR-15** The hand-made zip code as fflate (MIT, 0.8.4 of 2026-12-07, about 6 KB gzipped, loaded only with the
+    Resolve / Premiere export and Word previews): lib/zip.ts (writing, stored) and `unzipEntry` in lib/preview.ts.
+    About 80 lines fewer, and a read zip's checksums get checked. `zipIndex` in lib/sealedmodels.ts stays: it reads
+    the large models zip in place by slices, and fflate would load all of it into memory. Low risk, small effort.
+    Waiting (Kiva, 2026-12-10: "delay AR-15 until we are done touching the deploy, then reevaluate"): lib/zip.ts
+    also writes speech-models.zip at deploy (scripts/models.ts), byte for byte the same for a lock, and its SHA-256 is
+    published against a release made once; fflate writes other bytes, so the deploy would need a new release. A
+    draft of the rest is in the project files (library-survey/ar15-fflate-draft.patch).
+  - Checked and not worth it: OverlayScrollbars or SimpleBar for lib/glide.ts (they jump to the mouse, and the glide
+    was the point of UX-17); the browser's own private file system for lib/memfolder.ts (tried: Chrome refuses it
+    on a file:// page, where the sealed app runs); zip.js for all three zip readers (about 72 KB gzipped);
+    markdown-it, marked or micromark for lib/format.ts and lib/wikitext.ts (the app's own marks and `[[links]]`,
+    and lib/find.ts mirrors `toHtml` letter for letter); citation-js for lib/cite.ts (a CSL engine many times the
+    size of four styles); soundtouchjs for lib/stretch.ts (LGPL, and only the video export uses it);
+    @floating-ui/dom for the tour card (its avoid and floor rules are its own; about 6 KB to save ten lines);
+    node-diff3 for lib/merge.ts (it merges rows by id and field, not lines of text); wavefile for lib/wav.ts and
+    textarea-caret for lib/caret.ts (neither released since 2022).
 Pruning the leftover dead code is done: CR-11 (PR 483), with knip in Tests keeping it out.
 
 ### A folder on this computer (asked by the user, 2026-12-09: "a local system folder and a network folder that you essentially ping to… temp files and cache and configs… stuff that is per device and needs local storage to remain quick")
@@ -2408,6 +2443,13 @@ and a Settings section on the website).
   show their progress, then Open breathes until clicked. Start over with it closed seemed to do nothing (bug): it copied
   and fetched 150 MB with nothing on screen, then jumped into the example; now it runs in the section with Undo for
   10 s and a failure in red. With it open, Start over works in place as before.
+- [x] **BX-8** No clip stands still before its row ends (Kiva, 2026-12-10, a priority: clips "too short for their
+  speaking time" looked like a freeze). BX-3 had trimmed clips to each take less half a second, but the example's takes
+  aren't cropped; each clip now lasts its take. Row 4 plays the waves at 1.5× (4× of a 12 s shot can't fill 7.4 s),
+  row 18's snowfall and coast at 1.5×, and the 4× moved to row 12's Harvey rainfall, which still stops at the row's end.
+  Only row 5's waves end before the line (3 s of 4.6 s), to show that once (Kiva: "only do that once to show it
+  off"). `build.test.ts` stops the build if any other clip ends more than 0.1 s before its turn, or if row 5's no
+  longer does.
 - [x] **BX-5** Each clip of the big example sits inside one shot (Kiva, 2026-12-10, "Go: all six clips + a guard"):
   six clips started or ended on another shot (sea-and-sun's waves, coast repeating row 4, misty-lake, the forest
   clips, the snowplough). They start where the cuts allow now (clouds-over-forest is 11.5 s, as its shot is 11.9 s);

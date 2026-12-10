@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   speed:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       sum: ${{ steps.sum.outputs.sum }}
     steps:
@@ -56,7 +56,7 @@ jobs:
   save:
     needs: speed
     if: github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     concurrency: speed-readings # two merges close together each add a line: one after the other
     permissions:
       contents: write # only to the speed-readings branch

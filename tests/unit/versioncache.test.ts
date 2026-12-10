@@ -222,3 +222,14 @@ describe('recentVersions: an open script reads only recent History (PF-11)', () 
     expect(counted).toBeGreaterThan(0);
   });
 });
+
+describe('idbStore (AR-14, idb-keyval)', () => {
+  it('turns a store that cannot open into a refused promise, so callers fall back', async () => {
+    const { get } = await import('idb-keyval');
+    const { idbStore, browserStore } = await import('../../src/lib/versioncache');
+    await expect(get('key', idbStore('nowhere', 'none'))).rejects.toThrow(); // Node has no IndexedDB
+    const kept = browserStore<string>('nowhere');
+    await kept.keep([['a', 'b']]);
+    expect(await kept.recall(['a'])).toEqual(new Map());
+  });
+});

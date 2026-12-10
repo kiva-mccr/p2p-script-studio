@@ -456,13 +456,29 @@ test('a save that only changed how the video looks is a tick, with a note on hov
   await expect(note).toBeHidden();
   await dots.nth(3).hover();
   await expect(note).toBeVisible();
-  // A click lights it, as a click on a dot does; picked in the list, it is the base, drawn as the base dot.
+  // A click lights it, as a click on a dot does; picked in the list, it is the base.
   await dots.nth(3).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Return' }).click();
   await versions(page).nth(2).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('(edit: 0:01 to 0:03, muted)');
+  // Picked, a tick stays a bar (HI-5a, option C): its ring clears the dot 18 px before it, lit or the base.
+  const reach = (k: number) => dots.nth(k).locator('.mark').evaluate((m) => {
+    const r = m.getBoundingClientRect();
+    const out = Math.max(0, ...[...getComputedStyle(m).boxShadow.matchAll(/0px 0px 0px ([\d.]+)px/g)].map((x) => Number(x[1])));
+    return { left: r.left - out, right: r.right + out, tall: r.height };
+  });
+  await versions(page).nth(3).click();
+  await expect(dots.nth(2)).toHaveAttribute('aria-current', 'true');
+  expect((await reach(2)).left).toBeGreaterThanOrEqual((await reach(1)).right - 0.5);
+  const base = await reach(2);
+  expect(base.tall).toBeLessThanOrEqual(30);
+  // Lit beside the base, it is a shorter bar, and still clears the tick before it.
+  await dots.nth(3).click();
+  await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  expect((await reach(3)).left).toBeGreaterThanOrEqual((await reach(2)).right - 0.5);
+  expect((await reach(3)).tall).toBeLessThan(base.tall);
 });
 
 // The history the joining tests share: Sam's line, and Ana's save apart that was never merged.

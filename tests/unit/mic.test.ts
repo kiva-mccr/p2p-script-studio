@@ -20,7 +20,7 @@ describe('openMic', () => {
   it("turns the browser's noise reduction off when Settings says so (AU-4)", async () => {
     const get = vi.fn().mockResolvedValue(stream);
     await openMic('', get);
-    await openMic('yeti', get, false);
+    await openMic('yeti', get, { noiseSuppression: false });
     expect(get.mock.calls[0][0].audio.noiseSuppression).toBe(true);
     expect(get.mock.calls[1][0].audio.noiseSuppression).toBe(false);
   });
@@ -30,6 +30,14 @@ describe('openMic', () => {
     await openMic('', get);
     await openMic('yeti', get);
     for (const [c] of get.mock.calls) expect(c.audio).toMatchObject({ autoGainControl: false, echoCancellation: false });
+  });
+
+  it('keeps echo cancellation and auto gain when asked, as Follow my voice does (AR-5b)', async () => {
+    const get = vi.fn().mockRejectedValueOnce(err('OverconstrainedError')).mockResolvedValue(stream);
+    const sound = { echoCancellation: true, autoGainControl: true, noiseSuppression: true };
+    expect(await openMic('yeti', get, sound)).toEqual({ stream, fellBack: true });
+    expect(get.mock.calls[0][0].audio).toEqual({ ...sound, deviceId: { exact: 'yeti' } });
+    expect(get.mock.calls[1][0].audio).toEqual(sound); // the default stands in with the same settings
   });
 
   it('falls back to the default when the picked mic is unplugged, and says so', async () => {

@@ -58,7 +58,7 @@ async function record(): Promise<Recording> {
   const id = chosenMic().id;
   const fake = (window as unknown as { studioRecord?: (mic: string, noise: boolean) => Promise<Recording> }).studioRecord;
   if (fake) return fake(id, cleaning.noise);
-  const { stream, fellBack } = await openMic(id, (c) => navigator.mediaDevices.getUserMedia(c), cleaning.noise);
+  const { stream, fellBack } = await openMic(id, (c) => navigator.mediaDevices.getUserMedia(c), { noiseSuppression: cleaning.noise });
   const recorder = new MediaRecorder(stream);
   const parts: Blob[] = [];
   recorder.ondataavailable = (e) => e.data.size && parts.push(e.data);

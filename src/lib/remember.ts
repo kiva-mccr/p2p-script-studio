@@ -1,10 +1,11 @@
 // What the browser remembers between visits: your name (localStorage) and the picked folder (IndexedDB, because
 // a folder handle cannot be turned into text), and in the sealed app its own file (SE-13). Nothing here is ever written into the shared folder.
 
+import { del, get, set } from 'idb-keyval';
 import { dbName } from '../appname';
+import { idbStore } from './versioncache';
 const NAME_KEY = 'studio.name';
-const DB = dbName();
-const STORE = 'remembered';
+const store = idbStore(dbName(), 'remembered');
 const MODE = { mode: 'readwrite' } as const;
 
 // Chrome and Edge have these; TypeScript's DOM types do not yet.
@@ -65,16 +66,16 @@ export async function askAccess(folder: FileSystemDirectoryHandle): Promise<bool
 }
 
 export async function saveFolder(folder: FileSystemDirectoryHandle, which: Which = 'folder'): Promise<void> {
-  await done((await store('readwrite')).put(folder, which));
+  await set(which, folder, store);
 }
 
 export async function forgetFolder(which: Which): Promise<void> {
-  await done((await store('readwrite')).delete(which));
+  await del(which, store);
 }
 
 export async function loadFolder(which: Which = 'folder'): Promise<FileSystemDirectoryHandle | null> {
   try {
-    return ((await done((await store('readonly')).get(which))) as FileSystemDirectoryHandle) ?? null;
+    return (await get<FileSystemDirectoryHandle>(which, store)) ?? null;
   } catch {
     return null;
   }
@@ -85,14 +86,12 @@ export async function loadFolder(which: Which = 'folder'): Promise<FileSystemDir
 type KeptFile = 'self' | 'download';
 
 export async function saveFile(key: KeptFile, file: FileSystemFileHandle | null): Promise<void> {
-  const s = await store('readwrite');
-  if (file) await done(s.put(file, key));
-  else await done(s.delete(key));
+  await (file ? set(key, file, store) : del(key, store));
 }
 
 export async function loadFile(key: KeptFile): Promise<FileSystemFileHandle | null> {
   try {
-    return ((await done((await store('readonly')).get(key))) as FileSystemFileHandle) ?? null;
+    return (await get<FileSystemFileHandle>(key, store)) ?? null;
   } catch {
     return null;
   }
@@ -101,22 +100,6 @@ export async function loadFile(key: KeptFile): Promise<FileSystemFileHandle | nu
 // Must run from a click: Chrome asks "Allow this site to edit <file>?".
 export async function askFile(file: FileSystemFileHandle): Promise<boolean> {
   return (await (file as unknown as Folder).requestPermission(MODE)) === 'granted';
-}
-
-function store(mode: IDBTransactionMode): Promise<IDBObjectStore> {
-  return new Promise((resolve, reject) => {
-    const open = indexedDB.open(DB, 1);
-    open.onupgradeneeded = () => open.result.createObjectStore(STORE);
-    open.onsuccess = () => resolve(open.result.transaction(STORE, mode).objectStore(STORE));
-    open.onerror = () => reject(open.error);
-  });
-}
-
-function done<T>(request: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
-  });
 }
 
 // A small choice kept in this browser (Print's choices, the teleprompter's speed …), or '' when there is none.

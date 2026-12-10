@@ -19,7 +19,12 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 - HI-5 (option A of the mock-up, agreed 2026-12-10): a plain edit that only changed how the video looks
   (`touched`'s `style`, lib/styled.md) is a tick across the line (`.mark.tick`), with no label. Its note (what it
   did, who, when) is the `.note` right after its button, shown by CSS while the pointer or the keyboard is on the
-  button: keep the two next to each other. Lit, it has the ring; as the base it is drawn as the base dot.
+  button: keep the two next to each other.
+- HI-5a (option C of the mock-up, agreed 2026-12-10): picked, a tick stays a bar (6 px wide, 20 px lit, 28 px as the
+  base or a drop target) with a 2 px ground gap and a yellow ring 4 px wide, never the 22 px base dot: a tick is
+  18 px after the dot before it (`TICK` in lib/tree.ts), whose edge is 9 px out, so the bar's half-width, gap and
+  ring must stay within 9 px. `.base .mark` comes later with the same weight as `.mark.tick`: the bar's rules name
+  `.mark.tick` under `.lit`, `.base` and `.over` so they win.
 
 - `versions` come newest first, as History holds them; the tree wants oldest first. `at(k)` turns a dot's place into
   History's index: use it for anything passed back.

@@ -12,7 +12,8 @@ teleprompter's, the Write screen's folded columns, the microphone in Settings, t
 - `keep` and `saveName` tell `watchKept`'s listener the key (LF-1): `lib/localfolder.svelte.ts` copies settings to the
   folder on this computer. A setting written to localStorage any other way is not copied.
 
-- A folder handle can only be stored in IndexedDB, never as text.
+- A folder handle can only be stored in IndexedDB, never as text. The store is idb-keyval's (`idbStore`, AR-14),
+  under the same database and store names as before, so a folder picked earlier is still remembered.
 - The Chromium used for tests here crashes when it reads a folder handle back out of IndexedDB. The e2e tests
   swap that for the folder's name (`tests/e2e/folder.ts`); the real round trip is only confirmed in real Chrome.
 - After a browser restart Chrome may ask for permission again (`hasAccess` false): that is the "Welcome back"
