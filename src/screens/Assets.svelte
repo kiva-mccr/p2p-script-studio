@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
   import { assetFile } from '../lib/folder';
   import { openFile } from '../lib/openfile';
@@ -150,7 +151,7 @@
       {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lost.length}{' · '}<span class="bad">{lost.length} missing</span>{/if}{#if toFind.length}{` · ${toFind.length} to find`}{/if}{#if !checked && all.length}<Loading text="Checking for missing files…" inline />{/if}
     </p>
     {#if unnamed.length}
-      <button class="primary name-files" onclick={() => (naming = unnamed.map((a) => ({ path: a.target, rows: a.rows })))}>Name files one by one · {unnamed.length}</button>
+      {#if !lock.on}<button class="primary name-files" onclick={() => (naming = unnamed.map((a) => ({ path: a.target, rows: a.rows })))}>Name files one by one · {unnamed.length}</button>{/if}
     {/if}
     <button class="outline" data-tour="assets-order" onclick={order}>Order: {byRow ? 'by row' : 'by what needs doing'}</button>
   </div>

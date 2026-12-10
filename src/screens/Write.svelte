@@ -38,6 +38,7 @@
   import TimelineBar from './TimelineBar.svelte';
   import { changeChoices, readChoices, shapeOf, withShape, type After, type Shape } from '../lib/timeline';
   import { withCaption, type Caption } from '../lib/caption';
+  import { lock } from '../lib/lock.svelte';
 
   // onChange: something was edited (the Editor saves). onDeleted: a row or section was deleted, or a paste made rows,
   // said in words, so the Editor can offer Undo (it takes back that Ctrl+Z step). onNotice: a message for the person.
@@ -102,7 +103,7 @@
   // Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z, undo and redo any change to the script (lib/steps.ts), from its boxes, the
   // find bar, a button or nowhere in particular. Other boxes (a flag's note, a comment) keep the browser's own.
   async function stepKey(e: KeyboardEvent) {
-    if (e.isComposing) return;
+    if (e.isComposing || lock.on) return;
     const back = e.key.toLowerCase() === 'z' && !e.shiftKey;
     const at = e.target as HTMLElement;
     const typing = at.matches?.('input, textarea, select, [contenteditable]');
@@ -417,7 +418,8 @@
       return;
     }
     const action = shortcuts.match(e, ROW_KEYS);
-    if (!action) return;
+    // Published (YT-1c): the keys still go from row to row, none adds, moves or deletes.
+    if (!action || (lock.on && action !== 'rowDown' && action !== 'rowUp')) return;
     e.preventDefault();
     if (action === 'rowDown' || action === 'rowUp') {
       // Section titles are skipped: Tab still reaches them.
@@ -477,6 +479,7 @@
     onChange();
   }
   function setCaption(caption: Caption) {
+    if (lock.on) return;
     script.front = withCaption(script.front, caption);
     onChange();
   }
@@ -514,7 +517,7 @@
 
 {#if finding}
   <div class="find-wrap" bind:offsetHeight={findHeight}>
-    <Find bind:this={finder} {script} {table} bind:titles onUnfold={unfold} {onChange} {onDeleted} onClose={() => (finding = false)} />
+    <Find bind:this={finder} {script} {table} bind:titles onUnfold={unfold} {onChange} {onDeleted} findOnly={lock.on} onClose={() => (finding = false)} />
   </div>
 {/if}
 {#if script.intro}<p class="note" data-hide>{script.intro}</p>{/if}
@@ -540,16 +543,18 @@
       <div class="section" data-block={i}>
         <span class="title-box" class:found={titles.has(i)}>
           {#if titles.has(i)}<span class="title-marks" aria-hidden="true" data-hide>{#each titlePieces(block.title, titles.get(i)!) as p, k (k)}{#if p.mark}<mark class:on={p.on}>{p.text}</mark>{:else}{p.text}{/if}{/each}</span>{/if}
-          <input class="section-title" bind:value={block.title} oninput={() => onChange()} onblur={() => left(block)}
+          <input class="section-title" bind:value={block.title} readonly={lock.on} oninput={() => onChange()} onblur={() => !lock.on && left(block)}
             use:focusIf={fresh === block} placeholder="New section" aria-label="Section title" />
         </span>
         {#if words.get(block)}<span class="time" title="{words.get(block)} words at {speaking.wpm} words a minute">{clock((words.get(block)! / speaking.wpm) * 60)}</span>{/if}
+        {#if !lock.on}
         <span class="tools">
           <button aria-label="Move section up" title={shortcuts.title('Move up', 'moveUp')} onclick={() => move(i, -1)}>↑</button>
           <button aria-label="Move section down" title={shortcuts.title('Move down', 'moveDown')} onclick={() => move(i, 1)}>↓</button>
           <button aria-label="Turn section into a row" title="Turn into a row" onclick={() => toRow(i)}>¶</button>
           <button aria-label="Delete section" title={shortcuts.title('Delete', 'deleteRow')} onclick={() => remove(i)}>×</button>
         </span>
+        {/if}
       </div>
     {:else if isFar(block.id)}
       <div class="far-row" data-row={block.id} data-block={i} style:height="{heightOf(block.id)}px" {@attach near}></div>
@@ -565,21 +570,23 @@
       {#if after}
         {@const key = `${after.kind}:${block.id}`}
         <TimelineBar {after} n={numbers.get(block) ?? 0} open={chosen === key} lit={player.row === key}
-          onToggle={() => (chosen = chosen === key ? '' : key)} onSet={(a) => setAfter(block.id, a)} onRemove={() => removeAfter(block.id)} />
+          locked={lock.on} onToggle={() => (chosen = chosen === key ? '' : key)} onSet={(a) => setAfter(block.id, a)} onRemove={() => removeAfter(block.id)} />
       {/if}
       {@render removedRows(block.id)}
     {/if}
   {/each}
   <div class="adds">
+    {#if !lock.on}
     <button class="link" onclick={() => insertRow(script.blocks.length)}>+ Add row</button>
     <!-- Keeps the cursor in its box on a click, so the section knows where to go. -->
     <button class="link" onmousedown={(e) => e.preventDefault()} onclick={addSection}>+ Add section</button>
+    {/if}
     <span class="count" title="The dialogue. Equations aren't counted.">{wordCount.toLocaleString('en')} {wordCount === 1 ? 'word' : 'words'}</span>
   </div>
 </div>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
-  <Timeline {script} {dir} {voice} {player} {canPlay} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
+  <Timeline {script} {dir} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
     onShow={showRow} {onPlayFrom} {onNotice} />
 {/if}
 

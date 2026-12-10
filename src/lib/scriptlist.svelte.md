@@ -37,3 +37,6 @@ screen first, four at a time.
   branch, since that branch may be out for review.
 - HI-4d: the list reads script.md, so For me and the counts use script.md's own comments (`notesIn(notes, '')`), not
   other branches'.
+- `counts.lines` (YT-1c): how many branches are open, so the list knows to look at video.md for a video published
+  from a branch. Missing in counts and summaries kept before it: such a script is read again once its files change,
+  which a publish from a branch always does (it writes a version).

@@ -11,3 +11,4 @@ once, with Undo in the Undo bar. Orange while it plays.
 - It holds nothing itself: open is Write's `chosen` (the same as the timeline's pick), and changes go to the row's
   Timeline line through Write.
 - No browser dialog for ✕ (the user's rule): Write hands the blocks as they were to the Editor's Undo bar.
+- `locked` (YT-1c): the bar only shows; no ✕ and it does not open.

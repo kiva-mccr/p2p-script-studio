@@ -28,8 +28,11 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
-    folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode; writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
+  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
+    folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode;
+    locked?: boolean; // this branch is the published one (YT-1c): no Send for review, no Credits
+    outThere?: { on: string; name: string; named: boolean } | null; // another branch is the published one: the pill names it
+    writeCount?: number; reviewCount?: number; loose: Loose[]; missingCount: number; filesChecked?: boolean; going?: string; voiceText: string; voiceWpm: number; editors: string[]; reviewStatus: string;
     stateAge?: StatusAge | null; // how long it has been in that status, and who put it there (#230)
     heldCount?: number; // comments on hold (RV-19): Send for review says they come back
     // Play the script (AU-2): null when there is nothing to play here; time is '' until it has started.
@@ -205,7 +208,7 @@
             </div>
           {/if}
         </span>
-      {:else if reviewStatus !== 'in review' && mode === 'write'}
+      {:else if reviewStatus !== 'in review' && mode === 'write' && !locked}
         <span class="more" {@attach shut('send')} data-tour-piece>
           <button class="outline" aria-expanded={menu === 'send'} disabled={elsewhere} title={elsewhere ? 'Another branch is in review. One is reviewed at a time.' : undefined} onclick={openSend}>Send for review</button>
           {#if menu === 'send'}
@@ -230,6 +233,8 @@
       {#if elsewhere && reviewed}<span class="state" title="One branch is reviewed at a time. Review takes you to it."><span>In review{#if reviewed.version}{' · '}{reviewed.version}{/if}{' · '}<span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></span>
       {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
       {:else if reviewStatus === 'published'}<span class="state published" title={stateAge?.title}><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
+      <!-- Another branch is the published one (YT-1c): the pill names it; that branch is locked, this one is not. -->
+      {#if outThere}<span class="state published" title="The video was made from that branch, which is locked. This one can be edited."><span>Published{outThere.on ? ` · ${outThere.on}` : ''}{' · '}<span data-hide={outThere.named ? '' : undefined}>{outThere.name}</span></span></span>{/if}
       {#if play}
         <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
@@ -276,7 +281,7 @@
           <div class="menu">
             {#if mode === 'write'}<button onclick={() => ((menu = ''), onFind())}>Find and replace</button>{/if}
             <button onclick={() => ((menu = ''), onPrompt())}>Teleprompter</button>
-            <button onclick={() => ((menu = ''), onCredits())}>Credits</button>
+            {#if !locked}<button onclick={() => ((menu = ''), onCredits())}>Credits</button>{/if}
             <button onclick={() => ((menu = ''), (settings = true))}>Settings</button>
           </div>
         {/if}

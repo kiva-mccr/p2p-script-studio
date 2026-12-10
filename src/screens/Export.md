@@ -28,3 +28,4 @@ every format reads the script through `lib/exported.ts`.
   screen closes.
 - Messages (no takes, takes that can't be read) are shown in the preview, not as the Editor's toasts.
 - `PrintChoices` and `Format` are exported from here for the Editor.
+- `elsewhere` (YT-1c): the name of another branch the video was published from; the pill names it.

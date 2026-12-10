@@ -63,3 +63,5 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - HI-4d: History opens on the newest official version of the branch worked in, not of any branch: on the working
   line with another branch's r version newest it read "Starting from r1". `reviewing` is `outForReview` of what
   is loaded, left out when that branch is closed or there are no named branches.
+- A published branch (YT-1c, `lock.on`): no Restore. A join into the published branch is stopped by the Editor,
+  with a message; Split Off stays, as that is how the next version starts.

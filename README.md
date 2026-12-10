@@ -240,6 +240,11 @@ Status: a first working version. What it does today:
   Video and Subtitles last were), upload them yourself, then paste the link back. What you type is saved for everyone
   as you type. Publish (once there is a link) moves the script to Published and marks that version in History;
   Unpublish puts it back to the status it had.
+- **A published script is locked:** once published, the script stays as the video was made. Write says so in a
+  blue strip, with "Open the Published video page" and "Unpublish to edit". You can still read, play, find, comment,
+  flag and export; typing, the row tools, takes, clip edits and Send for review come back when anyone unpublishes
+  it. Only the published branch is locked: in any other branch the top bar names it ("Published · Dec 10 · Working
+  line") and you work as usual.
 - **Published videos on the list:** a published script's row shows the video's thumbnail, its title and the date it
   went up, with a Published chip. The Published view beside All and For me shows every published video as a grid,
   newest first; a click on a card opens its script. The small screen icon in a thumbnail's corner opens the video

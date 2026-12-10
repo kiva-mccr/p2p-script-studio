@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Caption } from '../lib/caption';
+  import { lock } from '../lib/lock.svelte';
 
   // Text over the timeline's preview (SB-23): Dialogue and On screen, each on or off, so both can show (SB-26); kept in
   // the script for everyone.
@@ -10,7 +11,7 @@
 <span class="segs" role="group" aria-label="Text on the preview" title="Text over the preview, the same for everyone in the script: the dialogue as subtitles, the on-screen text at the top">
   <span class="lab">Text</span>
   {#each choices as [key, label] (key)}
-    <button aria-pressed={caption[key]} class:on={caption[key]} onclick={() => onCaption({ ...caption, [key]: !caption[key] })}><span class="tick" aria-hidden="true">✓</span>{label}</button>
+    <button disabled={lock.on} aria-pressed={caption[key]} class:on={caption[key]} onclick={() => onCaption({ ...caption, [key]: !caption[key] })}><span class="tick" aria-hidden="true">✓</span>{label}</button>
   {/each}
 </span>
 

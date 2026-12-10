@@ -28,6 +28,7 @@
   import type { CiteKit } from '../lib/cite';
   import { shortcuts } from '../lib/shortcuts.svelte';
   import Loading from './Loading.svelte';
+  import { lock } from '../lib/lock.svelte';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
@@ -163,19 +164,22 @@
       <span class="mark" title="{by.who} · {when(Date.parse(by.when))}"><b>{was ? 'Changed' : 'New'}</b><span data-hide>{by.who}</span></span>
       <button class="seen" aria-label="Seen, row {n}" title="Seen: clear this mark" onclick={() => visit?.onSeen(block.id)}>✓</button>
     {/if}
+    {#if !lock.on}
     <span class="tools" data-tour="row-tools">
       <button aria-label="Move row {n} up" title={shortcuts.title('Move up', 'moveUp')} onclick={() => onMove(-1)}>↑</button>
       <button aria-label="Move row {n} down" title={shortcuts.title('Move down', 'moveDown')} onclick={() => onMove(1)}>↓</button>
       <button aria-label="Add a row below row {n}" title={shortcuts.title('Add a row below', 'addBelow')} onclick={onInsert}>+</button>
       <button aria-label="Delete row {n}" title={shortcuts.title('Delete', 'deleteRow')} onclick={onRemove}>×</button>
     </span>
+    {/if}
     <button class="flag" data-tour-with="row-tools" class:on={flag} disabled={!block.id} onclick={onToggleFlag}
       aria-label={flag ? `Clear the flag on row ${n}` : `Flag row ${n}`} aria-pressed={!!flag} title={flag ? 'Clear the flag' : 'Flag this row'}>
       <FlagIcon filled={!!flag} size={15} />
     </button>
-    <button class="promote" data-tour-with="row-tools" aria-label="Turn row {n} into a section" title="Turn into a section" onclick={onToSection}>§</button>
+    {#if !lock.on}<button class="promote" data-tour-with="row-tools" aria-label="Turn row {n} into a section" title="Turn into a section" onclick={onToSection}>§</button>{/if}
   </div>
   <div class="mic-cell">
+    {#if !lock.on}
     <button data-tour="take" title={block.speaker ? `${block.speaker} reads this row` : undefined} class="mic" class:has={take} class:on={recording && !voice.cue} class:cue={recording && voice.cue} disabled={!block.id}
       onclick={onMic} aria-label={recording ? `Stop recording row ${n}` : take ? `Record row ${n} again` : `Record row ${n}`}>
       {#if recording && voice.cue}
@@ -197,15 +201,16 @@
           if (file) onSoundFile(file);
         }} />
     {/if}
+    {/if}
   </div>
   {#if cast}
     {#if folded.has('speaker')}
       <!-- #361 (board 95, B): folded, only the speaker's dot, no outline; still a click to the next speaker, the name on hover. -->
-      <span class="dot">{#if block.speaker}<button class="speaker folded" title={who} aria-label="Speaker, row {n}: {who}. Click to change" onclick={nextSpeaker}
+      <span class="dot">{#if block.speaker}<button class="speaker folded" title={who} aria-label="Speaker, row {n}: {who}. Click to change" disabled={lock.on} onclick={nextSpeaker}
         class:gone={!cast.includes(block.speaker)}><span class="initial" aria-hidden="true" style:background={tint} data-hide>{who[0].toUpperCase()}</span></button>{/if}</span>
     {:else}
       <div>
-        <button class="speaker" title="Who says this row: click to change" aria-label="Speaker, row {n}: {who}. Click to change" onclick={nextSpeaker}
+        <button class="speaker" title="Who says this row: click to change" aria-label="Speaker, row {n}: {who}. Click to change" disabled={lock.on} onclick={nextSpeaker}
           class:narrator={!block.speaker} class:gone={block.speaker && !cast.includes(block.speaker)}>
           <span class="initial" aria-hidden="true" style:background={tint} data-hide={block.speaker ? true : undefined}>{who[0].toUpperCase()}</span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>
         </button>
@@ -218,7 +223,7 @@
     {#if visit?.edits && was && was.dialogue !== block.dialogue}{@render before(was.dialogue, 'Dialogue', n)}{/if}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="dialogue" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('dialogue', e.target)} onmousemove={(e) => said.length && hover('dialogue', e)}><TextField bind:value={block.dialogue} oninput={onChange} {cite} label="Dialogue, row {n}" placeholder="What is said"
-      onparagraphs={onPaste} /></div>
+      locked={lock.on} onparagraphs={onPaste} /></div>
     {@render started('dialogue', 'Dialogue')}
     {#if recording}
       {#if voice.cue}<p class="take" role="status">Getting ready…</p>
@@ -227,8 +232,8 @@
     {:else if take}
       <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : 0}
         onPlay={play}
-        onCurrent={() => voice.current(dir, block.id, block.dialogue).catch((e) => onNotice(problem("Outdated couldn't be hidden.", 'hiding Outdated on a take', e)))}
-        onDrop={dropTake} />
+        onCurrent={lock.on ? undefined : () => voice.current(dir, block.id, block.dialogue).catch((e) => onNotice(problem("Outdated couldn't be hidden.", 'hiding Outdated on a take', e)))}
+        onDrop={lock.on ? undefined : dropTake} />
     {:else if !voice.read && block.dialogue.trim()}
       <Loading text="Reading the take…" />
     {:else if here}
@@ -243,13 +248,13 @@
     <div>
       {#if visit?.edits && was && was.onScreen !== block.onScreen}{@render before(was.onScreen, 'On screen', n)}{/if}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)} onmousemove={(e) => said.length && hover('on_screen', e)}><TextField bind:value={block.onScreen} oninput={onChange} {cite} label="On screen, row {n}" placeholder="What the viewer sees" /></div>
+      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)} onmousemove={(e) => said.length && hover('on_screen', e)}><TextField bind:value={block.onScreen} oninput={onChange} {cite} label="On screen, row {n}" placeholder="What the viewer sees" locked={lock.on} /></div>
       {@render started('onScreen', 'On screen')}
     </div>
   {/if}
   {#if folded.has('files')}{@render dot(block.files.length > 0, 'Images & files')}{:else}
-    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} {onNotice} {came}
-      onChange={(files) => { block.files = files; onChange(); }}
+    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} {onNotice} {came} locked={lock.on}
+      onChange={(files) => { if (lock.on) return; block.files = files; onChange(); }}
       onRemoved={(label, before) => onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { block.files = before; onChange(); } })} />
   {/if}
   {#if flag}
@@ -288,7 +293,7 @@
 <!-- Before you started (AP-38, board 54): under a cell you changed, its words as they were when the script was opened,
      plain, in a grey box under the box you type in, with Put it back. None when the cell was empty: nothing to go back to. -->
 {#snippet started(field: 'dialogue' | 'onScreen', name: string)}
-  {#if start?.[field].trim() && start[field] !== block[field]}
+  {#if !lock.on && start?.[field].trim() && start[field] !== block[field]}
     <div class="start">
       <button class="open" aria-expanded={opened[field]} aria-label="Before you started: row {n} {name}" onclick={() => (opened[field] = !opened[field])}>
         {opened[field] ? '▾' : '▸'} Before you started

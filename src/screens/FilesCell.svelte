@@ -33,6 +33,7 @@
     onRemoved = () => {},
     onNotice,
     cite,
+    locked = false,
   }: {
     files: string[];
     came?: { line: string; from: string } | null;
@@ -44,6 +45,7 @@
     onRemoved?: (label: string, before: string[]) => void; // a line taken out with ×, and the list before (Undo, UX-10)
     onNotice: (message: string) => void;
     cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
+    locked?: boolean; // a published script (YT-1c): files open and show their credit, none is added, edited or removed
   } = $props();
 
   // Credits (AP-8): quotes beside a file's × (an X until credited, a check after) cite where it came from; a credited file shows "Credit [3]", which opens its card.
@@ -197,12 +199,12 @@
   const hover = $derived(fileDrag.on && !own && !!fileDrag.at && !!cell?.contains(fileDrag.at));
   const carriesFiles = (e: DragEvent) => !!tileDrag.from || !!e.dataTransfer?.types.includes('Files');
   function dragover(e: DragEvent) {
-    if (!carriesFiles(e)) return;
+    if (locked || !carriesFiles(e)) return;
     e.preventDefault();
     e.dataTransfer!.dropEffect = own ? 'none' : tileDrag.from ? 'link' : 'copy';
   }
   function dropped(e: DragEvent) {
-    if (!carriesFiles(e)) return;
+    if (locked || !carriesFiles(e)) return;
     e.preventDefault();
     const tile = tileDrag.from;
     if (tile) {
@@ -220,7 +222,7 @@
   // taken, named "pasted 2026-11-18 21-14.png" (a grab is always called image.png); text pastes as usual.
   function pasted(e: ClipboardEvent) {
     const pictures = Array.from(e.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
-    if (!pictures.length) return;
+    if (!pictures.length || locked) return;
     e.preventDefault();
     addFiles(pictures.map((file) => new File([file], pastedName(file, new Date()), { type: file.type })));
   }
@@ -300,7 +302,7 @@
 <svelte:window onpointerdown={(e) => (away(e), crediting && !(e.target as Element).closest?.('.credit-pop, .credit, .credit-add') && (crediting = null))} />
 
 {#snippet credit(label: string, i: number)}
-  {#if cite && readFileRef(files[i]).kind !== 'words'}
+  {#if cite && readFileRef(files[i]).kind !== 'words' && (!locked || creditOf(files[i]))}
     {@const done = !!creditOf(files[i])}
     <!-- Solid quotes (the user's pick, replacing ©): a red X while the file has no credit, a blue check once it has. -->
     <button class="remove credit-add" class:done aria-label={done ? `Credit for ${label}` : `Add a credit for ${label}`}
@@ -318,7 +320,7 @@
   {/if}
 {/snippet}
 {#snippet remove(label: string, i: number)}
-  <button class="remove" aria-label="Remove {label}" onclick={() => { const before = [...files]; onChange(files.filter((_, j) => j !== i)); onRemoved(label, before); }}>×</button>
+  {#if !locked}<button class="remove" aria-label="Remove {label}" onclick={() => { const before = [...files]; onChange(files.filter((_, j) => j !== i)); onRemoved(label, before); }}>×</button>{/if}
 {/snippet}
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
@@ -338,7 +340,7 @@
       <span class="shot" ondragstart={(e) => dragstart(line, e)}>
         <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
-          {#if preview.kind === 'video'}
+          {#if preview.kind === 'video' && !locked}
             <button class="edit" aria-label="Edit {ref.label}" title="Cut, speed, sound, direction and crop" onclick={() => (editing = i)}>
               <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>Edit</button>
           {/if}
@@ -399,7 +401,7 @@
         {:else}
           {@const key = creditOf(line)}
           <CiteCard {key} label={cite.label(key) ?? '[?]'} found={cite.find(key)} root={cite.root}
-            onChange={() => (crediting = { i, pick: true })} onRemove={() => setCredit(i, null)} />
+            onChange={locked ? undefined : () => (crediting = { i, pick: true })} onRemove={locked ? undefined : () => setCredit(i, null)} />
         {/if}
       </div>
     {/if}
@@ -427,7 +429,9 @@
     </span>
   {/each}
 
-  {#if adding}
+  {#if locked}
+    <!-- Published (YT-1c): nothing is added. -->
+  {:else if adding}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <form class="add-form" bind:this={form} onsubmit={addTyped} onkeydown={escape}>
       <span class="ways">

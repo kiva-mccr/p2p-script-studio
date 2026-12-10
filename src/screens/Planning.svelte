@@ -27,10 +27,12 @@
     count = 0,
     looks = 0,
     review = false,
+    locked = false,
     open = $bindable(),
     tab = $bindable(),
   }: {
     dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number | null; looks?: number; review?: boolean;
+    locked?: boolean; // a published script (YT-1c): the plan goes, Comments and the wiki stay
     open: boolean; tab: 'planning' | 'comments' | 'wiki';
   } = $props();
   opens('panel: Planning', () => ready);
@@ -73,7 +75,7 @@
   // Kept in this browser, like folded columns.
   $effect(() => keep('planning-open', open ? '1' : ''));
   $effect(() => keep('side-tab', tab === 'planning' ? '' : tab));
-  const showing = $derived(comments && tab === 'comments' ? 'comments' : wiki && tab === 'wiki' ? 'wiki' : 'planning');
+  const showing = $derived(comments && (tab === 'comments' || (locked && tab !== 'wiki')) ? 'comments' : wiki && tab === 'wiki' ? 'wiki' : 'planning');
   // Opening the panel, or another of its tabs, from the click until it shows (AR-10): `panel: Planning` above is the
   // panel made with the script, open or not.
   shows('panel: side', () => open && ready && !!showing);
@@ -196,7 +198,7 @@
     <div class="top">
       {#if comments}
         <div class="tabs" role="group" aria-label="Panel">
-          <button aria-pressed={showing === 'planning'} onclick={() => (tab = 'planning')}>Planning</button>
+          {#if !locked}<button aria-pressed={showing === 'planning'} onclick={() => (tab = 'planning')}>Planning</button>{/if}
           <button aria-pressed={showing === 'comments'} onclick={() => (tab = 'comments')}>Comments · {#if count === null}<Spin after={500} />{:else}{count}{/if}</button>
           {#if wiki}<button aria-pressed={showing === 'wiki'} onclick={() => (tab = 'wiki')}>Wiki</button>{/if}
         </div>
@@ -238,9 +240,9 @@
   </aside>
 {:else}
   <aside class="edge" data-tour="side">
-    <button class="tab" aria-label="Open planning" title="Open planning" onclick={() => show('planning')}>
+    {#if !locked}<button class="tab" aria-label="Open planning" title="Open planning" onclick={() => show('planning')}>
       <span aria-hidden="true">‹</span><span class="word">Planning</span>
-    </button>
+    </button>{/if}
     {#if comments}
       <button class="tab talk" aria-label={count === null ? 'Open comments, still reading them' : `Open comments, ${count} open`} title="Open comments" onclick={() => show('comments')}>
         <span aria-hidden="true">‹</span><span class="word">Comments · {#if count === null}<Spin after={500} />{:else}{count}{/if}</span>

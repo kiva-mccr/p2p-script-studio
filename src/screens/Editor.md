@@ -124,3 +124,8 @@ bottom (`Toasts.svelte`).
   refuses a send meanwhile.
 - HI-4d: `joinHere` lets the comments on the taken cells come along (`comeAlong`) after the join is written, and
   its Undo sends them back before it puts the text back: the other way round the save saw their words go.
+- The lock (YT-1c): `locked` is the branch's status `published`; it sets `lock.on` (lib/lock.svelte.md) and is
+  checked again in `apply`, `useFile`, `restore`, `join`, `joinHere`, `setStatus` and `step`, which can be
+  reached without a button. `video` (video.md) is read on opening, after the Published video page and when the
+  status changes; `outThere` is another branch being the published one, named on the top bar's pill.
+  `unpublish` (the strip) puts the status back, then clears `published` and `branch` in video.md, as the page does.

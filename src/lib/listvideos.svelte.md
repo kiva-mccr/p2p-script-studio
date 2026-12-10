@@ -12,3 +12,5 @@ four at a time, into `found` (by folder name, with the script's folder for its t
   they were. A published row keeps its taller shape while the file is on its way.
 - Read again at each look (the list's `load`): the file is small and written whole, and nothing else says it changed.
 - A newer `read` wins over one still running; a file that can't be read keeps what was shown.
+- `line` (YT-1c): the name of the open branch the video was published from, read from the branches only when
+  video.md names one. A closed or missing branch gives '', so the script doesn't count as published by it.

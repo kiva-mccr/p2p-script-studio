@@ -13,7 +13,7 @@ type Summary = {
   v: 1;
   print: string; // sha256 of the fingerprint the counts were read under, your name left out
   head: Omit<ScriptInfo, 'path'>;
-  counts: { missing: number; flagged: number; takeSeconds: number; words: number; voice?: Voice; dirs: string[] };
+  counts: { missing: number; flagged: number; takeSeconds: number; words: number; voice?: Voice; dirs: string[]; lines?: number };
   forAll: ForAll;
   who: string;
   when: string;

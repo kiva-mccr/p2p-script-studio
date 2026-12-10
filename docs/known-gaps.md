@@ -268,5 +268,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   typing on the page at once (each keeps the fields they changed) is held by a unit test only, never seen on two
   computers; someone else's change shows only when the page is opened again or at your next save. Saving video.md
   on the Windows network drive is unseen.
-- The published video on the list (YT-1b): seen in test Chromium with made-up scripts. A script published in a named
-  branch keeps script.md's own status, so the list doesn't show it as published until YT-1c settles how that reads.
+- The published video on the list (YT-1b): seen in test Chromium with made-up scripts.
+- The lock on a published script (YT-1c): seen by one person in test Chromium. It is a lock in the page, not in the
+  folder: a copy of the app from before YT-1c, an edit of script.md by hand, or a page open on another computer
+  that has not yet seen the new status (up to its next check) can still change a published script. Two computers,
+  one publishing while the other types, were never seen. Anyone can Unpublish.

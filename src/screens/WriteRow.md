@@ -69,3 +69,6 @@ flag's note.
   name, a click to the next speaker), the name in its title. A narrator row is empty. The initial keeps `data-hide`.
 - Until the takes are read once (`voice.read`), a line with dialogue says "Reading the take…" (AP-75); the mic still
   works meanwhile.
+- Published (YT-1c): with `lock.on` the row tools, § and the mic cell are not drawn, the speaker's button is off,
+  the cells are `locked`, a take has no Outdated × or delete, and Before you started is left out. The flag, its
+  note, ▶ and the comment bubble stay.

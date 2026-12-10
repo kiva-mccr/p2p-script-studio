@@ -50,3 +50,5 @@ double-click with a hint and chose one click). Enter on the focused plan opens i
   reading them" (AP-75).
 - `panel: side` (AR-10): opening the panel or switching its tab, from the click until it shows. `panel: Planning` is
   the panel made with the script, open or folded.
+- `locked` (YT-1c): the Planning tab and its edge tab are not drawn; a panel left on Planning shows Comments.
+  In Review, where the panel is only the plan, the Editor leaves the panel out.
