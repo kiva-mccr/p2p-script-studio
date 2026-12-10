@@ -288,7 +288,7 @@ Status: a first working version. What it does today:
   is noted in History, and the list shows the status. The top bar's status says how long it has been there ("In
   review · 2 days"); hover it for who and when. If comments, suggestions or missing files are still open,
   Approve first lists them (click one to go to it); "Approve anyway" still approves, and History notes how many were open.
-  **For me:** the script list labels what waits for you: "Your review" (in review and someone else sent it), "2
+  **For me:** the script list labels what waits for you: "Your review" (in review and someone else sent it; "Your review · Shorter cut" when it is a branch, and clicking the row opens that branch on Review), "2
   replies" (open comments you wrote in where someone else has the last word), "Sent back to you" and "2 to find"
   (missing shots given to you in Assets). The All · For
   me switch above the list shows only those scripts (remembered on your computer).

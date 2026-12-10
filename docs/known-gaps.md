@@ -72,8 +72,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Review on the main line (HI-4d, first part): one browser only. Two people sending two branches for review in the
   same few seconds both get through (each saw nothing out yet): the newer send is the one named, and the other
   branch stays "in review" on its own until it is sent back. A branch closed while it is out for review stops
-  counting as out only when the script is opened again. The script list's "For me" still reads only script.md's
-  status, so a branch out for review is not listed there.
+  counting as out only when the script is opened again. The script list's For me lists a branch out for review
+  (HI-4h), tested in one browser only.
 - Comments per branch (HI-4d, second part): one browser only. An older open copy of the app does not know
   branches' comments: it shows every branch's comments on script.md until it is reloaded. Flags on rows are still
   every branch's. History places a branch's comments on the versions of every branch, not only its own.

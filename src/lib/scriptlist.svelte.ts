@@ -7,8 +7,9 @@ import { assetList, countMissing, findsBy } from './assets';
 import { eachAtOnce } from './atonce';
 import { flags, listNotes, notesIn } from './comments';
 import { fileIn, readScript, scriptHead, type ScriptInfo } from './folder';
-import { forAll, pick, type ForAll, type ForMe } from './forme';
-import { sinceSend } from './history';
+import { listBranches } from './branches';
+import { forAll, pick, type BranchOut, type ForAll, type ForMe } from './forme';
+import { outForReview, sinceSend } from './history';
 import { News } from './news';
 import { countWords } from './readtime.svelte';
 import { keep, recall } from './remember';
@@ -60,11 +61,15 @@ async function readCounts(dir: FileSystemDirectoryHandle, me: string, status: st
     voice.push(take ? Math.max(1, said) : -said);
   }
   const notes = notesIn(await listNotes(dir), ''); // the list reads script.md, so its own comments (HI-4d)
-  // History only matters for a review or a send back, so an approved script's isn't read, and the rest only back
-  // to the newest send for review (PF-3).
-  const versions = status === 'approved' ? [] : await sinceSend(dir);
+  // History only matters for a review or a send back, so an approved script's isn't read unless it has an open
+  // branch (one may be in review, HI-4d), and the rest only back to the newest send for review (PF-3).
+  const branches = (await listBranches(dir)).filter((b) => !b.closed);
+  const versions = status === 'approved' && !branches.length ? [] : await sinceSend(dir);
+  const sent = outForReview(versions);
+  const record = sent?.branch ? branches.find((b) => b.id === sent.branch) : undefined;
+  const out: BranchOut | null = record ? { id: record.id, name: record.name, who: sent!.sent.who } : null;
   const paths = assetList(script).flatMap((a) => (a.kind === 'path' ? [a.target] : []));
-  const all = forAll(status, versions, notes, findsBy(script));
+  const all = forAll(status, versions, notes, findsBy(script), out);
   return {
     missing: await countMissing(dir, script),
     flagged: flags(notes, rows(script).map((row) => row.id)).size,
@@ -108,16 +113,20 @@ async function takeDates(dir: FileSystemDirectoryHandle): Promise<string> {
   }
 }
 
-// A script's fingerprint, apart from the folders its files are in: script.md's size and date, the names in History
-// and comments (written once, never changed: docs/studio-folder.md) and the takes. Null when there's no script.md.
+// A script's fingerprint, apart from the folders its files are in: script.md's size and date, the names in History,
+// comments and branches (written once, never changed: docs/studio-folder.md) and the takes. Null when there's no
+// script.md. A script with no branches keeps the fingerprint it had before branches counted, so it isn't read again.
 async function basePrint(dir: FileSystemDirectoryHandle): Promise<string | null> {
-  const [file, versions, comments, takes] = await Promise.all([
+  const [file, versions, comments, takes, branches] = await Promise.all([
     fileIn(dir, 'script.md'),
     names(dir, ['.studio', 'versions']),
     names(dir, ['.studio', 'comments']),
     takeDates(dir),
+    names(dir, ['.studio', 'branches']),
   ]);
-  return file ? [`${file.size}:${file.lastModified}`, versions, comments, takes].join('\n') : null;
+  if (!file) return null;
+  const print = [`${file.size}:${file.lastModified}`, versions, comments, takes];
+  return (branches === '-' ? print : [...print, branches]).join('\n');
 }
 
 // The names in the folders the Files column points into, for the missing count.
