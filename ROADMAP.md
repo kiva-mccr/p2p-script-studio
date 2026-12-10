@@ -2436,13 +2436,14 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Kiva's reading (2026-12-10, Chrome, the timeline played about 90 s): every cut after the first was made ready
     ahead ("preview: cut" 0 ms, 23 of 24), photos decoded in 26-74 ms, so the photos' decode is not it. What stands
     out instead is PB-13: on one row with a photo and a video (1:16-1:19 into the reading) the video was started
-    again on every screen frame. PB-5 waits on PB-13.
-  - **PB-13** (Kiva's reading, 2026-12-10) A video in the timeline's preview started again on every screen frame:
-    "video: start" 380 times in 3.2 s (120 a second, the screen's rate) on one row with a photo and a video, and into
-    the next row; 20 other readings in 90 s. Each play() is cheap (0.4 ms), but a video restarted every frame may
-    stutter, and it matches PB-5's "collages slower". Guess, not checked: the edited video's run effect
-    (MediaPlayer.svelte) runs again every frame because its edit or clock changes identity. Plan: reproduce with the
-    big example's collage rows in the test browser, count "video: start" a second as a sensor check, fix the cause.
+    again on every screen frame (PB-13, done: a video the browser couldn't decode, likely not the slowness).
+  - [x] **PB-13** (Kiva's reading, 2026-12-10; Kiva's go the same day) A video in the timeline's preview started
+    again on every screen frame: "video: start" 380 times in 3.2 s on one row with a photo and a video. Found: a
+    video the browser can't decode (here random bytes, or HEVC in the test browser) never stops being paused, so the
+    following player asked it to play on every frame (94 times in 1.5 s in the test). Done: it isn't asked again once
+    the element has an `error` (MediaPlayer.md); test in timeline.spec. Each ask was cheap (0.4 ms), so this is
+    probably not why collages felt slower (PB-5 stays open); it does mean one video on that row didn't decode in
+    Kiva's Chrome, which the preview doesn't say.
   - **PB-14** (Kiva's reading, 2026-12-10) At two cuts the preview's video was 2.9 s and 6.5 s from the script's
     clock ("video: drift", "video: resync") and was sought on the cut: a seek is a visible hitch. Every other second
     the video was within half a second. Guess: the layer made ready ahead is measured against the clock of the row

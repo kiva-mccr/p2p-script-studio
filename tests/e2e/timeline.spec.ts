@@ -1152,6 +1152,19 @@ test('a clip that ends before its line is marked where it ends, and a click on t
   await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
 });
 
+// PB-13 (Kiva's speed reading, 2026-12-10): a video in a collage was asked to play on every frame, 120 times a second,
+// because the browser couldn't decode it and so it never stopped being paused. It is asked once.
+test("playing: a video the browser can't decode isn't asked to play on every frame", async ({ page }) => {
+  const one = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nA leaf, close up, with the light coming through it from behind, read slowly.\n\nFiles:\n- assets/broken.mp4\n- assets/leaf.svg\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': one, 'Clip/assets/broken.mp4': 'not a video', 'Clip/assets/leaf.svg': svg('#2f7d32') });
+  await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
+  await page.getByRole('button', { name: 'Play from row 1' }).click();
+  await expect(timeline(page).locator('.preview [data-ready]')).toHaveCount(1);
+  await page.waitForTimeout(1500); // 90 frames: before, a play() each
+  const starts = await page.evaluate(() => (window as unknown as { sensors: { readings(): { name: string }[] } }).sensors.readings().filter((r) => r.name === 'video: start').length);
+  expect(starts).toBeLessThan(5);
+});
+
 // Kiva (2026-12-10, PB-11): a row wholly covered by the clip running on from the row before flashed its own picture
 // at its end (the clock stops at the row's length for a frame or two before the next row starts), then the clip came
 // back. Its own picture must never show, nor be made ready as the next shot.
