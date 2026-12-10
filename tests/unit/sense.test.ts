@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { kind, opening, sample, sense, sensed, sensors } from '../../src/lib/sense';
 import { listing, readFile } from '../../src/lib/read';
 import { memFolder } from '../../src/lib/memfolder';
@@ -72,10 +72,15 @@ describe('sensors', () => {
   });
 
   it('summary: each path once, the costliest first; csv: one row a reading, a column a condition', () => {
+    // A clock of its own: timed by the wall clock, three spins of 1 ms beat one of 8 when the machine was busy (CI).
+    let clock = 0;
+    vi.spyOn(performance, 'now').mockImplementation(() => clock);
+    const pass = (ms: number) => void (clock += ms);
     sensors.on();
     conditions(() => ({ rows: 20 }));
-    for (let i = 0; i < 3; i++) sense('quick', () => spin(1));
-    sense('slow', () => spin(8), () => ({ note: 'a "quoted" word' }));
+    for (let i = 0; i < 3; i++) sense('quick', () => pass(1));
+    sense('slow', () => pass(8), () => ({ note: 'a "quoted" word' }));
+    vi.restoreAllMocks();
     const sums = sensors.summary();
     expect(sums.map((s) => [s.path, s.count])).toEqual([['slow', 1], ['quick', 3]]);
     expect(sums[1].total).toBeGreaterThanOrEqual(2.9);
