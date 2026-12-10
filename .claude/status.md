@@ -35,7 +35,8 @@ line; finished steps themselves go in ROADMAP.md.
   AR-10 (the rest, measured once, 2026-12-10: `npm run speed:rest`) is done; its slow spots are AR-10a to AR-10l,
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
-  you type and Replace all on the long script) are done (2026-12-10). AR-10k (the tour's
+  you type and Replace all on the long script) are done (2026-12-10). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
+  done (2026-12-10). AR-10k (the tour's
   first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
   freeze) is done. AR-10e (the script list) and AR-10h (the calculator) were closed with no change (Kiva,
   2026-12-10); AR-10g (People shows at once, credits fill in after, front matter only) is done. AR-10i (clicks in the wiki beside the long

@@ -4,8 +4,9 @@
   import { playback } from '../lib/speed.svelte';
   import type { ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';
-  import { sample } from '../lib/sense';
+  import { kind, sample } from '../lib/sense';
   import type { Stage } from '../lib/shotstage';
+  import { rasterFor } from '../lib/raster';
 
   // The playing preview's picture(s) (issue #260): a cut put a new <img> or <video> in place of the old one, and
   // the browser showed nothing until it had decoded it, a flicker of black. Now each shot is a layer drawn over
@@ -38,9 +39,12 @@
   const staged = new Promise<Stage | null>((resolve) => (give = resolve));
   function staging(host: HTMLElement) {
     let made: Stage | null = null, gone = false;
+    const from = performance.now();
     import('../lib/shotstage').then((m) => m.makeStage(host)).catch(() => null).then((s) => {
       if (gone) return s?.destroy();
       stage = (made = s) ?? false;
+      // Sensor: Pixi's start, from the preview showing to its stage there (the import and `makeStage`), AR-10l.
+      sample('preview: start', Math.round(performance.now() - from), { gl: !!s }, 0);
       give(s);
     });
     return () => {
@@ -129,7 +133,8 @@
   }
 
   // A photo's place-holder: the stage draws it there, decoded at the size shown. Ready once it is (or can't be read),
-  // and after a second at most.
+  // and after a second at most. The decoding starts at once, while Pixi may still be starting (AR-10l): it waited for
+  // the stage first, and its file then queued behind the timeline's other reads.
   function photo(node: HTMLElement, [id, path, url]: [number, string, string]) {
     let done = false;
     const finish = () => {
@@ -137,7 +142,11 @@
       done = true;
       decoded(id);
     };
-    void staged.then((s) => s?.photo(node, id, url, path)).then((there) => there !== undefined && finish());
+    const from = performance.now(), early = rasterFor(node, url, path);
+    // Sensor: the decode, the photo's file read and decoded at its box's size.
+    void early.image.then(() => sample('preview: decode', Math.round(performance.now() - from), { kind: kind(path) }, 0));
+    void staged.then((s) => s ? s.photo(node, id, url, path, early) : early.image.then((r) => void (r?.image instanceof ImageBitmap && r.image.close())))
+      .then((there) => there !== undefined && finish());
     const late = setTimeout(finish, 1000);
     return { destroy: () => { done = true; clearTimeout(late); if (stage) stage.take(node); } };
   }

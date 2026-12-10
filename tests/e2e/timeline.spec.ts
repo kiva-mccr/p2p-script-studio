@@ -287,6 +287,59 @@ test('with no WebGL the preview still shows its pictures, as images in the page'
   await expect(timeline(page).locator('.preview canvas.stage')).toHaveCount(0);
 });
 
+// AR-10l: the first shot after the timeline unfolds waited for Pixi to start before its photo was even read. Now the
+// photo is decoded at once, while Pixi's file is still coming (held back here until a bitmap has been made).
+test("the preview's photo is decoded while Pixi is still coming, then drawn", async ({ page }) => {
+  await page.addInitScript(() => {
+    // The preview's photo is fetched from its blob URL (the blocks' small copies are made from the file itself).
+    const get = window.fetch.bind(window), w = window as unknown as { fetched: number };
+    w.fetched = 0;
+    window.fetch = ((url: RequestInfo | URL, ...rest: [RequestInit?]) => (String(url).startsWith('blob:') && (w.fetched += 1), get(url, ...rest))) as typeof fetch;
+  });
+  let release!: () => void;
+  const held = new Promise<void>((done) => (release = done));
+  await page.route(/shotstage[^/]*\.js$/, async (route) => (await held, route.continue()));
+  const bmp = Buffer.alloc(54 + 48 * 16 * 3).fill(0x80, 54);
+  bmp.write('BM', 0); bmp.writeUInt32LE(bmp.length, 2); bmp.writeUInt32LE(54, 10); bmp.writeUInt32LE(40, 14);
+  bmp.writeInt32LE(48, 18); bmp.writeInt32LE(16, 22); bmp.writeUInt16LE(1, 26); bmp.writeUInt16LE(24, 28);
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('icons-ingredients.svg', 'photo.bmp'),
+    'Episode 03/assets/photo.bmp': 'base64:' + bmp.toString('base64') });
+  await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
+  await expect(timeline(page).locator('.preview .shots .pic').first()).toBeAttached({ timeout: 15000 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { fetched: number }).fetched)).toBeGreaterThan(0);
+  await expect(timeline(page).locator('.preview canvas.stage')).toHaveCount(0); // Pixi isn't there yet
+  release();
+  await expect(timeline(page).locator('.preview .layer[data-ready] .pic[data-drawn]')).toHaveCount(1, { timeout: 15000 });
+});
+
+// AR-10l: Pixi's renderer (its WebGL context and shaders) is started in a quiet moment while the drawer is folded, and
+// the preview takes that one when it shows: no new context, no wait for one.
+test("the preview's renderer is started ahead in a quiet moment and taken when the preview shows", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('timeline-open', '');
+    localStorage.setItem('quiet-for', '200');
+    const get = HTMLCanvasElement.prototype.getContext, w = window as unknown as { gl: WebGLRenderingContext[]; unfolded: boolean };
+    w.gl = [];
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      const made = (get as (...a: unknown[]) => unknown).call(this, kind, ...rest);
+      if (/webgl/.test(kind) && made && !w.gl.includes(made as WebGLRenderingContext)) {
+        w.gl.push(made as WebGLRenderingContext);
+        if (w.unfolded) this.dataset.late = '1';
+      }
+      return made;
+    } as typeof get;
+  });
+  await setUp(page, '#/Episode%2003', files);
+  // Made while folded, nothing on show: Pixi's check for WebGL (a canvas of its own) and the renderer's.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { gl: WebGLRenderingContext[] }).gl.length), { timeout: 15000 }).toBe(2);
+  await expect(timeline(page).locator('canvas.stage')).toHaveCount(0);
+  await page.evaluate(() => ((window as unknown as { unfolded: boolean }).unfolded = true));
+  await timeline(page).getByRole('button', { name: 'Unfold', exact: true }).click();
+  const stage = timeline(page).locator('.preview canvas.stage');
+  await expect(stage).toBeAttached({ timeout: 15000 });
+  await expect(stage).not.toHaveAttribute('data-late', '1'); // the one made ahead, not a new one
+});
+
 test('a click on a block brings its row into view above the drawer, and the panel stays at hand', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);

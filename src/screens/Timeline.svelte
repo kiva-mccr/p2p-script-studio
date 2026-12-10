@@ -195,7 +195,7 @@
   $effect(() => {
     if (!paths) return;
     const stop = new AbortController();
-    void quiet(stop.signal).then(() => (stop.signal.aborted ? null : import('../lib/shotstage'))).catch(() => {});
+    void quiet(stop.signal).then(() => (stop.signal.aborted ? null : import('../lib/shotstage').then((m) => m.warm()))).catch(() => {});
     return () => stop.abort();
   });
   // Videos play from the copies kept while the script is open (PF-22, lib/videokeep.svelte.ts): never freed by folding

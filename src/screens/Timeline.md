@@ -33,7 +33,10 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Pictures and waveforms are only made once the timeline comes near the screen (`use:near`, as AP-39): made at
   once, they slowed opening a script enough to fail tests under load.
 - PB-11: the preview's pictures are drawn by `lib/shotstage.ts` (Pixi.js); Timeline only fetches that file ahead, in
-  a quiet moment once the script has pictures, so the first Play doesn't wait on it.
+  a quiet moment once the script has pictures, and starts its renderer there too (`warm`, AR-10l), so the first Play
+  or unfold doesn't wait on it.
+- AR-10l: `bars` ("timeline: bars") is worked out once per change of the blocks, 0.2-1.3 ms in the speed run, not per
+  frame; while recording the blocks move every frame, and the bars with them.
 - Pictures (`lib/timelinepics.ts`, CU-2) are blob URLs from the script's folder, made once the timeline is first open (or a preview on show) and kept while the script is open, folded too (PB-9:
   folding and opening again read every file and remade every still), revoked when its files change or it is left; a missing
   file, or one whose small copy isn't made yet, is a grey stand-in. Blocks never show the file itself: a photo shows

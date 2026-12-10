@@ -20,10 +20,14 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   stage reads its box every drawing and fits the picture inside it, centred. A collage's shape is the layers' CSS.
 - Drawn on demand, never on a loop: `ask` draws once in a microtask (so a cut is on the canvas before the browser's
   next frame, and a resize is drawn in the frame it happens), and again each frame only while a blend runs.
-- A photo is fetched from its blob URL, decoded off the page (`createImageBitmap`) and scaled down for its box in
-  screen pixels, rounded up to 128 px; never the whole photo on the graphics card. A box that grows past that
-  (the big preview) decodes it again and swaps it in. An SVG is drawn at the box's size, sharp at any. A GIF isn't
-  here: PreviewShot keeps it an `<img>` over the canvas, so it still moves.
+- A photo is decoded by `lib/raster.ts` (read its note), for its box; never the whole photo on the graphics card.
+  `photo` takes one PreviewShot already started (`early`, AR-10l). A box that grows past that (the big preview)
+  decodes it again and swaps it in. A GIF isn't here: PreviewShot keeps it an `<img>` over the canvas, so it still
+  moves.
+- AR-10l: `warm()` starts a renderer (its WebGL context and shaders: 110-280 ms in the speed run) ahead, in a quiet
+  moment (Timeline calls it once a script has pictures), and the next `makeStage` takes it; only one is kept waiting.
+  Starting it as the timeline unfolded slowed the first photo's decoding beside it.
+- Sensor "preview: draw" (lib/sense.md): the drawing after a layer comes on show, once per cut, not every frame.
 - A video's frames are copied from its element (MediaPlayer's, unseen in the page) on `requestVideoFrameCallback`,
   and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a 4K frame in a small preview is
   smooth. It is an `ImageSource`, not Pixi's `VideoSource`, which would play and time the element itself.

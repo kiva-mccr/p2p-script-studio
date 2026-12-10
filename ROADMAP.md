@@ -2206,7 +2206,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
     screen; a later part is looked for when its step comes, left out if still missing after 1 s (src/screens/Tour.md).
     At full speed the first step went from Review 386, History 181, Assets 215 ms to 82, 47, 17 ms, each within
     30 ms of its tab; slowed 4×, within about 80 ms of the tab (Write's first step now shows with its tab).
-  - [ ] **AR-10l** The timeline's preview on the example (the tour unfolds it): "preview: cut" 383 / 571 ms, freezes
+  - [x] **AR-10l** The timeline's preview on the example (the tour unfolds it): "preview: cut" 383 / 571 ms, freezes
     up to 151 ms slowed with it; thumbnails ("makePreview") up to 187 / 696 ms; waveforms ("timeline: waveform") up
     to 225 / 661 ms, which AR-5c would remove.
     Measured again (2026-12-10, after PB-11 and PB-12): no better. "preview: cut" 396 / 691 ms and 39 / 488 ms in
@@ -2215,6 +2215,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
     310 / 838 ms. Plan, waiting on Kiva: split the cut's time into Pixi's start, the decode and the stage; make the
     first shot ready as the timeline unfolds (as PB-1 does for the next one) and fetch Pixi when the timeline is
     first opened; work out `timeline: bars` once per change, not per frame. Waveforms stay with AR-5c.
+    Built (Kiva's go, 2026-12-10): the cut's time split into "preview: start" (Pixi's file and renderer), "preview:
+    decode" (the photo) and "preview: draw" (1-4 ms; 30-60 ms only for the very first drawing). The photo now starts
+    decoding as soon as its place-holder is there, beside Pixi's start, not after it (lib/raster.ts); Pixi's renderer
+    is started ahead in a quiet moment and taken by the preview (`warm`). `timeline: bars` already ran once per unfold
+    (0.2-1.3 ms), not per frame: no change. Four runs each, medians: Write's first cut 477 → 389 ms (1×) and
+    775 → 534 ms (4×); Review's 62 → 48 ms and 578 → 542 ms. What's left is the photo's decode itself (10 kB), slow
+    only while the browser is busy starting WebGL and the unfold (300-500 ms here, with software WebGL).
   The wiki's pages (32-64 / 54-85 ms), the Planning panel's typing (keys under 18 / 71 ms), the Files and Wiki windows
   (under 50 ms slowed) and the tour's other steps were fine.
   Run three times (the last after AR-6 merged): each reading within about 20% of the others, the first tour step
