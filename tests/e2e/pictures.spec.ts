@@ -26,9 +26,9 @@ const named = (page: import('@playwright/test').Page, name: string) =>
 
 // A clip with planted faults: its colour changes for 0.8 s, stands still for 1.2 s, changes for 0.6 s, is black for
 // 0.5 s, then changes to its end at 3.9 s. (Nothing is drawn while it stands, so the recording has no frame there.)
-async function faulty(page: import('@playwright/test').Page): Promise<string> {
+async function faulty(page: import('@playwright/test').Page, faults = true): Promise<string> {
   await page.goto('about:blank');
-  return page.evaluate(async () => {
+  return page.evaluate(async (faults) => {
     const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 36 });
     const ctx = canvas.getContext('2d')!;
     const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' });
@@ -37,8 +37,8 @@ async function faulty(page: import('@playwright/test').Page): Promise<string> {
     const began = performance.now();
     const paint = () => {
       const t = performance.now() - began;
-      if (t >= 800 && t < 2000) return;
-      ctx.fillStyle = t >= 2600 && t < 3100 ? '#000' : `hsl(${Math.round(t / 4) % 360} 70% 50%)`;
+      if (faults && t >= 800 && t < 2000) return;
+      ctx.fillStyle = faults && t >= 2600 && t < 3100 ? '#000' : `hsl(${Math.round(t / 4) % 360} 70% 50%)`;
       ctx.fillRect(0, 0, 64, 36);
     };
     paint();
@@ -52,7 +52,7 @@ async function faulty(page: import('@playwright/test').Page): Promise<string> {
     let text = '';
     for (const b of bytes) text += String.fromCharCode(b);
     return 'base64:' + btoa(text);
-  });
+  }, faults);
 }
 
 test('a frozen picture, a black one, a cut and the pace of a video leave readings, by type of content, and no words', async ({ page }) => {
@@ -77,7 +77,7 @@ test('a frozen picture, a black one, a cut and the pace of a video leave reading
   const pace = await named(page, 'picture: pace');
   expect(pace.length).toBeGreaterThan(0);
   expect(Math.max(...pace.map((r) => r.data.frames as number))).toBeGreaterThan(5);
-  expect(pace.every((r) => typeof r.data.cost === 'number')).toBe(true);
+  expect(pace.every((r) => typeof r.data.cost === 'number' && typeof r.data.lag === 'number' && typeof r.data.faint === 'number')).toBe(true);
 
   // A cut to the photo: timed until the pixels changed.
   await page.getByRole('button', { name: /^Row 2 · / }).click();
@@ -108,4 +108,22 @@ test('off, the picture is not watched; Settings turns it on with the speed senso
   await speed.uncheck();
   await expect(picture).not.toBeChecked();
   expect(await page.evaluate(() => (window as unknown as Win).pictures.isOn)).toBe(false);
+});
+
+// PB-17c: in a collage each video is followed on its own, so a reading says which one stalled.
+test('in a collage, the picture that stands still is named by its place, beside ones that play', async ({ page }) => {
+  const good = await faulty(page, false), bad = await faulty(page);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  const files = ['one', 'two', 'three', 'four'];
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT.split('## 2')[0].replace('- assets/clip.webm\n', files.map((f) => `- assets/${f}.webm\n`).join('') + '\nTimeline: collage\n'),
+    ...Object.fromEntries(files.map((f) => [`Clip/assets/${f}.webm`, f === 'three' ? bad : good])) });
+  await expect(page.locator('.preview .cut[data-drawn]')).toHaveCount(4, { timeout: 15000 });
+  await page.evaluate(() => (window as unknown as Win).pictures.on());
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  // The third (bottom left of the four) stands still for 1.2 s; the others never for that long.
+  await expect.poll(async () => (await named(page, 'picture: frozen')).filter((r) => r.ms > 700).map((r) => r.data.part), { timeout: 15000 }).toEqual([3]);
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+  const pace = await named(page, 'picture: pace');
+  expect(new Set(pace.map((r) => r.data.part))).toEqual(new Set([undefined, 1, 2, 3, 4]));
+  expect((await named(page, 'picture: frozen')).every((r) => r.data.kind === 'collage')).toBe(true);
 });

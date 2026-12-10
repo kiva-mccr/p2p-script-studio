@@ -2489,12 +2489,19 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   - **PB-22** (the same in three runs on two computers, 2026-12-10) The 4× clip (row 12) stalls three times, 0.44 to
     0.75 s. Row 15 (2×, cropped) stands 1.8 s after its cut and row 16 shows 2 to 3 new pictures a second for 8 s:
     the footage or a steady fault, the files not yet looked at (16 × 9 cells can miss faint movement).
-  - **PB-17c** (Kiva's reading, 2026-12-10) A pixel reading took 28 to 40 ms on the 4K clip and the four-way collage
-    on Kiva's computer (3 ms elsewhere), and the page froze 101 times against 27 without it: the read-back waits for
-    the graphics card to finish the frame. Plan: read back without waiting (WebGL2's fence and a pixel buffer), or
-    every few drawings on heavy shots; and a reading per picture in a collage, so it says which one stalled.
-  - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
-    browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
+  - [x] **PB-17c** (Kiva, 2026-12-10: "do PB-17c and any other pixel sensor related fixes") A pixel reading took 28
+    to 40 ms on the 4K clip and the four-way collage on Kiva's computer (3 ms elsewhere), and the page froze 101
+    times against 27 without it: the read-back waited for the graphics card. Built (lib/pictures.md): the cells are
+    asked for and fetched a frame or two later (0.7 ms a reading in the test browser, from 4.1), with `lag` for how
+    long the card took; each video of a collage followed on its own (`part`); and frozen now means the very same
+    picture, with `faint` counting quiet footage, which had read as frozen (PB-22's rows 12, 15 and 16, and most
+    stalls in PB-21, were that). What is left after it in the test browser: row 8's first video truly stuck for the
+    whole row (PB-20), row 18's collage and rows 3 and 19 hitching 0.26 to 0.42 s, 0.3 s of black at row 19's cut.
+    Kiva's next reading decides PB-18 to PB-22.
+  - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
+    (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
+    tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's
+    computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
   - [x] **PB-7** (found fixing flaky tests, 2026-12-10; Kiva's go the same day, plan 2 of the easy wins) The video

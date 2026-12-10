@@ -209,6 +209,35 @@ test('an encoder that says yes but fails is passed over: the video is still an M
   expect((await input.getPrimaryVideoTrack())!.codec).toBe('avc');
 });
 
+// PB-6: each format is tried on the graphics card first; a card that says yes and then fails is passed over for the
+// browser's own choice of the same format. Test Chromium has no graphics card, so the card's failure is faked.
+test('the export asks for the graphics card first, and falls back to the same format without it (PB-6)', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    const asked: string[] = [];
+    (window as unknown as { asked: string[] }).asked = asked;
+    const supported = VideoEncoder.isConfigSupported.bind(VideoEncoder);
+    VideoEncoder.isConfigSupported = async (config) =>
+      config.hardwareAcceleration === 'prefer-hardware' ? { supported: true, config } : supported(config);
+    const configure = VideoEncoder.prototype.configure;
+    VideoEncoder.prototype.configure = function (config) {
+      asked.push(`${config.codec.slice(0, 4)} ${config.hardwareAcceleration ?? 'browser'}`);
+      if (config.hardwareAcceleration === 'prefer-hardware') this.encode = () => { throw new DOMException('No card (a test)', 'EncodingError'); };
+      return configure.call(this, config);
+    };
+  });
+  await openVideo(page);
+  await page.getByLabel('720p').check();
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 80_000 }), page.getByRole('button', { name: 'Save video' }).click()]);
+  const asked = await page.evaluate(() => (window as unknown as { asked: string[] }).asked);
+  expect(asked[0]).toBe(`${asked[0].slice(0, 4)} prefer-hardware`); // the card first
+  expect(asked.slice(0, 2).map((a) => a.slice(0, 4))).toEqual([asked[0].slice(0, 4), asked[0].slice(0, 4)]); // then the same format
+  expect(asked[1].endsWith(' browser')).toBe(true);
+  expect(asked.at(-1)).toBe(asked[1]); // the video itself is made as the browser chose
+  const name = download.suggestedFilename();
+  expect(name === 'How Photosynthesis Works.mp4' || name === 'How Photosynthesis Works.webm').toBe(true);
+});
+
 test("a video that can't be made says so in the page, with its details to copy", async ({ page }) => {
   await page.addInitScript(() => {
     VideoEncoder.prototype.encode = () => {

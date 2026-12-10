@@ -46,8 +46,8 @@ line; finished steps themselves go in ROADMAP.md.
   then PB-8 (0.5× frame blend), PB-9 (video stills kept), PB-10 (the export no longer freezes the page). PB-11 (the
   user's pick, 2026-12-09): the playing preview drawn by Pixi.js on one canvas (lib/shotstage.md), done, and PB-12
   (reversed clips decoded ahead, lib/backwards.md, Kiva 2026-12-10), done; the
-  photo-at-size fix was set aside (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) and PB-6
-  (hardware encoding in the export) are ideas to rank.
+  photo-at-size fix was set aside (/mnt/project-files/playback/photo-at-size.patch). PB-5 (collages slower, waiting on Kiva's sensor reading) is an idea to rank;
+  PB-6 (the export asks for the graphics card first, lib/video.md, 2026-12-10) is done.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done. BX-3 (clips trimmed so
   every row shows its own pictures, 2026-12-10) is done. BX-4 (Feedback in the big
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
@@ -59,7 +59,8 @@ line; finished steps themselves go in ROADMAP.md.
   SB-27 (a clip that ends before its line is marked where it ends, ClipEnd.svelte, Kiva 2026-12-10) is done.
   PB-17 (picture sensors: lib/pictures.md, their own switch in Settings) is done (2026-12-10); PB-17b (the numbered-clip
   test run, `npm run speed:pictures`, tests/speedpictures/README.md, measure only) is done; what the two and Kiva's own reading (2026-12-10,
-  /mnt/project-files/picture-sensors/) found is PB-18 to PB-22 and PB-17c, for Kiva to rank; none built. Kiva wants the sensors to find playback's
+  /mnt/project-files/picture-sensors/) found is PB-18 to PB-22 and PB-17c, for Kiva to rank; PB-17c (the sensor
+  cheap, a reading per collage picture, quiet footage no longer frozen) is done, the rest wait on Kiva's next reading. Kiva wants the sensors to find playback's
   "small issues" unprompted: run them on the big example on the live site and report.
   SB-28 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
   Kiva's speed reading (2026-12-10) gave PB-13 to PB-16 (ROADMAP.md under PB-5). PB-13 (an undecodable video asked to
