@@ -254,3 +254,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   in a quiet moment was seen only with a 1.5 s pause per tour step added by hand (the speed run clicks too fast for one).
 - PB-13 (an undecodable video no longer asked to play every frame): seen with random bytes and HEVC in test
   Chromium; not which of Kiva's files on that collage row Chrome couldn't decode, nor a new speed reading after it.
+- The export asking for the graphics card (PB-6): test Chromium has no card, so the card's failure and fallback were
+  faked; whether Chrome or Edge on Kiva's computer takes the card, and how much faster the export is, are unseen.

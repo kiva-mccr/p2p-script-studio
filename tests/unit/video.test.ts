@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { VIDEO, between, frameSize, itemAt, megabytes, videoBits, videoFps, videoFrame, wrap } from '../../src/lib/video';
+import { VIDEO, between, frameSize, itemAt, megabytes, tries, videoBits, videoFps, videoFrame, wrap } from '../../src/lib/video';
 import { shapeOf, withShape } from '../../src/lib/timeline';
 
 describe('the video (SB-3)', () => {
@@ -63,5 +63,13 @@ describe('the video (SB-3)', () => {
     expect(between(1 + 1 / 60, 1.0, 1 + 1 / 30)).toBeCloseTo(0.5);
     expect(between(2, 1, 1.5)).toBe(1);
     expect(between(1.2, 1.2, 1.2)).toBe(0); // the last frame: nothing after it to mix
+  });
+});
+
+describe('the export asks for the graphics card first (PB-6)', () => {
+  it('tries each format on the graphics card, then as the browser chooses, MP4 before WebM', () => {
+    expect(tries().map((t) => `${t.video}+${t.audio}${t.hardware ? ' card' : ''}`)).toEqual([
+      'avc+aac card', 'avc+aac', 'avc+opus card', 'avc+opus', 'vp9+opus card', 'vp9+opus', 'vp8+opus card', 'vp8+opus',
+    ]);
   });
 });

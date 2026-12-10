@@ -2498,8 +2498,10 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     stalls in PB-21, were that). What is left after it in the test browser: row 8's first video truly stuck for the
     whole row (PB-20), row 18's collage and rows 3 and 19 hitching 0.26 to 0.42 s, 0.3 s of black at row 19's cut.
     Kiva's next reading decides PB-18 to PB-22.
-  - **PB-6** Ask WebCodecs for the graphics card in the video export (`hardwareAcceleration: 'prefer-hardware'`, the
-    browser's own choice as the fallback); today the browser chooses. Measure on Kiva's computer (no GPU here).
+  - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
+    (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
+    tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's
+    computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
   - [x] **PB-7** (found fixing flaky tests, 2026-12-10; Kiva's go the same day, plan 2 of the easy wins) The video
