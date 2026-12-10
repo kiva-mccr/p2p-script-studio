@@ -152,5 +152,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   step before never counts for the new one); paused, the player's `elapsed`. `shotOf(block, t)` is what a block shows
   t seconds in, `nextCut` where the next cut falls, and `upcoming` (that shot, with its `at`) goes to the preview to be
   made ready under the one on show. Both keys are strings so the preview's layers change only at a cut.
+- The playhead (`headTime`) playing is the same every-frame reading (`now.start + into`), never `player.time`, which
+  moves on the player's 100 ms tick: ten steps a second (Kiva, 2026-12-10: "the play bar isn't moving smoothly").
 - A block an earlier row's clip covers is asked through `coveredAt` (lib/timeline.md), never `t < covered.seconds`:
   one covered wholly shows the clip to its very end, and `nextCut` skips its own shots (Kiva saw its picture flash).

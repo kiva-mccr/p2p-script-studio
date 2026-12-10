@@ -146,7 +146,7 @@
       b?.warm(sourceTime(e, whole, 0)); // the cut's end, where it starts again
     });
   }
-  function draw(c: HTMLCanvasElement) {
+  function draw(c: ImageBitmap) {
     const out = canvas;
     if (!out) return;
     paint(out, c);

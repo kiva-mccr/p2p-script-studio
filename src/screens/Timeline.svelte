@@ -247,7 +247,9 @@
   // Seconds into `now`: dragged, where the playhead is; playing, read every frame (`frame`, PB-1) so a cut shows on
   // the frame it is due; paused, the player's own.
   const into = $derived(Math.min(drag !== null ? drag - (now?.start ?? 0) : frame.row === player.row && player.on ? frame.t : player.elapsed, now?.seconds ?? 0));
-  const headTime = $derived(drag ?? player.time);
+  // The playhead: playing, from the same reading every frame (Kiva, 2026-12-10: "the play bar isn't moving smoothly";
+  // the player's own time moves on its 100 ms tick, ten steps a second).
+  const headTime = $derived(drag ?? (player.on && now && frame.row === player.row ? now.start + into : player.time));
 
   // The playhead can be dragged (#207, board 80), playing or paused. Grabbing its dot, or pressing anywhere on the
   // ruler, pauses it there (a moving dot is hard to catch); it follows the pointer, and at the tracks' left or right
