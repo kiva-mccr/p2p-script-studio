@@ -30,8 +30,10 @@ graphics card (WebGPU) when there is one, otherwise on WebAssembly.
   matching, which takes 0.03 ms). Moonshine's work grows with the clip. If it mishears the user more than Whisper
   did, the agreed fallback is `Xenova/whisper-base.en` on WebGPU (it can also take the coming script as a hint).
 - WebGPU is tried first and the model run once on a second of silence: a graphics card that can't run it fails
-  there, and the processor takes over (its download counted afresh). Headless test Chromium has no adapter.
+  there, and the processor takes over (its download counted afresh). Shared with hear.worker.ts through
+  `startSpeech` (lib/speechstart.md, AR-5a). Headless test Chromium has no adapter.
 - GitHub Pages can't send the headers for threads (cross-origin isolation), so ONNX runs on one thread: slower.
 - Tests can't use a microphone or download the model: `window.studioListen`, when a test sets it, stands in for
   `listen`. This container can't reach Hugging Face either, so real hearing is checked by the user.
-- The pipeline's own types are too large for svelte-check, so the worker types `pipeline` loosely.
+- The pipeline's own types are too large for svelte-check, so `speechPipeline` (lib/models.ts) is typed loosely and
+  each worker names what it gets back.

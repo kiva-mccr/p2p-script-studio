@@ -2,7 +2,7 @@
 
 Hearing a take's words for cuts on a word (SB-8) and the word lit as it's spoken (AU-14): `hear` decodes a take to 16 kHz and asks a worker running Whisper
 (`onnx-community/whisper-base_timestamped`, through transformers.js, `return_timestamps: 'word'`) when each word
-starts. On the graphics card (WebGPU) where there is one, otherwise on WebAssembly.
+starts. On the graphics card (WebGPU) where there is one, otherwise on WebAssembly (`startSpeech`, lib/speechstart.md).
 
 - **Used by:** `lib/voice.svelte.ts` (`VoiceOver.hearAll`), `screens/Subtitles.svelte` (`hearVideo`, CC-1). **Tests:** `tests/e2e/heard.spec.ts` (with a stand-in),
   `tests/unit/timeline.test.ts` (`heardWords`).
