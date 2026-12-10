@@ -3,8 +3,8 @@
 // sync); the newest about a person counts. A script's credits are a `credits:` line in its front matter: who, and a
 // short blurb on what they did on it. See docs/studio-folder.md and docs/script-format.md.
 
-import { findScript, listScripts, readScript, type ScriptInfo } from './folder';
-import { frontValue, parseScript, setFrontValue } from './script';
+import { scriptFronts, type ScriptFront } from './folder';
+import { frontValue, setFrontValue } from './script';
 import { randomId } from './files';
 import { shelf } from './records';
 
@@ -112,18 +112,13 @@ export function linkedinUrl(text: string): string {
   return /^https?:\/\//i.test(t) ? t : `https://${t.replace(/^\/+/, '')}`;
 }
 
-// The scripts that credit each person, by person id: "On 3 scripts", and the list in People. A script that can't be
-// read (mid-sync) is skipped.
-export async function creditedOn(root: FileSystemDirectoryHandle): Promise<Map<string, ScriptInfo[]>> {
-  const on = new Map<string, ScriptInfo[]>();
-  for (const info of await listScripts(root).catch(() => [])) {
-    try {
-      const dir = await findScript(root, info.path);
-      if (!dir) continue;
-      for (const credit of readCredits(parseScript(await readScript(dir)).front)) on.set(credit.id, [...(on.get(credit.id) ?? []), info]);
-    } catch {
-      // Counted next time.
-    }
+// The scripts that credit each person, by person id, newest edit first: "On 3 scripts", and the list in People.
+// Only each script's front matter is read (AR-10g); a script that can't be read (mid-sync) is skipped.
+export type CreditedScript = Pick<ScriptFront, 'path' | 'title'>;
+export async function creditedOn(root: FileSystemDirectoryHandle): Promise<Map<string, CreditedScript[]>> {
+  const on = new Map<string, CreditedScript[]>();
+  for (const { path, title, front } of await scriptFronts(root).catch(() => [])) {
+    for (const credit of readCredits(front)) on.set(credit.id, [...(on.get(credit.id) ?? []), { path, title }]);
   }
   return on;
 }

@@ -5,7 +5,7 @@ import { listing, readFile, readText } from './read';
 import { findSame } from './samefile';
 import { addVersion, lastEditor } from './history';
 import { patiently, writeFile, writeText } from './files';
-import { blankRow, frontValue, parseScript, rows, writeScript, type Block } from './script';
+import { blankRow, frontOf, frontValue, parseScript, rows, writeScript, type Block } from './script';
 import { shown } from './shown';
 import { announce } from './news';
 import { known, subdir, subpath } from './dirs';
@@ -21,12 +21,41 @@ const BAD_NAME = /[\\/:*?"<>|]/g;
 // Every folder in the picked folder that holds a script.md, newest edit first.
 // Folders are read eight at a time (PF-21, as PF-10): one after another, the asset browser waited on each in turn.
 export async function listScripts(root: FileSystemDirectoryHandle): Promise<ScriptInfo[]> {
-  const dirs: FileSystemDirectoryHandle[] = [];
-  for (const entry of await listing(root)) {
-    if (entry.kind === 'directory' && !entry.name.startsWith('.')) dirs.push(entry as FileSystemDirectoryHandle);
-  }
-  const found = await eachAtOnce(dirs, async (dir) => scriptHead(await known(root, dir)));
+  const found = await eachAtOnce(await scriptFolders(root), async (dir) => scriptHead(await known(root, dir)));
   return found.filter((info): info is ScriptInfo => !!info).sort((a, b) => b.edited - a.edited);
+}
+
+// The folders in the picked folder that may hold a script: every one but `.studio` and the like.
+async function scriptFolders(root: FileSystemDirectoryHandle): Promise<FileSystemDirectoryHandle[]> {
+  return (await listing(root)).filter((e): e is FileSystemDirectoryHandle => e.kind === 'directory' && !e.name.startsWith('.'));
+}
+
+// Every script's title and front matter, newest edit first, without reading its rows or its history (AR-10g: People
+// and Credits want only the credits). Eight folders at a time; a script that can't be read (mid-sync) is skipped.
+export type ScriptFront = { path: string[]; title: string; edited: number; front: string | null };
+export async function scriptFronts(root: FileSystemDirectoryHandle): Promise<ScriptFront[]> {
+  const found = await eachAtOnce(await scriptFolders(root), async (dir) => {
+    try {
+      const file = await fileIn(await known(root, dir), SCRIPT);
+      if (!file) return null;
+      const front = await frontIn(file);
+      return { path: [dir.name], title: frontValue(front, 'title') || dir.name, edited: file.lastModified, front };
+    } catch {
+      return null;
+    }
+  });
+  return found.filter((f): f is ScriptFront => !!f).sort((a, b) => b.edited - a.edited);
+}
+
+// Only the start of the file is read: the front matter is a few lines. A front matter longer than that (a long
+// credits line) reads the whole file.
+const HEAD = 16 * 1024;
+async function frontIn(file: File): Promise<string | null> {
+  if (file.size > HEAD) {
+    const front = frontOf(await file.slice(0, HEAD).text());
+    if (front !== null) return front;
+  }
+  return frontOf(`${await file.text()}\n`);
 }
 
 // One folder's title, status, last edit and editor; null when it holds no script.md.

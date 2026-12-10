@@ -3,8 +3,9 @@ import example from '../../docs/example/Episode 03 - How Photosynthesis Works/sc
 import { toFdx } from '../../src/lib/fdx';
 import { toFountain } from '../../src/lib/fountain';
 import { merge } from '../../src/lib/merge';
-import { contactLine, linkedinUrl, mergeCredits, readCredits, shownCredits, writeCredits, type Credit } from '../../src/lib/people';
-import { parseScript, writeScript } from '../../src/lib/script';
+import { contactLine, creditedOn, linkedinUrl, mergeCredits, readCredits, shownCredits, writeCredits, type Credit } from '../../src/lib/people';
+import { frontOf, parseScript, writeScript } from '../../src/lib/script';
+import { memFolder } from '../../src/lib/memfolder';
 import { share } from '../../src/lib/share';
 
 const kiva: Credit = { id: 'k1', name: 'Kiva', role: 'Writer' };
@@ -81,5 +82,43 @@ describe('contact details', () => {
     expect(contactLine({ email: '', linkedin: '' })).toBe('');
     expect(linkedinUrl('linkedin.com/in/sam')).toBe('https://linkedin.com/in/sam');
     expect(linkedinUrl('https://www.linkedin.com/in/sam')).toBe('https://www.linkedin.com/in/sam');
+  });
+});
+
+// AR-10g: People reads only each script's front matter, the start of the file, to find who is credited where.
+describe('the scripts that credit each person', () => {
+  const put = async (root: FileSystemDirectoryHandle, path: string, text: string) => {
+    const parts = path.split('/');
+    let dir = root;
+    for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part, { create: true });
+    const w = await (await dir.getFileHandle(parts.at(-1)!, { create: true })).createWritable();
+    await w.write(text);
+    await w.close();
+  };
+  const scriptWith = (title: string, credits: Credit[], rows = '') =>
+    `---\ntitle: ${title}\n${writeCredits(null, credits)}\n---\n\n## 1 <!-- id: aaaaa -->\nDialogue:\n${rows}\n`;
+
+  it('finds the front matter only once its closing line is whole', () => {
+    expect(frontOf('---\ntitle: A\n---\n## 1')).toBe('title: A');
+    expect(frontOf('---\r\ntitle: A\r\n---\r\n')).toBe('title: A');
+    expect(frontOf('---\ntitle: A\n---')).toBeNull(); // the last line may be cut short: never read
+    expect(frontOf('---\ntitle: A\n')).toBeNull();
+    expect(frontOf('## 1\n---\n')).toBeNull();
+  });
+
+  it('reads every script, a long credits line too, and skips folders without one', async () => {
+    const root = await memFolder('credited-on');
+    const many = Array.from({ length: 400 }, (_, i) => ({ id: `p${i}`, name: `Person ${i}`, role: 'Helped with the leaf scene' }));
+    await put(root, 'Trailer/script.md', scriptWith('Trailer', [kiva, sam], 'Hello. '.repeat(5000)));
+    await put(root, 'Long/script.md', scriptWith('Long credits', [...many, kiva]));
+    await put(root, 'Water/script.md', '## 1 <!-- id: bbbbb -->\nDialogue:\nNo front matter.\n');
+    await put(root, 'Empty/notes.txt', 'no script here');
+    await put(root, '.studio/script.md', scriptWith('Not a script', [lee]));
+    const on = await creditedOn(root);
+    expect(writeCredits(null, many)!.length).toBeGreaterThan(16 * 1024);
+    expect(on.get('k1')?.map((s) => s.title).sort()).toEqual(['Long credits', 'Trailer']);
+    expect(on.get('s1')).toEqual([{ path: ['Trailer'], title: 'Trailer' }]);
+    expect(on.get('p399')).toEqual([{ path: ['Long'], title: 'Long credits' }]);
+    expect(on.has('l1')).toBe(false);
   });
 });
