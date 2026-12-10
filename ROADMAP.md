@@ -2131,6 +2131,8 @@ One at a time, each merged and checked live. A step with anything visible gets i
     to 225 / 661 ms, which AR-5c would remove.
   The wiki's pages (32-64 / 54-85 ms), the Planning panel's typing (keys under 18 / 71 ms), the Files and Wiki windows
   (under 50 ms slowed) and the tour's other steps were fine.
+  Run three times (the last after AR-6 merged): each reading within about 20% of the others, the first tour step
+  up to 1,058 ms slowed.
 - [x] **AR-11** Sensors across the app (the user, 2026-12-09: "do we have speed and desync sensors for media", then
   "could you come up with more sensor ideas that would help in the optimizing of the app", "looks good, also make sure
   we have sensors for all the existing tabs and interactions that could cause significant delays", and "Build it
