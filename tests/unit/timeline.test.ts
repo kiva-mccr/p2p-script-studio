@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, clipBars, coveredAt, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, placeholderLength, readChoices, shots, writeChoices } from '../../src/lib/timeline';
+import { changeChoices, clipBars, clipEnds, coveredAt, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, placeholderLength, readChoices, shots, writeChoices } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -364,6 +364,20 @@ Files:
     expect(bars(parseScript(three), () => undefined)).toEqual([]); // length not known: nothing to show
     const end = parseScript(three.replace('- assets/end.png', '- assets/end.mp4'));
     expect(bars(end, (p) => (p === 'assets/end.mp4' ? 6 : undefined))).toEqual([{ id: 'ccccc', path: 'assets/end.mp4', how: 'waits', choice: 'runs', from: 9, row: 13, end: 15, over: 2, under: 0 }]);
+  });
+
+  it('marks a video that ends before its turn: a row’s one clip or a sequence’s, never a collage or one under a running clip', () => {
+    const ends = (script: ReturnType<typeof parseScript>, length: (path: string) => number | undefined) =>
+      clipEnds(layout(script, len, length).blocks, length);
+    const short = (lengths: Record<string, number>) => (p: string) => lengths[p];
+    expect(ends(parseScript(three), short({ 'assets/drone.mp4': 2.5 }))).toEqual([{ id: 'aaaaa', path: 'assets/drone.mp4', from: 0, at: 2.5, end: 4, early: 1.5 }]);
+    expect(ends(parseScript(three), short({ 'assets/drone.mp4': 4.02 }))).toEqual([]); // a hair short: nothing to show
+    expect(ends(parseScript(three), () => undefined)).toEqual([]); // length not known
+    const seq = parseScript(three.replace('- assets/leaf.jpg', '- assets/leaf.mp4'));
+    expect(ends(seq, short({ 'assets/drone.mp4': 4, 'assets/leaf.mp4': 1 }))).toEqual([{ id: 'bbbbb', path: 'assets/leaf.mp4', from: 4, at: 5, end: 6.5, early: 1.5 }]);
+    expect(ends(seq, short({ 'assets/drone.mp4': 9, 'assets/leaf.mp4': 1 }))).toEqual([]); // row 2 is under row 1’s clip
+    const collage = parseScript(three.replace('- assets/chart.png\n', '- assets/chart.png\n\nTimeline: collage\n').replace('- assets/leaf.jpg', '- assets/leaf.mp4'));
+    expect(ends(collage, short({ 'assets/drone.mp4': 4, 'assets/leaf.mp4': 1 }))).toEqual([]);
   });
 
   it('only a sequence’s last picture runs on, never a collage', () => {

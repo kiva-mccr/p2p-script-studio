@@ -1,0 +1,20 @@
+# `src/screens/ClipEnd.svelte`
+
+A video that ends before its turn in the row does (SB-27, Kiva, 2026-12-10, option A of the mock-up
+https://claude.ai/artifact/B1YVi6eHdTA92omBy9AYpH): a dashed line where it ends, a white box like ClipBar's
+("ends · 1.5 s early") just before the line, and the rest of its turn hatched, where Play and the video export hold
+its last frame (the Resolve / Premiere export leaves a gap there).
+
+- **Used by:** `screens/Timeline.svelte`, one per `clipEnds` entry (lib/timeline.ts). **Tests:**
+  `tests/unit/timeline.test.ts` (`clipEnds`), `tests/e2e/timeline.spec.ts`.
+
+## Rules and pitfalls
+
+- What's drawn comes from `clipEnds`, which reads `layout`'s shots and the clip's edited length (`editedClip`, as
+  `clipBars`): the marker, Play and the exports agree. A length not known draws nothing.
+- A picture only (`role="img"`, `pointer-events: none`): a click goes through to the tile, which picks the row; the
+  same in Review, where it comments on the row.
+- The box sits left of the line, at most as wide as the part that plays (`max-width`): a very short clip keeps the
+  icon and cuts the words, never runs over the tile before it.
+- The line is `--flag-mark` (amber), not ClipBar's red cut: it is a heads-up, not a choice.
+- No script text in it (only the app's words and a length), so nothing for Feedback's Cover.

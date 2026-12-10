@@ -12,6 +12,7 @@
   --added: #1b6b3e; /* words added, an approved version's name */
   --added-bg: #e7f4ec;
   --removed: #8a2b2b; /* words taken out */
+  --clip-hatch: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); /* a clip's still past its row, or held (ClipBar, ClipEnd) */
   font-family: Inter, system-ui, sans-serif;
   color: var(--ink);
   background: var(--ground);
