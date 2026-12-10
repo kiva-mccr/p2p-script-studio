@@ -77,7 +77,7 @@ test('a frozen picture, a black one, a cut and the pace of a video leave reading
   const pace = await named(page, 'picture: pace');
   expect(pace.length).toBeGreaterThan(0);
   expect(Math.max(...pace.map((r) => r.data.frames as number))).toBeGreaterThan(5);
-  expect(pace.every((r) => typeof r.data.cost === 'number' && typeof r.data.lag === 'number' && typeof r.data.faint === 'number')).toBe(true);
+  expect(pace.every((r) => typeof r.data.cost === 'number' && typeof r.data.lag === 'number' && typeof r.data.faint === 'number' && typeof r.data.unread === 'number')).toBe(true);
 
   // A cut to the photo: timed until the pixels changed.
   await page.getByRole('button', { name: /^Row 2 · / }).click();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FROZEN, STALE, tracer, type Show } from '../../src/lib/pictures';
+import { budget, FROZEN, SELDOM, STALE, tracer, type Show } from '../../src/lib/pictures';
 
 // A picture of one grey all over (RGBA cells, as the stage reads them).
 const grey = (v: number) => new Uint8Array(16 * 9 * 4).map((_, i) => (i % 4 === 3 ? 255 : v));
@@ -20,7 +20,7 @@ describe('picture sensors: the tracer', () => {
     t.look(1200, VIDEO);
     expect(named('picture: frozen')).toEqual([]);
     expect(named('picture: black')).toEqual([]);
-    expect(got).toEqual([{ name: 'picture: pace', ms: 40, data: { kind: 'video', speed: 2, frames: 30, repeats: 0, faint: 0, cost: 0.5, lag: 0 } }]);
+    expect(got).toEqual([{ name: 'picture: pace', ms: 40, data: { kind: 'video', speed: 2, frames: 30, repeats: 0, faint: 0, unread: 0, cost: 0.5, lag: 0 } }]);
   });
 
   it('a moving picture that stands still is frozen for as long as it stood, its drawings repeats', () => {
@@ -130,7 +130,53 @@ describe('picture sensors: the tracer', () => {
     t.look(1100, part);
     expect(got).toEqual([
       { name: 'picture: frozen', ms: 420, data: { kind: 'collage', speed: 0.5, part: 3 } },
-      { name: 'picture: pace', ms: 420, data: { kind: 'collage', speed: 0.5, part: 3, frames: 2, repeats: 1, faint: 2, cost: 1, lag: 20 } },
+      { name: 'picture: pace', ms: 420, data: { kind: 'collage', speed: 0.5, part: 3, frames: 2, repeats: 1, faint: 2, unread: 0, cost: 1, lag: 20 } },
     ]);
+  });
+
+  it('counts the drawings left unread in the pace', () => {
+    const { t, named } = traced();
+    t.look(0, VIDEO);
+    t.sample(0, grey(10), 12, 80);
+    t.unread();
+    t.unread();
+    t.sample(120, grey(90), 12, 80);
+    t.look(1100, VIDEO);
+    expect(named('picture: pace')[0].data).toMatchObject({ frames: 2, unread: 2, cost: 12 });
+    t.look(1200, PHOTO);
+    t.unread(); // a still picture's drawings are not counted
+    t.look(1300, VIDEO);
+    t.sample(1310, grey(20), 1);
+    t.look(2400, VIDEO);
+    expect(named('picture: pace').at(-1)!.data).toMatchObject({ unread: 0 });
+  });
+});
+
+describe('budget (PB-17d)', () => {
+  it('reads every drawing while a reading is cheap', () => {
+    const b = budget();
+    b.cost(1); // a tenth of the time: 10 ms apart, and drawings are 16.7 ms apart
+    expect([0, 16.7, 33.4, 50].map((t) => b.due(t))).toEqual([true, true, true, true]);
+  });
+
+  it('reads less often the dearer a reading is, never more seldom than SELDOM', () => {
+    const b = budget();
+    b.cost(5);
+    expect([0, 16, 33, 50, 66, 83, 100].map((t) => b.due(t))).toEqual([true, false, false, true, false, false, true]);
+    for (let i = 0; i < 20; i++) b.cost(40); // 400 ms apart would hide a stall
+    expect(b.due(100 + SELDOM - 1)).toBe(false);
+    expect(b.due(100 + SELDOM)).toBe(true);
+    for (let i = 0; i < 40; i++) b.cost(0.5); // cheap again: every drawing
+    expect(b.due(100 + SELDOM + 10)).toBe(true);
+  });
+
+  it('reads every drawing for a moment after a cut', () => {
+    const b = budget();
+    b.cost(17);
+    expect(b.due(0)).toBe(true);
+    expect(b.due(20)).toBe(false);
+    b.cut(30);
+    expect([40, 60, 329].map((t) => b.due(t))).toEqual([true, true, true]);
+    expect(b.due(340)).toBe(false);
   });
 });

@@ -10,7 +10,7 @@ import 'pixi.js/unsafe-eval'; // the page's policy allows no eval (lib/csp.ts): 
 import { Container, ImageSource, Matrix, Mesh, MeshGeometry, RenderTexture, Sprite, Texture, WebGLRenderer } from 'pixi.js';
 import { apply, corners, croppedSize, squareToQuad, type Crop } from './clipedit';
 import { sample } from './sense';
-import { pictures, tracer, type Show, type Tracer } from './pictures';
+import { budget, pictures, tracer, type Show, type Tracer } from './pictures';
 import { raster, rasterFor, stepped, type Early } from './raster';
 
 const GROUND = 0x0b0b0b; // behind a shot's pictures, as the layers' own background was
@@ -126,7 +126,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   type Part = { el: Element; cells: number[]; show: Show };
   type Asked = { t: number; from: number; cost: number; show: Show; parts: Part[]; buffer: WebGLBuffer; sync: WebGLSync };
   let trace: Tracer | null = null, small: RenderTexture | null = null, looking = 0, fetching = 0;
-  const partTraces = new Map<Element, Tracer>(), pending: Asked[] = [], spare: WebGLBuffer[] = [];
+  const partTraces = new Map<Element, Tracer>(), pending: Asked[] = [], spare: WebGLBuffer[] = [], when = budget();
   // What is on show: the top layer's pictures. A video should move while its element plays (a reversed one: while
   // MediaPlayer says its clock runs, `data-running` on its canvas).
   const moves = (p: Pic) => (p.video instanceof HTMLCanvasElement ? !!p.video.dataset.running : !!p.video && !p.video.paused && !p.video.ended);
@@ -185,6 +185,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   function given(a: Pick<Asked, 't' | 'show' | 'parts'>, pixels: Uint8Array | Uint8ClampedArray, cost: number, lag: number) {
     const to = tracing();
     if (!to) return;
+    when.cost(cost);
     to.look(a.t, a.show);
     to.sample(a.t, pixels, cost, lag);
     lookParts(a.t, a.parts);
@@ -217,10 +218,16 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
   }
   function read(width: number, height: number) {
     if (!tracing()) return;
-    const from = performance.now(), list = onShow();
+    const from = performance.now();
+    // PB-17d: a drawing goes unread while readings are dear (budget) or the card is behind; the pace counts them.
+    if (!when.due(from) || (renderer.context.webGLVersion === 2 && pending.length >= WAITING)) {
+      trace?.unread();
+      for (const tr of partTraces.values()) tr.unread();
+      return;
+    }
+    const list = onShow();
     const about = { t: from, show: showing(list), parts: partsOf(list, host.getBoundingClientRect()) };
     const later = renderer.context.webGLVersion === 2;
-    if (later && pending.length >= WAITING) return; // the card is behind: this drawing goes unread
     small ??= RenderTexture.create({ width: SMALL[0], height: SMALL[1], resolution: 1 });
     renderer.render({ container: root, target: small, transform: new Matrix().scale(SMALL[0] / width, SMALL[1] / height) });
     if (!later) {
@@ -360,7 +367,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       }
       for (const s of list) {
         const l = layerOf(s.id);
-        if (s.on && !l.on) (l.since = now), (cut = true), tracing()?.cut(s.due ?? now, now);
+        if (s.on && !l.on) (l.since = now), (cut = true), when.cut(now), tracing()?.cut(s.due ?? now, now);
         [l.z, l.on, l.ahead] = [s.z, s.on, s.ahead];
       }
       ask();

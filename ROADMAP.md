@@ -2461,6 +2461,9 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     clock ("video: drift", "video: resync") and was sought on the cut: a seek is a visible hitch. Every other second
     the video was within half a second. Guess: the layer made ready ahead is measured against the clock of the row
     before for one frame. Plan: reproduce at a cut between two clips of the same file, or a hold, and check.
+    PB-17d: explained, not yet fixed. 2.9 s and 6.5 s are the lengths of rows 8 and 18: at the cut the layer going
+    out is given the new shot's time (PreviewShot hands `at` to every layer not made ready ahead), so its videos are
+    sought for nothing just as the new shot starts. It is part of PB-18's hitch: fix the two together.
   - **PB-15** (Kiva's reading, 2026-12-10) The first take after Play ran 0.68 s behind the clock for its whole row
     ("play: drift" -683 ms, 0:21-0:26), every later row 0-11 ms. It stalled once just after it began, while the next
     take was being read beside it (PB-2). Plan: reproduce on a fresh page, try readying the next take only once the
@@ -2486,7 +2489,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   - **PB-18** (PB-17's first readings and Kiva's own, 2026-12-10: "these issues … match my viewed behavior"; for Kiva
     to rank) A clip stands on its first frame after Play and after every cut, then passes over 3 or 4 frames to catch
     up: 250 to 320 ms with the numbered clips, 0.25 to 0.45 s on Kiva's computer (the big example's rows 3, 4, 9, 10,
-    18, 19).
+    18, 19). Kiva's third reading (PB-17d): 180 to 250 ms after every cut to a video (rows 3, 4, 5, 9, 10, 12, 15,
+    19; the collages of rows 11 and 18). PB-14's needless seek of the layer going out happens at the same moment.
   - **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
     stalls the take's sound: "play: drift" climbs a second every second (to 20.9 s in Kiva's reading), the row waits
     for a take that never ends, and its clip ends and stands. Pause and Play recovers. Plan: notice the take standing
@@ -2494,14 +2498,19 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   - **PB-20** (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
     clock at its end. Still there after PB-13. Beside PB-14 (the 6.5 s at row 19's cut, which also shows 0.27 to
-    0.48 s of black).
+    0.48 s of black). PB-17d: on Kiva's computer with PB-17c's sensor row 8's videos play; "2.9 s behind" is PB-14's
+    mistaken clock, and the stuck video was seen in the test browser only.
   - **PB-21** (Kiva's reading, 2026-12-10; PB-5 measured) Row 2, a collage of four with slowed clips: its cut took
     329 ms (a photo still decoding, not made ready ahead), the picture stood 1.1 s, and the page ran at about 10
     frames a second for 4 s. The very first shot after opening: a 300 ms cut, then 0.6 s of black. Part of row 2's
-    slowness is the picture sensor's own cost (PB-17c): read again once that is cheap.
+    slowness is the picture sensor's own cost (PB-17c): read again once that is cheap. PB-17d: it was most of it.
+    Row 2 froze 3 times (0.2 s) without the sensor, 50 times (4.9 s) with the first, 23 times (1.8 s) with
+    PB-17c's. What is left is PB-23, and the black: 0.38 s at the first shot, 0.16 s at row 19's last cut.
   - **PB-22** (the same in three runs on two computers, 2026-12-10) The 4× clip (row 12) stalls three times, 0.44 to
     0.75 s. Row 15 (2×, cropped) stands 1.8 s after its cut and row 16 shows 2 to 3 new pictures a second for 8 s:
-    the footage or a steady fault, the files not yet looked at (16 × 9 cells can miss faint movement).
+    the footage or a steady fault, the files not yet looked at (16 × 9 cells can miss faint movement). PB-17d:
+    cleared. With frozen meaning the very same picture (PB-17c), none of the three is left in Kiva's third reading:
+    quiet footage.
   - [x] **PB-17c** (Kiva, 2026-12-10: "do PB-17c and any other pixel sensor related fixes") A pixel reading took 28
     to 40 ms on the 4K clip and the four-way collage on Kiva's computer (3 ms elsewhere), and the page froze 101
     times against 27 without it: the read-back waited for the graphics card. Built (lib/pictures.md): the cells are
@@ -2511,6 +2520,29 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     stalls in PB-21, were that). What is left after it in the test browser: row 8's first video truly stuck for the
     whole row (PB-20), row 18's collage and rows 3 and 19 hitching 0.26 to 0.42 s, 0.3 s of black at row 19's cut.
     Kiva's next reading decides PB-18 to PB-22.
+  - [x] **PB-17d** (Kiva's third reading, 2026-12-10, /mnt/project-files/picture-sensors/) Three readings of the big
+    example on Kiva's computer, side by side: without the picture sensor the page froze 20 times while playing (2.0 s
+    in all), with the first one 96 times (9.0 s), with PB-17c's 65 times (5.1 s). PB-17c's reading costs 0.5 to 1 ms
+    on light shots but still 8 to 17 ms on the 4K clip and the collages there (0.7 ms in the test browser). Built
+    (lib/pictures.md, `budget`): a reading may take a tenth of the page's time, so the dearer the last readings
+    were the more drawings go unread, never more than 120 ms apart, and every drawing for 300 ms after a cut;
+    "picture: pace" counts them in `unread`. Never seen on Kiva's computer: their next reading says whether the
+    sensor is now cheap there.
+    What the three readings leave, in the order suggested to Kiva (2026-12-10; Kiva ranks):
+    1. PB-23, 2. PB-18 with PB-14, 3. PB-24, 4. PB-21's black, 5. PB-15, then PB-19. Cleared as the sensor's own
+    mistakes: PB-22, PB-20 on Kiva's computer, PB-14's seconds.
+  - **PB-23** (Kiva's three readings, 2026-12-10; for Kiva to rank) Heavy shots slow the whole page to 10 to 12
+    frames a second on Kiva's computer, with or without the picture sensor: the 4K clip (row 1), rows 9 to 11 and
+    the collages. Guess, not measured: each video frame is handed to the graphics card full size, with its smaller
+    copies made anew. Plan: measure the hand-over by clip size first ("preview: draw" beside the clip's pixels).
+    Kiva's idea (2026-12-10): "only use real size when rendering and the rest of the time just use enough size for
+    the given preview". The export already reads the real files. The browser decodes a 4K file at 4K whatever the
+    preview does, so: hand the card a frame no bigger than the preview's box; if decoding is the slow part, small
+    preview copies of big clips (a bigger feature, its own decision).
+    Kiva's rule for it (2026-12-10): "We need the system willing to take its time to do it right in the render": the
+    video export keeps the real size and every frame, however long it takes; only the preview may be made smaller.
+  - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
+    once: reproduce before anything else.
   - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
     (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
     tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's

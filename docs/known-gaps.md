@@ -240,6 +240,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   video in the small and big preview, cuts and the blend on a real graphics card, and Edge.
 - PB-17 (picture sensors): Kiva read them on their own computer (2026-12-10) and what they flagged matched what
   Kiva saw. Still unseen: Edge, and whether faint movement in real footage is missed at 16 × 9 cells (PB-22).
+- PB-17d (readings on a budget): the 8 to 17 ms a reading costs on heavy shots is Kiva's computer's; the test
+  browser's readings cost 0.7 ms, so the budget never left a drawing unread there. Whether the sensor is cheap on
+  Kiva's computer now waits on their next reading.
 - The big example (BX-1, 2026-12-09) was checked only by the app's own parser (19 rows, every named file there) and
   by looking at frames: it was never opened in a browser here, and its zip from the workflow was not seen before it
   merged. Its takes' words are left for the app to hear.
