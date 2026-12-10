@@ -316,3 +316,20 @@ test('the Feedback step keeps the same shadow parts, so nothing flashes, and lig
   const c = (await card(page).boundingBox())!;
   expect(c.x + c.width <= sample.x || c.x >= sample.x + sample.width || c.y + c.height <= sample.y || c.y >= sample.y + sample.height).toBe(true);
 });
+
+// AR-10k: the first step shows at once, and a later step's part is looked for only when its step comes. One still
+// missing then (here taken off the page) is left out after a moment, and the count drops by one.
+test('a later part missing when its step comes is left out, and the count drops', async ({ page }) => {
+  await openExample(page);
+  const steps = TOURS.write;
+  const at = steps.findIndex((s) => s.target === 'presence');
+  await expect(card(page)).toContainText(`Write · 1 of ${steps.length}`);
+  for (let i = 1; i < at; i++) await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(card(page)).toContainText(`Write · ${at} of ${steps.length}`);
+  await page.locator('[data-tour="presence"]').evaluate((el) => el.remove());
+  await card(page).getByRole('button', { name: 'Next' }).click();
+  await expect(card(page)).toContainText(`Write · ${at + 1} of ${steps.length - 1}`);
+  await expect(card(page).getByRole('heading', { name: steps[at + 1].title })).toBeVisible();
+  await card(page).getByRole('button', { name: 'Back' }).click();
+  await expect(card(page).getByRole('heading', { name: steps[at - 1].title })).toBeVisible();
+});
