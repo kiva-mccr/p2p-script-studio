@@ -26,8 +26,8 @@ describe('describe', () => {
 describe('touched', () => {
   it('gives the rows edited or added, by number and by id', () => {
     const after = edit('Slow push-in on a sunlit leaf.', 'Wide shot.').replace('They turn it into sugar', 'They make sugar');
-    expect(touched(example, after)).toEqual({ numbers: [1, 4], ids: ['k3f9a', 'b6n0w'] });
-    expect(touched(example, example)).toEqual({ numbers: [], ids: [] });
+    expect(touched(example, after)).toEqual({ numbers: [1, 4], ids: ['k3f9a', 'b6n0w'], style: false });
+    expect(touched(example, example)).toEqual({ numbers: [], ids: [], style: false });
   });
 });
 

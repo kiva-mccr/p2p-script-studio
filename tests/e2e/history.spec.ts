@@ -421,6 +421,50 @@ test('History draws its versions as a timeline: lines, pills, and saves on the s
   await expect(timeline.getByRole('button', { name: 'Version: w1 · First draft' }).locator('.version-tag')).toHaveCSS('border-top-width', '0px');
 });
 
+test('a save that only changed how the video looks is a tick, with a note on hover (HI-5)', async ({ page }) => {
+  const VIDEO = '- assets/leaf-push-in.mp4';
+  const words = example.replace('Slow push-in on a sunlit leaf.', 'Wide shot of a forest.');
+  const cut = words.replace(VIDEO, `${VIDEO} (edit: 0:01 to 0:03)`);
+  const muted = words.replace(VIDEO, `${VIDEO} (edit: 0:01 to 0:03, muted)`);
+  const upright = muted.replace('---\n', '---\nshape: upright\n');
+  const last = upright.replace('Wide shot of a forest.', 'Wide shot of a forest at dawn.');
+  await setUp(page, '#/Episode%2003', historyFiles([
+    { id: 'aaaaaaa0', parents: [], text: example },
+    { id: 'aaaaaaa1', parents: ['aaaaaaa0'], text: words },
+    { id: 'aaaaaaa2', parents: ['aaaaaaa1'], text: cut },
+    { id: 'aaaaaaa3', parents: ['aaaaaaa2'], who: 'Ana', text: muted },
+    { id: 'aaaaaaa4', parents: ['aaaaaaa3'], text: upright },
+    { id: 'aaaaaaa5', parents: ['aaaaaaa4'], text: last },
+  ]));
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const dots = timeline.locator('[data-dot]');
+  // Every style save is a mark of its own, though rows 1's saves would have shared a dot.
+  await expect(dots).toHaveCount(6);
+  await expect(timeline.locator('.mark.tick')).toHaveCount(3);
+  await expect(timeline).toContainText('A tick is a save that only changed how the video looks.');
+  // The list says what each one did.
+  await expect(versions(page).nth(1)).toContainText('Changed the shape to upright');
+  await expect(versions(page).nth(2)).toContainText('Muted the video in row 1');
+  await expect(versions(page).nth(3)).toContainText('Cut the video in row 1');
+  // A tick takes far less room than a dot, and has no label under it.
+  const x = async (k: number) => (await dots.nth(k).boundingBox())!.x + (await dots.nth(k).boundingBox())!.width / 2;
+  expect(await x(3) - await x(2)).toBeLessThan((await x(1) - await x(0)) / 3);
+  await expect(timeline.getByText('Row 1', { exact: true })).toHaveCount(2); // the two saves of words
+  // Its note shows only while the pointer is on it.
+  const note = timeline.getByText(/Muted the video in row 1 · Ana · /);
+  await expect(note).toBeHidden();
+  await dots.nth(3).hover();
+  await expect(note).toBeVisible();
+  // A click lights it, as a click on a dot does; picked in the list, it is the base, drawn as the base dot.
+  await dots.nth(3).click();
+  await expect(dots.nth(3)).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Return' }).click();
+  await versions(page).nth(2).click();
+  await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
+  await expect(page.getByRole('region', { name: 'Changes' })).toContainText('(edit: 0:01 to 0:03, muted)');
+});
+
 // The history the joining tests share: Sam's line, and Ana's save apart that was never merged.
 function twoLines() {
   const mine = example.replace('Slow push-in on a sunlit leaf.', 'Wide shot of a forest.');

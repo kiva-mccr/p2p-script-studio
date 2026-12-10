@@ -489,6 +489,14 @@ and suggestions, keeps every version, and exports them for production.
     branch someone else sent for review shows on its script's row in the script list as "Your review · <branch>",
     counts in For me, and the row opens the script in that branch, on Review (`branch` in lib/forme.ts). No library:
     a few lines on what the list already reads.
+  - [x] **HI-5**, built 2026-12-10 (the user: "any stylizing changes of video/timeline editing/settings just appear
+    as little dashes"; option A of the mock-up, https://claude.ai/artifact/P1ktspLKEX5DiZWevuj97S): a save that only
+    changed how the video looks (a video's cut, speed, mute, reverse or crop, a row's storyboard timeline, the shape
+    or the text over the preview) is a tick across its line in about a quarter of a dot's room, with no label; its
+    note (what, who, when) shows on hover or keyboard focus, and a click lights it like a dot. The Versions list
+    titles it by what it did ("Cut the video in row 3"; the user's pick of three), and a settings save now lists
+    its change. Not picked: dashes along the line, one tick for a run. No library: gitgraph.js is unkept (2022);
+    Mermaid, d3-dag and vis-timeline would each replace the timeline's own drawing (lib/styled.md, lib/tree.md).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

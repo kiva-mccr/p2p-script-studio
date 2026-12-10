@@ -126,6 +126,9 @@ Status: a first working version. What it does today:
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
   a dot; a new dot starts when another row is first changed), official versions as pills
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
+  A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
+  video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
+  the list names it the same way ("Cut the video in row 3").
   Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
   back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
   you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
