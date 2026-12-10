@@ -22,7 +22,7 @@ jobs:
   # A pull request that changes only notes (.md files, but not the example's scripts or the tests' own files, which
   # the app and the tests read) skips the browser tests: nothing in the built app can differ.
   changes:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       browser: ${{ steps.look.outputs.browser }}
     steps:
@@ -42,7 +42,7 @@ jobs:
           echo "browser=$browser" | tee -a "$GITHUB_OUTPUT"
 
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
@@ -60,7 +60,7 @@ jobs:
   e2e:
     needs: changes
     if: needs.changes.outputs.browser == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -90,7 +90,7 @@ jobs:
   test:
     needs: [changes, unit, e2e]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - env:
           UNIT: ${{ needs.unit.result }}

@@ -15,7 +15,7 @@ On screen:
 The planet from the space station, clouds sliding past.
 
 Files:
-- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:13.5)
+- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:14.36)
 
 ## 2 <!-- id: wc2bb -->
 Dialogue:
@@ -40,7 +40,7 @@ On screen:
 Title: **The Water Cycle**, over a misty lake.
 
 Files:
-- assets/misty-lake.mp4 (edit: to 0:01.5)
+- assets/misty-lake.mp4 (edit: to 0:02.15)
 - Title card animation (to find: Maya)
 
 # Evaporation
@@ -53,7 +53,7 @@ On screen:
 Sunlight on the sea, sped up.
 
 Files:
-- assets/sea-and-sun.mp4 (edit: from 0:05, 4×)
+- assets/sea-and-sun.mp4 (edit: 0:00.5 to 0:11.6, 1.5×)
 
 ## 5 <!-- id: wc5ee -->
 Dialogue:
@@ -63,7 +63,7 @@ On screen:
 The bright sea, cropped close.
 
 Files:
-- assets/sea-and-sun.mp4 (edit: to 0:04, crop 10% 25% 80% 45%)
+- assets/sea-and-sun.mp4 (edit: to 0:03, crop 10% 25% 80% 45%)
 
 ## 6 <!-- id: wc6ff -->
 Dialogue:
@@ -73,7 +73,7 @@ On screen:
 A raindrop played backwards, rising.
 
 Files:
-- assets/raindrop.mp4 (edit: 0:02 to 0:05, muted, reversed)
+- assets/raindrop.mp4 (edit: 0:02 to 0:06.18, muted, reversed)
 
 ## 7 <!-- id: wc7gg -->
 Dialogue:
@@ -110,7 +110,7 @@ On screen:
 A storm's rain bands swirling, seen by satellite.
 
 Files:
-- assets/harvey-swirl.webm (edit: to 0:08, 2×)
+- assets/harvey-swirl.webm (edit: to 0:10.85, 2×)
 
 ## 10 <!-- id: wc10j -->
 Speaker: Ana
@@ -148,7 +148,7 @@ On screen:
 Hurricane Harvey's rainfall over Texas, measured from space, with the balance: $P = E + R + \Delta S$
 
 Files:
-- assets/harvey-rainfall.mp4
+- assets/harvey-rainfall.mp4 (edit: 4×)
 
 Timeline: clip stops
 
@@ -186,7 +186,7 @@ On screen:
 Columbia Glacier shrinking from 1986 to 2011, sped up and cropped.
 
 Files:
-- assets/columbia-glacier.mp4 (edit: to 0:09, crop 5% 10% 90% 80%, 2×)
+- assets/columbia-glacier.mp4 (edit: to 0:10.14, crop 5% 10% 90% 80%, 2×)
 - assets/field-notes.docx
 - assets/lesson-slides.pptx
 
@@ -230,8 +230,8 @@ Four clips at once, each at its own speed.
 Files:
 - assets/raindrop.mp4 (edit: 0.5×)
 - assets/misty-forest.webm
-- assets/snowfall.webm (edit: 2×)
-- assets/coast.webm (edit: 4×, reversed)
+- assets/snowfall.webm (edit: 1.5×)
+- assets/coast.webm (edit: 1.5×, reversed)
 
 Timeline: collage
 
@@ -245,6 +245,6 @@ Back to the planet from orbit, then the sun rising over the clouds.
 Files:
 - assets/earth-from-orbit-4k.mp4 (edit: from 0:20)
 - assets/sunrise-over-clouds.jpg
-- assets/coast.webm (edit: to 0:01) (timeline)
+- assets/coast.webm (edit: to 0:01.25) (timeline)
 
 Timeline: then hold 2 s

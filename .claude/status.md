@@ -50,12 +50,15 @@ line; finished steps themselves go in ROADMAP.md.
   BX-1 (the big example, a zip on a release: scripts/bigexample/build.md) and BX-2 (Settings › Big example, served beside the site by the deploy, lib/bigexample.md) are done. BX-3 (clips trimmed so
   every row shows its own pictures, 2026-12-10) is done. BX-4 (Feedback in the big
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
-  media.ts, 2026-12-10) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
+  media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
-  SB-27 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
+  SB-27 (a clip that ends before its line is marked where it ends, ClipEnd.svelte, Kiva 2026-12-10) is done.
+  SB-28 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
   AS-10 (name the files one by one from Assets, lib/naming.md, Kiva 2026-12-10) is done.
   UX-18 (Settings from the script list: a gear beside ?, 2026-12-10) is done.
+  AR-14 (every IndexedDB store on idb-keyval, `idbStore` in lib/versioncache.ts, Kiva 2026-12-10) is done; AR-15
+  (zip on fflate) is next.
   AR-12 (shared colours kept, an audit; `rules.test.ts` guards it) is done. AR-13 (speed readings on every PR,
   `npm run speed`, the `speed-readings` branch) is done.
   The user agreed all of them at once (2026-12-08, overnight): build in that order, one PR each, merged and checked live,

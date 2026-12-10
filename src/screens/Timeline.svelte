@@ -13,12 +13,13 @@
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { changeChoices, clipBars, coveredAt, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, clipBars, clipEnds, coveredAt, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
   import { waveform, wavePath } from '../lib/waveform';
   import ClipBar from './ClipBar.svelte';
+  import ClipEnd from './ClipEnd.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelinePreview from './TimelinePreview.svelte';
   import { type ClipEdit } from '../lib/clipedit';
@@ -149,8 +150,12 @@
   const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
   const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
-  const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', (path, id) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); })));
+  // A clip's length as the row uses it: its edited length (AS-5).
+  const clipOf = (path: string, id: string) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); };
+  const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipOf)));
   const barred = $derived(new Set(bars.map((b) => b.id)));
+  // Kiva (2026-12-10): each video that ends before its turn, marked where it ends (ClipEnd.svelte).
+  const ends = $derived(clipEnds(laid.blocks, clipOf));
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
   // more once the recording outgrows it, the tracks then widening by as much.
@@ -299,7 +304,7 @@
     e.preventDefault();
     player.cue(Math.min(Math.max(0, headTime + by), Math.max(0, total - 0.01)));
   }
-  // SB-27 (Kiva, 2026-12-10, option A of https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): folded, a drag along
+  // SB-28 (Kiva, 2026-12-10, option A of https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): folded, a drag along
   // the strip moves the playhead, and the script with it (a row comes into view as the playhead enters it); a plain
   // click still opens the drawer. The press becomes a drag once it has moved SLOP px: only then is the pointer
   // captured and the playing paused, and the click that follows the let-go is swallowed. `peek` is the time under
@@ -644,6 +649,7 @@
             {#each bars as bar (bar.id)}
               <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.on} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
             {/each}
+            {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} />{/each}
           </div>
           {#if now}
             <span class="head" aria-hidden="true" style:left="{pct(headTime)}%"></span>
@@ -730,7 +736,7 @@
       <span class="view" style:left="{view.left}%" style:width="{view.width}%"></span>
     </span>
   {:else}
-    <!-- Folded (SB-27): a drag along it moves the playhead; a click is the bar's, and opens the drawer. -->
+    <!-- Folded (SB-28): a drag along it moves the playhead; a click is the bar's, and opens the drawer. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <span class="reach" onpointerdown={(e) => e.button === 0 && (pressX = e.clientX)} onpointermove={reachMove} onpointerup={reachUp} onpointercancel={reachUp}
       onpointerleave={() => scrub || ((peek = null), (pressX = null))}>
@@ -753,7 +759,7 @@
   .folded .chev { transform: none; }
   .title { font-size: 14px; font-weight: 600; }
   .strip { position: relative; flex: 1; min-width: 60px; height: 8px; }
-  /* Folded (SB-27): the strip is reached over the bar's whole height, and a label says where the pointer is. */
+  /* Folded (SB-28): the strip is reached over the bar's whole height, and a label says where the pointer is. */
   .reach { position: relative; flex: 1; min-width: 60px; align-self: stretch; display: flex; align-items: center; cursor: ew-resize; touch-action: none; }
   .at { position: absolute; bottom: calc(100% - 6px); z-index: 6; transform: translateX(-50%); padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
   .strip span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-right: 2px solid var(--ground); border-radius: 3px; background: #c9d7f2; }
@@ -829,7 +835,7 @@
   /* SB-21: the row waiting for its clip is the video's tile carried on: its still, faded and hatched. */
   .hold-in.clip { padding: 0; background: #3d3d3d; }
   .hold-in.clip img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); }
-  .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); }
+  .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
   .blk.barred .shot:last-child .badge { display: none; }
   /* SB-20: a clip running on, a dark band along the foot of the blocks it covers; clicks go through to them. */
   .ph-in { border: 1px dashed #9a9a9a; background: #fafafa; }

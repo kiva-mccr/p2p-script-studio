@@ -825,9 +825,9 @@ test('folded while playing: the strip shows the playhead, the preview sits above
   await page.keyboard.press('Escape');
 });
 
-// SB-27 (Kiva, 2026-12-10): folded, a drag along the strip moves the playhead and brings its row into view; a plain
+// SB-28 (Kiva, 2026-12-10): folded, a drag along the strip moves the playhead and brings its row into view; a plain
 // click still opens the drawer; ← → on the bar step a block; playing, it plays on from where it's dropped.
-test('folded, a drag along the strip moves the playhead and the script; a click still opens (SB-27)', async ({ page }) => {
+test('folded, a drag along the strip moves the playhead and the script; a click still opens (SB-28)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
   const t = timeline(page);
   const bar = t.getByRole('button', { name: /^Timeline/ });
@@ -1077,6 +1077,26 @@ test('a clip longer than its row runs on under the next row, or the row waits, o
   await menu.getByRole('menuitemradio', { name: 'Run on under the next row' }).click();
   await file().not.toContain('Timeline:');
   await expect(t.locator('.tail')).toHaveCount(1);
+});
+
+// Kiva (2026-12-10): a clip that ends before its row's line is marked where it ends: a line, a box, the held part.
+test('a clip that ends before its line is marked where it ends, and a click on the mark picks the row', async ({ page }) => {
+  const clip = await webm(page, 1000);
+  const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nA leaf, close up, with the light coming through it from behind, read slowly.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf.\n\nFiles:\n- assets/leaf.svg\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
+  const t = timeline(page);
+  const mark = t.getByRole('img', { name: /^Row 1’s clip ends [\d.]+ s before its line$/ });
+  await expect(mark).toContainText(/ends · [\d.]+ s early/);
+  await expect(t.getByRole('button', { name: /^Row 1’s clip: / })).toHaveCount(0); // not a long clip: no bar
+  const [row1, line, held] = [await t.getByRole('button', { name: /^Row 1 · / }).boundingBox(), await t.locator('.line').boundingBox(), await t.locator('.held').boundingBox()];
+  expect(line!.x).toBeGreaterThan(row1!.x + 5); // on row 1's tile, short of its end…
+  expect(line!.x).toBeLessThan(row1!.x + row1!.width - 5);
+  expect(held!.x + held!.width).toBeCloseTo(row1!.x + row1!.width, -1); // …and held to the end of its turn
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  await mark.scrollIntoViewIfNeeded(); // picking row 2 may scroll the tracks
+  const box = (await mark.boundingBox())!;
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
 });
 
 // Kiva (2026-12-10, PB-11): a row wholly covered by the clip running on from the row before flashed its own picture

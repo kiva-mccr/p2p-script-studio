@@ -695,7 +695,13 @@ and suggestions, keeps every version, and exports them for production.
   each on or off (Off goes); both on, the on-screen words sit at the top of the picture as a light title, the dialogue
   stays at the foot with its word lit. Front matter `preview text: dialogue, on screen`; closed, View reads
   "View · Dialogue + On screen". Done 2026-12-08.
-- [x] **SB-27** Move along the timeline while it's folded (asked by the user, 2026-12-10: "navigate the timeline while
+- [x] **SB-27** A clip that ends before its line is marked where it ends (asked by Kiva, 2026-12-10: "if a clip ends
+  before the line is over, it gets a lil marker where that happens in the timeline"). Mock-up agreed, option A
+  (https://claude.ai/artifact/B1YVi6eHdTA92omBy9AYpH): on the video's own tile, a dashed amber line where it ends, a
+  white box like SB-21's ("ends · 1.5 s early") just before it, and the rest of its turn hatched, where its last frame
+  holds. Any video in a row's sequence, not a collage, not one under an earlier row's clip. A picture only: a click
+  picks the row. Play and the exports unchanged (`clipEnds`, screens/ClipEnd.svelte). Done 2026-12-10.
+- [x] **SB-28** Move along the timeline while it's folded (asked by the user, 2026-12-10: "navigate the timeline while
   it's folded, like maybe some sort of only navigate on drag, open on click"). Mock-up agreed, pick A
   (https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): a drag along the folded strip moves the playhead, the script
   follows row by row and the preview shows above the bar; a plain click still opens the drawer; a label over the
@@ -2266,11 +2272,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - Code a library could replace (Kiva, 2026-12-10: "any parts of the codebase that would really benefit from being
   replaced by a library"). A survey of src/ (about 36,500 lines): most hand-written code is the app's own logic, and
   earlier steps already checked libraries for most machinery. Two small wins were found, for Kiva to rank:
-  - [ ] **AR-14** The four IndexedDB wrappers as idb-keyval (Apache-2.0, 6.3.0 of 2026-07-08, about 0.5 KB gzipped):
+  - [x] **AR-14** The four IndexedDB wrappers as idb-keyval (Apache-2.0, 6.3.0 of 2026-07-08, about 0.5 KB gzipped):
     `browserStore` in lib/versioncache.ts (History, comments, thumbs, drafts), the folder store in lib/remember.ts,
     the models store in lib/sealedmodels.ts and the record store inside lib/memfolder.ts. About 90 lines fewer. The
     database names stay, so the picked folder and kept copies survive; "a new version empties the store" becomes a
     new name (lib/formernames.ts already deletes old ones). Low risk, small effort.
+    Done (Kiva's go, 2026-12-10): `idbStore` in lib/versioncache.ts is the one opening, turning a throw on open into a
+    refused promise; memfolder's own write queue went too (IndexedDB runs them in order). 152 lines out, 70 in.
   - [ ] **AR-15** The hand-made zip code as fflate (MIT, 0.8.4 of 2026-12-07, about 6 KB gzipped, loaded only with the
     Resolve / Premiere export and Word previews): lib/zip.ts (writing, stored) and `unzipEntry` in lib/preview.ts.
     About 80 lines fewer, and a read zip's checksums get checked. `zipIndex` in lib/sealedmodels.ts stays: it reads
@@ -2437,6 +2445,13 @@ and a Settings section on the website).
   show their progress, then Open breathes until clicked. Start over with it closed seemed to do nothing (bug): it copied
   and fetched 150 MB with nothing on screen, then jumped into the example; now it runs in the section with Undo for
   10 s and a failure in red. With it open, Start over works in place as before.
+- [x] **BX-8** No clip stands still before its row ends (Kiva, 2026-12-10, a priority: clips "too short for their
+  speaking time" looked like a freeze). BX-3 had trimmed clips to each take less half a second, but the example's takes
+  aren't cropped; each clip now lasts its take. Row 4 plays the waves at 1.5× (4× of a 12 s shot can't fill 7.4 s),
+  row 18's snowfall and coast at 1.5×, and the 4× moved to row 12's Harvey rainfall, which still stops at the row's end.
+  Only row 5's waves end before the line (3 s of 4.6 s), to show that once (Kiva: "only do that once to show it
+  off"). `build.test.ts` stops the build if any other clip ends more than 0.1 s before its turn, or if row 5's no
+  longer does.
 - [x] **BX-5** Each clip of the big example sits inside one shot (Kiva, 2026-12-10, "Go: all six clips + a guard"):
   six clips started or ended on another shot (sea-and-sun's waves, coast repeating row 4, misty-lake, the forest
   clips, the snowplough). They start where the cuts allow now (clouds-over-forest is 11.5 s, as its shot is 11.9 s);

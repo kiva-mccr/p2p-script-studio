@@ -14,6 +14,8 @@ last picture that is a video outlasting the row runs on (its shot is longer than
 `covered`), or the row waits for it (a hold with `clip`, id `wait:<row id>`), or stops (`clip waits` / `clip stops` in
 the line; runs on is the default and never written). `overrun` is by how much. `clipBars` (SB-21) says how each such
 clip is drawn on its own tile (screens/ClipBar.svelte), from `layout`'s blocks.
+`clipEnds` (SB-27) lists the opposite: each video in a row (not a collage) shorter than its turn, where it ends,
+drawn by screens/ClipEnd.svelte. One under an earlier row's clip running on is left out: its picture doesn't show.
 
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 

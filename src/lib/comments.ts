@@ -71,7 +71,7 @@ export type Flag = { row: string; text: string; who: string; when: string };
 // (half-synced) is left out, so it is tried again. Kept in this browser too (PF-9), by script folder and file name
 // (as History is, HI-3), so a later visit opens only notes written since.
 const read = new WeakMap<FileSystemDirectoryHandle, Map<string, Note | null>>();
-const kept = browserStore<Note | null>(dbName('comments'), 1);
+const kept = browserStore<Note | null>(dbName('comments'));
 // Notes this tab wrote, by file name, until a listing of the folder shows them: a save answers without listing the
 // folder again (its note goes straight into the screen's list, `withNote`), and a listing that hasn't caught up yet
 // (or that started before the write) still gives them, so they never drop off the screen.

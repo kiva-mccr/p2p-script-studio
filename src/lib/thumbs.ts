@@ -12,7 +12,7 @@ type Kept = { stamp: string; small: Blob; used: number; seconds?: number };
 
 const DAY = 86_400_000;
 const UNUSED = 30 * DAY; // a copy not shown for 30 days is dropped
-const store = browserStore<Kept>(dbName('thumbs'), 1);
+const store = browserStore<Kept>(dbName('thumbs'));
 const memory = new Map<string, Kept>(); // this visit's, so a second look needs no IndexedDB read
 let swept = false;
 

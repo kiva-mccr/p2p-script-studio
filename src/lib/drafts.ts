@@ -43,7 +43,7 @@ export function opening(list: Draft[], open: string, t: Target): { list: Draft[]
 }
 
 // Kept per script folder. Files are kept too (IndexedDB holds them); a private window keeps nothing.
-const kept = browserStore<Draft[]>(dbName('drafts'), 1);
+const kept = browserStore<Draft[]>(dbName('drafts'));
 
 export async function recallDrafts(dir: FileSystemDirectoryHandle): Promise<Draft[]> {
   return (await kept.recall([dir.name])).get(dir.name) ?? [];

@@ -62,7 +62,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   ← → and Home / End call `showMiddle`, which brings the row in the middle of the view into the script's view
   (`onShow`), never while playing (Play moves the page itself). Its marks are `pointer-events: none`, so the press
   measures against the strip.
-- SB-27 (Kiva, 2026-12-10, option A of https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): folded, the strip sits in
+- SB-28 (Kiva, 2026-12-10, option A of https://claude.ai/artifact/4dcAq2Wvm61Prt5NWViCYT): folded, the strip sits in
   `.reach` (the bar's whole height) and a drag along it moves the playhead, the script with it (`onShow` as the
   playhead enters a block); a plain click is still the bar's and opens the drawer. The press only becomes a drag
   after `SLOP` px: only then is the pointer captured and playing paused, so a click never moves anything. The click
@@ -166,3 +166,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   moves on the player's 100 ms tick: ten steps a second (Kiva, 2026-12-10: "the play bar isn't moving smoothly").
 - A block an earlier row's clip covers is asked through `coveredAt` (lib/timeline.md), never `t < covered.seconds`:
   one covered wholly shows the clip to its very end, and `nextCut` skips its own shots (Kiva saw its picture flash).
+- A video that ends before its turn (Kiva, 2026-12-10) is marked by `ClipEnd.svelte`, one per `clipEnds` entry, beside
+  the ClipBars; both read the clip's edited length through `clipOf`.

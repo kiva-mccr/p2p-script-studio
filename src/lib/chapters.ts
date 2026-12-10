@@ -53,7 +53,7 @@ export async function contents(
   return got;
 }
 const memory = new WeakMap<FileSystemDirectoryHandle, Map<string, Contents>>();
-const store = browserStore<Contents>(dbName('chapters'), 1);
+const store = browserStore<Contents>(dbName('chapters'));
 
 // The whole chapter, or null if it can't be read whole. Only versions whose id matches their name are kept.
 export async function readChapter(dir: FileSystemDirectoryHandle, name: string): Promise<Chapter | null> {
