@@ -129,6 +129,8 @@ Status: a first working version. What it does today:
   Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
   back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
   you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
+  On the timeline the line you took from glides into yours and the new dot pops in first (no motion if your
+  computer asks for less).
   Split Off starts a branch from an older version: light that one dot, press Split Off, name the branch, and you are
   in it. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on

@@ -16,6 +16,9 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 
 ## Rules and pitfalls
 
+- Join Lines goes through `land`: the timeline plays the join (HI-4f) for `join-glide` ms (750), then `onJoin`.
+  With less motion asked for it doesn't wait at all; a second press while it plays does nothing.
+
 - Old and new text show formatting, as Write does.
 - A send for review with a note shows the note under its entry (`message`, RV-8), lines kept.
 - Comments (RV-6, board 48): placed by `lib/historycomments.ts`; a version shows those placed on every version since

@@ -2,13 +2,14 @@
   import { glide } from '../lib/glide';
   import { seriesOf, touched, type Version } from '../lib/history';
   import { parseScript, type Script } from '../lib/script';
-  import { fold, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
+  import { fold, glides, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
   import type { Snippet } from 'svelte';
 
   let {
     versions,
     lit,
     joining,
+    landing,
     apart,
     named,
     branch,
@@ -23,6 +24,7 @@
     versions: Version[]; // newest first, as History has them
     lit: number[]; // the lit versions, the base first
     joining: boolean; // a join from the base would land on its line: preview it
+    landing: boolean; // Join Lines was pressed: the preview plays the join (the lines glide in, the new dot pops)
     apart: string | undefined; // Split Off, or a join from an older dot, would start a line with this name from the base: preview it (HI-4c)
     named: Map<string, { name: string; who: string; closed?: string }>; // the named branches, by id
     branch: string; // the branch this person works in: '' is script.md
@@ -72,6 +74,7 @@
   const ghost = $derived(base >= 0 && (apart !== undefined || (joining && others.length > 0)));
   const shownTree = $derived(ghost ? preview(cut.tree, base, others, apart) : cut.tree);
   const drawn = $derived(layout(shownTree, width, 1));
+  const gliding = $derived(landing && ghost ? glides(shownTree, drawn) : []);
 
   // The base's ring can be dragged onto another dot: a ring follows the pointer, and the dot under it is the one
   // that would be the base.
@@ -108,6 +111,11 @@
           <path d={line.d} fill="none" stroke={line.color} stroke-width={line.casing ? 7 : line.wide ? 4 : 2} stroke-dasharray={line.dash ? '6 5' : undefined} />
         {/each}
       </svg>
+      {#if gliding.length}
+        <svg class="glide" viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true">
+          {#each gliding as g, i (i)}<path d={g.d} fill="none" stroke={g.color} stroke-width="4" stroke-linecap="round" style:--dy="{g.dy}px" />{/each}
+        </svg>
+      {/if}
       {#each drawn.names as { x, y, branch } (branch.id)}
         {@const who = branch.closed ? 'closed' : branch.who}
         {@const sent = reviewing !== undefined && branch.go === reviewing && !branch.closed}
@@ -148,8 +156,8 @@
       {/each}
       {#if ghost}
         {@const dot = drawn.dots[shownTree.nodes.length - 1]}
-        <span class="new" style:left="{dot.x - 7}px" style:top="{dot.y - 7}px" style:--dot={shownTree.branches.find((b) => b.id === shownTree.nodes.at(-1)!.b)!.color}></span>
-        <span class="label lit" style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>new</span></span>
+        <span class="new" class:landed={landing} style:left="{dot.x - 7}px" style:top="{dot.y - 7}px" style:--dot={shownTree.branches.find((b) => b.id === shownTree.nodes.at(-1)!.b)!.color}></span>
+        <span class="label lit" style:left="{dot.x - 40}px" style:top="{dot.y + 14}px"><span>{landing ? 'joined' : 'new'}</span></span>
       {/if}
       {#if current !== base}
         <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y - 32}px"><span>committed</span></span>
@@ -189,6 +197,14 @@
   .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
   .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid #ffd24d; border-radius: 50%; pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
+  /* Join Lines (agreed 2026-12-10): the lines taken from glide into the new dot's line and fade, then the new dot
+     pops in, solid with the lit ring; about 0.75 s, which History waits before the join is made. Still when the
+     computer asks for less motion (History doesn't wait then). */
+  .glide path { animation: rise 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
+  @keyframes rise { 80% { transform: translateY(var(--dy)); opacity: 1; } 100% { transform: translateY(var(--dy)); opacity: 0; } }
+  .new.landed { border: 0; background: var(--dot); box-shadow: 0 0 0 3px #fff, 0 0 0 7px #ffd24d; animation: pop 0.3s 0.45s both; }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 70% { transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .glide path, .new.landed { animation: none; } }
   .label { position: absolute; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
   .label span { padding: 0 4px; background: #fff; }
   .label.from { width: 120px; font-size: 11px; line-height: 15px; }

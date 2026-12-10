@@ -475,6 +475,11 @@ and suggestions, keeps every version, and exports them for production.
     the version shown in History's timeline is a dot twice the size in its line's colour, with a white centre,
     inside a wider yellow ring; an official version's pill keeps its own colours, a size up, with a thick border in
     its line's colour (option C, the user's pick: "revisions need an equivalent").
+  - [x] **HI-4f**, built 2026-12-10 (the join animation; option A of three on the mock-up,
+    https://claude.ai/artifact/XZsBDf3iLhnTULvC1fdJwm): Join Lines first plays the join on the previewed timeline, each
+    line taken from glides into the new dot's line and fades, then the new dot pops in, solid, as "joined" (about
+    0.75 s), and the join is made. Nothing moves, and nothing waits, when the computer asks for less motion. No
+    library: CSS keyframes (`tree.ts` `glides` says what moves).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
