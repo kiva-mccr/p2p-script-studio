@@ -103,6 +103,32 @@ test('People on the script list: how to reach everyone, the scripts that credit 
   await expect(box.getByRole('link', { name: 'jo@example.org' })).toBeVisible();
 });
 
+test('People shows everyone at once, and which scripts credit them once those are read (AR-10g)', async ({ page }) => {
+  const credited = `---\ntitle: Trailer\ncredits: [{"id":"jo000001","name":"Jo","role":"Cut the trailer"}]\n---\n\n${row}`;
+  await setUp(page, '', { ...FILES, 'Trailer/script.md': credited });
+  await expect(page.getByText('The Water Cycle')).toBeVisible();
+  // Every script.md read waits from here until `release()`.
+  await page.evaluate(() => {
+    const getFile = FileSystemFileHandle.prototype.getFile;
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    (window as unknown as { release: () => void }).release = release;
+    FileSystemFileHandle.prototype.getFile = async function () {
+      if (this.name === 'script.md') await held;
+      return getFile.call(this);
+    };
+  });
+  await page.getByRole('button', { name: 'People' }).click();
+  const box = page.getByRole('dialog', { name: 'People' });
+  await expect(box.locator('.name')).toHaveText([/^Jo$/]);
+  await box.getByRole('button', { name: /^Jo/ }).click();
+  await expect(box.getByText('Finding the scripts that credit Jo…')).toBeVisible();
+  await expect(box.getByRole('button', { name: 'Remove from the folder' })).toHaveCount(0); // not until it's known
+  await page.evaluate(() => (window as unknown as { release: () => void }).release());
+  await expect(box.getByText('Credited on Trailer')).toBeVisible();
+  await expect(box.locator('.name')).toHaveText([/^Jo\s*On 1 script$/]);
+});
+
 test('the credits print after the rows, go on the screenplay title page, and one switch leaves them out', async ({ page }) => {
   const credited = `---\ntitle: Trailer\ncredits: [{"id":"jo000001","name":"Jo","role":"Cut the trailer"}]\n---\n\n${row}`;
   await setUp(page, '#/Trailer', { ...FILES, 'Trailer/script.md': credited });

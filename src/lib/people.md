@@ -20,6 +20,8 @@ file per change, the newest counts) and a script's credits (a `credits:` line of
 - Two saves at once never clash over credits (`mergeCredits`): the side that changed wins; both changed, theirs with
   yours on top.
 - Exports show names and blurbs only, never contact details (they may leave the team).
+- `creditedOn` reads only each script's front matter (`scriptFronts`, AR-10g), never the whole script or its
+  History: People and Credits only want the credits.
 - `.studio/` at the top starts with a dot, so `listScripts` never takes it for a script.
 - `as` (#221) is a credit's short name for this script: who says a row (`Speaker:` in script.md). Written only when
   set (`creditData`), so a script with no speakers keeps its credits line as before. `speakers` lists them in the

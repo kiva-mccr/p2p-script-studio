@@ -12,5 +12,8 @@ many scripts credit them, their email (a mailto link) and LinkedIn. A name opens
 - Remove from the folder offers Undo in the window (UX-13, through the one `undo`, shown in the window with `UndoMessage`): Undo saves the person again, a new file
   as any change is, so the newest says they're in.
 - People are only added from a script's Credits (board 50); this window shows, edits and removes.
-- Which scripts credit someone is read from every script.md (`creditedOn`); a script mid-sync is skipped.
+- Which scripts credit someone is read from every script.md's front matter (`creditedOn`); a script mid-sync is
+  skipped. The people show first, never waiting on it (AR-10g): until it is in, the count is blank, their details
+  say "Finding the scripts that credit …", and Remove from the folder is not offered (it needs to know nobody is
+  credited).
 - Closing or opening another name saves open contact details first.

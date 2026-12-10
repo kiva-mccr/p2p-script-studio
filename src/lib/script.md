@@ -17,6 +17,8 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
 - A row's `more` holds the lines after its last field that start with a label this copy doesn't know (a newer copy's
   field): kept as they are, written back after the fields, compared and merged as "Other lines".
 
+- The front matter is found in one place (`frontLines`): `parseScript` and `frontOf` (AR-10g: just the front matter
+  from the start of the file, for credits) both use it. `frontOf` drops the last line it is given, which may be cut.
 - Never drop text: anything the format does not describe is kept as a note and written back as it was.
 - `readFileRef`: only `http(s)://` is a link. A `[x](javascript:…)`, `data:` or `vbscript:` line is words (SE-3); it
   once became a live link in Images & files and Assets.

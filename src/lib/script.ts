@@ -89,15 +89,8 @@ export function scriptFormat(fields: readonly FieldDef[]) {
 
   function parse(source: string): Script {
     const lines = source.replace(/\r\n?/g, '\n').split('\n');
-    let front: string | null = null;
-    let i = 0;
-    if (lines[0] === '---') {
-      const end = lines.indexOf('---', 1);
-      if (end > 0) {
-        front = lines.slice(1, end).join('\n');
-        i = end + 1;
-      }
-    }
+    const { front, after } = frontLines(lines);
+    let i = after;
     const script: Script = { front, intro: '', blocks: [] };
     let block: Block | null = null;
     let text: string[] = []; // the lines under the heading being read
@@ -196,6 +189,19 @@ export function newId(used: Set<string>): string {
 }
 
 // --- Front matter: a few `key: value` lines. Only the keys the app uses are read; the rest stay as typed. ---
+
+// The front matter of these lines, and the line after it (0 when there is none): the one place it is found.
+function frontLines(lines: string[]): { front: string | null; after: number } {
+  const end = lines[0] === '---' ? lines.indexOf('---', 1) : -1;
+  return end > 0 ? { front: lines.slice(1, end).join('\n'), after: end + 1 } : { front: null, after: 0 };
+}
+
+// The front matter from the start of script.md, without reading its rows (AR-10g: People only wants the credits).
+// Null when the text holds none, or when `head` stops before its closing line: a line cut short is never read.
+export function frontOf(head: string): string | null {
+  const lines = head.replace(/\r\n?/g, '\n').split('\n');
+  return frontLines(lines.slice(0, -1)).front;
+}
 
 export function frontValue(front: string | null, key: string): string {
   const line = (front ?? '').split('\n').find((l) => l.startsWith(key + ':'));

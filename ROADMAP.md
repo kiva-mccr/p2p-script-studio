@@ -2171,7 +2171,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
     unminified build, 31 scripts, 2026-12-10).
   - [ ] **AR-10f** The wiki panel opening: 95 / 903 ms with the example's wiki beside the long script (it reads every
     script's citations while the script is still opening), 47 / 191 ms with no pages, from the list.
-  - [ ] **AR-10g** The People window from the list: 87 / 250 ms (31 scripts).
+  - [x] **AR-10g** The People window from the list: 87 / 250 ms (31 scripts). Built (Kiva, 2026-12-10): the people
+    show as soon as they are read, and "On 3 scripts" and "Credited on" fill in after (Remove waits for it). Which
+    scripts credit whom reads only each script.md's front matter (its first 16 KB), eight at a time, no longer every
+    script whole plus its History. "window: People" 84-101 → 35-36 ms, 267-298 → 48-82 ms slowed 4×.
   - [x] **AR-10h** The wiki's calculator: 96 / 258 ms from the page showing until it has run. Closed with no change
     (Kiva, 2026-12-10): timed from the click on the page, its frame appears at 67 / 228 ms (the wiki page drawing and
     the file read) and the calculator has run 13 / 100 ms after that; little is left to win.
