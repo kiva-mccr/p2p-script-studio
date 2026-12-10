@@ -10,7 +10,8 @@ Content Security Policy (`src/lib/csp.ts`), so the browser enforces that:
 
 - Scripts run only from the app's own site (plus WebAssembly for the speech models): no inline scripts, no `eval`,
   no plugins.
-- The page can only connect to its own site and Hugging Face (speech model downloads). Anything else is refused.
+- The page can only connect to its own site and its files site, p2p-files.kivamccr.xyz (speech models and the big
+  example, downloads only, BX-9). Anything else is refused.
 - No forms can be sent anywhere; links out send no Referer.
 - Every e2e test fails if a feature breaks the policy (`tests/e2e/base.ts`).
 
@@ -85,11 +86,12 @@ X-Content-Type-Options (-5) are lost: about 55 at best.
 ## SE-7: checking what the site serves
 
 Each deploy writes `sha256sums.txt` beside the website: the SHA-256 of every file it publishes (the page, its scripts,
-styles and fonts, the sealed file, the speech models), in the format `sha256sum -c` reads. The same deploy signs it
+styles and fonts, the sealed file), in the format `sha256sum -c` reads; since BX-9 the files site (the speech models and the big
+example) publishes its own, signed the same way. The same deploy signs it
 with a build attestation (Sigstore), as it does the sealed file and the models' zip, so the list is proof that GitHub
 built those exact files from this repo's code. The live check (`scripts/livecheck.ts`, daily and after each deploy)
 downloads every file but the models and fails if one differs, which would also catch Cloudflare changing a file on the
-way; the models' lines must match their pins (`src/lib/models.lock.json`).
+way; the files site's list must name the models at their pins (`src/lib/models.lock.json`).
 
 The build is reproducible: on 2026-11-20 a build of main in a fresh container matched all 88 live files byte for byte.
 So IT can also rebuild it themselves (`npm ci`, `LIVE_BUILD=1 npm run build`, then `cd dist && sha256sum -c` against

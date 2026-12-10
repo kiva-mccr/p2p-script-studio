@@ -1,7 +1,7 @@
 // The speech models served from the app (SE-5): the deploy downloads each model's files at the revision pinned in
 // src/lib/models.lock.json, checks every file's SHA-256, and puts them in dist/models/<revision>/<model>/ for the
 // website, and in one speech-models.zip for the sealed app (a release asset: too big for GitHub Pages' 100 MB a file).
-//   node --experimental-strip-types scripts/models.ts          the deploy's step (needs Hugging Face)
+//   node --experimental-strip-types scripts/models.ts [dir]    into dir (dist), for the files site (needs Hugging Face)
 //   node --experimental-strip-types scripts/models.ts --pin    prints a new lock for the models' latest revisions
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -78,4 +78,4 @@ async function fetchAll(lock: ModelsLock, dist: string): Promise<void> {
 }
 
 if (process.argv.includes('--pin')) console.log(JSON.stringify(await pin(), null, 2));
-else await fetchAll(JSON.parse(readFileSync(LOCK, 'utf8')) as ModelsLock, 'dist');
+else await fetchAll(JSON.parse(readFileSync(LOCK, 'utf8')) as ModelsLock, process.argv[2] ?? 'dist');

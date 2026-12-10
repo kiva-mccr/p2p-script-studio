@@ -2,8 +2,9 @@ name: Big example
 
 # BX-1: builds the big example's zip (scripts/bigexample/build.sh: NASA's footage, a made-up voice, the folder written
 # through the app's code) and publishes it as a release, once for each change to scripts/bigexample/. The release's
-# tag names that folder's state, so the same scripts never make a second release. BX-7: a new release starts Deploy
-# (the Deploy started by the same push ran before the release existed); a run that made no release starts nothing.
+# tag names that folder's state, so the same scripts never make a second release. BX-9: the files site
+# (src/lib/filesite.md) picks a new release up within the hour; nothing here starts it (BX-7 started Deploy, which no
+# longer carries the big example).
 on:
   push:
     branches: [main]
@@ -12,7 +13,6 @@ on:
 
 permissions:
   contents: write # the zip as a release asset
-  actions: write # BX-7: start Deploy (workflow_dispatch is the one event this token may start a run with)
 
 jobs:
   build:
@@ -37,4 +37,3 @@ jobs:
           zip="$RUNNER_TEMP/bigexample/big-example.zip"
           { cat scripts/bigexample/release.md; echo; echo "SHA-256: \`$(sha256sum "$zip" | cut -d' ' -f1)\`"; } > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" "$zip" --prerelease --latest=false --title "Big example ($TAG)" --notes-file "$RUNNER_TEMP/notes.md"
-          gh workflow run deploy.yml --ref main

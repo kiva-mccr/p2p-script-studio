@@ -18,8 +18,8 @@ concurrency:
 
 jobs:
   # Built and uploaded in one job, published in another (GitHub's own layout for Pages). In one job, deploy-pages
-  # asked for the artifact a second after its upload and, with the big example beside the site (420 MB), was told
-  # there was none ("No artifacts named github-pages"), and on a re-run that there were two (2026-12-10).
+  # asked for the artifact a second after its upload and, with the big example beside the site (420 MB then), was
+  # told there was none ("No artifacts named github-pages"), and on a re-run that there were two (2026-12-10).
   build:
     runs-on: ubuntu-24.04
     steps:
@@ -30,20 +30,23 @@ jobs:
       - run: npm ci
       - run: npm run build # the website, then the sealed file (SE-10) beside it
         env: { LIVE_BUILD: '1' }
-      # The speech models (SE-5), pinned in src/lib/models.lock.json: each file's SHA-256 is checked, then they go beside
-      # the website and into one zip for the sealed app. Kept between runs, so Hugging Face is asked only for a new pin.
+      # The speech models (SE-5), pinned in src/lib/models.lock.json: each file's SHA-256 is checked, then they go into
+      # one zip for the sealed app (a release) and speech-models.json beside the website. The files themselves are
+      # served from the files site (BX-9), not from here. Kept between runs, so Hugging Face is asked only for a new pin.
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with: { path: .models-cache, key: "models-${{ hashFiles('src/lib/models.lock.json') }}" }
-      - run: node --experimental-strip-types --no-warnings scripts/models.ts
+      - run: |
+          node --experimental-strip-types --no-warnings scripts/models.ts .models-out
+          cp .models-out/speech-models.json dist/
       - name: The models' zip as a release (made once for each pin)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           tag=$(node -p "require('./dist/speech-models.json').tag")
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" .models-cache/speech-models.zip \
             --latest=false --title "Speech models ($tag)" --notes "The sealed app's speech models, pinned in src/lib/models.lock.json. Add it in the sealed app's Settings."
-      # The big example (BX-2): the newest big-example release's files beside the website, for Settings to fetch.
-      - run: node --experimental-strip-types --no-warnings scripts/bigexample/serve.ts dist
-        env: { GH_TOKEN: '${{ github.token }}' }
+      # BX-9: the speech models and the big example are on the files site (src/lib/filesite.md), published from its own
+      # repo; the app is published only once that site has the pinned models.
+      - run: node --experimental-strip-types --no-warnings scripts/filesite.ts ready
       # The SHA-256 of every file published (SE-7), signed below with the rest: anyone can check what the site serves.
       - run: node --experimental-strip-types --no-warnings scripts/hashes.ts
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

@@ -2565,14 +2565,16 @@ and a Settings section on the website).
   hand. Built as agreed: once Big example publishes a release, it starts Deploy itself (`gh workflow run`, with
   `actions: write`; a run started by the workflow's own token is allowed to start another). Nothing runs when no
   release was made. No library: one step in the workflow.
-- [ ] **BX-9** Deploys that time out (found 2026-12-10, Kiva: "a huge issue that needs fixing, not just raising the
-  timeout"). Every merge publishes the whole site again, 420 MB: about 340 MB of speech models and the big example,
-  which change only with a new pin or release, beside a few MB of app. GitHub's publishing step ("syncing_files") took
-  0.5, 4.5, 6.6 and 4 minutes, and twice ran past GitHub's 10-minute limit (392c3ce, the push and a re-run); a site may
-  be at most 1 GB. Options for Kiva: (1) the models and the big example on a second GitHub Pages site (a repo of
-  their own, published only when they change, at an address of ours), the app's security policy allowing that one
-  address; (2) the same, with a small Cloudflare Worker serving them under the app's own address, so the policy
-  doesn't change; (3) Cloudflare R2 instead of a second repo (needs a payment method on file).
+- [x] **BX-9** Deploys that time out (found 2026-12-10, Kiva: "a huge issue that needs fixing, not just raising the
+  timeout"). Every merge published the whole site again, 420 MB: about 340 MB of speech models and the big example,
+  which change only with a new pin or release, beside a few MB of app. GitHub's publishing step took 0.5 to 6.6
+  minutes and twice ran past its 10-minute limit. Built (Kiva's pick, 2026-12-10, option 1 of 3): the models and the
+  big example are on a second GitHub Pages site, https://p2p-files.kivamccr.xyz/, from the repo
+  kiva-mccr/p2p-script-studio-files, whose Publish workflow runs this repo's scripts every hour and publishes only
+  when the pins or the newest big example change (src/lib/filesite.md, scripts/filesite.md). The app's policy allows
+  that one address (and the For IT page says so); the deploy carries only the app and checks first that the files
+  site has the pinned models; the live check covers the files site. BX-7's start of Deploy after a new big example is
+  gone: the files site picks it up within the hour. No library: GitHub's own Pages actions.
 
 ### Smooth tab switching (asked by the user, 2026-12-10: "most of the slow is actually the feeling of swapping between tabs, like the transitions and resets between different screens don't feel completely smooth")
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { FILES_SITE } from '../../src/lib/filesite';
 import { csp, cspTags, policy, POLICY } from '../../src/lib/csp';
 
 describe('the Content Security Policy (SE-1)', () => {
@@ -10,11 +11,12 @@ describe('the Content Security Policy (SE-1)', () => {
     expect(POLICY['form-action']).toEqual(["'none'"]);
   });
 
-  it('never allows inline scripts, eval or any other site (the speech models are served from this one, SE-5)', () => {
+  it('never allows inline scripts, eval or any other site but the files site, and that only to download (BX-9)', () => {
     const text = policy();
     expect(text).not.toContain("'unsafe-eval'");
     expect(POLICY['script-src']).not.toContain("'unsafe-inline'");
-    expect(text).not.toMatch(/https?:/);
+    expect([...text.matchAll(/https?:[^\s;]*/g)].map((m) => m[0])).toEqual([FILES_SITE.slice(0, -1)]);
+    expect(POLICY['connect-src']).toContain(FILES_SITE.slice(0, -1));
   });
 
   it('goes into the built page right after the charset, with no Referer', () => {
