@@ -27,7 +27,7 @@ Readings, each with `kind` (photo, video, reversed, collage) and, for a clip, `s
   speed sensors (`isOn`), which `on()` turns on too.
 - Numbers only, as every sensor: the cells are compared and dropped, never kept or put in a reading.
 - Suspects, not verdicts: footage that truly stands still reads as frozen, a truly black shot as black, the same
-  picture either side of a cut as stale. Exact counts need clips whose frames are numbered (PB-17b's test run).
+  picture either side of a cut as stale. Exact counts need clips whose frames are numbered: `npm run speed:pictures` (tests/speedpictures/README.md).
 - It reads what the app drew, not what the monitor showed. Not watched: a GIF (the browser's own `<img>` over the
   canvas), the preview with no WebGL, the Edit window, Preview and the tiles.
 - "Should move" is asked of the page ten times a second (a video ending draws nothing), so a freeze's length is
