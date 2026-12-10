@@ -255,7 +255,8 @@ Status: a first working version. What it does today:
 - **Teleprompter:** reads the dialogue full screen, scrolling at the speaking speed (words a minute, the same as read time). Space starts
   and pauses, ↑ and ↓ change the speed, Esc leaves. It opens at the row your cursor was last in (else the top); ⤒ From the top
   goes back to the start. Mirror flips it for a teleprompter glass; On-screen cues show
-  the On screen column small. Follow my voice listens through the microphone and keeps up with you as you read
+  the On screen column small. Follow my voice listens through the microphone picked in Settings (the default
+  stands in, and says so, when that one isn't plugged in) and keeps up with you as you read
   (Moonshine speech recognition runs in the browser, on the graphics card when there is one; the first time it
   downloads about 100 MB, and no sound leaves the computer). It moves smoothly at your pace and doesn't skip ahead on look-alike
   sentences. Its scroll bar moves through the script. Words

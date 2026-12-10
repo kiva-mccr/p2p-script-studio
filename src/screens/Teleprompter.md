@@ -10,6 +10,8 @@ voice (EX-8, `lib/listen.ts`, `lib/follow.ts`): the marker follows the words hea
 
 ## Rules and pitfalls
 
+- When the mic picked in Settings isn't plugged in, the default listens and the notice says so (AR-5b, a take's
+  words); it stays until Follow my voice is switched off, beside any error.
 - Follow my voice blames the connection only for a ListenError('download'); anything else says it couldn't start
   in this browser, with details to copy (the policy refusal of 2026-11-19 was shown as a download problem).
 

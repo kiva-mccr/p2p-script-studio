@@ -15,6 +15,10 @@ graphics card (WebGPU) when there is one, otherwise on WebAssembly.
   microphone, runs this path). It's set up before the model loads, so such a refusal shows at once.
 
 - Nothing is uploaded: the model comes from Hugging Face once and the browser keeps it; sound stays in the page.
+- It listens with the mic picked in Settings (AR-5b), through `openMic` (lib/mic.md), with echo cancellation, auto
+  gain and noise reduction on (a take turns the first two off). An unplugged pick falls back to the default and
+  `onFellBack` tells the teleprompter, which says so in a take's words. Tested with a stand-in getUserMedia
+  (`tests/e2e/teleprompter.spec.ts`); never with a real second mic.
 - The microphone is asked for first, so a refusal doesn't cost a 75 MB download. Errors are `ListenError`
   ('microphone' or 'download') and the teleprompter shows a plain message for each.
 - The AudioContext runs at the device's rate and `resample` brings it to 16 kHz: some phones refuse a 16 kHz

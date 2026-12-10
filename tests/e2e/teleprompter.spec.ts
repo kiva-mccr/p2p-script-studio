@@ -140,6 +140,31 @@ test('Follow my voice: a blocked microphone or a failed download says what to do
   await expect(prompter.getByRole('button', { name: 'Start' })).toBeVisible();
 });
 
+// AR-5b: Follow my voice listens with the mic picked in Settings, not the computer's default. The real path (no
+// studioListen), with getUserMedia stood in for: it notes what was asked, and the picked mic is unplugged. The test build
+// has no model files, so it ends at the download.
+test('Follow my voice: asks for the mic picked in Settings, and says when the default stands in', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('mic', 'rode');
+    localStorage.setItem('mic-name', 'Rode NT-USB');
+    const w = window as unknown as { asked: MediaTrackConstraints[] };
+    w.asked = [];
+    navigator.mediaDevices.getUserMedia = async (c) => {
+      const audio = c!.audio as MediaTrackConstraints;
+      w.asked.push(audio);
+      if (audio.deviceId) throw Object.assign(new Error('gone'), { name: 'OverconstrainedError' });
+      return new AudioContext().createMediaStreamDestination().stream;
+    };
+  });
+  const prompter = await openPrompter(page);
+  await prompter.getByLabel('Follow my voice').check();
+  await expect(prompter.getByText("Rode NT-USB isn't plugged in, so Follow my voice listens with the default microphone.")).toBeVisible();
+  await expect(prompter.getByRole('alert')).toHaveText(/couldn't be downloaded/, { timeout: 15000 });
+  const asked = await page.evaluate(() => (window as unknown as { asked: MediaTrackConstraints[] }).asked);
+  expect(asked.map((a) => a.deviceId)).toEqual([{ exact: 'rode' }, undefined]);
+  for (const a of asked) expect(a).toMatchObject({ echoCancellation: true, autoGainControl: true }); // a take turns these off
+});
+
 test('opens at the row the cursor is in; From the top goes back (AU-7)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await page.getByLabel('Dialogue, row 3').click();

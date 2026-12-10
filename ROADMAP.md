@@ -2129,10 +2129,11 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
     its two workers repeated the same set-up (graphics card first, then the processor). The set-up is now shared
     (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
-  - [ ] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
-    Plan (2026-12-10, waiting on Kiva): `lib/listen.ts` asks `getUserMedia` for any microphone; it opens the chosen one
-    through `openMic` (lib/mic.ts) like a take, keeping its echo cancellation, and falls back to the default with the
-    same notice a take gives when the picked one is unplugged. No library: one browser call.
+  - [x] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
+    Built (Kiva's go, 2026-12-10): `lib/listen.ts` opens the chosen mic through `openMic` (lib/mic.ts) like a take;
+    `openMic`'s third argument overrides a take's sound settings, so listening keeps echo cancellation and auto gain.
+    When the picked mic is unplugged the default listens and the teleprompter says so, in a take's words. No library:
+    one browser call.
   - [ ] **AR-5c** Keep each take's waveform with the take, so the timeline never decodes a take to draw it.
 - [x] **AR-6** One keyboard registry (Space, Esc, Ctrl+S, Ctrl+F, Ctrl+Z are each caught where they are used).
   Built 2026-12-10 (Kiva picked tinykeys, MIT): lib/keys.ts, one window listener per phase; the 21 page-wide
