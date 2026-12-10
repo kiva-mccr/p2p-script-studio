@@ -26,7 +26,8 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   moves.
 - AR-10l: `warm()` starts a renderer (its WebGL context and shaders: 110-280 ms in the speed run) ahead, in a quiet
   moment (Timeline calls it once a script has pictures), and the next `makeStage` takes it; only one is kept waiting.
-  Starting it as the timeline unfolded slowed the first photo's decoding beside it.
+  Starting it as the timeline unfolded slowed the first photo's decoding beside it. One never taken is given back
+  (`cool`) when the script is left: kept, it held the left script's page in memory (memory.spec.ts caught it in CI).
 - Sensor "preview: draw" (lib/sense.md): the drawing after a layer comes on show, once per cut, not every frame.
 - A video's frames are copied from its element (MediaPlayer's, unseen in the page) on `requestVideoFrameCallback`,
   and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a 4K frame in a small preview is

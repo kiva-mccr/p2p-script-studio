@@ -191,12 +191,14 @@
     return () => (stop(), (urls = {})); // its URLs are freed: none is left for the preview as a dead link
   });
   // PB-11: what draws the preview (Pixi.js, lib/shotstage.ts) is fetched in a quiet moment once the script has
-  // pictures, so the first Play doesn't wait on it.
+  // pictures, and its renderer started there (AR-10l), so the first Play or unfold doesn't wait on it.
   $effect(() => {
     if (!paths) return;
     const stop = new AbortController();
-    void quiet(stop.signal).then(() => (stop.signal.aborted ? null : import('../lib/shotstage').then((m) => m.warm()))).catch(() => {});
-    return () => stop.abort();
+    let stage: typeof import('../lib/shotstage') | undefined;
+    void quiet(stop.signal).then(() => (stop.signal.aborted ? null : import('../lib/shotstage').then((m) => (stage = m).warm()))).catch(() => {});
+    // A renderer started ahead and never taken is given back when the script is left: it kept the script's page alive.
+    return () => (stop.abort(), stage?.cool());
   });
   // Videos play from the copies kept while the script is open (PF-22, lib/videokeep.svelte.ts): never freed by folding
   // or playing, and the one on show is copied next.

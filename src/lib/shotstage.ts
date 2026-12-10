@@ -75,6 +75,16 @@ function start(): Promise<WebGLRenderer | null> {
 export function warm(): void {
   warmed ??= start();
 }
+/** Gives back a renderer started ahead and not taken (the script was left): it would keep the page it was started on. */
+export function cool(): void {
+  const ahead = warmed;
+  warmed = null;
+  void ahead?.then((r) => {
+    const lose = r?.gl?.getExtension('WEBGL_lose_context');
+    r?.destroy(true);
+    lose?.loseContext();
+  });
+}
 
 /** The stage in `host` (its canvas fills it), or null when this browser has no WebGL to draw with. */
 export async function makeStage(host: HTMLElement): Promise<Stage | null> {
