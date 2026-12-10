@@ -97,10 +97,17 @@ test('every tab and window says how long it took to show, and file reads, folder
   await setUp(page, '#/Episode%2003', { [SCRIPT]: long });
   await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
   await page.evaluate(() => (window as unknown as Sensors).sensors.on());
-  await page.getByRole('button', { name: 'History' }).click();
+  // Each tab shown before the next click: "Reading History…" isn't there yet just after the click either, and a click
+  // on Assets in the same moment left History never drawn, so it had no reading (failed twice in CI, 2026-12-09).
+  const tab = async (name: string) => {
+    const button = page.getByRole('navigation', { name: 'Mode' }).getByRole('button', { name });
+    await button.click();
+    await expect(button).toHaveAttribute('aria-current', 'page');
+  };
+  await tab('History');
   await expect(page.getByText('Reading History…')).toHaveCount(0);
-  await page.getByRole('button', { name: 'Assets' }).click();
-  await page.getByRole('button', { name: 'Write' }).click();
+  await tab('Assets');
+  await tab('Write');
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
   await page.getByRole('button', { name: 'Done' }).click();

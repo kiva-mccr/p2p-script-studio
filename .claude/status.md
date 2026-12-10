@@ -70,6 +70,8 @@ line; finished steps themselves go in ROADMAP.md.
 - Smooth tab switching (TS-1 to TS-3 in ROADMAP.md, the user, 2026-12-10, agreed to build overnight): TS-1 (Write
   stays alive while another tab is shown, lib/aside.md), TS-2 (Review and History open at once when nothing changed)
   and TS-3 (resting the pointer on a script in the list reads it ahead, lib/readahead.md) are done.
+- Flaky tests (2026-12-10): takesound's crop, timeline's preview text, sensors' tabs, and a video still that sometimes
+  never came (an app race in lib/preview.ts) are fixed, with no retries. Found, not fixed: PB-7 in ROADMAP.md.
 - RV-33 (media previews in Review and History, the user's picks 2026-12-10, `FilePreviews.svelte`) is done.
 - The user is running real-world checks with the field test checklist:
   https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):

@@ -37,3 +37,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Write's boxes and Review's cells share their labels ("Dialogue, row 1"): after a click on Review, wait for
   Review's own (`p.cell[aria-label=…]`, or the tab's `aria-current`), or the test goes on while Write still shows
   (AR-1: a test read Write's marks as Review's, one run in five under load).
+- Where a sound or video was, read the element's own `played` ranges (kept before `pause()` or `load()` empties
+  them), never a timer polling `currentTime`: a busy page skips the start (takesound.spec failed 7 runs in 20). An end
+  found by the app's own 10 ms look can be 0.4 s late under load.
+- After a click on a tab (Write, Review, History, Assets), wait for its `aria-current` in the Mode bar before the next
+  click, or the next tab can come before this one was ever drawn (sensors.spec: no "tab: History" reading).

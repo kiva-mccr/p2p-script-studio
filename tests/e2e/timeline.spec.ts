@@ -1183,6 +1183,8 @@ test('the dialogue and the on-screen text show over the preview, alone or togeth
 
   // Review has the same switches, and saves them too.
   await page.getByRole('button', { name: /^Review/ }).click();
+  // Review's own cells first: a click on View while Write's timeline still shows opened Write's panel, gone with it.
+  await expect(page.locator('p.cell[aria-label="Dialogue, row 1"]')).toBeVisible();
   const inReview = timeline(page).getByRole('group', { name: 'Text on the preview' });
   await openView(page);
   await expect(timeline(page).getByRole('group', { name: 'Video shape' })).toHaveCount(0); // no choices in Review
