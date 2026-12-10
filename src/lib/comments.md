@@ -56,6 +56,7 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   the cached note itself: notes are shared by every reader). Replies and the rest go where their comment goes;
   flags are every branch's. A script whose notes name no branch gets the same array back, so nothing is redrawn.
   `threads()` skips `follow` and `unfollow`: they say where a comment shows, and must never end a hold.
-- Known race, older than HI-4d (found 2026-12-09, in ROADMAP.md): two `listNotes` of one folder running at once can
-  drop a note this tab just wrote from the slower one's answer (the faster one clears `written` first); the next
-  listing has it again.
+- Two `listNotes` of one folder at once (fixed 2026-12-10, was found 2026-12-09): the faster one clears `written`
+  first, so the slower one, whose listing predates the write, also takes every note `read` gained since it started
+  (notes are never removed). Only names learnt meanwhile are added, so a file deleted from the folder still drops out
+  (`checkreads.test.ts`). Test: `addnote.test.ts`, "the listNotes race".
