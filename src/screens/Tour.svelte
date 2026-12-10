@@ -37,30 +37,20 @@
     } else if (playing !== now && tourDue(now)) start(now);
   });
 
-  // Waits for the tab's first part to be drawn (a script takes a moment to open), then shows the first step.
+  // Waits for the tab's first part to be drawn (a script takes a moment to open), checked every frame, then shows the
+  // first step at once (AR-10k): the ring follows the part while pictures come in, and scrolls to it again if it slides
+  // off screen. A later step's part is looked for when its step comes (show()), not waited for here.
   async function start(which: Tab) {
     const list = TOURS[which];
-    for (let tries = 0; tries < 100 && !find(list[0]); tries++) await wait(50);
-    // Pictures and previews come in a moment after: wait till the first part keeps its size, so it isn't scrolled to
-    // where it was a moment before.
-    let last = '';
-    for (let tries = 0; tries < 20; tries++) {
-      const r = find(list[0])?.getBoundingClientRect();
-      const now = r ? `${r.top} ${r.height}` : '';
-      if (now === last) break;
-      last = now;
-      await wait(100);
-    }
-    // Some parts come in a moment after the first (who was here is read from the folder): wait a little for them.
-    // A step that shows its own part (the ? menu's list, Feedback mode's strip) is kept: its part comes when it's shown.
-    const there = (step: Step) => !!step.show || !!find(step);
-    for (let tries = 0; tries < 20 && !list.every(there); tries++) await wait(50);
+    const until = performance.now() + 5000;
+    while (!find(list[0]) && performance.now() < until) await frame();
     if (which !== tab) return;
-    steps = list.filter(there); // a part not on the page now (a hidden note) is left out
+    steps = [...list];
     playing = which;
     show(0);
   }
 
+  const frame = () => new Promise((r) => requestAnimationFrame(r));
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   // The part can still move under a step (a preview loading, the top bar or the drawer changing, a panel scrolling):
@@ -80,6 +70,7 @@
         const now = `${r.left} ${r.top} ${r.width} ${r.height} ${innerWidth} ${innerHeight} ${near.join(' ')}`;
         if (now !== last) {
           last = now;
+          inView(); // it moved off screen (a picture above it came in): scroll to it again
           place();
         }
       }
@@ -132,7 +123,7 @@
 
   let showing = 0; // the latest show(): an earlier one still waiting (the drawer sliding) stops when it wakes
 
-  async function show(i: number) {
+  async function show(i: number, back = false) {
     const mine = ++showing;
     for (const el of shown) el.classList.remove('tour-on');
     clearTimeout(glideTimer);
@@ -159,23 +150,39 @@
       await wait(20);
       if (mine !== showing) return;
     }
+    // A part not on the page yet when its step comes is waited for up to 1 s (who was here is read from the folder);
+    // one still missing (a hidden note) is left out, and the count drops by one (AR-10k).
+    const until = performance.now() + 1000;
+    while (steps[i] && !steps[i].show && !find(steps[i]) && performance.now() < until) {
+      await frame();
+      if (mine !== showing) return;
+    }
+    if (steps[i] && !steps[i].show && !find(steps[i])) {
+      steps.splice(i, 1);
+      show(back && i > 0 ? i - 1 : Math.min(i, steps.length), back);
+      return;
+    }
     shown = parts(steps[i]);
     for (const el of shown) el.classList.add('tour-on'); // shows the parts that only show on hover, such as a row's tools
-    if (shown.length) {
-      // The top bar stays up over the page, and the timeline's drawer over its foot: html's scroll padding is their
-      // height, so a part under either counts as off screen (a part in the bar itself never scrolls).
-      const r = box();
-      const pad = getComputedStyle(document.documentElement);
-      const inBar = !!shown[0].closest('header') || getComputedStyle(shown[0]).position === 'sticky'; // the drawer never scrolls away
-      const top = inBar ? 0 : parseFloat(pad.scrollPaddingTop) || 0;
-      const bottom = innerHeight - (inBar ? 0 : parseFloat(pad.scrollPaddingBottom) || 0);
-      if (r.top < top || r.bottom > bottom) shown[0].scrollIntoView({ block: r.height > (bottom - top) * 0.6 ? 'start' : 'nearest' });
-    }
+    inView();
     await tick();
     place();
     clearTimeout(glideTimer);
     glideTimer = setTimeout(() => (glide = false), 250);
     nextEl?.focus();
+  }
+
+  // Scrolls the part into view if it is off screen. The top bar stays up over the page, and the timeline's drawer over
+  // its foot: html's scroll padding is their height, so a part under either counts as off screen (a part in the bar
+  // itself never scrolls).
+  function inView() {
+    if (!shown.length) return;
+    const r = box();
+    const pad = getComputedStyle(document.documentElement);
+    const inBar = !!shown[0].closest('header') || getComputedStyle(shown[0]).position === 'sticky'; // the drawer never scrolls away
+    const top = inBar ? 0 : parseFloat(pad.scrollPaddingTop) || 0;
+    const bottom = innerHeight - (inBar ? 0 : parseFloat(pad.scrollPaddingBottom) || 0);
+    if (r.top < top || r.bottom > bottom) shown[0].scrollIntoView({ block: r.height > (bottom - top) * 0.6 ? 'start' : 'nearest' });
   }
 
   // Puts the ring round the part and the card beside it: below, above, right or left, whichever fits, else inside.
@@ -224,7 +231,7 @@
   }
 
   function back() {
-    if (at > 0) show(at - 1);
+    if (at > 0) show(at - 1, true);
   }
 
   function finish() {

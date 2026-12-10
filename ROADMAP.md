@@ -2143,9 +2143,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
     it opened (AR-10d).
   - [ ] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
     (the panel itself, "panel: side", is 71 ms slowed).
-  - [ ] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
+  - [x] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
     415 / 747 ms, History 182 / 316 ms, Assets 215 / 290 ms, the first Write step 276 / 867 ms with the script
-    opening; every other step 10-30 ms.
+    opening; every other step 10-30 ms. Done (the user's picks, 2026-12-10, no library: the wait was our own): step 1
+    shows once its part is drawn (checked every frame), the ring follows it and scrolls to it again if it moves off
+    screen; a later part is looked for when its step comes, left out if still missing after 1 s (src/screens/Tour.md).
+    At full speed the first step went from Review 386, History 181, Assets 215 ms to 82, 47, 17 ms, each within
+    30 ms of its tab; slowed 4×, within about 80 ms of the tab (Write's first step now shows with its tab).
   - [ ] **AR-10l** The timeline's preview on the example (the tour unfolds it): "preview: cut" 383 / 571 ms, freezes
     up to 151 ms slowed with it; thumbnails ("makePreview") up to 187 / 696 ms; waveforms ("timeline: waveform") up
     to 225 / 661 ms, which AR-5c would remove.
