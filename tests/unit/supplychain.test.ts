@@ -30,6 +30,12 @@ describe('supply chain (SE-2)', () => {
     expect(dependabot).toContain('package-ecosystem: github-actions');
   });
 
+  it('runs every job on a named Ubuntu, never ubuntu-latest (26.04 broke playwright install --with-deps, 2026-12-10)', () => {
+    const jobs = workflows.flatMap((w) => [...w.text.matchAll(/runs-on:\s*(\S+)/g)].map((m) => `${w.name}: ${m[1]}`));
+    expect(jobs.length).toBeGreaterThan(5);
+    for (const job of jobs) expect(job).toMatch(/: ubuntu-\d+\.\d+$/);
+  });
+
   it('fails dead code in the Tests check (knip)', () => {
     expect(readFileSync(`${dir}/tests.yml`, 'utf8')).toContain('npm run knip');
   });
