@@ -2342,7 +2342,9 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   same day, everywhere they play). The frames are decoded ahead by Mediabunny in half-second chunks
   (lib/backwards.ts) and drawn on a canvas over the paused video: Preview, the tiles, the timeline's preview and the
   Edit window. Seen in the test browser: a 2× reversed clip gets a new frame most screen frames, going back. Not
-  seen: long HD or 4K camera files on Kiva's computer.
+  seen: long HD or 4K camera files on Kiva's computer. Fixed the same day (Kiva: "stuck at the start", and the play
+  bar not smooth): decoded in a worker one key-frame stretch at a time, skipping ahead when the decoder is behind; the
+  playhead moves every frame (it stepped on the player's 100 ms tick). Checked with the big example's clips.
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
   - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading

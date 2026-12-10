@@ -1054,6 +1054,25 @@ test('a row wholly covered by the clip running on never flashes its own picture'
   expect(seen).toContain('Row 1 · clip runs on');
 });
 
+// Kiva (2026-12-10): "the play bar isn't moving smoothly": it moved on the player's 100 ms tick, ten steps a second.
+// Playing, it now moves every frame.
+test('the playhead moves every frame while playing', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  const places = await page.evaluate(() => new Promise<number>((resolve) => {
+    const seen = new Set<string>();
+    const began = performance.now();
+    const look = () => {
+      seen.add([...document.querySelectorAll<HTMLElement>('.head')].map((h) => h.style.left).join());
+      if (performance.now() - began < 1000) requestAnimationFrame(look);
+      else resolve(seen.size);
+    };
+    requestAnimationFrame(look);
+  }));
+  expect(places).toBeGreaterThan(25); // the tick gave 11
+});
+
 // SB-23 (mock-up agreed by the user, 2026-12-07): Text over the preview, kept in the script for everyone, set from
 // Write or Review. SB-26 (mock-up agreed by the user, pick A, 2026-12-08): Dialogue and On screen are two switches, so
 // both can show, the on-screen text at the top and the dialogue at the foot.
