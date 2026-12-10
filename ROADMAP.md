@@ -2127,8 +2127,12 @@ One at a time, each merged and checked live. A step with anything visible gets i
     script's citations while the script is still opening), 47 / 191 ms with no pages, from the list.
   - [ ] **AR-10g** The People window from the list: 87 / 250 ms (31 scripts).
   - [ ] **AR-10h** The wiki's calculator: 96 / 258 ms from the page showing until it has run.
-  - [ ] **AR-10i** Clicks in the wiki panel beside the long script (a page, Open wide and Narrow) freeze the page
+  - [x] **AR-10i** Clicks in the wiki panel beside the long script (a page, Open wide and Narrow) freeze the page
     104-225 ms slowed with no code of ours in them: the browser laying the script out again beside the panel.
+    Closed with no change (the user, 2026-12-10): it didn't come back in four runs slowed 4×, one with a browser
+    trace. Those clicks lay out in 2-13 ms (about 950 elements, 8 of 240 rows drawn), no task blocks over 50 ms,
+    and the few frames left are 50-68 ms with nothing blocking; the readings were the script still settling after
+    it opened (AR-10d).
   - [ ] **AR-10j** Opening or closing the side panel beside the long script: freezes of 54-75 ms slowed, layout only
     (the panel itself, "panel: side", is 71 ms slowed).
   - [ ] **AR-10k** The tour's first step on each tab waits for the tab and then for its part to settle: Review
