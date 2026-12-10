@@ -2108,9 +2108,17 @@ One at a time, each merged and checked live. A step with anything visible gets i
   Four sensors added where none was: "wiki: page", "wiki: calculator", "panel: side" (opening the side panel or a tab
   of it) and "feedback: picture". No library: web-vitals and Lighthouse only repeat our sensors. Each slow spot (over
   100 ms slowed, or a freeze over 50 ms) is a step below, biggest first, for the user to rank; numbers are 1× / 4×.
-  - [ ] **AR-10a** Feedback's picture: 7.4 s / 17.5 s on the long script, the page frozen 5.8 s / 11 s after the
-    click and twice more for 0.5 s / 2.3 s; typing the note meanwhile waits up to 227 / 335 ms a key. The part drawn
-    is one row (42 nodes), and the time is mostly modern-screenshot reading and setting computed styles.
+  Ranked by the user (2026-12-10), worst first; each gets its own thread: 1. Feedback's picture (AR-10a); 2. Find as
+  you type and Replace all (AR-10b, AR-10c); 3. clicks beside the long script laying it out again (AR-10i, AR-10j);
+  4. opening the long script, which the wiki panel waits on (AR-10d, AR-10f); 5. the tour's first step on each tab
+  (AR-10k); 6. the timeline's preview in the example (AR-10l); 7. the script list and the People window (AR-10e,
+  AR-10g); 8. the wiki's calculator (AR-10h).
+  - [x] **AR-10a** Feedback's picture: 7.4 s / 17.5 s on the long script, the page frozen 5.8 s / 11 s. That reading's
+    click landed on a row above the window, so the page itself was picked and all 240 rows drawn (46,000 px, too tall
+    for a canvas); a row on screen took 0.29 s / 1.2 s. Built (the user's picks, 2026-12-10): a part taller than the
+    window (such as the page beside the script) is drawn only where it shows on screen, now 0.7 s / 3.5 s;
+    modern-screenshot kept, loaded when Feedback starts, and one copy of the page for both pictures: a row 0.28 s /
+    0.8 s (lib/feedbackshot.md). The speed run now clicks a row on screen and then the page beside the script.
   - [x] **AR-10b** Find as you type on the long script: each letter freezes the page 123-195 ms slowed ("find" in the
     freeze), a key up to 40 / 165 ms to show. Done (the user's go, 2026-12-10, no library fits: they search only the
     text on the page): marks only on drawn rows, one read per field, kept between letters; slowed, each letter's

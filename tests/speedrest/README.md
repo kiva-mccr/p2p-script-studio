@@ -5,7 +5,7 @@ first line, once at full speed and once with the processor slowed 4×: the scrip
 switch, the Wiki, People and Files windows), the wiki in Write's side panel on the 240-row script (search, a page
 with its calculator, a [[link]], a page with a picture, a source, wide and narrow), the Planning panel (edit, tick,
 close), Find (a common word typed a letter at a time, Enter through its matches, a rare word, Replace all), Feedback
-(a part picked in the middle of the script, its pictures, the note) and the tour in the example (every tab's steps).
+(a row on screen in the middle of the script, its pictures, the note, then the page beside the script) and the tour in the example (every tab's steps).
 Each area's readings (name, ms, what was done, the conditions) go to `speed-rest/<area>/<rate>x-1.json`;
 `node --experimental-strip-types scripts/speed.ts sum speed-rest/<area>` sums one up. About 2 minutes here.
 

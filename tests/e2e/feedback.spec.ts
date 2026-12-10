@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { setUp } from './folder';
+import { open } from './long';
 
 // Feedback mode (AP-48, board 71): click a part, write a note, and GitHub's new issue page opens filled in.
 
@@ -489,4 +490,25 @@ test("Cover hides the timeline's section titles and its words, but keeps its tim
   const tick = timeline.locator('.ruler span').nth(1);
   expect(await greyAt(picture, sec, [sec.locator('[data-hide]'), sec.locator('.len'), tick]))
     .toEqual([true, false, false]); // the section's title, its length, a time on the ruler
+});
+
+test('a part taller than the window, like the page beside the script, is pictured only as far as it shows (AR-10a)', async ({ page }) => {
+  await open(page);
+  await page.getByLabel('Dialogue, row 1', { exact: true }).hover();
+  for (let i = 0; i < 20; i++) await page.mouse.wheel(0, 800);
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toHaveCount(0);
+  await startFeedback(page);
+  // A spot with no part under it, beside the script: the whole page (all 240 rows) is picked.
+  const spot = await page.evaluate(() => {
+    for (let x = 2; x < innerWidth; x += 4) if (document.elementFromPoint(x, 400)!.getBoundingClientRect().height > 10 * innerHeight) return x;
+    return 0;
+  });
+  expect(spot).toBeGreaterThan(0);
+  await page.mouse.click(spot, 400);
+  const picture = page.getByRole('region', { name: 'Feedback' }).getByRole('img', { name: 'The part, outlined' });
+  // Drawing all 240 rows took 7 s and was taller than a canvas allows.
+  await expect(picture).toBeVisible({ timeout: 3000 });
+  const size = await picture.evaluate(async (img: HTMLImageElement) => (await img.decode(), [img.naturalWidth, img.naturalHeight]));
+  const scale = size[0] / (1280 + 24);
+  expect(size[1] / scale).toBeLessThanOrEqual(700 + 24 + 1);
 });

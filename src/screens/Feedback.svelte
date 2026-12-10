@@ -5,7 +5,7 @@
   import { tick, untrack } from 'svelte';
   import { feedback } from '../lib/help.svelte';
   import { describe, onScrollbar, partOf, placePanel, ringBox, issueBody, issueTitle, issueUrl, plainText, type Env, type Part } from '../lib/feedback';
-  import { makePictures } from '../lib/feedbackshot';
+  import { makePictures, warmPictures } from '../lib/feedbackshot';
   import { parseRoute } from '../lib/route';
 
   // Feedback mode (AP-48, board 71): Feedback… in the ? menu of the top bar (SB-5), click the part that's the trouble, write a
@@ -48,6 +48,7 @@
     if (mode !== 'off') return stop();
     mode = 'picking';
     hover = null;
+    warmPictures();
   }
 
   // The note belongs to one piece of feedback: once it's sent or copied, or the panel is closed, the next starts
