@@ -11,6 +11,7 @@
   import { shown } from '../lib/shown';
   import { addMark, follow, LEAD, move, normal, voiceAt, type Mark } from '../lib/follow';
   import { listen, type ListenError, type Listening } from '../lib/listen';
+  import { chosenMic } from '../lib/mic';
   import { countWords, setSpeed, speaking } from '../lib/readtime.svelte';
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
@@ -32,6 +33,7 @@
   let voice = $state<'' | 'loading' | 'on'>('');
   let got = $state({ loaded: 0, total: 0 }); // the download, in bytes
   let voiceError = $state('');
+  let micNote = $state(''); // the mic picked in Settings isn't plugged in, so the default listens (AR-5b)
   let heardAt = 0; // the word the voice was last heard at
   let marks: Mark[] = []; // the places heard in the last few seconds: where the voice is and its pace (EX-12)
   let pace = 0; // words a second until the marks tell
@@ -197,6 +199,7 @@
 
   async function toggleVoice() {
     voiceError = '';
+    micNote = '';
     if (voice) {
       listening?.stop();
       listening = null;
@@ -224,6 +227,8 @@
           heardAt = at;
         },
         onProgress: (loaded, total) => (got = { loaded, total }),
+        // The same words as a take's notice (Write.svelte).
+        onFellBack: () => (micNote = `${chosenMic().name || 'The microphone picked in Settings'} isn't plugged in, so Follow my voice listens with the default microphone.`),
         onFail: () => {
           listening?.stop();
           listening = null;
@@ -278,13 +283,14 @@
   </div>
   <div class="marker" aria-hidden="true"></div>
   {#if voice === 'on'}<p class="listening" role="status"><span class="dot" aria-hidden="true"></span>Listening: it follows as you speak</p>{/if}
-  {#if voice === 'loading' || voiceError}
+  {#if voice === 'loading' || voiceError || micNote}
     <div class="notice" role={voiceError ? 'alert' : 'status'}>
+      {#if micNote}<p class="mic">{micNote}</p>{/if}
       {#if voiceError}{voiceError}<CopyDetails message={voiceError} />
       {:else if got.total}
         Getting speech recognition ready: {mb(got.loaded)} of {mb(got.total)} MB. Only the first time; it stays on this computer.
         <progress max={got.total} value={got.loaded}></progress>
-      {:else}Getting speech recognition ready…{/if}
+      {:else if voice === 'loading'}Getting speech recognition ready…{/if}
     </div>
   {/if}
 
@@ -341,5 +347,7 @@
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #e5484d; }
   .notice { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); box-sizing: border-box;
     padding: 12px 16px; border-radius: 12px; background: rgba(40, 40, 40, 0.92); font-size: 14px; line-height: 1.5; color: #e6e6e6; }
+  .notice .mic { margin: 0 0 8px; }
+  .notice .mic:last-child { margin: 0; }
   .notice progress { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }
 </style>

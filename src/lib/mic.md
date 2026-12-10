@@ -4,7 +4,7 @@ Pick the microphone (AU-3, mock-up 19): `chosenMic`/`chooseMic` (the mic's id an
 `recall`/`keep`), `listMics`/`micsFrom` (the browser's microphones, the computer's default marked `isDefault`, AU-5) and `openMic` (the stream from the picked mic, or the
 default when it isn't there).
 
-- **Used by:** `lib/voice.svelte.ts` (`record`), `screens/Settings.svelte`, `screens/Write.svelte` (the unplugged
+- **Used by:** `lib/voice.svelte.ts` (`record`), `lib/listen.ts` (Follow my voice, AR-5b), `screens/Settings.svelte`, `screens/Write.svelte` (the unplugged
   notice). **Tests:** `tests/unit/mic.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls
@@ -17,7 +17,8 @@ default when it isn't there).
 - The id is asked for `exact`, so a mic that's gone fails with OverconstrainedError (not always a DOMException) or
   NotFoundError; `openMic` then records with the default and says `fellBack`. Any other error (blocked) is thrown.
 - The name is kept beside the id so the notice and the drop-down can name a mic that is unplugged.
-- `openMic`'s `noise` turns the browser's noise reduction on or off (Settings, AU-4). Auto gain and echo cancellation
-  are off (AU-11): Chrome's auto gain turned takes down after the first loud words, so they faded.
+- `openMic`'s third argument overrides the take's sound settings: a take passes `noiseSuppression` (Settings, AU-4);
+  Follow my voice turns echo cancellation and auto gain back on (AR-5b). For takes they stay off (AU-11): Chrome's
+  auto gain turned takes down after the first loud words, so they faded. The default that stands in gets the same.
 - Tests stand in with `window.studioMics` (the browser's device list, run through `micsFrom`); `window.studioRecord` is handed the picked id.
 - Never tried with real microphones here: the test browser has none.

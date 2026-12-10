@@ -1,9 +1,11 @@
 // Listening to the microphone for the teleprompter (EX-8): a few seconds of sound at a time go to Moonshine
 // (`speech.worker.ts`), and what it hears comes back as text. Everything stays in the browser.
+import { chosenMic, openMic } from './mic';
 import { sensed } from './sense';
 
 export type Listening = { stop: () => void };
-type Hooks = { onText: (text: string) => void; onProgress: (loaded: number, total: number) => void; onFail?: () => void };
+// onFellBack: the mic picked in Settings isn't there, so the default listens instead (AR-5b).
+type Hooks = { onText: (text: string) => void; onProgress: (loaded: number, total: number) => void; onFail?: () => void; onFellBack?: () => void };
 export class ListenError extends Error {
   constructor(public why: 'microphone' | 'download') {
     super(why);
@@ -25,9 +27,14 @@ async function listenNow(hooks: Hooks): Promise<Listening> {
   // 16 kHz microphone, so `resample` brings it to 16 kHz below.
   const context = new AudioContext();
   context.resume().catch(() => {});
+  // The mic picked in Settings, like a take (AR-5b), but with the browser's echo cancellation and auto gain kept on:
+  // the speakers may be playing, and speech recognition wants an even level.
   let stream: MediaStream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    let fellBack: boolean;
+    ({ stream, fellBack } = await openMic(chosenMic().id, (c) => navigator.mediaDevices.getUserMedia(c),
+      { echoCancellation: true, autoGainControl: true, noiseSuppression: true }));
+    if (fellBack) hooks.onFellBack?.();
   } catch {
     context.close().catch(() => {});
     throw new ListenError('microphone');

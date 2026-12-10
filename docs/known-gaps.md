@@ -46,7 +46,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Paste a draft (AP-13) from real Word: tests paste plain text with Windows line ends through the clipboard.
 - Remembering the folder across visits (IndexedDB) and the "Welcome back" permission prompt, in real Chrome/Edge.
 - Pick the microphone (AU-3, AU-5) with real microphones: tests fake the list and the recording; an unplugged mic and
-  which mic real Chrome/Edge mark as default are unseen.
+  which mic real Chrome/Edge mark as default are unseen. Follow my voice on the picked mic (AR-5b): only a stand-in
+  getUserMedia checked the id asked for and the fallback notice; a real second mic, echo cancellation and auto gain on
+  it, are unseen.
 - The planning panel (AP-24) with two real computers: saves at once are only simulated by writing plan.md in tests.
 - Files on comments (RV-11) dropped from real Explorer or pasted from a real screenshot tool, and big files over
   real OneDrive: tests pass files through the file input and a made-up paste.
