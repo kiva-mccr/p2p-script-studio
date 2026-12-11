@@ -2555,6 +2555,16 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     What the three readings leave, in the order suggested to Kiva (2026-12-10; Kiva ranks):
     1. PB-23, 2. PB-18 with PB-14, 3. PB-24, 4. PB-21's black, 5. PB-15, then PB-19. Cleared as the sensor's own
     mistakes: PB-22, PB-20 on Kiva's computer, PB-14's seconds.
+    Kiva's fourth reading (2026-12-11 01:15 UTC, with PB-17d's sensor; "Feels like there is delay for videos to play
+    after cuts, that's the only thing I noticed"): the sensors show that and little else. At 11 of 13 cuts to a
+    video the picture changes in 1 to 3 ms, then stands on its first frame 230 to 258 ms (rows 3, 4, 5, 8, 9, 10, 12,
+    15, 18, and row 19 twice; rows 2, 11 and 16 start cleanly): PB-18. PB-14's seek still shows at rows 9 and 19.
+    The page froze once while playing (61 ms); a reading cost 0.5 to 1 ms, the 4K clip's too. Not seen this time:
+    PB-23 (the 4K clip showed 22 to 25 new pictures a second), PB-24, PB-15; why the earlier readings were slower is
+    not known, and no playback change went live in between. Black: 246 ms at the first shot, 134 ms at the end of
+    row 19. Order suggested now: PB-18 with PB-14 first, PB-23 only if it shows again. For PB-18: a stand of 230 to
+    248 ms is under `FROZEN` (250 ms) and shows only as the pace's longest gap, so give the stand after a cut its
+    own reading first, to compare before and after.
   - **PB-23** (Kiva's three readings, 2026-12-10; for Kiva to rank) Heavy shots slow the whole page to 10 to 12
     frames a second on Kiva's computer, with or without the picture sensor: the 4K clip (row 1), rows 9 to 11 and
     the collages. Guess, not measured: each video frame is handed to the graphics card full size, with its smaller
