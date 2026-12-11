@@ -52,6 +52,9 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   newest of any branch (`tips`); it asks for a name in the bar (the user's pick), and the timeline previews the line
   under the name as it is typed. Off, a click says why, like Join Lines. The split itself and going into a branch are
   the Editor's (`onSplit`, `onGo`): the script opens again in that branch.
+- HI-4j (Kiva, 2026-12-11): a click on a timeline dot lights it beside the base, so with exactly one dot lit and
+  nothing taken, Split Off makes that dot the base (through `light`) and starts from it; the button isn't shown off
+  then (`fromLit`), and Cancel or Esc puts the base back. A newest dot (`tips`) still says why not.
 - HI-4g: a rename from the timeline is the Editor's (`onRename`, which reads the records fresh and updates the top
   bar); History puts the new record in `named` and offers Undo, which renames it back.
 - HI-4c, second part: a join lands where the base is (`onto`): the newest version of an open branch joins onto that

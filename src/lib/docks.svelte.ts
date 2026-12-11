@@ -55,11 +55,15 @@ export class Docks {
     this.remember();
   };
 
-  /** Docks a tab on a side and shows it there. */
+  /** Docks a tab on a side, as that side is (DK-2): a folded side stays folded, the tab among those on its edge; an
+   * open one shows it. A side with no tab yet opens, or the tab would seem to go nowhere. */
   move = (tab: SideTab, to: Side) => {
+    if (this.side(tab) === to) return; // put down on its own side: nothing moves, nothing opens
+    const folded = this.tabs(to).length > 0 && !this.open[to];
     const rest = this.left.filter((t) => t !== tab);
     this.left = SIDE_TABS.filter((t) => rest.includes(t) || (t === tab && to === 'left'));
-    this.show(tab);
+    if (folded) (this.last = tab), this.remember();
+    else this.show(tab);
   };
 
   /** Folds a side to its tabs on the edge; grown, it comes back at its own width. */
