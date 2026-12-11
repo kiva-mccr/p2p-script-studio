@@ -287,3 +287,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   the 4K clip. Kiva's next reading should have no "picture: black" after row 19.
 - Claude's plugins (2026-12-11): the PixiJS and Svelte plugins installed and enabled from `.claude/settings.json` by
   the plugin command, but a new cloud session picking them up on its own was not seen.
+- A paused video in the preview copied on 7 frames instead of 30 after a load or a seek (AR-1c, 2026-12-11): seen
+  only in the test browser, with made-up 720p clips. That it never stays black on a slow real computer (the reason
+  for copying more than once) was held by the test only, with the browser's frame callback switched off.
