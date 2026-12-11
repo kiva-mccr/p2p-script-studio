@@ -16,7 +16,11 @@ card's `LessonKit` (what it carries, Save, Open).
   away makes the bookmark plain again.
 - The row goes through `shown` (lib/shown.md): citations out, formatting kept. Front matter values are one line each.
 - Which comments are saved is read when a comments list opens (Write's Comments tab, Review), not on the session's
-  clock: a lesson someone else saves shows on this computer the next time the list opens.
+  clock: a lesson someone else saves shows on this computer the next time the list opens. Each read makes the list
+  what the folder holds (a page deleted turns its bookmark plain), except a lesson saved here since the read began
+  (`written`): clearing after the read lost it, and a second Save wrote a `-2` page (the fresh-eyes review).
+- Only each page's first 4 KB is read to find its `comment:` line; every front matter value goes through `line()`
+  (a name with a line break and `---` would end it early). Dates are this computer's day, not UTC's.
 - Open the lesson works only where a Wiki can answer (`wikiNav.here`, Write); in Review the bookmark only says it is
   saved.
 - Kept free of `.svelte.ts` imports (lessons.ts) so the unit tests can load it.

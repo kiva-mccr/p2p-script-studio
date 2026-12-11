@@ -19,14 +19,17 @@ export const asking = $state<{ kit: LessonKit | null; id: string }>({ kit: null,
 
 // By comment id: the page's path. One list for the picked folder: comment ids are random, so scripts never clash.
 const saved = new SvelteMap<string, string>();
+const written = new Set<string>(); // saved here since the last read began: a read that started before keeps them
 let readFor: FileSystemDirectoryHandle | null = null;
 
-/** Reads which comments are saved as lessons (a list of comments opening calls it). */
+/** Reads which comments are saved as lessons (a list of comments opening calls it): `saved` becomes what the folder
+ *  holds, so a page deleted or a `comment:` line taken out makes the bookmark plain again. */
 export async function readLessons(root: FileSystemDirectoryHandle): Promise<void> {
+  if (readFor !== root) (saved.clear(), (readFor = root));
+  written.clear();
   const got = await savedLessons(root).catch(() => null);
-  if (!got) return;
-  if (readFor !== root) saved.clear();
-  readFor = root;
+  if (!got || readFor !== root) return;
+  for (const id of [...saved.keys()]) if (!got.has(id) && !written.has(id)) saved.delete(id);
   for (const [id, path] of got) saved.set(id, path);
 }
 
@@ -47,6 +50,7 @@ export function lessonKit(root: FileSystemDirectoryHandle, script: string, me: s
     save: async (lesson) => {
       try {
         saved.set(id, await saveLesson(root, { lesson, script, row, n, t, saver: me, when: new Date() }));
+        written.add(id);
         return true;
       } catch {
         return false;

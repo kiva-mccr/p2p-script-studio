@@ -4,7 +4,7 @@
 
 import type { Thread } from './comments';
 import { keyFor } from './cite';
-import { listing, readText } from './read';
+import { listing, readFile } from './read';
 import { subpath } from './dirs';
 import { frontOf, frontValue } from './script';
 import { writeFile } from './files';
@@ -26,7 +26,11 @@ export type Lesson = {
 };
 
 const line = (s: string) => s.replace(/\s*\n\s*/g, ' ').trim();
-const day = (iso: string) => iso.slice(0, 10);
+// The day in this computer's time zone (an evening save west of UTC is still today).
+const day = (d: Date | string) => {
+  const at = new Date(d);
+  return `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+};
 
 /** How the thread ended, as one word for the front matter and a sentence for the page. */
 export function outcome(t: Thread): { word: string; said: string } {
@@ -38,7 +42,7 @@ export function outcome(t: Thread): { word: string; said: string } {
     return { word: 'resolved', said: `Resolved when ${how}${on}.` };
   }
   if (t.resolved) return { word: 'resolved', said: `Resolved by ${by}${on}.` };
-  if (t.held) return { word: 'on hold', said: `On hold (put on hold by ${t.held.who}) when it was saved.` };
+  if (t.held) return { word: 'on hold', said: `On hold (put on hold by ${line(t.held.who)}) when it was saved.` };
   return { word: 'open', said: 'Still open when it was saved.' };
 }
 
@@ -55,12 +59,12 @@ export function lessonPage(x: Lesson): string {
     `script: ${line(x.script)}`,
     `row: ${x.n || 'deleted'}`,
     `field: ${c.on === 'timeline' ? 'timeline' : field}`,
-    `from: ${c.who}`,
+    `from: ${line(c.who)}`,
     `outcome: ${ended.word}`,
-    ...(x.t.by ? [`decided-by: ${x.t.by}`] : []),
+    ...(x.t.by ? [`decided-by: ${line(x.t.by)}`] : []),
     ...(x.t.done ? [`decided: ${day(x.t.done)}`] : []),
-    `saved-by: ${x.saver}`,
-    `saved: ${x.when.toISOString().slice(0, 10)}`,
+    `saved-by: ${line(x.saver)}`,
+    `saved: ${day(x.when)}`,
   ];
   const out = ['---', ...front, '---', '', `# ${line(x.lesson)}`, '', '## The row', ''];
   out.push(`From **${line(x.script)}**, ${x.n ? `row ${x.n}` : 'a row since deleted'}.`, '');
@@ -104,7 +108,8 @@ export async function savedLessons(root: FileSystemDirectoryHandle): Promise<Map
   await Promise.all((await listing(dir)).map(async (e) => {
     if (e.kind !== 'file' || !e.name.endsWith('.md') || e.name.startsWith('.')) return;
     try {
-      const id = commentOf(await readText(dir, e.name));
+      // Only the head: the front matter is at the top (a cut-off last line is never read, `frontOf`).
+      const id = commentOf(await (await readFile(dir, e.name)).slice(0, 4096).text());
       if (id) saved.set(id, `${LESSONS}/${e.name.slice(0, -3)}`);
     } catch {
       // still being brought in by the shared folder: read next time

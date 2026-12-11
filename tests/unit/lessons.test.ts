@@ -61,3 +61,22 @@ describe('a lesson page', () => {
     expect(commentOf('# Any page\n')).toBe('');
   });
 });
+
+describe('which comments are saved', () => {
+  it('follows the folder: a page taken away makes the bookmark plain again, one saved during a read stays', async () => {
+    const { lessonKit, readLessons } = await import('../../src/lib/lessons.svelte');
+    const root = await memFolder(`lessons-read-${Math.random()}`);
+    const kit = () => lessonKit(root, 'How Photosynthesis Works', 'Kiva', suggestion, [row], 2);
+    await readLessons(root);
+    expect(kit().saved).toBe('');
+    // Saved while a read is under way: the read, which began before, doesn't take it away.
+    const reading = readLessons(root);
+    expect(await kit().save('One idea per row')).toBe(true);
+    await reading;
+    expect(kit().saved).toBe('Lessons/one-idea-per-row');
+    const lessons = await (await root.getDirectoryHandle('wiki')).getDirectoryHandle('Lessons');
+    await lessons.removeEntry('one-idea-per-row.md');
+    await readLessons(root);
+    expect(kit().saved).toBe('');
+  });
+});

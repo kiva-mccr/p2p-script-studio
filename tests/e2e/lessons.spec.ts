@@ -1,5 +1,5 @@
-import { expect, test, type Page } from './base';
-import { EXAMPLE, listFiles, readFile, setUp } from './folder';
+import { expect, test } from './base';
+import { EXAMPLE, listFiles, readFile } from './folder';
 
 // Save a comment as a lesson (WL-1, Kiva 2026-12-11): a bookmark in each card's corner opens a window for the lesson
 // in one line; the comment, its row and how it ended become a page in wiki/Lessons/; the bookmark then has a +.
@@ -11,13 +11,10 @@ const BEN: [string, string] = [`${COMMENTS}/20261110T090200Z_ben00001.json`, JSO
   when: '2026-11-10T09:02:00Z', row: id(4), field: 'dialogue', quote: '', text: 'Say where the oxygen goes too.' })];
 const SAVED = '---\nlesson: Name where the oxygen goes\ncomment: ben00001\n---\n\n# Name where the oxygen goes\n';
 
-async function open(page: Page, files: Record<string, string> = {}) {
-  await setUp(page, '#/Episode%2003', { [SCRIPT]: draft, [BEN[0]]: BEN[1], ...files });
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-}
+const files = (more: Record<string, string> = {}) => ({ [SCRIPT]: draft, [BEN[0]]: BEN[1], ...more });
 
-test('the bookmark saves a comment as a lesson page in the wiki, and then opens it', async ({ page }) => {
-  await open(page);
+test('the bookmark saves a comment as a lesson page in the wiki, and then opens it', async ({ page, studio }) => {
+  await studio.open(files());
   await page.getByRole('button', { name: '1 open comment on row 4' }).click();
   const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
   await card.getByRole('button', { name: 'Save as a lesson' }).click();
@@ -45,8 +42,8 @@ test('the bookmark saves a comment as a lesson page in the wiki, and then opens 
   await expect(wiki.getByRole('heading', { name: 'How it ended' })).toBeVisible();
 });
 
-test('a saved lesson is known on opening; the right-click menu saves too; Review shows it saved', async ({ page }) => {
-  await open(page, { 'wiki/Lessons/name-where-the-oxygen-goes.md': SAVED });
+test('a saved lesson is known on opening; the right-click menu saves too; Review shows it saved', async ({ page, studio }) => {
+  await studio.open(files({ 'wiki/Lessons/name-where-the-oxygen-goes.md': SAVED }));
   await page.getByRole('button', { name: '1 open comment on row 4' }).click();
   const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
   await expect(card.getByRole('button', { name: 'Saved as a lesson: open it' })).toBeVisible();
@@ -61,8 +58,8 @@ test('a saved lesson is known on opening; the right-click menu saves too; Review
   await expect(inReview.getByRole('button', { name: 'Saved as a lesson in the wiki' })).toHaveAttribute('aria-disabled', 'true');
 });
 
-test('the menu opens the window, and Cancel writes nothing', async ({ page }) => {
-  await open(page);
+test('the menu opens the window, and Cancel writes nothing', async ({ page, studio }) => {
+  await studio.open(files());
   await page.getByRole('button', { name: '1 open comment on row 4' }).click();
   const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
   await card.locator('.who').first().click({ button: 'right' });
