@@ -35,3 +35,5 @@ the same card.
   can't take a second click. A new button that writes uses `add` too.
 - HI-4d: a comment that came into this branch with a join shows a small "from Shorter cut" chip under its first
   line (`t.comment.from`, set by `notesIn`); the name is in `data-hide`.
+- The card's right-click menu is `cardActs` (AR-7b, lib/acts.md): the buttons its state shows now and no others
+  (menus.spec.ts compares the two); nothing while it is busy, being edited or replied to. A new button goes in both.

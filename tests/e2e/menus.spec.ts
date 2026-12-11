@@ -1,0 +1,158 @@
+import { expect, test } from './base';
+
+// AR-7b: a right-click on a thing shows its actions and their keys (lib/acts.md, screens/ActMenu.md).
+type Page = import('@playwright/test').Page;
+const menu = (page: Page) => page.getByRole('menu', { name: 'Actions' });
+// Whether the page took the next right-click for itself (the browser's own menu can't be seen from a test):
+// `watch` before the click, `took` after it.
+type Told = { took?: boolean };
+const watch = (page: Page) => page.evaluate(() => {
+  delete (window as Told).took;
+  addEventListener('contextmenu', (e) => setTimeout(() => ((window as Told).took = e.defaultPrevented)), { once: true, capture: true });
+});
+const took = (page: Page) => expect.poll(() => page.evaluate(() => (window as Told).took));
+
+test('a row\'s right-click menu lists its actions with their keys, and does what the buttons do', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const rows = page.locator('[data-row]');
+  const count = await rows.count();
+  const row = rows.nth(1);
+  await row.locator('.num').click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem')).toHaveText(
+    ['Play from here', 'Add a row belowCtrl+Enter', 'Move upAlt+↑', 'Move downAlt+↓', 'Flag this row', 'Turn into a section', 'Delete rowCtrl+Shift+Backspace']);
+
+  // Esc closes it and nothing happened; the arrow keys and Enter choose.
+  await page.keyboard.press('Escape');
+  await expect(menu(page)).toHaveCount(0);
+  await expect(rows).toHaveCount(count);
+  await row.locator('.num').click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Add a row below' }).click();
+  await expect(menu(page)).toHaveCount(0);
+  await expect(rows).toHaveCount(count + 1);
+
+  // The list says what the row can do now: once flagged, it offers to clear the flag.
+  await row.locator('.num').click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Flag this row' }).click();
+  await expect(row.getByRole('button', { name: 'Clear the flag on row 2' })).toBeVisible();
+  await row.locator('.num').click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem', { name: 'Clear the flag' })).toBeVisible();
+  await page.keyboard.press('Escape');
+});
+
+test('Shift+right-click and a text box keep the browser\'s own menu', async ({ page, studio }) => {
+  await studio.openExample();
+  const row = page.locator('[data-row]').nth(1);
+  await watch(page);
+  await row.locator('.num').click({ button: 'right', modifiers: ['Shift'] });
+  await took(page).toBe(false);
+  await expect(menu(page)).toHaveCount(0);
+  await watch(page);
+  await page.getByLabel('Dialogue, row 2').click({ button: 'right' });
+  await took(page).toBe(false);
+  await expect(menu(page)).toHaveCount(0);
+  await watch(page);
+  await row.locator('.num').click({ button: 'right' });
+  await took(page).toBe(true);
+  await expect(menu(page)).toBeVisible();
+});
+
+test('a file\'s menu is the file\'s, not its row\'s: Remove takes it off, with Undo', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const cell = page.getByRole('group', { name: 'Images and files, row 1' });
+  const files = cell.locator('.chip, .shot');
+  const count = await files.count();
+  expect(count).toBeGreaterThan(0);
+  await files.first().hover();
+  await files.first().click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem', { name: 'Remove' })).toBeVisible();
+  await expect(menu(page).getByRole('menuitem', { name: 'Delete row' })).toHaveCount(0);
+  await menu(page).getByRole('menuitem', { name: 'Remove' }).click();
+  await expect(files).toHaveCount(count - 1);
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect(files).toHaveCount(count);
+});
+
+test('a timeline block\'s menu shows its row; in Review it comments on it, and the card\'s menu is its buttons', async ({ page, studio }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await studio.openExample();
+  await studio.settled();
+  await page.locator('.blk.row').nth(2).click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem')).toHaveText(['Play from here', 'Show row 3']);
+  await menu(page).getByRole('menuitem', { name: 'Show row 3' }).click();
+  await expect(page.getByLabel('Dialogue, row 3')).toBeInViewport();
+
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Review', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.locator('.blk.row').nth(2).click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Comment on this row' }).click();
+  const box = page.getByRole('form', { name: 'New comment' });
+  await box.getByLabel('Comment', { exact: true }).fill('Name the river here?');
+  await box.getByRole('button', { name: 'Add comment' }).click();
+
+  // The card's menu lists the buttons it shows now, and Resolve from the menu resolves it.
+  const card = page.getByRole('article', { name: 'Comment by Sam' }).filter({ hasText: 'Name the river here?' });
+  await expect(card).toBeVisible();
+  const shown = (await card.locator('.actions').getByRole('button').allTextContents()).map((t) => t.trim());
+  await card.locator('.who').first().click({ button: 'right' });
+  await expect(menu(page)).toBeVisible();
+  expect((await menu(page).getByRole('menuitem').allTextContents()).sort()).toEqual([...shown].sort());
+  expect(shown).toContain('Resolve');
+  await page.keyboard.press('Escape');
+  // Words selected under the pointer are left to the browser, for Copy.
+  const words = card.getByText('Name the river here?');
+  await words.evaluate((el) => getSelection()!.selectAllChildren(el));
+  await watch(page);
+  await words.click({ button: 'right' });
+  await took(page).toBe(false);
+  await expect(menu(page)).toHaveCount(0);
+  await card.locator('.who').first().click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Resolve' }).click();
+  await expect(card.locator('.actions').getByRole('button', { name: 'Resolve' })).toHaveCount(0);
+});
+
+// Found by the fresh-eyes review (2026-12-11).
+test('the menu keeps to itself: Esc goes no further, a second right-click moves it, a window has no menu of what opened it', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const rows = page.locator('[data-row]');
+  // Esc on the menu closes it and does not reach the player: a script that is playing plays on.
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await rows.nth(3).locator('.num').click({ button: 'right' });
+  await expect(menu(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await page.keyboard.press('Escape'); // now it is the player's: paused
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toHaveCount(0);
+
+  // A right-click on another thing while it is open: ours again, there (never the browser's on top).
+  await rows.nth(1).locator('.num').click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem', { name: 'Delete row' })).toBeVisible();
+  await watch(page);
+  const file = page.getByRole('group', { name: 'Images and files, row 1' }).locator('.chip, .shot').first(); // row 1: clear of the preview window
+  await file.click({ button: 'right', force: true });
+  await took(page).toBe(true);
+  await expect(menu(page).getByRole('menuitem', { name: 'Remove' })).toBeVisible();
+  await expect(menu(page).getByRole('menuitem', { name: 'Delete row' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // Inside a window (Reuse a file…, opened from a row's cell) a right-click is not the row's menu.
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('dialog', { name: 'Settings' }).getByRole('heading', { name: 'Settings' }).click({ button: 'right' });
+  await expect(menu(page)).toHaveCount(0);
+});
+
+test('Rename from a link\'s menu puts the keyboard in the name box', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const link = page.getByRole('link', { name: /Chloroplast zoom/ });
+  await link.click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Rename' }).click();
+  await expect(page.getByLabel('Name for the link')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Name for the link')).toHaveCount(0);
+});

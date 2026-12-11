@@ -205,6 +205,9 @@ test('Helpers: the pencils switch off and on, by the tick box or a double-click 
   await off.getByRole('textbox', { name: 'New name' }).fill('Never kept');
   await off.getByRole('textbox', { name: 'New name' }).press('Escape');
   await expect(off.getByText('Shorter cut')).toBeVisible();
+  await off.getByText('Shorter cut').focus(); // by keyboard too, with no pencil (CR-12)
+  await page.keyboard.press('F2');
+  await off.getByRole('textbox', { name: 'New name' }).press('Escape');
   await expect(tick).toBeChecked(); // editing a name in a picture never switched the helper
   // On's picture: the pencil edits too.
   await on.getByRole('button', { name: 'Rename Shorter cut' }).click();

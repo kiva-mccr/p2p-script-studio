@@ -288,6 +288,11 @@ test('an open branch is renamed in place on the timeline: Enter keeps, Esc puts 
   await expect(field).toBeFocused();
   await field.press('Escape');
   await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+  // By keyboard too, with no pencil (CR-12): F2 on the name.
+  await timeline.getByRole('button', { name: 'Work in Shorter cut' }).focus();
+  await page.keyboard.press('F2');
+  await expect(field).toBeFocused();
+  await field.press('Escape');
   await page.evaluate(() => document.documentElement.classList.remove('no-pencils'));
 
   // In the branch, the top bar follows the new name.
