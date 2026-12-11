@@ -2923,11 +2923,12 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   the timeline in 13 states (open, a block picked, hover, zoomed, scrolled, the playhead dragged and dropped, folded,
   the folded strip hovered and dragged, Review folded and open) identical to the pixel before and after, and the
   timeline, playback, scroll, cover and tour specs. No library applies (code layout only).
-- [ ] **RL-3a** (unranked, found by RL-3's review, as old as the drawer) The drawer folding during a playhead drag
+- [x] **RL-3a** (Kiva's Go, 2026-12-11; found by RL-3's review, as old as the drawer) The drawer folding during a playhead drag
   (the tour, or the scroll-up auto-fold) leaves the drag held, so the playhead and preview stay at the dragged time
   until the next drag; and the tracks' `fit` and view box read sizes as they are made (screens.md, AR-10d), now on
   every unfold. Both are a few lines now that the scroll and the playhead are their own classes.
-  Risk: low; only the tour and the scroll-up auto-fold reach it.
+  Risk: low; only the tour and the scroll-up auto-fold reach it. Done: the drawer folding or opening mid-drag ends the
+  drag there as a let-go (lib/playhead.svelte.ts), the tracks are measured in a ResizeObserver's first call.
 
 ### Better equations (asked by the user, 2026-12-11; mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1)
 
@@ -3119,9 +3120,9 @@ each carry a one-line "Risk:".
 - [ ] **KP-9** Headphones unplugged while playing (idea, 2026-12-11): when the sound device goes away mid-play, pause
   and say so in a small message instead of carrying on through the speakers. PB-19 already restarts a take after a
   device switch; a real switch was never seen. Mock-up first.
-- [ ] **KP-10** Older bugs found by reviews, not yet fixed: RL-3a (the drawer folding mid-drag leaves the playhead
-  held), CR-12's leftover (the read-ahead on pause, PB-15; the restart whose `play()` never settles is fixed, 2026-12-11), PB-24 (the 4K
-  clip standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
+- [ ] **KP-10** Older bugs found by reviews, not yet fixed: RL-3a (done 2026-12-11), CR-12's leftover (the
+  read-ahead on pause, PB-15; the restart whose `play()` never settles is fixed, 2026-12-11), PB-24 (the 4K clip
+  standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
