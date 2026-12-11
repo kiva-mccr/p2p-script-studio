@@ -74,7 +74,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # The app's own font (Inter), so a test that measures the top bar sees what the app is drawn for (AP-16).
       - run: sudo apt-get install -y --no-install-recommends fonts-inter
-      - run: npm run e2e -- --shard=${{ matrix.shard }}/4
+      - run: npm run e2e -- --shard=${{ matrix.shard }}/4 --repeat-each=3 # AR-9: TEMPORARY, the before/after runs
       # Screen pictures (CR-9, tests/screens/README.md): a new or changed picture is printed as one base64 line, to be
       # looked at and committed. Nothing leaves the runner otherwise.
       - if: failure()
