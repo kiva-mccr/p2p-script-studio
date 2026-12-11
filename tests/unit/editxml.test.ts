@@ -277,4 +277,12 @@ describe('stretches (AS-12)', () => {
     const places = [[at('a', 0, 4)], [at('b', 0, 2), at('c', 2, 2)]];
     expect(stretches(places, 2.5, 4)).toEqual([{ start: 2.5, seconds: 1.5, paths: ['a', 'c'], into: [0, 0] }]);
   });
+  it('takes cuts closer than a frame as one: never a stretch too short to show', () => {
+    // Equal shares of 1.35 s: 0.675 and 0.6750000000000002; and a word's cut 10 ms after another place's.
+    const places = [[at('a', 0, 0.675), at('b', 0.675, 0.675)], [at('c', 0, 0.6750000000000002), at('d', 0.6750000000000002, 0.675)], [at('e', 0, 0.685), at('f', 0.685, 0.665)]];
+    expect(stretches(places, 0, 1.35)).toEqual([
+      { start: 0, seconds: 0.675, paths: ['a', 'c', 'e'], into: [0, 0, 0] },
+      { start: 0.675, seconds: 0.675, paths: ['b', 'd', 'f'], into: [0, 0, 0] },
+    ]);
+  });
 });

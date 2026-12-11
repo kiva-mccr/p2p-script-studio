@@ -16,7 +16,8 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
   positive, from a 2007 Final Cut list post; never seen in real Resolve or Premiere).
 - AS-12: a collage's places (`b.places`, lib/timeline.ts), never its pictures, set the boxes. One picture: a PNG per
   stretch between turns in any place (`stretches`, `row-N-collage-1.png`, …; one stretch keeps `row-N-collage.png`),
-  each with `into`, how far into its turn each picture is, for the video export. Stacked: a track per place, its
+  each with `into`, how far into its turn each picture is, for the video export; cuts closer than a frame are one
+  (two places' equal shares differ in the last digit), so no clip is empty. Stacked: a track per place, its
   pictures one after another in its box. A hold after it holds the last stretch, or each place's last picture (a
   video's last frame keeps its box).
 - Timings come from `layout` (`lib/timeline.ts`), so the export matches the timeline under the script and Play.

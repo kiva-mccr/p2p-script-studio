@@ -76,10 +76,15 @@ const flatNote = (e: ClipEdit) =>
 // AS-12: a collage's row cut where any place's picture changes: each stretch with the picture on screen in every
 // place and how far into its turn it is (`into`). Seconds are from the row's start; `from` (SB-20) is where a video
 // running on from the row before stops covering it: the pictures start there, as without turns.
+const CLOSE = 1 / 50; // under a frame at any rate the exports offer
 export function stretches(places: Shot[][], from: number, seconds: number): { start: number; seconds: number; paths: string[]; into: number[] }[] {
-  const cuts = [...new Set([from, ...places.flat().map((s) => s.start).filter((t) => t > from + 0.001 && t < seconds - 0.001), seconds])].sort((a, b) => a - b);
+  // Cuts closer than a frame are one (two places' equal shares can differ in the last digit, or a word fall just by
+  // another's cut): never a stretch too short to show, or an empty clip in the XML.
+  const cuts = [from];
+  for (const t of places.flat().map((s) => s.start).sort((a, b) => a - b)) if (t - cuts.at(-1)! >= CLOSE && seconds - t >= CLOSE) cuts.push(t);
+  cuts.push(seconds);
   return cuts.slice(0, -1).map((start, k) => {
-    const now = places.map((turns) => turns.findLast((s) => s.start <= start + 0.001) ?? turns[0]);
+    const now = places.map((turns) => turns.findLast((s) => s.start < start + CLOSE) ?? turns[0]);
     return { start, seconds: cuts[k + 1] - start, paths: now.map((s) => s.path), into: now.map((s) => Math.max(0, start - Math.max(s.start, from))) };
   });
 }
