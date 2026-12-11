@@ -14,3 +14,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,5f899cb,619,319,30237,5251,664,88,"PB-15 follow-up: a take made ready ahead doesn't wait for its time to move"
 2026-12-11,ada6ef8,621,319,30240,5251,665,88,"Opening ends when script.md already holds the newer of two unfolded change files (AR-9a)"
 2026-12-11,5458a36,623,319,30240,5251,665,88,"RM-2: what shipped, with charts, on the speed-readings branch's README"
+2026-12-11,c5bcbc1,624,322,30355,5272,668,88,"AR-7a: Settings › Helpers, double-click edits a name, the pencils a helper"
