@@ -40,3 +40,13 @@ test('an open keeps the first day; a gesture unused for two months is forgotten,
   expect(faded(back)).toEqual(['grip']);
   expect(faded(used(back, 'dots', 160)!)).toEqual(['grip']);
 });
+
+// HP-7: the welcome's return, the user's numbers.
+test('the welcome returns after 7 days away in the first week of use, 30 after a few weeks, never after months', async () => {
+  const { welcomeBack } = await import('../../src/lib/learning');
+  const person = (usedFor: number, away: number) => welcomeBack({ first: 1000 - usedFor - away, last: 1000 - away, uses: {} }, 1000);
+  expect([person(0, 6), person(0, 7), person(6, 7), person(6, 400)]).toEqual([false, true, true, true]);
+  expect([person(7, 7), person(7, 29), person(7, 30), person(59, 30)]).toEqual([false, false, true, true]);
+  expect([person(60, 30), person(200, 400)]).toEqual([false, false]);
+  expect(welcomeBack({ uses: {} }, 1000)).toBe(false); // never opened before: that is the first welcome, not a return
+});

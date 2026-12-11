@@ -16,7 +16,7 @@ import { keep, recall } from './remember';
 import { writeFile } from './files';
 import { saveVersion } from './wiki';
 
-const SCRIPT = 'Episode 03 - How Photosynthesis Works';
+export const SCRIPT = 'Episode 03 - How Photosynthesis Works';
 const TEMPLATE = 'Template - Science explainer';
 const NAME = 'Example'; // the folder's name, shown in the top bar ("Example / How Photosynthesis Works")
 const BEFORE = 'Example before start over'; // the copy kept for Undo

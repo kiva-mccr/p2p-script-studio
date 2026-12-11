@@ -11,7 +11,10 @@
   import LocalOffer from './screens/LocalOffer.svelte';
   import { askAtFirstClick, loadAgain, local, offerLocal, startLocal } from './lib/localfolder.svelte';
   import { watchCopies } from './lib/localcopies.svelte';
-  import { openExample, startOver } from './lib/example';
+  import { openExample, SCRIPT as EXAMPLE_SCRIPT, startOver } from './lib/example';
+  import { helpers } from './lib/helpers.svelte';
+  import Welcome from './screens/Welcome.svelte';
+  import { tourAfresh } from './lib/tour';
   import { closed } from './lib/leaving';
   import { tick, untrack } from 'svelte';
   import Feedback from './screens/Feedback.svelte';
@@ -209,6 +212,17 @@
     }
   }
 
+  // Take the tour from the welcome (HP-7), wherever the app is: the example opens if it isn't, at its script, and the
+  // tours play as on a first visit. In the big example's list nothing opens: its scripts have the bar's own link.
+  async function takeTour() {
+    if (example && route.length) return void tourAgain++; // a script of the example is open: as the bar's own link
+    tourAfresh(); // a script that opens now plays its tour by itself, as on a first visit
+    if (!example) await tryExample(name || 'Guest');
+    if (example?.big) return;
+    history.replaceState(null, '', location.pathname + location.search + routeHash([EXAMPLE_SCRIPT]));
+    onHash();
+  }
+
   // Start over goes through an Undo bar, like a delete.
   async function restart() {
     if (!example) return;
@@ -249,6 +263,7 @@
   <div class="example" bind:offsetHeight={exampleBar.height}>
     <p><b>{example.big ? 'Big example.' : 'Example script.'}</b> Try anything: your changes stay in this browser and are never shared.</p>
     {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>{/if}
+    <button class="link start" onclick={() => helpers.setAll(!helpers.all, true)}>{helpers.all ? 'Turn helpers off' : 'Turn helpers on'}</button>
     <button class="link start" onclick={restart}>Start over</button>
     <button class="outline" onclick={leaveExample}>Open your scripts folder</button>
   </div>
@@ -288,6 +303,8 @@
 {#await import('./screens/ActMenu.svelte') then menu}<menu.default />{:catch}<!-- not fetched: the browser's menu stays -->{/await}
 <!-- The speaker list (AR-7d), on the same library: until it is there, a click on a row's speaker steps to the next. -->
 {#await import('./screens/SpeakerList.svelte') then list}<list.default />{:catch}<!-- not fetched: a click steps -->{/await}
+<!-- The first-open welcome and the Undo bar of Turn helpers off (HP-7). -->
+{#if !downloading && !forIt}<Welcome onTour={takeTour} />{/if}
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->
 <Feedback />
 {#if __SEALED__}

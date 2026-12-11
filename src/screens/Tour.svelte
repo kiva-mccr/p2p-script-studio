@@ -2,6 +2,7 @@
   import { shows } from '../lib/opening.svelte';
   import { tick, untrack } from 'svelte';
   import { keys } from '../lib/keys';
+  import { helpers } from '../lib/helpers.svelte';
   import { feedback } from '../lib/help.svelte';
   import { skipTours, TABS, TOURS, tourDue, tourSeen, YOUR_TURN, type Step, type Tab } from '../lib/tour';
 
@@ -45,6 +46,7 @@
     const until = performance.now() + 5000;
     while (!find(list[0]) && performance.now() < until) await frame();
     if (which !== tab) return;
+    helpers.welcomed(); // a tour is an answer to the welcome (HP-7): its card never sits beside the tour's
     steps = [...list];
     playing = which;
     show(0);

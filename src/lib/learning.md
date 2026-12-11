@@ -7,6 +7,10 @@ was used. `learnt` reads what was kept, `opened` notes an open, `used` a gesture
 
 ## Rules and pitfalls
 
+- The welcome's return (`welcomeBack`, HP-7), the user's numbers: 7 days away for someone in their first week of
+  use, 30 days after a few weeks, never after months. "Months" is 60 days of use or more (Claude's reading of the
+  mock-up's three steps); how long someone has used the app is from the first day opened to the last.
+  Asked before the open is noted, so on the next open the same day it is no longer a return.
 - The user's numbers: a sign fades after 3 uses of its gesture (`USES`) and returns after about two months unused
   (`UNUSED`, 60 days). Ask before changing them.
 - Worked out when the app opens, never while it is used: a sign does not vanish under the pointer on its third use;

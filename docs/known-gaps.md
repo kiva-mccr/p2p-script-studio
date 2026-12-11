@@ -328,6 +328,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   tall equation (a matrix) looks over a real video.
 - The ⋯ helper and the keys under the row (HP-1, HP-2, 2026-12-11): seen in the test browser on Linux with a mouse. Not seen: on Windows in Chrome or
   Edge, with a pen or a trackpad, and how it feels on a real, long script while scrolling with the wheel.
+- The welcome (HP-7, 2026-12-11): seen in the test browser at 1280 px. Not seen: over a real folder's script with unsaved typing when Take the tour is clicked (it closes the script as See the example does), on a small window, or the return after a real week away (the tests write the days).
 - Learning mode (HP-6, 2026-12-11): the days are written by the tests; nobody has yet used the app for real across days, weeks or a two-month gap. Fading was seen for the ⋯ and the row keys; the other helpers' counts are one line each, not each seen.
 - The speaker's ▾ and the wheel words (HP-5, 2026-12-11): seen in the test browser at 1280 and 1920 px wide. Not seen: the timeline's line on a narrower window with every control showing (the words are cut with … there), or on Windows.
 - "Hold to move" and the faint row grip (HP-4, 2026-12-11): seen in the test browser with a mouse. Not seen: a finger or pen hold on Windows, and

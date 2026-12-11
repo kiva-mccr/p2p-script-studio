@@ -3,7 +3,7 @@ import { bmp, fakeFolder, readsDone, writeFile } from './folder';
 
 // Copies of the open script's big files in the folder on this computer (LF-1c). The offer shows here (no skip), a
 // copy starts 50 ms after its file is read, and anything from 1 KB is worth one.
-const knobs = [{ name: 'tour-skipped', value: 'yes' }, { name: 'settings-every', value: '50' }, { name: 'copies-after', value: '50' }, { name: 'copies-from', value: '1000' }];
+const knobs = [{ name: 'tour-skipped', value: 'yes' }, { name: 'welcome-seen', value: 'yes' }, { name: 'settings-every', value: '50' }, { name: 'copies-after', value: '50' }, { name: 'copies-from', value: '1000' }];
 test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: knobs }] } });
 
 const script = (file: string) => `---\ntitle: Copies\nstatus: draft\n---\n\n## 1 <!-- id: aaaa1 -->\nDialogue:\nHello.\n\nFiles:\n- assets/${file}\n`;

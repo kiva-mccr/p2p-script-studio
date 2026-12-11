@@ -74,6 +74,12 @@ export function skipTours(): void {
   keep(SKIPPED, 'yes');
 }
 
+// Take the tour on the welcome (HP-7): every tab's tour plays by itself again, as on a first visit.
+export function tourAfresh(): void {
+  keep(SKIPPED, '');
+  keep(SEEN, '');
+}
+
 function seenTabs(): string[] {
   return recall(SEEN).split(' ').filter(Boolean);
 }

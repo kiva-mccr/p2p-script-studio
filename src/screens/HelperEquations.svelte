@@ -24,8 +24,8 @@
 
   // Each picture shows its own helper off or on, and the other helper as it is set.
   const kit = (id: Helper, on: boolean) => ({
-    visual: id === 'visual-equations' ? on : helpers.on('visual-equations'),
-    samples: id === 'equation-samples' ? on : helpers.on('equation-samples'),
+    visual: id === 'visual-equations' ? on : helpers.switched('visual-equations'),
+    samples: id === 'equation-samples' ? on : helpers.switched('equation-samples'),
   });
   function left(i: number, pic: number, e: FocusEvent) {
     if ((e.currentTarget as Element).contains(e.relatedTarget as Node)) return;
@@ -38,11 +38,11 @@
 </script>
 
 {#each HELP as h, i (h.id)}
-  <label class="check"><input type="checkbox" checked={helpers.on(h.id)} onchange={(e) => helpers.set(h.id, e.currentTarget.checked)} />
+  <label class="check"><input type="checkbox" checked={helpers.switched(h.id)} disabled={!helpers.all} onchange={(e) => helpers.set(h.id, e.currentTarget.checked)} />
     <span>{h.title}<small>{h.say}</small></span></label>
   <div class="pics">
     {#each [0, 1] as pic (pic)}
-      {@const cur = helpers.on(h.id) === !!pic}
+      {@const cur = helpers.switched(h.id) === !!pic}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="pic" class:cur role="group" aria-label="{h.title} {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, h.id, !!pic)}
         onfocusin={() => clearTimeout(timers[`${i}${pic}`])} onfocusout={(e) => left(i, pic, e)}>
@@ -59,6 +59,7 @@
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 10px; font-size: 14px; line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
   .check small { display: block; font-size: 13px; color: var(--muted); }
+  .check:has(input:disabled) { opacity: 0.5; cursor: default; }
   .pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-left: 28px; }
   .pic { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: 124px; box-sizing: border-box; padding: 10px;
     border: 1.5px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: 13px; }
