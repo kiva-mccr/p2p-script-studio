@@ -45,3 +45,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,f390698,653,361,33253,5774,739,88,"LM-1: a wiki page is one box of live Markdown"
 2026-12-11,7f739e8,654,364,33500,5806,744,89,"WL-1: save a comment as a lesson in the wiki"
 2026-12-11,e1db3e4,655,364,33582,5831,747,89,"AS-11: tick several files in Reuse a file, and drag a file up or down in its row"
+2026-12-11,c99af51,658,364,33594,5832,747,89,"WL-1: a lesson page's front matter stays hidden in the live box"
