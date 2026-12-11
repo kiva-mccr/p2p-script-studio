@@ -40,3 +40,5 @@ list buttons, Ctrl+B).
 - Block decorations can't come from a view plugin: the hidden title line is a `StateField` (`titleLine`).
 - Lines carry `data-hide` (Feedback's cover); a drawn file's box is `data-drawn` instead, so the app's own words in it
   show (lib/feedback.ts).
+- A page's front matter (a lesson's facts, WL-1, docs/wiki.md#lessons) is hidden with the title line (`headEnd`), and shows
+  only while the caret is in it: before, a lesson page opened with its `key: value` lines on top (seen on the live site).

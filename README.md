@@ -87,7 +87,8 @@ Status: a first working version. What it does today:
   where it is, and a section's ¶ turns it back into a row. Paste a draft (from Word, say) into a Dialogue box and
   each paragraph gets its own row; Undo at the bottom puts it back. Taking a file out of a row with × has Undo too. Add a file (copied into the script's `assets` folder; a file already there, the same bytes or the same picture with other metadata, is used instead of a second copy), a link, or a note of something to find. A link can be given a name: it then shows the name and its site ("Chloroplast animation · vimeo.com"), the pencil beside it renames it, and resting on it shows the whole address; a link with no name shows its address without https://.
   "Reuse a file…" lists this script's own files first, then the files and links of every other script in the folder:
-  pick one and it is added (copied in from another script). It opens at once with this script's files, the other
+  tick one or several (Shift+click ticks a run) and they are added in that order (copied in from another script). A
+  file's grip dragged up or down in its row changes the order. It opens at once with this script's files, the other
   scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline and "Drop here" while you drag, and the one under the pointer turns solid
   (Settings › Helpers switches the outlines and "Drop here" off; a drop works the same).

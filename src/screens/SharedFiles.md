@@ -2,14 +2,20 @@
 
 Reuse a file (AS-1, board 29; #262, board 81): a window in the page, opened from "Reuse a file…" in a row's + Add.
 This script's own files and links first ("In this script", each with the rows using it), then every other script's
-files and links as tiles, grouped by script, newest edited first; Find narrows by name; pick one
-and "Add to row N" (or double-click it) adds it to the row.
+files and links as tiles, grouped by script, newest edited first; Find narrows by name; a click ticks a file (numbered
+in the order picked) and a second click unticks it, Ctrl+click does the same and Shift+click ticks every file shown from
+the last one clicked (Kiva, 2026-12-11); "Add 3 to row N" adds them in that order, and a double-click adds just that one.
 Without `onAdd` it only browses ("Files in every script", from the script list's Files, AS-1b): every script is
 listed, a file or link opens in a new tab, and a script's name opens that script.
 
 - **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
 
 ## Rules and pitfalls
+
+- `onAdd` gets every file added, in the order picked, each with the script it was copied from ('' when used as it
+  is). They are copied one after another; if one fails, the ones before it are already added and the rest stay ticked.
+- Find narrows what is shown but keeps what is ticked. "Shift+click ticks a run" in the footer is the `pick-keys`
+  helper (Settings › Helpers).
 
 - A `Window` (screens/Window.md): Esc or × closes it, no browser dialogs.
 - Thumbnails (PF-21) are made only when a tile comes into view, through `makePreview` with the picture's `thumbKey`, so

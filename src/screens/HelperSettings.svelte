@@ -187,6 +187,8 @@
     </div>
   {/each}
 </div>
+<label class="check" class:lit={lit === 'pick-keys'} data-helper="pick-keys"><input type="checkbox" checked={helpers.switched('pick-keys')} disabled={!helpers.all} onchange={(e) => helpers.set('pick-keys', e.currentTarget.checked)} />
+  <span>“Shift+click ticks a run” in Reuse a file<small>A click ticks a file and a second click unticks it; Ctrl+click does the same, and Shift+click ticks every file from the last one clicked. This says so in small grey words at the window's foot.</small>{@render known('pick-keys')}</span></label>
 <label class="check" class:lit={lit === 'join'} data-helper="join"><input type="checkbox" checked={helpers.switched('join')} disabled={!helpers.all} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
   <span>Signs for joining versions in History<small>The filled dot can be dragged onto another version to join them. This makes that dot grow under the pointer, and adds a hand, a note, a line and glowing targets.</small>{@render known('join')}</span></label>
 <div class="pics">

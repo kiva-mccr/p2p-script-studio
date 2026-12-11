@@ -281,20 +281,35 @@ function marks(o: LiveOptions) {
   }, { decorations: (p) => p.decorations });
 }
 
-// The first `# Title` line, when it only repeats the title shown above: a block decoration, so it has to be a field.
+// The first `# Title` line, when it only repeats the title shown above, and a front matter block before it (WL-1): a
+// block decoration, so it has to be a field.
 // It shows while the focused box's caret is on it. The title comes in through a compartment, so a renamed page's
 // new first line hides too (`setTitle`).
 const focusIs = StateEffect.define<boolean>();
 const titled = new Compartment();
-const hasTitleLine = (state: EditorState, title: string) => {
-  const m = /^\s*#\s+(.+?)\s*#*\s*$/.exec(state.doc.line(1).text);
-  return !!m && !!title && m[1].trim().toLowerCase() === title.trim().toLowerCase() && state.doc.lines > 1;
+const isTitleLine = (text: string, title: string) => {
+  const m = /^\s*#\s+(.+?)\s*#*\s*$/.exec(text);
+  return !!m && !!title && m[1].trim().toLowerCase() === title.trim().toLowerCase();
 };
+// Where the text shown starts (0: all of it): past a front matter block (a lesson's facts, WL-1, docs/wiki.md) and
+// the blank lines after it, and past a first `# Title` line that repeats the title. Never the whole text.
+function headEnd(state: EditorState, title: string): number {
+  const doc = state.doc;
+  let at = 1;
+  if (doc.line(1).text === '---') {
+    let close = 0;
+    for (let i = 2; i <= doc.lines && !close; i++) if (doc.line(i).text === '---') close = i;
+    if (close) for (at = close + 1; at <= doc.lines && !doc.line(at).text.trim(); at++);
+  }
+  if (at < doc.lines && isTitleLine(doc.line(at).text, title)) at++;
+  return at > 1 && at <= doc.lines ? doc.line(at).from : 0;
+}
 function titleLine(title: string): Extension {
   const hidden = (state: EditorState, focused: boolean) => {
-    if (!hasTitleLine(state, title)) return Decoration.none;
-    if (focused && state.selection.ranges.some((r) => r.from <= state.doc.line(1).to)) return Decoration.none;
-    return Decoration.set([Decoration.replace({ block: true }).range(0, state.doc.line(2).from)]);
+    const end = headEnd(state, title);
+    if (!end) return Decoration.none;
+    if (focused && state.selection.ranges.some((r) => r.from < end)) return Decoration.none;
+    return Decoration.set([Decoration.replace({ block: true }).range(0, end)]);
   };
   const field = StateField.define<{ focused: boolean; d: DecorationSet }>({
     create: (s) => ({ focused: false, d: hidden(s, false) }),
@@ -390,7 +405,7 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
   adoptStyles();
   const state = EditorState.create({ doc: text });
   // The caret starts after a hidden title line, so Tab into the box never types into it.
-  const start = o.title && hasTitleLine(state, o.title) ? state.doc.line(2).from : 0;
+  const start = o.title ? headEnd(state, o.title) : 0;
   return new EditorView({
     parent,
     state: EditorState.create({
