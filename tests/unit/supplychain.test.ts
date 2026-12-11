@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { ORT_WASM } from '../../src/lib/sealed';
 
 // SE-2: every GitHub Action the workflows use is pinned to a commit (a tag can be moved to other code), with the
 // version beside it for Dependabot and people; checkouts keep no token on disk; the Tests check runs npm audit.
@@ -44,5 +45,12 @@ describe('supply chain (SE-2)', () => {
     const own = JSON.parse(readFileSync('package.json', 'utf8')).devDependencies['onnxruntime-web'];
     const theirs = JSON.parse(readFileSync('node_modules/@huggingface/transformers/package.json', 'utf8')).dependencies['onnxruntime-web'];
     expect(own).toBe(theirs);
+  });
+
+  it('names the .wasm that the runtime transformers imports reaches for, so the sealed build swaps the right one', () => {
+    const bundle = readFileSync('node_modules/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs', 'utf8');
+    expect(bundle.split(`new URL("${ORT_WASM}",import.meta.url)`).length - 1).toBe(2);
+    expect(readFileSync('node_modules/@huggingface/transformers/dist/transformers.web.js', 'utf8')).toContain('onnxruntime-web/webgpu');
+    expect(readFileSync('vite.config.ts', 'utf8')).toContain(`'./node_modules/onnxruntime-web/dist/${ORT_WASM}'`); // the sealed page's copy
   });
 });

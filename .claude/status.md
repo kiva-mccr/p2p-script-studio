@@ -109,3 +109,4 @@ line; finished steps themselves go in ROADMAP.md.
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
 - Claude's tools (2026-12-11): `.claude/settings.json` turns on the PixiJS skills and the Svelte plugin for every
   session; doc links for PixiJS, Mediabunny, MDN media and Svelte are in rules/media.md, Playwright in rules/tests.md.
+- RL-4 (transformers.js 4, SE-12) is a draft PR, not merged (2026-12-11): 4.3.2 gives Whisper's word times one word late (lib/whisper.md); waits on Kiva and a fix upstream.

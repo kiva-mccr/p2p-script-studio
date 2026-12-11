@@ -43,7 +43,7 @@ export default defineConfig(({ mode }) => {
         modulePreload: false,
         rolldownOptions: { output: { codeSplitting: false } },
       },
-      resolve: { alias: [{ find: /^sealed-ort-wasm/, replacement: fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm', import.meta.url)) }] },
+      resolve: { alias: [{ find: /^sealed-ort-wasm/, replacement: fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.asyncify.wasm', import.meta.url)) }] },
       worker: { format: 'es' as const, plugins: () => [sealedWorker()], rolldownOptions: { output: { codeSplitting: false } } },
     };
   }

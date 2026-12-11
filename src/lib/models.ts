@@ -10,14 +10,19 @@ import { FILES_SITE } from './filesite';
 const onnx = env.backends.onnx as { wasm?: { wasmPaths?: unknown; wasmBinary?: ArrayBuffer } };
 // No path at all: ONNX Runtime then uses its glue built into this worker and the .wasm file Vite put beside it.
 if (onnx.wasm) onnx.wasm.wasmPaths = {};
-env.allowRemoteModels = false; // never Hugging Face
-env.allowLocalModels = true;
+// Never Hugging Face. The website reads the files site as Transformers.js's "remote" (its documented way to host the
+// models yourself): since transformers.js 4 a "local" path that is an https address is never asked whether a file is
+// there, so the processor and tokenizer came back missing (RL-4). The sealed app reads its zip as a local path.
+env.allowRemoteModels = !__SEALED__;
+env.allowLocalModels = __SEALED__;
+env.remoteHost = __SEALED__ ? 'sealed:/none/' : FILES_SITE;
+env.localModelPath = 'sealed:/models/';
 
-/** Where a model's files are read: models/<revision>/ on the files site (BX-9) (a new revision is a new address, so the
- *  browser's kept copy of an older one is never mixed in), or the sealed app's zip. */
+/** Where a model's files are read: models/<revision>/<model>/ on the files site (BX-9) (a new revision is a new
+ *  address, so the browser's kept copy of an older one is never mixed in), or the sealed app's zip. */
 function place(model: string) {
   const revision = (lock as ModelsLock)[model]?.revision ?? 'none';
-  env.localModelPath = __SEALED__ ? 'sealed:/models/' : `${FILES_SITE}models/${revision}/`;
+  env.remotePathTemplate = `models/${revision}/{model}/`;
 }
 
 type Zip = { blob: Blob; index: Record<string, [number, number]> };
