@@ -23,5 +23,7 @@ hold, turns takes into WAV, measures them for the XML, and zips the .xml (and .s
   under them in grey at 0.6 of that, at most four lines, the whole block centred.
 - `picture` takes a video's edit (AS-5): its first or last frame as edited (the cut, backwards), cropped as a canvas;
   a hold's last frame (`last`) carries the edit, so an edited and an unedited hold are two files.
-- PB-7: `picture` returns a video only once its sought frame can really be drawn (`frameThere`, lib/preview.ts); right
+- RL-1: `picture` decodes a video's frame with Mediabunny (`frameAt`, lib/frames.md) and returns it as a canvas; the
+  moment is `moment` (the edit's first or last frame, else 0.01 s or 0.05 s before the end).
+- PB-7 (the fallback, when WebCodecs can't decode): `picture` returns a video only once its sought frame can really be drawn (`frameThere`, lib/preview.ts); right
   after `seeked` a busy page could draw a blank. Tested by editexport.spec with `slowFrames`.

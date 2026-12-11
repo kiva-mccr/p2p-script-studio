@@ -1,0 +1,20 @@
+# `src/lib/frames.ts`
+
+A video's frames as pictures (RL-1): `framesAt` (many moments of one file) and `frameAt` (one, with the length), read
+by Mediabunny's `CanvasSink`, the decoder the video export (lib/video.ts) and reversed clips (lib/backwards.ts)
+already use.
+
+- **Used by:** `lib/preview.ts` (a video's still), `lib/clipmedia.ts` (the Edit window's filmstrip),
+  `lib/editmedia.ts` (`picture`: a video's frame in the Resolve / Premiere zip and the video export).
+  **Tests:** `tests/e2e/previews.spec.ts`, `tests/e2e/clipedit.spec.ts`, `tests/e2e/editexport.spec.ts`.
+
+## Rules and pitfalls
+
+- Before it, each of the three sought a hidden `<video>` and waited for `seeked`, which on a busy page came before the
+  frame (PB-7's `onFrame` / `frameThere`, and flaky e2e runs). A decoded frame is there when the promise ends.
+- null when WebCodecs can't decode the file (or it can't be read): the caller then seeks a `<video>` as before, the
+  one fallback. Tests reach it with `noWebCodecs` (tests/e2e/folder.ts), which takes `VideoDecoder` away.
+- Frames come at the video's own size, turned as the file says (as a `<video>` shows them): callers shrink or crop.
+- `poolSize: 0`: each frame is its own canvas, so a filmstrip's ten can be kept; the input is disposed at the end.
+- A time before the first frame is asked for at the first frame; past the end, at the last.
+- mediabunny is imported only here when a frame is wanted (`await import`), never on the app's first load.

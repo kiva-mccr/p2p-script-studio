@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readdirSync, readFileSync } from 'node:fs';
-import { setUp, slowFrames } from './folder';
+import { noWebCodecs, setUp, slowFrames } from './folder';
 
 // The example with its pictures and real takes (a made-up voice), row 2 as a collage with a hold after it.
 const dir = 'docs/example/Episode 03 - How Photosynthesis Works';
@@ -187,21 +187,36 @@ test('a frame rate and size of your own: a box beside Custom, checked in the pag
   await expect(page.getByLabel('Your own frame rate')).toHaveValue('23.976');
 });
 
-// PB-7: a video's frame in a collage (and a hold's last frame) is drawn only once it has really come, never as a blank
-// (slowFrames makes every frame of the export's own copies 300 ms late).
-test("a collage's video frame waits for the sought frame on a busy page", async ({ page }) => {
-  await slowFrames(page);
-  const own = '# Busy\n\n## 1 <!-- id: b1 -->\nDialogue:\nA few words.\n\nFiles:\n- assets/leaf-push-in.mp4\n- assets/glucose-model.png\n\nTimeline: collage\n';
-  await setUp(page, '#/Busy', {
-    'Busy/script.md': own,
-    'Busy/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'],
-    'Busy/assets/glucose-model.png': files['Episode 03/assets/glucose-model.png'],
+// RL-1: a video's frame in a collage (and a hold's last frame) is decoded by Mediabunny, never by seeking a <video>.
+// PB-7: where WebCodecs can't decode, the <video> is drawn only once the sought frame has really come, never as a
+// blank (slowFrames makes every frame of the export's own copies 300 ms late).
+for (const decoder of ['Mediabunny', 'a <video>'])
+  test(`a collage's video frame is drawn on a busy page, by ${decoder}`, async ({ page }) => {
+    await slowFrames(page);
+    if (decoder !== 'Mediabunny') await noWebCodecs(page);
+    const own = '# Busy\n\n## 1 <!-- id: b1 -->\nDialogue:\nA few words.\n\nFiles:\n- assets/leaf-push-in.mp4\n- assets/glucose-model.png\n\nTimeline: collage\n';
+    await setUp(page, '#/Busy', {
+      'Busy/script.md': own,
+      'Busy/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'],
+      'Busy/assets/glucose-model.png': files['Episode 03/assets/glucose-model.png'],
+    });
+    await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+    await page.getByRole('button', { name: 'Export / Share' }).click();
+    await page.getByRole('button', { name: 'Resolve / Premiere (.zip)' }).click();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .zip' }).click()]);
+    const png = unzip(readFileSync(await download.path()))['media/row-1-collage.png'];
+    expect(png).toBeTruthy();
+    // The video's half of the collage (the left, in a wide frame) has a picture: not the black it is drawn on.
+    const lit = await page.evaluate(async (b64) => {
+      const bitmap = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+      const g = Object.assign(document.createElement('canvas'), { width: bitmap.width, height: bitmap.height }).getContext('2d')!;
+      g.drawImage(bitmap, 0, 0);
+      const [r, gr, b] = g.getImageData(bitmap.width / 4, bitmap.height / 2, 1, 1).data;
+      return r + gr + b;
+    }, png.toString('base64'));
+    expect(lit).toBeGreaterThan(30);
+    const seen = await page.evaluate(() => { const w = window as unknown as { blanks: number; framesDrawn: number }; return { blanks: w.blanks, framesDrawn: w.framesDrawn }; });
+    expect(seen.blanks).toBe(0);
+    if (decoder === 'Mediabunny') expect(seen.framesDrawn).toBe(0);
+    else expect(seen.framesDrawn).toBeGreaterThan(0);
   });
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await page.getByRole('button', { name: 'Export / Share' }).click();
-  await page.getByRole('button', { name: 'Resolve / Premiere (.zip)' }).click();
-  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .zip' }).click()]);
-  expect(Object.keys(unzip(readFileSync(await download.path())))).toContain('media/row-1-collage.png');
-  expect(await page.evaluate(() => (window as unknown as { framesDrawn: number }).framesDrawn)).toBeGreaterThan(0);
-  expect(await page.evaluate(() => (window as unknown as { blanks: number }).blanks)).toBe(0);
-});

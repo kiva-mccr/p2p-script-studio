@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { colourAt, readFile, setUp, slowFrames, webm } from './folder';
+import { colourAt, noWebCodecs, readFile, setUp, slowFrames, webm } from './folder';
 
 // AS-5 (mock-up agreed by the user): ✎ Edit on a video's tile opens a window to cut it, change its speed, mute it,
 // play it backwards and crop it (a rectangle, or four corners flattened). The edit is written on the file's line in
@@ -88,23 +88,28 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await expect(tile.locator('.badges')).toHaveCount(0);
 });
 
-// PB-7: on a busy page the sought frame can come after `seeked`; the filmstrip waits for each one instead of drawing a
-// blank (slowFrames makes every frame of its hidden copy 300 ms late).
-test('the filmstrip waits for each sought frame on a busy page, and draws all ten', async ({ page }) => {
-  const clip = await webm(page, 2000);
-  await slowFrames(page);
-  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
-  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
-  await tile.locator('.shot').hover();
-  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
-  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
-  const stills = window.locator('.film canvas');
-  await expect(stills).toHaveCount(10);
-  // Every still has a picture: the canvas starts see-through, and a blank stays so.
-  await expect.poll(() => stills.evaluateAll((all: HTMLCanvasElement[]) =>
-    all.filter((c) => c.getContext('2d')!.getImageData(48, 27, 1, 1).data[3] > 0).length), { timeout: 15000 }).toBe(10);
-  expect(await page.evaluate(() => (window as unknown as { blanks: number }).blanks)).toBe(0);
-});
+// RL-1: the filmstrip's stills are decoded by Mediabunny, never by seeking a hidden <video>. PB-7: where WebCodecs
+// can't decode, the <video> waits for each sought frame instead of drawing a blank (slowFrames makes every frame of its
+// hidden copy 300 ms late).
+for (const decoder of ['Mediabunny', 'a hidden <video>'])
+  test(`the filmstrip draws all ten stills on a busy page, by ${decoder}`, async ({ page }) => {
+    const clip = await webm(page, 2000);
+    await slowFrames(page);
+    if (decoder !== 'Mediabunny') await noWebCodecs(page);
+    await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
+    const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+    await tile.locator('.shot').hover();
+    await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+    const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+    const stills = window.locator('.film canvas');
+    await expect(stills).toHaveCount(10);
+    // Every still has a picture: the canvas starts see-through, and a blank stays so.
+    await expect.poll(() => stills.evaluateAll((all: HTMLCanvasElement[]) =>
+      all.filter((c) => c.getContext('2d')!.getImageData(48, 27, 1, 1).data[3] > 0).length), { timeout: 15000 }).toBe(10);
+    const seen = await page.evaluate(() => { const w = window as unknown as { blanks: number; framesDrawn: number }; return { blanks: w.blanks, framesDrawn: w.framesDrawn }; });
+    expect(seen.blanks).toBe(0);
+    if (decoder === 'Mediabunny') expect(seen.framesDrawn).toBe(0); // the <video> copy draws through a bitmap, uncounted
+  });
 
 test('a rectangle crop snaps to half the picture while dragged, and the magnifier shows a corner close up', async ({ page }) => {
   const clip = await webm(page, 1000);

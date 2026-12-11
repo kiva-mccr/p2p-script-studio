@@ -2727,6 +2727,15 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   them. The roadmap page itself (Next, Now, News: Kiva's plans) stays out of this public repo, in the project's
   shared folder, and draws its charts with Chart.js (the user's picks, 2026-12-11).
 
+### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
+
+- [x] **RL-1** One way to get a video's frame (lib/frames.md): the row's still, the Edit window's filmstrip and the
+  export's video pictures are decoded by Mediabunny's `CanvasSink` (already the export's and reversed clips'
+  decoder, MPL-2.0) instead of seeking a hidden `<video>` and waiting for `seeked`; the seek is kept only as the
+  fallback where WebCodecs can't decode. web-demuxer with raw WebCodecs (more of our own code) and ffmpeg.wasm
+  (about 30 MB) were looked at. Tests: clipedit, editexport (now checking the collage's video half has a picture) and
+  previews, each with and without WebCodecs (`noWebCodecs`), passed three runs over at 4 and 8 workers.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

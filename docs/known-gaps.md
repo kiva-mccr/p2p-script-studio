@@ -297,3 +297,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - transformers.js 4 (RL-4, draft PR): the real Moonshine and Whisper ran only in headless Chromium on WebAssembly and in
   Node, here; WebGPU, Windows, the sealed app with its models zip and the live policy with the files site as
   "remote" are unseen.
+- Video stills, the Edit window's filmstrip and the export's video pictures read by Mediabunny (RL-1, 2026-12-11):
+  seen only in the test browser (WebM and the example's .mp4). Real camera files on the work PC in Edge (H.264, HEVC
+  from a phone, a turned phone video) were not tried; one WebCodecs can't decode falls back to the old seek.

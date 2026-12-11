@@ -13,6 +13,7 @@ import { zip, type ZipEntry } from './zip';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
 import { sensed } from './sense';
+import { frameAt } from './frames';
 import { frameThere } from './preview';
 
 const RATE = 48000;
@@ -104,19 +105,28 @@ const sizeOf = (d: Drawable) => (d instanceof HTMLVideoElement ? { w: d.videoWid
 // the crop; a cropped frame comes back as a canvas, at most `most` in size).
 export async function picture(file: File, path: string, lastFrame: boolean, edit?: ClipEdit | null, most = { width: 1920, height: 1920 }): Promise<Drawable> {
   if (!/\.(mp4|webm|mov|m4v)$/i.test(path)) return loadImage(file);
+  // RL-1: decoded by Mediabunny (lib/frames.ts); a <video> sought below only when WebCodecs can't.
+  const decoded = await frameAt(file, (length) => moment(edit, length, lastFrame) ?? 0);
+  if (decoded) return edit?.crop ? cropped(decoded.frame, decoded.frame.width, decoded.frame.height, edit.crop, most) : decoded.frame;
   const v = await openVideo(file);
   const length = Number.isFinite(v.duration) ? v.duration : 0;
-  const at = edit && length ? Math.max(0.01, Math.min(sourceTime(edit, length, lastFrame ? editedLength(edit, length) : 0), length - 0.05)) : null;
   await new Promise<void>((done, fail) => {
     v.onseeked = () => done();
     v.onerror = () => fail(new Error('video'));
-    v.currentTime = at ?? (lastFrame ? Math.max(0, v.duration - 0.05) : 0.01);
+    v.currentTime = moment(edit, length, lastFrame) ?? (lastFrame ? Math.max(0, v.duration - 0.05) : 0.01);
   });
   if (v.videoWidth) await frameThere(v); // PB-7: drawn right after `seeked`, a busy page could give a blank
   if (!edit?.crop) return v;
   const canvas = cropped(v, v.videoWidth, v.videoHeight, edit.crop, most);
   free(v);
   return canvas;
+}
+
+// The moment of a video's first (or last) frame as its edit says; the file's own start (or end) when unedited.
+function moment(edit: ClipEdit | null | undefined, length: number, lastFrame: boolean): number | null {
+  if (!length) return null;
+  if (!edit) return lastFrame ? Math.max(0, length - 0.05) : 0.01;
+  return Math.max(0.01, Math.min(sourceTime(edit, length, lastFrame ? editedLength(edit, length) : 0), length - 0.05));
 }
 
 export function loadImage(file: Blob): Promise<HTMLImageElement> {
