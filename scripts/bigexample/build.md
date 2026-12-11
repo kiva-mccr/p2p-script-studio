@@ -26,6 +26,9 @@ the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds 
   real lengths (ffprobe) and throws if a clip covers a whole row, or anything but row 10's run-on of up to 3 s, or if
   one of runs on, waits and cut is gone, or if a clip ends more than 0.1 s before its turn does (it would stand
   still, BX-8), except row 5's, the one that ends early on purpose (and the build stops if it no longer does). A new or longer take can trip it: trim the clip, don't loosen the check.
+  Kokoro's takes come out a few hundredths different on a different runner machine (2026-12-11: row 1 4.33 s, then
+  4.28 s; PB-16's build failed on it): a trimmed clip ends between the shortest take seen and 0.03 s past it, so both
+  pass (rows 1, 6 and 15 were moved so).
 - Every clip is one shot (BX-5): `media.ts` runs the scene filter on each clip it makes (`cuts.md`) and stops the
   build if a cut falls inside, so a row never ends on the next shot. Move the clip's `at`, don't loosen the check.
 - `.studio/editing/` names the visits by the moment the build runs: the top bar won't say "3 h ago" as the small
