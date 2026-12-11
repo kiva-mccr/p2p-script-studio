@@ -21,6 +21,8 @@ flag's note.
 - `data-row`, `data-block` and `data-visit` stay on the row's outer element: Write, Find, the Editor and the tests
   find rows by them.
 - The recording clock runs only on the row being recorded, and starts from now when recording starts.
+- The row's right-click menu is `rowActs` (AR-7b, lib/acts.md): the same calls as the tools, the flag and §; a
+  new tool goes in both. Inside Dialogue and On screen the browser's menu stays.
 - The row tools' hover text names their key (`shortcuts.title`, AP-44), so a changed key shows there too.
 - Row tools are placed over the number column so they never make a row taller.
 - Dialogue and On screen are `TextField.svelte` (formatting toolbar, marks shown as formatting).

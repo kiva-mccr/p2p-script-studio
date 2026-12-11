@@ -13,6 +13,7 @@
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
+  import { acts } from '../lib/acts';
   import { changeChoices, clipBars, clipEnds, coveredAt, editedClip, fitZoom, isVideo, layout, pictureFiles, secs, shapeOf, ZOOM_MAX, type Clip, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
@@ -563,6 +564,18 @@
     if (selected) onShow(b.kind === 'row' ? b.id : b.after);
   }
 
+  // What a block can do (AR-7b, lib/acts.md): its right-click menu. A hold or a placeholder acts on the row it follows.
+  const blockActs = (b: TimeBlock) => () => {
+    const row = b.kind === 'row' ? b.id : b.after;
+    return [
+      canPlay && { name: 'Play from here', run: () => onPlayFrom(row) },
+      { name: `Show row ${numbers.get(row) ?? ''}`.trim(), run: () => onShow(row) },
+      readOnly && { name: 'Comment on this row', run: () => onComment(row) },
+      '-' as const,
+      !readOnly && b.kind !== 'row' && !(b.kind === 'hold' && b.clip) && { name: b.kind === 'hold' ? 'Remove the hold' : 'Remove the placeholder', run: () => onRemoveAfter(row), danger: true },
+    ];
+  };
+
   const tip = (b: TimeBlock) => {
     if (b.kind === 'hold' && b.clip) return `Row ${numbers.get(b.after)} waits · its clip plays on ${secs(b.seconds)}, in silence`;
     if (b.kind === 'hold') return `Hold · ${secs(b.seconds)} on the last picture`;
@@ -630,7 +643,7 @@
             {#each laid.blocks as b (b.id)}
               {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
               <button class="blk {b.kind}" class:on={(selected === b.id || (b.kind === 'hold' && !!b.clip && selected === b.after)) && !player.on} class:barred={barred.has(b.id)} class:wait={b.kind === 'hold' && !!b.clip} class:now={now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"
-                aria-label={tip(b)} aria-pressed={selected === b.id} onclick={() => pick(b)}
+                aria-label={tip(b)} aria-pressed={selected === b.id} onclick={() => pick(b)} {@attach acts(blockActs(b))}
                 onmouseenter={(e) => showTip(b, e)} onmouseleave={() => (tipFor = '')} onfocus={(e) => showTip(b, e)} onblur={() => (tipFor = '')}>
                 {#if b.kind === 'row'}
                   {#if !b.picks.length}

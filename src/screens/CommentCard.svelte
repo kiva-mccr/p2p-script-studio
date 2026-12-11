@@ -1,5 +1,6 @@
 <script lang="ts">
   import { glide } from '../lib/glide';
+  import { acts } from '../lib/acts';
   import type { Attachment, Field, Note, Thread } from '../lib/comments';
   import { grow } from '../lib/slide';
   import { ago } from '../lib/when';
@@ -135,6 +136,26 @@
     if (await add('reply', { kind: 'reply', about: t.comment.id, text: reply.trim() }, replyFiles)) (replying = false), (reply = ''), (replyFiles = []);
   }
 
+  // What the card can do (AR-7b, lib/acts.md): its right-click menu, the buttons it shows now and no others.
+  const cardActs = () => {
+    if (busy || editing || replying) return [];
+    const open = !t.resolved && !t.held;
+    const decided = suggestion && !!t.decision;
+    const own = open && !decided && mine(t.comment);
+    return [
+      open && !decided && suggestion && { name: 'Accept', run: () => void decide(true) },
+      open && !decided && suggestion && { name: 'Reject', run: () => void decide(false) },
+      (open ? !decided : !!t.held && !recent) && { name: 'Reply', run: startReply },
+      open && !decided && !suggestion && { name: 'Resolve', run: () => void resolve() },
+      open && !decided && { name: 'Put on hold', run: () => void hold() },
+      !!t.held && !recent && { name: 'Take off hold', run: () => void reopen() },
+      !t.held && !decided && t.resolved && !(recent && undoResolve) && { name: 'Reopen', run: () => void reopen() },
+      '-' as const,
+      own && { name: 'Edit', run: () => startEdit(t.comment) },
+      own && { name: 'Delete', run: () => void remove(t.comment), danger: true },
+    ];
+  };
+
   function startReply() {
     replying = true;
     reply = '';
@@ -147,7 +168,7 @@
 {:else}
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
-  onclick={onActivate}>
+  onclick={onActivate} {@attach acts(cardActs)}>
   <div class="who"><span><strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span>{@render time(t.comment)}</span></div>
   <!-- It came into this branch with a join (HI-4d): the branch it was made in. -->
   {#if t.comment.from}<span class="from">from <span data-hide>{t.comment.from}</span></span>{/if}

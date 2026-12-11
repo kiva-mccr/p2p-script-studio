@@ -1,0 +1,20 @@
+# `src/lib/acts.ts`
+
+What a thing can do (AR-7b, the user's pick 1C): an object lists its actions once (`Act`: a name, its key, what it
+does, `danger` for red), with `{@attach acts(() => [...])}` on its element. A right-click shows the list of the
+nearest thing under the pointer that has one (`actsAt`, drawn by `screens/ActMenu.svelte`).
+
+- **Used by:** `screens/ActMenu.svelte`; lists in `WriteRow.svelte` (a row), `FilesCell.svelte` (a file),
+  `Timeline.svelte` (a block), `CommentCard.svelte` (a comment). **Tests:** `tests/unit/acts.test.ts`,
+  `tests/e2e/menus.spec.ts`.
+
+## Rules and pitfalls
+
+- An action in a list calls the same function its button does, never a copy of what the button does: the menu and
+  the button can't then drift apart. A key shown is read from `shortcuts.key(...)`, so a changed key shows changed.
+- The list is made when the menu opens (a function), so it says what the thing can do now ("Clear the flag" on a
+  flagged row). Leave an action out with `cond && { … }`; `tidy` drops it and any line left dangling.
+- A text box keeps the browser's menu (spell-check, paste): `actsAt` gives null inside `input`, `textarea`, `select`
+  and `[contenteditable]`. Shift+right-click gives the browser's menu anywhere (ActMenu).
+- The nearest thing wins: a file inside a row shows the file's list, not the row's.
+- Something locked or read-only leaves its changing actions out, as it hides their buttons.

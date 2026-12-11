@@ -11,7 +11,8 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
 
 - What is kept (`helpers-off`, a setting: lib/localsettings.ts) is the helpers switched off, never the ones on: a
   helper added later is on for everyone, and a name the app no longer knows is carried along unharmed.
-- A helper only ever adds a sign. What it points at (double-click to edit, a drag) works the same with it off: a
+- A helper only ever adds a sign. What it points at (double-click to edit, a drag) works the same with it off, by
+  keyboard too (F2 renames; CR-12 found the pencil had been the only keyboard way): a
   test for a helper checks the gesture with the helper off too.
 - Before a new helper is built, the user tries it in a mock-up (the user's rule, 2026-12-10): its switch and its
   two working pictures, off and on, agreed first. Then: a new helper is one name in `HELPERS`, its switch and its two working pictures in HelperSettings (the user's

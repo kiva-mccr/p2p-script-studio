@@ -173,3 +173,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   one covered wholly shows the clip to its very end, and `nextCut` skips its own shots (Kiva saw its picture flash).
 - A video that ends before its turn (Kiva, 2026-12-10) is marked by `ClipEnd.svelte`, one per `clipEnds` entry, beside
   the ClipBars; both read the clip's edited length through `clipOf`.
+- A block's right-click menu is `blockActs` (AR-7b, lib/acts.md): Play from here, Show its row, in Review Comment on this row,
+  and Remove for a hold or a placeholder. A click on a block is unchanged (the user's pick 7A).

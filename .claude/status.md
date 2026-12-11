@@ -67,7 +67,8 @@ line; finished steps themselves go in ROADMAP.md.
   PB-19 (a take standing still after the sound moved device starts again by itself, lib/takesound.md, 2026-12-11) is done.
   AR-7 (one interaction system, the user's picks 2026-12-10) is built in four steps, AR-7a to AR-7d in ROADMAP.md:
   AR-7a (Settings › Helpers, double-click edits a name, the pencils a helper: lib/helpers.svelte.md, lib/clicks.md)
-  is done (2026-12-11); next AR-7b (right-click menus, on Bits UI), AR-7c (grip and hold to lift, on dnd-kit), AR-7d.
+  is done (2026-12-11); AR-7b (right-click menus: lib/acts.md, screens/ActMenu.md, on Bits UI) is done (2026-12-11);
+  next AR-7c (grip and hold to lift, on dnd-kit), then AR-7d.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AR-15 (the app's zips on fflate; the models' zip keeps its bytes, scripts/storedzip.md) is done (2026-12-10).
   PB-18 with PB-14 (the stand after cuts to videos: a frame asked for in each video's `play` event; the outgoing

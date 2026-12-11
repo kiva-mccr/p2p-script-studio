@@ -66,3 +66,5 @@ preview's bottom on hover or focus (#209, AP-58).
   on the file's line with `withEdit` (nothing changed: no write). The tile then plays through `MediaPlayer`.
 - `locked` (YT-1c): no ×, Edit, + Add or new credit, and a drop or a pasted picture is left alone (nothing is
   copied into the folder). Files still open, and a credit's card shows without Change or Remove.
+- A file's right-click menu is `fileActs` (AR-7b, lib/acts.md), on the preview and on the chip: Open, Edit clip, Rename, the
+  credit, Remove, each the same call as its button, and none that `locked` hides. A new button goes in both.

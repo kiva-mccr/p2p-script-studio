@@ -38,4 +38,18 @@ describe('one click or two (AR-7)', () => {
     click(press(0), act);
     expect(act).toHaveBeenCalledTimes(1);
   });
+
+  it('a slow double-click, after the click already did its job, does nothing more', () => {
+    const act = vi.fn();
+    const edit = vi.fn();
+    click(press(1), act);
+    vi.advanceTimersByTime(400);
+    expect(act).toHaveBeenCalledTimes(1);
+    double(press(2), edit);
+    expect(edit).not.toHaveBeenCalled();
+    click(press(1), act); // a later double-click of its own edits
+    click(press(2), act);
+    double(press(2), edit);
+    expect(edit).toHaveBeenCalledTimes(1);
+  });
 });
