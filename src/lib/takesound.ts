@@ -8,7 +8,7 @@ import { sample } from './sense';
 
 const WATCH = 10; // ms between looks at the crop's end and the ride while it plays
 const STALL = 500; // ms a playing take's time may stand still before it is started again (PB-19)
-const RESTART = 2000; // ms that restart's play() may take to settle before the take is given up on (CR-12)
+const RESTART = 2000; // ms a restart's waking of the page's audio, then its play(), may each take before it is given up on (CR-12)
 
 let players: HTMLMediaElement[] = [];
 let context: AudioContext | null = null; // one for the page: a gain over 1 and the ride need Web Audio
@@ -155,13 +155,12 @@ export class Sound {
     return this.#go(media);
   }
   async #go(media: HTMLMediaElement, wait = true, limit = 0) {
-    const going = (async () => {
-      await context?.resume();
-      if (!this.#wanted || !this.#mine) return false;
-      await media.play();
-      return true;
-    })();
-    if (!(await (limit ? within(going, limit) : going))) return;
+    // A restart's limit runs for each wait on its own, so a slow device switch waking the page's audio (PB-19)
+    // doesn't eat into the play()'s time.
+    const settled = <T>(p: Promise<T>) => (limit ? within(p, limit) : p);
+    await settled(context?.resume() ?? Promise.resolve());
+    if (!this.#wanted || !this.#mine) return;
+    await settled(media.play());
     if (!this.#wanted || !this.#mine) return;
     clearInterval(this.#watch);
     this.#stood = { at: media.currentTime, since: performance.now() };
@@ -212,10 +211,12 @@ export class Sound {
     this.#media.pause();
     // Refused, or not settled within `RESTART` (CR-12): the look is stopped, so nothing would start it again and the
     // row (and `play`'s wait) would hang: the player is told instead, and the rest of the row passes in silence, as a
-    // take that can't be played at all (its `close` empties the element, which ends a play() still on its way).
+    // take that can't be played at all. Paused here (which ends a play() still on its way), so one that plays late
+    // can't sound with nothing watching it.
     this.#go(this.#media, true, RESTART).then(() => this.#wanted && this.onrestart?.(), () => {
-      this.#moved();
-      if (this.#mine && this.#wanted) this.onfailed?.();
+      const failed = this.#mine && this.#wanted;
+      this.pause();
+      if (failed) this.onfailed?.();
     });
   }
 

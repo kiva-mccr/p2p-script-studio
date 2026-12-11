@@ -39,8 +39,10 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   player lets the rest of the row pass in silence, as for a take that can't be played: it used to be swallowed with
   the look stopped, and the row and `play`'s wait hung there for good. A restart whose `play()` (or the page's audio
   waking before it) hasn't settled within `RESTART` (2 s) is given up on the same way (CR-12's leftover, not seen for
-  real): `onfailed`, and the player's `close` empties the element, which ends the play() still on its way. Only a
-  restart has the limit: a take's first `play()` waits as before. The
+  real): paused (which ends a play() still on its way), then `onfailed`. The limit runs for the waking and for the
+  play() each on its own, so a slow device switch doesn't eat the play()'s time. Only a restart has the limit: a
+  take's first `play()` waits as before. A row given up on this way ends late by the time it stood and waited (its
+  time didn't move meanwhile). The
   browser's `devicechange` and the AudioContext's `statechange` only wake the page's audio (`resume`): restarting
   then would hitch a take that is still moving. Tested by freezing an element's `currentTime` (takesound.spec.ts), with its restart refused or never settling.
 - `play` resolves only once the element's time has moved (PB-15, `#moving`), or it was paused, ended or let go: on
