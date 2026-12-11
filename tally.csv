@@ -11,3 +11,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,2eef5fa,615,317,30177,5236,662,87,"PB-15: the first take after Play no longer runs behind the clock"
 2026-12-11,d7a6478,616,318,30188,5241,663,88,"PB-16: hearing waits while playing or recording; the big example ships with word times"
 2026-12-11,0783a46,617,319,30236,5251,664,88,"RL-1: one video frame reader (Mediabunny) for stills, filmstrip and export pictures"
+2026-12-11,5f899cb,619,319,30237,5251,664,88,"PB-15 follow-up: a take made ready ahead doesn't wait for its time to move"
