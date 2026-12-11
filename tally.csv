@@ -37,3 +37,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,f222768,644,351,32210,5591,715,88,"HP-5: a ▾ on the speaker with ""Type a letter to pick"" (a helper that starts off), and the wheel words by the timeline's − +"
 2026-12-11,3210b95,645,353,32302,5610,718,88,"HP-6: Learning mode fades a helper's sign once its gesture has been used three times"
 2026-12-11,4828cb6,646,354,32398,5623,721,88,"HP-7: the first-open welcome, its return with Learning mode, and one switch for every helper"
+2026-12-11,ec8c856,647,356,32567,5647,725,88,"HP-8: a helper introduces itself the first time its sign shows"
