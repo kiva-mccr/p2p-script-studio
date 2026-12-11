@@ -78,7 +78,8 @@ flag's note.
   the cells are `locked`, a take has no Outdated × or delete, and Before you started is left out. The flag, its
   note, ▶ and the comment bubble stay.
 - AR-7c (screens/Lift.md): `place` makes the row a thing that can be carried (Write's `SortBlock`), `carried` lifts
-  it off the page (a shadow). The ⠿ grip in the number cell shows on hover and drags at once (the user's pick 3B); a
+  it off the page (a shadow). The ⠿ grip in the number cell is faint on every row and full on hover (the `row-hold` helper, HP-4; off, it shows
+  on hover only: `:root.no-row-hold`) and drags at once (the user's pick 3B); a
   held press anywhere outside the text boxes and buttons lifts it too (2C). No grip in a locked script.
 - The keys under the row being typed in (HP-2, RowKeys.md) are the row's last grid cell, a box of no height from the
   dialogue column on: the line lies in the row's bottom padding. Left out while the script is locked.

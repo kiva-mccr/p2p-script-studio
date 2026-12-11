@@ -4,7 +4,7 @@ Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9
 has a tick box and two pictures, Off and On, side by side (the user's pick A), the one in use outlined and tagged
 "in use". The pencils beside names you can edit are here, and so is the grip on files with its lit rows (AR-7c, its
 picture is `GripPicture.svelte`), the ⋯ on things that have a menu (HP-1, `DotsPicture.svelte`) and the keys under the row being typed in (HP-2,
-`KeysPicture.svelte`, its two pictures one over the other) and "Drop here" on every row while a file is dragged (HP-3,
+`KeysPicture.svelte`, its two pictures one over the other) , "Hold to move" with the faint row grip (HP-4, `HoldPicture.svelte`) and "Drop here" on every row while a file is dragged (HP-3,
 `DropPicture.svelte`); the join signs
 in History (AR-7d) are `JoinPicture.svelte`; the two equation helpers are `HelperEquations.svelte` (EQ-1).
 

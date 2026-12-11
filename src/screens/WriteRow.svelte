@@ -179,7 +179,8 @@
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
   {@attach near} {@attach acts(rowActs)} {@attach place} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
-    <!-- AR-7c (the user's pick 3B): seen on hover, it drags the row at once; a held press elsewhere on the row lifts it too. -->
+    <!-- AR-7c (the user's pick 3B): it drags the row at once; a held press elsewhere on the row lifts it too. Faint on every row and
+      full on hover (the `row-hold` helper, HP-4); with the helper off, seen on hover only. -->
     {#if !lock.on}<span class="grip" title="Drag to move the row" aria-hidden="true">⠿</span>{/if}
     {#if canPlay}
       {#if here && player.on}
@@ -369,8 +370,10 @@
   .row:hover .from .go, .from.paused .go { display: inline-flex; color: var(--accent); }
   .from.paused .n { display: none; }
   .row.here .from { color: var(--accent); }
-  .grip { position: absolute; top: 2px; left: -13px; padding: 2px 1px; border-radius: 4px; color: var(--muted); font-size: 15px; line-height: 1; cursor: grab; opacity: 0; touch-action: none; user-select: none; }
+  .grip { position: absolute; top: 2px; left: -13px; padding: 2px 1px; border-radius: 4px; color: var(--muted); font-size: 15px; line-height: 1; cursor: grab; opacity: 0.3; touch-action: none; user-select: none; }
   .row:hover .grip { opacity: 1; }
+  /* Faint on every row is the `row-hold` helper (HP-4): off, the grip shows only on the row under the pointer. */
+  :global(:root.no-row-hold) .row:not(:hover) .grip { opacity: 0; }
   /* No height of its own: the line sits in the row's bottom padding, and shows only while a text box of the row has the cursor. */
   .keys { height: 0; }
   .row:has(:global(textarea:focus)) .keys :global(.row-keys) { display: flex; transform: translateY(2px); }

@@ -49,8 +49,16 @@ test('a held press outside the text boxes fills a ring and lifts the row; Esc pu
   await page.mouse.move(at.x, at.y);
   await page.mouse.down();
   await expect(ring(page)).toHaveCount(1);
+  // HP-4: the ring says what the hold is for, just to its right.
+  const words = page.locator('.hold-words');
+  await expect(words).toHaveText('Hold to move');
+  await expect(words).toHaveCSS('opacity', '1');
+  const [w, r] = [(await words.boundingBox())!, (await ring(page).boundingBox())!];
+  expect(w.x).toBeGreaterThanOrEqual(r.x + r.width);
+  expect(Math.abs(w.y + w.height / 2 - (r.y + r.height / 2))).toBeLessThan(4);
   await page.mouse.move(at.x, at.y + 40, { steps: 4 });
   await expect(ring(page)).toHaveCount(0);
+  await expect(words).toHaveCount(0);
   await page.mouse.up();
   await expect(row).not.toHaveClass(/carried/);
   await expect(row).not.toHaveAttribute('role'); // a row is not made a "draggable button" (Lift.md)
@@ -216,4 +224,42 @@ test('a published script carries nothing: no grips, and a held press or a drag l
   await expect(page.locator('.bin')).toHaveCount(0);
   await page.mouse.up();
   expect(await readFile(page, 'Trailer/script.md')).toContain('- assets/leaf.svg');
+});
+
+// HP-4: the `row-hold` helper is the faint grip on every row and the words beside the ring. Off, the hold and the grip work as before.
+test('the grip is faint on every row and full under the pointer; with the helper off it shows only there, and the ring says nothing', async ({ page, studio }) => {
+  await studio.open(FILES, 'Trailer');
+  const grips = page.locator('[data-row] .num .grip');
+  await page.mouse.move(0, 0);
+  await expect(grips.nth(0)).toHaveCSS('opacity', '0.3');
+  await expect(grips.nth(1)).toHaveCSS('opacity', '0.3');
+  await page.locator('[data-row="aaaaa"]').hover();
+  await expect(grips.nth(0)).toHaveCSS('opacity', '1');
+  await expect(grips.nth(1)).toHaveCSS('opacity', '0.3');
+  // A held file has its ring, but the words are a row's.
+  const tile = await middle(page.getByRole('button', { name: 'Open leaf.svg', exact: true }));
+  await page.mouse.move(tile.x, tile.y);
+  await page.mouse.down();
+  await expect(ring(page)).toHaveCount(1);
+  await expect(page.locator('.hold-words')).toHaveCount(0);
+  await page.mouse.up();
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => localStorage.setItem('helpers-off', 'row-hold'));
+  await page.reload();
+  const row = page.locator('[data-row="aaaaa"]:not([data-dnd-placeholder])');
+  await expect(row).toBeVisible();
+  await page.mouse.move(0, 0);
+  await expect(grips.nth(0)).toHaveCSS('opacity', '0');
+  await row.hover();
+  await expect(grips.nth(0)).toHaveCSS('opacity', '1');
+  await expect(grips.nth(1)).toHaveCSS('opacity', '0');
+  const num = (await row.locator('.num').boundingBox())!;
+  await page.mouse.move(num.x + num.width - 4, num.y + num.height - 4);
+  await page.mouse.down();
+  await expect(ring(page)).toHaveCount(1);
+  await expect(page.locator('.hold-words')).toHaveCount(0);
+  await expect(row).toHaveClass(/carried/); // the hold still lifts
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
 });
