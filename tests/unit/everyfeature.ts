@@ -57,7 +57,7 @@ export function readAll(lib: Lib, text: string, mineText = mine(text), theirsTex
     'each row for the timeline': Object.fromEntries(rows.map((row, r) => [`row ${r + 1}`, {
       choices: timeline.readChoices(row.timeline), 'choices written back': timeline.writeChoices(timeline.readChoices(row.timeline)),
       pictures: timeline.pictureFiles(row), picked: timeline.picks(row), 'cites something': cite.rowCites(row),
-      'dialogue words': timeline.dialogueWords(row.dialogue), 'dialogue without marks': format.clearMarks(row.dialogue), 'on screen as shown': caption.onScreenShown(row.onScreen),
+      'dialogue words': timeline.dialogueWords(row.dialogue), 'dialogue without marks': format.clearMarks(row.dialogue), 'on screen as shown': caption.partsText(caption.onScreenShown(row.onScreen)),
     }])),
     'citations in order': cite.citeOrder(parsed),
     'a change file (mine)': myChange,

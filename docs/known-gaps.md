@@ -315,3 +315,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   the keyboard's menu key.
 - Stills after a deploy (CR-12, 2026-12-11): a tab left open across a real GitHub Pages deploy was never tried; the
   test makes the decoder's chunk 404 by hand. A take whose restart is refused was also made up (a rejected play()).
+- Equations in the exported video (EQ-2, 2026-12-11): seen in the test browser's preview and export frames on Linux.
+  Not seen: a full export in Chrome or Edge on Windows (KaTeX's fonts inlined into the picture there), and how a very
+  tall equation (a matrix) looks over a real video.

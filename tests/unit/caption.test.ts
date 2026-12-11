@@ -49,5 +49,8 @@ describe('dialogueShown', () => {
 });
 
 it('onScreenShown takes marks and citations out', () => {
-  expect(onScreenShown('A **glucose** molecule [@lima],\nlabelled.')).toBe('A glucose molecule, labelled.');
+  expect(onScreenShown('A **glucose** molecule [@lima],\nlabelled.')).toEqual([{ text: 'A glucose molecule, labelled.' }]);
+  expect(onScreenShown('  ')).toEqual([]);
+  // EQ-2: equations kept apart, even inside bold; a $ in a bold's words that toHtml doesn't read as one stays text.
+  expect(onScreenShown('**Heat $\\Delta T$** then $\\ce{H2O}$, done')).toEqual([{ text: 'Heat ' }, { tex: '\\Delta T' }, { text: ' then ' }, { tex: '\\ce{H2O}' }, { text: ', done' }]);
 });

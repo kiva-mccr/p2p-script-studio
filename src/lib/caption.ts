@@ -3,7 +3,8 @@
 // setting for everyone in the script, kept in its front matter (`preview text: dialogue`, `on screen` or
 // `dialogue, on screen`; neither is no line), set from Write or Review.
 import { plain } from './shown';
-import { plainEquations } from './plaintex';
+import { equationSpans } from './format';
+import { plainTex } from './plaintex';
 import { frontValue, setFrontValue } from './script';
 import { dialogueWords } from './timeline';
 
@@ -50,5 +51,23 @@ export function dialogueShown(dialogue: string, spoken: { i: number; start: numb
   return { words: words.slice(s.from, s.to), lit, said: now ? lit : last.start <= t ? last.i - s.from + 1 : 0 };
 }
 
-// Equations are made plain text (lib/plaintex.ts): the preview and the video can't draw them, and their code would show.
-export const onScreenShown = (text: string): string => plain(plainEquations(text)).replace(/\s+/g, ' ').trim();
+// The on-screen text over the preview and the video, in parts: words, and equations drawn as Review draws them (EQ-2,
+// KaTeX; `plainTex` where it can't be). Marks and citations go; spaces are made single, none at either end.
+export type Part = { text: string } | { tex: string };
+export function onScreenShown(text: string): Part[] {
+  const tex: string[] = [];
+  let held = text;
+  for (const q of equationSpans(text).reverse()) { // from the end, so earlier places still hold
+    held = held.slice(0, q.start - 1) + `\u0001${tex.length}\u0001` + held.slice(q.end + 1);
+    tex.push(text.slice(q.start, q.end));
+  }
+  const parts: Part[] = [];
+  plain(held).replace(/\s+/g, ' ').trim().split(/\u0001(\d+)\u0001/).forEach((bit, i) => {
+    if (i % 2) parts.push({ tex: tex[Number(bit)] });
+    else if (bit) parts.push({ text: bit });
+  });
+  return parts;
+}
+
+// The parts as plain text, an equation as readable characters (lib/plaintex.ts).
+export const partsText = (parts: Part[]): string => parts.map((p) => ('tex' in p ? plainTex(p.tex) : p.text)).join('');

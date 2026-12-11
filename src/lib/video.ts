@@ -15,6 +15,9 @@ import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
 import { textAt, type TextNow, type Tone, type VideoText } from './videotext';
+import { partsText, type Part } from './caption';
+import { plainTex } from './plaintex';
+import { texPictures, type TexPicture } from './texpicture';
 import { sensed } from './sense';
 
 type VideoSize = '720' | '1080';
@@ -203,7 +206,8 @@ export function between(t: number, a: number, b: number): number {
 
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
 // `shots`: a collage's videos' frames now, in its pictures' places.
-function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, shots?: (CanvasImageSource | null)[]) {
+// `pics`: the title's equations drawn (`titlePictures`), the rest as plain text.
+function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, pics: Pics, shots?: (CanvasImageSource | null)[]) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
@@ -213,20 +217,89 @@ function paint(g: CanvasRenderingContext2D, width: number, height: number, look:
     else if (pics[0]) fit(g, pics[0], 0, 0, width, height);
   }
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
-  if (text?.title) drawTitle(g, text.title, width, height);
+  if (text?.title.length) drawTitle(g, text.title, pics, width, height);
   if (text?.lines.length) drawSub(g, text.lines, width, height);
 }
 
 const TONES: Record<Tone, string> = { said: '#ffffff', lit: '#ffd166', later: '#9a9a9a' }; // as the timeline's preview
 
-// The on-screen text at the top, dark on a light band, at most two lines (as the preview's title, SB-26).
-function drawTitle(g: CanvasRenderingContext2D, text: string, width: number, height: number) {
+type Pics = Map<string, TexPicture>;
+const titleSize = (width: number, height: number) => Math.round(Math.min(width, height) / 26);
+
+// The titles' equations as pictures at the title's size (EQ-2), made before the first frame so drawing stays quick;
+// one that can't be drawn isn't in the map, and shows as plain text (lib/plaintex.ts).
+function titlePictures(text: VideoText | null, width: number, height: number): Promise<Pics> {
+  const texs = text?.titles.flatMap((x) => x.parts.flatMap((p) => ('tex' in p ? [p.tex] : []))) ?? [];
+  return texs.length ? texPictures(texs, titleSize(width, height)).catch(() => new Map()) : Promise.resolve(new Map());
+}
+
+// A title's pieces: its words and equations, `space` when a space comes before it. Lines break only at a space.
+type Piece = { text: string; pic: TexPicture | null; space: boolean };
+function pieces(parts: Part[], pics: Pics): Piece[] {
+  const out: Piece[] = [];
+  let space = false;
+  for (const p of parts) {
+    if ('tex' in p) {
+      out.push({ text: plainTex(p.tex), pic: pics.get(p.tex) ?? null, space });
+      space = false;
+      continue;
+    }
+    for (const bit of p.text.split(/(\s+)/)) {
+      if (/^\s/.test(bit)) space = true;
+      else if (bit) out.push({ text: bit, pic: null, space }), (space = false);
+    }
+  }
+  if (out[0]) out[0].space = false;
+  return out;
+}
+
+// The on-screen text at the top, dark on a light band, at most two lines (as the preview's title, SB-26); its
+// equations drawn as Review draws them (EQ-2), a band as tall as its tallest one. Too long: the second line ends in …
+function drawTitle(g: CanvasRenderingContext2D, parts: Part[], pics: Pics, width: number, height: number) {
   const short = Math.min(width, height);
-  const size = Math.round(short / 26);
+  const size = titleSize(width, height);
   g.font = `600 ${size}px Inter, system-ui, sans-serif`;
-  g.textAlign = 'center';
+  g.textAlign = 'left';
   g.textBaseline = 'middle';
-  const lines = wrap(text, width * 0.8, (s) => g.measureText(s).width, 2);
+  const room = width * 0.8;
+  const space = g.measureText(' ').width;
+  // A picture wider than the room is drawn smaller; a piece's height counts only for pictures.
+  const box = (p: Piece) => (p.pic ? { w: Math.min(p.pic.width, room), h: (p.pic.height * Math.min(p.pic.width, room)) / p.pic.width } : { w: g.measureText(p.text).width, h: 0 });
+  const all = pieces(parts, pics);
+  if (!all.some((p) => p.pic)) return drawLines(g, wrap(partsText(parts), room, (s) => g.measureText(s).width, 2), size, short, width);
+  const lines: Piece[][] = [];
+  const widthOf = (line: Piece[]) => line.reduce((sum, p, i) => sum + (i && p.space ? space : 0) + box(p).w, 0);
+  // Words joined with no space (an equation and its comma) stay on one line.
+  const words: Piece[][] = [];
+  for (const p of all) (p.space || !words.length ? words.push([p]) : words[words.length - 1].push(p));
+  for (const word of words) {
+    const last = lines[lines.length - 1];
+    if (last && widthOf([...last, ...word]) <= room) last.push(...word);
+    else lines.push([...word]);
+  }
+  if (lines.length > 2) lines.splice(2, Infinity), lines[1].push({ text: '…', pic: null, space: false });
+  const top = Math.round(short * 0.06);
+  let y = top;
+  for (const line of lines) {
+    const step = Math.max(size * 1.35, ...line.map((p) => box(p).h + size * 0.2));
+    const w = widthOf(line) + size;
+    g.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    g.fillRect(width / 2 - w / 2, y, w, step);
+    let x = width / 2 - w / 2 + size / 2;
+    line.forEach((p, i) => {
+      if (i && p.space) x += space;
+      const b = box(p);
+      if (p.pic) g.drawImage(p.pic.pic, x, y + step / 2 - b.h / 2, b.w, b.h);
+      else (g.fillStyle = '#111111'), g.fillText(p.text, x, y + step / 2);
+      x += b.w;
+    });
+    y += step;
+  }
+}
+
+// Plain lines of the title (no equation drawn), centred, as before EQ-2.
+function drawLines(g: CanvasRenderingContext2D, lines: string[], size: number, short: number, width: number) {
+  g.textAlign = 'center';
   const step = size * 1.35;
   const top = Math.round(short * 0.06);
   lines.forEach((line, i) => {
@@ -274,8 +347,9 @@ export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, 
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
   const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, { missing: new Set(), stills: new Set() }) : null;
+  const pics = await titlePictures(text, canvas.width, canvas.height);
   const g = canvas.getContext('2d')!;
-  paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t));
+  paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t), pics);
   if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
 }
 
@@ -421,6 +495,7 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   const trouble: Trouble = { missing: new Set(), stills: new Set() };
   const items = p.video[0] ?? [];
   const samples = await mix(dir, p, how.sound);
+  const pics = await titlePictures(text, width, height);
   await output.start();
   const frames = Math.max(1, Math.round(p.total * fps));
   let current = -1;
@@ -451,7 +526,7 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
       const local = i >= 0 ? t - items[i].start : 0;
       const shot = look?.kind === 'video' ? await look.next(local) : null;
       const shots = look?.kind === 'pics' && look.videos ? await Promise.all(look.videos.map((v) => v?.next(local) ?? null)) : undefined;
-      paint(g, width, height, look, shot, text && textAt(text, t), shots);
+      paint(g, width, height, look, shot, text && textAt(text, t), pics, shots);
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);

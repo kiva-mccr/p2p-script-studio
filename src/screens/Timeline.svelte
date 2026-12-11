@@ -463,7 +463,7 @@
     const shown = dialogueShown(nowRow.dialogue, take ? spokenTimes(nowRow.dialogue, take) : [], into);
     return shown.words.length ? shown : null;
   });
-  const title = $derived(caption.onScreen && nowRow && now?.kind === 'row' && now.picks.length ? onScreenShown(nowRow.onScreen) || null : null);
+  const title = $derived(caption.onScreen && nowRow && now?.kind === 'row' && now.picks.length ? onScreenShown(nowRow.onScreen) : []);
   // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
   // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
   // shows that moment (SB-25: the preview is there paused too, and its video must follow the playhead, not autoplay).

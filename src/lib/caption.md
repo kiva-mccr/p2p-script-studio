@@ -4,7 +4,7 @@ Text on the timeline's preview (SB-23, mock-up agreed by the user, 2026-12-07; b
 `withCaption`, the front matter's `preview text:` line) and what the caption shows (`dialogueShown`, `onScreenShown`).
 
 - **Used by:** `screens/Timeline.svelte`, `screens/PreviewText.svelte`, `screens/Write.svelte`, `screens/Editor.svelte`,
-  `screens/ExportVideo.svelte` and `lib/videotext.ts` (the video's text starts as this setting, EX-30).
+  `screens/ExportVideo.svelte`, `lib/videotext.ts` and `lib/video.ts` (`partsText`) (the video's text starts as this setting, EX-30).
   **Tests:** `tests/unit/caption.test.ts`, `tests/e2e/timeline.spec.ts`, `tests/e2e/spoken.spec.ts`,
   `tests/e2e/untrusted.spec.ts`.
 
@@ -20,4 +20,7 @@ Text on the timeline's preview (SB-23, mock-up agreed by the user, 2026-12-07; b
 - Words come from `dialogueWords`, the same as `spokenTimes`, so a heard word's place is the caption's; marks and
   citations are left out (`clearMarks`), as in everything read aloud.
 - Shown as text (Svelte escapes it), never `{@html}`: script files are untrusted (SE-3).
-- On screen: an equation is shown as plain text (lib/plaintex.ts), never its LaTeX code (Kiva, 2026-12-08).
+- On screen: `onScreenShown` gives parts, words and equations (EQ-2, Kiva 2026-12-11), so the preview and the video
+  draw equations as Review does; found with format.ts's `equationSpans`, so a `$` the page doesn't read as an equation
+  isn't one here either. Never its LaTeX code: where KaTeX can't draw one, `plainTex` (Kiva, 2026-12-08); `partsText`
+  is the whole as plain text.
