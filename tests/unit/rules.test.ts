@@ -99,7 +99,7 @@ describe('standing rules', () => {
 
   it('the screens’ hard-coded colours never grow in number', () => {
     // Lower this when colours are folded into app.css. Raise it only for a colour that truly has no variable.
-    const LIMIT = 675;
+    const LIMIT = 673;
     const count = styles.reduce((n, [, s]) => n + (s.match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi) ?? []).length, 0);
     expect(count, 'Use a colour variable from app.css (add one there if the colour is shared)').toBeLessThanOrEqual(LIMIT);
   });

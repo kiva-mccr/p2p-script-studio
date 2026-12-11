@@ -6,7 +6,7 @@ already use.
 
 `stillsAt` (AR-4) runs `framesAt` in a worker (`frames.worker.ts`) and hands back small ImageBitmaps.
 
-- **Used by:** `lib/preview.ts` (a video's still), `lib/clipmedia.ts` (the Edit window's filmstrip, `stillsAt`),
+- **Used by:** `lib/preview.ts` (a video's still), `lib/clipmedia.ts` (the Edit window's filmstrip, `stillsAt`), `screens/SharedFiles.svelte` (skimming a video, `stillsAt`),
   `lib/editmedia.ts` (`picture`: a video's frame in the Resolve / Premiere zip and the video export).
   **Tests:** `tests/e2e/previews.spec.ts`, `tests/e2e/clipedit.spec.ts`, `tests/e2e/editexport.spec.ts`.
 

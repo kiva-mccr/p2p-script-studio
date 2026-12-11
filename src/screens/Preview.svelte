@@ -102,7 +102,7 @@
   .badges { position: absolute; left: 5px; bottom: 5px; right: 52px; display: flex; flex-wrap: wrap-reverse; gap: 3px; pointer-events: none; }
   .badges span { padding: 1px 5px; border-radius: 4px; background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 11px; line-height: 1.4; white-space: nowrap; }
   .play-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; background: none; }
-  .disc, .length { background: rgba(20, 20, 20, 0.72); color: #fff; }
+  .disc, .length { background: var(--badge); color: var(--ground); }
   .disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
   .play-over:hover .disc { background: rgba(20, 20, 20, 0.9); }
   .length { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: 4px; font-size: 12px; line-height: 1.4; }

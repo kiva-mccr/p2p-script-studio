@@ -14,7 +14,9 @@
   import { routeHash } from '../lib/route';
   import { copyShared, scriptFiles, sharedFiles, wikiGroup, type SharedFile, type SharedScript } from '../lib/shared';
   import { addWikiFile } from '../lib/wiki';
-  import { makePreview } from '../lib/preview';
+  import { makePreview, previewKind } from '../lib/preview';
+  import { stillsAt } from '../lib/frames';
+  import { clock } from '../lib/time';
   import { thumbKey } from '../lib/thumbs';
   import Spin from './Spin.svelte';
   import { helpers } from '../lib/helpers.svelte';
@@ -83,6 +85,8 @@
       made.forEach((url) => URL.revokeObjectURL(url));
       made.clear();
       asked.clear();
+      skims.forEach((stills) => void stills.then((s) => s?.forEach((b) => b?.close())));
+      skims.clear();
     };
   });
 
@@ -92,7 +96,7 @@
   const asked = new Set<string>();
   function seen(g: SharedScript, f: SharedFile) {
     return (tile: HTMLElement) => {
-      if (f.kind !== 'path' || !IMAGE.test(f.name)) return;
+      if (f.kind !== 'path' || !(IMAGE.test(f.name) || previewKind(f.name) === 'video')) return;
       const key = `${g.folder}/${f.target}`;
       const watch = new IntersectionObserver(([entry]) => {
         if (!entry.isIntersecting || asked.has(key)) return;
@@ -102,14 +106,51 @@
           const file = await assetFile(await folderOf(g), f.target).catch(() => null);
           const preview = file && (await makePreview(file, f.target, thumbKey(g.wiki ? 'wiki' : g.here && dir ? dir.name : g.folder, f.target)));
           if (!preview || !('url' in preview)) return;
-          if (!asked.has(key)) return URL.revokeObjectURL(preview.url); // closed meanwhile
-          made.set(key, preview.url);
-          previews = { ...previews, [key]: preview.url };
+          // A video shows its still (kept like a picture's copy, PB-9) and its length; its own URL isn't needed.
+          const url = preview.kind === 'video' ? (URL.revokeObjectURL(preview.url), preview.still) : preview.url;
+          if (!asked.has(key)) return URL.revokeObjectURL(url); // closed meanwhile
+          made.set(key, url);
+          previews = { ...previews, [key]: url };
+          if (preview.kind === 'video' && Number.isFinite(preview.duration)) lengths = { ...lengths, [key]: preview.duration };
         })();
       });
       watch.observe(tile);
       return () => watch.disconnect();
     };
+  }
+
+  // Skimming a video (Kiva's pick B, 2026-12-11): the pointer across its picture shows the moment at that point,
+  // from SKIM small stills made in a worker the first time (lib/frames.ts `stillsAt`, as the Edit window's filmstrip),
+  // with a thin bar for where it is. Pointer off: the still again. Without WebCodecs it only shows the still.
+  const SKIM = 10;
+  let lengths = $state<Record<string, number>>({});
+  const skims = new Map<string, Promise<(ImageBitmap | null)[] | null>>();
+  let skimming = $state<{ key: string; at: number; drawn: boolean } | null>(null);
+  function skim(g: SharedScript, f: SharedFile, e: PointerEvent) {
+    const key = `${g.folder}/${f.target}`, seconds = lengths[key];
+    if (!seconds) return;
+    const pic = e.currentTarget as HTMLElement, box = pic.getBoundingClientRect();
+    const at = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
+    skimming = { key, at, drawn: skimming?.key === key && skimming.drawn };
+    let stills = skims.get(key);
+    if (!stills) {
+      const width = Math.min(480, Math.round(box.width * devicePixelRatio));
+      const times = Array.from({ length: SKIM }, (_, i) => ((i + 0.5) / SKIM) * seconds);
+      stills = folderOf(g).then((d) => assetFile(d, f.target)).then((file) => file && stillsAt(file, times, width)).catch(() => null);
+      skims.set(key, stills);
+    }
+    const canvas = pic.querySelector('canvas');
+    void stills.then((s) => {
+      if (skimming?.key !== key || !canvas) return;
+      const still = s?.[Math.min(SKIM - 1, Math.floor(skimming.at * SKIM))];
+      if (!still) return;
+      canvas.width = Math.round(box.width * devicePixelRatio);
+      canvas.height = Math.round(box.height * devicePixelRatio);
+      // Cropped to fill, as the still's object-fit: cover.
+      const scale = Math.max(canvas.width / still.width, canvas.height / still.height), w = still.width * scale, h = still.height * scale;
+      canvas.getContext('2d')?.drawImage(still, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
+      skimming.drawn = true;
+    });
   }
 
   const shown = $derived.by(() => {
@@ -216,11 +257,21 @@
           <div class="grid">
             {#each g.files as f (f.kind + f.target)}
               {@const src = thumb(g, f)}
+              {@const key = `${g.folder}/${f.target}`}
+              {@const seconds = lengths[key]}
               {@const place = onAdd ? placeOf(g, f) : -1}
               <button {@attach seen(g, f)} class="tile" class:on={place >= 0} aria-pressed={onAdd ? place >= 0 : undefined}
                 onclick={(e) => (onAdd ? toggle(g, f, e) : open(g, f))} ondblclick={() => onAdd && add({ group: g, file: f })}>
                 {#if onAdd}<span class="tick" aria-hidden="true">{place >= 0 ? place + 1 : ''}</span>{/if}
-                <span class="pic">{#if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(f)}{/if}</span>
+                <!-- svelte-ignore a11y_no_static_element_interactions (skimming is a look, the tile itself is the button) -->
+                <span class="pic" onpointermove={seconds ? (e) => skim(g, f, e) : undefined} onpointerleave={() => skimming?.key === key && (skimming = null)}>
+                  {#if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(f)}{/if}
+                  {#if seconds}
+                    <canvas class="skim" class:on={skimming?.key === key && skimming.drawn} aria-hidden="true"></canvas>
+                    {#if skimming?.key === key}<span class="bar" style:width="{skimming.at * 100}%"></span>{/if}
+                    <span class="length">{clock(seconds)}</span>
+                  {/if}
+                </span>
                 <span class="name" title={f.name} data-hide>{f.name}</span>
                 <span class="uses">{usesOf(g, f)}</span>
               </button>
@@ -235,7 +286,7 @@
         {#if failed && groups}{failed}<CopyDetails message={failed} />
         {:else if !onAdd}Click a file to open it, or a script's name to open the script.
         {:else if picked.length}{saying()}{#if picked.length > 1}<button class="clear" onclick={() => (picked = [])}>Clear</button>{/if}
-        {:else}Pick one or more files.{/if}{#if helpers.on('pick-keys') && picked.length < 2}<span class="keys help"> Shift+click ticks a run.</span>{/if}
+        {:else}Pick one or more files.{/if}{#if helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
       </span>
       {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${wiki ? 'the page' : `row ${row}`}` : wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
     </div>
@@ -268,9 +319,14 @@
     box-shadow: 0 0 0 1px var(--line-strong); font-size: 12px; font-weight: 700; color: var(--ground); }
   .tile.on .tick { top: 11px; right: 11px; background: var(--accent); box-shadow: none; }
   .clear { margin-left: 8px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; }
-  .pic { display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 4px; background: #f2f2f2;
+  .pic { position: relative; display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 4px; background: #f2f2f2;
     overflow: hidden; font-size: 12px; font-weight: 600; color: #3d3d3d; }
   .pic img { width: 100%; height: 100%; object-fit: cover; }
+  .skim { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+  .skim.on { visibility: visible; }
+  .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
+  .length { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: 3px; background: var(--badge);
+    font-size: 11px; font-weight: 600; color: var(--ground); font-variant-numeric: tabular-nums; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .uses { font-size: 12px; color: var(--muted); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #eee;
