@@ -11,7 +11,7 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, edits = {}, at, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    paths, edits = {}, at, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, waiting = false, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
@@ -22,6 +22,7 @@
     title?: string | null; // at the picture's top (SB-26): the on-screen text
     time: number; total: number; upright: boolean;
     on: boolean; onPlay: () => void; // ▶ / ❚❚ beside the time (AU-13), the script's own
+    waiting?: boolean; // PB-15: playing, but the take's sound hasn't started yet: videos wait for it
     docked: boolean; // in the open drawer, beside the tracks
     drawer: number; // the drawer's height, px: big stays above it
     end: () => number; // the drawer's right end, px from the window's left: big starts above it
@@ -91,7 +92,7 @@
     </div>
   {/if}
   <div class="screen">
-    <PreviewShot {paths} {edits} {urls} {upright} {at} {next} playing={on} />
+    <PreviewShot {paths} {edits} {urls} {upright} {at} {next} playing={on && !waiting} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so

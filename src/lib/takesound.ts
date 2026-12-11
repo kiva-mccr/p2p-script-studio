@@ -28,15 +28,17 @@ export function takePlayer(media: HTMLMediaElement | null) {
 }
 
 // The element's gain. An element can be wired into Web Audio only once, so it is kept while the element is a player.
+// Every player is wired the first time any is (PB-15): wiring the second while the first take played was one of the
+// first take's own costs, and the stall Kiva measured came just then.
 function levelOf(media: HTMLMediaElement): GainNode {
-  let w = wired.get(media);
-  if (!w) {
-    context ??= listened(new AudioContext());
-    const source = context.createMediaElementSource(media), level = context.createGain();
+  context ??= listened(new AudioContext());
+  for (const m of players.includes(media) ? players : [...players, media]) {
+    if (wired.has(m)) continue;
+    const source = context.createMediaElementSource(m), level = context.createGain();
     source.connect(level).connect(context.destination);
-    wired.set(media, (w = { source, level }));
+    wired.set(m, { source, level });
   }
-  return w.level;
+  return wired.get(media)!.level;
 }
 
 // PB-19: the sound going to another device (headphones in or out) can leave the page's audio waiting and a playing
@@ -77,6 +79,7 @@ export class Sound {
   #wanted = false; // play was asked for and not paused since: a seek that lands after a pause doesn't start it
   #watch: ReturnType<typeof setInterval> | undefined;
   #stood = { at: -1, since: 0 }; // where the playing element last moved to, and when (performance.now)
+  #moving: { started: Promise<void>; done: () => void } | null = null; // PB-15: `play` waits on it until the element's time moves
 
   private constructor(media: HTMLMediaElement, file: File, take: Take) {
     const { from, gain, ride } = span(take);
@@ -124,7 +127,8 @@ export class Sound {
   // Seconds into the take.
   get time() { return this.#started && this.#mine ? Math.min(this.duration, Math.max(0, this.#media.currentTime - this.#from)) : 0; }
 
-  // From `offset` seconds into the take the first time (a playhead dropped part way through a row, #207).
+  // From `offset` seconds into the take the first time (a playhead dropped part way through a row, #207). Resolves once
+  // the sound has really started, its time moving (PB-15), or it was paused or let go meanwhile.
   async play(offset = 0) {
     if (!this.#mine) return;
     this.#wanted = true;
@@ -143,14 +147,28 @@ export class Sound {
     await context?.resume();
     if (!this.#wanted || !this.#mine) return;
     await media.play();
+    if (!this.#wanted || !this.#mine) return;
     clearInterval(this.#watch);
     this.#stood = { at: media.currentTime, since: performance.now() };
     this.#watch = setInterval(this.#look, WATCH);
+    // PB-15: the element says it plays before its sound does (the page's audio still starting): wait for its time to move.
+    // One wait for a start and the restarts within it (PB-19), so none is left hanging.
+    if (!this.#moving) {
+      let done = () => {};
+      const started = new Promise<void>((d) => (done = d));
+      this.#moving = { started, done };
+    }
+    await this.#moving.started;
+  }
+  #moved() {
+    this.#moving?.done();
+    this.#moving = null;
   }
 
   pause() {
     this.#wanted = false;
     clearInterval(this.#watch);
+    this.#moved();
     if (this.#mine) this.#media.pause();
   }
 
@@ -165,8 +183,10 @@ export class Sound {
     const media = this.#media, at = media.currentTime, t = performance.now();
     if (this.#ride && context) this.#level.gain.setTargetAtTime(this.#gain * rideAt(this.#ride, at), context.currentTime, 0.01);
     if (at >= this.#from + this.duration) return this.#end();
-    if (at !== this.#stood.at || media.paused || media.seeking) this.#stood = { at, since: t };
-    else if (t - this.#stood.since >= STALL) this.#restart(t - this.#stood.since);
+    if (at !== this.#stood.at || media.paused || media.seeking) {
+      if (at !== this.#stood.at) this.#moved();
+      this.#stood = { at, since: t };
+    } else if (t - this.#stood.since >= STALL) this.#restart(t - this.#stood.since);
   };
 
   #restart(stood: number) {
@@ -178,6 +198,7 @@ export class Sound {
   }
 
   #end = () => {
+    this.#moved();
     if (!this.#mine || !this.#wanted) return;
     this.pause();
     this.onended?.();
@@ -188,6 +209,7 @@ export class Sound {
     this.onrestart = null;
     clearInterval(this.#watch);
     this.#wanted = false;
+    this.#moved();
     this.#media.removeEventListener('ended', this.#end);
     this.#media.removeEventListener('error', this.#end);
     if (live === this) live = null;

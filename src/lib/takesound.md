@@ -38,6 +38,11 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   again there) and the sensor "play: stall" records how long it stood. A paused or seeking element isn't standing. The
   browser's `devicechange` and the AudioContext's `statechange` only wake the page's audio (`resume`): restarting
   then would hitch a take that is still moving. Tested by freezing an element's `currentTime` (takesound.spec.ts).
+- `play` resolves only once the element's time has moved (PB-15, `#moving`), or it was paused, ended or let go: on
+  Kiva's first computer the first take after Play said it played and then stood 0.3 to 0.8 s (the page's audio
+  starting), and the clock and drift counted from before. One wait covers a start and PB-19's restarts within it.
+- Every player is wired into Web Audio the first time any is (`levelOf`, PB-15): wiring the second one used to happen
+  as the first take began, when the next take was read beside it.
 - `led` on the MediaPlayer: the script's player takes the turn (lib/onesound.ts) for sounding and silent rows alike; if
   the element claimed too, it would pause the player that had just started it.
 - Never heard here: tests play made-up WAVs, the timing runs made-up webm recordings. A real voice at other speeds,

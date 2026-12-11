@@ -2511,10 +2511,18 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     sought for nothing just as the new shot starts. It is part of PB-18's hitch: fix the two together.
     Done with PB-18 (2026-12-11): only the shot of the moment's layer follows `at` (screens/PreviewShot.md), and a clip
     that has run out while its row goes on is no longer sought on every frame (screens/MediaPlayer.md).
-  - **PB-15** (Kiva's reading, 2026-12-10) The first take after Play ran 0.68 s behind the clock for its whole row
+  - [x] **PB-15** (Kiva's reading, 2026-12-10) The first take after Play ran 0.68 s behind the clock for its whole row
     ("play: drift" -683 ms, 0:21-0:26), every later row 0-11 ms. It stalled once just after it began, while the next
     take was being read beside it (PB-2). Plan: reproduce on a fresh page, try readying the next take only once the
     first is heard steadily.
+    Done (approved for the overnight queue, 2026-12-11): not seen in the test browser (a fresh page at 1×, 4× and 6×
+    slower: the first take within 8 ms); in Kiva's readings only on the first computer (-290 and -790 ms on 2026-12-10,
+    none on the second). Now (lib/takesound.md, lib/play.md): `Sound.play` resolves once the take's time really moves,
+    so the clock and the drift start there; while Play waits for the first sound (`Player.waiting`) the timeline's
+    videos wait too rather than run ahead; the next take is read once this one has played 0.5 s (or 1.5 s before its
+    end); and both takes' players are wired into the page's audio together, not the second while the first starts.
+    Tested with a take that stands 400 ms after it says it plays (takesound.spec): the video had run 0.44 s ahead,
+    now under 0.15 s, drift under 100 ms. Whether the stall itself goes on that computer is for Kiva's next reading.
   - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and

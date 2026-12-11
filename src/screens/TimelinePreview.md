@@ -9,6 +9,9 @@ foot; `title`, the on-screen text, at the top; either or both). Its own file so 
 
 ## Rules and pitfalls
 
+- `waiting` (PB-15, `Player.waiting`): Play was pressed and the take's sound hasn't started yet; the videos stay paused
+  until it has (`playing={on && !waiting}`), while ▶ / ❚❚ already shows playing.
+
 - The clock (time / total) is the app's, so Feedback's Cover leaves it readable (issue #334); the card's words are
   `data-hide` (lib/feedback.md).
 - Three places: `.docked` in the open drawer, right of the tracks (220 px, upright 140 px); folded, `position:
