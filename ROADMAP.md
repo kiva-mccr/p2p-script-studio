@@ -2193,7 +2193,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [x] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): lamejs replaced by
     wasm-media-encoders (LAME 3.100 as WebAssembly, MIT). 300 takes: Save ready 15 to 18 s after a tick instead of
     55 s, the same length, size and quality (compared against the .wav), not the same bytes.
-- [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
+- [x] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose). Measured first
+  (2026-12-11, overnight queue; `tests/speedrest/clip.spec.ts` on the big example's 4K clip and reversed raindrop, full
+  speed and slowed 4×, test browser): playing in place had no freezes and showed every frame (4K: 117 of 120 in 4 s,
+  slowed 4× too), dragging the cut's end 80 steps none, the window opened in 15 to 67 ms. The one slow spot was the
+  filmstrip on the 4K clip: its ten stills were drawn by the page at the file's size, 12 freezes of up to 125 ms
+  slowed 4×. They are now made in a worker at twice the strip's size (`stillsAt`, lib/frames.md): 2 to 6. So, as
+  planned, nothing else changed: the stage keeps its own `<video>` (the shared Pixi stage would buy nothing the
+  numbers show) and the file is not split (no reason found).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
   player: no whole-take decode before each ▶, the browser keeps the pitch at other speeds, and the voice store's second
@@ -2561,14 +2568,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Done (approved for the overnight queue, 2026-12-11): not seen in the test browser (a fresh page at 1×, 4× and 6×
     slower: the first take within 8 ms); in Kiva's readings only on the first computer (-290 and -790 ms on 2026-12-10,
     none on the second). Now (lib/takesound.md, lib/play.md): `Sound.play` resolves once the take's time really moves,
-    so the clock and the drift start there; while Play waits for the first sound (`Player.waiting`) the timeline's
-    videos wait too rather than run ahead; the next take is read once this one has played 0.5 s (or 1.5 s before its
+    so the clock and the drift start there; the next take is read once this one has played 0.5 s (or 1.5 s before its
     end); and both takes' players are wired into the page's audio together, not the second while the first starts.
-    Tested with a take that stands 400 ms after it says it plays (takesound.spec): the video had run 0.44 s ahead,
-    now under 0.15 s, drift under 100 ms. Whether the stall itself goes on that computer is for Kiva's next reading.
+    Tested with a take that stands 400 ms after it says it plays (takesound.spec): drift under 100 ms (400 before). Whether the stall itself goes on that computer is for Kiva's next reading.
     Follow-up (the live big example's reading after the merge): the wait also held takes made ready ahead, and a busy
     page at a cut noticed their start late, so "play: row gap" read 31 to 350 ms (4 to 30 before) though the sound was
     on time. A take made ready ahead no longer waits (takesound.spec: a readied take standing 300 ms, gap under 200 ms).
+    And the timeline's videos no longer wait for the first take (they did from #615): it made the first cut's row gap
+    about 100 ms on the big example (20 without), every run; a video off the clock is put right by PB-1's follow.
+    Live big example after all three: first take's drift 1 to 3 ms, every row's under 7 ms.
   - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and
@@ -2779,6 +2787,11 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   a GitHub page of shipped work): Speed's save job writes the `speed-readings` branch's README.md
   (scripts/readings.md), the newest merges with their PR titles and Mermaid charts of the app's size and speed. Public,
   so no plans.
+- [x] **RM-3** A better GitHub page (the user, 2026-12-11: "where are the roadmap steps??? and the charts look mid";
+  picked step names only and Vega-Lite images): the README shows the steps being worked on and next (names only,
+  from the private plan, published by the roadmap folder's sync; a step drops off once a merged PR names its ID),
+  then the merges, then charts drawn by Vega-Lite (scripts/charts.md) with the size running from the rebuild's
+  start (scripts/tally-before.csv).
 
 ### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
 

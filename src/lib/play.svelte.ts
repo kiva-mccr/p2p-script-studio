@@ -32,9 +32,6 @@ export class Player {
   elapsed = $state(0); // seconds into the step
   following = $state(true); // the page follows the row being played, until you scroll (UX-12, lib/followrow.ts)
   only = $state(''); // a take's own ▶ (AU-13): plays just this row, then waits paused at its end
-  // PB-15: Play was pressed and the take's sound hasn't started yet (still read, or the page's audio still starting):
-  // the timeline's videos wait for it rather than run ahead of the clock.
-  waiting = $state(false);
   #dir: FileSystemDirectoryHandle | null = null;
   #takes: Record<string, Take> = {};
   #sound: Sound | null = null;
@@ -83,7 +80,6 @@ export class Player {
     this.on = how.on ?? true;
     this.only = how.only ? steps[from].id : '';
     this.following = true;
-    this.waiting = this.on;
     if (this.on) claim(this);
     this.#timer = setInterval(() => this.#tick(), TICK);
     await this.#go(from, how.time === undefined ? 0 : Math.max(0, how.time - steps[from].start));
@@ -100,14 +96,12 @@ export class Player {
     if (this.#ended) {
       this.only = '';
       this.on = true;
-      this.waiting = true;
       claim(this);
       return void this.#go(this.i + 1);
     }
     this.on = !this.on;
     this.#last = performance.now();
     this.#anchor = null;
-    this.waiting = this.on && (!!this.#sound || this.#loading);
     if (this.on) {
       claim(this);
       this.#sound?.play(this.elapsed).then(() => this.#heard(), () => this.#silent()); // part way in, if it was paused before it began
@@ -174,7 +168,6 @@ export class Player {
     const i = Math.max(0, this.steps.findLastIndex((s) => s.start <= time));
     this.only = '';
     this.following = true;
-    this.waiting = this.on;
     await sense('play: seek', () => this.#go(i, Math.max(0, time - this.steps[i].start)));
   }
 
@@ -188,7 +181,6 @@ export class Player {
     this.#drop();
     this.i = -1;
     this.on = false;
-    this.waiting = false;
     this.only = '';
     this.elapsed = 0;
   }
@@ -197,7 +189,6 @@ export class Player {
   #end(i: number) {
     this.#drop();
     this.on = false;
-    this.waiting = false;
     this.elapsed = this.steps[i].seconds;
   }
 
@@ -268,7 +259,6 @@ export class Player {
 
   // Sensors: the row before has ended and this one is heard (or its silence has begun); a take's drift is read from here.
   #heard() {
-    this.waiting = false;
     this.#gap?.();
     this.#gap = null;
     this.#anchor = this.#sound && sensors.isOn ? { wall: performance.now(), at: this.#sound.time } : null;

@@ -35,6 +35,9 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
   26.04, where `playwright install --with-deps` fails on missing font packages (the speed check on PR 568,
   2026-12-10). Move to a newer Ubuntu on purpose, in one PR, once Playwright supports it.
 
+- Speed's save job (the only job with a write token, to `speed-readings`) installs with `npm ci --ignore-scripts`
+  and draws the README's charts in a step without the token; only the last step, which pushes, holds it.
+
 ## Deploy and the live site
 - Live at https://p2p-script-studio.kivamccr.xyz/ (DNS at Cloudflare, a proxied CNAME to kiva-mccr.github.io;
   Cloudflare adds the security headers, SE-4, lib/headers.md; the domain is registered at Hostinger). vite.config.ts
