@@ -112,3 +112,5 @@ line; finished steps themselves go in ROADMAP.md.
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
 - Claude's tools (2026-12-11): `.claude/settings.json` turns on the PixiJS skills and the Svelte plugin for every
   session; doc links for PixiJS, Mediabunny, MDN media and Svelte are in rules/media.md, Playwright in rules/tests.md.
+- Fresh-eyes review (2026-12-11): risky PRs get `/code-review high` from a fresh agent before auto-merge
+  (CHECKLIST.md §4). Its first runs found bugs on main, listed as CR-12 in ROADMAP.md, not yet fixed.

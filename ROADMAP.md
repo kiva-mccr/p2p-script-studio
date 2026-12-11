@@ -2058,10 +2058,30 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   - [x] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
     runner (2026-12-09): `screens.spec.ts`, 16 screens of the example with the clock fixed, pictures in tests/screens/
     (README there: a failing run prints new pictures in its log, to be looked at and committed). Runs only in CI.
-  - [ ] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
-    become tests.
-  - Ideas only, for the user to rank: a fresh-session review of the risky stages before they merge; recorded sensor
-    sessions from teammates' computers.
+  - [x] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
+    become tests (done with the rebuild's Finish: `.claude/rules/`, `tests/unit/rules.test.ts`).
+  - [x] A fresh-eyes review of risky PRs before they merge (Kiva, 2026-12-11, plan 1 of tonight-more): a PR
+    touching playback, saving, the folder, branches or the format gets Claude Code's built-in `/code-review high`,
+    run by a fresh agent that sees only the diff and the notes; findings fixed in the PR or answered on it
+    (`.claude/CHECKLIST.md` §4, working-style.md). Looked at: anthropics/claude-code-action (an API key as a repo
+    secret, billed per run), CodeRabbit and Copilot review (paid, outside the project). Tried on PB-21 (#610) and
+    AR-9a (#621): run on the old commits, the skill reviewed everything merged since (hence "on the PR's branch,
+    before merge"); the two runs, independently, agreed on real bugs, listed as CR-12.
+  - Idea only, for the user to rank: recorded sensor sessions from teammates' computers.
+- [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code, not yet fixed):
+  - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
+    deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
+    fail where the `<video>` fallback would work.
+  - `lib/takesound.ts` `#restart`: a rejected `media.play()` is swallowed after the watch was cleared, so the take's
+    wait never ends and playback can hang on that row (both reviews, medium-high).
+  - Pencils helper off (`app.css`, `:root.no-pencils .pencil`): rename is then mouse-only (double-click); no way by
+    keyboard, against helpers.svelte.md's "works the same with it off" (both reviews).
+  - `lib/clicks.ts`: the 260 ms single-click wait is shorter than Windows' default double-click time (500 ms), so a
+    slower double-click both opens the link or branch and starts a rename.
+  - Smaller, unconfirmed: the filmstrip decodes 10 frames at full size at once (about 330 MB for 4K);
+    `scripts/readings.ts` labels a merge without a PR with digits from its hash; `play.svelte.ts` reads the next take
+    ahead only after 0.5 s of playing, not on pause; `hear.ts` records 0 s for word times (buffer sent to the worker
+    first).
 - [x] **CR-7** Sensors in the code (the user, 2026-12-08: "add sensors to functions/actions… turn them on for
   debugging… multivariate path analysis to plan optimizations based on the finished product"). `lib/sense.ts`: a
   timer around reading, writing, changes, merging, the timeline's layout, saving, file writes, picture copies and the
