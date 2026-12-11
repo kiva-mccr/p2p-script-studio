@@ -262,33 +262,16 @@ test('a preview dragged onto its own row is refused; dragged onto another row it
   expect(await readFile(page, 'Trailer/script.md')).toContain('- assets/leaf.svg (timeline)');
 });
 
-test('a preview dragged as Chrome does, with the picture as a .webp file, is never copied in', async ({ page }) => {
-  const two = `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n- assets/leaf.svg\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
-  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}`, 'Trailer/assets/leaf.svg': SVG });
-  const first = page.getByRole('group', { name: 'Images and files, row 1' });
-  const second = page.getByRole('group', { name: 'Images and files, row 2' });
-  const img = first.getByRole('button', { name: 'Open leaf.svg', exact: true }).locator('img');
+test('the browser\'s own drag of a row\'s preview is refused, so Chrome never hands the picture over as a .webp file', async ({ page }) => {
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${row(['assets/leaf.svg'])}`, 'Trailer/assets/leaf.svg': SVG });
+  const img = page.getByRole('group', { name: 'Images and files, row 1' }).getByRole('button', { name: 'Open leaf.svg', exact: true }).locator('img');
   await expect(img).toBeVisible();
-  // Real Chrome puts the dragged picture in the drag as a file (headless test Chromium's drag doesn't).
-  const dropOn = (n: number) =>
-    img.evaluate((pic, n) => {
-      const data = new DataTransfer();
-      data.items.add(new File(['webp'], 'image.webp', { type: 'image/webp' }));
-      pic.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: data }));
-      const cell = document.querySelector(`[aria-label="Images and files, row ${n}"]`)!;
-      cell.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
-      cell.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
-      pic.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: data }));
-    }, n);
-  await dropOn(1); // its own row: nothing happens
-  await page.waitForTimeout(2000); // past the 1.5 s save, in case a copy were on its way
-  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
-  await dropOn(2);
-  await expect(second.getByRole('button', { name: 'Open leaf.svg', exact: true })).toBeVisible();
-  await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/## 2[\s\S]*Files:\n- assets\/leaf\.svg\n/);
-  await page.waitForTimeout(500); // a window: no second copy comes
-  expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
-  await expect(first.getByRole('button', { name: /^Open/ })).toHaveCount(1);
+  // Real Chrome puts the dragged picture in the drag as a file (2026-12-07); the file is carried by Lift instead (AR-7c).
+  expect(await img.evaluate((pic) => {
+    const start = new DragEvent('dragstart', { bubbles: true, cancelable: true });
+    pic.dispatchEvent(start);
+    return start.defaultPrevented;
+  })).toBe(true);
 });
 
 test('a picture made by the app outside a row (the timeline, Assets) can\'t be dragged, so it is never copied in as a .webp', async ({ page }) => {

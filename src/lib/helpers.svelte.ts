@@ -3,7 +3,7 @@
 // A helper that only hides something does it by a class on <html> and one rule in app.css, as Hide help text does.
 import { keep, recall } from './remember';
 
-const HELPERS = ['pencils'] as const;
+const HELPERS = ['pencils', 'grip'] as const;
 export type Helper = (typeof HELPERS)[number];
 
 const KEY = 'helpers-off';

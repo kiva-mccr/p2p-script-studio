@@ -9,7 +9,7 @@
   import { shortcuts, type Action } from '../lib/shortcuts.svelte';
   import { dialogueWords, sectionWords, speaking } from '../lib/readtime.svelte';
   import { clock } from '../lib/time';
-  import { emptyRow, type Block, type Script } from '../lib/script';
+  import { emptyRow, withLine, type Block, type Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
   import type { Act, Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
@@ -39,6 +39,9 @@
   import { changeChoices, readChoices, shapeOf, withShape, type After, type Shape } from '../lib/timeline';
   import { withCaption, type Caption } from '../lib/caption';
   import { lock } from '../lib/lock.svelte';
+  import Lift from './Lift.svelte';
+  import SortBlock from './SortBlock.svelte';
+  import { moved } from '../lib/lift.svelte';
 
   // onChange: something was edited (the Editor saves). onDeleted: a row or section was deleted, or a paste made rows,
   // said in words, so the Editor can offer Undo (it takes back that Ctrl+Z step). onNotice: a message for the person.
@@ -299,6 +302,55 @@
     onChange();
   }
 
+  // Carrying (AR-7c, Lift.md). A block's name while it is carried: a row's id, and for a section (or a row not yet
+  // given an id) one made up here, kept for as long as the block lives.
+  const names = new WeakMap<Block, string>();
+  let made = 0;
+  function keyOf(block: Block): string {
+    if (block.type === 'row' && block.id) return block.id;
+    if (!names.has(block)) names.set(block, `block-${++made}`);
+    return names.get(block)!;
+  }
+  // A row carried over another takes its place at once, so the rows make room; the script is told once, when it is
+  // put down. Called off (Esc), the order goes back to what it was.
+  let before: Block[] | null = null;
+  function carriedOver(source: { id: string | number; type?: unknown }, target: { id: string | number }) {
+    if (source.type !== 'row') return;
+    const at = (id: string | number) => script.blocks.findIndex((b) => keyOf(b) === id);
+    const next = moved(script.blocks, at(source.id), at(target.id));
+    if (!next) return;
+    before ??= [...script.blocks];
+    script.blocks = next;
+  }
+  function putDown(source: { type?: unknown; data: unknown }, target: { id: string | number } | null, dropped: boolean) {
+    if (source.type === 'row') {
+      if (!before) return;
+      if (!dropped) script.blocks = before;
+      before = null;
+      onChange();
+      return;
+    }
+    // A file: on another row it is used there too (the same line, never a copy); outside the rows it comes off its
+    // own row, with Undo. On its own row, a section, or called off: nothing.
+    const { row, line, label } = source.data as { row: string; line: string; label: string };
+    const from = rowsById.get(row);
+    if (!dropped || !from || lock.on) return;
+    if (!target) {
+      const was = from.files;
+      const n = numbers.get(from);
+      from.files = was.filter((l) => l !== line);
+      onChange();
+      onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { from.files = was; onChange(); } });
+      return;
+    }
+    const to = rowsById.get(String(target.id));
+    if (!to || to === from) return;
+    const next = withLine(to.files, line.replace(/\s+\(timeline\)$/, '')); // in the new row it shows as a file of its own
+    if (next === to.files || next.length === to.files.length) return;
+    to.files = next;
+    onChange();
+  }
+
   function insertRow(at: number) {
     script.blocks.splice(at, 0, emptyRow(script));
     onChange();
@@ -531,6 +583,8 @@
     </span>
   </div>
 {/if}
+<Lift onOver={carriedOver} onEnd={putDown} leaving={(source) => `Take off row ${numbers.get(rowsById.get((source.data as { row: string }).row)!) ?? ''}`}>
+{#snippet children()}
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="table" bind:this={table} onkeydown={tableKeys} style:--find-h="{finding ? findHeight : 0}px">
   <div class="head grid" style:grid-template-columns={columns}>
@@ -539,8 +593,10 @@
   </div>
   {@render removedRows('')}
   {#each script.blocks as block, i (block)}
+    <SortBlock id={keyOf(block)} index={i} off={lock.on}>
+    {#snippet children(place, carried)}
     {#if block.type === 'section'}
-      <div class="section" data-block={i}>
+      <div class="section" class:carried data-block={i} {@attach place}>
         <span class="title-box" class:found={titles.has(i)}>
           {#if titles.has(i)}<span class="title-marks" aria-hidden="true" data-hide>{#each titlePieces(block.title, titles.get(i)!) as p, k (k)}{#if p.mark}<mark class:on={p.on}>{p.text}</mark>{:else}{p.text}{/if}{/each}</span>{/if}
           <input class="section-title" bind:value={block.title} readonly={lock.on} oninput={() => onChange()} onblur={() => !lock.on && left(block)}
@@ -557,10 +613,10 @@
         {/if}
       </div>
     {:else if isFar(block.id)}
-      <div class="far-row" data-row={block.id} data-block={i} style:height="{heightOf(block.id)}px" {@attach near}></div>
+      <div class="far-row" data-row={block.id} data-block={i} style:height="{heightOf(block.id)}px" {@attach near} {@attach place}></div>
       {@render removedRows(block.id)}
     {:else}
-      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} cite={kit} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay}
+      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} {place} {carried} cite={kit} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay}
         lit={chosen === block.id && !player.on} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
         onStepFlag={(by) => stepFrom(block.id, by)} stepped={current === block.id} said={talkByRow.get(block.id) ?? []} talking={talkRow === block.id} {visit}
         came={came?.row === block.id ? came : null} start={started.get(block.id)} onPutBack={(field) => putBack(block, field)} {onChange} {onUndo} {onNotice} {onPlayFrom} {onFlag} {onTalk}
@@ -574,6 +630,8 @@
       {/if}
       {@render removedRows(block.id)}
     {/if}
+    {/snippet}
+    </SortBlock>
   {/each}
   <div class="adds">
     {#if !lock.on}
@@ -584,6 +642,8 @@
     <span class="count" title="The dialogue. Equations aren't counted.">{wordCount.toLocaleString('en')} {wordCount === 1 ? 'word' : 'words'}</span>
   </div>
 </div>
+{/snippet}
+</Lift>
 <!-- Put aside (TS-1), Write has no timeline: Review draws its own, and two would both follow the player. -->
 {#if shown}
   <Timeline {script} {dir} {voice} {player} {canPlay} readOnly={lock.on} bind:selected={chosen} onTimeline={setTimeline} onFiles={setFiles} onRemoveAfter={removeAfter} onShape={setShape} onCaption={setCaption}
@@ -621,6 +681,7 @@
   .title-marks { position: absolute; inset: 0; overflow: hidden; white-space: pre; color: transparent; pointer-events: none; }
   .title-marks mark { color: transparent; background: #fff1a8; border-radius: 2px; }
   .title-marks mark.on { background: #ffb547; }
+  .section.carried { background: var(--ground); box-shadow: var(--lift-shadow); cursor: grabbing; }
   .section .tools { flex-wrap: nowrap; }
   .time { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .note { margin: 0 0 8px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }

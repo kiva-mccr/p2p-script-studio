@@ -4,7 +4,8 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
 (`screens/HelperSettings.svelte`) and on until switched off. `helpers.on(id)`, `helpers.set(id, on)`, and
 `applyHelpers` (run once in `main.ts`), which puts `no-<id>` on `<html>` for each helper switched off.
 
-- **Used by:** `main.ts`, `screens/HelperSettings.svelte`; the pencils by `app.css` (`:root.no-pencils .pencil`).
+- **Used by:** `main.ts`, `screens/HelperSettings.svelte`; the pencils by `app.css` (`:root.no-pencils .pencil`); the file grip by `app.css`
+  (`:root.no-grip .file-grip`) and `screens/FilesCell.svelte` (the lit rows).
   **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls

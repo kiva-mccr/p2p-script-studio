@@ -227,3 +227,59 @@ test('Helpers: the pencils switch off and on, by the tick box or a double-click 
   await page.getByRole('dialog', { name: 'Settings' }).getByRole('checkbox', { name: /Pencils beside names you can edit/ }).check();
   expect(await noPencils()).toBe(false);
 });
+
+// AR-7c: the file grip's pictures work too: the file carries to the other row, and out of the rows it comes off.
+test('Helpers: the file grip\'s pictures carry a file, light the other row when on, and refill when emptied', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /A grip on files/ });
+  const off = settings.getByRole('group', { name: 'File grip off: try it' });
+  const on = settings.getByRole('group', { name: 'File grip on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+  await expect(on.locator('.grip')).toHaveCount(1);
+  await expect(off.locator('.grip')).toHaveCount(0);
+  const middle = async (of: import('@playwright/test').Locator) => {
+    const box = (await of.boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const carry = async (pic: typeof on, to: { x: number; y: number }, during?: () => Promise<void>) => {
+    const from = await middle(pic.locator('.tile').first());
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 8, from.y + 8, { steps: 3 });
+    await page.mouse.move(to.x, to.y, { steps: 8 });
+    await during?.();
+    await page.mouse.up();
+  };
+
+  // On: row 2 lights up while the file is carried, and takes it.
+  const second = await middle(on.locator('.cell').nth(1));
+  await carry(on, second, async () => {
+    await expect(on.locator('.cell').nth(1)).toHaveClass(/target/);
+    await expect(on.locator('.cell').nth(1)).toHaveClass(/taking/);
+  });
+  await expect(on.locator('.tile')).toHaveCount(2);
+  await expect(on).toContainText('The file is used in row 2 too.');
+  // Off: the same carry works, with no sign.
+  await carry(off, await middle(off.locator('.cell').nth(1)), async () => {
+    await expect(off.locator('.cell').nth(1)).not.toHaveClass(/target/);
+  });
+  await expect(off.locator('.tile')).toHaveCount(2);
+  // Out of the rows a red bin shows; let go there and the file comes off. With none left, one comes back.
+  const out = { x: second.x, y: (await on.boundingBox())!.y - 30 };
+  await carry(on, out, () => expect(settings.locator('.bin')).toHaveText('Take off row 1'));
+  await expect(on.locator('.tile')).toHaveCount(1);
+  await carry(on, out);
+  await expect(on.locator('.tile')).toHaveCount(0);
+  await expect(on).toContainText('Taken off row');
+  await expect(on.locator('.tile')).toHaveCount(1); // after about a second and a half
+  await expect(on).toContainText('A fresh one is back in row 1');
+  await expect(tick).toBeChecked(); // carrying never switched the helper
+  // A double-click on the Off picture's ground switches the helper off, and the app's files lose their grip.
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('no-grip'))).toBe(true);
+});

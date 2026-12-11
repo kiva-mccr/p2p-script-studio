@@ -2,7 +2,8 @@
 
 Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): each helper (lib/helpers.svelte.md)
 has a tick box and two pictures, Off and On, side by side (the user's pick A), the one in use outlined and tagged
-"in use". Today one helper: the pencils beside names you can edit.
+"in use". Two helpers so far: the pencils beside names you can edit, and the grip on files with its lit rows (AR-7c,
+its picture is `GripPicture.svelte`).
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
 

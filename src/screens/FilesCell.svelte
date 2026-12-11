@@ -16,7 +16,11 @@
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
   import { linkSite, namedLink, setFileOption, shortLink } from '../lib/fileline';
   import { near } from '../lib/near';
-  import { fileDrag, tileDrag } from '../lib/filedrag.svelte';
+  import { fileDrag } from '../lib/filedrag.svelte';
+  import { lift } from '../lib/lift.svelte';
+  import { helpers } from '../lib/helpers.svelte';
+  import { getDragDropManager } from '@dnd-kit/svelte';
+  import { Draggable } from '@dnd-kit/dom';
   import { pastedName } from '../lib/pasted';
   import { click, double } from '../lib/clicks';
   import { acts } from '../lib/acts';
@@ -31,6 +35,7 @@
     root,
     here,
     row,
+    id = '',
     onChange,
     onRemoved = () => {},
     onNotice,
@@ -43,6 +48,7 @@
     root: FileSystemDirectoryHandle;
     here: string;
     row: number;
+    id?: string;
     onChange: (files: string[]) => void;
     onRemoved?: (label: string, before: string[]) => void; // a line taken out with ×, and the list before (Undo, UX-10)
     onNotice: (message: string) => void;
@@ -221,31 +227,35 @@
 
   // Files dropped from Explorer (#262): while files are over the page every cell has a dashed outline
   // (`fileDrag`), and this one turns solid under the pointer; dropped, they are copied in as Choose a file… does.
-  // A preview dragged from a row (`tileDrag`) is refused by its own row and added to another as the same line, never
-  // copied (Chrome would hand over the preview's small .webp as a new file, 2026-12-07).
   let cell = $state<HTMLElement>();
-  const own = $derived(tileDrag.from?.row === row);
-  const hover = $derived(fileDrag.on && !own && !!fileDrag.at && !!cell?.contains(fileDrag.at));
-  const carriesFiles = (e: DragEvent) => !!tileDrag.from || !!e.dataTransfer?.types.includes('Files');
+  const hover = $derived(fileDrag.on && !!fileDrag.at && !!cell?.contains(fileDrag.at));
+  const carriesFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
   function dragover(e: DragEvent) {
     if (locked || !carriesFiles(e)) return;
     e.preventDefault();
-    e.dataTransfer!.dropEffect = own ? 'none' : tileDrag.from ? 'link' : 'copy';
+    e.dataTransfer!.dropEffect = 'copy';
   }
   function dropped(e: DragEvent) {
     if (locked || !carriesFiles(e)) return;
     e.preventDefault();
-    const tile = tileDrag.from;
-    if (tile) {
-      if (!own) onChange(withLine(files, tile.line));
-      return;
-    }
     addFiles(Array.from(e.dataTransfer!.files));
   }
-  function dragstart(line: string, e: DragEvent) {
-    tileDrag.from = { row, line: line.replace(/\s+\(timeline\)$/, '') }; // in the new row it shows as a file of its own
-    e.dataTransfer!.effectAllowed = 'link';
-  }
+
+  // A file of this row can be carried (AR-7c, Lift.md): to another row, which then uses it too (Write adds the same
+  // line, never a copy), or out of the rows, which takes it off this one. The browser's own drag of a picture or a
+  // link is refused, or Chrome would hand the preview over as a new file (2026-12-07). Outside Write there is nothing
+  // to carry to, and no manager.
+  const manager = (() => { try { return getDragDropManager(); } catch { return null; } })();
+  const carry = (line: string, i: number) => (node: HTMLElement) => {
+    if (!manager || locked || !id) return;
+    const stop = (e: DragEvent) => e.preventDefault();
+    node.addEventListener('dragstart', stop);
+    const thing = new Draggable({ id: `file ${id} ${i} ${line}`, element: node, type: 'file', data: { row: id, line, label: readFileRef(line).label } }, manager);
+    return () => (node.removeEventListener('dragstart', stop), thing.destroy());
+  };
+  // The `grip` helper: while a file is carried, every other row shows it would take it, and the one under it says so.
+  const takes = $derived(!!lift.file && lift.file.row !== id && !locked && helpers.on('grip'));
+  const taking = $derived(takes && lift.over === id);
 
   // A screen grab pasted with Ctrl+V while the cell (or anything in it) has the focus (#304): only pictures are
   // taken, named "pasted 2026-11-18 21-14.png" (a grab is always called image.png); text pastes as usual.
@@ -348,15 +358,19 @@
     </button>
   {/if}
 {/snippet}
+<!-- The `grip` helper (AR-7c, the user's pick 8C): a sign that the file can be carried. It drags at once. -->
+{#snippet grip()}
+  {#if manager && !locked}<span class="grip file-grip" title="Drag to another row to use it there too" aria-hidden="true">⠿</span>{/if}
+{/snippet}
 {#snippet remove(label: string, i: number)}
   {#if !locked}<button class="remove" aria-label="Remove {label}" onclick={() => removeAt(i, label)}>×</button>{/if}
 {/snippet}
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="files" class:target={fileDrag.on && !own} class:drop-over={hover} data-tour="files" use:near={() => (shown = true)} tabindex="0"
+<div class="files" class:target={fileDrag.on || takes} class:drop-over={hover || taking} data-tour="files" use:near={() => (shown = true)} tabindex="0"
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
-  {#if hover}<span class="drop-here">Drop to add to row {row}</span>{/if}
+  {#if hover}<span class="drop-here">Drop to add to row {row}</span>{:else if taking}<span class="drop-here">Drop to use it here too</span>{/if}
   {#each files as line, i (i + line)}
     {#if extras || !timelineOnly(line)}
     {@const ref = readFileRef(line)}
@@ -366,7 +380,8 @@
       <!-- #209: a file with a preview has no chip; its name and × fade in over the bottom of the preview on hover or
            focus, so the row's height never changes. A sound's slim player keeps its chip (a name over it would hide it). -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span class="shot" ondragstart={(e) => dragstart(line, e)} {@attach acts(fileActs(i))}>
+      <span class="shot" {@attach carry(line, i)} {@attach acts(fileActs(i))}>
+        {@render grip()}
         <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
           {#if preview.kind === 'video' && !locked}
@@ -400,7 +415,8 @@
         <span class="help drop-hint">Name it (optional), then Enter</span>
       </form>
     {:else if !waiting || previewKind(ref.target) === 'audio'}
-    <span class="chip" {@attach acts(fileActs(i))}>
+    <span class="chip" {@attach carry(line, i)} {@attach acts(fileActs(i))}>
+      {@render grip()}
       {#if ref.kind === 'link'}
         <!-- AP-23: the name and the site it goes to (a link with no name: its address, site first); the whole address on hover. -->
         {@const named = ref.label !== ref.target}
@@ -521,6 +537,10 @@
   .copying .again { position: absolute; left: 10px; bottom: 8px; padding: 2px 8px; border: 1px solid var(--line-strong);
     border-radius: 6px; background: #fff; font-size: 12px; }
   @media (prefers-reduced-motion: reduce) { .copying .bar i { transition: none; } }
+  .file-grip { color: var(--muted); font-size: 14px; line-height: 1; cursor: grab; opacity: 0; touch-action: none; user-select: none; }
+  .chip .file-grip { padding: 0 0 0 6px; margin-right: -4px; }
+  .shot .file-grip { position: absolute; top: 4px; left: 4px; z-index: 2; padding: 3px 2px; border-radius: 4px; background: color-mix(in srgb, var(--ground) 90%, transparent); }
+  .chip:hover .file-grip, .shot:hover .file-grip { opacity: 1; }
   .chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: 6px; background: #f5f5f5; font-size: 13px; }
   .chip > a, .open, .words { padding: 6px 4px 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
   .chip > a { text-decoration: underline; text-decoration-color: var(--line-strong); }

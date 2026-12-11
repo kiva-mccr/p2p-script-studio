@@ -3,22 +3,18 @@
 // solid (FilesCell.svelte). Anywhere else, the drop is refused, so a stray drop never opens the file in place of the app.
 export const fileDrag = $state<{ on: boolean; at: Element | null }>({ on: false, at: null });
 
-// A preview dragged from a row's Images & files (2026-12-07): its row and its line, set by FilesCell on dragstart.
-// Chrome drags a picture as a file (the preview's small .webp), which a drop would copy in as a new file; instead the
-// row that has it refuses the drop and another row adds the same line (no copy).
-export const tileDrag = $state<{ from: { row: number; line: string } | null }>({ from: null });
-
 // dragenter and dragleave come in pairs as the pointer crosses elements; at 0 the drag has left the window (or was
 // cancelled with Esc, which sends a dragleave too). No timer: dragover isn't sent while the pointer is still, and a
 // timer that ran out then made the outlines blink (fixed 2026-12-04).
 let depth = 0;
-const carries = (e: DragEvent) => !!tileDrag.from || !!e.dataTransfer?.types.includes('Files');
+const carries = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
 
-// Any other picture the app made (a blob: or data: preview: the timeline, Assets, Reuse a file…) isn't dragged at
-// all: dropped on a row it would be copied in as a .webp duplicate of a file the script already has.
+// A picture the app made (a blob: or data: preview: a row's file, the timeline, Assets, Reuse a file…) isn't dragged
+// by the browser at all: dropped on a row it would be copied in as a .webp duplicate of a file the script already
+// has. A row's file is carried by Lift instead (AR-7c).
 function start(e: DragEvent) {
   const at = e.target;
-  if (!tileDrag.from && at instanceof HTMLImageElement && /^(blob|data):/.test(at.src)) e.preventDefault();
+  if (at instanceof HTMLImageElement && /^(blob|data):/.test(at.src)) e.preventDefault();
 }
 
 function enter(e: DragEvent) {
@@ -54,7 +50,6 @@ function dropped(e: DragEvent) {
 
 function done() {
   depth = 0;
-  if (tileDrag.from) tileDrag.from = null;
   if (fileDrag.on) fileDrag.on = false;
   if (fileDrag.at) fileDrag.at = null;
 }

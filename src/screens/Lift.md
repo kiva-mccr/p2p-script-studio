@@ -1,0 +1,43 @@
+# `src/screens/Lift.svelte`, `src/screens/SortBlock.svelte`
+
+Lifting and carrying (AR-7c, the user's picks 2C, 3B and 8C): everything inside it can be picked up and put down. A
+grip (`.grip`) lifts as soon as it moves; anywhere else a press must rest 450 ms while a ring fills (`HOLD`), and a
+file also lifts when simply dragged off, as it always did. The carrying itself is dnd-kit (`@dnd-kit/svelte`,
+`@dnd-kit/dom`, `@dnd-kit/collision`, 0.5.3, MIT, the user's pick over our own pointer code): making room, scrolling
+the page at its edges, Esc to call it off, and the glide home.
+
+`SortBlock.svelte` (beside this note) is one thing in a list that can be carried to another place in it: it draws
+nothing and hands `place` to whichever element is the thing.
+
+- **Used by:** `screens/Write.svelte` (rows, sections, and the files in `FilesCell.svelte`), `screens/GripPicture.svelte`.
+  **Tests:** `tests/e2e/lift.spec.ts`, `tests/e2e/shared.spec.ts`, `tests/e2e/settings.spec.ts`,
+  `tests/unit/lift.test.ts`.
+
+## Rules and pitfalls
+
+- **The library's styles are in `src/lift.css`, not added by the library.** It would put them in a `<style>` tag, which
+  the Content Security Policy refuses (lib/csp.md; the policy is the user's settled decision and is also sent by
+  Cloudflare). So the injector is given nowhere to put them (`roots` is an empty set) and lift.css holds the same
+  rules; `tests/unit/lift.test.ts` fails when the library's copy changes. Its cursor and no-selection rules are the
+  `.carrying` class on `<html>`. Every e2e test fails on a refused style (tests/e2e/base.ts), so a missed one shows.
+- The manager is made here with only AutoScroller and Feedback. Left out on purpose: Accessibility (it makes every row
+  a `role="button"` with a tab stop and "draggable" spoken on each) and the keyboard sensor (it takes Space and Enter
+  on the thing). The keys that move a row are the app's own: Alt+↑, Alt+↓ and the menu's Move up and Move down.
+- A press never lifts from a text box, a form, a film's controls, or a window opened from the thing (EditClip inside a
+  file). A row is also not lifted from its buttons, its links, or its Dialogue and On screen cells (the user's pick:
+  a hold there is for the words). A window the whole Lift sits in (Settings) is not such a window.
+- A thing inside a thing (a file in a row): the inner one takes the press, the library marks the event, and the row
+  leaves it alone. Where the file refuses (its × button), the row refuses too, because it is a button.
+- What is under the carried thing is decided by the pointer alone (`pointerIntersection`), never by its box: a big
+  picture held above the rows still overlaps them, and would not count as out.
+- The carried thing goes to the browser's top layer (a popover, the library's way), above everything, so the ring and
+  the bin are popovers too, opened after it. The pointer is followed in the capture phase: the library stops the
+  moves it handles.
+- While it is carried the library keeps the thing's place with a hidden copy of it (`data-dnd-placeholder`): for that
+  moment the page has two elements with the row's `data-row`. Tests leave the copy out
+  (`:not([data-dnd-placeholder])`); the app's own look-ups find the real one first.
+- A second carry can't start until the first has glided home (about a quarter of a second).
+- The red bin (a file carried outside everything that takes it; letting go removes it, with Undo) is the mock-up's
+  sign. Its icon is the user's to settle.
+- Rows only make room when the pointer is over another row, and the page scrolls when a thing is carried near its top
+  or bottom edge: in a test, measure the target before lifting and keep away from the edges.

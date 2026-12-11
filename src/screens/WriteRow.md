@@ -74,3 +74,6 @@ flag's note.
 - Published (YT-1c): with `lock.on` the row tools, § and the mic cell are not drawn, the speaker's button is off,
   the cells are `locked`, a take has no Outdated × or delete, and Before you started is left out. The flag, its
   note, ▶ and the comment bubble stay.
+- AR-7c (screens/Lift.md): `place` makes the row a thing that can be carried (Write's `SortBlock`), `carried` lifts
+  it off the page (a shadow). The ⠿ grip in the number cell shows on hover and drags at once (the user's pick 3B); a
+  held press anywhere outside the text boxes and buttons lifts it too (2C). No grip in a locked script.

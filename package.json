@@ -32,6 +32,9 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "@dnd-kit/collision": "0.5.3",
+    "@dnd-kit/dom": "0.5.3",
+    "@dnd-kit/svelte": "0.5.3",
     "@huggingface/transformers": "^3.8.1",
     "bits-ui": "2.24.0",
     "fflate": "0.8.4",

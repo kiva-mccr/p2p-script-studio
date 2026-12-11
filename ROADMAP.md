@@ -2249,9 +2249,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
     browser's. One menu for the app (screens/ActMenu.md) on Bits UI 2.24.0 (MIT, pinned; the user's pick), loaded
     after the page is up: about 32 kB zipped in a file of its own, nothing added to the start. Not in a list
     because the app has no call for them yet: "add a row above" and "add a hold after" from the menu.
-  - [ ] **AR-7c** Moving things: a grip on a row on hover; a hold (a ring fills) lifts a row or a picture, on a Write
+  - [x] **AR-7c** Moving things: a grip on a row on hover; a hold (a ring fills) lifts a row or a picture, on a Write
     row only outside its text boxes (the user's pick); a file dropped outside the rows comes off its row, with Undo
-    (its sign, a red bin in the mock-up, is settled with the user while building); the file grip and lit rows are a helper.
+    (its sign is settled with the user: mock-up https://claude.ai/artifact/HunziaPcopjYerge6isdoZ); the file grip and
+    lit rows are a helper. Built 2026-12-11 on dnd-kit 0.5.3 (screens/Lift.md): `Lift` and `SortBlock` round Write's
+    rows, sections and files; the row order changes as it is carried and is saved once, when put down. The library's
+    styles are served from src/lift.css because the Content Security Policy refuses the `<style>` tag it would add
+    (the policy is unchanged). Left out: the library's keyboard carrying and its "draggable" roles (Alt+↑ / Alt+↓ and
+    the menu move a row by keyboard); a grip on sections (a hold lifts one).
   - [ ] **AR-7d** The speaker opens as a list and a first letter picks; a plain wheel zooms the timeline, braked
     (Shift+wheel scrolls; a wheel already scrolling the page carries on; about three steps a second); History's join
     signs are a helper (the filled dot grows under the pointer, a hand, a note, a line, glowing targets). A click on
