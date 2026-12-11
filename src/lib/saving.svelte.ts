@@ -247,7 +247,12 @@ export class Saving {
       this.#seen.add(name);
       this.#authors.add(change.who);
       let merged = fold(change.delta, this.#pageText(false));
-      if (stale && merged.clashes.length) merged = { ...merged, clashes: [], text: () => merged.text(Object.fromEntries(merged.clashes.map((c) => [c.key, 'mine']))) };
+      // The kept text is worked out from the fold as it was: a `text` that called `merged.text` after `merged` was
+      // replaced called itself for ever, and opening never ended (AR-9a).
+      if (stale && merged.clashes.length) {
+        const kept = merged.text(Object.fromEntries(merged.clashes.map((c) => [c.key, 'mine'])));
+        merged = { ...merged, clashes: [], text: () => kept };
+      }
       const who = fileName(change.who) === fileName(this.name()) ? 'You, earlier,' : change.who;
       if (merged.clashes.length) {
         await this.#offer(merged, { heading: `${who} and you both changed the same place`, mineLabel: 'Yours', theirsLabel: this.#label(change.who), mineName: 'you', theirsName: change.who, name: change.who });
