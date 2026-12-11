@@ -393,9 +393,9 @@ and suggestions, keeps every version, and exports them for production.
 
 ## Phase 5: later (asked by the user; mock-ups agreed before any of these is built)
 
-- [ ] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
-  saves were combined.
-- [ ] **HI-4** Branching versions (asked by the user, 2026-12-09: "clean up the version system and make it capable of
+- [x] **HI-2** A graph view of the changes: versions as a timeline or tree, showing who changed what and where two
+  saves were combined. Built as HI-4's timeline at the top of History.
+- [x] **HI-4** Branching versions (asked by the user, 2026-12-09: "clean up the version system and make it capable of
   handling multiple branches like a timeline branching out from the center, able to go into a branch and make a node
   that pulls from others", and "any time a different line is first affected to be a node"). Takes in HI-2 (the graph
   is History's view). Mock-up agreed 2026-12-09 ("Looks good, ready to implement"):
@@ -1760,7 +1760,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   the side panel, Review's comments) sticks under it (`--bar-h`).
   One line at 1280 (the user, 2026-11-15): with Presence and the ? menu the bar wrapped to two lines; tighter tabs,
   buttons and gaps, "Send back" in Review, and "Ana · 3 h ago" keep Write and Review on one line (narrower, it wraps).
-- [ ] **UX-5** Clicking a section name on the unpinned timeline still jumps the page to its first row, as clips did
+- [-] **UX-5** Clicking a section name on the unpinned timeline still jumps the page to its first row, as clips did
   before PR #166. Fix: the same rule as the clips (jump only while pinned; "↑ Go to the row" otherwise).
   Dropped 2026-11-15: the timeline drawer (SB-4, agreed by the user) replaces Pin / Unpin, so there is no unpinned timeline.
 - [x] **UX-6** Clicking a card in the Comments panel always scrolls Write to its row, even when the row is already on
@@ -1888,7 +1888,7 @@ the team writes leaves their computers.
   policies, an ASVS summary, reporting; Print or save as PDF. `SECURITY.md` (private reports, an answer within 5
   working days, fix times), `docs/asvs.md` (all 70 ASVS 5.0 level 1 requirements). A unit test fails when the code
   keeps something in the browser the page doesn't list, or docs/for-it.md drifts.
-- [ ] **SE-6**: offline app, replaced by SE-10.
+- [x] **SE-6**: offline app, replaced by SE-10 (built).
 - [ ] **SE-12** transformers.js 4 (the speech models' library; Dependabot's #353 offered 3.8.1 → 4.3.2). The user chose
   to stay on 3 for now (2026-11-20): tests only use stand-ins for the real models, so an upgrade needs Follow my voice,
   cuts timed from the take and the example's voices checked with the real models, and the pins (SE-5) redone if the
@@ -2466,7 +2466,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
   bar not smooth): decoded in a worker one key-frame stretch at a time, skipping ahead when the decoder is behind; the
   playhead moves every frame (it stepped on the player's 100 ms tick). Checked with the big example's clips.
 - Ideas from PB's round (for Kiva to rank, 2026-12-09):
-  - **PB-5** Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
+  - [x] **PB-5** Closed with no change (2026-12-11): Kiva's reading put it on PB-13 (done), PB-21 and PB-23.
+    Collages slower than other cuts (Kiva, on the live site after PB-3). Not seen in the test browser, even
     with three 6000×4000 photos and the processor slowed 4×: every fade ran the same. Waiting on a sensor reading
     ("preview: cut") from Kiva's computer. Likely fix: decode the preview's photos at the size shown
     (`createImageBitmap` with a size) rather than whole, which would also make the preview lighter.
@@ -2535,7 +2536,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     from where it stands, as Pause and Play did by hand (lib/takesound.md, sensor "play: stall"); the browser's
     `devicechange` and the AudioContext's `statechange` wake the page's audio. Tested with a take frozen on purpose;
     a real device switch only on Kiva's computer (docs/known-gaps.md).
-  - **PB-20** (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
+  - [x] **PB-20** Closed with no change (PB-17d: row 8's videos play on Kiva's computer; the clock was PB-14's, fixed).
+    (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
     clock at its end. Still there after PB-13. Beside PB-14 (the 6.5 s at row 19's cut, which also shows 0.27 to
     0.48 s of black). PB-17d: on Kiva's computer with PB-17c's sensor row 8's videos play; "2.9 s behind" is PB-14's
@@ -2546,7 +2548,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     slowness is the picture sensor's own cost (PB-17c): read again once that is cheap. PB-17d: it was most of it.
     Row 2 froze 3 times (0.2 s) without the sensor, 50 times (4.9 s) with the first, 23 times (1.8 s) with
     PB-17c's. What is left is PB-23, and the black: 0.38 s at the first shot, 0.16 s at row 19's last cut.
-  - **PB-22** (the same in three runs on two computers, 2026-12-10) The 4× clip (row 12) stalls three times, 0.44 to
+  - [x] **PB-22** Closed with no change (PB-17d: quiet footage, not a stall).
+    (the same in three runs on two computers, 2026-12-10) The 4× clip (row 12) stalls three times, 0.44 to
     0.75 s. Row 15 (2×, cropped) stands 1.8 s after its cut and row 16 shows 2 to 3 new pictures a second for 8 s:
     the footage or a steady fault, the files not yet looked at (16 × 9 cells can miss faint movement). PB-17d:
     cleared. With frozen meaning the very same picture (PB-17c), none of the three is left in Kiva's third reading:
