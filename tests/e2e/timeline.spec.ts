@@ -1481,3 +1481,52 @@ test("the preview's video offers no picture-in-picture and keeps up with a resiz
   await page.mouse.up();
   expect(await sized).toBe(true);
 });
+
+// AR-7d (the user's pick 6C): a plain wheel over the tracks zooms round the pointer, one step at a time and at most
+// about three a second; Shift+wheel scrolls them; a wheel that was scrolling the page carries on until it pauses.
+test('a plain wheel zooms the timeline, braked; Shift+wheel scrolls it; a page scroll carries on through it', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  const scroll = t.locator('.scroll');
+  const zoomOut = t.getByRole('button', { name: 'Zoom out' });
+  await expect(zoomOut).toBeDisabled(); // whole
+  const width = () => scroll.evaluate((el) => el.scrollWidth);
+  const whole = await width();
+  const box = (await scroll.boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
+  const pageAt = await page.evaluate(() => scrollY);
+
+  // A burst of wheel turns is one step, not ten; the page did not scroll.
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -100);
+  await expect.poll(width).toBe(whole * 2);
+  expect(await page.evaluate(() => scrollY)).toBe(pageAt);
+  await expect(zoomOut).toBeEnabled();
+  // Round the pointer: three quarters across is still three quarters of the whole.
+  const under = () => scroll.evaluate((el, x) => (el.scrollLeft + x) / el.scrollWidth, box.width * 0.75);
+  await expect.poll(under).toBeCloseTo(0.75, 1);
+  // After a pause, the next turn is the next step; down zooms out again.
+  await page.waitForTimeout(400); // the brake's window (STEP, 330 ms) is what is tested
+  await page.mouse.wheel(0, -100);
+  await expect.poll(width).toBe(whole * 4);
+  await page.waitForTimeout(400); // the brake's window again
+  await page.mouse.wheel(0, 100);
+  await expect.poll(width).toBe(whole * 2);
+
+  // Shift+wheel scrolls the tracks sideways, no zoom.
+  await scroll.evaluate((el) => (el.scrollLeft = 0));
+  await page.keyboard.down('Shift');
+  await page.mouse.wheel(0, 200);
+  await page.keyboard.up('Shift');
+  await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
+  expect(await width()).toBe(whole * 2);
+
+  // A wheel that was scrolling the script carries on over the timeline: no zoom.
+  await page.waitForTimeout(500); // past the pass-through window (PASS, 400 ms): what is tested
+  await page.mouse.move(box.x + box.width / 2, box.y - 200);
+  await page.mouse.wheel(0, 100);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.wheel(0, -100);
+  await page.mouse.wheel(0, -100);
+  await page.waitForTimeout(100); // a zoom would have drawn by now
+  expect(await width()).toBe(whole * 2);
+});

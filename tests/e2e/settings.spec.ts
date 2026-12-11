@@ -283,3 +283,61 @@ test('Helpers: the file grip\'s pictures carry a file, light the other row when 
   await expect(tick).not.toBeChecked();
   expect(await page.evaluate(() => document.documentElement.classList.contains('no-grip'))).toBe(true);
 });
+
+// AR-7d: the join signs' pictures work: the filled dot carries onto another and lands there, in both; On shows the
+// signs (it grows under the pointer, the note, the line, the glowing dots), Off only the ring that follows.
+test('Helpers: the join signs\' pictures carry the filled dot back and forth, with the signs only when on', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /Signs for joining versions/ });
+  const off = settings.getByRole('group', { name: 'Join signs off: try it' });
+  const on = settings.getByRole('group', { name: 'Join signs on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+  const middle = async (of: import('@playwright/test').Locator) => {
+    const box = (await of.boundingBox())!;
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const carry = async (pic: typeof on, to: string, during?: () => Promise<void>) => {
+    const from = await middle(pic.getByRole('button', { name: /the filled dot/ }));
+    const at = await middle(pic.getByRole('button', { name: to, exact: true }));
+    await page.mouse.move(from.x, from.y);
+    await during?.(); // resting on the filled dot
+    await page.mouse.down();
+    await page.mouse.move(at.x, at.y, { steps: 8 });
+    await expect(pic.locator('.carried')).toBeVisible();
+    return { up: () => page.mouse.up() };
+  };
+
+  // On: resting on the filled dot it grows and the note shows; carried, a line follows and the other dots glow.
+  let held = await carry(on, 'v4', async () => {
+    await expect(on.getByText('Drag onto a version to join')).toBeVisible();
+    await expect.poll(() => on.locator('.dot.base').evaluate((d) => d.getBoundingClientRect().width)).toBeGreaterThan(20);
+    await expect(on.locator('.dot.base')).toHaveCSS('cursor', 'grab');
+  });
+  await expect(on.locator('line')).toHaveCount(1);
+  await expect(on.locator('.dot.target')).toHaveCount(3);
+  await held.up();
+  await expect(on.getByRole('button', { name: 'v4, the filled dot' })).toBeVisible();
+  await expect(on).toContainText('Joined at v4.');
+  // And back.
+  held = await carry(on, 'v1');
+  await held.up();
+  await expect(on.getByRole('button', { name: 'v1, the filled dot' })).toBeVisible();
+
+  // Off: the same carry works with only the ring: no note, no growing, no line, no glow.
+  held = await carry(off, 'v2', async () => {
+    await expect(off.getByText('Drag onto a version to join')).toHaveCount(0);
+    expect(await off.locator('.dot.base').evaluate((d) => d.getBoundingClientRect().width)).toBe(18);
+  });
+  await expect(off.locator('line')).toHaveCount(0);
+  await expect(off.locator('.dot.target')).toHaveCount(0);
+  await held.up();
+  await expect(off.getByRole('button', { name: 'v2, the filled dot' })).toBeVisible();
+  await expect(tick).toBeChecked(); // carrying never switched the helper
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+  expect(await page.evaluate(() => document.documentElement.classList.contains('no-join'))).toBe(true);
+});

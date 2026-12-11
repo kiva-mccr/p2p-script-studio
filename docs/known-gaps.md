@@ -319,6 +319,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   hold (450 ms) and how the ring feels, the page scrolling at its edges while a row is carried through a long script
   (rows far from the screen are empty boxes until near), a touch screen or a pen, and a film's tile carried by its
   name strip.
+- The speaker list, wheel zoom and join signs (AR-7d, 2026-12-11): seen only in the test browser, with a mouse. Not
+  seen: a real mouse wheel's feel (how the 400 ms pass-through and three steps a second feel), a trackpad's pinch
+  (Ctrl+wheel: it zooms braked too) and two-finger sideways swipe, Edge on Windows, and the speaker list with a
+  screen reader.
 - Equations in the exported video (EQ-2, 2026-12-11): seen in the test browser's preview and export frames on Linux.
   Not seen: a full export in Chrome or Edge on Windows (KaTeX's fonts inlined into the picture there), and how a very
   tall equation (a matrix) looks over a real video.

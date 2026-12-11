@@ -31,6 +31,7 @@
   import { lock } from '../lib/lock.svelte';
   import { helpers } from '../lib/helpers.svelte';
   import { acts } from '../lib/acts';
+  import { byLetter, speakerList } from '../lib/speakerlist.svelte';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
@@ -73,16 +74,32 @@
     !lock.on && { name: 'Delete row', key: shortcuts.key('deleteRow'), run: onRemove, danger: true },
   ];
 
-  // Who says the row (#221, board 88): a click goes round the speakers, the narrator ('') first. A name no longer in the
-  // credits shows grey, and the next click starts the round again.
+  // Who says the row (#221, board 88; AR-7d, the user's pick 5C): a click opens the cast as a list (SpeakerList.svelte,
+  // the narrator ('') first), and with the speaker focused a first letter picks without opening it. A name no longer
+  // in the credits shows grey. Until the list has loaded, a click steps to the next speaker, as it did before.
   const who = $derived(block.speaker || 'Narrator');
   // The equation helpers (EQ-1, Settings › Helpers).
   const equations = $derived({ visual: helpers.on('visual-equations'), samples: helpers.on('equation-samples') });
-  const tint = $derived(!block.speaker ? '#7a7a7a' : cast?.includes(block.speaker) ? TINTS[cast.indexOf(block.speaker) % TINTS.length] : '#a3a3a3');
-  function nextSpeaker() {
-    const round = ['', ...(cast ?? [])];
-    block.speaker = round[(round.indexOf(block.speaker) + 1) % round.length];
+  const tintOf = (name: string) => (!name ? '#7a7a7a' : cast?.includes(name) ? TINTS[cast.indexOf(name) % TINTS.length] : '#a3a3a3');
+  const tint = $derived(tintOf(block.speaker));
+  const round = $derived(['', ...(cast ?? [])]);
+  function setSpeaker(name: string) {
+    if (name === block.speaker) return;
+    block.speaker = name;
     onChange(true);
+  }
+  function chooseSpeaker(e: MouseEvent) {
+    const chip = e.currentTarget as HTMLElement;
+    if (!speakerList.open({ chip, names: round, tints: round.map(tintOf), current: block.speaker, pick: setSpeaker }))
+      setSpeaker(round[(round.indexOf(block.speaker) + 1) % round.length]);
+  }
+  function speakerKey(e: KeyboardEvent) {
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey || e.key === ' ') return;
+    const name = byLetter(round, block.speaker, e.key);
+    if (name === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    setSpeaker(name);
   }
   let picker = $state<HTMLInputElement>();
 
@@ -226,12 +243,12 @@
   </div>
   {#if cast}
     {#if folded.has('speaker')}
-      <!-- #361 (board 95, B): folded, only the speaker's dot, no outline; still a click to the next speaker, the name on hover. -->
-      <span class="dot">{#if block.speaker}<button class="speaker folded" title={who} aria-label="Speaker, row {n}: {who}. Click to change" disabled={lock.on} onclick={nextSpeaker}
+      <!-- #361 (board 95, B): folded, only the speaker's dot, no outline; a click still opens the list, the name on hover. -->
+      <span class="dot">{#if block.speaker}<button class="speaker folded" title={who} aria-label="Speaker, row {n}: {who}. Click to change" aria-haspopup="menu" disabled={lock.on} onclick={chooseSpeaker} onkeydown={speakerKey}
         class:gone={!cast.includes(block.speaker)}><span class="initial" aria-hidden="true" style:background={tint} data-hide>{who[0].toUpperCase()}</span></button>{/if}</span>
     {:else}
       <div>
-        <button class="speaker" title="Who says this row: click to change" aria-label="Speaker, row {n}: {who}. Click to change" disabled={lock.on} onclick={nextSpeaker}
+        <button class="speaker" title="Who says this row: click to pick, or type a first letter" aria-label="Speaker, row {n}: {who}. Click to change" aria-haspopup="menu" disabled={lock.on} onclick={chooseSpeaker} onkeydown={speakerKey}
           class:narrator={!block.speaker} class:gone={block.speaker && !cast.includes(block.speaker)}>
           <span class="initial" aria-hidden="true" style:background={tint} data-hide={block.speaker ? true : undefined}>{who[0].toUpperCase()}</span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>
         </button>

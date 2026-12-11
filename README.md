@@ -191,7 +191,7 @@ Status: a first working version. What it does today:
 - **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections (General, Voice-over, Citations, Keyboard shortcuts, Helpers, This computer, Big example) with their names down the left: click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the app, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), and the ⠿ grip on a file with the rows that light up while you carry one. A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for spell-check). Settings > Hide
+  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections (General, Voice-over, Citations, Keyboard shortcuts, Helpers, This computer, Big example) with their names down the left: click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the app, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), the ⠿ grip on a file with the rows that light up while you carry one, and the signs for joining versions in History (the filled dot grows under the pointer, with a note, a line that follows it and the other dots glowing). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for spell-check). Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the app.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
@@ -202,7 +202,8 @@ Status: a first working version. What it does today:
   script credits can be removed there. Print, Fountain, Final Draft and Copy for Teams carry the names and blurbs,
   never the contact details; a Credits switch in the export settings leaves them out.
 - **Speakers:** a script can have more than one voice. In ⋯ › Credits, give someone a short name under "Speaks as"
-  ("Ana"); Write then shows a Speaker column, and a click on a row's speaker goes round the speakers (Narrator first).
+  ("Ana"); Write then shows a Speaker column, and a click on a row's speaker opens them as a list (Narrator first);
+  with the speaker selected, typing a first letter picks that speaker straight away.
   Rows with no speaker are the narrator's. Review and Print show the name over the dialogue, Fountain and Final Draft
   put each row under its speaker, and their settings list each speaker's rows and read time. The Speaker column folds
   away like the others, keeping each row's coloured initial (a click still changes it, hover shows the name).
@@ -452,7 +453,8 @@ Status: a first working version. What it does today:
   on a video's block while it copies), so the preview plays them without waiting on the shared folder; Settings >
   Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
-  playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read and no further out than its first 12 rows; − and + zoom. View holds what's set
+  playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read and no further out than its first 12 rows; − and + zoom, and so does the mouse wheel over the tracks, one step at a time and
+  round the pointer (Shift+wheel scrolls them sideways; a wheel already scrolling the page carries on past the timeline). View holds what's set
   once in a while (Speed, Text, Wide / Upright) in a small panel; closed, it names anything not at its usual setting
   ("View · 1.50× · Upright"). Wide / Upright sets the video's
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the

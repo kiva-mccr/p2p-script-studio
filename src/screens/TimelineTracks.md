@@ -11,6 +11,8 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 
 - It is made again on every unfold: anything that must outlast folding (zoom, the view box, the follow, the
   pictures, the waveforms, the playhead) is the Timeline's and comes in as props. Keep it that way.
+- A plain wheel over the tracks zooms, braked (AR-7d, lib/wheelzoom.md), through the Timeline's `zoomBy`, the same
+  step as − and +.
 - The playhead's dot and the ruler call the Timeline's `Playhead` (`grab`, `move`, `drop`, `nudge`); the box is
   `scroll.tracksBox` and `scroll.inView` (lib/timelinescroll.svelte.md).
 - Feedback's Cover (lib/feedback.md): the section titles, a block's On screen words, a placeholder's label and the hover

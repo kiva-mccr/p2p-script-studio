@@ -7,7 +7,8 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
 - **Used by:** `main.ts`, `screens/HelperSettings.svelte`; the pencils by `app.css` (`:root.no-pencils .pencil`); the
   file grip (AR-7c) by `app.css` (`:root.no-grip .file-grip`) and `screens/FilesCell.svelte` (the lit rows); the
   equation helpers (`visual-equations`, `equation-samples`, EQ-1) by `screens/WriteRow.svelte` and
-  `screens/HelperEquations.svelte`.
+  `screens/HelperEquations.svelte`; the join signs (`join`, AR-7d) by `screens/HistoryTree.svelte` and
+  `screens/JoinPicture.svelte`.
   **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls

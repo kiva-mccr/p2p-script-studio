@@ -25,5 +25,5 @@ keys; choosing one does what its button does.
 - An action runs after the menu has closed and the focus is on nothing (`choose`): a box it opens with `autofocus`
   (a link's rename, a comment's edit) then takes the keyboard; left to the library, the focus ended on `<body>`.
 - Words selected under the pointer get the browser's menu, for Copy.
-- It is drawn at the end of `<body>`: its styles are `:global`. Feedback's picking holds right-clicks back before
+- It is drawn at the end of `<body>`: its styles are in `src/menu.css`, shared with the speaker list (SpeakerList.md). Feedback's picking holds right-clicks back before
   this hears them.

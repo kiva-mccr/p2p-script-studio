@@ -2232,7 +2232,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
   listeners became layers (`keys.on`) or watchers (`keys.watch`). The newest layer hears a key first and one that
   takes it keeps it from the rest, so Esc closes only the window or menu on top. Write put aside is deaf (`within`).
   `rules.test.ts` fails a key listener of its own.
-- [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
+- [x] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
   objects against gestures from CR-8's first list. Planned from the user's picks (2026-12-10, mock-ups
   https://claude.ai/artifact/FhrfW7uojamXXDRND9j3pq and https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5), built in
   four steps, each its own PR. Libraries picked by the user: Bits UI (menus, the speaker list), dnd-kit for Svelte
@@ -2257,10 +2257,18 @@ One at a time, each merged and checked live. A step with anything visible gets i
     styles are served from src/lift.css because the Content Security Policy refuses the `<style>` tag it would add
     (the policy is unchanged). Left out: the library's keyboard carrying and its "draggable" roles (Alt+↑ / Alt+↓ and
     the menu move a row by keyboard); a grip on sections (a hold lifts one).
-  - [ ] **AR-7d** The speaker opens as a list and a first letter picks; a plain wheel zooms the timeline, braked
-    (Shift+wheel scrolls; a wheel already scrolling the page carries on; about three steps a second); History's join
-    signs are a helper (the filled dot grows under the pointer, a hand, a note, a line, glowing targets). A click on
-    a timeline block in Review stays as it is.
+  - [x] **AR-7d** The speaker opens as a list and a first letter picks (pick 5C): one list for the app
+    (screens/SpeakerList.md) on Bits UI's DropdownMenu, loaded after the page is up as the right-click menu, sharing
+    its chunk and styles (src/menu.css); with a row's speaker focused a letter picks without opening it, the same
+    letter again goes on to the next with it. A plain wheel zooms the timeline, braked (pick 6C, lib/wheelzoom.md, no
+    library: a few lines): one ×2 step round the pointer at most every 330 ms, Shift+wheel scrolls, a wheel already
+    scrolling the page carries on until it pauses 400 ms. History's join signs are a helper (pick 9C, `join`, with
+    its Off and On pictures, screens/JoinPicture.md): the filled dot grows under the pointer with a hand and the note
+    "Drag onto a version to join" beside it, a dashed line follows, the other dots glow; off, only the yellow ring
+    follows (the mock-up's Off: the hand and the glow, there before, now come with the helper). A click on a
+    timeline block in Review stays as it is (pick 7A). Built 2026-12-11.
+  - [ ] **AR-7e** (an idea to rank, from AR-7c) Load dnd-kit lazily: it adds about 35 kB zipped to the start; using
+    `@dnd-kit/dom` directly (not the Svelte adapter) could load it with the first carry.
 - [ ] **AR-8** One way to tell the user things, and one settings list.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
