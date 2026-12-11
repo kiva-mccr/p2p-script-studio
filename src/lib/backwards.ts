@@ -34,7 +34,11 @@ export async function backwards(url: string, width: number): Promise<Backwards |
     asks.get(a.k)?.(a.frames);
     asks.delete(a.k);
   };
-  worker.onerror = () => opened(null);
+  worker.onerror = () => {
+    opened(null);
+    for (const done of asks.values()) done([]); // a decode on its way ends empty, not never
+    asks.clear();
+  };
   try {
     worker.postMessage({ kind: 'open', file: await (await fetch(url)).blob(), width } satisfies Ask);
   } catch {
@@ -103,7 +107,7 @@ export function taken(name: string | undefined, width: number): Promise<Backward
 const SCREEN = 60; // frames a second a screen shows
 const AHEAD = 3; // s of playing a part covers, beside the time the last decode took
 const SHORTEST = 1.5; // s of the file a part covers at least
-type Chunk = { lo: number; frames: Frame[] };
+type Chunk = { lo: number; hi: number; frames: Frame[] };
 export function chunked(starts: number[], length: number, decode: Decode, dispose: () => void): Backwards {
   const chunks = new Map<number, Chunk>();
   let busy = false, now = -1, warmed = -1, warmAt = 0, closed = false;
@@ -135,10 +139,11 @@ export function chunked(starts: number[], length: number, decode: Decode, dispos
   function need(k: number, t: number): { lo: number; hi: number } | null {
     const own = chunks.get(k), top = Math.min(end(k), t + 0.25); // a little after, for a jitter of the clock
     let hi: number;
-    if (!own) hi = top;
+    if (!own || t > own.hi + 0.05) hi = top; // none, or the playhead is past its top (a seek, a longer cut): anew
     else if (own.lo > starts[k] + 0.001 && t - rate * (took + 0.5) < own.lo) hi = own.lo; // the part before, in time
     else return null;
-    return { lo: Math.max(starts[k], hi - span()), hi };
+    // The file's length unknown, a part from the end can't be told: the whole stretch, as before parts.
+    return { lo: Number.isFinite(hi) ? Math.max(starts[k], hi - span()) : starts[k], hi };
   }
   async function pump() {
     if (busy || closed) return;
@@ -159,13 +164,13 @@ export function chunked(starts: number[], length: number, decode: Decode, dispos
     busy = false;
     const old = chunks.get(k), lo = part.lo <= starts[k] + 0.001 ? starts[k] : part.lo;
     if (!wanted(k)) for (const f of frames) f.image.close();
-    else if (!frames.length) chunks.set(k, { lo: starts[k], frames: old?.frames ?? [] }); // undecodable: not asked again
-    else if (old) {
+    else if (!frames.length) chunks.set(k, { lo: starts[k], hi: Infinity, frames: old?.frames ?? [] }); // undecodable: not asked again
+    else if (old && part.hi <= old.lo + 0.001) {
       // The part before the one there: its frames go first (the one at the seam once).
       const last = frames.at(-1)!.at, after = old.frames.filter((f) => f.at > last + 0.0001);
       for (const f of old.frames) if (!after.includes(f)) f.image.close();
-      chunks.set(k, { lo, frames: [...frames, ...after] });
-    } else chunks.set(k, { lo, frames });
+      chunks.set(k, { lo, hi: old.hi, frames: [...frames, ...after] });
+    } else (drop(k), chunks.set(k, { lo, hi: part.hi, frames }));
     void pump();
   }
   return {

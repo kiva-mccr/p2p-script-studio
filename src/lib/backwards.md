@@ -35,11 +35,13 @@ drives it.
   end (`AHEAD` s of playing, at least `SHORTEST` s of the file, longer when it goes back fast or decoding was slow).
   Each part is decoded from the key frame again but only its own frames are made into pictures (a third of the work
   in the test browser), and the part before is asked for while the playhead still has `took + 0.5` s to go. Parts of
-  one stretch join into one list. "backwards: decode" (lib/sense.md) times each.
+  one stretch join into one list. A playhead past a part's top (a seek, a longer cut) starts that stretch anew. With
+  the file's length unknown the whole stretch is decoded, as before parts. "backwards: decode" (lib/sense.md) times each.
 - `early(list)` (PB-26): the timeline opens the reversed clips of the two shots after the one on show
   (lib/previewhost.svelte.md `backSoon`), by path, as wide as the widest a player asked for (640 px × the pixel ratio
   before any); `taken(name, width)` gives one to the player that shows it (MediaPlayer's `name`), or null when it is
-  narrower than asked (then it is closed and the player opens its own). One no longer coming is closed; `early([])`
+  narrower than asked (then it is closed and the player opens its own); one that couldn't open is opened again by
+  the player. One no longer coming is closed; `early([])`
   as the timeline goes.
 - Until a player's first frame is drawn (still decoding), the element is stepped back as where it can't be decoded:
   before PB-26 it stood on the cut's end.

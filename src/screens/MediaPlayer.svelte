@@ -169,7 +169,9 @@
     if (back) return;
     const width = Math.max(boxW, shown.width, 160) * (devicePixelRatio || 1);
     const w = Math.ceil(width / 128) * 128;
-    back = taken(name, w) ?? backwards(url!, w).catch(() => null);
+    const own = () => backwards(url!, w).catch(() => null);
+    // One opened early that couldn't open (its file still being copied, its URL replaced) is opened again here.
+    back = taken(name, w)?.then((b) => b ?? own()) ?? own();
     const mine = back;
     void mine.then((b) => {
       if (back !== mine) return b?.close();
@@ -192,6 +194,8 @@
       untrack(() => onFrames(out));
     }
   }
+  const STEP = 250; // ms between steps back while the first frame is decoded
+  let stepped = -Infinity;
   let began = 0, at0 = 0, backRate = 0; // backwards: where it was when last started, when, and at what rate (0: not running)
   function stop() {
     cancelAnimationFrame(frame);
@@ -225,7 +229,8 @@
         if (c) draw(c);
         // Until its first frame is decoded (a long stretch on a busy computer: the snowplough stood still for its
         // whole row, 2026-12-11), or where it can't be, the element is stepped back instead.
-        else if ((opened === null || !drawn) && !v.seeking) v.currentTime = sourceTime(e, whole, t);
+        // While decoding, at most every quarter second (each seek decodes from the key frame, beside the worker).
+        else if ((opened === null || (!drawn && performance.now() - stepped >= STEP)) && !v.seeking) (v.currentTime = sourceTime(e, whole, t)), (stepped = performance.now());
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);

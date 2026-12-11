@@ -492,11 +492,13 @@ test('a reversed clip two shots ahead is opened early, and taken by its player r
 test('a reversed clip is stepped back while its first frame is still being decoded', async ({ page }) => {
   const clip = await ramp(page, 3000);
   await page.addInitScript(() => {
-    // The worker's frames held back for 2 s: a slow computer decoding a long stretch.
+    // The worker's frames held back until the test lets them go: a slow computer decoding a long stretch.
     const Real = window.Worker;
+    const w = window as unknown as { held: (() => void)[]; hold: boolean };
+    [w.held, w.hold] = [[], true];
     window.Worker = class extends Real {
       set onmessage(run: ((e: MessageEvent) => void) | null) {
-        super.onmessage = run && ((e: MessageEvent<{ kind: string }>) => (e.data.kind === 'frames' ? setTimeout(() => run.call(this, e), 2000) : run.call(this, e)));
+        super.onmessage = run && ((e: MessageEvent<{ kind: string }>) => (e.data.kind === 'frames' && w.hold ? w.held.push(() => run.call(this, e)) : run.call(this, e)));
       }
       get onmessage() { return super.onmessage; }
     };
@@ -509,13 +511,16 @@ test('a reversed clip is stepped back while its first frame is still being decod
   });
   const video = page.locator('.cut video');
   await expect(video).toBeAttached({ timeout: 10000 });
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(2);
+  const start = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
   await page.getByRole('button', { name: 'Play the script' }).click();
-  const times: number[] = [];
-  for (let i = 0; i < 6; i++) {
-    await page.waitForTimeout(150); // the element's time sampled every 150 ms while the frames are held back
-    if (await page.locator('.cut canvas.drawn').count()) break;
-    times.push(await video.evaluate((v: HTMLVideoElement) => v.currentTime));
-  }
-  expect(times.length).toBeGreaterThan(3);
-  expect(times.at(-1)!).toBeLessThan(times[0] - 0.1); // going back, before any decoded frame came
+  // Going back with no decoded frame yet; then the frames come and the canvas takes over.
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 5000 }).toBeLessThan(start - 0.3);
+  await expect(page.locator('.cut canvas.drawn')).toHaveCount(0);
+  await page.evaluate(() => {
+    const w = window as unknown as { held: (() => void)[]; hold: boolean };
+    w.hold = false;
+    for (const run of w.held.splice(0)) run();
+  });
+  await expect(page.locator('.cut canvas.drawn')).toBeAttached({ timeout: 5000 });
 });

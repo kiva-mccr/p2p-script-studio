@@ -63,10 +63,10 @@ self.onmessage = async (e: MessageEvent<Ask>) => {
       }
       sample.close();
     }
+    if (before && !frames.length) picture(before); // every frame before `lo`: the last is the one on show
   } catch {
-    // undecodable: an empty stretch, not asked for again
+    // undecodable (or a picture that couldn't be made): what there is, never nothing said
   }
-  if (before && !frames.length) picture(before); // every frame before `lo`: the last is the one on show
   before?.close();
   say({ kind: 'frames', k, frames }, frames.map((f) => f.image));
 };
