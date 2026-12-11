@@ -3104,6 +3104,18 @@ each carry a one-line "Risk:".
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
   wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
 
+### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
+
+New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
+
+- [ ] **BX-10** The big example's clips get a key frame every second (`-g` in scripts/bigexample/media.ts), so reversed
+  and sought clips start fast (PB-26); after the snowplough fix. Opus.
+- [ ] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
+  fix only what is slow. Opus.
+- [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
+- [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
+  missing, animations where they help. Mock-up first. Fable.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
