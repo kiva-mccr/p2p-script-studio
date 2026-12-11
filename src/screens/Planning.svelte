@@ -108,9 +108,12 @@
     { kind: 'number', text: '1.', name: 'Numbered list' },
     { kind: 'tick', text: '☐', name: 'Tick box (again to tick it)' },
   ];
-  async function list(kind: List) {
-    if (!box) return;
-    (await import('../lib/livemd')).change(box, (t, a, b) => toggleList(t, a, b, kind));
+  // Held once the box is made (it fetched it), so a click changes the text at once, before the next key lands.
+  let lib: typeof import('../lib/livemd') | undefined;
+  $effect(() => void (box && import('../lib/livemd').then((l) => (lib = l))));
+  function list(kind: List) {
+    if (!box || !lib) return;
+    lib.change(box, (t, a, b) => toggleList(t, a, b, kind));
     box.focus();
   }
 
