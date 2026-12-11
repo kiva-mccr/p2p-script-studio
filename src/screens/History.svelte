@@ -96,7 +96,7 @@
       named = new Map(branches.map((b) => [b.id, b]));
       picked = branch || newestOfficial < 0 ? Math.max(list.findIndex(inBranch), 0) : newestOfficial;
       versions = list;
-      [others, trail, picks] = [[], [], {}];
+      [others, trail, picks, naming] = [[], [], {}, null]; // naming: a box left open keeps itself showing (HI-4k)
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
       error = problem("History couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading History', e);
@@ -209,11 +209,11 @@
   const atNewest = $derived(picked === mineAt);
   const lineName = (b: string) => named.get(b)?.name ?? 'the working line';
   const heading = $derived.by(() => {
-    if (!others.length) return atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`;
+    if (!others.length) return naming === 'split' ? 'Starting a new branch' : atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`;
     return atNewest ? 'Joining into the newest save' : onto !== null ? `Joining into ${lineName(onto)}` : `Joining from ${short(picked)} into a new branch`;
   });
   const status = $derived.by(() => {
-    if (!others.length) return 'Click a dot to light it. Lit dots can be joined into the script.';
+    if (!others.length) return naming === 'split' ? 'Name it below.' : 'Click a dot to light it. Lit dots can be joined into the script.';
     if (!takes.length) return `${others.length === 1 ? '1 dot' : `${others.length} dots`} to take from. Take a cell in the rows below to join.`;
     const into = atNewest ? 'the script' : onto !== null ? lineName(onto) : 'a new branch';
     return `${takes.length === 1 ? '1 cell taken. Join Lines puts it' : `${takes.length} cells taken. Join Lines puts them`} into ${into}.`;
@@ -279,7 +279,16 @@
     if (naming === 'join') return land({ ...joining(), fresh: branchTyped, base: versions![picked] });
     if (splitting) return;
     splitting = true;
-    await onSplit(branchTyped, versions![picked]).finally(() => (splitting = false));
+    await onSplit(branchTyped, await startOf(picked)).finally(() => (splitting = false));
+  }
+
+  // From the newest save of a line (HI-4k), the pass starts from that line's newest save as it is now: someone may
+  // have saved on it since History was read (the fresh-eyes review). An older dot is what it is.
+  async function startOf(i: number): Promise<Version> {
+    const v = versions![i];
+    if (!tips.has(i)) return v;
+    const now = await listVersions(dir).catch(() => []);
+    return now.reverse().find((n) => (n.branch ?? '') === (v.branch ?? '')) ?? v;
   }
 
   function startPublish() {

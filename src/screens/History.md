@@ -57,7 +57,10 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   then (`fromLit`), and Cancel or Esc puts the base back.
 - HI-4k (Kiva, 2026-12-11): Split Off from the newest save of a line starts a new named pass ("Pass 2"); the old
   line stays open, one click on its name away. The timeline previews the new line from a newest dot only while the
-  name box is open (`naming`), or every visit to History would show a "New branch" line.
+  name box is open (`naming`), or every visit to History would show a "New branch" line. From a newest dot the split reads
+  the folder again (`startOf`) and starts from that line's newest save as it is now: someone may have saved since.
+  `load` closes the name box: open, it keeps `fresh` true and so keeps itself showing. The bar reads "Starting a new
+  branch" while the box is open.
 - HI-4g: a rename from the timeline is the Editor's (`onRename`, which reads the records fresh and updates the top
   bar); History puts the new record in `named` and offers Undo, which renames it back.
 - HI-4c, second part: a join lands where the base is (`onto`): the newest version of an open branch joins onto that

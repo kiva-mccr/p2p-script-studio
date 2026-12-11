@@ -38,15 +38,15 @@ test('Split Off starts from the one dot clicked on the timeline (HI-4j)', async 
   await expect(page.getByRole('banner')).toContainText('From the click');
 });
 
-test('Split Off from the newest save starts a new named pass, and the last one is a click away (HI-4k)', async ({ page }) => {
-  await setUp(page, '#/Episode%2003', { [SCRIPT]: example });
+test('Split Off from the newest save starts a new named pass, and the last one is a click away (HI-4k)', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByLabel('On screen, row 1').fill('Pass one text.');
   await expect(page.getByRole('status')).toHaveText('Saved');
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
   await expect(versions(page)).toHaveCount(2);
   await expect(timeline.getByText('New branch', { exact: true })).toHaveCount(0);
-  const splitOff = timeline.getByRole('button', { name: 'Split Off' });
+  const splitOff = timeline.getByRole('button', { name: 'Split Off', exact: true });
   await expect(splitOff).not.toHaveClass(/\boff\b/);
   await splitOff.click();
   const form = page.getByRole('form', { name: 'Split Off' });
@@ -63,16 +63,32 @@ test('Split Off from the newest save starts a new named pass, and the last one i
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Pass one text.');
   await page.getByLabel('On screen, row 1').fill('Pass two text.');
   await expect(page.getByRole('status')).toHaveText('Saved');
+  const [record] = await readJsonFiles<{ id: string }>(page, BRANCHES);
+  await expect.poll(() => readFile(page, `${BRANCHES}/${record.id}/script.md`)).toContain('Pass two text.');
   const saved = await readJsonFiles<{ id: string; parents: string[]; kind: string; branch?: string }>(page, 'Episode 03/.studio/versions');
   const tip = saved.find((v) => v.kind === 'edit' && !v.branch)!;
   expect(saved.find((v) => v.kind === 'split')).toMatchObject({ parents: [tip.id] });
   expect(await readFile(page, SCRIPT)).toContain('Pass one text.');
+  expect(await readFile(page, SCRIPT)).not.toContain('Pass two text.');
 
   // The last pass is one click on its name away, as it was left.
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await timeline.getByRole('button', { name: 'Work in Working line' }).click();
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Pass one text.');
   await expect(page.getByRole('banner')).not.toContainText('Pass 2');
+
+  // Pass 2's newest dot clicked from the working line: Split Off starts from it too (HI-4j), Cancel puts the base back.
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const base = timeline.locator('[data-dot][aria-current="true"]');
+  const baseBefore = await base.getAttribute('data-dot');
+  expect(baseBefore).not.toBe('0');
+  await timeline.locator('[data-dot="0"]').click(); // the newest save of all: Pass 2's
+  await splitOff.click();
+  await expect(form).toBeVisible();
+  await expect(base).toHaveAttribute('data-dot', '0');
+  await expect(timeline.getByRole('heading')).toHaveText('Starting a new branch');
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await expect(base).toHaveAttribute('data-dot', baseBefore!);
 });
 
 test('Split Off starts a named branch from an older version, with its own text, and a line name goes back (HI-4c)', async ({ page }) => {
