@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@huggingface/transformers": "^3.8.1",
+    "bits-ui": "2.24.0",
     "fflate": "0.8.4",
     "idb-keyval": "6.3.0",
     "katex": "^0.19.1",

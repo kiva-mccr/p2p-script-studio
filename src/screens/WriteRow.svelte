@@ -30,6 +30,7 @@
   import Loading from './Loading.svelte';
   import { lock } from '../lib/lock.svelte';
   import { helpers } from '../lib/helpers.svelte';
+  import { acts } from '../lib/acts';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
@@ -56,6 +57,20 @@
   } = $props();
 
   const take = $derived(voice.takes[block.id]);
+
+  // What the row can do (AR-7b, lib/acts.md): its right-click menu, each the same call as its button.
+  const rowActs = () => [
+    canPlay && (here && player.on ? { name: 'Pause', run: () => player.toggle() } : { name: here ? 'Carry on' : 'Play from here', run: () => onPlayFrom(block.id) }),
+    '-' as const,
+    !lock.on && { name: 'Add a row below', key: shortcuts.key('addBelow'), run: onInsert },
+    !lock.on && { name: 'Move up', key: shortcuts.key('moveUp'), run: () => onMove(-1) },
+    !lock.on && { name: 'Move down', key: shortcuts.key('moveDown'), run: () => onMove(1) },
+    '-' as const,
+    !!block.id && { name: flag ? 'Clear the flag' : 'Flag this row', run: onToggleFlag },
+    !lock.on && { name: 'Turn into a section', run: onToSection },
+    '-' as const,
+    !lock.on && { name: 'Delete row', key: shortcuts.key('deleteRow'), run: onRemove, danger: true },
+  ];
 
   // Who says the row (#221, board 88): a click goes round the speakers, the narrator ('') first. A name no longer in the
   // credits shows grey, and the next click starts the round again.
@@ -143,7 +158,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
-  {@attach near} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
+  {@attach near} {@attach acts(rowActs)} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
     {#if canPlay}
       {#if here && player.on}

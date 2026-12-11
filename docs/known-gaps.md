@@ -310,5 +310,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Equation helpers (EQ-1, 2026-12-11): seen only in the test browser. Not seen: MathLive's symbol keyboard and its
   menu in Edge on Windows, typing in its field with a real keyboard (the tests set its value), and how the strip under
   a cell sits over the row below on a small laptop screen.
+- Right-click menus (AR-7b, 2026-12-11): seen only in the test browser. Not seen: Shift+right-click giving the
+  browser's menu in real Chrome and Edge on Windows (a test can only see that the page left the click alone), and
+  the keyboard's menu key.
 - Stills after a deploy (CR-12, 2026-12-11): a tab left open across a real GitHub Pages deploy was never tried; the
   test makes the decoder's chunk 404 by hand. A take whose restart is refused was also made up (a rejected play()).

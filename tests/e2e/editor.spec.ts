@@ -110,6 +110,11 @@ test('a link gets a name: it shows the name and its site, and the pencil renames
   await page.waitForTimeout(400); // past the wait for a second click: no tab may open
   expect(tabs).toBe(0);
   await page.getByLabel('Name for the link').press('Escape');
+  // By keyboard too, pencil or not (CR-12): F2 on the link.
+  await link.focus();
+  await page.keyboard.press('F2');
+  await expect(page.getByLabel('Name for the link')).toHaveValue('Chloroplast animation');
+  await page.getByLabel('Name for the link').press('Escape');
 
   await page.getByRole('button', { name: 'Rename Chloroplast animation' }).click();
   await expect(page.getByLabel('Name for the link')).toHaveValue('Chloroplast animation');

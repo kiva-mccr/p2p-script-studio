@@ -37,8 +37,9 @@
         }}
         onblur={(e) => keep(pic, key, e.currentTarget.value)} />
     {:else}
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span class="sample" title="Double-click to rename" data-hide={names[pic][key] === START[key] ? undefined : ''} ondblclick={() => (editing = { pic, key })}>{names[pic][key]}</span>
+      <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
+      <span class="sample" title="Double-click or F2 to rename" tabindex="0" data-hide={names[pic][key] === START[key] ? undefined : ''}
+        ondblclick={() => (editing = { pic, key })} onkeydown={(e) => e.key === 'F2' && (editing = { pic, key })}>{names[pic][key]}</span>
       {#if pic}<button class="pen" aria-label="Rename {names[pic][key]}" title="Rename" onclick={() => (editing = { pic, key })}>
           <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg></button>{/if}
     {/if}
@@ -47,7 +48,7 @@
 
 <p class="hint help">Signs for people new to the app. Switch off the ones you no longer need: everything they point at keeps working.</p>
 <label class="check"><input type="checkbox" checked={helpers.on('pencils')} onchange={(e) => helpers.set('pencils', e.currentTarget.checked)} />
-  <span>Pencils beside names you can edit<small>Double-click always edits a name. The pencil shows where.</small></span></label>
+  <span>Pencils beside names you can edit<small>Double-click always edits a name, and so does F2. The pencil shows where.</small></span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
     {@const cur = helpers.on('pencils') === !!pic}
@@ -74,6 +75,7 @@
   .tag { font-size: 11px; font-weight: 600; color: var(--muted); }
   .cur .tag { color: var(--accent); }
   .line { display: inline-flex; align-items: center; gap: 2px; min-height: 26px; }
+  .sample:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .sample { padding: 4px 9px; border-radius: 6px; background: var(--ground); border: 1px solid var(--line); cursor: default; }
   .branch .sample { border-color: currentColor; border-radius: 999px; color: var(--accent); font-weight: 600; }
   .line input { padding: 3px 8px; border: 1px solid var(--accent); border-radius: 6px; background: var(--ground); color: var(--ink); font: inherit; }

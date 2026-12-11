@@ -2083,10 +2083,11 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     fail where the `<video>` fallback would work.
   - `lib/takesound.ts` `#restart`: a rejected `media.play()` is swallowed after the watch was cleared, so the take's
     wait never ends and playback can hang on that row (both reviews, medium-high).
-  - Pencils helper off (`app.css`, `:root.no-pencils .pencil`): rename is then mouse-only (double-click); no way by
-    keyboard, against helpers.svelte.md's "works the same with it off" (both reviews).
-  - `lib/clicks.ts`: the 260 ms single-click wait is shorter than Windows' default double-click time (500 ms), so a
-    slower double-click both opens the link or branch and starts a rename.
+  - Fixed with AR-7b (2026-12-11): pencils helper off (`app.css`, `:root.no-pencils .pencil`): rename was then
+    mouse-only (double-click). F2 on a name now renames it, pencil or not.
+  - Fixed with AR-7b (2026-12-11): `lib/clicks.ts`: the 260 ms single-click wait is shorter than Windows' default
+    double-click time (500 ms), so a slower double-click both opened the link or branch and started a rename. It now
+    only does the click's job.
   - Smaller, unconfirmed: the filmstrip decodes 10 frames at full size at once (about 330 MB for 4K);
     `scripts/readings.ts` labels a merge without a PR with digits from its hash; `play.svelte.ts` reads the next take
     ahead only after 0.5 s of playing, not on pause; `hear.ts` records 0 s for word times (buffer sent to the worker
@@ -2242,8 +2243,12 @@ One at a time, each merged and checked live. A step with anything visible gets i
     for a second click, lib/clicks.md; no library: twenty lines), and the pencils beside those names are the first
     helper, on until switched off. A clip's speed already edited on a double-click. A new helper is tried by the
     user in a working mock-up before it is built (the user's rule, 2026-12-10).
-  - [ ] **AR-7b** Right-click menus: a row, a file tile, a timeline block and a comment card get our menu of their
-    actions and keys, from one list per object; Shift+right-click gives the browser's; text boxes keep the browser's.
+  - [x] **AR-7b** Right-click menus: a row, a file in Images & files, a timeline block and a comment card get our
+    menu of their actions and keys, from one list per object (lib/acts.md: each action is the same call as its
+    button, and the list says what the thing can do now); Shift+right-click gives the browser's; text boxes keep the
+    browser's. One menu for the app (screens/ActMenu.md) on Bits UI 2.24.0 (MIT, pinned; the user's pick), loaded
+    after the page is up: about 32 kB zipped in a file of its own, nothing added to the start. Not in a list
+    because the app has no call for them yet: "add a row above" and "add a hold after" from the menu.
   - [ ] **AR-7c** Moving things: a grip on a row on hover; a hold (a ring fills) lifts a row or a picture, on a Write
     row only outside its text boxes (the user's pick); a file dropped outside the rows comes off its row, with Undo
     (its sign, a red bin in the mock-up, is settled with the user while building); the file grip and lit rows are a helper.
