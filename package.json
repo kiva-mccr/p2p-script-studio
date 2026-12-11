@@ -32,6 +32,11 @@
     "vitest": "^5.1.0"
   },
   "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
     "@dnd-kit/collision": "0.5.3",
     "@dnd-kit/dom": "0.5.3",
     "@dnd-kit/svelte": "0.5.3",

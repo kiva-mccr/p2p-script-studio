@@ -27,7 +27,7 @@ the every-screen test, as `window.studioCoverPlan`). Built so the issue can be a
   x's, so it is not in the copy at all. The copy carries every element's styles inline, so the box's styles need
   `!important` (without it the words showed through). A text box is swapped for a div of the same look.
 - Cover is an allow-list (AP-65, the user, 2026-11-20): only what is marked `data-hide`, what is typed in a text box or
-  `contenteditable`, and every picture are covered; everything else is the app's own and shows. Before, every word
+  `contenteditable` (but not a part the box draws marked `data-drawn`, a wiki page's picture or calculator, LM-1), and every picture are covered; everything else is the app's own and shows. Before, every word
   was covered unless it sat in a control or a `data-keep` part, so each new heading, time, date or help line came out
   covered and spot fixes never ended (#257, #261, #334). `data-keep` is gone.
 - So anything that shows the script's words, a comment or note, a file's name, a script's or folder's title, or a

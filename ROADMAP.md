@@ -2945,6 +2945,21 @@ One PR each, in this order.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
 
+### Live Markdown editing (asked by the user, 2026-12-11: "live markdown editing support, with a preview code view mode, but like I want stuff to update")
+
+Mock-up https://claude.ai/artifact/CTZhEBTeBGanW7u5gwD6AU. The user picked B, "one box, marks where you type" (over A,
+side by side), on the wiki, the Planning notes and comment boxes. Libraries: CodeMirror 6 (MIT, its Markdown language
+on @lezer/markdown) for the box; looked at and left out: Milkdown, Tiptap and Toast UI (WYSIWYG editors that write the
+Markdown back their own way; Toast UI unkept), carta-md (side by side only, its own renderer), ink-mde (no release
+since 2024). Write's cells keep their own field (they already show marks only while typed in).
+- [x] **LM-1** Wiki pages (2026-12-11, lib/livemd.md, screens/MarkdownBox.md): the page is one box, formatted, and the
+  line the caret is on shows its Markdown; Edit and Done are gone. Headings, bold, italic, strikethrough, underline,
+  links, `[[Page]]` (a click follows it), equations (KaTeX), lists, tick boxes (a click ticks and saves), quotes, code,
+  and `![[file]]` pictures and calculators drawn in the box. CodeMirror is fetched the first time a box shows (about
+  90 KB gzipped), never with the app.
+- [ ] **LM-2** The Planning notes as the same box (its list buttons kept).
+- [ ] **LM-3** Comment boxes (new comments, replies and edits) as the same box, and comments shown formatted.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

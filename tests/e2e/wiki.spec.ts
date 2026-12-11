@@ -54,7 +54,7 @@ test('the Wiki tab lists pages and sources, searches them, and shows a page with
 
   await expect(wiki.getByRole('heading', { name: 'Style guide', level: 2 })).toBeVisible();
   await expect(wiki.getByRole('heading', { name: 'Numbers' })).toBeVisible();
-  await expect(wiki.getByRole('listitem').filter({ hasText: 'Spell out one to nine.' })).toBeVisible();
+  await expect(wiki.getByText('• Spell out one to nine.')).toBeVisible();
   await expect(wiki.locator('strong', { hasText: 'glossary' })).toBeVisible();
   await expect(wiki.getByText(/Cited in:.*row 1/)).toBeVisible();
   await expect(wiki.getByText(/Linked from:\s*Glossary/)).toBeVisible();
@@ -105,20 +105,16 @@ test('a new page is written to wiki/, saved as you type; a major version is kept
   await wiki.getByRole('button', { name: 'Make the page' }).click();
   await expect(wiki.getByRole('heading', { name: 'How to record', level: 2 })).toBeVisible();
 
-  await wiki.getByRole('button', { name: 'Edit' }).click();
-  await wiki.getByLabel('The page, in Markdown').fill('# How to record\n\nFind a quiet room.\n');
+  await wiki.getByLabel('The page').fill('# How to record\n\nFind a quiet room.\n');
   await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toBe('# How to record\n\nFind a quiet room.\n');
-  await wiki.getByRole('button', { name: 'Done' }).click();
   await expect(wiki.getByText('Find a quiet room.')).toBeVisible();
 
   await wiki.getByRole('button', { name: 'Save as a major version' }).click();
   await expect(wiki.getByText(/Kept as a major version/)).toBeVisible();
   await expect.poll(async () => (await listFiles(page, 'wiki/.versions/how-to-record')).filter((n) => n.endsWith(' Sam.md')).length).toBe(1);
 
-  await wiki.getByRole('button', { name: 'Edit' }).click();
-  await wiki.getByLabel('The page, in Markdown').fill('# How to record\n\nAnywhere will do.\n');
+  await wiki.getByLabel('The page').fill('# How to record\n\nAnywhere will do.\n');
   await expect.poll(() => readFile(page, 'wiki/how-to-record.md')).toContain('Anywhere will do.');
-  await wiki.getByRole('button', { name: 'Done' }).click();
   await wiki.getByRole('button', { name: 'Versions · 1' }).click();
   await wiki.getByRole('button', { name: /Sam$/ }).click();
   await expect(wiki.getByText('Find a quiet room.')).toBeVisible();
@@ -188,4 +184,43 @@ test('the script list opens the wiki, and the asset browser has its files first'
   const files = page.getByRole('dialog', { name: 'Files in every script and the wiki' });
   await expect(files.getByRole('region').first()).toHaveAccessibleName('Wiki');
   await expect(files.getByRole('button', { name: /brand\.svg\s*In the wiki/ })).toBeVisible();
+});
+
+test('a page is live Markdown: formatted as it is typed, the marks showing only on the caret\'s line (LM-1)', async ({ page }) => {
+  const wiki = await openWiki(page);
+  await wiki.getByRole('button', { name: /^Style guide/ }).click();
+  const box = wiki.getByLabel('The page');
+  // The first "# Style guide" only repeats the title above: hidden until the caret goes to it.
+  await expect(box.getByText('# Style guide')).toHaveCount(0);
+  await expect(box.locator('strong', { hasText: 'glossary' })).toBeVisible();
+  await expect(box.getByText('**glossary**')).toHaveCount(0);
+
+  // Typing on a line shows that line's marks and formats as it goes; leaving it hides them.
+  await box.getByText('How we write.').click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' Keep it **short**');
+  await expect(box.getByText('How we write. Keep it **short**')).toBeVisible();
+  await expect(box.locator('strong', { hasText: 'short' })).toBeVisible();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  await expect(box.getByText('How we write. Keep it short')).toBeVisible();
+  await expect.poll(() => readFile(page, 'wiki/Style guide.md')).toContain('How we write. Keep it **short**\n');
+
+  // A tick box ticks with a click and saves; a [[link]] still goes to its page.
+  await wiki.getByRole('checkbox', { name: 'To do' }).click();
+  await expect.poll(() => readFile(page, 'wiki/Style guide.md')).toContain('- [x] Check the **glossary**');
+  await wiki.getByRole('link', { name: 'Glossary' }).click();
+  await expect(wiki.getByRole('heading', { name: 'Glossary', level: 2 })).toBeVisible();
+});
+
+test('a hostile wiki page shows as text in the live box: no HTML, no script link (LM-1, SE-3)', async ({ page }) => {
+  const wiki = await openWiki(page, { 'wiki/Trap.md': '# Trap\n\n<img src=x onerror="document.title=\'owned\'"> and [click](javascript:document.title=\'owned\')\n' });
+  await wiki.getByRole('button', { name: /^Trap/ }).click();
+  const box = wiki.getByLabel('The page');
+  await expect(box).toContainText('<img src=x onerror=');
+  await expect(box.locator('img:not(.cm-widgetBuffer)')).toHaveCount(0);
+  const link = box.locator('a.md-link', { hasText: 'click' });
+  await expect(link).not.toHaveAttribute('href', /.+/);
+  await link.click();
+  expect(await page.title()).not.toBe('owned');
 });
