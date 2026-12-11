@@ -40,6 +40,10 @@ test('the bookmark saves a comment as a lesson page in the wiki, and then opens 
   const wiki = page.getByRole('complementary', { name: 'Wiki' });
   await expect(wiki.getByRole('heading', { name: 'Name where the oxygen goes', level: 2 })).toBeVisible();
   await expect(wiki.getByRole('heading', { name: 'How it ended' })).toBeVisible();
+  // Its facts (the front matter) and the title line that repeats the page's title stay hidden in the live box.
+  await expect(wiki.getByText('comment: ben00001')).toHaveCount(0);
+  await expect(wiki.getByText('## The row')).toHaveCount(0);
+  await expect(wiki.getByText('The row', { exact: true })).toBeVisible();
 });
 
 test('a saved lesson is known on opening; the right-click menu saves too; Review shows it saved', async ({ page, studio }) => {
