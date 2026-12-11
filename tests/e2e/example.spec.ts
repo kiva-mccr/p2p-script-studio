@@ -215,7 +215,7 @@ test('the example shows the wiki, citations on a picture and a page, a flag to s
   await wiki.getByRole('button', { name: /Recording: tips & checks/ }).click();
   await expect(wiki.getByRole('heading', { name: 'Recording: tips & checks', level: 2 })).toBeVisible();
   await expect(wiki.locator('img[alt="mic-setup.svg"], figure img').first()).toBeVisible();
-  expect(await wiki.locator('figure img, img').first().evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  expect(await wiki.locator('img[alt="mic-setup.svg"], figure img').first().evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   // The Style guide: Ana's major version, and row 4 cites its Chemical formulas.
   await wiki.getByRole('button', { name: '‹ Wiki' }).click();
   await wiki.getByRole('button', { name: /^Style guide/ }).click();

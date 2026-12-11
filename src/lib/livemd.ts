@@ -1,0 +1,420 @@
+// Live Markdown in one box (LM-1, Kiva's pick B, mock-up https://claude.ai/artifact/CTZhEBTeBGanW7u5gwD6AU): the text
+// is shown formatted, and only the lines the caret is on show their marks, so a change shows as it is typed.
+// CodeMirror 6 (MIT) is the box and its Markdown language (@lezer/markdown, MIT) reads the text; this file only says how each mark looks.
+// The marks are the app's own (lib/format.ts, lib/wikitext.ts): **bold**, *italic*, ~~strike~~, <u>underline</u>,
+// [link](https://…), $equation$, # headings, lists and tick boxes, quotes, code, and the wiki's [[Page]] and
+// ![[file]]. The text is untrusted (SE-3): it reaches the page only as text nodes, never as HTML.
+import { markdownLanguage, insertNewlineContinueMarkup, deleteMarkupBackward } from '@codemirror/lang-markdown';
+import { syntaxTree } from '@codemirror/language';
+import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction, type Extension, type Range, type Text } from '@codemirror/state';
+import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder as placeholderText, type DecorationSet, type ViewUpdate } from '@codemirror/view';
+import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { equationSpans } from './format';
+import { drawTex, loadKatex } from './equations';
+
+const LINK = /\[\[([^\]\n|#]+)(?:#([^\]\n|]+))?(?:\|([^\]\n]+))?\]\]/g;
+const EMBED = /^\s*!\[\[([^\]\n/\\]+)\]\]\s*$/; // as lib/wikitext.ts: a file name only, never a path
+const PICTURE = /^\s*!\[([^\]\n]*)\]\((?:assets\/)?([^)\s/\\]+)\)\s*$/;
+const UNDERLINE = /<u>(.+?)<\/u>/g;
+
+/** A file the wiki shows on a line of its own (a picture, a calculator), drawn by the page. */
+export type FileView = (name: string, alt: string) => { dom: HTMLElement; destroy: () => void };
+
+export type LiveOptions = {
+  label: string;
+  placeholder?: string;
+  readonly?: boolean;
+  /** Draws `![[name]]` (wiki pages only). */
+  file?: FileView;
+  /** Follows `[[Page]]` (wiki pages only). */
+  onPage?: (page: string, heading?: string) => void;
+  /** A first `# Title` line that only repeats the title shown above the box is hidden, until the caret goes to it. */
+  title?: string;
+  /** Typing only: never a text put in with `setText`. */
+  onChange: (text: string) => void;
+  onFocus?: () => void;
+  onEscape?: () => void;
+};
+
+// The lines any caret or selection is on, while the box has the focus: there the marks show.
+function activeLines(view: EditorView): Set<number> {
+  const lines = new Set<number>();
+  if (!view.hasFocus) return lines;
+  for (const r of view.state.selection.ranges) {
+    const a = view.state.doc.lineAt(r.from).number;
+    const b = view.state.doc.lineAt(r.to).number;
+    for (let n = a; n <= b; n++) lines.add(n);
+  }
+  return lines;
+}
+
+class Bullet extends WidgetType {
+  eq() { return true; }
+  toDOM() {
+    const s = document.createElement('span');
+    s.className = 'md-bullet';
+    s.textContent = '•';
+    return s;
+  }
+}
+
+class Tick extends WidgetType {
+  constructor(readonly done: boolean, readonly at: number, readonly readonly: boolean) { super(); }
+  eq(o: Tick) { return o.done === this.done && o.at === this.at && o.readonly === this.readonly; }
+  toDOM(view: EditorView) {
+    const box = document.createElement('input');
+    box.type = 'checkbox';
+    box.className = 'md-tick';
+    box.checked = this.done;
+    box.disabled = this.readonly;
+    box.setAttribute('aria-label', this.done ? 'Done' : 'To do');
+    box.addEventListener('mousedown', (e) => e.preventDefault()); // the caret stays where it was
+    box.addEventListener('click', (e) => {
+      e.preventDefault();
+      view.dispatch({ changes: { from: this.at + 1, to: this.at + 2, insert: this.done ? ' ' : 'x' } });
+    });
+    return box;
+  }
+  ignoreEvent() { return true; }
+}
+
+class PageLink extends WidgetType {
+  constructor(readonly words: string, readonly page: string, readonly heading: string | undefined, readonly go?: LiveOptions['onPage']) { super(); }
+  eq(o: PageLink) { return o.words === this.words && o.page === this.page && o.heading === this.heading; }
+  toDOM() {
+    const a = document.createElement('a');
+    a.href = '#';
+    a.className = 'md-page';
+    a.textContent = this.words;
+    a.dataset.page = this.page;
+    if (this.heading) a.dataset.heading = this.heading;
+    a.addEventListener('mousedown', (e) => e.preventDefault());
+    a.addEventListener('click', (e) => (e.preventDefault(), this.go?.(this.page, this.heading)));
+    return a;
+  }
+  ignoreEvent() { return true; }
+}
+
+class WebLink extends WidgetType {
+  constructor(readonly words: string, readonly url: string) { super(); }
+  eq(o: WebLink) { return o.words === this.words && o.url === this.url; }
+  toDOM() {
+    const a = document.createElement('a');
+    a.className = 'md-link';
+    a.textContent = this.words;
+    if (/^https?:\/\//i.test(this.url)) ((a.href = this.url), (a.target = '_blank'), (a.rel = 'noopener'));
+    a.addEventListener('mousedown', (e) => e.preventDefault());
+    return a;
+  }
+  ignoreEvent() { return true; }
+}
+
+class Equation extends WidgetType {
+  constructor(readonly tex: string) { super(); }
+  eq(o: Equation) { return o.tex === this.tex; }
+  toDOM() {
+    const s = document.createElement('span');
+    s.className = 'md-math math';
+    s.dataset.tex = this.tex;
+    s.textContent = this.tex;
+    loadKatex().then((k) => drawTex(k, this.tex, s), () => {});
+    return s;
+  }
+}
+
+// What each drawn file's box holds, by its element: CodeMirror keeps an element when a new widget equals the old one,
+// and calls `destroy` on the newer widget, so the element is the only thing that knows what to take away.
+const drawnFiles = new WeakMap<HTMLElement, ReturnType<FileView>>();
+
+class FileWidget extends WidgetType {
+  constructor(readonly name: string, readonly alt: string, readonly view: FileView) { super(); }
+  eq(o: FileWidget) { return o.name === this.name && o.alt === this.alt; }
+  toDOM() {
+    const made = this.view(this.name, this.alt);
+    const box = document.createElement('div');
+    drawnFiles.set(box, made);
+    box.className = 'md-file';
+    box.dataset.drawn = ''; // not typed words: Feedback's cover goes by what WikiFile marks inside (lib/feedback.ts)
+    box.append(made.dom);
+    return box;
+  }
+  destroy(box: HTMLElement) { drawnFiles.get(box)?.destroy(); }
+  ignoreEvent() { return true; }
+}
+
+const hide = Decoration.replace({});
+const mark = (cls: string, tagName?: string) => Decoration.mark({ class: cls, tagName });
+
+// One line's own marks the tree doesn't read: [[Page]] links, equations, underline. Their stretches are kept, so the
+// tree's marks inside them (a `*` in an equation) are left alone.
+function lineMarks(text: string, from: number, active: boolean, o: LiveOptions, out: Range<Decoration>[], taken: [number, number][]) {
+  for (const m of text.matchAll(LINK)) {
+    if (m.index > 0 && text[m.index - 1] === '!') continue;
+    const a = from + m.index;
+    const b = a + m[0].length;
+    if (taken.some(([x, y]) => a < y && b > x)) continue;
+    taken.push([a, b]);
+    const page = m[1].trim();
+    const words = m[3]?.trim() || (m[2] ? `${page} › ${m[2].trim()}` : page);
+    out.push(active ? mark('md-page').range(a, b) : Decoration.replace({ widget: new PageLink(words, page, m[2]?.trim(), o.onPage) }).range(a, b));
+  }
+  for (const q of equationSpans(text)) {
+    const a = from + q.start - 1;
+    const b = from + q.end + 1;
+    if (taken.some(([x, y]) => a < y && b > x)) continue;
+    taken.push([a, b]);
+    out.push(active ? mark('md-tex').range(a, b) : Decoration.replace({ widget: new Equation(text.slice(q.start, q.end)) }).range(a, b));
+  }
+  for (const m of text.matchAll(UNDERLINE)) {
+    const a = from + m.index;
+    const b = a + m[0].length;
+    if (taken.some(([x, y]) => a < y && b > x)) continue;
+    out.push(mark('md-u', 'u').range(a + 3, b - 4));
+    if (!active) out.push(hide.range(a, a + 3), hide.range(b - 4, b));
+  }
+}
+
+function build(view: EditorView, o: LiveOptions): DecorationSet {
+  const doc = view.state.doc;
+  const active = activeLines(view);
+  const out: Range<Decoration>[] = [];
+  const lines = new Map<number, { cls: string[]; attrs: Record<string, string> }>();
+  const line = (n: number) => {
+    let l = lines.get(n);
+    if (!l) lines.set(n, (l = { cls: [], attrs: {} }));
+    return l;
+  };
+  for (const { from, to } of view.visibleRanges) {
+    const taken: [number, number][] = [];
+    // Code is shown as written: no equations, links or files are drawn inside it (a `$HOME` in a shell line).
+    syntaxTree(view.state).iterate({
+      from, to,
+      enter: (node) => {
+        if (/^(FencedCode|CodeBlock|InlineCode)$/.test(node.name)) return void taken.push([node.from, node.to]);
+      },
+    });
+    const code = taken.slice();
+    for (let n = doc.lineAt(from).number; n <= doc.lineAt(to).number; n++) {
+      const l = doc.line(n);
+      const on = active.has(n);
+      const inCode = code.some(([x, y]) => l.from < y && l.to > x);
+      const file = o.file && !inCode && (EMBED.exec(l.text) ?? PICTURE.exec(l.text));
+      if (file) {
+        taken.push([l.from, l.to]);
+        if (!on) {
+          out.push(Decoration.replace({ widget: new FileWidget(EMBED.test(l.text) ? file[1].trim() : file[2], PICTURE.test(l.text) ? file[1] : '', o.file!) }).range(l.from, l.to));
+          continue;
+        }
+      }
+      line(n).attrs['data-hide'] = ''; // the script's words: covered in Feedback's picture (AP-65)
+      lineMarks(l.text, l.from, on, o, out, taken);
+    }
+    const inside = (a: number, b: number) => taken.slice(code.length).some(([x, y]) => a >= x && b <= y);
+    syntaxTree(view.state).iterate({
+      from, to,
+      enter: (node) => {
+        const name = node.name;
+        const n = doc.lineAt(node.from).number;
+        const on = active.has(n);
+        if (inside(node.from, node.to)) return false;
+        const h = /^ATXHeading(\d)$/.exec(name);
+        if (h) {
+          const l = line(n);
+          l.cls.push('md-h', `md-h${h[1]}`);
+          l.attrs['data-heading'] = doc.sliceString(node.from, node.to).replace(/^#+\s*/, '').replace(/\s*#*\s*$/, '');
+          l.attrs.role = 'heading';
+          l.attrs['aria-level'] = String(Math.min(+h[1] + 1, 6)); // one level down, as lib/wikitext.ts draws them
+        } else if (name === 'HeaderMark') {
+          if (!on) out.push(hide.range(node.from, Math.min(node.to + 1, doc.lineAt(node.from).to)));
+        } else if (name === 'Emphasis') out.push(mark('md-em', 'em').range(node.from, node.to));
+        else if (name === 'StrongEmphasis') out.push(mark('md-strong', 'strong').range(node.from, node.to));
+        else if (name === 'Strikethrough') out.push(mark('md-strike', 's').range(node.from, node.to));
+        else if (name === 'InlineCode') out.push(mark('md-code', 'code').range(node.from, node.to));
+        else if ((name === 'EmphasisMark' || name === 'StrikethroughMark' || name === 'CodeMark') && !on && node.to > node.from) {
+          if (doc.lineAt(node.to).number === n && !/^FencedCode$/.test(node.node.parent?.name ?? '')) out.push(hide.range(node.from, node.to));
+        } else if (name === 'Link') {
+          const url = node.node.getChild('URL');
+          const marks = node.node.getChildren('LinkMark');
+          const words = marks.length >= 2 ? doc.sliceString(marks[0].to, marks[1].from) : '';
+          // A link over two lines keeps its marks: a plugin may not hide a line break.
+          if (!on && url && words && doc.lineAt(node.to).number === n) {
+            out.push(Decoration.replace({ widget: new WebLink(words, doc.sliceString(url.from, url.to)) }).range(node.from, node.to));
+            return false;
+          }
+          out.push(mark('md-link').range(node.from, node.to));
+          return false;
+        } else if (name === 'FencedCode') {
+          for (let k = n; k <= doc.lineAt(node.to).number; k++) line(k).cls.push('md-pre');
+        } else if (name === 'Blockquote') {
+          for (let k = n; k <= doc.lineAt(node.to).number; k++) line(k).cls.push('md-quote');
+        } else if (name === 'QuoteMark' && !on) {
+          out.push(hide.range(node.from, Math.min(node.to + (doc.sliceString(node.to, node.to + 1) === ' ' ? 1 : 0), doc.lineAt(node.from).to)));
+        } else if (name === 'ListMark' && !on) {
+          const sign = doc.sliceString(node.from, node.to);
+          const task = node.node.nextSibling?.name === 'Task';
+          if (/^[-*+]$/.test(sign) && !task) out.push(Decoration.replace({ widget: new Bullet() }).range(node.from, node.to));
+          else if (task) out.push(hide.range(node.from, Math.min(node.to + 1, doc.lineAt(node.from).to)));
+        } else if (name === 'TaskMarker' && !on) {
+          const done = /x/i.test(doc.sliceString(node.from, node.to));
+          out.push(Decoration.replace({ widget: new Tick(done, node.from, !!o.readonly) }).range(node.from, node.to));
+          if (done) line(n).cls.push('md-done');
+        }
+      },
+    });
+  }
+  for (const [n, l] of lines) {
+    const at = doc.line(n).from;
+    out.push(Decoration.line({ class: l.cls.join(' ') || undefined, attributes: l.attrs }).range(at));
+  }
+  return Decoration.set(out, true);
+}
+
+function marks(o: LiveOptions) {
+  return ViewPlugin.fromClass(class {
+    decorations: DecorationSet;
+    constructor(view: EditorView) { this.decorations = build(view, o); }
+    update(u: ViewUpdate) {
+      if (u.docChanged || u.viewportChanged || u.selectionSet || u.focusChanged) this.decorations = build(u.view, o);
+    }
+  }, { decorations: (p) => p.decorations });
+}
+
+// The first `# Title` line, when it only repeats the title shown above: a block decoration, so it has to be a field.
+// It shows while the focused box's caret is on it. The title comes in through a compartment, so a renamed page's
+// new first line hides too (`setTitle`).
+const focusIs = StateEffect.define<boolean>();
+const titled = new Compartment();
+const hasTitleLine = (state: EditorState, title: string) => {
+  const m = /^\s*#\s+(.+?)\s*#*\s*$/.exec(state.doc.line(1).text);
+  return !!m && !!title && m[1].trim().toLowerCase() === title.trim().toLowerCase() && state.doc.lines > 1;
+};
+function titleLine(title: string): Extension {
+  const hidden = (state: EditorState, focused: boolean) => {
+    if (!hasTitleLine(state, title)) return Decoration.none;
+    if (focused && state.selection.ranges.some((r) => r.from <= state.doc.line(1).to)) return Decoration.none;
+    return Decoration.set([Decoration.replace({ block: true }).range(0, state.doc.line(2).from)]);
+  };
+  const field = StateField.define<{ focused: boolean; d: DecorationSet }>({
+    create: (s) => ({ focused: false, d: hidden(s, false) }),
+    update: (v, tr) => {
+      const focused = tr.effects.reduce((f, e) => (e.is(focusIs) ? e.value : f), v.focused);
+      return tr.docChanged || tr.selection || focused !== v.focused ? { focused, d: hidden(tr.state, focused) } : v;
+    },
+    provide: (f) => EditorView.decorations.from(f, (v) => v.d),
+  });
+  return [field, EditorView.focusChangeEffect.of((_s, focusing) => focusIs.of(focusing))];
+}
+
+/** A new title for the box's hidden first line (the page renamed). */
+export function setTitle(view: EditorView, title: string) {
+  view.dispatch({ effects: titled.reconfigure(title ? titleLine(title) : []) });
+}
+
+const look = EditorView.theme({
+  '&': { fontSize: '14px', color: 'var(--ink)' },
+  '&.cm-focused': { outline: 'none' },
+  '.cm-scroller': { fontFamily: 'inherit', lineHeight: '1.6', overflow: 'visible' },
+  '.cm-content': { padding: '6px 0', caretColor: 'var(--ink)' },
+  '.cm-line': { padding: '0 2px' },
+  '.cm-placeholder': { color: 'var(--muted)' },
+  '.md-h': { fontWeight: '600' },
+  '.md-h1': { fontSize: '19px', paddingTop: '10px' },
+  '.md-h2': { fontSize: '17px', paddingTop: '8px' },
+  '.md-h3, .md-h4, .md-h5, .md-h6': { fontSize: '15px', paddingTop: '6px' },
+  '.md-strong': { fontWeight: '700' },
+  '.md-em': { fontStyle: 'italic' },
+  '.md-strike': { textDecoration: 'line-through' },
+  '.md-u': { textDecoration: 'underline' },
+  '.md-code, .md-pre': { fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '12.5px' },
+  '.md-pre': { background: 'color-mix(in srgb, var(--line) 50%, transparent)' },
+  '.md-quote': { borderLeft: '3px solid var(--line-strong)', paddingLeft: '10px', color: 'var(--muted)' },
+  '.md-link, .md-page': { color: 'var(--accent)', textDecoration: 'underline', cursor: 'pointer' },
+  '.md-tex': { fontFamily: 'ui-monospace, Menlo, Consolas, monospace', fontSize: '12.5px' },
+  '.md-bullet': { display: 'inline-block', width: '1em', color: 'var(--muted)' },
+  '.md-tick': { margin: '0 6px 0 0', verticalAlign: '-2px', cursor: 'pointer' },
+  '.md-done': { color: 'var(--muted)' },
+  '.md-file': { display: 'block', margin: '6px 0' },
+});
+
+// CodeMirror's styles (style-mod) go in a `<style>` tag, which the page's policy refuses (SE-1, lib/csp.md), unless the
+// root has no head: then they go in a constructed sheet the document adopts, which the policy allows. So the first
+// box is made while `document.head` reads as nothing; style-mod keeps that choice for the document from then on.
+// An empty box, made and dropped at once, makes that choice, so nothing else (KaTeX's loader, a mounted WikiFile)
+// runs while the head is hidden.
+let adopted = false;
+function adoptStyles() {
+  if (adopted) return;
+  adopted = true;
+  Object.defineProperty(document, 'head', { get: () => null, configurable: true });
+  try {
+    new EditorView({ state: EditorState.create() }).destroy();
+  } finally {
+    delete (document as { head?: unknown }).head; // the prototype's getter again
+  }
+}
+
+// A change put in from outside (`setText`): not a step for Ctrl+Z, and not typing.
+const outside = Annotation.define<boolean>();
+
+/** Makes the box in `parent`, holding `text`. */
+export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): EditorView {
+  adoptStyles();
+  const state = EditorState.create({ doc: text });
+  // The caret starts after a hidden title line, so Tab into the box never types into it.
+  const start = o.title && hasTitleLine(state, o.title) ? state.doc.line(2).from : 0;
+  return new EditorView({
+    parent,
+    state: EditorState.create({
+      doc: text,
+      selection: { anchor: start },
+      extensions: [
+        history(),
+        keymap.of([
+          { key: 'Enter', run: insertNewlineContinueMarkup },
+          { key: 'Backspace', run: deleteMarkupBackward },
+          { key: 'Escape', run: () => (o.onEscape ? (o.onEscape(), true) : false) },
+          ...historyKeymap,
+          ...defaultKeymap,
+        ]),
+        markdownLanguage.extension, // CommonMark with GitHub's strikethrough and tick boxes
+        EditorView.lineWrapping,
+        EditorState.readOnly.of(!!o.readonly),
+        EditorView.editable.of(!o.readonly),
+        EditorView.contentAttributes.of({ 'aria-label': o.label, 'aria-multiline': 'true', role: 'textbox', spellcheck: 'true' }),
+        o.placeholder ? placeholderText(o.placeholder) : [],
+        titled.of(o.title ? titleLine(o.title) : []),
+        marks(o),
+        look,
+        EditorView.updateListener.of((u) => {
+          if (u.docChanged && !u.transactions.some((t) => t.annotation(outside))) o.onChange(u.state.doc.toString());
+          if (u.focusChanged && u.view.hasFocus) o.onFocus?.();
+        }),
+      ],
+    }),
+  });
+}
+
+/** Puts `text` in the box (someone else's save, a version brought back), changing only the stretch that differs. */
+export function setText(view: EditorView, text: string) {
+  const doc: Text = view.state.doc;
+  const now = doc.toString();
+  if (now === text) return;
+  let a = 0;
+  while (a < now.length && a < text.length && now[a] === text[a]) a++;
+  let b = 0;
+  while (b < now.length - a && b < text.length - a && now[now.length - 1 - b] === text[text.length - 1 - b]) b++;
+  view.dispatch({
+    changes: { from: a, to: now.length - b, insert: text.slice(a, text.length - b) },
+    annotations: [outside.of(true), Transaction.addToHistory.of(false)],
+  });
+}
+
+/** Scrolls the box's heading named `heading` (any case) to the top of the view. */
+export function toHeading(view: EditorView, heading: string) {
+  const want = heading.toLowerCase();
+  const doc = view.state.doc;
+  for (let n = 1; n <= doc.lines; n++) {
+    const m = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(doc.line(n).text);
+    if (m && m[1].toLowerCase() === want) return void view.dispatch({ effects: EditorView.scrollIntoView(doc.line(n).from, { y: 'start' }) });
+  }
+}
