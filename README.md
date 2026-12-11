@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 634, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 632, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -24,6 +24,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 632](https://github.com/kiva-mccr/p2p-script-studio/pull/632): RL-2 follow-up: tighter Play-start limits in the playback guard
 - 2026-12-11 · [PR 634](https://github.com/kiva-mccr/p2p-script-studio/pull/634): AR-7b: right-click menus from one list of actions per thing; F2 renames
 - 2026-12-11 · [PR 631](https://github.com/kiva-mccr/p2p-script-studio/pull/631): Fix bugs from the fresh-eyes reviews (CR-12)
 - 2026-12-11 · [PR 622](https://github.com/kiva-mccr/p2p-script-studio/pull/622): RL-2: a lasting playback guard in CI
