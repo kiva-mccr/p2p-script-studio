@@ -32,6 +32,12 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   from where the element is, at each look, so a pause or a new speed needs nothing.
 - A recording from a browser that writes no length (`duration` Infinity) is taken as `take.seconds` long; its own end
   (`ended`) still ends it. A file that goes while it plays (`error`) ends the row too.
+- A take that stands still while it plays (PB-19: the sound moved to another device, and Chrome's element stopped
+  moving with the row waiting for it forever) is paused and played again from where it stands once its time hasn't
+  moved for `STALL` (500 ms) in `#look`, as Pause and Play did by hand; `onrestart` tells the player (its drift starts
+  again there) and the sensor "play: stall" records how long it stood. A paused or seeking element isn't standing. The
+  browser's `devicechange` and the AudioContext's `statechange` only wake the page's audio (`resume`): restarting
+  then would hitch a take that is still moving. Tested by freezing an element's `currentTime` (takesound.spec.ts).
 - `led` on the MediaPlayer: the script's player takes the turn (lib/onesound.ts) for sounding and silent rows alike; if
   the element claimed too, it would pause the player that had just started it.
 - Never heard here: tests play made-up WAVs, the timing runs made-up webm recordings. A real voice at other speeds,

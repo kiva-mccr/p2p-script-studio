@@ -81,3 +81,56 @@ test('the timeline makes waveforms only for the takes near its view, and more as
   await timeline.locator('.scroll').evaluate((el) => (el.scrollLeft = el.scrollWidth));
   await expect.poll(() => waves.count()).toBeGreaterThan(first);
 });
+
+// PB-19: the sound going to another device (headphones in or out) left a playing take standing still while the row
+// waited for it forever; Pause and Play got it going again by hand. Here a take's element is frozen on purpose (its
+// time stands still until it is played again, as the real one did) and the player starts it again by itself.
+test('a take that stands still while it plays is started again, and plays to its end (PB-19)', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { freeze: () => boolean; thawed: number; resumed: number };
+    w.thawed = 0;
+    w.resumed = 0;
+    const resume = AudioContext.prototype.resume;
+    AudioContext.prototype.resume = function (this: AudioContext) { w.resumed++; return resume.call(this); };
+    w.freeze = () => {
+      const media = [...document.querySelectorAll('audio')].find((a) => !a.paused);
+      if (!media) return false;
+      const at = media.currentTime;
+      Object.defineProperty(media, 'currentTime', { configurable: true, get: () => at, set: (v) => { delete (media as Partial<HTMLMediaElement>).currentTime; media.currentTime = v; } });
+      media.play = function () {
+        delete (this as Partial<HTMLMediaElement>).currentTime;
+        delete (this as Partial<HTMLMediaElement>).play;
+        w.thawed = performance.now();
+        return HTMLMediaElement.prototype.play.call(this);
+      };
+      return true;
+    };
+  });
+  await setUp(page, '#/Takes', {
+    'Takes/script.md': script(2),
+    'Takes/voice/row-r001.webm': wav(2.5),
+    'Takes/voice/row-r001.json': JSON.stringify({ by: 'Alex', at: 1700000000000, seconds: 2.5, text: 'Line 1 of the script.', words: [] }),
+  });
+  await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
+  await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  await page.waitForTimeout(300);
+  const frozen = await page.evaluate(() => {
+    const w = window as unknown as { freeze: () => boolean };
+    return w.freeze() ? performance.now() : 0;
+  });
+  expect(frozen).toBeGreaterThan(0);
+  // Started again within about a second of standing still, and the row plays to its end rather than waiting.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { thawed: number }).thawed), { timeout: 3000 }).toBeGreaterThan(0);
+  const thawed = await page.evaluate(() => (window as unknown as { thawed: number }).thawed);
+  expect(thawed - frozen).toBeGreaterThanOrEqual(300); // not restarted while it was moving (its last move was a look or two before)
+  expect(thawed - frozen).toBeLessThan(1500);
+  await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible({ timeout: 5000 });
+  type Read = { name: string; ms: number };
+  const stalls = await page.evaluate(() => (window as unknown as { sensors: { readings(): Read[] } }).sensors.readings().filter((r) => r.name === 'play: stall'));
+  expect(stalls.length).toBeGreaterThanOrEqual(1);
+  // The browser saying the sound's device changed wakes the page's audio.
+  const before = await page.evaluate(() => (window as unknown as { resumed: number }).resumed);
+  await page.evaluate(() => navigator.mediaDevices.dispatchEvent(new Event('devicechange')));
+  await expect.poll(() => page.evaluate(() => (window as unknown as { resumed: number }).resumed)).toBeGreaterThan(before);
+});

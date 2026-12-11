@@ -57,6 +57,7 @@ line; finished steps themselves go in ROADMAP.md.
   media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main.
+  PB-19 (a take standing still after the sound moved device starts again by itself, lib/takesound.md, 2026-12-11) is done.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AR-15 (the app's zips on fflate; the models' zip keeps its bytes, scripts/storedzip.md) is done (2026-12-10).
   PB-18 with PB-14 (the stand after cuts to videos: a frame asked for in each video's `play` event; the outgoing
