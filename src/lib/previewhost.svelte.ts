@@ -84,6 +84,26 @@ export class PreviewHost {
     const next = blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
     return [...new Set([...this.showing.paths, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
   });
+  // The reversed clips of the two shots after the one on show (the snowplough, 2026-12-11): opened early, so their
+  // decoding starts a shot sooner than the next shot's own (lib/backwards.ts `early`). Each with where it starts:
+  // the end of its cut, -1 for the file's end.
+  #backKey = $derived.by(() => {
+    const { looked, now, blocks, byId } = this.#at;
+    if (!looked || !now) return '';
+    const from = blocks.indexOf(now), out: string[] = [];
+    for (const b of blocks.slice(from + 1, from + 3)) {
+      const row = b.kind === 'row' ? byId.get(b.id) : undefined;
+      if (b.kind === 'row' && row) for (const p of b.picks.filter(isVideo)) {
+        const edit = editOf(row, p);
+        if (edit?.reversed) out.push(JSON.stringify([p, edit.to ?? -1]));
+      }
+    }
+    return [...new Set(out)].join('\n');
+  });
+  readonly backSoon = $derived(this.#backKey ? this.#backKey.split('\n').map((x) => {
+    const [path, to] = JSON.parse(x) as [string, number];
+    return { path, at: to < 0 ? Infinity : to };
+  }) : []);
 
   // Made while the Timeline is being set up: its effect ends with it.
   constructor(at: Stage) {

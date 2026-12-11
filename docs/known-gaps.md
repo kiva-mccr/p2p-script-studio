@@ -351,3 +351,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Parts 2 and 3 (the exports): seen in the test browser's video preview with coloured pictures, and in the plan's
   unit tests. Not seen: such a collage in Resolve or Premiere (a track per place, or a PNG per stretch), or a real clip
   carried on over a cut in the made video (its frames were not read back).
+- PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
+  and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.

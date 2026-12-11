@@ -1,7 +1,7 @@
 # `src/lib/backwards.ts` (and `backwards.worker.ts`)
 
 A video played backwards, smoothly (PB-12; Kiva, 2026-12-10: sped up and reversed, clips were "chunky").
-`backwards(url, width)` opens the file in a worker and gives `frame(t)` (the frame at `t` seconds into the file, an
+`backwards(url, width)` opens the file in a worker (which also says the file's length) and gives `frame(t)` (the frame at `t` seconds into the file, an
 ImageBitmap, or null while its stretch is decoded), `warm(t)` and `close()`. `paint(out, frame)` draws a frame on the
 canvas shown over the paused element and fires `frame` on it. `chunked` is the stretches' bookkeeping, apart so a test
 drives it.
@@ -30,4 +30,17 @@ drives it.
   the rest are decoded and dropped. Frames are at the size shown (`width`, never wider than the file).
 - Until the first frame is there, or where the browser can't decode the file this way (`backwards` gives null), the
   callers step the paused element back a frame at a time, as before. The canvas is hidden until it has a frame.
+- PB-26 (the big example's snowplough, 2026-12-11: one key frame in 8 s, in a collage, stood still its whole row on
+  Kiva's computer): a stretch longer than the playhead's next few seconds is handed over a part at a time from its
+  end (`AHEAD` s of playing, at least `SHORTEST` s of the file, longer when it goes back fast or decoding was slow).
+  Each part is decoded from the key frame again but only its own frames are made into pictures (a third of the work
+  in the test browser), and the part before is asked for while the playhead still has `took + 0.5` s to go. Parts of
+  one stretch join into one list. "backwards: decode" (lib/sense.md) times each.
+- `early(list)` (PB-26): the timeline opens the reversed clips of the two shots after the one on show
+  (lib/previewhost.svelte.md `backSoon`), by path, as wide as the widest a player asked for (640 px × the pixel ratio
+  before any); `taken(name, width)` gives one to the player that shows it (MediaPlayer's `name`), or null when it is
+  narrower than asked (then it is closed and the player opens its own). One no longer coming is closed; `early([])`
+  as the timeline goes.
+- Until a player's first frame is drawn (still decoding), the element is stepped back as where it can't be decoded:
+  before PB-26 it stood on the cut's end.
 - The blob URL is fetched (`connect-src` allows `blob:`) and the Blob handed to the worker: nothing is read again.

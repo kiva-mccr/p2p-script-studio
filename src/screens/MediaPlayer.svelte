@@ -4,7 +4,7 @@
   import { claimMedia } from '../lib/onesound';
   import { sample, sense } from '../lib/sense';
   import { croppedSize, cropTransform, editedLength, sourceTime, type ClipEdit } from '../lib/clipedit';
-  import { backwards, paint, type Backwards } from '../lib/backwards';
+  import { backwards, paint, taken, type Backwards } from '../lib/backwards';
 
   // The one player (CR-8): every video or sound a screen plays from a file goes through here. Three ways to use it:
   // - `controls` or `kind="audio"`: the bare element, played by the browser's own controls or by the screen (which
@@ -19,7 +19,7 @@
   // itself (the script's player, which plays takes in it: lib/takesound.ts hands it each take, so it has no `url`).
   let {
     url, kind = 'video', edit = null, poster = '', playing = true, rate = 1, muted = false, natural = false, seconds, label = '',
-    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at, start, warm = false,
+    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at, start, warm = false, name,
     time = $bindable(0), on = $bindable(false), length = $bindable(NaN),
     onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onFrames = () => {}, onError = () => {},
   }: {
@@ -29,6 +29,7 @@
     // Reversed: start decoding its frames backwards while still paused (PB-25: the timeline's preview, for the shot on
     // show before Play and the one made ready ahead), not on the first play.
     warm?: boolean;
+    name?: string; // the file's path: a reversed clip the timeline opened early is taken (lib/backwards.ts `early`)
     time?: number; on?: boolean; length?: number;
     onEnded?: () => void; onReady?: () => void; onMedia?: (media: HTMLMediaElement) => void; onError?: () => void;
     // Reversed: the canvas its frames are drawn on, once the first is (the timeline's stage draws from it instead).
@@ -167,7 +168,8 @@
   function open(e: ClipEdit, whole: number) {
     if (back) return;
     const width = Math.max(boxW, shown.width, 160) * (devicePixelRatio || 1);
-    back = backwards(url!, Math.ceil(width / 128) * 128).catch(() => null);
+    const w = Math.ceil(width / 128) * 128;
+    back = taken(name, w) ?? backwards(url!, w).catch(() => null);
     const mine = back;
     void mine.then((b) => {
       if (back !== mine) return b?.close();
@@ -221,7 +223,9 @@
         if (t >= total) return ((backRate = 0), (at0 = total), delete canvas?.dataset.running, onEnded());
         const c = opened?.frame(sourceTime(e, whole, t));
         if (c) draw(c);
-        else if (opened === null && !v.seeking) v.currentTime = sourceTime(e, whole, t);
+        // Until its first frame is decoded (a long stretch on a busy computer: the snowplough stood still for its
+        // whole row, 2026-12-11), or where it can't be, the element is stepped back instead.
+        else if ((opened === null || !drawn) && !v.seeking) v.currentTime = sourceTime(e, whole, t);
         frame = requestAnimationFrame(tick);
       };
       frame = requestAnimationFrame(tick);
