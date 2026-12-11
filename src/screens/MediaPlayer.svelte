@@ -107,6 +107,9 @@
       sample('video: drift', Math.abs(Math.round(off * 1000)), { drift: Math.round(off * 1000) });
       if (Math.abs(off) > DRIFT) sample('video: resync', Math.abs(Math.round(off * 1000)), undefined, 0);
     });
+    // A clip that has run out while its row goes on stays on its last frame: no seek past its end on every tick.
+    const over = go && off !== null && t! >= v.duration && v.currentTime >= v.duration - 0.1;
+    if (over) return;
     if (off !== null && (!go || Math.abs(off) > DRIFT)) v.currentTime = t!;
     // PB-1: a little off while playing is put right by running it a touch faster or slower (at most 10%, gone within
     // about a second), never by a seek, which stutters.

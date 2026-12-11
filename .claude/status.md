@@ -59,6 +59,9 @@ line; finished steps themselves go in ROADMAP.md.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AR-15 (the app's zips on fflate; the models' zip keeps its bytes, scripts/storedzip.md) is done (2026-12-10).
+  PB-18 with PB-14 (the stand after cuts to videos: a frame asked for in each video's `play` event; the outgoing
+  clip no longer sought; "picture: stand", 2026-12-11) is done; next from the coordinator: the black at the first
+  shot, then at row 19's end (PB-21).
   AR-5c (each take's waveform kept in its JSON, lib/waveform.md; the timeline decodes no take to draw it) is done (2026-12-10).
   AP-23 (named links: name and site on the chip, the pencil renames, screens/FilesCell.md) is done (2026-12-10).
   SB-27 (a clip that ends before its line is marked where it ends, ClipEnd.svelte, Kiva 2026-12-10) is done.

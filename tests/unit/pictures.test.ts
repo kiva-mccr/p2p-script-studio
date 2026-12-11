@@ -20,7 +20,7 @@ describe('picture sensors: the tracer', () => {
     t.look(1200, VIDEO);
     expect(named('picture: frozen')).toEqual([]);
     expect(named('picture: black')).toEqual([]);
-    expect(got).toEqual([{ name: 'picture: pace', ms: 40, data: { kind: 'video', speed: 2, frames: 30, repeats: 0, faint: 0, unread: 0, cost: 0.5, lag: 0 } }]);
+    expect(got.filter((r) => r.name !== 'picture: stand')).toEqual([{ name: 'picture: pace', ms: 40, data: { kind: 'video', speed: 2, frames: 30, repeats: 0, faint: 0, unread: 0, cost: 0.5, lag: 0 } }]);
   });
 
   it('a moving picture that stands still is frozen for as long as it stood, its drawings repeats', () => {
@@ -75,6 +75,46 @@ describe('picture sensors: the tracer', () => {
     t.sample(240, grey(0), 0);
     t.sample(400, grey(120), 0);
     expect(named('picture: black')).toHaveLength(1);
+  });
+
+  it('PB-18: a video set going by Play stands from then until its first new picture', () => {
+    const { t, named } = traced();
+    t.look(0, { kind: 'video', moving: false });
+    t.sample(10, grey(50), 0); // paused on its frame
+    t.look(100, VIDEO); // Play
+    t.sample(120, grey(50), 0); // drawn again, the same
+    t.sample(350, grey(60), 0);
+    t.sample(390, grey(70), 0);
+    expect(named('picture: stand')).toEqual([{ name: 'picture: stand', ms: 250, data: { kind: 'video', speed: 2, after: 'play' } }]);
+  });
+
+  it('PB-18: after a cut to a moving video, the stand is timed from the cut picture to the next new one', () => {
+    const { t, named } = traced();
+    t.look(0, VIDEO);
+    t.sample(0, grey(40), 0);
+    t.sample(40, grey(44), 0);
+    const first = named('picture: stand').length;
+    t.cut(1000);
+    t.sample(1010, grey(200), 0); // the cut
+    t.sample(1050, grey(200), 0); // drawn again, the same
+    t.sample(1190, grey(205), 0);
+    expect(named('picture: stand').slice(first)).toEqual([{ name: 'picture: stand', ms: 180, data: { kind: 'video', speed: 2, after: 'cut' } }]);
+  });
+
+  it('PB-18: a video set moving just after its cut is timed from the cut; one stopped before it moves gives none', () => {
+    const { t, named } = traced();
+    t.look(0, PHOTO);
+    t.sample(0, grey(40), 0);
+    t.cut(100);
+    t.sample(110, grey(200), 0); // the cut, a paused video's first frame
+    t.look(130, VIDEO); // then it plays
+    t.sample(320, grey(210), 0);
+    expect(named('picture: stand')).toEqual([{ name: 'picture: stand', ms: 210, data: { kind: 'video', speed: 2, after: 'cut' } }]);
+    t.look(2000, { kind: 'video', moving: false });
+    t.look(2100, VIDEO);
+    t.look(2200, PHOTO); // paused again before a new picture came
+    t.sample(2300, grey(90), 0);
+    expect(named('picture: stand')).toHaveLength(1);
   });
 
   it('a cut is timed from when it was due to the pixels changing', () => {

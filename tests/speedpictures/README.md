@@ -30,3 +30,7 @@ only; here the counts are exact, but only in the test browser.
 - First reading (2026-12-10, the test browser, no graphics card): every forward clip stood on its first frame for
   250 to 320 ms, then passed over 3 or 4 frames to catch up, at Play and at every cut; reversed, about 200 ms. At 2×
   only every other frame was shown. Nothing black, nothing out of order, cuts clean or one blended frame.
+- After PB-18 (2026-12-11; a frame asked for in each video's `play` event, lib/shotstage.md): every forward clip
+  stood 17 to 94 ms on its first frame, and passed over at most 1 frame (none as it is, at 0.5×, in a collage). 2×
+  still shows every other frame. Reversed is unchanged (about 210 ms: its frames are decoded on the first play,
+  PB-25).

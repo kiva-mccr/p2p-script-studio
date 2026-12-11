@@ -416,11 +416,17 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
         left = 30;
         look();
       };
+      const play = () => {
+        video.cancelVideoFrameCallback(turn);
+        turn = video.requestVideoFrameCallback(next);
+      };
       turn = video.requestVideoFrameCallback(next);
       video.addEventListener('loadeddata', now);
       video.addEventListener('seeked', now);
+      video.addEventListener('play', play);
       pic.stop = () => {
         video.cancelVideoFrameCallback(turn);
+        video.removeEventListener('play', play);
         cancelAnimationFrame(again);
         video.removeEventListener('loadeddata', now);
         video.removeEventListener('seeked', now);

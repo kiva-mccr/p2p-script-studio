@@ -2481,13 +2481,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     the element has an `error` (MediaPlayer.md); test in timeline.spec. Each ask was cheap (0.4 ms), so this is
     probably not why collages felt slower (PB-5 stays open); it does mean one video on that row didn't decode in
     Kiva's Chrome, which the preview doesn't say.
-  - **PB-14** (Kiva's reading, 2026-12-10) At two cuts the preview's video was 2.9 s and 6.5 s from the script's
+  - [x] **PB-14** (Kiva's reading, 2026-12-10) At two cuts the preview's video was 2.9 s and 6.5 s from the script's
     clock ("video: drift", "video: resync") and was sought on the cut: a seek is a visible hitch. Every other second
     the video was within half a second. Guess: the layer made ready ahead is measured against the clock of the row
     before for one frame. Plan: reproduce at a cut between two clips of the same file, or a hold, and check.
     PB-17d: explained, not yet fixed. 2.9 s and 6.5 s are the lengths of rows 8 and 18: at the cut the layer going
     out is given the new shot's time (PreviewShot hands `at` to every layer not made ready ahead), so its videos are
     sought for nothing just as the new shot starts. It is part of PB-18's hitch: fix the two together.
+    Done with PB-18 (2026-12-11): only the shot of the moment's layer follows `at` (screens/PreviewShot.md), and a clip
+    that has run out while its row goes on is no longer sought on every frame (screens/MediaPlayer.md).
   - **PB-15** (Kiva's reading, 2026-12-10) The first take after Play ran 0.68 s behind the clock for its whole row
     ("play: drift" -683 ms, 0:21-0:26), every later row 0-11 ms. It stalled once just after it began, while the next
     take was being read beside it (PB-2). Plan: reproduce on a fresh page, try readying the next take only once the
@@ -2510,11 +2512,18 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     carries its number are played through each type of content and cut while the screen is recorded, for an exact
     table of frames shown, skipped, out of order, held, black, and what a cut showed. Measures only (Kiva's pick).
     Its first reading and the picture sensors' first run on the big example are PB-18, for Kiva to rank.
-  - **PB-18** (PB-17's first readings and Kiva's own, 2026-12-10: "these issues … match my viewed behavior"; for Kiva
+  - [x] **PB-18** (PB-17's first readings and Kiva's own, 2026-12-10: "these issues … match my viewed behavior"; for Kiva
     to rank) A clip stands on its first frame after Play and after every cut, then passes over 3 or 4 frames to catch
     up: 250 to 320 ms with the numbered clips, 0.25 to 0.45 s on Kiva's computer (the big example's rows 3, 4, 9, 10,
     18, 19). Kiva's third reading (PB-17d): 180 to 250 ms after every cut to a video (rows 3, 4, 5, 9, 10, 12, 15,
     19; the collages of rows 11 and 18). PB-14's needless seek of the layer going out happens at the same moment.
+    Done (2026-12-11, lib/shotstage.md): the preview's videos are unseen, and Chromium hands over an unseen video's
+    frames only every 250 ms unless a frame was asked for after it started; the stage now asks in each `play` event.
+    Numbered clips in the test browser: 233 to 313 ms before, 17 to 94 ms after, no frames passed over. New reading
+    "picture: stand" (lib/pictures.md) to compare on Kiva's computers. Left: PB-25.
+  - **PB-25** (found by PB-18's run, 2026-12-11; for Kiva to rank) A reversed clip still stands about 210 ms after
+    Play or its cut: its frames are first decoded backwards when it starts (lib/backwards.md). Plan: start that
+    decoding while it is the shot made ready ahead.
   - **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
     stalls the take's sound: "play: drift" climbs a second every second (to 20.9 s in Kiva's reading), the row waits
     for a take that never ends, and its clip ends and stands. Pause and Play recovers. Plan: notice the take standing

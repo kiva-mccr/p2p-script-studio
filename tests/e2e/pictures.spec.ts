@@ -127,3 +127,31 @@ test('in a collage, the picture that stands still is named by its place, beside 
   expect(new Set(pace.map((r) => r.data.part))).toEqual(new Set([undefined, 1, 2, 3, 4]));
   expect((await named(page, 'picture: frozen')).every((r) => r.data.kind === 'collage')).toBe(true);
 });
+
+test('PB-18: a clip set playing is asked for its next frame as it starts, and its stand is a reading', async ({ page }) => {
+  // The preview's videos are unseen (the stage draws them), and Chromium hands an unseen video's frames over only every
+  // 250 ms unless a frame was asked for after it started: each clip stood 250 ms on its first frame after Play and cuts.
+  const clip = await faulty(page, false);
+  await page.addInitScript(() => {
+    const w = window as unknown as { asked: number[]; started: number[] };
+    [w.asked, w.started] = [[], []];
+    const ask = HTMLVideoElement.prototype.requestVideoFrameCallback;
+    HTMLVideoElement.prototype.requestVideoFrameCallback = function (cb) {
+      if (!this.paused) w.asked.push(performance.now());
+      return ask.call(this, cb);
+    };
+    document.addEventListener('play', () => w.started.push(performance.now()), true);
+    localStorage.setItem('timeline-open', '1');
+  });
+  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip, 'Clip/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64') });
+  await expect(page.locator('.preview .cut[data-drawn]')).toBeAttached({ timeout: 15000 });
+  await page.evaluate(() => (window as unknown as Win).pictures.on());
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect.poll(async () => (await named(page, 'picture: stand')).length, { timeout: 10000 }).toBeGreaterThan(0);
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+  const { asked, started } = await page.evaluate(() => { const w = window as unknown as { asked: number[]; started: number[] }; return { asked: w.asked, started: w.started }; });
+  expect(started.length).toBeGreaterThan(0);
+  // Asked in the play event itself, before any frame of the playing clip came.
+  expect(asked.some((t) => t >= started[0] && t - started[0] < 20)).toBe(true);
+  expect((await named(page, 'picture: stand'))[0].data).toMatchObject({ kind: 'video', after: 'play' });
+});

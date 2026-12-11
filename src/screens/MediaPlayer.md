@@ -51,6 +51,9 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   isn't put at `at` yet.
 - `onMedia` and `onReady` are called inside `untrack`: an attachment runs in an effect, and a screen's state read in
   those would run it again.
+- Following, a clip that has run out while its row goes on (the clock past its end, the video at its end) is left
+  on its last frame: it was sought past its end, and played again, on every frame (PB-14's reading; timeline.spec).
+  With no `at` (a layer going out, PreviewShot.md) it is never sought.
 - Following (PB-1): under half a second off while playing, it runs up to 10% faster or slower until it's back (under
   20 ms it is left at the speed asked); only over half a second is it sought. `at` comes every frame now.
 - PB-4: as edited, the `<video>` has `disablepictureinpicture` (Edge drew its picture-in-picture button over the

@@ -273,3 +273,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   folder: a copy of the app from before YT-1c, an edit of script.md by hand, or a page open on another computer
   that has not yet seen the new status (up to its next check) can still change a published script. Two computers,
   one publishing while the other types, were never seen. Anyone can Unpublish.
+- The stand after cuts (PB-18, 2026-12-11): fixed and measured only in the test browser (no graphics card), where
+  each clip's first-frame stand went from 233-313 ms to 17-94 ms. Not yet read on either of Kiva's computers: their
+  next reading's "picture: stand" says whether it went there too.
