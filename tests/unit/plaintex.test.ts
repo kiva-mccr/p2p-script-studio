@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { plainEquations, plainTex } from '../../src/lib/plaintex';
-import { onScreenShown } from '../../src/lib/caption';
+import { plainTex } from '../../src/lib/plaintex';
+import { onScreenShown, partsText } from '../../src/lib/caption';
 
 describe('equations as plain text (on the preview and in the video)', () => {
   it("makes the example's recipe readable", () => {
@@ -27,8 +27,9 @@ describe('equations as plain text (on the preview and in the video)', () => {
     expect(plainTex('x_{b}^{q}')).toBe('x_(b)^(q)'); // letters with no small form stay readable
   });
 
-  it('leaves text outside the dollars alone, and the on-screen title shows the plain form', () => {
-    expect(plainEquations('Area $\\pi r^2$ of a circle')).toBe('Area π r² of a circle');
-    expect(onScreenShown('The recipe: $\\mathrm{H_2O}$ **and** light.')).toBe('The recipe: H₂O and light.');
+  it("the on-screen title keeps its equations apart, to draw, with a plain form where KaTeX can't (EQ-2)", () => {
+    const parts = onScreenShown('The recipe: $\\mathrm{H_2O}$ **and** light.');
+    expect(parts).toEqual([{ text: 'The recipe: ' }, { tex: '\\mathrm{H_2O}' }, { text: ' and light.' }]);
+    expect(partsText(parts)).toBe('The recipe: H₂O and light.');
   });
 });

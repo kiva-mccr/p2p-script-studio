@@ -4,7 +4,8 @@
   import { keep, recall } from '../lib/remember';
   import PlayIcon from './PlayIcon.svelte';
   import PreviewShot from './PreviewShot.svelte';
-  import type { Shown } from '../lib/caption';
+  import type { Part, Shown } from '../lib/caption';
+  import { texSpot } from '../lib/equations';
   import type { ClipEdit } from '../lib/clipedit';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
@@ -19,7 +20,7 @@
     next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number } | null; // the shot after it, made ready (PB-1)
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
     said?: Shown | null; // over the picture's foot (SB-23): the dialogue's words, one lit
-    title?: string | null; // at the picture's top (SB-26): the on-screen text
+    title?: Part[] | null; // at the picture's top (SB-26): the on-screen text, its equations drawn (EQ-2)
     time: number; total: number; upright: boolean;
     on: boolean; onPlay: () => void; // ▶ / ❚❚ beside the time (AU-13), the script's own
     docked: boolean; // in the open drawer, beside the tracks
@@ -96,7 +97,7 @@
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->
-    {#if title}<p class="cap os" data-hide>{title}</p>{/if}
+    {#if title?.length}<p class="cap os" data-hide>{#each title as p, i (i)}{#if 'tex' in p}{#key p.tex}<span class="eq" {@attach texSpot(p.tex)}></span>{/key}{:else}{p.text}{/if}{/each}</p>{/if}
     {#if said}
       <p class="cap" data-hide>{#each said.words as w, i (i)}{#if i}{' '}{/if}<span class:said={i < said.said} class:lit={i === said.lit}>{w}</span>{/each}</p>
     {/if}

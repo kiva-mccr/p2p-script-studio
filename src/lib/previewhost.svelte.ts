@@ -66,10 +66,13 @@ export class PreviewHost {
     const shown = dialogueShown(nowRow.dialogue, take ? spokenTimes(nowRow.dialogue, take) : [], into);
     return shown.words.length ? shown : null;
   });
-  readonly title = $derived.by(() => {
+  // The on-screen text's parts (EQ-2), made again only when its words change, not every frame: each equation in it is
+  // drawn by KaTeX, which drew again on every new array.
+  #titleText = $derived.by(() => {
     const { caption, now } = this.#at, nowRow = this.#nowRow;
-    return caption.onScreen && nowRow && now?.kind === 'row' && now.picks.length ? onScreenShown(nowRow.onScreen) || null : null;
+    return caption.onScreen && nowRow && now?.kind === 'row' && now.picks.length ? nowRow.onScreen : '';
   });
+  readonly title = $derived(onScreenShown(this.#titleText));
   // The videos about to be needed (CR-5): the one on show and the next ones in the script, copied into memory ahead of
   // the playhead. Nothing while the drawer is folded with no preview on show: a script only typed in copies none.
   #soon = $derived.by(() => {

@@ -5,7 +5,11 @@ its stylesheet and mhchem's `\ce` and `\pu`, loaded once), `drawTex` (draws one,
 KaTeX can't read one, in plain words), `noDollars` (a `$` from MathLive made `\char36`, so it can't end the
 equation in script.md), `SAMPLES` (∑ Equation's menu) and `COLOURS`/`colour` (colour a term, as `\textcolor`).
 
+`texSpot` (EQ-2) is an attachment that draws one equation into an element, its plain form (lib/plaintex.ts) until
+KaTeX loads or if it can't read it: the on-screen text over the timeline's preview.
+
 - **Used by:** `lib/format.ts` (`renderMath`, so Write, Review, History, Print, the wiki and notes all get chemistry),
+  `screens/TimelinePreview.svelte` (`texSpot`), `lib/texpicture.ts` (`loadKatex`),
   `screens/TextField.svelte`, `screens/EquationStrip.svelte`. **Tests:** `tests/unit/equations.test.ts`,
   `tests/e2e/equations.spec.ts`.
 

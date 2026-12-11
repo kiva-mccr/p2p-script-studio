@@ -90,6 +90,37 @@ test("text on the picture starts as the timeline's View, and each tick changes t
   await next(bare);
 });
 
+// EQ-2 (Kiva, 2026-12-11): the on-screen title draws its equations as Review does (KaTeX drawn to a picture), not as
+// plain characters: "a/b" plain and \frac{a}{b} (whose plain form is a/b) differ, and a tall one makes its band taller.
+test("the video's on-screen title draws its equations, a fraction as a fraction", async ({ browser }) => {
+  const look = async (onScreen: string) => {
+    const page = await (await browser.newContext()).newPage();
+    await openVideo(page, { 'Episode 03/script.md': script.replace('status:', 'preview text: on screen\nstatus:').replace('Slow push-in on a sunlit leaf.', onScreen) });
+    const canvas = page.getByRole('region', { name: 'Preview' }).locator('canvas');
+    // The title's band, lighter than anything in the leaf's picture: its rows across the middle, and the top's pixels.
+    const top = () => canvas.evaluate((c: HTMLCanvasElement) => {
+      const { data } = c.getContext('2d')!.getImageData(0, 0, c.width, Math.round(c.height / 4));
+      let rows = 0;
+      for (let y = 0; y < data.length / 4 / c.width; y++) {
+        let light = false; // the band shows somewhere in the middle, between the letters
+        for (let x = Math.round(c.width * 0.46); x < c.width * 0.54; x++) light ||= data[(y * c.width + x) * 4] > 245 && data[(y * c.width + x) * 4 + 2] > 245;
+        if (light) rows++;
+      }
+      return { rows, pixels: Array.from(data).join() };
+    });
+    await expect.poll(async () => (await top()).rows).toBeGreaterThan(5);
+    await page.waitForTimeout(500); // drawn and still
+    const out = await top();
+    await page.context().close();
+    return out;
+  };
+  const plain = await look('Half of it: a/b');
+  const drawn = await look('Half of it: $\\frac{a}{b}$');
+  expect(drawn.pixels).not.toBe(plain.pixels);
+  const tall = await look('Half of it: $\\dfrac{a}{b}$');
+  expect(tall.rows).toBeGreaterThan(plain.rows * 1.3);
+});
+
 test('each clip shows a tiny picture of itself; a placeholder a grey card (#220)', async ({ page }) => {
   await openVideo(page);
   const clips = page.getByRole('region', { name: 'Preview' }).locator('.clip');

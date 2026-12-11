@@ -3,7 +3,7 @@
 // the timeline (lib/subtitles.ts), cut and broken into lines the same way; the on-screen text is a title at the top
 // while its row's pictures show. Lit (the user's toggle): the word being said is yellow, as on the preview, only from
 // the take's heard times (never by estimate).
-import { onScreenShown } from './caption';
+import { onScreenShown, type Part } from './caption';
 import { numberedById, saidInTime, timedWords } from './exported';
 import type { Row, Script } from './script';
 import { spokenTimes } from './spoken';
@@ -15,11 +15,11 @@ export type TextHow = { dialogue: boolean; onScreen: boolean; lit: boolean };
 // A subtitle's word: when it is said (seconds in the video), only if heard in the take.
 type Word = { word: string; said: { start: number; end: number } | null };
 type Sub = { start: number; end: number; lines: Word[][] };
-type Title = { start: number; end: number; text: string };
+type Title = { start: number; end: number; parts: Part[] }; // words and equations (EQ-2)
 export type VideoText = { subs: Sub[]; titles: Title[]; lit: boolean };
 // A word as drawn: before the word being said white, it yellow, after it grey; with nothing heard, all white.
 export type Tone = 'said' | 'lit' | 'later';
-export type TextNow = { title: string; lines: { word: string; tone: Tone }[][] };
+export type TextNow = { title: Part[]; lines: { word: string; tone: Tone }[][] };
 
 export function videoText(
   script: Script, blocks: TimeBlock[], length: (row: Row) => { seconds: number; words?: Words | null },
@@ -30,8 +30,8 @@ export function videoText(
   const titles: Title[] = [];
   if (text.onScreen) {
     for (const b of blocks) {
-      const shown = b.kind === 'row' && b.picks.length ? onScreenShown(byId.get(b.id)!.row.onScreen) : '';
-      if (shown) titles.push({ start: b.start, end: b.start + b.seconds, text: shown });
+      const parts = b.kind === 'row' && b.picks.length ? onScreenShown(byId.get(b.id)!.row.onScreen) : [];
+      if (parts.length) titles.push({ start: b.start, end: b.start + b.seconds, parts });
     }
   }
   const said = text.dialogue ? saidInTime(script, blocks, length) : [];
@@ -54,7 +54,7 @@ const within = (x: { start: number; end: number }, t: number) => x.start <= t + 
 
 // What shows at `t`: the title, and the subtitle's lines with each word's tone.
 export function textAt(v: VideoText, t: number): TextNow {
-  const title = v.titles.find((x) => within(x, t))?.text ?? '';
+  const title = v.titles.find((x) => within(x, t))?.parts ?? [];
   const sub = v.subs.find((x) => within(x, t));
   if (!sub) return { title, lines: [] };
   const words = sub.lines.flat();

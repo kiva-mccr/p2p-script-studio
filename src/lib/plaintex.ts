@@ -48,6 +48,3 @@ export function plainTex(tex: string): string {
     .replace(/\s+/g, ' ')
     .trim();
 }
-
-// Text with its `$…$` equations made plain (the rest left as it is).
-export const plainEquations = (text: string): string => text.replace(/\$([^$\n]+)\$/g, (_, tex) => plainTex(tex));
