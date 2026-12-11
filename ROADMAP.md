@@ -2952,6 +2952,21 @@ One PR each, in this order.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
 
+### Lessons from comments (asked by the user, 2026-12-11: "add an option to save a comment to the wiki to later train an LLM to give feedback and prevent repeat mistakes")
+
+- [x] **WL-1** Save a comment as a lesson (mock-up https://claude.ai/artifact/LSTYut2JbKoWmNjSeMiYBY; the user picked
+  one page per lesson, the lesson asked for and needed, the bookmark on every comment open or done, names kept, and
+  for the icon "bookmark regular when unselected, bookmark with + when selected"). Built so (2026-12-11,
+  lib/lessons.md, screens/LessonSave.md, docs/wiki.md#lessons): a grey bookmark before each card's time (not after
+  it: the ⋯ helper sits in the corner), and "Save as a lesson" on its right-click menu, open a window for the lesson;
+  Save writes `wiki/Lessons/<name>.md` with one-line front matter and the row (as shown), comment, replies and how it
+  ended; the bookmark turns blue with a + and opens the page in Write ("Open the lesson" on the menu). No library:
+  the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
+  front-matter have had no release since 2023).
+- **WL-2** (later, unranked) An assistant that reads `wiki/Lessons/` to give feedback on a script and catch repeat
+  mistakes (the reason for WL-1). Not designed: where it runs (the app has no server), which model, and whether names
+  are left out before lessons are sent to it.
+
 ### Live Markdown editing (asked by the user, 2026-12-11: "live markdown editing support, with a preview code view mode, but like I want stuff to update")
 
 Mock-up https://claude.ai/artifact/CTZhEBTeBGanW7u5gwD6AU. The user picked B, "one box, marks where you type" (over A,

@@ -57,6 +57,8 @@ line; finished steps themselves go in ROADMAP.md.
   media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
   DK-1 (Planning, Comments and Wiki as tabs that dock left or right, lib/docks.svelte.md, 2026-12-11) is done, and DK-2 (a moved tab folds or opens with the side it lands on).
+  WL-1 (save a comment as a lesson in the wiki, lib/lessons.md, 2026-12-11) is done; WL-2 (an assistant that learns from
+  the lessons) is an idea to rank.
   Live Markdown (LM, the user's pick B, 2026-12-11): LM-1 (wiki pages as one live box, CodeMirror 6, lib/livemd.md) is
   done; LM-2 (the plan) and LM-3 (comment boxes) are done too.
   AR-7 (one interaction system) is done: AR-7d (the speaker list, the braked wheel zoom, History's join signs as a

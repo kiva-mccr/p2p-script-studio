@@ -10,6 +10,7 @@
   import MarkdownBox from './MarkdownBox.svelte';
   import NoteText from './NoteText.svelte';
   import { toHtml } from '../lib/format';
+  import { asking, type LessonKit } from '../lib/lessons.svelte';
 
   // One comment or suggestion with its replies, as a card: reply, resolve and reopen, accept or reject with Undo, and
   // edit or delete your own (RV-7), put on hold and take off hold (RV-19). Shared by Review and Write's Comments panel (RV-13).
@@ -23,6 +24,7 @@
     recent = false,
     undoResolve = false,
     use,
+    lesson,
     onActivate,
     onAdd,
     onApply,
@@ -41,6 +43,7 @@
     // Write only (RV-12): "Use in script" on its files copies one into its row (number and Files lines); `from` is
     // "Sam's comment" or "Ana's reply", shown under the new chip.
     use?: { row: number; lines: string[]; add: (item: Attachment, from: string) => Promise<boolean> };
+    lesson?: LessonKit; // the bookmark in its corner: save it to the wiki as a lesson (WL-1)
     onActivate: (e: MouseEvent) => void; // any click on the card
     onAdd: (note: Omit<Note, 'v' | 'id' | 'when' | 'who'>, files?: File[]) => Promise<boolean>;
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
@@ -156,8 +159,21 @@
       '-' as const,
       own && { name: 'Edit', run: () => startEdit(t.comment) },
       own && { name: 'Delete', run: () => void remove(t.comment), danger: true },
+      '-' as const,
+      !!lesson && !lesson.saved && { name: 'Save as a lesson', run: startLesson },
+      !!lesson?.saved && !!lesson.open && { name: 'Open the lesson', run: () => lesson?.open?.() },
     ];
   };
+
+  // Save as a lesson (WL-1): the window (drawn by the Editor, `asking`) asks for the lesson; once saved the bookmark has a + and opens it (Write).
+  const lessoning = $derived(!!asking.kit && asking.id === t.comment.id);
+  const startLesson = () => void (lesson && ((asking.kit = lesson), (asking.id = t.comment.id)));
+  function bookmark(e: MouseEvent) {
+    e.stopPropagation();
+    if (!lesson) return;
+    if (!lesson.saved) startLesson();
+    else lesson.open?.();
+  }
 
   function startReply() {
     replying = true;
@@ -172,7 +188,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
   onclick={onActivate} {@attach acts(cardActs)}>
-  <div class="who"><span><strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span>{@render time(t.comment)}</span></div>
+  <div class="who"><span><strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span class="corner">{#if lesson}{@render mark(lesson)}{/if}{@render time(t.comment)}</span></div>
   <!-- It came into this branch with a join (HI-4d): the branch it was made in. -->
   {#if t.comment.from}<span class="from">from <span data-hide>{t.comment.from}</span></span>{/if}
   {#if t.back}<p class="back-tag">Back from hold · put on hold by <span data-hide>{t.back}</span></p>{/if}
@@ -262,6 +278,18 @@
   {/if}
 {/snippet}
 
+{#snippet mark(kit: LessonKit)}
+  <!-- WL-1 (Kiva's pick): a plain bookmark, a bookmark with a + once saved. Before the time, not after it: the ⋯ helper
+       (HP-1) sits in the card's top right corner. -->
+  {@const label = kit.saved ? (kit.open ? 'Saved as a lesson: open it' : 'Saved as a lesson in the wiki') : 'Save as a lesson'}
+  <button class="bookmark" class:saved={!!kit.saved} aria-label={label} title={label} aria-expanded={kit.saved ? undefined : lessoning}
+    aria-disabled={!!kit.saved && !kit.open} onclick={bookmark}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill={kit.saved ? 'currentColor' : 'none'} fill-opacity="0.15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />{#if kit.saved}<path d="M12 7v6M9 10h6" />{/if}
+    </svg>
+  </button>
+{/snippet}
+
 {#snippet act(key: string, text: string, doing: string)}{#if busy === key}<Spin />{doing}{:else}{text}{/if}{/snippet}
 
 {#snippet time(n: Note)}
@@ -337,5 +365,12 @@
   .was { padding: 8px 10px; border-left: 3px solid #c4c4c4; border-radius: 0 6px 6px 0; background: #fff; font-size: 13px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
   .was-head { display: block; margin-bottom: 2px; font-size: 12px; }
   .was s { color: #3d3d3d; }
+  .corner { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .bookmark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -6px 0; padding: 0;
+    border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+  .bookmark:hover { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--ink); }
+  .bookmark.saved { color: var(--accent); }
+  .bookmark[aria-disabled='true'] { cursor: default; }
+  .bookmark[aria-disabled='true']:hover { background: none; }
   .gone { display: inline-flex; align-items: center; flex: 1; font-size: 12px; }
 </style>
