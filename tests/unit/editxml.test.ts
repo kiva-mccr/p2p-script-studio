@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, type Row } from '../../src/lib/script';
 import { layout } from '../../src/lib/timeline';
-import { EDIT, editFps, editFrame, plan, toSrt, toXml, type EditHow } from '../../src/lib/editxml';
+import { EDIT, editFps, editFrame, plan, stretches, toSrt, toXml, type EditHow } from '../../src/lib/editxml';
 
 const source = `# Intro
 
@@ -95,6 +95,38 @@ describe('plan', () => {
     ]);
     const xml = toXml(p, 'x', { ...EDIT, stacked: true }, { 'a.png': { width: 1920, height: 1080 } });
     expect(xml).toContain('<value>50</value></parameter><parameter><parameterid>center</parameterid><name>Center</name><value><horiz>-0.25</horiz><vert>0.25</vert></value>');
+  });
+
+  // AS-12: pictures linked into one place take turns there while the other places stay.
+  const turning = (timeline: string) => {
+    const s = parseScript(source.replace('- assets/sketch.png (timeline)', '- assets/sketch.png (timeline)\n- assets/clip.mp4').replace('Timeline: collage, then placeholder 3 s "Drone shot"', timeline));
+    return (how: Partial<EditHow> = {}) => plan(s, layout(s, (row: Row) => lengths[row.id]), { ...EDIT, ...how });
+  };
+  it('cuts a collage whose place takes turns into one picture per stretch, its videos going on from where they were (AS-12)', () => {
+    const p = turning('Timeline: collage, same place assets/clip.mp4')();
+    expect(p.video[0].slice(3)).toEqual([
+      { name: 'row-2-collage-1.png', start: 6, seconds: 2.5 },
+      { name: 'row-2-collage-2.png', start: 8.5, seconds: 2.5, into: [2.5, 0] },
+      { name: 'card-row-3.png', start: 11, seconds: 2 },
+    ]);
+    expect(p.media.get('row-2-collage-1.png')).toEqual({ kind: 'collage', paths: ['assets/icons.svg', 'assets/sketch.png'] });
+    expect(p.media.get('row-2-collage-2.png')).toEqual({ kind: 'collage', paths: ['assets/icons.svg', 'assets/clip.mp4'] });
+  });
+  it("stacks such a collage a track per place, the place's pictures one after another in its box (AS-12)", () => {
+    const p = turning('Timeline: collage, same place assets/clip.mp4')({ stacked: true });
+    expect(p.video).toHaveLength(2);
+    expect(p.video[0][3]).toEqual({ name: 'icons.png', start: 6, seconds: 5, box: { x: 0, y: 0, w: 0.5, h: 1 } });
+    expect(p.video[1]).toEqual([
+      { name: 'sketch.png', start: 6, seconds: 2.5, box: { x: 0.5, y: 0, w: 0.5, h: 1 } },
+      { name: 'clip.mp4', start: 8.5, seconds: 2.5, box: { x: 0.5, y: 0, w: 0.5, h: 1 } },
+    ]);
+  });
+  it('holds the last stretch of such a collage, or the last picture of each place (AS-12)', () => {
+    const one = turning('Timeline: collage, same place assets/clip.mp4, then hold 2 s')();
+    expect(one.video[0][4]).toEqual({ name: 'row-2-collage-2.png', start: 8.5, seconds: 4.5, into: [2.5, 0] });
+    const stacked = turning('Timeline: collage, same place assets/clip.mp4, then hold 2 s')({ stacked: true });
+    expect(stacked.video[0][3]).toEqual({ name: 'icons.png', start: 6, seconds: 7, box: { x: 0, y: 0, w: 0.5, h: 1 } });
+    expect(stacked.video[1][2]).toEqual({ name: 'clip-last-frame.png', start: 11, seconds: 2, box: { x: 0.5, y: 0, w: 0.5, h: 1 } });
   });
 
   it('holds a still longer instead of adding a clip', () => {
@@ -226,5 +258,31 @@ describe('a clip longer than its row (SB-20)', () => {
       { name: 'row-2-collage.png', start: 9, seconds: 5 },
     ]);
     expect(p.audio[0]).toMatchObject({ start: 0, seconds: 4 });
+  });
+});
+
+describe('stretches (AS-12)', () => {
+  const at = (path: string, start: number, seconds: number) => ({ path, start, seconds });
+  it('cuts wherever any place changes, each place on the picture of that moment', () => {
+    // Two places with turns share the row equally each: 3 s and 2 s turns in a 6 s row.
+    const places = [[at('a', 0, 3), at('b', 3, 3)], [at('c', 0, 2), at('d', 2, 2), at('e', 4, 2)], [at('f', 0, 6)]];
+    expect(stretches(places, 0, 6)).toEqual([
+      { start: 0, seconds: 2, paths: ['a', 'c', 'f'], into: [0, 0, 0] },
+      { start: 2, seconds: 1, paths: ['a', 'd', 'f'], into: [2, 0, 2] },
+      { start: 3, seconds: 1, paths: ['b', 'd', 'f'], into: [0, 1, 3] },
+      { start: 4, seconds: 2, paths: ['b', 'e', 'f'], into: [1, 0, 4] },
+    ]);
+  });
+  it('starts where a video running on from the row before stops covering it, its pictures from their start (SB-20)', () => {
+    const places = [[at('a', 0, 4)], [at('b', 0, 2), at('c', 2, 2)]];
+    expect(stretches(places, 2.5, 4)).toEqual([{ start: 2.5, seconds: 1.5, paths: ['a', 'c'], into: [0, 0] }]);
+  });
+  it('takes cuts closer than a frame as one: never a stretch too short to show', () => {
+    // Equal shares of 1.35 s: 0.675 and 0.6750000000000002; and a word's cut 10 ms after another place's.
+    const places = [[at('a', 0, 0.675), at('b', 0.675, 0.675)], [at('c', 0, 0.6750000000000002), at('d', 0.6750000000000002, 0.675)], [at('e', 0, 0.685), at('f', 0.685, 0.665)]];
+    expect(stretches(places, 0, 1.35)).toEqual([
+      { start: 0, seconds: 0.675, paths: ['a', 'c', 'e'], into: [0, 0, 0] },
+      { start: 0.675, seconds: 0.675, paths: ['b', 'd', 'f'], into: [0, 0, 0] },
+    ]);
   });
 });

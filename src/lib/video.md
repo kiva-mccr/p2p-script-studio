@@ -26,7 +26,9 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
   script's shape, or a size of your own made even (H.264 needs even sides), whose bit rate is 1080p's by pixels.
   `makeVideo` throws if either is invalid; Export greys Save first. Stills and cards are drawn every frame (cheap); a video clip is decoded in order with `CanvasSink`
   (`canvasesAtTimestamps`), held on its last frame past its end. A video in a collage plays the same way, in its place
-  (PB-7; before, it was a still). A video it can't decode shows its first frame (via a `<video>`; a grey card if not
+  (PB-7; before, it was a still). AS-12: a collage whose place takes turns comes as one clip per stretch between
+  cuts (lib/editxml.ts `stretches`); a video carried over a cut goes on from where it was (the item's `into`, given
+  as a plain edit's start), never from its start again. A video it can't decode shows its first frame (via a `<video>`; a grey card if not
   even that) and is listed in `stills`, which the page names; a file that can't be read is a grey card with its name,
   listed in `missing`.
 - Sound is given to the encoder a second at a time, about a second ahead of the picture, so the file interleaves.

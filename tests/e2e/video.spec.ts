@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './base';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny';
-import { readFile, setUp } from './folder';
+import { colourAt, readFile, setUp } from './folder';
 
 // The storyboard timeline as a video (SB-3, board 70). The example with its pictures and real takes (a made-up
 // voice), row 2 as a collage with a hold after it.
@@ -375,6 +375,26 @@ test("a collage's video moves in the file; a video that won't decode is named in
   }
   sizes.sort((a, b) => a - b);
   expect(sizes[Math.floor(sizes.length / 2)]).toBeGreaterThan(500);
+});
+
+// AS-12: pictures linked into one place of a collage take turns there in the video, while the other place stays.
+test("a collage's linked pictures take turns in their place in the video, beside the one that stays", async ({ page }) => {
+  const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;
+  const own = '# Turns\n\n## 1 <!-- id: t1 -->\nDialogue:\nA row with a few words in it, so it lasts a few seconds on screen.\n\nFiles:\n- assets/blue.svg\n- assets/orange.svg\n- assets/green.svg\n\nTimeline: collage, same place assets/green.svg\n';
+  await setUp(page, '#/Turns', { 'Turns/script.md': own, 'Turns/assets/blue.svg': svg('#2050c0'), 'Turns/assets/orange.svg': svg('#e07010'), 'Turns/assets/green.svg': svg('#20a040') });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  const preview = page.getByRole('region', { name: 'Preview' });
+  const clips = preview.locator('.clip');
+  await expect(clips).toHaveCount(2); // the collage before the cut in its second place, and after
+  await expect(clips).toHaveText(['Collage', 'Collage']);
+  const name = ([r, g, b]: [number, number, number]) => (b > 150 && r < 80 ? 'blue' : r > 180 && b < 60 ? 'orange' : g > 130 && r < 80 && b < 100 ? 'green' : `${r},${g},${b}`);
+  const sides = async () => (await colourAt(page, preview.locator('canvas'), [[0.25, 0.5], [0.75, 0.5]])).map(name).join();
+  await clips.nth(0).click();
+  await expect.poll(sides).toBe('blue,orange');
+  await clips.nth(1).click();
+  await expect.poll(sides).toBe('blue,green');
 });
 
 test('a clip slowed to 0.5× mixes neighbouring frames instead of showing each twice (PB-8)', async ({ page }) => {

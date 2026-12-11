@@ -6,7 +6,7 @@ import { editOf, shown } from './shown';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
 import { corners, editedLength, type ClipEdit } from './clipedit';
-import type { Lane, TimeBlock } from './timeline';
+import type { Lane, Shot, TimeBlock } from './timeline';
 import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { escapeHtml } from './escape';
@@ -47,8 +47,9 @@ export type Source =
   | { kind: 'last'; path: string; edit?: ClipEdit } // a video's last frame (as edited, AS-5), for a hold after it
   | { kind: 'take'; id: string }; // a row's voice-over take, as WAV
 
-export type Item = { name: string; start: number; seconds: number; edit?: ClipEdit; box?: Box }; // one clip on a track: a media file's name, in seconds; a video's edit (AS-5);
-// box: a collage's picture on its own track, scaled and moved to its place in the frame (lib/collage.ts)
+export type Item = { name: string; start: number; seconds: number; edit?: ClipEdit; box?: Box; into?: number[] }; // one clip on a track: a media file's name, in seconds; a video's edit (AS-5);
+// box: a collage's picture on its own track, scaled and moved to its place in the frame (lib/collage.ts);
+// into (AS-12): a collage picture's seconds already played, each, when this stretch of its row starts (its videos go on from there)
 type Marker = { start: number; name: string; comment: string };
 type Caption = { start: number; seconds: number; text: string };
 type Link = { row: number; label: string; target: string };
@@ -71,6 +72,22 @@ const oneLine = (text: string) => text.replace(/\s+/g, ' ').trim();
 // gives the corners for the editor's corner pin.
 const flatNote = (e: ClipEdit) =>
   `Flattened in the script: straighten with a corner pin. Corners (top left, top right, bottom right, bottom left, % of the frame): ${corners(e.crop!).map(([x, y]) => `${Math.round(x * 1000) / 10}% ${Math.round(y * 1000) / 10}%`).join(', ')}`;
+
+// AS-12: a collage's row cut where any place's picture changes: each stretch with the picture on screen in every
+// place and how far into its turn it is (`into`). Seconds are from the row's start; `from` (SB-20) is where a video
+// running on from the row before stops covering it: the pictures start there, as without turns.
+const CLOSE = 1 / 50; // under a frame at any rate the exports offer
+export function stretches(places: Shot[][], from: number, seconds: number): { start: number; seconds: number; paths: string[]; into: number[] }[] {
+  // Cuts closer than a frame are one (two places' equal shares can differ in the last digit, or a word fall just by
+  // another's cut): never a stretch too short to show, or an empty clip in the XML.
+  const cuts = [from];
+  for (const t of places.flat().map((s) => s.start).sort((a, b) => a - b)) if (t - cuts.at(-1)! >= CLOSE && seconds - t >= CLOSE) cuts.push(t);
+  cuts.push(seconds);
+  return cuts.slice(0, -1).map((start, k) => {
+    const now = places.map((turns) => turns.findLast((s) => s.start < start + CLOSE) ?? turns[0]);
+    return { start, seconds: cuts[k + 1] - start, paths: now.map((s) => s.path), into: now.map((s) => Math.max(0, start - Math.max(s.start, from))) };
+  });
+}
 
 // What goes where. `laid` is the timeline's `layout` of the script (the same timings as under the script). With
 // `toFind` (the video, #227), a placeholder's card and a row's with no pictures list what that row still has to find.
@@ -122,11 +139,21 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       } else if (!b.picks.length) {
         last = [put(0, { name: file(`card-row-${n}.png`, cardOf(oneLine(shown(row).seen) || `Row ${n}`, row)), start, seconds })];
       } else if (b.collage && !how.stacked) {
-        last = [put(0, { name: file(`row-${n}-collage.png`, { kind: 'collage', paths: b.picks }), start, seconds })];
+        // AS-12: one picture for each stretch between two turns in any place, its videos played on from where they were.
+        const parts = stretches(b.places, from, b.seconds);
+        last = parts.map((s, k) => {
+          const item: Item = { name: file(`row-${n}-collage${parts.length > 1 ? `-${k + 1}` : ''}.png`, { kind: 'collage', paths: s.paths }), start: b.start + s.start, seconds: s.seconds };
+          if (s.into.some((x) => x > 0.001)) item.into = s.into;
+          return put(0, item);
+        }).slice(-1);
       } else if (b.collage) {
+        // AS-12: a track per place, its pictures one after another there.
         const frame = editFrame(how) ?? { width: 1920, height: 1080 };
-        const boxes = collageBoxes(b.picks.length, frame.height > frame.width);
-        last = b.picks.map((path, i) => put(i, { name: picture(path, isVideo(path)), start, seconds, box: boxes[i] }));
+        const boxes = collageBoxes(b.places.length, frame.height > frame.width);
+        last = b.places.flatMap((turns, i) => turns.flatMap((s) => {
+          const at = Math.max(s.start, from), end = s.start + s.seconds;
+          return end - at > 0.001 ? [put(i, { name: picture(s.path, isVideo(s.path)), start: b.start + at, seconds: end - at, box: boxes[i] })] : [];
+        }).slice(-1));
       } else {
         const shots = b.shots.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
@@ -163,7 +190,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         if (item.start + item.seconds < start - 0.001) return put(track, { ...item, start, seconds });
         if (source.kind === 'copy' && source.video) {
           const last: Source = item.edit ? { kind: 'last', path: source.path, edit: item.edit } : { kind: 'last', path: source.path };
-          return put(track, { name: file(base(source.path).replace(/\.[^.]+$/, '-last-frame.png'), last), start, seconds });
+          const held: Item = { name: file(base(source.path).replace(/\.[^.]+$/, '-last-frame.png'), last), start, seconds };
+          if (item.box) held.box = item.box; // a stacked collage's video holds in its own place
+          return put(track, held);
         }
         item.seconds += seconds;
         return { track, item };

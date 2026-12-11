@@ -10,7 +10,7 @@ import { assetFile } from './folder';
 import { card, collage, fit, free, loadImage, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
-import { sourceTime, type ClipEdit } from './clipedit';
+import { NO_EDIT, sourceTime, type ClipEdit } from './clipedit';
 import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
@@ -107,8 +107,10 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
     case 'card':
       return { kind: 'card', text: source.text, find: source.find };
     case 'collage': {
-      // Each video in it plays (from its start, uncut: a collage keeps no edit); a still stands in until its first frame.
-      const videos = await Promise.all(source.paths.map((path) => (playing && isVideo(path) ? play(path, { ...item, edit: undefined }) : null)));
+      // Each video in it plays (uncut: a collage keeps no edit), from its start or, in a place whose pictures take
+      // turns (AS-12), from where it was when this stretch began (`into`); a still stands in until its first frame.
+      const on = (i: number): Item => ({ ...item, edit: item.into?.[i] ? { ...NO_EDIT, from: item.into[i] } : undefined });
+      const videos = await Promise.all(source.paths.map((path, i) => (playing && isVideo(path) ? play(path, on(i)) : null)));
       const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path))));
       source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
       return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined };
