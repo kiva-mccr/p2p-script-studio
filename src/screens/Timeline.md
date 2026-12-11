@@ -127,7 +127,9 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Playing, the tracks follow the playhead a page at a time, unless scrolled by hand in the last `OWN` ms: only a
   wheel or touch on the box, or the strip and ◀ ▶ under it (#336), count, never a scroll event (focusing the dot
   scrolls too). `ownAt` starts at -Infinity: `performance.now()` counts from the page's load, so 0 blocked following for the
-  first 5 s.
+  first 5 s. The browser scrolls for a wheel before the page hears it, so the follow could pull the tracks back first
+  and the wheel then held them there (timeline.spec failed in CI, 899 for 0): a scroll the follow didn't make waits
+  `SETTLE` ms (300) before it follows again.
 - ✕ on the preview closes it (SB-11, #225): kept in this browser for every script (`timeline-preview`, 'closed'), so
   it stays closed when playing again, until Show preview (`.show`, in `.top`, whenever it is closed, SB-25; blue text with a picture icon, styled
   like Fold, #333).

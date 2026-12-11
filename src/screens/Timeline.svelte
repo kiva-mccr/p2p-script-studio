@@ -366,8 +366,13 @@
   // While playing, the tracks scroll on their own to keep the playhead in view, a page at a time (#207), unless you
   // scrolled them yourself in the last few seconds: a wheel, a touch, or the strip under them (#336) (not a scroll
   // event, which focusing the dot or the tracks' own scrolling also send).
+  // A wheel can scroll the box before its event reaches the page (the browser scrolls first, off the page's thread):
+  // a scroll the follow didn't make waits `SETTLE` ms, so the follow never pulls back a hand scroll whose wheel is late.
   let ownAt = -Infinity;
   const OWN = 5000;
+  const SETTLE = 300;
+  let lastLeft = 0; // where the tracks were scrolled when the follow last looked
+  let movedAt = -Infinity; // when the follow last found them somewhere else
   const scrollTracks = (left: number) => box && (box.scrollLeft = left);
   function tracksBox(node: HTMLElement) {
     box = node;
@@ -376,14 +381,21 @@
     kinds.forEach((k) => node.addEventListener(k, own, { passive: true }));
     return { destroy: () => (kinds.forEach((k) => node.removeEventListener(k, own)), (box = undefined)) };
   }
+  let settling = 0;
+  function follow() {
+    clearTimeout(settling);
+    if (!now || drag !== null || hidden || !box) return;
+    const t = performance.now();
+    if (t - ownAt < OWN) return;
+    if (box.scrollLeft !== lastLeft) (lastLeft = box.scrollLeft), (movedAt = t);
+    if (t - movedAt < SETTLE) return void (settling = window.setTimeout(follow, SETTLE - (t - movedAt)));
+    const at = (pct(headTime) / 100) * box.firstElementChild!.clientWidth;
+    if (at < box.scrollLeft || at > box.scrollLeft + box.clientWidth - EDGE) scrollTracks(at - EDGE), (lastLeft = box.scrollLeft);
+  }
   $effect(() => {
-    const f = pct(headTime) / 100;
-    if (!now || drag !== null || hidden) return;
-    untrack(() => {
-      if (!box || performance.now() - ownAt < OWN) return;
-      const at = f * box.firstElementChild!.clientWidth;
-      if (at < box.scrollLeft || at > box.scrollLeft + box.clientWidth - EDGE) scrollTracks(at - EDGE);
-    });
+    void [headTime, now, drag, hidden];
+    untrack(follow);
+    return () => clearTimeout(settling);
   });
   // Issue #336 (board 92): open, the strip is the tracks' scroll bar, under them, with ◀ ▶ at its ends (the browser's
   // own bar is hidden). A press on it puts the box there (a press inside the box drags it from where it was held);
