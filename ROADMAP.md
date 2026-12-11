@@ -3168,6 +3168,26 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
 - [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
   missing, animations where they help. Mock-up first. Fable.
 
+### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
+
+- [ ] **PL-1** (unranked, an idea to think through, not to build yet) HTML plugins: a tool someone else wrote runs
+  in its own page inside the app and works on the script through a small, fixed set of messages, so the app gains
+  tools without growing. Security questions to settle first:
+  - Sandboxed iframes: `sandbox="allow-scripts"` without `allow-same-origin`, so a plugin has no access to the app's
+    page, storage or folder handle.
+  - CSP: today's policy (SE-1, SE-4) has no plugins and a short connect list; a plugin needs its own stricter policy
+    (no network by default?) and the app's policy must not loosen for it.
+  - A postMessage API with explicit permissions: the plugin asks for each one (read the script, write a suggestion,
+    read a file), the user agrees once per plugin, and the app checks every message.
+  - What a plugin may see: the script, its files, comments, names in History. Read-only first; writes as
+    suggestions the user accepts, never silent edits.
+  - The sealed and offline app: whether plugins work in the download at all, and how they are carried with it.
+  - Where plugins come from and who trusts them: a file in the shared folder, a URL, a list Kiva keeps; pinned by
+    hash so a plugin can't change under the team.
+  Prior art to read then: Figma (plugin code in a sandbox, UI in an iframe, postMessage between), VS Code webviews
+  (iframe, own CSP, `postMessage` and a `localResourceRoots` list), Obsidian (no sandbox: full trust, the
+  community-review model is the lesson), and the iframe sandbox / CSP `sandbox` docs on MDN.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
