@@ -180,15 +180,15 @@
             <span class="mark" class:ring={node.kind === 'ring'} class:tiny={dot.tiny && !on} class:tick={dot.small}></span>
           {/if}
         </button>
-        {#if k === base && signs && !drag}
-          <!-- The join helper's note, shown by CSS while the pointer or the keyboard is on the base: keep it right after its button. -->
-          <!-- Beside the dot, on the side with room: under it the box ends, and the lines' names sit above. -->
-          {@const right = dot.x + 230 <= drawn.width}
-          <span class="note join-note" style:left="{right ? dot.x + 26 : dot.x - 26}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'}>Drag onto a version to join</span>
-        {/if}
         {#if dot.small}
           <!-- A tick has no label: its note shows while the pointer or the keyboard is on it (HI-5). -->
           <span class="note" style:left="{Math.min(Math.max(dot.x, 170), drawn.width - 170)}px" style:top="{dot.y + 16}px">{title(at(k))} · <span data-hide>{versions[at(k)].who}</span> · {clock(Date.parse(versions[at(k)].when))}</span>
+        {/if}
+        {#if k === base && signs && !drag}
+          <!-- The join helper's note, shown by CSS while the pointer or the keyboard is on the base (`~`: a base tick's own note comes first). -->
+          <!-- Beside the dot, on the side with room: under it the box ends, and the lines' names sit above. -->
+          {@const right = dot.x + 230 <= drawn.width}
+          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'}>Drag onto a version to join</span>
         {/if}
         {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
           <!-- Where an official version came from (HI-4d), once the script has named branches. -->
@@ -262,7 +262,7 @@
   .signs:not(.dragging) .base:hover .version-tag, .signs:not(.dragging) .base:focus-visible .version-tag { transform: scale(1.15); }
   .signs .base .mark, .signs .base .version-tag { transition: transform 0.12s; }
   @media (prefers-reduced-motion: reduce) { .signs .base .mark, .signs .base .version-tag { transition: none; } }
-  .base:hover + .join-note, .base:focus-visible + .join-note { display: block; }
+  .base:hover ~ .join-note, .base:focus-visible ~ .join-note { display: block; }
   .join-note { border: 1px solid var(--line); background: var(--ground); color: var(--flag-mark); }
   .dragging, .dragging .dot { cursor: grabbing; }
   .signs.dragging .dot:not(.lit) .mark, .signs.dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }

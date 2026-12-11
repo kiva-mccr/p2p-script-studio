@@ -1496,8 +1496,11 @@ test('a plain wheel zooms the timeline, braked; Shift+wheel scrolls it; a page s
   await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
   const pageAt = await page.evaluate(() => scrollY);
 
-  // A burst of wheel turns is one step, not ten; the page did not scroll.
-  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -100);
+  // A burst of wheel turns is one step, not ten; the page did not scroll. Sent in the page at once, so the burst is
+  // well within the brake's window however busy the machine is.
+  await scroll.evaluate((el, x) => {
+    for (let i = 0; i < 10; i++) el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, clientX: x, bubbles: true, cancelable: true }));
+  }, box.x + box.width * 0.75);
   await expect.poll(width).toBe(whole * 2);
   expect(await page.evaluate(() => scrollY)).toBe(pageAt);
   await expect(zoomOut).toBeEnabled();
@@ -1527,6 +1530,6 @@ test('a plain wheel zooms the timeline, braked; Shift+wheel scrolls it; a page s
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.wheel(0, -100);
   await page.mouse.wheel(0, -100);
-  await page.waitForTimeout(100); // a zoom would have drawn by now
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); // a zoom is drawn within a frame
   expect(await width()).toBe(whole * 2);
 });

@@ -30,6 +30,7 @@ export function wheelZoom(box: HTMLElement, zoom: Zoom) {
   };
   const wheel = (e: WheelEvent) => {
     const now = performance.now();
+    if (e.ctrlKey) e.preventDefault(); // a pinch or Ctrl+wheel never zooms the whole page over the tracks
     const does = wheelDoes(e, now, pageAt, zoomAt);
     if (does === 'page') return void (pageAt = now); // it keeps carrying on while the wheel turns
     if (does === 'scroll') return; // the browser's own sideways scroll

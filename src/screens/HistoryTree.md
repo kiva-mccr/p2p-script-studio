@@ -66,4 +66,4 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   with no named branches shows neither, so it looks as it did.
 - The join helper only adds signs (lib/helpers.svelte.md): with it off the drag works the same, the ring follows and
   the dot under it is marked. Its note sits beside the base, on the side with room: under the base the box ends and
-  clipped it, and above sit the lines' names. Keep the note right after the base's button: CSS shows it on hover.
+  clipped it, and above sit the lines' names. It follows the base's button (and a base tick's own note, which keeps `+`): CSS shows it with `~` on hover.

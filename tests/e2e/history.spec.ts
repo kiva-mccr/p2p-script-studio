@@ -450,6 +450,10 @@ test('a save that only changed how the video looks is a tick, with a note on hov
   await versions(page).nth(2).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('(edit: 0:01 to 0:03, muted)');
+  // As the base its note still shows, beside the join helper's (AR-7d).
+  await dots.nth(3).hover();
+  await expect(note).toBeVisible();
+  await expect(timeline.getByText('Drag onto a version to join')).toBeVisible();
   // Picked, a tick stays a bar (HI-5a, option C): its ring clears the dot 18 px before it, lit or the base.
   const reach = (k: number) => dots.nth(k).locator('.mark').evaluate((m) => {
     const r = m.getBoundingClientRect();
