@@ -1,6 +1,7 @@
 // Previews of files in Images & files, on comments and in Assets (AP-19, mock-up 41): what kind of preview a file
 // gets from its name, and the work to make one. PDF and TIFF readers are only fetched when such a file is shown.
 
+import { frameAt } from './frames';
 import { quiet } from './quiet';
 import { kind, sensed } from './sense';
 import { keepThumb, keptThumb, thumbKey } from './thumbs';
@@ -248,6 +249,8 @@ function nextFrame(video: HTMLVideoElement): Promise<void> {
 // <video> per row kept a decoder each, and 150 of them took 14 s to show). One the browser can't play gives no
 // preview (an error), so its chip says its kind and size.
 async function videoStill(file: File): Promise<{ still: Blob; duration: number }> {
+  const decoded = await frameAt(file, () => 0.1); // RL-1: read by Mediabunny; a <video> only when WebCodecs can't
+  if (decoded) return { still: await shrink(decoded.frame, decoded.frame.width, decoded.frame.height), duration: decoded.duration };
   const url = URL.createObjectURL(file);
   const video = document.createElement('video');
   try {

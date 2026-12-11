@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { bmp, setUp, webm, writeFile } from './folder';
+import { bmp, noWebCodecs, setUp, webm, writeFile } from './folder';
 import { docx } from '../zip';
 
 // AP-19 (mock-up 41): files in Images & files get a preview of their kind. All the files are made here: a 2×2 TIFF,
@@ -125,6 +125,13 @@ test('each kind of file gets its preview in Images & files', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Pause birdsong.wav' })).toBeVisible();
   await expect(sound).toContainText('/ 0:01');
   await expect(page.getByRole('button', { name: 'Play birdsong.wav' })).toBeVisible({ timeout: 5000 });
+});
+
+// RL-1: the still is decoded by Mediabunny; where WebCodecs can't decode, a <video> is sought for it instead.
+test('a video gets its still where WebCodecs can\'t decode it too', async ({ page }) => {
+  await noWebCodecs(page);
+  await openPreviews(page);
+  await expect.poll(() => page.locator('.video img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
 test('a previewed file\'s name and × fade in over its preview on hover or focus, with no chip, so the row keeps its height (#209)', async ({ page }) => {
