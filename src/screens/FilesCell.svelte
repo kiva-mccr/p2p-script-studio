@@ -229,6 +229,9 @@
   // (`fileDrag`), and this one turns solid under the pointer; dropped, they are copied in as Choose a file… does.
   let cell = $state<HTMLElement>();
   const hover = $derived(fileDrag.on && !!fileDrag.at && !!cell?.contains(fileDrag.at));
+  // The `drop-cells` helper (HP-3): while files are over the page every cell is outlined and says "Drop here". Off,
+  // only the cell under the pointer shows (solid, "Drop to add to row 7"), and a drop works the same.
+  const invites = $derived(fileDrag.on && helpers.on('drop-cells'));
   const carriesFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
   function dragover(e: DragEvent) {
     if (locked || !carriesFiles(e)) return;
@@ -368,9 +371,9 @@
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="files" class:target={fileDrag.on || takes} class:drop-over={hover || taking} data-tour="files" use:near={() => (shown = true)} tabindex="0"
+<div class="files" class:target={invites || takes} class:drop-over={hover || taking} data-tour="files" use:near={() => (shown = true)} tabindex="0"
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
-  {#if hover}<span class="drop-here">Drop to add to row {row}</span>{:else if taking}<span class="drop-here">Drop to use it here too</span>{/if}
+  {#if hover}<span class="drop-here">Drop to add to row {row}</span>{:else if taking}<span class="drop-here">Drop to use it here too</span>{:else if invites && !locked}<span class="drop-here all">Drop here</span>{/if}
   {#each files as line, i (i + line)}
     {#if extras || !timelineOnly(line)}
     {@const ref = readFileRef(line)}
@@ -516,6 +519,7 @@
   .drop-here { position: absolute; inset: -4px; z-index: 2; display: flex; align-items: center; justify-content: center;
     padding: 8px; border-radius: 8px; background: rgba(238, 242, 251, 0.94); color: var(--accent); font-size: 13px;
     font-weight: 500; text-align: center; pointer-events: none; }
+  .drop-here.all { opacity: 0.9; } /* a little of the cell shows through; no new colour (rules.test.ts) */
   .drop-hint { font-size: 12px; color: var(--muted); }
   .stand-in { display: block; width: 160px; max-width: 100%; height: 120px; border-radius: 6px; background: #ededed; }
   .stand-in.video { width: 213px; }

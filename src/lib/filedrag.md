@@ -1,7 +1,7 @@
 # `src/lib/filedrag.svelte.ts`
 
 Files dragged in from Explorer (#262, board 81): `fileDrag.on` is true while files are over the page. Every row's
-Images & files then shows a dashed outline, and the one under the pointer turns solid ("Drop to add to row 7").
+Images & files then shows a dashed outline and "Drop here" (the `drop-cells` helper, HP-3; off, none do), and the one under the pointer turns solid ("Drop to add to row 7").
 
 - **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/shared.spec.ts` (drop files onto a row, drag a tile to another row).
 

@@ -2878,8 +2878,9 @@ One PR each, in this order.
   the keys are read from the shortcuts, so a changed key shows changed. Shown by CSS alone (`:has(textarea:focus)`):
   nothing runs as the cursor moves. Helper `row-keys`, with two working pictures in Settings › Helpers, one over the
   other. No library (screens/RowKeys.md).
-- [ ] **HP-3** "Drop here" on every Images & files cell while a file is dragged over the page (mock-up
+- [x] **HP-3** "Drop here" on every Images & files cell while a file is dragged over the page (mock-up
   https://claude.ai/artifact/M5DjuuiRZKNx7BZwSnspCs, "Looks right": dashed, the one under the pointer solid).
+  Done 2026-12-11: the `drop-cells` helper (screens/FilesCell.md). Off, only the cell under the pointer shows.
 - [ ] **HP-4** "Hold to move" beside the ring, and the row's grip faint on every row (mock-up
   https://claude.ai/artifact/4iJTszApWDexpKMZbfUqjM, "Looks right"; on AR-7c's grip and hold).
 - [ ] **HP-5** A ▾ on the speaker and "Type a letter to pick" atop its list, starting off (mock-up

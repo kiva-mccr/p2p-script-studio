@@ -121,12 +121,45 @@ test('files dropped on a row are copied in; while dragging, every row is outline
   await expect(first.getByText('Drop to add to row 1')).toBeVisible();
   await expect(second).toHaveClass(/target/);
   await expect(second).not.toHaveClass(/drop-over/);
+  // HP-3: every other cell says so too, and the row is no taller for it.
+  await expect(second.getByText('Drop here', { exact: true })).toBeVisible();
+  await expect(first.getByText('Drop here', { exact: true })).toHaveCount(0);
   await page.evaluate(() => (window as unknown as { dropIt: () => void }).dropIt());
   await expect(first.getByRole('button', { name: 'Open sun.txt', exact: true })).toBeVisible();
   await expect(second).not.toHaveClass(/target/);
   await expect(first.getByText('Drop to add to row 1')).toHaveCount(0);
+  await expect(page.getByText('Drop here', { exact: true })).toHaveCount(0);
   expect(await readFile(page, 'Trailer/assets/sun.txt')).toBe('sun');
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/sun.txt');
+});
+
+// HP-3: with the "Drop here" helper off nothing invites, but the cell under the pointer still shows and the drop works.
+test('with the Drop here helper off, only the cell under the pointer shows while a file is dragged, and the drop still works', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('helpers-off', 'drop-cells'));
+  const two = `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
+  await setUp(page, '#/Trailer', { 'Trailer/script.md': `---\ntitle: Trailer\n---\n\n${two}` });
+  const first = page.getByRole('group', { name: 'Images and files, row 1' });
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  const tall = (await second.boundingBox())!.height;
+  await first.evaluate((cell) => {
+    const data = new DataTransfer();
+    data.items.add(new File(['sun'], 'sun.txt', { type: 'text/plain' }));
+    const over = () => cell.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
+    over();
+    const every = setInterval(over, 50);
+    (window as unknown as { dropIt: () => void }).dropIt = () => {
+      clearInterval(every);
+      cell.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: data }));
+    };
+  });
+  await expect(first).toHaveClass(/drop-over/);
+  await expect(first.getByText('Drop to add to row 1')).toBeVisible();
+  await expect(second).not.toHaveClass(/target/);
+  await expect(page.getByText('Drop here', { exact: true })).toHaveCount(0);
+  expect((await second.boundingBox())!.height).toBe(tall);
+  await page.evaluate(() => (window as unknown as { dropIt: () => void }).dropIt());
+  await expect(first.getByRole('button', { name: 'Open sun.txt', exact: true })).toBeVisible();
+  expect(await readFile(page, 'Trailer/assets/sun.txt')).toBe('sun');
 });
 
 test('a file held still over a row keeps the outlines steady, nothing moves, and they go when the drag leaves the window', async ({ page }) => {

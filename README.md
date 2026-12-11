@@ -88,7 +88,8 @@ Status: a first working version. What it does today:
   "Reuse a file…" lists this script's own files first, then the files and links of every other script in the folder:
   pick one and it is added (copied in from another script). It opens at once with this script's files, the other
   scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. Files can also be dragged from Explorer onto a row's
-  Images & files: every row shows a dashed outline while you drag, and the one under the pointer turns solid.
+  Images & files: every row shows a dashed outline and "Drop here" while you drag, and the one under the pointer turns solid
+  (Settings › Helpers switches the outlines and "Drop here" off; a drop works the same).
   A file in Images & files can be carried onto another row, which then uses the same file (no copy); carried out of
   the rows it comes off its row (a red bin shows before you let go, and Undo puts it back).
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted

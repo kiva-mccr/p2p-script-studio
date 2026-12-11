@@ -328,3 +328,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   tall equation (a matrix) looks over a real video.
 - The ⋯ helper and the keys under the row (HP-1, HP-2, 2026-12-11): seen in the test browser on Linux with a mouse. Not seen: on Windows in Chrome or
   Edge, with a pen or a trackpad, and how it feels on a real, long script while scrolling with the wheel.
+- "Drop here" on every row (HP-3, 2026-12-11): tests send made-up drag events, and the Settings picture was dragged with the
+  test browser's mouse. Not seen: a real file dragged from Explorer over a long script, or over the Settings picture.

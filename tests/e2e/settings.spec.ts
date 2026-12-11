@@ -422,3 +422,49 @@ test('Helpers: the row keys\' pictures add, move and delete a row, with the line
   await on.getByLabel('Row 1, keys shown').click();
   await expect(on.locator('.row-keys').first()).toBeVisible();
 });
+
+// HP-3: the Drop here pictures. The made-up file can be dropped on a row in both; every cell lights only in On.
+test('Helpers: the Drop here pictures take the made-up file, and every row lights only when on', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /Drop here.* on every row while a file is dragged/ });
+  const off = settings.getByRole('group', { name: 'Drop here off: try it' });
+  const on = settings.getByRole('group', { name: 'Drop here on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+  await expect(on.getByText('Drop here', { exact: true }).first()).toBeHidden();
+
+  // A real mouse drag of the made-up file, held over row 2.
+  async function carry(pic: import('@playwright/test').Locator) {
+    const from = (await pic.getByRole('img', { name: 'A made-up file to drag' }).boundingBox())!;
+    const to = (await pic.locator('.cell').nth(1).boundingBox())!;
+    await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + from.width / 2 + 8, from.y + from.height / 2 + 8, { steps: 3 });
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 6 });
+  }
+  await carry(on);
+  await expect(on.locator('.rows')).toHaveClass(/lit/);
+  await expect(on.getByText('Drop here', { exact: true })).toHaveCount(3);
+  await expect(on.getByText('Drop here', { exact: true }).first()).toBeVisible();
+  await expect(on.locator('.cell').nth(1)).toHaveClass(/over/);
+  await expect(off.locator('.rows')).not.toHaveClass(/lit/);
+  await page.mouse.up();
+  await expect(on.locator('.cell').nth(1)).toContainText('harbour.jpg');
+  await expect(on.locator('.rows')).not.toHaveClass(/lit/);
+  await expect(on).toContainText('harbour.jpg added to row 2.');
+
+  await carry(off);
+  await expect(off.locator('.cell').nth(1)).toHaveClass(/over/);
+  await expect(off.locator('.rows')).not.toHaveClass(/lit/);
+  await expect(off.getByText('Drop here', { exact: true }).first()).toBeHidden();
+  await page.mouse.up();
+  await expect(off.locator('.cell').nth(1)).toContainText('harbour.jpg');
+  await expect(tick).toBeChecked();
+
+  // A double-click on the Off picture's ground switches the helper off.
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+});

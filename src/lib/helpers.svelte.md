@@ -9,7 +9,8 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
   equation helpers (`visual-equations`, `equation-samples`, EQ-1) by `screens/WriteRow.svelte` and
   `screens/HelperEquations.svelte`; the join signs (`join`, AR-7d) by `screens/HistoryTree.svelte` and
   `screens/JoinPicture.svelte`; `dots` (the ⋯ on a thing with a menu, HP-1) by `screens/ActMenu.svelte`; `row-keys` (HP-2)
-  by `app.css` (`:root.no-row-keys .row-keys`).
+  by `app.css` (`:root.no-row-keys .row-keys`); `drop-cells` ("Drop here" on every row while a file is dragged, HP-3) by
+  `screens/FilesCell.svelte`.
   **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls
