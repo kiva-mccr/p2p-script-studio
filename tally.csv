@@ -2,3 +2,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,ea81762,605,317,30066,5217,658,87,"RM-1: record each merge's size in tally.csv for the roadmap's charts"
 2026-12-11,c92f67e,604,317,30076,5218,659,87,"Fix two tests that failed at random under load"
 2026-12-11,a01db71,606,317,30099,5219,660,87,"PB-18 with PB-14: no stand after cuts to videos"
+2026-12-11,5daccf7,607,317,30099,5219,660,87,"Turn on the PixiJS skills and Svelte plugin for Claude"
