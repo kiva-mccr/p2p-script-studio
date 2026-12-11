@@ -57,8 +57,8 @@ line; finished steps themselves go in ROADMAP.md.
   media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main.
-  AR-1c (a click on a row in Review): the video copies after a click cut from 30 to 7 (lib/shotstage.md); the comment
-  box's grow (the rest of a selected word, slowed 4×) waits on Kiva's card (2026-12-11).
+  AR-1c (a click on a row in Review: the video copies after a click cut from 30 to 7, lib/shotstage.md; the comment
+  box's grow kept, Kiva 2026-12-11) is done.
   AR-9 (shared test helpers: the `studio` fixture, waits on what they wait for, rules/tests.md) is done (2026-12-11).
   PB-19 (a take standing still after the sound moved device starts again by itself, lib/takesound.md, 2026-12-11) is done.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
