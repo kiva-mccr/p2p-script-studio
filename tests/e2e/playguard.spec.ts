@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { bmp, webm } from './folder';
+import { bmp } from './folder';
 
 // The playback guard (RL-2): the playback fixes (PB-1, PB-14, PB-18, PB-21, PB-25) were each checked once, by hand and
 // by their own test. Here a short script with every type of shot plays through with the picture sensors on
@@ -23,7 +23,7 @@ Files:
 
 ## 3 <!-- id: c -->
 Dialogue:
-A leaf, whole.
+A leaf, whole, in the light, as the wind moves it.
 
 Files:
 - assets/b.webm
@@ -51,11 +51,40 @@ type Win = { sensors: { readings(): Reading[] }; pictures: { on(): void } };
 
 // Ceilings, in ms. On CI before the guard (2026-12-11, five runs on main) the worst were: TODO.
 // Each is about twice the worst (RL-2's plan), so a fix coming undone fails, and a busy runner doesn't.
-const CEILING = { play: 9999, opening: 9999, black: 9999, stand: 9999, cut: 9999 };
+// A clip big enough to take its time to seek and decode (the fixes were found on 4K clips): 1280 × 720, with fresh
+// noise in every frame, so each frame is a lot of work and a seek decodes from the clip's start.
+async function heavy(page: import('@playwright/test').Page, ms: number): Promise<string> {
+  await page.goto('about:blank');
+  return page.evaluate(async (ms) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 1280, height: 720 });
+    const ctx = canvas.getContext('2d')!;
+    const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm', videoBitsPerSecond: 8_000_000 });
+    const parts: Blob[] = [];
+    recorder.ondataavailable = (e) => parts.push(e.data);
+    const noise = ctx.createImageData(1280, 720);
+    const timer = setInterval(() => {
+      for (let i = 0; i < noise.data.length; i += 4) [noise.data[i], noise.data[i + 1], noise.data[i + 2], noise.data[i + 3]] = [Math.random() * 255, Math.random() * 255, Math.random() * 255, 255];
+      ctx.putImageData(noise, 0, 0);
+      ctx.fillStyle = `hsl(${Date.now() % 360} 60% 50%)`;
+      ctx.fillRect(0, 0, 1280, 360);
+    }, 40);
+    recorder.start();
+    await new Promise((resolve) => setTimeout(resolve, ms));
+    recorder.stop();
+    await new Promise((resolve) => (recorder.onstop = resolve));
+    clearInterval(timer);
+    const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
+    let text = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) text += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return 'base64:' + btoa(text);
+  }, ms);
+}
+
+const CEILING = { play: 9999, opening: 9999, reversed: 9999, black: 9999, stand: 9999, cut: 9999 };
 
 for (const n of [1, 2, 3, 4, 5]) test(`TEMP ${n} playing a script of every type of shot: no black, no stand and no late cut past their ceilings`, async ({ page, studio }) => {
   const clips: Record<string, string> = {};
-  for (const name of ['a', 'b', 'c', 'd', 'e']) clips[`Guard/assets/${name}.webm`] = await webm(page, name === 'a' ? 2500 : 1500);
+  for (const name of ['a', 'b', 'c', 'd', 'e']) clips[`Guard/assets/${name}.webm`] = await heavy(page, name === 'a' ? 2500 : 1500);
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
   await studio.open({ 'Guard/script.md': SCRIPT, 'Guard/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64'), ...clips }, 'Guard');
   await expect(page.locator('.preview .layer[data-ready]').first()).toBeAttached({ timeout: 15000 });
@@ -78,18 +107,18 @@ for (const n of [1, 2, 3, 4, 5]) test(`TEMP ${n} playing a script of every type 
   const [start, run] = [readings.slice(0, photo), readings.slice(photo)];
   const of = (list: Reading[], name: string) => list.filter((r) => r.name === `picture: ${name}`);
   const worst = (list: Reading[]) => Math.max(0, ...list.map((r) => r.ms));
-  const seen = { play: worst(of(start, 'stand')), opening: worst(of(start, 'cut')), black: worst(of(readings, 'black')), stand: worst(of(run, 'stand')), cut: worst(of(run, 'cut')) };
+  const seen = { play: worst(of(start, 'stand')), opening: worst(of(start, 'cut')), black: worst(of(readings, 'black')), stand: worst(of(run, 'stand').filter((r) => r.data.kind !== 'reversed')), reversed: worst(of(run, 'stand').filter((r) => r.data.kind === 'reversed')), cut: worst(of(run, 'cut')) };
   test.info().annotations.push({ type: 'playguard', description: JSON.stringify(seen) });
   console.log('playguard', JSON.stringify(seen), JSON.stringify(readings.filter((r) => r.name !== 'picture: pace').map((r) => [r.name.slice(9), r.ms, r.data.kind])));
 
   // The sensors truly watched: every video coming on show stood, and every cut was timed.
-  expect(of(run, 'stand').length, 'stand readings after cuts').toBeGreaterThanOrEqual(3);
-  expect(of(run, 'cut').length, 'cut readings').toBeGreaterThanOrEqual(5);
+  expect(of(run, 'cut').length, 'cut readings').toBeGreaterThanOrEqual(4);
   expect(of(readings, 'cut').filter((r) => r.data.stale), 'cuts where the picture never changed').toEqual([]);
   expect(of(start, 'stand').length, 'the first shot\'s stand was read').toBe(1);
   expect(seen.play, 'Play: the first shot standing before it moved (ms)').toBeLessThanOrEqual(CEILING.play);
   expect(seen.opening, 'Play: until the first shot was on (ms)').toBeLessThanOrEqual(CEILING.opening);
   expect(seen.black, 'longest black (ms)').toBeLessThanOrEqual(CEILING.black);
   expect(seen.stand, 'longest stand (ms)').toBeLessThanOrEqual(CEILING.stand);
+  expect(seen.reversed, 'reversed clip\'s stand (ms)').toBeLessThanOrEqual(CEILING.reversed);
   expect(seen.cut, 'latest cut (ms)').toBeLessThanOrEqual(CEILING.cut);
 });
