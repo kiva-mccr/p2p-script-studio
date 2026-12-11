@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { changeFile, setUp, writeFile } from './folder';
+import { changeFile, checkRounds, readsDone, setUp, writeFile } from './folder';
 
 // A quieter 5 s check (PF-8): a round that looks inside the script lists History once, and others' takes are looked
 // at every 30 s (shortened here), not every round.
@@ -10,7 +10,7 @@ const LEAF = 'Slow push-in on a sunlit leaf.';
 async function openExample(page: Page) {
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await page.waitForTimeout(2000); // opening is done
+  await readsDone(page); // opening is done
 }
 
 test('someone else’s take waits for the takes look, while their save shows at the next check', async ({ page }) => {
@@ -44,7 +44,7 @@ test('a round that looks inside the script lists History once', async ({ page })
   const [path, text] = changeFile('Episode 03', 'Ana', example, example.replace(LEAF, 'Ana was here.'));
   await writeFile(page, path, text);
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Ana was here.', { timeout: 8000 });
-  await page.waitForTimeout(6000); // the round after a note looks inside once more
+  await checkRounds(page); // the round after a note looks inside once more: a whole one has run
   // Two rounds looked inside (the note's and the one after): once each, as the keeper's sync lists it anyway.
   expect(await lists() - before).toBeLessThanOrEqual(2);
 });

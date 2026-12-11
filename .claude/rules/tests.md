@@ -54,6 +54,13 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   between: code that tells a hand scroll from its own by the wheel must not undo a scroll it didn't make at once
   (Timeline.md, `SETTLE`). Test it with `el.scrollLeft = …`, a short wait, then a dispatched `WheelEvent`.
 
+- No fixed wait for something the page can say is done (AR-9): `readsDone` (opening, the list, a copy's read),
+  `checkRounds` (a whole round of the 5 s check ran, in place of "a 5 s check"), `still` (after a scroll, before a
+  place is measured), `studio.settled()` (takes and comments read), `keptCount` (IndexedDB). A `waitForTimeout` left
+  is a window where time itself is tested, and says so on its line (`rules.test.ts`). New tests open a script with
+  the `studio` fixture (`studio.open(files)`, `studio.openExample(more)`) rather than a helper of their own.
+- `checkRounds` counts lists of folders named `news`: a test's own `listFiles` of `.studio/news` counts as a round.
+
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
   https://playwright.dev/docs/api/class-page (playwright.dev is in the cloud's allowed hosts).

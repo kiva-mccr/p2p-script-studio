@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { still } from './folder';
 import { TABS, TOURS, type Tab } from '../../src/lib/tour';
 
 // The guided tour in the example (AP-34, board 53). Other tests start with it skipped (playwright.config.ts).
@@ -41,7 +42,7 @@ test('every tab plays its tour by itself once, each step on screen, then hands o
   await page.getByRole('button', { name: 'Write', exact: true }).click();
   await page.reload();
   await expect(page.getByText('Every leaf you have ever seen is running a tiny factory.')).toBeVisible();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: the tour would have shown
   await expect(card(page)).toHaveCount(0);
 });
 
@@ -59,7 +60,7 @@ test('Skip tour stops the tours on every tab, and Take the tour plays one again'
   await expect(card(page)).toHaveCount(0);
   for (const tab of ['Review', 'History', 'Assets']) {
     await page.getByRole('button', { name: new RegExp(`^${tab}`) }).first().click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(500); // a window: the tour would have shown
     await expect(card(page)).toHaveCount(0);
   }
   await page.getByRole('button', { name: 'Take the tour' }).click();
@@ -144,7 +145,7 @@ test('the last steps open the ? menu, then show Feedback mode, and put both away
   await expect(menu.getByRole('menuitem', { name: 'Feedback…' })).toBeVisible();
   await expect(menu).toHaveClass(/tour-on/);
   // Keys pressed fast past the timeline's step: it woke after its drawer slid open and ringed the timeline instead.
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(400); // a window: the timeline step would have woken
   await expect(page.locator('[data-tour="timeline"]')).not.toHaveClass(/tour-on/);
   await expect(menu).toHaveClass(/tour-on/);
   await card(page).getByRole('button', { name: 'Next' }).click();
@@ -269,12 +270,12 @@ test('the actions step rings only the buttons, in Write and in Review', async ({
 test('the page does not scroll while the tour shows, and does again after', async ({ page }) => {
   await openExample(page);
   await expect(card(page)).toContainText('Write · 1 of');
-  await page.waitForTimeout(400);
+  await still(page); // the tour's own scroll to its part is done
   const before = await page.evaluate(() => scrollY);
   await page.mouse.move(400, 400);
   await page.mouse.wheel(0, 600);
   await page.keyboard.press('PageDown');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a window: the page stays
   expect(await page.evaluate(() => scrollY)).toBe(before);
   await page.keyboard.press('Escape');
   await page.mouse.wheel(0, 600);
@@ -301,11 +302,14 @@ test('the Feedback step keeps the same shadow parts, so nothing flashes, and lig
   expect(shadow).toContain('rgba(0, 0, 0, 0)');
   expect(transition).not.toContain('all');
   expect(transition).not.toContain('box-shadow');
-  await page.waitForTimeout(400);
-  const ring = (await page.locator('[data-tour="feedback"]').boundingBox())!;
-  const box = (await hole.boundingBox())!;
-  expect(Math.abs(box.y - ring.y)).toBeLessThanOrEqual(3); // no 6 px of white room round it
-  expect(Math.abs(box.height - ring.height)).toBeLessThanOrEqual(6);
+  // Once the box has slid there: no 6 px of white room round it.
+  const ringed = page.locator('[data-tour="feedback"]');
+  const room = async () => {
+    const [ring, box] = [(await ringed.boundingBox())!, (await hole.boundingBox())!];
+    return Math.abs(box.y - ring.y) <= 3 && Math.abs(box.height - ring.height) <= 6;
+  };
+  await expect.poll(room).toBe(true);
+  const ring = (await ringed.boundingBox())!;
   // The step plays through: the pointer lands on the row, then the sample Feedback box shows beside it.
   await expect(page.getByRole('region', { name: 'Feedback, a sample' })).toHaveClass(/shown/);
   const pointer = (await page.locator('svg.pointer').boundingBox())!;

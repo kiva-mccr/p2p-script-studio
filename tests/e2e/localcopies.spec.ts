@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { bmp, fakeFolder, writeFile } from './folder';
+import { bmp, fakeFolder, readsDone, writeFile } from './folder';
 
 // Copies of the open script's big files in the folder on this computer (LF-1c). The offer shows here (no skip), a
 // copy starts 50 ms after its file is read, and anything from 1 KB is worth one.
@@ -51,7 +51,7 @@ async function openSettings(page: Page) {
 test("an open script's picture is copied to this computer, and read from there the next time", async ({ page }) => {
   await start(page);
   // The list reads every script, and copies none of them.
-  await page.waitForTimeout(500);
+  await readsDone(page); // a copy starts 50 ms after its file is read
   expect(await kept(page)).toEqual({});
   await openScript(page, 'One');
   await expect.poll(() => kept(page)).toEqual({ 'One/assets/photo.bmp': bmp(300, 200).length });
@@ -112,7 +112,7 @@ test('at the limit the oldest copy goes, and a limit of 0 copies nothing', async
   await page.keyboard.press('Escape');
   await openScript(page, 'One');
   await page.getByRole('button', { name: 'Open photo.bmp' }).click();
-  await page.waitForTimeout(500);
+  await readsDone(page); // the photo is read, and a copy would have started 50 ms after
   expect(await kept(page)).toEqual({});
 });
 
@@ -120,7 +120,7 @@ test('with no folder on this computer nothing is copied and files are read as be
   await start(page, FILES, false);
   await openScript(page, 'One');
   await page.getByRole('button', { name: 'Open photo.bmp' }).click();
-  await page.waitForTimeout(500);
+  await readsDone(page); // the photo is read, and a copy would have started 50 ms after
   expect(await copiesRead(page)).toBe(0);
   expect(await kept(page)).toEqual({});
 });

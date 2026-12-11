@@ -1,7 +1,6 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
-import { dbName } from '../../src/appname';
+import { keptCount, listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
 
 // Review comments in Write (RV-13, board 37 idea A): a Comments tab beside Planning, bubbles on rows, quotes marked.
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
@@ -78,13 +77,7 @@ test('rows with open comments get a bubble; it opens the Comments tab at that ca
 test('comments are kept in this browser, so a later visit opens only new comment files (PF-9)', async ({ page }) => {
   await open(page, [ANA, SUGGEST]);
   await expect(page.getByRole('button', { name: 'Open comments, 2 open' })).toBeVisible();
-  await expect.poll(() => page.evaluate((db) => new Promise<number>((resolve) => {
-    const open = indexedDB.open(db);
-    open.onsuccess = () => {
-      const count = open.result.transaction('versions').objectStore('versions').count();
-      count.onsuccess = () => resolve(count.result);
-    };
-  }), dbName('comments'))).toBe(2);
+  await expect.poll(() => keptCount(page, 'comments')).toBe(2);
   // Ben comments while Sam is away; the next visit opens his file and no other.
   await writeFile(page, BEN[0], BEN[1]);
   await page.addInitScript(() => {
@@ -265,7 +258,7 @@ test('a card for a row already on screen leaves the page where it is (UX-6)', as
   await expect(page.getByLabel('Dialogue, row 4')).toBeInViewport();
 });
 
-test('after a send back by someone else, Write opens on Comments with their note, once (RV-13)', async ({ page }) => {
+test('after a send back by someone else, Write opens on Comments with their note, once (RV-13)', async ({ page, studio }) => {
   await open(page, [SUGGEST, sentBack('Ana')]);
   const panel = page.getByRole('complementary', { name: 'Comments' });
   await expect(panel).toBeVisible();
@@ -276,16 +269,16 @@ test('after a send back by someone else, Write opens on Comments with their note
   await page.getByRole('button', { name: 'Close comments' }).click();
   await page.reload();
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await page.waitForTimeout(500);
+  await studio.settled(); // the comments and the note are read
   await expect(panel).toHaveCount(0);
   // The note is still at the top while it is a draft.
   await page.getByRole('button', { name: 'Open comments, 1 open' }).click();
   await expect(back).toBeVisible();
 });
 
-test('your own send back does not open the panel; once sent for review again the note goes', async ({ page }) => {
+test('your own send back does not open the panel; once sent for review again the note goes', async ({ page, studio }) => {
   await open(page, [sentBack('Sam')]);
-  await page.waitForTimeout(500);
+  await studio.settled(); // the comments and the note are read
   await expect(page.getByRole('complementary', { name: 'Comments' })).toHaveCount(0);
   await page.getByRole('button', { name: 'Open comments, 0 open' }).click();
   await expect(page.getByRole('note', { name: 'Note from Sam' })).toBeVisible();

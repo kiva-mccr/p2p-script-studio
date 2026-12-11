@@ -1,22 +1,16 @@
 import { expect, test, type Page } from './base';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
-import { dbName } from '../../src/appname';
+import { keptCount, listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const SCRIPT = 'Episode 03/script.md';
 const VERSIONS = 'Episode 03/.studio/versions';
 
-async function openExample(page: Page) {
-  await setUp(page, '#/Episode%2003', { [SCRIPT]: example });
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-}
-
 const versions = (page: Page) => page.getByRole('navigation', { name: 'Versions' }).getByRole('button');
 
-test('History lists each version with who and what changed', async ({ page }) => {
-  await openExample(page);
+test('History lists each version with who and what changed', async ({ page, studio }) => {
+  await studio.openExample();
   await expect.poll(() => listFiles(page, VERSIONS)).toHaveLength(1); // "History starts here"
   await page.getByLabel('On screen, row 1').fill('Wide shot of a forest.');
   await page.getByRole('button', { name: 'History' }).click();
@@ -31,8 +25,8 @@ test('History lists each version with who and what changed', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'Restore this version' })).toHaveCount(0); // the current one
 });
 
-test('an earlier version can be restored, and the restore is in History', async ({ page }) => {
-  await openExample(page);
+test('an earlier version can be restored, and the restore is in History', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByLabel('Dialogue, row 1').fill('A different opening.');
   await page.getByRole('button', { name: 'History' }).click();
   await versions(page).last().click();
@@ -44,8 +38,8 @@ test('an earlier version can be restored, and the restore is in History', async 
   await expect(versions(page).first()).toContainText(/Restored the version from \w{3} \d+, \d{4}/);
 });
 
-test('a restore can be undone: the script goes back to what you had (UX-11)', async ({ page }) => {
-  await openExample(page);
+test('a restore can be undone: the script goes back to what you had (UX-11)', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByLabel('Dialogue, row 1').fill('A different opening.');
   await page.getByRole('button', { name: 'History' }).click();
   await versions(page).last().click();
@@ -57,9 +51,9 @@ test('a restore can be undone: the script goes back to what you had (UX-11)', as
   await expect.poll(() => readFile(page, SCRIPT)).toContain('A different opening.');
 });
 
-test('saves inside five minutes share one entry; after five minutes a new one is made', async ({ page }) => {
+test('saves inside five minutes share one entry; after five minutes a new one is made', async ({ page, studio }) => {
   await page.clock.install();
-  await openExample(page);
+  await studio.openExample();
   await page.getByLabel('Dialogue, row 1').fill('One.');
   await expect(page.getByRole('status')).toHaveText('Saved');
   await page.getByLabel('Dialogue, row 1').fill('Two.');
@@ -71,8 +65,8 @@ test('saves inside five minutes share one entry; after five minutes a new one is
   await expect.poll(() => listFiles(page, VERSIONS)).toHaveLength(2);
 });
 
-test('a change made outside the app gets its own entry', async ({ page }) => {
-  await openExample(page);
+test('a change made outside the app gets its own entry', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByRole('link', { name: 'Video Scripts' }).click();
   await writeFile(page, SCRIPT, example.replace('Slow push-in on a sunlit leaf.', 'Typed in Notepad.'), { outside: true });
   await page.getByRole('link', { name: /How Photosynthesis Works/ }).click();
@@ -94,8 +88,8 @@ test('a new script starts its History, and the list says who edited last', async
   await expect(page.getByRole('link', { name: /Trailer/ })).toContainText('Sam · just now');
 });
 
-test('versions made in the same second stay in order', async ({ page }) => {
-  await openExample(page);
+test('versions made in the same second stay in order', async ({ page, studio }) => {
+  await studio.openExample();
   await expect.poll(() => listFiles(page, VERSIONS)).toHaveLength(1); // History has started: an edit before that gets no entry of its own
   await page.getByLabel('Dialogue, row 3').fill('First change.');
   await page.getByRole('button', { name: 'History' }).click();
@@ -110,19 +104,19 @@ test('versions made in the same second stay in order', async ({ page }) => {
   await expect(versions(page).nth(2)).toContainText('History starts here');
 });
 
-test('History then Write straight away stays in Write, once the save History waits for is done', async ({ page }) => {
-  await openExample(page);
+test('History then Write straight away stays in Write, once the save History waits for is done', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByLabel('Dialogue, row 3').fill('A change.');
   await page.getByRole('button', { name: 'History' }).click();
   await page.getByRole('button', { name: 'Write' }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Saved' })).toBeVisible();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: History doesn't come late
   await expect(page.getByLabel('Dialogue, row 3')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Write' })).toHaveAttribute('aria-current', 'page');
 });
 
-test('an official version is published by name, and the small saves before it fold away', async ({ page }) => {
-  await openExample(page);
+test('an official version is published by name, and the small saves before it fold away', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByLabel('On screen, row 1').fill('Wide shot of a forest.');
   await page.getByRole('button', { name: 'History' }).click();
   await page.getByRole('button', { name: 'Publish official version' }).click();
@@ -145,8 +139,8 @@ test('an official version is published by name, and the small saves before it fo
   expect(saved.filter((v) => v.kind === 'official')).toMatchObject([{ note: 'First draft', who: 'Sam', series: 'w' }]);
 });
 
-test('the next official version is compared with the one before it', async ({ page }) => {
-  await openExample(page);
+test('the next official version is compared with the one before it', async ({ page, studio }) => {
+  await studio.openExample();
   const publish = async (name: string) => {
     await page.getByRole('button', { name: 'History' }).click();
     await page.getByRole('button', { name: 'Publish official version' }).click();
@@ -305,14 +299,7 @@ test('a long History shows the newest 50, then older ones as you scroll, and is 
   await expect(versions(page).last()).toContainText('History starts here');
   await expect(page.getByText(/Showing the newest/)).toHaveCount(0);
   // Kept in this browser, so the next visit reads only new files.
-  const kept = await page.evaluate((db) => new Promise<number>((resolve) => {
-    const open = indexedDB.open(db);
-    open.onsuccess = () => {
-      const count = open.result.transaction('versions').objectStore('versions').count();
-      count.onsuccess = () => resolve(count.result);
-    };
-  }), dbName('history'));
-  expect(kept).toBe(120);
+  expect(await keptCount(page, 'history')).toBe(120);
 
   // A later visit finds them by name (PF-2): no version file is opened, not even to look at its size and time.
   await page.addInitScript(() => {
@@ -329,8 +316,8 @@ test('a long History shows the newest 50, then older ones as you scroll, and is 
   expect(await page.evaluate(() => (window as unknown as { opened: string[] }).opened)).toEqual([]);
 });
 
-test('a short History has no Show older', async ({ page }) => {
-  await openExample(page);
+test('a short History has no Show older', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByRole('button', { name: 'History' }).click();
   await expect(versions(page)).toHaveCount(1);
   await expect(page.getByRole('button', { name: /older$/ })).toHaveCount(0);

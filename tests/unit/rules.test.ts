@@ -101,4 +101,10 @@ describe('standing rules', () => {
     expect(using(/allow-same-origin/)).toEqual([]);
     expect(readFileSync('public/sandbox.html', 'utf8')).not.toContain('allow-same-origin');
   });
+
+  it('a fixed wait in an e2e test says why: a wait on what it waits for comes first (rules/tests.md, AR-9)', () => {
+    const specs = walk('tests/e2e').filter((f) => f.endsWith('.ts'));
+    const unexplained = specs.flatMap((f) => readFileSync(f, 'utf8').split('\n').flatMap((line, i) => (/waitForTimeout\(/.test(line) && !/\/\/ \S/.test(line) ? [`${f}:${i + 1}`] : [])));
+    expect(unexplained, 'Wait for the thing itself (tests/e2e/folder.ts: readsDone, checkRounds, still), or say on the line what the time holds').toEqual([]);
+  });
 });

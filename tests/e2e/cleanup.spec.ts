@@ -43,7 +43,7 @@ test('the mic records at once, a ring fills for a second, then ■ is the cue; t
   await expect(page.getByRole('status').filter({ hasText: '● Recording' })).toBeVisible({ timeout: 3000 });
   await expect(page.locator('.mic.cue')).toHaveCount(0);
   await expect(page.locator('.mic.on')).toHaveText('■');
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a take this long
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   await expect(page.getByRole('button', { name: 'Play row 1' })).toBeVisible();
   const take = JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'));
@@ -73,7 +73,7 @@ test('Esc while the ring fills throws the new take away and keeps the old one', 
   await expect(page.locator('.mic.cue')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('status').filter({ hasText: /Getting ready|Recording/ })).toHaveCount(0);
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1200); // a window: the ring would have filled and recording begun
   await expect(page.getByRole('status').filter({ hasText: 'Recording' })).toHaveCount(0);
   expect(JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json')).by).toBe('Alex');
   await expect(page.locator('.take .about')).toContainText('Alex');
@@ -92,7 +92,7 @@ test('Settings switches the clean-up: crop off plays the whole take, noise reduc
   await dialog.getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
   await expect(page.locator('.mic.on')).toBeVisible({ timeout: 3000 });
-  await page.waitForTimeout(1100);
+  await page.waitForTimeout(1100); // a take this long
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   expect(await page.evaluate(() => (window as unknown as { noise: boolean }).noise)).toBe(false);
   await expect(page.getByRole('button', { name: 'Play row 1' })).toHaveText(/^\s*0:01\s*$/);

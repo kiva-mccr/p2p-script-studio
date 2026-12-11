@@ -550,7 +550,7 @@ test('folded, a push past the bottom unfolds it and scrolling up folds it; opene
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
   expect(await page.evaluate(() => localStorage.getItem('timeline-open'))).toBeNull(); // not remembered
   // Scrolling up folds it again.
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a new push, not the same one going on
   await page.mouse.wheel(0, -200);
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
   // Opened with its bar, it stays open when scrolling up.
@@ -558,7 +558,7 @@ test('folded, a push past the bottom unfolds it and scrolling up folds it; opene
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
   await page.mouse.move(640, 200);
   await page.mouse.wheel(0, -300);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a window: it stays open
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
 });
 
@@ -778,7 +778,7 @@ test('playing: a cut in a sequence keeps a decoded picture on show', async ({ pa
   });
   await page.getByRole('button', { name: 'Play from row 2' }).click();
   await expect(timeline(page).getByRole('img', { name: 'Preview: Row 2 · 2 of 2' })).toBeVisible({ timeout: 10000 });
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a window: the frames after the cut are watched
   await page.keyboard.press('Escape');
   const { seen, gaps } = await page.evaluate(() => { const w = window as unknown as { seen: string[]; gaps: string[] }; return { seen: w.seen, gaps: w.gaps }; });
   expect(seen).toEqual(['Row 2 · 1 of 2', 'Row 2 · 2 of 2']);
@@ -969,7 +969,7 @@ test('playing: the playhead drags to another place and plays from there (#207)',
   await page.mouse.move(row4.x + row4.width / 2, y, { steps: 5 });
   await expect(t.getByRole('img', { name: /^Preview: Row 4/ })).toBeVisible();
   const held = await time.textContent();
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1200); // a window: the clock stands while held
   expect(await time.textContent()).toBe(held); // paused while held
   await page.mouse.up();
   await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
@@ -1011,13 +1011,13 @@ test('playing: the playhead drags to another place and plays from there (#207)',
     el.dispatchEvent(new WheelEvent('wheel', { deltaX: -100 }));
     return kept;
   })).toBe(100);
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1000); // a window: the follow doesn't pull it back
   expect(await scroll.evaluate((el) => el.scrollLeft)).toBe(100);
   // Scrolled by hand, the tracks stay where they were put for a few seconds.
   await page.mouse.move(box.x + 50, box.y + box.height / 2);
   await page.mouse.wheel(-5000, 0);
   await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBe(0);
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1000); // a window: the tracks stay where they were put
   expect(await scroll.evaluate((el) => el.scrollLeft)).toBe(0);
   await page.keyboard.press('Escape');
   await expect(dot).toBeVisible(); // paused, the playhead stays (SB-25)
@@ -1200,7 +1200,7 @@ test('playing: a clip that has run out is never sought again, at its cut or befo
   });
   // Past the cut: row 2's clip has run out too, and its row goes on.
   await expect.poll(() => page.evaluate(() => (window as unknown as { ended: string[] }).ended.length), { timeout: 15000 }).toBeGreaterThan(1);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a window: the row goes on past the cut
   await page.keyboard.press('Escape');
   const sought = await page.evaluate(() => (window as unknown as { sought: string[] }).sought);
   expect(sought).not.toContain(first);
@@ -1420,7 +1420,7 @@ test("the preview's video plays and pauses with the script, not on its own", asy
   const video = page.locator('.preview video');
   await expect(video).toHaveCount(1);
   const state = () => video.evaluate((v: HTMLVideoElement) => ({ paused: v.paused, at: v.currentTime }));
-  await page.waitForTimeout(1200);
+  await page.waitForTimeout(1200); // a window: it doesn't play on its own
   expect(await state()).toEqual({ paused: true, at: 0 }); // stopped: it waits at its start
   await page.getByRole('button', { name: 'Play the script' }).click();
   await expect.poll(async () => (await state()).paused).toBe(false);

@@ -1,17 +1,10 @@
-import { expect, test, type Page } from './base';
-import { readFileSync } from 'node:fs';
-import { readFile, setUp, writeFile } from './folder';
+import { expect, test } from './base';
+import { EXAMPLE as example, readFile, writeFile } from './folder';
 
-const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const PLAN = 'Episode 03/plan.md';
 
-async function openExample(page: Page, files: Record<string, string> = {}) {
-  await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example, ...files });
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-}
-
-test('the Planning tab opens notes that save to plan.md, and stays open', async ({ page }) => {
-  await openExample(page);
+test('the Planning tab opens notes that save to plan.md, and stays open', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByRole('button', { name: 'Open planning' }).click();
   const notes = page.getByLabel('Planning notes');
   await expect(notes).toHaveAttribute('placeholder', /Learning goals, an outline, notes/);
@@ -41,8 +34,8 @@ test('the Planning tab opens notes that save to plan.md, and stays open', async 
   await expect(page.getByRole('checkbox', { name: 'Say what chloroplasts do' })).toHaveCount(0);
 });
 
-test('someone else\'s plan shows quietly, and saves at the same time are combined', async ({ page }) => {
-  await openExample(page, { [PLAN]: 'Outline\n1. Hook\n' });
+test('someone else\'s plan shows quietly, and saves at the same time are combined', async ({ page, studio }) => {
+  await studio.openExample({ [PLAN]: 'Outline\n1. Hook\n' });
   await page.getByRole('button', { name: 'Open planning' }).click();
   const plan = page.getByRole('group', { name: /^The plan/ });
   await expect(plan).toHaveText('Outline1. Hook');
@@ -59,16 +52,16 @@ test('someone else\'s plan shows quietly, and saves at the same time are combine
   expect(await readFile(page, PLAN)).toBe('Outline\n1. Hook\n2. Ingredients\nNotes: keep it short\n\n3. Payoff\n');
 });
 
-test('not on History', async ({ page }) => {
-  await openExample(page);
+test('not on History', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByRole('button', { name: 'Open planning' }).click();
   await page.getByRole('button', { name: 'History', exact: true }).click();
   await expect(page.getByLabel('Planning notes')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Open planning' })).toHaveCount(0);
 });
 
-test('in Review the plan is shown: tick boxes tick with a click and save, and a click on the words opens the text box (#233, AP-71)', async ({ page }) => {
-  await openExample(page, { [PLAN]: 'Before filming\n- [x] Check the river shot with **Ana**\n- [ ] Book the drone\n- A bullet\n' });
+test('in Review the plan is shown: tick boxes tick with a click and save, and a click on the words opens the text box (#233, AP-71)', async ({ page, studio }) => {
+  await studio.openExample({ [PLAN]: 'Before filming\n- [x] Check the river shot with **Ana**\n- [ ] Book the drone\n- A bullet\n' });
   await page.getByRole('button', { name: /^Review/ }).click();
   await page.getByRole('button', { name: 'Open planning' }).click();
   const panel = page.getByRole('complementary', { name: 'Planning' });
@@ -102,8 +95,8 @@ test('in Review the plan is shown: tick boxes tick with a click and save, and a 
   await expect.poll(() => readFile(page, PLAN), { timeout: 10000 }).toMatch(/- A bullet\nNotes$/);
 });
 
-test('an empty plan is the text box straight away, and stays it while you type', async ({ page }) => {
-  await openExample(page);
+test('an empty plan is the text box straight away, and stays it while you type', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByRole('button', { name: /^Review/ }).click();
   await page.getByRole('button', { name: 'Open planning' }).click();
   const notes = page.getByLabel('Planning notes');
@@ -114,8 +107,8 @@ test('an empty plan is the text box straight away, and stays it while you type',
   await expect(notes).toHaveValue('Goals');
 });
 
-test('in Write the plan is shown too: only the box ticks, a click on the words edits right there, Esc or a click outside ends it (AP-71)', async ({ page }) => {
-  await openExample(page, { [PLAN]: 'Before filming\n- [ ] Book the drone for **Tuesday**\n- A bullet\n' });
+test('in Write the plan is shown too: only the box ticks, a click on the words edits right there, Esc or a click outside ends it (AP-71)', async ({ page, studio }) => {
+  await studio.openExample({ [PLAN]: 'Before filming\n- [ ] Book the drone for **Tuesday**\n- A bullet\n' });
   await page.getByRole('button', { name: 'Open planning' }).click();
   const panel = page.getByRole('complementary', { name: 'Planning' });
   const drone = panel.getByRole('checkbox', { name: 'Book the drone for Tuesday' });
