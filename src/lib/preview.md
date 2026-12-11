@@ -4,7 +4,7 @@ What preview a file gets (AP-19, mock-up 41), and making it: a blob URL for pict
 TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines of a text or Word file. Also
 `kindName` for chips with no preview (lengths are written by `clock`, lib/time.ts).
 
-- **Used by:** `screens/Preview.svelte`, `lib/clipmedia.ts` and `lib/editmedia.ts` (`onFrame`, `frameThere`), `FilesCell.svelte`, `Attached.svelte`, `Assets.svelte`.
+- **Used by:** `screens/Preview.svelte`, `lib/clipmedia.ts` and `lib/editmedia.ts` (`onFrame`, `frameThere`, for the fallback), `FilesCell.svelte`, `Attached.svelte`, `Assets.svelte`.
   **Tests:** `tests/unit/preview.test.ts`, `tests/e2e/previews.spec.ts`.
 
 ## Rules and pitfalls
@@ -19,7 +19,9 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
 - AP-39: pictures and TIFFs bigger than 240 × 640 px become a small WebP copy (`shrink`); SVG and GIF stay as they
   are. A video becomes a still from 0.1 s plus its length (`videoStill`, 15 s at most); the file's URL is kept for ▶.
   One the browser can't decode gives null. Camera photos shown as themselves made scrolling crawl.
-- On a busy page `seeked` can come before the sought frame is there, and createImageBitmap then calls the video "not
+- RL-1: the still is decoded by Mediabunny (`frameAt`, lib/frames.md), the length read with it; the `<video>` below
+  (and `onFrame`) only when WebCodecs can't decode the file.
+- (The fallback) On a busy page `seeked` can come before the sought frame is there, and createImageBitmap then calls the video "not
   usable": a video got only its chip (clipedit and previews e2e tests, about 1 run in 8 under load, 2026-12-10). The
   still then waits for the next frame shown (`onFrame`, `requestVideoFrameCallback`) and is taken again. Waiting
   for a frame every time hung instead: the sought frame had often been shown before `seeked`, and none came after.

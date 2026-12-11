@@ -197,11 +197,12 @@ test('a video in the timeline shows a still from it, not a chip', async ({ page 
 // PB-9 (Kiva: reopening the timeline reloaded all its media): a video's still is made once and kept in this browser,
 // and folding and opening the drawer reads nothing again.
 test("a video's still is kept: folding and opening the drawer, or coming back, doesn't make it again", async ({ page }) => {
+  // A still is a bitmap of the video's frame: decoded on a canvas (RL-1), or of the <video> where WebCodecs can't.
   await page.addInitScript(() => {
     const w = window as unknown as { stills: number; createImageBitmap: typeof createImageBitmap };
     w.stills = 0;
     const make = w.createImageBitmap;
-    w.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => (args[0] instanceof HTMLVideoElement && w.stills++, make(...args))) as typeof createImageBitmap;
+    w.createImageBitmap = ((...args: Parameters<typeof createImageBitmap>) => ((args[0] instanceof HTMLVideoElement || args[0] instanceof HTMLCanvasElement) && w.stills++, make(...args))) as typeof createImageBitmap;
   });
   const clip = await webm(page);
   await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': script.replace('leaf-push-in.mp4', 'clip.webm'),

@@ -294,6 +294,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A paused video in the preview copied on 7 frames instead of 30 after a load or a seek (AR-1c, 2026-12-11): seen
   only in the test browser, with made-up 720p clips. That it never stays black on a slow real computer (the reason
   for copying more than once) was held by the test only, with the browser's frame callback switched off.
+- Video stills, the Edit window's filmstrip and the export's video pictures read by Mediabunny (RL-1, 2026-12-11):
+  seen only in the test browser (WebM and the example's .mp4). Real camera files on the work PC in Edge (H.264, HEVC
+  from a phone, a turned phone video) were not tried; one WebCodecs can't decode falls back to the old seek.
 - Double-click to edit a name (AR-7a, 2026-12-11): seen only in the test browser. Not seen: a link opening in a
   new tab after the 260 ms wait in real Chrome or Edge with a pop-up blocker on, and how the wait feels with a slow
   double-click (Windows allows 500 ms: a slow one opens the link, then edits).

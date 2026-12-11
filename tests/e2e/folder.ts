@@ -327,6 +327,11 @@ export function bmp(width: number, height: number): Buffer {
   return buf;
 }
 
+// A browser whose WebCodecs can't decode (RL-1): video frames are then read by seeking a <video>, the fallback.
+export async function noWebCodecs(page: Page) {
+  await page.addInitScript(() => delete (window as { VideoDecoder?: unknown }).VideoDecoder);
+}
+
 // A busy page, made on purpose (PB-7): a video kept off the page (a filmstrip's or an export's copy) gets its sought
 // frame only 300 ms after `seeked`. Until then createImageBitmap calls it "not usable", as Chrome does, and a drawImage
 // of it draws nothing and is counted in `window.blanks`; `window.framesDrawn` counts the ones drawn for real.

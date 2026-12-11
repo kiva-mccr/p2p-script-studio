@@ -2541,6 +2541,9 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     end); and both takes' players are wired into the page's audio together, not the second while the first starts.
     Tested with a take that stands 400 ms after it says it plays (takesound.spec): the video had run 0.44 s ahead,
     now under 0.15 s, drift under 100 ms. Whether the stall itself goes on that computer is for Kiva's next reading.
+    Follow-up (the live big example's reading after the merge): the wait also held takes made ready ahead, and a busy
+    page at a cut noticed their start late, so "play: row gap" read 31 to 350 ms (4 to 30 before) though the sound was
+    on time. A take made ready ahead no longer waits (takesound.spec: a readied take standing 300 ms, gap under 200 ms).
   - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and
@@ -2741,6 +2744,15 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   tokens, sensors and the PR's title to the `speed-readings` branch, beside the speed readings, so no thread types
   them. The roadmap page itself (Next, Now, News: Kiva's plans) stays out of this public repo, in the project's
   shared folder, and draws its charts with Chart.js (the user's picks, 2026-12-11).
+
+### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
+
+- [x] **RL-1** One way to get a video's frame (lib/frames.md): the row's still, the Edit window's filmstrip and the
+  export's video pictures are decoded by Mediabunny's `CanvasSink` (already the export's and reversed clips'
+  decoder, MPL-2.0) instead of seeking a hidden `<video>` and waiting for `seeked`; the seek is kept only as the
+  fallback where WebCodecs can't decode. web-demuxer with raw WebCodecs (more of our own code) and ffmpeg.wasm
+  (about 30 MB) were looked at. Tests: clipedit, editexport (now checking the collage's video half has a picture) and
+  previews, each with and without WebCodecs (`noWebCodecs`), passed three runs over at 4 and 8 workers.
 
 ## Last (the user's order: these wait until everything above is done)
 
