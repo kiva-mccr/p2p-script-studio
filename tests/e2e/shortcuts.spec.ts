@@ -136,3 +136,47 @@ test('a key can be changed in Settings, kept in this browser, and reset', async 
   await expect(key).toHaveText('Ctrl+↓');
   await expect(settings.getByRole('button', { name: 'Reset Row below' })).toHaveCount(0);
 });
+
+// HP-2: the `row-keys` helper. One grey line of keys under the row being typed in, in the row's own space; a changed
+// key shows changed; switched off the line goes and the keys still work.
+test('the keys show under the row with the cursor, take no room, follow a changed key, and go with the helper', async ({ page }) => {
+  await open(page);
+  const row = (n: number) => page.locator('[data-row]').nth(n - 1);
+  const keys = (n: number) => row(n).locator('.row-keys');
+  await expect(keys(1)).toBeHidden();
+  const before = await Promise.all([1, 2].map(async (n) => (await row(n).boundingBox())!));
+
+  await dialogue(page, 1).click();
+  await expect(keys(1)).toBeVisible();
+  await expect(keys(1)).toHaveText('Ctrl+Enter new row Alt+↑↓ move Ctrl+↑↓ row to row Ctrl+Shift+⌫ delete');
+  await expect(keys(2)).toBeHidden();
+  // No row moved or grew, and the line is inside its row, under the words.
+  expect(await Promise.all([1, 2].map(async (n) => (await row(n).boundingBox())!))).toEqual(before);
+  const [line, box, words] = [(await keys(1).boundingBox())!, before[0], (await dialogue(page, 1).boundingBox())!];
+  expect(line.y).toBeGreaterThanOrEqual(words.y + words.height);
+  expect(line.y + line.height).toBeLessThanOrEqual(box.y + box.height);
+  expect(Math.abs(line.x - words.x)).toBeLessThan(16);
+
+  // It follows the cursor, and stays while typing; On screen's box counts as the row too.
+  await page.keyboard.press('Control+ArrowDown');
+  await expect(keys(2)).toBeVisible();
+  await expect(keys(1)).toBeHidden();
+  await page.keyboard.type('More words. ');
+  await expect(keys(2)).toBeVisible();
+  await page.getByLabel('On screen, row 2').click();
+  await expect(keys(2)).toBeVisible();
+
+  // A changed key shows changed.
+  await page.evaluate(() => localStorage.setItem('shortcuts', JSON.stringify({ rowDown: 'Alt+J' })));
+  await page.reload();
+  await dialogue(page, 1).click();
+  await expect(keys(1)).toContainText('Ctrl+↑ Alt+J row to row');
+
+  // Switched off: no line, and the keys still work.
+  await page.evaluate(() => localStorage.setItem('helpers-off', 'row-keys'));
+  await page.reload();
+  await dialogue(page, 1).click();
+  await expect(keys(1)).toBeHidden();
+  await page.keyboard.press('Alt+J');
+  await expect(dialogue(page, 2)).toBeFocused();
+});

@@ -81,6 +81,11 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 /* Helpers (AR-7): a helper switched off in Settings puts no-<helper> on <html>. The pencils beside names: double-click still edits. See lib/helpers.svelte.md. */
 :root.no-pencils .pencil { display: none !important; }
 :root.no-grip .file-grip { display: none !important; }
+:root.no-row-keys .row-keys { display: none !important; }
+/* The keys under the row being typed in (HP-2, the `row-keys` helper): Write's rows and its picture in Settings share the look. */
+.row-keys { display: none; gap: 3px 14px; margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; user-select: none; }
+.row-keys span { display: inline-flex; align-items: center; gap: 5px; }
+.row-keys kbd { padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--ground); font: inherit; font-size: 11px; font-weight: 500; }
 
 /* An official version's name (#240): r (sent for review) and p (a published video) blue, w (published while writing) amber, ap (approved) and
    the older v green. The second class is the name's letters (lib/history.ts, seriesOf). */

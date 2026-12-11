@@ -135,6 +135,7 @@ test('visually: a colour from the box, Ctrl+Z stays in the field, ∑ Equation n
 
   // In the field, Ctrl+Z is MathLive's: Write's undo doesn't take the equation away under it.
   await page.locator('math-field').click();
+  await expect(page.locator('math-field')).toBeFocused(); // MathLive takes the focus a moment after the press: keys sent sooner went to the box
   await page.keyboard.press('Control+z');
   await expect(cell(page)).toHaveValue(/ \$.*E=mc\^2.*\$$/);
   await page.keyboard.press('Escape');

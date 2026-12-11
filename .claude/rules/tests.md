@@ -64,6 +64,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   fix adds its case there, and is shown to fail with the fix undone; the clips are 720p with noise, because tiny
   clips seek and decode too fast for a fault to show.
 - `checkRounds` counts lists of folders named `news`: a test's own `listFiles` of `.studio/news` counts as a round.
+- MathLive's field takes the focus a moment (about 70 ms) after the press on it: after `math-field.click()`, wait for
+  `toBeFocused()` before sending keys, or they go to the text box (equations.spec.ts failed about half its runs, 2026-12-11).
 
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and

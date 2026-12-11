@@ -7,6 +7,7 @@
   import DotsPicture from './DotsPicture.svelte';
   import GripPicture from './GripPicture.svelte';
   import JoinPicture from './JoinPicture.svelte';
+  import KeysPicture from './KeysPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
 
   type Key = 'link' | 'branch';
@@ -26,7 +27,7 @@
   }
   // A double-click on a picture's own ground picks it; on a name it edits the name, which is what the picture shows.
   function pick(e: MouseEvent, id: Helper, on: boolean) {
-    if (!(e.target as Element).closest('.sample, .tile, .thing, input, button')) helpers.set(id, on);
+    if (!(e.target as Element).closest('.sample, .tile, .thing, input, textarea, button')) helpers.set(id, on);
   }
 </script>
 
@@ -88,6 +89,19 @@
     </div>
   {/each}
 </div>
+<label class="check"><input type="checkbox" checked={helpers.on('row-keys')} onchange={(e) => helpers.set('row-keys', e.currentTarget.checked)} />
+  <span>Keys under the row you are typing in<small>Four keys add a row, move it, go from row to row and delete it. This lists them under the row that has the cursor.</small></span></label>
+<!-- One over the other, as in the mock-up: the line of keys needs the width a row has. -->
+<div class="pics wide">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('row-keys') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Row keys {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-keys', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <KeysPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
 <label class="check"><input type="checkbox" checked={helpers.on('join')} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
   <span>Signs for joining versions in History<small>The filled dot can be dragged onto another version to join them. This makes that dot grow under the pointer, and adds a hand, a note, a line and glowing targets.</small></span></label>
 <div class="pics">
@@ -108,6 +122,7 @@
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
   .check small { display: block; font-size: 13px; color: var(--muted); }
   .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 28px; }
+  .pics.wide { grid-template-columns: minmax(0, 1fr); }
   .pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 124px; box-sizing: border-box; padding: 10px;
     border: 1.5px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: 13px; user-select: none; }
   .pic.cur { border-color: var(--accent); }

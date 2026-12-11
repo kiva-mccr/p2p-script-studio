@@ -50,6 +50,12 @@ class Shortcuts {
     return among.find((action) => this.key(action) === combo);
   }
 
+  // Two keys that differ only in ↑ and ↓ read as one: "Alt+↑↓" (the keys under the row being typed in, HP-2).
+  both(up: Action, down: Action): string {
+    const [a, b] = [show(this.key(up)), show(this.key(down))];
+    return a.endsWith('↑') && b === `${a.slice(0, -1)}↓` ? `${a}↓` : `${a} ${b}`;
+  }
+
   // A row button's hover text with its key: "Delete · Ctrl+Shift+Backspace".
   title(text: string, action: Action): string {
     return `${text} · ${show(this.key(action))}`;
