@@ -45,6 +45,10 @@ preview's bottom on hover or focus (#209, AP-58).
   Enter writes the line with `namedLink` (options kept; an empty name goes back to the bare link). In a narrow column
   the site gives way before the name.
   Cover's `data-hide` wraps the site alone, never the "· " in front (the app's own word: the cover test fails on it).
+- AS-13: a placeholder (plain words) is edited like a link's name: the pencil (`Edit <words>`), a double-click or F2
+  on the words (they have `tabindex` for F2), or Edit on the right-click menu open one box ("Placeholder") in place of
+  the chip; Enter writes it with `namedWords`. The double-click calls `rename` itself, not `double()` from
+  lib/clicks.ts: the words have no click job, and `double()` does nothing when the last click's job already ran.
 - A picture linked from another site is never shown (SE-1, the user's pick): only its link. See lib/csp.md.
 - A file opens through `openFile` (lib/openfile.md, SE-3), never its own blob: tab: an `.html` or `.svg` from the
   folder would run as a page of the app. Links are only http(s) (`readFileRef`).

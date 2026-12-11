@@ -14,7 +14,7 @@
   import { thumbKey } from '../lib/thumbs';
   import { sizeText } from '../lib/comments';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
-  import { linkSite, namedLink, setFileOption, shortLink } from '../lib/fileline';
+  import { linkSite, namedLink, namedWords, setFileOption, shortLink } from '../lib/fileline';
   import { near } from '../lib/near';
   import { fileDrag } from '../lib/filedrag.svelte';
   import { lift, slotTo } from '../lib/lift.svelte';
@@ -167,7 +167,8 @@
   function linkPasted(e: ClipboardEvent) {
     if (isLink(e.clipboardData?.getData('text') ?? '')) requestAnimationFrame(() => nameBox?.focus());
   }
-  let renaming = $state<{ i: number; link: string; name: string } | null>(null);
+  // A placeholder (plain words, "Drone shot (to find)") is edited the same way, in one box (`words`).
+  let renaming = $state<{ i: number; link: string; name: string; words?: boolean } | null>(null);
   // A click on a link opens it, after the wait for a second click: a double-click renames it (AR-7, lib/clicks.md).
   // With Ctrl, Shift, Alt or the middle button the browser opens it its own way.
   function openLink(e: MouseEvent, link: string) {
@@ -179,14 +180,14 @@
   const renameIf = (i: number) => !locked && rename(i);
   function rename(i: number) {
     const ref = readFileRef(files[i]);
-    renaming = { i, link: ref.target, name: ref.label === ref.target ? '' : ref.label };
+    renaming = ref.kind === 'words' ? { i, link: '', name: ref.label, words: true } : { i, link: ref.target, name: ref.label === ref.target ? '' : ref.label };
   }
   function renamed(event: SubmitEvent) {
     event.preventDefault();
     if (!renaming) return;
-    const { i, link, name } = renaming;
+    const { i, link, name, words } = renaming;
     renaming = null;
-    const next = namedLink(files[i], name, link);
+    const next = words ? namedWords(files[i], name) : namedLink(files[i], name, link);
     if (next !== files[i]) onChange(files.map((l, j) => (j === i ? next : l)));
   }
   function removeAt(i: number, label: string) {
@@ -203,6 +204,7 @@
       ref.kind === 'link' && { name: 'Open the link', run: () => void window.open(ref.target, '_blank', 'noopener,noreferrer') },
       ref.kind === 'path' && previews[ref.target]?.kind === 'video' && !locked && { name: 'Edit clip', run: () => (editing = i) },
       ref.kind === 'link' && !locked && { name: 'Rename', run: () => rename(i) },
+      ref.kind === 'words' && !locked && { name: 'Edit', run: () => rename(i) },
       !!cite && ref.kind !== 'words' && (!locked || credited) && { name: credited ? 'See its credit' : 'Add a credit', run: () => (crediting = { i, pick: !credited }) },
       '-' as const,
       !locked && { name: 'Remove', run: () => removeAt(i, ref.label), danger: true },
@@ -394,7 +396,7 @@
 {/snippet}
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
-<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
 <div class="files" class:target={invites || takes} class:drop-over={hover || taking} data-tour="files" use:near={() => (shown = true)} tabindex="0"
   role="group" aria-label="Images and files, row {row}" bind:this={cell} ondragover={dragover} ondrop={dropped} onpaste={pasted}>
   {#if hover}<span class="drop-here">Drop to add to row {row}</span>{:else if taking}<span class="drop-here">Drop to use it here too</span>{:else if invites && !locked}<span class="drop-here all">Drop here</span>{/if}
@@ -430,7 +432,18 @@
     {:else if waiting}
       <span class="stand-in {previewKind(ref.target)}" aria-hidden="true"></span>
     {/if}
-    {#if renaming?.i === i}
+    {#if renaming?.i === i && renaming.words}
+      <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+      <form class="add-form" bind:this={renameForm} onsubmit={renamed}
+        onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (renaming = null))}>
+        <span class="name-line">
+          <!-- svelte-ignore a11y_autofocus -->
+          <input bind:value={renaming.name} aria-label="Placeholder" autofocus />
+          <button class="put">Save</button>
+        </span>
+        <span class="help drop-hint">Describe it, then Enter</span>
+      </form>
+    {:else if renaming?.i === i}
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <form class="add-form" bind:this={renameForm} onsubmit={renamed}
         onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (renaming = null))}>
@@ -458,7 +471,13 @@
       {:else if ref.kind === 'path'}
         <button class="open" title={ref.target} onclick={() => openAsset(ref.target)}><span data-hide>{ref.label}</span>{#if sizes[ref.target] !== undefined && (previews[ref.target] === null || !previewKind(ref.target))}<span class="kind">{` · ${kindName(ref.target)}, ${sizeText(sizes[ref.target])}`}</span>{/if}</button>
       {:else}
-        <span class="words" data-hide>{ref.label}</span>
+        <!-- A placeholder's words: double-click or F2 edits them, as the pencil does (the same box as a link's name). -->
+        <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_static_element_interactions -->
+        <span class="words" tabindex={locked ? undefined : 0}
+          ondblclick={() => !locked && (helpers.used('pencils'), rename(i))} onkeydown={(e) => e.key === 'F2' && renameIf(i)}><span data-hide>{ref.label}</span></span>
+        {#if !locked}<button class="remove rename pencil" aria-label="Edit {ref.label}" title="Edit the placeholder" onclick={() => rename(i)}>
+          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+        </button>{/if}
       {/if}
       {@render credit(ref.label, i)}
       {@render remove(ref.label, i)}

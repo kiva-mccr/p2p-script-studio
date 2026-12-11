@@ -125,6 +125,28 @@ test('a link gets a name: it shows the name and its site, and the pencil renames
   await expect(page.getByRole('link', { name: 'vimeo.com/channels/staffpicks/812345678?t=41', exact: true })).toBeVisible();
 });
 
+test("a placeholder's words can be edited: the pencil, a double-click or F2, Enter saves, Escape keeps them", async ({ page }) => {
+  await openExample(page);
+  const words = page.locator('.words', { hasText: 'Park b-roll of a deep breath (to film)' });
+  await words.hover();
+  await page.getByRole('button', { name: 'Edit Park b-roll of a deep breath (to film)' }).click();
+  const box = page.getByLabel('Placeholder');
+  await expect(box).toHaveValue('Park b-roll of a deep breath (to film)');
+  await box.fill('Drone shot of a lake (to film)');
+  await box.press('Enter');
+  await saved(page);
+  expect(await readFile(page, SCRIPT)).toContain('- Drone shot of a lake (to film)\n');
+
+  // Dispatched: in this small window a real click scrolls the row under the folded timeline's preview.
+  await page.locator('.words', { hasText: 'Drone shot of a lake (to film)' }).dispatchEvent('dblclick');
+  await box.fill('Not kept');
+  await box.press('Escape');
+  await expect(box).toHaveCount(0);
+  await page.locator('.words', { hasText: 'Drone shot of a lake (to film)' }).focus();
+  await page.keyboard.press('F2');
+  await expect(box).toHaveValue('Drone shot of a lake (to film)');
+});
+
 test('the add menu closes on Escape from any of its controls, and on a click outside it (#263)', async ({ page }) => {
   await openExample(page);
   const add = page.getByRole('button', { name: '+ Add' }).first();
