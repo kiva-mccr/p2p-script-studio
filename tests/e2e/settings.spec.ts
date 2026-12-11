@@ -379,3 +379,46 @@ test('Helpers: the ⋯ pictures show the dots only in On, and the menu opens in 
   await on.locator('.row').hover({ position: { x: 10, y: 6 } });
   await expect(dots).toBeVisible();
 });
+
+// HP-2: the row keys' pictures. The keys really work in both; the grey line shows only in On, under the row with the cursor.
+test('Helpers: the row keys\' pictures add, move and delete a row, with the line of keys only when on', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /Keys under the row you are typing in/ });
+  const off = settings.getByRole('group', { name: 'Row keys off: try it' });
+  const on = settings.getByRole('group', { name: 'Row keys on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+
+  await on.getByLabel('Row 2, keys shown').click();
+  await expect(on.locator('.row-keys').nth(1)).toBeVisible();
+  await expect(on.locator('.row-keys').nth(0)).toBeHidden();
+  // The whole line fits its picture, and Settings got no wider for it.
+  const [line, pic] = [(await on.locator('.row-keys').nth(1).boundingBox())!, (await on.boundingBox())!];
+  expect(line.x + line.width).toBeLessThanOrEqual(pic.x + pic.width - 10);
+  expect(await on.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.keyboard.press('Control+Enter');
+  await expect(on.locator('textarea')).toHaveCount(4);
+  await expect(on.getByLabel('Row 3, keys shown')).toBeFocused();
+  await page.keyboard.type('New words');
+  await page.keyboard.press('Alt+ArrowUp');
+  await expect(on.getByLabel('Row 2, keys shown')).toHaveValue('New words');
+  await expect(on.getByLabel('Row 2, keys shown')).toBeFocused();
+  await expect(on).toContainText('Row moved up.');
+  await page.keyboard.press('Control+Shift+Backspace');
+  await expect(on.locator('textarea')).toHaveCount(3);
+
+  await off.getByLabel('Row 1, no keys shown').click();
+  await expect(off.locator('.row-keys').first()).toBeHidden();
+  await page.keyboard.press('Control+ArrowDown');
+  await expect(off.getByLabel('Row 2, no keys shown')).toBeFocused();
+  await expect(tick).toBeChecked(); // the keys never switched the helper, and Settings is still open
+  await expect(settings).toBeVisible();
+
+  // Switched off, the On picture still shows its line.
+  await tick.uncheck();
+  await on.getByLabel('Row 1, keys shown').click();
+  await expect(on.locator('.row-keys').first()).toBeVisible();
+});

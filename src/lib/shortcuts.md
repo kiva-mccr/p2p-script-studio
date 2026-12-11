@@ -15,3 +15,5 @@ their defaults, the ones changed in this browser (`shortcuts.changed`, localStor
 - A combo is "Ctrl+Alt+Shift+Key". Ctrl stands for ⌘ too. Letters and digits come from `e.code`, because Alt on a Mac
   changes the letter typed (Alt+N is "˜"); a test checks this.
 - A saved key that is no longer an action is dropped on reading, so renaming an action resets it to the default.
+- `both(up, down)` reads two keys that differ only in ↑ and ↓ as one, "Alt+↑↓", for the keys under the row being
+  typed in (HP-2, screens/RowKeys.md); changed apart, they are shown side by side.

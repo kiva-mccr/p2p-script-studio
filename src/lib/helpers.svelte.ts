@@ -5,8 +5,9 @@ import { keep, recall } from './remember';
 
 // pencils (AR-7); grip (AR-7c): the grip on a file and the rows lit while one is carried; the two equation helpers
 // (EQ-1): MathLive's field for an equation, and ∑ Equation's samples; join (AR-7d): History's signs that the base can
-// be carried onto another dot; dots (HP-1): the ⋯ on a thing that has a menu.
-const HELPERS = ['pencils', 'grip', 'dots', 'visual-equations', 'equation-samples', 'join'] as const;
+// be carried onto another dot; dots (HP-1): the ⋯ on a thing that has a menu; row-keys (HP-2): the
+// keys under the row being typed in.
+const HELPERS = ['pencils', 'grip', 'dots', 'row-keys', 'visual-equations', 'equation-samples', 'join'] as const;
 export type Helper = (typeof HELPERS)[number];
 
 const KEY = 'helpers-off';

@@ -2872,8 +2872,12 @@ One PR each, in this order.
   "Shift+right-click: the browser's menu". One button for the whole app, in screens/ActMenu.svelte, so a new thing
   with a list gets it with no more code. No library: it rides on the Bits UI menu already there. Helper `dots`, on
   until switched off, with its two working pictures in Settings › Helpers.
-- [ ] **HP-2** Keys under the row you type in (mock-up https://claude.ai/artifact/LfgNAAZNgrdxLf43ZBxMox, "Looks
-  right": key caps with a word each, in the row's own space, steady while typing).
+- [x] **HP-2** Keys under the row you type in (mock-up https://claude.ai/artifact/LfgNAAZNgrdxLf43ZBxMox, "Looks
+  right": key caps with a word each, in the row's own space, steady while typing). One grey line (new row, move, row
+  to row, delete) under the Write row whose text box has the cursor, in the row's bottom padding so no row moves;
+  the keys are read from the shortcuts, so a changed key shows changed. Shown by CSS alone (`:has(textarea:focus)`):
+  nothing runs as the cursor moves. Helper `row-keys`, with two working pictures in Settings › Helpers, one over the
+  other. No library (screens/RowKeys.md).
 - [ ] **HP-3** "Drop here" on every Images & files cell while a file is dragged over the page (mock-up
   https://claude.ai/artifact/M5DjuuiRZKNx7BZwSnspCs, "Looks right": dashed, the one under the pointer solid).
 - [ ] **HP-4** "Hold to move" beside the ring, and the row's grip faint on every row (mock-up

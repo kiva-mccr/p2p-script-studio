@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { comboOf, show, stepComment } from '../../src/lib/shortcuts.svelte';
+import { comboOf, shortcuts, show, stepComment } from '../../src/lib/shortcuts.svelte';
 
 const press = (o: Partial<KeyboardEvent>) => ({ key: '', code: '', ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, preventDefault() {}, ...o }) as KeyboardEvent;
 
@@ -25,5 +25,14 @@ describe('shortcuts (AP-44)', () => {
     expect(stepComment(prev, ids, 'a')).toBe('c');
     expect(stepComment(press({ key: 'n', code: 'KeyN' }), ids, 'a')).toBeUndefined();
     expect(stepComment(next, [], '')).toBeUndefined();
+  });
+
+  // HP-2: the keys under the row being typed in show a pair that differs only in its arrow as one.
+  it('reads an up and a down key as one when only the arrow differs', () => {
+    expect(shortcuts.both('moveUp', 'moveDown')).toBe('Alt+↑↓');
+    expect(shortcuts.both('rowUp', 'rowDown')).toBe('Ctrl+↑↓');
+    shortcuts.changed = { rowDown: 'Alt+J' };
+    expect(shortcuts.both('rowUp', 'rowDown')).toBe('Ctrl+↑ Alt+J');
+    shortcuts.changed = {};
   });
 });

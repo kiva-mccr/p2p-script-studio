@@ -27,6 +27,7 @@
   import TextField from './TextField.svelte';
   import type { CiteKit } from '../lib/cite';
   import { shortcuts } from '../lib/shortcuts.svelte';
+  import RowKeys from './RowKeys.svelte';
   import Loading from './Loading.svelte';
   import { lock } from '../lib/lock.svelte';
   import { helpers } from '../lib/helpers.svelte';
@@ -316,6 +317,8 @@
       <button class="clear" onclick={() => onFlag(block.id, null)}>Clear</button>
     </div>
   {/if}
+  <!-- HP-2: the keys of the row being typed in, in the space the row already has under its words (no row moves). -->
+  {#if !lock.on}<div class="keys" style:grid-column="{cast ? 4 : 3} / -1"><RowKeys /></div>{/if}
 </div>
 
 <!-- A folded column's cell: a grey dot when the row has something in that column, so nothing is hidden silently. -->
@@ -368,6 +371,9 @@
   .row.here .from { color: var(--accent); }
   .grip { position: absolute; top: 2px; left: -13px; padding: 2px 1px; border-radius: 4px; color: var(--muted); font-size: 15px; line-height: 1; cursor: grab; opacity: 0; touch-action: none; user-select: none; }
   .row:hover .grip { opacity: 1; }
+  /* No height of its own: the line sits in the row's bottom padding, and shows only while a text box of the row has the cursor. */
+  .keys { height: 0; }
+  .row:has(:global(textarea:focus)) .keys :global(.row-keys) { display: flex; transform: translateY(2px); }
   .row.carried { background: var(--ground); box-shadow: var(--lift-shadow); cursor: grabbing; }
   .num { position: relative; font-size: 13px; color: var(--muted); padding-top: 3px; }
   /* Row tools sit over the gutter below the number, so they never make a row taller. */
