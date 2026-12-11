@@ -34,3 +34,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,a9016d1,641,347,31937,5555,708,88,"HP-2: keys under the row you type in (a helper)"
 2026-12-11,3a127ae,642,348,32015,5566,710,88,"HP-3: ""Drop here"" on every row while a file is dragged, a helper with its two working pictures"
 2026-12-11,5342d17,643,349,32075,5574,712,88,"HP-4: ""Hold to move"" beside the ring and a faint grip on every row, a helper with its two working pictures"
+2026-12-11,f222768,644,351,32210,5591,715,88,"HP-5: a ▾ on the speaker with ""Type a letter to pick"" (a helper that starts off), and the wheel words by the timeline's − +"
