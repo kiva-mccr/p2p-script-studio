@@ -57,3 +57,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,ac8bd30,670,366,34036,5974,761,89,"PB-26: the big example's reversed snowplough plays in its row"
 2026-12-11,aa3828c,671,366,34037,5975,765,89,"One token layer for colours, type sizes, corners and shadows, nothing visible changed (UI-1)"
 2026-12-11,9086ab8,673,366,34055,5981,766,89,"RL-3a: the drawer folding mid-drag no longer leaves the playhead held"
+2026-12-11,a6b8661,674,366,34055,5981,766,89,"KP-17, KP-18: licence is MIT; Guardrails match today's site"
