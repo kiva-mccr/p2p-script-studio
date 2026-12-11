@@ -27,7 +27,7 @@
   let { laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
     selected = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onPlayFrom, onNotice }: {
     laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
-    fit: (node: HTMLElement) => void; small: Record<string, string>; waves: Record<string, string>; dir: FileSystemDirectoryHandle;
+    fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, string>; dir: FileSystemDirectoryHandle;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
     selected: string; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onPlayFrom: (id: string) => void;

@@ -51,8 +51,7 @@ export class TracksScroll {
     const seen = new ResizeObserver(see);
     seen.observe(node);
     if (node.firstElementChild) seen.observe(node.firstElementChild);
-    node.addEventListener('scroll', see, { passive: true });
-    see();
+    node.addEventListener('scroll', see, { passive: true }); // the observer's first call measures (RL-3a, screens.md)
     return { destroy: () => (seen.disconnect(), node.removeEventListener('scroll', see)) };
   };
 

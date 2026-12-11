@@ -79,9 +79,17 @@
   // Issue #243: the timeline opens at the zoom that shows the most rows with room to read them (fitZoom), measured
   // the first time it opens with something on it; once zoomed by hand, it stays where it was put.
   let zoomed = false;
+  // Measured in a ResizeObserver's first call, never as the tracks are made (screens.md, AR-10d; RL-3a: they are made
+  // again on every unfold).
   function fit(node: HTMLElement) {
-    if (!zoomed) zoom = fitZoom(laid.blocks.filter((b) => b.kind === 'row').map((b) => b.seconds), total, node.clientWidth);
-    zoomed = true;
+    if (zoomed) return;
+    const seen = new ResizeObserver(() => {
+      seen.disconnect();
+      if (!zoomed) zoom = fitZoom(laid.blocks.filter((b) => b.kind === 'row').map((b) => b.seconds), total, node.clientWidth);
+      zoomed = true;
+    });
+    seen.observe(node);
+    return { destroy: () => seen.disconnect() };
   }
   // A step in or out (the − + buttons, and the wheel over the tracks: lib/wheelzoom.md); false when it can't go further.
   function zoomBy(f: number): boolean {

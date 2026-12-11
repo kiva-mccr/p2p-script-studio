@@ -70,6 +70,14 @@ export class Playhead {
     $effect(() => {
       if (!at.player.started && this.#heldStarted && this.drag !== null) untrack(() => (cancelAnimationFrame(this.#edgeLoop), (this.drag = null)));
     });
+    // RL-3a: the drawer folding or unfolding mid-drag (the tour, SB-5's push and scroll-up) takes away what was held,
+    // and its let-go with it: the drag ends there, as if let go.
+    let hidden = at.hidden;
+    $effect(() => {
+      if (at.hidden === hidden) return;
+      hidden = at.hidden;
+      untrack(() => this.drag !== null && (this.scrub ? this.reachUp() : this.drop()));
+    });
   }
 
   // The playhead can be dragged (#207, board 80), playing or paused. Grabbing its dot, or pressing anywhere on the

@@ -1023,6 +1023,51 @@ test('folded, a drag along the strip moves the playhead and the script; a click 
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
 });
 
+// RL-3a: the drawer folding or opening mid-drag (here the tour; SB-5's push and scroll-up fold it the same way) ends
+// the drag where it was, as a let-go would: nothing stays held.
+test('the drawer folding or opening during a playhead drag ends the drag there (RL-3a)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('timeline-open', ''));
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  const bar = t.getByRole('button', { name: /^Timeline/ });
+  const tour = (open: boolean) => page.evaluate((o) => dispatchEvent(new CustomEvent('tour-drawer', { detail: o })), open);
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  // Open: the ruler pressed at row 4 and held, then the drawer folds.
+  await tour(true);
+  await expect(bar).toHaveAttribute('aria-expanded', 'true');
+  const ruler = (await t.locator('.ruler').boundingBox())!, block = (await t.getByRole('button', { name: /^Row 4 · / }).boundingBox())!;
+  await page.mouse.move(block.x + block.width / 2, ruler.y + ruler.height / 2);
+  await page.mouse.down();
+  await expect(t.locator('.grip.held')).toHaveCount(1);
+  await tour(false);
+  await expect(t.locator('.body')).toHaveCount(0); // gone, and the ruler with it, before the let-go
+  await page.mouse.up();
+  await expect(page.getByRole('button', { name: 'Carry on playing the script' })).toBeVisible();
+  await expect(page.locator('.row.here').getByLabel('Dialogue, row 4')).toBeVisible();
+  await tour(true);
+  await expect(t.locator('.grip')).toHaveCount(1);
+  await expect(t.locator('.grip.held')).toHaveCount(0);
+  // Folded: a drag along the strip, then the drawer opens under it.
+  await tour(false);
+  await expect(bar).toHaveAttribute('aria-expanded', 'false');
+  const reach = t.locator('.foldbar .reach'), r = (await reach.boundingBox())!, y = r.y + r.height / 2;
+  await page.mouse.move(r.x + r.width * 0.05, y);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width * 0.6, y, { steps: 6 });
+  await expect(t.locator('.foldbar .at')).toBeVisible();
+  await tour(true);
+  await expect(bar).toHaveAttribute('aria-expanded', 'true');
+  await page.mouse.up();
+  await expect(t.locator('.grip')).toHaveCount(1);
+  await expect(t.locator('.grip.held')).toHaveCount(0);
+  // Not held: the playhead's arrows move it again.
+  const time = t.locator('.pbar span');
+  const was = await time.textContent();
+  await t.locator('.grip').focus();
+  await page.keyboard.press('Home');
+  await expect(time).not.toHaveText(was!);
+});
+
 // #207 (board 80): playing, the playhead's dot can be dragged: held, it pauses (the preview shows what's under it);
 // let go, it plays from there. A press on the ruler grabs it too; at the tracks' edge they scroll; playing, they
 // keep the playhead in view. The dot sits above the ruler's times.
