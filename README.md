@@ -1,9 +1,31 @@
-# Script Studio: what shipped, and the numbers
+# Script Studio: steps, what shipped, and the numbers
 
-Written by the Speed workflow on every merge to main (newest: PR 629, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session); each merge is measured on whatever machine GitHub gives it, so read the speed charts over several merges.
+Written on every merge to main (newest: PR 630, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+
+## Steps
+
+**Working on now**
+
+- RL-5: the gesture table
+
+**Next**
+
+- RL-2: a lasting playback guard in CI
+- RL-3: split Timeline.svelte
+- RL-4: transformers.js 4
+- PB-23: heavy shots slow the page to 10 to 12 frames a second
+- PB-24: the 4K clip stood still at the end of row 1, seen once: reproduce first
+- Asset browser, re-measured
+- Speech: Follow my voice, word times
+- Shared systems never built: settings list, one way to tell the user things
+- Better LaTeX
+- A helpers pass
+
+A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 630](https://github.com/kiva-mccr/p2p-script-studio/pull/630): RM-3: steps and Vega-Lite charts on the GitHub roadmap page
 - 2026-12-11 · [PR 629](https://github.com/kiva-mccr/p2p-script-studio/pull/629): AR-4: Edit clip measured; the 4K filmstrip's stills made in a worker
 - 2026-12-11 · [PR 628](https://github.com/kiva-mccr/p2p-script-studio/pull/628): PB-15 follow-up: the timeline's videos play with Play again, not after the first take
 - 2026-12-11 · [PR 627](https://github.com/kiva-mccr/p2p-script-studio/pull/627): BX-10: the big example's clips named for what they show; snowfall trimmed to one shot
@@ -27,92 +49,16 @@ Written by the Speed workflow on every merge to main (newest: PR 629, 2026-12-11
 
 ## The app's size
 
-### Lines of code: 30,382
+<img src="charts/lines.svg" width="49%" alt="">
+<img src="charts/functions.svg" width="49%" alt="">
+<img src="charts/files.svg" width="49%" alt="">
+<img src="charts/tokens_k.svg" width="49%" alt="">
+<img src="charts/sensors.svg" width="49%" alt="">
 
-+316 since PR 605 (20 merges).
+## Speed
 
-```mermaid
-xychart-beta
-  x-axis ["605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "Lines of code" 30030 --> 30410
-  line [30066, 30076, 30099, 30099, 30104, 30126, 30138, 30141, 30141, 30177, 30188, 30236, 30237, 30240, 30240, 30355, 30366, 30366, 30357, 30382]
-```
+<img src="charts/input-to-frame-4x.svg" width="49%" alt="">
+<img src="charts/startup-4x.svg" width="49%" alt="">
+<img src="charts/save-4x.svg" width="49%" alt="">
 
-### Functions: 5,283
-
-+66 since PR 605 (20 merges).
-
-```mermaid
-xychart-beta
-  x-axis ["605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "Functions" 5210 --> 5290
-  line [5217, 5218, 5219, 5219, 5221, 5230, 5233, 5233, 5233, 5236, 5241, 5251, 5251, 5251, 5251, 5272, 5275, 5275, 5275, 5283]
-```
-
-### Code files: 323
-
-+6 since PR 605 (20 merges).
-
-```mermaid
-xychart-beta
-  x-axis ["605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "Code files" 316.4 --> 323.6
-  line [317, 317, 317, 317, 317, 317, 317, 317, 317, 317, 318, 319, 319, 319, 319, 322, 322, 322, 322, 323]
-```
-
-### Tokens to read code and notes: 669k
-
-+11k since PR 605 (20 merges).
-
-```mermaid
-xychart-beta
-  x-axis ["605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "k" 656.9 --> 670.1
-  line [658, 659, 660, 660, 660, 661, 661, 661, 661, 662, 663, 664, 664, 665, 665, 668, 668, 668, 668, 669]
-```
-
-### Speed sensors: 88
-
-+1 since PR 605 (20 merges).
-
-```mermaid
-xychart-beta
-  x-axis ["605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "Speed sensors" 86.9 --> 88.1
-  line [87, 87, 87, 87, 87, 87, 87, 87, 87, 87, 88, 88, 88, 88, 88, 88, 88, 88, 88, 88]
-```
-
-## Speed, 4× slowed (median ms)
-
-### Key press to screen: 24.6 ms
-
-−4.7 ms since PR 579 (40 merges).
-
-```mermaid
-xychart-beta
-  x-axis ["579", "581", "582", "584", "586", "585", "587", "589", "591", "592", "594", "596", "595", "593", "599", "598", "597", "600", "601", "602", "605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "ms" 13.1 --> 37.1
-  line [29.3, 22.5, 20.8, 21.7, 25.4, 20.6, 25.9, 23.7, 19.2, 23.5, 21.1, 18.6, 23.8, 28.6, 30.6, 28.9, 32, 18.5, 22.9, 23.9, 20.7, 24.6, 22.7, 22.1, 29.7, 25.7, 30.3, 26, 15.1, 25.5, 27.1, 26.3, 20.1, 27.5, 35.1, 28.4, 18.5, 19.8, 18, 24.6]
-```
-
-### Startup: 303.2 ms
-
-−34.9 ms since PR 579 (40 merges).
-
-```mermaid
-xychart-beta
-  x-axis ["579", "581", "582", "584", "586", "585", "587", "589", "591", "592", "594", "596", "595", "593", "599", "598", "597", "600", "601", "602", "605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "ms" 218 --> 409.7
-  line [338.1, 285.6, 284.2, 284.9, 302.3, 273.9, 286.3, 291.3, 272.7, 363.6, 298.1, 269.3, 297.5, 264.9, 330.6, 368.9, 393.7, 276.7, 283.9, 294.7, 284.8, 286.5, 296.2, 295.1, 379.6, 308.9, 382.4, 360.8, 234, 310.5, 312.9, 364.1, 315.3, 384.6, 387, 384.9, 278.4, 268.3, 250.7, 303.2]
-```
-
-### Save: 136.6 ms
-
-−45.5 ms since PR 579 (40 merges).
-
-```mermaid
-xychart-beta
-  x-axis ["579", "581", "582", "584", "586", "585", "587", "589", "591", "592", "594", "596", "595", "593", "599", "598", "597", "600", "601", "602", "605", "604", "606", "607", "608", "609", "610", "613", "612", "615", "616", "617", "619", "621", "623", "624", "625", "627", "628", "629"]
-  y-axis "ms" 103.3 --> 218.5
-  line [182.1, 134.2, 126.1, 135.3, 154.3, 127.3, 141.8, 138.3, 120.1, 175.3, 132.3, 125.4, 138.4, 157.9, 166.2, 186.2, 193.8, 118.8, 133.4, 143.8, 130.2, 138.8, 136.6, 132.3, 193.7, 138.3, 195.1, 177.1, 112.9, 151.6, 160.3, 179.7, 139.9, 178.7, 208.9, 202.3, 125.6, 135.9, 114.8, 136.6]
-```
+Each merge runs on whatever machine GitHub gives it, so one merge's dot says little; read the line.
