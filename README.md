@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 633, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 635, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -10,20 +10,20 @@ Written on every merge to main (newest: PR 633, 2026-12-11). The numbers are in 
 
 **Next**
 
-- RL-3: split Timeline.svelte
 - RL-4: transformers.js 4
 - PB-23: heavy shots slow the page to 10 to 12 frames a second
 - PB-24: the 4K clip stood still at the end of row 1, seen once: reproduce first
 - Asset browser, re-measured
 - Speech: Follow my voice, word times
 - Shared systems never built: settings list, one way to tell the user things
-- Better LaTeX
 - A helpers pass
+- Helpers, later pass
 
 A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 635](https://github.com/kiva-mccr/p2p-script-studio/pull/635): RL-3: split Timeline.svelte (nothing on screen changes)
 - 2026-12-11 · [PR 633](https://github.com/kiva-mccr/p2p-script-studio/pull/633): EQ-1: equation helpers (type visually or with a live preview, start from a sample), chemistry and units
 - 2026-12-11 · [PR 632](https://github.com/kiva-mccr/p2p-script-studio/pull/632): RL-2 follow-up: tighter Play-start limits in the playback guard
 - 2026-12-11 · [PR 634](https://github.com/kiva-mccr/p2p-script-studio/pull/634): AR-7b: right-click menus from one list of actions per thing; F2 renames

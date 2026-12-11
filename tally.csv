@@ -25,3 +25,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,83f1aaa,634,325,30562,5332,674,88,"AR-7b: right-click menus from one list of actions per thing; F2 renames"
 2026-12-11,0654f87,632,325,30562,5332,674,88,"RL-2 follow-up: tighter Play-start limits in the playback guard"
 2026-12-11,406814b,633,329,30937,5385,682,88,"EQ-1: equation helpers (type visually or with a live preview, start from a sample), chemistry and units"
+2026-12-11,31ecf4d,635,334,31081,5422,686,88,"RL-3: split Timeline.svelte (nothing on screen changes)"
