@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { bmp, listFiles, readFile, setUp } from './folder';
+import { bmp, colourAt, listFiles, readFile, setUp, webm } from './folder';
 
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#4a4"/></svg>';
 const row = (files: string[]) => `## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n${files.map((f) => `- ${f}\n`).join('')}`;
@@ -343,4 +343,28 @@ test('several files are ticked, numbered in the order picked, and added to the r
   await expect(box).toHaveCount(0);
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/cloud.mp4\n- assets/leaf 2.svg\n- [Rain sound](https://example.com/rain.mp3)\n');
   await expect(page.getByText('Copied from The Water Cycle')).toHaveCount(3); // each says where it came from
+});
+
+// Kiva, 2026-12-11 (pick B): a video's tile shows its still and length, and the pointer across it skims through the
+// clip, with a bar for where it is; off it, the still again.
+test('a video shows its still and length, and skims as the pointer moves across it', async ({ page }) => {
+  const clip = await webm(page, 2000);
+  const box = await openBrowser(page, { 'Water Cycle/assets/rain.webm': clip });
+  const tile = box.getByRole('region', { name: 'The Water Cycle' }).getByRole('button', { name: /rain\.webm/ });
+  const pic = tile.locator('.pic');
+  await expect(pic.locator('img')).toBeVisible();
+  await expect(pic.locator('.length')).toHaveText(/^0:0[12]$/);
+  const at = async (x: number) => {
+    const b = (await pic.boundingBox())!;
+    await page.mouse.move(b.x + b.width * x, b.y + b.height / 2);
+    await expect(pic.locator('.skim')).toBeVisible();
+    await expect.poll(async () => Math.round(parseFloat((await pic.locator('.bar').getAttribute('style'))!.slice(7)))).toBe(Math.round(x * 100));
+    return (await colourAt(page, pic, [[0.5, 0.3]]))[0];
+  };
+  const start = await at(0.05);
+  const end = await at(0.95);
+  expect(start.some((c, i) => Math.abs(c - end[i]) > 30)).toBe(true); // two different moments of the clip
+  await page.mouse.move(0, 0);
+  await expect(pic.locator('.skim')).toBeHidden();
+  await expect(pic.locator('.bar')).toHaveCount(0);
 });

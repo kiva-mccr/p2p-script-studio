@@ -1780,6 +1780,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   the `pick-keys` helper says "Shift+click ticks a run". A file's grip carried up or down in its own row moves it
   there, with a blue line where it lands. Libraries: dnd-kit (already the carry) does the drag; the tiles stay the
   window's own toggle buttons (bits-ui's ToggleGroup would have changed the window's focus and markup for no gain).
+- [x] **AS-13** Video previews in Reuse a file (Kiva, 2026-12-11: "The lack of video preview on the file picker is an
+  issue"). Built (mock-up https://claude.ai/artifact/K1M8fQy21gjWypMgXPBGaS, Kiva's pick B): a video's tile shows its
+  still and length (the still kept in the browser as a picture's copy is, PB-9), and the pointer across it skims
+  through ten stills made in a worker the first time (lib/frames.ts `stillsAt`, as the Edit window's filmstrip), with
+  a thin bar for where it is. No new library: Mediabunny already decodes them.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
