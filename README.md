@@ -17,7 +17,8 @@ A free, minimalist web app for writing, reviewing and producing educational vide
 - **Every version kept:** see who changed what, and restore any earlier version.
 - **Review:** comments and suggestions that writers accept or reject. The comments scroll on their own, with the new
   comment box and "Open · n" kept at the top, beside the script or under it. Click a card to go to its words in the
-  script, or the highlighted words to go to their card.
+  script, or the highlighted words to go to their card. Comments, replies and reasons are typed the same way as the
+  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted.
 - **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
 
 Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desktop computer).
@@ -128,7 +129,7 @@ Status: a first working version. What it does today:
   Planning, Comments, Wiki, and the layout is remembered in this browser.
 - **Planning:** the Planning tab on the edge of Write and Review opens a panel beside the script for learning
   goals, an outline and notes. Bullets, numbered lists and tick boxes (click ☐ again to tick it), plus the same
-  formatting as the cells. The plan is shown, in Write and Review alike: tick its boxes with one click, click its words to type right where you clicked, and press Esc or click outside the box to see it shown again (an empty plan is the text box straight away). Enter carries a list on, and numbered lists renumber themselves when
+  formatting as the cells (Ctrl+B, I, U, K). The plan stays formatted as you type, in Write and Review alike: only the line you are on shows its Markdown, and its tick boxes tick with one click. Enter carries a list on, and numbered lists renumber themselves when
   lines are added, removed or moved (in Dialogue and On screen too, for a list typed as `1. `). It is kept in `plan.md` beside the script, saves on its own and
   shows others' saves, but is not part of the script: no History versions and not in any export. The browser
   remembers whether it is open.
@@ -138,6 +139,9 @@ Status: a first working version. What it does today:
   marked yellow; click either to open that card, which flashes yellow (click the bubble again to unselect it), and click a card to go to its row. New comments are still started
   in Review. After a send back, Write opens on Comments with the reviewers' notes at the top, formatted, and the writer can tick their tick boxes. A file on a comment
   can go straight into the script: "Use in script" under it copies it into assets/ and adds it to that comment's row.
+- **History's timeline moves like a map:** drag its empty space to move around, turn the wheel (or pinch) to zoom in
+  where the pointer is, and − + Fit to step or see it all again. Zoomed in, the dots spread apart and labels that had
+  no room show.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
   and what changed, word for word. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the app (say, in Notepad) are noted.
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share

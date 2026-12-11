@@ -4,7 +4,7 @@ A plain wheel zooms the timeline, braked (AR-7d, the user's pick 6C, mock-up
 https://claude.ai/artifact/FhrfW7uojamXXDRND9j3pq): `use:wheelZoom` on the tracks' scroll box
 (screens/TimelineTracks.svelte), with the Timeline's `zoomBy` steps (×2, as − and +). `wheelDoes` is the choice, pure.
 
-- **Used by:** `screens/TimelineTracks.svelte`. **Tests:** `tests/unit/wheelzoom.test.ts`, `tests/e2e/timeline.spec.ts`.
+- **Used by:** `screens/TimelineTracks.svelte`; `pageWheels` (the brake below) also by lib/panzoom.svelte.ts. **Tests:** `tests/unit/wheelzoom.test.ts`, `tests/e2e/timeline.spec.ts`.
 
 ## Rules and pitfalls
 

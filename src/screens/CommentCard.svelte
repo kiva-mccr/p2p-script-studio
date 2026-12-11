@@ -7,6 +7,9 @@
   import AttachBox from './AttachBox.svelte';
   import Attached from './Attached.svelte';
   import Spin from './Spin.svelte';
+  import MarkdownBox from './MarkdownBox.svelte';
+  import NoteText from './NoteText.svelte';
+  import { toHtml } from '../lib/format';
   import { asking, type LessonKit } from '../lib/lessons.svelte';
 
   // One comment or suggestion with its replies, as a card: reply, resolve and reopen, accept or reject with Undo, and
@@ -197,11 +200,11 @@
     <p class="text">Replace “<span class="old" data-hide>{t.comment.quote}</span>” with “<span class="new" data-hide>{t.comment.replace}</span>”.</p>
     {#if t.comment.text}
       <button type="button" class="why" class:open={whyShown} aria-expanded={whyShown} onclick={() => (whyShown = !whyShown)}>
-        <span class="chev" aria-hidden="true">›</span><span class="why-text"><b>Why:</b> <span data-hide>{t.comment.text}</span></span>
+        <span class="chev" aria-hidden="true">›</span><span class="why-text"><b>Why:</b> <span data-hide>{@html toHtml(t.comment.text)}</span></span>
       </button>
     {/if}
   {:else}
-    {#if t.comment.text}<p class="text" data-hide>{t.comment.text}</p>{/if}
+    {#if t.comment.text}<div class="text" data-hide><NoteText text={t.comment.text} /></div>{/if}
     {#if t.comment.files?.length}<Attached {dir} files={t.comment.files} use={using(t.comment)} />{/if}
   {/if}
   {#if t.resolved && t.gone}
@@ -217,7 +220,7 @@
     {:else}
       <div class="reply">
         <div class="who"><strong data-hide>{r.who}</strong><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button disabled={!!busy} class:busy={busy === `delete ${r.id}`} class="link inline" onclick={() => remove(r)}>{@render act(`delete ${r.id}`, 'Delete', 'Deleting…')}</button>{/if}</span></div>
-        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<p class="text" data-hide>{r.text}</p>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
+        {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
       </div>
     {/if}
   {/each}
@@ -229,7 +232,7 @@
         <button disabled={!!busy} class:busy={busy === 'reply'} class="primary small" type="submit">{@render act('reply', 'Reply', 'Sending…')}</button>
         <button class="link" type="button" onclick={() => (replying = false)}>Cancel</button>
       {/snippet}
-      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><textarea {@attach glide} bind:value={reply} aria-label="Reply" rows="2"></textarea></AttachBox>
+      <AttachBox {dir} bind:files={replyFiles} actions={buttons}><MarkdownBox bind:value={reply} label="Reply" lines={2} /></AttachBox>
     </form>
   {:else}
     {#if t.held && !recent}<p class="quiet">On hold · <span data-hide>{t.held.who}</span>, {ago(Date.parse(t.held.when))}</p>{/if}
@@ -297,9 +300,14 @@
 {#snippet editor(n: Note, name: string)}
   <form class="reply-form" novalidate onsubmit={(e) => saveEdit(e, n)}>
     {#snippet typing()}
-      <!-- svelte-ignore a11y_autofocus -->
-      <textarea {@attach glide} bind:value={edit} oninput={() => (editMissing = '')} onkeydown={(e) => e.key === 'Escape' && (editing = '')}
-        aria-label={name} rows={n.kind === 'reply' ? 2 : 3} autofocus></textarea>
+      {#if n.kind === 'suggestion'}
+        <!-- The new words are the script's own, not a comment: a plain box (LM-3). -->
+        <!-- svelte-ignore a11y_autofocus -->
+        <textarea {@attach glide} bind:value={edit} oninput={() => (editMissing = '')} onkeydown={(e) => e.key === 'Escape' && (editing = '')}
+          aria-label={name} rows="3" autofocus></textarea>
+      {:else}
+        <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus />
+      {/if}
       {#if editMissing}<p class="missing" role="alert">{editMissing}</p>{/if}
     {/snippet}
     {#snippet buttons()}

@@ -76,8 +76,8 @@ const AREAS: Record<string, (page: Page) => Promise<void>> = {
   async planning(page) {
     await open(page, { [`${LONG_DIR}/plan.md`]: PLAN });
     await page.getByRole('button', { name: 'Open planning' }).click();
-    await page.getByRole('group', { name: 'The plan, click or Enter to edit' }).click();
     const notes = page.getByLabel('Planning notes');
+    await notes.click();
     await notes.press('Control+End');
     await notes.pressSequentially('\n- [ ] Check the long script reads well', { delay: 40 });
     await page.waitForTimeout(2000);

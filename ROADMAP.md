@@ -514,6 +514,13 @@ and suggestions, keeps every version, and exports them for production.
     https://claude.ai/artifact/H1eCbvoHU46ZDCxvzjLJFq: a picked tick stays a bar, thicker, with a thinner yellow ring,
     taller as the base; no spacing changes. Not picked: more room for every tick, room only while picked. No
     library: a few lines of CSS.
+  - [x] **HI-6** Zoom in History's timeline, built 2026-12-11 (asked by Kiva: "we need zoom navigating in the
+    history timeline", then "I want 2D drag navigation controls and smooth zoom where you are looking"; mock-up
+    https://claude.ai/artifact/SNefW8gii6byhDt9nuG8FW, take 2): a drag on the timeline's empty space moves it any way,
+    the wheel or a pinch zooms smoothly round the pointer (up to 8×), − + Fit glide; places spread with the zoom while
+    dots and text grow a little, twice their size at the most (Kiva's "alil of A alil of B", then 2×). Clicks, the
+    base's drag and renaming work as before. Not picked: the video timeline's stepped zoom (take 1), dots and text
+    kept their size, everything magnified like a map. Library: d3-zoom (lib/panzoom.svelte.md).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -2999,8 +3006,13 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   links, `[[Page]]` (a click follows it), equations (KaTeX), lists, tick boxes (a click ticks and saves), quotes, code,
   and `![[file]]` pictures and calculators drawn in the box. CodeMirror is fetched the first time a box shows (about
   90 KB gzipped), never with the app.
-- [ ] **LM-2** The Planning notes as the same box (its list buttons kept).
-- [ ] **LM-3** Comment boxes (new comments, replies and edits) as the same box, and comments shown formatted.
+- [x] **LM-2** The Planning notes as the same box (2026-12-11), in Write and Review: no more shown-then-typed swap
+  (AP-71's click-to-type, placeIn, gone). Its list buttons stay above the box; Enter, Backspace and renumbering are
+  lib/format.ts's own (AP-29: one Ctrl+Z now takes back a change and its numbers); Ctrl+B, I, U, K format. The
+  floating Bold/Italic toolbar of Write's cells is not in the box (keys only).
+- [x] **LM-3** Comment boxes as the same box (2026-12-11): a new comment, its reason, a reply, and editing a comment
+  or reply. A suggestion's new words stay a plain box (they are the script's words, not a comment). Comments and
+  replies are shown formatted (NoteText), the reason in one line (toHtml).
 
 ## Last (the user's order: these wait until everything above is done)
 

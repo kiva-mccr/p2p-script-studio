@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { keptCount, readFile, setUp } from './folder';
+import { lines } from './livebox';
 
 // Comments started in Review stay on their words (RV-32, the user's mock-up, 2026-12-02): selecting other words opens
 // a fresh box and the started one folds to a line; kept in this browser until the script is sent back or approved.
@@ -57,7 +58,7 @@ test('a started comment stays on its words, folds to a line, and is kept until s
   // Other words: a fresh box, and the started one folds with its words still marked.
   await select(page, 'On screen, row 1', 'sunlit leaf');
   await expect(box(page)).toContainText('Comment on row 1 · On screen');
-  await expect(box(page).getByLabel('Comment', { exact: true })).toHaveValue('');
+  await expect.poll(() => lines(box(page).getByLabel('Comment', { exact: true }))).toBe('');
   await expect(folded(page)).toHaveCount(1);
   await expect(folded(page)).toContainText('Your draft · row 1 · “tiny factory” · First');
   await expect.poll(() => marks(page, 'draft')).toEqual(['tiny factory']);
@@ -67,18 +68,18 @@ test('a started comment stays on its words, folds to a line, and is kept until s
   // A click on the folded draft's words takes you back to it; the box you were in folds in its place.
   await clickWords(page, page.getByLabel('Dialogue, row 1'), 'tiny factory');
   await expect(box(page)).toContainText('Comment on row 1 · Dialogue');
-  await expect(box(page).getByLabel('Comment', { exact: true })).toHaveValue('First');
+  await expect.poll(() => lines(box(page).getByLabel('Comment', { exact: true }))).toBe('First');
   await expect(box(page).getByLabel('Comment', { exact: true })).toBeFocused();
   await expect(folded(page)).toContainText('“sunlit leaf” · Second');
   // A blank box goes when you go back to a draft, and Esc or a click elsewhere leaves drafts alone.
   await select(page, 'Dialogue, row 2', 'sunlight');
   await expect(folded(page)).toHaveCount(2);
   await folded(page).filter({ hasText: 'Second' }).getByRole('button', { name: 'Continue' }).click();
-  await expect(box(page).getByLabel('Comment', { exact: true })).toHaveValue('Second');
+  await expect.poll(() => lines(box(page).getByLabel('Comment', { exact: true }))).toBe('Second');
   await expect(folded(page)).toHaveCount(1);
   await page.getByRole('heading', { name: /^Open/ }).click();
   await page.keyboard.press('Escape');
-  await expect(box(page).getByLabel('Comment', { exact: true })).toHaveValue('Second');
+  await expect.poll(() => lines(box(page).getByLabel('Comment', { exact: true }))).toBe('Second');
 
   // Kept when you leave Review, and on the next visit.
   await page.getByRole('button', { name: /^History/ }).click();

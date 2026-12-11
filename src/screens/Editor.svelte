@@ -758,7 +758,7 @@
     onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
-  <Planning {dir} {locked} looks={session.looks} review={mode === 'review'} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
+  <Planning {dir} {locked} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} onTab={switchMode} />{/if}
 {#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
