@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 663, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 667, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 667](https://github.com/kiva-mccr/p2p-script-studio/pull/667): KP-8: every deploy starts the files site's Publish, and waits for a new pin
 - 2026-12-11 · [PR 663](https://github.com/kiva-mccr/p2p-script-studio/pull/663): AS-13: video previews in Reuse a file (still, length, hover to skim)
 - 2026-12-11 · [PR 664](https://github.com/kiva-mccr/p2p-script-studio/pull/664): AS-13: a placeholder's words in Images & files can be edited (pencil, double-click, F2)
 - 2026-12-11 · [PR 662](https://github.com/kiva-mccr/p2p-script-studio/pull/662): AS-12 parts 2 and 3: a collage's turns in the exported video and Resolve / Premiere
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 627](https://github.com/kiva-mccr/p2p-script-studio/pull/627): BX-10: the big example's clips named for what they show; snowfall trimmed to one shot
 - 2026-12-11 · [PR 625](https://github.com/kiva-mccr/p2p-script-studio/pull/625): HI-4i: flags stay in their branch and follow a joined row
 - 2026-12-11 · [PR 624](https://github.com/kiva-mccr/p2p-script-studio/pull/624): AR-7a: Settings › Helpers, double-click edits a name, the pencils a helper
-- 2026-12-11 · [PR 623](https://github.com/kiva-mccr/p2p-script-studio/pull/623): RM-2: what shipped, with charts, on the speed-readings branch's README
 
 ## The app's size
 
