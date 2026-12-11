@@ -2971,6 +2971,7 @@ One PR each, in this order.
   ended; the bookmark turns blue with a + and opens the page in Write ("Open the lesson" on the menu). No library:
   the front matter is the app's own one-line kind (yaml and js-yaml are kept but more than this needs; gray-matter and
   front-matter have had no release since 2023).
+  Then, with LM-1's live box, a lesson's front matter showed on top of its page: hidden like the title line (2026-12-11).
 - **WL-2** (later, unranked) An assistant that reads `wiki/Lessons/` to give feedback on a script and catch repeat
   mistakes (the reason for WL-1). Not designed: where it runs (the app has no server), which model, and whether names
   are left out before lessons are sent to it.
