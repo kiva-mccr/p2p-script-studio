@@ -94,6 +94,16 @@ export function namedLink(line: string, name: string, link?: string): string {
   return (clean ? `[${clean}](${target})` : target) + rest;
 }
 
+// A placeholder's line with new words, its options kept (a credit, " (timeline)"). Empty words change nothing: × removes.
+export function namedWords(line: string, words: string): string {
+  if (readFileRef(line.trim()).kind !== 'words') return line;
+  const clean = words.replace(/\s+/g, ' ').trim();
+  if (!clean) return line;
+  const own = bare(line.trim());
+  const rest = line.trim().startsWith(own) ? line.trim().slice(own.length) : '';
+  return clean + rest;
+}
+
 // AP-23: the site a link goes to, without "www.", and a link with no name as shown: no https:// or www., site first.
 export function linkSite(link: string): string {
   try {

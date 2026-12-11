@@ -62,6 +62,7 @@ test('a published script is locked in Write: no typing, no row tools, no takes; 
     await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0);
   }
   await expect(page.getByRole('button', { name: /^Remove / })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^(Edit|Rename) / })).toHaveCount(0); // no pencil on a link or a placeholder
   // The keys that add, move or delete a row do nothing.
   await dialogue.click();
   await page.keyboard.press('Control+Enter');

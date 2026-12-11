@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FILE_OPTIONS, fileOption, linkSite, markTimelineOnly, namedLink, readFileLine, readFileRef, setFileOption, shortLink, timelineOnly } from '../../src/lib/fileline';
+import { FILE_OPTIONS, fileOption, linkSite, markTimelineOnly, namedLink, namedWords, readFileLine, readFileRef, setFileOption, shortLink, timelineOnly } from '../../src/lib/fileline';
 import { readEdit, withEdit, editIn } from '../../src/lib/clipedit';
 
 const FULL = 'assets/drone.mp4 (edit: 0:03 to 0:12, muted) [@okafor-leaf] (timeline)';
@@ -49,6 +49,15 @@ describe('a Files line', () => {
     expect(readEdit(FULL)).toMatchObject({ from: 3, to: 12, muted: true });
     expect(fileOption('assets/a.png[@tight]', 'credit')).toBe('tight');
     expect(readFileRef('assets/a.png[@tight]').target).toBe('assets/a.png');
+  });
+});
+
+describe("a placeholder's words, edited", () => {
+  it('change the words, keep the options, and an empty box changes nothing', () => {
+    expect(namedWords('Drone shot of a forest (to find)', ' Drone  shot of a lake (to film) ')).toBe('Drone shot of a lake (to film)');
+    expect(namedWords('Sketch of a leaf [@k] (timeline)', 'Sketch of a cell')).toBe('Sketch of a cell [@k] (timeline)');
+    expect(namedWords('Drone shot (to find)', '   ')).toBe('Drone shot (to find)');
+    expect(namedWords('assets/leaf.jpg', 'Leaf')).toBe('assets/leaf.jpg'); // only words
   });
 });
 
