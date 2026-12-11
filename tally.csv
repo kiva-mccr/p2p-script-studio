@@ -8,3 +8,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,3e283b1,610,317,30138,5233,661,87,"PB-21: a cut clip's shot shows once it has its first frame, no black after the last row"
 2026-12-11,3e85dc0,613,317,30141,5233,661,87,"Copy a paused preview video 7 times after a click, not 30 (AR-1c)"
 2026-12-11,7a34dd2,612,317,30141,5233,661,87,"AR-9: shared test helpers"
+2026-12-11,2eef5fa,615,317,30177,5236,662,87,"PB-15: the first take after Play no longer runs behind the clock"
