@@ -277,5 +277,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   each clip's first-frame stand went from 233-313 ms to 17-94 ms. Not yet read on either of Kiva's computers: their
   next reading's "picture: stand" says whether it went there too.
 - Claude's plugins (2026-12-11): the PixiJS and Svelte plugins installed and enabled from `.claude/settings.json` by
-  the plugin command, but a new cloud session picking them up on its own was not seen. playwright.dev is not in the
-  cloud's allowed hosts, so the Playwright doc links only open once it is added.
+  the plugin command, but a new cloud session picking them up on its own was not seen.
