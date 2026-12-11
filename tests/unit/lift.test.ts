@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { HOLD, moved, SLACK } from '../../src/lib/lift.svelte';
+import { HOLD, moved, SLACK, slotTo } from '../../src/lib/lift.svelte';
 
 // AR-7c (lib/lift.svelte.md): where a carried thing lands in its list, and the stylesheet the library is not let add.
 test('a thing carried over another takes its place, and the ones between move up or down by one', () => {
@@ -37,4 +37,11 @@ test('lift.css holds the library\'s own drag styles, word for word', () => {
   expect(flat(ours)).toBe(flat(rules));
   // And the library has no other stylesheet this app's plugins (AutoScroller, Feedback) would add.
   expect(lib.match(/styleInjector\.register\(/g)).toHaveLength(3); // Cursor, Feedback, PreventSelection
+});
+
+test('a file put down in a gap of its own row lands there; the gaps either side of it leave it where it is', () => {
+  expect(slotTo(2, 0)).toBe(0);
+  expect(slotTo(0, 3)).toBe(2);
+  expect(slotTo(1, 1)).toBeNull();
+  expect(slotTo(1, 2)).toBeNull();
 });

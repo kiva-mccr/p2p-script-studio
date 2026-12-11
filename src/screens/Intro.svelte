@@ -59,6 +59,8 @@
     if (!showing || !cardEl) return;
     let frame = 0;
     const follow = () => {
+      // A tour began while it showed (Meet the helpers, Take the tour): the tour says it all, so the intro goes.
+      if (document.querySelector('.tour')) return end();
       frame = requestAnimationFrame(follow);
       if (!sign?.isConnected || !seen(sign)) return void (ring = null);
       const box = sign.getBoundingClientRect();

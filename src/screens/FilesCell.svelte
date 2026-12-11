@@ -17,7 +17,7 @@
   import { linkSite, namedLink, setFileOption, shortLink } from '../lib/fileline';
   import { near } from '../lib/near';
   import { fileDrag } from '../lib/filedrag.svelte';
-  import { lift } from '../lib/lift.svelte';
+  import { lift, slotTo } from '../lib/lift.svelte';
   import { helpers } from '../lib/helpers.svelte';
   import { getDragDropManager } from '@dnd-kit/svelte';
   import { Draggable } from '@dnd-kit/dom';
@@ -91,8 +91,8 @@
     adding = false;
     requestAnimationFrame(() => addButton?.focus());
   }
-  // The line last added from another script, and that script's title, shown under its chip.
-  let copied = $state<{ line: string; from: string } | null>(null);
+  // The lines last added from another script, and that script's title, shown under each chip.
+  let copied = $state<{ line: string; from: string }[]>([]);
   // Previews of files in the script's folder, by path (AP-19), and the size of each found file, named on chips with
   // no preview. Linked images use their link.
   let previews = $state<Record<string, Made | null>>({});
@@ -259,6 +259,28 @@
   };
   // The `grip` helper: while a file is carried, every other row shows it would take it, and the one under it says so.
   const takes = $derived(!!lift.file && lift.file.row !== id && !locked && helpers.on('grip'));
+  // A file carried over its own row changes the order (2026-12-11): the gap nearest the pointer, between the middles
+  // of the other files, is where it lands, and a blue line shows it. The carried file and the library's stand-in for it
+  // (both `data-file-i` of the carried one) are left out. The pointer is followed in the capture phase (Lift.md).
+  const ordering = $derived(!!lift.file && lift.file.row === id && lift.over === id && !locked);
+  $effect(() => {
+    if (!ordering || !cell) return;
+    const from = lift.file!.i;
+    const follow = (e: PointerEvent) => {
+      let slot = files.length;
+      for (const el of cell!.querySelectorAll<HTMLElement>('[data-file-i]')) {
+        const i = Number(el.dataset.fileI);
+        if (i === from) continue;
+        const box = el.getBoundingClientRect();
+        if (e.clientY < box.top + box.height / 2) { slot = i; break; }
+      }
+      lift.slot = slot;
+    };
+    window.addEventListener('pointermove', follow, true);
+    // Effects run after the put-down is handled, so Write has read the slot by then.
+    return () => (window.removeEventListener('pointermove', follow, true), (lift.slot = null));
+  });
+  const slotShown = $derived(ordering && lift.slot !== null && slotTo(lift.file!.i, lift.slot) !== null ? lift.slot : -1);
   const taking = $derived(takes && lift.over === id);
 
   // A screen grab pasted with Ctrl+V while the cell (or anything in it) has the focus (#304): only pictures are
@@ -327,9 +349,10 @@
   const tilePicture = (p: Made | null | undefined) =>
     p?.kind === 'video' ? p.still : p && (p.kind === 'image' || p.kind === 'tif' || p.kind === 'pdf') ? p.url : '';
 
-  function addShared(line: string, from: string) {
-    onChange(withLine(files, line));
-    copied = from ? { line, from } : null; // this script's own file: nothing was copied
+  // One or more files from Reuse a file, in the order picked; this script's own ones were not copied (no "from").
+  function addShared(added: { line: string; from: string }[]) {
+    onChange(added.reduce((list, a) => withLine(list, a.line), files));
+    copied = added.filter((a) => a.from);
     browsing = adding = false;
   }
 
@@ -364,7 +387,7 @@
 {/snippet}
 <!-- The `grip` helper (AR-7c, the user's pick 8C): a sign that the file can be carried. It drags at once. -->
 {#snippet grip()}
-  {#if manager && !locked}<span class="grip file-grip" title="Drag to another row to use it there too" aria-hidden="true">⠿</span>{/if}
+  {#if manager && !locked}<span class="grip file-grip" title="Drag up or down to change the order, or to another row to use it there too" aria-hidden="true">⠿</span>{/if}
 {/snippet}
 {#snippet remove(label: string, i: number)}
   {#if !locked}<button class="remove" aria-label="Remove {label}" onclick={() => removeAt(i, label)}>×</button>{/if}
@@ -384,7 +407,8 @@
       <!-- #209: a file with a preview has no chip; its name and × fade in over the bottom of the preview on hover or
            focus, so the row's height never changes. A sound's slim player keeps its chip (a name over it would hide it). -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <span class="shot" {@attach carry(line, i)} {@attach acts(fileActs(i))}>
+      {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
+      <span class="shot" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
         {@render grip()}
         <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
@@ -419,7 +443,8 @@
         <span class="help drop-hint">Name it (optional), then Enter</span>
       </form>
     {:else if !waiting || previewKind(ref.target) === 'audio'}
-    <span class="chip" {@attach carry(line, i)} {@attach acts(fileActs(i))}>
+    {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
+    <span class="chip" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
       {@render grip()}
       {#if ref.kind === 'link'}
         <!-- AP-23: the name and the site it goes to (a link with no name: its address, site first); the whole address on hover. -->
@@ -455,10 +480,12 @@
         {/if}
       </div>
     {/if}
-    {#if copied?.line === line}<span class="copied">Copied from <span data-hide>{copied.from}</span></span>
+    {@const copy = copied.find((c) => c.line === line)}
+    {#if copy}<span class="copied">Copied from <span data-hide>{copy.from}</span></span>
     {:else if came?.line === line}<span class="copied">From {came.from}</span>{/if}
     {/if}
   {/each}
+  {#if slotShown === files.length}<span class="slot" aria-hidden="true"></span>{/if}
   {#if extraCount}
     <button class="extras" aria-expanded={extras} title={files.filter(timelineOnly).map((l) => readFileRef(l).label).join(', ')}
       onclick={() => (extras = !extras)}>{extras ? 'Fold the timeline’s files' : `+${extraCount} for the timeline`}</button>
@@ -603,6 +630,8 @@
   .add-form { display: flex; flex-direction: column; gap: 6px; width: 100%; }
   .ways { display: flex; flex-wrap: wrap; gap: 6px; }
   .copied { font-size: 12px; color: var(--muted); }
+  /* Where a file carried over its own row would land: a blue line that takes no room (the gaps either side cancel). */
+  .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: 2px; background: var(--accent); pointer-events: none; }
   .extras { padding: 2px 8px; border: 0; border-radius: 10px; background: #f2f2f2; font-size: 12px; color: var(--muted); }
   .extras:hover { background: #e4e4e4; color: var(--ink); }
   .choose { border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; padding: 5px 10px; font-size: 13px; }

@@ -15,6 +15,7 @@ pointer glides to the sign and taps. One for the whole app, in `App.svelte`; the
 - One at a time, and one per opening (`spent`, cleared when another script or the list opens): the next helper
   waits, so a new person is not walked through a second tour.
 - It waits its turn: nothing shows beside the welcome, a tour, a window, an open menu or Feedback mode (`busy`).
+  One showing when a tour begins goes at once (it showed over the tour's card and its signs, meet.spec, 2026-12-11).
 - No library (driver.js and Shepherd were the candidates): they are built round a sequence of blocking steps with
   an overlay, and this is one ring and one card that must not block; the app's own tour is the same few lines.
 - The signs are looked for every 700 ms, and only while a helper that is on has yet to be met: once all are met

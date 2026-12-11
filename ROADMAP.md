@@ -1749,6 +1749,14 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   PXL_, Screenshot, long numbers); one large picture, the row's words, a name box, Back, Skip, Rename and next. A
   rename changes the file and every row that names it (Files and Timeline), as one Undo / Ctrl+Z step
   (lib/naming.md). No library fits (PhotoSwipe, GLightbox only repeat the app's own window).
+- [x] **AS-11** Add several reused files at once, and change the order of a row's files (Kiva, 2026-12-11: "need to
+  be able to add more than one file at a time to images and files from reuse", "Changing order of things in
+  sequence"). Built (mock-up https://claude.ai/artifact/JMZivy5dXuY1FVKWQztPSa, Kiva's pick "tick to pick and cntrl
+  and shift as helper, aka both"): in Reuse a file a click ticks a file, numbered in the order picked, Ctrl+click
+  does the same, Shift+click ticks a run, and "Add 3 to row 4" adds them in that order (the wiki page's Reuse too);
+  the `pick-keys` helper says "Shift+click ticks a run". A file's grip carried up or down in its own row moves it
+  there, with a blue line where it lands. Libraries: dnd-kit (already the carry) does the drag; the tiles stay the
+  window's own toggle buttons (bits-ui's ToggleGroup would have changed the window's focus and markup for no gain).
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
