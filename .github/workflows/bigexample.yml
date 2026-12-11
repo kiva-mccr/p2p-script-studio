@@ -2,9 +2,9 @@ name: Big example
 
 # BX-1: builds the big example's zip (scripts/bigexample/build.sh: NASA's footage, a made-up voice, the folder written
 # through the app's code) and publishes it as a release, once for each change to scripts/bigexample/. The release's
-# tag names that folder's state, so the same scripts never make a second release. BX-9: the files site
-# (src/lib/filesite.md) picks a new release up within the hour; nothing here starts it (BX-7 started Deploy, which no
-# longer carries the big example).
+# tag names that folder's state, so the same scripts never make a second release. BX-9: the big example is served
+# from the files site (src/lib/filesite.md); a new release starts its Publish (KP-8) with FILES_PUBLISH_TOKEN, as
+# deploy.yml does, since the Deploy from the same push ran before the release existed.
 on:
   push:
     branches: [main]
@@ -37,3 +37,12 @@ jobs:
           zip="$RUNNER_TEMP/bigexample/big-example.zip"
           { cat scripts/bigexample/release.md; echo; echo "SHA-256: \`$(sha256sum "$zip" | cut -d' ' -f1)\`"; } > "$RUNNER_TEMP/notes.md"
           gh release create "$TAG" "$zip" --prerelease --latest=false --title "Big example ($TAG)" --notes-file "$RUNNER_TEMP/notes.md"
+      - if: steps.made.outputs.made == 'no'
+        name: Start the files site's Publish
+        env: { GH_TOKEN: '${{ secrets.FILES_PUBLISH_TOKEN }}' }
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::No FILES_PUBLISH_TOKEN secret: the files site waits for its hourly Publish."
+            exit 0
+          fi
+          gh workflow run publish.yml -R kiva-mccr/p2p-script-studio-files -f ref=main

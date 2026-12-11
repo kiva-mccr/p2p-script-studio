@@ -352,9 +352,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   carried on over a cut in the made video (its frames were not read back).
 - Reuse a file, several at once (AS-11): ticking, Shift+click runs and dragging a file within its row were seen only
   in test Chromium with the mouse; a copy failing part-way on the real drive is unseen (and see KP-13).
-- Video previews in Reuse a file (AS-14, 2026-12-11): stills, length and skimming seen only with small made-up clips;
+- Video previews in Reuse a file (AS-15, 2026-12-11): stills, length and skimming seen only with small made-up clips;
   real 4K, HEVC and .mov files on the network drive are unseen (KP-6).
 - Branches (HI-4i to HI-4k, DK-2): flags following a joined row, Split Off from a dot or the newest save, and a tab
   taking on its new side's state were seen only in tests on one computer (KP-4).
-- The files site's hourly Publish (BX-9): GitHub ran the schedule once in about 17 hours (2026-12-11); a new pin or big
-  example waits for a run by hand (KP-8).
+- The files site's Publish started by each Deploy (KP-8, 2026-12-11): a real deploy with `FILES_PUBLISH_TOKEN` set,
+  and the wait for a new pin, are unseen until the next pin.

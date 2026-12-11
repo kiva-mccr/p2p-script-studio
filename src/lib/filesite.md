@@ -13,8 +13,12 @@ a few MB and the files site publishes only when a pin or a big-example release c
 
 - The files site is built by `scripts/filesite.ts`, run by the files repo's own workflow (its `publish.yml`, every
   hour and by hand), which checks out this repo: the code lives here, the files repo holds only that workflow.
-- The app's deploy fails, before publishing, if the files site doesn't hold the pinned models yet (a new pin): run
-  the files repo's Publish workflow by hand, then Deploy again. The big example just shows up within the hour.
+- Every deploy starts the files repo's Publish itself (KP-8: GitHub ran its hourly schedule once in about 17 hours,
+  2026-12-11), and so does a new big-example release (bigexample.yml), with the app repo's secret
+  `FILES_PUBLISH_TOKEN`: a fine-grained token, Actions: write on the files repo only. Without the secret both say so
+  in a warning and carry on, and the hourly schedule is the fallback. Renew the token before it expires (2027-12).
+- The deploy's `ready` waits up to 40 minutes (FILES_WAIT) for the files site to hold a new pin, then fails before
+  publishing: if it does, run the files repo's Publish by hand (Actions › Publish › Run workflow), then Deploy again.
 - GitHub Pages sends `Access-Control-Allow-Origin: *`, which is what lets the app fetch from it; the files site isn't
   behind Cloudflare (a DNS-only CNAME), so GitHub's own certificate serves it.
 - A scheduled workflow in a public repo stops after 60 days with no commit there. The live check fails when the

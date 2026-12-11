@@ -24,6 +24,18 @@ describe('the files site', () => {
     expect(deploy.indexOf('filesite.ts ready')).toBeLessThan(deploy.indexOf('upload-pages-artifact'));
   });
 
+  it("starts the files site's Publish on every deploy, and waits for a new pin (KP-8)", () => {
+    const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
+    const files = deploy.slice(deploy.indexOf('\n  files:'), deploy.indexOf('\n  build:'));
+    expect(files).toContain("GH_TOKEN: '${{ secrets.FILES_PUBLISH_TOKEN }}'");
+    expect(files).toContain('gh workflow run publish.yml -R kiva-mccr/p2p-script-studio-files -f ref=main');
+    expect(files).toContain('permissions: {}');
+    expect(files).toMatch(/-z "\$GH_TOKEN".*\n.*::warning::.*\n\s*exit 0/); // no secret: a warning, not a failed deploy
+    expect(files).not.toContain('needs:'); // beside the build, so the build's ready step can wait for it
+    expect(deploy).toMatch(/filesite\.ts ready\n\s*env: \{ FILES_WAIT: '\d+' \}/);
+    expect(readFileSync('scripts/filesite.ts', 'utf8')).toContain('process.env.FILES_WAIT');
+  });
+
   it('serves the models and the big example to the app', () => {
     expect(readFileSync('src/lib/models.ts', 'utf8')).toContain('${FILES_SITE}models/${revision}/');
     expect(readFileSync('src/lib/bigexample.ts', 'utf8').match(/FILES_SITE/g)?.length).toBeGreaterThanOrEqual(3);

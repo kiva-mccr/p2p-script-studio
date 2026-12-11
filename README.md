@@ -552,7 +552,7 @@ saved data all follow it.
 `dist/`, then the sealed file beside it (`vite build --mode sealed`, `src/lib/sealed.ts`). The speech models
 pinned in `src/lib/models.lock.json` are served from the files site, p2p-files.kivamccr.xyz (BX-9, `src/lib/filesite.ts`),
 and their zip is a release asset (`scripts/models.ts`; a new pin: run "Pin the speech models" in Actions, commit what
-it prints, then run the files repo's Publish by hand before the deploy). The live site's security headers
+it prints; the deploy starts the files repo's Publish and waits for the new pin, KP-8). The live site's security headers
 (added by Cloudflare) are checked daily against `src/lib/headers.ts`: `node --experimental-strip-types scripts/livecheck.ts`.
 Supply chain (SE-2, docs/security.md): Actions are pinned to commit hashes (a test checks), Dependabot proposes updates
 monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan the repo, and Tests fails on `npm audit --omit=dev`.

@@ -1795,7 +1795,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   the `pick-keys` helper says "Shift+click ticks a run". A file's grip carried up or down in its own row moves it
   there, with a blue line where it lands. Libraries: dnd-kit (already the carry) does the drag; the tiles stay the
   window's own toggle buttons (bits-ui's ToggleGroup would have changed the window's focus and markup for no gain).
-- [x] **AS-14** Video previews in Reuse a file (Kiva, 2026-12-11: "The lack of video preview on the file picker is an
+- [x] **AS-15** Video previews in Reuse a file (Kiva, 2026-12-11: "The lack of video preview on the file picker is an
   issue"). Built (mock-up https://claude.ai/artifact/K1M8fQy21gjWypMgXPBGaS, Kiva's pick B): a video's tile shows its
   still and length (the still kept in the browser as a picture's copy is, PB-9), and the pointer across it skims
   through ten stills made in a worker the first time (lib/frames.ts `stillsAt`, as the Edit window's filmstrip), with
@@ -2694,6 +2694,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     frames only every 250 ms unless a frame was asked for after it started; the stage now asks in each `play` event.
     Numbered clips in the test browser: 233 to 313 ms before, 17 to 94 ms after, no frames passed over. New reading
     "picture: stand" (lib/pictures.md) to compare on Kiva's computers. Left: PB-25.
+    Confirmed on the work PC (Kiva's reading, 2026-12-11): the stand after cuts is 2 to 44 ms; the reversed row 6 plays at 30
+    frames a second.
   - [x] **PB-25** (found by PB-18's run, 2026-12-11; Kiva's go, 2026-12-11) A reversed clip still stands about 210 ms after
     Play or its cut: its frames are first decoded backwards when it starts (lib/backwards.md). Plan: start that
     decoding while it is the shot made ready ahead. Done (2026-12-11, MediaPlayer.md's `warm`): in the timeline's
@@ -2708,6 +2710,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     from where it stands, as Pause and Play did by hand (lib/takesound.md, sensor "play: stall"); the browser's
     `devicechange` and the AudioContext's `statechange` wake the page's audio. Tested with a take frozen on purpose;
     a real device switch only on Kiva's computer (docs/known-gaps.md).
+    Not fixed on a real Bluetooth disconnect (Kiva's work PC, 2026-12-11): the restart didn't fire, likely because
+    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9).
   - [x] **PB-20** Closed with no change (PB-17d: row 8's videos play on Kiva's computer; the clock was PB-14's, fixed).
     (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
@@ -2774,9 +2778,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     video export keeps the real size and every frame, however long it takes; only the preview may be made smaller.
     Risk: a smaller preview must never reach the export (Kiva's rule above); nothing can be measured without the
     work PC's reading.
+    Confirmed, on the work PC only (Kiva's reading, 2026-12-11): rows 1 to 4, 9 to 12, 18 and 19 at 7 to 8 frames a
+    second against 25 to 32 on light rows; about 100 ms a frame behind on the graphics card; 28 freezes adding to
+    3.1 s; the sensor costs 14 to 20 ms there.
   - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
     once: reproduce before anything else.
     Risk: seen once, so it may never reproduce, and a guessed fix could hide it.
+  - **PB-26** (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
+    ran; row 18's coast, reversed, froze 1,659 and 801 ms. Cause for row 11: one key frame in 8 s, so going backwards
+    decodes the whole clip first. The snowplough fix thread is on it.
   - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
     (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
     tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's
@@ -3079,10 +3089,11 @@ each carry a one-line "Risk:".
   clips; HEVC never decodes in the test browser.
 - [ ] **KP-7** A real voice and microphone: Follow my voice, word times and subtitles (AR-5a, EX-8, CC-1), the start
   cue and loudness (AU-4, AU-11) were tuned on made-up tones or stand-in models.
-- [ ] **KP-8** The files site's hourly publish (BX-9, p2p-files.kivamccr.xyz): on 2026-12-11 its hourly schedule ran
-  once in about 17 hours; every other publish was started by hand. GitHub runs schedules best-effort, so this needs
-  GitHub Support; until then a new pin or big example waits for a run by hand. The schedule also stops after 60 days
-  with no commit to that repo.
+- [x] **KP-8** The files site's hourly publish (BX-9, p2p-files.kivamccr.xyz): on 2026-12-11 its hourly schedule ran
+  once in about 17 hours; every other publish was started by hand. Done 2026-12-11: every Deploy starts the files
+  repo's Publish itself, and so does a new big-example release; the deploy's `ready` waits up to 40 minutes for a new
+  pin. Needs the app repo's secret `FILES_PUBLISH_TOKEN` (fine-grained, Actions: write on the files repo, renew by
+  2027-12); without it, a warning and the hourly schedule as before (src/lib/filesite.md).
 - [ ] **KP-9** Headphones unplugged while playing (idea, 2026-12-11): when the sound device goes away mid-play, pause
   and say so in a small message instead of carrying on through the speakers. PB-19 already restarts a take after a
   device switch; a real switch was never seen. Mock-up first.
@@ -3120,6 +3131,18 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Rewrite it as about 15 lines: Now, Next, Waiting on the user.
 - [ ] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
   called there since LM-2).
+
+### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
+
+New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
+
+- [ ] **BX-10** The big example's clips get a key frame every second (`-g` in scripts/bigexample/media.ts), so reversed
+  and sought clips start fast (PB-26); after the snowplough fix. Opus.
+- [ ] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
+  fix only what is slow. Opus.
+- [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
+- [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
+  missing, animations where they help. Mock-up first. Fable.
 
 ## Last (the user's order: these wait until everything above is done)
 

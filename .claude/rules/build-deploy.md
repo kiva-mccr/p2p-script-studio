@@ -49,9 +49,11 @@ test for it when a look at the files can hold it (`tests/unit/rules.test.ts`).
 - BX-9: the speech models and the big example are on the files site (https://p2p-files.kivamccr.xyz/, the repo
   kiva-mccr/p2p-script-studio-files, src/lib/filesite.md), not in the deploy: every merge published 420 MB and
   GitHub's publishing ran past its 10 minutes (2026-12-10). The deploy fails before publishing if the files site
-  lacks the pinned models (`filesite.ts ready`): after a new pin, run the files repo's Publish by hand first.
+  lacks the pinned models (`filesite.ts ready`, which waits up to 40 minutes for one).
+- KP-8: deploy.yml's `files` job and bigexample.yml (after a new release) start the files repo's Publish
+  (`gh workflow run -R`), with the secret `FILES_PUBLISH_TOKEN`: a fine-grained token, Actions: write on the files
+  repo only, expiring 2027-12 (a workflow's own token can't start another repo's workflow). Missing secret: a
+  warning, not a failure; the files repo's hourly schedule stays as the fallback.
   Don't edit anything under scripts/bigexample/ for a change elsewhere: Big example builds a new release on any change there.
-- A new big example starts Deploy itself (BX-7): the Deploy from the same push runs before the release exists, so
-  bigexample.yml runs `gh workflow run deploy.yml` right after `gh release create` (`actions: write`; workflow_dispatch
-  is the one event a workflow's own token may start). No release made, no Deploy started. An overlapping Deploy is
-  cancelled by the `pages` concurrency group.
+- A new big example no longer starts Deploy (BX-7, until BX-9): the files site serves it, and bigexample.yml starts
+  that site's Publish instead.
