@@ -5,6 +5,7 @@
   // anywhere but on a name, switches the helper to it.
   import { helpers, type Helper } from '../lib/helpers.svelte';
   import GripPicture from './GripPicture.svelte';
+  import HelperEquations from './HelperEquations.svelte';
 
   type Key = 'link' | 'branch';
   const START: Record<Key, string> = { link: 'River notes', branch: 'Shorter cut' };
@@ -74,6 +75,7 @@
   {/each}
 </div>
 <p class="hint help">Both pictures work, so you can feel the difference. A double-click on a picture switches to it.</p>
+<HelperEquations />
 
 <style>
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px; font-size: 14px; line-height: 1.4; cursor: pointer; }

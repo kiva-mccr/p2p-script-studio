@@ -3,7 +3,9 @@
 // A helper that only hides something does it by a class on <html> and one rule in app.css, as Hide help text does.
 import { keep, recall } from './remember';
 
-const HELPERS = ['pencils', 'grip'] as const;
+// pencils (AR-7); grip (AR-7c): the grip on a file and the rows lit while one is carried; the two equation helpers
+// (EQ-1): MathLive's field for an equation, and ∑ Equation's samples.
+const HELPERS = ['pencils', 'grip', 'visual-equations', 'equation-samples'] as const;
 export type Helper = (typeof HELPERS)[number];
 
 const KEY = 'helpers-off';

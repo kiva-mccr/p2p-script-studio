@@ -7,7 +7,7 @@ a clip still running at the script's end). Running on, a faded, hatched tail of 
 follows; stopping, a red dashed cut at the row's end. A click on the bar opens the three choices (a menu); the row's
 panel (`TimelinePanel.svelte`) keeps them too.
 
-- **Used by:** `screens/Timeline.svelte`, one per `clipBars` entry (lib/timeline.ts). **Tests:**
+- **Used by:** `screens/TimelineTracks.svelte`, one per `clipBars` entry (lib/timeline.ts). **Tests:**
   `tests/e2e/timeline.spec.ts` (SB-20, SB-21), `tests/unit/timeline.test.ts` (`clipBars`).
 
 ## Rules and pitfalls

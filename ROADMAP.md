@@ -2821,8 +2821,31 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   with the picture sensors on, and black, the stand after cuts, the reversed clip's stand, late cuts and Play's start
   are held to ceilings about twice the worst of five CI runs. Undone, PB-21 read black 127 to 138 ms (ceiling 60) and
   PB-25 a reversed stand of 222 to 258 ms (ceiling 100), every run. PB-18's stand no longer comes back in the test
-  browser with its fix undone, so pictures.spec's PB-18 test stays its guard. Play's ceilings are loose until PB-15
-  lands; tighten them then. No library: Playwright and our own sensors.
+  browser with its fix undone, so pictures.spec's PB-18 test stays its guard. Play's ceilings were tightened once
+  PB-15 landed (600 to 400 ms and 1,300 to 700 ms, from six CI runs). No library: Playwright and our own sensors.
+- [x] **RL-3** Timeline.svelte split (894 lines to 306), nothing on screen changed: the open drawer's tracks are
+  TimelineTracks.svelte, the strip TimelineStrip.svelte, and the playhead (lib/playhead.svelte.ts), the tracks' scroll
+  and follow (lib/timelinescroll.svelte.ts) and what the preview shows (lib/previewhost.svelte.ts) are classes the
+  Timeline makes, as CR-6 split the Editor, so they outlast folding as before. Each has its note. Checked by pictures of
+  the timeline in 13 states (open, a block picked, hover, zoomed, scrolled, the playhead dragged and dropped, folded,
+  the folded strip hovered and dragged, Review folded and open) identical to the pixel before and after, and the
+  timeline, playback, scroll, cover and tour specs. No library applies (code layout only).
+- [ ] **RL-3a** (unranked, found by RL-3's review, as old as the drawer) The drawer folding during a playhead drag
+  (the tour, or the scroll-up auto-fold) leaves the drag held, so the playhead and preview stay at the dragged time
+  until the next drag; and the tracks' `fit` and view box read sizes as they are made (screens.md, AR-10d), now on
+  every unfold. Both are a few lines now that the scroll and the playhead are their own classes.
+
+### Better equations (asked by the user, 2026-12-11; mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1)
+
+- [x] **EQ-1** Two helpers in Settings › Helpers, both on until switched off, each with working Off and On pictures:
+  "Type equations visually" (on: the equation the caret is in opens in MathLive's field, MIT, pinned 0.111.4, with its
+  symbol keyboard, loaded only when first needed; off: a live KaTeX preview of the code under the cell) and "Start
+  equations from a sample" (on: ∑ Equation, just above the typed-in cell, offers a fraction, a power, a root, Greek, a
+  reaction and units; off: it adds an empty one). Chemistry and units (KaTeX's mhchem, `\ce` and `\pu`) in Write,
+  Review, History, Print, the wiki and the plain text over the video. Kiva's extras: a broken equation gets a red wavy
+  line everywhere and Review says why ("a brace is missing"); colour a term with one of four app colours, saved as
+  `\textcolor`. script.md keeps plain `$…$` (lib/equations.md). The editor sits in a strip
+  under the cell rather than inline in it, as the cell stays one text box. Still open: real equations over the video.
 
 ## Last (the user's order: these wait until everything above is done)
 

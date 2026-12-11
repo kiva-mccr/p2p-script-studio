@@ -37,7 +37,7 @@ line; finished steps themselves go in ROADMAP.md.
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
   you type and Replace all on the long script) are done (2026-12-10). AR-4 (Edit clip measured: only the 4K filmstrip was slow, its stills now made in a worker, lib/frames.md) is done (2026-12-11). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
   done (2026-12-10). HI-4i (flags stay in their branch and follow a joined row, 2026-12-11) is done. AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). CR-12 (bugs from the first fresh-eyes reviews) is partly fixed (2026-12-11): stills after a deploy, a refused restart of a stalled take, the word-times sensor, the merge labels; the rest wait on the threads that own those files (ROADMAP.md). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
-  scroll whose event came late (Timeline.md, `SETTLE`), and editor.spec's UX-3 test took its place before the takes were
+  scroll whose event came late (lib/timelinescroll.svelte.md, `SETTLE`), and editor.spec's UX-3 test took its place before the takes were
   read (rules/tests.md). AR-10k (the tour's
   first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
   freeze) is done. AR-10e (the script list) and AR-10h (the calculator) were closed with no change (Kiva,
@@ -62,6 +62,7 @@ line; finished steps themselves go in ROADMAP.md.
   the next take is read once it plays steadily, lib/takesound.md, 2026-12-11) is done.
   RL-1 (one video frame reader: stills, filmstrip and export pictures by Mediabunny, lib/frames.md, 2026-12-11) is done.
   RL-2 (the playback guard in CI, tests/e2e/playguard.spec.ts: picture sensors held to ceilings, 2026-12-11) is done.
+  RL-3 (Timeline.svelte split into TimelineTracks, TimelineStrip and three classes: playhead, timelinescroll, previewhost; 2026-12-11) is done.
   AR-1c (a click on a row in Review: the video copies after a click cut from 30 to 7, lib/shotstage.md; the comment
   box's grow kept, Kiva 2026-12-11) is done.
   AR-9 (shared test helpers: the `studio` fixture, waits on what they wait for, rules/tests.md) is done (2026-12-11).
@@ -118,3 +119,4 @@ line; finished steps themselves go in ROADMAP.md.
   session; doc links for PixiJS, Mediabunny, MDN media and Svelte are in rules/media.md, Playwright in rules/tests.md.
 - Fresh-eyes review (2026-12-11): risky PRs get `/code-review high` from a fresh agent before auto-merge
   (CHECKLIST.md §4). Its first runs found bugs on main, listed as CR-12 in ROADMAP.md, not yet fixed.
+  EQ-1 (two equation helpers, MathLive and samples, with chemistry and units; broken equations marked, colour a term; Kiva 2026-12-11) is done: lib/equations.md. Real equations over the video is still Kiva's call.

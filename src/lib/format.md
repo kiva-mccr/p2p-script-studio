@@ -17,7 +17,10 @@ with Enter (or splits a line), `unlist` takes a mark off with Backspace, and `re
 - `toHtml` escapes everything it doesn't make itself; links only for `http(s)://`, so `javascript:` stays text.
 - `**` must not be followed by another `*`, or `**bold *italic***` closed too early (bug found while building).
 - Italic or bold is told apart by counting the stars on both sides of a selection (1 or 3 italic, 2 or 3 bold).
-- KaTeX is imported only when an equation is on screen, so scripts without one never load it.
+- `equationSpans` must stay the same scan as `toHtml` (`INNER` lists where each pattern's words start): a new
+  pattern in `patterns` gets its entry there (EQ-1).
+- KaTeX is imported only when an equation is on screen, so scripts without one never load it; it comes with mhchem
+  (`\ce`, `\pu`) through `loadKatex`, and a broken equation is marked, not drawn red by KaTeX (lib/equations.md, EQ-1).
 - `toggleList` on a caret puts it at the end of the line, ready to type; on a selection it keeps the lines selected.
 - `plain` needs a DOM (it reads the HTML's text): browser only, not unit tests.
 - `renumber`: numbered lines that touch are one list, counted from its first line's number (so a list started at 5
