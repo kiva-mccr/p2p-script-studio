@@ -9,10 +9,11 @@ and suggestions, keeps every version, and exports them for production.
 ### Guardrails (promises, not suggestions)
 
 - Minimalist: easy to use and to understand where you are. Navigation is the folder name (back to the list) and
-  one switch: Write · Review · History. No sidebars, no nested menus.
+  one switch: Write · Review · History. No permanent sidebars (Planning, Comments and Wiki are tabs that dock to a
+  side and fold away, DK-1), no nested menus.
 - Free to run: GitHub Pages only. No server, no database, no sign-in, no paid service.
-- Private content: scripts and assets stay in the team's OneDrive folder, never in this (public) repo, never
-  uploaded anywhere. Captions run in the browser.
+- Private content: scripts and assets stay in the team's shared folder (a Windows mapped network drive;
+  OneDrive works too), never in this (public) repo, never uploaded anywhere. Captions run in the browser.
 
 ### Constraints that shape the plan
 
@@ -3143,9 +3144,9 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   in lib/saving.svelte.ts) with no test that it keeps the ones not yet read. A slip there loses a teammate's save
   without a sound. Also untested: an export with a missing clip ("Saved, but N files couldn't be read", lib/editmedia.ts)
   and a source saved twice keeping its file (lib/sources.svelte.ts).
-- [ ] **KP-17** The licence disagrees: LICENSE and README say MIT, package.json says GPL-3.0-only. The user picks one;
-  the fix is one line.
-- [ ] **KP-18** The Guardrails are out of date: "No sidebars" (the docked panels, DK-1, are side panels now) and "the
+- [x] **KP-17** The licence disagrees: LICENSE and README say MIT, package.json says GPL-3.0-only. The user picks one;
+  the fix is one line. Done 2026-12-11: MIT, the user's pick.
+- [x] **KP-18** The Guardrails are out of date: "No sidebars" (the docked panels, DK-1, are side panels now) and "the
   team's OneDrive folder" (a mapped network drive now), also in Decisions. New wording for the user to agree.
 - [ ] **KP-19** Notes that no longer match the code: screens/Editor.md names five things gone (`lookForRow`,
   `officialNumber`, `sideOpen`, `sideTab`, `openThreads`), lib/followrow.md names `playKeys`; screens/SortBlock.svelte
@@ -3200,7 +3201,8 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
 
 ## Decisions
 
-- **Settled:** a web app on GitHub Pages; scripts in a shared OneDrive folder opened through the browser (no
+- **Settled:** a web app on GitHub Pages; scripts in a shared folder (a mapped network drive;
+  OneDrive works too) opened through the browser (no
   Microsoft sign-in: the user's work IT will not approve apps); Chrome and Edge on desktop only; roles (writer,
   reviewer, editor) on trust, protected by who has the folder; "… is editing" instead of live co-editing, with
   conflict resolution; the repo is public. Mock-ups of the five screens (open folder, list, Write, Review,
