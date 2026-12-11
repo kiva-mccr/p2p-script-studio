@@ -6,8 +6,9 @@
 export type Frames = { duration: number; frames: (HTMLCanvasElement | null)[] };
 
 // The frames at `times(duration)` (seconds; a time past the end gives the last frame), at the video's own size (as a
-// <video> shows it, turned as the file says). Each frame is its own canvas, kept by the caller.
-export async function framesAt(file: Blob, times: (duration: number) => number[]): Promise<Frames | null> {
+// <video> shows it, turned as the file says), or `width` px wide with its shape kept. Each frame is its own canvas
+// (an OffscreenCanvas in a worker), kept by the caller.
+export async function framesAt(file: Blob, times: (duration: number) => number[], width?: number): Promise<Frames | null> {
   let input: import('mediabunny').Input | undefined;
   try {
     // Inside the try: a tab left open across a deploy can't load the old chunk, and the caller's <video> still works.
@@ -18,7 +19,7 @@ export async function framesAt(file: Blob, times: (duration: number) => number[]
     const duration = await track.computeDuration();
     const first = await track.getFirstTimestamp();
     const end = Math.max(first, duration - 0.001);
-    const sink = new CanvasSink(track, { poolSize: 0 });
+    const sink = new CanvasSink(track, { poolSize: 0, width });
     const frames: (HTMLCanvasElement | null)[] = [];
     // A time before the first frame gives none: it is asked for at the first frame's time instead.
     for await (const got of sink.canvasesAtTimestamps(times(duration).map((t) => Math.min(Math.max(t, first), end)))) {
@@ -37,4 +38,25 @@ export async function frameAt(file: Blob, time: (duration: number) => number): P
   const got = await framesAt(file, (d) => [time(d)]);
   const frame = got?.frames[0];
   return got && frame ? { frame, duration: got.duration } : null;
+}
+
+export type StillsAsk = { file: Blob; at: number[]; width: number };
+
+// Small stills at `at` (seconds), `width` px wide, made in a worker (frames.worker.ts) so the page never draws a
+// whole frame (AR-4: a 4K clip's filmstrip). null as for `framesAt`, or when the worker can't start. A page without
+// WebCodecs gets null without asking: its workers have none either.
+export function stillsAt(file: Blob, at: number[], width: number): Promise<(ImageBitmap | null)[] | null> {
+  return new Promise((done) => {
+    if (typeof VideoDecoder === 'undefined') return done(null);
+    let worker: Worker;
+    try {
+      worker = new Worker(new URL('./frames.worker.ts', import.meta.url), { type: 'module' });
+    } catch {
+      return done(null);
+    }
+    const end = (stills: (ImageBitmap | null)[] | null) => (worker.terminate(), done(stills));
+    worker.onmessage = (e: MessageEvent<(ImageBitmap | null)[] | null>) => end(e.data);
+    worker.onerror = () => end(null);
+    worker.postMessage({ file, at, width } satisfies StillsAsk);
+  });
 }

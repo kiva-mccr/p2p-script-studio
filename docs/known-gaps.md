@@ -297,6 +297,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Video stills, the Edit window's filmstrip and the export's video pictures read by Mediabunny (RL-1, 2026-12-11):
   seen only in the test browser (WebM and the example's .mp4). Real camera files on the work PC in Edge (H.264, HEVC
   from a phone, a turned phone video) were not tried; one WebCodecs can't decode falls back to the old seek.
+- The Edit window measured (AR-4, 2026-12-11): only in the test browser, with no graphics card, on the big example's
+  4K clip and its reversed raindrop. The filmstrip's stills now come from a worker (freezes while it fills, slowed 4×:
+  12 to 2-6). On a real graphics card drawing a frame is cheap, so the freezes may never have shown there; and in the
+  worker the strip may fill later than it did on the page. Kiva opening Edit on the 4K clip with the sensors on says.
 - Double-click to edit a name (AR-7a, 2026-12-11): seen only in the test browser. Not seen: a link opening in a
   new tab after the 260 ms wait in real Chrome or Edge with a pop-up blocker on, and how the wait feels with a slow
   double-click (Windows allows 500 ms: a slow one opens the link, then edits).
