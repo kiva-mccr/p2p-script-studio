@@ -1,0 +1,47 @@
+# `src/screens/TimelineTracks.svelte`
+
+The open drawer's tracks (RL-3, out of `Timeline.svelte`): the ruler, the sections, the blocks with their pictures,
+the playhead's line and dot, the voice-over, the strip under them with ◀ ▶ (`TimelineStrip.svelte`), the docked
+preview beside them (the Timeline's `docked` snippet) and the picked block's panel (`TimelinePanel.svelte`).
+
+- **Used by:** `screens/Timeline.svelte`, only while the drawer is open. **Tests:** `tests/e2e/timeline.spec.ts`,
+  `hold.spec.ts`, `clipedit.spec.ts`; `screens.spec.ts` (`write-timeline`).
+
+## Rules and pitfalls
+
+- It is made again on every unfold: anything that must outlast folding (zoom, the view box, the follow, the
+  pictures, the waveforms, the playhead) is the Timeline's and comes in as props. Keep it that way.
+- The playhead's dot and the ruler call the Timeline's `Playhead` (`grab`, `move`, `drop`, `nudge`); the box is
+  `scroll.tracksBox` and `scroll.inView` (lib/timelinescroll.svelte.md).
+- Feedback's Cover (lib/feedback.md): the section titles, a block's On screen words, a placeholder's label and the hover
+  text, the cut words and the picked pictures' names are the script's, so they sit in `data-hide`; the ruler's times
+  are the app's and show (issue #334).
+- A row with no picture and no On screen words shows a small icon (a picture with a line through it), centred in its
+  block (#264); its words "No picture" are in the block's hover text and name instead. The icon is drawn in `currentColor`.
+- The hover text (UX-8) lines up with the block's right edge (`.tip.end`) when it would run past the timeline's box or
+  the window on the right (`showTip` measures; `TIP` is its width with padding).
+- Blocks are placed with `left`/`width` in % of the whole length, inside a box zoomed by its width; the box scrolls
+  sideways, the page doesn't.
+- AR-10l: `bars` ("timeline: bars") is worked out once per change of the blocks, 0.2-1.3 ms in the speed run, not per
+  frame; while recording the blocks move every frame, and the bars with them.
+- A section's name and length (`.name`) are `position: sticky` inside its button (#332, board 92): they stay at the
+  view's left while the section is in it and leave with its end. That needs the button to be `overflow: clip`; with
+  `hidden` the button becomes the sticky's scroll box and the name never moves. The ellipsis is on `.name`.
+- One cursor (SB-25): `pick` also calls `player.pick(b.id)` (in Review too): the playhead goes to the block's start,
+  paused, or plays on from there if playing. So after any click the player is "started" (paused): use `player.on`, not
+  `player.started`, for anything that should only happen while sound is playing.
+- Playing (`player.on`), the picked block and its row (Write's `lit`) don't light up (#335): only the playing row
+  and block move. Paused, they light up again; the panel stays all along.
+- `readOnly` (Review): no panel and no choices; a click on a block comments on its row (`onComment`; a hold or
+  placeholder on the row before), saved with `on: 'timeline'`.
+- A click on a block always brings its row into view (`onShow`), since the drawer never leaves the screen; SB-2's
+  "↑ Go to the row" went with it.
+- A row's clip longer than the row (SB-20) is drawn by `ClipBar.svelte` on the video's own tile (SB-21): never a band
+  on the next row (it read as that row's clip). The row waiting for it is the hold block with `clip`, drawn as the
+  video's still, faded and hatched; a click on it picks the row.
+- The panel's small pictures are this file's `picture` snippet, passed to `TimelinePanel.svelte`, so they keep this
+  file's styles (stills, the ▶ chip, the grey stand-in); the panel only sizes them, with `:global` under `.mini`.
+- A video that ends before its turn (Kiva, 2026-12-10) is marked by `ClipEnd.svelte`, one per `clipEnds` entry, beside
+  the ClipBars; both read the clip's edited length through `clipOf`.
+- A block's right-click menu is `blockActs` (AR-7b, lib/acts.md): Play from here, Show its row, in Review Comment on this row,
+  and Remove for a hold or a placeholder. A click on a block is unchanged (the user's pick 7A).

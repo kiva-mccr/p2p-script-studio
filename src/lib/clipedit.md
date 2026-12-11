@@ -6,7 +6,7 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
 (`readEdit`, `withEdit`, `editIn`), the edited length (`editedLength`), which of the file's moments shows when
 (`sourceTime`), the tile's badges, and the crop's maths: sizes, the square-to-quad map and the CSS transform.
 
-- **Used by:** `screens/FilesCell.svelte`, `EditClip.svelte`, `MediaPlayer.svelte`, `Preview.svelte`, `Timeline.svelte`,
+- **Used by:** `screens/FilesCell.svelte`, `EditClip.svelte`, `MediaPlayer.svelte`, `Preview.svelte`, `lib/previewhost.svelte.ts`,
   `lib/timeline.ts` (`editedClip`), `lib/editxml.ts`, `lib/editmedia.ts`, `lib/video.ts`, `lib/warp.ts`, `lib/copyedit.ts`.
   **Tests:** `tests/unit/clipedit.test.ts`, `tests/e2e/clipedit.spec.ts`.
 

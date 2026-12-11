@@ -5,7 +5,7 @@ does, `danger` for red), with `{@attach acts(() => [...])}` on its element. A ri
 nearest thing under the pointer that has one (`actsAt`, drawn by `screens/ActMenu.svelte`).
 
 - **Used by:** `screens/ActMenu.svelte`; lists in `WriteRow.svelte` (a row), `FilesCell.svelte` (a file),
-  `Timeline.svelte` (a block), `CommentCard.svelte` (a comment). **Tests:** `tests/unit/acts.test.ts`,
+  `TimelineTracks.svelte` (a block), `CommentCard.svelte` (a comment). **Tests:** `tests/unit/acts.test.ts`,
   `tests/e2e/menus.spec.ts`.
 
 ## Rules and pitfalls

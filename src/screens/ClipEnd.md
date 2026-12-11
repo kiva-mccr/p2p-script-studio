@@ -5,7 +5,7 @@ https://claude.ai/artifact/B1YVi6eHdTA92omBy9AYpH): a dashed line where it ends,
 ("ends · 1.5 s early") just before the line, and the rest of its turn hatched, where Play and the video export hold
 its last frame (the Resolve / Premiere export leaves a gap there).
 
-- **Used by:** `screens/Timeline.svelte`, one per `clipEnds` entry (lib/timeline.ts). **Tests:**
+- **Used by:** `screens/TimelineTracks.svelte`, one per `clipEnds` entry (lib/timeline.ts). **Tests:**
   `tests/unit/timeline.test.ts` (`clipEnds`), `tests/e2e/timeline.spec.ts`.
 
 ## Rules and pitfalls
