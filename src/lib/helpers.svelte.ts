@@ -1,6 +1,7 @@
 // Helpers (AR-7): the small signs that show someone new what they can do, each switched on or off in Settings ›
 // Helpers and on until switched off. What is kept is the list of helpers switched off, so a helper added later starts on.
 // A helper that only hides something does it by a class on <html> and one rule in app.css, as Hide help text does.
+import { dayOf, faded, learnt, opened, used } from './learning';
 import { keep, recall } from './remember';
 
 // pencils (AR-7); grip (AR-7c): the grip on a file and the rows lit while one is carried; the two equation helpers
@@ -8,22 +9,50 @@ import { keep, recall } from './remember';
 // be carried onto another dot; dots (HP-1): the ⋯ on a thing that has a menu; row-keys (HP-2): the
 // keys under the row being typed in; drop-cells (HP-3): every Images & files cell outlined, with "Drop here", while
 // files are dragged over the page; speaker-list (HP-5): a ▾ on a row's speaker and "Type a letter to pick" atop its
-// list; wheel-zoom (HP-5): "Wheel zooms · Shift+wheel scrolls" beside the timeline's − +.
-const HELPERS = ['pencils', 'grip', 'dots', 'row-keys', 'row-hold', 'drop-cells', 'speaker-list', 'wheel-zoom', 'visual-equations', 'equation-samples', 'join'] as const;
+// list; wheel-zoom (HP-5): "Wheel zooms · Shift+wheel scrolls" beside the timeline's − +; learning (HP-6): Learning
+// mode, which fades the sign of a helper whose gesture is known (lib/learning.md).
+const HELPERS = ['learning', 'pencils', 'grip', 'dots', 'row-keys', 'row-hold', 'drop-cells', 'speaker-list', 'wheel-zoom', 'visual-equations', 'equation-samples', 'join'] as const;
 export type Helper = (typeof HELPERS)[number];
 // The helpers that start off (HP-5, the user's pick): off until switched on, so for these the ones switched on are kept.
 const STARTS_OFF: readonly Helper[] = ['speaker-list'];
 
 const KEY = 'helpers-off';
 const KEY_ON = 'helpers-on';
+const LEARNT = 'learning'; // this browser's own, not a setting: how one person has used this one browser
 const list = (key: string) => recall(key).split(' ').filter(Boolean);
+const today = () => dayOf(Date.now());
 
 class Helpers {
   private off = $state<string[]>(list(KEY));
   private switchedOn = $state<string[]>(list(KEY_ON));
 
-  on(id: Helper): boolean {
+  // Learning mode (HP-6): what this person has used, noted as the app opens, and the signs that had faded by then.
+  private learnt = opened(learnt(recall(LEARNT)), today());
+  private known: readonly string[] = faded(this.learnt);
+
+  /** As switched in Settings › Helpers. */
+  switched(id: Helper): boolean {
     return STARTS_OFF.includes(id) ? this.switchedOn.includes(id) : !this.off.includes(id);
+  }
+
+  /** Faded by Learning mode: switched on, but its gesture was known when the app opened. */
+  faded(id: Helper): boolean {
+    return this.switched(id) && this.switched('learning') && this.known.includes(id);
+  }
+
+  /** Whether the helper's sign shows. */
+  on(id: Helper): boolean {
+    return this.switched(id) && !this.faded(id);
+  }
+
+  constructor() {
+    keep(LEARNT, JSON.stringify(this.learnt)); // the open is noted
+  }
+
+  /** The gesture a helper points at was used (with or without its sign). */
+  used(id: Helper): void {
+    const next = used(this.learnt, id, today());
+    if (next) keep(LEARNT, JSON.stringify((this.learnt = next)));
   }
 
   set(id: Helper, on: boolean): void {

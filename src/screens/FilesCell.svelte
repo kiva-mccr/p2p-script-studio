@@ -241,6 +241,7 @@
   function dropped(e: DragEvent) {
     if (locked || !carriesFiles(e)) return;
     e.preventDefault();
+    helpers.used('drop-cells');
     addFiles(Array.from(e.dataTransfer!.files));
   }
 

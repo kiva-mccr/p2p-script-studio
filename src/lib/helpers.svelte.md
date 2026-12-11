@@ -2,7 +2,7 @@
 
 Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with a switch in Settings › Helpers
 (`screens/HelperSettings.svelte`) and on until switched off. `helpers.on(id)`, `helpers.set(id, on)`, and
-`applyHelpers` (run once in `main.ts`), which puts `no-<id>` on `<html>` for each helper switched off.
+`applyHelpers` (run once in `main.ts`), which puts `no-<id>` on `<html>` for each helper switched off or faded.
 
 - **Used by:** `main.ts`, `screens/HelperSettings.svelte`; the pencils by `app.css` (`:root.no-pencils .pencil`); the
   file grip (AR-7c) by `app.css` (`:root.no-grip .file-grip`) and `screens/FilesCell.svelte` (the lit rows); the
@@ -17,6 +17,16 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
 
 ## Rules and pitfalls
 
+- Learning mode (HP-6, the `learning` helper, lib/learning.md): `switched(id)` is the switch as set in Settings,
+  `faded(id)` says Learning mode has hidden the sign, and `on(id)`, what everything else asks, is the two together.
+  Settings shows `switched`, never `on`, or a faded helper would look switched off.
+- `used(id)` is called where a helper's gesture happens, with or without its sign: the menu opened (`dots`,
+  ActMenu), a name's double-click (`pencils`, lib/clicks.ts), a row moved (`row-hold`), a file carried (`grip`) and a
+  row key (`row-keys`) in Write, a file dropped (`drop-cells`, FilesCell), a first letter (`speaker-list`, WriteRow),
+  a wheel zoom (`wheel-zoom`, TimelineTracks), a join (`join`, HistoryTree). A new helper needs its call, or it never
+  fades; the equation helpers are tools, not signs, and have none. A picture in Settings never counts.
+- What Learning mode keeps (`learning`: the first and last day opened, each gesture's count and day) is this
+  browser's own and not a setting (lib/localsettings.ts): it is about one person in one browser.
 - A helper in `STARTS_OFF` (HP-5: `speaker-list`) is off until switched on. For those the ones switched on are kept
   (`helpers-on`, a setting too), apart from `helpers-off`, so both lists only ever name what the person changed.
   A test that wants one on sets `helpers-on`.

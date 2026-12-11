@@ -10,6 +10,7 @@
   import HoldPicture from './HoldPicture.svelte';
   import JoinPicture from './JoinPicture.svelte';
   import KeysPicture from './KeysPicture.svelte';
+  import LearningPicture from './LearningPicture.svelte';
   import SpeakerPicture from './SpeakerPicture.svelte';
   import WheelPicture from './WheelPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
@@ -35,6 +36,11 @@
   }
 </script>
 
+<!-- Learning mode (HP-6) has faded this helper's sign: said under its switch, which stays as the person set it. -->
+{#snippet known(id: Helper)}
+  {#if helpers.faded(id)}<small class="known">Faded by Learning mode: you have used this. It returns after about two months unused.</small>{/if}
+{/snippet}
+
 {#snippet name(pic: number, key: Key)}
   <span class="line {key}">
     {#if editing?.pic === pic && editing.key === key}
@@ -55,11 +61,23 @@
 {/snippet}
 
 <p class="hint help">Signs for people new to the app. Switch off the ones you no longer need: everything they point at keeps working.</p>
-<label class="check"><input type="checkbox" checked={helpers.on('pencils')} onchange={(e) => helpers.set('pencils', e.currentTarget.checked)} />
-  <span>Pencils beside names you can edit<small>Double-click always edits a name, and so does F2. The pencil shows where.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('learning')} onchange={(e) => helpers.set('learning', e.currentTarget.checked)} />
+  <span>Learning mode<small>Each time the app opens it works out which signs you still need. A sign fades once you have used what it points at three times, and returns if you then leave that unused for about two months. A helper you switch off stays off. Remembered by this browser alone.</small></span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('pencils') === !!pic}
+    {@const cur = helpers.switched('learning') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Learning mode {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'learning', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <LearningPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check"><input type="checkbox" checked={helpers.switched('pencils')} onchange={(e) => helpers.set('pencils', e.currentTarget.checked)} />
+  <span>Pencils beside names you can edit<small>Double-click always edits a name, and so does F2. The pencil shows where.</small>{@render known('pencils')}</span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.switched('pencils') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Pencils {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'pencils', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -69,11 +87,11 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('grip')} onchange={(e) => helpers.set('grip', e.currentTarget.checked)} />
-  <span>A grip on files, and lit rows while you carry one<small>A file can be carried to another row to use it there too. This shows that it can, and where it can go.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('grip')} onchange={(e) => helpers.set('grip', e.currentTarget.checked)} />
+  <span>A grip on files, and lit rows while you carry one<small>A file can be carried to another row to use it there too. This shows that it can, and where it can go.</small>{@render known('grip')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('grip') === !!pic}
+    {@const cur = helpers.switched('grip') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="File grip {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'grip', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -81,11 +99,11 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('dots')} onchange={(e) => helpers.set('dots', e.currentTarget.checked)} />
-  <span>A ⋯ on things that have a menu<small>Right-click a row, a file, a timeline block or a comment for what it can do. The ⋯ opens the same menu, and the menu's last line says how to get the browser's.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('dots')} onchange={(e) => helpers.set('dots', e.currentTarget.checked)} />
+  <span>A ⋯ on things that have a menu<small>Right-click a row, a file, a timeline block or a comment for what it can do. The ⋯ opens the same menu, and the menu's last line says how to get the browser's.</small>{@render known('dots')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('dots') === !!pic}
+    {@const cur = helpers.switched('dots') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Menu dots {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'dots', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -93,12 +111,12 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('row-keys')} onchange={(e) => helpers.set('row-keys', e.currentTarget.checked)} />
-  <span>Keys under the row you are typing in<small>Four keys add a row, move it, go from row to row and delete it. This lists them under the row that has the cursor.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('row-keys')} onchange={(e) => helpers.set('row-keys', e.currentTarget.checked)} />
+  <span>Keys under the row you are typing in<small>Four keys add a row, move it, go from row to row and delete it. This lists them under the row that has the cursor.</small>{@render known('row-keys')}</span></label>
 <!-- One over the other, as in the mock-up: the line of keys needs the width a row has. -->
 <div class="pics wide">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('row-keys') === !!pic}
+    {@const cur = helpers.switched('row-keys') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Row keys {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-keys', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -106,11 +124,11 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('row-hold')} onchange={(e) => helpers.set('row-hold', e.currentTarget.checked)} />
-  <span>“Hold to move”, and a faint grip on every row<small>A row can be dragged by its grip, or lifted by pressing and holding it until a ring fills. This shows the grip faintly on every row, and the words “Hold to move” beside the ring.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('row-hold')} onchange={(e) => helpers.set('row-hold', e.currentTarget.checked)} />
+  <span>“Hold to move”, and a faint grip on every row<small>A row can be dragged by its grip, or lifted by pressing and holding it until a ring fills. This shows the grip faintly on every row, and the words “Hold to move” beside the ring.</small>{@render known('row-hold')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('row-hold') === !!pic}
+    {@const cur = helpers.switched('row-hold') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Hold to move {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-hold', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -118,11 +136,11 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('drop-cells')} onchange={(e) => helpers.set('drop-cells', e.currentTarget.checked)} />
-  <span>“Drop here” on every row while a file is dragged<small>A file from your computer can be dropped straight onto a row's Images &amp; files. This outlines every row's cell and says so the moment a file is over the page.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('drop-cells')} onchange={(e) => helpers.set('drop-cells', e.currentTarget.checked)} />
+  <span>“Drop here” on every row while a file is dragged<small>A file from your computer can be dropped straight onto a row's Images &amp; files. This outlines every row's cell and says so the moment a file is over the page.</small>{@render known('drop-cells')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('drop-cells') === !!pic}
+    {@const cur = helpers.switched('drop-cells') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Drop here {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'drop-cells', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -130,11 +148,11 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('speaker-list')} onchange={(e) => helpers.set('speaker-list', e.currentTarget.checked)} />
-  <span>A ▾ on the speaker, and “Type a letter to pick”<small>A click on a row's speaker opens the cast as a list, and a first letter typed on it picks without opening anything. This adds a ▾ after the name and a first line in the list that says so. It starts off.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('speaker-list')} onchange={(e) => helpers.set('speaker-list', e.currentTarget.checked)} />
+  <span>A ▾ on the speaker, and “Type a letter to pick”<small>A click on a row's speaker opens the cast as a list, and a first letter typed on it picks without opening anything. This adds a ▾ after the name and a first line in the list that says so. It starts off.</small>{@render known('speaker-list')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('speaker-list') === !!pic}
+    {@const cur = helpers.switched('speaker-list') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Speaker arrow {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'speaker-list', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off · how it starts'}{cur ? ' · in use' : ''}</span>
@@ -142,12 +160,12 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('wheel-zoom')} onchange={(e) => helpers.set('wheel-zoom', e.currentTarget.checked)} />
-  <span>“Wheel zooms · Shift+wheel scrolls” by the timeline's − +<small>Over the timeline a plain turn of the wheel zooms, gently, and Shift+wheel scrolls along it. This says so in small grey words beside − +.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('wheel-zoom')} onchange={(e) => helpers.set('wheel-zoom', e.currentTarget.checked)} />
+  <span>“Wheel zooms · Shift+wheel scrolls” by the timeline's − +<small>Over the timeline a plain turn of the wheel zooms, gently, and Shift+wheel scrolls along it. This says so in small grey words beside − +.</small>{@render known('wheel-zoom')}</span></label>
 <!-- One over the other: side by side the words had no room beside − +. -->
 <div class="pics wide">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('wheel-zoom') === !!pic}
+    {@const cur = helpers.switched('wheel-zoom') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Wheel words {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'wheel-zoom', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -155,11 +173,11 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.on('join')} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
-  <span>Signs for joining versions in History<small>The filled dot can be dragged onto another version to join them. This makes that dot grow under the pointer, and adds a hand, a note, a line and glowing targets.</small></span></label>
+<label class="check"><input type="checkbox" checked={helpers.switched('join')} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
+  <span>Signs for joining versions in History<small>The filled dot can be dragged onto another version to join them. This makes that dot grow under the pointer, and adds a hand, a note, a line and glowing targets.</small>{@render known('join')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
-    {@const cur = helpers.on('join') === !!pic}
+    {@const cur = helpers.switched('join') === !!pic}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pic" class:cur role="group" aria-label="Join signs {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'join', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
@@ -174,6 +192,7 @@
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px; font-size: 14px; line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
   .check small { display: block; font-size: 13px; color: var(--muted); }
+  .check .known { margin-top: 2px; color: var(--accent-dark); }
   .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 28px; }
   .pics.wide { grid-template-columns: minmax(0, 1fr); }
   .pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; min-height: 124px; box-sizing: border-box; padding: 10px;

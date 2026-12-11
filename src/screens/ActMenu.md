@@ -12,6 +12,8 @@ click opens that thing's menu. With the helper on the menu ends "Shift+right-cli
 
 ## Rules and pitfalls
 
+- A menu shown counts as a use of the `dots` helper's gesture for Learning mode (HP-6), except inside `[data-dots]`
+  (a picture in Settings).
 - Bits UI's `DropdownMenu` (MIT, pinned, the user's pick over Zag.js and a menu of our own): the arrow keys, a first
   letter, Enter, focus and staying on screen are the library's. It has no button of its own: it opens at the pointer
   through `customAnchor` (a box with no size). Bits UI's ContextMenu wants to wrap each thing; one listener doesn't.

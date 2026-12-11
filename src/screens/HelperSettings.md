@@ -13,6 +13,8 @@ in History (AR-7d) are `JoinPicture.svelte`; the two equation helpers are `Helpe
 
 ## Rules and pitfalls
 
+- Learning mode (HP-6) is the first switch, with `LearningPicture.svelte`. Tick boxes and "in use" follow
+  `helpers.switched`, and a helper Learning mode has faded says so under its switch (`known`), which stays ticked.
 - The pictures work (the user, 2026-12-10): what the helper points at is done in them for real, with and without
   the sign, on made-up names kept nowhere. A picture never touches a script or a setting other than its helper.
 - A double-click on a picture switches the helper to it, except on a name, a box or a button inside, where it does

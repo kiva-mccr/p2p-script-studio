@@ -18,6 +18,7 @@
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelineStrip from './TimelineStrip.svelte';
   import { wheelZoom } from '../lib/wheelzoom';
+  import { helpers } from '../lib/helpers.svelte';
 
   // The open drawer's tracks and lanes (RL-3, out of Timeline.svelte): the ruler, the sections, the blocks with their
   // pictures, the playhead, the voice-over, the strip under them with ◀ ▶, the docked preview beside them (`docked`,
@@ -35,6 +36,8 @@
 
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
   const tracksId = $props.id();
+  // A step by the wheel; Learning mode counts the ones that zoomed (HP-6: the `wheel-zoom` helper's gesture).
+  const wheeled = (f: number) => zoomBy(f) && (helpers.used('wheel-zoom'), true);
 
   // Ruler marks: a round step giving about 12 marks across the width (more when zoomed in).
   const ticks = $derived.by(() => {
@@ -99,7 +102,7 @@
 
       <div class="beside">
       <div class="lanes">
-      <div class="scroll" id={tracksId} use:fit use:scroll.inView use:scroll.tracksBox use:wheelZoom={{ zoomIn: () => zoomBy(2), zoomOut: () => zoomBy(1 / 2) }}>
+      <div class="scroll" id={tracksId} use:fit use:scroll.inView use:scroll.tracksBox use:wheelZoom={{ zoomIn: () => wheeled(2), zoomOut: () => wheeled(1 / 2) }}>
         <div class="tracks" style:width="{zoom * widen * 100}%">
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="ruler" class:grab={canPlay} aria-hidden="true" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop}>

@@ -2894,6 +2894,10 @@ One PR each, in this order.
   numbers"): a sign fades once its gesture has been used 3 times and returns after about two months unused; the
   welcome returns after 7 days away in the first week of use, 30 days after a few weeks, never after months. A helper
   switched off by hand stays off. Kept in this browser only.
+  The signs' half is done (2026-12-11): the `learning` helper atop Settings › Helpers with its two working pictures,
+  each helper's gesture counted where it happens, worked out as the app opens (a sign never vanishes under the
+  pointer), a faded helper named under its switch (lib/learning.md, lib/helpers.svelte.md). The first and last day
+  opened are kept from now on; the welcome's return is built with the welcome itself (HP-7).
 - [ ] **HP-7** The first-open welcome (mock-up https://claude.ai/artifact/UoNmEWwQrZPFUYrLCei2vy, "Looks right": a
   small card, bottom right, never blocking): Take the tour, Meet the helpers, Turn helpers off; the same three in the
   example's bar; one switch for all helpers atop Settings › Helpers, with Undo.

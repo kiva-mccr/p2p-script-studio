@@ -1,5 +1,7 @@
 // One click or two (AR-7): a name whose click does something (goes to a branch, opens a link) and whose double-click
 // edits it. The click waits DOUBLE ms to see whether a second one is coming; a double-click never does the click's job.
+import { helpers } from './helpers.svelte';
+
 const DOUBLE = 260;
 let waiting: ReturnType<typeof setTimeout> | undefined; // one for the page: only one click can be waiting for its second
 let pressed = 0; // counts first clicks
@@ -21,5 +23,5 @@ export function click(e: MouseEvent, act: () => void): void {
 export function double(e: MouseEvent, edit: () => void): void {
   e.preventDefault();
   clearTimeout(waiting);
-  if (ran !== pressed) edit(); // else its own first click already did the job (the browser allows a longer gap than DOUBLE)
+  if (ran !== pressed) (helpers.used('pencils'), edit()); // Learning mode counts it (HP-6); else its own first click already did the job (the browser allows a longer gap than DOUBLE)
 }

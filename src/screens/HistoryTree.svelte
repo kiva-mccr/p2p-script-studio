@@ -93,7 +93,7 @@
     if (!drag) return;
     const k = dotAt(e);
     drag = null;
-    if (k >= 0 && k !== base) onBase(litIn(k) ?? at(k));
+    if (k >= 0 && k !== base) (helpers.used('join'), onBase(litIn(k) ?? at(k)));
   }
   // Under a dot: the rows it first changed.
   const labels = $derived(folded.members.slice(cut.start).map((list, k) => {
