@@ -97,7 +97,7 @@ test('a suggestion has no files; editing your comment takes files off and adds n
   await card.getByRole('button', { name: 'Edit' }).click();
   await card.getByRole('button', { name: 'Remove first.txt' }).click();
   await paste(page, 'Edit comment', [{ name: 'second.txt', text: '2' }]);
-  await card.getByRole('button', { name: 'Save' }).click();
+  await card.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(card.getByTitle('Open second.txt')).toBeVisible();
   await expect(card.getByRole('button', { name: /first\.txt/ })).toHaveCount(0);
   await expect(card).toContainText('edited');

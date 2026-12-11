@@ -1,0 +1,75 @@
+import { expect, test, type Page } from './base';
+import { EXAMPLE, listFiles, readFile, setUp } from './folder';
+
+// Save a comment as a lesson (WL-1, Kiva 2026-12-11): a bookmark in each card's corner opens a window for the lesson
+// in one line; the comment, its row and how it ended become a page in wiki/Lessons/; the bookmark then has a +.
+const SCRIPT = 'Episode 03/script.md';
+const COMMENTS = 'Episode 03/.studio/comments';
+const id = (n: number) => EXAMPLE.match(new RegExp(`## ${n} <!-- id: (\\w+) -->`))![1];
+const draft = EXAMPLE.replace('status: in review', 'status: draft');
+const BEN: [string, string] = [`${COMMENTS}/20261110T090200Z_ben00001.json`, JSON.stringify({ v: 1, id: 'ben00001', kind: 'comment', who: 'Ben',
+  when: '2026-11-10T09:02:00Z', row: id(4), field: 'dialogue', quote: '', text: 'Say where the oxygen goes too.' })];
+const SAVED = '---\nlesson: Name where the oxygen goes\ncomment: ben00001\n---\n\n# Name where the oxygen goes\n';
+
+async function open(page: Page, files: Record<string, string> = {}) {
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: draft, [BEN[0]]: BEN[1], ...files });
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+}
+
+test('the bookmark saves a comment as a lesson page in the wiki, and then opens it', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: '1 open comment on row 4' }).click();
+  const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
+  await card.getByRole('button', { name: 'Save as a lesson' }).click();
+  const box = page.getByRole('dialog', { name: 'Save as a lesson' });
+  await expect(box).toContainText('Row 4 as it is now');
+  await expect(box).toContainText("Ben's comment");
+  await expect(box).toContainText('How it ended: still open');
+  // The lesson is needed before Save.
+  await expect(box.getByRole('button', { name: 'Save', exact: true })).toBeDisabled();
+  await box.getByLabel('The lesson, in one line').fill('Name where the oxygen goes');
+  await box.getByRole('button', { name: 'Save', exact: true }).click();
+  await expect(box).toHaveCount(0);
+
+  await expect.poll(() => listFiles(page, 'wiki/Lessons')).toEqual(['name-where-the-oxygen-goes.md']);
+  const text = await readFile(page, 'wiki/Lessons/name-where-the-oxygen-goes.md');
+  expect(text).toContain('lesson: Name where the oxygen goes\ncomment: ben00001\nkind: comment\n');
+  expect(text).toContain('row: 4\n');
+  expect(text).toContain('outcome: open\n');
+  expect(text).toContain('**Ben** commented (Dialogue):\n\n> Say where the oxygen goes too.');
+
+  // Saved: the bookmark has a +, and opens the page in the Wiki tab.
+  await card.getByRole('button', { name: 'Saved as a lesson: open it' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await expect(wiki.getByRole('heading', { name: 'Name where the oxygen goes', level: 2 })).toBeVisible();
+  await expect(wiki.getByRole('heading', { name: 'How it ended' })).toBeVisible();
+});
+
+test('a saved lesson is known on opening; the right-click menu saves too; Review shows it saved', async ({ page }) => {
+  await open(page, { 'wiki/Lessons/name-where-the-oxygen-goes.md': SAVED });
+  await page.getByRole('button', { name: '1 open comment on row 4' }).click();
+  const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
+  await expect(card.getByRole('button', { name: 'Saved as a lesson: open it' })).toBeVisible();
+  await card.locator('.who').first().click({ button: 'right' });
+  await expect(page.getByRole('menuitem', { name: 'Open the lesson' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Save as a lesson' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await page.getByRole('button', { name: /^Review/ }).click();
+  const inReview = page.getByRole('article', { name: 'Comment by Ben' });
+  // No wiki beside Review: the bookmark only says it is saved.
+  await expect(inReview.getByRole('button', { name: 'Saved as a lesson in the wiki' })).toHaveAttribute('aria-disabled', 'true');
+});
+
+test('the menu opens the window, and Cancel writes nothing', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: '1 open comment on row 4' }).click();
+  const card = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
+  await card.locator('.who').first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Save as a lesson' }).click();
+  const box = page.getByRole('dialog', { name: 'Save as a lesson' });
+  await box.getByLabel('The lesson, in one line').fill('Not this one');
+  await box.getByRole('button', { name: 'Cancel' }).click();
+  await expect(box).toHaveCount(0);
+  expect(await listFiles(page, 'wiki/Lessons').catch(() => [])).toEqual([]);
+});

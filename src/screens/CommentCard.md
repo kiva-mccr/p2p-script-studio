@@ -37,3 +37,6 @@ the same card.
   line (`t.comment.from`, set by `notesIn`); the name is in `data-hide`.
 - The card's right-click menu is `cardActs` (AR-7b, lib/acts.md): the buttons its state shows now and no others
   (menus.spec.ts compares the two); nothing while it is busy, being edited or replied to. A new button goes in both.
+- WL-1: `lesson` draws a bookmark before the time (the ⋯ helper, HP-1, sits in the top right corner, so not after it);
+  a plain bookmark opens the Editor's "Save as a lesson" window (`asking`, lib/lessons.svelte.ts), a saved one has a
+  + and opens the page where a Wiki can (`aria-disabled` in Review). Both are on `cardActs`, after a line.
