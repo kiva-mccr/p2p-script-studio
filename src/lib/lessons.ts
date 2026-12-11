@@ -11,7 +11,7 @@ import { writeFile } from './files';
 import { shown } from './shown';
 import type { Row } from './script';
 
-const LESSONS = 'Lessons'; // the folder in wiki/, and how a page's path starts ("Lessons/say-everyday")
+const LESSONS = 'Lessons'; // the folder in wiki/, and how a page's path starts ("Lessons/one-idea-per-row")
 const WIKI = 'wiki'; // as lib/wiki.ts
 const FIELD_NAMES = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' } as const;
 
@@ -100,7 +100,7 @@ async function lessonsDir(root: FileSystemDirectoryHandle, create = false): Prom
   }
 }
 
-/** Every saved lesson, by the comment it came from: its page's path ("Lessons/say-everyday"). */
+/** Every saved lesson, by the comment it came from: its page's path ("Lessons/one-idea-per-row"). */
 export async function savedLessons(root: FileSystemDirectoryHandle): Promise<Map<string, string>> {
   const dir = await lessonsDir(root);
   const saved = new Map<string, string>();
