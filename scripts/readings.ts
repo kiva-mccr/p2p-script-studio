@@ -45,7 +45,7 @@ export function chart(rows: Record<string, string>[], key: string, title: string
     '',
     '```mermaid',
     'xychart-beta',
-    `  x-axis [${have.map((r) => `"${r.pr || r.commit || '?'}"`).join(', ')}]`,
+    `  x-axis [${have.map((r) => `"${r.pr || (r.commit ? '@' + r.commit : '?')}"`).join(', ')}]`,
     `  y-axis "${unit.trim() || title}" ${round(lo - pad)} --> ${round(hi + pad)}`,
     `  line [${v.join(', ')}]`,
     '```',

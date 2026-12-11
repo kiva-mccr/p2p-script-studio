@@ -12,4 +12,4 @@ after adding each merge's lines. Tested in tests/unit/readings.test.ts.
 - A chart covers the newest 40 merges that have the column, from its own lowest to highest value, so small changes
   look big; a column with fewer than two values gets no chart.
 - Mermaid's `xychart-beta` is what GitHub renders; its x-axis labels are the PR numbers, and a merge
-  with no PR is named by its short commit (CR-12: its hash's digits alone read as a PR that never was).
+  with no PR is named by its short commit after an `@` (CR-12: its hash's digits alone read as a PR that never was).

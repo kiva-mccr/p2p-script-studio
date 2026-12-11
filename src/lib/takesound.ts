@@ -67,6 +67,7 @@ function load(media: HTMLMediaElement, url: string): Promise<void> {
 export class Sound {
   onended: (() => void) | null = null;
   onrestart: (() => void) | null = null; // started again after standing still (PB-19)
+  onfailed: (() => void) | null = null; // couldn't be started again (CR-12): the rest of the row passes in silence
   duration = 0; // seconds of the take it plays (at 1×)
   #media: HTMLMediaElement;
   #url: string;
@@ -198,8 +199,11 @@ export class Sound {
     clearInterval(this.#watch);
     this.#media.pause();
     // Refused (CR-12): the look is stopped, so nothing would start it again and the row (and `play`'s wait) would hang:
-    // the take ends there instead, and playback goes on.
-    this.#go(this.#media).then(() => this.#wanted && this.onrestart?.(), () => this.#end());
+    // the player is told instead, and the rest of the row passes in silence, as a take that can't be played at all.
+    this.#go(this.#media).then(() => this.#wanted && this.onrestart?.(), () => {
+      this.#moved();
+      if (this.#mine && this.#wanted) this.onfailed?.();
+    });
   }
 
   #end = () => {
@@ -212,6 +216,7 @@ export class Sound {
   close() {
     this.onended = null;
     this.onrestart = null;
+    this.onfailed = null;
     clearInterval(this.#watch);
     this.#wanted = false;
     this.#moved();

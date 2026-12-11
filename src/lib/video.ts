@@ -137,18 +137,23 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
 async function playVideo(file: File, item: Item, fps: number, most: { width: number; height: number }): Promise<Playing> {
   const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
-  const track = await input.getPrimaryVideoTrack();
-  if (!track || !(await track.canDecode())) {
+  // Any read that fails before playing lets the input go (CR-12 review): only the caller's fallback is left.
+  const ready = async () => {
+    const track = await input.getPrimaryVideoTrack();
+    if (!track || !(await track.canDecode())) throw new Error('video');
+    const end = Math.max(0, (await track.computeDuration()) - 0.001);
+    // The file's frame length, when slowed: each moment asks for its frame and the one after.
+    const step = item.edit && item.edit.speed < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
+    return { track, end, step };
+  };
+  const { track, end, step } = await ready().catch((e) => {
     input.dispose();
-    throw new Error('video');
-  }
-  const end = Math.max(0, (await track.computeDuration()) - 0.001);
+    throw e;
+  });
   const sink = new CanvasSink(track, { poolSize: 2 });
   const count = Math.ceil(item.seconds * fps);
   const edit = item.edit ?? null;
   const at = (f: number) => Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
-  // The file's frame length, when slowed: each moment asks for its frame and the one after.
-  const step = edit && edit.speed < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
   const times = function* () {
     for (let f = 0; f < count; f++) {
       yield at(f);

@@ -12,6 +12,9 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
 
 ## Rules and pitfalls
 
+- A take that stood still and couldn't be started again (`onfailed`, CR-12) lets the rest of its row pass in
+  silence (`#silent`), as a take that can't be played at all: the row keeps its length and playback goes on.
+
 - `following` (UX-12) is true from `start` until you scroll yourself (`lib/followrow.ts`); Write and Review only bring
   the playing row into view while it is true.
 - `plan` is the storyboard timeline's `layout` (SB-1): holds and placeholders are silent steps after their row

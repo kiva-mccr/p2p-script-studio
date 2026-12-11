@@ -230,6 +230,7 @@ export class Player {
       sound.rate = playback.rate;
       sound.onended = () => turn === this.#turn && this.#next(i);
       sound.onrestart = () => turn === this.#turn && this.#heard(); // PB-19: drift counts from its new start
+      sound.onfailed = () => turn === this.#turn && this.#silent(); // CR-12: the rest of the row in silence
       this.#sound = sound;
       this.#loading = false;
       if (this.on) await sound.play(offset);

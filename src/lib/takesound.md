@@ -35,8 +35,10 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
 - A take that stands still while it plays (PB-19: the sound moved to another device, and Chrome's element stopped
   moving with the row waiting for it forever) is paused and played again from where it stands once its time hasn't
   moved for `STALL` (500 ms) in `#look`, as Pause and Play did by hand; `onrestart` tells the player (its drift starts
-  again there) and the sensor "play: stall" records how long it stood. A paused or seeking element isn't standing. A restart whose `play()` is refused ends the take (`#end`, CR-12): it
-  used to be swallowed with the look stopped, and the row and `play`'s wait hung there for good. The
+  again there) and the sensor "play: stall" records how long it stood. A paused or seeking element isn't standing. A restart whose `play()` is refused calls `onfailed` (CR-12), and the
+  player lets the rest of the row pass in silence, as for a take that can't be played: it used to be swallowed with
+  the look stopped, and the row and `play`'s wait hung there for good. A restart whose `play()` never settles at all
+  would still hang (not seen; left in ROADMAP.md CR-12). The
   browser's `devicechange` and the AudioContext's `statechange` only wake the page's audio (`resume`): restarting
   then would hitch a take that is still moving. Tested by freezing an element's `currentTime` (takesound.spec.ts).
 - `play` resolves only once the element's time has moved (PB-15, `#moving`), or it was paused, ended or let go: on

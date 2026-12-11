@@ -2076,7 +2076,8 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   each with a test that failed first): the stills after a deploy (`frames.ts`), the stalled take whose restart was
   refused (now ends its row), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`). Left, each
   for the thread that owns the file: the Pencils-off rename and the double-click wait (AR-7 gestures), the
-  filmstrip's full-size frames (AR-4 clip editor), the read-ahead on pause (PB-15). The findings:
+  filmstrip's full-size frames (AR-4 clip editor), the read-ahead on pause (PB-15); and, from the fix's own review, a restart whose `play()` never settles at all
+  (not seen; `takesound.md`). The findings:
   - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
     deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
     fail where the `<video>` fallback would work.
