@@ -25,7 +25,9 @@ describe('the files site', () => {
   });
 
   it('serves the models and the big example to the app', () => {
-    expect(readFileSync('src/lib/models.ts', 'utf8')).toContain('${FILES_SITE}models/${revision}/');
+    const models = readFileSync('src/lib/models.ts', 'utf8');
+    expect(models).toContain("env.remoteHost = __SEALED__ ? 'sealed:/none/' : FILES_SITE;");
+    expect(models).toContain('env.remotePathTemplate = `models/${revision}/{model}/`;');
     expect(readFileSync('src/lib/bigexample.ts', 'utf8').match(/FILES_SITE/g)?.length).toBeGreaterThanOrEqual(3);
   });
 });

@@ -294,3 +294,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A paused video in the preview copied on 7 frames instead of 30 after a load or a seek (AR-1c, 2026-12-11): seen
   only in the test browser, with made-up 720p clips. That it never stays black on a slow real computer (the reason
   for copying more than once) was held by the test only, with the browser's frame callback switched off.
+- transformers.js 4 (RL-4, draft PR): the real Moonshine and Whisper ran only in headless Chromium on WebAssembly and in
+  Node, here; WebGPU, Windows, the sealed app with its models zip and the live policy with the files site as
+  "remote" are unseen.

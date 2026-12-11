@@ -50,6 +50,10 @@ export function inlineWorkers(code: string): string | null {
   return `import { withRuntime as __withRuntime } from './sealedruntime';\n${imports}${out}`;
 }
 
+/** ONNX Runtime's WebAssembly that Transformers.js runs (onnxruntime-web/webgpu): `asyncify` since ORT 1.2x (transformers.js
+ *  4), `jsep` before. vite.config.ts names the same file; a unit test holds both to the bundle (supplychain.test.ts). */
+export const ORT_WASM = 'ort-wasm-simd-threaded.asyncify.wasm';
+
 /** In the speech workers: ONNX Runtime's two references to its .wasm beside it become plain text, so the worker doesn't
  *  carry its own copy (two, in fact). The runtime gets the one in the page instead (lib/sealedruntime.ts). */
 export function sealedWorker(): Plugin {
@@ -57,7 +61,7 @@ export function sealedWorker(): Plugin {
     name: 'studio-sealed-worker',
     enforce: 'pre',
     transform: (code, id) =>
-      /onnxruntime-web\/dist\//.test(id) ? code.replaceAll('new URL("ort-wasm-simd-threaded.jsep.wasm",import.meta.url)', 'new URL("ort-wasm-simd-threaded.jsep.wasm","file:///sealed/")') : null,
+      /onnxruntime-web\/dist\//.test(id) ? code.replaceAll(`new URL("${ORT_WASM}",import.meta.url)`, `new URL("${ORT_WASM}","file:///sealed/")`) : null,
   };
 }
 

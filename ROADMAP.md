@@ -1893,6 +1893,9 @@ the team writes leaves their computers.
   to stay on 3 for now (2026-11-20): tests only use stand-ins for the real models, so an upgrade needs Follow my voice,
   cuts timed from the take and the example's voices checked with the real models, and the pins (SE-5) redone if the
   model files change. Dependabot skips its major versions until then.
+  Tried 2026-12-11 (RL-4, draft PR): 4.3.2 runs both pinned models unchanged (no new pins) once the files site is its
+  "remote" (lib/models.md); Follow my voice heard the example's five takes word for word as 3.8.1 did, but Whisper's
+  word times came one word late (lib/whisper.md), in the browser and in Node. Waits on a fix upstream.
 - [x] **SE-13** Update the sealed app from inside it (asked by the user 2026-12-02; mock-up
   https://claude.ai/artifact/DdbuihZ2Lu6e6gPSFAhGzm, the four recommendations agreed). Done 2026-12-02: ? › Update…
   (sealed only) opens a window: Copy the Download sealed page's link (a link to the .html would open it as a page);
