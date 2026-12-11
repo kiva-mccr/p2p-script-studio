@@ -22,10 +22,10 @@
     : 'The ⋯ has faded: the menu is known now. A right-click still opens it. Unused for about two months, the ⋯ returns.'}</span>
 
 <style>
-  .row { align-self: stretch; padding: 8px 34px 8px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); line-height: 1.4; }
-  .num { margin-right: 8px; font-size: 12px; color: var(--muted); }
-  .count { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .count button { min-height: 0; padding: 3px 8px; border: 0; border-radius: 6px; background: none; font-size: 12px; color: var(--accent); }
+  .row { align-self: stretch; padding: 8px 34px 8px 8px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--ground); line-height: 1.4; }
+  .num { margin-right: 8px; font-size: var(--text-s); color: var(--muted); }
+  .count { display: inline-flex; align-items: center; gap: 8px; min-height: 26px; font-size: var(--text-s); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .count button { min-height: 0; padding: 3px 8px; border: 0; border-radius: var(--radius-m); background: none; font-size: var(--text-s); color: var(--accent); }
   .count button:hover { background: var(--line); }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

@@ -28,8 +28,8 @@
 
 <style>
   .heading { display: flex; align-items: center; gap: 4px; }
-  .fold, .unfold { width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; border-radius: 6px; background: none;
-    color: #8a8a8a; font-size: 16px; }
-  .fold:hover, .unfold:hover { background: #f0f0f0; color: var(--ink); }
-  .unfold { background: #f2f2f2; color: var(--muted); }
+  .fold, .unfold { width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; border-radius: var(--radius-m); background: none;
+    color: var(--grey-36); font-size: var(--text-2xl); }
+  .fold:hover, .unfold:hover { background: var(--grey-09); color: var(--ink); }
+  .unfold { background: var(--grey-08); color: var(--muted); }
 </style>

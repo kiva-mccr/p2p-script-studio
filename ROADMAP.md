@@ -3073,6 +3073,19 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   or reply. A suggestion's new words stay a plain box (they are the script's words, not a comment). Comments and
   replies are shown formatted (NoteText), the reason in one line (toHtml).
 
+### A new UI style (asked by the user, 2026-12-11: designing a new style elsewhere, "prepare for stuff to land when I am done")
+
+- [x] **UI-1** One token layer, nothing visible changed (2026-12-11, the user's pick: colours, type, corners and
+  shadows; spacing left as it is). src/tokens.css holds every colour (the named roles, then 173 by family, lightest
+  first, keeping the exact values the screens wrote out), type size, corner and shadow; the screens, app.css,
+  menu.css and lift.css use only var(--…), and rules.test.ts fails a value written by hand. The 17 screens were
+  pixel-identical before and after. A style brief for the style chat: /mnt/project-files/ui-style/style-brief.md.
+  Left by hand: SVG fill attributes, canvas and video drawing in lib/ (no var() there), the monospace and print
+  fonts. Risk: a screen the 17 pictures don't show uses a token wrongly; each token keeps its old value, so only a
+  typo could show.
+- [ ] **UI-2** Land the new style: set the tokens to it, evening out near twins (several greys and blue tints a shade
+  apart), then each component's look. Waits on the user's style.
+
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 
 What was never seen working for real, bugs found but not fixed, and open risks, for the user to rank. The full list,

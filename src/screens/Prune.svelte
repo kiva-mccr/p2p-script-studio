@@ -132,19 +132,19 @@
 
 <style>
   .prune { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-  h2 { margin: 0 0 4px; font-size: 15px; font-weight: 600; }
-  .count { margin-left: 8px; font-size: 13px; font-weight: 400; color: var(--muted); }
-  .kept { margin: 0 0 4px; font-size: 14px; color: var(--muted); }
-  .help { margin: 0 0 10px; font-size: 13px; color: var(--muted); max-width: 680px; }
-  ul { margin: 0 0 12px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  li { display: flex; align-items: center; gap: 12px; padding: 8px 16px; font-size: 14px; }
-  li + li { border-top: 1px solid #f0f0f0; }
+  h2 { margin: 0 0 4px; font-size: var(--text-xl); font-weight: 600; }
+  .count { margin-left: 8px; font-size: var(--text-m); font-weight: 400; color: var(--muted); }
+  .kept { margin: 0 0 4px; font-size: var(--text-l); color: var(--muted); }
+  .help { margin: 0 0 10px; font-size: var(--text-m); color: var(--muted); max-width: 680px; }
+  ul { margin: 0 0 12px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
+  li { display: flex; align-items: center; gap: 12px; padding: 8px 16px; font-size: var(--text-l); }
+  li + li { border-top: 1px solid var(--grey-09); }
   label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
   input { width: 18px; height: 18px; flex: none; }
-  .thumb { flex: none; width: 44px; height: 32px; border-radius: 4px; background: #f2f2f2; overflow: hidden; }
+  .thumb { flex: none; width: 44px; height: 32px; border-radius: var(--radius-s); background: var(--grey-08); overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .when { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  .size { width: 72px; text-align: right; font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .when { font-size: var(--text-m); color: var(--muted); white-space: nowrap; }
+  .size { width: 72px; text-align: right; font-size: var(--text-m); color: var(--muted); white-space: nowrap; }
   .move { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; }
 </style>

@@ -57,10 +57,10 @@
 
 <style>
   .updated { position: fixed; top: 64px; left: 50%; z-index: 19; transform: translateX(-50%); width: min(560px, calc(100% - 32px));
-    box-sizing: border-box; padding: 14px 16px; border: 1px solid #17703a; border-radius: 10px; background: #ecf8f0;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12); font-size: 14px; line-height: 1.5; }
-  .updated p { margin: 0 0 8px; color: #1f3b2a; }
+    box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--green-08); border-radius: var(--radius-xl); background: var(--green-01);
+    box-shadow: var(--shadow-16); font-size: var(--text-l); line-height: 1.5; }
+  .updated p { margin: 0 0 8px; color: var(--green-11); }
   .updated .bad { color: var(--danger); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
-  .outline { background: #fff; }
+  .outline { background: var(--white); }
 </style>

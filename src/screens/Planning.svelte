@@ -193,20 +193,20 @@
 {/snippet}
 
 <style>
-  .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: 14px; }
+  .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: var(--text-l); }
   .plan :global(.md .cm-content) { min-height: 50vh; }
   .lists { display: flex; gap: 2px; margin: 0 0 10px -8px; }
-  .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 14px; }
+  .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-l); }
   .tool:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
-  .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid #f0f0f0; font-size: 12px; color: var(--muted); }
+  .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--grey-09); font-size: var(--text-s); color: var(--muted); }
   /* Where a carried tab can be put down: each half of the window, shown as a dashed box the panel's size at its edge. */
   .half { position: fixed; z-index: 7; top: var(--bar-h, 0px); bottom: 0; width: 50%; visibility: hidden; pointer-events: none; }
   .half.left { left: 0; }
   .half.right { right: 0; }
   .half.carried { visibility: visible; }
-  .half span { position: absolute; top: 8px; bottom: 8px; width: 364px; display: grid; place-items: center; border: 2px dashed var(--line); border-radius: 10px;
+  .half span { position: absolute; top: 8px; bottom: 8px; width: 364px; display: grid; place-items: center; border: 2px dashed var(--line); border-radius: var(--radius-xl);
     background: color-mix(in srgb, var(--muted) 6%, transparent); }
-  .half b { padding: 4px 10px; border-radius: 8px; background: var(--ground); color: var(--muted); font-size: 14px; font-weight: 600; }
+  .half b { padding: 4px 10px; border-radius: var(--radius-l); background: var(--ground); color: var(--muted); font-size: var(--text-l); font-weight: 600; }
   .half.left span { left: 8px; }
   .half.right span { right: 8px; }
   .half.over span { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }

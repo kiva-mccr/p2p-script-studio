@@ -145,31 +145,31 @@
 </main>
 
 <style>
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; font-size: 15px; font-weight: 600; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; font-size: var(--text-xl); font-weight: 600; }
   main { display: flex; justify-content: center; padding: 12vh 16px 96px; }
   .box { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
-  h1 { margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.01em; }
-  .lead { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+  h1 { margin: 0; font-size: var(--text-7xl); font-weight: 600; letter-spacing: -0.01em; }
+  .lead { margin: 0; font-size: var(--text-2xl); line-height: 1.5; color: var(--muted); }
   form { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px; }
-  label { width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: 14px; font-weight: 500; }
-  input { font: inherit; font-size: 16px; font-weight: 400; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px; }
+  label { width: 100%; display: flex; flex-direction: column; gap: 6px; text-align: left; font-size: var(--text-l); font-weight: 500; }
+  input { font: inherit; font-size: var(--text-2xl); font-weight: 400; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); }
   input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
   .hint { font-weight: 400; color: var(--muted); }
-  .small { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
-  details { width: 100%; text-align: left; font-size: 14px; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+  .small { margin: 0; font-size: var(--text-l); line-height: 1.5; color: var(--muted); }
+  details { width: 100%; text-align: left; font-size: var(--text-l); line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
   summary { cursor: pointer; color: var(--ink); }
   ul { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
   .example { width: 100%; box-sizing: border-box; display: flex; gap: 14px; align-items: flex-start; text-align: left;
-    padding: 16px 8px 16px 16px; border: 1px solid var(--line); border-radius: 10px; }
+    padding: 16px 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
   .example svg { flex: none; margin-top: 2px; color: var(--muted); }
   .example div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .example h2 { margin: 0; font-size: 15px; font-weight: 600; }
-  .example p { margin: 0 0 4px; font-size: 14px; line-height: 1.5; color: var(--muted); }
-  .fold { flex: none; width: 44px; height: 44px; margin-top: -8px; border: 0; border-radius: 8px; background: none;
-    color: var(--muted); font-size: 20px; }
+  .example h2 { margin: 0; font-size: var(--text-xl); font-weight: 600; }
+  .example p { margin: 0 0 4px; font-size: var(--text-l); line-height: 1.5; color: var(--muted); }
+  .fold { flex: none; width: 44px; height: 44px; margin-top: -8px; border: 0; border-radius: var(--radius-l); background: none;
+    color: var(--muted); font-size: var(--text-5xl); }
   .fold:hover { color: var(--accent); }
   .unfold { align-self: stretch; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--line);
-    background: none; color: var(--ink); text-align: left; font-size: 14px; }
+    background: none; color: var(--ink); text-align: left; font-size: var(--text-l); }
   .unfold:hover { color: var(--accent); }
-  .error { margin: 0; font-size: 14px; color: var(--danger); }
+  .error { margin: 0; font-size: var(--text-l); color: var(--danger); }
 </style>

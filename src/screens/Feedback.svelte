@@ -440,48 +440,48 @@
   :global(html.feedback-picking), :global(html.feedback-picking *) { cursor: crosshair !important; }
   .strip { position: fixed; z-index: 60; left: 50%; bottom: 40px; transform: translateX(-50%); width: min(720px, calc(100% - 32px));
     box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 16px;
-    border: 1px solid #c9d5f2; border-radius: 10px; background: #eef2fb; font-size: 14px; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); }
-  .strip p { flex: 1 1 320px; margin: 0; color: #3d3d3d; }
+    border: 1px solid var(--blue-25); border-radius: var(--radius-xl); background: var(--blue-13); font-size: var(--text-l); box-shadow: var(--shadow-7); }
+  .strip p { flex: 1 1 320px; margin: 0; color: var(--grey-43); }
   .strip b { color: var(--ink); font-weight: 600; }
   .strip button { min-height: 36px; }
-  .strip .outline { border-color: #c9d5f2; }
+  .strip .outline { border-color: var(--blue-25); }
   .strip .use { color: var(--accent); }
-  .strip.paused { border-color: #d6d6d6; background: #fafafa; }
-  .strip.paused .outline { border-color: #d6d6d6; }
-  .ring { position: fixed; z-index: 59; box-sizing: border-box; border: 2px solid #e8590c; border-radius: 4px; pointer-events: none; }
+  .strip.paused { border-color: var(--grey-22); background: var(--grey-02); }
+  .strip.paused .outline { border-color: var(--grey-22); }
+  .ring { position: fixed; z-index: 59; box-sizing: border-box; border: 2px solid var(--orange-18); border-radius: var(--radius-s); pointer-events: none; }
   .ring.tour { z-index: 29; transition: opacity 0.15s; }
   .ring.faint { opacity: 0; }
-  .pointer { position: fixed; z-index: 62; pointer-events: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3)); }
+  .pointer { position: fixed; z-index: 62; pointer-events: none; filter: drop-shadow(0 1px 2px var(--black-a30)); }
   .pointer.moving { transition: left 0.9s cubic-bezier(0.4, 0, 0.2, 1), top 0.9s cubic-bezier(0.4, 0, 0.2, 1), transform 0.15s; }
   .pointer.clicking { transform: scale(0.85); }
-  .typed { margin: 0; min-height: 66px; padding: 8px 10px; border: 1px solid #cfcfcf; border-radius: 8px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+  .typed { margin: 0; min-height: 66px; padding: 8px 10px; border: 1px solid var(--grey-25); border-radius: var(--radius-l); font-size: var(--text-l); line-height: 1.5; color: var(--ink); }
   .panel.demo { opacity: 0; transform: translateY(6px); transition: opacity 0.2s, transform 0.2s; }
   .panel.demo.shown { opacity: 1; transform: none; }
   .picture.covered { flex-direction: column; align-items: stretch; gap: 8px; padding: 14px; height: 80px; justify-content: center; }
-  .picture.covered span { display: block; height: 8px; border-radius: 4px; background: var(--line-strong); }
+  .picture.covered span { display: block; height: 8px; border-radius: var(--radius-s); background: var(--line-strong); }
   .picture.covered span.short { width: 60%; }
   @media (prefers-reduced-motion: reduce) { .pointer.moving, .panel.demo, .ring.tour { transition: none; } }
   .panel { position: fixed; z-index: 61; width: min(440px, calc(100% - 32px)); max-height: calc(100vh - 16px); overflow: auto;
     box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid var(--line);
-    border-radius: 12px; background: var(--ground); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1); font-size: 14px; text-align: left; }
+    border-radius: var(--radius-2xl); background: var(--ground); box-shadow: var(--shadow-12); font-size: var(--text-l); text-align: left; }
   .top { display: flex; align-items: baseline; gap: 8px; }
-  h2 { flex: 1; margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
-  .again { min-height: 32px; padding: 0 6px; border: 0; background: none; color: var(--accent); font-size: 13px; white-space: nowrap; }
-  .note { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--muted); }
-  textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #cfcfcf; border-radius: 8px;
+  h2 { flex: 1; margin: 0; font-size: var(--text-xl); font-weight: 600; overflow-wrap: anywhere; }
+  .again { min-height: 32px; padding: 0 6px; border: 0; background: none; color: var(--accent); font-size: var(--text-m); white-space: nowrap; }
+  .note { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-m); color: var(--muted); }
+  textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--grey-25); border-radius: var(--radius-l);
     font: 14px/1.5 inherit; font-family: inherit; color: var(--ink); resize: vertical; }
   .extras { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
   .picture { flex: none; width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: center;
-    border: 1px solid var(--line); border-radius: 6px; background: #fafafa; font-size: 12px; color: var(--muted); text-align: center; }
-  .draw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 28px; margin: -6px 0 0; font-size: 12px; }
-  .draw .link { min-height: 28px; padding: 0; font-size: 13px; }
-  .ticks { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: #3d3d3d; }
+    border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--grey-02); font-size: var(--text-s); color: var(--muted); text-align: center; }
+  .draw { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; width: 100%; min-height: 28px; margin: -6px 0 0; font-size: var(--text-s); }
+  .draw .link { min-height: 28px; padding: 0; font-size: var(--text-m); }
+  .ticks { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-m); color: var(--grey-43); }
   .ticks label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .actions .primary { min-height: 40px; padding: 0 16px; font-size: 14px; }
+  .actions .primary { min-height: 40px; padding: 0 16px; font-size: var(--text-l); }
   .actions .outline { min-height: 40px; }
   .actions .link { min-height: 40px; }
-  .done { margin: 0; font-size: 13px; line-height: 1.5; color: #3d3d3d; }
+  .done { margin: 0; font-size: var(--text-m); line-height: 1.5; color: var(--grey-43); }
   .done.bad { color: var(--danger); }
-  .help { margin: 0; font-size: 12px; line-height: 1.5; color: #6b6b6b; }
+  .help { margin: 0; font-size: var(--text-s); line-height: 1.5; color: var(--grey-39); }
 </style>

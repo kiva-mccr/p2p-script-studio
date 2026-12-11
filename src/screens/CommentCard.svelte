@@ -325,52 +325,52 @@
 {/snippet}
 
 <style>
-  .card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--white); }
   /* The one being read (RV-20): a blue outline and tint that stand out, not just a pale border. */
-  .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px #d9e3fb; background: #f5f8ff; }
-  .card.done { background: #fafafa; }
-  .card.held { border-style: dashed; border-color: var(--line-strong); background: #fafafa; }
-  .back-tag { align-self: flex-start; margin: 0; padding: 2px 8px; border-radius: 10px; background: #fff4e5; font-size: 12px; color: #6b4a00; }
-  .who { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
+  .card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px var(--blue-18); background: var(--blue-03); }
+  .card.done { background: var(--grey-02); }
+  .card.held { border-style: dashed; border-color: var(--line-strong); background: var(--grey-02); }
+  .back-tag { align-self: flex-start; margin: 0; padding: 2px 8px; border-radius: var(--radius-xl); background: var(--orange-03); font-size: var(--text-s); color: var(--orange-24); }
+  .who { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-m); color: var(--muted); }
   .who strong { color: var(--ink); font-weight: 600; }
-  .from { display: block; width: fit-content; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--flag-mark); border-radius: 999px; color: var(--flag); font-size: 12px; font-weight: 500; }
-  .text { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .from { display: block; width: fit-content; margin-top: 4px; padding: 1px 8px; border: 1px solid var(--flag-mark); border-radius: var(--pill); color: var(--flag); font-size: var(--text-s); font-weight: 500; }
+  .text { margin: 0; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .old { color: var(--removed); text-decoration: line-through; }
   .new { color: var(--accent); }
   /* A suggestion's reason (#242, board 84): one line until clicked, then whole. */
-  .why { display: flex; gap: 6px; align-items: flex-start; min-width: 0; padding: 6px 8px; border: 0; border-radius: 6px; background: #f5f5f5;
-    text-align: left; font: inherit; font-size: 13px; line-height: 1.5; color: #3d3d3d; cursor: pointer; }
-  .why:hover { background: #eeeeee; }
+  .why { display: flex; gap: 6px; align-items: flex-start; min-width: 0; padding: 6px 8px; border: 0; border-radius: var(--radius-m); background: var(--grey-06);
+    text-align: left; font: inherit; font-size: var(--text-m); line-height: 1.5; color: var(--grey-43); cursor: pointer; }
+  .why:hover { background: var(--grey-10); }
   .why b { font-weight: 600; }
   .chev { display: inline-block; color: var(--muted); transition: transform 0.15s; }
   .why.open .chev { transform: rotate(90deg); }
   /* Width 0 and grow (AR-1d): a nowrap line would otherwise set the column's least width and push it under the script. */
   .why-text { flex: 1 1 0; width: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .why.open .why-text { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .decided { display: inline-flex; align-items: center; flex: 1; font-size: 14px; color: #3d3d3d; }
+  .decided { display: inline-flex; align-items: center; flex: 1; font-size: var(--text-l); color: var(--grey-43); }
   .reply { display: flex; flex-direction: column; gap: 4px; padding-left: 12px; border-left: 2px solid var(--line); }
-  blockquote { margin: 0; padding-left: 10px; border-left: 3px solid #e0b100; font-size: 14px; color: #3d3d3d; }
-  textarea { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; resize: vertical; }
+  blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--yellow-06); font-size: var(--text-l); color: var(--grey-43); }
+  textarea { font: inherit; font-size: var(--text-l); padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); resize: vertical; }
   .reply-form { display: flex; flex-direction: column; gap: 8px; }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .own { display: flex; margin-left: auto; }
   .compact { padding: 0 6px; }
   .when { display: inline-flex; align-items: center; gap: 2px; }
-  .inline { min-height: 28px; padding: 0 6px; font-size: 13px; }
-  .deleted { flex-direction: row; align-items: center; margin: 0; padding: 10px 16px; border-style: dashed; font-size: 13px; color: var(--muted); }
-  .small { min-height: 40px; padding: 0 16px; font-size: 14px; }
-  .missing { margin: 0; font-size: 13px; color: var(--danger); }
-  .quiet { margin: 0; font-size: 13px; color: var(--muted); }
+  .inline { min-height: 28px; padding: 0 6px; font-size: var(--text-m); }
+  .deleted { flex-direction: row; align-items: center; margin: 0; padding: 10px 16px; border-style: dashed; font-size: var(--text-m); color: var(--muted); }
+  .small { min-height: 40px; padding: 0 16px; font-size: var(--text-l); }
+  .missing { margin: 0; font-size: var(--text-m); color: var(--danger); }
+  .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
   /* What a deleted row or replaced words said (RV-24, board 81). */
-  .was { padding: 8px 10px; border-left: 3px solid #c4c4c4; border-radius: 0 6px 6px 0; background: #fff; font-size: 13px; line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
-  .was-head { display: block; margin-bottom: 2px; font-size: 12px; }
-  .was s { color: #3d3d3d; }
+  .was { padding: 8px 10px; border-left: 3px solid var(--grey-26); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--white); font-size: var(--text-m); line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+  .was-head { display: block; margin-bottom: 2px; font-size: var(--text-s); }
+  .was s { color: var(--grey-43); }
   .corner { display: inline-flex; align-items: center; gap: 4px; flex: none; }
   .bookmark { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: -6px 0; padding: 0;
-    border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+    border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); cursor: pointer; }
   .bookmark:hover { background: color-mix(in srgb, var(--muted) 12%, transparent); color: var(--ink); }
   .bookmark.saved { color: var(--accent); }
   .bookmark[aria-disabled='true'] { cursor: default; }
   .bookmark[aria-disabled='true']:hover { background: none; }
-  .gone { display: inline-flex; align-items: center; flex: 1; font-size: 12px; }
+  .gone { display: inline-flex; align-items: center; flex: 1; font-size: var(--text-s); }
 </style>

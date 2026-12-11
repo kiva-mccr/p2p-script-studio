@@ -68,22 +68,22 @@
 
 <style>
   .finders { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  .person { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 8px; border-radius: 999px; background: #eef2fc;
-    color: #22479f; font-size: 12px; }
-  .person button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 14px; line-height: 1; }
-  .person button:hover { background: #dbe4f8; }
-  .add { min-height: 26px; padding: 0 8px; border: 1px dashed var(--line-strong); border-radius: 999px; background: var(--ground); color: var(--muted); font-size: 12px; }
+  .person { display: inline-flex; align-items: center; gap: 2px; padding: 2px 2px 2px 8px; border-radius: var(--pill); background: var(--blue-12);
+    color: var(--blue-38); font-size: var(--text-s); }
+  .person button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--round); background: none; color: inherit; font-size: var(--text-l); line-height: 1; }
+  .person button:hover { background: var(--blue-17); }
+  .add { min-height: 26px; padding: 0 8px; border: 1px dashed var(--line-strong); border-radius: var(--pill); background: var(--ground); color: var(--muted); font-size: var(--text-s); }
   .add:hover { border-color: var(--accent); color: var(--accent); }
-  .picker { order: 1; flex: 1 0 100%; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-bottom: 1px solid #f0f0f0; background: #fafafa; }
-  form button { min-height: 36px; padding: 0 12px; font-size: 13px; }
-  label { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-  input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; color: var(--ink); }
+  .picker { order: 1; flex: 1 0 100%; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
+  form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 12px; border-bottom: 1px solid var(--grey-09); background: var(--grey-02); }
+  form button { min-height: 36px; padding: 0 12px; font-size: var(--text-m); }
+  label { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; font-size: var(--text-m); color: var(--muted); }
+  input { flex: 1; min-width: 0; min-height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; color: var(--ink); }
   ul { max-height: 220px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-  li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-bottom: 1px solid #f0f0f0;
-    background: var(--ground); color: var(--ink); font-size: 14px; text-align: left; }
-  li button:hover { background: #f7f7f7; }
+  li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 44px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--grey-09);
+    background: var(--ground); color: var(--ink); font-size: var(--text-l); text-align: left; }
+  li button:hover { background: var(--grey-03); }
   li b { flex: 0 0 160px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .role { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
-  .none { padding: 12px; font-size: 13px; color: var(--muted); }
+  .role { flex: 1; min-width: 0; font-size: var(--text-m); color: var(--muted); }
+  .none { padding: 12px; font-size: var(--text-m); color: var(--muted); }
 </style>

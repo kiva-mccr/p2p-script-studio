@@ -64,16 +64,16 @@
 <style>
   .form { display: flex; flex-direction: column; gap: 10px; }
   .head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-  .help { font-size: 12px; color: var(--muted); }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-  input, textarea { box-sizing: border-box; width: 100%; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: 8px;
-    font: inherit; font-size: 14px; color: var(--ink); }
+  .help { font-size: var(--text-s); color: var(--muted); }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-s); color: var(--muted); }
+  input, textarea { box-sizing: border-box; width: 100%; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-l);
+    font: inherit; font-size: var(--text-l); color: var(--ink); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .two.wide { grid-template-columns: 2fr 1fr; }
-  .drop { flex-direction: row; align-items: center; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: 8px; cursor: pointer; }
-  .drop input { width: auto; max-width: 110px; padding: 0; border: 0; font-size: 12px; }
-  .problem { margin: 0; color: var(--danger); font-size: 13px; }
+  .drop { flex-direction: row; align-items: center; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); cursor: pointer; }
+  .drop input { width: auto; max-width: 110px; padding: 0; border: 0; font-size: var(--text-s); }
+  .problem { margin: 0; color: var(--danger); font-size: var(--text-m); }
   .acts { display: flex; justify-content: flex-end; gap: 8px; }
   .link { min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: inherit; }
-  .save { min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 500; }
+  .save { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-l); background: var(--accent); color: var(--white); font: inherit; font-weight: 500; }
 </style>

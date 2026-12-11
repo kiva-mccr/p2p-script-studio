@@ -58,7 +58,7 @@
   .hist { position: relative; align-self: stretch; height: 84px; touch-action: none; color: var(--accent); }
   .ln { position: absolute; left: 10px; right: 10px; top: 45px; height: 2px; background: var(--line); }
   svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-  .dot { position: absolute; top: 37px; width: 18px; height: 18px; min-height: 0; margin-left: -9px; padding: 0; border: 2px solid currentColor; border-radius: 50%;
+  .dot { position: absolute; top: 37px; width: 18px; height: 18px; min-height: 0; margin-left: -9px; padding: 0; border: 2px solid currentColor; border-radius: var(--round);
     background: var(--ground); color: inherit; touch-action: none; }
   .dot.base { background: currentColor; }
   .signs .dot.base { cursor: grab; transition: transform 0.12s, box-shadow 0.12s; box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent); }
@@ -67,8 +67,8 @@
   .dot.target { box-shadow: 0 0 0 5px color-mix(in srgb, currentColor 30%, transparent); }
   .dot.over { box-shadow: 0 0 0 3px var(--ground), 0 0 0 5px currentColor, 0 0 0 10px var(--lit); }
   .dragging, .dragging .dot { cursor: grabbing; }
-  .note { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; font-size: 12px; color: var(--flag-mark); pointer-events: none; }
-  .lbl { position: absolute; top: 62px; transform: translateX(-50%); font-size: 12px; color: var(--muted); pointer-events: none; }
-  .carried { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; box-sizing: border-box; border: 5px solid var(--lit); border-radius: 50%; pointer-events: none; }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .note { position: absolute; top: 6px; transform: translateX(-50%); white-space: nowrap; font-size: var(--text-s); color: var(--flag-mark); pointer-events: none; }
+  .lbl { position: absolute; top: 62px; transform: translateX(-50%); font-size: var(--text-s); color: var(--muted); pointer-events: none; }
+  .carried { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; box-sizing: border-box; border: 5px solid var(--lit); border-radius: var(--round); pointer-events: none; }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

@@ -30,11 +30,11 @@
 
 <style>
   .meter {
-    position: relative; display: inline-block; width: 160px; height: 8px; border-radius: 4px; overflow: hidden;
-    background: linear-gradient(to right, #ececec 0 var(--quiet), #dcefe3 var(--quiet) var(--loud), #f8dcd6 var(--loud) 100%);
+    position: relative; display: inline-block; width: 160px; height: 8px; border-radius: var(--radius-s); overflow: hidden;
+    background: linear-gradient(to right, var(--grey-12) 0 var(--quiet), var(--green-02) var(--quiet) var(--loud), var(--red-04) var(--loud) 100%);
   }
-  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #8a8a8a; }
-  .good .fill { background: #1f7a4d; }
-  .loud .fill { background: #c2410c; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-s); background: var(--grey-36); }
+  .good .fill { background: var(--green-07); }
+  .loud .fill { background: var(--orange-22); }
   .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
 </style>

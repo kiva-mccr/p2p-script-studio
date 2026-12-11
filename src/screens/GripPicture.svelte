@@ -65,14 +65,14 @@
 
 <style>
   .cells { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-self: stretch; }
-  .cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 84px; padding: 8px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--ground); }
+  .cell { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 84px; padding: 8px; border: 1.5px solid var(--line); border-radius: var(--radius-l); background: var(--ground); }
   .cell.target { border-style: dashed; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--ground)); }
   .cell.taking { border-style: solid; }
-  .small { font-size: 12px; color: var(--muted); }
-  .hint { display: none; font-size: 12px; color: var(--accent); }
+  .small { font-size: var(--text-s); color: var(--muted); }
+  .hint { display: none; font-size: var(--text-s); color: var(--accent); }
   .target .hint { display: block; }
-  .tile { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); cursor: grab; touch-action: none; }
+  .tile { display: inline-flex; align-items: center; gap: 6px; padding: 4px 9px 4px 4px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--ground); cursor: grab; touch-action: none; }
   .grip { color: var(--muted); cursor: grab; }
-  .shot { width: 36px; height: 24px; border-radius: 4px; background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, var(--ground)), var(--accent) 60%, var(--accent-dark)); }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .shot { width: 36px; height: 24px; border-radius: var(--radius-s); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, var(--ground)), var(--accent) 60%, var(--accent-dark)); }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

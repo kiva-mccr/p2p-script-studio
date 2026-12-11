@@ -91,31 +91,31 @@
 
 <style>
   button { font: inherit; cursor: pointer; }
-  .picture { display: block; max-width: 100%; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: #fafafa; overflow: hidden; }
+  .picture { display: block; max-width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--grey-02); overflow: hidden; }
   .picture:hover, .lines:hover, .pdf:hover img { border-color: var(--accent); }
   .picture img { display: block; max-width: 100%; max-height: 120px; object-fit: contain; }
-  .pdf { display: flex; align-items: flex-end; gap: 8px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 12px; text-align: left; }
-  .pdf img { display: block; height: 112px; border: 1px solid var(--line-strong); border-radius: 3px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); }
-  .video { position: relative; max-width: 100%; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: #000; line-height: 0; }
+  .pdf { display: flex; align-items: flex-end; gap: 8px; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--text-s); text-align: left; }
+  .pdf img { display: block; height: 112px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--white); box-shadow: var(--shadow-2); }
+  .video { position: relative; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; background: var(--black); line-height: 0; }
   .video :global(video), .video img { display: block; max-width: 100%; width: 213px; max-height: 120px; object-fit: contain; }
   .video.edited { width: 213px; height: 120px; }
   .badges { position: absolute; left: 5px; bottom: 5px; right: 52px; display: flex; flex-wrap: wrap-reverse; gap: 3px; pointer-events: none; }
-  .badges span { padding: 1px 5px; border-radius: 4px; background: rgba(20, 20, 20, 0.72); color: #fff; font-size: 11px; line-height: 1.4; white-space: nowrap; }
+  .badges span { padding: 1px 5px; border-radius: var(--radius-s); background: var(--ink-a72); color: var(--white); font-size: var(--text-xs); line-height: 1.4; white-space: nowrap; }
   .play-over { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border: 0; background: none; }
   .disc, .length { background: var(--badge); color: var(--ground); }
-  .disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
-  .play-over:hover .disc { background: rgba(20, 20, 20, 0.9); }
-  .length { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: 4px; font-size: 12px; line-height: 1.4; }
+  .disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--round); }
+  .play-over:hover .disc { background: var(--ink-a90); }
+  .length { position: absolute; right: 6px; bottom: 6px; padding: 2px 6px; border-radius: var(--radius-s); font-size: var(--text-s); line-height: 1.4; }
   .sound { display: flex; align-items: center; gap: 8px; width: 220px; max-width: 100%; box-sizing: border-box; padding: 4px 10px 4px 4px;
-    border: 1px solid var(--line); border-radius: 22px; background: #fafafa; font-size: 12px; color: #3d3d3d; }
-  .round { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: var(--accent); }
-  .bar { flex: 1; height: 4px; border-radius: 2px; background: #dadada; cursor: pointer; }
-  .bar span { display: block; height: 4px; border-radius: 2px; background: var(--accent); }
+    border: 1px solid var(--line); border-radius: var(--radius-4xl); background: var(--grey-02); font-size: var(--text-s); color: var(--grey-43); }
+  .round { flex: none; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: var(--round); background: var(--accent); }
+  .bar { flex: 1; height: 4px; border-radius: var(--radius-2xs); background: var(--grey-21); cursor: pointer; }
+  .bar span { display: block; height: 4px; border-radius: var(--radius-2xs); background: var(--accent); }
   .time { flex: none; font-variant-numeric: tabular-nums; }
   .lines { display: flex; flex-direction: column; width: 100%; max-width: 260px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--line);
-    border-radius: 6px; background: #fff; text-align: left; font-size: 12px; line-height: 1.5; color: #3d3d3d; }
+    border-radius: var(--radius-m); background: var(--white); text-align: left; font-size: var(--text-s); line-height: 1.5; color: var(--grey-43); }
   .lines.mono .line { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
-  .label { margin-bottom: 2px; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .label { margin-bottom: 2px; font-size: var(--text-xs); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   .line { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .more { color: var(--muted); }
 </style>

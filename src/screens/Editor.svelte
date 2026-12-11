@@ -771,11 +771,11 @@
 {/if}
 <style>
   .back-to-row { position: fixed; z-index: 6; left: 50%; top: calc(var(--bar-h, 0px) + 12px); transform: translateX(-50%); min-height: 40px;
-    padding: 0 16px; border: 1px solid #d6e0f7; border-radius: 999px; background: var(--ground); color: var(--accent); font-size: 14px;
-    font-weight: 500; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); }
+    padding: 0 16px; border: 1px solid var(--blue-21); border-radius: var(--pill); background: var(--ground); color: var(--accent); font-size: var(--text-l);
+    font-weight: 500; box-shadow: var(--shadow-8); }
   .page { display: flex; }
-  .locked { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: 8px;
-    background: color-mix(in srgb, var(--accent) 8%, var(--ground)); color: var(--accent); font-size: 14px; line-height: 1.5; }
+  .locked { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
+    background: color-mix(in srgb, var(--accent) 8%, var(--ground)); color: var(--accent); font-size: var(--text-l); line-height: 1.5; }
   .locked > span:first-child { flex: 1; min-width: 280px; }
   .locked .acts { display: flex; gap: 20px; }
   .locked .link { border: 0; padding: 0; background: none; color: var(--accent); font-weight: 500; text-decoration: underline; }
@@ -784,6 +784,6 @@
      the end it rested 64 px above the window's bottom, as if half open (#187). */
   main:has(:global(.timeline)) { padding-bottom: 0; }
   .empty { text-align: center; padding-top: 10vh; }
-  .empty h1 { margin: 0 0 8px; font-size: 22px; font-weight: 600; }
+  .empty h1 { margin: 0 0 8px; font-size: var(--text-6xl); font-weight: 600; }
   .empty p { margin: 0 auto 12px; max-width: 460px; color: var(--muted); line-height: 1.5; }
 </style>

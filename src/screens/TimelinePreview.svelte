@@ -112,42 +112,42 @@
 </div>
 
 <style>
-  .preview { border-radius: 10px; overflow: hidden; background: #0b0b0b; }
+  .preview { border-radius: var(--radius-xl); overflow: hidden; background: var(--grey-50); }
   /* Folded: above the drawer's right end, never taller than the room between the top bar and the drawer (less its
      12 px gap, a 12 px margin and the 40 px bar under the picture), so upright never runs off the top. */
-  .preview:not(.docked):not(.big) { --room: calc(100vh - var(--bar-h, 0px) - var(--drawer, 0px) - 64px); position: absolute; right: 16px; bottom: calc(100% + 12px); width: min(320px, calc(var(--room) * 16 / 9)); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25); }
+  .preview:not(.docked):not(.big) { --room: calc(100vh - var(--bar-h, 0px) - var(--drawer, 0px) - 64px); position: absolute; right: 16px; bottom: calc(100% + 12px); width: min(320px, calc(var(--room) * 16 / 9)); box-shadow: var(--shadow-14); }
   .preview.upright:not(.docked):not(.big) { width: min(180px, calc(var(--room) * 9 / 16)); }
   /* Open: in the drawer, right of the tracks. */
   .docked { flex: none; align-self: flex-start; width: 220px; }
   .docked.upright { width: 140px; }
   /* Big: floating over the script, where it was left (left, top and width set from the kept box). */
-  .big { position: fixed; z-index: 30; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3); }
+  .big { position: fixed; z-index: 30; box-shadow: var(--shadow-20); }
   .upright .screen { aspect-ratio: 9 / 16; }
   .screen { position: relative; aspect-ratio: 16 / 9; display: flex; container-type: inline-size; }
-  .pcard { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; color: #dadada; font-size: 13px; text-align: center; background: #222; }
-  .pcard.ph { background: repeating-linear-gradient(135deg, #2b2b2b 0 10px, #333 10px 20px); }
-  .tag { position: absolute; left: 8px; top: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(0, 0, 0, 0.6); color: #fff; font-size: 11px; }
+  .pcard { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; color: var(--grey-21); font-size: var(--text-m); text-align: center; background: var(--grey-47); }
+  .pcard.ph { background: repeating-linear-gradient(135deg, var(--grey-46) 0 10px, var(--grey-45) 10px 20px); }
+  .tag { position: absolute; left: 8px; top: 8px; padding: 2px 6px; border-radius: var(--radius-s); background: var(--black-a60); color: var(--white); font-size: var(--text-xs); }
   /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is
      yellow, after it grey; with no heard times every word is white (all "said"). */
-  .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.72); color: #9a9a9a; font-size: clamp(11px, 4cqw, 22px); line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
-  .cap .said { color: #fff; }
+  .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: var(--radius-m); background: var(--black-a72); color: var(--grey-33); font-size: clamp(11px, 4cqw, 22px); line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
+  .cap .said { color: var(--white); }
   /* SB-26: the on-screen text as a title at the top (under the row's tag), dark on light, so it reads as the video's own words. */
-  .cap.os { top: 30px; bottom: auto; max-width: 80%; background: rgba(255, 255, 255, 0.92); color: #111; font-weight: 600; -webkit-line-clamp: 2; line-clamp: 2; padding-bottom: 0; border-bottom: 4px solid transparent; }
+  .cap.os { top: 30px; bottom: auto; max-width: 80%; background: var(--white-a92); color: var(--grey-49); font-weight: 600; -webkit-line-clamp: 2; line-clamp: 2; padding-bottom: 0; border-bottom: 4px solid transparent; }
   /* EQ-2: its foot is a border, not padding, so what is cut is cut at the words: a tall equation on a third line
      showed its top in the padding. */
   /* In the small preview there's room for one line of it above three of dialogue. */
   @container (max-width: 400px) { .cap.os { display: block; white-space: nowrap; text-overflow: ellipsis; } }
-  .cap .lit { color: #ffd166; }
-  .pbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: #dadada; font-size: 12px; font-variant-numeric: tabular-nums; }
+  .cap .lit { color: var(--orange-11); }
+  .pbar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; color: var(--grey-21); font-size: var(--text-s); font-variant-numeric: tabular-nums; }
   .pbar.move { box-sizing: border-box; height: 40px; cursor: move; touch-action: none; user-select: none; }
   /* The time never wraps: in a narrow preview it ellipsizes (a wrapped bar made the preview taller). */
   .time { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .pbar button { flex: none; min-width: 32px; height: 28px; padding: 0; line-height: 1; border: 1px solid #555; border-radius: 6px; background: none; color: #eee; font-size: 12px; }
+  .pbar button { flex: none; min-width: 32px; height: 28px; padding: 0; line-height: 1; border: 1px solid var(--grey-40); border-radius: var(--radius-m); background: none; color: var(--grey-10); font-size: var(--text-s); }
   .docked .pbar { gap: 4px; padding: 4px 6px; }
   .pbar .pp { display: inline-flex; align-items: center; justify-content: center; }
   .docked .pbar button { min-width: 28px; height: 26px; }
-  .pbar .grip { border: 0; font-size: 15px; cursor: move; }
+  .pbar .grip { border: 0; font-size: var(--text-xl); cursor: move; }
   /* The resize corner: a 24 px target in the bottom right, drawn as two short lines. */
   .corner { position: absolute; right: 0; bottom: 0; width: 24px; height: 24px; padding: 0; border: 0; background: none; cursor: nwse-resize; touch-action: none; }
-  .corner::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 10px; height: 10px; border-right: 2px solid #eee; border-bottom: 2px solid #eee; }
+  .corner::after { content: ''; position: absolute; right: 4px; bottom: 4px; width: 10px; height: 10px; border-right: 2px solid var(--grey-10); border-bottom: 2px solid var(--grey-10); }
 </style>

@@ -30,16 +30,16 @@
 <style>
   /* Over the page and the timeline's drawer, under the windows and menus. */
   .welcome { position: fixed; z-index: 9; right: 16px; bottom: calc(16px + var(--drawer, 0px)); width: 270px; max-width: calc(100% - 32px); box-sizing: border-box;
-    display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--ground);
-    box-shadow: var(--lift-shadow); font-size: 14px; }
-  .welcome strong { font-size: 16px; font-weight: 600; }
-  .welcome p { margin: 0; font-size: 13px; color: var(--muted); }
-  .x { position: absolute; top: 4px; right: 6px; min-height: 0; padding: 2px 6px; border: 0; background: none; color: var(--muted); font-size: 17px; line-height: 1; }
+    display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--ground);
+    box-shadow: var(--lift-shadow); font-size: var(--text-l); }
+  .welcome strong { font-size: var(--text-2xl); font-weight: 600; }
+  .welcome p { margin: 0; font-size: var(--text-m); color: var(--muted); }
+  .x { position: absolute; top: 4px; right: 6px; min-height: 0; padding: 2px 6px; border: 0; background: none; color: var(--muted); font-size: var(--text-3xl); line-height: 1; }
   .x:hover { color: var(--ink); }
-  .link { align-self: center; min-height: 0; padding: 2px; border: 0; background: none; color: var(--accent-dark); font-size: 13px; }
+  .link { align-self: center; min-height: 0; padding: 2px; border: 0; background: none; color: var(--accent-dark); font-size: var(--text-m); }
   .link:hover { text-decoration: underline; }
   .undo { position: fixed; z-index: 10; left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(560px, calc(100% - 32px));
     box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px;
-    border-radius: 10px; background: var(--ground); border: 1px solid var(--line); box-shadow: var(--lift-shadow); }
-  .undo p { margin: 0; flex: 1 1 240px; font-size: 14px; }
+    border-radius: var(--radius-xl); background: var(--ground); border: 1px solid var(--line); box-shadow: var(--lift-shadow); }
+  .undo p { margin: 0; flex: 1 1 240px; font-size: var(--text-l); }
 </style>

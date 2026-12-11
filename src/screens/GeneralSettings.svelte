@@ -27,15 +27,15 @@
 {/if}
 
 <style>
-  label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+  label { display: block; margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; }
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-weight: 400; line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
-  .check small { display: block; font-size: 13px; color: var(--muted); }
-  .speed { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3d3d3d; }
-  .step { min-width: 44px; min-height: 44px; border: 1px solid #d0d0d0; border-radius: 8px; background: #fff; font-size: 16px; }
-  .step:hover { background: #f2f2f2; }
-  #speed { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
-    font: inherit; font-size: 14px; }
-  .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: #3d3d3d; }
-  .use { min-height: 36px; padding: 0 12px; font-size: 13px; }
+  .check small { display: block; font-size: var(--text-m); color: var(--muted); }
+  .speed { display: flex; align-items: center; gap: 10px; font-size: var(--text-l); color: var(--grey-43); }
+  .step { min-width: 44px; min-height: 44px; border: 1px solid var(--grey-24); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-2xl); }
+  .step:hover { background: var(--grey-08); }
+  #speed { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--grey-24); border-radius: var(--radius-l);
+    font: inherit; font-size: var(--text-l); }
+  .takes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--grey-43); }
+  .use { min-height: 36px; padding: 0 12px; font-size: var(--text-m); }
 </style>

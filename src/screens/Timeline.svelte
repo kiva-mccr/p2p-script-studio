@@ -300,25 +300,25 @@
      that row is never hidden behind it. Open, at most about half the screen: the rest scrolls inside .body (not the
      section, which would clip the preview above it). A page shorter than the window adds --pin above it (lib/pindown.ts),
      or it would sit right under the last row. */
-  .timeline { position: sticky; bottom: 0; z-index: 4; margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--ground); box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.08); }
+  .timeline { position: sticky; bottom: 0; z-index: 4; margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--ground); box-shadow: var(--shadow-11); }
   .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
   .chev { flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); }
   .folded .chev { transform: none; }
-  .title { font-size: 14px; font-weight: 600; }
+  .title { font-size: var(--text-l); font-weight: 600; }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 2px 0; }
   .timeline:not(.folded) .top { margin-bottom: 6px; }
-  .sum { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .sum { font-size: var(--text-m); color: var(--muted); font-variant-numeric: tabular-nums; }
   .grow { flex: 1; }
   /* HP-5: basis 0, so the words take only room that is free and never wrap the line or push − +. */
-  .wheel-words { flex: 1 1 0; text-align: right; min-width: 0; margin-right: -8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+  .wheel-words { flex: 1 1 0; text-align: right; min-width: 0; margin-right: -8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); color: var(--muted); }
   .zoom { display: inline-flex; gap: 2px; }
-  .zoom button { width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; font-size: 15px; }
+  .zoom button { width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font-size: var(--text-xl); }
   .zoom button:disabled { opacity: 0.4; }
-  .show { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 13px; color: var(--accent); cursor: pointer; }
+  .show { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
   .show svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .fold { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: 13px; color: var(--accent); cursor: pointer; }
-  .empty { margin: 0; font-size: 13px; color: var(--muted); }
-  .keeping { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .fold { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
+  .empty { margin: 0; font-size: var(--text-m); color: var(--muted); }
+  .keeping { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }
 </style>

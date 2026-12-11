@@ -3,6 +3,7 @@ paths:
   - "src/screens/**"
   - "src/App.svelte"
   - "src/app.css"
+  - "src/tokens.css"
 ---
 # Screens
 
@@ -43,9 +44,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - "The script as it is" in History is the newest version of the branch worked in (`mineAt`, HI-4c), never `versions[0]`:
   another branch may have saved since. A branch's name is the person's words: `data-hide`. A join is made only by
   `joinHere` in the Editor, in the branch it lands in; into another branch it waits (`land`) until that one is open.
-- Colours come from `app.css`'s variables (AR-12): never a shared colour's value copied into a screen, and a tint of
-  one is `color-mix(in srgb, var(--accent) 22%, transparent)`. `rules.test.ts` fails a copy, and fails when the
-  screens' hard-coded colours grow in number: use a variable, or add one to `app.css` for a colour that is shared.
+- Colours, type sizes, corners and shadows come from `src/tokens.css` (AR-12, UI-1): a screen writes `var(--…)`,
+  never a value, and a tint of one is `color-mix(in srgb, var(--accent) 22%, transparent)`. Reuse the token whose
+  value you need; add one to tokens.css only for a value that is new. `rules.test.ts` fails a value written by hand.
 - `problem(message, …)` only notes the error for Copy details; it shows nothing. Its message must also reach the page
   (a `failed` flag, `onNotice`, or the returned text in state), or a failure looks like nothing happened (FX-4: Save
   video and Save .zip went silently back to Save).

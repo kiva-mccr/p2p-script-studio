@@ -109,16 +109,16 @@
 </ExportFrame>
 
 <style>
-  .page { box-sizing: content-box; overflow: hidden; background: #fff; border: 1px solid var(--line); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08); }
+  .page { box-sizing: content-box; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-4); }
   .paper { box-sizing: border-box; padding: 53px 45px 60px; } /* Print's margins: 14, 12 and 16 mm */
   .size input { flex: 1; min-width: 0; }
   .turns { display: flex; gap: 8px; }
-  .turns label { flex: 1; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line-strong); border-radius: 8px; cursor: pointer; }
-  .turns label:has(input:checked) { border-color: var(--accent); background: #f3f6fd; }
+  .turns label { flex: 1; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-l); cursor: pointer; }
+  .turns label:has(input:checked) { border-color: var(--accent); background: var(--blue-05); }
   .turns input { margin: 0; }
   .turns svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
   .count { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-left: 26px; color: var(--muted); }
-  .count button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--ground); color: var(--ink); font-size: 16px; }
+  .count button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground); color: var(--ink); font-size: var(--text-2xl); }
   .count button:disabled { color: var(--line-strong); }
   .count span { min-width: 1ch; text-align: center; color: var(--ink); }
 </style>

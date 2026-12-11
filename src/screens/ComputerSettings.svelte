@@ -21,8 +21,8 @@
 <SensorSettings />
 
 <style>
-  label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
-  .speed { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #3d3d3d; }
-  #video-memory { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
-    font: inherit; font-size: 14px; }
+  label { display: block; margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; }
+  .speed { display: flex; align-items: center; gap: 10px; font-size: var(--text-l); color: var(--grey-43); }
+  #video-memory { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--grey-24); border-radius: var(--radius-l);
+    font: inherit; font-size: var(--text-l); }
 </style>
