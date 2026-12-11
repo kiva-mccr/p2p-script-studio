@@ -33,7 +33,7 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
   mid-shot doesn't restart it.
 - Every video plays through `MediaPlayer` (CR-8); an edited one's (AS-5) layer shows once it has sought to the cut's start (or after a
   second). The edit is in the layer's key, so a change makes a new layer.
-- PB-1: `next` (the shot after this one, from Timeline's `nextCut`) is made ready as a layer under the one on show
+- PB-1: `next` (the shot after this one, from `nextCut`, lib/previewhost.svelte.ts) is made ready as a layer under the one on show
   (`ahead`, z-index 0): its pictures decoded and a video paused at `next.at`. When `paths` turns to it, it only comes
   to the top (a higher z-index) and shows on that frame, every picture in it together. Order is by `z`, never by the
   layers' places in the page: moving a `<video>` in the page pauses it. Layers sit in `.shots`, its own stacking

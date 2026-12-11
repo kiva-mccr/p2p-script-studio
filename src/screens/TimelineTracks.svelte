@@ -1,0 +1,287 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { acts } from '../lib/acts';
+  import { clipSeconds } from '../lib/cliplength.svelte';
+  import { plain } from '../lib/format';
+  import type { Player } from '../lib/play.svelte';
+  import type { Playhead } from '../lib/playhead.svelte';
+  import { countWords } from '../lib/readtime.svelte';
+  import type { Row } from '../lib/script';
+  import { sense } from '../lib/sense';
+  import { clock } from '../lib/time';
+  import { changeChoices, clipBars, clipEnds, editedClip, isVideo, secs, type Clip, type Lane, type TimeBlock } from '../lib/timeline';
+  import type { TracksScroll } from '../lib/timelinescroll.svelte';
+  import { kept } from '../lib/videokeep.svelte';
+  import type { VoiceOver } from '../lib/voice.svelte';
+  import ClipBar from './ClipBar.svelte';
+  import ClipEnd from './ClipEnd.svelte';
+  import TimelinePanel from './TimelinePanel.svelte';
+  import TimelineStrip from './TimelineStrip.svelte';
+
+  // The open drawer's tracks and lanes (RL-3, out of Timeline.svelte): the ruler, the sections, the blocks with their
+  // pictures, the playhead, the voice-over, the strip under them with ◀ ▶, the docked preview beside them (`docked`,
+  // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
+  // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243).
+  let { laid, byId, numbers, span, widen, zoom, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
+    selected = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onPlayFrom, onNotice }: {
+    laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number;
+    fit: (node: HTMLElement) => void; small: Record<string, string>; waves: Record<string, string>; dir: FileSystemDirectoryHandle;
+    voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
+    selected: string; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[]) => void;
+    onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onPlayFrom: (id: string) => void;
+    onNotice: (message: string) => void;
+  } = $props();
+
+  const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
+  const tracksId = $props.id();
+
+  // Ruler marks: a round step giving about 12 marks across the width (more when zoomed in).
+  const ticks = $derived.by(() => {
+    const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+    const step = steps.find((s) => span / widen / s <= 12 * zoom) ?? 600;
+    const list: number[] = [];
+    for (let t = 0; t < span - step / 3; t += step) list.push(t); // none squeezed in at the right end
+    return list;
+  });
+
+  // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
+  // A clip's length as the row uses it: its edited length (AS-5).
+  const clipOf = (path: string, id: string) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); };
+  const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipOf)));
+  const barred = $derived(new Set(bars.map((b) => b.id)));
+  // Kiva (2026-12-10): each video that ends before its turn, marked where it ends (ClipEnd.svelte).
+  const ends = $derived(clipEnds(laid.blocks, clipOf));
+  const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
+
+  const block = $derived(laid.blocks.find((b) => b.id === selected));
+
+  let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
+  let tipEnd = $state(false); // the block is near the timeline's right edge: its text lines up with the block's right (UX-8)
+  function showTip(b: TimeBlock, e: Event) {
+    tipFor = b.id;
+    const el = e.currentTarget as HTMLElement;
+    const box = el.closest('.scroll')?.getBoundingClientRect();
+    tipEnd = !!box && el.getBoundingClientRect().left + TIP > Math.min(box.right, innerWidth);
+  }
+  const TIP = 280; // the hover text's width, padding included
+
+  function pick(b: TimeBlock) {
+    if (readOnly) return (canPlay && player.pick(b.id), onComment?.(b.kind === 'row' ? b.id : b.after));
+    const id = b.kind === 'hold' && b.clip ? b.after : b.id; // a row waiting for its clip (SB-20) is the row's choice
+    selected = selected === id ? '' : id;
+    if (canPlay) player.pick(b.id); // one cursor (SB-25): the playhead goes to the block; playing plays on from it
+    // The drawer never leaves the screen, so a click brings its row into view while the panel stays at hand.
+    if (selected) onShow?.(b.kind === 'row' ? b.id : b.after);
+  }
+
+  // What a block can do (AR-7b, lib/acts.md): its right-click menu. A hold or a placeholder acts on the row it follows.
+  const blockActs = (b: TimeBlock) => () => {
+    const row = b.kind === 'row' ? b.id : b.after;
+    return [
+      canPlay && { name: player.on && head.now?.id === b.id ? 'Pause' : 'Play from here', run: () => onPlayFrom(row) },
+      !!onShow && { name: `Show row ${numbers.get(row) ?? ''}`.trim(), run: () => onShow(row) },
+      readOnly && !!onComment && { name: 'Comment on this row', run: () => onComment(row) },
+      '-' as const,
+      !readOnly && b.kind !== 'row' && !(b.kind === 'hold' && b.clip) && { name: b.kind === 'hold' ? 'Remove the hold' : 'Remove the placeholder', run: () => onRemoveAfter(row), danger: true },
+    ];
+  };
+
+  const tip = (b: TimeBlock) => {
+    if (b.kind === 'hold' && b.clip) return `Row ${numbers.get(b.after)} waits · its clip plays on ${secs(b.seconds)}, in silence`;
+    if (b.kind === 'hold') return `Hold · ${secs(b.seconds)} on the last picture`;
+    if (b.kind === 'placeholder') return `Placeholder · ${secs(b.seconds)}${b.label ? ` — ${b.label}` : ''}`;
+    const row = byId.get(b.id);
+    const none = b.kind === 'row' && !b.picks.length && !plain(row?.onScreen ?? '').trim() ? ' · No picture' : '';
+    return `Row ${numbers.get(b.id)} · ${secs(b.seconds)}${none}${row?.dialogue.trim() ? ` — “${plain(row.dialogue).trim()}”` : ''}`;
+  };
+</script>
+
+      <div class="beside">
+      <div class="lanes">
+      <div class="scroll" id={tracksId} use:fit use:scroll.inView use:scroll.tracksBox>
+        <div class="tracks" style:width="{zoom * widen * 100}%">
+          <!-- svelte-ignore a11y_no_static_element_interactions -->
+          <div class="ruler" class:grab={canPlay} aria-hidden="true" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop}>
+            {#each ticks as t (t)}<span style:left="{pct(t)}%">{clock(t)}</span>{/each}
+          </div>
+          <div class="lane">
+            {#each laid.lanes as lane (lane.start + lane.title)}
+              <button class="sec" style:left="{pct(lane.start)}%" style:width="{pct(lane.seconds)}%" title="{lane.title} · {clock(lane.seconds)}"
+                onclick={() => lane.first && onShow?.(lane.first)}><span class="name">{#if lane.title}<span data-hide>{lane.title}</span>{:else}Untitled section{/if} <span class="len">· {clock(lane.seconds)}</span></span></button>
+            {/each}
+          </div>
+          <div class="lane blocks">
+            {#each laid.blocks as b (b.id)}
+              {@const row = b.kind === 'row' ? byId.get(b.id) : undefined}
+              <button class="blk {b.kind}" class:on={(selected === b.id || (b.kind === 'hold' && !!b.clip && selected === b.after)) && !player.on} class:barred={barred.has(b.id)} class:wait={b.kind === 'hold' && !!b.clip} class:now={head.now?.id === b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"
+                aria-label={tip(b)} aria-pressed={selected === b.id} onclick={() => pick(b)} {@attach acts(blockActs(b))}
+                onmouseenter={(e) => showTip(b, e)} onmouseleave={() => (tipFor = '')} onfocus={(e) => showTip(b, e)} onblur={() => (tipFor = '')}>
+                {#if b.kind === 'row'}
+                  {#if !b.picks.length}
+                    {@const words = plain(row?.onScreen ?? '').trim()}
+                    <span class="card">{#if words}<span data-hide>{words}</span>{:else}<svg class="none" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /><path class="halo" d="M4 3l17 18" /><path d="M4 3l17 18" /></svg>{/if}</span>
+                  {:else if b.collage}
+                    <span class="collage" class:grid={b.picks.length === 4}>
+                      {#each b.picks as path (path)}{@render picture(path)}{/each}
+                    </span>
+                  {:else}
+                    <span class="seq">
+                      {#each b.shots as shot (shot.path)}
+                        <span class="shot" style:width="{(Math.min(shot.seconds, b.seconds - shot.start) / b.seconds) * 100}%">{@render picture(shot.path)}</span>
+                      {/each}
+                    </span>
+                  {/if}
+                  <span class="n">{numbers.get(b.id)}</span>
+                  {#if b.picks.length > 1}<span class="mode">{b.collage ? 'Collage' : `Sequence · ${b.picks.length}`}</span>{/if}
+                {:else if b.kind === 'hold' && b.clip}
+                  <span class="hold-in clip">{#if small[b.clip]}<img src={small[b.clip]} alt="" />{/if}</span>
+                {:else if b.kind === 'hold'}
+                  <span class="hold-in">❚❚ Hold<small>{secs(b.seconds)}</small></span>
+                {:else}
+                  <span class="ph-in">Placeholder · {secs(b.seconds)}<small data-hide>{b.label}</small></span>
+                {/if}
+                {#if tipFor === b.id}<span class="tip" class:end={tipEnd} aria-hidden="true" data-hide>{tip(b)}</span>{/if}
+              </button>
+            {/each}
+            <!-- SB-21: a row's clip longer than the row, as a bar on its own tile (and a tail over what follows). -->
+            {#each bars as bar (bar.id)}
+              <ClipBar {bar} {pct} still={small[bar.path]} on={selected === bar.id && !player.on} number={numbers.get(bar.id)} {readOnly} onChoose={(clip) => setClip(bar.id, clip)} />
+            {/each}
+            {#each ends as end (end.id + end.from)}<ClipEnd {end} {pct} number={numbers.get(end.id)} />{/each}
+          </div>
+          {#if head.now}
+            <span class="head" aria-hidden="true" style:left="{pct(head.headTime)}%"></span>
+            <button class="grip" class:held={head.drag !== null} style:left="{pct(head.headTime)}%" aria-label="Playhead at {clock(head.headTime)}: drag to play from somewhere else"
+              title="Drag to play from somewhere else" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop} onkeydown={head.nudge}></button>
+          {/if}
+          <div class="lane voice">
+            {#each laid.blocks as b (b.id)}
+              {#if b.kind === 'row'}
+                <span class="vo" class:said={b.take} class:rec={b.id === voice.recording} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%">
+                  {#if b.id === voice.recording}
+                    <span class="recording" role="img" aria-label="Recording, {secs(b.seconds)}"></span>
+                  {:else if b.take && waves[b.id]}
+                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(b.seconds)}"><path d={waves[b.id]} /></svg>
+                  {:else if !b.take && !countWords(byId.get(b.id)?.dialogue ?? '')}
+                    <span class="read">no words · {secs(b.seconds)}</span>
+                  {:else if !b.take}
+                    <span class="read">no take · read time {secs(b.seconds)}</span>
+                  {/if}
+                </span>
+              {/if}
+            {/each}
+          </div>
+        </div>
+      </div>
+      <!-- The tracks' scroll bar is the strip (#336, board 92), with ◀ ▶ at its ends. -->
+      <div class="slider">
+        <button class="step" aria-label="Scroll left" title="Scroll left" disabled={scroll.view.left <= 0.1} onclick={() => scroll.step(-0.5)}><svg aria-hidden="true" viewBox="0 0 10 10"><path d="M7 1.5L3 5l4 3.5z" /></svg></button>
+        <TimelineStrip open blocks={laid.blocks} lanes={laid.lanes} {pct} {selected} playing={player.on} {head} {scroll} {numbers} {tracksId} />
+        <button class="step" aria-label="Scroll right" title="Scroll right" disabled={scroll.view.left + scroll.view.width >= 99.9} onclick={() => scroll.step(0.5)}><svg aria-hidden="true" viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5z" /></svg></button>
+      </div>
+      </div>
+      {@render docked()}
+      </div>
+
+      {#if readOnly}
+        <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
+      {:else if block}
+        <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onPlayFrom} {onNotice} />
+      {/if}
+
+<!-- PF-22: a thin bar along a video's foot while it is copied into memory. -->
+{#snippet copying(path: string)}
+  {#if path in kept.loading}<span class="copying" aria-hidden="true"><span style:width="{kept.loading[path] * 100}%"></span></span>{/if}
+{/snippet}
+
+{#snippet picture(path: string)}
+  {#if isVideo(path) && small[path]}
+    <span class="still"><img src={small[path]} alt="" /><span class="badge" aria-hidden="true">▶</span>{@render copying(path)}</span>
+  {:else if isVideo(path)}
+    <span class="vid" aria-hidden="true"><span>▶ <span data-hide>{path.split('/').at(-1)}</span></span>{@render copying(path)}</span>
+  {:else if small[path]}
+    <img src={small[path]} alt="" />
+  {:else}
+    <span class="gap" aria-hidden="true"></span>
+  {/if}
+{/snippet}
+
+<style>
+  .slider { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
+  .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: #fff; color: #3d3d3d; }
+  .step svg { width: 10px; height: 10px; fill: currentColor; }
+  .step:disabled { opacity: 0.4; }
+  .head { position: absolute; top: 7px; bottom: 0; width: 2px; margin-left: -1px; background: #d9480f; pointer-events: none; z-index: 2; }
+  /* The playhead's dot (#207): in the ruler's top band, above its times; the button round it is far bigger than the
+     dot, so it's easy to catch. */
+  .grip { position: absolute; top: -4px; z-index: 3; width: 32px; height: 26px; margin-left: -16px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: grab; touch-action: none; }
+  .grip::before { content: ''; position: absolute; left: 50%; top: 4px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box; border: 2px solid #fff; border-radius: 50%; background: #d9480f; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
+  .grip:hover::before, .grip.held::before { transform: scale(1.2); }
+  .grip.held { cursor: grabbing; }
+  .blk.now { box-shadow: inset 0 0 0 2px #d9480f; }
+  /* Open, the preview sits right of the tracks (#226); the strip and tracks take the rest. */
+  .beside { display: flex; gap: 14px; align-items: flex-start; }
+  .lanes { flex: 1 1 auto; min-width: 0; }
+  .scroll { overflow-x: auto; padding-top: 4px; scrollbar-width: none; }
+  .tracks { position: relative; min-width: 100%; }
+  .ruler { position: relative; height: 32px; margin-bottom: 4px; border-bottom: 1px solid var(--line); touch-action: none; }
+  .ruler.grab { cursor: pointer; }
+  .ruler span { position: absolute; bottom: 2px; padding-left: 3px; border-left: 1px solid var(--line-strong); font-size: 10px; line-height: 12px; color: #6b6b6b; font-variant-numeric: tabular-nums; }
+  .lane { position: relative; height: 30px; margin-bottom: 4px; }
+  .lane.blocks { height: 92px; }
+  .lane.voice { height: 34px; margin-bottom: 0; }
+  .sec, .blk, .vo { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1.5px solid var(--ground); }
+  /* #332: a section's name and length stay pinned to the left of the view while the section is in it, and slide out
+     with its end. Sticky needs the button to clip without being a scroll box: overflow: clip, never hidden. */
+  .sec { padding: 0 10px; border-radius: 7px; background: #ededed; color: #3d3d3d; font-size: 13px; font-weight: 600; text-align: left; white-space: nowrap; overflow: clip; }
+  .sec .name { position: sticky; left: 10px; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
+  .sec .len { font-weight: 400; color: #6b6b6b; }
+  .blk { padding: 0; border-radius: 7px; background: #fff; box-shadow: inset 0 0 0 1px #e0e0e0; overflow: visible; text-align: left; }
+  .blk.on { box-shadow: inset 0 0 0 2px var(--accent); }
+  .blk:hover { filter: brightness(0.97); }
+  .seq, .collage, .card, .hold-in, .ph-in { position: absolute; inset: 1px; display: flex; overflow: hidden; border-radius: 6px; }
+  .seq { gap: 2px; padding: 2px; }
+  .shot { height: 100%; flex: none; overflow: hidden; border-radius: 3px; }
+  .collage { align-items: center; justify-content: center; background: #f4f4f4; }
+  .collage img, .collage .vid, .collage .gap, .collage .still { height: 62px; width: auto; max-width: 48%; margin: 0 1px; }
+  .seq img, .seq .vid, .seq .gap, .seq .still { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }
+  .gap { display: block; background: #e4e4e4; min-width: 20px; }
+  .card { align-items: center; justify-content: center; padding: 8px; background: #f4f4f4; color: var(--muted); font-size: 11px; line-height: 1.35; text-align: center; }
+  /* #264: a row with no picture and no On screen words: a picture with a line through it, centred. */
+  .card .none { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .card .none .halo { stroke: #f4f4f4; stroke-width: 4; }
+  .hold-in, .ph-in { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; font-size: 11px; font-weight: 500; color: #3d3d3d; text-align: center; }
+  .hold-in { background: repeating-linear-gradient(135deg, #f4f4f4 0 6px, #eaeaea 6px 12px); }
+  /* SB-21: the row waiting for its clip is the video's tile carried on: its still, faded and hatched. */
+  .hold-in.clip { padding: 0; background: #3d3d3d; }
+  .hold-in.clip img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); }
+  .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
+  .blk.barred .shot:last-child .badge { display: none; }
+  /* SB-20: a clip running on, a dark band along the foot of the blocks it covers; clicks go through to them. */
+  .ph-in { border: 1px dashed #9a9a9a; background: #fafafa; }
+  small { font-size: 11px; font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
+  .n, .mode { position: absolute; top: 4px; padding: 1px 5px; border-radius: 4px; background: rgba(255, 255, 255, 0.92); font-size: 11px; }
+  .n { left: 4px; font-weight: 600; }
+  .mode { right: 4px; font-size: 10px; color: #3d3d3d; }
+  .tip.end { left: auto; right: 0; }
+  .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: #f5f5f5; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2); }
+  .vo { display: flex; align-items: center; justify-content: center; border-radius: 7px; background: #fafafa; overflow: hidden; }
+  .vo.said { background: #f3f6fd; }
+  .vo.rec { background: #f04438; box-shadow: inset 0 0 0 1px var(--danger); }
+  .recording { width: 100%; height: 100%; }
+  .vo svg { width: 100%; height: 30px; }
+  .vo path { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
+  .read { width: calc(100% - 12px); padding: 3px 0; border: 1px dashed #a8a8a8; border-radius: 4px; color: var(--muted); font-size: 11px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* A video's still (#205), with a small ▶ so it reads as a clip. */
+  .copying { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgb(255 255 255 / 0.2); }
+  .copying span { display: block; height: 100%; background: var(--accent); }
+  .vid { position: relative; }
+  .still { position: relative; display: inline-block; overflow: hidden; }
+  .still img { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; display: block; }
+  .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: 3px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 9px; line-height: 14px; }
+  .collage .still img { width: auto; }
+  /* Four make a 2×2 grid, as in the preview and the exports (lib/collage.ts). */
+  .collage.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; padding: 2px; }
+  .collage.grid img, .collage.grid .vid, .collage.grid .gap, .collage.grid .still { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; min-height: 0; }
+</style>

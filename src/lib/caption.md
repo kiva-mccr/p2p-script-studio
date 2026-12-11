@@ -3,7 +3,7 @@
 Text on the timeline's preview (SB-23, mock-up agreed by the user, 2026-12-07; both at once since SB-26): the setting (`captionOf`,
 `withCaption`, the front matter's `preview text:` line) and what the caption shows (`dialogueShown`, `onScreenShown`).
 
-- **Used by:** `screens/Timeline.svelte`, `screens/PreviewText.svelte`, `screens/Write.svelte`, `screens/Editor.svelte`,
+- **Used by:** `screens/Timeline.svelte`, `lib/previewhost.svelte.ts`, `screens/PreviewText.svelte`, `screens/Write.svelte`, `screens/Editor.svelte`,
   `screens/ExportVideo.svelte` and `lib/videotext.ts` (the video's text starts as this setting, EX-30).
   **Tests:** `tests/unit/caption.test.ts`, `tests/e2e/timeline.spec.ts`, `tests/e2e/spoken.spec.ts`,
   `tests/e2e/untrusted.spec.ts`.
