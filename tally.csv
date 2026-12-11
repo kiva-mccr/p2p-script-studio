@@ -31,3 +31,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,d32d637,638,340,31548,5497,698,88,"AR-7c: a grip or a held press carries a row or a file; the grip helper"
 2026-12-11,08bcc82,639,344,31765,5531,703,88,"AR-7d: speaker list with first-letter pick, braked wheel zoom, join signs as a helper"
 2026-12-11,891d1b1,640,345,31854,5549,706,88,"HP-1: a ⋯ on things that have a menu, a helper with its two working pictures"
+2026-12-11,a9016d1,641,347,31937,5555,708,88,"HP-2: keys under the row you type in (a helper)"

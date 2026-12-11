@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 640, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 641, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 641](https://github.com/kiva-mccr/p2p-script-studio/pull/641): HP-2: keys under the row you type in (a helper)
 - 2026-12-11 · [PR 640](https://github.com/kiva-mccr/p2p-script-studio/pull/640): HP-1: a ⋯ on things that have a menu, a helper with its two working pictures
 - 2026-12-11 · [PR 639](https://github.com/kiva-mccr/p2p-script-studio/pull/639): AR-7d: speaker list with first-letter pick, braked wheel zoom, join signs as a helper
 - 2026-12-11 · [PR 638](https://github.com/kiva-mccr/p2p-script-studio/pull/638): AR-7c: a grip or a held press carries a row or a file; the grip helper
