@@ -59,6 +59,7 @@ const CASES: Record<string, { rows: string[][]; collage?: boolean; reversed?: bo
   'video-half': { rows: [['assets/a.webm (edit: 0.5×)']] },
   'reversed': { rows: [['assets/a.webm (edit: reversed)']], reversed: true },
   'reversed-2x': { rows: [['assets/a.webm (edit: 2×, reversed)']], reversed: true },
+  'cut-reversed-reversed': { rows: [['assets/a.webm (edit: reversed)'], ['assets/b.webm (edit: reversed)']], reversed: true },
   'collage': { rows: [['assets/a.webm', 'assets/b.webm']], collage: true },
   'two-in-a-row': { rows: [['assets/a.webm', 'assets/b.webm']] },
   'cut-video-video': { rows: [['assets/a.webm'], ['assets/b.webm']] },

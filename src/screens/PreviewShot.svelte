@@ -181,7 +181,7 @@
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && layer.urls[path]}
-        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : layer.key === key ? at : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : layer.key === key ? at : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
         <span class="pic" use:photo={[layer.id, path, layer.urls[path]]}></span>
       {:else if layer.urls[path]}

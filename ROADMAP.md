@@ -2521,9 +2521,12 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     frames only every 250 ms unless a frame was asked for after it started; the stage now asks in each `play` event.
     Numbered clips in the test browser: 233 to 313 ms before, 17 to 94 ms after, no frames passed over. New reading
     "picture: stand" (lib/pictures.md) to compare on Kiva's computers. Left: PB-25.
-  - **PB-25** (found by PB-18's run, 2026-12-11; for Kiva to rank) A reversed clip still stands about 210 ms after
+  - [x] **PB-25** (found by PB-18's run, 2026-12-11; Kiva's go, 2026-12-11) A reversed clip still stands about 210 ms after
     Play or its cut: its frames are first decoded backwards when it starts (lib/backwards.md). Plan: start that
-    decoding while it is the shot made ready ahead.
+    decoding while it is the shot made ready ahead. Done (2026-12-11, MediaPlayer.md's `warm`): in the timeline's
+    preview a reversed clip opens its backwards decoding while paused, both the shot on show before Play and the one
+    made ready ahead. Numbered clips in the test browser: 150 to 256 ms before, 17 to 63 ms after, no frames passed
+    over (5 to 8 before); a new case cuts from one reversed clip to another.
   - **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
     stalls the take's sound: "play: drift" climbs a second every second (to 20.9 s in Kiva's reading), the row waits
     for a take that never ends, and its clip ends and stands. Pause and Play recovers. Plan: notice the take standing

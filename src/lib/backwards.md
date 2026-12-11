@@ -6,9 +6,10 @@ ImageBitmap, or null while its stretch is decoded), `warm(t)` and `close()`. `pa
 canvas shown over the paused element and fires `frame` on it. `chunked` is the stretches' bookkeeping, apart so a test
 drives it.
 
-- **Used by:** `screens/MediaPlayer.svelte` (as edited, reversed: Preview, the tiles, the timeline's preview),
+- **Used by:** `screens/MediaPlayer.svelte` (as edited, reversed: Preview, the tiles, the timeline's preview; opened
+  on the first play backwards, or in the timeline's preview while still paused, PB-25),
   `screens/EditClip.svelte` (the Edit window's stage). **Tests:** `tests/unit/backwards.test.ts`,
-  `tests/e2e/clipedit.spec.ts` ("a clip sped up and reversed plays smoothly…").
+  `tests/e2e/clipedit.spec.ts` ("a clip sped up and reversed plays smoothly…", "…decoded before Play…").
 
 ## Rules and pitfalls
 
