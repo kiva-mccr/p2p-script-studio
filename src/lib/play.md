@@ -63,9 +63,7 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
   The speed is set again when it is used (it may have changed meanwhile).
 - PB-15: playing, the next take is read once the one playing has played `STEADY` (0.5 s), or is within `LEAD` (1.5 s)
   of its end (`#steady`, looked at in `#tick`), not beside its start, where Kiva's first computer stood. Paused, it is
-  read at once. `waiting` is true from Play (start, carrying on, a seek) until the take's sound has really started
-  (`#heard`) or a silent step begins: the timeline's preview holds its videos meanwhile (TimelinePreview's
-  `waiting`), so they don't run ahead of a clock that waits for the sound.
+  read at once.
 - `smooth` (PB-1): `now`, with a silent step's clock read to the moment rather than at the last tick; the timeline
   reads it every frame while playing. A silent step whose end falls before the next tick is looked at again then
   (`#due`), so the next row starts on time, not up to 100 ms late.
