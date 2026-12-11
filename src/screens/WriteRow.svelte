@@ -100,6 +100,7 @@
     if (name === null) return;
     e.preventDefault();
     e.stopPropagation();
+    helpers.used('speaker-list');
     setSpeaker(name);
   }
   let picker = $state<HTMLInputElement>();

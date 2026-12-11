@@ -9,6 +9,7 @@ does something, `click(e, act)` holds it for 260 ms and `double(e, edit)` drops 
 
 ## Rules and pitfalls
 
+- A double-click that edits counts as a use of the `pencils` helper's gesture for Learning mode (HP-6).
 - Only for a name that both acts on a click and can be edited. A name whose click does nothing takes a plain
   `ondblclick`; a thing that can't be edited keeps its plain `onclick`, with no wait.
 - The wait is one timer for the whole page, never one per element: a screen that draws again between the two clicks

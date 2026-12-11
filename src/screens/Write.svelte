@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { helpers } from '../lib/helpers.svelte';
   import { keys } from '../lib/keys';
   import { shows } from '../lib/opening.svelte';
   import { sense } from '../lib/sense';
@@ -315,7 +316,7 @@
   // down. Called off (Esc), it goes back to where it started (lib/carry.md).
   const rowCarry = new Carry<Block>(() => script.blocks, (next) => (script.blocks = next), keyOf);
   function putDown(source: { type?: unknown; data: unknown }, target: { id: string | number } | null, dropped: boolean) {
-    if (source.type === 'row') return void (rowCarry.end(dropped) && onChange());
+    if (source.type === 'row') return void (rowCarry.end(dropped) && (helpers.used('row-hold'), onChange()));
     // A file: on another row it is used there too (the same line, never a copy); outside the rows it comes off its
     // own row, with Undo. On its own row, a section, or called off: nothing.
     const { row, line, i, label } = source.data as { row: string; line: string; i: number; label: string };
@@ -326,6 +327,7 @@
     const next = target ? usedToo(was, line) : takenOff(was, i, line);
     if (!next) return;
     to.files = next;
+    helpers.used('grip');
     onChange();
     if (!target) onUndo({ name: label, what: ` removed from row ${numbers.get(from)}.`, back: () => { from.files = was; onChange(); } });
   }
@@ -452,6 +454,7 @@
     // Published (YT-1c): the keys still go from row to row, none adds, moves or deletes.
     if (!action || (lock.on && action !== 'rowDown' && action !== 'rowUp')) return;
     e.preventDefault();
+    helpers.used('row-keys');
     if (action === 'rowDown' || action === 'rowUp') {
       // Section titles are skipped: Tab still reaches them.
       const by = action === 'rowUp' ? -1 : 1;

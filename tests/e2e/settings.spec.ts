@@ -594,3 +594,46 @@ test('Helpers: the wheel pictures zoom by the wheel and by − +, with the words
   await off.locator('.tag').dblclick();
   await expect(tick).not.toBeChecked();
 });
+
+// HP-6: Learning mode's pictures. The menu opens in both; the ⋯ fades at the third use only in On, and Start again brings it back.
+test('Helpers: Learning mode\'s pictures count the menu\'s uses, and the ⋯ fades at the third only when on', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /^Learning mode/ });
+  const off = settings.getByRole('group', { name: 'Learning mode off: try it' });
+  const on = settings.getByRole('group', { name: 'Learning mode on: try it' });
+  const dots = page.locator('.act-dots');
+  const menu = page.getByRole('menu', { name: 'Actions' });
+  await expect(tick).toBeChecked();
+  await expect(on.locator('.tag')).toHaveText('On · in use');
+
+  for (const pic of [off, on]) {
+    for (let i = 1; i <= 3; i++) {
+      await pic.locator('.row').hover();
+      await expect(dots).toBeVisible();
+      await dots.click();
+      await menu.getByRole('menuitem', { name: 'Move up' }).click();
+      await expect(pic.locator('.count')).toContainText(`Menu used ${i} time`);
+      await page.mouse.move(0, 0);
+    }
+    await pic.locator('.row').hover();
+    if (pic === off) await expect(dots).toBeVisible();
+    else {
+      await expect(dots).toHaveCount(0);
+      await expect(on).toContainText('The ⋯ has faded');
+      await on.locator('.row').click({ button: 'right' }); // the menu itself stays
+      await expect(menu.getByRole('menuitem')).toHaveCount(3);
+      await page.keyboard.press('Escape');
+      await on.getByRole('button', { name: 'Start again' }).click();
+      await on.locator('.row').hover();
+      await expect(dots).toBeVisible();
+    }
+  }
+  // A picture's menu is not use: nothing was counted.
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('learning')!).uses)).toEqual({});
+
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+});

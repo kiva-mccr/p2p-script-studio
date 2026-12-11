@@ -51,6 +51,7 @@
     at = where;
     items = list;
     foot = signed(on);
+    if (!on.closest('[data-dots]')) helpers.used('dots'); // Learning mode (HP-6); a picture in Settings is not use
     dots = null;
     open = true;
   }
