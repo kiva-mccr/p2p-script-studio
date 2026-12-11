@@ -8,7 +8,10 @@ With `lists` (the planning panel, AP-24) it also shows Bulleted list, Numbered l
 box at all times and shows the marks as • ☐ ☑. In every field (AP-29) Enter carries a list on or splits a list line,
 Backspace just after a mark takes it off, and numbered lists renumber after every change.
 
-- **Used by:** `WriteRow.svelte`, `Planning.svelte`. Uses `lib/caret.ts`. **Tests:** `tests/e2e/format.spec.ts`, `tests/e2e/editor.spec.ts`,
+With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the box while it is typed in
+(`EquationStrip.svelte`): the equation the caret is in, in MathLive's field or as a live preview, or ∑ Equation.
+
+- **Used by:** `WriteRow.svelte`, `Planning.svelte`, `HelperEquations.svelte`. Uses `lib/caret.ts`. **Tests:** `tests/e2e/format.spec.ts`, `tests/e2e/editor.spec.ts`,
   `tests/e2e/lists.spec.ts`.
 
 ## Rules and pitfalls
@@ -38,3 +41,8 @@ Backspace just after a mark takes it off, and numbered lists renumber after ever
 - `locked` (YT-1c): the box is `readonly` and the formatting keys, the toolbar, the citation card and the paste
   into rows do nothing. `put` must never run on a read-only box: `execCommand` fails there and it would write
   `value` itself.
+- Equations (EQ-1): `eq` is which equation the caret is in, by its number, worked out in `look` (also on focus and
+  after every input) and kept while the strip has the focus: MathLive's field writes the text box whole, which loses
+  the box's own caret. A click on a drawn equation, the box not yet focused, is caught on `mousedown` (the drawn text
+  takes no clicks) and puts the caret in that equation.
+- A new equation from ∑ Equation gets a space before it when stuck to a word, and is its own Ctrl+Z step (`apart`).

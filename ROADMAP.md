@@ -2789,6 +2789,18 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   (about 30 MB) were looked at. Tests: clipedit, editexport (now checking the collage's video half has a picture) and
   previews, each with and without WebCodecs (`noWebCodecs`), passed three runs over at 4 and 8 workers.
 
+### Better equations (asked by the user, 2026-12-11; mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1)
+
+- [x] **EQ-1** Two helpers in Settings › Helpers, both on until switched off, each with working Off and On pictures:
+  "Type equations visually" (on: the equation the caret is in opens in MathLive's field, MIT, pinned 0.111.4, with its
+  symbol keyboard, loaded only when first needed; off: a live KaTeX preview of the code under the cell) and "Start
+  equations from a sample" (on: ∑ Equation under the typed-in cell offers a fraction, a power, a root, Greek, a
+  reaction and units; off: it adds an empty one). Chemistry and units (KaTeX's mhchem, `\ce` and `\pu`) in Write,
+  Review, History, Print, the wiki and the plain text over the video. Kiva's extras: a broken equation gets a red wavy
+  line everywhere and Review says why ("a brace is missing"); colour a term with one of four app colours, saved as
+  `\textcolor`. script.md keeps plain `$…$` (lib/equations.md). The ∑ Equation button and the editor sit in a strip
+  under the cell rather than inline in it, as the cell stays one text box. Still open: real equations over the video.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

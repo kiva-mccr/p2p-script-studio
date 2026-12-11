@@ -5,6 +5,8 @@
   import { tag, type CiteKit } from '../lib/cite';
   import CitePicker from './CitePicker.svelte';
   import CiteCard from './CiteCard.svelte';
+  import EquationStrip from './EquationStrip.svelte';
+  import { colour, equationAt, equations as equationsOf } from '../lib/equations';
 
   // A Write cell (mock-up 8): while typing you see the marks (**bold**); elsewhere they show as formatting. Selecting
   // text shows a toolbar; Ctrl+B, I, U and K work too.
@@ -17,6 +19,8 @@
     lists = false,
     cite,
     locked = false,
+    equations,
+    own = false,
   }: {
     // `apart`: a change of formatting, its own step for Write's Ctrl+Z rather than part of the typing (lib/steps.ts).
     value: string; label: string; placeholder: string; oninput: (apart?: boolean) => void;
@@ -30,6 +34,11 @@
     cite?: CiteKit;
     // Read only (YT-1c, a published script): the words can be selected and their quotes clicked, nothing typed.
     locked?: boolean;
+    // The equation helpers (EQ-1): a strip under the box while it is typed in, MathLive's field or a live preview for
+    // the equation the caret is in, else ∑ Equation (samples or an empty one). Write's Dialogue and On screen.
+    equations?: { visual: boolean; samples: boolean };
+    // The app's own made-up words (a Settings picture), left uncovered by Feedback's Cover; otherwise `data-hide`.
+    own?: boolean;
   } = $props();
 
   let box = $state<HTMLTextAreaElement>();
@@ -62,6 +71,7 @@
   function look() {
     selecting = !!box && box.selectionStart !== box.selectionEnd;
     caret = box && !selecting ? box.selectionStart : -1;
+    if (box) eq = equationAt(value, box.selectionStart, box.selectionEnd);
     if (selecting) place();
   }
 
@@ -126,6 +136,7 @@
   function input(e: Event) {
     if (box) value = box.value;
     oninput(apart);
+    look();
     const kind = (e as InputEvent).inputType;
     if (!box || kind === 'historyUndo' || kind === 'historyRedo') return;
     const next = renumber(value);
@@ -179,6 +190,71 @@
     look();
   }
 
+  // Equations (EQ-1). `eq`: which equation the caret or selection is in (its number in the field), kept while the
+  // strip has the focus, as the box's own caret is lost when MathLive's field changes the text.
+  let eq = $state(-1);
+  let inStrip = $state(false);
+  let grab = $state(false); // MathLive's field takes the focus once ready
+  const spot = $derived(eq >= 0 ? equationsOf(value)[eq] : undefined);
+  const strip = $derived(!!equations && !locked && (focused || inStrip) && !(cite && (citing || onTag)));
+
+  // MathLive's field changed the equation: the text box is written as a whole (it hasn't the focus).
+  function setTex(tex: string) {
+    if (!spot) return;
+    value = value.slice(0, spot.start) + (tex || ' ') + value.slice(spot.end);
+    oninput();
+  }
+  // Back from the field: the caret just after the equation's closing dollar.
+  function leave() {
+    grab = false;
+    if (!box || !spot) return box?.focus();
+    const after = spot.end + 1;
+    box.focus();
+    box.setSelectionRange(after, after);
+    look();
+  }
+  // ∑ Equation: a new one where the caret is.
+  function addEquation(tex: string) {
+    if (!box) return;
+    const code = tex || ' ';
+    const [start, end] = [box.selectionStart, box.selectionEnd];
+    const gap = start > 0 && !/\s/.test(value[start - 1]) ? ' ' : ''; // not stuck to the word before
+    const at = start + gap.length + 1;
+    box.focus();
+    apart = true;
+    // Code: its code selected, to type over. Visually: the caret at its end (no toolbar), as the field takes the focus.
+    put(value.slice(0, start) + gap + '$' + code + '$' + value.slice(end), equations?.visual ? at + code.length : at, at + code.length);
+    apart = false;
+    look();
+    if (equations?.visual) grab = true;
+  }
+  // Code mode: the selected code (or the whole equation) takes a colour, as \textcolor; the same colour again takes it off.
+  function paint(hex: string) {
+    if (!box || !spot) return;
+    const [a, b] = box.selectionStart === box.selectionEnd ? [0, spot.end - spot.start] : [box.selectionStart - spot.start, box.selectionEnd - spot.start];
+    const next = colour(value.slice(spot.start, spot.end), a, b, hex);
+    apart = true;
+    put(value.slice(0, spot.start) + next.tex + value.slice(spot.end), spot.start + next.from, spot.start + next.to);
+    apart = false;
+    look();
+  }
+  // A click on a drawn equation (the box not yet typed in) puts the caret in it, and, visually, opens it in the field.
+  function mousedown(e: MouseEvent) {
+    if (!equations || focused || locked || !box) return;
+    const drawn = [...(box.parentElement?.querySelectorAll<HTMLElement>('.shown .math') ?? [])];
+    const hit = drawn.findIndex((m) => {
+      const r = m.getBoundingClientRect();
+      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+    });
+    const at = equationsOf(value)[hit];
+    if (!at) return;
+    e.preventDefault();
+    box.focus();
+    box.setSelectionRange(at.end, at.end);
+    look();
+    if (equations.visual) grab = true;
+  }
+
   function keydown(e: KeyboardEvent) {
     if (locked) return;
     const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
@@ -225,10 +301,17 @@
         onChange={() => startCite(onTag!)} onRemove={dropCite} />
     </div>
   {/if}
-  <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste}
-    onfocus={() => (focused = true)} onblur={() => ((focused = false), (selecting = false))}
+  {#if strip}
+    <div class="pop under" onfocusin={() => ((inStrip = true), (grab = false))}
+      onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && (inStrip = false)}>
+      <EquationStrip tex={spot ? value.slice(spot.start, spot.end) : null} visual={equations!.visual} samples={equations!.samples} focusField={grab}
+        onTex={setTex} onInsert={addEquation} onColour={paint} onLeave={leave} />
+    </div>
+  {/if}
+  <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste} onmousedown={mousedown}
+    onfocus={() => ((focused = true), look())} onblur={() => ((focused = false), (selecting = false))}
     onmouseup={look} onkeyup={look} onselect={look}></textarea>
-  <div class="shown" aria-hidden="true" data-hide use:math={html}>{@html html}</div>
+  <div class="shown" aria-hidden="true" data-hide={own ? undefined : ''} use:math={html}>{@html html}</div>
 </div>
 
 <style>

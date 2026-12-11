@@ -104,6 +104,11 @@ Status: a first working version. What it does today:
   in Write, Assets and "Reuse a file…" come without reading the photos from the shared folder again. Select text for bold, italic, underline,
   strikethrough, a link, an equation (LaTeX) or Clear (the toolbar shows just above the words, or below them at the
   top of the window); Ctrl+B, I, U and K work too.
+  Equations: while you type in a Dialogue or On screen box, ∑ Equation under it adds one (from a sample: a fraction,
+  a reaction, units…), and with the caret in an equation you edit it like a calculator, with a symbol keyboard, or,
+  with "Type equations visually" off in Settings › Helpers, type its code and see it drawn as you go. Chemistry
+  (`\ce{6CO2 + 6H2O -> C6H12O6 + 6O2}`) and units (`\pu{9.81 m/s^2}`) work everywhere; four colour dots colour a term;
+  an equation that can't be read gets a red wavy line, and Review says why.
   Once you change a Dialogue or On screen box, a small "▸ Before you started" under it shows the words as they were
   when you opened the script, to compare as you go; "Put it back" restores them (Undo at the bottom brings yours back).
   Other people's changes don't count as yours, and a box that was empty (a new row, say) has nothing to show.

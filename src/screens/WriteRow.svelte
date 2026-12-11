@@ -29,6 +29,7 @@
   import { shortcuts } from '../lib/shortcuts.svelte';
   import Loading from './Loading.svelte';
   import { lock } from '../lib/lock.svelte';
+  import { helpers } from '../lib/helpers.svelte';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
@@ -59,6 +60,8 @@
   // Who says the row (#221, board 88): a click goes round the speakers, the narrator ('') first. A name no longer in the
   // credits shows grey, and the next click starts the round again.
   const who = $derived(block.speaker || 'Narrator');
+  // The equation helpers (EQ-1, Settings › Helpers).
+  const equations = $derived({ visual: helpers.on('visual-equations'), samples: helpers.on('equation-samples') });
   const tint = $derived(!block.speaker ? '#7a7a7a' : cast?.includes(block.speaker) ? TINTS[cast.indexOf(block.speaker) % TINTS.length] : '#a3a3a3');
   function nextSpeaker() {
     const round = ['', ...(cast ?? [])];
@@ -222,7 +225,7 @@
     {#if block.note}<p class="note" data-hide>{block.note}</p>{/if}
     {#if visit?.edits && was && was.dialogue !== block.dialogue}{@render before(was.dialogue, 'Dialogue', n)}{/if}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="dialogue" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('dialogue', e.target)} onmousemove={(e) => said.length && hover('dialogue', e)}><TextField bind:value={block.dialogue} oninput={onChange} {cite} label="Dialogue, row {n}" placeholder="What is said"
+    <div class="dialogue" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('dialogue', e.target)} onmousemove={(e) => said.length && hover('dialogue', e)}><TextField bind:value={block.dialogue} oninput={onChange} {cite} label="Dialogue, row {n}" placeholder="What is said" {equations}
       locked={lock.on} onparagraphs={onPaste} /></div>
     {@render started('dialogue', 'Dialogue')}
     {#if recording}
@@ -248,7 +251,7 @@
     <div>
       {#if visit?.edits && was && was.onScreen !== block.onScreen}{@render before(was.onScreen, 'On screen', n)}{/if}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)} onmousemove={(e) => said.length && hover('on_screen', e)}><TextField bind:value={block.onScreen} oninput={onChange} {cite} label="On screen, row {n}" placeholder="What the viewer sees" locked={lock.on} /></div>
+      <div class="screen" onclick={(e) => e.target instanceof HTMLTextAreaElement && clickQuote('on_screen', e.target)} onmousemove={(e) => said.length && hover('on_screen', e)}><TextField bind:value={block.onScreen} oninput={onChange} {cite} label="On screen, row {n}" placeholder="What the viewer sees" {equations} locked={lock.on} /></div>
       {@render started('onScreen', 'On screen')}
     </div>
   {/if}

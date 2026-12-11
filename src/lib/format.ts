@@ -1,4 +1,5 @@
 import { escapeHtml } from './escape';
+import { drawTex, loadKatex } from './equations';
 // Formatting in a field (docs/script-format.md): plain marks in script.md, shown as formatting.
 // **bold**, *italic*, <u>underline</u>, ~~strikethrough~~, [link](https://…) and $equation$ (LaTeX).
 
@@ -79,13 +80,14 @@ export function toggle(text: string, start: number, end: number, mark: Mark): { 
   return { text: text.slice(0, start) + open + sel + close + text.slice(end), start: start + open.length, end: end + open.length };
 }
 
-// Fills in the equations under `el` (KaTeX, loaded the first time one is needed).
+// Fills in the equations under `el` (KaTeX with chemistry, loaded the first time one is needed, lib/equations.ts).
+// One that can't be read keeps its code with a red wavy line, and says why (EQ-1).
 export async function renderMath(el: HTMLElement) {
   const spots = [...el.querySelectorAll<HTMLElement>('.math:not([data-done])')];
   if (!spots.length) return;
-  const [{ default: katex }] = await Promise.all([import('katex'), import('katex/dist/katex.min.css')]);
+  const katex = await loadKatex();
   for (const spot of spots) {
-    katex.render(spot.dataset.tex ?? '', spot, { throwOnError: false });
+    drawTex(katex, spot.dataset.tex ?? '', spot);
     spot.dataset.done = '';
   }
 }

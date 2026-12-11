@@ -7,6 +7,13 @@ describe('equations as plain text (on the preview and in the video)', () => {
     expect(plainTex('6\\,\\mathrm{CO_2} + 6\\,\\mathrm{H_2O} \\rightarrow \\mathrm{C_6H_{12}O_6} + 6\\,\\mathrm{O_2}')).toBe('6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂');
   });
 
+  it('reads chemistry, units and a coloured term (EQ-1)', () => {
+    expect(plainTex('\\ce{6CO2 + 6H2O -> C6H12O6 + 6O2}')).toBe('6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂');
+    expect(plainTex('\\ce{N2 + 3H2 <=> 2NH3}')).toBe('N₂ + 3H₂ ⇌ 2NH₃');
+    expect(plainTex('\\pu{9.81 m/s^2}')).toBe('9.81 m/s²');
+    expect(plainTex('E = \\textcolor{#2a5bd7}{mc^2}')).toBe('E = mc²');
+  });
+
   it('turns powers, fractions, roots, operators and Greek letters into characters', () => {
     expect(plainTex('E = mc^2')).toBe('E = mc²');
     expect(plainTex('x^{-1} \\times 10^{23}')).toBe('x⁻¹ × 10²³');
