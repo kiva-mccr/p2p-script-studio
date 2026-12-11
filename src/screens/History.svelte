@@ -253,16 +253,23 @@
   let branchInput = $state<HTMLInputElement>();
   let splitting = $state(false);
   $effect(() => void (fresh || (naming = null)));
+  // One dot clicked on the timeline, nothing taken: it is the one meant (the user, 2026-12-11, HI-4j), so Split Off
+  // makes it the base first; Cancel puts the base back.
+  const fromLit = $derived(others.length === 1 && !takes.length && !tips.has(others[0]));
+  let moved = false;
   function startNaming(what: 'split' | 'join') {
-    [naming, branchTyped, branchMissing] = [what, '', false];
+    [naming, branchTyped, branchMissing, moved] = [what, '', false, false];
     queueMicrotask(() => branchInput?.focus());
+  }
+  function stopNaming() {
+    naming = null;
+    if (moved) back();
+    moved = false;
   }
   function startSplit() {
     if (canSplit) return startNaming('split');
-    // One dot clicked on the timeline, nothing taken: it is the one meant (the user, 2026-12-11), so it becomes the base.
-    const [only] = others;
-    if (others.length === 1 && !takes.length && !tips.has(only)) return light([only]), startNaming('split');
-    say(others.length ? 'Split Off starts from one version. Turn the other lit dots off first.' : 'Split Off starts a branch from an older version. Click a dot that is not the newest of its line first.');
+    if (fromLit) return startNaming('split'), light([others[0]]), (moved = true);
+    say(others.length > 1 ? 'Split Off starts from one version. Turn the other lit dots off first.' : others.length && takes.length ? 'Split Off starts from one version, not the cells taken. Turn the other lit dots off first.' : 'Split Off starts a branch from an older version. Click a dot that is not the newest of its line first.');
   }
   async function split(e: SubmitEvent) {
     e.preventDefault();
@@ -383,17 +390,17 @@
         {#if nothing}<span class="nothing" role="status">{nothing}</span>{/if}
         <button class="outline" disabled={!trail.length} onclick={back}>Return</button>
         <button class="primary" class:shake={nothing} class:off={!takes.length} onclick={join}>Join Lines</button>
-        <button class="outline" class:off={!canSplit} onclick={startSplit}>Split Off</button>
+        <button class="outline" class:off={!canSplit && !fromLit} onclick={startSplit}>Split Off</button>
       </div>
     </div>
     {#if naming}
       {@const does = naming === 'join' ? 'Join Lines' : 'Split Off'}
       <form class="split" aria-label={does} novalidate onsubmit={split}>
         <label>Name the new branch
-          <input bind:this={branchInput} bind:value={branchTyped} maxlength="40" oninput={() => (branchMissing = false)} onkeydown={(e) => e.key === 'Escape' && (naming = null)} placeholder="Shorter cut" />
+          <input bind:this={branchInput} bind:value={branchTyped} maxlength="40" oninput={() => (branchMissing = false)} onkeydown={(e) => e.key === 'Escape' && stopNaming()} placeholder="Shorter cut" />
         </label>
         <button class="primary" type="submit" disabled={splitting}>{does}</button>
-        <button class="link" type="button" onclick={() => (naming = null)}>Cancel</button>
+        <button class="link" type="button" onclick={stopNaming}>Cancel</button>
         {#if branchMissing}<p class="missing" role="alert">Give it a name first.</p>{/if}
         <p class="meta help">It starts as {short(picked)}{naming === 'join' ? ', with the cells you took,' : ''} and keeps its own text. You go straight into it; the other lines stay as they are.</p>
       </form>

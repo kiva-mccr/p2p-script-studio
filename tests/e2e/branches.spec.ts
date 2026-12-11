@@ -9,20 +9,29 @@ const SCRIPT = 'Episode 03/script.md';
 const BRANCHES = 'Episode 03/.studio/branches';
 const versions = (page: Page) => page.getByRole('navigation', { name: 'Versions' }).getByRole('button');
 
-test('Split Off starts from the one dot clicked on the timeline (HI-4j)', async ({ page }) => {
-  await setUp(page, '#/Episode%2003', { [SCRIPT]: example });
+test('Split Off starts from the one dot clicked on the timeline (HI-4j)', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByLabel('On screen, row 1').fill('Wide shot of a forest.');
   await page.getByRole('button', { name: 'History', exact: true }).click();
   const timeline = page.getByRole('region', { name: 'Timeline' });
   await expect(versions(page)).toHaveCount(2);
   const dots = timeline.locator('[data-dot]');
-  // The older dot lit by a click (the base stays on the newest): Split Off makes it the base and asks for a name.
+  const splitOff = timeline.getByRole('button', { name: 'Split Off' });
+  const form = page.getByRole('form', { name: 'Split Off' });
+  // The older dot lit by a click (the base stays on the newest): Split Off isn't shown off, makes it the base and
+  // asks for a name; Cancel puts the base back.
   await dots.first().click();
   await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
-  await timeline.getByRole('button', { name: 'Split Off' }).click();
-  const form = page.getByRole('form', { name: 'Split Off' });
+  await expect(splitOff).not.toHaveClass(/\boff\b/);
+  await splitOff.click();
   await expect(form).toBeVisible();
   await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await expect(form).toHaveCount(0);
+  await expect(dots.last()).toHaveAttribute('aria-current', 'true');
+  await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
+  // Again, and named: straight into the new branch, with the older text.
+  await splitOff.click();
   await form.getByLabel('Name the new branch').fill('From the click');
   await form.getByLabel('Name the new branch').press('Enter');
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Slow push-in on a sunlit leaf.');

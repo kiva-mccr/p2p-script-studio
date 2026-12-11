@@ -500,7 +500,7 @@ and suggestions, keeps every version, and exports them for production.
     Undo takes it back. Flags written before name no branch and stay every branch's. No library: our own note format.
   - [x] **HI-4j**, built 2026-12-11 (Kiva couldn't split off from a clicked tick; the user's pick on the card): with
     one dot clicked on the timeline and nothing taken, Split Off starts from that dot (it becomes the base; Return goes
-    back). The newest dot of a line still says why not. No library: one line in History.
+    back; Cancel puts the base back). The newest dot of a line still says why not. No library: one line in History.
   - [x] **HI-5**, built 2026-12-10 (the user: "any stylizing changes of video/timeline editing/settings just appear
     as little dashes"; option A of the mock-up, https://claude.ai/artifact/P1ktspLKEX5DiZWevuj97S): a save that only
     changed how the video looks (a video's cut, speed, mute, reverse or crop, a row's storyboard timeline, the shape
