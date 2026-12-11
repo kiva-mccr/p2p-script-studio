@@ -1467,6 +1467,9 @@ test("the preview's video offers no picture-in-picture and keeps up with a resiz
   const c = (await corner.boundingBox())!;
   await page.mouse.move(c.x + 12, c.y + 12);
   await page.mouse.down();
+  // Pixi's canvas comes a moment after the preview's box (its renderer starts by itself): on a busy runner it was not
+  // there yet, and the look below read a width off nothing (CI, 2026-12-11).
+  await expect(page.locator('.preview canvas.stage')).toHaveCount(1);
   // In the frame the box changes, the canvas is drawn again at the screen's new size (PB-11), before it is painted.
   const sized = page.evaluate(() => new Promise<boolean>((done) => {
     const screen = document.querySelector('.preview .screen')!, canvas = document.querySelector<HTMLCanvasElement>('.preview canvas.stage')!;
