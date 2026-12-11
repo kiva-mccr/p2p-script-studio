@@ -40,7 +40,10 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   then would hitch a take that is still moving. Tested by freezing an element's `currentTime` (takesound.spec.ts).
 - `play` resolves only once the element's time has moved (PB-15, `#moving`), or it was paused, ended or let go: on
   Kiva's first computer the first take after Play said it played and then stood 0.3 to 0.8 s (the page's audio
-  starting), and the clock and drift counted from before. One wait covers a start and PB-19's restarts within it.
+  starting), and the clock and drift counted from before. One wait covers a start and PB-19's restarts within it. A take made ready ahead
+  (`#cued`, the next row's) doesn't wait: the sound is already going there, and the wait is noticed by the 10 ms look,
+  which a busy page at a cut held back up to 0.5 s on the live big example while the sound was on time (the row gap
+  read 31 to 350 ms instead of 4 to 30).
 - Every player is wired into Web Audio the first time any is (`levelOf`, PB-15): wiring the second one used to happen
   as the first take began, when the next take was read beside it.
 - `led` on the MediaPlayer: the script's player takes the turn (lib/onesound.ts) for sounding and silent rows alike; if

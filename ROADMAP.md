@@ -2523,6 +2523,9 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     end); and both takes' players are wired into the page's audio together, not the second while the first starts.
     Tested with a take that stands 400 ms after it says it plays (takesound.spec): the video had run 0.44 s ahead,
     now under 0.15 s, drift under 100 ms. Whether the stall itself goes on that computer is for Kiva's next reading.
+    Follow-up (the live big example's reading after the merge): the wait also held takes made ready ahead, and a busy
+    page at a cut noticed their start late, so "play: row gap" read 31 to 350 ms (4 to 30 before) though the sound was
+    on time. A take made ready ahead no longer waits (takesound.spec: a readied take standing 300 ms, gap under 200 ms).
   - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and

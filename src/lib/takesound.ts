@@ -136,14 +136,16 @@ export class Sound {
     live = this;
     if (!this.#started) {
       this.#started = true;
-      if (this.#cued && offset <= 0) return this.#go(media);
+      // Made ready ahead (PB-2), the row before has the page's audio going: no wait for it to move (PB-15's wait is
+      // noticed by a 10 ms look, which a busy page at a cut held up to half a second, though the sound was on time).
+      if (this.#cued && offset <= 0) return this.#go(media, false);
       const sought = new Promise((done) => media.addEventListener('seeked', done, { once: true }));
       media.currentTime = this.#from + Math.min(Math.max(0, offset), this.duration);
       if (media.seeking) await sought;
     }
     return this.#go(media);
   }
-  async #go(media: HTMLMediaElement) {
+  async #go(media: HTMLMediaElement, wait = true) {
     await context?.resume();
     if (!this.#wanted || !this.#mine) return;
     await media.play();
@@ -153,6 +155,7 @@ export class Sound {
     this.#watch = setInterval(this.#look, WATCH);
     // PB-15: the element says it plays before its sound does (the page's audio still starting): wait for its time to move.
     // One wait for a start and the restarts within it (PB-19), so none is left hanging.
+    if (!wait) return;
     if (!this.#moving) {
       let done = () => {};
       const started = new Promise<void>((d) => (done = d));

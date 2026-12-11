@@ -192,3 +192,35 @@ test('a take whose sound starts late holds the clock and the video, and the next
   await expect.poll(async () => (await drifts()).length, { timeout: 5000 }).toBeGreaterThanOrEqual(2);
   expect(Math.max(...(await drifts()).map(Math.abs))).toBeLessThan(100); // not 400 ms behind the clock
 });
+
+// PB-15's wait is only for a take started from cold: the next row's take, made ready ahead (PB-2), starts with the page's
+// audio already going, and the wait (noticed by a 10 ms look) held the live big example's row gap at up to 350 ms
+// whenever a cut kept the page busy. Here the second take's time stands 300 ms after it says it plays: the row
+// still goes on at once.
+test("a take made ready ahead doesn't wait for its time to move: the row gap stays short (PB-15)", async ({ page, studio }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { plays: number };
+    w.plays = 0;
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = async function (this: HTMLMediaElement) {
+      await play.call(this);
+      if (!(this instanceof HTMLAudioElement) || ++w.plays !== 2) return;
+      const media = this, at = media.currentTime;
+      Object.defineProperty(media, 'currentTime', { configurable: true, get: () => at });
+      setTimeout(() => delete (media as Partial<HTMLMediaElement>).currentTime, 300);
+    };
+  });
+  const take = (n: number) => ({
+    [`Takes/voice/row-r00${n}.webm`]: wav(1.5),
+    [`Takes/voice/row-r00${n}.json`]: JSON.stringify({ by: 'Alex', at: 1700000000000, seconds: 1.5, text: `Line ${n} of the script.`, words: [] }),
+  });
+  await studio.open({ 'Takes/script.md': script(2), ...take(1), ...take(2) }, 'Takes');
+  await studio.settled();
+  await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  type Read = { name: string; ms: number; data: { left?: boolean } };
+  const gaps = async () => (await page.evaluate(() => (window as unknown as { sensors: { readings(): Read[] } }).sensors.readings()))
+    .filter((r) => r.name === 'play: row gap' && !r.data.left);
+  await expect.poll(async () => (await gaps()).length, { timeout: 10000 }).toBeGreaterThanOrEqual(1);
+  expect((await gaps())[0].ms).toBeLessThan(200); // not the 300 ms the take stood
+});
