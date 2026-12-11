@@ -2787,6 +2787,11 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   a GitHub page of shipped work): Speed's save job writes the `speed-readings` branch's README.md
   (scripts/readings.md), the newest merges with their PR titles and Mermaid charts of the app's size and speed. Public,
   so no plans.
+- [x] **RM-3** A better GitHub page (the user, 2026-12-11: "where are the roadmap steps??? and the charts look mid";
+  picked step names only and Vega-Lite images): the README shows the steps being worked on and next (names only,
+  from the private plan, published by the roadmap folder's sync; a step drops off once a merged PR names its ID),
+  then the merges, then charts drawn by Vega-Lite (scripts/charts.md) with the size running from the rebuild's
+  start (scripts/tally-before.csv).
 
 ### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
 
