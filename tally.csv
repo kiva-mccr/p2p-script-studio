@@ -24,3 +24,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,4545de3,631,323,30396,5288,670,88,"Fix bugs from the fresh-eyes reviews (CR-12)"
 2026-12-11,83f1aaa,634,325,30562,5332,674,88,"AR-7b: right-click menus from one list of actions per thing; F2 renames"
 2026-12-11,0654f87,632,325,30562,5332,674,88,"RL-2 follow-up: tighter Play-start limits in the playback guard"
+2026-12-11,406814b,633,329,30937,5385,682,88,"EQ-1: equation helpers (type visually or with a live preview, start from a sample), chemistry and units"
