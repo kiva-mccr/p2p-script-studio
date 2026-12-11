@@ -2964,8 +2964,13 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   links, `[[Page]]` (a click follows it), equations (KaTeX), lists, tick boxes (a click ticks and saves), quotes, code,
   and `![[file]]` pictures and calculators drawn in the box. CodeMirror is fetched the first time a box shows (about
   90 KB gzipped), never with the app.
-- [ ] **LM-2** The Planning notes as the same box (its list buttons kept).
-- [ ] **LM-3** Comment boxes (new comments, replies and edits) as the same box, and comments shown formatted.
+- [x] **LM-2** The Planning notes as the same box (2026-12-11), in Write and Review: no more shown-then-typed swap
+  (AP-71's click-to-type, placeIn, gone). Its list buttons stay above the box; Enter, Backspace and renumbering are
+  lib/format.ts's own (AP-29: one Ctrl+Z now takes back a change and its numbers); Ctrl+B, I, U, K format. The
+  floating Bold/Italic toolbar of Write's cells is not in the box (keys only).
+- [x] **LM-3** Comment boxes as the same box (2026-12-11): a new comment, its reason, a reply, and editing a comment
+  or reply. A suggestion's new words stay a plain box (they are the script's words, not a comment). Comments and
+  replies are shown formatted (NoteText), the reason in one line (toHtml).
 
 ## Last (the user's order: these wait until everything above is done)
 

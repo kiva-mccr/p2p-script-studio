@@ -8,6 +8,9 @@ the same card.
 
 ## Rules and pitfalls
 
+- A comment's and a reply's words are shown formatted (`NoteText`, LM-3), the reason in one line (`toHtml`); the
+  reply box and the edit box of a comment or reply are live Markdown (`MarkdownBox`), Esc cancelling an edit. A
+  suggestion's new words stay a plain textarea: they are the script's words.
 - It writes nothing itself: every change is a note through `onAdd`; an accept or Undo changes Write's text through
   `onApply` first (false: the words changed, nothing written).
 - The lists are the parent's: `onDecided` keeps a decided one in place with Undo (`recent`), `onGone` keeps a

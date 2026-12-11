@@ -9,6 +9,9 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 
 ## Rules and pitfalls
 
+- The comment's box and its reason are live Markdown (LM-3, `MarkdownBox`, `live`); a suggestion's new words are a
+  plain textarea (`area`); `box.focus()` picks the one showing. CodeMirror is fetched as this screen is made, and a box
+  made later takes the focus itself (`takeFocus`, false while words are still selected).
 - Each card carries `data-id` (the comment's id): the list before Approve (RV-5) finds it by that.
 - Only the cards near the list's view are drawn (AR-1b, `lib/cardwindow.md`): in a list over 40, a far card is an
   empty box in its slot (`[data-card]`). Code here that needs the card itself goes through `cardOf(id)`, which draws

@@ -4,10 +4,13 @@ Live Markdown in one box (LM-1, the user's pick B, mock-up https://claude.ai/art
 CodeMirror 6 (MIT) holds the text and its Markdown language reads it; this file says how each mark looks. The text is
 formatted everywhere, and only the lines a caret or selection is on (while the box has the focus) show their marks.
 `liveBox` makes one, `setText` puts in a new text (someone else's save), `setTitle` changes the hidden title,
-`toHeading` scrolls to a heading.
+`toHeading` scrolls to a heading, `change` runs a button's or key's change on the text and selection (the plan's
+list buttons, Ctrl+B).
 
 - **Used by:** `screens/MarkdownBox.svelte` (fetched by it the first time a box shows), `screens/WikiPage.svelte`
-  (`toHeading`). **Tests:** `tests/e2e/wiki.spec.ts`, `untrusted.spec.ts`.
+  (`toHeading`), `screens/Planning.svelte` (`change`), `screens/ReviewComments.svelte` (fetched ahead). **Tests:**
+  `tests/e2e/wiki.spec.ts`, `untrusted.spec.ts`, `planning.spec.ts`, `lists.spec.ts`, `review.spec.ts`; helpers for
+  a box in tests are `tests/e2e/livebox.ts` (no `toHaveValue`: read `lines`, put the caret with `caretAfter`).
 
 ## Rules and pitfalls
 
@@ -22,6 +25,10 @@ formatted everywhere, and only the lines a caret or selection is on (while the b
   loader for KaTeX appends to the head). A newer style-mod that stops keeping that choice breaks the policy test.
 - `setText` is a change from outside (someone's save merged in, a version brought back): not a Ctrl+Z step (or undo
   would take out a colleague's line, and the next save make it final) and not typing (`onChange` isn't called).
+- Lists are the app's own (AP-29): Enter and Backspace are lib/format.ts's `continueList` and `unlist`, never
+  CodeMirror's Markdown commands (they indent instead of taking a mark off); `renumber` runs in the same transaction
+  as each typed change (`counted`), so one Ctrl+Z takes both back.
+- A tick box is named by its line's words (`clearMarks`), as NoteText's were: tests and screen readers find it so.
 - Code (fenced, indented, inline) is shown as written: no equations, `[[links]]`, underline or files in it.
 - A link over two lines keeps its marks: a view plugin may not replace a line break (CodeMirror throws).
 - The hidden title line goes by the box's real focus (`focusIs`), the caret starts after it, and a new title comes in

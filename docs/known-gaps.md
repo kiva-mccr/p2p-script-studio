@@ -339,3 +339,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Docking the side panels (DK-1, 2026-12-11): seen in the test browser with a mouse at 1280, 1500 and 1600 px wide. Not seen: a finger or pen carrying a tab on Windows, or a very narrow window with a panel grown on each side.
 - Live Markdown on wiki pages (LM-1, 2026-12-11): seen in the test browser with a mouse and keyboard. Not seen: Edge on
   Windows with its spell check and IME, a wiki page edited on two computers at once, or a very long page.
+- Live Markdown in the plan and comment boxes (LM-2, LM-3, 2026-12-11): seen in the test browser only. Not seen: Edge on
+  Windows, a screen reader in the box, or two people typing in one plan at once.
