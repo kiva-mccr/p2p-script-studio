@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './base';
 import { readdirSync, readFileSync } from 'node:fs';
 import { listFiles, readFile, readJsonFiles, setUp, writeFile } from './folder';
+import { lines } from './livebox';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const SCRIPT = 'Episode 03/script.md';
@@ -68,11 +69,11 @@ test('selecting words opens the box at once; a blank one goes away and is never 
   // The first letter typed goes into the box; with words in it, it stays through Esc and clicks elsewhere.
   await page.keyboard.type('Nice');
   await expect(box).toBeFocused();
-  await expect(box).toHaveValue('Nice');
+  await expect.poll(() => lines(box)).toBe('Nice');
   await page.keyboard.press('Escape');
   await page.getByLabel('Dialogue, row 2').click();
   await page.getByRole('heading', { name: 'Open · 0' }).click();
-  await expect(box).toHaveValue('Nice');
+  await expect.poll(() => lines(box)).toBe('Nice');
   // Selecting other words opens a fresh box; the started one folds (RV-32, tested below). A blank box moves instead.
   await newComment(page).getByRole('button', { name: 'Cancel' }).click();
   await selectText(page, 'Dialogue, row 1', 'tiny factory');
@@ -160,17 +161,17 @@ test('what you type is kept: Comment ↔ Suggest a change, and selecting other w
   await expect(form.getByLabel('Replace with')).toHaveValue('catch');
   await form.getByLabel('Replace with').fill('grab');
   await form.getByRole('button', { name: 'Comment', exact: true }).click();
-  await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('Too technical?');
+  await expect.poll(() => lines(form.getByLabel('Comment', { exact: true }))).toBe('Too technical?');
   await form.getByRole('button', { name: 'Suggest a change' }).click();
   await expect(form.getByLabel('Replace with')).toHaveValue('grab');
   // Other words: a fresh box (RV-32); the started one keeps both, back through Continue.
   await commentOn(page, 'Dialogue, row 1', 'tiny factory');
-  await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('');
+  await expect.poll(() => lines(form.getByLabel('Comment', { exact: true }))).toBe('');
   await form.getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('group', { name: 'Your draft, row 3' }).getByRole('button', { name: 'Continue' }).click();
   await expect(form.getByLabel('Replace with')).toHaveValue('grab');
   await form.getByRole('button', { name: 'Comment', exact: true }).click();
-  await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('Too technical?');
+  await expect.poll(() => lines(form.getByLabel('Comment', { exact: true }))).toBe('Too technical?');
   await form.getByRole('button', { name: 'Cancel' }).click();
   await expect(page.getByRole('group', { name: /^Your draft/ })).toHaveCount(0);
   // Sent: the next comment starts empty.
@@ -179,7 +180,7 @@ test('what you type is kept: Comment ↔ Suggest a change, and selecting other w
   await form.getByRole('button', { name: 'Add comment' }).click();
   await expect(form).toHaveCount(0);
   await commentOn(page, 'Dialogue, row 3', 'catch');
-  await expect(form.getByLabel('Comment', { exact: true })).toHaveValue('');
+  await expect.poll(() => lines(form.getByLabel('Comment', { exact: true }))).toBe('');
 });
 
 async function suggestOn(page: Page, cell: string, text: string, replace: string) {
@@ -406,7 +407,7 @@ test('edit and delete your own comment, reply and suggestion, with Undo; never s
   await anaCard.getByLabel('Reply').fill('Yse.');
   await anaCard.getByRole('button', { name: 'Reply' }).click();
   await anaCard.getByRole('button', { name: 'Edit' }).click();
-  await expect(anaCard.getByLabel('Edit reply')).toHaveValue('Yse.');
+  await expect.poll(() => lines(anaCard.getByLabel('Edit reply'))).toBe('Yse.');
   await anaCard.getByLabel('Edit reply').fill('Yes.');
   await anaCard.getByRole('button', { name: 'Save' }).click();
   await expect(anaCard).toContainText('Yes.');

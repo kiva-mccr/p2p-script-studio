@@ -6,9 +6,11 @@
   // Live Markdown in one box (LM-1, lib/livemd.ts): formatted as it is typed, the marks showing only on the caret's
   // lines. `value` is the text, kept both ways: typing changes it, and a new value from outside (someone else's save)
   // goes into the box. CodeMirror is fetched the first time a box shows (about 90 KB gzipped), not with the app.
-  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, box = $bindable() }: {
+  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, lines = 0, box = $bindable() }: {
     value?: string; label: string; placeholder?: string; readonly?: boolean; file?: FileView;
     onPage?: LiveOptions['onPage']; title?: string; oninput?: () => void; onfocus?: () => void; onescape?: () => void; autofocus?: boolean;
+    /** At least this many lines tall, as a textarea's rows (a comment's box). */
+    lines?: number;
     /** The editor, for a parent that moves the caret or adds text (the wiki's + Add a file). */
     box?: EditorView;
   } = $props();
@@ -48,9 +50,12 @@
   });
 </script>
 
-<div class="md" bind:this={host}></div>
+<div class="md" bind:this={host} style:--lines={lines || null}></div>
 
 <style>
-  .md { border: 1px solid var(--line-strong); border-radius: 8px; padding: 4px 10px; background: var(--ground); }
+  /* Its full height from the start, before CodeMirror is fetched, so nothing grows a moment after it shows. */
+  .md { box-sizing: border-box; min-height: calc(var(--lines, 1) * 1.6em + 22px); border: 1px solid var(--line-strong); border-radius: 8px;
+    padding: 4px 10px; background: var(--ground); font-size: 14px; }
   .md:focus-within { border-color: var(--accent); }
+  .md :global(.cm-content) { min-height: calc(var(--lines, 1) * 1.6em + 12px); }
 </style>

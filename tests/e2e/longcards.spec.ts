@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { lines } from './livebox';
 import { open } from './long';
 
 // A long list of comment cards (AR-1b): Review's list and Write's Comments tab draw only the cards near the list's
@@ -44,7 +45,7 @@ test('a reply being typed stays in its card while the list is scrolled far away 
   await slot(page, CARDS).scrollIntoViewIfNeeded();
   await expect(card(page, CARDS)).toBeVisible();
   await expect(card(page, 1)).toHaveCount(0, { timeout: 10000 }); // its neighbour is a box by now
-  await expect(card(page, 2).getByRole('textbox', { name: 'Reply' })).toHaveValue('Half a reply');
+  await expect.poll(() => lines(card(page, 2).getByRole('textbox', { name: 'Reply' }))).toBe('Half a reply');
 });
 
 test('a click on a far card\'s words in the script, and the next-comment key, draw the card and bring it', async ({ page }) => {
