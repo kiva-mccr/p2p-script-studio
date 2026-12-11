@@ -57,7 +57,8 @@ jobs:
           fi
 
   # A merge to main: its readings under commits/, as latest.json, a line in index.csv and one in tally.csv (the
-  # roadmap's charts: speed, and the app's size from scripts/tally.cjs). Its
+  # roadmap's charts: speed, and the app's size from scripts/tally.cjs), then README.md: what shipped, with charts
+  # GitHub draws (scripts/readings.md). Its
   # own job, so the session never runs with a token that can write. Each merge runs on whatever machine it gets: read
   # the chart's trend over several merges, not one step.
   save:
@@ -92,6 +93,7 @@ jobs:
           speed row latest.json "$SHA" "$(echo "$MESSAGE" | head -1)" >> index.csv
           [ -f tally.csv ] || node "$GITHUB_WORKSPACE/scripts/tally.cjs" --header > tally.csv
           echo "$TALLY" >> tally.csv
+          node --experimental-strip-types --no-warnings "$GITHUB_WORKSPACE/scripts/readings.ts" tally.csv index.csv > README.md
           git add -A
           git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm "Speed readings for ${SHA::7}"
           git push -q origin speed-readings

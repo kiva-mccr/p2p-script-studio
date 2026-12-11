@@ -2726,6 +2726,10 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   tokens, sensors and the PR's title to the `speed-readings` branch, beside the speed readings, so no thread types
   them. The roadmap page itself (Next, Now, News: Kiva's plans) stays out of this public repo, in the project's
   shared folder, and draws its charts with Chart.js (the user's picks, 2026-12-11).
+- [x] **RM-2** What shipped, on GitHub (the user, 2026-12-11: "any way that I can see this roadmap in github"; picked
+  a GitHub page of shipped work): Speed's save job writes the `speed-readings` branch's README.md
+  (scripts/readings.md), the newest merges with their PR titles and Mermaid charts of the app's size and speed. Public,
+  so no plans.
 
 ### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
 
