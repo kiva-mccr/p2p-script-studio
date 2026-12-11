@@ -80,7 +80,23 @@
     raw = seconds && Number.isFinite(seconds) ? seconds : await mediaLength(v);
     v.currentTime = sourceTime(edit, raw, 0);
     onMedia(v);
-    onReady();
+    sought(v);
+  }
+
+  // As edited: ready once it has sought to the cut's start and has that frame (or can't be decoded). Ready at once,
+  // the timeline's preview showed the layer with no frame yet, and black once the shot under it went: 0.12 to 0.38 s
+  // on Kiva's computers as the script came back to its first shot, a 4K clip cut from 0:10 (PB-21).
+  function sought(v: HTMLVideoElement) {
+    const done = () => {
+      v.removeEventListener('seeked', there);
+      v.removeEventListener('loadeddata', there);
+      v.removeEventListener('error', done);
+      onReady();
+    };
+    const there = () => !v.seeking && v.readyState >= 2 && done();
+    v.addEventListener('seeked', there);
+    v.addEventListener('loadeddata', there);
+    v.addEventListener('error', done);
   }
 
   // Following: ready once its first frame can be drawn (a cut never shows black, #260), or it can't be decoded.

@@ -282,5 +282,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The stand of a reversed clip after Play or its cut (PB-25, 2026-12-11): likewise only in the test browser, 150-256 ms
   to 17-63 ms. On a real camera file (key frames up to 8 s apart, a whole stretch decoded first) it depends on the
   stretch being decoded before the cut comes; Kiva's next reading of the big example's reversed rows says.
+- The black after the last row (PB-21, 2026-12-11): the cause was seen in the test browser (a cut clip's shot shown
+  while still seeking) and the test holds the fix, but the black itself only ever showed on a real graphics card with
+  the 4K clip. Kiva's next reading should have no "picture: black" after row 19.
 - Claude's plugins (2026-12-11): the PixiJS and Svelte plugins installed and enabled from `.claude/settings.json` by
   the plugin command, but a new cloud session picking them up on its own was not seen.
