@@ -31,6 +31,6 @@ foot; `title`, the on-screen text, at the top; either or both). Its own file so 
   bar in a short window.
 - ▶ / ❚❚ (`.pp`, AU-13) sits after the time, not at the bar's left: the big preview's bar is grabbed there to move it.
 - Both lines (SB-23) are `data-hide` (the script's words) and `pointer-events: none`; the title (on-screen text, SB-26)
-  is dark on light at the top, under the tag, its equations drawn by KaTeX (`texSpot`, EQ-2; plain until it loads), at most two lines (one in a preview under 400 px wide), so it never meets
+  is dark on light at the top, under the tag, its equations drawn by KaTeX (`texSpot`, EQ-2; plain until it loads; Timeline.svelte makes `title` again only when the words change, else KaTeX drew again every frame), at most two lines (one in a preview under 400 px wide), so it never meets
   the dialogue at the foot. The dialogue: at most three lines, its size
   from the picture's width (`cqw`, the screen is a size container), never under 11 px.

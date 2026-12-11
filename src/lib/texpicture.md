@@ -10,12 +10,14 @@ was the other choice (no fonts to inline), but it is a second renderer that woul
 
 ## Rules and pitfalls
 
-- An equation KaTeX can't read, or a picture that fails, is left out of the map; video.ts then draws its `plainTex`.
-  A rejected KaTeX or modern-screenshot load is caught the same way and tried again next time.
+- An equation KaTeX can't read is kept as none, and left out of the map; video.ts then draws its `plainTex`. A load
+  that fails (KaTeX's or modern-screenshot's chunk after a deploy, a font that answers 404) is left out too but not
+  kept, so the next export tries again (found by the fresh-eyes review: a kept failure lasted until a reload).
 - KaTeX's fonts are inlined by us (`katexFonts`: each KaTeX @font-face's .woff2 as a data: URL, passed as
   modern-screenshot's `font.cssText`). Its own font embedding parses the sheets through a new `<style>` tag, which the
   page's policy refuses (`style-src 'self'`, lib/csp.md): the picture failed with "reading 'cssRules'" of null.
-  Without the fonts the SVG image draws KaTeX in a fallback font.
+  Without the fonts the SVG image draws KaTeX in a fallback font. A face the build already inlined (`data:`, every
+  font in the sealed file, KaTeX_Size3 on the site) is kept as it is; a fetch that isn't `ok` throws.
 - KaTeX's HTML is drawn in a box off the screen (computed styles need the page), then taken away. The picture is made
   at twice its size (`SHARP`) and drawn at `width`/`height`, so it stays sharp.
 - Kept for the whole visit by size and code: the preview's third-size frames and the full-size export each make

@@ -59,11 +59,11 @@ export function onScreenShown(text: string): Part[] {
   let held = text;
   for (const q of equationSpans(text).reverse()) { // from the end, so earlier places still hold
     held = held.slice(0, q.start - 1) + `\u0001${tex.length}\u0001` + held.slice(q.end + 1);
-    tex.push(text.slice(q.start, q.end));
+    tex.push(text.slice(q.start, q.end).trim());
   }
   const parts: Part[] = [];
   plain(held).replace(/\s+/g, ' ').trim().split(/\u0001(\d+)\u0001/).forEach((bit, i) => {
-    if (i % 2) parts.push({ tex: tex[Number(bit)] });
+    if (i % 2) tex[Number(bit)] && parts.push({ tex: tex[Number(bit)] }); // a blank one ($ $) shows nothing
     else if (bit) parts.push({ text: bit });
   });
   return parts;

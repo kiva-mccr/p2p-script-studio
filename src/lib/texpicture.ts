@@ -25,9 +25,13 @@ function katexFonts(): Promise<string> {
       }
     }
     const css = await Promise.all(faces.map(async ({ rule, base }) => {
-      const url = rule.style.getPropertyValue('src').match(/url\(["']?([^"')]+\.woff2)["']?\)/)?.[1];
+      const src = rule.style.getPropertyValue('src');
+      if (/^\s*url\(["']?data:/.test(src)) return rule.cssText; // inlined by the build already (the sealed file)
+      const url = src.match(/url\(["']?([^"')]+\.woff2)["']?\)/)?.[1];
       if (!url) return '';
-      const blob = await (await fetch(new URL(url, base))).blob();
+      const res = await fetch(new URL(url, base));
+      if (!res.ok) throw new Error(`KaTeX's font ${url}: ${res.status}`); // not kept: tried again next time
+      const blob = await res.blob();
       const data = await new Promise<string>((done, fail) => {
         const read = new FileReader();
         read.onload = () => done(read.result as string);
@@ -52,13 +56,15 @@ async function picture(tex: string, size: number): Promise<TexPicture | null> {
   away.append(spot);
   document.body.append(away);
   try {
-    const [katex, { domToCanvas }] = await Promise.all([loadKatex(), import('modern-screenshot')]);
-    katex.render(tex, spot, { throwOnError: true });
-    const cssText = await katexFonts();
+    // A load that fails (KaTeX's or modern-screenshot's chunk after a deploy, the fonts) throws: not kept, tried again.
+    const [katex, { domToCanvas }, cssText] = await Promise.all([loadKatex(), import('modern-screenshot'), katexFonts()]);
+    try {
+      katex.render(tex, spot, { throwOnError: true });
+    } catch {
+      return null; // KaTeX can't read it: kept, drawn as plain text
+    }
     const pic = await domToCanvas(spot, { scale: SHARP, font: { cssText } });
     return { pic, width: pic.width / SHARP, height: pic.height / SHARP };
-  } catch {
-    return null;
   } finally {
     away.remove();
   }
@@ -70,7 +76,7 @@ export async function texPictures(texs: string[], size: number): Promise<Map<str
   for (const tex of new Set(texs)) {
     const key = `${size}|${tex}`;
     if (!made.has(key)) made.set(key, picture(tex, size));
-    const pic = await made.get(key)!;
+    const pic = await made.get(key)!.catch(() => (made.delete(key), null));
     if (pic) out.set(tex, pic);
   }
   return out;

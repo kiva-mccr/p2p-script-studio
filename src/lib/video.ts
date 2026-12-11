@@ -263,8 +263,13 @@ function drawTitle(g: CanvasRenderingContext2D, parts: Part[], pics: Pics, width
   g.textBaseline = 'middle';
   const room = width * 0.8;
   const space = g.measureText(' ').width;
-  // A picture wider than the room is drawn smaller; a piece's height counts only for pictures.
-  const box = (p: Piece) => (p.pic ? { w: Math.min(p.pic.width, room), h: (p.pic.height * Math.min(p.pic.width, room)) / p.pic.width } : { w: g.measureText(p.text).width, h: 0 });
+  // A picture wider than the room, or taller than three lines (a matrix), is drawn smaller; a piece's height counts
+  // only for pictures.
+  const box = (p: Piece) => {
+    if (!p.pic) return { w: g.measureText(p.text).width, h: 0 };
+    const k = Math.min(1, room / p.pic.width, (size * 3) / p.pic.height);
+    return { w: p.pic.width * k, h: p.pic.height * k };
+  };
   const all = pieces(parts, pics);
   if (!all.some((p) => p.pic)) return drawLines(g, wrap(partsText(parts), room, (s) => g.measureText(s).width, 2), size, short, width);
   const lines: Piece[][] = [];
@@ -343,13 +348,17 @@ function drawSub(g: CanvasRenderingContext2D, lines: { word: string; tone: Tone 
 }
 
 // One moment for the preview, drawn as the video draws it (a video clip shows its first frame).
+// A call that ends after a newer one for the same canvas draws nothing (two clips clicked quickly).
+const latest = new WeakMap<HTMLCanvasElement, number>();
 export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, canvas: HTMLCanvasElement, text: VideoText | null): Promise<void> {
+  const call = (latest.get(canvas) ?? 0) + 1;
+  latest.set(canvas, call);
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
   const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, { missing: new Set(), stills: new Set() }) : null;
   const pics = await titlePictures(text, canvas.width, canvas.height);
   const g = canvas.getContext('2d')!;
-  paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t), pics);
+  if (latest.get(canvas) === call) paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t), pics);
   if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
 }
 
