@@ -53,3 +53,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - A wheel scrolls a box before the page hears the wheel event, and a timer (the player's 10 ms tick) can run in
   between: code that tells a hand scroll from its own by the wheel must not undo a scroll it didn't make at once
   (Timeline.md, `SETTLE`). Test it with `el.scrollLeft = …`, a short wait, then a dispatched `WheelEvent`.
+
+## Docs to read first (for Claude)
+- Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
+  https://playwright.dev/docs/api/class-page (playwright.dev is in the cloud's allowed hosts).

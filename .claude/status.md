@@ -97,4 +97,5 @@ line; finished steps themselves go in ROADMAP.md.
 - The user is running real-world checks with the field test checklist:
   https://claude.ai/artifact/FT4p8XLBVTSrEQMow71NDb. Old mock-up boards (to 97):
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
-
+- Claude's tools (2026-12-11): `.claude/settings.json` turns on the PixiJS skills and the Svelte plugin for every
+  session; doc links for PixiJS, Mediabunny, MDN media and Svelte are in rules/media.md, Playwright in rules/tests.md.

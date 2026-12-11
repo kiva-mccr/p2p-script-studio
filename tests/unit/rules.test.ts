@@ -16,6 +16,13 @@ const bare = (source: string) => source.replace(/\/\*[\s\S]*?\*\//g, '').replace
 const using = (pattern: RegExp, allowed: string[] = []) => code.filter((f) => !allowed.includes(f) && pattern.test(bare(text.get(f)!)));
 
 describe('standing rules', () => {
+  it('every Claude session on this repo gets the PixiJS skills and the Svelte plugin (rules/media.md)', () => {
+    const settings = JSON.parse(readFileSync('.claude/settings.json', 'utf8'));
+    expect(settings.extraKnownMarketplaces['pixijs-skills'].source.repo).toBe('pixijs/pixijs-skills');
+    expect(settings.extraKnownMarketplaces.svelte.source.repo).toBe('sveltejs/ai-tools');
+    expect(settings.enabledPlugins).toMatchObject({ 'pixijs-skills@pixijs-skills': true, 'svelte@svelte': true });
+  });
+
   it('every code file has a note beside it (name.md), or is named in the heading of one', () => {
     const headings = all.filter((f) => f.endsWith('.md')).map((f) => readFileSync(f, 'utf8').split('\n', 1)[0]);
     const missing = code.filter((f) => {
