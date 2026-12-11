@@ -61,7 +61,7 @@
     </div>
   {/snippet}
 </Lift>
-<span class="say help" role="status">{said || START}</span>
+<span class="say help" aria-live="polite">{said || START}</span>
 
 <style>
   .cells { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-self: stretch; }
