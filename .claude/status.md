@@ -36,7 +36,7 @@ line; finished steps themselves go in ROADMAP.md.
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
   you type and Replace all on the long script) are done (2026-12-10). AR-4 (Edit clip measured: only the 4K filmstrip was slow, its stills now made in a worker, lib/frames.md) is done (2026-12-11). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
-  done (2026-12-10). HI-4i (flags stay in their branch and follow a joined row, 2026-12-11) is done. EQ-2 (real equations over the preview and in the exported video, lib/texpicture.md, 2026-12-11) is done, with a follow-up: the preview shows them as the same pictures (KaTeX's HTML showed parts past the one-line title's …). AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). CR-12 (bugs from the first fresh-eyes reviews) is partly fixed (2026-12-11): stills after a deploy, a refused restart of a stalled take, the word-times sensor, the merge labels; the rest wait on the threads that own those files (ROADMAP.md). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
+  done (2026-12-10). HI-4i (flags stay in their branch and follow a joined row, 2026-12-11) is done. HI-4j (Split Off starts from the one dot clicked on the timeline, 2026-12-11) is done. EQ-2 (real equations over the preview and in the exported video, lib/texpicture.md, 2026-12-11) is done, with a follow-up: the preview shows them as the same pictures (KaTeX's HTML showed parts past the one-line title's …). AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). CR-12 (bugs from the first fresh-eyes reviews) is partly fixed (2026-12-11): stills after a deploy, a refused restart of a stalled take, the word-times sensor, the merge labels; the rest wait on the threads that own those files (ROADMAP.md). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
   scroll whose event came late (lib/timelinescroll.svelte.md, `SETTLE`), and editor.spec's UX-3 test took its place before the takes were
   read (rules/tests.md). AR-10k (the tour's
   first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
@@ -56,7 +56,9 @@ line; finished steps themselves go in ROADMAP.md.
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
   media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
-  DK-1 (Planning, Comments and Wiki as tabs that dock left or right, lib/docks.svelte.md, 2026-12-11) is done.
+  DK-1 (Planning, Comments and Wiki as tabs that dock left or right, lib/docks.svelte.md, 2026-12-11) is done, and DK-2 (a moved tab folds or opens with the side it lands on).
+  Live Markdown (LM, the user's pick B, 2026-12-11): LM-1 (wiki pages as one live box, CodeMirror 6, lib/livemd.md) is
+  done; LM-2 (the plan) and LM-3 (comment boxes) are next, agreed.
   AR-7 (one interaction system) is done: AR-7d (the speaker list, the braked wheel zoom, History's join signs as a
   helper, 2026-12-11) was its last step; AR-7e (dnd-kit loaded lazily) is an idea to rank.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main. BX-10 (the clips renamed for what

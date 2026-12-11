@@ -189,7 +189,8 @@ const masked = (text: string) => text.replace(/\S/g, 'x');
  * and what is typed in place. Everything else is the app's own and shows (AP-65: an allow-list, so a new heading,
  * time or help line is never covered by default). */
 function covered(el: Element): boolean {
-  return !!el.closest('[data-hide], [contenteditable="true"]');
+  const hit = el.closest('[data-hide], [contenteditable="true"], [data-drawn]');
+  return !!hit && !hit.hasAttribute('data-drawn'); // data-drawn: a part a typed box draws, as a wiki page's calculator (LM-1)
 }
 
 const PICTURE = /^(IMG|VIDEO|CANVAS|PICTURE|IFRAME)$/;

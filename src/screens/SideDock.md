@@ -9,7 +9,7 @@ What a tab shows comes from `Planning.svelte` (`body`), which draws one of these
 
 ## Rules and pitfalls
 
-- A tab moves two ways, both through `docks.move`: carried (a dnd-kit `Draggable` of type `tab` in Planning's `Lift`;
+- A tab moves two ways, both through `docks.move` (it takes on the state of the side it lands on, DK-2): carried (a dnd-kit `Draggable` of type `tab` in Planning's `Lift`;
   dragged off it lifts at once, or after the hold) and "Move to the left / right side" on its right-click menu
   (`acts`), which is also the keyboard's way (the menu key).
 - A tab has no ⋯ (`data-dots="off"`): on a 34 px tab it would sit over the next tab.

@@ -498,6 +498,9 @@ and suggestions, keeps every version, and exports them for production.
     set in a branch stays in it, like a comment: a `flag` or `unflag` names its branch (`""` for script.md), and when
     a join takes any cell of a flagged row it follows the row with a `follow` note (lib/comealong.ts); the join's
     Undo takes it back. Flags written before name no branch and stay every branch's. No library: our own note format.
+  - [x] **HI-4j**, built 2026-12-11 (Kiva couldn't split off from a clicked tick; the user's pick on the card): with
+    one dot clicked on the timeline and nothing taken, Split Off starts from that dot (it becomes the base; Return goes
+    back; Cancel puts the base back). The newest dot of a line still says why not. No library: one line in History.
   - [x] **HI-5**, built 2026-12-10 (the user: "any stylizing changes of video/timeline editing/settings just appear
     as little dashes"; option A of the mock-up, https://claude.ai/artifact/P1ktspLKEX5DiZWevuj97S): a save that only
     changed how the video looks (a video's cut, speed, mute, reverse or crop, a row's storyboard timeline, the shape
@@ -2942,8 +2945,27 @@ One PR each, in this order.
   left side ends. Review's Planning docks the same way. Libraries: dnd-kit, already in the app (Lift), for the carry;
   Dockview (a full docking system, far more than three tabs need) and PaneForge (only for dragging a width) were
   looked at and left out; golden-layout is unkept since 2022.
+- [x] **DK-2** A moved tab takes on the state of the side it lands on (the user, 2026-12-11: "if you drag an open
+  window over to a closed bar it should close too… and vice versa"; a five-line plan, "Go, build it"): dropped on a
+  folded side it joins the tabs on the edge and the side stays folded; on an open side it is shown; by drag or by the
+  menu alike. A side with no tab yet opens; a tab put down on its own side changes nothing. Done 2026-12-11.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
+
+### Live Markdown editing (asked by the user, 2026-12-11: "live markdown editing support, with a preview code view mode, but like I want stuff to update")
+
+Mock-up https://claude.ai/artifact/CTZhEBTeBGanW7u5gwD6AU. The user picked B, "one box, marks where you type" (over A,
+side by side), on the wiki, the Planning notes and comment boxes. Libraries: CodeMirror 6 (MIT, its Markdown language
+on @lezer/markdown) for the box; looked at and left out: Milkdown, Tiptap and Toast UI (WYSIWYG editors that write the
+Markdown back their own way; Toast UI unkept), carta-md (side by side only, its own renderer), ink-mde (no release
+since 2024). Write's cells keep their own field (they already show marks only while typed in).
+- [x] **LM-1** Wiki pages (2026-12-11, lib/livemd.md, screens/MarkdownBox.md): the page is one box, formatted, and the
+  line the caret is on shows its Markdown; Edit and Done are gone. Headings, bold, italic, strikethrough, underline,
+  links, `[[Page]]` (a click follows it), equations (KaTeX), lists, tick boxes (a click ticks and saves), quotes, code,
+  and `![[file]]` pictures and calculators drawn in the box. CodeMirror is fetched the first time a box shows (about
+  90 KB gzipped), never with the app.
+- [ ] **LM-2** The Planning notes as the same box (its list buttons kept).
+- [ ] **LM-3** Comment boxes (new comments, replies and edits) as the same box, and comments shown formatted.
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 

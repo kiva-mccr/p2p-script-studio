@@ -21,6 +21,10 @@ draws a side from it.
 - A side shows its own tab only if that tab is on it and there now (`showing`): Review has only Planning, a
   published script no Planning, so a side can be empty in one tab of the app and not in another. An empty side
   draws nothing and takes no room.
+- A moved tab takes on the state of the side it lands on (DK-2, the user, 2026-12-11: "if you drag an open window
+  over to a closed bar it should close too… and vice versa"): a folded side stays folded, an open side shows the
+  tab, by drag or by the menu alike. A side with no tab yet opens; a tab put
+  down on its own side changes nothing.
 - `fold` also narrows a grown side; `show` never grows one.
 - `both` (a panel open on each side) is what makes Write fold columns for now (lib/folds.svelte.md); one side open
   with the other folded to its edge is as it always was.

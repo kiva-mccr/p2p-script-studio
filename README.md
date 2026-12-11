@@ -121,7 +121,7 @@ Status: a first working version. What it does today:
   you typed is saved. Choosing "Allow on every visit" in the browser's question keeps this from coming back. The ‹ beside a column heading folds that column away (say,
   to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
 - **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
-  of the window (or right-click it: Move to the left side) and it docks there, so two show at once with the script
+  of the window (or right-click it: Move to the left side) and it docks there (folded if that side is folded, open if it is open), so two show at once with the script
   between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a
   panel to the middle of the window, over the script: grow one on each side and they meet. The tabs always read
   Planning, Comments, Wiki, and the layout is remembered in this browser.
@@ -373,8 +373,8 @@ Status: a first working version. What it does today:
   something. Format: [docs/wiki.md](docs/wiki.md).
 - **Wiki:** the team's shared pages, sources and small calculators, in the shared folder's `wiki/` (one Markdown file
   per page). Open it from the Wiki tab beside Planning and Comments in Write (it can open wide), or the Wiki button on
-  the script list. Search every page, make a page (any title, even with `/ : ? "`), edit it in Markdown (saved as you
-  type), link pages with `[[Page]]`, show a picture or run a calculator with `![[file]]` on its own line. A calculator is an HTML file that
+  the script list. Search every page, make a page (any title, even with `/ : ? "`), edit it in place: the page stays
+  formatted and the line you are on shows its Markdown, saved as you type, link pages with `[[Page]]`, show a picture or run a calculator with `![[file]]` on its own line. A calculator is an HTML file that
   runs in a locked box: no folder, no internet. Each page and source lists the scripts and rows citing it; a row
   points at a page by citing it, and the card's "Open in the wiki" goes there. No History for every save: "Save as a
   major version" keeps one, and Versions can bring it back. The asset browser shows the wiki's files first. Never in
