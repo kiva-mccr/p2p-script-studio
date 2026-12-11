@@ -40,6 +40,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   .m4a (test Chromium has no AAC) and real narration files picked in Windows are unseen.
 - The voice-over .mp3 (EX-29) in real players and editors (Windows Media Player, Resolve, Premiere): only test
   Chromium decoded it back; its lit rows were only seen with the example's takes, nothing heard.
+- A take started again after the sound moved to another device (PB-19): tested only with a take frozen on purpose
+  and a made-up `devicechange`; a real headphone or speaker switch on Kiva's computer is unseen. Ask Kiva to plug in
+  or switch a device while the script plays and say whether the take carries on within about a second.
 - Play the script (AU-2, AU-7, AU-9) with real takes: tests play the fake WAV takes, and nothing was heard here. Whether the
   shown time keeps up with real webm takes is unseen.
 - Notes lines on every printed page (EX-15) in real Chrome/Edge printing to paper: only Chromium's PDF was seen here.

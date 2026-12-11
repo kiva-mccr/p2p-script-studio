@@ -2527,10 +2527,14 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     preview a reversed clip opens its backwards decoding while paused, both the shot on show before Play and the one
     made ready ahead. Numbered clips in the test browser: 150 to 256 ms before, 17 to 63 ms after, no frames passed
     over (5 to 8 before); a new case cuts from one reversed clip to another.
-  - **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
+  - [x] **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
     stalls the take's sound: "play: drift" climbs a second every second (to 20.9 s in Kiva's reading), the row waits
     for a take that never ends, and its clip ends and stands. Pause and Play recovers. Plan: notice the take standing
     still (or the device change) and start it again where the clock is.
+    Done (Kiva's go, 2026-12-11): a playing take whose time stands still for half a second is paused and played again
+    from where it stands, as Pause and Play did by hand (lib/takesound.md, sensor "play: stall"); the browser's
+    `devicechange` and the AudioContext's `statechange` wake the page's audio. Tested with a take frozen on purpose;
+    a real device switch only on Kiva's computer (docs/known-gaps.md).
   - **PB-20** (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
     clock at its end. Still there after PB-13. Beside PB-14 (the 6.5 s at row 19's cut, which also shows 0.27 to

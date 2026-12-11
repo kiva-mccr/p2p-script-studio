@@ -4,8 +4,10 @@
 import { rideAt, span } from './cleanup.svelte';
 import { mediaRate } from './media';
 import type { Take } from './voice.svelte';
+import { sample } from './sense';
 
 const WATCH = 10; // ms between looks at the crop's end and the ride while it plays
+const STALL = 500; // ms a playing take's time may stand still before it is started again (PB-19)
 
 let players: HTMLMediaElement[] = [];
 let context: AudioContext | null = null; // one for the page: a gain over 1 and the ride need Web Audio
@@ -29,12 +31,22 @@ export function takePlayer(media: HTMLMediaElement | null) {
 function levelOf(media: HTMLMediaElement): GainNode {
   let w = wired.get(media);
   if (!w) {
-    context ??= new AudioContext();
+    context ??= listened(new AudioContext());
     const source = context.createMediaElementSource(media), level = context.createGain();
     source.connect(level).connect(context.destination);
     wired.set(media, (w = { source, level }));
   }
   return w.level;
+}
+
+// PB-19: the sound going to another device (headphones in or out) can leave the page's audio waiting and a playing
+// take standing still. On the browser's word of it, the page's audio is woken; a take that still stands is started
+// again by its own look (`STALL`), as Pause and Play did by hand.
+function listened(made: AudioContext): AudioContext {
+  const wake = () => void (live && made.state !== 'running' && made.resume().catch(() => {}));
+  made.addEventListener('statechange', wake);
+  navigator.mediaDevices?.addEventListener('devicechange', () => void made.resume().catch(() => {}));
+  return made;
 }
 
 // The element with `url` in it, ready to seek. Fails when it can't be read as sound, or another take took the player.
@@ -52,6 +64,7 @@ function load(media: HTMLMediaElement, url: string): Promise<void> {
 
 export class Sound {
   onended: (() => void) | null = null;
+  onrestart: (() => void) | null = null; // started again after standing still (PB-19)
   duration = 0; // seconds of the take it plays (at 1×)
   #media: HTMLMediaElement;
   #url: string;
@@ -63,6 +76,7 @@ export class Sound {
   #cued = false; // sought to its start ahead of time (PB-2): the first play from the start needs no seek
   #wanted = false; // play was asked for and not paused since: a seek that lands after a pause doesn't start it
   #watch: ReturnType<typeof setInterval> | undefined;
+  #stood = { at: -1, since: 0 }; // where the playing element last moved to, and when (performance.now)
 
   private constructor(media: HTMLMediaElement, file: File, take: Take) {
     const { from, gain, ride } = span(take);
@@ -130,6 +144,7 @@ export class Sound {
     if (!this.#wanted || !this.#mine) return;
     await media.play();
     clearInterval(this.#watch);
+    this.#stood = { at: media.currentTime, since: performance.now() };
     this.#watch = setInterval(this.#look, WATCH);
   }
 
@@ -145,11 +160,22 @@ export class Sound {
   }
 
   // While it plays: the ride (AU-11) at this moment of the recording, and the end of the crop.
+  // A take whose time stands still while it should play (PB-19) is started again from where it stands.
   #look = () => {
-    const at = this.#media.currentTime;
+    const media = this.#media, at = media.currentTime, t = performance.now();
     if (this.#ride && context) this.#level.gain.setTargetAtTime(this.#gain * rideAt(this.#ride, at), context.currentTime, 0.01);
-    if (at >= this.#from + this.duration) this.#end();
+    if (at >= this.#from + this.duration) return this.#end();
+    if (at !== this.#stood.at || media.paused || media.seeking) this.#stood = { at, since: t };
+    else if (t - this.#stood.since >= STALL) this.#restart(t - this.#stood.since);
   };
+
+  #restart(stood: number) {
+    if (!this.#mine || !this.#wanted) return;
+    sample('play: stall', Math.round(stood), {}, 0);
+    clearInterval(this.#watch);
+    this.#media.pause();
+    this.#go(this.#media).then(() => this.#wanted && this.onrestart?.(), () => {});
+  }
 
   #end = () => {
     if (!this.#mine || !this.#wanted) return;
@@ -159,6 +185,7 @@ export class Sound {
 
   close() {
     this.onended = null;
+    this.onrestart = null;
     clearInterval(this.#watch);
     this.#wanted = false;
     this.#media.removeEventListener('ended', this.#end);
