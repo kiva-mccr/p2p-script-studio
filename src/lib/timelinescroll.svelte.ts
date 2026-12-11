@@ -61,7 +61,8 @@ export class TracksScroll {
     const own = () => (this.#ownAt = performance.now());
     const kinds = ['wheel', 'touchmove'];
     kinds.forEach((k) => node.addEventListener(k, own, { passive: true }));
-    return { destroy: () => (kinds.forEach((k) => node.removeEventListener(k, own)), (this.box = undefined)) };
+    // Folded mid-press, the strip goes before its let-go (RL-3a): the press goes with it.
+    return { destroy: () => (kinds.forEach((k) => node.removeEventListener(k, own)), (this.box = undefined), (this.#held = null)) };
   };
 
   #follow() {

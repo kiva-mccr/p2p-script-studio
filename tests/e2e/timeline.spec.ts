@@ -1055,11 +1055,22 @@ test('the drawer folding or opening during a playhead drag ends the drag there (
   await page.mouse.down();
   await page.mouse.move(r.x + r.width * 0.6, y, { steps: 6 });
   await expect(t.locator('.foldbar .at')).toBeVisible();
+  const label = await t.locator('.foldbar .at').innerText();
   await tour(true);
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
+  await page.waitForTimeout(100); // a window: the let-go comes a while after, over the bar
   await page.mouse.up();
   await expect(t.locator('.grip')).toHaveCount(1);
   await expect(t.locator('.grip.held')).toHaveCount(0);
+  await page.waitForTimeout(300); // a window: the let-go's click doesn't fold it again
+  await expect(bar).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.row.here').getByLabel(`Dialogue, row ${label.match(/row (\d+)/)![1]}`)).toBeVisible();
+  // Folded again, the strip's label isn't left where the pointer was.
+  await page.mouse.move(0, 0);
+  await tour(false);
+  await expect(t.locator('.foldbar .reach')).toBeVisible();
+  await expect(t.locator('.foldbar .at')).toHaveCount(0);
+  await tour(true);
   // Not held: the playhead's arrows move it again.
   const time = t.locator('.pbar span');
   const was = await time.textContent();

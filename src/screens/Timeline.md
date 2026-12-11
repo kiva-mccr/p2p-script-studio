@@ -27,6 +27,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   the Resolve / Premiere export: the take's length, else the read time at the speaking speed. A row with neither is left off.
 - It opens at `fitZoom` (issue #243: a long timeline opened whole was unreadable), measured by `use:fit` the first
   time the tracks show; once set (or zoomed by hand) it isn't refitted, so editing or folding never jumps the zoom.
+  It measures in a ResizeObserver's first call (from its entry), never as the tracks are made (screens.md, RL-3a).
 - Pictures and waveforms are only made once the timeline comes near the screen (`use:near`, as AP-39): made at
   once, they slowed opening a script enough to fail tests under load.
 - PB-11: the preview's pictures are drawn by `lib/shotstage.ts` (Pixi.js); Timeline only fetches that file ahead, in
@@ -102,5 +103,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   pictures come from `readPictures`, whose URLs are emptied when its effect stops. `data-videos-kept` counts the copies
   (tests).
 - Waveforms (AR-5) are asked for only for takes in view or a view's width either side, 150 ms after the view last
-  moved, and never before the tracks were measured (`viewKnown`): on opening, the view is read before the zoom fits,
+  moved, and never before the tracks were measured (`viewKnown`): on opening, the view can be read before the zoom fits,
   when every take looks in view, and all were decoded.

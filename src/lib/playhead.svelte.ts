@@ -29,6 +29,7 @@ export class Playhead {
   #pressX: number | null = null;
   scrub = $state(false);
   #swallow = false;
+  #ending = false; // a strip drag let go, waiting on the player to get there
   peek = $state<number | null>(null);
 
   // The block at `t` seconds.
@@ -70,13 +71,16 @@ export class Playhead {
     $effect(() => {
       if (!at.player.started && this.#heldStarted && this.drag !== null) untrack(() => (cancelAnimationFrame(this.#edgeLoop), (this.drag = null)));
     });
-    // RL-3a: the drawer folding or unfolding mid-drag (the tour, SB-5's push and scroll-up) takes away what was held,
-    // and its let-go with it: the drag ends there, as if let go.
+    // RL-3a: the drawer folding or opening mid-drag (the tour, SB-5's push and scroll-up) takes away what was held,
+    // and its let-go with it: the drag ends there, as if let go. The strip's label goes with the strip.
     let hidden = at.hidden;
     $effect(() => {
       if (at.hidden === hidden) return;
       hidden = at.hidden;
-      untrack(() => this.drag !== null && (this.scrub ? this.reachUp() : this.drop()));
+      untrack(() => {
+        this.peek = this.#pressX = null;
+        if (this.drag !== null && !this.#ending) this.scrub ? this.#letGo(true) : this.drop();
+      });
     });
   }
 
@@ -90,7 +94,7 @@ export class Playhead {
   }
   grab = (e: PointerEvent) => {
     const { canPlay, player } = this.#at;
-    if (!canPlay || !this.#scroll.box || e.button !== 0) return;
+    if (!canPlay || !this.#scroll.box || this.#at.hidden || e.button !== 0) return; // folding: the ruler is sliding away
     e.preventDefault();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
     this.#wasOn = player.on;
@@ -149,16 +153,20 @@ export class Playhead {
     const b = this.at(t);
     if (b && b !== before) onShow?.(rowOf(b));
   };
-  reachUp = () => {
+  reachUp = () => this.#letGo(false);
+  // `early`: ended by the drawer opening (RL-3a), the button is still down, over the bar: its click is the drag's too.
+  #letGo(early: boolean) {
     this.#pressX = null;
-    if (!this.scrub) return;
-    this.#swallow = true;
-    setTimeout(() => (this.#swallow = false)); // the click comes before this; from the keyboard none is ever swallowed
+    if (!this.scrub || this.#ending) return;
+    this.#ending = this.#swallow = true;
+    const clear = () => setTimeout(() => (this.#swallow = false)); // the click comes before this; from the keyboard none is ever swallowed
+    if (early) addEventListener('pointerup', clear, { once: true, capture: true });
+    else clear();
     const time = this.drag, { canPlay, player } = this.#at;
     void Promise.resolve(time !== null && canPlay ? player.cue(time) : null)
-      .finally(() => ((this.drag = null), (this.scrub = false)))
+      .finally(() => ((this.drag = null), (this.scrub = this.#ending = false)))
       .then(() => this.#wasOn && !player.on && player.toggle());
-  };
+  }
   reachLeave = () => this.scrub || ((this.peek = null), (this.#pressX = null));
   // The bar's click after a drag along the strip is the drag's, not a fold: true when it was swallowed.
   swallowed = () => (this.#swallow ? ((this.#swallow = false), true) : false);

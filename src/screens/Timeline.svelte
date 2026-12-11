@@ -83,9 +83,9 @@
   // again on every unfold).
   function fit(node: HTMLElement) {
     if (zoomed) return;
-    const seen = new ResizeObserver(() => {
+    const seen = new ResizeObserver(([e]) => {
       seen.disconnect();
-      if (!zoomed) zoom = fitZoom(laid.blocks.filter((b) => b.kind === 'row').map((b) => b.seconds), total, node.clientWidth);
+      if (!zoomed) zoom = fitZoom(laid.blocks.filter((b) => b.kind === 'row').map((b) => b.seconds), total, e.contentRect.width); // no side padding
       zoomed = true;
     });
     seen.observe(node);

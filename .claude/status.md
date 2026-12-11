@@ -74,6 +74,7 @@ line; finished steps themselves go in ROADMAP.md.
   RL-1 (one video frame reader: stills, filmstrip and export pictures by Mediabunny, lib/frames.md, 2026-12-11) is done.
   RL-2 (the playback guard in CI, tests/e2e/playguard.spec.ts: picture sensors held to ceilings, 2026-12-11) is done.
   RL-3 (Timeline.svelte split into TimelineTracks, TimelineStrip and three classes: playhead, timelinescroll, previewhost; 2026-12-11) is done.
+  RL-3a (the drawer folding or opening mid-drag ends the drag there; the tracks measured in a ResizeObserver) is done.
   AR-1c (a click on a row in Review: the video copies after a click cut from 30 to 7, lib/shotstage.md; the comment
   box's grow kept, Kiva 2026-12-11) is done.
   AR-9 (shared test helpers: the `studio` fixture, waits on what they wait for, rules/tests.md) is done (2026-12-11).

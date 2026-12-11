@@ -32,7 +32,9 @@ folded strip (`reachDown`, `reachMove`, `reachUp`, `reachLeave`, `peek`, `scrub`
   `player.cue` moves there, and it plays on only if it was playing when grabbed (AU-13; it used to always play).
   Stopping while held (`heldStarted`) drops the drag.
 - RL-3a: the drawer folding or opening mid-drag (the tour, SB-5's push and scroll-up) removes what held the pointer, so
-  no let-go ever comes: an effect on `hidden` ends a held drag there as a let-go (`drop`, or `reachUp` for the strip).
+  no let-go ever comes: an effect on `hidden` ends a held drag there as a let-go (`drop`, or `#letGo` for the strip,
+  once: `#ending`), and clears the strip's label (`peek`). Opened mid-strip-drag, the button is still down over the bar:
+  the swallow lasts to the real pointerup, or its click would fold the drawer again. `grab` refuses while folding.
   The ruler only goes once its 150 ms slide has run, so a test must wait for `.body` to go before letting go.
 - PB-1: playing, `into` is the player's `smooth` clock read every frame (`frame`, with its row, so a reading from the
   step before never counts for the new one); paused, the player's `elapsed`. What the preview makes of it (`shotOf`,
