@@ -62,7 +62,7 @@
 
 <p class="hint help">Signs for people new to the app. Switch off the ones you no longer need: everything they point at keeps working.</p>
 <label class="check"><input type="checkbox" checked={helpers.switched('learning')} onchange={(e) => helpers.set('learning', e.currentTarget.checked)} />
-  <span>Learning mode<small>Each time the app opens it works out which signs you still need. A sign fades once you have used what it points at three times, and returns if you then leave that unused for about two months. A helper you switch off stays off. Kept in this browser only.</small></span></label>
+  <span>Learning mode<small>Each time the app opens it works out which signs you still need. A sign fades once you have used what it points at three times, and returns if you then leave that unused for about two months. A helper you switch off stays off. Remembered by this browser alone.</small></span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
     {@const cur = helpers.switched('learning') === !!pic}
