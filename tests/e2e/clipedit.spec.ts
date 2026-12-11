@@ -88,14 +88,23 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await expect(tile.locator('.badges')).toHaveCount(0);
 });
 
-// RL-1: the filmstrip's stills are decoded by Mediabunny, never by seeking a hidden <video>. PB-7: where WebCodecs
-// can't decode, the <video> waits for each sought frame instead of drawing a blank (slowFrames makes every frame of its
-// hidden copy 300 ms late).
+// RL-1: the filmstrip's stills are decoded by Mediabunny, never by seeking a hidden <video>; AR-4: in a worker, so a 4K
+// clip's stills don't freeze the page. PB-7: where WebCodecs can't decode, the <video> waits for each sought frame
+// instead of drawing a blank (slowFrames makes every frame of its hidden copy 300 ms late).
 for (const decoder of ['Mediabunny', 'a hidden <video>'])
   test(`the filmstrip draws all ten stills on a busy page, by ${decoder}`, async ({ page }) => {
     const clip = await webm(page, 2000);
     await slowFrames(page);
     if (decoder !== 'Mediabunny') await noWebCodecs(page);
+    await page.addInitScript(() => {
+      const made: string[] = ((globalThis as unknown as { workers: string[] }).workers = []);
+      globalThis.Worker = class extends Worker {
+        constructor(url: string | URL, options?: WorkerOptions) {
+          super(url, options);
+          made.push(String(url));
+        }
+      };
+    });
     await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
     const tile = page.getByRole('group', { name: 'Images and files, row 1' });
     await tile.locator('.shot').hover();
@@ -109,6 +118,8 @@ for (const decoder of ['Mediabunny', 'a hidden <video>'])
     const seen = await page.evaluate(() => { const w = window as unknown as { blanks: number; framesDrawn: number }; return { blanks: w.blanks, framesDrawn: w.framesDrawn }; });
     expect(seen.blanks).toBe(0);
     if (decoder === 'Mediabunny') expect(seen.framesDrawn).toBe(0); // the <video> copy draws through a bitmap, uncounted
+    const workers = await page.evaluate(() => (globalThis as unknown as { workers: string[] }).workers.filter((u) => /frames\.worker/.test(u)).length);
+    expect(workers).toBe(decoder === 'Mediabunny' ? 1 : 0);
   });
 
 test('a rectangle crop snaps to half the picture while dragged, and the magnifier shows a corner close up', async ({ page }) => {

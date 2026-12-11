@@ -21,8 +21,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   (lib/listen.md).
 - The speech models come from the site (SE-5): pinned in `src/lib/models.lock.json`, fetched only by the deploy
   (`scripts/models.md`); a new model file the workers load must be pinned (`WANTED`) and stay under 100 MB.
-- A still frame of a video (a still, a filmstrip, an exported picture) comes from `frameAt`/`framesAt`
-  (lib/frames.md, RL-1, Mediabunny), never by seeking a `<video>` and waiting for `seeked`, except as their fallback
+- A still frame of a video (a still, a filmstrip, an exported picture) comes from `frameAt`/`framesAt`, or small and
+  off the page from `stillsAt` (lib/frames.md, RL-1, AR-4, Mediabunny), never by seeking a `<video>` and waiting for `seeked`, except as their fallback
   where WebCodecs can't decode.
 - A video played backwards takes its frames from `backwards` (lib/backwards.md, PB-12), never by seeking the element
   a frame at a time: every seek decodes from the last keyframe, which was chunky sped up (Kiva, 2026-12-10).

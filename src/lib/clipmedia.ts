@@ -1,5 +1,5 @@
 import type { Point } from './clipedit';
-import { framesAt } from './frames';
+import { stillsAt } from './frames';
 import { onFrame } from './preview';
 
 // Drawing for the video Edit window (AS-5), split out of EditClip.svelte in CU-2.
@@ -7,13 +7,15 @@ import { onFrame } from './preview';
 // The filmstrip: `count` stills spread over the file, drawn from a second, hidden copy of it into `canvas(i)`.
 export async function drawStills(url: string, seconds: number, count: number, canvas: (i: number) => HTMLCanvasElement | undefined) {
   if (!seconds) return;
-  // RL-1: decoded by Mediabunny (lib/frames.ts); the hidden <video> below only when WebCodecs can't.
+  // RL-1: decoded by Mediabunny (lib/frames.ts); the hidden <video> below only when WebCodecs can't. AR-4: in a
+  // worker, twice the strip's size: drawn on the page at the file's size, a 4K clip's stills froze it as they came.
   const file = await (await fetch(url)).blob();
-  const decoded = await framesAt(file, () => Array.from({ length: count }, (_, i) => ((i + 0.5) / count) * seconds));
-  if (decoded) {
-    decoded.frames.forEach((frame, i) => {
+  const stills = await stillsAt(file, Array.from({ length: count }, (_, i) => ((i + 0.5) / count) * seconds), (canvas(0)?.width ?? 96) * 2);
+  if (stills) {
+    stills.forEach((still, i) => {
       const c = canvas(i);
-      if (frame && c) c.getContext('2d')?.drawImage(frame, 0, 0, c.width, c.height);
+      if (still && c) c.getContext('2d')?.drawImage(still, 0, 0, c.width, c.height);
+      still?.close();
     });
     return;
   }

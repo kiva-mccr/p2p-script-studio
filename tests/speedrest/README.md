@@ -9,6 +9,11 @@ close), Find (a common word typed a letter at a time, Enter through its matches,
 Each area's readings (name, ms, what was done, the conditions) go to `speed-rest/<area>/<rate>x-1.json`;
 `node --experimental-strip-types scripts/speed.ts sum speed-rest/<area>` sums one up. About 2 minutes here.
 
+`clip.spec.ts` (AR-4) measures the Edit clip window on the big example's 4K clip and a reversed clip: opening it
+(the file's length read, the filmstrip filled), dragging the cut's end, and 4 s of playing in place, with the freezes of
+each part apart. It needs the big example unzipped: `BX_DIR="<…>/Water Cycle" npx playwright test -c
+playwright.speedrest.config.ts clip.spec` (about a minute); the numbers print and go to `speed-rest/clip-<case>/`.
+
 Not on a PR and not in `npm run e2e` (its own config, `playwright.speedrest.config.ts`): it was a one-off reading
 (the user, 2026-12-10), kept so a fix to one of the AR-10x steps can be measured the same way again.
 
