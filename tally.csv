@@ -39,3 +39,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,4828cb6,646,354,32398,5623,721,88,"HP-7: the first-open welcome, its return with Learning mode, and one switch for every helper"
 2026-12-11,ec8c856,647,356,32567,5647,725,88,"HP-8: a helper introduces itself the first time its sign shows"
 2026-12-11,6c6bcc1,649,357,32690,5663,728,88,"HP-9: Meet the helpers, the tour's optional last part"
+2026-12-11,e8dd440,650,359,32841,5697,732,88,"DK-1: Planning, Comments and Wiki are tabs that dock on the left or the right"
