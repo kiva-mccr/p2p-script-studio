@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 636, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 637, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 637](https://github.com/kiva-mccr/p2p-script-studio/pull/637): EQ-2 follow-up: preview equations as pictures; KaTeX fonts read after its stylesheet
 - 2026-12-11 · [PR 636](https://github.com/kiva-mccr/p2p-script-studio/pull/636): EQ-2: real equations over the timeline preview and in the exported video
 - 2026-12-11 · [PR 635](https://github.com/kiva-mccr/p2p-script-studio/pull/635): RL-3: split Timeline.svelte (nothing on screen changes)
 - 2026-12-11 · [PR 633](https://github.com/kiva-mccr/p2p-script-studio/pull/633): EQ-1: equation helpers (type visually or with a live preview, start from a sample), chemistry and units
