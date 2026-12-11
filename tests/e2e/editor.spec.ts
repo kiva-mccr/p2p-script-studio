@@ -558,7 +558,7 @@ test('typing is saved within 30 s as a change file, or at once with Ctrl+S (FX-2
   await page.addInitScript(() => localStorage.removeItem('save-every')); // the real 30 s
   await openExample(page);
   await page.getByLabel('Dialogue, row 1').fill('Saved by Ctrl+S.');
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2500); // a window: no save before 30 s
   await expect(page.getByRole('status')).toHaveText('Editing…');
   await page.keyboard.press('Control+s');
   await saved(page);
@@ -567,7 +567,7 @@ test('typing is saved within 30 s as a change file, or at once with Ctrl+S (FX-2
   await expect.poll(() => readFile(page, SCRIPT)).toContain('Dialogue:\nSaved by Ctrl+S.\n');
 });
 
-test('only the keeper writes script.md: with Ana here first, Sam saves only change files (FX-2)', async ({ page }) => {
+test('only the keeper writes script.md: with Ana here first, Sam saves only change files (FX-2)', async ({ page, studio }) => {
   const now = new Date().toISOString();
   await setUp(page, '#/Episode%2003', {
     [SCRIPT]: example,
@@ -578,7 +578,7 @@ test('only the keeper writes script.md: with Ana here first, Sam saves only chan
   const change = (await listFiles(page, 'Episode 03/.studio/changes')).find((name) => name.endsWith('_sam.json'));
   expect(change).toBeTruthy();
   expect(await readFile(page, `Episode 03/.studio/changes/${change}`)).toContain('Sam’s change.');
-  await page.waitForTimeout(6000); // a 5 s check
+  await studio.checkRounds(); // a whole check
   expect(await readFile(page, SCRIPT)).toBe(example);
 });
 

@@ -1,4 +1,5 @@
 import { expect, test } from './base';
+import { still } from './folder';
 import { open } from './long';
 
 // Switching tabs is smooth (TS-1, lib/aside.md): Write stays alive while another tab is shown, so coming back draws
@@ -8,7 +9,7 @@ test('Write is kept while another tab is shown, and comes back as it was', async
   await open(page);
   // Somewhere in the middle, with a row marked so a redrawn one would show.
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight / 2));
-  await page.waitForTimeout(1500);
+  await still(page); // the rows there are drawn and measured
   const marked = await page.evaluate(() => {
     const rows = [...document.querySelectorAll<HTMLElement>('[data-row]:not(.far-row)')];
     const row = rows.find((r) => r.getBoundingClientRect().top > 100)!;

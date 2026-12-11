@@ -70,7 +70,7 @@ test("text on the picture starts as the timeline's View, and each tick changes t
     let last = before;
     await expect.poll(async () => {
       const now = await picture();
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(300); // two looks a moment apart
       const same = now !== before && now === (await picture());
       last = now;
       return same;

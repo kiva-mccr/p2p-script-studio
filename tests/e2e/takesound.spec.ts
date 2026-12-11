@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { setUp } from './folder';
+import { readsDone, setUp } from './folder';
 
 // AR-5: a take plays in the one player (lib/takesound.ts), and the timeline makes waveforms only near its view.
 
@@ -74,7 +74,7 @@ test('the timeline makes waveforms only for the takes near its view, and more as
   const timeline = page.getByRole('region', { name: 'Timeline' });
   const waves = timeline.getByRole('img', { name: /^Take, / });
   await expect(waves.first()).toBeVisible();
-  await page.waitForTimeout(1500); // every one asked for has been made
+  await readsDone(page, 800); // every one asked for has been made: its take read
   const first = await waves.count();
   expect(first).toBeLessThan(rows);
   // Scrolled to the end, the last rows get theirs.
@@ -114,7 +114,7 @@ test('a take that stands still while it plays is started again, and plays to its
   await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
   await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a moment of playing before it is frozen
   const frozen = await page.evaluate(() => {
     const w = window as unknown as { freeze: () => boolean };
     return w.freeze() ? performance.now() : 0;

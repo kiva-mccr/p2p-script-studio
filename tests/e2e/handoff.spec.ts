@@ -29,15 +29,16 @@ test('a keeper closed after writing script.md but before its note: the changes a
     changeFile('Episode 03', 'Lee', ana, lee, minutesAgo(9)),
   ]));
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Lee’s shot.');
-  await page.waitForTimeout(6000); // a 5 s check
+  // A window, not checkRounds: opened this way, opening never ends and no round of the check runs (AR-9a).
+  await page.waitForTimeout(6000); // a window: no question comes
   await expect(page.getByRole('heading', { name: /both changed the same place/ })).toHaveCount(0);
   expect(await readFile(page, SCRIPT)).toContain('Lee’s shot.');
 });
 
-test('a change file still being written is skipped, and folded in once it is whole', async ({ page }) => {
+test('a change file still being written is skipped, and folded in once it is whole', async ({ page, studio }) => {
   await open(page);
   await writeFile(page, 'Episode 03/.studio/changes/20991231T000000000Z_aaaaaa_ana.json', '{"v":1,"id":"aa');
-  await page.waitForTimeout(6000); // a 5 s check: nothing breaks
+  await studio.checkRounds(); // a whole check: nothing breaks
   await expect(page.getByRole('status')).toHaveText('Saved');
   await writeChange(page, 'Episode 03', 'Ana', example, example.replace(leaf, 'Ana’s shot.'));
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Ana’s shot.', { timeout: 10000 });

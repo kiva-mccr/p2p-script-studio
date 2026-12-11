@@ -151,6 +151,6 @@ test('a comment being added says "Adding…" and can\'t be sent twice; a card\'s
   await expect(aside.getByText('Too cute?')).toHaveCount(1);
   // The two comments, the resolve and this one; no second copy of it.
   await expect.poll(async () => (await readJsonFiles(page, 'Episode 03/.studio/comments')).length).toBe(4);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: no second copy comes
   expect((await readJsonFiles<{ text?: string }>(page, 'Episode 03/.studio/comments')).filter((n) => n.text === 'Too cute?')).toHaveLength(1);
 });

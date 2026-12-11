@@ -40,7 +40,7 @@ test('a row cut on a word has its take heard once, and the cut falls where the w
   // Kept with the take, so it is heard once for everyone.
   await expect.poll(async () => JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json')).words?.length).toBe(10);
   expect(JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json')).by).toBe('Alex');
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1000); // a window: not heard a second time
   expect(await page.evaluate(() => (window as unknown as { heardTimes: number }).heardTimes)).toBe(1);
 
 });

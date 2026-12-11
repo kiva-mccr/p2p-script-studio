@@ -144,7 +144,7 @@ test('a file held still over a row keeps the outlines steady, nothing moves, and
     cell.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: data }));
   });
   await expect(first).toHaveClass(/drop-over/);
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1000); // a window: held while the drag stays
   await expect(first).toHaveClass(/drop-over/);
   await expect(second).toHaveClass(/target/);
   expect(await second.boundingBox()).toEqual(before);
@@ -286,7 +286,7 @@ test('a preview dragged as Chrome does, with the picture as a .webp file, is nev
   await dropOn(2);
   await expect(second.getByRole('button', { name: 'Open leaf.svg', exact: true })).toBeVisible();
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/## 2[\s\S]*Files:\n- assets\/leaf\.svg\n/);
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: no second copy comes
   expect(await listFiles(page, 'Trailer/assets')).toEqual(['leaf.svg']);
   await expect(first.getByRole('button', { name: /^Open/ })).toHaveCount(1);
 });

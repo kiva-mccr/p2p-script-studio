@@ -7,8 +7,7 @@ import { expect, test, type Page } from './base';
 test.skip(!process.env.CI, "pictures are made and compared on GitHub's runner");
 
 async function shot(page: Page, name: string) {
-  await page.mouse.move(0, 0); // no hover
-  await page.waitForTimeout(300);
+  await page.mouse.move(0, 0); // no hover (toHaveScreenshot waits for two pictures alike, transitions ended)
   await expect(page).toHaveScreenshot(`${name}.png`);
 }
 

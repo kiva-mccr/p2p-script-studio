@@ -68,7 +68,7 @@ test('pause and carry on, play from a row; Esc pauses, and there is no Stop (SB-
   await page.getByRole('button', { name: 'Pause the script' }).click();
   const paused = page.getByRole('button', { name: 'Carry on playing the script' });
   const time = await paused.textContent();
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(600); // a window: paused, the clock stands
   await expect(paused).toHaveText(time!);
   await paused.click();
   await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();

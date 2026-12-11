@@ -93,7 +93,7 @@ test('a take the model couldn\'t hear lights nothing, and says why', async ({ pa
   await expect(page.locator('[data-row="k3f9a"]').getByText('Words aren\'t lit: the speech model couldn\'t be used.')).toBeVisible();
   await page.getByRole('button', { name: 'Play row 1' }).click();
   await expect(page.locator('.row.here')).toBeVisible();
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(1500); // a window: it plays, and nothing lights
   expect(await seen(page)).toEqual([]);
 });
 
