@@ -45,4 +45,10 @@ describe('renameInRows', () => {
     expect(text).not.toContain('IMG_1');
     expect(renameInRows(script, 'assets/IMG_1.mp4', 'assets/x.mp4')).toBe(false);
   });
+
+  it('AS-12: a renamed picture keeps the place it shares in a collage', () => {
+    const script = parseScript('# A\n\n## 1 <!-- id: a1 -->\nFiles:\n- assets/leaf.png\n- assets/a.mp4\n- assets/b.mp4\n\nTimeline: collage, same place assets/b.mp4\n');
+    expect(renameInRows(script, 'assets/b.mp4', 'assets/river.mp4')).toBe(true);
+    expect(writeScript(script)).toContain('- assets/river.mp4\n\nTimeline: collage, same place assets/river.mp4\n');
+  });
 });

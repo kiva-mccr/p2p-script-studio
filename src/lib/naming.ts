@@ -50,8 +50,11 @@ export function renameInRows(script: Script, from: string, to: string): boolean 
     });
     if (files.some((line, i) => line !== block.files[i])) (block.files = files), (any = true);
     const low = from.toLowerCase();
-    if (readChoices(block.timeline).without.some((p) => p.toLowerCase() === low)) {
-      block.timeline = changeChoices(block, (c) => (c.without = c.without.map((p) => (p.toLowerCase() === low ? to : p))));
+    const named = readChoices(block.timeline);
+    // Every part of the line that names the file: left out, or sharing a place (AS-12).
+    if ([...named.without, ...named.same].some((p) => p.toLowerCase() === low)) {
+      const renamed = (paths: string[]) => paths.map((p) => (p.toLowerCase() === low ? to : p));
+      block.timeline = changeChoices(block, (c) => ((c.without = renamed(c.without)), (c.same = renamed(c.same))));
       any = true;
     }
   }

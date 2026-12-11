@@ -2,36 +2,39 @@
   import type { Snippet } from 'svelte';
   import { collageBoxes } from '../lib/collage';
 
-  // A collage's pictures where they will be in the frame (Kiva, 2026-12-08): four in a 2×2 grid, else side by side
+  // A collage's places where they will be in the frame (Kiva, 2026-12-08): four in a 2×2 grid, else side by side
   // (stacked when upright). Drag one onto another to swap them; or focus one and press an arrow key to swap it with
-  // its neighbour that way. onSwap swaps their lines in the row's Files (lib/collage.ts swapPictures).
-  let { picks, upright, picture, onSwap }: { picks: string[]; upright: boolean; picture: Snippet<[string]>; onSwap: (a: string, b: string) => void } = $props();
+  // its neighbour that way. A place holds one picture, or a few that take turns there (AS-12): it shows the first,
+  // and the numbers of all of them. onSwap swaps two places, by their numbers from 0 (the panel writes the Files).
+  let { places, upright, picture, onSwap }: { places: string[][]; upright: boolean; picture: Snippet<[string]>; onSwap: (a: number, b: number) => void } = $props();
 
-  const boxes = $derived(collageBoxes(picks.length, upright));
-  let dragging = $state(''), over = $state('');
+  const boxes = $derived(collageBoxes(places.length, upright));
+  // Each place's first picture's number in the row's line of pictures, from 1.
+  const firsts = $derived(places.map((_, i) => places.slice(0, i).reduce((n, p) => n + p.length, 0) + 1));
+  let dragging = $state(-1), over = $state(-1);
   let from = { x: 0, y: 0 }, moved = $state({ x: 0, y: 0 });
 
   // The spot under the pointer, looking past the dragged tile (it is under the pointer too).
   const spotAt = (x: number, y: number) =>
-    document.elementsFromPoint(x, y).map((el) => (el as HTMLElement).dataset?.spot).find((s) => s && s !== dragging) ?? '';
-  function down(e: PointerEvent, path: string) {
+    Number(document.elementsFromPoint(x, y).map((el) => (el as HTMLElement).dataset?.spot).find((s) => s && Number(s) !== dragging) ?? -1);
+  function down(e: PointerEvent, i: number) {
     if (e.button !== 0) return;
-    dragging = path;
-    over = '';
+    dragging = i;
+    over = -1;
     from = { x: e.clientX, y: e.clientY };
     moved = { x: 0, y: 0 };
     (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
   }
   function move(e: PointerEvent) {
-    if (!dragging) return;
+    if (dragging < 0) return;
     moved = { x: e.clientX - from.x, y: e.clientY - from.y };
     over = spotAt(e.clientX, e.clientY);
   }
   function up() {
-    if (dragging && over) onSwap(dragging, over);
-    dragging = over = '';
+    if (dragging >= 0 && over >= 0) onSwap(dragging, over);
+    dragging = over = -1;
   }
-  // Arrow keys: the nearest picture that way, by the boxes' centres.
+  // Arrow keys: the nearest place that way, by the boxes' centres.
   function key(e: KeyboardEvent, i: number) {
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!way) return;
@@ -47,22 +50,23 @@
       if (d < near) (near = d), (best = j);
     });
     if (best < 0) return;
-    const path = picks[i];
-    onSwap(path, picks[best]);
-    requestAnimationFrame(() => (document.querySelector(`.arrange [data-spot="${CSS.escape(path)}"]`) as HTMLElement | null)?.focus());
+    const path = places[i][0];
+    onSwap(i, best);
+    requestAnimationFrame(() => (document.querySelector(`.arrange [data-first="${CSS.escape(path)}"]`) as HTMLElement | null)?.focus());
   }
+  const names = (place: string[]) => place.map((path) => path.split('/').at(-1)).join(', then ');
 </script>
 
 <div class="arrange" class:upright role="group" aria-label="Arrange the collage">
-  {#each picks as path, i (path)}
+  {#each places as place, i (place[0])}
     {@const b = boxes[i]}
-    <button class="spot" class:dragging={dragging === path} class:over={over === path} data-spot={path}
+    <button class="spot" class:dragging={dragging === i} class:over={over === i} data-spot={i} data-first={place[0]}
       style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%"
-      style:transform={dragging === path ? `translate(${moved.x}px, ${moved.y}px)` : undefined}
-      title="Drag onto another picture to swap them" aria-label="Picture {i + 1}: {path.split('/').at(-1)}. Arrow keys swap it with its neighbour."
-      onpointerdown={(e) => down(e, path)} onpointermove={move} onpointerup={up} onpointercancel={() => (dragging = over = '')}
+      style:transform={dragging === i ? `translate(${moved.x}px, ${moved.y}px)` : undefined}
+      title="Drag onto another place to swap them" aria-label="Place {i + 1}: {names(place)}. Arrow keys swap it with its neighbour."
+      onpointerdown={(e) => down(e, i)} onpointermove={move} onpointerup={up} onpointercancel={() => (dragging = over = -1)}
       onkeydown={(e) => key(e, i)}>
-      <span class="pic">{@render picture(path)}</span><span class="no">{i + 1}</span>
+      <span class="pic">{@render picture(place[0])}</span><span class="no">{firsts[i]}{place.length > 1 ? `–${firsts[i] + place.length - 1}` : ''}</span>
     </button>
   {/each}
 </div>

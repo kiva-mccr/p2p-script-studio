@@ -18,3 +18,5 @@ safe, with the file's own extension), `renameInRows` (every Files line and Timel
 - The rows' change is saved through `apart` (lib/saving.svelte.ts), not as a step of its own: the Undo offer's act is
   the one step, so Ctrl+Z puts back the file and the rows together. Every move calls `announce`.
 - Only the file's path changes on a line: its edit, credit and ` (timeline)` stay as they were.
+- AS-12: a rename changes every part of the Timeline line that names the file: `without` and `same place`. A new
+  part that holds a path goes in `renameInRows` too.

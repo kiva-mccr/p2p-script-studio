@@ -28,6 +28,7 @@ export type Clip = 'runs' | 'waits' | 'stops';
 type Choices = {
   collage: boolean; // all the pictures at once, side by side (else one after another)
   without: string[]; // image paths left out
+  same: string[]; // AS-12: pictures that share the place of the picture before them in a collage, and play after it there
   cuts: string[]; // words in the dialogue where the next picture starts, in order
   after: After | null; // a hold or placeholder after the row
   clip: Clip; // what a last picture that is a video longer than the row does (SB-20)
@@ -39,11 +40,12 @@ const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
 
 export function readChoices(line: string): Choices {
-  const choices: Choices = { collage: false, without: [], cuts: [], after: null, clip: 'runs', rest: [] };
+  const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'runs', rest: [] };
   for (const part of split(line)) {
     let m: RegExpMatchArray | null;
     if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
     else if ((m = part.match(/^without (.+)$/i))) choices.without.push(m[1].trim());
+    else if ((m = part.match(/^same place (.+)$/i))) choices.same.push(m[1].trim());
     else if ((m = part.match(/^cuts? at ((?:"[^"]+"\s*)+)$/i))) choices.cuts.push(...[...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1]));
     else if ((m = part.match(/^clip (waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
@@ -57,6 +59,7 @@ export function writeChoices(c: Choices): string {
   const parts: string[] = [];
   if (c.collage) parts.push('collage');
   for (const path of c.without) parts.push(`without ${path}`);
+  for (const path of c.same) parts.push(`same place ${path}`);
   if (c.cuts.length) parts.push(`cuts at ${c.cuts.map((w) => `"${unquote(w)}"`).join(' ')}`);
   if (c.clip !== 'runs') parts.push(`clip ${c.clip}`);
   parts.push(...c.rest);
@@ -116,8 +119,10 @@ export type Shot = { path: string; start: number; seconds: number }; // one pict
 // SB-20: the start of a block that an earlier row's video still covers as it runs on: for how long (seconds from the
 // block's start), which video, and the row it belongs to.
 type Covered = { seconds: number; path: string; from: string };
+// `places` (AS-12): a collage's places in the frame, each with its pictures' turns (one for the whole row, or a few
+// one after another); empty when the row is not a collage.
 export type TimeBlock =
-  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; picks: string[]; covered?: Covered }
+  | { kind: 'row'; id: string; start: number; seconds: number; take: boolean; collage: boolean; shots: Shot[]; places: Shot[][]; picks: string[]; covered?: Covered }
   | { kind: 'hold' | 'placeholder'; id: string; start: number; seconds: number; label: string; after: string; covered?: Covered; clip?: string };
 // A hold with `clip` (id "wait:<row id>") is SB-20's: the row's video playing on to its end, in silence.
 export type Lane = { title: string; start: number; seconds: number; first: string }; // a section's span, and its first row
@@ -209,7 +214,9 @@ const placed = perRow(
   (row: Row, long: Long, words: (row: Row, seconds: number) => Words | null) => {
     const c = readChoices(row.timeline);
     const shown = long.seconds > 0 ? picks(row) : [];
-    return { c, shown, collage: c.collage && shown.length > 1, cut: long.seconds > 0 ? shots(shown, long.seconds, c, long.words ?? words(row, long.seconds)) : [] };
+    const places = rowPlaces(row, c, shown), collage = c.collage && places.length > 1;
+    const said = long.seconds > 0 ? long.words ?? words(row, long.seconds) : null;
+    return { c, shown, collage, cut: long.seconds > 0 ? shots(shown, long.seconds, c, said, places) : [], places: collage ? placeShots(places, long.seconds, c, said) : [] };
   },
   (row, long, words) => [row.timeline, row.files.join('\n'), row.dialogue, long.seconds, long.words, words],
 );
@@ -238,10 +245,10 @@ function layoutNow(
     }
     const long = length(block);
     const { seconds, take } = long;
-    const { c, shown, collage, cut } = placed(block, long, words);
+    const { c, shown, collage, cut, places } = placed(block, long, words);
     if (seconds > 0) {
       // What is kept with the row is handed out as it is; the last shot is copied below before it is lengthened.
-      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, picks: shown };
+      const row: TimeBlock = { kind: 'row', id: block.id, start: t, seconds, take, collage, shots: cut, places, picks: shown };
       const covered = cover(t, seconds);
       if (covered) row.covered = covered;
       blocks.push(row);
@@ -297,13 +304,49 @@ export function overrun(last: Shot, seconds: number, length: number | undefined)
   return over > 0.05 ? over : 0;
 }
 
+// A collage's places (AS-12): each picture has its own, but one named in `same` shares the place of the picture
+// before it in Files and plays after it there. The order is the Files order, as everywhere. `shown`: the pictures not
+// left out. A place is worked out from every picture, then loses the ones left out: with a place's first picture
+// left out, the rest keep that place, and never join the place before.
+export function placesOf(paths: string[], same: string[], shown: string[] = paths): string[][] {
+  const out: string[][] = [];
+  for (const path of paths) {
+    if (out.length && same.includes(path)) out.at(-1)!.push(path);
+    else out.push([path]);
+  }
+  if (shown === paths) return out;
+  const on = new Set(shown);
+  return out.map((p) => p.filter((path) => on.has(path))).filter((p) => p.length);
+}
+// A row's places: of all its pictures, less the ones left out (`shown`, its `picks`).
+export const rowPlaces = (row: Row, c: Choices, shown: string[]) => placesOf(pictureFiles(row).map((p) => p.path), c.same, shown);
+
+// The place that cuts on a word: the only one holding a few pictures. With two such places the cuts would be
+// anyone's, so each shares the row's time equally.
+export function cutPlace(places: string[][]): string[] | null {
+  const turning = places.filter((p) => p.length > 1);
+  return turning.length === 1 ? turning[0] : null;
+}
+
+// Each place of a collage with its pictures' turns: one picture stays the whole row; a few share the row's time as a
+// sequence does, on the cut words when theirs is the only such place.
+export function placeShots(places: string[][], seconds: number, c: Choices, words: Words | null): Shot[][] {
+  const cut = cutPlace(places);
+  return places.map((p) => turns(p, seconds, p === cut ? c.cuts : [], words));
+}
+
 // Each picture's turn in a sequence: from a cut word to the next, or equal shares without cuts (or without word
-// timings). A collage or a single picture is one turn for the whole row.
-export function shots(paths: string[], seconds: number, c: Choices, words: Words | null): Shot[] {
+// timings). A collage or a single picture is one turn for the whole row (a collage's own turns are `placeShots`;
+// every picture in one place is a sequence, not a collage).
+export function shots(paths: string[], seconds: number, c: Choices, words: Words | null, places = placesOf(paths, c.same)): Shot[] {
   if (!paths.length) return [];
-  if (c.collage || paths.length === 1) return paths.map((path) => ({ path, start: 0, seconds }));
+  if (c.collage && places.length > 1) return paths.map((path) => ({ path, start: 0, seconds }));
+  return turns(paths, seconds, c.cuts, words);
+}
+function turns(paths: string[], seconds: number, cuts: string[], words: Words | null): Shot[] {
+  if (paths.length === 1) return [{ path: paths[0], start: 0, seconds }];
   const starts = [0];
-  const times = words && c.cuts.length ? cutTimes(c.cuts, words) : [];
+  const times = words && cuts.length ? cutTimes(cuts, words) : [];
   for (let i = 1; i < paths.length; i++) {
     const at = times[i - 1];
     starts.push(at !== undefined && at > starts[i - 1] && at < seconds ? at : NaN);

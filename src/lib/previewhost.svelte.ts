@@ -22,7 +22,9 @@ type Stage = {
 // The picture(s) on screen: a sequence's shot of the moment, a collage's all, a hold the last one before it; `from`,
 // the row whose Files hold them, for a video's edit (AS-5); `at`, how far into its shot the playhead is, so a video
 // shows that moment (SB-25: the preview is there paused too, and its video must follow the playhead, not autoplay).
-type OnScreen = { paths: string[]; card: string; tag: string; from?: string; at?: number };
+// `ats` (AS-12): a collage with a place whose pictures take turns gives each picture its own time instead, as its
+// pictures change at different moments.
+type OnScreen = { paths: string[]; card: string; tag: string; from?: string; at?: number; ats?: number[] };
 
 const AHEAD = 3;
 
@@ -43,13 +45,13 @@ export class PreviewHost {
     const cut = now && drag === null ? this.#nextCut(now, into) : null;
     if (!cut) return '';
     const shot = this.#shotOf(cut.b, cut.t);
-    return JSON.stringify([this.#describe(shot), shot.at ?? null]);
+    return JSON.stringify([this.#describe(shot), shot.at ?? null, shot.ats ?? null]);
   });
   readonly upcoming = $derived.by(() => {
     if (!this.#upcomingKey) return null;
-    const [key, at] = JSON.parse(this.#upcomingKey) as [string, number | null];
+    const [key, at, ats] = JSON.parse(this.#upcomingKey) as [string, number | null, number[] | null];
     const { paths, edits } = this.#unpack(key);
-    return { paths, edits, at: at ?? undefined };
+    return { paths, edits, at: at ?? undefined, ats: ats ?? undefined };
   });
   // The text over the preview (SB-23): the row being said's dialogue (the sentence of the word heard, lit, when its take
   // has heard times) and / or its on-screen text (SB-26: both can show); none on a hold or placeholder, nor On screen
@@ -111,12 +113,21 @@ export class PreviewHost {
     if (b.kind !== 'row') {
       if (b.kind === 'placeholder') return { paths: [], card: `Placeholder${b.label ? `: ${b.label}` : ''}`, tag: 'Placeholder' };
       const before = blocks.slice(0, blocks.indexOf(b)).findLast((x) => x.kind === 'row');
-      const last = before?.kind === 'row' ? (before.collage ? before.picks : before.shots.slice(-1).map((x) => x.path)) : [];
-      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? this.#sinceShot(before.id, b, t) : undefined };
+      // After a collage: each place's last picture, and (AS-12) with turns each one's own time since its turn began.
+      const ends = before?.kind === 'row' && before.collage ? before.places.map((p) => p.at(-1)!) : null;
+      const last = ends ? ends.map((x) => x.path) : before?.kind === 'row' ? before.shots.slice(-1).map((x) => x.path) : [];
+      const ats = ends && before!.kind === 'row' && before!.places.some((p) => p.length > 1) ? ends.map((x) => Math.max(0, b.start + t - before!.start - x.start)) : undefined;
+      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? this.#sinceShot(before.id, b, t) : undefined, ...(ats ? { ats } : {}) };
     }
     const n = numbers.get(b.id);
     if (!b.picks.length) return { paths: [], card: plain(byId.get(b.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };
-    if (b.collage) return { paths: b.picks, card: '', tag: `Row ${n} · collage`, from: b.id };
+    if (b.collage) {
+      // Each place's picture of the moment (AS-12). Only a collage with turns says when each is: one without stays
+      // as it was, its videos simply following the player.
+      const now = b.places.map((p) => p[Math.max(0, p.findLastIndex((x) => x.start <= t))]);
+      const turning = b.places.some((p) => p.length > 1);
+      return { paths: now.map((x) => x.path), card: '', tag: `Row ${n} · collage`, from: b.id, ...(turning ? { ats: now.map((x) => Math.max(0, t - x.start)) } : {}) };
+    }
     const i = Math.max(0, b.shots.findLastIndex((x) => x.start <= t));
     return { paths: [b.shots[i].path], card: '', tag: `Row ${n}${b.shots.length > 1 ? ` · ${i + 1} of ${b.shots.length}` : ''}`, from: b.id, at: Math.max(0, t - b.shots[i].start) };
   }
@@ -126,9 +137,10 @@ export class PreviewHost {
     // Covered wholly by an earlier row's clip: no cut until the block after (its own pictures never show).
     const whole = !!coveredAt(b, b.seconds);
     if (b.covered && t < b.covered.seconds && !whole && !(b.kind === 'hold' && b.clip)) return { b, t: b.covered.seconds };
-    if (b.kind === 'row' && !b.collage && !whole) {
-      const next = b.shots.find((x) => x.start > t);
-      if (next) return { b, t: next.start };
+    if (b.kind === 'row' && !whole) {
+      // A collage's next cut is the first in any of its places (AS-12).
+      const starts = (b.collage ? b.places.flat() : b.shots).map((x) => x.start).filter((s) => s > t);
+      if (starts.length) return { b, t: Math.min(...starts) };
     }
     const after = blocks[blocks.indexOf(b) + 1];
     return after ? { b: after, t: 0 } : null;

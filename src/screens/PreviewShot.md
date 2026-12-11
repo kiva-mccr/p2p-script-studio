@@ -58,3 +58,5 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
 - The file-name chip (`.vid`, a picture with no URL yet) is `data-hide`: a file's name is the script's, so Feedback's
   Cover hides it (lib/feedback.md). Since PB-1 a layer made ready ahead can hold one while its URL is still coming,
   and Cover's test caught it showing "zoom-sketch.svg" in Review (CI, PR 511).
+- AS-12: `ats` (and `next.ats`), each picture's own seconds, is used in place of `at` when given (a collage where one
+  place's pictures take turns): a layer's videos are not all at the same moment of their own film.

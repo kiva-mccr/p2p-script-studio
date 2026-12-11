@@ -29,7 +29,7 @@
     laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => void; small: Record<string, string>; waves: Record<string, string>; dir: FileSystemDirectoryHandle;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
-    selected: string; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[]) => void;
+    selected: string; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onPlayFrom: (id: string) => void;
     onNotice: (message: string) => void;
   } = $props();
@@ -125,8 +125,9 @@
                     {@const words = plain(row?.onScreen ?? '').trim()}
                     <span class="card">{#if words}<span data-hide>{words}</span>{:else}<svg class="none" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /><path class="halo" d="M4 3l17 18" /><path d="M4 3l17 18" /></svg>{/if}</span>
                   {:else if b.collage}
-                    <span class="collage" class:grid={b.picks.length === 4}>
-                      {#each b.picks as path (path)}{@render picture(path)}{/each}
+                    <!-- A place whose pictures take turns (AS-12) shows its first. -->
+                    <span class="collage" class:grid={b.places.length === 4}>
+                      {#each b.places as place (place[0].path)}{@render picture(place[0].path)}{/each}
                     </span>
                   {:else}
                     <span class="seq">
@@ -136,7 +137,7 @@
                     </span>
                   {/if}
                   <span class="n">{numbers.get(b.id)}</span>
-                  {#if b.picks.length > 1}<span class="mode">{b.collage ? 'Collage' : `Sequence · ${b.picks.length}`}</span>{/if}
+                  {#if b.picks.length > 1}<span class="mode">{b.collage ? `Collage${b.places.length < b.picks.length ? ` · ${b.picks.length}` : ''}` : `Sequence · ${b.picks.length}`}</span>{/if}
                 {:else if b.kind === 'hold' && b.clip}
                   <span class="hold-in clip">{#if small[b.clip]}<img src={small[b.clip]} alt="" />{/if}</span>
                 {:else if b.kind === 'hold'}

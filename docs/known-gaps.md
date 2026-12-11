@@ -344,3 +344,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Windows with its spell check and IME, a wiki page edited on two computers at once, or a very long page.
 - Live Markdown in the plan and comment boxes (LM-2, LM-3, 2026-12-11): seen in the test browser only. Not seen: Edge on
   Windows, a screen reader in the box, or two people typing in one plan at once.
+- AS-12 (a sequence inside a collage), part 1: tested in the test browser with coloured pictures and one made-up
+  clip. Not seen: Kiva's real clips (4K, HEVC, slowed or reversed) taking turns beside another video, where each cut
+  inside a place starts a second player for the video that carries on; the picture sensors' reading of such a row.
+  A hold after such a row (each picture timed from its own turn) has no test.
+  The exported video and Resolve / Premiere still show such a collage's pictures all at once (parts 2 and 3).

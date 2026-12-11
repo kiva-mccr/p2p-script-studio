@@ -423,12 +423,89 @@ test('a collage of four is a 2×2 grid; its pictures are swapped by dragging the
   await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2, { steps: 8 });
   await page.mouse.up();
   await saved(page).toContain('- assets/b.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/icons-ingredients.svg\n');
-  await expect(spots.first()).toHaveAttribute('data-spot', 'assets/b.svg');
+  await expect(spots.first()).toHaveAttribute('data-first', 'assets/b.svg');
   // Arrow key: the top right one swaps with the one below it.
   await spots.nth(1).focus();
   await page.keyboard.press('ArrowDown');
   await saved(page).toContain('- assets/b.svg\n- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n');
 });
+
+// AS-12 (Kiva's picks on the mock-up: link buttons, reordering, cut on a word): pictures linked in the numbered line
+// share one place of the collage and play one after another there, beside the others.
+test('a collage: linked pictures share a place and take turns there; the line reorders them; they cut on a word', async ({ page, studio }) => {
+  const three = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
+  await studio.open({ ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a') });
+  const t = timeline(page);
+  const row2 = t.getByRole('button', { name: /^Row 2 · / });
+  await row2.click();
+  const spots = t.getByRole('group', { name: 'Arrange the collage' }).locator('[data-spot]');
+  await expect(spots).toHaveCount(3);
+  const line = t.getByRole('group', { name: 'Pictures that share a place' });
+  // Link 2 and 3: two places, the second holding both.
+  await line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' }).click();
+  await saved(page).toContain('Timeline: collage, same place assets/a.svg\n');
+  await expect(spots).toHaveCount(2);
+  await expect(spots.nth(1)).toHaveAccessibleName(/^Place 2: sun\.svg, then a\.svg\./);
+  await expect(spots.nth(1).locator('.no')).toHaveText('2–3');
+  await expect(row2.getByText('Collage · 3')).toBeVisible();
+  await expect(row2.locator('.collage > *')).toHaveCount(2);
+  // The one place with turns cuts on a word, numbered as in the line.
+  const words = t.getByRole('group', { name: 'Cut on a word' });
+  await words.getByRole('button', { name: 'water,' }).click();
+  await saved(page).toContain('Timeline: collage, same place assets/a.svg, cuts at "water"\n');
+  await expect(words.locator('.num')).toHaveText('3');
+  // ← moves picture 3 before picture 2: the Files order changes, and the places keep their sizes.
+  await line.getByRole('button', { name: /^Picture 3: a\.svg/ }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/a.svg\n- assets/sun.svg\n- assets/music-bed.mp3\n\nTimeline: collage, same place assets/sun.svg, cuts at "water"\n');
+  await expect(line.getByRole('button', { name: /^Picture 2: a\.svg/ })).toBeFocused();
+  // Carried onto another, a picture goes where that one is.
+  const from = (await line.getByRole('button', { name: /^Picture 3: sun\.svg/ }).boundingBox())!, to = (await line.getByRole('button', { name: /^Picture 2: a\.svg/ }).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 - 8, from.y + from.height / 2, { steps: 3 });
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage, same place assets/a.svg, cuts at "water"\n');
+  // The preview: the first place keeps its picture (blue) while the second goes from the sun (orange) to a (green).
+  const screen = page.locator('.preview.big .screen');
+  const sides = async () => (await colourAt(page, screen, [[0.3, 0.5], [0.7, 0.5]])).map(([r, g, b]) => (b > 130 && r < 90 ? 'blue' : r > 150 && b < 70 ? 'orange' : g > 120 && r < 110 && b < 110 ? 'green' : 'other')).join();
+  await t.getByRole('button', { name: 'Make the preview big' }).click(); // floating: the panel under it scrolls the docked one away
+  await expect.poll(sides).toBe('blue,orange');
+  await t.getByRole('button', { name: 'Play from here' }).click();
+  await expect.poll(sides, { timeout: 10000, intervals: [50] }).toBe('blue,green');
+  await page.keyboard.press('Escape');
+  // The chain gives each its own place again.
+  await line.getByRole('button', { name: 'Pictures 2 and 3 share a place: give each its own' }).click();
+  await saved(page).not.toContain('same place');
+  await expect(spots).toHaveCount(3);
+});
+
+// AS-12: at a cut inside one place, the pictures of the other places come again in the new shot. A video among them
+// must carry on from its moment (made ready there ahead of the cut), never start again; an edited one too (its cut
+// starts 1 s into the file).
+for (const [which, mark, least] of [['a video', '', 1.5], ['an edited video', ' (edit: from 0:01)', 2.5]] as const) {
+  test(`a collage: ${which} beside a place whose pictures take turns carries on over their cut`, async ({ page, studio }) => {
+    const clip = await webm(page, 5000);
+    const one = `# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it from behind, and then at the veins.\n\nFiles:\n- assets/clip.webm${mark}\n- assets/a.svg\n- assets/b.svg\n\nTimeline: collage, same place assets/b.svg\n`;
+    await studio.open({ 'Clip/script.md': one, 'Clip/assets/clip.webm': clip, 'Clip/assets/a.svg': svg('#b5651d'), 'Clip/assets/b.svg': svg('#3f8f4a') }, 'Clip');
+    const t = timeline(page);
+    await t.getByRole('button', { name: /^Row 1 · / }).click();
+    // Paused at the start: the shot on show and the one after the cut, ready beneath it, each with the video.
+    await expect(page.locator('.preview .layer')).toHaveCount(2);
+    await expect(page.locator('.preview video')).toHaveCount(2);
+    const shown = page.locator('.preview .layer[data-ready]');
+    await t.getByRole('button', { name: 'Make the preview big' }).click();
+    const right = async () => (await colourAt(page, page.locator('.preview.big .screen'), [[0.7, 0.5]])).map(([r, g, b]) => (r > 150 && b < 70 ? 'orange' : g > 120 && r < 110 && b < 110 ? 'green' : 'other'))[0];
+    await expect.poll(right).toBe('orange');
+    await t.getByRole('button', { name: 'Play from here' }).click();
+    await expect.poll(right, { timeout: 10000, intervals: [50] }).toBe('green');
+    await expect(shown).toHaveCount(1); // the shot before the cut has gone
+    const at = await shown.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime);
+    await page.keyboard.press('Escape');
+    expect(at).toBeGreaterThan(least); // the cut is about 3 s in: started again, it would be near its start
+  });
+}
 
 test('a file only for the timeline is minimised in Files', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);

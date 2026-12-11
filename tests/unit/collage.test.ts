@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { collageBoxes, swapPictures } from '../../src/lib/collage';
+import { collageBoxes, movePicture, orderPictures, sharing, swapPlaces } from '../../src/lib/collage';
 
 describe('collage layout and order', () => {
   it('puts four pictures in a 2×2 grid in reading order, wide or upright', () => {
@@ -13,9 +13,24 @@ describe('collage layout and order', () => {
     expect(collageBoxes(3, true).map((b) => b.y)).toEqual([0, 1 / 3, 2 / 3]);
   });
 
-  it('swaps two pictures’ lines in Files, keeping credits and every other line in place', () => {
+  it('puts pictures’ lines in a new order in Files, keeping credits and every other line in place', () => {
     const files = ['assets/a.png [@cred]', '[Link](https://example.com)', 'assets/b.mp4 (timeline)', 'A note', 'assets/c.png'];
-    expect(swapPictures(files, 'assets/c.png', 'assets/a.png')).toEqual(['assets/c.png', '[Link](https://example.com)', 'assets/b.mp4 (timeline)', 'A note', 'assets/a.png [@cred]']);
-    expect(swapPictures(files, 'assets/a.png', 'assets/missing.png')).toBe(files);
+    expect(orderPictures(files, ['assets/c.png', 'assets/b.mp4', 'assets/a.png'])).toEqual(['assets/c.png', '[Link](https://example.com)', 'assets/b.mp4 (timeline)', 'A note', 'assets/a.png [@cred]']);
+    // Only the pictures named move, among the lines they had: one left out of the collage stays where it is.
+    expect(orderPictures(files, ['assets/c.png', 'assets/a.png'])).toEqual(['assets/c.png', '[Link](https://example.com)', 'assets/b.mp4 (timeline)', 'A note', 'assets/a.png [@cred]']);
+    expect(orderPictures(files, ['assets/a.png', 'assets/missing.png'])).toBe(files);
+    expect(orderPictures(files, ['assets/a.png', 'assets/b.mp4', 'assets/c.png'])).toBe(files);
+  });
+
+  it('AS-12: swaps two places whole, and moves a picture along the line with the places keeping their sizes', () => {
+    const places = [['leaf'], ['a', 'b', 'c'], ['d']];
+    expect(swapPlaces(places, 0, 1)).toEqual([['a', 'b', 'c'], ['leaf'], ['d']]);
+    expect(swapPlaces(places, 0, 5)).toEqual(places);
+    // c goes where a is: it plays first in that place.
+    expect(movePicture(places, 'c', 'a')).toEqual([['leaf'], ['c', 'a', 'b'], ['d']]);
+    // The line is the order and the links stay where they are: leaf moved to the end joins nothing, a takes its place.
+    expect(movePicture(places, 'leaf', 'd')).toEqual([['a'], ['b', 'c', 'd'], ['leaf']]);
+    expect(movePicture(places, 'a', 'a')).toBe(places);
+    expect(sharing(places)).toEqual(['b', 'c']);
   });
 });

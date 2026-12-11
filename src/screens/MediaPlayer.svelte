@@ -19,12 +19,13 @@
   // itself (the script's player, which plays takes in it: lib/takesound.ts hands it each take, so it has no `url`).
   let {
     url, kind = 'video', edit = null, poster = '', playing = true, rate = 1, muted = false, natural = false, seconds, label = '',
-    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at, warm = false,
+    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at, start, warm = false,
     time = $bindable(0), on = $bindable(false), length = $bindable(NaN),
     onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onFrames = () => {}, onError = () => {},
   }: {
     url?: string; kind?: 'video' | 'audio'; edit?: ClipEdit | null; poster?: string; playing?: boolean; rate?: number; muted?: boolean; natural?: boolean;
     seconds?: number; label?: string; controls?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; led?: boolean; at?: number;
+    start?: number; // an edited clip begins this far into its cut (read once, as the file loads: AS-12)
     // Reversed: start decoding its frames backwards while still paused (PB-25: the timeline's preview, for the shot on
     // show before Play and the one made ready ahead), not on the first play.
     warm?: boolean;
@@ -78,7 +79,11 @@
       return onMedia(v);
     }
     raw = seconds && Number.isFinite(seconds) ? seconds : await mediaLength(v);
-    v.currentTime = sourceTime(edit, raw, 0);
+    // `start` (AS-12): this far into the cut, when the clip is already running as its player is made (a collage's
+    // video over a cut in another place). Short of its end, or playing would take it as run out and start it again.
+    const from = start !== undefined && Number.isFinite(start) ? Math.max(0, Math.min(start, editedLength(edit, raw) - 0.1)) : 0;
+    if (edit?.reversed) at0 = from;
+    v.currentTime = sourceTime(edit, raw, from);
     onMedia(v);
     sought(v);
   }

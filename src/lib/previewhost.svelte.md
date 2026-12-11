@@ -20,3 +20,8 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
   (`soon`), and none while folded with no preview on show.
 - A block an earlier row's clip covers is asked through `coveredAt` (lib/timeline.md), never `t < covered.seconds`:
   one covered wholly shows the clip to its very end, and `nextCut` skips its own shots (Kiva saw its picture flash).
+- AS-12: a collage shows each place's picture of the moment, and `nextCut` is the first cut in any place. A cut
+  inside one place is a new shot (a new layer) holding the other places' pictures again, so a collage with turns
+  gives `ats`, each picture's own seconds: a video elsewhere is made ready ahead at its moment and carries on, where
+  without it it started again (timeline.spec holds it). A collage without turns gives none, as before.
+  A hold after such a collage gives `ats` too (each place's last picture, since its own turn began).
