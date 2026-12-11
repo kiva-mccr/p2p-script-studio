@@ -23,6 +23,7 @@
   import TimelineTracks from './TimelineTracks.svelte';
   import { Playhead } from '../lib/playhead.svelte';
   import { PreviewHost } from '../lib/previewhost.svelte';
+  import { early } from '../lib/backwards';
   import { TracksScroll } from '../lib/timelinescroll.svelte';
   import TimelineView from './TimelineView.svelte';
   import { near } from '../lib/near';
@@ -192,6 +193,12 @@
   const host = new PreviewHost({ get blocks() { return laid.blocks; }, get byId() { return byId; }, get numbers() { return numbers; },
     get now() { return head.now; }, get into() { return head.into; }, get drag() { return head.drag; }, get voice() { return voice; },
     get caption() { return caption; }, get looked() { return looked; } });
+  // The reversed clips two shots ahead start decoding now (lib/backwards.ts `early`); all closed as the script goes.
+  $effect(() => {
+    const list = host.backSoon, u = playUrls;
+    untrack(() => early(list.flatMap((x) => (u[x.path] ? [{ name: x.path, url: u[x.path], at: x.at }] : []))));
+  });
+  $effect(() => () => early([]));
   const barClick = () => (head.swallowed() || fold(!hidden));
   // SB-25: Space plays and pauses in the timeline too, even on its buttons (the Editor's Space leaves buttons alone,
   // and a block clicked keeps the focus). Not on its menus and fields (View's panel, the block's panel).

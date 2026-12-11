@@ -358,3 +358,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   taking on its new side's state were seen only in tests on one computer (KP-4).
 - The files site's Publish started by each Deploy (KP-8, 2026-12-11): a real deploy with `FILES_PUBLISH_TOKEN` set,
   and the wait for a new pin, are unseen until the next pin.
+- PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
+  and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.

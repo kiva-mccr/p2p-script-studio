@@ -16,6 +16,9 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
   text is `title` and the dialogue's words `words` here (both at once since SB-26); the dialogue's time is `into` (lib/playhead.svelte.md), read every frame
   while that row plays, else `into`;
   the 100 ms tick missed short words under load. Since SB-24 it sits in the View panel (`TimelineView.svelte`).
+- `backSoon` (PB-26): the reversed clips coming next (the rest of this row's sequence and the next two rows with
+  pictures; holds and placeholders skipped), with where each starts (its cut's
+  end, `Infinity` for the file's end); Timeline.svelte opens them early (lib/backwards.md `early`).
 - It tells the cache which videos to copy (`want`, CR-5): the one on show and the next ones in the script, 3 in all
   (`soon`), and none while folded with no preview on show.
 - A block an earlier row's clip covers is asked through `coveredAt` (lib/timeline.md), never `t < covered.seconds`:
