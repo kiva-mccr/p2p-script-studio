@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 645, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 646, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 646](https://github.com/kiva-mccr/p2p-script-studio/pull/646): HP-7: the first-open welcome, its return with Learning mode, and one switch for every helper
 - 2026-12-11 · [PR 645](https://github.com/kiva-mccr/p2p-script-studio/pull/645): HP-6: Learning mode fades a helper's sign once its gesture has been used three times
 - 2026-12-11 · [PR 644](https://github.com/kiva-mccr/p2p-script-studio/pull/644): HP-5: a ▾ on the speaker with "Type a letter to pick" (a helper that starts off), and the wheel words by the timeline's − +
 - 2026-12-11 · [PR 643](https://github.com/kiva-mccr/p2p-script-studio/pull/643): HP-4: "Hold to move" beside the ring and a faint grip on every row, a helper with its two working pictures
