@@ -81,27 +81,27 @@
 </div>
 
 <style>
-  .contact { padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
+  .contact { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--grey-02); }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
   .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  label { font-size: 12px; color: var(--muted); }
+  label { font-size: var(--text-s); color: var(--muted); }
   .line { display: flex; gap: 6px; }
   .box { position: relative; flex: 1; display: flex; min-width: 0; }
-  input { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; font-size: 14px; color: var(--ink); }
+  input { flex: 1; min-width: 0; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; font-size: var(--text-l); color: var(--ink); }
   input.copyable { padding-right: 38px; }
   .copy {
     position: absolute; right: 6px; top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center;
-    justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none;
+    justify-content: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-m); background: none;
     color: var(--ink); opacity: 0.55; cursor: pointer;
   }
   .copy:hover, .copy:focus-visible { opacity: 1; }
-  .failed { font-size: 12px; color: var(--danger); }
+  .failed { font-size: var(--text-s); color: var(--danger); }
   .act {
     display: inline-flex; align-items: center; flex: none; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong);
-    border-radius: 6px; background: #fff; font-size: 13px; color: var(--ink); text-decoration: none; white-space: nowrap;
+    border-radius: var(--radius-m); background: var(--white); font-size: var(--text-m); color: var(--ink); text-decoration: none; white-space: nowrap;
   }
-  .act:hover { background: #f0f0f0; }
+  .act:hover { background: var(--grey-09); }
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
-  .foot span { flex: 1 1 200px; font-size: 12px; color: var(--muted); }
-  .error { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
+  .foot span { flex: 1 1 200px; font-size: var(--text-s); color: var(--muted); }
+  .error { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

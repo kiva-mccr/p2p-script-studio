@@ -126,17 +126,17 @@
   @property --filled { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
   /* The ring waits a moment before it shows, so a plain click never flashes one. */
   .ring, .bin, .hold-words { position: fixed; inset: auto; padding: 0; border: 0; overflow: visible; }
-  .ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none;
+  .ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: var(--round); pointer-events: none;
     background: conic-gradient(var(--accent) var(--filled), transparent 0);
     mask: radial-gradient(circle, transparent 11px, black 12px); opacity: 0;
     animation: fill calc(var(--hold) - 120ms) linear 120ms forwards; }
   /* Shows with the ring, after the same moment's wait. */
-  .hold-words { margin: -11px 0 0 24px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--ground); color: var(--ink);
-    font-size: 12px; line-height: 18px; white-space: nowrap; box-shadow: var(--pop-shadow); pointer-events: none; opacity: 0; animation: say 1ms linear 120ms forwards; }
+  .hold-words { margin: -11px 0 0 24px; padding: 1px 7px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--ground); color: var(--ink);
+    font-size: var(--text-s); line-height: 18px; white-space: nowrap; box-shadow: var(--pop-shadow); pointer-events: none; opacity: 0; animation: say 1ms linear 120ms forwards; }
   .hold-words.left { margin-left: 0; translate: calc(-100% - 24px) 0; }
   @keyframes say { to { opacity: 1; } }
   @keyframes fill { from { --filled: 0%; opacity: 1; } to { --filled: 100%; opacity: 1; } }
   .bin:popover-open { display: grid; }
   .bin { place-items: center; width: 32px; height: 32px; margin: 12px 0 0 12px;
-    border-radius: 50%; background: var(--danger); color: var(--ground); box-shadow: var(--lift-shadow); pointer-events: none; }
+    border-radius: var(--round); background: var(--danger); color: var(--ground); box-shadow: var(--lift-shadow); pointer-events: none; }
 </style>

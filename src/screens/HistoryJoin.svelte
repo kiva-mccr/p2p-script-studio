@@ -50,15 +50,15 @@
 
 <style>
   .join { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-  .meta { margin: 0 0 8px; font-size: 13px; color: var(--muted); line-height: 1.5; }
-  .row { display: grid; grid-template-columns: 32px minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: 4px 8px; align-items: start; padding: 8px; border: 1px solid var(--line-strong); border-radius: 10px; }
-  .n { padding-top: 10px; font-size: 13px; color: var(--muted); text-align: center; }
+  .meta { margin: 0 0 8px; font-size: var(--text-m); color: var(--muted); line-height: 1.5; }
+  .row { display: grid; grid-template-columns: 32px minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: 4px 8px; align-items: start; padding: 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-xl); }
+  .n { padding-top: 10px; font-size: var(--text-m); color: var(--muted); text-align: center; }
   .cell { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .one { padding: 8px 10px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
-  .offer { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px dashed #8a8a8a; border-radius: 8px; background: #fff; text-align: left; }
-  .offer[aria-pressed='true'] { padding: 7px 9px; border: 2px solid var(--accent); background: #f5f8fe; }
-  .from { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .text { font-size: 15px; line-height: 1.5; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
-  .added { color: var(--added); background: var(--added-bg); border-radius: 3px; }
+  .one { padding: 8px 10px; font-size: var(--text-xl); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--muted); }
+  .offer { display: flex; flex-direction: column; gap: 4px; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px dashed var(--grey-36); border-radius: var(--radius-l); background: var(--white); text-align: left; }
+  .offer[aria-pressed='true'] { padding: 7px 9px; border: 2px solid var(--accent); background: var(--blue-04); }
+  .from { font-size: var(--text-s); font-weight: 600; color: var(--muted); }
+  .text { font-size: var(--text-xl); line-height: 1.5; color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+  .added { color: var(--added); background: var(--added-bg); border-radius: var(--radius-xs); }
   .dropped { color: var(--removed); text-decoration: line-through; }
 </style>

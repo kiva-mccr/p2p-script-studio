@@ -49,8 +49,8 @@
 {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
 
 <style>
-  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 14px; color: #3d3d3d; }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--text-l); color: var(--grey-43); }
   .file { display: inline-flex; align-items: center; cursor: pointer; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .bad { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
+  .bad { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

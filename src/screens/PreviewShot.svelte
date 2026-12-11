@@ -199,7 +199,7 @@
 <style>
   /* Its own stacking order (the layers' z-index), under the preview's card, tag and words. */
   .shots { position: absolute; inset: 0; z-index: 0; }
-  .layer { position: absolute; inset: 0; display: flex; gap: 3px; background: #0b0b0b; }
+  .layer { position: absolute; inset: 0; display: flex; gap: 3px; background: var(--grey-50); }
   .layer.waiting { opacity: 0; }
   /* PB-3: a cut fades the new shot in over the old one in one frame (BLEND, 33 ms); the old stays whole beneath it. */
   .layer.in { animation: cut-in 33ms linear; }
@@ -218,5 +218,5 @@
   .gl .layer { background: none; animation: none; }
   .gl .cut, .pic { opacity: 0; }
   .gl .layer:not([data-ready]) :is(.vid, img) { visibility: hidden; }
-  .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }
+  .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: var(--grey-46); color: var(--grey-10); font-size: var(--text-2xs); overflow: hidden; white-space: nowrap; }
 </style>

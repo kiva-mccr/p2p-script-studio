@@ -58,13 +58,13 @@
 
 <style>
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .name { flex: 1 1 160px; min-width: 0; margin: 0; font-size: 14px; font-weight: 500; overflow-wrap: anywhere; }
-  .name small { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
-  label { display: block; margin: 14px 0 6px; font-size: 14px; font-weight: 500; }
-  .took { font-size: 14px; color: #3d3d3d; }
-  #copies-limit { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #d0d0d0; border-radius: 8px;
-    font: inherit; font-size: 14px; }
+  .name { flex: 1 1 160px; min-width: 0; margin: 0; font-size: var(--text-l); font-weight: 500; overflow-wrap: anywhere; }
+  .name small { display: block; font-size: var(--text-m); font-weight: 400; color: var(--muted); }
+  label { display: block; margin: 14px 0 6px; font-size: var(--text-l); font-weight: 500; }
+  .took { font-size: var(--text-l); color: var(--grey-43); }
+  #copies-limit { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--grey-24); border-radius: var(--radius-l);
+    font: inherit; font-size: var(--text-l); }
   .choose { margin-top: 10px; }
-  .stop { padding: 0; margin-top: 4px; font-size: 13px; }
-  .error { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
+  .stop { padding: 0; margin-top: 4px; font-size: var(--text-m); }
+  .error { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

@@ -56,22 +56,22 @@
 {/each}
 
 <style>
-  .check { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 10px; font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 22px 0 10px; font-size: var(--text-l); line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
-  .check small { display: block; font-size: 13px; color: var(--muted); }
+  .check small { display: block; font-size: var(--text-m); color: var(--muted); }
   .check:has(input:disabled) { opacity: 0.5; cursor: default; }
   .pics { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; margin-left: 28px; }
   .pic { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-height: 124px; box-sizing: border-box; padding: 10px;
-    border: 1.5px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: 13px; }
+    border: 1.5px solid var(--line); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: var(--text-m); }
   .pic.cur { border-color: var(--accent); }
-  .tag { font-size: 11px; font-weight: 600; color: var(--muted); user-select: none; }
+  .tag { font-size: var(--text-xs); font-weight: 600; color: var(--muted); user-select: none; }
   .cur .tag { color: var(--accent); }
-  .cell { padding: 6px 9px; border-radius: 6px; background: var(--ground); border: 1px solid var(--line); font-size: 14px; }
+  .cell { padding: 6px 9px; border-radius: var(--radius-m); background: var(--ground); border: 1px solid var(--line); font-size: var(--text-l); }
   /* The strip under the cell takes room in the picture rather than floating out of it. */
   .cell :global(.pop.under), .cell :global(.pop.over) { position: static; margin-top: 8px; }
   .cell :global(.strip) { box-shadow: none; }
   .cell :global(math-field) { min-width: 0; }
   .cell :global(.menu) { position: static; width: auto; margin-top: 6px; box-shadow: none; }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); user-select: none; }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); user-select: none; }
   @media (max-width: 640px) { .pics { grid-template-columns: 1fr; margin-left: 0; } }
 </style>

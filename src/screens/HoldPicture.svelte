@@ -32,14 +32,14 @@
   : 'Press and hold a row until the ring fills, then move it. Or find the grip under the pointer.')}</span>
 
 <style>
-  .rows { align-self: stretch; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); }
+  .rows { align-self: stretch; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--ground); }
   .line { position: relative; display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; padding: 8px 8px 8px 18px; background: var(--ground);
-    font-size: 14px; border-radius: 8px; cursor: default; touch-action: none; user-select: none; }
+    font-size: var(--text-l); border-radius: var(--radius-l); cursor: default; touch-action: none; user-select: none; }
   .line:not(:first-child) { border-top: 1px solid var(--line); }
   .line.carried { box-shadow: var(--lift-shadow); }
-  .n { font-size: 12px; line-height: 21px; color: var(--muted); text-align: right; }
-  .grip { position: absolute; top: 9px; left: 4px; padding: 2px 1px; color: var(--muted); font-size: 15px; line-height: 1; cursor: grab; opacity: 0; touch-action: none; }
+  .n { font-size: var(--text-s); line-height: 21px; color: var(--muted); text-align: right; }
+  .grip { position: absolute; top: 9px; left: 4px; padding: 2px 1px; color: var(--muted); font-size: var(--text-xl); line-height: 1; cursor: grab; opacity: 0; touch-action: none; }
   .faint .grip { opacity: 0.3; }
   .line:hover .grip { opacity: 1; }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

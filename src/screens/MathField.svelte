@@ -65,7 +65,7 @@
 {/if}
 
 <style>
-  math-field { display: block; min-width: 220px; padding: 4px 6px; font-size: 20px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--ground); }
+  math-field { display: block; min-width: 220px; padding: 4px 6px; font-size: var(--text-5xl); border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground); }
   math-field:focus-within { border-color: var(--accent); outline: none; }
-  .wait { font-size: 13px; color: var(--muted); }
+  .wait { font-size: var(--text-m); color: var(--muted); }
 </style>

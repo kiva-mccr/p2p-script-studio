@@ -31,9 +31,9 @@
 <style>
   .copy-details {
     display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
-    width: 28px; height: 28px; margin-left: 4px; padding: 0; border: 0; border-radius: 6px;
+    width: 28px; height: 28px; margin-left: 4px; padding: 0; border: 0; border-radius: var(--radius-m);
     background: none; color: inherit; opacity: 0.55; cursor: pointer; flex: none;
   }
   .copy-details:hover, .copy-details:focus-visible { opacity: 1; }
-  .copy-failed { font-size: 12px; opacity: 0.8; }
+  .copy-failed { font-size: var(--text-s); opacity: 0.8; }
 </style>

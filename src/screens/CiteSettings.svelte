@@ -33,11 +33,11 @@
 
 <style>
   fieldset { margin: 0 0 12px; padding: 0; border: 0; }
-  legend { margin-bottom: 8px; font-size: 14px; font-weight: 500; }
-  label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+  legend { margin-bottom: 8px; font-size: var(--text-l); font-weight: 500; }
+  label { display: block; margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; }
   .check { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; font-weight: 400; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
-  .eg { color: var(--accent); font-size: 13px; }
-  select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid #d0d0d0; border-radius: 8px; background: #fff; font: inherit; font-size: 14px; }
+  .eg { color: var(--accent); font-size: var(--text-m); }
+  select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--grey-24); border-radius: var(--radius-l); background: var(--white); font: inherit; font-size: var(--text-l); }
   .problem { color: var(--danger); }
 </style>

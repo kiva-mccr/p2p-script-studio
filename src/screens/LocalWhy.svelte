@@ -9,6 +9,6 @@
 <p class="help">Make an empty folder, such as {APP_NAME} in Documents. Not one that OneDrive or another tool syncs.</p>
 
 <style>
-  p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+  p { margin: 0; font-size: var(--text-l); line-height: 1.5; color: var(--muted); }
   p + p { margin-top: 8px; }
 </style>

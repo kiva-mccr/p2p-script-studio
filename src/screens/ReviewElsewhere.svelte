@@ -19,8 +19,8 @@
 </div>
 
 <style>
-  .elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; padding: 8px 8px 8px 14px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 8%, var(--ground)); font-size: 14px; }
+  .elsewhere { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin: 0 0 16px; padding: 8px 8px 8px 14px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--accent) 8%, var(--ground)); font-size: var(--text-l); }
   p { flex: 1 1 320px; margin: 0; line-height: 1.5; }
   b { font-weight: 600; }
-  button { min-height: 44px; padding: 0 16px; font-size: 14px; font-weight: 600; }
+  button { min-height: 44px; padding: 0 16px; font-size: var(--text-l); font-weight: 600; }
 </style>

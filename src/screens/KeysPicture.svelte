@@ -48,16 +48,16 @@
 <span class="say help" aria-live="polite">{said || (on ? 'Click into a row: its keys show under it. Then try them.' : 'Click into a row and try the row keys. They work, with nothing to tell you.')}</span>
 
 <style>
-  .rows { align-self: stretch; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); }
+  .rows { align-self: stretch; min-width: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--ground); }
   .line { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 6px 8px 22px 4px; }
   .line + .line { border-top: 1px solid var(--line); }
-  .n { padding-top: 3px; font-size: 12px; color: var(--muted); text-align: right; padding-right: 6px; }
-  textarea { min-height: 0; padding: 2px 4px; border: 0; border-radius: 4px; background: none; color: var(--ink); font: inherit; resize: none; field-sizing: content; user-select: text; }
+  .n { padding-top: 3px; font-size: var(--text-s); color: var(--muted); text-align: right; padding-right: 6px; }
+  textarea { min-height: 0; padding: 2px 4px; border: 0; border-radius: var(--radius-s); background: none; color: var(--ink); font: inherit; resize: none; field-sizing: content; user-select: text; }
   textarea:focus-visible { outline: 2px solid var(--accent); }
   /* As in Write: no height of its own, in the row's bottom space, only under the row with the cursor, and only in the On picture. */
   .keys { grid-column: 2; height: 0; }
   .keys :global(.row-keys) { gap: 3px 9px; }
   .on .line:has(textarea:focus) :global(.row-keys) { display: flex !important; transform: translateY(3px); }
   .rows:not(.on) :global(.row-keys) { display: none !important; }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

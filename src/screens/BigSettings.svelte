@@ -122,13 +122,13 @@
 
 <style>
   .row { display: flex; gap: 8px; margin: 10px 0 0; }
-  .row button { min-height: 36px; padding: 0 14px; font-size: 13px; }
-  .status { margin: 0 0 8px; font-size: 14px; }
+  .row button { min-height: 36px; padding: 0 14px; font-size: var(--text-m); }
+  .status { margin: 0 0 8px; font-size: var(--text-l); }
   progress { width: 100%; height: 8px; }
-  ol { margin: 8px 0 0; padding-left: 20px; font-size: 14px; line-height: 1.6; }
+  ol { margin: 8px 0 0; padding-left: 20px; font-size: var(--text-l); line-height: 1.6; }
   /* Open breathes once the big example is ready (the user, 2026-12-10): a soft ring that swells and fades. */
   .breathe { animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent); } }
   @media (prefers-reduced-motion: reduce) { .breathe { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); } }
-  .problem { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
+  .problem { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

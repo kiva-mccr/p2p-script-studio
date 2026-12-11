@@ -40,5 +40,5 @@
   .tick:has(input:disabled) { min-height: 0; }
   .tick input { flex: 0 0 auto; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--accent); cursor: pointer; }
   .tick input:disabled { cursor: default; }
-  .tick.done span { text-decoration: line-through; color: #6b6b6b; }
+  .tick.done span { text-decoration: line-through; color: var(--grey-39); }
 </style>

@@ -118,16 +118,16 @@
 <style>
   .attach { display: flex; flex-direction: column; gap: 8px; }
   .list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
-  li { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 6px; border: 1px solid var(--line); border-radius: 8px; }
-  img, .icon { flex: none; width: 56px; height: 40px; border-radius: 4px; object-fit: cover; }
-  .icon { display: inline-flex; align-items: center; justify-content: center; background: #f2f2f2; color: var(--muted); }
-  .name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 13px; }
+  li { display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 6px; border: 1px solid var(--line); border-radius: var(--radius-l); }
+  img, .icon { flex: none; width: 56px; height: 40px; border-radius: var(--radius-s); object-fit: cover; }
+  .icon { display: inline-flex; align-items: center; justify-content: center; background: var(--grey-08); color: var(--muted); }
+  .name { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: var(--text-m); }
   .name span:first-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .size { color: var(--muted); }
-  .remove { min-width: 36px; min-height: 36px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 18px; }
-  .remove:hover { background: #f0f0f0; color: var(--ink); }
+  .remove { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-4xl); }
+  .remove:hover { background: var(--grey-09); color: var(--ink); }
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .attach-button { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 40px; padding: 0 12px; font-size: 14px; }
-  .hint { margin: 0; font-size: 12px; color: var(--muted); }
-  .missing { margin: 0; font-size: 13px; color: var(--danger); }
+  .attach-button { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 40px; padding: 0 12px; font-size: var(--text-l); }
+  .hint { margin: 0; font-size: var(--text-s); color: var(--muted); }
+  .missing { margin: 0; font-size: var(--text-m); color: var(--danger); }
 </style>

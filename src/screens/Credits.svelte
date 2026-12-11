@@ -218,39 +218,39 @@
 </Window>
 
 <style>
-  .count { flex: 1; font-size: 13px; color: var(--muted); }
-  .remove:hover { background: #f2f2f2; }
+  .count { flex: 1; font-size: var(--text-m); color: var(--muted); }
+  .remove:hover { background: var(--grey-08); }
   .body { padding: 8px 20px 20px; }
   .credit { display: grid; grid-template-columns: minmax(0, 180px) minmax(0, 1fr) minmax(0, 130px) auto; gap: 14px; align-items: end; padding: 12px 0;
-    border-bottom: 1px solid #f0f0f0; }
+    border-bottom: 1px solid var(--grey-09); }
   .who { min-width: 0; align-self: center; }
-  .who b { display: block; font-size: 14px; font-weight: 600; }
-  .who span { display: block; margin-top: 3px; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .blurb { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-  .blurb input, .find input, .new input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px;
-    font: inherit; font-size: 14px; color: var(--ink); }
+  .who b { display: block; font-size: var(--text-l); font-weight: 600; }
+  .who span { display: block; margin-top: 3px; font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .blurb { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-s); color: var(--muted); }
+  .blurb input, .find input, .new input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
+    font: inherit; font-size: var(--text-l); color: var(--ink); }
   .buttons { display: flex; gap: 4px; }
-  .remove { min-width: 40px; min-height: 40px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 16px; }
-  .speaks { margin: 12px 0 0; font-size: 12px; color: var(--muted); }
-  .details { padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
-  .empty { margin: 16px 0; font-size: 14px; color: var(--muted); }
+  .remove { min-width: 40px; min-height: 40px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-2xl); }
+  .speaks { margin: 12px 0 0; font-size: var(--text-s); color: var(--muted); }
+  .details { padding: 12px 0; border-bottom: 1px solid var(--grey-09); }
+  .empty { margin: 16px 0; font-size: var(--text-l); color: var(--muted); }
   .add { margin-top: 16px; min-height: 44px; }
-  .picker { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
-  .find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid #f0f0f0; background: #fafafa; }
-  .find label { flex: 1; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .picker { margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
+  .find { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--grey-09); background: var(--grey-02); }
+  .find label { flex: 1; display: flex; align-items: center; gap: 8px; font-size: var(--text-m); color: var(--muted); }
   .find input { flex: 1; min-width: 0; }
   ul { max-height: 260px; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
-  li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-bottom: 1px solid #f0f0f0;
-    background: var(--ground); color: var(--ink); font-size: 14px; text-align: left; }
-  li button:hover { background: #f7f7f7; }
+  li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-bottom: 1px solid var(--grey-09);
+    background: var(--ground); color: var(--ink); font-size: var(--text-l); text-align: left; }
+  li button:hover { background: var(--grey-03); }
   li b { flex: 0 0 180px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .role { flex: 1; min-width: 0; font-size: 13px; color: var(--muted); }
-  .on { font-size: 12px; color: var(--muted); white-space: nowrap; }
-  .none { padding: 12px; font-size: 13px; color: var(--muted); }
-  .new { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 12px; background: #fafafa; }
-  .new label { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  .role { flex: 1; min-width: 0; font-size: var(--text-m); color: var(--muted); }
+  .on { font-size: var(--text-s); color: var(--muted); white-space: nowrap; }
+  .none { padding: 12px; font-size: var(--text-m); color: var(--muted); }
+  .new { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 12px; background: var(--grey-02); }
+  .new label { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-s); color: var(--muted); }
   .new button:disabled { opacity: 0.5; cursor: default; }
-  .error { margin: 12px 0 0; font-size: 13px; color: var(--danger); }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #eee;
-    font-size: 12px; color: var(--muted); }
+  .error { margin: 12px 0 0; font-size: var(--text-m); color: var(--danger); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--grey-10);
+    font-size: var(--text-s); color: var(--muted); }
 </style>

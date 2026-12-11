@@ -1,6 +1,6 @@
 <script lang="ts" module>
   // Each speaker's dot, by their place in the credits; told apart by lightness as well as hue.
-  const TINTS = ['#2a5bd7', '#1e6b45', '#9b3d8f', '#a4500f', '#0f6f78', '#5b4bc4'];
+  const TINTS = [1, 2, 3, 4, 5, 6].map((n) => `var(--speaker-${n})`); // tokens.css
 </script>
 
 <script lang="ts">
@@ -81,7 +81,7 @@
   const who = $derived(block.speaker || 'Narrator');
   // The equation helpers (EQ-1, Settings › Helpers).
   const equations = $derived({ visual: helpers.on('visual-equations'), samples: helpers.on('equation-samples') });
-  const tintOf = (name: string) => (!name ? '#7a7a7a' : cast?.includes(name) ? TINTS[cast.indexOf(name) % TINTS.length] : '#a3a3a3');
+  const tintOf = (name: string) => (!name ? 'var(--speaker-none)' : cast?.includes(name) ? TINTS[cast.indexOf(name) % TINTS.length] : 'var(--speaker-gone)');
   const tint = $derived(tintOf(block.speaker));
   const round = $derived(['', ...(cast ?? [])]);
   function setSpeaker(name: string) {
@@ -361,17 +361,17 @@
 <style>
   /* Its columns are set on the element (`columns`), as a folded column is a thin strip. */
   .grid { display: grid; gap: 0 24px; padding-left: 12px; padding-right: 12px; }
-  .row { align-items: start; min-height: calc(64px + var(--down, 0px)); padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid #f0f0f0; }
+  .row { align-items: start; min-height: calc(64px + var(--down, 0px)); padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--grey-09); }
   /* The row being played (AU-2). */
-  .row.here, .row.lit { border-radius: 8px; background: #eef2fb; }
-  .from { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; }
-  .from:hover { background: #f0f0f0; color: var(--accent); }
+  .row.here, .row.lit { border-radius: var(--radius-l); background: var(--blue-13); }
+  .from { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; }
+  .from:hover { background: var(--grey-09); color: var(--accent); }
   /* The number turns into ▶ while the mouse is anywhere on the row (AU-7), so playing from here can be found. */
   .from .go, .row:hover .from .n { display: none; }
   .row:hover .from .go, .from.paused .go { display: inline-flex; color: var(--accent); }
   .from.paused .n { display: none; }
   .row.here .from { color: var(--accent); }
-  .grip { position: absolute; top: 2px; left: -13px; padding: 2px 1px; border-radius: 4px; color: var(--muted); font-size: 15px; line-height: 1; cursor: grab; opacity: 0.3; touch-action: none; user-select: none; }
+  .grip { position: absolute; top: 2px; left: -13px; padding: 2px 1px; border-radius: var(--radius-s); color: var(--muted); font-size: var(--text-xl); line-height: 1; cursor: grab; opacity: 0.3; touch-action: none; user-select: none; }
   .row:hover .grip { opacity: 1; }
   /* Faint on every row is the `row-hold` helper (HP-4): off, the grip shows only on the row under the pointer. */
   :global(:root.no-row-hold) .row:not(:hover) .grip { opacity: 0; }
@@ -379,97 +379,97 @@
   .keys { height: 0; }
   .row:has(:global(textarea:focus)) .keys :global(.row-keys) { display: flex; transform: translateY(2px); }
   .row.carried { background: var(--ground); box-shadow: var(--lift-shadow); cursor: grabbing; }
-  .num { position: relative; font-size: 13px; color: var(--muted); padding-top: 3px; }
+  .num { position: relative; font-size: var(--text-m); color: var(--muted); padding-top: 3px; }
   /* Row tools sit over the gutter below the number, so they never make a row taller. */
   .num .tools { position: absolute; top: calc(24px + var(--down, 0px)); left: -6px; display: grid; grid-template-columns: 28px 28px; }
   .tools { display: flex; flex-wrap: wrap; gap: 2px; opacity: 0; }
   .row:hover .tools, .row:focus-within .tools { opacity: 1; }
-  .tools button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 14px; }
-  .tools button:hover { background: #f0f0f0; color: var(--ink); }
-  .dialogue { font-size: 17px; }
-  .dot { text-align: center; color: #b8b8b8; }
+  .tools button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-l); }
+  .tools button:hover { background: var(--grey-09); color: var(--ink); }
+  .dialogue { font-size: var(--text-3xl); }
+  .dot { text-align: center; color: var(--grey-31); }
   /* The mic sits between the number and the dialogue: grey with no take, blue with one, red while recording. */
   /* Pulled into the gap, so it reads as part of the line it records. */
   .mic-cell { position: relative; justify-self: end; transform: translateX(16px); margin-top: -3px; }
   /* #228: under the mic, placed over the gap so the row is no taller; seen on hover and focus like the row tools. */
   .use-file { position: absolute; top: 30px; left: 2px; display: inline-flex; align-items: center; justify-content: center; width: 24px;
-    height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--muted); opacity: 0; }
+    height: 24px; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--white); color: var(--muted); opacity: 0; }
   .row:hover .use-file, .row:focus-within .use-file { opacity: 1; }
-  .use-file:hover { border-color: #c4c4c4; color: var(--ink); }
+  .use-file:hover { border-color: var(--grey-26); color: var(--ink); }
   .mic { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0;
-    border: 0; border-radius: 50%; background: none; color: #c4c4c4; font-size: 11px; }
-  .mic:hover { background: #f0f0f0; color: var(--muted); }
+    border: 0; border-radius: var(--round); background: none; color: var(--grey-26); font-size: var(--text-xs); }
+  .mic:hover { background: var(--grey-09); color: var(--muted); }
   .mic.has { color: var(--accent); }
-  .mic.on { background: var(--danger); color: #fff; }
+  .mic.on { background: var(--danger); color: var(--white); }
   /* AU-4: recording from the click; a red ring fills round the mic for a second, then ■ is the cue to read. */
   .mic.cue { position: relative; color: var(--danger); }
   .ring { position: absolute; inset: -3px; width: 34px; height: 34px; transform: rotate(-90deg); fill: none;
     stroke: var(--danger); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 88; animation: fill-ring 1s linear forwards; }
   @keyframes fill-ring { from { stroke-dashoffset: 88; } to { stroke-dashoffset: 0; } }
-  .take { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
+  .take { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; font-size: var(--text-m); color: var(--muted); }
   .take.rec { color: var(--danger); }
   /* A row with no take while the script plays over it; the take's own bar is in Take.svelte. */
-  .bar { flex: 0 1 72px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
-  .bar span { display: block; height: 100%; background: #8a8a8a; }
-  .screen { font-size: 15px; color: #3d3d3d; }
-  .note { margin: 0 0 8px; font-size: 13px; color: var(--muted); white-space: pre-wrap; }
+  .bar { flex: 0 1 72px; height: 4px; border-radius: var(--radius-2xs); background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--grey-36); }
+  .screen { font-size: var(--text-xl); color: var(--grey-43); }
+  .note { margin: 0 0 8px; font-size: var(--text-m); color: var(--muted); white-space: pre-wrap; }
   /* In the third slot of the tools' top line, clear of the mic; seen on hover and focus, always once flagged. */
   .flag { position: absolute; top: calc(24px + var(--down, 0px)); left: 50px; display: inline-flex; align-items: center; justify-content: center;
-    width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; color: #8a8a8a; opacity: 0; }
+    width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-m); background: none; color: var(--grey-36); opacity: 0; }
   .row:hover .flag, .flag:focus-visible, .flag.on { opacity: 1; }
-  .flag:hover { background: #f0f0f0; color: var(--ink); }
+  .flag:hover { background: var(--grey-09); color: var(--ink); }
   .flag.on { color: var(--flag-mark); }
   /* Turn into a section (AP-30): under the flag, seen like the other row tools. */
-  .promote { position: absolute; top: calc(54px + var(--down, 0px)); left: 50px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px;
-    background: none; color: var(--muted); font-size: 14px; opacity: 0; }
+  .promote { position: absolute; top: calc(54px + var(--down, 0px)); left: 50px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-m);
+    background: none; color: var(--muted); font-size: var(--text-l); opacity: 0; }
   .row:hover .promote, .row:focus-within .promote { opacity: 1; }
-  .promote:hover { background: #f0f0f0; color: var(--ink); }
-  .row.stepped { border-radius: 8px; background: #fffbf5; }
+  .promote:hover { background: var(--grey-09); color: var(--ink); }
+  .row.stepped { border-radius: var(--radius-l); background: var(--orange-01); }
   /* Review comments (RV-13, board 37): a blue bubble with the count under the number; the tools move down to clear it. */
-  .bubble { display: flex; width: fit-content; align-items: center; gap: 3px; min-height: 28px; margin: 4px 0 0 -6px; padding: 0 6px; border: 1px solid #c9d6f5;
-    border-radius: 6px; background: #eef2fb; color: var(--accent); font-size: 12px; font-weight: 600; }
+  .bubble { display: flex; width: fit-content; align-items: center; gap: 3px; min-height: 28px; margin: 4px 0 0 -6px; padding: 0 6px; border: 1px solid var(--blue-24);
+    border-radius: var(--radius-m); background: var(--blue-13); color: var(--accent); font-size: var(--text-s); font-weight: 600; }
   .bubble:hover { border-color: var(--accent); }
-  .row.talking { border-radius: 8px; background: #eef3fd; box-shadow: inset 3px 0 0 var(--accent); }
+  .row.talking { border-radius: var(--radius-l); background: var(--blue-09); box-shadow: inset 3px 0 0 var(--accent); }
   /* Changed since you last looked (RV-15, board 45): RV-4's blue bar, "Changed" or "New" and who, ✓ Seen under it. */
   .row.visited { box-shadow: inset 4px 0 0 var(--accent); }
-  .row.visit-on { background: #f5f8fe; }
-  .mark { display: flex; flex-direction: column; margin-top: 4px; font-size: 11px; line-height: 1.3; color: var(--muted); }
+  .row.visit-on { background: var(--blue-04); }
+  .mark { display: flex; flex-direction: column; margin-top: 4px; font-size: var(--text-xs); line-height: 1.3; color: var(--muted); }
   .mark b { font-weight: 600; color: var(--accent-dark); }
   .mark span { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .seen { display: flex; align-items: center; justify-content: center; width: 26px; height: 24px; margin: 2px 0 0 -4px; padding: 0;
-    border: 1px solid #c9d5f2; border-radius: 6px; background: #fff; color: var(--accent); font-size: 13px; }
+    border: 1px solid var(--blue-25); border-radius: var(--radius-m); background: var(--white); color: var(--accent); font-size: var(--text-m); }
   .seen:hover { border-color: var(--accent); }
-  .was { margin: 0 0 4px; font-size: 14px; line-height: 1.5; white-space: pre-wrap; color: var(--removed); text-decoration: line-through; }
+  .was { margin: 0 0 4px; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; color: var(--removed); text-decoration: line-through; }
   /* Before you started (AP-38): small and grey under the cell; the old words read as plainly as the new. */
   .start { display: flex; flex-wrap: wrap; align-items: center; gap: 0 4px; margin-top: 4px; }
-  .start button { min-height: 28px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font-size: 13px; font-weight: 500; }
+  .start button { min-height: 28px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; font-size: var(--text-m); font-weight: 500; }
   .start .open { margin-left: -8px; color: var(--muted); }
   .start .back { color: var(--accent-dark); }
-  .start button:hover { background: #f0f0f0; }
-  .old { flex: 1 0 100%; margin: 2px 0 0 -8px; padding: 6px 8px; border-radius: 6px; background: #f5f5f5; color: var(--muted);
-    font-size: 15px; line-height: 1.55; white-space: pre-wrap; }
-  .old.big { font-size: 17px; }
+  .start button:hover { background: var(--grey-09); }
+  .old { flex: 1 0 100%; margin: 2px 0 0 -8px; padding: 6px 8px; border-radius: var(--radius-m); background: var(--grey-06); color: var(--muted);
+    font-size: var(--text-xl); line-height: 1.55; white-space: pre-wrap; }
+  .old.big { font-size: var(--text-3xl); }
   /* Who says the row (#221): a round button, the speaker's initial in a dot; grey for the narrator. */
   .speaker { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 28px; margin-top: -2px; padding: 0 10px 0 4px;
-    border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink); font-size: 13px; }
-  .speaker:hover { border-color: #c4c4c4; }
+    border: 1px solid var(--line); border-radius: var(--pill); background: var(--white); color: var(--ink); font-size: var(--text-m); }
+  .speaker:hover { border-color: var(--grey-26); }
   .speaker.narrator, .speaker.gone { color: var(--muted); }
-  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%;
-    color: #fff; font-size: 10px; font-weight: 600; }
+  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--round);
+    color: var(--white); font-size: var(--text-2xs); font-weight: 600; }
   .speaker.folded { min-height: 28px; margin: -2px 0 0; padding: 0 4px; border: 0; background: none; }
-  .speaker.folded:hover .initial { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c4c4c4; }
+  .speaker.folded:hover .initial { box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--grey-26); }
   .speaker .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .speaker .opens { flex: none; margin-left: -1px; font-size: 10px; color: var(--muted); }
+  .speaker .opens { flex: none; margin-left: -1px; font-size: var(--text-2xs); color: var(--muted); }
   .flag-note { grid-column: var(--notes-from) / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
-    padding: 2px 4px 2px 12px; border-radius: 8px; background: #fff7ed; color: var(--flag); font-size: 13px; }
+    padding: 2px 4px 2px 12px; border-radius: var(--radius-l); background: var(--orange-02); color: var(--flag); font-size: var(--text-m); }
   .flag-note label { display: flex; flex: 1 1 280px; align-items: center; gap: 8px; min-width: 0; }
-  .flag-note input { flex: 1; min-width: 0; min-height: 32px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; }
-  .flag-note input::placeholder { color: #a07850; }
-  .chip { min-height: 30px; padding: 0 10px; border: 1px solid #f5d9b5; border-radius: 999px; background: #fff; color: var(--flag); font-size: 13px; font-weight: 500; }
-  .by { font-size: 12px; }
-  .clear { min-height: 30px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--flag); font-size: 13px; font-weight: 500; }
-  .steps { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; }
+  .flag-note input { flex: 1; min-width: 0; min-height: 32px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--text-l); }
+  .flag-note input::placeholder { color: var(--orange-17); }
+  .chip { min-height: 30px; padding: 0 10px; border: 1px solid var(--orange-10); border-radius: var(--pill); background: var(--white); color: var(--flag); font-size: var(--text-m); font-weight: 500; }
+  .by { font-size: var(--text-s); }
+  .clear { min-height: 30px; padding: 0 10px; border: 0; border-radius: var(--radius-m); background: none; color: var(--flag); font-size: var(--text-m); font-weight: 500; }
+  .steps { display: inline-flex; align-items: center; gap: 2px; font-size: var(--text-s); }
   .steps span { min-width: 44px; text-align: center; }
-  .steps button { width: 30px; height: 30px; border: 0; border-radius: 6px; background: none; color: var(--flag); font-size: 15px; }
-  .clear:hover, .chip:hover, .steps button:hover { background: #fdebd3; }
+  .steps button { width: 30px; height: 30px; border: 0; border-radius: var(--radius-m); background: none; color: var(--flag); font-size: var(--text-xl); }
+  .clear:hover, .chip:hover, .steps button:hover { background: var(--orange-06); }
 </style>

@@ -107,20 +107,20 @@
 </Window>
 
 <style>
-  .count { font-size: 13px; color: var(--muted); }
+  .count { font-size: var(--text-m); color: var(--muted); }
   .picture { display: flex; justify-content: center; align-items: center; height: min(440px, 50vh); background: var(--ink); }
   .picture img { max-width: 100%; max-height: 100%; object-fit: contain; }
-  .none { color: var(--line); font-size: 14px; }
+  .none { color: var(--line); font-size: var(--text-l); }
   .body { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; }
-  .now { margin: 0; font-size: 13px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .now { margin: 0; font-size: var(--text-m); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .file { font-family: ui-monospace, Menlo, monospace; color: var(--ink); }
-  label { font-size: 13px; font-weight: 500; }
+  label { font-size: var(--text-m); font-weight: 500; }
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .field { flex: 1 1 240px; display: flex; align-items: center; height: 42px; box-sizing: border-box; padding: 0 12px;
-    border: 2px solid var(--accent); border-radius: 8px; }
-  .field input { flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: 15px; background: none; }
-  .ext { font-size: 15px; color: var(--muted); }
-  .line button { min-height: 42px; padding: 0 14px; font-size: 13px; }
+    border: 2px solid var(--accent); border-radius: var(--radius-l); }
+  .field input { flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: var(--text-xl); background: none; }
+  .ext { font-size: var(--text-xl); color: var(--muted); }
+  .line button { min-height: 42px; padding: 0 14px; font-size: var(--text-m); }
   .line .primary:disabled { opacity: 0.5; cursor: default; }
-  .help { margin: 0; font-size: 12px; color: var(--muted); }
+  .help { margin: 0; font-size: var(--text-s); color: var(--muted); }
 </style>

@@ -47,15 +47,15 @@
 
 <style>
   .card { width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px;
-    border: 1px solid var(--line-strong); border-radius: 10px; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
-    font-size: 14px; line-height: 1.45; color: var(--ink); white-space: normal; }
+    border: 1px solid var(--line-strong); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-17);
+    font-size: var(--text-l); line-height: 1.45; color: var(--ink); white-space: normal; }
   .title { font-weight: 600; }
-  .who { font-size: 13px; color: var(--muted); margin: 0; }
-  blockquote { margin: 0; padding: 8px 10px; background: #f7f7f5; border-radius: 6px; font-size: 13px; white-space: pre-wrap; }
-  img { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: 6px; border: 1px solid var(--line); }
-  .start { margin: 0; font-size: 13px; }
+  .who { font-size: var(--text-m); color: var(--muted); margin: 0; }
+  blockquote { margin: 0; padding: 8px 10px; background: var(--grey-04); border-radius: var(--radius-m); font-size: var(--text-m); white-space: pre-wrap; }
+  img { max-width: 100%; max-height: 180px; object-fit: contain; border-radius: var(--radius-m); border: 1px solid var(--line); }
+  .start { margin: 0; font-size: var(--text-m); }
   .acts { display: flex; flex-wrap: wrap; gap: 4px; margin: 2px -8px -6px; }
   .acts a, .acts button { display: inline-flex; align-items: center; min-height: 36px; padding: 0 8px; border: 0; background: none;
-    color: var(--accent); font: inherit; font-size: 13px; text-decoration: none; cursor: pointer; }
+    color: var(--accent); font: inherit; font-size: var(--text-m); text-decoration: none; cursor: pointer; }
   .acts .remove { color: var(--danger); }
 </style>

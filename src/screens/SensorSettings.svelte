@@ -56,7 +56,7 @@
 <style>
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-weight: 400; line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
-  .check small { display: block; font-size: 13px; color: var(--muted); }
-  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 13px; color: #3d3d3d; }
-  .row button { min-height: 36px; padding: 0 12px; font-size: 13px; }
+  .check small { display: block; font-size: var(--text-m); color: var(--muted); }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: var(--text-m); color: var(--grey-43); }
+  .row button { min-height: 36px; padding: 0 12px; font-size: var(--text-m); }
 </style>

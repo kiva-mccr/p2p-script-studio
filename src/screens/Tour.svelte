@@ -407,29 +407,29 @@
 <style>
   .tour { position: fixed; inset: 0; z-index: 30; }
   .block { position: absolute; inset: 0; }
-  .hole { position: absolute; border-radius: 10px; box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px rgba(20, 20, 20, 0.55);
+  .hole { position: absolute; border-radius: var(--radius-xl); box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px var(--ink-a55);
     pointer-events: none; }
   /* Feedback mode's step (issue #328): its orange outline is the only ring. */
   /* The blue ring goes see-through rather than away: a shadow list of another length made the ring grow to fill the
      window as it slid (Kiva saw a blue flash from the ? step to this one). Only the box slides. */
-  .hole.plain { box-shadow: 0 0 0 3px transparent, 0 0 0 9999px rgba(20, 20, 20, 0.55); }
+  .hole.plain { box-shadow: 0 0 0 3px transparent, 0 0 0 9999px var(--ink-a55); }
   .hole.glide { transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease; }
-  .dim { position: absolute; inset: 0; background: rgba(20, 20, 20, 0.55); }
+  .dim { position: absolute; inset: 0; background: var(--ink-a55); }
   .card { position: absolute; box-sizing: border-box; width: min(340px, calc(100vw - 32px)); padding: 18px 18px 14px;
-    border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.22); }
+    border-radius: var(--radius-2xl); background: var(--white); box-shadow: var(--shadow-19); }
   .card.glide { transition: left 0.2s ease, top 0.2s ease; }
-  .count { margin: 0; font-size: 12px; font-weight: 500; color: var(--muted); }
-  h2 { margin: 6px 0; font-size: 16px; font-weight: 600; }
-  .text { margin: 0; font-size: 14px; line-height: 1.5; color: #3d3d3d; }
+  .count { margin: 0; font-size: var(--text-s); font-weight: 500; color: var(--muted); }
+  h2 { margin: 6px 0; font-size: var(--text-2xl); font-weight: 600; }
+  .text { margin: 0; font-size: var(--text-l); line-height: 1.5; color: var(--grey-43); }
   .buttons { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
   .buttons .outline { min-height: 40px; padding: 0 14px; }
-  .skip { margin-right: auto; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-weight: 500; font-size: 14px; }
+  .skip { margin-right: auto; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-weight: 500; font-size: var(--text-l); }
   .skip:hover { color: var(--ink); }
-  .skip.link { color: var(--accent-dark); font-size: 13px; }
+  .skip.link { color: var(--accent-dark); font-size: var(--text-m); }
   .buttons button { white-space: nowrap; } /* three on the last card: none wraps */
   .skip.link:hover { text-decoration: underline; }
-  .go { margin-left: auto; min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: #fff;
-    font-size: 14px; font-weight: 500; }
+  .go { margin-left: auto; min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-l); background: var(--ink); color: var(--white);
+    font-size: var(--text-l); font-weight: 500; }
   .skip + .outline, .skip + .go { margin-left: 0; }
   @media (prefers-reduced-motion: reduce) { .hole.glide, .card.glide { transition: none; } }
 </style>

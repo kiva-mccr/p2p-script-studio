@@ -221,14 +221,14 @@
 
 <style>
   .comments { display: flex; flex-direction: column; gap: 10px; }
-  .back { padding: 10px 12px; border-radius: 8px; background: #fff4e5; font-size: 13px; line-height: 1.5; color: #3d3d3d; }
+  .back { padding: 10px 12px; border-radius: var(--radius-l); background: var(--orange-03); font-size: var(--text-m); line-height: 1.5; color: var(--grey-43); }
   .back p { margin: 0; }
   .back b { color: var(--ink); font-weight: 600; }
   .message { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
   .link { align-self: flex-start; }
   .slot { display: flex; flex-direction: column; }
   .group { display: flex; flex-direction: column; gap: inherit; }
-  .quiet { margin: 0; font-size: 12px; color: var(--muted); }
+  .quiet { margin: 0; font-size: var(--text-s); color: var(--muted); }
   .bar { display: flex; justify-content: flex-end; }
-  .kind { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .kind { margin: 4px 0 0; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
 </style>

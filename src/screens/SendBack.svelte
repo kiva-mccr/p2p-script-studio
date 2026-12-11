@@ -77,18 +77,18 @@
 </div>
 
 <style>
-  .error { font-size: 13px; color: var(--danger); }
+  .error { font-size: var(--text-m); color: var(--danger); }
   p { margin: 0; }
   .lead { font-weight: 600; }
-  .note { padding: 8px 10px; border-radius: 8px; background: #fff4e5; font-size: 13px; color: #3d3d3d; }
+  .note { padding: 8px 10px; border-radius: var(--radius-l); background: var(--orange-03); font-size: var(--text-m); color: var(--grey-43); }
   .note .by { line-height: 1.5; }
   .note b { color: var(--ink); font-weight: 600; }
-  .box { padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 14px; line-height: 1.5; }
+  .box { padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); font-size: var(--text-l); line-height: 1.5; }
   .box:focus-within { border-color: var(--accent); }
   .box :global(textarea) { min-height: 72px; }
-  .quiet { font-size: 13px; color: var(--muted); }
+  .quiet { font-size: var(--text-m); color: var(--muted); }
   .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
-  .link { margin-right: auto; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: 13px; }
+  .link { margin-right: auto; min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-size: var(--text-m); }
   .link:hover { color: var(--ink); text-decoration: underline; }
   button:disabled { opacity: 0.6; cursor: default; }
 </style>

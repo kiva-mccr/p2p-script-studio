@@ -142,7 +142,7 @@
 
 <style>
   /* Over a window (z 20), under the tour's dimming (z 30). The menu's own styles are src/menu.css. */
-  .act-dots { position: fixed; z-index: 25; display: grid; place-items: center; width: 24px; height: 22px; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px;
-    background: var(--ground); color: var(--muted); font-size: 14px; line-height: 1; }
+  .act-dots { position: fixed; z-index: 25; display: grid; place-items: center; width: 24px; height: 22px; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-m);
+    background: var(--ground); color: var(--muted); font-size: var(--text-l); line-height: 1; }
   .act-dots:hover { border-color: var(--muted); color: var(--ink); }
 </style>

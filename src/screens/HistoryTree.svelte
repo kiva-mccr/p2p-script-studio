@@ -253,7 +253,7 @@
   /* Looked through like a map (lib/panzoom.svelte.md): the box is moved and scaled by the zoom, and everything in it
      but the lines is scaled back by --s, round its own anchor (a dot's middle, a label's dot), so it grows only by f. */
   /* clip, not hidden: a hidden box still scrolls (to a focused dot, Find), behind d3-zoom's back. */
-  .view { position: relative; overflow: clip; border: 1px solid var(--line); border-radius: 10px; cursor: grab; touch-action: pan-y; }
+  .view { position: relative; overflow: clip; border: 1px solid var(--line); border-radius: var(--radius-xl); cursor: grab; touch-action: pan-y; }
   .view:active { cursor: grabbing; }
   .box { position: relative; transform-origin: 0 0; }
   .box > :not(svg) { scale: var(--s); }
@@ -261,36 +261,36 @@
   .under { display: flex; align-items: flex-start; gap: 16px; }
   .under > .help { flex: 1; }
   .zoom { display: flex; flex: none; align-items: center; gap: 2px; margin-top: 6px; }
-  .zoom .help { margin: 0 8px 0 0; font-size: 12px; color: var(--muted); }
-  .zoom button { min-width: 32px; height: 32px; min-height: 0; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--ground); font-size: 14px; }
+  .zoom .help { margin: 0 8px 0 0; font-size: var(--text-s); color: var(--muted); }
+  .zoom button { min-width: 32px; height: 32px; min-height: 0; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground); font-size: var(--text-l); }
   .zoom button:disabled { opacity: 0.4; }
   .box > svg.follow { z-index: 1; overflow: visible; }
-  .name { position: absolute; transform-origin: 0 100%; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; }
+  .name { position: absolute; transform-origin: 0 100%; font-size: var(--text-m); font-weight: 600; white-space: nowrap; background: var(--white); }
   .name.main { width: 100px; white-space: normal; line-height: 1.3; }
-  .mine { padding: 2px 10px; border-radius: 999px; color: #fff; }
-  .go { min-height: 0; padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px; background: var(--ground); font: inherit; }
+  .mine { padding: 2px 10px; border-radius: var(--pill); color: var(--white); }
+  .go { min-height: 0; padding: 2px 9px; border: 1px solid currentColor; border-radius: var(--pill); background: var(--ground); font: inherit; }
   .go:hover { background: var(--line); }
   /* The pencil shows while the name is hovered or it has the keyboard (the agreed option A, 2026-12-10). */
-  .pen { min-height: 0; padding: 4px; margin-left: 2px; border: 0; border-radius: 4px; background: none; color: var(--muted); vertical-align: middle; line-height: 0; opacity: 0; }
+  .pen { min-height: 0; padding: 4px; margin-left: 2px; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); vertical-align: middle; line-height: 0; opacity: 0; }
   .name:hover .pen, .pen:focus-visible { opacity: 1; }
   .pen:hover { color: var(--ink); background: var(--line); }
-  .rename { padding: 2px 9px; border: 1px solid; border-radius: 999px; background: var(--ground); color: var(--ink); font: inherit; outline: 2px solid color-mix(in srgb, var(--accent) 20%, transparent); }
-  .dot { touch-action: none; user-select: none; position: absolute; display: flex; align-items: center; justify-content: center; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; }
-  .mark { width: 12px; height: 12px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 0 3px #fff; }
-  .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: #fff; }
-  .mark.tiny { width: 6px; height: 6px; box-shadow: 0 0 0 1px #fff; }
+  .rename { padding: 2px 9px; border: 1px solid; border-radius: var(--pill); background: var(--ground); color: var(--ink); font: inherit; outline: 2px solid color-mix(in srgb, var(--accent) 20%, transparent); }
+  .dot { touch-action: none; user-select: none; position: absolute; display: flex; align-items: center; justify-content: center; height: 44px; min-height: 0; padding: 0; border: 0; border-radius: var(--round); background: none; }
+  .mark { width: 12px; height: 12px; border-radius: var(--round); background: var(--dot); box-shadow: 0 0 0 3px var(--white); }
+  .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: var(--white); }
+  .mark.tiny { width: 6px; height: 6px; box-shadow: 0 0 0 1px var(--white); }
   /* A save that only changed how the video looks (HI-5, option A of the mock-up, 2026-12-10): a tick across the line. */
-  .mark.tick { width: 3px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 2px var(--ground); }
+  .mark.tick { width: 3px; height: 14px; border-radius: var(--radius-2xs); box-shadow: 0 0 0 2px var(--ground); }
   .dot:not(.lit):hover .mark.tick, .dot:not(.lit):focus-visible .mark.tick { box-shadow: 0 0 0 2px var(--ground), 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .note { position: absolute; z-index: 1; transform-origin: 0 -16px; display: none; padding: 4px 9px; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 12px; line-height: 18px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  .note { position: absolute; z-index: 1; transform-origin: 0 -16px; display: none; padding: 4px 9px; border-radius: var(--radius-m); background: var(--ink); color: var(--ground); font-size: var(--text-s); line-height: 18px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
   .dot:hover + .note, .dot:focus-visible + .note { display: block; }
-  .version-tag { box-shadow: 0 0 0 3px #fff; }
+  .version-tag { box-shadow: 0 0 0 3px var(--white); }
   /* A lit one has the yellow ring. The base, the version shown, is a dot twice the size in its line's colour, with a
      white centre, inside the lit ring (the agreed option A, 2026-12-09); it can be dragged. */
-  .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 9px var(--lit); }
+  .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px var(--white), 0 0 0 9px var(--lit); }
   .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
   /* A base pill keeps its own colours, a size up, with a thick border in its line's colour (option C, 2026-12-09). */
-  .base .version-tag, .dragging .over .version-tag { padding: 2px 10px; border: 3px solid var(--dot); font-size: 13px; }
+  .base .version-tag, .dragging .over .version-tag { padding: 2px 10px; border: 3px solid var(--dot); font-size: var(--text-m); }
   /* The join helper (AR-7d): a hand, the base growing under the pointer, the other dots glowing while it is carried. */
   .signs .base { cursor: grab; }
   .signs:not(.dragging) .base:hover .mark, .signs:not(.dragging) .base:focus-visible .mark { transform: scale(1.45); }
@@ -300,28 +300,28 @@
   .base:hover ~ .join-note, .base:focus-visible ~ .join-note { display: block; }
   .join-note { border: 1px solid var(--line); background: var(--ground); color: var(--flag-mark); }
   .dragging, .dragging .dot { cursor: grabbing; }
-  .signs.dragging .dot:not(.lit) .mark, .signs.dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px var(--lit); }
+  .signs.dragging .dot:not(.lit) .mark, .signs.dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px var(--white), 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--dot), 0 0 0 11px var(--lit); }
   /* A picked tick stays a bar (HI-5a, option C of the mock-up, 2026-12-10): a tick sits 18 px after the dot before it,
      whose edge is 9 px out, so a bar's half-width, ground gap and ring stay within 9 px. The base is the taller one. */
-  .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: 3px; background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px var(--lit); }
+  .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: var(--radius-xs); background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px var(--lit); }
   .base .mark.tick, .dragging .over .mark.tick { height: 28px; }
-  .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid var(--lit); border-radius: 50%; pointer-events: none; }
-  .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
+  .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid var(--lit); border-radius: var(--round); pointer-events: none; }
+  .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: var(--round); background: var(--white); }
   /* Join Lines (agreed 2026-12-10): the lines taken from glide into the new dot's line and fade, then the new dot
      pops in, solid with the lit ring; about 0.75 s, which History waits before the join is made. Still when the
      computer asks for less motion (History doesn't wait then). */
   .glide path { animation: rise 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
   @keyframes rise { 80% { transform: translateY(var(--dy)); opacity: 1; } 100% { transform: translateY(var(--dy)); opacity: 0; } }
-  .new.landed { border: 0; background: var(--dot); box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--lit); animation: pop 0.3s 0.45s both; }
+  .new.landed { border: 0; background: var(--dot); box-shadow: 0 0 0 3px var(--white), 0 0 0 7px var(--lit); animation: pop 0.3s 0.45s both; }
   @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 70% { transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .glide path, .new.landed { animation: none; } }
-  .label { position: absolute; transform-origin: 50% -14px; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
-  .label span { padding: 0 4px; background: #fff; }
-  .label.from { width: 120px; font-size: 11px; line-height: 15px; }
+  .label { position: absolute; transform-origin: 50% -14px; width: 80px; text-align: center; font-size: var(--text-s); line-height: 18px; color: var(--muted); pointer-events: none; }
+  .label span { padding: 0 4px; background: var(--white); }
+  .label.from { width: 120px; font-size: var(--text-xs); line-height: 15px; }
   .label.from span span { padding: 0; }
   .label.lit { font-weight: 600; color: var(--ink); }
-  .label.committed { transform-origin: 50% 32px; font-size: 11px; line-height: 16px; font-weight: 600; }
-  .label.committed span { padding: 1px 6px; border-radius: 999px; background: var(--ink); color: #fff; }
-  .help { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .label.committed { transform-origin: 50% 32px; font-size: var(--text-xs); line-height: 16px; font-weight: 600; }
+  .label.committed span { padding: 1px 6px; border-radius: var(--pill); background: var(--ink); color: var(--white); }
+  .help { margin: 8px 0 0; font-size: var(--text-m); color: var(--muted); }
 </style>

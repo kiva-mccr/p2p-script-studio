@@ -45,14 +45,14 @@
   : 'Click a speaker, or Tab to one and type m, t, b or n. It works, unannounced.')}</span>
 
 <style>
-  .rows { align-self: stretch; border: 1px solid var(--line); border-radius: 8px; background: var(--ground); }
-  .line { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; padding: 8px; font-size: 14px; line-height: 1.5; }
+  .rows { align-self: stretch; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--ground); }
+  .line { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; padding: 8px; font-size: var(--text-l); line-height: 1.5; }
   .line:not(:first-child) { border-top: 1px solid var(--line); }
-  .n { font-size: 12px; line-height: 28px; color: var(--muted); text-align: right; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-bottom: 2px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: 999px;
-    background: var(--ground); color: var(--ink); font-size: 13px; }
+  .n { font-size: var(--text-s); line-height: 28px; color: var(--muted); text-align: right; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-bottom: 2px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: var(--pill);
+    background: var(--ground); color: var(--ink); font-size: var(--text-m); }
   .chip:hover { border-color: var(--line-strong); }
-  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%; color: var(--ground); font-size: 10px; font-weight: 600; }
-  .opens { margin-left: -1px; font-size: 10px; color: var(--muted); }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--round); color: var(--ground); font-size: var(--text-2xs); font-weight: 600; }
+  .opens { margin-left: -1px; font-size: var(--text-2xs); color: var(--muted); }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

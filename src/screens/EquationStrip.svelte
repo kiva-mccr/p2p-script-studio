@@ -69,22 +69,22 @@
 
 <style>
   .strip { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 10px; border: 1px solid var(--line-strong);
-    border-radius: 10px; background: var(--ground); box-shadow: var(--pop-shadow); font-size: 14px; line-height: 1.4; white-space: normal; }
+    border-radius: var(--radius-xl); background: var(--ground); box-shadow: var(--pop-shadow); font-size: var(--text-l); line-height: 1.4; white-space: normal; }
   .bare { padding: 0; border: 0; background: none; box-shadow: none; }
-  .bare .btn { min-height: 26px; padding: 0 8px; background: var(--ground); color: var(--muted); font-size: 12px; }
-  .peek { display: flex; flex-direction: column; gap: 2px; font-size: 18px; max-width: 100%; overflow-x: auto; }
-  small { font-size: 12px; color: var(--muted); }
-  .peek :global(.math.bad)::after { content: ' (' attr(data-why) ')'; display: inline-block; text-decoration: none; color: var(--danger); font-size: 13px; }
+  .bare .btn { min-height: 26px; padding: 0 8px; background: var(--ground); color: var(--muted); font-size: var(--text-s); }
+  .peek { display: flex; flex-direction: column; gap: 2px; font-size: var(--text-4xl); max-width: 100%; overflow-x: auto; }
+  small { font-size: var(--text-s); color: var(--muted); }
+  .peek :global(.math.bad)::after { content: ' (' attr(data-why) ')'; display: inline-block; text-decoration: none; color: var(--danger); font-size: var(--text-m); }
   .colours { display: flex; align-items: center; gap: 6px; }
-  .dot { width: 22px; height: 22px; padding: 0; border: 2px solid var(--ground); border-radius: 50%; box-shadow: 0 0 0 1px var(--line-strong); }
+  .dot { width: 22px; height: 22px; padding: 0; border: 2px solid var(--ground); border-radius: var(--round); box-shadow: 0 0 0 1px var(--line-strong); }
   .dot:hover { box-shadow: 0 0 0 2px var(--ink); }
   .add { position: relative; }
-  .btn { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--ink); font-size: 13px; }
+  .btn { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-l); background: none; color: var(--ink); font-size: var(--text-m); }
   .btn:hover { color: var(--accent); }
   .menu { position: absolute; top: 38px; left: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 300px; padding: 6px;
-    border: 1px solid var(--line-strong); border-radius: 10px; background: var(--ground); box-shadow: var(--pop-shadow); }
-  .menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 6px;
-    background: none; color: var(--ink); font-size: 13px; text-align: left; }
+    border: 1px solid var(--line-strong); border-radius: var(--radius-xl); background: var(--ground); box-shadow: var(--pop-shadow); }
+  .menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: var(--radius-m);
+    background: none; color: var(--ink); font-size: var(--text-m); text-align: left; }
   .menu button:hover, .menu button:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .m { font-size: 15px; }
+  .m { font-size: var(--text-xl); }
 </style>

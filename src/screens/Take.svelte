@@ -36,19 +36,19 @@
 </div>
 
 <style>
-  .take { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; color: var(--muted); }
-  .old { display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: 999px; background: #fff4e5;
-    color: #7a4a00; font-size: 12px; font-weight: 500; }
+  .take { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; font-size: var(--text-m); color: var(--muted); }
+  .old { display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: var(--pill); background: var(--orange-03);
+    color: var(--orange-23); font-size: var(--text-s); font-weight: 500; }
   .old:has(button) { padding-right: 2px; }
-  .old button { min-width: 20px; min-height: 20px; padding: 0; border: 0; border-radius: 999px; background: none; color: inherit;
-    font-size: 14px; cursor: pointer; }
-  .old button:hover { background: #ffe3bf; }
+  .old button { min-width: 20px; min-height: 20px; padding: 0; border: 0; border-radius: var(--pill); background: none; color: inherit;
+    font-size: var(--text-l); cursor: pointer; }
+  .old button:hover { background: var(--orange-09); }
   .play { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 1px solid var(--accent);
-    border-radius: 999px; background: #eef2fb; color: var(--accent); font-size: 13px; font-weight: 500; }
-  .bar { flex: 0 1 72px; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+    border-radius: var(--pill); background: var(--blue-13); color: var(--accent); font-size: var(--text-m); font-weight: 500; }
+  .bar { flex: 0 1 72px; height: 4px; border-radius: var(--radius-2xs); background: var(--line); overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--accent); }
-  .timing { --spin: var(--accent); flex-basis: 100%; display: flex; align-items: center; gap: 6px; font-size: 12px; }
-  .drop { min-height: 28px; padding: 0 6px; border: 0; background: none; color: #8a8a8a; font-size: 15px; opacity: 0; }
+  .timing { --spin: var(--accent); flex-basis: 100%; display: flex; align-items: center; gap: 6px; font-size: var(--text-s); }
+  .drop { min-height: 28px; padding: 0 6px; border: 0; background: none; color: var(--grey-36); font-size: var(--text-xl); opacity: 0; }
   /* Seen while the mouse is on the row (Write's .row) or the button has the keyboard. */
   :global(.row:hover) .drop, .drop:focus-visible { opacity: 1; }
   .drop:hover { color: var(--danger); }

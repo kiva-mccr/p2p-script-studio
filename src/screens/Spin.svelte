@@ -17,7 +17,7 @@
 {/if}
 
 <style>
-  .spin { display: inline-block; flex: none; width: 8px; height: 8px; vertical-align: -1px; border-radius: 50%;
+  .spin { display: inline-block; flex: none; width: 8px; height: 8px; vertical-align: -1px; border-radius: var(--round);
     border: 2px solid color-mix(in srgb, currentColor 22%, transparent); border-top-color: var(--spin, currentColor);
     animation: spin 1s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }

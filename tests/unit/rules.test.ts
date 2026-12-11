@@ -89,7 +89,7 @@ describe('standing rules', () => {
   }).filter(([, s]) => s.startsWith('<style'));
 
   it('a screen’s styles never copy a shared colour: they use its var(--…)', () => {
-    const shared = [...readFileSync('src/app.css', 'utf8').matchAll(/^\s*(--[\w-]+):\s*(#[0-9a-f]{3,8})\b/gim)].map((m) => [m[1], m[2].toLowerCase()]);
+    const shared = [...readFileSync('src/tokens.css', 'utf8').matchAll(/^\s*(--[\w-]+):\s*(#[0-9a-f]{3,8})\b/gim)].map((m) => [m[1], m[2].toLowerCase()]);
     expect(shared.length).toBeGreaterThan(10);
     // The same value meaning something else: Teleprompter's light text on its dark bar, Presence's quiet ring.
     const apart = ['src/screens/Teleprompter.svelte', 'src/screens/Presence.svelte'];
@@ -97,11 +97,16 @@ describe('standing rules', () => {
     expect(copies).toEqual([]);
   });
 
-  it('the screens’ hard-coded colours never grow in number', () => {
-    // Lower this when colours are folded into app.css. Raise it only for a colour that truly has no variable.
-    const LIMIT = 673;
-    const count = styles.reduce((n, [, s]) => n + (s.match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi) ?? []).length, 0);
-    expect(count, 'Use a colour variable from app.css (add one there if the colour is shared)').toBeLessThanOrEqual(LIMIT);
+  // A new style is set in tokens.css (UI-1): a screen writes no colour, type size, corner or shadow of its own.
+  it('the screens’ styles write no colour, size, corner or shadow by hand: they use tokens.css', () => {
+    const own = [...styles, ...['src/app.css', 'src/menu.css', 'src/lift.css'].map((f) => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')] as const)];
+    const found = own.flatMap(([f, s]) => [
+      ...(s.match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi) ?? []).map((v) => `${f}: colour ${v}`),
+      ...(s.match(/font-size:\s*[\d.]+px/g) ?? []).map((v) => `${f}: ${v}`),
+      ...(s.match(/border(?:-\w+)*-radius:[^;}]*\d+(?:px|%)/g) ?? []).map((v) => `${f}: ${v}`),
+      ...(s.match(/box-shadow:[^;}]*\d+px\s+(?:rgb|#)/g) ?? []).map((v) => `${f}: ${v}`),
+    ]);
+    expect(found, 'Use a token from src/tokens.css (add one there for a value that is new)').toEqual([]);
   });
 
   it('the calculators’ frame never gets allow-same-origin (lib/sandbox.md)', () => {

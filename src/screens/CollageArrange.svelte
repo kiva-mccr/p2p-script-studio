@@ -72,16 +72,16 @@
 </div>
 
 <style>
-  .arrange { position: relative; width: 192px; aspect-ratio: 16 / 9; padding: 0; border-radius: 6px; background: #0b0b0b; flex: none; }
+  .arrange { position: relative; width: 192px; aspect-ratio: 16 / 9; padding: 0; border-radius: var(--radius-m); background: var(--grey-50); flex: none; }
   .arrange.upright { width: 72px; aspect-ratio: 9 / 16; }
   .spot { position: absolute; box-sizing: border-box; padding: 2px; border: 0; background: none; cursor: grab; touch-action: none; }
   .spot:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .spot.dragging { z-index: 2; cursor: grabbing; opacity: 0.85; }
   .spot.over .pic { outline: 2px solid var(--accent); outline-offset: -2px; }
-  .pic { display: flex; width: 100%; height: 100%; overflow: hidden; border-radius: 3px; background: #2b2b2b; pointer-events: none; }
+  .pic { display: flex; width: 100%; height: 100%; overflow: hidden; border-radius: var(--radius-xs); background: var(--grey-46); pointer-events: none; }
   /* The picture comes from Timeline's snippet with its styles: only its size is set here. */
   .pic :global(img), .pic :global(.vid), .pic :global(.still), .pic :global(.gap) { width: 100%; height: 100%; object-fit: cover; max-width: none; margin: 0; }
   .pic :global(.still img) { width: 100%; }
-  .pic :global(.vid) { font-size: 9px; }
-  .no { position: absolute; left: 4px; top: 4px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: 7px; background: var(--accent); color: #fff; font-size: 9px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; pointer-events: none; }
+  .pic :global(.vid) { font-size: var(--text-3xs); }
+  .no { position: absolute; left: 4px; top: 4px; min-width: 14px; height: 14px; padding: 0 3px; box-sizing: border-box; border-radius: var(--radius-m-plus); background: var(--accent); color: var(--white); font-size: var(--text-3xs); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; pointer-events: none; }
 </style>

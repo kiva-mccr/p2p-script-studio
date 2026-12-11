@@ -12,7 +12,7 @@ Also the Download sealed page for `#download-sealed` (SE-10, website only), and 
 
 ## Rules and pitfalls
 
-- Colours come from the variables in `app.css`, never copied into a component.
+- Colours, type sizes, corners and shadows come from the tokens in `tokens.css` (UI-1), never written in a component.
 - The link's `#/…` is never touched by the first-time screen, so a link still opens its script after set-up.
 - GitHub, the live version and Feedback are in the ? menu of every top bar (`HelpMenu.svelte`, SB-5); nothing sits
   in the bottom corners any more (they floated over the script and the timeline's drawer). App only mounts

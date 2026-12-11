@@ -205,31 +205,31 @@
 <HelperEquations />
 
 <style>
-  .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px; font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px; font-size: var(--text-l); line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
   .check.all { font-weight: 600; }
   .check.all small { font-weight: 400; }
   /* Helpers off (HP-7): each switch goes grey and keeps its tick; the pictures still work. */
   .check:has(input:disabled) { opacity: 0.5; cursor: default; }
-  .check small { display: block; font-size: 13px; color: var(--muted); }
+  .check small { display: block; font-size: var(--text-m); color: var(--muted); }
   .check .known { margin-top: 2px; color: var(--accent-dark); }
-  .check.lit { margin-left: -8px; margin-right: -8px; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--ground)); }
+  .check.lit { margin-left: -8px; margin-right: -8px; padding: 8px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--accent) 10%, var(--ground)); }
   .check .undo, .check .learn { margin-top: 4px; color: var(--ink); }
   .undo .link { min-height: 0; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent-dark); }
   .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 28px; }
   .pics.wide { grid-template-columns: minmax(0, 1fr); }
   .pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; min-height: 124px; box-sizing: border-box; padding: 10px;
-    border: 1.5px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: 13px; user-select: none; }
+    border: 1.5px solid var(--line); border-radius: var(--radius-xl); background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: var(--text-m); user-select: none; }
   .pic.cur { border-color: var(--accent); }
-  .tag { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .tag { font-size: var(--text-xs); font-weight: 600; color: var(--muted); }
   .cur .tag { color: var(--accent); }
   .line { display: inline-flex; align-items: center; gap: 2px; min-height: 26px; }
   .sample:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .sample { padding: 4px 9px; border-radius: 6px; background: var(--ground); border: 1px solid var(--line); cursor: default; }
-  .branch .sample { border-color: currentColor; border-radius: 999px; color: var(--accent); font-weight: 600; }
-  .line input { padding: 3px 8px; border: 1px solid var(--accent); border-radius: 6px; background: var(--ground); color: var(--ink); font: inherit; }
-  .pen { min-height: 0; padding: 4px; border: 0; border-radius: 4px; background: none; color: var(--muted); line-height: 0; }
+  .sample { padding: 4px 9px; border-radius: var(--radius-m); background: var(--ground); border: 1px solid var(--line); cursor: default; }
+  .branch .sample { border-color: currentColor; border-radius: var(--pill); color: var(--accent); font-weight: 600; }
+  .line input { padding: 3px 8px; border: 1px solid var(--accent); border-radius: var(--radius-m); background: var(--ground); color: var(--ink); font: inherit; }
+  .pen { min-height: 0; padding: 4px; border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); line-height: 0; }
   .pen:hover { color: var(--ink); background: var(--line); }
-  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
   @media (max-width: 640px) { .pics { grid-template-columns: 1fr; margin-left: 0; } }
 </style>

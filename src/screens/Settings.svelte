@@ -82,26 +82,26 @@
 
 <style>
   /* The grey line under a setting, the same in every section (CR-8 part 3). */
-  .body :global(.hint) { margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+  .body :global(.hint) { margin: 8px 0 0; font-size: var(--text-m); line-height: 1.5; color: var(--muted); }
   .mid { display: flex; height: min(520px, 100vh - 264px); min-height: 240px; }
-  nav { flex: none; width: 196px; box-sizing: border-box; padding: 12px 8px; border-right: 1px solid #eee; }
-  nav button { width: 100%; min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 8px;
-    background: none; color: var(--ink); font-size: 14px; text-align: left; white-space: nowrap; }
-  nav button:hover { background: #f5f5f5; }
-  nav button[aria-current] { background: #f2f5fd; color: var(--accent); font-weight: 500; }
-  nav small { margin-left: auto; font-size: 11px; font-weight: 400; color: var(--muted); }
+  nav { flex: none; width: 196px; box-sizing: border-box; padding: 12px 8px; border-right: 1px solid var(--grey-10); }
+  nav button { width: 100%; min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-l);
+    background: none; color: var(--ink); font-size: var(--text-l); text-align: left; white-space: nowrap; }
+  nav button:hover { background: var(--grey-06); }
+  nav button[aria-current] { background: var(--blue-07); color: var(--accent); font-weight: 500; }
+  nav small { margin-left: auto; font-size: var(--text-xs); font-weight: 400; color: var(--muted); }
   .body { position: relative; flex: 1; min-width: 0; padding: 20px; overflow: auto; }
   section + section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
-  h3 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+  h3 { margin: 0 0 14px; font-size: var(--text-2xl); font-weight: 600; }
   /* A section's smaller headings (the sections' own files): a hairline above each but the first. */
-  .body :global(h4) { margin: 24px 0 12px; padding-top: 20px; border-top: 1px solid #f0f0f0; font-size: 13px; font-weight: 600; color: var(--muted); }
+  .body :global(h4) { margin: 24px 0 12px; padding-top: 20px; border-top: 1px solid var(--grey-09); font-size: var(--text-m); font-weight: 600; color: var(--muted); }
   .body :global(h3 + h4) { margin-top: 0; padding-top: 0; border-top: 0; }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #eee;
-    font-size: 12px; color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--grey-10);
+    font-size: var(--text-s); color: var(--muted); }
   /* A narrow window: the list sits above, in a row. */
   @media (max-width: 640px) {
     .mid { display: block; height: auto; }
-    nav { width: auto; display: flex; gap: 4px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid #eee; overflow-x: auto; scrollbar-width: none; }
+    nav { width: auto; display: flex; gap: 4px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--grey-10); overflow-x: auto; scrollbar-width: none; }
     nav button { width: auto; min-height: 36px; }
     nav small { display: none; }
     .body { height: min(440px, 100vh - 300px); min-height: 200px; }

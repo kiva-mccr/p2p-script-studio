@@ -1,23 +1,5 @@
 :root {
-  --ink: #141414;
-  --muted: #5f5f5f;
-  --line: #e6e6e6;
-  --line-strong: #c9c9c9;
-  --ground: #ffffff;
-  --lift-shadow: 0 8px 24px rgb(0 0 0 / 0.18); /* under a thing being carried (AR-7c) */
-  --accent: #2a5bd7;
-  --accent-dark: #1e47ae;
-  --danger: #b42318;
-  --flag: #8a4b0b; /* flag text, on #fff7ed (AP-9) */
-  --flag-mark: #b45309; /* the flag itself */
-  --added: #1b6b3e; /* words added, an approved version's name */
-  --added-bg: #e7f4ec;
-  --removed: #8a2b2b; /* words taken out */
-  --lit: #ffd24d; /* History's yellow ring: a lit version, the one carried, a drop target */
-  --pop-shadow: 0 8px 28px rgb(0 0 0 / 0.12); /* a card or menu over the page (EQ-1's strip; older ones still write it out) */
-  --badge: rgb(20 20 20 / 0.72); /* a video's length over its still (Preview, Reuse a file) */
-  --clip-hatch: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); /* a clip's still past its row, or held (ClipBar, ClipEnd) */
-  font-family: Inter, system-ui, sans-serif;
+  font-family: var(--font);
   color: var(--ink);
   background: var(--ground);
 }
@@ -32,34 +14,34 @@ body { margin: 0; }
 button { font: inherit; cursor: pointer; }
 .primary {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 28px;
-  border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 500;
+  border: 0; border-radius: var(--radius-l); background: var(--accent); color: var(--white); font-size: var(--text-2xl); font-weight: 500;
 }
 .primary:hover { background: var(--accent-dark); }
 .link {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 0; background: none;
-  color: var(--muted); font-size: 14px;
+  color: var(--muted); font-size: var(--text-l);
 }
 .link:hover { color: var(--accent); }
 .outline {
-  min-height: 44px; padding: 0 16px; border: 1px solid #dadada; border-radius: 8px; background: #fff; color: var(--ink);
-  font-size: 14px; font-weight: 500;
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--grey-21); border-radius: var(--radius-l); background: var(--white); color: var(--ink);
+  font-size: var(--text-l); font-weight: 500;
 }
 .outline:hover { border-color: var(--accent); }
 /* The round icon button at the right of a top bar: ? (HelpMenu) and the list's Settings gear. */
 .round {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
-  border: 1px solid var(--line-strong); border-radius: 50%; background: var(--ground); color: #3d3d3d;
+  border: 1px solid var(--line-strong); border-radius: var(--round); background: var(--ground); color: var(--grey-43);
 }
-.round:hover, .round[aria-expanded='true'] { color: var(--accent); border-color: #c9d5f2; }
+.round:hover, .round[aria-expanded='true'] { color: var(--accent); border-color: var(--blue-25); }
 /* The dark button: a window's Done, Save, Send (CR-8 part 3: one of each). */
 button.dark {
-  min-height: 44px; padding: 0 18px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px;
+  min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--radius-l); background: var(--ink); color: var(--white); font-size: var(--text-l);
   font-weight: 500;
 }
-button.dark:hover:not(:disabled) { background: #333; }
+button.dark:hover:not(:disabled) { background: var(--grey-45); }
 button.dark:disabled { opacity: 0.4; cursor: default; }
 /* A smaller button (also a label that picks a file), beside text or in a tight row. */
-:is(button, label).small { min-height: 36px; padding: 0 12px; font-size: 13px; }
+:is(button, label).small { min-height: 36px; padding: 0 12px; font-size: var(--text-m); }
 /* A button whose action is still being written (AP-75): a spinner and "Adding…"; it can't be pressed again meanwhile. */
 button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progress; }
 
@@ -68,15 +50,15 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 .row-keys.tour-on { display: flex; } /* Meet the helpers (HP-9): the row's keys, with no cursor in the row */
 
 /* Quotes of open comments (CSS highlights): marked in Review's cells and Write's fields (RV-13). */
-::highlight(comment) { background: #fff1c2; text-decoration: underline 2px #e0b100; }
-::highlight(suggestion) { background: #fdecec; color: var(--removed); text-decoration: line-through; }
-::highlight(comment-on) { background: #ffe38a; text-decoration: underline 2px #e0b100; }
-::highlight(spoken) { background: #d6e2fb; color: #1b44a8; text-decoration: underline 2px #2457d6; } /* the word being said (AU-14) */
-::highlight(comment-draft) { background: #ffe38a; } /* the words a new comment is on, while its box is open (RV-31) */
-::highlight(draft) { background: #fff1c2; text-decoration: underline dashed 1px #e0b100; } /* your folded drafts' words (RV-32) */
+::highlight(comment) { background: var(--yellow-01); text-decoration: underline 2px var(--yellow-06); }
+::highlight(suggestion) { background: var(--red-03); color: var(--removed); text-decoration: line-through; }
+::highlight(comment-on) { background: var(--yellow-03); text-decoration: underline 2px var(--yellow-06); }
+::highlight(spoken) { background: var(--blue-19); color: var(--blue-40); text-decoration: underline 2px var(--blue-37); } /* the word being said (AU-14) */
+::highlight(comment-draft) { background: var(--yellow-03); } /* the words a new comment is on, while its box is open (RV-31) */
+::highlight(draft) { background: var(--yellow-01); text-decoration: underline dashed 1px var(--yellow-06); } /* your folded drafts' words (RV-32) */
 /* Find and replace (AP-32): every match, and the one you're on. */
-::highlight(find) { background: #ffd43b; } /* stronger than a comment's #fff1c2, so a match in a quote shows (#215) */
-::highlight(find-on) { background: #ffb547; }
+::highlight(find) { background: var(--yellow-04); } /* stronger than a comment's #fff1c2, so a match in a quote shows (#215) */
+::highlight(find-on) { background: var(--orange-14); }
 
 /* Hide help text (AP-43): Settings puts help-off on <html>; anything marked class="help" goes. See lib/helptext.md. */
 :root.help-off .help { display: none !important; }
@@ -85,27 +67,27 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 :root.no-grip .file-grip { display: none !important; }
 :root.no-row-keys .row-keys { display: none !important; }
 /* The keys under the row being typed in (HP-2, the `row-keys` helper): Write's rows and its picture in Settings share the look. */
-.row-keys { display: none; gap: 3px 14px; margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); white-space: nowrap; user-select: none; }
+.row-keys { display: none; gap: 3px 14px; margin: 0; font-size: var(--text-s); line-height: 16px; color: var(--muted); white-space: nowrap; user-select: none; }
 .row-keys span { display: inline-flex; align-items: center; gap: 5px; }
-.row-keys kbd { padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; background: var(--ground); font: inherit; font-size: 11px; font-weight: 500; }
+.row-keys kbd { padding: 0 5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: var(--radius-s); background: var(--ground); font: inherit; font-size: var(--text-xs); font-weight: 500; }
 
 /* An official version's name (#240): r (sent for review) and p (a published video) blue, w (published while writing) amber, ap (approved) and
    the older v green. The second class is the name's letters (lib/history.ts, seriesOf). */
-.version-tag { padding: 2px 8px; border-radius: 999px; background: var(--added-bg); color: var(--added); font-size: 12px; font-weight: 600; }
-.version-tag:is(.r, .p) { background: #eef2fc; color: #22479f; }
-.version-tag.w { background: #fff4e5; color: #6b4a00; }
+.version-tag { padding: 2px 8px; border-radius: var(--pill); background: var(--added-bg); color: var(--added); font-size: var(--text-s); font-weight: 600; }
+.version-tag:is(.r, .p) { background: var(--blue-12); color: var(--blue-38); }
+.version-tag.w { background: var(--orange-03); color: var(--orange-24); }
 
 /* Scroll bars of the app's own (UX-17, lib/glide.ts): a thin grey rounded thumb over the browser's see-through bar,
    darker while hovered or held. */
 .glide-track { position: absolute; box-sizing: border-box; touch-action: none; }
 /* Only its colour and width ease: easing its place too made it trail the cursor (Kiva). */
-.glide-thumb { position: absolute; border-radius: 6px; background: #c1c1c1; }
+.glide-thumb { position: absolute; border-radius: var(--radius-m); background: var(--grey-27); }
 .glide-y .glide-thumb { left: 3px; right: 3px; transition: background 0.15s, left 0.15s, right 0.15s; }
 .glide-x .glide-thumb { top: 3px; bottom: 3px; transition: background 0.15s, top 0.15s, bottom 0.15s; }
 .glide-y:hover .glide-thumb, .glide-y.held .glide-thumb { left: 2px; right: 2px; }
 .glide-x:hover .glide-thumb, .glide-x.held .glide-thumb { top: 2px; bottom: 2px; }
-.glide-track:hover .glide-thumb, .glide-track.held .glide-thumb { background: #8e8e8e; }
-.glide-dark .glide-thumb { background: #4a4a4a; }
-.glide-dark:hover .glide-thumb, .glide-dark.held .glide-thumb { background: #6e6e6e; }
+.glide-track:hover .glide-thumb, .glide-track.held .glide-thumb { background: var(--grey-35); }
+.glide-dark .glide-thumb { background: var(--grey-41); }
+.glide-dark:hover .glide-thumb, .glide-dark.held .glide-thumb { background: var(--grey-38); }
 @media (prefers-reduced-motion: reduce) { .glide-thumb { transition: none; } }
 @media print { .glide-track { display: none; } }
