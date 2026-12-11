@@ -9,7 +9,8 @@ import { syntaxTree } from '@codemirror/language';
 import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction, type Extension, type Range, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder as placeholderText, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { clearMarks, continueList, equationSpans, renumber, toggle, unlist, type Mark } from './format';
+import { continueList, equationSpans, renumber, toggle, unlist, type Mark } from './format';
+import { plain } from './shown';
 import { drawTex, loadKatex } from './equations';
 
 const LINK = /\[\[([^\]\n|#]+)(?:#([^\]\n|]+))?(?:\|([^\]\n]+))?\]\]/g;
@@ -256,7 +257,7 @@ function build(view: EditorView, o: LiveOptions): DecorationSet {
           else if (task) out.push(hide.range(node.from, Math.min(node.to + 1, doc.lineAt(node.from).to)));
         } else if (name === 'TaskMarker' && !on) {
           const done = /x/i.test(doc.sliceString(node.from, node.to));
-          const words = clearMarks(doc.sliceString(node.to, doc.lineAt(node.to).to)).trim();
+          const words = plain(doc.sliceString(node.to, doc.lineAt(node.to).to)).trim();
           out.push(Decoration.replace({ widget: new Tick(done, node.from, !!o.readonly, words) }).range(node.from, node.to));
           if (done) line(n).cls.push('md-done');
         }

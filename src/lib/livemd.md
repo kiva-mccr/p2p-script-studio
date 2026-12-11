@@ -28,7 +28,7 @@ list buttons, Ctrl+B).
 - Lists are the app's own (AP-29): Enter and Backspace are lib/format.ts's `continueList` and `unlist`, never
   CodeMirror's Markdown commands (they indent instead of taking a mark off); `renumber` runs in the same transaction
   as each typed change (`counted`), so one Ctrl+Z takes both back.
-- A tick box is named by its line's words (`clearMarks`), as NoteText's were: tests and screen readers find it so.
+- A tick box is named by its line's words (`plain`, lib/shown.ts), as NoteText's were: tests and screen readers find it so.
 - Code (fenced, indented, inline) is shown as written: no equations, `[[links]]`, underline or files in it.
 - A link over two lines keeps its marks: a view plugin may not replace a line break (CodeMirror throws).
 - The hidden title line goes by the box's real focus (`focusIs`), the caret starts after it, and a new title comes in
