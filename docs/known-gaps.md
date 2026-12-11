@@ -342,3 +342,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Saving a lesson (WL-1, 2026-12-11): seen in the test browser on a made-up folder. Not seen: two computers saving a lesson from the same comment at once on the network drive (each writes its own page; the bookmark shows the one read last), or a lesson saved on one computer showing on another before its comments list is opened again.
 - Live Markdown on wiki pages (LM-1, 2026-12-11): seen in the test browser with a mouse and keyboard. Not seen: Edge on
   Windows with its spell check and IME, a wiki page edited on two computers at once, or a very long page.
+- Live Markdown in the plan and comment boxes (LM-2, LM-3, 2026-12-11): seen in the test browser only. Not seen: Edge on
+  Windows, a screen reader in the box, or two people typing in one plan at once.

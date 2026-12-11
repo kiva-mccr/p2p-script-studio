@@ -20,6 +20,8 @@
   import SortSwitch from './SortSwitch.svelte';
   import Loading from './Loading.svelte';
   import Spin from './Spin.svelte';
+  import MarkdownBox from './MarkdownBox.svelte';
+  import type { EditorView } from '@codemirror/view';
 
   // Review's comments, beside the script (mock-up 4): the new comment box, then the open cards, On hold and Resolved.
   // Review opens the box with `start` (a row's Comment, or words selected in the script).
@@ -68,10 +70,14 @@
 
   const cur = $derived(drafts.find((d) => d.id === openDraft));
   let draftMissing = $state('');
-  let whyBox = $state<HTMLTextAreaElement>();
   let showResolved = $state(false);
   let showHeld = $state(false);
-  let box = $state<HTMLTextAreaElement>();
+  // The comment's live box (LM-3), or a suggestion's new words in a plain one.
+  let live = $state<EditorView>();
+  let area = $state<HTMLTextAreaElement>();
+  const box = { focus: () => (cur?.suggesting ? area : live)?.focus() };
+  let takeFocus = $state(true);
+  void import('../lib/livemd'); // CodeMirror fetched ahead, so the first comment's box is there when words are picked
   let form = $state<HTMLFormElement>();
 
   let recent = $state<string[]>([]); // decided here just now: kept in place, with Undo (mock-up 4)
@@ -166,13 +172,14 @@
   export function start(t: Target, selected = false) {
     ({ list: drafts, open: openDraft } = opening(drafts, openDraft, t));
     draftMissing = '';
-    if (!selected) queueMicrotask(() => box?.focus());
+    takeFocus = !selected; // the comment's box may not be made yet (CodeMirror is fetched once): it takes it when made
+    if (!selected) queueMicrotask(() => box.focus());
   }
 
   // Back to a folded draft (its Continue, or a click on its words in the script): the open one folds, or goes if blank.
   export function go(id: string) {
     if (id !== openDraft) (drafts = leave(drafts, openDraft)), (openDraft = id), (draftMissing = '');
-    queueMicrotask(() => box?.focus());
+    queueMicrotask(() => box.focus());
   }
 
   // A blank box is never saved: it goes on a click elsewhere, Esc, or a click in the script that selects nothing.
@@ -196,7 +203,13 @@
     if (!cur) return;
     if (e.key === 'Escape') return void dismiss();
     const on = document.activeElement;
-    if (typesText(e) && !on?.closest('input, textarea, select, [contenteditable]')) box?.focus();
+    if (!typesText(e) || on?.closest('input, textarea, select, [contenteditable]')) return;
+    if (cur.suggesting || live?.dom.isConnected) return void box.focus();
+    // The comment's box is not made yet (CodeMirror is still being fetched): the letter waits in the draft, and the
+    // box takes the cursor, after it, when made.
+    e.preventDefault();
+    cur.text += e.key;
+    takeFocus = true;
   }
 
   // Suggesting starts from the selected words, ready to change. Picked files wait for the comment (a suggestion is
@@ -208,7 +221,7 @@
     else (d.changed = d.text), (d.text = d.said);
     d.suggesting = on;
     draftMissing = '';
-    queueMicrotask(() => box?.focus());
+    queueMicrotask(() => box.focus());
   }
 
   // Sent: that draft goes (the box may have moved on while it was being written).
@@ -224,8 +237,8 @@
     const d = cur;
     if (!d || adding) return;
     const { row, field, quote, on } = d;
-    if (d.suggesting && d.text === quote) return void ((draftMissing = 'Change the text first.'), box?.focus());
-    if (!d.suggesting && !d.text.trim() && !d.files.length) return void ((draftMissing = 'Write a comment first.'), box?.focus());
+    if (d.suggesting && d.text === quote) return void ((draftMissing = 'Change the text first.'), box.focus());
+    if (!d.suggesting && !d.text.trim() && !d.files.length) return void ((draftMissing = 'Write a comment first.'), box.focus());
     const reason = d.why.trim();
     adding = true;
     try {
@@ -263,7 +276,12 @@
       {/if}
       {#if cur.quote}<blockquote data-hide>{cur.quote}</blockquote>{/if}
       {#snippet typing()}
-        <textarea {@attach glide} bind:this={box} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label={cur!.suggesting ? 'Replace with' : 'Comment'} rows="3"></textarea>
+        {#if cur!.suggesting}
+          <!-- The new words are the script's own, not a comment: a plain box (LM-3). -->
+          <textarea {@attach glide} bind:this={area} bind:value={cur!.text} oninput={() => (draftMissing = '')} aria-label="Replace with" rows="3"></textarea>
+        {:else}
+          <MarkdownBox bind:box={live} bind:value={cur!.text} oninput={() => (draftMissing = '')} label="Comment" lines={3} autofocus={takeFocus} />
+        {/if}
         {#if draftMissing}<p class="missing" role="alert">{draftMissing}</p>{/if}
       {/snippet}
       {#snippet buttons()}
@@ -273,9 +291,9 @@
       {#if cur.suggesting}
         {@render typing()}
         {#if cur.whyOpen}
-          <label class="why">Why (optional)<textarea {@attach glide} bind:this={whyBox} bind:value={cur.why} rows="2"></textarea></label>
+          <div class="why">Why (optional)<MarkdownBox bind:value={cur.why} label="Why (optional)" lines={2} autofocus /></div>
         {:else}
-          <button class="link add-why" type="button" onclick={() => ((cur!.whyOpen = true), queueMicrotask(() => whyBox?.focus()))}>+ Add a reason</button>
+          <button class="link add-why" type="button" onclick={() => (cur!.whyOpen = true)}>+ Add a reason</button>
         {/if}
         <div class="actions">{@render buttons()}</div>
       {:else}

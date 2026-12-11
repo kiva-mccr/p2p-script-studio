@@ -163,7 +163,7 @@ test('the example has contacts, credits, a plan, a flag, an equation, a file on 
   await expect(page.getByRole('group', { name: 'Flags' })).toContainText('2 flagged');
   await expect(page.locator('.katex').first()).toBeVisible();
   await page.getByRole('button', { name: 'Open planning' }).click();
-  await expect(page.getByRole('group', { name: /^The plan/ })).toContainText('Learning goals');
+  await expect(page.getByLabel('Planning notes')).toContainText('Learning goals');
   // The credits, with each person's made-up contact details.
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Credits' }).click();

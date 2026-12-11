@@ -4,11 +4,15 @@ A box of live Markdown (LM-1, lib/livemd.md): formatted as it is typed, the mark
 `value` is bound both ways: typing changes it, and a new value from outside goes into the box (only the stretch that
 differs, so the caret stays). `box` hands the CodeMirror view to the parent (the wiki's + Add a file, its headings).
 
-- **Used by:** `WikiPage.svelte`. **Tests:** `tests/e2e/wiki.spec.ts`.
+- **Used by:** `WikiPage.svelte`, `Planning.svelte`, `CommentCard.svelte`, `ReviewComments.svelte`. **Tests:**
+  `tests/e2e/wiki.spec.ts`, `planning.spec.ts`, `review.spec.ts`.
 
 ## Rules and pitfalls
 
 - CodeMirror is fetched in `onMount` (a chunk of its own, about 90 KB gzipped), so the box is empty for a moment the
   first time; a parent that needs the view waits for `box`, never reads it right after the text is set.
+- `lines` sets its least height, as a textarea's rows; it has that height before CodeMirror comes, so nothing grows a
+  moment after it shows (review.spec's reduced-motion test measures it).
+- `autofocus` is read once, when the box is made; a box already there is focused through `box`.
 - Its label is on the typed part (`aria-label` on `.cm-content`, `role="textbox"`): tests find it with `getByLabel`
   and use `fill`, never `toHaveValue` (it has no value; read its text or the file).
