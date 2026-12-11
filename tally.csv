@@ -41,3 +41,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,6c6bcc1,649,357,32690,5663,728,88,"HP-9: Meet the helpers, the tour's optional last part"
 2026-12-11,e8dd440,650,359,32841,5697,732,88,"DK-1: Planning, Comments and Wiki are tabs that dock on the left or the right"
 2026-12-11,5ad8db5,651,359,32844,5697,732,88,"DK-2: a moved tab takes on the state of the side it lands on"
+2026-12-11,2d47004,652,359,32852,5697,733,88,"HI-4j: Split Off starts from the one dot clicked on the timeline"
