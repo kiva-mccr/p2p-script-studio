@@ -49,3 +49,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,ec215b5,656,365,33691,5854,750,89,"HI-6: History's timeline moves like a map (drag, smooth zoom, − + Fit)"
 2026-12-11,f427bb3,657,365,33689,5861,750,89,"LM-2, LM-3: the plan and comment boxes are live Markdown"
 2026-12-11,122f8b0,661,365,33696,5864,751,89,"Split Off from the newest save starts a new named pass (HI-4k)"
+2026-12-11,bcbbc22,660,366,33834,5919,756,89,"AS-12: a sequence inside a collage (part 1: panel, timeline, preview)"

@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 661, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 660, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 660](https://github.com/kiva-mccr/p2p-script-studio/pull/660): AS-12: a sequence inside a collage (part 1: panel, timeline, preview)
 - 2026-12-11 · [PR 661](https://github.com/kiva-mccr/p2p-script-studio/pull/661): Split Off from the newest save starts a new named pass (HI-4k)
 - 2026-12-11 · [PR 657](https://github.com/kiva-mccr/p2p-script-studio/pull/657): LM-2, LM-3: the plan and comment boxes are live Markdown
 - 2026-12-11 · [PR 656](https://github.com/kiva-mccr/p2p-script-studio/pull/656): HI-6: History's timeline moves like a map (drag, smooth zoom, − + Fit)
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 621](https://github.com/kiva-mccr/p2p-script-studio/pull/621): Opening ends when script.md already holds the newer of two unfolded change files (AR-9a)
 - 2026-12-11 · [PR 619](https://github.com/kiva-mccr/p2p-script-studio/pull/619): PB-15 follow-up: a take made ready ahead doesn't wait for its time to move
 - 2026-12-11 · [PR 617](https://github.com/kiva-mccr/p2p-script-studio/pull/617): RL-1: one video frame reader (Mediabunny) for stills, filmstrip and export pictures
-- 2026-12-11 · [PR 616](https://github.com/kiva-mccr/p2p-script-studio/pull/616): PB-16: hearing waits while playing or recording; the big example ships with word times
 
 ## The app's size
 
