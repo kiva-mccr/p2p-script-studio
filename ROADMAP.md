@@ -2662,6 +2662,13 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   lib/readahead.md), and opening reads script.md once instead of twice. On a drive at 150 ms a call, opening went
   from 1.4 s to 1.0 s, 0.9 s after a rest.
 
+### The roadmap updates itself (asked by the user, 2026-12-11: "Has anyone built a tool to make roadmaps and history updates easily visible but take less context?" and "Can we also show values and charts?")
+
+- [x] **RM-1** Each merge's size in `tally.csv` (scripts/tally.md): Speed's save job adds files, lines, functions,
+  tokens, sensors and the PR's title to the `speed-readings` branch, beside the speed readings, so no thread types
+  them. The roadmap page itself (Next, Now, News: Kiva's plans) stays out of this public repo, in the project's
+  shared folder, and draws its charts with Chart.js (the user's picks, 2026-12-11).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
