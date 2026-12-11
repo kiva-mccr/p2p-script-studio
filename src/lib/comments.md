@@ -53,8 +53,11 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
 - Branches (HI-4d): a comment or suggestion made in a named branch carries `branch` (its id); script.md's carry
   none, as before. `notesIn(notes, branch)` is what a branch shows: its own, plus the ones a `follow` note brought
   in with a join (the newest `follow`/`unfollow` about one into that branch counts), as copies with `from` (never
-  the cached note itself: notes are shared by every reader). Replies and the rest go where their comment goes;
-  flags are every branch's. A script whose notes name no branch gets the same array back, so nothing is redrawn.
+  the cached note itself: notes are shared by every reader). Replies and the rest go where their comment goes.
+  A script whose notes name no branch but script.md (`''`) gets the same array back, so nothing is redrawn.
+- Flags in branches (2026-12-11): a `flag` or `unflag` always names its branch, `''` for script.md, so one that
+  names none is from before and stays every branch's (`notesIn` keeps it everywhere). A `follow` about a flag brings
+  it into another branch like a comment (lib/comealong.ts). `flagNotes` is the newest flag or unflag per row.
   `threads()` skips `follow` and `unfollow`: they say where a comment shows, and must never end a hold.
 - Two `listNotes` of one folder at once (fixed 2026-12-10, was found 2026-12-09): the faster one clears `written`
   first, so the slower one, whose listing predates the write, also takes every note `read` gained since it started

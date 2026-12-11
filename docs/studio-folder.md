@@ -354,7 +354,7 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
   script.md, and `"from"`: the name of the branch it came from) and it shows there too, marked "from …". An
   `unfollow` (same `about` and `branch`) takes it out again: the join's Undo writes one, and so does a save in that
   branch that replaces its words or deletes its row. The newest of the two about a comment and a branch counts.
-  Replies, resolves and the rest carry no branch: they go wherever their comment shows. Flags are every branch's.
+  Replies, resolves and the rest carry no branch: they go wherever their comment shows.
 - Deleting a row, or replacing the words a comment is on, resolves it (RV-24): the `resolve` is written by whoever
   saved that change and keeps what was there: `"why": "deleted"` with `was` (the row's words), `n` (its number then)
   and `after` (the row before it, `""` if it was first, so it keeps its place), or `"why": "replaced"` with `was`
@@ -363,5 +363,10 @@ It is a warning, not a lock: anyone can still edit, and conflicts are caught as 
 Flags on rows (AP-9) are kept here too: `flag` (with `row`, and the note in `text`, which may be empty) and
 `unflag` (with `row`). The newest of the two about a row says whether it is flagged; a changed note is a new
 `flag`. A flag on a row no longer in the script is not shown (Undo of the delete brings it back).
+A `flag` or `unflag` carries `"branch"`: the branch it was set in, `""` for script.md. It counts only there, until a
+join takes any cell of its row from that branch into another while the row is flagged: then a `follow` is written
+about the flag, as for a comment, and it counts there too (an `unfollow` takes it out again, at the join's Undo).
+The newest flag or unflag about a row among those a branch shows decides. One with no `branch` (written before
+2026-12-11) is every branch's.
 
 RV-1 to RV-3 build on this and may add fields; they never change what these mean.

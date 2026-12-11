@@ -494,6 +494,10 @@ and suggestions, keeps every version, and exports them for production.
     branch someone else sent for review shows on its script's row in the script list as "Your review · <branch>",
     counts in For me, and the row opens the script in that branch, on Review (`branch` in lib/forme.ts). No library:
     a few lines on what the list already reads.
+  - [x] **HI-4i**, built 2026-12-11 (a side idea; the user's go on the five-line plan, tonight-more plan 2): a flag
+    set in a branch stays in it, like a comment: a `flag` or `unflag` names its branch (`""` for script.md), and when
+    a join takes any cell of a flagged row it follows the row with a `follow` note (lib/comealong.ts); the join's
+    Undo takes it back. Flags written before name no branch and stay every branch's. No library: our own note format.
   - [x] **HI-5**, built 2026-12-10 (the user: "any stylizing changes of video/timeline editing/settings just appear
     as little dashes"; option A of the mock-up, https://claude.ai/artifact/P1ktspLKEX5DiZWevuj97S): a save that only
     changed how the video looks (a video's cut, speed, mute, reverse or crop, a row's storyboard timeline, the shape

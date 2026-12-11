@@ -148,6 +148,40 @@ test("a join's Undo sends the comments that came along back, and a new comment n
   await expect.poll(mine).toEqual(['cut00001']);
 });
 
+// Flags stay in their branch too, and follow their row through a join like a comment (src/lib/comealong.md).
+const flagNote = (id: string, extra: object) => ({ [`${COMMENTS}/20261101T000340Z_${id}.json`]: JSON.stringify({ v: 1, id, kind: 'flag', who: 'Leo', when: '2026-11-01T00:03:40.000Z', row: 'p8x2m', ...extra }) });
+async function workInTheCut(page: Page) {
+  await tab(page, 'History').click();
+  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: 'Work in Shorter cut' }).click();
+  await expect(page.getByRole('banner')).toContainText('Shorter cut');
+  await tab(page, 'Write').click();
+}
+
+test('a flag set in a branch shows only there, and comes along when a join takes its row', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { ...sentFromBranch(), ...flagNote('leo0flag', { text: 'Check the cut', branch: 'cut00001' }) });
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Wide shot of a forest.');
+  await expect(page.getByLabel('Flag note, row 2')).toHaveCount(0); // set in Shorter cut: not the working line's
+  await joinRowTwo(page);
+  await expect.poll(() => follows(page)).toEqual([['follow', 'leo0flag', '', 'Shorter cut']]);
+  await tab(page, 'Write').click();
+  await expect(page.getByLabel('Flag note, row 2')).toHaveValue('Check the cut');
+  // A flag set now on the working line names it (''), and stays out of the branch.
+  await page.getByRole('button', { name: 'Flag row 4' }).click();
+  await expect(page.getByLabel('Flag note, row 4')).toBeFocused();
+  const flagged = async () => (await readJsonFiles<{ kind: string; who: string; branch?: string }>(page, COMMENTS)).filter((n) => n.kind === 'flag' && n.who !== 'Leo').map((n) => n.branch);
+  await expect.poll(flagged).toEqual(['']);
+  await workInTheCut(page);
+  await expect(page.getByLabel('Flag note, row 2')).toHaveValue('Check the cut');
+  await expect(page.getByLabel('Flag note, row 4')).toHaveCount(0);
+});
+
+test('a flag from before flags kept a branch shows in every branch', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { ...sentFromBranch(), ...flagNote('old0flag', { text: 'From before' }) });
+  await expect(page.getByLabel('Flag note, row 2')).toHaveValue('From before');
+  await workInTheCut(page);
+  await expect(page.getByLabel('Flag note, row 2')).toHaveValue('From before');
+});
+
 test('For me lists a branch someone else sent for review, and the row opens it on Review (HI-4d)', async ({ page }) => {
   const files = sentFromBranch();
   // Ana sent the branch; the working line is approved, so its own History would not be read without the branch.

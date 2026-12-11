@@ -36,7 +36,7 @@ line; finished steps themselves go in ROADMAP.md.
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
   you type and Replace all on the long script) are done (2026-12-10). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
-  done (2026-12-10). AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
+  done (2026-12-10). HI-4i (flags stay in their branch and follow a joined row, 2026-12-11) is done. AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
   scroll whose event came late (Timeline.md, `SETTLE`), and editor.spec's UX-3 test took its place before the takes were
   read (rules/tests.md). AR-10k (the tour's
   first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
