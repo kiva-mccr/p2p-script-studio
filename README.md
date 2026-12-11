@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 654, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 655, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 655](https://github.com/kiva-mccr/p2p-script-studio/pull/655): AS-11: tick several files in Reuse a file, and drag a file up or down in its row
 - 2026-12-11 · [PR 654](https://github.com/kiva-mccr/p2p-script-studio/pull/654): WL-1: save a comment as a lesson in the wiki
 - 2026-12-11 · [PR 653](https://github.com/kiva-mccr/p2p-script-studio/pull/653): LM-1: a wiki page is one box of live Markdown
 - 2026-12-11 · [PR 652](https://github.com/kiva-mccr/p2p-script-studio/pull/652): HI-4j: Split Off starts from the one dot clicked on the timeline
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 612](https://github.com/kiva-mccr/p2p-script-studio/pull/612): AR-9: shared test helpers
 - 2026-12-11 · [PR 613](https://github.com/kiva-mccr/p2p-script-studio/pull/613): Copy a paused preview video 7 times after a click, not 30 (AR-1c)
 - 2026-12-11 · [PR 610](https://github.com/kiva-mccr/p2p-script-studio/pull/610): PB-21: a cut clip's shot shows once it has its first frame, no black after the last row
-- 2026-12-11 · [PR 609](https://github.com/kiva-mccr/p2p-script-studio/pull/609): Start a take again when it stands still after a device change (PB-19)
 
 ## The app's size
 

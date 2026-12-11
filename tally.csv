@@ -44,3 +44,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,2d47004,652,359,32852,5697,733,88,"HI-4j: Split Off starts from the one dot clicked on the timeline"
 2026-12-11,f390698,653,361,33253,5774,739,88,"LM-1: a wiki page is one box of live Markdown"
 2026-12-11,7f739e8,654,364,33500,5806,744,89,"WL-1: save a comment as a lesson in the wiki"
+2026-12-11,e1db3e4,655,364,33582,5831,747,89,"AS-11: tick several files in Reuse a file, and drag a file up or down in its row"
