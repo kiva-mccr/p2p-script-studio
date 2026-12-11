@@ -9,6 +9,7 @@
   import CiteSettings from './CiteSettings.svelte';
   import ComputerSettings from './ComputerSettings.svelte';
   import GeneralSettings from './GeneralSettings.svelte';
+  import HelperSettings from './HelperSettings.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import VoiceSettings from './VoiceSettings.svelte';
   import Window from './Window.svelte';
@@ -17,7 +18,7 @@
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
   opens('window: Settings');
 
-  const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', computer: 'This computer', big: 'Big example' };
+  const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', helpers: 'Helpers', computer: 'This computer', big: 'Big example' };
   type Id = keyof typeof NAMES;
   const ids = $derived((Object.keys(NAMES) as Id[]).filter((id) => id !== 'citations' || root));
   let at = $state<Id>('general');
@@ -65,6 +66,7 @@
             {:else if id === 'voice'}<VoiceSettings />
             {:else if id === 'citations'}<CiteSettings root={root!} />
             {:else if id === 'shortcuts'}<Shortcuts />
+            {:else if id === 'helpers'}<HelperSettings />
             {:else if id === 'computer'}<ComputerSettings team={root} />
             {:else}<BigSettings />{/if}
           </section>

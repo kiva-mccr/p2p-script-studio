@@ -72,6 +72,8 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 
 /* Hide help text (AP-43): Settings puts help-off on <html>; anything marked class="help" goes. See lib/helptext.md. */
 :root.help-off .help { display: none !important; }
+/* Helpers (AR-7): a helper switched off in Settings puts no-<helper> on <html>. The pencils beside names: double-click still edits. See lib/helpers.svelte.md. */
+:root.no-pencils .pencil { display: none !important; }
 
 /* An official version's name (#240): r (sent for review) and p (a published video) blue, w (published while writing) amber, ap (approved) and
    the older v green. The second class is the name's letters (lib/history.ts, seriesOf). */

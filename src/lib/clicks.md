@@ -1,0 +1,18 @@
+# `src/lib/clicks.ts`
+
+One click or two (AR-7, the user's pick D, 2026-12-10): double-click edits any name; where a click on the name already
+does something, `click(e, act)` holds it for 260 ms and `double(e, edit)` drops it and edits instead.
+
+- **Used by:** `screens/HistoryTree.svelte` (a branch's name: a click works in it), `screens/FilesCell.svelte` (a
+  link's name: a click opens it). **Tests:** `tests/unit/clicks.test.ts`, `tests/e2e/branches.spec.ts`,
+  `tests/e2e/editor.spec.ts`.
+
+## Rules and pitfalls
+
+- Only for a name that both acts on a click and can be edited. A name whose click does nothing takes a plain
+  `ondblclick`; a thing that can't be edited keeps its plain `onclick`, with no wait.
+- The wait is one timer for the whole page, never one per element: a screen that draws again between the two clicks
+  would lose a timer of its own, and the click's job would run under the edit.
+- A click from the keyboard (`detail` 0: Enter or Space on a button) acts at once: there is no second press to wait for.
+- A link checks for Ctrl, Shift, Alt, ⌘ and the middle button itself and leaves those to the browser, before `click`.
+- No library: twenty lines, and nothing on npm does only this.

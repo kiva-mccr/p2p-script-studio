@@ -2196,7 +2196,25 @@ One at a time, each merged and checked live. A step with anything visible gets i
   takes it keeps it from the rest, so Esc closes only the window or menu on top. Write put aside is deaf (`within`).
   `rules.test.ts` fails a key listener of its own.
 - [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
-  objects against gestures from CR-8's first list.
+  objects against gestures from CR-8's first list. Planned from the user's picks (2026-12-10, mock-ups
+  https://claude.ai/artifact/FhrfW7uojamXXDRND9j3pq and https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5), built in
+  four steps, each its own PR. Libraries picked by the user: Bits UI (menus, the speaker list), dnd-kit for Svelte
+  (grip drag, hold to lift).
+  - [x] **AR-7a** Settings › Helpers (a seventh section: each helper a tick box and two working pictures, Off and On
+    side by side, a double-click on a picture switches to it; lib/helpers.svelte.md), double-click edits a name (a
+    branch on History's timeline, a link in Images & files; a click on either still does its job after a 260 ms wait
+    for a second click, lib/clicks.md; no library: twenty lines), and the pencils beside those names are the first
+    helper, on until switched off. A clip's speed already edited on a double-click. A new helper is tried by the
+    user in a working mock-up before it is built (the user's rule, 2026-12-10).
+  - [ ] **AR-7b** Right-click menus: a row, a file tile, a timeline block and a comment card get our menu of their
+    actions and keys, from one list per object; Shift+right-click gives the browser's; text boxes keep the browser's.
+  - [ ] **AR-7c** Moving things: a grip on a row on hover; a hold (a ring fills) lifts a row or a picture, on a Write
+    row only outside its text boxes (the user's pick); a file dropped outside the rows comes off its row, with Undo
+    (its sign, a red bin in the mock-up, is settled with the user while building); the file grip and lit rows are a helper.
+  - [ ] **AR-7d** The speaker opens as a list and a first letter picks; a plain wheel zooms the timeline, braked
+    (Shift+wheel scrolls; a wheel already scrolling the page carries on; about three steps a second); History's join
+    signs are a helper (the filled dot grows under the pointer, a hand, a note, a line, glowing targets). A click on
+    a timeline block in Review stays as it is.
 - [ ] **AR-8** One way to tell the user things, and one settings list.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,

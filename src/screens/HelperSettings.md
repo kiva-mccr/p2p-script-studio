@@ -1,0 +1,21 @@
+# `src/screens/HelperSettings.svelte`
+
+Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): each helper (lib/helpers.svelte.md)
+has a tick box and two pictures, Off and On, side by side (the user's pick A), the one in use outlined and tagged
+"in use". Today one helper: the pencils beside names you can edit.
+
+- **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+
+## Rules and pitfalls
+
+- The pictures work (the user, 2026-12-10): what the helper points at is done in them for real, with and without
+  the sign, on made-up names kept nowhere. A picture never touches a script or a setting other than its helper.
+- A double-click on a picture switches the helper to it, except on a name, a box or a button inside, where it does
+  what the picture is there to show (it edits the name).
+- Esc in a name's box ends the edit and stops there, so Settings stays open.
+- A picture that can be emptied (a file taken off every row) puts a fresh one back after a moment: the user's rule
+  for the helpers to come.
+- A name is the person's once edited: `data-hide` then, for Feedback's Cover. The made-up ones are the app's own
+  words and stay uncovered (cover.spec.ts fails either way round).
+- A new helper is tried by the user first (the user's rule, 2026-12-10): a mock-up of its switch and its two
+  working pictures, handled and agreed, before any of it is built here.

@@ -294,3 +294,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A paused video in the preview copied on 7 frames instead of 30 after a load or a seek (AR-1c, 2026-12-11): seen
   only in the test browser, with made-up 720p clips. That it never stays black on a slow real computer (the reason
   for copying more than once) was held by the test only, with the browser's frame callback switched off.
+- Double-click to edit a name (AR-7a, 2026-12-11): seen only in the test browser. Not seen: a link opening in a
+  new tab after the 260 ms wait in real Chrome or Edge with a pop-up blocker on, and how the wait feels with a slow
+  double-click (Windows allows 500 ms: a slow one opens the link, then edits).

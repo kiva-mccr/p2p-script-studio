@@ -1,5 +1,6 @@
 <script lang="ts">
   import { glide } from '../lib/glide';
+  import { click, double } from '../lib/clicks';
   import { at as clock } from '../lib/when';
   import { seriesOf, touched, type Version } from '../lib/history';
   import { fold, glides, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
@@ -97,8 +98,9 @@
   }));
   const older = $derived(recent.start + cut.start > 0);
 
-  // Renaming an open branch in place (agreed 2026-12-10, option A): the pencil beside its name turns the name into a
-  // field. Enter or leaving the field keeps the name, Esc puts the old one back.
+  // Renaming an open branch in place (agreed 2026-12-10, option A): a double-click on its name (AR-7), or the pencil
+  // beside it (a helper, lib/helpers.svelte.md), turns the name into a field. A click still works in the branch, after
+  // the wait for a second click (lib/clicks.md). Enter or leaving the field keeps the name, Esc puts the old one back.
   let renaming = $state('');
   function field(input: HTMLInputElement) {
     input.focus();
@@ -143,10 +145,14 @@
               }}
               onblur={(e) => keep(branch.go!, e.currentTarget.value)} />
           {:else if branch.go !== undefined && !mine && !branch.closed}
-            <button class="go" aria-label="Work in {branch.name}" style:color={branch.color} onclick={() => onGo(branch.go!)}><span data-hide={own}>{branch.name}</span></button>
+            <button class="go" aria-label="Work in {branch.name}" title={renamable ? 'Double-click to rename' : undefined} style:color={branch.color}
+              onclick={(e) => (renamable ? click(e, () => onGo(branch.go!)) : onGo(branch.go!))}
+              ondblclick={renamable ? (e) => double(e, () => (renaming = branch.go!)) : undefined}><span data-hide={own}>{branch.name}</span></button>
           {:else}
-            <span class:mine style:background={mine ? branch.color : undefined} data-hide={own}>{branch.name}</span>
-          {/if}{#if renamable && renaming !== branch.go}<button class="pen" aria-label="Rename {branch.name}" title="Rename" onclick={() => (renaming = branch.go!)}>
+            <!-- svelte-ignore a11y_no_static_element_interactions -->
+            <span class:mine style:background={mine ? branch.color : undefined} data-hide={own} title={renamable ? 'Double-click to rename' : undefined}
+              ondblclick={renamable ? () => (renaming = branch.go!) : undefined}>{branch.name}</span>
+          {/if}{#if renamable && renaming !== branch.go}<button class="pen pencil" aria-label="Rename {branch.name}" title="Rename" onclick={() => (renaming = branch.go!)}>
               <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg></button>{/if}{#if who}{' · '}<span
               data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}
         </span>

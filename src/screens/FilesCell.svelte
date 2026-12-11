@@ -18,6 +18,7 @@
   import { near } from '../lib/near';
   import { fileDrag, tileDrag } from '../lib/filedrag.svelte';
   import { pastedName } from '../lib/pasted';
+  import { click, double } from '../lib/clicks';
 
   // files: the row's Files lines. root and here: the picked folder and this script's folder name, for "Reuse a
   // file…" (AS-1, #262); row: the row's number. onChange: called with the new list. onNotice: a message for the page.
@@ -160,6 +161,12 @@
     if (isLink(e.clipboardData?.getData('text') ?? '')) requestAnimationFrame(() => nameBox?.focus());
   }
   let renaming = $state<{ i: number; link: string; name: string } | null>(null);
+  // A click on a link opens it, after the wait for a second click: a double-click renames it (AR-7, lib/clicks.md).
+  // With Ctrl, Shift, Alt or the middle button the browser opens it its own way.
+  function openLink(e: MouseEvent, link: string) {
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    click(e, () => window.open(link, '_blank', 'noopener,noreferrer'));
+  }
   let renameForm = $state<HTMLFormElement>();
   function rename(i: number) {
     const ref = readFileRef(files[i]);
@@ -375,9 +382,10 @@
       {#if ref.kind === 'link'}
         <!-- AP-23: the name and the site it goes to (a link with no name: its address, site first); the whole address on hover. -->
         {@const named = ref.label !== ref.target}
-        <a href={ref.target} target="_blank" rel="noopener noreferrer" title={ref.target} class:named><span data-hide>{named ? ref.label : shortLink(ref.target)}</span></a>
+        <a href={ref.target} target="_blank" rel="noopener noreferrer" title={ref.target} class:named
+          onclick={(e) => openLink(e, ref.target)} ondblclick={(e) => double(e, () => rename(i))}><span data-hide>{named ? ref.label : shortLink(ref.target)}</span></a>
         {#if named}<span class="site">· <span data-hide>{linkSite(ref.target)}</span></span>{/if}
-        <button class="remove rename" aria-label="Rename {ref.label}" title="Rename the link" onclick={() => rename(i)}>
+        <button class="remove rename pencil" aria-label="Rename {ref.label}" title="Rename the link" onclick={() => rename(i)}>
           <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
         </button>
       {:else if ref.kind === 'path'}
