@@ -1167,6 +1167,35 @@ test('a clip that ends before its line is marked where it ends, and a click on t
   await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
 });
 
+// PB-14 (Kiva's reading, 2026-12-10): at a cut the clip going out was handed the new shot's time and sought for
+// nothing, just as the new one started; and a clip that had run out while its row went on was sought on every frame.
+test('playing: a clip that has run out is never sought again, at its cut or before it', async ({ page }) => {
+  const [a, b] = [await webm(page, 1000), await webm(page, 1000, true)];
+  const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nA leaf, close up, with the light coming through it from behind, read slowly.\n\nFiles:\n- assets/a.webm\n\n## 2 <!-- id: b -->\nDialogue:\nThe same leaf again, from the other side, read slowly and with care.\n\nFiles:\n- assets/b.webm\n';
+  await page.addInitScript(() => {
+    const w = window as unknown as { sought: string[]; ended: string[] };
+    [w.sought, w.ended] = [[], []];
+    const time = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, 'currentTime')!;
+    Object.defineProperty(HTMLMediaElement.prototype, 'currentTime', { get() { return time.get!.call(this); }, set(v) { w.sought.push(this.src); time.set!.call(this, v); } });
+    document.addEventListener('ended', (e) => w.ended.push((e.target as HTMLMediaElement).src), true);
+  });
+  await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/a.webm': a, 'Clip/assets/b.webm': b });
+  await page.getByRole('button', { name: 'Play from row 1' }).click();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { ended: string[] }).ended.length), { timeout: 15000 }).toBeGreaterThan(0);
+  const first = await page.evaluate(() => {
+    const w = window as unknown as { sought: string[]; ended: string[] };
+    w.sought = [];
+    return w.ended[0];
+  });
+  // Past the cut: row 2's clip has run out too, and its row goes on.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { ended: string[] }).ended.length), { timeout: 15000 }).toBeGreaterThan(1);
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Escape');
+  const sought = await page.evaluate(() => (window as unknown as { sought: string[] }).sought);
+  expect(sought).not.toContain(first);
+  expect(sought.length).toBeLessThan(3);
+});
+
 // PB-13 (Kiva's speed reading, 2026-12-10): a video in a collage was asked to play on every frame, 120 times a second,
 // because the browser couldn't decode it and so it never stopped being paused. It is asked once.
 test("playing: a video the browser can't decode isn't asked to play on every frame", async ({ page }) => {

@@ -40,6 +40,11 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
 - A video's frames are copied from its element (MediaPlayer's, unseen in the page) on `requestVideoFrameCallback`,
   and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a 4K frame in a small preview is
   smooth. It is an `ImageSource`, not Pixi's `VideoSource`, which would play and time the element itself.
+- PB-18: a frame is asked for again (`requestVideoFrameCallback`) in the video's `play` event. The element is unseen
+  (`opacity: 0`), and Chromium hands over an unseen video's frames only every 250 ms unless a frame was asked for
+  after it started: every clip stood 250 to 320 ms on its first frame after Play and each cut, then passed over 3 or
+  4 frames (Kiva's computers: 180 to 260 ms). The one asked for while it was paused doesn't count. The numbered-clip
+  run (tests/speedpictures) went to 17 to 94 ms with no frames passed over; pictures.spec.ts holds the ask.
 - A reversed clip is drawn from MediaPlayer's canvas instead (lib/backwards.md), copied on its `frame` event.
 - A crop (AS-5) is a mesh of 9 × 9 squares whose corners look up their place in the frame (`squareToQuad`): a
   rectangle exactly, a flattened one bent between the corners. At most 100 corners, so Pixi batches it; a bigger mesh

@@ -16,6 +16,10 @@ video is also followed on its own, its readings carrying `part` (its place in th
 - "picture: black": every cell was black (the stage's ground or darker) for `ms`, with a shot on show.
 - "picture: cut": `ms` from a shot being due until the pixels changed; `stale: true` when nothing changed in a
   second. Beside "preview: cut" (when the code showed it), this is when the picture did.
+- "picture: stand" (PB-18): a video coming on show, from its first picture until its next new one: `after` "cut"
+  (timed from the cut's own picture, to the frame) or "play" (timed from when it began to move, good to 0.1 s). Every
+  start gives one, short or long: the stand after a cut sat at 180 to 260 ms, just under FROZEN, so it never showed
+  as frozen. The clip's own frame time is its floor (40 ms at 25 frames a second, 80 ms at 0.5×).
 - "picture: pace": once a second while a picture moves: `ms` the longest time the picture stayed the very same,
   `frames` the drawings that were a new picture, `faint` those that changed by less than a new picture takes (quiet
   footage), `repeats` those that were the very same picture, `cost` the mean ms of the page's time a reading took and

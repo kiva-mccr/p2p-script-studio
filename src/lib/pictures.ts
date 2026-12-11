@@ -78,6 +78,9 @@ export function tracer(report: Report = told, motion = false) {
   let stillFrom = 0; // moving: when the picture last changed (or began to move)
   let blackFrom = -1;
   let cutting: { due: number; asked: number; from: Cells | null } | null = null;
+  // PB-18: a video coming on show (Play, or a cut), from its first picture to its next new one. `from` is null until
+  // that first picture is drawn; `after` says whether a cut brought it.
+  let standing: { from: number | null; after: 'cut' | 'play' } | null = null, cutAt = -Infinity;
   const fresh = (t: number) => ({ from: t, frames: 0, repeats: 0, gap: 0, cost: 0, lag: 0, reads: 0, faint: 0, unread: 0 });
   let pace = fresh(0);
   const about = (s = show) => ({ kind: s.kind, ...(s.speed === undefined ? {} : { speed: s.speed }), ...(s.part === undefined ? {} : { part: s.part }) });
@@ -102,6 +105,13 @@ export function tracer(report: Report = told, motion = false) {
     if (now.moving !== show.moving || now.kind !== show.kind || now.speed !== show.speed || now.part !== show.part) {
       if (show.moving) moved(t), paced(t);
       if (now.kind === 'none') lit(t);
+      // Begins to move: the stand is timed from the picture on show (its cut's, just drawn), from now (Play, a picture
+      // already there; good to the tenth of a second of `look`), or from the first picture drawn.
+      if (now.moving && !show.moving && !motion) {
+        const cut = t - cutAt < HURRY;
+        standing = { from: cut ? cutAt : last ? t : null, after: cut ? 'cut' : 'play' };
+      }
+      else if (!now.moving) standing = null;
       show = now;
       stillFrom = pace.from = t;
     } else if (show.moving && t - pace.from >= PACE) paced(t);
@@ -135,6 +145,16 @@ export function tracer(report: Report = told, motion = false) {
       else if (cutting && differs(cutting.from, cells)) {
         report('picture: cut', Math.max(0, t - cutting.due), { ...about(), stale: false });
         cutting = null;
+        cutAt = t;
+        // A video already moving as its cut is drawn: its stand starts with this picture.
+        if (show.moving) standing = { from: t, after: 'cut' };
+      }
+      if (show.moving && standing) {
+        if (standing.from === null) standing.from = t;
+        else if (changed && t > standing.from) {
+          report('picture: stand', t - standing.from, { ...about(), after: standing.after });
+          standing = null;
+        }
       }
       if (changed) last = before;
     },

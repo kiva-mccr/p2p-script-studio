@@ -61,6 +61,8 @@
   // start it again. Each layer keeps the URLs it was made with.
   const keyOf = (list: string[], cuts: Record<string, ClipEdit | null>) => list.map((p) => `${p}\n${urls[p] ? 1 : 0}\n${JSON.stringify(cuts[p] ?? null)}`).join('\n');
   const key = $derived(keyOf(paths, edits));
+  // PB-14: only the shot of the moment (its layer's key is `key`) follows the playhead's `at`. The one going out was
+  // handed the new shot's time (`at` changes with `key`, before the layers do) and sought for nothing as it went.
   const nextKey = $derived(next ? keyOf(next.paths, next.edits) : '');
 
   function make(k: string, list: string[], cuts: Record<string, ClipEdit | null>, ahead: boolean, from?: number): Layer {
@@ -179,7 +181,7 @@
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path (path)}
       {#if isVideo(path) && layer.urls[path]}
-        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : at} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : layer.key === key ? at : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
         <span class="pic" use:photo={[layer.id, path, layer.urls[path]]}></span>
       {:else if layer.urls[path]}
