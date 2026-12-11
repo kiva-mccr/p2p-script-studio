@@ -2,8 +2,8 @@
 // (not blank, not only a comment), and functions (declarations, arrows, methods), read with TypeScript's own parser.
 // Tokens to read: an estimate at 4 characters a token (code reads a little denser than that), for the code, its
 // notes beside it (src/**/*.md) and .claude/CLAUDE.md: what Claude reads to work on the app.
+// node scripts/tally.cjs --header | --row <commit> "<its message>": tally.csv's lines (the roadmap's charts, Speed's save job).
 const REPO = require('path').resolve(__dirname, '..');
-const ts = require(REPO + '/node_modules/typescript');
 const { execFileSync } = require('child_process');
 // No shell: git gets its arguments as a list, run in the repo.
 const git = (...args) => execFileSync('git', args, { cwd: REPO, maxBuffer: 1 << 28 }).toString();
@@ -34,6 +34,8 @@ function svelteCode(text) {
 }
 
 function measure(commit) {
+  // Loaded here, not at the top: Speed's save job prints --header with no node_modules.
+  const ts = require(REPO + '/node_modules/typescript');
   const files = git('ls-tree', '-r', '--name-only', commit, 'src').split('\n').filter((f) => /\.(ts|svelte)$/.test(f) && !f.endsWith('.d.ts'));
   let lines = 0, functions = 0, ts_ = 0, svelte = 0, codeChars = 0, sensors = 0;
   const notes = git('ls-tree', '-r', '--name-only', commit, 'src', '.claude/CLAUDE.md').split('\n').filter((f) => f.endsWith('.md'));
@@ -65,4 +67,20 @@ function measure(commit) {
   const k = (chars) => Math.round(chars / 4 / 1000);
   return { commit: commit.slice(0, 7), files: files.length, ts: ts_, svelte, lines, functions, sensors, tokensK: { code: k(codeChars), notes: k(noteChars), all: k(codeChars + noteChars) } };
 }
-console.log(JSON.stringify(process.argv.slice(2).map(measure), null, 1));
+// tally.csv on the speed-readings branch (the roadmap's charts): its first line, then one line a merge to main, from the
+// merge's measure and its commit message. The title is last and quoted, as a PR title can hold commas.
+const HEADER = 'date,commit,pr,files,lines,functions,tokens_k,sensors,title';
+function csvRow(m, message, date = new Date().toISOString().slice(0, 10)) {
+  const first = message.split('\n')[0];
+  const pr = first.match(/\(#(\d+)\)\s*$/)?.[1] ?? '';
+  const title = first.replace(/\s*\(#\d+\)\s*$/, '');
+  return [date, m.commit, pr, m.files, m.lines, m.functions, m.tokensK.all, m.sensors, `"${title.replace(/"/g, '""')}"`].join(',');
+}
+module.exports = { HEADER, csvRow };
+
+if (require.main === module) {
+  const [what, ...args] = process.argv.slice(2);
+  if (what === '--header') console.log(HEADER);
+  else if (what === '--row') console.log(csvRow(measure(args[0]), args[1] ?? ''));
+  else console.log(JSON.stringify(process.argv.slice(2).map(measure), null, 1));
+}

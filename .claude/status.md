@@ -6,8 +6,8 @@ line; finished steps themselves go in ROADMAP.md.
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
   AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. News and the
-  per-PR chart now live on the coordinator's roadmap (2026-12-09): after each merge send the coordinator the tally
-  row and a short news item, instead of writing News in the plan. Order agreed: stage 0 (measure,
+  per-PR chart now live on the coordinator's roadmap (2026-12-09): after each merge send the coordinator a short news
+  item (the tally row is recorded by Speed on every merge, RM-1), instead of writing News in the plan. Order agreed: stage 0 (measure,
   done), 1 (one definition of the format, done), 3 (per-row results so typing is cheap, done),
   4 (draw only rows near the screen, done), 2 (the row as shown, done), 4b (CR-10, done), 7 (CR-8, done), 5 (media, done), 6 (split the Editor, done), the script session (done),
   Finish (rules into `.claude/rules/`, testable ones into `rules.test.ts`; done). The rebuild is complete.

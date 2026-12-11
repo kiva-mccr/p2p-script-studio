@@ -8,7 +8,13 @@ comment), functions (TypeScript's own parser; a `.svelte` file's scripts and its
 (`sense('…')` and `sensed('…')`), and tokens to read the code, its notes and `.claude/CLAUDE.md`, estimated at 4
 characters a token.
 
+`--header` and `--row <commit> "<message>"` print tally.csv's lines: on every merge to main, Speed (speed.yml) adds
+one to `tally.csv` on the `speed-readings` branch, beside index.csv: date, commit, PR, the five numbers and the PR's
+title (quoted, last). The roadmap's charts read it (the user picked this, 2026-12-11). A merge of only `.md` or
+`docs/` files skips Speed, so it adds no line.
+
 ## Rules and pitfalls
+- TypeScript is required inside `measure`, not at the top: Speed's save job prints `--header` with no node_modules.
 - It reads commits with `git show`, so a change not committed isn't counted.
 - Function counts in `.svelte` markup are an estimate (an arrow in braces); compare like with like across commits.
 - A .svelte file is split into its parts with indexOf, not a regex over HTML: CodeQL reads such a regex as a broken
