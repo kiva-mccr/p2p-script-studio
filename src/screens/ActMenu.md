@@ -4,7 +4,11 @@ The right-click menu (AR-7b, mock-up https://claude.ai/artifact/FhrfW7uojamXXDRN
 the whole app, in `App.svelte`. A right-click on a thing that lists its actions (lib/acts.md) shows them with their
 keys; choosing one does what its button does.
 
-- **Used by:** `App.svelte`. **Tests:** `tests/e2e/menus.spec.ts`.
+It also draws the ⋯ helper (HP-1, `dots`, mock-up https://claude.ai/artifact/MhkcGstbeqCUbZvrvqb5Hq): one small
+button for the whole app, put in the top right corner of the nearest thing under the pointer that lists actions; a
+click opens that thing's menu. With the helper on the menu ends "Shift+right-click: the browser's menu".
+
+- **Used by:** `App.svelte`. **Tests:** `tests/e2e/menus.spec.ts`, `tests/e2e/settings.spec.ts` (the ⋯ pictures).
 
 ## Rules and pitfalls
 
@@ -27,3 +31,15 @@ keys; choosing one does what its button does.
 - Words selected under the pointer get the browser's menu, for Copy.
 - It is drawn at the end of `<body>`: its styles are in `src/menu.css`, shared with the speaker list (SpeakerList.md). Feedback's picking holds right-clicks back before
   this hears them.
+- The ⋯ is one button at the end of `<body>`, never a button inside each thing: a timeline block is itself a
+  `<button>`, a row is drawn only near the screen, and a new thing with a list gets its ⋯ with no code of its own.
+  It follows `pointerover` (`thingAt`, which unlike a right-click counts a text box as part of its row, so the
+  row's ⋯ stays while the pointer is on its words), and is not in the Tab order: the keyboard has the menu key.
+- A thing under 40 px high (a file's line) has its ⋯ just past its right end, two pixels over it so the pointer
+  never crosses a gap: the line has its own buttons (Remove) where a corner ⋯ would sit.
+- A scroll moves things under a still pointer, and Playwright's `hover` scrolls first and the scroll event comes
+  after the pointer's: on a scroll the ⋯ is put again from what is under the last pointer place, on the next frame.
+  Just hiding it on a scroll lost it on every hover that scrolled.
+- Its press is held back (`preventDefault` on pointerdown) so the box being typed in keeps its cursor until an
+  action runs. It sits over a window (z 20) and under the tour's dimming (z 30); under the top bar it is not shown.
+- Settings' two pictures carry `data-dots` (DotsPicture.md): `signed` reads that before the switch.

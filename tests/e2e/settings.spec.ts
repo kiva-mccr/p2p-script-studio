@@ -341,3 +341,41 @@ test('Helpers: the join signs\' pictures carry the filled dot back and forth, wi
   await expect(tick).not.toBeChecked();
   expect(await page.evaluate(() => document.documentElement.classList.contains('no-join'))).toBe(true);
 });
+
+// HP-1: the ⋯ helper's pictures. Each is as it says, whatever the switch: the On picture shows a ⋯ on its things, the
+// Off picture never does, and a right-click opens a thing's menu in both.
+test('Helpers: the ⋯ pictures show the dots only in On, and the menu opens in both', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /A ⋯ on things that have a menu/ });
+  const off = settings.getByRole('group', { name: 'Menu dots off: try it' });
+  const on = settings.getByRole('group', { name: 'Menu dots on: try it' });
+  const dots = page.locator('.act-dots');
+  const menu = page.getByRole('menu', { name: 'Actions' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+
+  await on.locator('.card').hover();
+  await expect(dots).toBeVisible();
+  await dots.click();
+  await expect(menu.getByRole('menuitem')).toHaveText(['Reply', 'Resolve']);
+  await expect(menu).toContainText('Shift+right-click');
+  await menu.getByRole('menuitem', { name: 'Resolve' }).click();
+  await expect(on).toContainText('“Resolve” picked on the comment.');
+
+  await off.locator('.card').hover();
+  await expect(dots).toHaveCount(0);
+  await off.locator('.file').click({ button: 'right' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Open', 'Rename', 'Remove']);
+  await expect(menu).not.toContainText('Shift+right-click');
+  await page.keyboard.press('Escape');
+  await expect(settings).toBeVisible(); // Esc closed the menu, not Settings
+
+  // A double-click on the Off picture's ground switches the helper off; the On picture still shows its ⋯.
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+  await on.locator('.row').hover({ position: { x: 10, y: 6 } });
+  await expect(dots).toBeVisible();
+});

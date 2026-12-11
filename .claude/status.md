@@ -122,3 +122,4 @@ line; finished steps themselves go in ROADMAP.md.
 - Fresh-eyes review (2026-12-11): risky PRs get `/code-review high` from a fresh agent before auto-merge
   (CHECKLIST.md §4). Its first runs found bugs on main, listed as CR-12 in ROADMAP.md, not yet fixed.
   EQ-1 (two equation helpers, MathLive and samples, with chemistry and units; broken equations marked, colour a term; Kiva 2026-12-11) is done: lib/equations.md. Real equations over the video is still Kiva's call.
+  Helpers pass (Kiva's go on all ten mock-ups, 2026-12-11; HP-1 to HP-9 in ROADMAP.md, one PR each, in that order): HP-1 (the ⋯ on things that have a menu, screens/ActMenu.md) is done. Next: HP-2 (keys under the row being typed in).

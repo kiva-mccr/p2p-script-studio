@@ -5,7 +5,8 @@
   // One for the whole app, in App.svelte.
   import { DropdownMenu } from 'bits-ui';
   import { tick } from 'svelte';
-  import { actsAt, type Act } from '../lib/acts';
+  import { actsAt, thingAt, type Act } from '../lib/acts';
+  import { helpers } from '../lib/helpers.svelte';
   import { keys } from '../lib/keys';
   import { show } from '../lib/shortcuts.svelte';
   import '../menu.css';
@@ -13,6 +14,11 @@
   let open = $state(false);
   let items = $state.raw<(Act | '-')[]>([]);
   let at = { x: 0, y: 0 };
+  // The ⋯ helper (HP-1): on the thing under the pointer, and the menu's last line. Settings' two pictures say which
+  // way they are themselves (`data-dots`), whatever the switch says.
+  let dots = $state<{ el: Element; x: number; y: number } | null>(null);
+  let foot = $state(false);
+  const signed = (el: Element) => (el.closest<HTMLElement>('[data-dots]')?.dataset.dots ?? (helpers.on('dots') ? 'on' : 'off')) === 'on';
   // Where the menu opens: the pointer, as a box with no size.
   const anchor = { getBoundingClientRect: () => DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }) };
 
@@ -39,10 +45,51 @@
     if (open) (open = false), await tick(); // open on another thing: it closes and opens there
     // From the keyboard's menu key there is no pointer: it opens under the thing itself.
     const box = on.getBoundingClientRect();
-    at = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: box.left, y: box.bottom };
+    showAt(list, e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: box.left, y: box.bottom }, on);
+  }
+  function showAt(list: (Act | '-')[], where: { x: number; y: number }, on: Element) {
+    at = where;
     items = list;
+    foot = signed(on);
+    dots = null;
     open = true;
   }
+
+  // The ⋯ sits in the top right corner of the nearest thing under the pointer that has a list, a text box in it
+  // included (the row's ⋯ stays while the pointer is on its words). A thing too low to hold it (a file's line, which
+  // has its own buttons at that end) has it just past its end. Not under the top bar, and not while a button is down.
+  let last = { x: 0, y: 0 };
+  function hover(e: PointerEvent) {
+    last = { x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'touch' || e.buttons) dots = null;
+    else put(e.target);
+  }
+  function put(on: EventTarget | null) {
+    if (!(on instanceof Element) || on.closest('.act-dots')) return;
+    const el = thingAt(on)?.el;
+    if (!el || !signed(el)) return void (dots = null);
+    const box = el.getBoundingClientRect();
+    const ceiling = el.closest('dialog') ? 0 : parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
+    if (box.bottom < ceiling + 30) dots = null;
+    else if (box.height < 40) dots = { el, x: Math.min(box.right - 2, innerWidth - 28), y: box.top + (box.height - 22) / 2 };
+    else dots = { el, x: box.right - 28, y: Math.max(box.top, ceiling) + 4 };
+  }
+  function fromDots(e: MouseEvent) {
+    const el = dots?.el;
+    const list = el?.isConnected && thingAt(el)?.list;
+    const box = (e.currentTarget as Element).getBoundingClientRect();
+    if (el && list) showAt(list, { x: box.left, y: box.bottom + 2 }, el);
+  }
+  // A scroll moves things under a pointer that stays still: the ⋯ goes to whatever is under it once the page has moved.
+  $effect(() => {
+    let frame = 0;
+    const moved = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => dots && put(document.elementFromPoint(last.x, last.y)));
+    };
+    addEventListener('scroll', moved, { capture: true, passive: true });
+    return () => (removeEventListener('scroll', moved, { capture: true }), cancelAnimationFrame(frame));
+  });
 
   // The action runs once the menu has gone and nothing holds the keyboard, so a box it opens (a rename, a comment's
   // edit) takes the focus itself; `onCloseAutoFocus` below keeps Bits UI from moving it after.
@@ -60,7 +107,12 @@
   });
 </script>
 
-<svelte:window oncontextmenu={menu} />
+<svelte:window oncontextmenu={menu} onpointerover={hover} />
+<svelte:document onpointerleave={() => (dots = null)} />
+
+<!-- Not in the Tab order: the keyboard has the menu key. The press is held back so the box being typed in keeps the cursor. -->
+{#if dots}<button class="act-dots" style:left="{dots.x}px" style:top="{dots.y}px" tabindex="-1" aria-label="Menu" title="Menu (or right-click)"
+    onpointerdown={(e) => e.preventDefault()} onclick={fromDots}>⋯</button>{/if}
 
 <DropdownMenu.Root bind:open>
   <DropdownMenu.Portal>
@@ -73,6 +125,14 @@
           <DropdownMenu.Item class={item.danger ? 'act danger' : 'act'} onSelect={() => choose(item)}>{item.name}{#if item.key}<kbd>{show(item.key)}</kbd>{/if}</DropdownMenu.Item>
         {/if}
       {/each}
+      {#if foot}<div class="act-foot">Shift+right-click: the browser’s menu</div>{/if}
     </DropdownMenu.Content>
   </DropdownMenu.Portal>
 </DropdownMenu.Root>
+
+<style>
+  /* Over a window (z 20), under the tour's dimming (z 30). The menu's own styles are src/menu.css. */
+  .act-dots { position: fixed; z-index: 25; display: grid; place-items: center; width: 24px; height: 22px; min-height: 0; padding: 0; border: 1px solid var(--line); border-radius: 6px;
+    background: var(--ground); color: var(--muted); font-size: 14px; line-height: 1; }
+  .act-dots:hover { border-color: var(--muted); color: var(--ink); }
+</style>
