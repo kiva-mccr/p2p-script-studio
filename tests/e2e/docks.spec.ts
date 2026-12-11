@@ -73,10 +73,36 @@ test("a tab's right-click menu moves it, folded on the edge too; a click still o
   await edge.click();
   await expect(page.getByRole('complementary', { name: 'Comments' })).toHaveClass(/left/);
 
+  // Sent to the right side, which is folded, it arrives folded (DK-2), in its place among the tabs there.
   await tabs(page, 'left').first().click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Move to the right side' }).click();
-  await expect(tabs(page, 'right')).toHaveText(['Planning', /Comments/, 'Wiki']);
-  await expect(page.locator('aside.left')).toHaveCount(0);
+  await expect(page.locator('aside.edge.right').getByRole('button')).toHaveText([/Planning/, /Comments/, /Wiki/]);
+  await expect(page.locator('aside.left, aside.panel')).toHaveCount(0);
+});
+
+test('a carried tab takes on the state of the side it lands on: folded stays folded, open stays open', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Open the wiki' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Move to the left side' }).click(); // nothing there yet: it opens
+  await page.getByRole('button', { name: 'Close wiki' }).click();
+  await page.getByRole('button', { name: 'Open planning' }).click();
+
+  // An open panel's tab dropped on the folded side folds with it; the panel it left shows its next tab.
+  await carry(page, tabs(page, 'right').filter({ hasText: 'Planning' }), 150);
+  await expect(page.locator('aside.edge.left').getByRole('button')).toHaveText([/Planning/, /Wiki/]);
+  await expect(panel(page, 'left')).toHaveCount(0);
+  await expect(page.getByRole('complementary', { name: 'Comments' })).toHaveClass(/right/);
+  await page.reload();
+  await expect(page.locator('aside.edge.left').getByRole('button')).toHaveText([/Planning/, /Wiki/]);
+
+  // And the other way: a folded tab dropped on the open side is shown there.
+  await carry(page, page.locator('aside.edge.left').getByRole('button', { name: 'Open the wiki' }), 1100);
+  await expect(page.getByRole('complementary', { name: 'Wiki' })).toHaveClass(/right/);
+  await expect(tabs(page, 'right')).toHaveText([/Comments/, 'Wiki']);
+  await expect(page.locator('aside.edge.left').getByRole('button')).toHaveText([/Planning/]);
+  // Put down on its own folded side, a folded tab stays folded.
+  await carry(page, page.locator('aside.edge.left').getByRole('button', { name: 'Open planning' }), 200);
+  await expect(panel(page, 'left')).toHaveCount(0);
 });
 
 test('each side grows to the middle over the script; one on each side meet there', async ({ page, studio }) => {
