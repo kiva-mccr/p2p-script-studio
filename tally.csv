@@ -52,3 +52,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,bcbbc22,660,366,33834,5919,756,89,"AS-12: a sequence inside a collage (part 1: panel, timeline, preview)"
 2026-12-11,8560217,662,366,33855,5931,757,89,"AS-12 parts 2 and 3: a collage's turns in the exported video and Resolve / Premiere"
 2026-12-11,99bfc9e,664,366,33877,5937,757,89,"AS-13: a placeholder's words in Images & files can be edited (pencil, double-click, F2)"
+2026-12-11,937ea4c,663,366,33926,5948,758,89,"AS-13: video previews in Reuse a file (still, length, hover to skim)"
