@@ -7,3 +7,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,18b9281,609,317,30126,5230,661,87,"Start a take again when it stands still after a device change (PB-19)"
 2026-12-11,3e283b1,610,317,30138,5233,661,87,"PB-21: a cut clip's shot shows once it has its first frame, no black after the last row"
 2026-12-11,3e85dc0,613,317,30141,5233,661,87,"Copy a paused preview video 7 times after a click, not 30 (AR-1c)"
+2026-12-11,7a34dd2,612,317,30141,5233,661,87,"AR-9: shared test helpers"
