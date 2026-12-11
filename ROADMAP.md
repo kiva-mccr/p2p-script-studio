@@ -2131,6 +2131,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
   nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
   answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
   user's ask in #214), which lays the column out on each frame. Measure the click alone first.
+  Measured (Kiva: "Go, build it", 2026-12-11; perf/ar-1c in the project's files, the made-up 300-row folder, slowed
+  4×): a plain click on a row is on screen in about 50 to 65 ms, then a video in the preview was copied whole to the
+  graphics card on each of the next 30 frames (about 300 ms of work, blocking the next click). Built: copied on 7 of
+  those frames (lib/shotstage.md); the work after a click on a video's row went from about 1.1 s to 0.6 s of
+  processor time in the 1.5 s after it. No library: Pixi's own upload, asked less often. The selected word: about
+  110 ms with the comment box's grow, about 50 ms without it, 12 ms either way at full speed; whether to keep the
+  grow is Kiva's call (asked 2026-12-11).
 - [x] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
   2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
   yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width

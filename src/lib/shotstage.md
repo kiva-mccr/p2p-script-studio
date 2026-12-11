@@ -61,3 +61,9 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   browser could hand it over, the first copy did nothing and said nothing, Pixi noted the size as set, and every later
   copy into the sizeless texture failed as quietly: black on the canvas for good. The test is clipedit.spec.ts's
   "draws a video whole, cropped and flattened", run under load (rules/tests.md).
+- AR-1c: a video loaded or sought while paused is copied again for half a second in case the first copy found no
+  frame (the black-video rule above), but only on 7 of those 30 frames (`COPY_ON`: frames 1, 2, 3, 5, 9, 17 and 30),
+  or until `requestVideoFrameCallback` says a frame came. On every frame, a click on a video's row in Review copied a
+  1280 × 720 frame and its mipmaps 30 times: about 300 ms of work slowed 4×, after the click was on screen. A
+  picture whose layer has gone (its shot cut away, its place-holder not yet taken) isn't copied at all.
+  clipedit.spec.ts counts the copies with `requestVideoFrameCallback` never answering (14 at most for a load and a seek).

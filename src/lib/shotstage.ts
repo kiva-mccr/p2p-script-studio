@@ -15,6 +15,9 @@ import { raster, rasterFor, stepped, type Early } from './raster';
 
 const GROUND = 0x0b0b0b; // behind a shot's pictures, as the layers' own background was
 const BLEND = 33; // ms: a cut is a one-frame blend (PB-3)
+// A video loaded or sought while paused is copied again on these of its next 30 frames, counted down (frames 1, 2, 3,
+// 5, 9, 17 and 30): early ones in case the first copy found no frame yet, then fewer (AR-1c).
+const COPY_ON = new Set([30, 29, 28, 26, 22, 14, 1]);
 const GRID = 9; // a cropped video is a mesh of this many squares each way (a flattened one bends between them); at most 100
 // corners, so Pixi draws it in the same batch as the rest
 
@@ -327,7 +330,8 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     const origin = host.getBoundingClientRect();
     for (const pic of pics.values()) {
       const v = pic.video, [vw, vh] = v ? sizeOf(v) : [0, 0];
-      if (v && pic.fresh && vw && (v instanceof HTMLCanvasElement || v.readyState >= 2)) {
+      // A layer already gone (its shot cut away, its place-holder not yet taken) is never drawn again: no copy (AR-1c).
+      if (v && pic.fresh && vw && layers.has(pic.layer) && (v instanceof HTMLCanvasElement || v.readyState >= 2)) {
         pic.fresh = false;
         if (pic.source.pixelWidth !== vw || pic.source.pixelHeight !== vh) {
           pic.source.resize(vw, vh, 1);
@@ -405,10 +409,13 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       };
       // Loaded, or sought while paused: the element says so before it always has the frame to hand over (seen under
       // load: a paused video stayed black on the canvas), and an unseen, paused one isn't sure to call `next`. So it
-      // is copied again each frame for half a second, or until `next` says a frame came.
+      // is copied again for half a second, or until `next` says a frame came: on frames 1, 2, 3, 5, 9, 17 and 30
+      // (AR-1c: on all 30, a click on a video's row in Review copied its whole frame 30 times, about 300 ms slowed 4×).
       const look = () => {
-        pic.fresh = true;
-        ask();
+        if (COPY_ON.has(left)) {
+          pic.fresh = true;
+          ask();
+        }
         if (--left > 0) again = requestAnimationFrame(look);
       };
       const now = () => {
