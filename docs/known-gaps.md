@@ -348,4 +348,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   clip. Not seen: Kiva's real clips (4K, HEVC, slowed or reversed) taking turns beside another video, where each cut
   inside a place starts a second player for the video that carries on; the picture sensors' reading of such a row.
   A hold after such a row (each picture timed from its own turn) has no test.
-  The exported video and Resolve / Premiere still show such a collage's pictures all at once (parts 2 and 3).
+  Parts 2 and 3 (the exports): seen in the test browser's video preview with coloured pictures, and in the plan's
+  unit tests. Not seen: such a collage in Resolve or Premiere (a track per place, or a PNG per stretch), or a real clip
+  carried on over a cut in the made video (its frames were not read back).
