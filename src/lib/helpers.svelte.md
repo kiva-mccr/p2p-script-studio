@@ -1,0 +1,19 @@
+# `src/lib/helpers.svelte.ts`
+
+Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with a switch in Settings › Helpers
+(`screens/HelperSettings.svelte`) and on until switched off. `helpers.on(id)`, `helpers.set(id, on)`, and
+`applyHelpers` (run once in `main.ts`), which puts `no-<id>` on `<html>` for each helper switched off.
+
+- **Used by:** `main.ts`, `screens/HelperSettings.svelte`; the pencils by `app.css` (`:root.no-pencils .pencil`).
+  **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
+
+## Rules and pitfalls
+
+- What is kept (`helpers-off`, a setting: lib/localsettings.ts) is the helpers switched off, never the ones on: a
+  helper added later is on for everyone, and a name the app no longer knows is carried along unharmed.
+- A helper only ever adds a sign. What it points at (double-click to edit, a drag) works the same with it off: a
+  test for a helper checks the gesture with the helper off too.
+- Before a new helper is built, the user tries it in a mock-up (the user's rule, 2026-12-10): its switch and its
+  two working pictures, off and on, agreed first. Then: a new helper is one name in `HELPERS`, its switch and its two working pictures in HelperSettings (the user's
+  standing rule: every helper is shown with a picture of what it adds, off and on), and, when it only hides
+  something, a class on the thing and one rule in app.css. A pencil that opens an edit gets `class="pencil"`.

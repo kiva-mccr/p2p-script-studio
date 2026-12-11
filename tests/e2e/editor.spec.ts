@@ -100,6 +100,17 @@ test('a link gets a name: it shows the name and its site, and the pencil renames
   await expect(link).toHaveAttribute('title', 'https://www.vimeo.com/channels/staffpicks/812345678?t=41');
   await expect(page.locator('.chip', { has: link }).locator('.site')).toHaveText('· vimeo.com');
 
+  // AR-7: a click still opens the link, after the wait for a second click; a double-click renames it and opens nothing.
+  const [opened] = await Promise.all([page.context().waitForEvent('page'), link.click()]);
+  await opened.close();
+  let tabs = 0;
+  page.context().on('page', () => tabs++);
+  await link.dblclick();
+  await expect(page.getByLabel('Name for the link')).toHaveValue('Chloroplast animation');
+  await page.waitForTimeout(400); // past the wait for a second click: no tab may open
+  expect(tabs).toBe(0);
+  await page.getByLabel('Name for the link').press('Escape');
+
   await page.getByRole('button', { name: 'Rename Chloroplast animation' }).click();
   await expect(page.getByLabel('Name for the link')).toHaveValue('Chloroplast animation');
   await page.getByLabel('Name for the link').fill('');

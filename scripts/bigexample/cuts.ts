@@ -2,8 +2,9 @@
 // build when a clip it has just made holds one, so a row never shows half of one shot and half of the next.
 import { spawnSync } from 'node:child_process';
 
-// A cut is a frame whose scene score is above this (the measure used to place every clip, 2026-12-10).
-const SCENE = 0.3;
+// A cut is a frame whose scene score is above this. 0.3 missed two cuts between grey, snowy shots of the snow montage
+// (0.19 and 0.29, 2026-12-11); a single shot, panning or snowing, stays under 0.1.
+const SCENE = 0.15;
 
 // The times (s) of the cuts in ffmpeg's showinfo log: one "pts_time:" per frame the scene filter let through.
 export function cutTimes(log: string): number[] {

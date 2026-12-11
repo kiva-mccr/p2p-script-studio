@@ -19,7 +19,7 @@ test('a change file the keeper never folded in (closed first) is folded in by th
   await expect.poll(() => readFile(page, SCRIPT)).toContain('Ana’s shot.');
 });
 
-test('a keeper closed after writing script.md but before its note: the changes aren’t asked about again', async ({ page }) => {
+test('a keeper closed after writing script.md but before its note: the changes aren’t asked about again', async ({ page, studio }) => {
   // Ana then Lee changed the same place; script.md already holds Lee's (the newer), but no note says so.
   const ana = example.replace(leaf, 'Ana’s shot.');
   const lee = ana.replace('Ana’s shot.', 'Lee’s shot.');
@@ -29,8 +29,8 @@ test('a keeper closed after writing script.md but before its note: the changes a
     changeFile('Episode 03', 'Lee', ana, lee, minutesAgo(9)),
   ]));
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Lee’s shot.');
-  // A window, not checkRounds: opened this way, opening never ends and no round of the check runs (AR-9a).
-  await page.waitForTimeout(6000); // a window: no question comes
+  await studio.settled(); // opening ends: comments and takes are read (AR-9a: it never did)
+  await studio.checkRounds(); // a whole round of the check: no question comes
   await expect(page.getByRole('heading', { name: /both changed the same place/ })).toHaveCount(0);
   expect(await readFile(page, SCRIPT)).toContain('Lee’s shot.');
 });

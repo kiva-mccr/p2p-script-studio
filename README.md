@@ -139,7 +139,8 @@ Status: a first working version. What it does today:
   Split Off starts a branch from an older version: light that one dot, press Split Off, name the branch, and you are
   in it. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
-  another line's name on the timeline takes you into that one. Comments, takes and files are shared by all branches.
+  another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row; takes and
+  files are shared by all branches.
   To rename an open branch, hover its name on the timeline and click the pencil: Enter keeps the new name, Esc puts
   the old one back, and Undo is offered.
   Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
@@ -182,7 +183,7 @@ Status: a first working version. What it does today:
 - **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in five sections (General, Voice-over, Citations, Keyboard shortcuts, This computer) with their names down the left: click one to go there, and the list shows where you are. Settings > Hide
+  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections (General, Voice-over, Citations, Keyboard shortcuts, Helpers, This computer, Big example) with their names down the left: click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the app, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files). A double-click on such a name always edits it, pencil or not; a single click still does its job a moment later. Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the app.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
@@ -349,7 +350,8 @@ Status: a first working version. What it does today:
   Review, no comments.
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an
   optional note such as "Needs a source". Step through flagged rows with ‹ › above the table or on any flag's note ("2 of 4"), and Clear each one.
-  Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. Flags never change the
+  Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. A flag set in a branch
+  stays in it until a join takes its row. Flags never change the
   script, never make a History version and never show in exports.
 - **Voice-over:** the mic beside each row's dialogue records a take of that line (grey: none yet; blue: there is
   one). Play it back, see its length and words a minute, record again or delete it (both with Undo at the bottom:

@@ -24,5 +24,8 @@ also in the project's instructions; this copy keeps it with the repo.
   Keep CLAUDE.md short to save tokens.
 - Save tokens: search ROADMAP.md by step ID instead of reading it whole; read a file's note before the file.
 - Model: switch a thread to the model the coordinator names, without asking (the user, 2026-12-09).
+- Fresh-eyes review (Kiva, 2026-12-11): a PR touching playback, saving, the folder, branches or the format gets a
+  `/code-review high` before auto-merge, run by a fresh agent that sees only the diff and the notes (CHECKLIST.md §4);
+  its findings are fixed in the PR or answered on it.
 - Merging: the user lets Claude merge its own PRs once checks pass. Turn on auto-merge right after opening a PR
   (nothing wakes a thread when CI ends), then check the deploy and the live site.

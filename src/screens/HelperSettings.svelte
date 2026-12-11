@@ -1,0 +1,82 @@
+<script lang="ts">
+  // Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): the signs for people new to
+  // the app, each with a switch and two working pictures of what it adds, Off and On (the user's standing rule,
+  // 2026-12-10). The pictures are for trying: their names are made up and kept nowhere. A double-click on a picture,
+  // anywhere but on a name, switches the helper to it.
+  import { helpers, type Helper } from '../lib/helpers.svelte';
+
+  type Key = 'link' | 'branch';
+  const START: Record<Key, string> = { link: 'River notes', branch: 'Shorter cut' };
+  // The two pictures' names, [off, on], and the one being edited.
+  let names = $state([{ ...START }, { ...START }]);
+  let editing = $state<{ pic: number; key: Key } | null>(null);
+
+  function field(input: HTMLInputElement) {
+    input.focus();
+    input.select();
+  }
+  function keep(pic: number, key: Key, typed: string) {
+    if (editing?.pic !== pic || editing.key !== key) return; // already ended (Esc, or Enter before the blur)
+    editing = null;
+    names[pic][key] = typed.trim() || names[pic][key];
+  }
+  // A double-click on a picture's own ground picks it; on a name it edits the name, which is what the picture shows.
+  function pick(e: MouseEvent, id: Helper, on: boolean) {
+    if (!(e.target as Element).closest('.sample, input, button')) helpers.set(id, on);
+  }
+</script>
+
+{#snippet name(pic: number, key: Key)}
+  <span class="line {key}">
+    {#if editing?.pic === pic && editing.key === key}
+      <input aria-label="New name" value={names[pic][key]} maxlength="40" size="12" data-hide {@attach field}
+        onkeydown={(e) => {
+          if (e.key === 'Enter') keep(pic, key, e.currentTarget.value);
+          else if (e.key === 'Escape') (e.stopPropagation(), (editing = null));
+        }}
+        onblur={(e) => keep(pic, key, e.currentTarget.value)} />
+    {:else}
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <span class="sample" title="Double-click to rename" data-hide={names[pic][key] === START[key] ? undefined : ''} ondblclick={() => (editing = { pic, key })}>{names[pic][key]}</span>
+      {#if pic}<button class="pen" aria-label="Rename {names[pic][key]}" title="Rename" onclick={() => (editing = { pic, key })}>
+          <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg></button>{/if}
+    {/if}
+  </span>
+{/snippet}
+
+<p class="hint help">Signs for people new to the app. Switch off the ones you no longer need: everything they point at keeps working.</p>
+<label class="check"><input type="checkbox" checked={helpers.on('pencils')} onchange={(e) => helpers.set('pencils', e.currentTarget.checked)} />
+  <span>Pencils beside names you can edit<small>Double-click always edits a name. The pencil shows where.</small></span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('pencils') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Pencils {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'pencils', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      {@render name(pic, 'link')}
+      {@render name(pic, 'branch')}
+      <span class="say help">{pic ? 'Click a pencil, or double-click a name.' : 'No pencils. Double-click a name.'}</span>
+    </div>
+  {/each}
+</div>
+<p class="hint help">Both pictures work, so you can feel the difference. A double-click on a picture switches to it.</p>
+
+<style>
+  .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0 10px; font-size: 14px; line-height: 1.4; cursor: pointer; }
+  .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
+  .check small { display: block; font-size: 13px; color: var(--muted); }
+  .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 28px; }
+  .pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 124px; box-sizing: border-box; padding: 10px;
+    border: 1.5px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: 13px; user-select: none; }
+  .pic.cur { border-color: var(--accent); }
+  .tag { font-size: 11px; font-weight: 600; color: var(--muted); }
+  .cur .tag { color: var(--accent); }
+  .line { display: inline-flex; align-items: center; gap: 2px; min-height: 26px; }
+  .sample { padding: 4px 9px; border-radius: 6px; background: var(--ground); border: 1px solid var(--line); cursor: default; }
+  .branch .sample { border-color: currentColor; border-radius: 999px; color: var(--accent); font-weight: 600; }
+  .line input { padding: 3px 8px; border: 1px solid var(--accent); border-radius: 6px; background: var(--ground); color: var(--ink); font: inherit; }
+  .pen { min-height: 0; padding: 4px; border: 0; border-radius: 4px; background: none; color: var(--muted); line-height: 0; }
+  .pen:hover { color: var(--ink); background: var(--line); }
+  .say { margin-top: auto; font-size: 12px; color: var(--muted); }
+  @media (max-width: 640px) { .pics { grid-template-columns: 1fr; margin-left: 0; } }
+</style>

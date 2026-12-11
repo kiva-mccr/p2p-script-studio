@@ -494,6 +494,10 @@ and suggestions, keeps every version, and exports them for production.
     branch someone else sent for review shows on its script's row in the script list as "Your review · <branch>",
     counts in For me, and the row opens the script in that branch, on Review (`branch` in lib/forme.ts). No library:
     a few lines on what the list already reads.
+  - [x] **HI-4i**, built 2026-12-11 (a side idea; the user's go on the five-line plan, tonight-more plan 2): a flag
+    set in a branch stays in it, like a comment: a `flag` or `unflag` names its branch (`""` for script.md), and when
+    a join takes any cell of a flagged row it follows the row with a `follow` note (lib/comealong.ts); the join's
+    Undo takes it back. Flags written before name no branch and stay every branch's. No library: our own note format.
   - [x] **HI-5**, built 2026-12-10 (the user: "any stylizing changes of video/timeline editing/settings just appear
     as little dashes"; option A of the mock-up, https://claude.ai/artifact/P1ktspLKEX5DiZWevuj97S): a save that only
     changed how the video looks (a video's cut, speed, mute, reverse or crop, a row's storyboard timeline, the shape
@@ -2058,10 +2062,30 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   - [x] Before CR-8: picture-comparison tests of every screen (screenshot diffs), their pictures made on the GitHub
     runner (2026-12-09): `screens.spec.ts`, 16 screens of the example with the clock fixed, pictures in tests/screens/
     (README there: a failing run prints new pictures in its log, to be looked at and committed). Runs only in CI.
-  - [ ] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
-    become tests.
-  - Ideas only, for the user to rank: a fresh-session review of the risky stages before they merge; recorded sensor
-    sessions from teammates' computers.
+  - [x] At the end: area rules from CLAUDE.md move into rule files for their folders; the ones a test can catch
+    become tests (done with the rebuild's Finish: `.claude/rules/`, `tests/unit/rules.test.ts`).
+  - [x] A fresh-eyes review of risky PRs before they merge (Kiva, 2026-12-11, plan 1 of tonight-more): a PR
+    touching playback, saving, the folder, branches or the format gets Claude Code's built-in `/code-review high`,
+    run by a fresh agent that sees only the diff and the notes; findings fixed in the PR or answered on it
+    (`.claude/CHECKLIST.md` §4, working-style.md). Looked at: anthropics/claude-code-action (an API key as a repo
+    secret, billed per run), CodeRabbit and Copilot review (paid, outside the project). Tried on PB-21 (#610) and
+    AR-9a (#621): run on the old commits, the skill reviewed everything merged since (hence "on the PR's branch,
+    before merge"); the two runs, independently, agreed on real bugs, listed as CR-12.
+  - Idea only, for the user to rank: recorded sensor sessions from teammates' computers.
+- [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code, not yet fixed):
+  - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
+    deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
+    fail where the `<video>` fallback would work.
+  - `lib/takesound.ts` `#restart`: a rejected `media.play()` is swallowed after the watch was cleared, so the take's
+    wait never ends and playback can hang on that row (both reviews, medium-high).
+  - Pencils helper off (`app.css`, `:root.no-pencils .pencil`): rename is then mouse-only (double-click); no way by
+    keyboard, against helpers.svelte.md's "works the same with it off" (both reviews).
+  - `lib/clicks.ts`: the 260 ms single-click wait is shorter than Windows' default double-click time (500 ms), so a
+    slower double-click both opens the link or branch and starts a rename.
+  - Smaller, unconfirmed: the filmstrip decodes 10 frames at full size at once (about 330 MB for 4K);
+    `scripts/readings.ts` labels a merge without a PR with digits from its hash; `play.svelte.ts` reads the next take
+    ahead only after 0.5 s of playing, not on pause; `hear.ts` records 0 s for word times (buffer sent to the worker
+    first).
 - [x] **CR-7** Sensors in the code (the user, 2026-12-08: "add sensors to functions/actions… turn them on for
   debugging… multivariate path analysis to plan optimizations based on the finished product"). `lib/sense.ts`: a
   timer around reading, writing, changes, merging, the timeline's layout, saving, file writes, picture copies and the
@@ -2203,7 +2227,25 @@ One at a time, each merged and checked live. A step with anything visible gets i
   takes it keeps it from the rest, so Esc closes only the window or menu on top. Write put aside is deaf (`within`).
   `rules.test.ts` fails a key listener of its own.
 - [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
-  objects against gestures from CR-8's first list.
+  objects against gestures from CR-8's first list. Planned from the user's picks (2026-12-10, mock-ups
+  https://claude.ai/artifact/FhrfW7uojamXXDRND9j3pq and https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5), built in
+  four steps, each its own PR. Libraries picked by the user: Bits UI (menus, the speaker list), dnd-kit for Svelte
+  (grip drag, hold to lift).
+  - [x] **AR-7a** Settings › Helpers (a seventh section: each helper a tick box and two working pictures, Off and On
+    side by side, a double-click on a picture switches to it; lib/helpers.svelte.md), double-click edits a name (a
+    branch on History's timeline, a link in Images & files; a click on either still does its job after a 260 ms wait
+    for a second click, lib/clicks.md; no library: twenty lines), and the pencils beside those names are the first
+    helper, on until switched off. A clip's speed already edited on a double-click. A new helper is tried by the
+    user in a working mock-up before it is built (the user's rule, 2026-12-10).
+  - [ ] **AR-7b** Right-click menus: a row, a file tile, a timeline block and a comment card get our menu of their
+    actions and keys, from one list per object; Shift+right-click gives the browser's; text boxes keep the browser's.
+  - [ ] **AR-7c** Moving things: a grip on a row on hover; a hold (a ring fills) lifts a row or a picture, on a Write
+    row only outside its text boxes (the user's pick); a file dropped outside the rows comes off its row, with Undo
+    (its sign, a red bin in the mock-up, is settled with the user while building); the file grip and lit rows are a helper.
+  - [ ] **AR-7d** The speaker opens as a list and a first letter picks; a plain wheel zooms the timeline, braked
+    (Shift+wheel scrolls; a wheel already scrolling the page carries on; about three steps a second); History's join
+    signs are a helper (the filled dot grows under the pointer, a hand, a note, a line, glowing targets). A click on
+    a timeline block in Review stays as it is.
 - [ ] **AR-8** One way to tell the user things, and one settings list.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
@@ -2214,11 +2256,12 @@ One at a time, each merged and checked live. A step with anything visible gets i
   rate) and each says so on its line (`rules.test.ts`). Of the 13 specs not importing folder.ts, 4 go through it by
   long.ts and 9 pick no folder at all (first screen, the example, the sealed file), so none moved. Five specs' own
   copies of "open the example" became the fixture. Checked by the whole suite three times over on CI before and after.
-- [ ] **AR-9a** Opening never ends when script.md already holds the newer of two change files nobody folded in
-  (found by AR-9, 2026-12-11, in the test browser; not ranked): handoff.spec's "a keeper closed after writing
-  script.md but before its note". `main` stays busy, comments and takes are never read, and the 5 s check never
-  starts, so the test's 6 s wait passed with no round run at all. Look at what Editor's open awaits before
-  `noted.load`.
+- [x] **AR-9a** Opening never ended when script.md already held the newer of two change files nobody folded in
+  (found by AR-9, 2026-12-11; the user's go to start on it, 2026-12-11). The cause, in lib/saving.svelte.ts's sync: a
+  stale change that clashed kept script.md's side through a new `text` that called `merged.text` after `merged` was
+  replaced, so it called itself for ever. Fixed by working the kept text out first. No library: a one-line bug.
+  handoff.spec's "a keeper closed after writing script.md but before its note" now waits for opening to end and for a
+  whole round of the check (it failed on that before the fix) instead of a 6 s window.
 - [x] **AR-10** The rest, measured once (the user's go, 2026-12-10: a one-off run): wiki pages and calculators,
   Feedback, the tour, the script list, the Planning panel, Find, on the 240-row script (the list: 31 scripts; the
   tour: the example), at full speed and slowed 4× (`npm run speed:rest`, tests/speedrest/README.md, never on a PR).
@@ -2525,14 +2568,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Done (approved for the overnight queue, 2026-12-11): not seen in the test browser (a fresh page at 1×, 4× and 6×
     slower: the first take within 8 ms); in Kiva's readings only on the first computer (-290 and -790 ms on 2026-12-10,
     none on the second). Now (lib/takesound.md, lib/play.md): `Sound.play` resolves once the take's time really moves,
-    so the clock and the drift start there; while Play waits for the first sound (`Player.waiting`) the timeline's
-    videos wait too rather than run ahead; the next take is read once this one has played 0.5 s (or 1.5 s before its
+    so the clock and the drift start there; the next take is read once this one has played 0.5 s (or 1.5 s before its
     end); and both takes' players are wired into the page's audio together, not the second while the first starts.
-    Tested with a take that stands 400 ms after it says it plays (takesound.spec): the video had run 0.44 s ahead,
-    now under 0.15 s, drift under 100 ms. Whether the stall itself goes on that computer is for Kiva's next reading.
+    Tested with a take that stands 400 ms after it says it plays (takesound.spec): drift under 100 ms (400 before). Whether the stall itself goes on that computer is for Kiva's next reading.
     Follow-up (the live big example's reading after the merge): the wait also held takes made ready ahead, and a busy
     page at a cut noticed their start late, so "play: row gap" read 31 to 350 ms (4 to 30 before) though the sound was
     on time. A take made ready ahead no longer waits (takesound.spec: a readied take standing 300 ms, gap under 200 ms).
+    And the timeline's videos no longer wait for the first take (they did from #615): it made the first cut's row gap
+    about 100 ms on the big example (20 without), every run; a video off the clock is put right by PB-1's follow.
+    Live big example after all three: first take's drift 1 to 3 ms, every row's under 7 ms.
   - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and
@@ -2700,6 +2744,12 @@ and a Settings section on the website).
   hand. Built as agreed: once Big example publishes a release, it starts Deploy itself (`gh workflow run`, with
   `actions: write`; a run started by the workflow's own token is allowed to start another). Nothing runs when no
   release was made. No library: one step in the workflow.
+- [x] **BX-10** The big example's clips named for what they show (Kiva's go, 2026-12-11, plan 3 of
+  tonight-more/plans.md): sea-and-sun is surf-on-the-beach, misty-lake winter-lake, wind-in-the-forest
+  wind-over-the-valley, snowfall snow-on-the-sign. snowfall held three shots (a street sign, the crossing sign from
+  0:13.2, a branch from 0:18.6): it is now the crossing sign alone, 5 s, and row 18 plays it at 0.75× (a single shot
+  can't fill 6.5 s at 1.5×), so it runs 6.7 s as before. BX-5's guard missed both cuts: soft cuts between grey, snowy
+  shots scored 0.19 and 0.29, under its 0.3; it stops at 0.15 now (single shots stay under 0.1), and every clip passes.
 - [x] **BX-9** Deploys that time out (found 2026-12-10, Kiva: "a huge issue that needs fixing, not just raising the
   timeout"). Every merge published the whole site again, 420 MB: about 340 MB of speech models and the big example,
   which change only with a new pin or release, beside a few MB of app. GitHub's publishing step took 0.5 to 6.6
@@ -2733,6 +2783,10 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   tokens, sensors and the PR's title to the `speed-readings` branch, beside the speed readings, so no thread types
   them. The roadmap page itself (Next, Now, News: Kiva's plans) stays out of this public repo, in the project's
   shared folder, and draws its charts with Chart.js (the user's picks, 2026-12-11).
+- [x] **RM-2** What shipped, on GitHub (the user, 2026-12-11: "any way that I can see this roadmap in github"; picked
+  a GitHub page of shipped work): Speed's save job writes the `speed-readings` branch's README.md
+  (scripts/readings.md), the newest merges with their PR titles and Mermaid charts of the app's size and speed. Public,
+  so no plans.
 
 ### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
 

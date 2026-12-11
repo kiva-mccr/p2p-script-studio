@@ -277,6 +277,19 @@ test('an open branch is renamed in place on the timeline: Enter keeps, Esc puts 
   await expect(timeline.getByRole('button', { name: 'Work in Shorter cut' })).toBeVisible();
   await expect.poll(async () => (await records()).map((r) => r.name)).toEqual(['Shorter cut', '60-second cut', 'Shorter cut']);
 
+  // AR-7: a double-click on the name renames it too, and never goes to the branch; with the pencils helper off
+  // there is no pencil and the double-click still works.
+  await page.evaluate(() => document.documentElement.classList.add('no-pencils'));
+  await timeline.getByRole('button', { name: 'Work in Shorter cut' }).hover();
+  await expect(pen).toBeHidden();
+  await timeline.getByRole('button', { name: 'Work in Shorter cut' }).dblclick();
+  await expect(field).toBeFocused();
+  await page.waitForTimeout(400); // past the wait for a second click: the first click's job must not run
+  await expect(field).toBeFocused();
+  await field.press('Escape');
+  await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+  await page.evaluate(() => document.documentElement.classList.remove('no-pencils'));
+
   // In the branch, the top bar follows the new name.
   await timeline.getByRole('button', { name: 'Work in Shorter cut' }).click();
   await page.getByRole('button', { name: 'History', exact: true }).click();

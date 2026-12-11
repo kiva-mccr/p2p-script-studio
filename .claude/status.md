@@ -35,8 +35,13 @@ line; finished steps themselves go in ROADMAP.md.
   AR-10 (the rest, measured once, 2026-12-10: `npm run speed:rest`) is done; its slow spots are AR-10a to AR-10l,
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
+<<<<<<< HEAD
   you type and Replace all on the long script) are done (2026-12-10). AR-4 (Edit clip measured: only the 4K filmstrip was slow, its stills now made in a worker, lib/frames.md) is done (2026-12-11). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
   done (2026-12-10). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
+=======
+  you type and Replace all on the long script) are done (2026-12-10). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
+  done (2026-12-10). HI-4i (flags stay in their branch and follow a joined row, 2026-12-11) is done. AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
+>>>>>>> origin/main
   scroll whose event came late (Timeline.md, `SETTLE`), and editor.spec's UX-3 test took its place before the takes were
   read (rules/tests.md). AR-10k (the tour's
   first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
@@ -56,7 +61,8 @@ line; finished steps themselves go in ROADMAP.md.
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
   media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
-  BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main.
+  BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main. BX-10 (the clips renamed for what
+  they show, snowfall trimmed to one shot, the scene-cut guard at 0.15, 2026-12-11) is done.
   PB-15 (the first take after Play ran behind: the clock and the timeline's videos wait for its sound to really start,
   the next take is read once it plays steadily, lib/takesound.md, 2026-12-11) is done.
   RL-1 (one video frame reader: stills, filmstrip and export pictures by Mediabunny, lib/frames.md, 2026-12-11) is done.
@@ -65,6 +71,9 @@ line; finished steps themselves go in ROADMAP.md.
   AR-9 (shared test helpers: the `studio` fixture, waits on what they wait for, rules/tests.md) is done (2026-12-11).
   PB-16 (hearing waits while playing or recording; the big example's takes ship with word times) is done (2026-12-11).
   PB-19 (a take standing still after the sound moved device starts again by itself, lib/takesound.md, 2026-12-11) is done.
+  AR-7 (one interaction system, the user's picks 2026-12-10) is built in four steps, AR-7a to AR-7d in ROADMAP.md:
+  AR-7a (Settings › Helpers, double-click edits a name, the pencils a helper: lib/helpers.svelte.md, lib/clicks.md)
+  is done (2026-12-11); next AR-7b (right-click menus, on Bits UI), AR-7c (grip and hold to lift, on dnd-kit), AR-7d.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AR-15 (the app's zips on fflate; the models' zip keeps its bytes, scripts/storedzip.md) is done (2026-12-10).
   PB-18 with PB-14 (the stand after cuts to videos: a frame asked for in each video's `play` event; the outgoing
@@ -109,3 +118,5 @@ line; finished steps themselves go in ROADMAP.md.
   https://claude.ai/artifact/2XDZmS7J5NEPZsz91RQMiL (private to the user).
 - Claude's tools (2026-12-11): `.claude/settings.json` turns on the PixiJS skills and the Svelte plugin for every
   session; doc links for PixiJS, Mediabunny, MDN media and Svelte are in rules/media.md, Playwright in rules/tests.md.
+- Fresh-eyes review (2026-12-11): risky PRs get `/code-review high` from a fresh agent before auto-merge
+  (CHECKLIST.md §4). Its first runs found bugs on main, listed as CR-12 in ROADMAP.md, not yet fixed.

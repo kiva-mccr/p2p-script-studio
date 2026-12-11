@@ -5,7 +5,7 @@ https://claude.ai/artifact/JFA8WLMmJfWnbL3DpMeRV3). Drawn in the page (no browse
 window and the list: the sections are one long page, each in its own file, with their names down the left. The list
 lights the section in view; a click glides to it. General (`GeneralSettings.svelte`), Voice-over
 (`VoiceSettings.svelte`), Citations (`CiteSettings.svelte`, the team's, marked "team"), Keyboard shortcuts
-(`Shortcuts.svelte`), This computer (`ComputerSettings.svelte`), Big example (`BigSettings.svelte`, BX-2). A choice takes effect at once and is kept in this
+(`Shortcuts.svelte`), Helpers (`HelperSettings.svelte`, AR-7), This computer (`ComputerSettings.svelte`), Big example (`BigSettings.svelte`, BX-2). A choice takes effect at once and is kept in this
 browser only, or also in the folder on this computer when one is picked; the foot says which, and says "For the
 whole team" while Citations is the section in view.
 

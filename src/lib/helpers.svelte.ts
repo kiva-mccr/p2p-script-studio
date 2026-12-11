@@ -1,0 +1,30 @@
+// Helpers (AR-7): the small signs that show someone new what they can do, each switched on or off in Settings ›
+// Helpers and on until switched off. What is kept is the list of helpers switched off, so a helper added later starts on.
+// A helper that only hides something does it by a class on <html> and one rule in app.css, as Hide help text does.
+import { keep, recall } from './remember';
+
+const HELPERS = ['pencils'] as const;
+export type Helper = (typeof HELPERS)[number];
+
+const KEY = 'helpers-off';
+
+class Helpers {
+  private off = $state<string[]>(recall(KEY).split(' ').filter(Boolean));
+
+  on(id: Helper): boolean {
+    return !this.off.includes(id);
+  }
+
+  set(id: Helper, on: boolean): void {
+    this.off = this.off.filter((h) => h !== id).concat(on ? [] : [id]);
+    keep(KEY, this.off.join(' '));
+    applyHelpers();
+  }
+}
+
+export const helpers = new Helpers();
+
+// Called once when the app starts, and on every change.
+export function applyHelpers(): void {
+  for (const id of HELPERS) document.documentElement.classList.toggle(`no-${id}`, !helpers.on(id));
+}

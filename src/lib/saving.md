@@ -47,6 +47,9 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
 - `shared` is the script as everyone has it (script.md plus every change folded in, this person's saved ones too). A
   save is `diff(shared, page)`; a change from someone else is folded into `shared` as it is and into the page with
   this person's unsaved typing kept. Saves and `sync` run one at a time (`#saving`), since both change `shared`.
+- A stale change (from well before script.md was written, `STALE_AFTER`) that clashes keeps script.md's side. Its
+  `text` is worked out from the fold before `merged` is replaced: a `text` calling `merged.text` after the swap called
+  itself for ever, and opening never ended (AR-9a; handoff.spec's "a keeper closed after writing script.md").
 - The keeper is the earliest `since` among fresh editing files (this person included); it's worked out again at each
   check, so the next takes over when the keeper leaves or its laptop closes (3 min, `FRESH_FOR` in lib/editing.ts).
 - The keeper also packs History into chapters (PF-13, `#tidy`, lib/pack.md): one step after its work, never awaited,
