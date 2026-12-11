@@ -17,6 +17,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # KP-8: GitHub ran the files site's hourly Publish once in about 17 hours (2026-12-11), so every deploy starts it
+  # itself, beside the build. It publishes only when a pin or the newest big example changed, and a new pin is then
+  # waited for by `filesite.ts ready` below. FILES_PUBLISH_TOKEN is a fine-grained token with Actions: write on the
+  # files repo only (a workflow's own token can't reach another repo). No secret: say so and carry on; the hourly
+  # schedule is still there.
+  files:
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Start the files site's Publish
+        env: { GH_TOKEN: '${{ secrets.FILES_PUBLISH_TOKEN }}' }
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::No FILES_PUBLISH_TOKEN secret: the files site waits for its hourly Publish."
+            exit 0
+          fi
+          gh workflow run publish.yml -R kiva-mccr/p2p-script-studio-files -f ref=main
   # Built and uploaded in one job, published in another (GitHub's own layout for Pages). In one job, deploy-pages
   # asked for the artifact a second after its upload and, with the big example beside the site (420 MB then), was
   # told there was none ("No artifacts named github-pages"), and on a re-run that there were two (2026-12-10).
@@ -45,8 +62,10 @@ jobs:
           gh release view "$tag" >/dev/null 2>&1 || gh release create "$tag" .models-cache/speech-models.zip \
             --latest=false --title "Speech models ($tag)" --notes "The sealed app's speech models, pinned in src/lib/models.lock.json. Add it in the sealed app's Settings."
       # BX-9: the speech models and the big example are on the files site (src/lib/filesite.md), published from its own
-      # repo; the app is published only once that site has the pinned models.
+      # repo; the app is published only once that site has the pinned models. A new pin waits for the Publish that the
+      # files job started (KP-8), up to FILES_WAIT minutes.
       - run: node --experimental-strip-types --no-warnings scripts/filesite.ts ready
+        env: { FILES_WAIT: '40' }
       # The SHA-256 of every file published (SE-7), signed below with the rest: anyone can check what the site serves.
       - run: node --experimental-strip-types --no-warnings scripts/hashes.ts
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

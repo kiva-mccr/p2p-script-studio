@@ -3,7 +3,7 @@
 //   node --experimental-strip-types scripts/filesite.ts changed        prints changed=true|false for $GITHUB_OUTPUT
 //   node --experimental-strip-types scripts/filesite.ts state <dir>    writes <dir>/state.json after the build
 // and this repo's deploy, before it publishes the app:
-//   node --experimental-strip-types scripts/filesite.ts ready          fails unless the files site has the pinned models
+//   node --experimental-strip-types scripts/filesite.ts ready          fails unless the files site has the pinned models (waits FILES_WAIT minutes)
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FILES_SITE, FILES_STATE, wanted, type FilesState } from '../src/lib/filesite.ts';
@@ -42,7 +42,14 @@ if (what === 'changed') {
   const big = JSON.parse(readFileSync(join(dir, BIG_FILES), 'utf8')) as BigFiles;
   writeFileSync(join(dir, FILES_STATE), JSON.stringify(wanted(lock, big.tag)));
 } else if (what === 'ready') {
-  const now = await live(), models = wanted(lock, '').models;
+  // KP-8: the deploy starts the files site's Publish beside its build, so a new pin is waited for (FILES_WAIT minutes).
+  const models = wanted(lock, '').models, until = Date.now() + Number(process.env.FILES_WAIT ?? 0) * 60_000;
+  let now = await live();
+  while (now?.models !== models && Date.now() < until) {
+    console.log(`The files site has ${now?.models ?? 'nothing'}, not the pinned ${models}: waiting for its Publish.`);
+    await new Promise((r) => setTimeout(r, 30_000));
+    now = await live();
+  }
   if (now?.models !== models) {
     console.error(`The files site (${FILES_SITE}) has ${now?.models ?? 'nothing'}, not the pinned ${models}. Run Publish in ` +
       'kiva-mccr/p2p-script-studio-files (Actions › Publish › Run workflow), then Deploy again.');

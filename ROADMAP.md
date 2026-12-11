@@ -3079,10 +3079,11 @@ each carry a one-line "Risk:".
   clips; HEVC never decodes in the test browser.
 - [ ] **KP-7** A real voice and microphone: Follow my voice, word times and subtitles (AR-5a, EX-8, CC-1), the start
   cue and loudness (AU-4, AU-11) were tuned on made-up tones or stand-in models.
-- [ ] **KP-8** The files site's hourly publish (BX-9, p2p-files.kivamccr.xyz): on 2026-12-11 its hourly schedule ran
-  once in about 17 hours; every other publish was started by hand. GitHub runs schedules best-effort, so this needs
-  GitHub Support; until then a new pin or big example waits for a run by hand. The schedule also stops after 60 days
-  with no commit to that repo.
+- [x] **KP-8** The files site's hourly publish (BX-9, p2p-files.kivamccr.xyz): on 2026-12-11 its hourly schedule ran
+  once in about 17 hours; every other publish was started by hand. Done 2026-12-11: every Deploy starts the files
+  repo's Publish itself, and so does a new big-example release; the deploy's `ready` waits up to 40 minutes for a new
+  pin. Needs the app repo's secret `FILES_PUBLISH_TOKEN` (fine-grained, Actions: write on the files repo, renew by
+  2027-12); without it, a warning and the hourly schedule as before (src/lib/filesite.md).
 - [ ] **KP-9** Headphones unplugged while playing (idea, 2026-12-11): when the sound device goes away mid-play, pause
   and say so in a small message instead of carrying on through the speakers. PB-19 already restarts a take after a
   device switch; a real switch was never seen. Mock-up first.

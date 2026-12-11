@@ -3,7 +3,8 @@
 The files site's three steps (BX-9, src/lib/filesite.md). `changed`: the files repo's workflow asks it every hour
 whether the pinned models or the newest big-example release differ from what the files site holds (its
 `state.json`), and builds only then. `state <dir>`: written last in that build. `ready`: this repo's deploy asks it
-before publishing the app, and fails (naming what to run) if the files site doesn't have the pinned models yet.
+before publishing the app, waits up to `FILES_WAIT` minutes for the files site to have the pinned models (the deploy
+starts its Publish, KP-8), and fails (naming what to run) if it still doesn't.
 
 ## Rules and pitfalls
 
