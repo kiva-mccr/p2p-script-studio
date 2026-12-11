@@ -225,7 +225,8 @@
 </article>
 
 {#if reusing}
-  <SharedFiles {root} wiki onAdd={(name) => ((reusing = false), insertFile(name))} onClose={() => (reusing = false)} />
+  <!-- Each goes right after the caret's line, so the last first keeps the order picked. -->
+  <SharedFiles {root} wiki onAdd={(added) => ((reusing = false), [...added].reverse().forEach((a) => insertFile(a.line)))} onClose={() => (reusing = false)} />
 {/if}
 
 <style>

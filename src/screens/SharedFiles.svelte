@@ -6,7 +6,7 @@
   import CopyDetails from './CopyDetails.svelte';
   // Reuse a file (AS-1, mock-up 29; #262, board 81): a window in the page, opened from a row's + Add. Lists this
   // script's own files first, then the files and links of every other script, newest edited first; Find narrows by
-  // name; one is picked and added to the row.
+  // name; one or more are ticked (numbered in the order picked) and added to the row in that order.
   // Without onAdd it only browses (the script list's Files, AS-1b): every script, a file opens, a script's name opens it.
   import { IMAGE } from './Attached.svelte';
   import { assetFile } from '../lib/folder';
@@ -17,20 +17,42 @@
   import { makePreview } from '../lib/preview';
   import { thumbKey } from '../lib/thumbs';
   import Spin from './Spin.svelte';
+  import { helpers } from '../lib/helpers.svelte';
   import Window from './Window.svelte';
 
   // The wiki's files come first (AP-69). `wiki`: adding to a wiki page, so a picked file goes into wiki/assets and
   // onAdd gets its name (links are left out: a page links with Markdown).
   let { root, here = '', dir, row = 0, wiki = false, onAdd, onClose }: {
     root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; wiki?: boolean;
-    onAdd?: (line: string, from: string) => void; onClose: () => void;
+    onAdd?: (added: { line: string; from: string }[]) => void; onClose: () => void;
   } = $props();
   opens('window: Shared files', () => !!groups);
 
   let groups = $state<SharedScript[] | null>(null);
   let failed = $state(''); // what went wrong, shown in place of the list or at the foot
   let query = $state('');
-  let picked = $state<{ group: SharedScript; file: SharedFile } | null>(null);
+  // The files ticked, in the order picked (the order they go into the row); a click ticks or unticks one.
+  type Pick = { group: SharedScript; file: SharedFile };
+  let picked = $state<Pick[]>([]);
+  const same = (p: Pick, g: SharedScript, f: SharedFile) => p.group.folder === g.folder && p.file.kind === f.kind && p.file.target === f.target;
+  const placeOf = (g: SharedScript, f: SharedFile) => picked.findIndex((p) => same(p, g, f));
+  // Ctrl+click does the same as a click; Shift+click ticks every file shown from the last one clicked to this one
+  // (Kiva, 2026-12-11: "tick to pick and ctrl and shift as helper"). The `pick-keys` helper says so in the footer.
+  let anchor: Pick | null = null;
+  function toggle(g: SharedScript, f: SharedFile, e: MouseEvent) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey) helpers.used('pick-keys');
+    const all = shown.flatMap((sg) => sg.files.map((sf) => ({ group: sg, file: sf })));
+    const from = anchor ? all.findIndex((p) => same(p, anchor!.group, anchor!.file)) : -1;
+    const to = all.findIndex((p) => same(p, g, f));
+    anchor = { group: g, file: f };
+    if (e.shiftKey && from >= 0 && to >= 0) {
+      const run = from < to ? all.slice(from, to + 1) : all.slice(to, from + 1).reverse();
+      picked = [...picked, ...run.filter((p) => placeOf(p.group, p.file) < 0)];
+      return;
+    }
+    const at = placeOf(g, f);
+    picked = at < 0 ? [...picked, { group: g, file: f }] : picked.filter((_, k) => k !== at);
+  }
   let adding = $state(false);
   let previews = $state<Record<string, string>>({});
   let find = $state<HTMLInputElement>();
@@ -127,25 +149,50 @@
     openFile(file, f.target);
   }
 
-  async function add() {
-    if (!picked || adding || !onAdd || (!dir && !wiki)) return;
+  // One file (a double-click), or every ticked one, in the order picked. Each is copied in turn; if one fails the
+  // window stays open with the ones not yet added still ticked.
+  async function add(only?: Pick) {
+    const list = only ? [only] : picked;
+    if (!list.length || adding || !onAdd || (!dir && !wiki)) return;
     adding = true;
+    const done: { line: string; from: string }[] = [];
     try {
-      if (wiki) {
-        // Into a wiki page: the wiki's own file as it is, another script's copied into wiki/assets first.
-        if (picked.group.wiki) return onAdd(picked.file.name, '');
-        const file = await assetFile(await folderOf(picked.group), picked.file.target);
-        if (!file) throw new Error('gone');
-        return onAdd(await addWikiFile(root, file), picked.group.title);
-      }
-      if (!dir) return;
-      // This script's own file or link is used as it is; another script's file is copied in first.
-      if (picked.group.here) onAdd(picked.file.line, '');
-      else onAdd(await copyShared(root, picked.group.folder, picked.file, dir), picked.group.title);
+      for (const p of list) done.push(await addOne(p));
+      onAdd(done);
     } catch (e) {
-      failed = problem("That file couldn't be copied. If the shared folder is still syncing, wait a moment and try again.", 'copying a file from another script', e);
+      if (done.length) onAdd(done); // the ones copied so far are in the row
+      picked = list.slice(done.length);
+      failed = problem(`${picked[0].file.name} couldn't be copied. If the shared folder is still syncing, wait a moment and try again.`, 'copying a file from another script', e);
       adding = false;
     }
+  }
+
+  async function addOne(p: Pick): Promise<{ line: string; from: string }> {
+    if (wiki) {
+      // Into a wiki page: the wiki's own file as it is, another script's copied into wiki/assets first.
+      if (p.group.wiki) return { line: p.file.name, from: '' };
+      const file = await assetFile(await folderOf(p.group), p.file.target);
+      if (!file) throw new Error('gone');
+      return { line: await addWikiFile(root, file), from: p.group.title };
+    }
+    // This script's own file or link is used as it is; another script's file is copied in first.
+    if (p.group.here) return { line: p.file.line, from: '' };
+    return { line: await copyShared(root, p.group.folder, p.file, dir!), from: p.group.title };
+  }
+
+  // The footer's words for what is ticked.
+  function saying(): string {
+    if (picked.length === 1) {
+      const { group, file } = picked[0];
+      if (wiki) return group.wiki ? `${file.name} is already in the wiki.` : `${file.name} will be copied into the wiki's assets folder.`;
+      return group.wiki ? `${file.name} will be copied from the wiki into this script's assets folder.` : group.here ? `${file.name} is already in this script: the row uses the same ${file.kind === 'link' ? 'link' : 'file'}.` : file.kind === 'link' ? `${file.name} is a link: it is added as the same link.` : `${file.name} will be copied into this script's assets folder.`;
+    }
+    const kept = picked.filter((p) => (wiki ? p.group.wiki : p.group.here || p.file.kind === 'link')).length;
+    const copies = picked.length - kept;
+    const parts = [];
+    if (copies) parts.push(`${copies} will be copied into ${wiki ? "the wiki's" : "this script's"} assets folder`);
+    if (kept) parts.push(`${kept} ${kept === 1 ? 'is' : 'are'} used as ${kept === 1 ? 'it is' : 'they are'}`);
+    return `${picked.length} files picked: ${parts.join(', ')}.`;
   }
 </script>
 
@@ -169,9 +216,10 @@
           <div class="grid">
             {#each g.files as f (f.kind + f.target)}
               {@const src = thumb(g, f)}
-              {@const on = picked?.group.folder === g.folder && picked.file.kind === f.kind && picked.file.target === f.target}
-              <button {@attach seen(g, f)} class="tile" class:on aria-pressed={onAdd ? on : undefined}
-                onclick={() => (onAdd ? (picked = { group: g, file: f }) : open(g, f))} ondblclick={add}>
+              {@const place = onAdd ? placeOf(g, f) : -1}
+              <button {@attach seen(g, f)} class="tile" class:on={place >= 0} aria-pressed={onAdd ? place >= 0 : undefined}
+                onclick={(e) => (onAdd ? toggle(g, f, e) : open(g, f))} ondblclick={() => onAdd && add({ group: g, file: f })}>
+                {#if onAdd}<span class="tick" aria-hidden="true">{place >= 0 ? place + 1 : ''}</span>{/if}
                 <span class="pic">{#if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(f)}{/if}</span>
                 <span class="name" title={f.name} data-hide>{f.name}</span>
                 <span class="uses">{usesOf(g, f)}</span>
@@ -186,11 +234,10 @@
       <span>
         {#if failed && groups}{failed}<CopyDetails message={failed} />
         {:else if !onAdd}Click a file to open it, or a script's name to open the script.
-        {:else if picked && wiki}{picked.group.wiki ? `${picked.file.name} is already in the wiki.` : `${picked.file.name} will be copied into the wiki's assets folder.`}
-        {:else if picked}{picked.group.wiki ? `${picked.file.name} will be copied from the wiki into this script's assets folder.` : picked.group.here ? `${picked.file.name} is already in this script: the row uses the same ${picked.file.kind === 'link' ? 'link' : 'file'}.` : picked.file.kind === 'link' ? `${picked.file.name} is a link: it is added as the same link.` : `${picked.file.name} will be copied into this script's assets folder.`}
-        {:else}Pick a file.{/if}
+        {:else if picked.length}{saying()}{#if picked.length > 1}<button class="clear" onclick={() => (picked = [])}>Clear</button>{/if}
+        {:else}Pick one or more files.{/if}{#if helpers.on('pick-keys') && picked.length < 2}<span class="keys help"> Shift+click ticks a run.</span>{/if}
       </span>
-      {#if onAdd}<button class="dark" disabled={!picked || adding} onclick={add}>{wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
+      {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${wiki ? 'the page' : `row ${row}`}` : wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
     </div>
 </Window>
 
@@ -211,10 +258,16 @@
   h3 a:hover { color: var(--accent); }
   h3 span { font-weight: 400; text-transform: none; letter-spacing: 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-  .tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px;
+  .tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px;
     background: #fff; text-align: left; font-size: 13px; color: var(--ink); }
   .tile:hover { border-color: var(--line-strong); }
   .tile.on { border: 2px solid var(--accent); padding: 7px; background: #eef2fb; }
+  /* The tick (the user's pick A, 2026-12-11): an empty ring on every tile, filled and numbered once picked. */
+  .tick { position: absolute; top: 12px; right: 12px; z-index: 1; display: flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ground); border-radius: 50%; background: var(--ground);
+    box-shadow: 0 0 0 1px var(--line-strong); font-size: 12px; font-weight: 700; color: var(--ground); }
+  .tile.on .tick { top: 11px; right: 11px; background: var(--accent); box-shadow: none; }
+  .clear { margin-left: 8px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; }
   .pic { display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 4px; background: #f2f2f2;
     overflow: hidden; font-size: 12px; font-weight: 600; color: #3d3d3d; }
   .pic img { width: 100%; height: 100%; object-fit: cover; }

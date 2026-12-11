@@ -1,5 +1,6 @@
 <script lang="ts">
   import { helpers } from '../lib/helpers.svelte';
+  import { lift, moved, slotTo } from '../lib/lift.svelte';
   import { keys } from '../lib/keys';
   import { shows } from '../lib/opening.svelte';
   import { sense } from '../lib/sense';
@@ -320,11 +321,18 @@
   function putDown(source: { type?: unknown; data: unknown }, target: { id: string | number } | null, dropped: boolean) {
     if (source.type === 'row') return void (rowCarry.end(dropped) && (helpers.used('row-hold'), onChange()));
     // A file: on another row it is used there too (the same line, never a copy); outside the rows it comes off its
-    // own row, with Undo. On its own row, a section, or called off: nothing.
+    // own row, with Undo. On its own row it moves to the gap the line showed (lift.slot), changing the order.
+    // A section, or called off: nothing.
     const { row, line, i, label } = source.data as { row: string; line: string; i: number; label: string };
     const from = rowsById.get(row);
     const to = target ? rowsById.get(String(target.id)) : from;
-    if (!dropped || !from || !to || lock.on || (target && to === from)) return;
+    if (!dropped || !from || !to || lock.on) return;
+    if (target && to === from) {
+      const at = lift.slot === null || from.files[i] !== line ? null : slotTo(i, lift.slot);
+      const order = at === null ? null : moved(from.files, i, at);
+      if (order) (from.files = order), helpers.used('grip'), onChange();
+      return;
+    }
     const was = to.files;
     const next = target ? usedToo(was, line) : takenOff(was, i, line);
     if (!next) return;

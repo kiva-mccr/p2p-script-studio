@@ -88,7 +88,7 @@
     carrying(true);
     const source = e.operation.source;
     if (!source) return;
-    if (source.type === 'file') lift.file = source.data as { row: string; line: string };
+    if (source.type === 'file') lift.file = source.data as { row: string; line: string; i: number };
     onStart?.(source);
   }}
   onDragOver={(e) => {
@@ -107,6 +107,7 @@
     carrying(false);
     lift.file = lift.over = null;
     if (e.operation.source) onEnd(e.operation.source, e.operation.target, !e.canceled);
+    lift.slot = null; // read by onEnd: a file put down on its own row moves to it
   }}>
   {@render children(manager)}
 </DragDropProvider>

@@ -263,3 +263,32 @@ test('the grip is faint on every row and full under the pointer; with the helper
   await page.keyboard.press('Escape');
   await page.mouse.up();
 });
+
+test('a file carried up or down in its own row changes the order there, with a blue line where it will land', async ({ page, studio }) => {
+  await studio.open(FILES, 'Trailer');
+  const first = page.getByRole('group', { name: 'Images and files, row 1' });
+  const words = first.locator('.chip', { hasText: 'Rain sound' });
+  await expect(first.getByRole('button', { name: 'Open leaf.svg', exact: true }).locator('img')).toBeVisible();
+  const top = (await first.locator('.shot').boundingBox())!;
+  await words.hover();
+  const grip = await middle(words.locator('.file-grip'));
+  await page.mouse.move(grip.x, grip.y);
+  await page.mouse.down();
+  await page.mouse.move(grip.x + 4, grip.y - 4, { steps: 3 });
+  await page.mouse.move(top.x + 20, top.y + 4, { steps: 8 });
+  await expect(first.locator('.slot')).toHaveCount(1);
+  await expect(page.locator('.bin')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(first.locator('.slot')).toHaveCount(0);
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('Files:\n- Rain sound\n- assets/leaf.svg\n');
+  // Put down where it already is: nothing changes, and no line shows.
+  const back = await middle(first.locator('.chip', { hasText: 'Rain sound' }).locator('.words'));
+  await first.locator('.chip', { hasText: 'Rain sound' }).hover();
+  const grip2 = await middle(first.locator('.chip .file-grip'));
+  await page.mouse.move(grip2.x, grip2.y);
+  await page.mouse.down();
+  await page.mouse.move(back.x + 6, back.y + 2, { steps: 4 });
+  await expect(first.locator('.slot')).toHaveCount(0);
+  await page.mouse.up();
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('Files:\n- Rain sound\n- assets/leaf.svg\n');
+});
