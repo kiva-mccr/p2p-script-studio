@@ -1207,6 +1207,31 @@ test('playing: a clip that has run out is never sought again, at its cut or befo
   expect(sought.length).toBeLessThan(3);
 });
 
+// PB-21 (Kiva's readings, 2026-12-10 and 11): an edited clip's layer came on show while its video was still seeking to
+// the cut's start, with no frame to draw: black once the shot under it went, as the big example came back to its
+// first shot (a clip cut from 0:10) after its last row. It shows once it has that frame, on opening and at the end.
+test("an edited clip's shot shows only once it has the cut's first frame, also when the script comes back to it", async ({ page }) => {
+  const clip = await webm(page, 2000);
+  const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nA leaf.\n\nFiles:\n- assets/a.webm (edit: 0:01 to 0:01.5)\n\n## 2 <!-- id: b -->\nDialogue:\nThe sun.\n\nFiles:\n- assets/sun.svg\n';
+  await page.addInitScript(() => {
+    const w = window as unknown as { shown: string[] };
+    w.shown = [];
+    new MutationObserver((list) => {
+      for (const m of list) {
+        const v = (m.target as HTMLElement).dataset.ready ? (m.target as HTMLElement).querySelector('video') : null;
+        if (v) w.shown.push(v.seeking || v.readyState < 2 ? 'no frame' : 'frame');
+      }
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-ready'] });
+  });
+  await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/a.webm': clip, 'Clip/assets/sun.svg': svg('#ffcc00') });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shown: string[] }).shown), { timeout: 15000 }).toEqual(['frame']);
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  // The script ends and the preview comes back to the clip.
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible({ timeout: 20000 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { shown: string[] }).shown)).toEqual(['frame', 'frame']);
+});
+
 // PB-13 (Kiva's speed reading, 2026-12-10): a video in a collage was asked to play on every frame, 120 times a second,
 // because the browser couldn't decode it and so it never stopped being paused. It is asked once.
 test("playing: a video the browser can't decode isn't asked to play on every frame", async ({ page }) => {

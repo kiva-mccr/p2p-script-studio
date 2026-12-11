@@ -2548,6 +2548,10 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     slowness is the picture sensor's own cost (PB-17c): read again once that is cheap. PB-17d: it was most of it.
     Row 2 froze 3 times (0.2 s) without the sensor, 50 times (4.9 s) with the first, 23 times (1.8 s) with
     PB-17c's. What is left is PB-23, and the black: 0.38 s at the first shot, 0.16 s at row 19's last cut.
+    [x] The black (2026-12-11, Kiva: "please fix whatever needs fixing"): in all five readings it came just after
+    the last row, as the preview went back to the first shot, a clip cut from 0:10 of a 4K file. A cut clip's shot
+    was shown as soon as its seek to the cut's start was asked, before it had that frame, and the shot under it went:
+    black until the seek ended. It now shows once it has the frame (screens/MediaPlayer.md, `sought`).
   - [x] **PB-22** Closed with no change (PB-17d: quiet footage, not a stall).
     (the same in three runs on two computers, 2026-12-10) The 4× clip (row 12) stalls three times, 0.44 to
     0.75 s. Row 15 (2×, cropped) stands 1.8 s after its cut and row 16 shows 2 to 3 new pictures a second for 8 s:

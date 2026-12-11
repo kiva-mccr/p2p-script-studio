@@ -62,7 +62,8 @@ line; finished steps themselves go in ROADMAP.md.
   AR-15 (the app's zips on fflate; the models' zip keeps its bytes, scripts/storedzip.md) is done (2026-12-10).
   PB-18 with PB-14 (the stand after cuts to videos: a frame asked for in each video's `play` event; the outgoing
   clip no longer sought; "picture: stand", 2026-12-11) is done; next from the coordinator: the black at the first
-  shot, then at row 19's end (PB-21). PB-25 (reversed clips decoded while paused in the timeline's preview, so they
+  shot, then at row 19's end (PB-21). PB-21's black (a cut clip's shot shown before its seek ended, as the script came back to its
+  first shot after the last row; screens/MediaPlayer.md, 2026-12-11) is done. PB-25 (reversed clips decoded while paused in the timeline's preview, so they
   move from Play and their cut, 2026-12-11) is done.
   AR-5c (each take's waveform kept in its JSON, lib/waveform.md; the timeline decodes no take to draw it) is done (2026-12-10).
   AP-23 (named links: name and site on the chip, the pencil renames, screens/FilesCell.md) is done (2026-12-10).
