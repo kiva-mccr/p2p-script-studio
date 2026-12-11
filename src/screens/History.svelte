@@ -96,7 +96,7 @@
       named = new Map(branches.map((b) => [b.id, b]));
       picked = branch || newestOfficial < 0 ? Math.max(list.findIndex(inBranch), 0) : newestOfficial;
       versions = list;
-      [others, trail, picks] = [[], [], {}];
+      [others, trail, picks, naming] = [[], [], {}, null]; // naming: a box left open keeps itself showing (HI-4k)
       shown = Math.max(PAGE, picked + 1);
     } catch (e) {
       error = problem("History couldn't be read. If the shared folder is still syncing, wait a moment and try again.", 'reading History', e);
@@ -209,11 +209,11 @@
   const atNewest = $derived(picked === mineAt);
   const lineName = (b: string) => named.get(b)?.name ?? 'the working line';
   const heading = $derived.by(() => {
-    if (!others.length) return atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`;
+    if (!others.length) return naming === 'split' ? 'Starting a new branch' : atNewest ? 'You are at the newest save' : `Starting from ${short(picked)}`;
     return atNewest ? 'Joining into the newest save' : onto !== null ? `Joining into ${lineName(onto)}` : `Joining from ${short(picked)} into a new branch`;
   });
   const status = $derived.by(() => {
-    if (!others.length) return 'Click a dot to light it. Lit dots can be joined into the script.';
+    if (!others.length) return naming === 'split' ? 'Name it below.' : 'Click a dot to light it. Lit dots can be joined into the script.';
     if (!takes.length) return `${others.length === 1 ? '1 dot' : `${others.length} dots`} to take from. Take a cell in the rows below to join.`;
     const into = atNewest ? 'the script' : onto !== null ? lineName(onto) : 'a new branch';
     return `${takes.length === 1 ? '1 cell taken. Join Lines puts it' : `${takes.length} cells taken. Join Lines puts them`} into ${into}.`;
@@ -242,12 +242,14 @@
     startNaming('join'); // from an older dot: a new branch, named first
   }
 
-  // Split Off (HI-4c): one lit dot that is not the newest of its line starts a branch there. A new branch asks for
-  // a name first (the user's pick), in the bar, whether Split Off or a join starts it; the timeline previews the
-  // new line under that name while it is typed.
-  const canSplit = $derived(!others.length && !tips.has(picked));
-  const fresh = $derived(canSplit || (others.length > 0 && onto === null)); // what is lit would start a new branch
+  // Split Off (HI-4c): the one lit dot starts a branch there. A new branch asks for a name first (the user's pick),
+  // in the bar, whether Split Off or a join starts it; the timeline previews the new line under that name while it
+  // is typed. From the newest save of a line it starts a new named pass, the old line kept to go back to (HI-4k,
+  // the user, 2026-12-11); there the preview waits for the name box, or every visit to History would show one.
   let naming = $state<'split' | 'join' | null>(null);
+  const canSplit = $derived(!others.length);
+  const fromOlder = $derived(canSplit && !tips.has(picked));
+  const fresh = $derived(fromOlder || (canSplit && naming === 'split') || (others.length > 0 && onto === null)); // what is lit would start a new branch
   let branchTyped = $state('');
   let branchMissing = $state(false);
   let branchInput = $state<HTMLInputElement>();
@@ -255,7 +257,7 @@
   $effect(() => void (fresh || (naming = null)));
   // One dot clicked on the timeline, nothing taken: it is the one meant (the user, 2026-12-11, HI-4j), so Split Off
   // makes it the base first; Cancel puts the base back.
-  const fromLit = $derived(others.length === 1 && !takes.length && !tips.has(others[0]));
+  const fromLit = $derived(others.length === 1 && !takes.length);
   let moved = false;
   function startNaming(what: 'split' | 'join') {
     [naming, branchTyped, branchMissing, moved] = [what, '', false, false];
@@ -269,7 +271,7 @@
   function startSplit() {
     if (canSplit) return startNaming('split');
     if (fromLit) return startNaming('split'), light([others[0]]), (moved = true);
-    say(others.length > 1 ? 'Split Off starts from one version. Turn the other lit dots off first.' : others.length && takes.length ? 'Split Off starts from one version, not the cells taken. Turn the other lit dots off first.' : 'Split Off starts a branch from an older version. Click a dot that is not the newest of its line first.');
+    say(others.length > 1 ? 'Split Off starts from one version. Turn the other lit dots off first.' : 'Split Off starts from one version, not the cells taken. Turn the other lit dots off first.');
   }
   async function split(e: SubmitEvent) {
     e.preventDefault();
@@ -277,7 +279,16 @@
     if (naming === 'join') return land({ ...joining(), fresh: branchTyped, base: versions![picked] });
     if (splitting) return;
     splitting = true;
-    await onSplit(branchTyped, versions![picked]).finally(() => (splitting = false));
+    await onSplit(branchTyped, await startOf(picked)).finally(() => (splitting = false));
+  }
+
+  // From the newest save of a line (HI-4k), the pass starts from that line's newest save as it is now: someone may
+  // have saved on it since History was read (the fresh-eyes review). An older dot is what it is.
+  async function startOf(i: number): Promise<Version> {
+    const v = versions![i];
+    if (!tips.has(i)) return v;
+    const now = await listVersions(dir).catch(() => []);
+    return now.reverse().find((n) => (n.branch ?? '') === (v.branch ?? '')) ?? v;
   }
 
   function startPublish() {

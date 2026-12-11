@@ -48,13 +48,19 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   50 more whenever it comes within 400 px of view. It is watched again after each load, since older saves can fold
   into one line and leave the marker still in view. The picked version (the newest official one) is always shown.
 - HI-4c: "current" is `mineAt`, the newest version of the branch worked in (`branch`), which a join lands on and
-  which has no Restore; in a named branch History opens on it. Split Off is offered for one lit dot that is not the
-  newest of any branch (`tips`); it asks for a name in the bar (the user's pick), and the timeline previews the line
+  which has no Restore; in a named branch History opens on it. Split Off is offered for one lit dot (HI-4k: the newest of a
+  line too, `tips`, to start a new named pass); it asks for a name in the bar (the user's pick), and the timeline previews the line
   under the name as it is typed. Off, a click says why, like Join Lines. The split itself and going into a branch are
   the Editor's (`onSplit`, `onGo`): the script opens again in that branch.
 - HI-4j (Kiva, 2026-12-11): a click on a timeline dot lights it beside the base, so with exactly one dot lit and
   nothing taken, Split Off makes that dot the base (through `light`) and starts from it; the button isn't shown off
-  then (`fromLit`), and Cancel or Esc puts the base back. A newest dot (`tips`) still says why not.
+  then (`fromLit`), and Cancel or Esc puts the base back.
+- HI-4k (Kiva, 2026-12-11): Split Off from the newest save of a line starts a new named pass ("Pass 2"); the old
+  line stays open, one click on its name away. The timeline previews the new line from a newest dot only while the
+  name box is open (`naming`), or every visit to History would show a "New branch" line. From a newest dot the split reads
+  the folder again (`startOf`) and starts from that line's newest save as it is now: someone may have saved since.
+  `load` closes the name box: open, it keeps `fresh` true and so keeps itself showing. The bar reads "Starting a new
+  branch" while the box is open.
 - HI-4g: a rename from the timeline is the Editor's (`onRename`, which reads the records fresh and updates the top
   bar); History puts the new record in `named` and offers Undo, which renames it back.
 - HI-4c, second part: a join lands where the base is (`onto`): the newest version of an open branch joins onto that
