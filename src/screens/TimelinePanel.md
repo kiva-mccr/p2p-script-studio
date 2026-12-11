@@ -1,8 +1,8 @@
 # `src/screens/TimelinePanel.svelte`
 
 The panel under the storyboard timeline's tracks (SB-1) for the block picked: a row's pictures (✓ / ○ each),
-+ Add a picture (only for the timeline), Sequence or Collage, the collage's pictures placed as in the frame to drag
-(`CollageArrange.svelte`), ▶ Play from here, cut on a word (SB-6), what a clip
++ Add a picture (only for the timeline), Sequence or Collage, the collage's places as in the frame to drag
+(`CollageArrange.svelte`) and its pictures as a numbered line to link and reorder (`PlaceLine.svelte`, AS-12), ▶ Play from here, cut on a word (SB-6), what a clip
 longer than the row does (SB-20: runs on, the row waits, or stops), and + Hold or + Placeholder; for a hold or
 placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split out of `Timeline.svelte` (CU-1).
 
@@ -27,3 +27,7 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
   until the pointer leaves it (`quiet`): taking a cut off left the dashed line behind, which looked like a cut.
 - SB-8: every take is heard in Write by the Editor since AU-14 (`toHear` there), cut on a word or not. The cut panel's `.timed` line says where the cut times come from (`timedBy`): heard in
   the take, or estimated (no take, not heard yet, being heard, couldn't be heard). Status, so not `help`.
+- AS-12: Cut on a word shows for a sequence, and for a collage's one place whose pictures take turns (`cutPlace`); its
+  numbers are the pictures' numbers in the row (`first`), and the room for cuts is that place's. With two such places
+  there is no line (whose cuts would they be?). A collage's places change through `setPlaces`: Files and the Timeline
+  line in one `onFiles(id, files, line)`, so it is one change to undo.

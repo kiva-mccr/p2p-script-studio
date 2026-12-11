@@ -12,12 +12,13 @@
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, edits = {}, at, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
-    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number } | null; // the shot after it, made ready (PB-1)
+    ats?: number[]; // each picture's own seconds, in a collage whose pictures take turns (AS-12)
+    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number; ats?: number[] } | null; // the shot after it, made ready (PB-1)
     card: string; placeholder: boolean; tag: string; // a card in place of a picture; the label over it
     said?: Shown | null; // over the picture's foot (SB-23): the dialogue's words, one lit
     title?: Part[] | null; // at the picture's top (SB-26): the on-screen text, its equations drawn (EQ-2)
@@ -92,7 +93,7 @@
     </div>
   {/if}
   <div class="screen">
-    <PreviewShot {paths} {edits} {urls} {upright} {at} {next} playing={on} />
+    <PreviewShot {paths} {edits} {urls} {upright} {at} {ats} {next} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so

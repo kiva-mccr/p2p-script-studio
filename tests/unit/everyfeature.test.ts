@@ -76,13 +76,13 @@ describe('every feature of the format, held to what the app read before the rebu
 
   it('the script really does use every feature (so a feature dropped from it is noticed)', () => {
     const lines = Object.values(before['each Files line'] as Record<string, { reads: { kind: string }; 'timeline only': boolean; edit: unknown; credit: string[]; finders: string[] }>);
-    const rows = Object.values(before['each row for the timeline'] as Record<string, { choices: { collage: boolean; without: string[]; cuts: string[]; after: { kind: string } | null; clip: string; rest: string[] } }>).map((r) => r.choices);
+    const rows = Object.values(before['each row for the timeline'] as Record<string, { choices: { collage: boolean; without: string[]; same: string[]; cuts: string[]; after: { kind: string } | null; clip: string; rest: string[] } }>).map((r) => r.choices);
     const read = before['the script as read'] as { intro: string; blocks: { type: string; note: string; speaker?: string; dialogue?: string }[] };
     const uses: Record<string, boolean> = {
       'a file path': lines.some((l) => l.reads.kind === 'path'), 'a link': lines.some((l) => l.reads.kind === 'link'), 'plain words': lines.some((l) => l.reads.kind === 'words'),
       'a file only for the timeline': lines.some((l) => l['timeline only']), "a video's edit": lines.some((l) => l.edit), "a picture's credit": lines.some((l) => l.credit.length > 0),
       'who finds a shot': lines.some((l) => l.finders.length > 0), 'a credit, an edit and (timeline) on one line': lines.some((l) => l.edit && l.credit.length && l['timeline only']),
-      'a collage': rows.some((c) => c.collage), 'a picture left out': rows.some((c) => c.without.length > 0), 'cuts on words': rows.some((c) => c.cuts.length > 0),
+      'a collage': rows.some((c) => c.collage), 'a picture left out': rows.some((c) => c.without.length > 0), 'a picture sharing a place': rows.some((c) => c.same.length > 0), 'cuts on words': rows.some((c) => c.cuts.length > 0),
       'a hold': rows.some((c) => c.after?.kind === 'hold'), 'a placeholder': rows.some((c) => c.after?.kind === 'placeholder'), 'clip waits': rows.some((c) => c.clip === 'waits'),
       'clip stops': rows.some((c) => c.clip === 'stops'), 'a timeline part the app does not understand': rows.some((c) => c.rest.length > 0),
       'a note above everything': !!read.intro, 'a section with a note': read.blocks.some((b) => b.type === 'section' && b.note), 'a row with a note': read.blocks.some((b) => b.type === 'row' && b.note),

@@ -1741,6 +1741,17 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   Files order (no format change), so Sequence and Write follow. Four make a 2×2 grid in reading order, wide or upright,
   on the block, the preview, the video and Resolve / Premiere (`lib/collage.ts`); a track per picture is scaled and
   moved to its place (Basic Motion Center, unseen in the real apps).
+- [ ] **AS-12** A sequence inside a collage (Kiva, 2026-12-11: "I want sequence and collage where a group of clips can
+  be put in sequence and then put in a collage with other stuff", then "What about reordering the sequence can we add
+  that in there too"; mock-up https://claude.ai/artifact/Lf5eQmQPAMzJHcQxeWjFFj agreed, picks: A link buttons, equal
+  shares plus cut on a word, "Go, build it" in three PRs). One level only: a place of a collage holds one picture or a
+  few that take turns there. Part 1, built: `same place <path>` on the Timeline line (the picture shares the place of
+  the one before it; the order stays the Files order), `places` on a row's block (lib/timeline.ts), the panel's
+  numbered line (`PlaceLine.svelte`: + links two neighbours, the chain unlinks, a picture carried onto another or
+  moved with ← → changes the order, places keeping their sizes), the arrange box by place, Cut on a word for the one
+  place with turns, the timeline block and the playing preview (each inner cut is a new shot, a video elsewhere made
+  ready at its moment). Libraries: none new (dnd-kit carries the chips, through Lift). Parts 2 (the exported video)
+  and 3 (Resolve / Premiere) are next: until then both show such a collage's pictures all at once, as before.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
 - [x] **AS-10** Name the files one by one (asked by the user, 2026-12-10: "a button in assets that takes you through

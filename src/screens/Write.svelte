@@ -527,10 +527,12 @@
     script.front = withCaption(script.front, caption);
     onChange();
   }
-  function setFiles(id: string, files: string[]) {
+  // `line`: the row's Timeline line changed with them, as one change (AS-12: a collage's places).
+  function setFiles(id: string, files: string[], line?: string) {
     const row = rowOf(id);
     if (!row) return;
     row.files = files;
+    if (line !== undefined) row.timeline = line;
     onChange();
   }
   const setAfter = (id: string, after: After) => {

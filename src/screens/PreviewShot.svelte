@@ -17,16 +17,17 @@
   // the shot, where a video is put while paused and when it has drifted (a seek, a drag of the playhead).
   // next (PB-1): the shot after this one, made ready under it: its pictures decoded and a video at its first frame, so
   // at its cut it only has to come to the top, on the frame it is due, every picture in it together.
-  let { paths, urls, edits = {}, upright = false, playing = true, at, next = null }: {
-    paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean; playing?: boolean; at?: number;
-    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number } | null;
+  // ats (AS-12): each picture's own seconds, in a collage where one place's pictures take turns, in place of `at`.
+  let { paths, urls, edits = {}, upright = false, playing = true, at, ats, next = null }: {
+    paths: string[]; urls: Record<string, string>; edits?: Record<string, ClipEdit | null>; upright?: boolean; playing?: boolean; at?: number; ats?: number[];
+    next?: { paths: string[]; edits: Record<string, ClipEdit | null>; at?: number; ats?: number[] } | null;
   } = $props();
 
   // z: the order on screen (a layer made ready ahead, `ahead`, is 0, under the shot on show). Layers are never moved
   // in the page: a <video> taken out and put back is paused by the browser. decoded: every picture in it is ready.
   // due: when it was asked for on screen (the "preview: cut" sensor).
   type Layer = { id: number; key: string; paths: string[]; urls: Record<string, string>; edits: Record<string, ClipEdit | null>; waiting: number;
-    decoded: boolean; ready: boolean; ahead: boolean; z: number; at?: number; due: number; early: boolean };
+    decoded: boolean; ready: boolean; ahead: boolean; z: number; at?: number; ats?: number[]; due: number; early: boolean };
   let layers = $state<Layer[]>([]);
   const BLEND = 33; // ms: a cut is a one-frame blend (Kiva's pick, 2026-12-09), drawn by the stage (`.in` without one)
 
@@ -65,10 +66,10 @@
   // handed the new shot's time (`at` changes with `key`, before the layers do) and sought for nothing as it went.
   const nextKey = $derived(next ? keyOf(next.paths, next.edits) : '');
 
-  function make(k: string, list: string[], cuts: Record<string, ClipEdit | null>, ahead: boolean, from?: number): Layer {
+  function make(k: string, list: string[], cuts: Record<string, ClipEdit | null>, ahead: boolean, from?: number, each?: number[]): Layer {
     const id = ++count;
     const layer: Layer = { id, key: k, paths: [...list], urls: Object.fromEntries(list.map((p) => [p, urls[p] ?? ''])), edits: { ...cuts },
-      waiting: list.filter((p) => urls[p]).length, decoded: false, ready: false, ahead, z: ahead ? 0 : id, at: from, due: performance.now(), early: false };
+      waiting: list.filter((p) => urls[p]).length, decoded: false, ready: false, ahead, z: ahead ? 0 : id, at: from, ats: each, due: performance.now(), early: false };
     layer.decoded = !layer.waiting;
     return layer;
   }
@@ -95,10 +96,10 @@
   });
   // The shot after this one: made ready under it; one no longer next goes.
   $effect(() => {
-    const k = nextKey, list = next?.paths ?? [], cuts = next?.edits ?? {}, from = next?.at;
+    const k = nextKey, list = next?.paths ?? [], cuts = next?.edits ?? {}, from = next?.at, each = next?.ats;
     untrack(() => {
       layers = layers.filter((l) => !l.ahead || l.key === k);
-      if (k && !layers.some((l) => l.key === k)) layers = [make(k, list, cuts, true, from), ...layers];
+      if (k && !layers.some((l) => l.key === k)) layers = [make(k, list, cuts, true, from, each), ...layers];
     });
   });
 
@@ -179,9 +180,9 @@
 <div class="shots" class:gl={!!stage} {@attach staging}>
 {#each layers as layer (layer.id)}
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
-    {#each layer.paths as path (path)}
+    {#each layer.paths as path, i (path)}
       {#if isVideo(path) && layer.urls[path]}
-        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.at : layer.key === key ? at : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
         <span class="pic" use:photo={[layer.id, path, layer.urls[path]]}></span>
       {:else if layer.urls[path]}

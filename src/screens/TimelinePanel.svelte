@@ -3,13 +3,14 @@
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, placesOf, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords } from '../lib/readtime.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
   import AfterEditor from './AfterEditor.svelte';
   import CollageArrange from './CollageArrange.svelte';
-  import { swapPictures } from '../lib/collage';
+  import PlaceLine from './PlaceLine.svelte';
+  import { movePicture, orderPictures, sharing, swapPlaces } from '../lib/collage';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
   // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
@@ -18,7 +19,7 @@
   // for the collage's arrange box.
   let { block, byId, numbers, dir, voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onPlayFrom, onNotice }: {
     block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; voice: VoiceOver; canPlay: boolean;
-    picture: Snippet<[string]>; upright?: boolean; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[]) => void;
+    picture: Snippet<[string]>; upright?: boolean; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
 
@@ -66,6 +67,13 @@
     }));
   }
   const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
+  // A collage's places changed (AS-12): the order goes into the row's Files and who shares a place into its Timeline
+  // line, as one change. A picture left out keeps its own mark.
+  function setPlaces(row: Row, places: string[][]) {
+    const shown = new Set(places.flat());
+    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => (c.same = [...c.same.filter((p) => !shown.has(p)), ...sharing(places)])));
+  }
+  const link = (row: Row, path: string) => onTimeline(row.id, changeChoices(row, (c) => (c.same = c.same.includes(path) ? c.same.filter((p) => p !== path) : [...c.same, path])));
   const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));
   function addAfter(row: Row, kind: After['kind']) {
     onTimeline(row.id, changeChoices(row, (c) => (c.after = kind === 'hold' ? { kind, seconds: 2 } : { kind, seconds: 3, label: '' })));
@@ -94,6 +102,8 @@
   {@const files = pictureFiles(selRow)}
   {@const c = readChoices(selRow.timeline)}
   {@const long = longClip(block)}
+  {@const places = c.collage ? placesOf(block.picks, c.same) : []}
+  {@const turn = c.collage ? cutPlace(places) : block.picks}
   <div class="panel">
     <div class="line">
       <strong>Row {numbers.get(selRow.id)} · {secs(block.seconds)}</strong>
@@ -119,11 +129,15 @@
     </div>
     {#if block.picks.length > 1 && c.collage}
       <div class="line">
-        <CollageArrange picks={block.picks} {upright} {picture} onSwap={(a, b) => onFiles(selRow.id, swapPictures(selRow.files, a, b))} />
-        <span class="help arrange-help">Drag a picture onto another to swap their places. The order is the row’s Files order, so Sequence and Write follow it too.</span>
+        {#if places.length > 1}<CollageArrange {places} {upright} {picture} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b))} />{/if}
+        <span class="share">
+          <PlaceLine {places} {picture} onLink={(path) => link(selRow, path)} onMove={(path, to) => setPlaces(selRow, movePicture(places, path, to))} />
+          <span class="help">Click + between two pictures: the second plays after the first, in the same place. Drag a picture along the line to change the order{places.length > 1 ? ', or one place onto another in the box to swap them' : ''}. The order is the row’s Files order, so Write follows it too.</span>
+        </span>
       </div>
     {/if}
-    {#if block.picks.length > 1 && !c.collage}
+    {#if turn && turn.length > 1}
+      {@const first = block.picks.indexOf(turn[0])}
       {@const words = dialogueWords(selRow.dialogue)}
       {@const cuts = cutPositions(words, c.cuts)}
       <div class="line words" role="group" aria-label="Cut on a word">
@@ -131,14 +145,14 @@
         <span class="said">
           {#each words as w, i (i)}
             {@const n = cuts.filter((x) => x <= i).length}
-            {#if cuts.includes(i)}<span class="mark" aria-hidden="true"><span class="num">{n + 1}</span></span>{/if}
+            {#if cuts.includes(i)}<span class="mark" aria-hidden="true"><span class="num">{first + n + 1}</span></span>{/if}
             <button class="word" class:cut={cuts.includes(i)} class:quiet={quiet === i} onmouseleave={() => (quiet = -1)}
               aria-pressed={cuts.includes(i)} disabled={i === 0}
-              title={i === 0 ? 'Picture 1 starts here' : cuts.includes(i) ? `Picture ${n + 1} starts just before “${w}”: click to take the cut off` : `Cut just before “${w}”`}
-              onclick={() => { quiet = i; toggleCut(selRow, i, block.picks.length - 1); }}><span data-hide>{w}</span></button>
+              title={i === 0 ? `Picture ${first + 1} starts here` : cuts.includes(i) ? `Picture ${first + n + 1} starts just before “${w}”: click to take the cut off` : `Cut just before “${w}”`}
+              onclick={() => { quiet = i; toggleCut(selRow, i, turn.length - 1); }}><span data-hide>{w}</span></button>
           {/each}
         </span>
-        <span class="help">{block.picks.length} pictures: up to {block.picks.length - 1} cuts. Each starts the next picture just before its word; without them they share the time equally.</span>
+        <span class="help">{turn.length} pictures{c.collage ? ' in one place' : ''}: up to {turn.length - 1} cuts. Each starts the next picture just before its word; without them they share the time equally.</span>
         <span class="timed">{timedBy(selRow)}</span>
       </div>
     {/if}
@@ -155,7 +169,7 @@
     {/if}
     <p class="foot">
       {#if !c.after}After this row: <button class="link" onclick={() => addAfter(selRow, 'hold')}>+ Hold</button> · <button class="link" onclick={() => addAfter(selRow, 'placeholder')}>+ Placeholder</button> · {/if}
-      <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? (block.picks.length === 4 ? 'Collage: four at once, one in each corner, for the whole row.' : 'Collage: all at once, side by side, for the whole row.') : 'Sequence: one after another, sharing the row’s time.'}</span>
+      <span class="help">{!files.length ? 'No pictures yet: its On screen words show instead.' : block.picks.length < 2 ? 'One picture fills the row’s time.' : c.collage ? (places.length < 2 ? 'Collage with every picture in one place: one after another, sharing the row’s time.' : `Collage: ${places.length === 4 ? 'four at once, one in each corner' : 'all at once, side by side'}, for the whole row.${places.length < block.picks.length ? ' Pictures that share a place take turns there.' : ''}`) : 'Sequence: one after another, sharing the row’s time.'}</span>
     </p>
   </div>
 {:else if selAfter && block.kind !== 'row'}
@@ -195,7 +209,8 @@
   .mark { display: inline-flex; align-items: center; align-self: stretch; gap: 3px; margin-left: 4px; }
   .mark::before { content: ''; align-self: stretch; width: 2px; border-radius: 1px; background: var(--accent); }
   .num { min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: 8px; background: var(--accent); color: #fff; font-size: 10px; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
-  .arrange-help { flex: 1 1 200px; font-size: 12px; color: var(--muted); }
+  .share { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0; }
+  .share .help { font-size: 12px; color: var(--muted); }
   .words .help, .words .timed { flex-basis: 100%; font-size: 12px; color: var(--muted); }
   .foot { margin: 0; font-size: 12px; color: var(--muted); }
   .foot .link { font-size: 12px; }
