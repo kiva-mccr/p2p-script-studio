@@ -49,6 +49,11 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   frames should be coming.
 - `onReady`: as edited, once it has sought to the cut's start; following, once its first frame can be drawn (or it
   can't be decoded). That is when the timeline's preview shows the new layer.
+- PB-21: as edited, `onReady` waits for `seeked` with a frame there (`sought`), never only for the seek being asked.
+  Called as the seek was asked, the timeline's preview showed the layer while the video was still seeking, with no
+  frame to draw: black once the shot under it went, 0.12 to 0.38 s on Kiva's computers each time the big example came
+  back to its first shot (a 4K clip cut from 0:10) after its last row, and at the first shot after opening.
+  timeline.spec.ts holds it.
 - Following: never `autoplay`; an ended clip, or one the browser can't decode (`error`), isn't played again on each
   tick (PB-13: an undecodable video was asked to play on every frame, 120 times a second on Kiva's computer); it is
   put at `at` while paused, and while playing only when over half a second off (PreviewShot.md). An edited video
