@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { asking } from '../lib/lessons.svelte';
+  import LessonSave from './LessonSave.svelte';
   import { opens } from '../lib/opening.svelte';
   import { keys } from '../lib/keys';
   import { sense, sensors } from '../lib/sense';
@@ -150,6 +152,8 @@
     wikiNav.here = mode === 'write';
     return () => (wikiNav.here = false);
   });
+  // A lesson's window left open goes with the script (WL-1).
+  $effect(() => () => void (asking.kit = null));
   $effect(() => {
     if (wikiNav.seq) untrack(() => side.show('wiki'));
   });
@@ -675,6 +679,8 @@
 {#if crediting && script}
   <Credits root={folder} bind:script={() => script!, (s) => (file.script = s)} me={name} onChange={changed} onClose={() => (crediting = false)} />
 {/if}
+<!-- Save as a lesson (WL-1): asked for by a comment card in Write or Review. -->
+{#if asking.kit}<LessonSave kit={asking.kit} onClose={() => (asking.kit = null)} />{/if}
 
 {#if printing && script && dir}
   <Print {script} {dir} title={title ?? ''} version={printing.version} column={printing.column} lines={printing.lines} scale={printing.scale / 100} hidden={printing.hidden} landscape={printing.landscape} credits={printing.credits ? shownCredits(script.front) : []} citeMarks={printing.citeMarks} citeSources={printing.citeSources} onReady={() => window.print()} />
@@ -719,7 +725,7 @@
   {:else if script && dir && mode === 'review'}
     {#if elsewhere}<ReviewElsewhere out={elsewhere} here={branchNamed} onGo={reviewThere} />{/if}
     {#if showVisit && marks}{@render visitBar(marks)}{/if}
-    <Review {dir} root={folder} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} />
+    <Review {dir} root={folder} title={title ?? ''} {script} {notes} notesRead={noted.read} ends={noted.ends} {flagged} me={name} {sent} {reviewedAt} visit={reviewedAt ? null : marks} {voice} {player} {canPlay} onPlayFrom={play} onNotice={(m) => (notice = m)} onAdd={noted.add} onApply={apply} onCaption={setCaption} />
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} missing={lostFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
@@ -758,7 +764,7 @@
 {#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
 {#snippet comments()}
   {#if script && dir}
-    <Comments {dir} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
+    <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />
   {/if}
 {/snippet}
 </div>

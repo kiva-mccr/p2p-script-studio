@@ -1,14 +1,21 @@
 # `src/screens/WikiPage.svelte`
 
-One wiki page (AP-69, board B): its Markdown shown (`lib/wikitext.ts`) with pictures and calculators (`WikiFile`),
-links to other pages, "Cited in" (scripts and rows) and "Linked from" (pages). Edit swaps in the Markdown; "Save as a
-major version", Versions and Bring this version back.
+One wiki page (AP-69, board B): one box of live Markdown (LM-1, `MarkdownBox`, lib/livemd.md), formatted, the caret's
+line showing its marks, with pictures and calculators (`WikiFile`) drawn in it and `[[Page]]` links that a click
+follows; "Cited in" (scripts and rows) and "Linked from" (pages); "Save as a major version", Versions (an old version
+shown read-only with `lib/wikitext.ts`) and Bring this version back.
 
 - **Used by:** `Wiki.svelte`. **Tests:** `tests/e2e/wiki.spec.ts`.
 
 ## Rules and pitfalls
 
-- Saves 1.5 s after typing and on Done; the page is read again first and someone else's save meanwhile is combined
+- A first `# Title` that repeats the page's name is hidden in the box until the caret goes to it (`title`).
+- A heading asked for by a link is found in the text (`toHeading`), once the box is made: the box draws only the lines
+  near the view, so it can't be found in the page.
+- Each picture or calculator is a `WikiFile` mounted inside the box (`fileView`), unmounted when CodeMirror drops it.
+- The page is read again when the box is clicked into, or the wiki says it was edited, with nothing of ours waiting
+  (`fresh`): typing must start from the newest text, or the merge keeps a colleague's old and new line both.
+- Saves 1.5 s after typing and on leaving; the page is read again first and someone else's save meanwhile is combined
   with `combinePlans` (their new lines after yours), as the plan does. A failed save tries again every 6 s.
 - No History for every save (the user): only "Save as a major version" keeps one. Bring back keeps the page as it is
   now as a version first.

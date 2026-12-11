@@ -1,0 +1,26 @@
+# `src/lib/lessons.ts` (and `lessons.svelte.ts`)
+
+A comment saved as a lesson (WL-1, Kiva 2026-12-11; docs/wiki.md#lessons): one wiki page per lesson in
+`wiki/Lessons/`, titled by the one-line lesson typed when saving, holding the row as shown, the comment, its replies
+and how it ended, with the same facts as one-line front matter for a program to read later (WL-2, an assistant that
+gives feedback from them). `lessons.svelte.ts` is the cards' side: which comments are saved (`readLessons`) and each
+card's `LessonKit` (what it carries, Save, Open).
+
+- **Used by:** `screens/CommentCard.svelte` (the bookmark), `LessonSave.svelte` (the window), `Comments.svelte`
+  and `ReviewComments.svelte` (make the kits). **Tests:** `tests/unit/lessons.test.ts`, `tests/e2e/lessons.spec.ts`.
+
+## Rules and pitfalls
+
+- A lesson is written once as a new page, never over another (`keyFor` with the folder's names); after that it is an
+  ordinary wiki page anyone may edit. The front matter's `comment:` is how a card knows it is saved: editing that line
+  away makes the bookmark plain again.
+- The row goes through `shown` (lib/shown.md): citations out, formatting kept. Front matter values are one line each.
+- Which comments are saved is read when a comments list opens (Write's Comments tab, Review), not on the session's
+  clock: a lesson someone else saves shows on this computer the next time the list opens. Each read makes the list
+  what the folder holds (a page deleted turns its bookmark plain), except a lesson saved here since the read began
+  (`written`): clearing after the read lost it, and a second Save wrote a `-2` page (the fresh-eyes review).
+- Only each page's first 4 KB is read to find its `comment:` line; every front matter value goes through `line()`
+  (a name with a line break and `---` would end it early). Dates are this computer's day, not UTC's.
+- Open the lesson works only where a Wiki can answer (`wikiNav.here`, Write); in Review the bookmark only says it is
+  saved.
+- Kept free of `.svelte.ts` imports (lessons.ts) so the unit tests can load it.

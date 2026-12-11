@@ -16,6 +16,7 @@
   import type { Row } from '../lib/script';
   import AttachBox from './AttachBox.svelte';
   import CommentCard from './CommentCard.svelte';
+  import { lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import Loading from './Loading.svelte';
   import Spin from './Spin.svelte';
@@ -24,6 +25,8 @@
   // Review opens the box with `start` (a row's Comment, or words selected in the script).
   let {
     dir,
+    root,
+    title,
     notes,
     notesRead = true,
     ends,
@@ -40,6 +43,8 @@
     onShow,
   }: {
     dir: FileSystemDirectoryHandle; // files on comments (RV-11) are read from it
+    root: FileSystemDirectoryHandle; // the picked folder: lessons go in its wiki (WL-1)
+    title: string; // the script's title, for a lesson
     notes: Note[];
     notesRead?: boolean; // false while the comments are still being read (AP-75)
     ends: string[]; // sends for review and official versions: holds before one are over (RV-19)
@@ -55,6 +60,9 @@
     onApply: (row: string, field: Field, from: string, to: string) => boolean;
     onShow: (row: string) => void; // a card clicked: the script goes to its row
   } = $props();
+
+  // Save as a lesson (WL-1): which comments are saved is read when Review opens.
+  $effect(() => void readLessons(root));
 
   const LABELS: Record<Field, string> = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' };
 
@@ -324,7 +332,7 @@
 
 {#snippet card(t: Thread)}
   {#if cards.isFar(t.comment.id)}<div class="far-card" style:height="{cards.heightOf(t.comment.id)}px"></div>{:else}
-  <CommentCard {t} {dir} {me} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
+  <CommentCard {t} {dir} {me} lesson={lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0)} where={where(t)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || (!t.resolved && !t.held && lit.includes(t.comment.id))} recent={recent.includes(t.comment.id) || holding.has(t.comment.id)}
     onActivate={(e) => activate(t, e)} {onAdd} {onApply} onDecided={(id) => (recent = [...recent, id])} onHeld={(id) => holding.add(id)} onGone={setGone} />
   {/if}
 {/snippet}

@@ -107,6 +107,9 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'Write, planning');
   await page.getByRole('button', { name: /^Comments · / }).click();
   await check(page, 'Write, comments');
+  await page.getByRole('button', { name: 'Save as a lesson' }).first().click();
+  await check(page, 'Write, save as a lesson', false);
+  await page.getByRole('dialog', { name: 'Save as a lesson' }).getByRole('button', { name: 'Cancel' }).click();
   await page.getByRole('button', { name: 'Close comments' }).click();
   await page.getByRole('button', { name: 'Open the wiki' }).click();
   await check(page, 'Write, wiki');

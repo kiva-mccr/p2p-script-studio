@@ -58,6 +58,10 @@ line; finished steps themselves go in ROADMAP.md.
   closed Start over that seemed dead, 2026-12-10) is done.
   DK-1 (Planning, Comments and Wiki as tabs that dock left or right, lib/docks.svelte.md, 2026-12-11) is done, and DK-2 (a moved tab folds or opens with the side it lands on).
   HI-6 (History's timeline moves like a map: drag, smooth wheel zoom, − + Fit; d3-zoom, lib/panzoom.svelte.md, 2026-12-11) is done.
+  WL-1 (save a comment as a lesson in the wiki, lib/lessons.md, 2026-12-11) is done; WL-2 (an assistant that learns from
+  the lessons) is an idea to rank.
+  Live Markdown (LM, the user's pick B, 2026-12-11): LM-1 (wiki pages as one live box, CodeMirror 6, lib/livemd.md) is
+  done; LM-2 (the plan) and LM-3 (comment boxes) are next, agreed.
   AR-7 (one interaction system) is done: AR-7d (the speaker list, the braked wheel zoom, History's join signs as a
   helper, 2026-12-11) was its last step; AR-7e (dnd-kit loaded lazily) is an idea to rank.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main. BX-10 (the clips renamed for what

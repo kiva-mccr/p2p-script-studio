@@ -70,3 +70,4 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and
   https://playwright.dev/docs/api/class-page (playwright.dev is in the cloud's allowed hosts).
+- cover.spec counts a word of the example as the app's own once it appears anywhere in src/ (comments too): an example in a code comment taken from the example script ("everyday") made Cover's hidden "“everyday”" look like the app's words (WL-1). Use made-up words in comments.
