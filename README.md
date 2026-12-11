@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 658, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 656, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 656](https://github.com/kiva-mccr/p2p-script-studio/pull/656): HI-6: History's timeline moves like a map (drag, smooth zoom, − + Fit)
 - 2026-12-11 · [PR 658](https://github.com/kiva-mccr/p2p-script-studio/pull/658): WL-1: a lesson page's front matter stays hidden in the live box
 - 2026-12-11 · [PR 655](https://github.com/kiva-mccr/p2p-script-studio/pull/655): AS-11: tick several files in Reuse a file, and drag a file up or down in its row
 - 2026-12-11 · [PR 654](https://github.com/kiva-mccr/p2p-script-studio/pull/654): WL-1: save a comment as a lesson in the wiki
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 616](https://github.com/kiva-mccr/p2p-script-studio/pull/616): PB-16: hearing waits while playing or recording; the big example ships with word times
 - 2026-12-11 · [PR 615](https://github.com/kiva-mccr/p2p-script-studio/pull/615): PB-15: the first take after Play no longer runs behind the clock
 - 2026-12-11 · [PR 612](https://github.com/kiva-mccr/p2p-script-studio/pull/612): AR-9: shared test helpers
-- 2026-12-11 · [PR 613](https://github.com/kiva-mccr/p2p-script-studio/pull/613): Copy a paused preview video 7 times after a click, not 30 (AR-1c)
 
 ## The app's size
 
