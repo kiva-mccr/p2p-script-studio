@@ -17,11 +17,19 @@ const WORDS: Record<string, string> = {
 const small = (text: string, map: Record<string, string>, mark: string) =>
   [...text].every((c) => map[c]) ? [...text].map((c) => map[c]).join('') : `${mark}(${text})`;
 
+// Chemistry (mhchem, EQ-1): a reaction's numbers after a letter or a bracket drop down, its arrows drawn; a unit as written.
+const chem = (formula: string) =>
+  formula.replace(/<=>|<->|->|<-/g, (a) => ({ '<=>': '⇌', '<->': '↔', '->': '→', '<-': '←' })[a]!)
+    .replace(/([A-Za-z)\]])(\d+)/g, (_, a, n) => a + small(n, SUB, '_'));
+
 export function plainTex(tex: string): string {
   let s = tex.replace(/\^\{?\\circ\}?/g, '°'); // degrees
   for (let i = 0; i < 5; i++) {
     const before = s;
     s = s.replace(/\\(?:mathrm|text|mathbf|mathit|operatorname|textrm)\{([^{}]*)\}/g, '$1')
+      .replace(/\\textcolor\{[^{}]*\}\{([^{}]*)\}/g, '$1') // a coloured term (EQ-1) keeps its words
+      .replace(/\\ce\{([^{}]*)\}/g, (_, f) => chem(f))
+      .replace(/\\pu\{([^{}]*)\}/g, '$1')
       .replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, (_, a, b) => `${a.length > 1 ? `(${a})` : a}/${b.length > 1 ? `(${b})` : b}`)
       .replace(/\\sqrt\{([^{}]*)\}/g, (_, a) => `√${a.length > 1 ? `(${a})` : a}`)
       .replace(/_\{([^{}]*)\}/g, (_, a) => small(a, SUB, '_'))

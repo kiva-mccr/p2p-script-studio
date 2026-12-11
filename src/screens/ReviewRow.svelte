@@ -130,6 +130,8 @@
 </div>
 
 <style>
+  /* Review says why an equation can't be read (EQ-1); a pseudo-element, so quotes and Find never see it. */
+  .cell :global(.math.bad)::after { content: ' (' attr(data-why) ')'; display: inline-block; text-decoration: none; color: var(--danger); font-size: 13px; }
   .cell :global(sup.cite) { color: var(--accent); font-size: 0.72em; font-weight: 600; padding: 0 1px; cursor: pointer; }
   /* Its columns are set on the element (`grid`), as a folded column is a thin strip. */
   .grid { display: grid; gap: 20px; padding: 0 12px; }

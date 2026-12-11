@@ -200,6 +200,15 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.keyboard.press('Escape');
   await more(page, 'Settings');
   await check(page, 'Settings', false);
+  // EQ-1: the strip under a cell, with MathLive's field, in the Helpers picture (the script itself has no equation).
+  const pic = page.getByRole('group', { name: 'Type equations visually on: try it' });
+  await pic.locator('.shown .math').first().scrollIntoViewIfNeeded();
+  const spot = (await pic.locator('.shown .math').first().boundingBox())!;
+  await page.mouse.click(spot.x + spot.width / 2, spot.y + spot.height / 2);
+  await expect(pic.locator('math-field')).toBeFocused();
+  await check(page, 'Settings, an equation in MathLive', false);
+  await page.keyboard.press('Escape'); // out of the field, back to its cell
+  await expect(pic.locator('math-field')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await more(page, 'Teleprompter');
   await check(page, 'Teleprompter');

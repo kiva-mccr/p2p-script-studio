@@ -12,6 +12,7 @@
   --added: #1b6b3e; /* words added, an approved version's name */
   --added-bg: #e7f4ec;
   --removed: #8a2b2b; /* words taken out */
+  --pop-shadow: 0 8px 28px rgb(0 0 0 / 0.12); /* a card or menu over the page (EQ-1's strip; older ones still write it out) */
   --clip-hatch: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); /* a clip's still past its row, or held (ClipBar, ClipEnd) */
   font-family: Inter, system-ui, sans-serif;
   color: var(--ink);
@@ -20,6 +21,9 @@
 /* Always keep room for the scrollbar, so the top bar doesn't shift when a tab's page is shorter or longer. */
 html { scrollbar-gutter: stable; scroll-padding-top: var(--bar-h, var(--example-h, 0px)); } /* a script's top bar stays up (UX-4), and the example's (#203) */
 body { margin: 0; }
+
+/* An equation that can't be read keeps its code, with a red wavy line (EQ-1, lib/equations.ts); Review adds why. */
+.math.bad { text-decoration: underline wavy var(--danger); text-underline-offset: 3px; }
 
 /* The kinds of button used everywhere. */
 button { font: inherit; cursor: pointer; }

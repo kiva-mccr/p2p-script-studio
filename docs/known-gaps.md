@@ -307,6 +307,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Double-click to edit a name (AR-7a, 2026-12-11): seen only in the test browser. Not seen: a link opening in a
   new tab after the 260 ms wait in real Chrome or Edge with a pop-up blocker on, and how the wait feels with a slow
   double-click (Windows allows 500 ms: a slow one opens the link, then edits).
+- Equation helpers (EQ-1, 2026-12-11): seen only in the test browser. Not seen: MathLive's symbol keyboard and its
+  menu in Edge on Windows, typing in its field with a real keyboard (the tests set its value), and how the strip under
+  a cell sits over the row below on a small laptop screen.
 - Right-click menus (AR-7b, 2026-12-11): seen only in the test browser. Not seen: Shift+right-click giving the
   browser's menu in real Chrome and Edge on Windows (a test can only see that the page left the click alone), and
   the keyboard's menu key.
