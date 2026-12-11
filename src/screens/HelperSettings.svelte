@@ -5,6 +5,7 @@
   // anywhere but on a name, switches the helper to it.
   import { helpers, type Helper } from '../lib/helpers.svelte';
   import DotsPicture from './DotsPicture.svelte';
+  import DropPicture from './DropPicture.svelte';
   import GripPicture from './GripPicture.svelte';
   import JoinPicture from './JoinPicture.svelte';
   import KeysPicture from './KeysPicture.svelte';
@@ -99,6 +100,18 @@
     <div class="pic" class:cur role="group" aria-label="Row keys {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-keys', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
       <KeysPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check"><input type="checkbox" checked={helpers.on('drop-cells')} onchange={(e) => helpers.set('drop-cells', e.currentTarget.checked)} />
+  <span>“Drop here” on every row while a file is dragged<small>A file from your computer can be dropped straight onto a row's Images &amp; files. This outlines every row's cell and says so the moment a file is over the page.</small></span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('drop-cells') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Drop here {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'drop-cells', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <DropPicture on={!!pic} />
     </div>
   {/each}
 </div>

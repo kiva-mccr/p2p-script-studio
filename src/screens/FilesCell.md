@@ -27,7 +27,7 @@ preview's bottom on hover or focus (#209, AP-58).
 - A file that is not there (still syncing, or renamed) gives a plain message, not an error.
 - "From Sam's comment" (`came`, RV-12) works like "Copied from …".
 - "Copied from …" under a chip is only kept while the cell is shown; the script does not record where a file came from.
-- Drops (#262, `lib/filedrag.svelte.ts`): while files are over the page every cell has a dashed outline; the one under
+- Drops (#262, `lib/filedrag.svelte.ts`): while files are over the page every cell has a dashed outline and says "Drop here" (HP-3, the `drop-cells` helper, `invites`; switched off, no cell is outlined until the pointer is on it, and a drop works the same; a locked script never says "Drop here"); the one under
   the pointer turns solid (class `drop-over`, never `over`, which is the preview name strip's hidden, absolute class) with "Drop to add to row N" (the user's note: solid says the drop will work). Dropped files
   go through `addFiles`, like Choose a file…. A file of the row carried to another row is never copied: see the AR-7c line below. Solid means the cell contains `fileDrag.at`; the outline never changes the cell's size (that made the page blink, 2026-12-04).
 - Paste (#304): the cell has `tabindex="0"`, so a click on it (not on + Add) gives it the focus and Ctrl+V lands
