@@ -29,3 +29,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,ee1ace8,636,335,31253,5451,689,88,"EQ-2: real equations over the timeline preview and in the exported video"
 2026-12-11,3f45f67,637,335,31261,5451,690,88,"EQ-2 follow-up: preview equations as pictures; KaTeX fonts read after its stylesheet"
 2026-12-11,d32d637,638,340,31548,5497,698,88,"AR-7c: a grip or a held press carries a row or a file; the grip helper"
+2026-12-11,08bcc82,639,344,31765,5531,703,88,"AR-7d: speaker list with first-letter pick, braked wheel zoom, join signs as a helper"
