@@ -9,6 +9,7 @@ ending on "Your turn". → and ← step, Esc skips. The steps are `lib/tour.ts`.
 
 ## Rules and pitfalls
 
+- A tour that starts answers the welcome (`helpers.welcomed()`, HP-7), so its card never sits beside the tour's.
 - A tab's tour waits only for its first part to be drawn (the script takes a moment to open), checked every frame, and
   shows step 1 at once (AR-10k, the user's pick, 2026-12-10). It used to wait for that part to hold still (checked every
   0.1 s) and for every later part (up to 1 s): 180-420 ms of the first step, the tab itself taking 16-50 ms. Now the

@@ -1,7 +1,8 @@
 // Helpers (AR-7): the small signs that show someone new what they can do, each switched on or off in Settings ›
 // Helpers and on until switched off. What is kept is the list of helpers switched off, so a helper added later starts on.
 // A helper that only hides something does it by a class on <html> and one rule in app.css, as Hide help text does.
-import { dayOf, faded, learnt, opened, used } from './learning';
+import { dayOf, faded, learnt, opened, used, welcomeBack } from './learning';
+import { knob } from './knobs';
 import { keep, recall } from './remember';
 
 // pencils (AR-7); grip (AR-7c): the grip on a file and the rows lit while one is carried; the two equation helpers
@@ -18,6 +19,8 @@ const STARTS_OFF: readonly Helper[] = ['speaker-list'];
 
 const KEY = 'helpers-off';
 const KEY_ON = 'helpers-on';
+const ALL_OFF = 'helpers-all-off'; // 'yes': every helper off by the one switch (HP-7); each keeps its own tick
+const WELCOMED = 'welcome-seen'; // 'yes' once the first-open welcome has been answered: this browser's own, as `learning`
 const LEARNT = 'learning'; // this browser's own, not a setting: how one person has used this one browser
 const list = (key: string) => recall(key).split(' ').filter(Boolean);
 const today = () => dayOf(Date.now());
@@ -26,9 +29,39 @@ class Helpers {
   private off = $state<string[]>(list(KEY));
   private switchedOn = $state<string[]>(list(KEY_ON));
 
+  private allOff = $state(recall(ALL_OFF) === 'yes');
   // Learning mode (HP-6): what this person has used, noted as the app opens, and the signs that had faded by then.
-  private learnt = opened(learnt(recall(LEARNT)), today());
+  private before = learnt(recall(LEARNT));
+  private learnt = opened(this.before, today());
   private known: readonly string[] = faded(this.learnt);
+  /** The welcome card (HP-7): the very first open, or, with Learning mode on, back after a long break. */
+  welcome = $state<'first' | 'back' | null>(
+    recall(WELCOMED) !== 'yes' ? 'first' : !this.allOff && this.switched('learning') && welcomeBack(this.before, today()) ? 'back' : null,
+  );
+  /** Turn helpers off was just clicked: its Undo bar shows (screens/Welcome.svelte). */
+  undo = $state(false);
+  private undoTimer: ReturnType<typeof setTimeout> | undefined;
+
+  /** The one switch for every helper (HP-7). */
+  get all(): boolean {
+    return !this.allOff;
+  }
+
+  /** `offerUndo`: switched off by a link (the welcome, the example's bar), which shows an Undo bar for a while. */
+  setAll(on: boolean, offerUndo = false): void {
+    this.allOff = !on;
+    keep(ALL_OFF, on ? '' : 'yes');
+    clearTimeout(this.undoTimer);
+    this.undo = !on && offerUndo;
+    if (this.undo) this.undoTimer = setTimeout(() => (this.undo = false), knob('undo-for', 10000));
+    applyHelpers();
+  }
+
+  /** The welcome was answered or closed. */
+  welcomed(): void {
+    this.welcome = null;
+    keep(WELCOMED, 'yes');
+  }
 
   /** As switched in Settings › Helpers. */
   switched(id: Helper): boolean {
@@ -42,7 +75,7 @@ class Helpers {
 
   /** Whether the helper's sign shows. */
   on(id: Helper): boolean {
-    return this.switched(id) && !this.faded(id);
+    return !this.allOff && this.switched(id) && !this.faded(id);
   }
 
   constructor() {

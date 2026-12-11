@@ -5,6 +5,12 @@
 
 export const USES = 3;
 export const UNUSED = 60; // days: about two months
+// The welcome's return (HP-7): after AWAY_NEW days away for someone in their first WEEK of use, AWAY_WEEKS days after
+// a few weeks of use, and never once they have used the app for months (MONTHS days or more).
+const WEEK = 7;
+const MONTHS = 60;
+const AWAY_NEW = 7;
+const AWAY_WEEKS = 30;
 
 export type Learnt = {
   first?: number; // the day the app was first opened
@@ -40,4 +46,12 @@ export function used(was: Learnt, id: string, today: number): Learnt | null {
   const [times, day] = was.uses[id] ?? [0, -1];
   if (times >= USES && day === today) return null;
   return { ...was, uses: { ...was.uses, [id]: [Math.min(USES, times + 1), today] } };
+}
+
+/** Whether the welcome comes back, asked before this open is noted: a long break for someone still new. */
+export function welcomeBack(was: Learnt, today: number): boolean {
+  if (was.first === undefined || was.last === undefined) return false;
+  const usedFor = was.last - was.first;
+  const away = today - was.last;
+  return usedFor < WEEK ? away >= AWAY_NEW : usedFor < MONTHS && away >= AWAY_WEEKS;
 }

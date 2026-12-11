@@ -1,0 +1,148 @@
+import { expect, test, type Page } from './base';
+
+// HP-7: the first-open welcome (screens/Welcome.md), the one switch for every helper, and the welcome's return with
+// Learning mode (lib/learning.md). Other tests start with the welcome answered (playwright.config.ts).
+const knobs = [{ name: 'tour-skipped', value: 'yes' }, { name: 'undo-for', value: '30000' }];
+test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: knobs }] } });
+
+const welcome = (page: Page) => page.getByRole('region', { name: 'Welcome' });
+const tour = (page: Page) => page.getByRole('dialog', { name: 'Tour' });
+const today = () => Math.floor(Date.now() / 864e5);
+const seen = (page: Page) => page.evaluate(() => localStorage.getItem('welcome-seen'));
+
+test('the first open shows the welcome in the corner, blocking nothing; closed, it stays away', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  await expect(welcome(page)).toContainText('Welcome to Script Studio');
+  await expect(welcome(page).getByRole('button')).toHaveText(['×', 'Take the tour', 'Turn helpers off']);
+  // Bottom right, and the page under it works: the example opens with the card still there.
+  const box = (await welcome(page).boundingBox())!;
+  expect(Math.round(1280 - (box.x + box.width))).toBeLessThanOrEqual(32);
+  expect(Math.round(800 - (box.y + box.height))).toBe(16);
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
+  await expect(welcome(page)).toBeVisible();
+  expect(await seen(page)).toBeNull();
+  await welcome(page).getByRole('button', { name: 'Close' }).click();
+  await expect(welcome(page)).toHaveCount(0);
+  expect(await seen(page)).toBe('yes');
+  await page.reload();
+  await expect(page.getByText('How Photosynthesis Works')).toBeVisible();
+  await expect(welcome(page)).toHaveCount(0);
+});
+
+test('Take the tour on the welcome opens the example at its script and plays the tour, from the first screen', async ({ page }) => {
+  await page.goto('./');
+  await welcome(page).getByRole('button', { name: 'Take the tour' }).click();
+  await expect(tour(page)).toContainText('Write · 1 of');
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await expect(welcome(page)).toHaveCount(0);
+  expect(await seen(page)).toBe('yes');
+});
+
+test('a tour that starts by itself answers the welcome', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('tour-skipped'));
+  await page.goto('./');
+  await expect(welcome(page)).toBeVisible();
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  await expect(tour(page)).toContainText('Write · 1 of');
+  await expect(welcome(page)).toHaveCount(0);
+});
+
+test('Turn helpers off switches every sign off with Undo; the example\'s bar and Settings hold the same switch', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  const words = page.locator('.wheel-words');
+  const bar = page.locator('.example');
+  const root = page.locator('html');
+  if (await page.getByRole('button', { name: 'Unfold' }).count()) await page.getByRole('button', { name: 'Unfold' }).click();
+  await expect(words).toBeVisible();
+
+  await welcome(page).getByRole('button', { name: 'Turn helpers off' }).click();
+  await expect(welcome(page)).toHaveCount(0);
+  await expect(words).toHaveCount(0);
+  await expect(root).toHaveClass(/no-pencils/);
+  await expect(root).toHaveClass(/no-row-keys/);
+  await expect(bar.getByRole('button', { name: 'Turn helpers on' })).toBeVisible();
+  expect(await page.evaluate(() => [localStorage.getItem('helpers-all-off'), localStorage.getItem('helpers-off')])).toEqual(['yes', null]);
+  const undo = page.locator('.undo').filter({ hasText: 'Helpers are off.' });
+  await undo.getByRole('button', { name: 'Undo' }).click();
+  await expect(undo).toHaveCount(0);
+  await expect(words).toBeVisible();
+  await expect(root).not.toHaveClass(/no-pencils/);
+
+  // The bar's link is the same switch, both ways.
+  await bar.getByRole('button', { name: 'Turn helpers off' }).click();
+  await expect(words).toHaveCount(0);
+  await expect(undo).toBeVisible();
+  await bar.getByRole('button', { name: 'Turn helpers on' }).click();
+  await expect(undo).toHaveCount(0);
+  await expect(words).toBeVisible();
+
+  // Settings › Helpers starts with it: off, each helper goes grey and keeps its tick; on again, each is as it was.
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Helpers' }).click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const all = settings.getByRole('checkbox', { name: /^Helpers on/ });
+  const pencils = settings.getByRole('checkbox', { name: /^Pencils beside names/ });
+  const speaker = settings.getByRole('checkbox', { name: /A ▾ on the speaker/ });
+  await pencils.uncheck();
+  await all.uncheck();
+  await expect(settings.getByRole('checkbox', { name: /^Helpers off/ })).not.toBeChecked();
+  await expect(pencils).toBeDisabled();
+  await expect(pencils).not.toBeChecked();
+  await expect(settings.getByRole('checkbox', { name: /^Learning mode/ })).toBeChecked();
+  await expect(settings.getByRole('checkbox', { name: /^Learning mode/ })).toBeDisabled();
+  await expect(speaker).not.toBeChecked(); // the one that starts off
+  await expect(root).toHaveClass(/no-dots/);
+  await expect(page.locator('.undo')).toHaveCount(0); // the switch is its own way back
+  await settings.getByRole('checkbox', { name: /^Helpers off/ }).check();
+  await expect(pencils).toBeEnabled();
+  await expect(root).toHaveClass(/no-pencils/);
+  await expect(root).not.toHaveClass(/no-dots/);
+  await expect(root).toHaveClass(/no-speaker-list/);
+});
+
+// The user's numbers: back after 7 days away in the first week of use, 30 days after a few weeks, never after months.
+for (const [name, usedFor, away, back] of [
+  ['six days away in the first week: no', 3, 6, false],
+  ['seven days away in the first week: back', 3, 7, true],
+  ['29 days away after a few weeks: no', 20, 29, false],
+  ['30 days away after a few weeks: back', 20, 30, true],
+  ['a year away after months of use: never', 90, 365, false],
+] as const) {
+  test(`the welcome's return, ${name}`, async ({ page }) => {
+    const day = today();
+    await page.addInitScript(([first, last]) => {
+      if (sessionStorage.getItem('seeded')) return;
+      sessionStorage.setItem('seeded', '1');
+      localStorage.setItem('welcome-seen', 'yes');
+      localStorage.setItem('learning', JSON.stringify({ first, last, uses: {} }));
+    }, [day - away - usedFor, day - away]);
+    await page.goto('./');
+    await expect(page.getByRole('button', { name: 'Open the example' })).toBeVisible();
+    if (!back) return void (await expect(welcome(page)).toHaveCount(0));
+    await expect(welcome(page)).toContainText('Welcome back');
+    await expect(welcome(page)).toContainText('It has been a while.');
+    // Opened again the same day, it is not a return any more.
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Open the example' })).toBeVisible();
+    await expect(welcome(page)).toHaveCount(0);
+  });
+}
+
+test('with Learning mode off the welcome never returns', async ({ page }) => {
+  const day = today();
+  await page.addInitScript((day) => {
+    localStorage.setItem('welcome-seen', 'yes');
+    localStorage.setItem('helpers-off', 'learning');
+    localStorage.setItem('learning', JSON.stringify({ first: day - 10, last: day - 7, uses: {} }));
+  }, day);
+  await page.goto('./');
+  await expect(page.getByRole('button', { name: 'Open the example' })).toBeVisible();
+  await expect(welcome(page)).toHaveCount(0);
+});

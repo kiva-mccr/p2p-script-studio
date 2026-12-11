@@ -7,6 +7,8 @@ what this browser remembers: which tabs' tours were seen, and Skip tour (no tab'
 
 ## Rules and pitfalls
 
+- `tourAfresh` (HP-7, Take the tour on the welcome) forgets Skip tour and the tabs seen, so every tab plays again
+  by itself: the welcome can be clicked before any script is open, where no tour's screen is there to be told.
 - A step points at a part of the page by its `data-tour="…"` mark, never by a class or text. When a feature in the
   tour changes, moves or goes, change its step and its mark: `tour.spec.ts` plays every tour and fails when a
   step's part is gone or off screen.

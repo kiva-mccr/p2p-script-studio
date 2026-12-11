@@ -1,0 +1,19 @@
+# `src/screens/Welcome.svelte`
+
+The first-open welcome (HP-7, the user's pick: a small card, bottom right, never blocking): Take the tour, Turn
+helpers off, ×. Shown the very first time the app opens in this browser and, with Learning mode on, again as
+"Welcome back" after a long break (`helpers.welcome`, lib/helpers.svelte.md, lib/learning.md). Also the Undo bar
+after Turn helpers off (`helpers.undo`), whether the link was here or in the example's bar.
+
+- **Used by:** `App.svelte` (one for the whole app; not on the download and For IT pages). **Tests:** `tests/e2e/welcome.spec.ts`.
+
+## Rules and pitfalls
+
+- It never blocks: no backdrop, no focus taken, the page under it works. It sits above the timeline's drawer (`--drawer`).
+- Any answer (a button, ×, or a tour that starts by itself: screens/Tour.svelte) ends it for good: `welcome-seen`,
+  this browser's own. The e2e tests start with it answered (playwright.config.ts); a spec with its own storage adds it.
+- Take the tour is the app's job (`onTour`, App.svelte's `takeTour`): from anywhere it opens the example at its script
+  with the tours as on a first visit (`tourAfresh`); a tour's own screen mounts late, so a count bumped before it is
+  there is never heard.
+- "Meet the helpers" joins the card and the example's bar with HP-9.
+- The Undo bar is for the links only: in Settings the switch is its own way back.

@@ -13,6 +13,8 @@ in History (AR-7d) are `JoinPicture.svelte`; the two equation helpers are `Helpe
 
 ## Rules and pitfalls
 
+- "Helpers on / off" is the first line (HP-7): off, every switch under it is disabled and grey and keeps its tick;
+  the pictures still work.
 - Learning mode (HP-6) is the first switch, with `LearningPicture.svelte`. Tick boxes and "in use" follow
   `helpers.switched`, and a helper Learning mode has faded says so under its switch (`known`), which stays ticked.
 - The pictures work (the user, 2026-12-10): what the helper points at is done in them for real, with and without

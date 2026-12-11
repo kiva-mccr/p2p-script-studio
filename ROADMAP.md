@@ -2890,17 +2890,22 @@ One PR each, in this order.
   Done 2026-12-11: the `speaker-list` helper, the first that starts off (what is switched on is kept in
   `helpers-on`, lib/helpers.svelte.md), and the `wheel-zoom` helper, whose words take only free room on the
   timeline's line. The wheel's two pictures sit one over the other in Settings: side by side the words had no room.
-- [ ] **HP-6** Learning mode (mock-up https://claude.ai/artifact/XFjWtZgDVsENXSiC67uNfm, "Yes, with these
+- [x] **HP-6** Learning mode (mock-up https://claude.ai/artifact/XFjWtZgDVsENXSiC67uNfm, "Yes, with these
   numbers"): a sign fades once its gesture has been used 3 times and returns after about two months unused; the
   welcome returns after 7 days away in the first week of use, 30 days after a few weeks, never after months. A helper
   switched off by hand stays off. Kept in this browser only.
   The signs' half is done (2026-12-11): the `learning` helper atop Settings › Helpers with its two working pictures,
   each helper's gesture counted where it happens, worked out as the app opens (a sign never vanishes under the
   pointer), a faded helper named under its switch (lib/learning.md, lib/helpers.svelte.md). The first and last day
-  opened are kept from now on; the welcome's return is built with the welcome itself (HP-7).
-- [ ] **HP-7** The first-open welcome (mock-up https://claude.ai/artifact/UoNmEWwQrZPFUYrLCei2vy, "Looks right": a
+  opened are kept from now on; the welcome's return was built with the welcome itself (HP-7: `welcomeBack`;
+  "months" read as 60 days of use or more).
+- [x] **HP-7** The first-open welcome (mock-up https://claude.ai/artifact/UoNmEWwQrZPFUYrLCei2vy, "Looks right": a
   small card, bottom right, never blocking): Take the tour, Meet the helpers, Turn helpers off; the same three in the
   example's bar; one switch for all helpers atop Settings › Helpers, with Undo.
+  Done 2026-12-11 (screens/Welcome.md): the card on the first open and, with Learning mode, as "Welcome back";
+  Take the tour opens the example and plays the tours from anywhere; Turn helpers off / on in the card and the
+  example's bar, with an Undo bar; "Helpers on / off" atop Settings › Helpers, each switch grey with its tick kept.
+  "Meet the helpers" joins the card and the bar with HP-9, which builds it.
 - [ ] **HP-8** A helper's first-time intro (mock-up https://claude.ai/artifact/3BPw1VHVzixcNZxUEyqy1T, "Looks
   right"): once, for a helper the tour has not introduced; the sign ringed, a card, the gesture shown; gone on "Got
   it" or when the gesture is done; "Turn this helper off…" opens Settings › Helpers with it and Learning mode lit.

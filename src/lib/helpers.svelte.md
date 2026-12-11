@@ -17,6 +17,11 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
 
 ## Rules and pitfalls
 
+- One switch for every helper (HP-7): `helpers.all`, `setAll(on, offerUndo)`, kept as `helpers-all-off` (a setting).
+  Off, `on(id)` is false for all of them and each keeps its own tick. The links (the welcome, the example's bar)
+  offer Undo (`helpers.undo`, shown by screens/Welcome.svelte); Settings' switch does not.
+- `helpers.welcome` ('first', 'back' or null) is worked out once as the app opens, before the open is noted;
+  `welcomed()` ends it (`welcome-seen`, this browser's own).
 - Learning mode (HP-6, the `learning` helper, lib/learning.md): `switched(id)` is the switch as set in Settings,
   `faded(id)` says Learning mode has hidden the sign, and `on(id)`, what everything else asks, is the two together.
   Settings shows `switched`, never `on`, or a faded helper would look switched off.
