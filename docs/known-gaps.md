@@ -322,3 +322,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Equations in the exported video (EQ-2, 2026-12-11): seen in the test browser's preview and export frames on Linux.
   Not seen: a full export in Chrome or Edge on Windows (KaTeX's fonts inlined into the picture there), and how a very
   tall equation (a matrix) looks over a real video.
+- The ⋯ helper (HP-1, 2026-12-11): seen in the test browser on Linux with a mouse. Not seen: on Windows in Chrome or
+  Edge, with a pen or a trackpad, and how it feels on a real, long script while scrolling with the wheel.

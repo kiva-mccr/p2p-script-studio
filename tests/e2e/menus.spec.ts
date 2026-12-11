@@ -156,3 +156,53 @@ test('Rename from a link\'s menu puts the keyboard in the name box', async ({ pa
   await page.keyboard.press('Escape');
   await expect(page.getByLabel('Name for the link')).toHaveCount(0);
 });
+
+// HP-1: the ⋯ helper. A ⋯ shows in the corner of the thing under the pointer and opens the menu a right-click
+// opens; switched off, the ⋯ and the menu's last line go and the right-click stays.
+test('a ⋯ shows on the thing under the pointer and opens its menu; with the helper off only the right-click is left', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const dots = page.locator('.act-dots');
+  const row = page.locator('[data-row]').nth(1);
+  await row.locator('.num').click({ button: 'right' }); // the menu has loaded once this shows
+  await expect(menu(page)).toContainText('Shift+right-click: the browser’s menu');
+  await page.keyboard.press('Escape');
+
+  // On the row's words too (a text box), and it sits in the row's top right corner.
+  await page.getByLabel('Dialogue, row 2').hover();
+  await expect(dots).toBeVisible();
+  const [at, box] = [(await dots.boundingBox())!, (await row.boundingBox())!];
+  expect(Math.round(box.x + box.width - (at.x + at.width))).toBe(4);
+  expect(Math.round(at.y - box.y)).toBe(4);
+  await dots.click();
+  await expect(menu(page).getByRole('menuitem').first()).toHaveText('Play from here');
+  await expect(menu(page).getByRole('menuitem', { name: 'Delete row' })).toBeVisible();
+  await expect(dots).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // The nearest thing wins: on a file it is the file's ⋯, and its menu.
+  const file = page.getByRole('group', { name: 'Images and files, row 1' }).locator('.chip, .shot').first();
+  await file.hover();
+  await expect(dots).toBeVisible();
+  const [on, tile] = [(await dots.boundingBox())!, (await file.boundingBox())!];
+  expect(Math.round(on.x - (tile.x + tile.width))).toBe(-2); // a file's line is low: the ⋯ is just past its end, clear of its own buttons
+  await dots.click();
+  await expect(menu(page).getByRole('menuitem', { name: 'Remove' })).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Off the things it goes.
+  await page.getByRole('button', { name: 'Review', exact: true }).hover();
+  await expect(dots).toHaveCount(0);
+
+  // Switched off: no ⋯, no last line, and the right-click still opens the menu.
+  await page.evaluate(() => localStorage.setItem('helpers-off', 'dots'));
+  await page.reload();
+  await studio.settled();
+  await page.locator('[data-row]').nth(1).locator('.num').click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem', { name: 'Delete row' })).toBeVisible();
+  await expect(menu(page)).not.toContainText('Shift+right-click');
+  await page.keyboard.press('Escape');
+  await page.getByLabel('Dialogue, row 2').hover();
+  await page.locator('[data-row]').nth(1).locator('.num').hover();
+  await expect(dots).toHaveCount(0);
+});

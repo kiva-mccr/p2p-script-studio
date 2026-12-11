@@ -24,15 +24,20 @@ export function tidy(written: Written): (Act | '-')[] {
   return out;
 }
 
-/** The actions of the nearest thing round `target` that has any; null in a text box (the browser's menu, with its
- * spell-check, stays), or where nothing has a list. */
-export function actsAt(target: EventTarget | null): (Act | '-')[] | null {
-  if (!(target instanceof Element) || target.closest('input, textarea, select, [contenteditable]')) return null;
-  for (let el: Element | null = target; el; el = el.parentElement) {
+/** The nearest thing round `target` that lists any actions now, and its list. */
+export function thingAt(target: EventTarget | null): { el: Element; list: (Act | '-')[] } | null {
+  for (let el = target instanceof Element ? target : null; el; el = el.parentElement) {
     const list = lists.get(el);
     const made = list && tidy(list());
-    if (made?.length) return made;
+    if (made?.length) return { el, list: made };
     if (el.matches('dialog, [role="dialog"]')) return null; // a window is its own place: never the list of what opened it
   }
   return null;
+}
+
+/** The actions a right-click on `target` shows; null in a text box (the browser's menu, with its spell-check,
+ * stays), or where nothing has a list. */
+export function actsAt(target: EventTarget | null): (Act | '-')[] | null {
+  if (!(target instanceof Element) || target.closest('input, textarea, select, [contenteditable]')) return null;
+  return thingAt(target)?.list ?? null;
 }

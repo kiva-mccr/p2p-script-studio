@@ -4,8 +4,8 @@
 import { keep, recall } from './remember';
 
 // pencils (AR-7); grip (AR-7c): the grip on a file and the rows lit while one is carried; the two equation helpers
-// (EQ-1): MathLive's field for an equation, and ∑ Equation's samples.
-const HELPERS = ['pencils', 'grip', 'visual-equations', 'equation-samples'] as const;
+// (EQ-1): MathLive's field for an equation, and ∑ Equation's samples; dots (HP-1): the ⋯ on a thing that has a menu.
+const HELPERS = ['pencils', 'grip', 'dots', 'visual-equations', 'equation-samples'] as const;
 export type Helper = (typeof HELPERS)[number];
 
 const KEY = 'helpers-off';

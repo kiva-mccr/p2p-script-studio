@@ -2,7 +2,8 @@
 
 What a thing can do (AR-7b, the user's pick 1C): an object lists its actions once (`Act`: a name, its key, what it
 does, `danger` for red), with `{@attach acts(() => [...])}` on its element. A right-click shows the list of the
-nearest thing under the pointer that has one (`actsAt`, drawn by `screens/ActMenu.svelte`).
+nearest thing under the pointer that has one (`actsAt`, drawn by `screens/ActMenu.svelte`). `thingAt` gives that
+thing and its list wherever the pointer is on it, text boxes included: the ⋯ helper (HP-1) is put on it.
 
 - **Used by:** `screens/ActMenu.svelte`; lists in `WriteRow.svelte` (a row), `FilesCell.svelte` (a file),
   `TimelineTracks.svelte` (a block), `CommentCard.svelte` (a comment). **Tests:** `tests/unit/acts.test.ts`,

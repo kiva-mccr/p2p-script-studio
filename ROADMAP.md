@@ -2852,6 +2852,46 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   plainTex stays the fallback: before KaTeX loads, for an equation it can't read, or if the picture fails. No new
   library (MathJax's SVG output was the other choice: a second renderer that would look unlike Review).
 
+### Helpers pass (the user, 2026-12-11: 29 objects gone through in a table, https://claude.ai/artifact/C8R9WH421bBs52HV5BzKN8; ten ticked, each tried in its own working mock-up and agreed before building)
+
+How helpers work is Claude's pick unless high risk; the look is the user's, from the mock-up (the user, 2026-12-11).
+One PR each, in this order.
+
+- [x] **HP-1** A ⋯ on things that have a menu (mock-up https://claude.ai/artifact/MhkcGstbeqCUbZvrvqb5Hq, "Looks
+  right"). On the thing under the pointer (a row, a file, a timeline block, a comment card: whatever lists actions,
+  lib/acts.md), in its top right corner; a file's line is too low for that and has its own buttons at that end, so
+  its ⋯ sits just past it. A click opens the menu a right-click opens, and the menu's last line says
+  "Shift+right-click: the browser's menu". One button for the whole app, in screens/ActMenu.svelte, so a new thing
+  with a list gets it with no more code. No library: it rides on the Bits UI menu already there. Helper `dots`, on
+  until switched off, with its two working pictures in Settings › Helpers.
+- [ ] **HP-2** Keys under the row you type in (mock-up https://claude.ai/artifact/LfgNAAZNgrdxLf43ZBxMox, "Looks
+  right": key caps with a word each, in the row's own space, steady while typing).
+- [ ] **HP-3** "Drop here" on every Images & files cell while a file is dragged over the page (mock-up
+  https://claude.ai/artifact/M5DjuuiRZKNx7BZwSnspCs, "Looks right": dashed, the one under the pointer solid).
+- [ ] **HP-4** "Hold to move" beside the ring, and the row's grip faint on every row (mock-up
+  https://claude.ai/artifact/4iJTszApWDexpKMZbfUqjM, "Looks right"; on AR-7c's grip and hold).
+- [ ] **HP-5** A ▾ on the speaker and "Type a letter to pick" atop its list, starting off (mock-up
+  https://claude.ai/artifact/PERw4q16tqUZ22KbGf56jv), and "Wheel zooms · Shift+wheel scrolls" beside the timeline's
+  − + (mock-up https://claude.ai/artifact/51Q4JFPknsPeQhqwLem8Ph). Both "Looks right"; both wait for AR-7d.
+- [ ] **HP-6** Learning mode (mock-up https://claude.ai/artifact/XFjWtZgDVsENXSiC67uNfm, "Yes, with these
+  numbers"): a sign fades once its gesture has been used 3 times and returns after about two months unused; the
+  welcome returns after 7 days away in the first week of use, 30 days after a few weeks, never after months. A helper
+  switched off by hand stays off. Kept in this browser only.
+- [ ] **HP-7** The first-open welcome (mock-up https://claude.ai/artifact/UoNmEWwQrZPFUYrLCei2vy, "Looks right": a
+  small card, bottom right, never blocking): Take the tour, Meet the helpers, Turn helpers off; the same three in the
+  example's bar; one switch for all helpers atop Settings › Helpers, with Undo.
+- [ ] **HP-8** A helper's first-time intro (mock-up https://claude.ai/artifact/3BPw1VHVzixcNZxUEyqy1T, "Looks
+  right"): once, for a helper the tour has not introduced; the sign ringed, a card, the gesture shown; gone on "Got
+  it" or when the gesture is done; "Turn this helper off…" opens Settings › Helpers with it and Learning mode lit.
+- [ ] **HP-9** Meet the helpers, the tour's optional last part (mock-up
+  https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2, "Looks right"): an offer on the tour's last card, one card per
+  helper that is on, ending on Settings › Helpers.
+- Parked by the user as "Helpers, later pass" (come back to it in a long time): Feedback's picture (a quick
+  animation on first open), teleprompter keys, play keys, row tools faint, a ▶ by every row number, paste a whole
+  script, quoted words, the citation mark, Esc on a take, double-click in Reuse a file, comment card keys, a block in
+  Review, the ruler and playhead, the folded bar, a word's cut, the preview window, the plan; and two features with
+  no intro: Ctrl+wheel in the clip picture's key line, ticks on the timeline.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
