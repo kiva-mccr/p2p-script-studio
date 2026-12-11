@@ -242,12 +242,14 @@
     startNaming('join'); // from an older dot: a new branch, named first
   }
 
-  // Split Off (HI-4c): one lit dot that is not the newest of its line starts a branch there. A new branch asks for
-  // a name first (the user's pick), in the bar, whether Split Off or a join starts it; the timeline previews the
-  // new line under that name while it is typed.
-  const canSplit = $derived(!others.length && !tips.has(picked));
-  const fresh = $derived(canSplit || (others.length > 0 && onto === null)); // what is lit would start a new branch
+  // Split Off (HI-4c): the one lit dot starts a branch there. A new branch asks for a name first (the user's pick),
+  // in the bar, whether Split Off or a join starts it; the timeline previews the new line under that name while it
+  // is typed. From the newest save of a line it starts a new named pass, the old line kept to go back to (HI-4k,
+  // the user, 2026-12-11); there the preview waits for the name box, or every visit to History would show one.
   let naming = $state<'split' | 'join' | null>(null);
+  const canSplit = $derived(!others.length);
+  const fromOlder = $derived(canSplit && !tips.has(picked));
+  const fresh = $derived(fromOlder || (canSplit && naming === 'split') || (others.length > 0 && onto === null)); // what is lit would start a new branch
   let branchTyped = $state('');
   let branchMissing = $state(false);
   let branchInput = $state<HTMLInputElement>();
@@ -255,7 +257,7 @@
   $effect(() => void (fresh || (naming = null)));
   // One dot clicked on the timeline, nothing taken: it is the one meant (the user, 2026-12-11, HI-4j), so Split Off
   // makes it the base first; Cancel puts the base back.
-  const fromLit = $derived(others.length === 1 && !takes.length && !tips.has(others[0]));
+  const fromLit = $derived(others.length === 1 && !takes.length);
   let moved = false;
   function startNaming(what: 'split' | 'join') {
     [naming, branchTyped, branchMissing, moved] = [what, '', false, false];
@@ -269,7 +271,7 @@
   function startSplit() {
     if (canSplit) return startNaming('split');
     if (fromLit) return startNaming('split'), light([others[0]]), (moved = true);
-    say(others.length > 1 ? 'Split Off starts from one version. Turn the other lit dots off first.' : others.length && takes.length ? 'Split Off starts from one version, not the cells taken. Turn the other lit dots off first.' : 'Split Off starts a branch from an older version. Click a dot that is not the newest of its line first.');
+    say(others.length > 1 ? 'Split Off starts from one version. Turn the other lit dots off first.' : 'Split Off starts from one version, not the cells taken. Turn the other lit dots off first.');
   }
   async function split(e: SubmitEvent) {
     e.preventDefault();
