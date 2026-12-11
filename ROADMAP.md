@@ -2735,6 +2735,13 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   fallback where WebCodecs can't decode. web-demuxer with raw WebCodecs (more of our own code) and ffmpeg.wasm
   (about 30 MB) were looked at. Tests: clipedit, editexport (now checking the collage's video half has a picture) and
   previews, each with and without WebCodecs (`noWebCodecs`), passed three runs over at 4 and 8 workers.
+- [x] **RL-2** A lasting playback guard in CI (tests/e2e/playguard.spec.ts): a five-row script (a cut clip, a photo, a
+  video, a reversed clip, a collage of two; 720p clips with noise, so seeks and decoding take time) plays through
+  with the picture sensors on, and black, the stand after cuts, the reversed clip's stand, late cuts and Play's start
+  are held to ceilings about twice the worst of five CI runs. Undone, PB-21 read black 127 to 138 ms (ceiling 60) and
+  PB-25 a reversed stand of 222 to 258 ms (ceiling 100), every run. PB-18's stand no longer comes back in the test
+  browser with its fix undone, so pictures.spec's PB-18 test stays its guard. Play's ceilings are loose until PB-15
+  lands; tighten them then. No library: Playwright and our own sensors.
 
 ## Last (the user's order: these wait until everything above is done)
 

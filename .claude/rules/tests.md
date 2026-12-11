@@ -59,6 +59,10 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   place is measured), `studio.settled()` (takes and comments read), `keptCount` (IndexedDB). A `waitForTimeout` left
   is a window where time itself is tested, and says so on its line (`rules.test.ts`). New tests open a script with
   the `studio` fixture (`studio.open(files)`, `studio.openExample(more)`) rather than a helper of their own.
+- Playback is guarded by playguard.spec (RL-2): the picture sensors' readings on a short script of every type of
+  shot, held to ceilings about twice the worst of five CI runs (CI's log prints `playguard {…}` each run). A playback
+  fix adds its case there, and is shown to fail with the fix undone; the clips are 720p with noise, because tiny
+  clips seek and decode too fast for a fault to show.
 - `checkRounds` counts lists of folders named `news`: a test's own `listFiles` of `.studio/news` counts as a round.
 
 ## Docs to read first (for Claude)
