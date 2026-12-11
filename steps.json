@@ -1,0 +1,23 @@
+{
+ "now": [
+  "AR-1c: a click on a row in Review",
+  "RL-5: the gesture table"
+ ],
+ "next": [
+  "AR-9: shared test helpers",
+  "PB-15: the first take",
+  "PB-16: word times pause while playing",
+  "AR-4: Edit clip's inside, measured then tidied",
+  "RL-1: one way to get a video's frame",
+  "RL-2: a lasting playback guard in CI",
+  "RL-3: split Timeline.svelte",
+  "RL-4: transformers.js 4",
+  "PB-23: heavy shots slow the page to 10 to 12 frames a second",
+  "PB-24: the 4K clip stood still at the end of row 1, seen once: reproduce first",
+  "Asset browser, re-measured",
+  "Speech: Follow my voice, word times",
+  "Shared systems never built: settings list, one way to tell the user things",
+  "Better LaTeX",
+  "A helpers pass"
+ ]
+}
