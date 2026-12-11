@@ -2,7 +2,7 @@ import { expect, test, type Page } from './base';
 
 // HP-7: the first-open welcome (screens/Welcome.md), the one switch for every helper, and the welcome's return with
 // Learning mode (lib/learning.md). Other tests start with the welcome answered (playwright.config.ts).
-const knobs = [{ name: 'tour-skipped', value: 'yes' }, { name: 'undo-for', value: '30000' }];
+const knobs = [{ name: 'tour-skipped', value: 'yes' }, { name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }, { name: 'undo-for', value: '30000' }];
 test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: knobs }] } });
 
 const welcome = (page: Page) => page.getByRole('region', { name: 'Welcome' });

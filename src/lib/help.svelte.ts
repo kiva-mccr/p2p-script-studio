@@ -2,6 +2,10 @@
 // tour: what the tour's step shows (issue #202): 'menu' holds the ? menu open, 'feedback' shows Feedback mode in use.
 export const feedback = $state<{ asked: number; tour: 'menu' | 'feedback' | null }>({ asked: 0, tour: null });
 
+// "Turn this helper off…" on a helper's intro (HP-8): the open screen's Settings (Header, List) opens at Helpers with
+// that helper lit, and clears it when Settings closes.
+export const settingsAsk = $state<{ helper: string | null }>({ helper: null });
+
 // See the example in the ? menu (issue #239, board 87): App.svelte watches `asked` and opens the example, and sets
 // `open` while it is shown, which hides the item.
 export const example = $state<{ asked: number; open: boolean }>({ asked: 0, open: false });

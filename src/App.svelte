@@ -14,6 +14,7 @@
   import { openExample, SCRIPT as EXAMPLE_SCRIPT, startOver } from './lib/example';
   import { helpers } from './lib/helpers.svelte';
   import Welcome from './screens/Welcome.svelte';
+  import Intro from './screens/Intro.svelte';
   import { tourAfresh } from './lib/tour';
   import { closed } from './lib/leaving';
   import { tick, untrack } from 'svelte';
@@ -305,6 +306,8 @@
 {#await import('./screens/SpeakerList.svelte') then list}<list.default />{:catch}<!-- not fetched: a click steps -->{/await}
 <!-- The first-open welcome and the Undo bar of Turn helpers off (HP-7). -->
 {#if !downloading && !forIt}<Welcome onTour={takeTour} />{/if}
+<!-- A helper's first-time intro (HP-8): the first time its sign shows. -->
+<Intro />
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->
 <Feedback />
 {#if __SEALED__}

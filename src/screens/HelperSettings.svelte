@@ -3,6 +3,7 @@
   // the app, each with a switch and two working pictures of what it adds, Off and On (the user's standing rule,
   // 2026-12-10). The pictures are for trying: their names are made up and kept nowhere. A double-click on a picture,
   // anywhere but on a name, switches the helper to it.
+  import { settingsAsk } from '../lib/help.svelte';
   import { helpers, type Helper } from '../lib/helpers.svelte';
   import DotsPicture from './DotsPicture.svelte';
   import DropPicture from './DropPicture.svelte';
@@ -14,6 +15,13 @@
   import SpeakerPicture from './SpeakerPicture.svelte';
   import WheelPicture from './WheelPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
+
+  // Opened from a helper's intro (HP-8, "Turn this helper off…"): that helper is lit and in view, with Learning mode
+  // lit beside it and saying what it does to the helpers left on.
+  const lit = settingsAsk.helper;
+  $effect(() => {
+    if (lit) document.querySelector(`#settings-helpers [data-helper="${lit}"]`)?.scrollIntoView({ block: 'center' });
+  });
 
   type Key = 'link' | 'branch';
   const START: Record<Key, string> = { link: 'River notes', branch: 'Shorter cut' };
@@ -39,6 +47,8 @@
 <!-- Learning mode (HP-6) has faded this helper's sign: said under its switch, which stays as the person set it. -->
 {#snippet known(id: Helper)}
   {#if helpers.faded(id)}<small class="known">Faded by Learning mode: you have used this. It returns after about two months unused.</small>{/if}
+  {#if lit === id && helpers.switched(id) && helpers.switched('learning')}<small class="learn">Learning mode is on (the first switch here): left on, this sign fades by itself once you know its gesture, and returns if you stop using it.</small>{/if}
+  {#if lit === id && !helpers.switched(id)}<small class="undo" role="status">Switched off. Its sign is gone; what it pointed at still works. <button class="link" onclick={() => helpers.set(id, true)}>Undo</button></small>{/if}
 {/snippet}
 
 {#snippet name(pic: number, key: Key)}
@@ -63,8 +73,8 @@
 <p class="hint help">Signs for people new to the app. Switch off the ones you no longer need: everything they point at keeps working.</p>
 <label class="check all"><input type="checkbox" checked={helpers.all} onchange={(e) => helpers.setAll(e.currentTarget.checked)} />
   <span>Helpers {helpers.all ? 'on' : 'off'}<small>One switch for every sign below. Off, each keeps its own tick for when you switch back on.</small></span></label>
-<label class="check"><input type="checkbox" checked={helpers.switched('learning')} disabled={!helpers.all} onchange={(e) => helpers.set('learning', e.currentTarget.checked)} />
-  <span>Learning mode<small>Each time the app opens it works out which signs you still need. A sign fades once you have used what it points at three times, and returns if you then leave that unused for about two months. A helper you switch off stays off. Remembered by this browser alone.</small></span></label>
+<label class="check" class:lit={!!lit} data-helper="learning"><input type="checkbox" checked={helpers.switched('learning')} disabled={!helpers.all} onchange={(e) => helpers.set('learning', e.currentTarget.checked)} />
+  <span>Learning mode<small>{#if lit}While this is on, the helpers you leave on still come and go by themselves: a sign fades once you know its gesture and returns if you stop using it.{:else}Each time the app opens it works out which signs you still need. A sign fades once you have used what it points at three times, and returns if you then leave that unused for about two months. A helper you switch off stays off. Remembered by this browser alone.{/if}</small></span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
     {@const cur = helpers.switched('learning') === !!pic}
@@ -75,7 +85,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('pencils')} disabled={!helpers.all} onchange={(e) => helpers.set('pencils', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'pencils'} data-helper="pencils"><input type="checkbox" checked={helpers.switched('pencils')} disabled={!helpers.all} onchange={(e) => helpers.set('pencils', e.currentTarget.checked)} />
   <span>Pencils beside names you can edit<small>Double-click always edits a name, and so does F2. The pencil shows where.</small>{@render known('pencils')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
@@ -89,7 +99,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('grip')} disabled={!helpers.all} onchange={(e) => helpers.set('grip', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'grip'} data-helper="grip"><input type="checkbox" checked={helpers.switched('grip')} disabled={!helpers.all} onchange={(e) => helpers.set('grip', e.currentTarget.checked)} />
   <span>A grip on files, and lit rows while you carry one<small>A file can be carried to another row to use it there too. This shows that it can, and where it can go.</small>{@render known('grip')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
@@ -101,7 +111,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('dots')} disabled={!helpers.all} onchange={(e) => helpers.set('dots', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'dots'} data-helper="dots"><input type="checkbox" checked={helpers.switched('dots')} disabled={!helpers.all} onchange={(e) => helpers.set('dots', e.currentTarget.checked)} />
   <span>A ⋯ on things that have a menu<small>Right-click a row, a file, a timeline block or a comment for what it can do. The ⋯ opens the same menu, and the menu's last line says how to get the browser's.</small>{@render known('dots')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
@@ -113,7 +123,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('row-keys')} disabled={!helpers.all} onchange={(e) => helpers.set('row-keys', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'row-keys'} data-helper="row-keys"><input type="checkbox" checked={helpers.switched('row-keys')} disabled={!helpers.all} onchange={(e) => helpers.set('row-keys', e.currentTarget.checked)} />
   <span>Keys under the row you are typing in<small>Four keys add a row, move it, go from row to row and delete it. This lists them under the row that has the cursor.</small>{@render known('row-keys')}</span></label>
 <!-- One over the other, as in the mock-up: the line of keys needs the width a row has. -->
 <div class="pics wide">
@@ -126,7 +136,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('row-hold')} disabled={!helpers.all} onchange={(e) => helpers.set('row-hold', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'row-hold'} data-helper="row-hold"><input type="checkbox" checked={helpers.switched('row-hold')} disabled={!helpers.all} onchange={(e) => helpers.set('row-hold', e.currentTarget.checked)} />
   <span>“Hold to move”, and a faint grip on every row<small>A row can be dragged by its grip, or lifted by pressing and holding it until a ring fills. This shows the grip faintly on every row, and the words “Hold to move” beside the ring.</small>{@render known('row-hold')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
@@ -138,7 +148,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('drop-cells')} disabled={!helpers.all} onchange={(e) => helpers.set('drop-cells', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'drop-cells'} data-helper="drop-cells"><input type="checkbox" checked={helpers.switched('drop-cells')} disabled={!helpers.all} onchange={(e) => helpers.set('drop-cells', e.currentTarget.checked)} />
   <span>“Drop here” on every row while a file is dragged<small>A file from your computer can be dropped straight onto a row's Images &amp; files. This outlines every row's cell and says so the moment a file is over the page.</small>{@render known('drop-cells')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
@@ -150,7 +160,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('speaker-list')} disabled={!helpers.all} onchange={(e) => helpers.set('speaker-list', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'speaker-list'} data-helper="speaker-list"><input type="checkbox" checked={helpers.switched('speaker-list')} disabled={!helpers.all} onchange={(e) => helpers.set('speaker-list', e.currentTarget.checked)} />
   <span>A ▾ on the speaker, and “Type a letter to pick”<small>A click on a row's speaker opens the cast as a list, and a first letter typed on it picks without opening anything. This adds a ▾ after the name and a first line in the list that says so. It starts off.</small>{@render known('speaker-list')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
@@ -162,7 +172,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('wheel-zoom')} disabled={!helpers.all} onchange={(e) => helpers.set('wheel-zoom', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'wheel-zoom'} data-helper="wheel-zoom"><input type="checkbox" checked={helpers.switched('wheel-zoom')} disabled={!helpers.all} onchange={(e) => helpers.set('wheel-zoom', e.currentTarget.checked)} />
   <span>“Wheel zooms · Shift+wheel scrolls” by the timeline's − +<small>Over the timeline a plain turn of the wheel zooms, gently, and Shift+wheel scrolls along it. This says so in small grey words beside − +.</small>{@render known('wheel-zoom')}</span></label>
 <!-- One over the other: side by side the words had no room beside − +. -->
 <div class="pics wide">
@@ -175,7 +185,7 @@
     </div>
   {/each}
 </div>
-<label class="check"><input type="checkbox" checked={helpers.switched('join')} disabled={!helpers.all} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
+<label class="check" class:lit={lit === 'join'} data-helper="join"><input type="checkbox" checked={helpers.switched('join')} disabled={!helpers.all} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
   <span>Signs for joining versions in History<small>The filled dot can be dragged onto another version to join them. This makes that dot grow under the pointer, and adds a hand, a note, a line and glowing targets.</small>{@render known('join')}</span></label>
 <div class="pics">
   {#each [0, 1] as pic (pic)}
@@ -199,6 +209,9 @@
   .check:has(input:disabled) { opacity: 0.5; cursor: default; }
   .check small { display: block; font-size: 13px; color: var(--muted); }
   .check .known { margin-top: 2px; color: var(--accent-dark); }
+  .check.lit { margin-left: -8px; margin-right: -8px; padding: 8px; border-radius: 8px; background: color-mix(in srgb, var(--accent) 10%, var(--ground)); }
+  .check .undo, .check .learn { margin-top: 4px; color: var(--ink); }
+  .undo .link { min-height: 0; padding: 0 2px; border: 0; background: none; font: inherit; font-weight: 600; color: var(--accent-dark); }
   .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 28px; }
   .pics.wide { grid-template-columns: minmax(0, 1fr); }
   .pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; min-height: 124px; box-sizing: border-box; padding: 10px;

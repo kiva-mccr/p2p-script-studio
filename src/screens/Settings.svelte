@@ -5,6 +5,7 @@
   // its own file, with their names as a list down the left: the list lights the section in view, and a click glides
   // to it. A choice takes effect at once. voiceWpm: the script's takes' speed together (0 with no takes).
   import { local } from '../lib/localfolder.svelte';
+  import { settingsAsk } from '../lib/help.svelte';
   import BigSettings from './BigSettings.svelte';
   import CiteSettings from './CiteSettings.svelte';
   import ComputerSettings from './ComputerSettings.svelte';
@@ -21,7 +22,7 @@
   const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', helpers: 'Helpers', computer: 'This computer', big: 'Big example' };
   type Id = keyof typeof NAMES;
   const ids = $derived((Object.keys(NAMES) as Id[]).filter((id) => id !== 'citations' || root));
-  let at = $state<Id>('general');
+  let at = $state<Id>(settingsAsk.helper ? 'helpers' : 'general');
   let body = $state<HTMLDivElement>();
   let done = $state<HTMLButtonElement>();
   let gliding = false; // on the way to a clicked section: the list keeps showing it, not the ones passed
