@@ -122,3 +122,42 @@ test('Settings › Helpers: both equation helpers switch, and their pictures wor
   await expect(samples.getByLabel('Start equations from a sample, on: a sample cell')).toHaveValue(/\$\\frac\{a\}\{b\}\$$/);
   await page.screenshot({ path: '/tmp/shots/settings-samples.png' });
 });
+
+test('visually: a colour from the box, Ctrl+Z stays in the field, ∑ Equation never types over selected words', async ({ page, studio }) => {
+  await studio.openExample();
+  await cell(page).click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' $E=mc^2$');
+  await page.keyboard.press('ArrowLeft'); // in the equation, the box still focused
+  await expect(page.locator('math-field')).toBeVisible();
+  await page.getByRole('button', { name: 'Colour: Purple' }).click();
+  await expect(cell(page)).toHaveValue(/ \$\\textcolor\{#6b3fa0\}\{E=mc\^2\}\$$/);
+
+  // In the field, Ctrl+Z is MathLive's: Write's undo doesn't take the equation away under it.
+  await page.locator('math-field').click();
+  await page.keyboard.press('Control+z');
+  await expect(cell(page)).toHaveValue(/ \$.*E=mc\^2.*\$$/);
+  await page.keyboard.press('Escape');
+
+  await cell(page).evaluate((el: HTMLTextAreaElement) => {
+    el.setSelectionRange(0, 5); // "Every"
+    el.dispatchEvent(new Event('select'));
+  });
+  await page.getByRole('button', { name: '∑ Equation' }).click();
+  await page.getByRole('menuitem', { name: 'Power' }).click();
+  await expect(cell(page)).toHaveValue(/^Every \$x\^\{2\}\$ leaf/);
+});
+
+test("an equation's code from a script never runs or links in MathLive's field (SE-3)", async ({ page, studio }) => {
+  await studio.openExample();
+  await cell(page).click();
+  await page.keyboard.press('End');
+  await page.keyboard.type(' $\\href{javascript:window.pwned=1}{x}\\htmlData{onerror=window.pwned=1}{y}\\cssId{z}{w}$');
+  await page.keyboard.press('ArrowLeft');
+  const field = page.locator('math-field');
+  await expect(field).toBeVisible();
+  await field.click();
+  const inside = await field.evaluate((f) => f.shadowRoot?.innerHTML ?? '');
+  expect(inside).not.toMatch(/javascript:|onerror=|<img|<a /);
+  expect(await page.evaluate(() => (window as unknown as { pwned?: number }).pwned)).toBeUndefined();
+});

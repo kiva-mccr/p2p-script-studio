@@ -21,6 +21,35 @@ const patterns = (cite?: CiteLabel): [RegExp, (m: RegExpExecArray) => string][] 
   [/\*([^*\n]+)\*/, (m) => `<em>${toHtml(m[1], cite)}</em>`],
 ];
 const PLAIN = patterns();
+// Where each pattern's inner words start in its match (bold's `**`, a link's `[`…), so `equationSpans` can look inside;
+// 0: none (a citation), -1: the equation itself.
+const INNER = [2, 2, 3, 0, 1, -1, 1];
+
+// Where a field's equations are (their code, inside the dollars), found exactly as `toHtml` finds them: a `$` that a
+// bold, a link or a citation took first isn't one (EQ-1: the caret's equation, the strip, a click on a drawn one).
+export function equationSpans(text: string, base = 0): { start: number; end: number }[] {
+  const found: { start: number; end: number }[] = [];
+  let rest = text;
+  let at = base;
+  for (;;) {
+    let best: { m: RegExpExecArray; i: number } | null = null;
+    PLAIN.forEach(([re], i) => {
+      const m = re.exec(rest);
+      if (m && (!best || m.index < best.m.index)) best = { m, i };
+    });
+    if (!best) return found;
+    const { m, i } = best as { m: RegExpExecArray; i: number };
+    if (INNER[i] < 0) found.push({ start: at + m.index + 1, end: at + m.index + 1 + m[1].length });
+    else if (INNER[i] > 0) found.push(...equationSpans(m[1], at + m.index + INNER[i]));
+    at += m.index + m[0].length;
+    rest = rest.slice(m.index + m[0].length);
+  }
+}
+
+// Which equation (its number in the field) holds the stretch [from, to], or -1.
+export function equationAt(text: string, from: number, to = from): number {
+  return equationSpans(text).findIndex((q) => from >= q.start && to <= q.end);
+}
 
 // The field as HTML: everything else escaped. Equations are placeholders that `renderMath` fills in. Citations show
 // as `cite` labels them, else not at all (the teleprompter, History, exports).

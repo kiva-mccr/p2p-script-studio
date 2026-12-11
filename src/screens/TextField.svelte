@@ -1,12 +1,12 @@
 <script lang="ts">
-  import { changed, clearMarks, continueList, renderMath, renumber, showLists, toggleList, toHtml, toggle, unlist, type List, type Mark } from '../lib/format';
+  import { changed, clearMarks, continueList, equationAt, equationSpans, renderMath, renumber, showLists, toggleList, toHtml, toggle, unlist, type List, type Mark } from '../lib/format';
   import { paragraphs } from '../lib/script';
   import { caretAt } from '../lib/caret';
   import { tag, type CiteKit } from '../lib/cite';
   import CitePicker from './CitePicker.svelte';
   import CiteCard from './CiteCard.svelte';
   import EquationStrip from './EquationStrip.svelte';
-  import { colour, equationAt, equations as equationsOf } from '../lib/equations';
+  import { colour, noDollars } from '../lib/equations';
 
   // A Write cell (mock-up 8): while typing you see the marks (**bold**); elsewhere they show as formatting. Selecting
   // text shows a toolbar; Ctrl+B, I, U and K work too.
@@ -195,13 +195,13 @@
   let eq = $state(-1);
   let inStrip = $state(false);
   let grab = $state(false); // MathLive's field takes the focus once ready
-  const spot = $derived(eq >= 0 ? equationsOf(value)[eq] : undefined);
+  const spot = $derived(eq >= 0 ? equationSpans(value)[eq] : undefined);
   const strip = $derived(!!equations && !locked && (focused || inStrip) && !(cite && (citing || onTag)));
 
   // MathLive's field changed the equation: the text box is written as a whole (it hasn't the focus).
   function setTex(tex: string) {
     if (!spot) return;
-    value = value.slice(0, spot.start) + (tex || ' ') + value.slice(spot.end);
+    value = value.slice(0, spot.start) + (noDollars(tex) || ' ') + value.slice(spot.end);
     oninput();
   }
   // Back from the field: the caret just after the equation's closing dollar.
@@ -213,11 +213,12 @@
     box.setSelectionRange(after, after);
     look();
   }
-  // ∑ Equation: a new one where the caret is.
+  // ∑ Equation: a new one where the caret is, or after the selected words (never over them).
   function addEquation(tex: string) {
     if (!box) return;
     const code = tex || ' ';
-    const [start, end] = [box.selectionStart, box.selectionEnd];
+    const start = box.selectionEnd;
+    const end = start;
     const gap = start > 0 && !/\s/.test(value[start - 1]) ? ' ' : ''; // not stuck to the word before
     const at = start + gap.length + 1;
     box.focus();
@@ -246,7 +247,7 @@
       const r = m.getBoundingClientRect();
       return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
     });
-    const at = equationsOf(value)[hit];
+    const at = equationSpans(value)[hit];
     if (!at) return;
     e.preventDefault();
     box.focus();

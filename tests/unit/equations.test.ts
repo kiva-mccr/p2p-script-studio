@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest';
 import katex from 'katex';
 import 'katex/contrib/mhchem';
-import { colour, equationAt, equations, reason } from '../../src/lib/equations';
+import { colour, noDollars, reason } from '../../src/lib/equations';
+import { equationAt, equationSpans as equations } from '../../src/lib/format';
 
 // EQ-1: which equation the caret is in, colouring a term, and the plain reason one can't be read.
 test('finds the equation the caret or a selection is in', () => {
@@ -11,6 +12,15 @@ test('finds the equation the caret or a selection is in', () => {
   expect(equationAt(text, text.indexOf('v ='), text.indexOf('d/t'))).toBe(1);
   expect(equationAt(text, 2)).toBe(-1);
   expect(equationAt(text, text.indexOf('H2O'), text.indexOf('v ='))).toBe(-1); // across two
+  // As the page draws them: a dollar inside bold or a link is the bold's, not an equation's start.
+  const money = '**costs $5** then $E=mc^2$ and [$x$](https://a.example/$y)';
+  expect(equations(money).map((q) => money.slice(q.start, q.end))).toEqual(['E=mc^2', 'x']);
+  expect(equationAt(money, money.indexOf('then'))).toBe(-1);
+});
+
+test('a dollar from MathLive never ends the equation in script.md', () => {
+  expect(noDollars('x\\$5')).toBe('x\\char36 5');
+  expect(noDollars('x$')).toBe('x\\char36 ');
 });
 
 test('a colour is put on, changed, and taken off by the same colour again', () => {
@@ -19,6 +29,8 @@ test('a colour is put on, changed, and taken off by the same colour again', () =
   const changed = colour(on.tex, on.from, on.to, '#b45309');
   expect(changed.tex).toBe('E = \\textcolor{#b45309}{mc^2}');
   expect(colour(changed.tex, changed.from, changed.to, '#b45309').tex).toBe('E = mc^2');
+  const two = '\\textcolor{#2a5bd7}{a} + \\textcolor{#b45309}{b}'; // two terms, not one wrapper
+  expect(colour(two, 0, two.length, '#2a5bd7').tex).toBe(`\\textcolor{#2a5bd7}{${two}}`);
 });
 
 // The reasons come from KaTeX's real messages, so a new KaTeX that words them differently fails here.

@@ -12,6 +12,9 @@ describe('equations as plain text (on the preview and in the video)', () => {
     expect(plainTex('\\ce{N2 + 3H2 <=> 2NH3}')).toBe('N₂ + 3H₂ ⇌ 2NH₃');
     expect(plainTex('\\pu{9.81 m/s^2}')).toBe('9.81 m/s²');
     expect(plainTex('E = \\textcolor{#2a5bd7}{mc^2}')).toBe('E = mc²');
+    expect(plainTex('\\pu{\\textcolor{#0f766e}{9.81} m/s^2}')).toBe('9.81 m/s²');
+    expect(plainTex('\\ce{\\textcolor{#2a5bd7}{H2O} -> H2}')).toBe('H₂O → H₂');
+    expect(plainTex('\\ce{SO4^{2-}}')).toBe('SO₄²⁻');
   });
 
   it('turns powers, fractions, roots, operators and Greek letters into characters', () => {

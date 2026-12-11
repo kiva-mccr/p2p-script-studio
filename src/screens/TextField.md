@@ -45,4 +45,5 @@ With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the 
   after every input) and kept while the strip has the focus: MathLive's field writes the text box whole, which loses
   the box's own caret. A click on a drawn equation, the box not yet focused, is caught on `mousedown` (the drawn text
   takes no clicks) and puts the caret in that equation.
-- A new equation from ∑ Equation gets a space before it when stuck to a word, and is its own Ctrl+Z step (`apart`).
+- A new equation from ∑ Equation goes after any selected words (never over them), gets a space before it when stuck
+  to a word, and is its own Ctrl+Z step (`apart`). What MathLive gives back goes through `noDollars`.

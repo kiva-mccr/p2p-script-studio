@@ -9,7 +9,7 @@ from a sample" on) or an empty equation (off).
 
 ## Rules and pitfalls
 
-- Its buttons keep the text box's focus and selection (`mousedown` prevented), as the formatting toolbar's do: the
+- All its buttons, the colour dots too in visual mode, keep the text box's focus and selection (`mousedown` prevented), as the formatting toolbar's do: the
   code mode's colour wraps the selected code, and a sample goes where the caret was.
 - The strip floats under the cell (`.pop.under`, as the citation card); the citation card wins when both would show.
 - The preview draws through `drawTex`, so a broken equation shows its reason while it is typed.

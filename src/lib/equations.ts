@@ -1,6 +1,6 @@
 // Equations ($…$, LaTeX) beyond drawing them (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1): KaTeX
 // with its chemistry extension (mhchem: \ce{…} reactions, \pu{…} units), the plain reason an equation can't be read,
-// which equation a place in a field is in, the samples ∑ Equation offers, and the colours a term can take.
+// the samples ∑ Equation offers, and the colours a term can take.
 // script.md always keeps the plain `$…$`.
 import type katexType from 'katex';
 
@@ -14,6 +14,7 @@ export function loadKatex(): Promise<Katex> {
     await import('katex/contrib/mhchem'); // adds \ce and \pu to KaTeX
     return katex;
   })();
+  loading.catch(() => (loading = null)); // tried again next time (a new deploy's chunk names, the network)
   return loading;
 }
 
@@ -45,16 +46,6 @@ export function drawTex(katex: Katex, tex: string, spot: HTMLElement) {
   }
 }
 
-// The equations of a field, where their code starts and ends (inside the dollars), as format.ts finds them.
-export function equations(text: string): { start: number; end: number }[] {
-  return [...text.matchAll(/\$([^$\n]+)\$/g)].map((m) => ({ start: m.index + 1, end: m.index + 1 + m[1].length }));
-}
-
-// Which equation (its number in the field) holds the stretch [from, to], or -1.
-export function equationAt(text: string, from: number, to = from): number {
-  return equations(text).findIndex((q) => from >= q.start && to <= q.end);
-}
-
 // Ready-made equations to start from (the user's pick, "Start equations from a sample").
 export const SAMPLES: { name: string; tex: string }[] = [
   { name: 'Fraction', tex: '\\frac{a}{b}' },
@@ -73,11 +64,25 @@ export const COLOURS: { name: string; hex: string }[] = [
   { name: 'Green', hex: '#0f766e' },
 ];
 
+// Whether `inside` never closes the group it sits in (so `\textcolor{…}{a} + \textcolor{…}{b}` isn't one wrapper).
+function closes(inside: string): boolean {
+  let depth = 0;
+  for (let i = 0; i < inside.length; i++) {
+    if (inside[i] === '\\') i++;
+    else if (inside[i] === '{') depth++;
+    else if (inside[i] === '}' && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
+// What MathLive gives back, made safe between the dollars of script.md: a dollar sign in it would end the equation.
+export const noDollars = (tex: string): string => tex.replace(/\\?\$/g, '\\char36 ');
+
 // `tex` with the stretch [from, to] in a colour: put in, changed, or (the same colour again) taken off.
 export function colour(tex: string, from: number, to: number, hex: string): { tex: string; from: number; to: number } {
   const inner = tex.slice(from, to);
   const wrapped = inner.match(/^\\textcolor\{(#[0-9a-fA-F]{3,6})\}\{(.*)\}$/s);
-  if (wrapped) {
+  if (wrapped && closes(wrapped[2])) {
     const put = wrapped[1].toLowerCase() === hex.toLowerCase() ? wrapped[2] : `\\textcolor{${hex}}{${wrapped[2]}}`;
     return { tex: tex.slice(0, from) + put + tex.slice(to), from, to: from + put.length };
   }

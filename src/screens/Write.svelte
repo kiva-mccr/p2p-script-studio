@@ -106,7 +106,7 @@
     if (e.isComposing || lock.on) return;
     const back = e.key.toLowerCase() === 'z' && !e.shiftKey;
     const at = e.target as HTMLElement;
-    const typing = at.matches?.('input, textarea, select, [contenteditable]');
+    const typing = at.matches?.('input, textarea, select, [contenteditable], math-field'); // MathLive's field has its own (EQ-1)
     if (typing && !(table?.contains(at) && at.matches(BOXES)) && !at.closest('.find')) return;
     e.preventDefault();
     const place = await onStep(back);

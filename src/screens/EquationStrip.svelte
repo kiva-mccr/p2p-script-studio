@@ -47,7 +47,7 @@
     <div class="colours" role="group" aria-label="Colour a term">
       <small class="help">Colour {visual ? 'the selected part' : 'the selected code'}</small>
       {#each COLOURS as c (c.hex)}
-        <button class="dot" style:background={c.hex} aria-label="Colour: {c.name}" title="{c.name} (again to take it off)" onmousedown={visual ? undefined : keep}
+        <button class="dot" style:background={c.hex} aria-label="Colour: {c.name}" title="{c.name} (again to take it off)" onmousedown={keep}
           onclick={() => paint(c.hex)}></button>
       {/each}
     </div>

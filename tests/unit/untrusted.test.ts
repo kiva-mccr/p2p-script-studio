@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import katex from 'katex';
+import 'katex/contrib/mhchem';
+import { escapeHtml } from '../../src/lib/escape';
 import { showLists, toHtml } from '../../src/lib/format';
 import { parseScript, readFileRef, type Row } from '../../src/lib/script';
 import { share, type Facts } from '../../src/lib/share';
@@ -69,11 +71,18 @@ describe('citations (AP-8): a tag in the text, and a source file from the wiki',
   });
 });
 
-describe('equations (KaTeX, as renderMath runs it)', () => {
-  const render = (tex: string) => katex.renderToString(tex, { throwOnError: false });
+describe('equations (KaTeX with mhchem, as renderMath runs it: one it can\'t read is kept as text, lib/equations.ts)', () => {
+  const render = (tex: string) => {
+    try {
+      return katex.renderToString(tex, { throwOnError: true });
+    } catch {
+      return escapeHtml(tex);
+    }
+  };
   it('refuses commands that make links, pictures or attributes', () => {
     for (const tex of ['\\href{javascript:window.pwned=1}{x}', '\\url{javascript:window.pwned=1}', '\\includegraphics{https://a.example/x.png}',
-      '\\htmlData{onerror=window.pwned=1}{x}', '\\htmlId{x}{y}', '\\htmlClass{x}{y}', '\\htmlStyle{color:red}{y}']) {
+      '\\htmlData{onerror=window.pwned=1}{x}', '\\htmlId{x}{y}', '\\htmlClass{x}{y}', '\\htmlStyle{color:red}{y}',
+      '\\ce{\\href{javascript:window.pwned=1}{x}}', '\\pu{\\htmlId{x}{y}}']) {
       const html = render(tex);
       expect(html, tex).not.toMatch(/<a |<img |href=|src=|data-onerror|id="x"|class="x"/); // shown as red text instead
     }

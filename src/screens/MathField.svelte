@@ -9,6 +9,7 @@
       MathfieldElement.soundsDirectory = null;
       return customElements.whenDefined('math-field');
     })();
+    loading.catch(() => (loading = null)); // tried again next time
     return loading;
   }
 </script>
@@ -25,7 +26,8 @@
 
   let field = $state<MathfieldElement>();
   let ready = $state(false);
-  loadMathLive().then(() => (ready = true)).catch(() => {});
+  let failed = $state(false);
+  loadMathLive().then(() => (ready = true), () => (failed = true));
 
   // The value is set only once the element is defined (before that it is a plain element and keeps nothing), and
   // never while it is typed in: it is what was typed.
@@ -55,7 +57,9 @@
 
 {#if ready}
   <!-- svelte-ignore a11y_interactive_supports_focus (MathLive makes it focusable itself) -->
-  <math-field bind:this={field} role="textbox" aria-label={label} oninput={() => field && oninput(field.value)} onkeydown={keydown}></math-field>
+  <math-field bind:this={field} role="textbox" aria-label={label} data-hide oninput={() => field && oninput(field.value)} onkeydown={keydown}></math-field>
+{:else if failed}
+  <span class="wait" role="alert">The equation editor didn't load. Reload the page, or type the code here in the box above.</span>
 {:else}
   <span class="wait">Loading the equation editor…</span>
 {/if}
