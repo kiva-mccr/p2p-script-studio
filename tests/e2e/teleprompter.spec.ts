@@ -41,7 +41,7 @@ test('Start scrolls at the speed, Space pauses, keys change the speed, Esc leave
   await page.keyboard.press(' ');
   await expect(prompter.getByRole('button', { name: 'Start' })).toBeVisible();
   const paused = await scrollTop(page);
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a window: paused, it doesn't move
   expect(await scrollTop(page)).toBe(paused);
   await expect(prompter.locator('.past').first()).toBeVisible(); // lines already read are dimmed
   await page.keyboard.press('Escape');
@@ -104,19 +104,19 @@ test('Follow my voice: downloads once with progress, then the marker follows the
   await expect(prompter.locator('.said').nth(14)).toHaveText('simple');
   // A far place heard once is not followed: one hearing can fit a look-alike sentence further on (EX-12).
   await say('inside each cell tiny');
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: a far place heard once isn't followed
   await expect(prompter.locator('.said')).toHaveCount(18);
   await say('inside each cell tiny parts'); // heard again, a word on: now it goes there
   // ...but no faster than the speed set (EX-13): at 150 words a minute, 11 words take over 4 s, where without the
   // limit it was nearly there within a second.
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1000); // a window: how far it got in a second
   expect(await prompter.locator('.said').count()).toBeLessThan(26);
   await expect(prompter.locator('.said')).toHaveCount(29, { timeout: 15_000 });
   await expect(prompter.locator('.said').nth(25)).toHaveText('parts');
   const after = await scrollTop(page);
   expect(after).toBeGreaterThan(50);
   await say('sorry, can we start again'); // nothing in the script: it stays where it is
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: it stays
   expect(Math.abs((await scrollTop(page)) - after)).toBeLessThan(5);
   await prompter.getByLabel('Follow my voice').uncheck();
   await expect(prompter.getByRole('button', { name: 'Start' })).toBeVisible();

@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { readFile, setUp } from './folder';
+import { keptCount, readFile, setUp } from './folder';
 
 // Comments started in Review stay on their words (RV-32, the user's mock-up, 2026-12-02): selecting other words opens
 // a fresh box and the started one folds to a line; kept in this browser until the script is sent back or approved.
@@ -84,7 +84,7 @@ test('a started comment stays on its words, folds to a line, and is kept until s
   await page.getByRole('button', { name: /^History/ }).click();
   await page.getByRole('button', { name: /^Review/ }).click();
   await expect(folded(page)).toHaveCount(2);
-  await page.waitForTimeout(500); // kept 0.3 s after the last change
+  await expect.poll(() => keptCount(page, 'drafts', 'Episode 03')).toBe(2); // kept 0.3 s after the last change
   await page.reload();
   await page.getByRole('button', { name: /^Review/ }).click();
   await expect(folded(page)).toHaveCount(2);

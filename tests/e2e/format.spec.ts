@@ -1,14 +1,7 @@
 import { expect, test, type Page } from './base';
-import { readFileSync } from 'node:fs';
-import { readFile, setUp } from './folder';
+import { readFile } from './folder';
 
-const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const SCRIPT = 'Episode 03/script.md';
-
-async function openExample(page: Page) {
-  await setUp(page, '#/Episode%2003', { [SCRIPT]: example });
-  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-}
 
 // Selects `text` in a Write cell, as a person would.
 async function select(page: Page, label: string, text: string) {
@@ -21,8 +14,8 @@ async function select(page: Page, label: string, text: string) {
   }, text);
 }
 
-test('select text, then Bold: saved as marks, shown as bold when not typing', async ({ page }) => {
-  await openExample(page);
+test('select text, then Bold: saved as marks, shown as bold when not typing', async ({ page, studio }) => {
+  await studio.openExample();
   await select(page, 'Dialogue, row 1', 'tiny factory');
   const bar = page.getByRole('toolbar', { name: 'Formatting' });
   await bar.getByRole('button', { name: 'Bold' }).click();
@@ -38,8 +31,8 @@ test('select text, then Bold: saved as marks, shown as bold when not typing', as
   expect(await readFile(page, SCRIPT)).toContain('running a **tiny factory**.');
 });
 
-test('a link selects the address to type; Clear takes the marks out', async ({ page }) => {
-  await openExample(page);
+test('a link selects the address to type; Clear takes the marks out', async ({ page, studio }) => {
+  await studio.openExample();
   await select(page, 'Dialogue, row 1', 'tiny factory');
   await page.getByRole('toolbar').getByRole('button', { name: 'Link' }).click();
   await page.keyboard.type('https://example.com/leaves');
@@ -51,8 +44,8 @@ test('a link selects the address to type; Clear takes the marks out', async ({ p
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Every leaf you have ever seen is running a tiny factory.');
 });
 
-test('an equation is shown with LaTeX, in Write and in Review', async ({ page }) => {
-  await openExample(page);
+test('an equation is shown with LaTeX, in Write and in Review', async ({ page, studio }) => {
+  await studio.openExample();
   await page.getByLabel('On screen, row 4').fill('Glucose: $C_6H_{12}O_6$');
   await page.getByLabel('Dialogue, row 1').click();
   await expect(page.locator('.katex').first()).toBeVisible();
@@ -61,8 +54,8 @@ test('an equation is shown with LaTeX, in Write and in Review', async ({ page })
   await expect(page.getByLabel('On screen, row 1')).toContainText('Slow push-in');
 });
 
-test('the toolbar sits by the selected words, and below them when there is no room above (UX-7)', async ({ page }) => {
-  await openExample(page);
+test('the toolbar sits by the selected words, and below them when there is no room above (UX-7)', async ({ page, studio }) => {
+  await studio.openExample();
   const box = page.getByLabel('Dialogue, row 3');
   await box.fill('Inside each cell, tiny parts called chloroplasts catch the light. They are packed with chlorophyll, the green '
     + 'that makes leaves look green. The light they catch powers the whole factory and frees the oxygen we breathe.');

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { readsDone } from './folder';
 import { globSync, readdirSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
 
@@ -128,7 +129,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('button', { name: '+ Add' }).first().click();
   await page.getByRole('button', { name: 'Reuse a file…' }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  await page.waitForTimeout(500);
+  await readsDone(page); // the files it offers are listed
   await check(page, 'Write, reuse a file', false);
   await page.keyboard.press('Escape');
   await page.getByLabel('Dialogue, row 1').click();
@@ -172,7 +173,7 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
     ['Voice-over', 'Voice-over (.mp3, .wav)'], ['Resolve / Premiere', 'Resolve / Premiere (.zip)'], ['Video', 'Video (.mp4)']]) {
     await page.getByRole('button', { name: 'Export / Share' }).click();
     await page.getByRole('button', { name: item }).click();
-    await page.waitForTimeout(500);
+    await readsDone(page); // what the export reads to show itself is read
     await check(page, `Export, ${what}`);
     await page.getByRole('button', { name: 'Back to the script' }).click();
     await expect(page.getByRole('button', { name: 'Export / Share' })).toBeVisible();

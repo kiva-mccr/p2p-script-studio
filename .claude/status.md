@@ -59,8 +59,9 @@ line; finished steps themselves go in ROADMAP.md.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main.
   PB-15 (the first take after Play ran behind: the clock and the timeline's videos wait for its sound to really start,
   the next take is read once it plays steadily, lib/takesound.md, 2026-12-11) is done.
-  AR-1c (a click on a row in Review): the video copies after a click cut from 30 to 7 (lib/shotstage.md); the comment
-  box's grow (the rest of a selected word, slowed 4×) waits on Kiva's card (2026-12-11).
+  AR-1c (a click on a row in Review: the video copies after a click cut from 30 to 7, lib/shotstage.md; the comment
+  box's grow kept, Kiva 2026-12-11) is done.
+  AR-9 (shared test helpers: the `studio` fixture, waits on what they wait for, rules/tests.md) is done (2026-12-11).
   PB-19 (a take standing still after the sound moved device starts again by itself, lib/takesound.md, 2026-12-11) is done.
   AR-6 (one keyboard, lib/keys.md, on tinykeys) is done (2026-12-10).
   AR-15 (the app's zips on fflate; the models' zip keeps its bytes, scripts/storedzip.md) is done (2026-12-10).

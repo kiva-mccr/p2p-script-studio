@@ -1,4 +1,5 @@
 import { expect, test, type Page } from './base';
+import { still } from './folder';
 import { ROWS, open } from './long';
 
 // Review on a long script (AR-1): it draws only the rows near the screen with Write's own row window
@@ -64,7 +65,7 @@ test('a key in the comment box and a card picked find no quote again', async ({ 
   expect(await kept()).toBe(1);
   await page.getByRole('button', { name: 'Comment on row 3', exact: true }).click();
   await page.getByRole('textbox', { name: 'Comment', exact: true }).pressSequentially('Some words typed.', { delay: 20 });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(600); // a window: typing keeps the marks
   expect(await kept()).toBe(1);
   await page.getByRole('article', { name: 'Comment by Ana' }).getByText('About Row 2 says').click();
   await expect.poll(() => marked(page, 'comment-on')).toEqual(['Row 2 says']);
@@ -76,7 +77,7 @@ test('Review keeps the row you were reading through a switch to Write and back, 
   await page.mouse.move(400, 400);
   for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 900);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(10000);
-  await page.waitForTimeout(400);
+  await still(page); // the wheel's scroll and the rows it drew are done
   const n = await page.evaluate(() => Number(document.elementFromPoint(400, innerHeight * 0.45)!.closest('[data-play]')!.querySelector('[aria-label^="Dialogue, row"]')!.getAttribute('aria-label')!.match(/\d+/)![0]));
   const top = () => cellOf(page, n).evaluate((el) => Math.round(el.getBoundingClientRect().top));
   const before = await top();

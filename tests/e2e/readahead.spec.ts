@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from './base';
-import { setUp } from './folder';
+import { readsDone, setUp } from './folder';
 
 // Resting the pointer on a script in the list reads it ahead (TS-3, lib/readahead.md); passing over it reads nothing.
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
@@ -21,13 +21,13 @@ test('a script the pointer rests on is read ahead, one passed over is not', asyn
   await setUp(page, '', { 'Episode 03/script.md': example, 'Episode 03/.studio/versions/20261109T144100Z_aa11bb22.json': version, 'Trailer/script.md': '---\ntitle: Trailer\n---\n' });
   const row = page.getByRole('link', { name: /How Photosynthesis Works/ });
   await expect(row).toBeVisible();
-  await page.waitForTimeout(1000); // the list's own reads done
+  await readsDone(page); // the list's own reads done
   const read = () => page.evaluate(() => (window as unknown as Win).looked.filter((n) => n === 'comments' || n === 'editing').length);
   const before = await read();
   // Passing over: under the rest, nothing is read.
   await row.hover();
   await page.mouse.move(5, 5);
-  await page.waitForTimeout(400);
+  await page.waitForTimeout(400); // a window: under the rest, nothing is read
   expect(await read()).toBe(before);
   // Resting: its folders (and History, when not read yet) are read ahead.
   await row.hover();

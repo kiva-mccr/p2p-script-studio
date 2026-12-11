@@ -1,11 +1,17 @@
-import type { Locator, Page } from '@playwright/test';
+import { expect, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
+import { dbName } from '../../src/appname';
 import { diff } from '../../src/lib/changes';
+
+// The made-up example's script (docs/example), which most tests open as "Episode 03".
+export const EXAMPLE = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 
 // The real folder picker can't be clicked in a test, so it is swapped for a folder in the browser's private
 // storage (a real folder handle: it can be remembered and reopened like a OneDrive one). `files` maps paths inside
 // the folder to their text; text starting "base64:" is written as the bytes it stands for.
 export async function fakeFolder(page: Page, files: Record<string, string> = {}) {
   await rememberByName(page);
+  await countRounds(page);
   await page.addInitScript((files) => {
     (window as unknown as { showDirectoryPicker: (options?: { id?: string }) => Promise<FileSystemDirectoryHandle> }).showDirectoryPicker =
       async (options?: { id?: string }) => {
@@ -54,6 +60,101 @@ async function rememberByName(page: Page) {
       return fake as unknown as IDBRequest;
     };
   });
+}
+
+// Every round of the check (PF-15, PF-16) lists the news folder first, or finds it isn't there yet (nobody saved;
+// another lookup of the drive's missing .studio counts then too, so a round may be counted early):
+// `window.checkRounds` counts those, so a test waits for the rounds it needs (`checkRounds`) instead of a fixed time. A
+// test's own listFiles of a news folder counts too.
+async function countRounds(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { checkRounds: number };
+    w.checkRounds = 0;
+    const D = FileSystemDirectoryHandle.prototype as unknown as Record<string, (this: FileSystemDirectoryHandle) => unknown>;
+    for (const name of ['keys', 'entries', 'values']) {
+      const orig = D[name];
+      D[name] = function () {
+        if (this.name === 'news') w.checkRounds++;
+        return orig.call(this);
+      };
+    }
+    const find = FileSystemDirectoryHandle.prototype.getDirectoryHandle;
+    FileSystemDirectoryHandle.prototype.getDirectoryHandle = function (name: string, options?: FileSystemGetDirectoryOptions) {
+      const found = find.call(this, name, options);
+      // Not there: the news folder, or the drive's whole .studio (nothing saved yet).
+      if (name === 'news' || (name === '.studio' && this.name === 'Video Scripts')) found.catch(() => w.checkRounds++);
+      return found;
+    };
+  });
+}
+
+// The rounds of the check started so far.
+export const rounds = (page: Page) => page.evaluate(() => (window as unknown as { checkRounds: number }).checkRounds);
+
+// Waits until `n` more rounds of the check have started. Two (the default) means a whole round ran after this call:
+// what a file written before it can do, it has done. In place of "a 5 s check" as a fixed wait.
+export async function checkRounds(page: Page, n = 2, timeout = 20000) {
+  const from = await rounds(page);
+  await expect.poll(() => rounds(page), { timeout, message: `${n} rounds of the check` }).toBeGreaterThanOrEqual(from + n);
+}
+
+// Waits until nothing has been read from any folder for `ms` (`sensors.filesRead()`, always counted): what opening a
+// script or the list reads is done. In place of "opening is done" as a fixed wait.
+export async function readsDone(page: Page, ms = 500, timeout = 15000) {
+  const done = await page.evaluate(
+    async ([ms, timeout]) => {
+      const reads = () => (window as unknown as { sensors: { filesRead(): number } }).sensors.filesRead();
+      const end = performance.now() + timeout;
+      let last = reads();
+      let since = performance.now();
+      while (performance.now() < end) {
+        await new Promise((r) => setTimeout(r, 50));
+        if (reads() !== last) [last, since] = [reads(), performance.now()];
+        else if (performance.now() - since >= ms) return true;
+      }
+      return false;
+    },
+    [ms, timeout] as const,
+  );
+  expect(done, `no file read for ${ms} ms`).toBe(true);
+}
+
+// Waits until the page holds still: its scroll place, its height and the rows still drawn as stand-ins (`.far-row`)
+// unchanged for `frames` frames in a row. After a scroll, before a place on the page is measured.
+export async function still(page: Page, frames = 20, timeout = 10000) {
+  const held = await page.evaluate(
+    ([frames, timeout]) => new Promise<boolean>((resolve) => {
+      const look = () => `${scrollY} ${document.documentElement.scrollHeight} ${document.querySelectorAll('.far-row').length}`;
+      const end = performance.now() + timeout;
+      let last = look();
+      let same = 0;
+      const frame = () => {
+        const now = look();
+        same = now === last ? same + 1 : 0;
+        last = now;
+        if (same >= frames) resolve(true);
+        else if (performance.now() > end) resolve(false);
+        else requestAnimationFrame(frame);
+      };
+      requestAnimationFrame(frame);
+    }),
+    [frames, timeout] as const,
+  );
+  expect(held, `the page held still for ${frames} frames`).toBe(true);
+}
+
+// What this browser keeps in IndexedDB (lib/versioncache.ts's `browserStore`, `dbName(name)`): the number of entries,
+// or with `key`, the length of the list kept under it (0 if none).
+export async function keptCount(page: Page, name: string, key?: string): Promise<number> {
+  return page.evaluate(([db, key]) => new Promise<number>((resolve) => {
+    const open = indexedDB.open(db);
+    open.onsuccess = () => {
+      if (!open.result.objectStoreNames.contains('versions')) return resolve(0);
+      const store = open.result.transaction('versions').objectStore('versions');
+      const got = key === null ? store.count() : store.get(key);
+      got.onsuccess = () => resolve(key === null ? got.result : ((got.result as unknown[] | undefined)?.length ?? 0));
+    };
+  }), [dbName(name), key ?? null] as const);
 }
 
 // Goes through the first-time screen: name, then Choose folder.

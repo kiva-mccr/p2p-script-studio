@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { readFile } from './folder';
+import { readFile, still as pageStill } from './folder';
 import { ROWS, SCRIPT, open } from './long';
 
 // A long script (CR-4, CR-10): rows far from the screen are empty boxes (lib/rowwindow.md) that only guess their
@@ -31,13 +31,13 @@ test('only rows near the screen are in the page, and a row in use stays drawn', 
   expect(box.width).toBeGreaterThan(300);
   await expect(dialog).toBeInViewport({ ratio: 0.9 });
   await page.evaluate(() => scrollTo(0, 0));
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a window: the row stays drawn
   await expect(dialog).toBeAttached();
   // Typing keeps a row drawn while the page is scrolled away from it.
   await page.keyboard.press('Escape');
   await page.getByLabel('Dialogue, row 1', { exact: true }).click();
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a window: the row stays drawn
   await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeFocused();
 });
 
@@ -46,7 +46,7 @@ test('a tab keeps the row you were reading in a long script, through rows that o
   await page.mouse.move(640, 400);
   for (let i = 0; i < 40; i++) await page.mouse.wheel(0, 900);
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(20000);
-  await page.waitForTimeout(300);
+  await pageStill(page); // the wheel's scroll and the rows it drew are done
   // The row in the middle of the window, and where its top is.
   const n = await page.evaluate(() => Number(document.elementFromPoint(innerWidth / 2, innerHeight * 0.45)!.closest<HTMLElement>('[data-row]')!.querySelector('[aria-label^="Dialogue, row"]')!.getAttribute('aria-label')!.match(/\d+/)![0]));
   const before = await top(page, n);

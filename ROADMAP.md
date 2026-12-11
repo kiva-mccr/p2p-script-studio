@@ -2126,7 +2126,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
   The page moving down about 500 px after a click in a test (seen before AR-1): in the test folder the comments sit
   under the script (AR-1d), so the box or the card a click asks for is at the bottom of the page and the page goes to
   it. As built for a narrow window, not a fault.
-- [ ] **AR-1c** A click on a row in Review (found measuring AR-1b, 2026-12-09; not ranked by the user yet): slowed
+- [x] **AR-1c** A click on a row in Review (found measuring AR-1b, 2026-12-09; not ranked by the user yet): slowed
   4×, a selected word still takes about 105 ms to show and about 50 ms of it stays with the cards hidden and
   nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
   answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
@@ -2137,7 +2137,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
   those frames (lib/shotstage.md); the work after a click on a video's row went from about 1.1 s to 0.6 s of
   processor time in the 1.5 s after it. No library: Pixi's own upload, asked less often. The selected word: about
   110 ms with the comment box's grow, about 50 ms without it, 12 ms either way at full speed; whether to keep the
-  grow is Kiva's call (asked 2026-12-11).
+  grow was Kiva's call: kept (2026-12-11). Checked on the live site: the copy test passes there.
 - [x] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
   2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
   yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
@@ -2198,7 +2198,20 @@ One at a time, each merged and checked live. A step with anything visible gets i
 - [ ] **AR-7** One interaction system (each object declares its hover, clicks, drag and keys), with the table of
   objects against gestures from CR-8's first list.
 - [ ] **AR-8** One way to tell the user things, and one settings list.
-- [ ] **AR-9** Shared test helpers (each spec sets its folder up its own way).
+- [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
+  `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
+  `checkRounds`) and helpers in folder.ts: `checkRounds` (rounds of the check, counted as looks at the news folder),
+  `readsDone` (no file read for a moment, `sensors.filesRead()`), `still` (the page's scroll, height and stand-in rows
+  unchanged for 20 frames), `keptCount` (what IndexedDB keeps), `EXAMPLE`. Of the 84 fixed waits then, 31 now wait on
+  what they waited for; the other 53 are windows where time is what is tested (nothing happens, a take this long, a
+  rate) and each says so on its line (`rules.test.ts`). Of the 13 specs not importing folder.ts, 4 go through it by
+  long.ts and 9 pick no folder at all (first screen, the example, the sealed file), so none moved. Five specs' own
+  copies of "open the example" became the fixture. Checked by the whole suite three times over on CI before and after.
+- [ ] **AR-9a** Opening never ends when script.md already holds the newer of two change files nobody folded in
+  (found by AR-9, 2026-12-11, in the test browser; not ranked): handoff.spec's "a keeper closed after writing
+  script.md but before its note". `main` stays busy, comments and takes are never read, and the 5 s check never
+  starts, so the test's 6 s wait passed with no round run at all. Look at what Editor's open awaits before
+  `noted.load`.
 - [x] **AR-10** The rest, measured once (the user's go, 2026-12-10: a one-off run): wiki pages and calculators,
   Feedback, the tour, the script list, the Planning panel, Find, on the 240-row script (the list: 31 scripts; the
   tour: the example), at full speed and slowed 4× (`npm run speed:rest`, tests/speedrest/README.md, never on a PR).

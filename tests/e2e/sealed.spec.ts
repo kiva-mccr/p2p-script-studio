@@ -122,7 +122,7 @@ test('the sealed app offers the speech models once, on its first open (#327)', a
 
   await page.reload(); // never again on this computer
   await expect(page.getByRole('heading', { name: 'Open your scripts folder' })).toBeVisible();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: the card would have shown
   await expect(card).toHaveCount(0);
 });
 
@@ -139,6 +139,6 @@ test('the sealed app doesn\'t offer the speech models when they are already adde
   }), dbName('models'));
   await page.goto(`./${SEALED_FILE}`);
   await expect(page.getByRole('heading', { name: 'Open your scripts folder' })).toBeVisible();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(500); // a window: the card would have shown
   await expect(page.getByRole('region', { name: 'Speech models' })).toHaveCount(0);
 });

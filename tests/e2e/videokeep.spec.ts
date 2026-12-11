@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { setUp, webm, writeFile } from './folder';
+import { readsDone, setUp, webm, writeFile } from './folder';
 
 // PF-22 (plan agreed by Kiva, 2026-12-08): the timeline's videos are copied into memory while the script is open and
 // played from there. Before, folding, unfolding or playing the drawer read every file from the drive again, and the
@@ -39,7 +39,7 @@ test('the memory cap is set in Settings: 0 keeps none, raising it copies them', 
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': script, 'Episode 03/assets/clip.webm': clip });
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await expect(timeline(page).getByRole('button', { name: /^Row 1 · / })).toBeVisible();
-  await page.waitForTimeout(1000);
+  await readsDone(page); // the clip would have been read to be kept
   expect(await keptCount(page)).toBe('0');
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
@@ -62,7 +62,7 @@ test('only the videos near the playhead are copied, and moving it copies the one
   const clip = await webm(page, 600);
   await setUp(page, '#/Episode%2003', fiveFiles(clip));
   await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('3');
-  await page.waitForTimeout(1000);
+  await readsDone(page); // nothing more read
   expect(await keptCount(page)).toBe('3'); // clips 4 and 5 wait
   await timeline(page).getByRole('button', { name: /^Row 5 · / }).click();
   await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('4');
@@ -73,7 +73,7 @@ test('with the timeline folded no video is copied; unfolding copies the first on
   await page.addInitScript(() => sessionStorage.getItem('folded-once') ?? (sessionStorage.setItem('folded-once', '1'), localStorage.setItem('timeline-open', '')));
   await setUp(page, '#/Episode%2003', fiveFiles(clip));
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  await page.waitForTimeout(1500);
+  await readsDone(page); // opening is done; a kept clip would have been read
   expect(await keptCount(page)).toBe('0');
   await timeline(page).getByRole('button', { name: /^Timeline/ }).click();
   await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('3');

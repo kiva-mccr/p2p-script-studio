@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { setUp, webm } from './folder';
+import { readsDone, setUp, webm } from './folder';
 
 // AR-5: a take plays in the one player (lib/takesound.ts), and the timeline makes waveforms only near its view.
 
@@ -74,7 +74,7 @@ test('the timeline makes waveforms only for the takes near its view, and more as
   const timeline = page.getByRole('region', { name: 'Timeline' });
   const waves = timeline.getByRole('img', { name: /^Take, / });
   await expect(waves.first()).toBeVisible();
-  await page.waitForTimeout(1500); // every one asked for has been made
+  await readsDone(page, 800); // every one asked for has been made: its take read
   const first = await waves.count();
   expect(first).toBeLessThan(rows);
   // Scrolled to the end, the last rows get theirs.
@@ -114,7 +114,7 @@ test('a take that stands still while it plays is started again, and plays to its
   await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
   await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
-  await page.waitForTimeout(300);
+  await page.waitForTimeout(300); // a moment of playing before it is frozen
   const frozen = await page.evaluate(() => {
     const w = window as unknown as { freeze: () => boolean };
     return w.freeze() ? performance.now() : 0;
@@ -139,7 +139,7 @@ test('a take that stands still while it plays is started again, and plays to its
 // page's audio starting, while the next take was read beside it), and ran that far behind the clock for its whole
 // row. Here the first take's time stands still for 400 ms after it says it plays, as there: the clock and the
 // timeline's video wait for it, so it isn't behind; and the next take is read only once it plays steadily.
-test('a take whose sound starts late holds the clock and the video, and the next take is read once it plays (PB-15)', async ({ page }) => {
+test('a take whose sound starts late holds the clock and the video, and the next take is read once it plays (PB-15)', async ({ page, studio }) => {
   const clip = await webm(page, 3000);
   await page.addInitScript(() => {
     localStorage.setItem('timeline-open', '1');
@@ -172,12 +172,12 @@ test('a take whose sound starts late holds the clock and the video, and the next
     [`Takes/voice/row-r00${n}.webm`]: wav(3),
     [`Takes/voice/row-r00${n}.json`]: JSON.stringify({ by: 'Alex', at: 1700000000000, seconds: 3, text: `Line ${n} of the script.`, words: [] }),
   });
-  await setUp(page, '#/Takes', {
+  await studio.open({
     'Takes/script.md': script(2).replace('A leaf.\n', 'A leaf.\n\nFiles:\n- assets/clip.webm\n'),
     'Takes/assets/clip.webm': clip,
     ...take(1), ...take(2),
-  });
-  for (const n of [1, 2]) await expect(page.getByRole('button', { name: `Play row ${n}`, exact: true })).toBeVisible(); // its take is read
+  }, 'Takes');
+  await studio.settled(); // both takes read, so Play plays them
   await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
   await page.getByRole('button', { name: 'Play the script' }).click();
   type Seen = { videoAt: number; nextReadAt: number };

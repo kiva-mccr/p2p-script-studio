@@ -1,4 +1,5 @@
 import { expect, test } from './base';
+import { still } from './folder';
 import { open } from './long';
 
 // The speed guard (CR-9, the user's ask from the industry review): numbers the rebuild won, held to a ceiling so a
@@ -18,11 +19,11 @@ for (const timeline of [false, true]) {
     const box = page.getByLabel('Dialogue, row 3', { exact: true });
     await box.click();
     await page.keyboard.press('End');
-    await page.waitForTimeout(500);
+    await still(page); // the rows near are drawn
     const before = await made(page);
     const keys = 20;
     await page.keyboard.type('x'.repeat(keys), { delay: 30 });
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(500); // a window: the last keys' results are made (the count only grows)
     const perKey = ((await made(page)) - before) / keys;
     // One row's results (its length, words, citations, timeline part, its row as shown) were 6 a key when this was
     // written (2026-12-09); every row's would be over a thousand. Ceilings are about twice today's.
@@ -37,7 +38,7 @@ test('Review stays small on a long script', async ({ page }) => {
   await open(page);
   await page.getByRole('button', { name: /^Review/ }).click();
   await expect(page.locator('p.cell[aria-label="Dialogue, row 1"]')).toBeVisible(); // Review's cell, not Write's box
-  await page.waitForTimeout(500);
+  await still(page); // the rows near are drawn
   const count = await elements(page);
   expect(count, `elements in Review: ${count}`).toBeLessThan(3000);
 });

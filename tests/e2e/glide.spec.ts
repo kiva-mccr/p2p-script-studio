@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { setUp } from './folder';
+import { setUp, still } from './folder';
 
 // Scroll bars that glide when dragged (UX-17): the browser's bar is see-through and the app draws its own over it.
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
@@ -103,12 +103,13 @@ test('no box shows the browser\'s own scroll bar, on any tab or the timeline', a
   expect(await browserBars(page)).toEqual([]);
   for (const tab of [/^Write/, /^History/, /^Assets/]) {
     await page.getByRole('button', { name: tab }).click();
-    await page.waitForTimeout(300);
+    await expect(page.getByRole('button', { name: tab }).first()).toHaveAttribute('aria-current', 'page'); // the Mode bar's
+    await still(page); // the tab is drawn
     expect(await browserBars(page), String(tab)).toEqual([]);
   }
   const timeline = page.locator('[data-tour="timeline"]');
   await page.getByRole('button', { name: /^Write/ }).click();
   await timeline.getByRole('button', { name: /^Row 2 · / }).click();
-  await page.waitForTimeout(300);
+  await still(page); // the page has gone to row 2
   expect(await browserBars(page)).toEqual([]);
 });
