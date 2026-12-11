@@ -46,6 +46,8 @@ moment, a collage's all, or a hold's last picture. Its own file so Timeline.svel
 - AR-10l: a photo starts decoding as soon as its place-holder is there (`rasterFor`, lib/raster.md), not once the
   stage has come: the first shot after the timeline unfolds waited for Pixi, then for its file. With no stage, the
   early bitmap is closed.
+- PB-25: every video is `warm` (MediaPlayer.md): a reversed one starts decoding backwards while its layer is on show
+  paused or made ready ahead, so it moves from Play or its cut (it stood about 210 ms).
 - PB-14: only the layer of the shot of the moment (`layer.key === key`) follows `at`. `at` changes with `key`, before
   the layers' effect has brought the new one to the top, so going by the top layer still handed the outgoing clip the
   new shot's time for one go, and it was sought (2.9 s and 6.5 s in Kiva's reading) just as the new one started.

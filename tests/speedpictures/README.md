@@ -5,8 +5,8 @@ type of content and cut in the timeline's preview, records the screen while they
 reads the numbers back. About 4 minutes here. The table goes to `speed-pictures/summary.md` (and the console), every
 screen frame's reading to `speed-pictures/<case>.json`.
 
-Cases: a video as it is, at 2× and at 0.5×, reversed, reversed at 2×, a collage of two, two clips sharing a row, and
-cuts from a video to a video, a photo to a video, a video to a photo.
+Cases: a video as it is, at 2× and at 0.5×, reversed, reversed at 2×, a cut between two reversed clips, a collage of
+two, two clips sharing a row, and cuts from a video to a video, a photo to a video, a video to a photo.
 
 Columns: screen frames recorded; clip frames shown, of those the screen had room for; skipped; out of order; how
 long each clip stood on its first frame before it moved; the most clip frames passed over in one step; the longest
@@ -34,3 +34,6 @@ only; here the counts are exact, but only in the test browser.
   stood 17 to 94 ms on its first frame, and passed over at most 1 frame (none as it is, at 0.5×, in a collage). 2×
   still shows every other frame. Reversed is unchanged (about 210 ms: its frames are decoded on the first play,
   PB-25).
+- After PB-25 (2026-12-11; a reversed clip's backwards decoding started while paused, MediaPlayer.md's `warm`):
+  reversed stood 17 to 63 ms (150 to 256 before), no frames passed over (5 to 8 before). New case
+  `cut-reversed-reversed`: a cut from one reversed clip to another.
