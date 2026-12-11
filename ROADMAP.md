@@ -169,6 +169,8 @@ and suggestions, keeps every version, and exports them for production.
 - [ ] **AP-21** Set-up help for other ways of syncing (asked by the user, later): the "Before you start"
   instructions for OneDrive, Google Drive, Dropbox, a network drive …, with screenshots so they are easy to follow.
   Mock-up first.
+  Risk: screenshots of other services go stale as their sites change, and each sync service treats the app's
+  small files differently ("online only" placeholders are unseen even on OneDrive, KP-3).
 - [x] **AP-22** Adding sections, smoother (asked by the user): a new section starts empty with "New section" as
   grey stand-in text, like the empty cells, not as real text; an emptied section is removed only once the cursor
   leaves its box, never while still typing in it; and the section button adds the section right after the box the
@@ -337,6 +339,8 @@ and suggestions, keeps every version, and exports them for production.
   the pace; scrolling by the line's real height instead of its share of words (a long line moves faster); allowing
   for the half second each hearing takes; the next words of the script given to the model as a hint (Whisper takes
   one, Moonshine doesn't), so fewer misheard words pull the marker.
+  Risk: it can't be measured here (the models don't run in Claude's container), so every change needs Kiva's voice
+  and computer, or it becomes guesswork.
 - [x] **EX-15** Print: notes on every page (asked by the user). Mock-up: board 42, built as drawn ("go ahead"):
   "Notes space at the end" became "Notes lines on every page"; the lines sit at the foot of every printed page,
   above the footer (on the last page too), with a small "Notes" heading, full page width; 4 lines to start, − / +
@@ -925,6 +929,7 @@ and suggestions, keeps every version, and exports them for production.
 
 - [ ] **AU-6** Quiet the hum in the pauses of a take (a noise gate between words; suggested while fixing AU-4).
   Shelved by the user: "we can come back to that much later".
+  Risk: a gate can clip soft word ends and breaths that belong to the line; there are no real takes to tune it on (KP-7).
 - [x] **AU-7** Start playback from any point (asked by the user): Play the script and the teleprompter start from a
   chosen row instead of the top. Agreed on board 34 ("Looks good"): a row's number turns into ▶ "Play from here" while
   the mouse is anywhere on the row (it could already be clicked, but nothing showed it), and the row playing shows ❚❚;
@@ -958,6 +963,7 @@ and suggestions, keeps every version, and exports them for production.
   Settings > Voice-over, both on: clicks found as spikes a few ms long and filled in from the sound either side (de-click),
   breaths in the gaps between phrases played about 12 dB quieter, never cut. Like the crop, applied when played,
   joined or exported; the webm stays whole, so old takes get it too. No model, no download.
+  Risk: as above, harming the sound; it needs real takes first (KP-7).
 - [x] **AU-13** One player for every play and pause (asked by the user, 2026-12-02: several ▶ and ❚❚ that did
   different things). Design study agreed by the user (https://claude.ai/artifact/Phgqh8uYbjDKfe9wgawbDJ), with two
   additions: a click on a line moves the playhead there, and the timeline's playhead moves while playing. One player
@@ -1131,6 +1137,7 @@ and suggestions, keeps every version, and exports them for production.
   page should be centred in the part of the page on screen, not on the whole length of the page. The two pop-up
   windows in the code, Settings and Shared files, are pinned to the screen with a gap at the top, so which one the
   user saw (or a menu or panel inside the page) is to be confirmed first. Bug fix, no mock-up needed.
+  Risk: which window the user saw is unknown, so a fix could land on the wrong one: confirm with the user first.
 - [x] **AP-37** When others were last here (asked by the user; reframed for the network drive as "last seen", board
   62, agreed 2026-11-14 with all six choices): no new files. The "… is editing" file Sam writes every 30 s stays when
   Sam leaves, as one last file marked `left` (older ones removed; written once). The top bar says "Sam is editing" as
@@ -1626,6 +1633,8 @@ and suggestions, keeps every version, and exports them for production.
 - [ ] **AP-68** A mobile version (asked by the user, 2026-11-23): the app on phones (and tablets), not only Chrome
   and Edge on desktop. Phone browsers can't open a shared folder (File System Access API is desktop only), so it needs
   another way to reach the scripts. Approach discussed with the user (2026-11-23):
+  Risk: it breaks two guardrails (no sign-in, desktop only), doubles what must be tested, and iPhone may clear work
+  kept only on the phone.
   - An installable PWA (add to home screen), not an App Store app: no Apple developer account or review.
   - Storage: the browser's private storage (OPFS) on the phone, plus pickers that connect to cloud services:
     GitHub (the best fit: scripts are Markdown and versions map to commits), Google Drive (its Picker with the
@@ -1766,6 +1775,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   place with its pictures one after another.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Not started.
+  Risk: small; phone photos carry a rotation (EXIF) that the video crop window never had to handle.
 - [x] **AS-10** Name the files one by one (asked by the user, 2026-12-10: "a button in assets that takes you through
   assets one by one to give them names"). Built (Kiva's picks, mock-up https://claude.ai/artifact/UnhKLdNuTyLg9Zdjqw6BMq,
   layout A): "Name files one by one · n" in Assets, shown only when files in assets/ have a camera's name (IMG_, DSC,
@@ -1941,6 +1951,7 @@ the team writes leaves their computers.
   to stay on 3 for now (2026-11-20): tests only use stand-ins for the real models, so an upgrade needs Follow my voice,
   cuts timed from the take and the example's voices checked with the real models, and the pins (SE-5) redone if the
   model files change. Dependabot skips its major versions until then.
+  Risk: a major upgrade checked only with stand-in models; new model files mean new pins and a files-site publish (KP-8).
 - [x] **SE-13** Update the sealed app from inside it (asked by the user 2026-12-02; mock-up
   https://claude.ai/artifact/DdbuihZ2Lu6e6gPSFAhGzm, the four recommendations agreed). Done 2026-12-02: ? › Update…
   (sealed only) opens a window: Copy the Download sealed page's link (a link to the .html would open it as a page);
@@ -2053,6 +2064,8 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   folder, media, security and the build); five rules a look at the files can hold are now tests
   (`tests/unit/rules.test.ts`: a note beside every code file, no browser dialogs, no AudioWorklet, workers made the
   one way, no allow-same-origin). The rebuild is complete.
+  Risk: each part touches many screens and is caught only by CI's screenshot tests and the user's review; long PRs
+  collide with feature threads working in the same files.
   - [x] Part 1, one media player (2026-12-09): `screens/MediaPlayer.svelte` plays every video and sound a screen
     plays from a file (the file preview, an edited clip, the timeline's preview, Export's video, voice-over and
     subtitles); `lib/media.ts` holds the length and speed helpers that three files each had. Left out, with the reason
@@ -2096,6 +2109,8 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   The local-folder feature ("Work locally and sync to the network folder", approved by the user) waits on the file
   reader and the record store: tell its thread once both are merged and checked live.
 - [ ] **CR-9** Guards for the rebuild (the user, 2026-12-09, from the industry-practice review):
+  Risk: CI's speed ceilings come from a runner with no graphics card, so a slowdown that shows only with a card is
+  not caught (KP-12).
   - [x] After CR-4: the slowed-laptop run again (processor 4× slower), to decide whether rows skipped by
     `content-visibility` are enough or the page must draw only the rows near the screen. 300 rows: a key press went
     from 7 to 12 s behind to 101 ms (200 ms with the timeline open); work per key 322 to 127 ms; the page still holds
@@ -2122,6 +2137,7 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   for the thread that owns the file: the Pencils-off rename and the double-click wait (AR-7 gestures), the
   read-ahead on pause (PB-15); the filmstrip's full-size frames went with AR-4 (made at their width, in a worker); and, from the fix's own review, a restart whose `play()` never settles at all
   (not seen; `takesound.md`). The findings:
+  Risk: the restart whose `play()` never settles is neither seen nor tested; playback could still hang on a row.
   - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
     deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
     fail where the `<video>` fallback would work.
@@ -2259,6 +2275,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [ ] **AR-5a** Speech (Follow my voice, word times): never measured (the models can't run in Claude's container);
     its two workers repeated the same set-up (graphics card first, then the processor). The set-up is now shared
     (2026-12-10, lib/speechstart.md); measuring is still open, so the step stays unticked.
+    Risk: how slow speech is on the work PC is unknown until it is measured there (KP-7).
   - [x] **AR-5b** Follow my voice opens the computer's default microphone, not the one picked in Settings.
     Built (Kiva's go, 2026-12-10): `lib/listen.ts` opens the chosen mic through `openMic` (lib/mic.ts) like a take;
     `openMic`'s third argument overrides a take's sound settings, so listening keeps echo cancellation and auto gain.
@@ -2313,7 +2330,9 @@ One at a time, each merged and checked live. A step with anything visible gets i
     timeline block in Review stays as it is (pick 7A). Built 2026-12-11.
   - [ ] **AR-7e** (an idea to rank, from AR-7c) Load dnd-kit lazily: it adds about 35 kB zipped to the start; using
     `@dnd-kit/dom` directly (not the Svelte adapter) could load it with the first carry.
+    Risk: a late load can stutter the first carry, or fail on a tab left open across a deploy (as the stills did, CR-12).
 - [ ] **AR-8** One way to tell the user things, and one settings list.
+  Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
   `checkRounds`) and helpers in folder.ts: `checkRounds` (rounds of the check, counted as looks at the news folder),
@@ -2753,8 +2772,11 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     preview copies of big clips (a bigger feature, its own decision).
     Kiva's rule for it (2026-12-10): "We need the system willing to take its time to do it right in the render": the
     video export keeps the real size and every frame, however long it takes; only the preview may be made smaller.
+    Risk: a smaller preview must never reach the export (Kiva's rule above); nothing can be measured without the
+    work PC's reading.
   - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
     once: reproduce before anything else.
+    Risk: seen once, so it may never reproduce, and a guessed fix could hide it.
   - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
     (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
     tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's
@@ -2886,6 +2908,7 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   (the tour, or the scroll-up auto-fold) leaves the drag held, so the playhead and preview stay at the dragged time
   until the next drag; and the tracks' `fit` and view box read sizes as they are made (screens.md, AR-10d), now on
   every unfold. Both are a few lines now that the scroll and the playhead are their own classes.
+  Risk: low; only the tour and the scroll-up auto-fold reach it.
 
 ### Better equations (asked by the user, 2026-12-11; mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1)
 
@@ -3008,6 +3031,8 @@ One PR each, in this order.
 - **WL-2** (later, unranked) An assistant that reads `wiki/Lessons/` to give feedback on a script and catch repeat
   mistakes (the reason for WL-1). Not designed: where it runs (the app has no server), which model, and whether names
   are left out before lessons are sent to it.
+  Risk: it would send script text to a model outside the app, against "private content", and needs a server or a
+  key the app doesn't have.
 
 ### Live Markdown editing (asked by the user, 2026-12-11: "live markdown editing support, with a preview code view mode, but like I want stuff to update")
 
@@ -3028,6 +3053,46 @@ since 2024). Write's cells keep their own field (they already show marks only wh
 - [x] **LM-3** Comment boxes as the same box (2026-12-11): a new comment, its reason, a reply, and editing a comment
   or reply. A suggestion's new words stay a plain box (they are the script's words, not a comment). Comments and
   replies are shown formatted (NoteText), the reason in one line (toHtml).
+
+### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
+
+What was never seen working for real, bugs found but not fixed, and open risks, for the user to rank. The full list,
+one line per step, stays in docs/known-gaps.md; these are its groups plus problems found elsewhere. Open steps above
+each carry a one-line "Risk:".
+
+- [ ] **KP-1** Windows and Edge: nearly every step was seen only in test Chromium on Linux. Not seen on the work PC:
+  Edge's spell check and IME in the live Markdown boxes (LM-1 to LM-3), the sealed app's Save and Open windows
+  (SE-10, SE-13), picture-in-picture (PB-4), printing (EX-15, EX-18), right-click and Shift+right-click (AR-7b), the
+  helpers (HP-1 to HP-8). Needs one short pass on the work PC from a check list.
+- [ ] **KP-2** Trackpad, touch and pen: History's pinch and two-finger pan (HI-6), the timeline strip (SB-18, SB-28),
+  Review's scroll (RV-30), holds and carries (HP-4, AR-7c, DK-1) were driven only by the test browser's mouse.
+- [ ] **KP-3** The shared network drive: renames and moves (AS-3, AS-10), the news folder, chapters, kept folders and
+  reads (PF-10 to PF-22) were timed with a made-up 10 ms delay; the real drive over the VPN, and "online only" files,
+  are unseen.
+- [ ] **KP-4** Two computers at once: every "someone else saved" case is simulated by writing files (conflicts,
+  "… is editing", the keeper, branches and joins, comments, the plan, the wiki, lessons). A real two-person session
+  on the drive has never been run.
+- [ ] **KP-5** Resolve and Premiere: the FCP7 XML (EX-19), a collage's own tracks (AS-9) and a sequence inside a
+  collage (AS-12 parts 2 and 3) were never opened in either; the voice-over .mp3 (EX-29) never played in them.
+- [ ] **KP-6** Real camera files: 4K, HEVC, slowed or reversed clips, .mov and AAC. Video stills and skimming in Reuse
+  a file (AS-13), collages taking turns (AS-12) and the export's pictures (RL-1) were seen only with small made-up
+  clips; HEVC never decodes in the test browser.
+- [ ] **KP-7** A real voice and microphone: Follow my voice, word times and subtitles (AR-5a, EX-8, CC-1), the start
+  cue and loudness (AU-4, AU-11) were tuned on made-up tones or stand-in models.
+- [ ] **KP-8** The files site's hourly publish (BX-9, p2p-files.kivamccr.xyz): on 2026-12-11 its hourly schedule ran
+  once in about 17 hours; every other publish was started by hand. GitHub runs schedules best-effort, so this needs
+  GitHub Support; until then a new pin or big example waits for a run by hand. The schedule also stops after 60 days
+  with no commit to that repo.
+- [ ] **KP-9** Headphones unplugged while playing (idea, 2026-12-11): when the sound device goes away mid-play, pause
+  and say so in a small message instead of carrying on through the speakers. PB-19 already restarts a take after a
+  device switch; a real switch was never seen. Mock-up first.
+- [ ] **KP-10** Older bugs found by reviews, not yet fixed: RL-3a (the drawer folding mid-drag leaves the playhead
+  held), CR-12's leftovers (a restart whose `play()` never settles; the read-ahead on pause, PB-15), PB-24 (the 4K
+  clip standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
+- [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
+  deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
+- [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
+  wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
 
 ## Last (the user's order: these wait until everything above is done)
 
