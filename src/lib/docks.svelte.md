@@ -26,6 +26,6 @@ draws a side from it.
   tab, by drag or by the menu alike. A side with no tab yet opens; a tab put
   down on its own side changes nothing.
 - `fold` also narrows a grown side; `show` never grows one.
-- `both` (a panel open on each side) is what makes Write fold columns for now (lib/folds.svelte.md); one side open
+- `both` (a panel open on each side) is what makes Write fold columns for now (lib/folds.md); one side open
   with the other folded to its edge is as it always was.
 - `last` is the tab last asked for, so the tour's ring goes round the side it is on.

@@ -549,9 +549,10 @@ saved data all follow it.
 
 `npm ci`, then `npm run dev`. Checks: `npm run check`, `npm test`, `npm run e2e`,
 `npm run knip` (dead code: unused files, exports and unlisted packages fail Tests). `npm run build` makes the website in
-`dist/`, then the sealed file beside it (`vite build --mode sealed`, `src/lib/sealed.ts`). The deploy also puts the
-speech models pinned in `src/lib/models.lock.json` beside the site, and their zip in a release (`scripts/models.ts`;
-a new pin: run "Pin the speech models" in Actions and commit what it prints). The live site's security headers
+`dist/`, then the sealed file beside it (`vite build --mode sealed`, `src/lib/sealed.ts`). The speech models
+pinned in `src/lib/models.lock.json` are served from the files site, p2p-files.kivamccr.xyz (BX-9, `src/lib/filesite.ts`),
+and their zip is a release asset (`scripts/models.ts`; a new pin: run "Pin the speech models" in Actions, commit what
+it prints, then run the files repo's Publish by hand before the deploy). The live site's security headers
 (added by Cloudflare) are checked daily against `src/lib/headers.ts`: `node --experimental-strip-types scripts/livecheck.ts`.
 Supply chain (SE-2, docs/security.md): Actions are pinned to commit hashes (a test checks), Dependabot proposes updates
 monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan the repo, and Tests fails on `npm audit --omit=dev`.
