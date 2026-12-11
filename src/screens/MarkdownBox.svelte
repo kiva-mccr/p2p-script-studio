@@ -33,7 +33,8 @@
         oninput?.();
       },
     });
-    if (autofocus) view.focus();
+    // The caret at the end: after what was typed while CodeMirror was fetched (a comment's first letters, RV-31).
+    if (autofocus) view.dispatch({ selection: { anchor: view.state.doc.length } }), view.focus();
   });
   onDestroy(() => ((gone = true), view?.destroy()));
 

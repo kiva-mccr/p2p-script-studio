@@ -203,7 +203,13 @@
     if (!cur) return;
     if (e.key === 'Escape') return void dismiss();
     const on = document.activeElement;
-    if (typesText(e) && !on?.closest('input, textarea, select, [contenteditable]')) box.focus();
+    if (!typesText(e) || on?.closest('input, textarea, select, [contenteditable]')) return;
+    if (cur.suggesting || live?.dom.isConnected) return void box.focus();
+    // The comment's box is not made yet (CodeMirror is still being fetched): the letter waits in the draft, and the
+    // box takes the cursor, after it, when made.
+    e.preventDefault();
+    cur.text += e.key;
+    takeFocus = true;
   }
 
   // Suggesting starts from the selected words, ready to change. Picked files wait for the comment (a suggestion is

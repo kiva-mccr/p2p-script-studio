@@ -65,3 +65,5 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 - Add comment / Add suggestion says "Adding…" while it is written (`adding`, AP-75); `send` ignores a second
   submit meanwhile. Until the Editor has read the comments (`notesRead`), the list says "Reading comments…" and
   Open's count is a spinner.
+- A letter typed while the comment's box is still being made (CodeMirror is fetched on the first box) is added to the
+  draft and the box takes the cursor after it when made; without this the first letters were lost on a slow computer.
