@@ -135,6 +135,42 @@ test('a take that stands still while it plays is started again, and plays to its
   await expect.poll(() => page.evaluate(() => (window as unknown as { resumed: number }).resumed)).toBeGreaterThan(before);
 });
 
+// CR-12: a take that stood still and then couldn't be started again (its play() refused) left the row waiting forever,
+// as the restart's failure was swallowed with the look already stopped. The rest of the row now passes in silence, as
+// for a take that can't be played, so playback goes on and the row keeps its length.
+test('a stalled take that can\'t be started again lets the rest of its row pass in silence (CR-12)', async ({ page, studio }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { freeze: () => boolean; refused: number };
+    w.refused = 0;
+    w.freeze = () => {
+      const media = [...document.querySelectorAll('audio')].find((a) => !a.paused);
+      if (!media) return false;
+      const at = media.currentTime;
+      Object.defineProperty(media, 'currentTime', { configurable: true, get: () => at, set: (v) => { delete (media as Partial<HTMLMediaElement>).currentTime; media.currentTime = v; } });
+      media.play = function () {
+        w.refused++;
+        return Promise.reject(new DOMException('refused', 'NotAllowedError'));
+      };
+      return true;
+    };
+  });
+  await studio.open({
+    'Takes/script.md': script(2),
+    'Takes/voice/row-r001.webm': wav(2.5),
+    'Takes/voice/row-r001.json': JSON.stringify({ by: 'Alex', at: 1700000000000, seconds: 2.5, text: 'Line 1 of the script.', words: [] }),
+  }, 'Takes');
+  await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  const started = Date.now();
+  await page.waitForTimeout(300); // a moment of playing before it is frozen
+  expect(await page.evaluate(() => (window as unknown as { freeze: () => boolean }).freeze())).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { refused: number }).refused), { timeout: 3000 }).toBeGreaterThan(0);
+  // Still the row's turn once refused (its time goes on in silence), then over at about its length rather than never.
+  await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible({ timeout: 5000 });
+  expect(Date.now() - started).toBeGreaterThan(1800);
+});
+
 // PB-15: on Kiva's first computer the first take after Play stood still for 0.3 to 0.8 s just after it began (the
 // page's audio starting, while the next take was read beside it), and ran that far behind the clock for its whole
 // row. Here the first take's time stands still for 400 ms after it says it plays, as there: the clock waits for it,

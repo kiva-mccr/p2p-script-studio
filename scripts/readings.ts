@@ -58,7 +58,7 @@ export function readme(tally: Row[], steps: Steps | null, charts: string[], spee
   return [
     '# Script Studio: steps, what shipped, and the numbers',
     '',
-    `Written on every merge to main${newest ? ` (newest: PR ${newest.pr}, ${newest.date})` : ''}. The numbers are in ` +
+    `Written on every merge to main${newest ? ` (newest: ${newest.pr ? `PR ${newest.pr}` : newest.commit}, ${newest.date})` : ''}. The numbers are in ` +
       '[tally.csv](tally.csv) (the app\'s size) and [index.csv](index.csv) (the speed session).',
     '',
     ...(steps ? ['## Steps', '', '**Working on now**', '', ...list(open(steps.now, done)), '', '**Next**', '', ...list(open(steps.next, done)), '',

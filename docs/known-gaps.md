@@ -307,3 +307,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Double-click to edit a name (AR-7a, 2026-12-11): seen only in the test browser. Not seen: a link opening in a
   new tab after the 260 ms wait in real Chrome or Edge with a pop-up blocker on, and how the wait feels with a slow
   double-click (Windows allows 500 ms: a slow one opens the link, then edits).
+- Stills after a deploy (CR-12, 2026-12-11): a tab left open across a real GitHub Pages deploy was never tried; the
+  test makes the decoder's chunk 404 by hand. A take whose restart is refused was also made up (a rejected play()).

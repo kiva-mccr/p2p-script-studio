@@ -11,6 +11,9 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 
 ## Rules and pitfalls
 
+- `playVideo` lets its mediabunny input go when any read before playing fails, not only when the track can't be
+  decoded (CR-12's review).
+
 - MP4 (H.264, with AAC or Opus) if the browser can encode H.264 at that size, else WebM (VP9 or VP8, Opus); the page
   says when it fell back. A yes from the browser isn't trusted (FX-4: real Chrome says yes to AAC, and an encoder can
   still fail on its first frame, so Save did nothing): `pickFormat` makes three black frames and a little silence

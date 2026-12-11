@@ -134,6 +134,19 @@ test('a video gets its still where WebCodecs can\'t decode it too', async ({ pag
   await expect.poll(() => page.locator('.video img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+// CR-12: a tab left open across a deploy can't load the old decoder chunk (it is gone from the site); the still then
+// comes from a <video> as where WebCodecs can't decode, rather than failing.
+test('a video gets its still when the decoder\'s chunk can\'t be loaded (a deploy since the page opened)', async ({ page }) => {
+  // The decoder's chunk is found by what's in it (its name is Vite's to pick); the app's own entry stays.
+  await page.route(/\/assets\/(?!index-)[^/]+\.js$/, async (route) => {
+    const got = await route.fetch();
+    if ((await got.text()).includes('CanvasSink')) await route.fulfill({ status: 404, body: '' });
+    else await route.fulfill({ response: got });
+  });
+  await openPreviews(page);
+  await expect.poll(() => page.locator('.video img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+});
+
 test('a previewed file\'s name and × fade in over its preview on hover or focus, with no chip, so the row keeps its height (#209)', async ({ page }) => {
   await openPreviews(page);
   const cell = page.getByRole('group', { name: 'Images and files, row 1' });

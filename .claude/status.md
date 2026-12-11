@@ -35,13 +35,8 @@ line; finished steps themselves go in ROADMAP.md.
   AR-10 (the rest, measured once, 2026-12-10: `npm run speed:rest`) is done; its slow spots are AR-10a to AR-10l,
   ranked by the user (2026-12-10, in ROADMAP.md under AR-10), one thread each. AR-10a (Feedback's picture: a part
   taller than the window drawn only where it shows, one copy for both pictures) is done. AR-10b and AR-10c (Find as
-<<<<<<< HEAD
   you type and Replace all on the long script) are done (2026-12-10). AR-4 (Edit clip measured: only the 4K filmstrip was slow, its stills now made in a worker, lib/frames.md) is done (2026-12-11). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
-  done (2026-12-10). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
-=======
-  you type and Replace all on the long script) are done (2026-12-10). AR-10l (the timeline preview's first cut: the photo decoded beside Pixi's start, its renderer started ahead) is
-  done (2026-12-10). HI-4i (flags stay in their branch and follow a joined row, 2026-12-11) is done. AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
->>>>>>> origin/main
+  done (2026-12-10). HI-4i (flags stay in their branch and follow a joined row, 2026-12-11) is done. AR-9a (opening never ended with two stale change files that clashed: lib/saving.md) is done (2026-12-11). CR-12 (bugs from the first fresh-eyes reviews) is partly fixed (2026-12-11): stills after a deploy, a refused restart of a stalled take, the word-times sensor, the merge labels; the rest wait on the threads that own those files (ROADMAP.md). Two tests that failed at random under load are fixed (2026-12-11): the timeline's follow pulled back a wheel
   scroll whose event came late (Timeline.md, `SETTLE`), and editor.spec's UX-3 test took its place before the takes were
   read (rules/tests.md). AR-10k (the tour's
   first step shows once its part is drawn, Tour.md) is done. AR-10d (opening the long script: about half the
