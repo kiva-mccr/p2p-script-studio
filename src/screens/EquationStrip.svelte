@@ -37,7 +37,7 @@
   const keep = (e: MouseEvent) => e.preventDefault(); // the text box keeps the focus and its selection
 </script>
 
-<div class="strip" role="group" aria-label="Equation">
+<div class="strip" class:bare={tex === null} role="group" aria-label="Equation">
   {#if tex !== null}
     {#if visual}
       <MathField bind:this={field} {tex} label="Equation" oninput={onTex} onleave={onLeave} focus={focusField} />
@@ -70,6 +70,8 @@
 <style>
   .strip { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 8px 10px; border: 1px solid var(--line-strong);
     border-radius: 10px; background: var(--ground); box-shadow: var(--pop-shadow); font-size: 14px; line-height: 1.4; white-space: normal; }
+  .bare { padding: 0; border: 0; background: none; box-shadow: none; }
+  .bare .btn { min-height: 26px; padding: 0 8px; background: var(--ground); color: var(--muted); font-size: 12px; }
   .peek { display: flex; flex-direction: column; gap: 2px; font-size: 18px; max-width: 100%; overflow-x: auto; }
   small { font-size: 12px; color: var(--muted); }
   .peek :global(.math.bad)::after { content: ' (' attr(data-why) ')'; display: inline-block; text-decoration: none; color: var(--danger); font-size: 13px; }

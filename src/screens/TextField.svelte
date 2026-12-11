@@ -303,7 +303,9 @@
     </div>
   {/if}
   {#if strip}
-    <div class="pop under" onfocusin={() => ((inStrip = true), (grab = false))}
+    <!-- With the caret in an equation, under the box; ∑ Equation alone sits just above its right end, clear of what is
+      under the cell (Before you started, a flag's note). -->
+    <div class="pop {spot ? 'under' : 'over'}" onfocusin={() => ((inStrip = true), (grab = false))}
       onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && (inStrip = false)}>
       <EquationStrip tex={spot ? value.slice(spot.start, spot.end) : null} visual={equations!.visual} samples={equations!.samples} focusField={grab}
         onTex={setTex} onInsert={addEquation} onColour={paint} onLeave={leave} />
@@ -345,4 +347,5 @@
   .shown :global(sup.cite) { color: var(--accent); font-size: 0.72em; font-weight: 600; padding: 0 1px; }
   .pop { position: absolute; z-index: 4; }
   .pop.under { top: 100%; left: 0; margin-top: 8px; }
+  .pop.over { bottom: 100%; right: 0; margin-bottom: 4px; }
 </style>

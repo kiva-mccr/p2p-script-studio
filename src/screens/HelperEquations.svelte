@@ -67,7 +67,7 @@
   .cur .tag { color: var(--accent); }
   .cell { padding: 6px 9px; border-radius: 6px; background: var(--ground); border: 1px solid var(--line); font-size: 14px; }
   /* The strip under the cell takes room in the picture rather than floating out of it. */
-  .cell :global(.pop.under) { position: static; margin-top: 8px; }
+  .cell :global(.pop.under), .cell :global(.pop.over) { position: static; margin-top: 8px; }
   .cell :global(.strip) { box-shadow: none; }
   .cell :global(math-field) { min-width: 0; }
   .cell :global(.menu) { position: static; width: auto; margin-top: 6px; box-shadow: none; }
