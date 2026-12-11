@@ -1,0 +1,92 @@
+import { expect, test } from './base';
+import { bmp, webm } from './folder';
+
+// The playback guard (RL-2): the playback fixes (PB-1, PB-14, PB-18, PB-21, PB-25) were each checked once, by hand and
+// by their own test. Here a short script with every type of shot plays through with the picture sensors on
+// (lib/pictures.md), and what they read is held to ceilings, as speedguard.spec holds the rebuild's numbers. Row 1 is
+// a cut clip, so the script coming back to it after the last row is PB-21's black.
+const SCRIPT = `# Guard
+
+## 1 <!-- id: a -->
+Dialogue:
+A leaf, cut.
+
+Files:
+- assets/a.webm (edit: 0:00.5 to 0:02)
+
+## 2 <!-- id: b -->
+Dialogue:
+A photo of it.
+
+Files:
+- assets/photo.bmp
+
+## 3 <!-- id: c -->
+Dialogue:
+A leaf, whole.
+
+Files:
+- assets/b.webm
+
+## 4 <!-- id: d -->
+Dialogue:
+A leaf, backwards.
+
+Files:
+- assets/c.webm (edit: reversed)
+
+## 5 <!-- id: e -->
+Dialogue:
+Two leaves at once.
+
+Files:
+- assets/d.webm
+- assets/e.webm
+
+Timeline: collage
+`;
+
+type Reading = { name: string; at: number; ms: number; data: Record<string, unknown> };
+type Win = { sensors: { readings(): Reading[] }; pictures: { on(): void } };
+
+// Ceilings, in ms. On CI before the guard (2026-12-11, five runs on main) the worst were: TODO.
+// Each is about twice the worst (RL-2's plan), so a fix coming undone fails, and a busy runner doesn't.
+const CEILING = { start: 9999, black: 9999, stand: 9999, cut: 9999 };
+
+for (const n of [1, 2, 3, 4, 5]) test(`TEMP ${n} playing a script of every type of shot: no black, no stand and no late cut past their ceilings`, async ({ page, studio }) => {
+  const clips: Record<string, string> = {};
+  for (const name of ['a', 'b', 'c', 'd', 'e']) clips[`Guard/assets/${name}.webm`] = await webm(page, name === 'a' ? 2500 : 1500);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await studio.open({ 'Guard/script.md': SCRIPT, 'Guard/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64'), ...clips }, 'Guard');
+  await expect(page.locator('.preview .layer[data-ready]').first()).toBeAttached({ timeout: 15000 });
+  await page.evaluate(() => (window as unknown as Win).pictures.on());
+
+  const played = await page.evaluate(() => performance.now());
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  // Through the last row, and back to the first shot (PB-21).
+  await expect(page.getByRole('button', { name: 'Play the script' })).toBeVisible({ timeout: 40000 });
+  await expect(page.locator('.preview .layer[data-ready] .cut')).toHaveCount(1, { timeout: 5000 });
+  await page.waitForTimeout(500); // a window: a black after the return would be read now
+
+  const readings = await page.evaluate((from) => (window as unknown as Win).sensors.readings().filter((r) => r.name.startsWith('picture: ') && r.at >= from), played);
+  // Play itself: until the cut to row 2's photo, the first shot is starting to move (a cut from no picture, or a stand
+  // after Play, PB-15). After it, every reading is a cut's.
+  const photo = readings.findIndex((r) => r.name === 'picture: cut' && r.data.kind === 'photo');
+  expect(photo, 'the cut to the photo was read').toBeGreaterThan(0);
+  const [start, run] = [readings.slice(0, photo), readings.slice(photo)];
+  const of = (list: Reading[], name: string) => list.filter((r) => r.name === `picture: ${name}`);
+  const worst = (list: Reading[]) => Math.max(0, ...list.map((r) => r.ms));
+  const seen = { start: worst(start.filter((r) => r.name !== 'picture: pace')), black: worst(of(readings, 'black')), stand: worst(of(run, 'stand')), cut: worst(of(run, 'cut')) };
+  test.info().annotations.push({ type: 'playguard', description: JSON.stringify(seen) });
+  console.log('playguard', JSON.stringify(seen), JSON.stringify(readings.filter((r) => r.name !== 'picture: pace').map((r) => [r.name.slice(9), r.ms, r.data.kind])));
+
+  // The sensors truly watched: every video coming on show stood, and every cut was timed.
+  expect(of(run, 'stand').length, 'stand readings after cuts').toBeGreaterThanOrEqual(3);
+  expect(of(run, 'cut').length, 'cut readings').toBeGreaterThanOrEqual(5);
+  expect(of(readings, 'cut').filter((r) => r.data.stale), 'cuts where the picture never changed').toEqual([]);
+  expect(seen.start, 'Play: until the first shot moved (ms)').toBeLessThanOrEqual(CEILING.start);
+  expect(seen.black, 'longest black (ms)').toBeLessThanOrEqual(CEILING.black);
+  expect(seen.stand, 'longest stand (ms)').toBeLessThanOrEqual(CEILING.stand);
+  expect(seen.cut, 'latest cut (ms)').toBeLessThanOrEqual(CEILING.cut);
+});
