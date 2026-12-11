@@ -74,3 +74,7 @@ preview's bottom on hover or focus (#209, AP-58).
   over as a .webp file, 2026-12-07). The `grip` helper adds the ⠿ on hover and, while a file is carried, the dashed
   outline on every other row and "Drop to use it here too" on the one under it; off, the carry works with no sign.
   Outside Write there is no manager and nothing is carried. `id` is the row's id (`row` is only its number).
+- A file carried over its own row changes the order (Kiva, 2026-12-11): while it is there the cell follows the pointer
+  (capture phase) and sets `lift.slot`, the gap above the first file whose middle is below the pointer (the carried
+  file and its stand-in, both `data-file-i` of the carried one, are skipped); a blue `.slot` line shows it, unless the
+  gap is either side of the file itself. Write moves the line there. The line takes no room (negative margins).

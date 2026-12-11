@@ -320,3 +320,27 @@ test('a picture made by the app outside a row (the timeline, Assets) can\'t be d
     return start.defaultPrevented;
   })).toBe(true);
 });
+
+test('several files are ticked, numbered in the order picked, and added to the row in that order; Shift+click ticks a run', async ({ page }) => {
+  const box = await openBrowser(page);
+  const water = box.getByRole('region', { name: 'The Water Cycle' });
+  await water.getByRole('button', { name: /Rain sound/ }).click();
+  await water.getByRole('button', { name: /leaf\.svg/ }).click();
+  await expect(box.locator('.tile.on .tick')).toHaveText(['2', '1']);
+  await expect(box.locator('.foot')).toContainText("2 files picked: 1 will be copied into this script's assets folder, 1 is used as it is.");
+  // A second click unticks; Clear unticks them all.
+  await water.getByRole('button', { name: /Rain sound/ }).click();
+  await expect(box.locator('.tile.on')).toHaveCount(1);
+  await water.getByRole('button', { name: /cloud\.mp4/ }).click();
+  await expect(box.getByRole('button', { name: 'Add 2 to row 1' })).toBeEnabled();
+  await box.getByRole('button', { name: 'Clear' }).click();
+  await expect(box.locator('.tile.on')).toHaveCount(0);
+  // Shift+click: every file shown from the last one clicked to this one.
+  await water.getByRole('button', { name: /cloud\.mp4/ }).click();
+  await water.getByRole('button', { name: /Rain sound/ }).click({ modifiers: ['Shift'] });
+  await expect(box.locator('.tile.on')).toHaveCount(3);
+  await box.getByRole('button', { name: 'Add 3 to row 1' }).click();
+  await expect(box).toHaveCount(0);
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/cloud.mp4\n- assets/leaf 2.svg\n- [Rain sound](https://example.com/rain.mp3)\n');
+  await expect(page.getByText('Copied from The Water Cycle')).toHaveCount(3); // each says where it came from
+});

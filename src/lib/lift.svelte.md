@@ -2,7 +2,8 @@
 
 What carrying needs outside the screen that does it (AR-7c): the file being carried and the row it is over (`lift`),
 so every row's Images & files can show that it would take it; how long a hold is (`HOLD`, `SLACK`); and where a
-carried thing lands in its list (`moved`).
+carried thing lands in its list (`moved`); `slot`, the gap a file carried over its own row would land in, and
+`slotTo`, the index that gap means (null when the file would stay where it is). Lift clears `slot` after `onEnd`.
 
 - **Used by:** `screens/Lift.svelte`, `lib/carry.ts`, `screens/FilesCell.svelte`. **Tests:**
   `tests/unit/lift.test.ts`, `tests/e2e/lift.spec.ts`.
