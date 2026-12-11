@@ -1491,6 +1491,13 @@ test('a plain wheel zooms the timeline, braked; Shift+wheel scrolls it; a page s
   const zoomOut = t.getByRole('button', { name: 'Zoom out' });
   await expect(zoomOut).toBeDisabled(); // whole
   const width = () => scroll.evaluate((el) => el.scrollWidth);
+  // HP-5: the `wheel-zoom` helper says so beside − +, on one line, to their left.
+  const words = t.locator('.wheel-words');
+  await expect(words).toHaveText('Wheel zooms · Shift+wheel scrolls');
+  expect(await words.evaluate((el) => el.scrollWidth <= el.clientWidth), 'the words are cut short').toBe(true);
+  const wordsBox = (await words.boundingBox())!, outBox = (await zoomOut.boundingBox())!;
+  expect(wordsBox.x + wordsBox.width).toBeLessThanOrEqual(outBox.x);
+  expect(Math.abs(wordsBox.y + wordsBox.height / 2 - (outBox.y + outBox.height / 2))).toBeLessThan(4);
   const whole = await width();
   const box = (await scroll.boundingBox())!;
   await page.mouse.move(box.x + box.width * 0.75, box.y + box.height / 2);
@@ -1532,4 +1539,17 @@ test('a plain wheel zooms the timeline, braked; Shift+wheel scrolls it; a page s
   await page.mouse.wheel(0, -100);
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))); // a zoom is drawn within a frame
   expect(await width()).toBe(whole * 2);
+});
+
+// HP-5: with the `wheel-zoom` helper off the words are gone and the wheel zooms as before.
+test('the wheel words are a helper: off, nothing says so and the wheel still zooms', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('helpers-off', 'wheel-zoom'));
+  await setUp(page, '#/Episode%2003', files);
+  const t = timeline(page);
+  const scroll = t.locator('.scroll');
+  await expect(t.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+  await expect(t.locator('.wheel-words')).toHaveCount(0);
+  const whole = await scroll.evaluate((el) => el.scrollWidth);
+  await scroll.evaluate((el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })));
+  await expect.poll(() => scroll.evaluate((el) => el.scrollWidth)).toBeGreaterThan(whole * 1.8);
 });

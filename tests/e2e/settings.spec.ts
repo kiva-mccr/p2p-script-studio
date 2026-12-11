@@ -514,3 +514,83 @@ test('Helpers: the Hold to move pictures move a row, with the faint grip and the
   await off.locator('.tag').dblclick();
   await expect(tick).not.toBeChecked();
 });
+
+// HP-5: the speaker helper starts off, so its Off picture is the one in use. Both pictures open the app's own list and
+// take a letter; the ▾ and "Type a letter to pick" only in On.
+test('Helpers: the speaker pictures pick from the list or by a letter, with the ▾ and the first line only when on', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /A ▾ on the speaker/ });
+  const off = settings.getByRole('group', { name: 'Speaker arrow off: try it' });
+  const on = settings.getByRole('group', { name: 'Speaker arrow on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).not.toBeChecked();
+  await expect(off.locator('.tag')).toHaveText('Off · how it starts · in use');
+  const list = page.getByRole('menu', { name: 'Who says this row' });
+
+  // Off: no ▾, no first line; the list and a letter work.
+  const offChip = off.getByRole('button', { name: /^Speaker, row 1:/ });
+  await expect(offChip).toHaveText('MMira');
+  await offChip.click();
+  await expect(list.getByRole('menuitemradio')).toHaveCount(4);
+  await expect(list.locator('.act-head')).toHaveCount(0);
+  await list.getByRole('menuitemradio', { name: 'Bea' }).click();
+  await expect(offChip).toHaveText('BBea');
+  await expect(off).toContainText('Row 1 is now read by Bea.');
+  await page.keyboard.press('n');
+  await expect(offChip).toHaveText('NNarrator');
+
+  // On: the ▾ and the first line, whatever the switch says.
+  const onChip = on.getByRole('button', { name: /^Speaker, row 2:/ });
+  await expect(onChip).toHaveText('TTomas▾');
+  await onChip.click();
+  await expect(list.locator('.act-head')).toHaveText('Type a letter to pick');
+  await page.keyboard.press('Escape');
+  await expect(settings).toBeVisible(); // Esc closed only the list
+  await page.keyboard.press('m');
+  await expect(onChip).toHaveText('MMira▾');
+
+  // A double-click on the On picture's ground switches the helper on, and it is kept as switched on.
+  await on.locator('.tag').dblclick();
+  await expect(tick).toBeChecked();
+  expect(await page.evaluate(() => localStorage.getItem('helpers-on'))).toBe('speaker-list');
+  await tick.uncheck();
+  expect(await page.evaluate(() => localStorage.getItem('helpers-on'))).toBe('');
+});
+
+// HP-5: the wheel words' pictures. The wheel zooms and − + step in both; the words only in On.
+test('Helpers: the wheel pictures zoom by the wheel and by − +, with the words only when on', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /Wheel zooms · Shift\+wheel scrolls/ });
+  const off = settings.getByRole('group', { name: 'Wheel words off: try it' });
+  const on = settings.getByRole('group', { name: 'Wheel words on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+  await expect(on.locator('.words')).toHaveText('Wheel zooms · Shift+wheel scrolls');
+  await expect(off.locator('.words')).toHaveText('');
+  // The words show whole and never widen their picture (they once pushed it past the pane's edge).
+  expect((await on.boundingBox())!.width).toBeCloseTo((await off.boundingBox())!.width, 0);
+  expect(await on.locator('.words').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+
+  for (const pic of [off, on]) {
+    const tracks = pic.getByRole('group', { name: 'Tracks' });
+    const width = () => tracks.evaluate((el) => el.scrollWidth);
+    const whole = await width();
+    // Sent in the page: a real wheel just after the scroll into view would carry on scrolling Settings (the brake).
+    await tracks.evaluate((el) => el.dispatchEvent(new WheelEvent('wheel', { deltaY: -100, bubbles: true, cancelable: true })));
+    await expect(pic).toContainText('Zoom 200%.');
+    await page.waitForTimeout(500); // past the pass-through window (PASS, 400 ms): to the other picture this wheel was one elsewhere
+    expect(await width()).toBeGreaterThan(whole * 1.8);
+    await pic.getByRole('button', { name: 'Zoom out' }).click();
+    await expect(pic).toContainText('Zoom 100%.');
+    await expect(pic.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+  }
+
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+});

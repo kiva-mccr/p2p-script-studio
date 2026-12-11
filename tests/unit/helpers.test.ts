@@ -32,3 +32,17 @@ test('each helper has its own class: the file grip (AR-7c) is switched off witho
   helpers.set('grip', true);
   expect(classes.has('no-grip')).toBe(false);
 });
+
+// HP-5: the speaker's ▾ starts off; for such a helper the ones switched on are kept, apart from the ones switched off.
+test('a helper that starts off is off until switched on, kept in its own list', () => {
+  expect(helpers.on('speaker-list')).toBe(false);
+  expect(classes.has('no-speaker-list')).toBe(true);
+  helpers.set('speaker-list', true);
+  expect(helpers.on('speaker-list')).toBe(true);
+  expect(kept.get('helpers-on')).toBe('speaker-list');
+  expect(kept.get('helpers-off')).toBe('one-from-a-newer-app');
+  expect(classes.has('no-speaker-list')).toBe(false);
+  helpers.set('speaker-list', false);
+  expect(helpers.on('speaker-list')).toBe(false);
+  expect(kept.get('helpers-on')).toBe('');
+});

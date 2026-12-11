@@ -70,6 +70,8 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
   user found annoying (things appearing and disappearing, the tracks narrowing when the preview came in).
 - The bar's help line ("from the takes, read time where there is none", Review's "click a block…") is the total's
   `title` (SB-25), not grey text in the bar.
+- "Wheel zooms · Shift+wheel scrolls" left of − + (HP-5, the `wheel-zoom` helper, `.wheel-words`): `flex: 1 1 0`, so it
+  takes only room that is free, never wraps the line or pushes − +, and is cut with … when there is none.
 - Space (SB-25, `space`): on the timeline's own buttons (blocks, playhead, strip, ◀ ▶, sections, Fold, zoom) it plays
   and pauses (`preventDefault`, so the block isn't clicked again); the Editor's Space leaves buttons alone. Not on the
   panel's or View's controls. Home and End on the playhead go to the start and the end (`player.cue`).

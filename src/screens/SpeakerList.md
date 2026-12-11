@@ -16,4 +16,6 @@ row's speaker opens the cast under it, the narrator first and the row's speaker 
   take heard it too). Closing gives the focus back to the chip, so a first letter can follow.
 - While open Bits UI holds the page's pointer (`pointer-events: none` on `<body>`): a click outside closes it. Tests
   click outside with `page.mouse`, since a locator's click refuses a covered page.
+- "Type a letter to pick" atop the list (HP-5) is the `speaker-list` helper's, or the ask's `hint`; it is a plain
+  line (`.act-head` in menu.css), not an item, so the arrows and letters pass it by.
 - A name is the person's words: `data-hide`, except "Narrator".

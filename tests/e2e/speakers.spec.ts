@@ -130,3 +130,29 @@ test('the speaker list by keyboard, and a first letter picks without opening it'
   await page.mouse.click(box.x + 20, box.y + box.height / 2);
   await expect(list).toBeHidden();
 });
+
+// HP-5: the `speaker-list` helper starts off. On, the speaker has a ▾ and the list starts with "Type a letter to pick";
+// the click and the letter work the same either way.
+test('the speaker helper starts off; on, a ▾ on the speaker and "Type a letter to pick" atop its list', async ({ page }) => {
+  const withJo = { 'Rain/script.md': FILES['Rain/script.md'].replace('"role":"Host"', '"role":"Host","as":"Jo"') };
+  await setUp(page, '#/Rain', withJo);
+  const first = page.getByRole('button', { name: /^Speaker, row 1:/ });
+  const list = page.getByRole('menu', { name: 'Who says this row' });
+  await expect(first).toHaveText('NNarrator');
+  await first.click();
+  await expect(list.getByRole('menuitemradio')).toHaveCount(2);
+  await expect(list).not.toContainText('Type a letter to pick');
+  await page.keyboard.press('Escape');
+
+  await page.evaluate(() => localStorage.setItem('helpers-on', 'speaker-list'));
+  await page.reload();
+  await expect(first).toHaveText('NNarrator▾');
+  await expect(first).toHaveAccessibleName('Speaker, row 1: Narrator. Click to change');
+  await first.click();
+  await expect(list.locator('.act-head')).toHaveText('Type a letter to pick');
+  await expect(list.getByRole('menuitemradio')).toHaveText(['NNarrator✓', 'JJo']);
+  await page.keyboard.press('Escape');
+  await expect(first).toBeFocused();
+  await page.keyboard.press('j');
+  await expect(first).toHaveText('JJo▾');
+});

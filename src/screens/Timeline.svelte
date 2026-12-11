@@ -2,6 +2,7 @@
   import { opens } from '../lib/opening.svelte';
   import { sense, sensors } from '../lib/sense';
   import { glide } from '../lib/glide';
+  import { helpers } from '../lib/helpers.svelte';
   import { untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { readPictures } from '../lib/timelinepics';
@@ -250,6 +251,7 @@
       <button class="show" onclick={() => showPreview(true)}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /></svg>Show preview</button>
     {/if}
     {#if !hidden && total}
+      {#if helpers.on('wheel-zoom')}<span class="wheel-words help">Wheel zooms · Shift+wheel scrolls</span>{/if}
       <span class="zoom" role="group" aria-label="Zoom">
         <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}>−</button>
         <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}>+</button>
@@ -302,6 +304,8 @@
   .timeline:not(.folded) .top { margin-bottom: 6px; }
   .sum { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .grow { flex: 1; }
+  /* HP-5: basis 0, so the words take only room that is free and never wrap the line or push − +. */
+  .wheel-words { flex: 1 1 0; text-align: right; min-width: 0; margin-right: -8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
   .zoom { display: inline-flex; gap: 2px; }
   .zoom button { width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; font-size: 15px; }
   .zoom button:disabled { opacity: 0.4; }

@@ -2884,9 +2884,12 @@ One PR each, in this order.
 - [x] **HP-4** "Hold to move" beside the ring, and the row's grip faint on every row (mock-up
   https://claude.ai/artifact/4iJTszApWDexpKMZbfUqjM, "Looks right"; on AR-7c's grip and hold).
   Done 2026-12-11: the `row-hold` helper (screens/Lift.md, screens/WriteRow.md). The words are a row's or a section's, not a file's.
-- [ ] **HP-5** A ▾ on the speaker and "Type a letter to pick" atop its list, starting off (mock-up
+- [x] **HP-5** A ▾ on the speaker and "Type a letter to pick" atop its list, starting off (mock-up
   https://claude.ai/artifact/PERw4q16tqUZ22KbGf56jv), and "Wheel zooms · Shift+wheel scrolls" beside the timeline's
-  − + (mock-up https://claude.ai/artifact/51Q4JFPknsPeQhqwLem8Ph). Both "Looks right"; both wait for AR-7d.
+  − + (mock-up https://claude.ai/artifact/51Q4JFPknsPeQhqwLem8Ph). Both "Looks right".
+  Done 2026-12-11: the `speaker-list` helper, the first that starts off (what is switched on is kept in
+  `helpers-on`, lib/helpers.svelte.md), and the `wheel-zoom` helper, whose words take only free room on the
+  timeline's line. The wheel's two pictures sit one over the other in Settings: side by side the words had no room.
 - [ ] **HP-6** Learning mode (mock-up https://claude.ai/artifact/XFjWtZgDVsENXSiC67uNfm, "Yes, with these
   numbers"): a sign fades once its gesture has been used 3 times and returns after about two months unused; the
   welcome returns after 7 days away in the first week of use, 30 days after a few weeks, never after months. A helper
