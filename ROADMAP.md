@@ -2942,6 +2942,10 @@ One PR each, in this order.
   left side ends. Review's Planning docks the same way. Libraries: dnd-kit, already in the app (Lift), for the carry;
   Dockview (a full docking system, far more than three tabs need) and PaneForge (only for dragging a width) were
   looked at and left out; golden-layout is unkept since 2022.
+- [x] **DK-2** A moved tab takes on the state of the side it lands on (the user, 2026-12-11: "if you drag an open
+  window over to a closed bar it should close too… and vice versa"; a five-line plan, "Go, build it"): dropped on a
+  folded side it joins the tabs on the edge and the side stays folded; on an open side it is shown; by drag or by the
+  menu alike. A side with no tab yet opens; a tab put down on its own side changes nothing. Done 2026-12-11.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
 

@@ -121,7 +121,7 @@ Status: a first working version. What it does today:
   you typed is saved. Choosing "Allow on every visit" in the browser's question keeps this from coming back. The ‹ beside a column heading folds that column away (say,
   to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
 - **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
-  of the window (or right-click it: Move to the left side) and it docks there, so two show at once with the script
+  of the window (or right-click it: Move to the left side) and it docks there (folded if that side is folded, open if it is open), so two show at once with the script
   between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a
   panel to the middle of the window, over the script: grow one on each side and they meet. The tabs always read
   Planning, Comments, Wiki, and the layout is remembered in this browser.

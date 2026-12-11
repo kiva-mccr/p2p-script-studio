@@ -54,6 +54,25 @@ test('a tab moved is shown on its new side, in order; a side with no tab shows n
   expect([docks.tabs('left'), docks.tabs('right')]).toEqual([[], ['planning', 'comments', 'wiki']]);
 });
 
+test('a moved tab takes on the state of the side it lands on (DK-2)', () => {
+  kept.clear();
+  const docks = new Docks();
+  docks.have = ['planning', 'comments', 'wiki'];
+  docks.move('comments', 'left'); // nothing there yet: it opens
+  docks.show('planning');
+  docks.fold('left');
+  // An open panel's tab dropped on the folded side: it joins the edge, and that side stays folded.
+  docks.move('planning', 'left');
+  expect([docks.tabs('left'), docks.open.left, docks.open.right]).toEqual([['planning', 'comments'], false, true]);
+  expect(kept.get('side-left')).toBe('planning,comments');
+  // And the other way: a folded tab dropped on the open side is shown there.
+  docks.move('comments', 'right');
+  expect([docks.tabs('right'), docks.open.right, docks.showing('right'), docks.open.left]).toEqual([['comments', 'wiki'], true, 'comments', false]);
+  // Put down on its own folded side, nothing opens.
+  docks.move('planning', 'left');
+  expect(docks.open.left).toBe(false);
+});
+
 test("the tour's step puts a side back as it was", () => {
   kept.clear();
   const docks = new Docks();
