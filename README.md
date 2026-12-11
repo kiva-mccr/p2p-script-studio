@@ -73,7 +73,8 @@ Status: a first working version. What it does today:
   only back to its latest send for review, not all of it. Each script also keeps a small summary of what the list
   shows, so a computer new to the folder shows its counts in seconds, while the script's files still match it.
 - **Writing:** each row is dialogue, what's on screen, and its images and files. Click to type; hover a row to move,
-  add or delete it. + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
+  add or delete it. A row can also be carried to its new place: drag the ⠿ grip beside its number, or hold the mouse
+  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
   below or above (same column, past section titles), Ctrl+Enter adds a row below and Ctrl+Shift+Enter one above,
   Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
   any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or
@@ -88,7 +89,8 @@ Status: a first working version. What it does today:
   pick one and it is added (copied in from another script). It opens at once with this script's files, the other
   scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline while you drag, and the one under the pointer turns solid.
-  A picture's tile can be dragged onto another row, which then uses the same file (no copy); its own row refuses it.
+  A file in Images & files can be carried onto another row, which then uses the same file (no copy); carried out of
+  the rows it comes off its row (a red bin shows before you let go, and Undo puts it back).
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
   date time.png"). A file being added shows at once as a tile with its first frame and a bar while it copies; × stops it.
   The script list's Files button shows the files of every script, to browse.
@@ -189,7 +191,7 @@ Status: a first working version. What it does today:
 - **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections (General, Voice-over, Citations, Keyboard shortcuts, Helpers, This computer, Big example) with their names down the left: click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the app, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for spell-check). Settings > Hide
+  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections (General, Voice-over, Citations, Keyboard shortcuts, Helpers, This computer, Big example) with their names down the left: click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the app, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), and the ⠿ grip on a file with the rows that light up while you carry one. A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for spell-check). Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the app.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on

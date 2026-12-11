@@ -53,6 +53,10 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   the same call as its button, and the one right-click menu (screens/ActMenu.md) shows them. A new button on a row,
   a file, a timeline block or a comment card goes in its list too; a new kind of thing gets a list, never a menu of
   its own.
+- A thing that can be carried goes inside `Lift` (AR-7c, screens/Lift.md): a list item in a `SortBlock`, anything
+  else as the library's `Draggable` with a `type`. Never a second drag of our own, the browser's `draggable`, or a
+  second DragDropProvider's settings: the hold, the ring, the sign and the policy-safe styles live in Lift. A grip is
+  an element with class `grip`.
 - Keep screen files small: a new screen, panel or chunk of logic gets its own file rather than growing
   `Editor.svelte` or `Write.svelte`.
 - No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page.

@@ -81,3 +81,8 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
 - Published (YT-1c, lib/lock.svelte.md): with `lock.on` the section titles are read only, the tools, + Add row and
   + Add section are not drawn, the row keys only go from row to row, Ctrl+Z does nothing, Find has no Replace and
   the timeline is read only. A new way to change the script here reads `lock.on` too.
+- AR-7c (screens/Lift.md): every block is in a `SortBlock` (a row, a far row's empty box and a section alike, named
+  by `keyOf`), inside one `Lift`. A row carried over another takes its place in `script.blocks` at once (`rowCarry`,
+  lib/carry.md), so the rows make room and the numbers follow; `onChange` is called when it is put down, and Esc takes
+  it back to where it started. A file put down (`putDown`) is added to the row under it or, outside the rows, taken
+  off its own with Undo. The logic is lib/carry.ts; Write only wires it. ↑ ↓ and Alt+↑ / Alt+↓ are unchanged.

@@ -24,3 +24,11 @@ test('a helper is on until switched off, and a name this copy of the app does no
   expect(kept.get('helpers-off')).toBe('one-from-a-newer-app');
   expect(classes.has('no-pencils')).toBe(false);
 });
+
+test('each helper has its own class: the file grip (AR-7c) is switched off without touching the pencils', () => {
+  helpers.set('grip', false);
+  expect(classes.has('no-grip')).toBe(true);
+  expect(classes.has('no-pencils')).toBe(false);
+  helpers.set('grip', true);
+  expect(classes.has('no-grip')).toBe(false);
+});

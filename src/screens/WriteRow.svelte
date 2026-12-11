@@ -42,10 +42,11 @@
   // onMove, onInsert, onRemove, onToSection and onToggleFlag are Write's (they change the blocks round it);
   // onMic: the mic (Write stops a take on another row first). onSoundFile: a sound file picked as the take (#228).
   // onPaste: two or more paragraphs pasted into Dialogue (AP-13).
-  let { block = $bindable(), i, n, columns, cite, folded, cast = null, dir, root, folderName, voice, player, canPlay, lit = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
+  // place: makes the row a thing that can be carried to another place (AR-7c, Lift.md); carried: it is, now.
+  let { block = $bindable(), i, n, columns, cite, folded, cast = null, dir, root, folderName, voice, player, canPlay, lit = false, place, carried = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
     onChange, onPutBack, onUndo, onNotice, onPlayFrom, onFlag, onTalk, onMove, onInsert, onRemove, onToSection, onToggleFlag, onMic, onSoundFile, onPaste }: {
     block: Row; i: number; n: number | undefined; columns: string; cite: CiteKit; folded: Set<string>; cast?: string[] | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle;
-    folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; lit?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
+    folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; lit?: boolean; place?: (node: HTMLElement) => void | (() => void); carried?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
     onStepFlag: (by: number) => void; stepped: boolean;
     said: Thread[]; talking: boolean; visit: Marks | null; came: { row: string; line: string; from: string } | null;
     start: Words | undefined; onPutBack: (field: 'dialogue' | 'onScreen') => void;
@@ -156,10 +157,12 @@
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-<div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:stepped={flag && stepped} class:talking
+<div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:carried class:stepped={flag && stepped} class:talking
   class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
-  {@attach near} {@attach acts(rowActs)} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
+  {@attach near} {@attach acts(rowActs)} {@attach place} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
+    <!-- AR-7c (the user's pick 3B): seen on hover, it drags the row at once; a held press elsewhere on the row lifts it too. -->
+    {#if !lock.on}<span class="grip" title="Drag to move the row" aria-hidden="true">⠿</span>{/if}
     {#if canPlay}
       {#if here && player.on}
         <button class="from" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}><PlayIcon pause /></button>
@@ -271,7 +274,7 @@
     </div>
   {/if}
   {#if folded.has('files')}{@render dot(block.files.length > 0, 'Images & files')}{:else}
-    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} {onNotice} {came} locked={lock.on}
+    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} id={block.id} {onNotice} {came} locked={lock.on}
       onChange={(files) => { if (lock.on) return; block.files = files; onChange(); }}
       onRemoved={(label, before) => onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { block.files = before; onChange(); } })} />
   {/if}
@@ -346,6 +349,9 @@
   .row:hover .from .go, .from.paused .go { display: inline-flex; color: var(--accent); }
   .from.paused .n { display: none; }
   .row.here .from { color: var(--accent); }
+  .grip { position: absolute; top: 2px; left: -13px; padding: 2px 1px; border-radius: 4px; color: var(--muted); font-size: 15px; line-height: 1; cursor: grab; opacity: 0; touch-action: none; user-select: none; }
+  .row:hover .grip { opacity: 1; }
+  .row.carried { background: var(--ground); box-shadow: var(--lift-shadow); cursor: grabbing; }
   .num { position: relative; font-size: 13px; color: var(--muted); padding-top: 3px; }
   /* Row tools sit over the gutter below the number, so they never make a row taller. */
   .num .tools { position: absolute; top: calc(24px + var(--down, 0px)); left: -6px; display: grid; grid-template-columns: 28px 28px; }

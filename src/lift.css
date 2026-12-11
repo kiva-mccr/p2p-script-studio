@@ -1,0 +1,67 @@
+/* Carrying (AR-7c, screens/Lift.md). The first block is dnd-kit's own stylesheet (@dnd-kit/dom 0.5.3, its Feedback
+   plugin), word for word: the library would add it to the page in a <style> tag, which the Content Security Policy
+   refuses (lib/csp.md), so it is served from here and the library is told to add nothing (Lift.svelte).
+   tests/unit/lift.test.ts fails when the library's copy and this one differ: copy the new one in. */
+/* dnd-kit:start */
+:is(:root,:host) [data-dnd-dragging] {
+  position: fixed !important;
+  pointer-events: none !important;
+  touch-action: none;
+  z-index: calc(infinity);
+  will-change: translate;
+  top: var(--dnd-top, 0px) !important;
+  left: var(--dnd-left, 0px) !important;
+  right: unset !important;
+  bottom: unset !important;
+  width: var(--dnd-width, auto);
+  max-width: var(--dnd-width, auto);
+  height: var(--dnd-height, auto);
+  max-height: var(--dnd-height, auto);
+  transform: var(--dnd-transform, none) !important;
+  transition: var(--dnd-transition) !important;
+}
+
+:is(:root,:host) [data-dnd-placeholder] {
+  transition: none;
+}
+
+:is(:root,:host) [data-dnd-placeholder='hidden'] {
+  visibility: hidden;
+}
+
+[data-dnd-dragging] * {
+  pointer-events: none !important;
+}
+
+[data-dnd-dragging]:not([data-dnd-dropping]) {
+  translate: var(--dnd-translate) !important;
+}
+
+[data-dnd-dragging][style*='--dnd-scale'] {
+  scale: var(--dnd-scale) !important;
+  transform-origin: var(--dnd-transform-origin) !important;
+}
+
+@layer dnd-kit {
+  :where([data-dnd-dragging][popover]) {
+    overflow: visible;
+    background: unset;
+    border: unset;
+    margin: unset;
+    padding: unset;
+    color: inherit;
+
+    &:is(input, button) {
+      border: revert;
+      background: revert;
+    }
+  }
+}
+[data-dnd-dragging]::backdrop, [data-dnd-overlay]:not([data-dnd-dragging]) {
+  display: none;
+  visibility: hidden;
+}
+/* dnd-kit:end */
+
+/* While something is carried (the library's Cursor and PreventSelection rules, which it also adds in a <style> tag). */
+:root.carrying * { cursor: grabbing !important; user-select: none !important; }

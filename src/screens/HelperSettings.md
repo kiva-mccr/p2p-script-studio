@@ -2,7 +2,8 @@
 
 Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): each helper (lib/helpers.svelte.md)
 has a tick box and two pictures, Off and On, side by side (the user's pick A), the one in use outlined and tagged
-"in use". The pencils beside names you can edit are here; the two equation helpers are `HelperEquations.svelte` (EQ-1).
+"in use". The pencils beside names you can edit are here, and so is the grip on files with its lit rows (AR-7c, its
+picture is `GripPicture.svelte`); the two equation helpers are `HelperEquations.svelte` (EQ-1).
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
 

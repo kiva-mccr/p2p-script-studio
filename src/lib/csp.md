@@ -21,6 +21,8 @@ site. No other site at all: the speech models are served from it too (SE-5, `lib
   `script-src`.
 - `style-src-attr 'unsafe-inline'` stays: Svelte and KaTeX write `style="…"`. Stylesheets and `<style>` tags still only
   come from the app's own files.
+- dnd-kit (AR-7c) adds its drag styles in a `<style>` tag. The policy was not loosened for it: the same rules are
+  served from `src/lift.css` and the library adds nothing (screens/Lift.md).
 - `connect-src data:`: the example's small files are built in as data: URLs and read with `fetch`.
 - Hugging Face was allowed for the models until SE-5 (2026-11-19); the deploy now puts pinned copies beside the site.
 - Links to other sites (GitHub, a file's link) are navigations the user clicks, which the policy doesn't cover.

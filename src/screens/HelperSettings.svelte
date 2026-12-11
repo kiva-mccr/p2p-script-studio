@@ -4,6 +4,7 @@
   // 2026-12-10). The pictures are for trying: their names are made up and kept nowhere. A double-click on a picture,
   // anywhere but on a name, switches the helper to it.
   import { helpers, type Helper } from '../lib/helpers.svelte';
+  import GripPicture from './GripPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
 
   type Key = 'link' | 'branch';
@@ -23,7 +24,7 @@
   }
   // A double-click on a picture's own ground picks it; on a name it edits the name, which is what the picture shows.
   function pick(e: MouseEvent, id: Helper, on: boolean) {
-    if (!(e.target as Element).closest('.sample, input, button')) helpers.set(id, on);
+    if (!(e.target as Element).closest('.sample, .tile, input, button')) helpers.set(id, on);
   }
 </script>
 
@@ -58,6 +59,18 @@
       {@render name(pic, 'link')}
       {@render name(pic, 'branch')}
       <span class="say help">{pic ? 'Click a pencil, or double-click a name.' : 'No pencils. Double-click a name.'}</span>
+    </div>
+  {/each}
+</div>
+<label class="check"><input type="checkbox" checked={helpers.on('grip')} onchange={(e) => helpers.set('grip', e.currentTarget.checked)} />
+  <span>A grip on files, and lit rows while you carry one<small>A file can be carried to another row to use it there too. This shows that it can, and where it can go.</small></span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('grip') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="File grip {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'grip', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <GripPicture on={!!pic} />
     </div>
   {/each}
 </div>

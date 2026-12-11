@@ -4,6 +4,7 @@
   --line: #e6e6e6;
   --line-strong: #c9c9c9;
   --ground: #ffffff;
+  --lift-shadow: 0 8px 24px rgb(0 0 0 / 0.18); /* under a thing being carried (AR-7c) */
   --accent: #2a5bd7;
   --accent-dark: #1e47ae;
   --danger: #b42318;
@@ -78,6 +79,7 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 :root.help-off .help { display: none !important; }
 /* Helpers (AR-7): a helper switched off in Settings puts no-<helper> on <html>. The pencils beside names: double-click still edits. See lib/helpers.svelte.md. */
 :root.no-pencils .pencil { display: none !important; }
+:root.no-grip .file-grip { display: none !important; }
 
 /* An official version's name (#240): r (sent for review) and p (a published video) blue, w (published while writing) amber, ap (approved) and
    the older v green. The second class is the name's letters (lib/history.ts, seriesOf). */

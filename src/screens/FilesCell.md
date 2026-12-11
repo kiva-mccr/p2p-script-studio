@@ -29,8 +29,7 @@ preview's bottom on hover or focus (#209, AP-58).
 - "Copied from …" under a chip is only kept while the cell is shown; the script does not record where a file came from.
 - Drops (#262, `lib/filedrag.svelte.ts`): while files are over the page every cell has a dashed outline; the one under
   the pointer turns solid (class `drop-over`, never `over`, which is the preview name strip's hidden, absolute class) with "Drop to add to row N" (the user's note: solid says the drop will work). Dropped files
-  go through `addFiles`, like Choose a file…. A preview tile dragged (`.shot`'s dragstart, `tileDrag`) is never copied:
-  its own row refuses it, another row adds its line (2026-12-07, lib/filedrag.md). Solid means the cell contains `fileDrag.at`; the outline never changes the cell's size (that made the page blink, 2026-12-04).
+  go through `addFiles`, like Choose a file…. A file of the row carried to another row is never copied: see the AR-7c line below. Solid means the cell contains `fileDrag.at`; the outline never changes the cell's size (that made the page blink, 2026-12-04).
 - Paste (#304): the cell has `tabindex="0"`, so a click on it (not on + Add) gives it the focus and Ctrl+V lands
   there; a paste anywhere inside (the link box too) bubbles to the cell. Only `image/` files are taken, renamed by
   `lib/pasted.ts` (a grab is always image.png); with none, the paste is left alone, so text still fills the link box.
@@ -68,3 +67,10 @@ preview's bottom on hover or focus (#209, AP-58).
   copied into the folder). Files still open, and a credit's card shows without Change or Remove.
 - A file's right-click menu is `fileActs` (AR-7b, lib/acts.md), on the preview and on the chip: Open, Edit clip, Rename, the
   credit, Remove, each the same call as its button, and none that `locked` hides. A new button goes in both.
+- AR-7c (screens/Lift.md): each file (`.shot` or `.chip`) is a thing that can be carried (`carry`, the library's own
+  `Draggable`, made in an attachment because there is one per line). Write does the rest: on another row the same line
+  is added there (`withLine`, ` (timeline)` dropped, never a copy); outside the rows it comes off this row, with Undo;
+  on its own row nothing. The browser's own drag of the picture or the link is refused (Chrome would hand the preview
+  over as a .webp file, 2026-12-07). The `grip` helper adds the ⠿ on hover and, while a file is carried, the dashed
+  outline on every other row and "Drop to use it here too" on the one under it; off, the carry works with no sign.
+  Outside Write there is no manager and nothing is carried. `id` is the row's id (`row` is only its number).

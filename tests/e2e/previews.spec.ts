@@ -145,6 +145,8 @@ test('a video gets its still when the decoder\'s chunk can\'t be loaded (a deplo
   });
   await openPreviews(page);
   await expect.poll(() => page.locator('.video img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  // A chunk still being fetched for the route when the test ends failed it, or the next one (seen under load, 2026-12-11).
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
 });
 
 test('a previewed file\'s name and × fade in over its preview on hover or focus, with no chip, so the row keeps its height (#209)', async ({ page }) => {
