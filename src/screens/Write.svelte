@@ -9,7 +9,7 @@
   import { shortcuts, type Action } from '../lib/shortcuts.svelte';
   import { dialogueWords, sectionWords, speaking } from '../lib/readtime.svelte';
   import { clock } from '../lib/time';
-  import { emptyRow, withLine, type Block, type Script } from '../lib/script';
+  import { emptyRow, type Block, type Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
   import type { Act, Place } from '../lib/steps';
   import { bring } from '../lib/followrow';
@@ -41,7 +41,7 @@
   import { lock } from '../lib/lock.svelte';
   import Lift from './Lift.svelte';
   import SortBlock from './SortBlock.svelte';
-  import { moved } from '../lib/lift.svelte';
+  import { Carry, takenOff, usedToo } from '../lib/carry';
 
   // onChange: something was edited (the Editor saves). onDeleted: a row or section was deleted, or a paste made rows,
   // said in words, so the Editor can offer Undo (it takes back that Ctrl+Z step). onNotice: a message for the person.
@@ -311,44 +311,23 @@
     if (!names.has(block)) names.set(block, `block-${++made}`);
     return names.get(block)!;
   }
-  // A row carried over another takes its place at once, so the rows make room; the script is told once, when it is
-  // put down. Called off (Esc), the order goes back to what it was.
-  let before: Block[] | null = null;
-  function carriedOver(source: { id: string | number; type?: unknown }, target: { id: string | number }) {
-    if (source.type !== 'row') return;
-    const at = (id: string | number) => script.blocks.findIndex((b) => keyOf(b) === id);
-    const next = moved(script.blocks, at(source.id), at(target.id));
-    if (!next) return;
-    before ??= [...script.blocks];
-    script.blocks = next;
-  }
+  // A row carried over another takes its place at once, so the rows make room; the script is told when it is put
+  // down. Called off (Esc), it goes back to where it started (lib/carry.md).
+  const rowCarry = new Carry<Block>(() => script.blocks, (next) => (script.blocks = next), keyOf);
   function putDown(source: { type?: unknown; data: unknown }, target: { id: string | number } | null, dropped: boolean) {
-    if (source.type === 'row') {
-      if (!before) return;
-      if (!dropped) script.blocks = before;
-      before = null;
-      onChange();
-      return;
-    }
+    if (source.type === 'row') return void (rowCarry.end(dropped) && onChange());
     // A file: on another row it is used there too (the same line, never a copy); outside the rows it comes off its
     // own row, with Undo. On its own row, a section, or called off: nothing.
-    const { row, line, label } = source.data as { row: string; line: string; label: string };
+    const { row, line, i, label } = source.data as { row: string; line: string; i: number; label: string };
     const from = rowsById.get(row);
-    if (!dropped || !from || lock.on) return;
-    if (!target) {
-      const was = from.files;
-      const n = numbers.get(from);
-      from.files = was.filter((l) => l !== line);
-      onChange();
-      onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { from.files = was; onChange(); } });
-      return;
-    }
-    const to = rowsById.get(String(target.id));
-    if (!to || to === from) return;
-    const next = withLine(to.files, line.replace(/\s+\(timeline\)$/, '')); // in the new row it shows as a file of its own
-    if (next === to.files || next.length === to.files.length) return;
+    const to = target ? rowsById.get(String(target.id)) : from;
+    if (!dropped || !from || !to || lock.on || (target && to === from)) return;
+    const was = to.files;
+    const next = target ? usedToo(was, line) : takenOff(was, i, line);
+    if (!next) return;
     to.files = next;
     onChange();
+    if (!target) onUndo({ name: label, what: ` removed from row ${numbers.get(from)}.`, back: () => { from.files = was; onChange(); } });
   }
 
   function insertRow(at: number) {
@@ -583,7 +562,7 @@
     </span>
   </div>
 {/if}
-<Lift onOver={carriedOver} onEnd={putDown} leaving={(source) => `Take off row ${numbers.get(rowsById.get((source.data as { row: string }).row)!) ?? ''}`}>
+<Lift onStart={() => rowCarry.begin()} onOver={(source, target) => source.type === 'row' && rowCarry.over(String(source.id), String(target.id))} onEnd={putDown} leaving={(source) => `Take off row ${numbers.get(rowsById.get((source.data as { row: string }).row)!) ?? ''}`}>
 {#snippet children()}
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div class="table" bind:this={table} onkeydown={tableKeys} style:--find-h="{finding ? findHeight : 0}px">

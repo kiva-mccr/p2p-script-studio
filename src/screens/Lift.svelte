@@ -9,8 +9,7 @@
   import { HOLD, SLACK, lift } from '../lib/lift.svelte';
 
   // onOver: the thing carried is over another (rows make room there). onEnd: put down on `target` (none: outside
-  // everything that takes it), or `dropped` false when the carry was called off (Esc). bin: a file carried outside
-  // every target shows the bin, since letting go there removes it.
+  // everything that takes it), or `dropped` false when the carry was called off (Esc).
   // onAt: what a carried thing that is not a row is over now (null: nothing that takes it). children is handed the
   // manager, for things made with the library's own classes (a file in FilesCell, GripPicture).
   // leaving: the words of the sign beside a thing carried outside everything that takes it ("Take off row 3").
@@ -29,7 +28,7 @@
   const manager = new DragDropManager({ plugins: [AutoScroller, Feedback] });
   Object.defineProperty(manager.registry.plugins.get(StyleInjector), 'roots', { value: new Set() });
   const carrying = (on: boolean) => document.documentElement.classList.toggle('carrying', on);
-  $effect(() => () => carrying(false));
+  $effect(() => () => (carrying(false), manager.destroy()));
 
   const { Delay, Distance } = PointerActivationConstraints;
   // Where a press never lifts: a row's text boxes (the user's pick: a hold there selects words, as ever), anything
@@ -52,7 +51,7 @@
       if (at.closest('.grip')) return false;
       const opened = at.closest(WINDOW);
       if (opened && source.element?.contains(opened)) return true;
-      return !!at.closest(source.type === 'row' ? ROW_NEVER : `${NEVER}, .over button`);
+      return !!at.closest(source.type === 'row' ? ROW_NEVER : `${NEVER}, .over button, .chip button:not(.open)`);
     },
     activationConstraints(event, source) {
       // A grip is for dragging: it lifts as soon as it moves. Anywhere else the press must rest until the ring is

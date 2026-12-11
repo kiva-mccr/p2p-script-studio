@@ -36,6 +36,9 @@ nothing and hands `place` to whichever element is the thing.
 - While it is carried the library keeps the thing's place with a hidden copy of it (`data-dnd-placeholder`): for that
   moment the page has two elements with the row's `data-row`. Tests leave the copy out
   (`:not([data-dnd-placeholder])`); the app's own look-ups find the real one first.
+- A file's own tools (×, the pencil, the credit) are buttons to press, never handles: only its picture, its name and
+  its grip lift it. A slow press that slipped on × used to start a carry and swallow the click (fresh-eyes review).
+- Lift makes the manager, so Lift destroys it when it goes (the provider only destroys one it made itself).
 - A second carry can't start until the first has glided home (about a quarter of a second).
 - The red bin (a file carried outside everything that takes it; letting go removes it, with Undo) is the mock-up's
   sign. Its icon is the user's to settle.

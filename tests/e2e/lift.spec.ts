@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { readFile, setUp } from './folder';
+import { readFile } from './folder';
 import { SCRIPT, open as openLong } from './long';
 
 // AR-7c: a grip or a held press lifts a row or a file and carries it somewhere (screens/Lift.md).
@@ -14,7 +14,7 @@ const middle = async (of: Locator) => {
 const ring = (page: Page) => page.locator('.ring');
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="green"/></svg>';
 const TWO = `---\ntitle: Trailer\n---\n\n## 1 <!-- id: aaaaa -->\nDialogue:\nHello.\n\nOn screen:\n\nFiles:\n- assets/leaf.svg\n- Rain sound\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nBye.\n\nOn screen:\n\nFiles:\n`;
-const trailer = (page: Page) => setUp(page, '#/Trailer', { 'Trailer/script.md': TWO, 'Trailer/assets/leaf.svg': SVG });
+const FILES = { 'Trailer/script.md': TWO, 'Trailer/assets/leaf.svg': SVG };
 
 test('the grip drags a row to another place at once, and the rows make room', async ({ page, studio }) => {
   await page.setViewportSize({ width: 1280, height: 1400 }); // tall, so nothing is carried near an edge, where the page scrolls
@@ -40,8 +40,8 @@ test('the grip drags a row to another place at once, and the rows make room', as
   }).toBe(true);
 });
 
-test('a held press outside the text boxes fills a ring and lifts the row; Esc puts it back', async ({ page }) => {
-  await trailer(page);
+test('a held press outside the text boxes fills a ring and lifts the row; Esc puts it back', async ({ page, studio }) => {
+  await studio.open(FILES, 'Trailer');
   const row = page.locator('[data-row="aaaaa"]:not([data-dnd-placeholder])'); // the library keeps its place with a hidden copy
   const num = await row.locator('.num').boundingBox();
   const at = { x: num!.x + num!.width - 4, y: num!.y + num!.height - 4 };
@@ -75,8 +75,8 @@ test('a held press outside the text boxes fills a ring and lifts the row; Esc pu
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toMatch(/Bye\.[\s\S]*Hello\./);
 });
 
-test('a held press in a text box lifts nothing: it is for the words', async ({ page }) => {
-  await trailer(page);
+test('a held press in a text box lifts nothing: it is for the words', async ({ page, studio }) => {
+  await studio.open(FILES, 'Trailer');
   const box = page.getByLabel('Dialogue, row 1');
   const at = await middle(box);
   await page.mouse.move(at.x, at.y);
@@ -88,8 +88,8 @@ test('a held press in a text box lifts nothing: it is for the words', async ({ p
   await expect(box).toBeFocused();
 });
 
-test('a file carried to another row is used there too; carried out of the rows it comes off its row, with Undo', async ({ page }) => {
-  await trailer(page);
+test('a file carried to another row is used there too; carried out of the rows it comes off its row, with Undo', async ({ page, studio }) => {
+  await studio.open(FILES, 'Trailer');
   const first = page.getByRole('group', { name: 'Images and files, row 1' });
   const second = page.getByRole('group', { name: 'Images and files, row 2' });
   const leaf = first.getByRole('button', { name: 'Open leaf.svg', exact: true });
@@ -129,9 +129,9 @@ test('a file carried to another row is used there too; carried out of the rows i
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('Rain sound');
 });
 
-test('with the grip helper off a file still carries, with no grip and no lit rows', async ({ page }) => {
+test('with the grip helper off a file still carries, with no grip and no lit rows', async ({ page, studio }) => {
   await page.addInitScript(() => localStorage.setItem('helpers-off', 'grip'));
-  await trailer(page);
+  await studio.open(FILES, 'Trailer');
   const first = page.getByRole('group', { name: 'Images and files, row 1' });
   const second = page.getByRole('group', { name: 'Images and files, row 2' });
   const leaf = first.getByRole('button', { name: 'Open leaf.svg', exact: true });
@@ -166,4 +166,54 @@ test('in a long script, where far rows are empty boxes, a row is carried past it
     return file.indexOf('id: r0004') < file.indexOf('id: r0002') && file.indexOf('id: r0002') < file.indexOf('id: r0005');
   }).toBe(true);
   await expect(page.locator('.far-row[data-row="r0200"]')).toHaveCount(1); // the far rows are still boxes
+});
+
+test('a section is carried by a held press on its line, and a tool on a file is still pressed, not carried', async ({ page, studio }) => {
+  await studio.open({ 'Trailer/script.md': TWO.replace('## 2 ', '# Part two\n\n## 2 ') }, 'Trailer');
+  const section = page.locator('.section:not([data-dnd-placeholder])');
+  const box = (await section.boundingBox())!;
+  const first = (await page.locator('[data-row="aaaaa"]').boundingBox())!;
+  await page.mouse.move(box.x + 6, box.y + 8);
+  await page.mouse.down();
+  await expect(section).toHaveClass(/carried/);
+  await page.mouse.move(box.x + 6, first.y + 20, { steps: 10 });
+  await expect.poll(() => page.locator('.table > :is(.section, [data-row]):not([data-dnd-placeholder])').evaluateAll((all) => all.map((el) => el.className.split(' ')[0]))).toEqual(['section', 'row', 'row']);
+  await page.mouse.up();
+  await expect.poll(async () => {
+    const file = await readFile(page, 'Trailer/script.md');
+    return file.indexOf('# Part two') < file.indexOf('## 1 ');
+  }).toBe(true);
+  await expect(page.locator('.carried')).toHaveCount(0);
+  // A slow press that slips on a chip's × removes the line: the × is a button, never a handle.
+  const chip = page.getByRole('group', { name: 'Images and files, row 1' }).locator('.chip', { hasText: 'Rain sound' });
+  await chip.hover();
+  const x = await middle(chip.getByRole('button', { name: /^Remove/ }));
+  await page.mouse.move(x.x, x.y);
+  await page.mouse.down();
+  await expect(ring(page)).toHaveCount(0);
+  await page.mouse.move(x.x + 3, x.y + 2, { steps: 2 });
+  await page.mouse.up();
+  await expect(chip).toHaveCount(0);
+});
+
+test('a published script carries nothing: no grips, and a held press or a drag lifts neither a row nor a file', async ({ page, studio }) => {
+  await studio.open({ 'Trailer/script.md': TWO.replace('title: Trailer', 'title: Trailer\nstatus: published'), 'Trailer/assets/leaf.svg': SVG }, 'Trailer');
+  await expect(page.getByLabel('Dialogue, row 1')).toHaveAttribute('readonly', '');
+  await expect(page.locator('.grip')).toHaveCount(0);
+  const num = (await page.locator('[data-row="aaaaa"] .num').boundingBox())!;
+  await page.mouse.move(num.x + num.width - 4, num.y + num.height - 4);
+  await page.mouse.down();
+  await page.waitForTimeout(700); // longer than the hold (450 ms): nothing may lift after it
+  await expect(page.locator('.carried')).toHaveCount(0);
+  await page.mouse.up();
+  const leaf = page.getByRole('group', { name: 'Images and files, row 1' }).getByRole('button', { name: 'Open leaf.svg', exact: true });
+  await expect(leaf.locator('img')).toBeVisible();
+  const from = await middle(leaf);
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + 30, from.y - 200, { steps: 6 });
+  await expect(page.locator('html')).not.toHaveClass(/carrying/);
+  await expect(page.locator('.bin')).toHaveCount(0);
+  await page.mouse.up();
+  expect(await readFile(page, 'Trailer/script.md')).toContain('- assets/leaf.svg');
 });

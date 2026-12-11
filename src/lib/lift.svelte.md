@@ -4,7 +4,7 @@ What carrying needs outside the screen that does it (AR-7c): the file being carr
 so every row's Images & files can show that it would take it; how long a hold is (`HOLD`, `SLACK`); and where a
 carried thing lands in its list (`moved`).
 
-- **Used by:** `screens/Lift.svelte`, `screens/Write.svelte`, `screens/FilesCell.svelte`. **Tests:**
+- **Used by:** `screens/Lift.svelte`, `lib/carry.ts`, `screens/FilesCell.svelte`. **Tests:**
   `tests/unit/lift.test.ts`, `tests/e2e/lift.spec.ts`.
 
 ## Rules and pitfalls

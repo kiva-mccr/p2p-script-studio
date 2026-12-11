@@ -250,7 +250,7 @@
     if (!manager || locked || !id) return;
     const stop = (e: DragEvent) => e.preventDefault();
     node.addEventListener('dragstart', stop);
-    const thing = new Draggable({ id: `file ${id} ${i} ${line}`, element: node, type: 'file', data: { row: id, line, label: readFileRef(line).label } }, manager);
+    const thing = new Draggable({ id: `file ${id} ${i} ${line}`, element: node, type: 'file', data: { row: id, line, i, label: readFileRef(line).label } }, manager);
     return () => (node.removeEventListener('dragstart', stop), thing.destroy());
   };
   // The `grip` helper: while a file is carried, every other row shows it would take it, and the one under it says so.

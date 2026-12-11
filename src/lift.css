@@ -1,7 +1,7 @@
 /* Carrying (AR-7c, screens/Lift.md). The first block is dnd-kit's own stylesheet (@dnd-kit/dom 0.5.3, its Feedback
    plugin), word for word: the library would add it to the page in a <style> tag, which the Content Security Policy
    refuses (lib/csp.md), so it is served from here and the library is told to add nothing (Lift.svelte).
-   tests/unit/rules.test.ts fails when the library's copy and this one differ: copy the new one in. */
+   tests/unit/lift.test.ts fails when the library's copy and this one differ: copy the new one in. */
 /* dnd-kit:start */
 :is(:root,:host) [data-dnd-dragging] {
   position: fixed !important;
