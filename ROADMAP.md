@@ -1772,6 +1772,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   PXL_, Screenshot, long numbers); one large picture, the row's words, a name box, Back, Skip, Rename and next. A
   rename changes the file and every row that names it (Files and Timeline), as one Undo / Ctrl+Z step
   (lib/naming.md). No library fits (PhotoSwipe, GLightbox only repeat the app's own window).
+- [x] **AS-13** Edit a placeholder's words in Images & files (Kiva, 2026-12-11: "can't edit placeholder text in the
+  images and files section"; it had never been built, only links could be renamed). Built (Kiva's go on a five-line
+  plan): a note of something to find has the link's pencil, a double-click or F2 and Edit on its right-click menu,
+  opening one box in place of the chip; Enter saves, Esc keeps the old words, an empty box changes nothing, a credit
+  or ` (timeline)` stays (`namedWords`, lib/fileline.ts). Locked: no pencil. No library: it is the link's own box.
 - [x] **AS-11** Add several reused files at once, and change the order of a row's files (Kiva, 2026-12-11: "need to
   be able to add more than one file at a time to images and files from reuse", "Changing order of things in
   sequence"). Built (mock-up https://claude.ai/artifact/JMZivy5dXuY1FVKWQztPSa, Kiva's pick "tick to pick and cntrl

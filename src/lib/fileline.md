@@ -26,6 +26,8 @@ off, the rest of the line untouched), `readFileLine` (all of it at once), `timel
 - `setFileOption` leaves odd spacing typed by hand as it is (before CR-1 part 2, changing a credit also closed up
   extra spaces in front of ` (timeline)`).
 - Only `http(s)://` is a link (SE-3): anything else that looks like one is words.
+- AS-13: `namedWords` gives a placeholder (plain words) new words, keeping its options; empty words change nothing
+  (× removes a line), and only a words line is changed.
 - AP-23: `namedLink` names a link (`[name](link)`, empty name: the bare link), keeping its options; brackets in a
   name become round ones, or the line would stop reading as a link. A new address that isn't http(s) is ignored.
   `linkSite` and `shortLink` are only how a link is shown, never written.
