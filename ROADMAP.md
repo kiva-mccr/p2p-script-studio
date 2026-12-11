@@ -2818,13 +2818,17 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   PB-25 a reversed stand of 222 to 258 ms (ceiling 100), every run. PB-18's stand no longer comes back in the test
   browser with its fix undone, so pictures.spec's PB-18 test stays its guard. Play's ceilings were tightened once
   PB-15 landed (600 to 400 ms and 1,300 to 700 ms, from six CI runs). No library: Playwright and our own sensors.
-- [x] **RL-3** Timeline.svelte split (881 lines to 306), nothing on screen changed: the open drawer's tracks are
+- [x] **RL-3** Timeline.svelte split (894 lines to 306), nothing on screen changed: the open drawer's tracks are
   TimelineTracks.svelte, the strip TimelineStrip.svelte, and the playhead (lib/playhead.svelte.ts), the tracks' scroll
   and follow (lib/timelinescroll.svelte.ts) and what the preview shows (lib/previewhost.svelte.ts) are classes the
   Timeline makes, as CR-6 split the Editor, so they outlast folding as before. Each has its note. Checked by pictures of
   the timeline in 13 states (open, a block picked, hover, zoomed, scrolled, the playhead dragged and dropped, folded,
   the folded strip hovered and dragged, Review folded and open) identical to the pixel before and after, and the
   timeline, playback, scroll, cover and tour specs. No library applies (code layout only).
+- [ ] **RL-3a** (unranked, found by RL-3's review, as old as the drawer) The drawer folding during a playhead drag
+  (the tour, or the scroll-up auto-fold) leaves the drag held, so the playhead and preview stay at the dragged time
+  until the next drag; and the tracks' `fit` and view box read sizes as they are made (screens.md, AR-10d), now on
+  every unfold. Both are a few lines now that the scroll and the playhead are their own classes.
 
 ### Better equations (asked by the user, 2026-12-11; mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1)
 

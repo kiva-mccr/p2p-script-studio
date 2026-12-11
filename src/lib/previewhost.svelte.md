@@ -13,7 +13,7 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
 - `showing` and `upcoming` go through a string key (`describe`), so the preview's layers change only at a cut, not
   on every frame of `into`.
 - SB-23: the Text switches (`PreviewText.svelte`) show in Write and Review alike (unlike Wide / Upright); the on-screen
-  text is `title` and the dialogue's words `words` here (both at once since SB-26); the dialogue's time is read every frame from `player.now` (`soundAt`)
+  text is `title` and the dialogue's words `words` here (both at once since SB-26); the dialogue's time is `into` (lib/playhead.svelte.md), read every frame
   while that row plays, else `into`;
   the 100 ms tick missed short words under load. Since SB-24 it sits in the View panel (`TimelineView.svelte`).
 - It tells the cache which videos to copy (`want`, CR-5): the one on show and the next ones in the script, 3 in all

@@ -8,7 +8,7 @@ how far the copy being made has got, and which are in memory. The cap is `videoM
 (`setVideoMemory`, localStorage `video-memory-mb`, 1500 to start, 0 for none).
 
 - **Used by:** `screens/Editor.svelte` (`keepVideos` when the list of videos changes, `forgetVideos` on leaving),
-  `screens/Timeline.svelte` (the preview's URLs, the bars and the status), `screens/Settings.svelte` (the cap).
+  `screens/Timeline.svelte` (the preview's URLs and the status), `screens/TimelineTracks.svelte` (the bars), `lib/previewhost.svelte.ts` (`want`), `screens/Settings.svelte` (the cap).
   **Tests:** `tests/e2e/videokeep.spec.ts`.
 
 ## Rules and pitfalls

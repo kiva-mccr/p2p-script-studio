@@ -19,7 +19,7 @@ drawn by screens/ClipEnd.svelte. One under an earlier row's clip running on is l
 
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 
-- **Used by:** `screens/Timeline.svelte`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `lib/exportsession.svelte.ts`, `screens/ExportVideo.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
+- **Used by:** `screens/Timeline.svelte`, `screens/TimelineTracks.svelte`, `TimelineStrip.svelte`, `lib/playhead.svelte.ts`, `lib/timelinescroll.svelte.ts`, `lib/previewhost.svelte.ts`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `lib/exportsession.svelte.ts`, `screens/ExportVideo.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.
 
 ## Rules and pitfalls
 

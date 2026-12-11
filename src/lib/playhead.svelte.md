@@ -32,8 +32,7 @@ folded strip (`reachDown`, `reachMove`, `reachUp`, `reachLeave`, `peek`, `scrub`
   `player.cue` moves there, and it plays on only if it was playing when grabbed (AU-13; it used to always play).
   Stopping while held (`heldStarted`) drops the drag.
 - PB-1: playing, `into` is the player's `smooth` clock read every frame (`frame`, with its row, so a reading from the
-  step before never counts for the new one); paused, the player's `elapsed`. `shotOf(block, t)` is what a block shows
-  t seconds in, `nextCut` where the next cut falls, and `upcoming` (that shot, with its `at`) goes to the preview to be
-  made ready under the one on show. Both keys are strings so the preview's layers change only at a cut.
+  step before never counts for the new one); paused, the player's `elapsed`. What the preview makes of it (`shotOf`,
+  `nextCut`, `upcoming`) is lib/previewhost.svelte.md.
 - The playhead (`headTime`) playing is the same every-frame reading (`now.start + into`), never `player.time`, which
   moves on the player's 100 ms tick: ten steps a second (Kiva, 2026-12-10: "the play bar isn't moving smoothly").
