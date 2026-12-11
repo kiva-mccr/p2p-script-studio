@@ -238,6 +238,9 @@ test('the Undo toast goes after 5 seconds, or at once when you carry on', async 
 test('each tab keeps your place: Write, Review and back lands where you were (UX-3)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await openExample(page);
+  // Until the takes are read each row says "Reading the take…", then that line goes and the rows get shorter: the
+  // place was taken before that, and the page moved under it (one run in five slowed 6×; once in a full run under load).
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
   await page.getByLabel('Dialogue, row 4').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(400);
   const write = await page.evaluate(() => scrollY);

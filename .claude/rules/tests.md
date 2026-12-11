@@ -47,3 +47,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - e2e tests never reach the files site (BX-9, lib/filesite.md): `tests/e2e/base.ts` answers it with 404 for every
   test, as the test build's own server did before; a test that needs its files routes them itself. Without that,
   CI downloaded the real speech models and Follow my voice's "couldn't be downloaded" tests failed (2026-12-10).
+- A test that measures the Editor's page (a scroll place, a height) waits for `main`'s `aria-busy="false"` first:
+  until the takes are read each row has a "Reading the take…" line, and the page moves when they go (editor.spec's
+  UX-3 test failed 15 runs in 20 slowed 6×, 2026-12-11).
+- A wheel scrolls a box before the page hears the wheel event, and a timer (the player's 10 ms tick) can run in
+  between: code that tells a hand scroll from its own by the wheel must not undo a scroll it didn't make at once
+  (Timeline.md, `SETTLE`). Test it with `el.scrollLeft = …`, a short wait, then a dispatched `WheelEvent`.

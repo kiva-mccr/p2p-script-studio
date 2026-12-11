@@ -1002,6 +1002,17 @@ test('playing: the playhead drags to another place and plays from there (#207)',
   await expect.poll(seconds).toBeGreaterThanOrEqual(was + 4);
   await expect.poll(async () => { const h = (await dot.boundingBox())!; return h.x >= box.x && h.x + h.width / 2 <= box.x + box.width; }).toBe(true);
   await page.screenshot({ path: 'test-results/playhead.png' });
+  // The browser scrolls for a wheel before the page hears it, and the player's 10 ms tick can come in between: the
+  // follow mustn't pull the tracks back before the wheel arrives (CI: 899 for 0, one run in about 50 under load).
+  expect(await scroll.evaluate(async (el) => {
+    el.scrollLeft = 100;
+    await new Promise((r) => setTimeout(r, 30));
+    const kept = el.scrollLeft;
+    el.dispatchEvent(new WheelEvent('wheel', { deltaX: -100 }));
+    return kept;
+  })).toBe(100);
+  await page.waitForTimeout(1000);
+  expect(await scroll.evaluate((el) => el.scrollLeft)).toBe(100);
   // Scrolled by hand, the tracks stay where they were put for a few seconds.
   await page.mouse.move(box.x + 50, box.y + box.height / 2);
   await page.mouse.wheel(-5000, 0);
