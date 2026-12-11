@@ -682,6 +682,8 @@ test('History\'s timeline zooms with the wheel, moves when dragged, and Fit puts
   await timeline.getByRole('button', { name: 'Fit' }).click();
   await expect.poll(async () => (await zoom()).a).toBe(1);
   await expect(timeline.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+  await expect(timeline.getByRole('button', { name: 'Fit' })).toBeDisabled(); // back in the middle, where it opened
+  expect((await zoom()).f).toBeGreaterThan(0);
   await timeline.getByRole('button', { name: 'Zoom in' }).click();
   await expect.poll(async () => (await zoom()).a).toBe(2);
 });

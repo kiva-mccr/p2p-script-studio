@@ -141,7 +141,7 @@ const LANE = 76; // between two lines
 const NEAR = 12; // in a long history the newest dots keep NEAR_STEP each, and the older ones share what is left
 const NEAR_STEP = 36;
 const TIGHT = 26; // a step under this squeezes the older part
-const NARROWEST = 760; // under this the box scrolls instead
+const NARROWEST = 760; // under this the drawing is wider than the box, and is dragged to see the rest
 const TICK = 0.28; // a tick's room, as a part of a dot's (HI-5): 18 px of 64
 const AFTER_TICK = 0.625; // a dot's room after a tick: 40 px of 64
 

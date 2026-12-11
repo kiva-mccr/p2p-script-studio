@@ -78,9 +78,10 @@
   // is drawn at `s` inside the box that is scaled by k. The drawing is laid out as at k 1 (`z` only lets squeezed
   // dots and labels show once they have the room).
   const pan = new PanZoom('.dot, .name, .zoom, input');
-  const f = $derived(grows(pan.t.k));
-  const s = $derived(f / pan.t.k);
-  const drawn = $derived(layout(shownTree, width, 1, pan.t.k / f));
+  const zoom = $derived(pan.t.k); // a number: a move that keeps the zoom draws nothing again
+  const f = $derived(grows(zoom));
+  const s = $derived(f / zoom);
+  const drawn = $derived(layout(shownTree, width, 1, zoom / f));
   const dw = $derived(drawn.width), dh = $derived(drawn.height);
   const tall = $derived(Math.max(dh, TALL));
   $effect(() => pan.size(width, tall, dw, dh));
@@ -150,7 +151,9 @@
         {@const mine = branch.id === cut.tree.mine}
         {@const own = branch.go !== undefined && branch.go !== '' ? '' : undefined}
         {@const renamable = !!branch.go && named.has(branch.go) && !branch.closed}
-        <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}>
+        <!-- Grown round the line it names (main's sits 20 px above its line, the others 40 px above and 6 px before). -->
+        <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}
+          style:transform-origin={branch.id === MAIN ? '0 20px' : '6px 40px'}>
           {#if renamable && renaming === branch.go}
             <input class="rename" aria-label="Rename {branch.name}" value={branch.name} maxlength="40" size={Math.max(branch.name.length, 8)} data-hide
               style:border-color={branch.color} {@attach field}
@@ -193,13 +196,14 @@
         </button>
         {#if dot.small}
           <!-- A tick has no label: its note shows while the pointer or the keyboard is on it (HI-5). -->
-          <span class="note" style:left="{Math.min(Math.max(dot.x, 170), drawn.width - 170)}px" style:top="{dot.y + 16}px">{title(at(k))} · <span data-hide>{versions[at(k)].who}</span> · {clock(Date.parse(versions[at(k)].when))}</span>
+          {@const left = Math.min(Math.max(dot.x, 170), drawn.width - 170)}
+          <span class="note" style:left="{left}px" style:top="{dot.y + 16}px" style:transform-origin="{dot.x - left}px -16px">{title(at(k))} · <span data-hide>{versions[at(k)].who}</span> · {clock(Date.parse(versions[at(k)].when))}</span>
         {/if}
         {#if k === base && signs && !drag}
           <!-- The join helper's note, shown by CSS while the pointer or the keyboard is on the base (`~`: a base tick's own note comes first). -->
           <!-- Beside the dot, on the side with room: under it the box ends, and the lines' names sit above. -->
           {@const right = dot.x + 230 <= drawn.width}
-          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'} style:transform-origin={right ? '-50% 50%' : '50% 50%'}>Drag onto a version to join</span>
+          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'} style:transform-origin={right ? `calc(-50% - ${dot.half + 12}px) 14px` : `calc(50% + ${dot.half + 12}px) 14px`}>Drag onto a version to join</span>
         {/if}
         {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
           <!-- Where an official version came from (HI-4d), once the script has named branches. -->
@@ -227,31 +231,37 @@
       {/if}
       {#if drag}<span class="carried" style:left="{drag.x - 20}px" style:top="{drag.y - 20}px"></span>{/if}
     </div>
-    <span class="zoom" role="group" aria-label="Zoom the timeline">
-      <span class="help">Drag to move · wheel zooms</span>
-      <button aria-label="Zoom out" title="Zoom out" disabled={pan.t.k <= 1} onclick={() => pan.by(1 / 2)}>−</button>
-      <button aria-label="Zoom in" title="Zoom in" disabled={pan.t.k >= ZOOM_MOST} onclick={() => pan.by(2)}>+</button>
-      <button title="Show it all" disabled={pan.t.k <= 1 && !pan.t.x && !pan.t.y} onclick={() => pan.fit()}>Fit</button>
-    </span>
   </div>
+  <div class="under">
   <p class="help">Each dot is the saves that changed the same rows, and a new dot starts when another row is first changed. Pills are official versions.{cut.tree.nodes.some((x) => x.small)
       ? ' A tick is a save that only changed how the video looks.'
       : ''}{older
       ? ' Older versions are in the list.'
       : ''}</p>
+    <!-- Under the box, clear of the drawing (a name or "committed" at the top right would sit under it). -->
+    <span class="zoom" role="group" aria-label="Zoom the timeline">
+      <span class="help">Drag to move · wheel zooms</span>
+      <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => pan.by(1 / 2)}>−</button>
+      <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MOST} onclick={() => pan.by(2)}>+</button>
+      <button title="Show it all" disabled={pan.fitted} onclick={() => pan.fit()}>Fit</button>
+    </span>
+  </div>
 </section>
 
 <style>
   .tree { margin-bottom: 28px; }
   /* Looked through like a map (lib/panzoom.svelte.md): the box is moved and scaled by the zoom, and everything in it
      but the lines is scaled back by --s, round its own anchor (a dot's middle, a label's dot), so it grows only by f. */
-  .view { position: relative; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; cursor: grab; touch-action: none; }
+  /* clip, not hidden: a hidden box still scrolls (to a focused dot, Find), behind d3-zoom's back. */
+  .view { position: relative; overflow: clip; border: 1px solid var(--line); border-radius: 10px; cursor: grab; touch-action: pan-y; }
   .view:active { cursor: grabbing; }
   .box { position: relative; transform-origin: 0 0; }
   .box > :not(svg) { scale: var(--s); }
   .box > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
-  .zoom { position: absolute; top: 8px; right: 8px; display: flex; align-items: center; gap: 2px; cursor: auto; }
-  .zoom .help { margin-right: 8px; font-size: 12px; color: var(--muted); background: var(--ground); }
+  .under { display: flex; align-items: flex-start; gap: 16px; }
+  .under > .help { flex: 1; }
+  .zoom { display: flex; flex: none; align-items: center; gap: 2px; margin-top: 6px; }
+  .zoom .help { margin: 0 8px 0 0; font-size: 12px; color: var(--muted); }
   .zoom button { min-width: 32px; height: 32px; min-height: 0; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--ground); font-size: 14px; }
   .zoom button:disabled { opacity: 0.4; }
   .box > svg.follow { z-index: 1; overflow: visible; }

@@ -28,6 +28,7 @@ export class PanZoom {
   #zoom: ZoomBehavior<HTMLElement, unknown>;
   #view?: HTMLElement;
   #passing = () => false;
+  #rest = $state(0); // y at Fit: a drawing lower than the box sits in its middle
 
   // `still`: what a drag or a wheel never starts on (a CSS selector).
   constructor(still: string) {
@@ -66,6 +67,7 @@ export class PanZoom {
   size(w: number, h: number, dw: number, dh: number) {
     if (!this.#view || !w || !h) return;
     this.#zoom.extent([[0, 0], [w, h]]).translateExtent([[0, 0], [dw, dh]]);
+    this.#rest = Math.max(h - dh, 0) / 2;
     // Untracked: the zoom it sets reads `t`, and an effect that called this would then run again on every move,
     // stopping − + Fit's glide on its first frame.
     untrack(() => select(this.#view!).call(this.#zoom.translateBy, 0, 0));
@@ -75,8 +77,12 @@ export class PanZoom {
   by(f: number) {
     if (this.#view) select(this.#view).transition().duration(glide()).call(this.#zoom.scaleBy, f);
   }
+  // Fit goes to where d3-zoom's limits put k 1 (its `transform` isn't held to them, so the middle is given).
   fit() {
-    if (this.#view) select(this.#view).transition().duration(glide()).call(this.#zoom.transform, zoomIdentity);
+    if (this.#view) select(this.#view).transition().duration(glide()).call(this.#zoom.transform, zoomIdentity.translate(0, this.#rest));
+  }
+  get fitted() {
+    return this.t.k === 1 && this.t.x === 0 && Math.abs(this.t.y - this.#rest) < 0.5;
   }
 }
 
