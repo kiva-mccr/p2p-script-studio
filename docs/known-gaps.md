@@ -289,6 +289,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The black after the last row (PB-21, 2026-12-11): the cause was seen in the test browser (a cut clip's shot shown
   while still seeking) and the test holds the fix, but the black itself only ever showed on a real graphics card with
   the 4K clip. Kiva's next reading should have no "picture: black" after row 19.
+- The playback guard (RL-2, 2026-12-11, playguard.spec): its ceilings come from CI's runner (no graphics card) and
+  made-up 720p clips, not real footage on a real card. It does not catch PB-18 coming back: undone, that stand no
+  longer showed in the test browser (pictures.spec's PB-18 test checks the frame is asked for instead).
 - Claude's plugins (2026-12-11): the PixiJS and Svelte plugins installed and enabled from `.claude/settings.json` by
   the plugin command, but a new cloud session picking them up on its own was not seen.
 - A paused video in the preview copied on 7 frames instead of 30 after a load or a seek (AR-1c, 2026-12-11): seen
@@ -307,3 +310,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Equation helpers (EQ-1, 2026-12-11): seen only in the test browser. Not seen: MathLive's symbol keyboard and its
   menu in Edge on Windows, typing in its field with a real keyboard (the tests set its value), and how the strip under
   a cell sits over the row below on a small laptop screen.
+- Stills after a deploy (CR-12, 2026-12-11): a tab left open across a real GitHub Pages deploy was never tried; the
+  test makes the decoder's chunk 404 by hand. A take whose restart is refused was also made up (a rejected play()).

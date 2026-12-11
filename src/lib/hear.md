@@ -22,6 +22,8 @@ starts. On the graphics card (WebGPU) where there is one, otherwise on WebAssemb
 - The sensors (PB-16): "speech: take" is a take from the call to its words, waits included (the decode, and another
   take or a piece of a video ahead in line); "speech: word times" is only the worker hearing it, with `seconds` of
   sound. Before, one sensor took both, and a long line read as hearing running for minutes.
+  The length is read before the sound goes to the worker (CR-12): its buffer moves there, and read after, it was 0 s.
+  Tested in tests/unit/hear.test.ts.
 - The model, its settings and how its answer becomes words are in `lib/whisper.ts`, shared with the big example's
   build (scripts/bigexample/words.ts): change them there.
 - One take at a time (`busy`); the worker is kept for the page. Takes over 30 s are heard in 30 s pieces.

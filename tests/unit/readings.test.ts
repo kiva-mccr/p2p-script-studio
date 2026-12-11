@@ -19,6 +19,8 @@ describe('readings README', () => {
     const merged = readme(tally, null, [], []).split('\n').filter((l) => l.startsWith('- '));
     expect(merged[0]).toBe('- 2026-12-11 · [PR 606](https://github.com/kiva-mccr/p2p-script-studio/pull/606): PB-15 and AR-7a: Say "hi" \\<b\\>\\[x\\](y)\\</b\\>');
     expect(merged[1]).toContain('[PR 605]');
+    // CR-12: a merge with no PR is named by its commit, never "PR " with nothing after it.
+    expect(readme([...tally, { date: '2026-12-12', commit: 'a1b2c3d', pr: '', title: 'x' }], null, [], [])).toContain('newest: a1b2c3d, 2026-12-12');
   });
 
   it('a step drops off once a merged PR names its ID; steps with no ID stay', () => {

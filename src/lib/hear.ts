@@ -3,7 +3,7 @@
 // leaves the computer. One worker for the page, made the first time a take is heard.
 import { decoder } from './voiceexport';
 import type { Heard } from './timeline';
-import { sensed } from './sense';
+import { sense, sensed } from './sense';
 
 export type { Heard };
 
@@ -24,7 +24,11 @@ function ask(audio: Float32Array): Promise<Heard> {
 // The words of a take's sound. Tests stand in for the model with `window.studioHear` (tests/e2e/heard.spec.ts).
 // The sensor (PB-16) times only the hearing itself, from when the worker is asked: the wait for it to finish another
 // take or a piece of a video is "speech: take", around it, so a long line no longer reads as slow hearing.
-const heard = sensed('speech: word times', ask, (audio) => ({ seconds: Math.round(audio.length / 160) / 100 }));
+// Its length is read before the sound is handed to the worker (its buffer moves there, and reads 0 long after, CR-12).
+const heard = (audio: Float32Array) => {
+  const seconds = Math.round(audio.length / 160) / 100;
+  return sense('speech: word times', () => ask(audio), () => ({ seconds }));
+};
 async function hearNow(sound: Blob): Promise<Heard> {
   const fake = (window as unknown as { studioHear?: (sound: Blob) => Promise<Heard> }).studioHear;
   if (fake) return fake(sound);
