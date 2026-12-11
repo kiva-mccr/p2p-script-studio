@@ -3,7 +3,7 @@
 The guided tour in the example (AP-34, board 53): the steps of each tab's tour (`TOURS`), the "Your turn" words, and
 what this browser remembers: which tabs' tours were seen, and Skip tour (no tab's tour plays by itself again).
 
-- **Used by:** `screens/Tour.svelte`. **Tests:** `tests/e2e/tour.spec.ts`.
+- **Used by:** `screens/Tour.svelte`. **Tests:** `tests/e2e/tour.spec.ts`, `tests/e2e/meet.spec.ts`, `tests/unit/tour.test.ts`.
 
 ## Rules and pitfalls
 
@@ -28,3 +28,7 @@ what this browser remembers: which tabs' tours were seen, and Skip tour (no tab'
   tour's blue ring is left off. The card stays above the strip (`data-tour-clear`), placed below or above the row.
 - `show()` waits (the drawer sliding, the menu being drawn): a newer show, or finishing, makes a waiting one stop when
   it wakes. Without that, arrow keys pressed fast past the timeline's step ringed the timeline on a later step.
+- `MEET` (HP-9) is the helpers part: one step per helper, shown only for the helpers that are on, on Write. A step
+  rings the helper's own sign (`sign`, a selector) where it has one on Write, else a marked part (`target`: the
+  Images & files cell for "Drop here", History's tab for joining). A new helper with a sign gets a line in `MEET`
+  as well as in lib/intros.ts: `tour.test.ts` fails without. The words are the mock-up's, agreed by the user.

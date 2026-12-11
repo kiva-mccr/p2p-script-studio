@@ -35,6 +35,8 @@
   import Header, { type Loose } from './Header.svelte';
   import History from './History.svelte';
   import Planning from './Planning.svelte';
+  import { DOCK_WIDTH, Docks } from '../lib/docks.svelte';
+  import { innerWidth } from 'svelte/reactivity/window';
   import Wiki from './Wiki.svelte';
   import { wikiNav } from '../lib/wikinav.svelte';
   import Print from './Print.svelte';
@@ -138,17 +140,18 @@
   const notes = $derived(noted.list);
   const flagged = $derived(noted.flagged);
   const flag = (row: string, text: string | null) => noted.flag(row, text, (act) => file.steps.act(act));
-  // The side panel (Planning, and in Write Comments, RV-13): open or closed and its tab are this browser's.
-  let sideOpen = $state(recall('planning-open') === '1');
-  const tabs = ['comments', 'wiki'] as const;
-  let sideTab = $state<'planning' | 'comments' | 'wiki'>(tabs.find((t) => t === recall('side-tab')) ?? 'planning');
+  // The side panels (Planning, and in Write Comments, RV-13, and the Wiki): which side each is docked on, open or
+  // closed and its tab are this browser's (DK-1, lib/docks.svelte.md).
+  const side = new Docks();
+  // With a panel open on each side, Write folds columns to fit the room left between them (lib/folds.svelte.md).
+  const room = $derived(side.both ? (innerWidth.current ?? 0) - 2 * DOCK_WIDTH - 48 : null);
   // A citation's card opens the wiki at its page (AP-69), in Write's side panel.
   $effect(() => {
     wikiNav.here = mode === 'write';
     return () => (wikiNav.here = false);
   });
   $effect(() => {
-    if (wikiNav.seq) untrack(() => ((sideTab = 'wiki'), (sideOpen = true)));
+    if (wikiNav.seq) untrack(() => side.show('wiki'));
   });
   let talking = $state(''); // the comment being read in Write's Comments tab
   let goTo = $state(0); // bumped on every bubble or quote click, so the same card is scrolled to again (RV-17)
@@ -161,8 +164,7 @@
     talking = id;
     if (!id) return;
     goTo++;
-    sideTab = 'comments';
-    sideOpen = true;
+    side.show('comments');
   }
   // A card in the panel: Write scrolls to its row.
   // Only when the row isn't already in view (UX-6): picking a card for a row on screen left the page moving.
@@ -493,8 +495,7 @@
         back = m === 'write' && status === 'draft' ? backNote(versions) : undefined;
         if (back && back.who !== name && recall('seen-back') !== back.id) {
           keep('seen-back', back.id);
-          sideTab = 'comments';
-          sideOpen = true;
+          side.show('comments');
         }
       })
       .catch(() => {});
@@ -741,7 +742,7 @@
        instant and lands where you were, with no rows drawn again. -->
   {#if script && dir && !missing && (writeKept || writeShown)}
     <div class="write" {@attach aside(writeShown)}>
-      <Write bind:script={() => script!, (s) => (file.script = s)} bind:finding shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
+      <Write {room} bind:script={() => script!, (s) => (file.script = s)} bind:finding shown={writeShown} {dir} root={folder} folderName={path[0]} {voice} {player} canPlay={canPlay} onPlayFrom={play} {name} {flagged} onFlag={flag} onChange={changed} onDeleted={deleted} onUndo={offer} onStep={step} onAct={(a) => file.steps.act(a)} onNotice={(m) => (notice = m)}
         talk={noted.open} {talking} onTalk={showComment} visit={marks} {came} started={file.started.rows} />
     </div>
   {/if}
@@ -751,9 +752,9 @@
     onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
-  <Planning {dir} {locked} looks={session.looks} review={mode === 'review'} bind:open={sideOpen} bind:tab={sideTab} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
+  <Planning {dir} {locked} looks={session.looks} review={mode === 'review'} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
 {/if}
-{#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} />{/if}
+{#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} onTab={switchMode} />{/if}
 {#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
 {#snippet comments()}
   {#if script && dir}

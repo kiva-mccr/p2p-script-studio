@@ -120,7 +120,12 @@ Status: a first working version. What it does today:
   and Edge do this after a tab sits in the background a while), the status says so: click Allow editing and what
   you typed is saved. Choosing "Allow on every visit" in the browser's question keeps this from coming back. The ‹ beside a column heading folds that column away (say,
   to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
-- **Planning:** the Planning tab on the right edge of Write and Review opens a panel beside the script for learning
+- **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
+  of the window (or right-click it: Move to the left side) and it docks there, so two show at once with the script
+  between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a
+  panel to the middle of the window, over the script: grow one on each side and they meet. The tabs always read
+  Planning, Comments, Wiki, and the layout is remembered in this browser.
+- **Planning:** the Planning tab on the edge of Write and Review opens a panel beside the script for learning
   goals, an outline and notes. Bullets, numbered lists and tick boxes (click ☐ again to tick it), plus the same
   formatting as the cells. The plan is shown, in Write and Review alike: tick its boxes with one click, click its words to type right where you clicked, and press Esc or click outside the box to see it shown again (an empty plan is the text box straight away). Enter carries a list on, and numbered lists renumber themselves when
   lines are added, removed or moved (in Dialogue and On screen too, for a list typed as `1. `). It is kept in `plan.md` beside the script, saves on its own and
@@ -198,8 +203,12 @@ Status: a first working version. What it does today:
 - **A helper's first time**: the first time one of the small grey signs shows, it is ringed and a small card says
   what it means, once. It blocks nothing and goes on Got it, or as soon as you do what it points at; "Turn this
   helper off…" opens Settings at that helper. One at a time, and at most one each time a script opens.
-- **The welcome**: the first time the app opens, a small card in the corner offers Take the tour and Turn helpers
-  off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
+- **Meet the helpers**: every helper that is on, one card each, in the tour's own style: its sign ringed, what it
+  means, and "Turn this helper off…" (Settings opens at that helper, and closing it returns to the card). It is a
+  link on the last card of each tab's tour, a button on the welcome and a link in the example's bar, and it ends on
+  Settings › Helpers. A helper met there does not introduce itself again.
+- **The welcome**: the first time the app opens, a small card in the corner offers Take the tour, Meet the helpers and
+  Turn helpers off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
   are new, a month after a few weeks, never after months of use). Turn helpers off (also in the example's bar, and
   the first switch in Settings › Helpers) hides every sign at once and keeps each helper's own setting.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,

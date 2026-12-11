@@ -170,7 +170,7 @@
       <button aria-current={mode === 'review' ? 'page' : undefined} onclick={() => onMode('review')}>
         Review{#if going === 'review'}{@render opening()}{/if}{#if reviewCount}<span class="count" title="Rows changed since it was sent back, new to you" aria-label="{reviewCount} new">{reviewCount}</span>{/if}
       </button>
-      <button aria-current={mode === 'history' ? 'page' : undefined} onclick={() => onMode('history')}>History{#if going === 'history'}{@render opening()}{/if}</button>
+      <button data-tour="history-tab" aria-current={mode === 'history' ? 'page' : undefined} onclick={() => onMode('history')}>History{#if going === 'history'}{@render opening()}{/if}</button>
       <button aria-current={mode === 'assets' ? 'page' : undefined} onclick={() => onMode('assets')}>
         Assets{#if missingCount}<span class="count bad" aria-label="{missingCount} missing">{missingCount}</span>{:else if !filesChecked}<span class="checking" title="Checking for missing files"><Spin after={500} /></span>{/if}
       </button>

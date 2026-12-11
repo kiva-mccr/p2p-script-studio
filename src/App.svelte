@@ -26,7 +26,7 @@
   import SealedLinks from './screens/SealedLinks.svelte';
   import SealedUpdate from './screens/SealedUpdate.svelte';
   import SealedUpdated from './screens/SealedUpdated.svelte';
-  import { big as bigAsk, example as exampleAsk, update } from './lib/help.svelte';
+  import { big as bigAsk, example as exampleAsk, meet, update } from './lib/help.svelte';
   import { openBig, removeBig, startOverBig } from './lib/bigexample';
 
 
@@ -218,10 +218,22 @@
   async function takeTour() {
     if (example && route.length) return void tourAgain++; // a script of the example is open: as the bar's own link
     tourAfresh(); // a script that opens now plays its tour by itself, as on a first visit
+    await atExampleScript();
+  }
+
+  // Meet the helpers (HP-9), from the welcome or the example's bar: the tour's last part by itself, on the example's
+  // script, which opens as for Take the tour. The tour's own screen takes the ask once it is there (Tour.svelte).
+  async function meetHelpers() {
+    if ((example && route.length) || (await atExampleScript())) meet.asked = true;
+  }
+
+  // The example opens if it isn't, at its script; false in the big example, whose list stays.
+  async function atExampleScript(): Promise<boolean> {
     if (!example) await tryExample(name || 'Guest');
-    if (example?.big) return;
+    if (example?.big) return false;
     history.replaceState(null, '', location.pathname + location.search + routeHash([EXAMPLE_SCRIPT]));
     onHash();
+    return true;
   }
 
   // Start over goes through an Undo bar, like a delete.
@@ -263,7 +275,8 @@
 {:else if example}
   <div class="example" bind:offsetHeight={exampleBar.height}>
     <p><b>{example.big ? 'Big example.' : 'Example script.'}</b> Try anything: your changes stay in this browser and are never shared.</p>
-    {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>{/if}
+    {#if route.length}<button class="link start" onclick={() => tourAgain++}>Take the tour</button>
+      <button class="link start" onclick={meetHelpers}>Meet the helpers</button>{/if}
     <button class="link start" onclick={() => helpers.setAll(!helpers.all, true)}>{helpers.all ? 'Turn helpers off' : 'Turn helpers on'}</button>
     <button class="link start" onclick={restart}>Start over</button>
     <button class="outline" onclick={leaveExample}>Open your scripts folder</button>
@@ -305,7 +318,7 @@
 <!-- The speaker list (AR-7d), on the same library: until it is there, a click on a row's speaker steps to the next. -->
 {#await import('./screens/SpeakerList.svelte') then list}<list.default />{:catch}<!-- not fetched: a click steps -->{/await}
 <!-- The first-open welcome and the Undo bar of Turn helpers off (HP-7). -->
-{#if !downloading && !forIt}<Welcome onTour={takeTour} />{/if}
+{#if !downloading && !forIt}<Welcome onTour={takeTour} onMeet={meetHelpers} />{/if}
 <!-- A helper's first-time intro (HP-8): the first time its sign shows. -->
 <Intro />
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->

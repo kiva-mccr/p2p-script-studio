@@ -1,7 +1,7 @@
 # `src/screens/Welcome.svelte`
 
-The first-open welcome (HP-7, the user's pick: a small card, bottom right, never blocking): Take the tour, Turn
-helpers off, ×. Shown the very first time the app opens in this browser and, with Learning mode on, again as
+The first-open welcome (HP-7, the user's pick: a small card, bottom right, never blocking): Take the tour, Meet
+the helpers, Turn helpers off, ×. Shown the very first time the app opens in this browser and, with Learning mode on, again as
 "Welcome back" after a long break (`helpers.welcome`, lib/helpers.svelte.md, lib/learning.md). Also the Undo bar
 after Turn helpers off (`helpers.undo`), whether the link was here or in the example's bar.
 
@@ -15,5 +15,6 @@ after Turn helpers off (`helpers.undo`), whether the link was here or in the exa
 - Take the tour is the app's job (`onTour`, App.svelte's `takeTour`): from anywhere it opens the example at its script
   with the tours as on a first visit (`tourAfresh`); a tour's own screen mounts late, so a count bumped before it is
   there is never heard.
-- "Meet the helpers" joins the card and the example's bar with HP-9.
+- Meet the helpers (HP-9) is the app's job too (`onMeet`, App.svelte's `meetHelpers`): it sets `meet.asked`, which
+  the tour's screen takes once it is there (screens/Tour.md), so it is heard however late that screen mounts.
 - The Undo bar is for the links only: in Settings the switch is its own way back.

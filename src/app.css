@@ -64,6 +64,7 @@ button.busy { display: inline-flex; align-items: center; gap: 6px; cursor: progr
 
 /* The part the example's tour is showing (AP-34): shown even if it only shows on hover, such as a row's tools. */
 .tour-on { opacity: 1 !important; }
+.row-keys.tour-on { display: flex; } /* Meet the helpers (HP-9): the row's keys, with no cursor in the row */
 
 /* Quotes of open comments (CSS highlights): marked in Review's cells and Write's fields (RV-13). */
 ::highlight(comment) { background: #fff1c2; text-decoration: underline 2px #e0b100; }

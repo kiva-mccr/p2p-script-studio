@@ -45,3 +45,6 @@ click opens that thing's menu. With the helper on the menu ends "Shift+right-cli
 - Its press is held back (`preventDefault` on pointerdown) so the box being typed in keeps its cursor until an
   action runs. It sits over a window (z 20) and under the tour's dimming (z 30); under the top bar it is not shown.
 - Settings' two pictures carry `data-dots` (DotsPicture.md): `signed` reads that before the switch.
+- Meet the helpers (HP-9) holds the ⋯ on a thing while its card shows (`meet.dots`, lib/help.svelte.ts): the
+  pointer is on the tour's own layer then, so `pointerover` is not followed, and a scroll puts the ⋯ on that thing
+  again. It goes when the tour lets go.

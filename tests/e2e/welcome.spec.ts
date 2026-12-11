@@ -14,7 +14,7 @@ test('the first open shows the welcome in the corner, blocking nothing; closed, 
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('./');
   await expect(welcome(page)).toContainText('Welcome to Script Studio');
-  await expect(welcome(page).getByRole('button')).toHaveText(['×', 'Take the tour', 'Turn helpers off']);
+  await expect(welcome(page).getByRole('button')).toHaveText(['×', 'Take the tour', 'Meet the helpers', 'Turn helpers off']);
   // Bottom right, and the page under it works: the example opens with the card still there.
   const box = (await welcome(page).boundingBox())!;
   expect(Math.round(1280 - (box.x + box.width))).toBeLessThanOrEqual(32);

@@ -12,16 +12,17 @@ export function fullWidth(node: HTMLElement, right = true) {
     const box = parent.getBoundingClientRect(), cs = getComputedStyle(parent);
     const left = box.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
     const end = box.right - parseFloat(cs.borderRightWidth) - parseFloat(cs.paddingRight);
-    const side = document.querySelector('.page > aside')?.getBoundingClientRect().left ?? html.clientWidth;
-    node.style.marginLeft = `${-Math.max(0, left)}px`;
+    // A side docked on the left (DK-1) is where the drawer starts; the one on the right is where it ends.
+    const start = document.querySelector('.page > aside.left')?.getBoundingClientRect().right ?? 0;
+    const side = document.querySelector('.page > aside:not(.left)')?.getBoundingClientRect().left ?? html.clientWidth;
+    node.style.marginLeft = `${-Math.max(0, left - Math.max(0, start))}px`;
     node.style.marginRight = right ? `${Math.min(0, end - Math.min(side, html.clientWidth))}px` : '';
   };
   const seen = new ResizeObserver(fit);
   const watch = () => {
     seen.disconnect();
     if (node.parentElement) seen.observe(node.parentElement);
-    const side = document.querySelector('.page > aside');
-    if (side) seen.observe(side);
+    for (const side of document.querySelectorAll('.page > aside')) seen.observe(side);
   };
   // The side panel opening swaps one aside for another: watch the page for that.
   const page = node.closest('.page');

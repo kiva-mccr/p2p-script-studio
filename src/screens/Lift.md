@@ -9,7 +9,7 @@ the page at its edges, Esc to call it off, and the glide home.
 `SortBlock.svelte` (beside this note) is one thing in a list that can be carried to another place in it: it draws
 nothing and hands `place` to whichever element is the thing.
 
-- **Used by:** `screens/Write.svelte` (rows, sections, and the files in `FilesCell.svelte`), `screens/GripPicture.svelte`, `screens/HoldPicture.svelte`.
+- **Used by:** `screens/Write.svelte` (rows, sections, and the files in `FilesCell.svelte`), `screens/Planning.svelte` (the side panels' tabs, DK-1), `screens/GripPicture.svelte`, `screens/HoldPicture.svelte`.
   **Tests:** `tests/e2e/lift.spec.ts`, `tests/e2e/shared.spec.ts`, `tests/e2e/settings.spec.ts`,
   `tests/unit/lift.test.ts`.
 
@@ -38,6 +38,8 @@ nothing and hands `place` to whichever element is the thing.
   (`:not([data-dnd-placeholder])`); the app's own look-ups find the real one first.
 - A file's own tools (×, the pencil, the credit) are buttons to press, never handles: only its picture, its name and
   its grip lift it. A slow press that slipped on × used to start a carry and swallow the click (fresh-eyes review).
+- `scrolls={false}` leaves the AutoScroller out (the side panels' tabs sit at the window's top edge, and carrying
+  one sideways must not scroll the script).
 - Lift makes the manager, so Lift destroys it when it goes (the provider only destroys one it made itself).
 - "Hold to move" beside the ring (HP-4, the `row-hold` helper): only for a thing of type `row` (a row or a section), never a file. It is a
   popover like the ring, shown after the same 120 ms, to the ring's right, or its left within 150 px of the window's right edge. `hint` lets

@@ -8,7 +8,7 @@ test.skip(!process.env.CI, "pictures are made and compared on GitHub's runner");
 
 async function shot(page: Page, name: string) {
   await page.mouse.move(0, 0); // no hover (toHaveScreenshot waits for two pictures alike, transitions ended)
-  await expect(page).toHaveScreenshot(`${name}.png`);
+  await expect.soft(page).toHaveScreenshot(`${name}.png`); // soft: one run prints every picture that changed, not only the first
 }
 
 test('every screen looks as it did', async ({ page }) => {

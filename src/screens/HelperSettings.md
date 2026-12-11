@@ -31,3 +31,5 @@ in History (AR-7d) are `JoinPicture.svelte`; the two equation helpers are `Helpe
   words and stay uncovered (cover.spec.ts fails either way round).
 - A new helper is tried by the user first (the user's rule, 2026-12-10): a mock-up of its switch and its two
   working pictures, handled and agreed, before any of it is built here.
+- Opened with `settingsAsk.helper = 'all'` (the end of Meet the helpers, HP-9) it shows the section's top with
+  nothing lit; a helper's id lights that helper and Learning mode (HP-8).

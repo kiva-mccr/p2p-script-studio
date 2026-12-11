@@ -1,13 +1,18 @@
 // The guided tour in the example (AP-34, board 53; brought up to date by AP-47, board 66): a few steps per tab, each pointing at a part of the page marked
 // with data-tour="…". Only the example shows it. Each tab's tour plays once by itself; Skip tour stops them all.
 
+import type { Helper } from './helpers.svelte';
 import { keep, recall } from './remember';
 
 export type Tab = 'write' | 'review' | 'history' | 'assets';
 // unfold: the timeline's drawer opens for the step and folds again after it, if it was folded (Tour.svelte).
 // show: the ? menu held open, or Feedback mode shown in use, for the step only (issue #202, lib/help.svelte.ts).
 // wiki: the side panel shows its Wiki tab for the step, and goes back as it was after it (Planning.svelte).
-export type Step = { target: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback'; wiki?: true };
+// The helpers part (HP-9) adds: helper, whose card it is; sign, a selector for the helper's sign, ringed in place of a
+// marked part; dots, the ⋯ held on the first row for the step; drop, every Images & files cell lit as if a file were
+// dragged over the page.
+export type Step = { target?: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback'; wiki?: true;
+  helper?: Helper; sign?: string; dots?: true; drop?: true };
 
 export const TABS: Record<Tab, string> = { write: 'Write', review: 'Review', history: 'History', assets: 'Assets' };
 
@@ -19,7 +24,7 @@ export const TOURS: Record<Tab, Step[]> = {
     { target: 'take', title: 'Record the voice-over', text: 'The microphone records a take of this line. This example has takes already: Play in the top bar plays the whole script with them.' },
     { target: 'files', title: 'Pictures and files', text: 'Drop a file here, paste a link, note something still to find, or pick a file from another script. Click one to preview it; ✎ Edit on a video cuts, speeds up or crops it.' },
     { target: 'timeline-bar', title: 'Holds and placeholders', text: 'A bar between rows: hold the last picture 2 s, or keep 3 s for a shot still to come. Click it to change the seconds or the words.' },
-    { target: 'side', title: 'Planning and comments', text: 'Planning holds the goals and an outline with tick boxes; Comments lists what reviewers asked for, to sort or put On hold.' },
+    { target: 'side', title: 'Planning and comments', text: 'Planning holds the goals and an outline with tick boxes; Comments lists what reviewers asked for, to sort or put On hold. Drag a tab to the left side to see two at once.' },
     { target: 'side', title: 'The team\'s wiki', text: 'Pages, sources and small calculators the whole team shares. Cite, on a box\'s toolbar, adds a source or a page to a line, like the [3] in row 5; a "Needs a source" flag clears once its row has one.', wiki: true },
     { target: 'timeline', title: 'The storyboard timeline', text: 'The video in rough: every row\'s pictures in order, timed by its take. It folds away at the bottom of the screen: click its bar, or scroll past the bottom, to open it. Click a block to pick its pictures or cut on a word; a video longer than its row runs on under the next. While the script plays, a small preview shows beside the tracks; ⤢ makes it big, to move and resize. View sets the playback speed and puts the words over the preview.', unfold: true },
     { target: 'presence', title: 'Saved, and who was here', text: 'Every change saves as you type, beside how long the script runs. "Ana · 3 h ago" is who was here last: click it to see everyone who opened the script.' },
@@ -48,6 +53,21 @@ export const TOURS: Record<Tab, Step[]> = {
     { target: 'assets-unused', title: 'Files no row uses', text: 'Files left in assets/ that no row names gather here. Move them out to removed/ in one go; Undo brings them back.' },
   ],
 };
+
+// Meet the helpers (HP-9, mock-up https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2): the tour's optional last part,
+// on Write, one card per helper that is on. The words are the mock-up's; the speaker list's (off until switched on,
+// so not in the mock-up) are in the same voice. A new helper with a sign gets a line here (rules.test.ts).
+export const MEET: (Step & { helper: Helper })[] = [
+  { helper: 'pencils', sign: '.pencil', title: 'A pencil means you can rename', text: 'Double-click any name with a pencil beside it to edit it. The pencil is only the sign: double-click works without it.' },
+  { helper: 'dots', sign: '.act-dots', dots: true, title: '⋯ means there is a menu', text: 'Right-click a row, a file, a timeline block or a comment for its actions and keys. The ⋯ opens the same menu.' },
+  { helper: 'row-keys', sign: '[data-row] .row-keys', title: 'Keys for the row you are in', text: 'A grey line under the row with the cursor lists its keys: add a row, move it, go row to row, delete.' },
+  { helper: 'row-hold', sign: '[data-row] .grip', title: 'Hold a row to move it', text: 'Press and hold a row until the ring fills, then move it. The faint grip drags it at once.' },
+  { helper: 'grip', sign: '.file-grip', title: 'Drag a file to another row', text: 'The grip on a file says it can be dragged to another row to use it there too. The rows that can take it light up.' },
+  { helper: 'drop-cells', target: 'files', drop: true, title: 'Drop files on a row', text: 'Drag a file from your computer over the page: every Images & files cell lights with “Drop here”.' },
+  { helper: 'speaker-list', sign: '.speaker .opens', title: 'Pick the speaker from a list', text: 'The ▾ on a row\'s speaker opens a list of who can say it. Click it, or select the speaker and type a first letter.' },
+  { helper: 'wheel-zoom', sign: '.wheel-words', unfold: true, title: 'The wheel zooms the timeline', text: 'Turn the wheel on the timeline to zoom. Hold Shift to scroll along it.' },
+  { helper: 'join', target: 'history-tab', title: 'Join versions in History', text: 'In History, the filled dot grows under the pointer: drag it onto another version to join them.' },
+];
 
 // The last card of each tab: hands the page over.
 export const YOUR_TURN: Record<Tab, string> = {

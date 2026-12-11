@@ -1,6 +1,10 @@
 # `src/screens/Planning.svelte`
 
-The planning panel (AP-24, mock-up 23): a "Planning" tab on the right edge of Write and Review opens a 380 px panel
+The side panels' content and the plan itself. Each of Planning, Comments and Wiki docks on the left or the right of
+the script (DK-1): `lib/docks.svelte.ts` keeps where, `SideDock.svelte` draws a side, and this file draws both sides
+inside one `Lift`, with the two halves of the window a carried tab can be put down on.
+
+The planning panel (AP-24, mock-up 23): a "Planning" tab on the edge of Write and Review opens a 380 px panel
 beside the columns for learning goals, an outline and notes. One `TextField` with `lists` (bullets, numbers, tick
 boxes). Kept in `plan.md` beside script.md (`lib/planning.ts`).
 
@@ -13,7 +17,7 @@ are real check boxes that tick with a click and save as typing does. A click on 
 the caret where it landed; Esc or a press outside the box goes back. No Edit button and no hint (the user tried
 double-click with a hint and chose one click). Enter on the focused plan opens it from the keyboard.
 
-- **Used by:** `Editor.svelte`. **Tests:** `tests/e2e/planning.spec.ts`, `comments.spec.ts`, `tests/unit/planning.test.ts`.
+- **Used by:** `Editor.svelte`. **Tests:** `tests/e2e/planning.spec.ts`, `comments.spec.ts`, `docks.spec.ts`, `tests/unit/planning.test.ts`.
 
 ## Rules and pitfalls
 
@@ -22,13 +26,15 @@ double-click with a hint and chose one click). Enter on the focused plan opens i
 - Before writing, plan.md is read again; someone else's save meanwhile is combined (`combinePlans`), so their new
   lines are kept after yours. With nothing waiting, it looks whenever the Editor's 5 s check looks inside the script (`looks`, PF-15: a note
   about the script, or the full look) and shows their change quietly.
-- The panel pushes the columns (a flex item, `position: sticky`), never covers them. Its height is set from where it
-  starts (`fit`), so the bottom line shows below the top bar too. It sticks under the top bar (`--bar-h`, UX-4). In Review at 1280 px the comments go under the
+- A panel pushes the columns (a flex item, `position: sticky`, SideDock.md), never covers them unless grown. In Review at 1280 px the comments go under the
   script while it is open.
-- Open or closed and the tab are this browser's (`planning-open`, `side-tab`), like folded columns. Both are bound to
-  the Editor (`sideOpen`, `sideTab`), which opens it on Comments from a bubble or after a send back. The panel stays
-  mounted when closed, so a plan being saved isn't lost by closing it or switching tab.
-- Its name (`aria-label`) and Close are the tab's: "Planning" / "Close planning", "Comments" / "Close comments".
+- Where each tab is, open or closed, are this browser's (lib/docks.svelte.md), like folded columns. The Editor makes
+  the `Docks` and opens Comments from a bubble or after a send back (`side.show`). This file stays
+  mounted when a side is closed or a tab moved, so a plan being saved isn't lost.
+- A carried tab is taken by the half of the window it is over (`.half`, a `Droppable` each, always in the page so the
+  library can measure it, shown only while a tab is in the air); let go on its own half, or Esc, and nothing moves.
+  This `Lift` doesn't scroll the page (`scrolls={false}`): the tabs sit at the window's top edge.
+- The plan's box is found through `plan` (its own element), never through a panel: there are two sides now.
 - The tall text box (`min-height: 50vh`) is only for the plan (`.plan`), not the Comments tab's boxes.
 - The shown plan starts again on each switch between Write and Review (`editing` resets when `review` changes). Its
   lines come from `planLines`; a tick goes through `flipTick` and `changed`, so it saves and combines like typing.
@@ -42,12 +48,11 @@ double-click with a hint and chose one click). Enter on the focused plan opens i
 - Leaving: a window `pointerdown` outside `.typing` (the box and its list buttons), or Esc in it (not for an empty
   plan, which has nothing to show).
 - Its footer is `aria-live`, not `role="status"`: tests find the script's save status by that role.
-- Write's panel has a third tab, Wiki (AP-69): `wiki` is its content (`Wiki.svelte`), never in Review. Only the wiki
-  can open wide (`wiki-wide`, 720 px or 60% of the window); wide, it keeps its 380 px place and lies over the columns' right side (their least width leaves no room to push them).
-- The tour's Wiki step (Tour.svelte) sends `tour-wiki`: true opens the Wiki tab, false puts back `open` and `tab` as
-  they were before it (only if the tour changed them).
-- `count` null: the comments aren't read yet; the tab shows a spinner and the edge tab is named "Open comments, still
-  reading them" (AP-75).
+- Write's panel has a third tab, Wiki (AP-69): `wiki` is its content (`Wiki.svelte`), never in Review. Every tab can
+  open wide since DK-1 (before, only the wiki: 720 px or 60% of the window).
+- The tour's Wiki step (Tour.svelte) sends `tour-wiki`: true opens the Wiki tab, false puts its side back as
+  it was before it (`docks.snap`, `put`; only if the tour changed it). The ring's mark (`data-tour="side"`) is on the
+  side of the tab last asked for.
 - `panel: side` (AR-10): opening the panel or switching its tab, from the click until it shows. `panel: Planning` is
   the panel made with the script, open or folded.
 - `locked` (YT-1c): the Planning tab and its edge tab are not drawn; a panel left on Planning shows Comments.
