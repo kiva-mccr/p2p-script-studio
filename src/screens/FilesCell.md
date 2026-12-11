@@ -41,7 +41,8 @@ preview's bottom on hover or focus (#209, AP-58).
   preview comes. Tests find a previewed file by its preview ("Open name"), not `.chip`.
 - AP-23: a link shows its name and site ("Name · vimeo.com", `linkSite`), or with no name its address without
   https:// or www. (`shortLink`); the whole address is its hover title. Typing or pasting a link in the add box opens
-  a name box under it (a paste moves the focus there); the pencil opens the same two boxes in place of the chip, and
+  a name box under it (a paste moves the focus there); the pencil (a helper, lib/helpers.svelte.md) or a double-click on the link (AR-7) opens the same two boxes in place
+  of the chip (a plain click opens the link after the wait for a second click, lib/clicks.md), and
   Enter writes the line with `namedLink` (options kept; an empty name goes back to the bare link). In a narrow column
   the site gives way before the name.
   Cover's `data-hide` wraps the site alone, never the "· " in front (the app's own word: the cover test fails on it).

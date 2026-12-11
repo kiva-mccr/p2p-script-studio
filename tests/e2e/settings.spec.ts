@@ -52,7 +52,7 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   await open(page, mics);
   await openSettings(page);
   await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
-    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'This computer', 'Big example']);
+    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example']);
   await expect(lit(page)).toHaveText('General');
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByText('Kept in this browser only.')).toBeVisible();
@@ -175,9 +175,52 @@ test('the gear on the script list opens Settings, with every section', async ({ 
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings).toBeVisible();
   await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
-    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'This computer', 'Big example']);
+    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example']);
   await expect(settings.getByLabel('Speaking speed')).toBeVisible();
   await settings.getByRole('button', { name: 'Done' }).click();
   await expect(settings).toHaveCount(0);
   await expect(page.locator('a.row')).toHaveCount(1);
+});
+
+// AR-7: Settings › Helpers. Each helper has a switch and two working pictures, Off and On.
+test('Helpers: the pencils switch off and on, by the tick box or a double-click on a picture, and both pictures work', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /Pencils beside names you can edit/ });
+  const off = settings.getByRole('group', { name: 'Pencils off: try it' });
+  const on = settings.getByRole('group', { name: 'Pencils on: try it' });
+  const noPencils = () => page.evaluate(() => document.documentElement.classList.contains('no-pencils'));
+  await expect(tick).toBeChecked();
+  await expect(on).toContainText('On · in use');
+  await expect(off.getByRole('button', { name: /^Rename/ })).toHaveCount(0);
+
+  // Off's picture: no pencil, and a double-click on the name edits it. Esc drops the edit and Settings stays open.
+  await off.getByText('River notes').dblclick();
+  await off.getByRole('textbox', { name: 'New name' }).fill('Bed notes');
+  await off.getByRole('textbox', { name: 'New name' }).press('Enter');
+  await expect(off.getByText('Bed notes')).toBeVisible();
+  await off.getByText('Shorter cut').dblclick();
+  await off.getByRole('textbox', { name: 'New name' }).fill('Never kept');
+  await off.getByRole('textbox', { name: 'New name' }).press('Escape');
+  await expect(off.getByText('Shorter cut')).toBeVisible();
+  await expect(tick).toBeChecked(); // editing a name in a picture never switched the helper
+  // On's picture: the pencil edits too.
+  await on.getByRole('button', { name: 'Rename Shorter cut' }).click();
+  await on.getByRole('textbox', { name: 'New name' }).fill('Short one');
+  await on.getByRole('textbox', { name: 'New name' }).press('Enter');
+  await expect(on.getByText('Short one')).toBeVisible();
+
+  // A double-click on a picture switches to it; the tick box follows, and the choice is kept.
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+  await expect(off).toContainText('Off · in use');
+  expect(await noPencils()).toBe(true);
+  expect(await page.evaluate(() => localStorage.getItem('helpers-off'))).toBe('pencils');
+  await page.reload();
+  expect(await noPencils()).toBe(true);
+  await openSettings(page);
+  await page.getByRole('dialog', { name: 'Settings' }).getByRole('checkbox', { name: /Pencils beside names you can edit/ }).check();
+  expect(await noPencils()).toBe(false);
 });

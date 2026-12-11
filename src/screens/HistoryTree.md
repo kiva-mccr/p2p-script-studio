@@ -54,7 +54,9 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   because the join switches to Write; History waits for it (`land`, `join-glide`). Svelte names the keyframes
   apart (`svelte-…-rise`): a test matches the name, never equals it.
 - HI-4g (agreed 2026-12-10): an open named branch's name has a pencil, shown on hover or keyboard focus; a click
-  turns the name into a field (`renaming`). Enter or leaving the field keeps (`onRename`, History offers Undo), Esc
+  turns the name into a field (`renaming`). So does a double-click on the name (AR-7): the pencil is a helper
+  (`class="pencil"`, lib/helpers.svelte.md), and a click on another branch's name works in it only after the wait
+  for a second click (lib/clicks.md). Enter or leaving the field keeps (`onRename`, History offers Undo), Esc
   puts it back; `keep` ignores the blur that follows an Enter or an Esc. Not for the working line or a closed branch.
   The drawing's svgs are `.box > svg`: a bare `svg` rule also took the pencil's icon out of its place.
 - HI-4d: once the script has named branches, each pill says "from …" under it (the branch its version names,
