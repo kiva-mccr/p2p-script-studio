@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 670, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 671, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 671](https://github.com/kiva-mccr/p2p-script-studio/pull/671): One token layer for colours, type sizes, corners and shadows, nothing visible changed (UI-1)
 - 2026-12-11 · [PR 670](https://github.com/kiva-mccr/p2p-script-studio/pull/670): PB-26: the big example's reversed snowplough plays in its row
 - 2026-12-11 · [PR 667](https://github.com/kiva-mccr/p2p-script-studio/pull/667): KP-8: every deploy starts the files site's Publish, and waits for a new pin
 - 2026-12-11 · [PR 663](https://github.com/kiva-mccr/p2p-script-studio/pull/663): AS-13: video previews in Reuse a file (still, length, hover to skim)
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 629](https://github.com/kiva-mccr/p2p-script-studio/pull/629): AR-4: Edit clip measured; the 4K filmstrip's stills made in a worker
 - 2026-12-11 · [PR 628](https://github.com/kiva-mccr/p2p-script-studio/pull/628): PB-15 follow-up: the timeline's videos play with Play again, not after the first take
 - 2026-12-11 · [PR 627](https://github.com/kiva-mccr/p2p-script-studio/pull/627): BX-10: the big example's clips named for what they show; snowfall trimmed to one shot
-- 2026-12-11 · [PR 625](https://github.com/kiva-mccr/p2p-script-studio/pull/625): HI-4i: flags stay in their branch and follow a joined row
 
 ## The app's size
 
