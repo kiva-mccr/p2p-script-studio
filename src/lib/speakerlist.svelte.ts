@@ -9,6 +9,7 @@ type SpeakerAsk = {
   tints: string[]; // each one's dot colour, as on the rows
   current: string;
   pick: (name: string) => void;
+  hint?: boolean; // "Type a letter to pick" atop the list; left out, the `speaker-list` helper says (HP-5)
 };
 
 class SpeakerList {

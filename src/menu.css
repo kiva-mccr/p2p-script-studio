@@ -9,6 +9,7 @@
 .act-menu kbd { font: inherit; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .act-menu .act-line { height: 1px; margin: 4px 0; background: var(--line); }
 .act-menu .act-foot { margin-top: 4px; padding: 6px 10px 3px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); user-select: none; }
+.act-menu .act-head { margin: 0 0 4px; padding: 3px 10px 6px; border-bottom: 1px solid var(--line); font-size: 12px; color: var(--muted); user-select: none; }
 .speaker-list { min-width: 160px; }
 .speaker-list .tick { color: var(--accent); }
 .speaker-list .who { display: inline-flex; align-items: center; gap: 8px; }

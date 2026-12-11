@@ -9,6 +9,8 @@ letter's pick, with the speaker focused and the list closed.
 
 ## Rules and pitfalls
 
+- `hint` (HP-5) says whether the list starts with "Type a letter to pick"; left out, the `speaker-list` helper
+  decides. Only the picture in Settings › Helpers passes it.
 - `open` answers false until the list has loaded (`ready`, set by the list itself): the row then steps to the next
   speaker, as every click did before AR-7d, so the chip is never dead.
 - The narrator is `''` and is shown as "Narrator" (`shown`), so N picks the narrator.

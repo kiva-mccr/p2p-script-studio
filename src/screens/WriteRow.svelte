@@ -252,7 +252,7 @@
       <div>
         <button class="speaker" title="Who says this row: click to pick, or type a first letter" aria-label="Speaker, row {n}: {who}. Click to change" aria-haspopup="menu" disabled={lock.on} onclick={chooseSpeaker} onkeydown={speakerKey}
           class:narrator={!block.speaker} class:gone={block.speaker && !cast.includes(block.speaker)}>
-          <span class="initial" aria-hidden="true" style:background={tint} data-hide={block.speaker ? true : undefined}>{who[0].toUpperCase()}</span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>
+          <span class="initial" aria-hidden="true" style:background={tint} data-hide={block.speaker ? true : undefined}>{who[0].toUpperCase()}</span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>{#if helpers.on('speaker-list')}<span class="opens" aria-hidden="true">▾</span>{/if}
         </button>
       </div>
     {/if}
@@ -458,6 +458,7 @@
   .speaker.folded { min-height: 28px; margin: -2px 0 0; padding: 0 4px; border: 0; background: none; }
   .speaker.folded:hover .initial { box-shadow: 0 0 0 2px #fff, 0 0 0 3px #c4c4c4; }
   .speaker .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .speaker .opens { flex: none; margin-left: -1px; font-size: 10px; color: var(--muted); }
   .flag-note { grid-column: var(--notes-from) / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
     padding: 2px 4px 2px 12px; border-radius: 8px; background: #fff7ed; color: var(--flag); font-size: 13px; }
   .flag-note label { display: flex; flex: 1 1 280px; align-items: center; gap: 8px; min-width: 0; }

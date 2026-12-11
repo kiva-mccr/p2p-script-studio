@@ -11,11 +11,15 @@ Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with 
   `screens/JoinPicture.svelte`; `dots` (the ⋯ on a thing with a menu, HP-1) by `screens/ActMenu.svelte`; `row-keys` (HP-2)
   by `app.css` (`:root.no-row-keys .row-keys`); `row-hold` ("Hold to move" and the faint row grip, HP-4) by
   `screens/Lift.svelte` and `screens/WriteRow.svelte`; `drop-cells` ("Drop here" on every row while a file is dragged, HP-3) by
-  `screens/FilesCell.svelte`.
+  `screens/FilesCell.svelte`; `speaker-list` (the ▾ on a row's speaker and "Type a letter to pick", HP-5, starts off) by
+  `screens/WriteRow.svelte` and `screens/SpeakerList.svelte`; `wheel-zoom` (the words beside − +, HP-5) by `screens/Timeline.svelte`.
   **Tests:** `tests/unit/helpers.test.ts`, `tests/e2e/settings.spec.ts`.
 
 ## Rules and pitfalls
 
+- A helper in `STARTS_OFF` (HP-5: `speaker-list`) is off until switched on. For those the ones switched on are kept
+  (`helpers-on`, a setting too), apart from `helpers-off`, so both lists only ever name what the person changed.
+  A test that wants one on sets `helpers-on`.
 - What is kept (`helpers-off`, a setting: lib/localsettings.ts) is the helpers switched off, never the ones on: a
   helper added later is on for everyone, and a name the app no longer knows is carried along unharmed.
 - A helper only ever adds a sign. What it points at (double-click to edit, a drag) works the same with it off, by

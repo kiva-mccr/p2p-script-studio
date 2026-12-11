@@ -5,6 +5,7 @@
   // in App.svelte, loaded after the page is up; rows ask for it through lib/speakerlist.
   import { DropdownMenu } from 'bits-ui';
   import { onMount } from 'svelte';
+  import { helpers } from '../lib/helpers.svelte';
   import { keys } from '../lib/keys';
   import { shown, speakerList } from '../lib/speakerlist.svelte';
   import '../menu.css';
@@ -35,6 +36,7 @@
     <DropdownMenu.Content class="act-menu speaker-list" customAnchor={anchor} side="bottom" align="start" sideOffset={4} collisionPadding={8}
       aria-label="Who says this row" onCloseAutoFocus={(e) => e.preventDefault()}>
       {#if ask}
+        {#if ask.hint ?? helpers.on('speaker-list')}<p class="act-head">Type a letter to pick</p>{/if}
         <DropdownMenu.RadioGroup value={ask.current} onValueChange={(v) => (ask.pick(v), close())}>
           {#each ask.names as name, i (name)}
             <DropdownMenu.RadioItem class="act" value={name}>

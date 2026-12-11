@@ -10,6 +10,8 @@
   import HoldPicture from './HoldPicture.svelte';
   import JoinPicture from './JoinPicture.svelte';
   import KeysPicture from './KeysPicture.svelte';
+  import SpeakerPicture from './SpeakerPicture.svelte';
+  import WheelPicture from './WheelPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
 
   type Key = 'link' | 'branch';
@@ -128,6 +130,31 @@
     </div>
   {/each}
 </div>
+<label class="check"><input type="checkbox" checked={helpers.on('speaker-list')} onchange={(e) => helpers.set('speaker-list', e.currentTarget.checked)} />
+  <span>A ▾ on the speaker, and “Type a letter to pick”<small>A click on a row's speaker opens the cast as a list, and a first letter typed on it picks without opening anything. This adds a ▾ after the name and a first line in the list that says so. It starts off.</small></span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('speaker-list') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Speaker arrow {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'speaker-list', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off · how it starts'}{cur ? ' · in use' : ''}</span>
+      <SpeakerPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check"><input type="checkbox" checked={helpers.on('wheel-zoom')} onchange={(e) => helpers.set('wheel-zoom', e.currentTarget.checked)} />
+  <span>“Wheel zooms · Shift+wheel scrolls” by the timeline's − +<small>Over the timeline a plain turn of the wheel zooms, gently, and Shift+wheel scrolls along it. This says so in small grey words beside − +.</small></span></label>
+<!-- One over the other: side by side the words had no room beside − +. -->
+<div class="pics wide">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('wheel-zoom') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Wheel words {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'wheel-zoom', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <WheelPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
 <label class="check"><input type="checkbox" checked={helpers.on('join')} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
   <span>Signs for joining versions in History<small>The filled dot can be dragged onto another version to join them. This makes that dot grow under the pointer, and adds a hand, a note, a line and glowing targets.</small></span></label>
 <div class="pics">
@@ -149,7 +176,7 @@
   .check small { display: block; font-size: 13px; color: var(--muted); }
   .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-left: 28px; }
   .pics.wide { grid-template-columns: minmax(0, 1fr); }
-  .pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 124px; box-sizing: border-box; padding: 10px;
+  .pic { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; min-height: 124px; box-sizing: border-box; padding: 10px;
     border: 1.5px solid var(--line); border-radius: 10px; background: color-mix(in srgb, var(--line) 35%, var(--ground)); font-size: 13px; user-select: none; }
   .pic.cur { border-color: var(--accent); }
   .tag { font-size: 11px; font-weight: 600; color: var(--muted); }

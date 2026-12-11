@@ -204,7 +204,8 @@ Status: a first working version. What it does today:
   never the contact details; a Credits switch in the export settings leaves them out.
 - **Speakers:** a script can have more than one voice. In ⋯ › Credits, give someone a short name under "Speaks as"
   ("Ana"); Write then shows a Speaker column, and a click on a row's speaker opens them as a list (Narrator first);
-  with the speaker selected, typing a first letter picks that speaker straight away.
+  with the speaker selected, typing a first letter picks that speaker straight away. A helper that starts off (Settings › Helpers) adds a ▾
+  after the name and "Type a letter to pick" atop the list.
   Rows with no speaker are the narrator's. Review and Print show the name over the dialogue, Fountain and Final Draft
   put each row under its speaker, and their settings list each speaker's rows and read time. The Speaker column folds
   away like the others, keeping each row's coloured initial (a click still changes it, hover shows the name).
@@ -455,7 +456,7 @@ Status: a first working version. What it does today:
   Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
   playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read and no further out than its first 12 rows; − and + zoom, and so does the mouse wheel over the tracks, one step at a time and
-  round the pointer (Shift+wheel scrolls them sideways; a wheel already scrolling the page carries on past the timeline). View holds what's set
+  round the pointer (Shift+wheel scrolls them sideways; a wheel already scrolling the page carries on past the timeline); small grey words beside − + say so (a helper: Settings › Helpers). View holds what's set
   once in a while (Speed, Text, Wide / Upright) in a small panel; closed, it names anything not at its usual setting
   ("View · 1.50× · Upright"). Wide / Upright sets the video's
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the
