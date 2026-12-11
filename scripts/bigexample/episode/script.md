@@ -15,7 +15,7 @@ On screen:
 The planet from the space station, clouds sliding past.
 
 Files:
-- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:14.36)
+- assets/earth-from-orbit-4k.mp4 (edit: 0:10 to 0:14.31)
 
 ## 2 <!-- id: wc2bb -->
 Dialogue:
@@ -73,7 +73,7 @@ On screen:
 A raindrop played backwards, rising.
 
 Files:
-- assets/raindrop.mp4 (edit: 0:02 to 0:06.18, muted, reversed)
+- assets/raindrop.mp4 (edit: 0:02 to 0:06.15, muted, reversed)
 
 ## 7 <!-- id: wc7gg -->
 Dialogue:
@@ -186,7 +186,7 @@ On screen:
 Columbia Glacier shrinking from 1986 to 2011, sped up and cropped.
 
 Files:
-- assets/columbia-glacier.mp4 (edit: to 0:10.14, crop 5% 10% 90% 80%, 2×)
+- assets/columbia-glacier.mp4 (edit: to 0:10.06, crop 5% 10% 90% 80%, 2×)
 - assets/field-notes.docx
 - assets/lesson-slides.pptx
 
