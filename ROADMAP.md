@@ -2074,7 +2074,7 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   - Idea only, for the user to rank: recorded sensor sessions from teammates' computers.
 - [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code). Fixed (2026-12-11,
   each with a test that failed first): the stills after a deploy (`frames.ts`), the stalled take whose restart was
-  refused (the rest of its row passes in silence), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`). Left, each
+  refused (the rest of its row passes in silence), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`; its charts were since redrawn as SVG by RM-3, labelled by commit). Left, each
   for the thread that owns the file: the Pencils-off rename and the double-click wait (AR-7 gestures), the
   read-ahead on pause (PB-15); the filmstrip's full-size frames went with AR-4 (made at their width, in a worker); and, from the fix's own review, a restart whose `play()` never settles at all
   (not seen; `takesound.md`). The findings:
@@ -2792,6 +2792,11 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   a GitHub page of shipped work): Speed's save job writes the `speed-readings` branch's README.md
   (scripts/readings.md), the newest merges with their PR titles and Mermaid charts of the app's size and speed. Public,
   so no plans.
+- [x] **RM-3** A better GitHub page (the user, 2026-12-11: "where are the roadmap steps??? and the charts look mid";
+  picked step names only and Vega-Lite images): the README shows the steps being worked on and next (names only,
+  from the private plan, published by the roadmap folder's sync; a step drops off once a merged PR names its ID),
+  then the merges, then charts drawn by Vega-Lite (scripts/charts.md) with the size running from the rebuild's
+  start (scripts/tally-before.csv).
 
 ### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
 
@@ -2801,6 +2806,13 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   fallback where WebCodecs can't decode. web-demuxer with raw WebCodecs (more of our own code) and ffmpeg.wasm
   (about 30 MB) were looked at. Tests: clipedit, editexport (now checking the collage's video half has a picture) and
   previews, each with and without WebCodecs (`noWebCodecs`), passed three runs over at 4 and 8 workers.
+- [x] **RL-2** A lasting playback guard in CI (tests/e2e/playguard.spec.ts): a five-row script (a cut clip, a photo, a
+  video, a reversed clip, a collage of two; 720p clips with noise, so seeks and decoding take time) plays through
+  with the picture sensors on, and black, the stand after cuts, the reversed clip's stand, late cuts and Play's start
+  are held to ceilings about twice the worst of five CI runs. Undone, PB-21 read black 127 to 138 ms (ceiling 60) and
+  PB-25 a reversed stand of 222 to 258 ms (ceiling 100), every run. PB-18's stand no longer comes back in the test
+  browser with its fix undone, so pictures.spec's PB-18 test stays its guard. Play's ceilings are loose until PB-15
+  lands; tighten them then. No library: Playwright and our own sensors.
 
 ## Last (the user's order: these wait until everything above is done)
 
