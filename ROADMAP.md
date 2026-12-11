@@ -2694,6 +2694,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     frames only every 250 ms unless a frame was asked for after it started; the stage now asks in each `play` event.
     Numbered clips in the test browser: 233 to 313 ms before, 17 to 94 ms after, no frames passed over. New reading
     "picture: stand" (lib/pictures.md) to compare on Kiva's computers. Left: PB-25.
+    Confirmed on the work PC (Kiva's reading, 2026-12-11): the stand after cuts is 2 to 44 ms; the reversed row 6 plays at 30
+    frames a second.
   - [x] **PB-25** (found by PB-18's run, 2026-12-11; Kiva's go, 2026-12-11) A reversed clip still stands about 210 ms after
     Play or its cut: its frames are first decoded backwards when it starts (lib/backwards.md). Plan: start that
     decoding while it is the shot made ready ahead. Done (2026-12-11, MediaPlayer.md's `warm`): in the timeline's
@@ -2708,6 +2710,8 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     from where it stands, as Pause and Play did by hand (lib/takesound.md, sensor "play: stall"); the browser's
     `devicechange` and the AudioContext's `statechange` wake the page's audio. Tested with a take frozen on purpose;
     a real device switch only on Kiva's computer (docs/known-gaps.md).
+    Not fixed on a real Bluetooth disconnect (Kiva's work PC, 2026-12-11): the restart didn't fire, likely because
+    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9).
   - [x] **PB-20** Closed with no change (PB-17d: row 8's videos play on Kiva's computer; the clock was PB-14's, fixed).
     (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
@@ -2774,9 +2778,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     video export keeps the real size and every frame, however long it takes; only the preview may be made smaller.
     Risk: a smaller preview must never reach the export (Kiva's rule above); nothing can be measured without the
     work PC's reading.
+    Confirmed, on the work PC only (Kiva's reading, 2026-12-11): rows 1 to 4, 9 to 12, 18 and 19 at 7 to 8 frames a
+    second against 25 to 32 on light rows; about 100 ms a frame behind on the graphics card; 28 freezes adding to
+    3.1 s; the sensor costs 14 to 20 ms there.
   - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
     once: reproduce before anything else.
     Risk: seen once, so it may never reproduce, and a guessed fix could hide it.
+  - **PB-26** (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
+    ran; row 18's coast, reversed, froze 1,659 and 801 ms. Cause for row 11: one key frame in 8 s, so going backwards
+    decodes the whole clip first. The snowplough fix thread is on it.
   - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
     (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
     tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's
