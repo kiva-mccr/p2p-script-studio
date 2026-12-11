@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { closeBranch, splitOff } from '../../src/lib/branches';
 import { comeAlong, followers } from '../../src/lib/comealong';
-import { addNote, listNotes, notesIn, threads, type Note } from '../../src/lib/comments';
+import { addNote, flags, listNotes, notesIn, threads, type Note } from '../../src/lib/comments';
 import { addVersion, type Version } from '../../src/lib/history';
 import { memFolder } from '../../src/lib/memfolder';
 
@@ -20,10 +20,31 @@ describe('notesIn: the notes a branch shows', () => {
   ];
   const ids = (branch: string, list = notes) => notesIn(list, branch).map((n) => n.id);
 
-  it('keeps each comment, and everything about it, to the branch it was made in; flags are every branch’s', () => {
+  it('keeps each comment, and everything about it, to the branch it was made in; a flag from before is every branch’s', () => {
     expect(ids('')).toEqual(['c1', 'f1']);
     expect(ids('cut00001')).toEqual(['c2', 'r2', 'h2', 'f1']);
     expect(ids('other001')).toEqual(['f1']);
+  });
+
+  it('keeps a flag or unflag that names a branch to that branch, script.md’s too, until a join brings it along', () => {
+    const more = [
+      ...notes,
+      note({ id: 'f2', kind: 'flag', row: 'bbb22', text: 'in the cut', branch: 'cut00001', when: '2026-12-09T10:05:00.000Z' }),
+      note({ id: 'u1', kind: 'unflag', row: 'aaa11', branch: '', when: '2026-12-09T10:06:00.000Z' }),
+    ];
+    expect(ids('', more)).toEqual(['c1', 'f1', 'u1']);
+    expect(ids('cut00001', more)).toEqual(['c2', 'r2', 'h2', 'f1', 'f2']);
+    expect(flags(notesIn(more, ''), ['aaa11', 'bbb22']).size).toBe(0); // script.md cleared the old flag, the cut's isn't here
+    expect([...flags(notesIn(more, 'cut00001'), ['aaa11', 'bbb22']).keys()]).toEqual(['aaa11', 'bbb22']);
+    const follow = note({ id: 'w1', kind: 'follow', about: 'f2', branch: '', from: 'Shorter cut', when: '2026-12-09T10:07:00.000Z' });
+    expect([...flags(notesIn([...more, follow], ''), ['aaa11', 'bbb22']).keys()]).toEqual(['bbb22']);
+    const undone = note({ id: 'w2', kind: 'unfollow', about: 'f2', branch: '', when: '2026-12-09T10:08:00.000Z' });
+    expect(flags(notesIn([...more, follow, undone], ''), ['aaa11', 'bbb22']).size).toBe(0);
+  });
+
+  it('hands a script whose flags name only script.md its notes back as they are', () => {
+    const plain = [note({ id: 'c1' }), note({ id: 'f3', kind: 'flag', row: 'aaa11', branch: '' })];
+    expect(notesIn(plain, '')).toBe(plain);
   });
 
   it('hands a script with no branches its notes back as they are', () => {
@@ -68,6 +89,18 @@ describe('followers: the comments that come along with a join', () => {
     expect(followers(notes, before, text('Hello.', 'New words.'), [cut], 'cut00001', name)).toEqual([]);
     const there = [...notes, note({ id: 'w1', kind: 'follow', about: 'c2', branch: '', from: 'Shorter cut', when: '2026-12-09T10:05:00.000Z' })];
     expect(followers(there, before, text('Hello.', 'New words.'), [cut], '', name)).toEqual([]);
+  });
+
+  it('takes the row’s flag with any cell the join took, while it is flagged in that branch', () => {
+    const flagged = [
+      ...notes,
+      note({ id: 'f1', kind: 'flag', row: 'bbb22', text: 'check', branch: 'cut00001', when: '2026-12-09T10:05:00.000Z' }),
+      note({ id: 'f2', kind: 'flag', row: 'aaa11', text: 'gone', branch: 'cut00001', when: '2026-12-09T10:05:00.000Z' }),
+      note({ id: 'u2', kind: 'unflag', row: 'aaa11', branch: 'cut00001', when: '2026-12-09T10:06:00.000Z' }),
+    ];
+    const cut2 = version('v3', text('Hi.', 'New words.'), 'cut00001');
+    expect(followers(flagged, before, text('Hi.', 'New words.'), [cut2], '', name).map((f) => f.about).sort()).toEqual(['c2', 'c3', 'f1']);
+    expect(followers(flagged, before, text('Hello.', 'Typed here.'), [cut2], '', name)).toEqual([]);
   });
 
   it('takes a comment that had itself come into the branch the cell was taken from', () => {

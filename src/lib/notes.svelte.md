@@ -18,6 +18,7 @@ ones (`add`, `flag`). Reading and writing the files is `lib/comments.ts`.
   it; one that brings it back reopens it (lib/autoresolve.ts).
 - `flag` hands its Ctrl+Z step to the caller (`file.steps.act`), only when the flag really changed.
 - HI-4d: `list` is what the open branch shows (`notesIn`), so the threads, counts, bubbles and auto-resolve all
-  keep to it. `add` writes `branch` on a comment or suggestion made in a named branch. A save that replaces the
+  keep to it. `add` writes `branch` on a comment or suggestion made in a named branch, and on every flag or unflag (`''` on
+  script.md). A save that replaces the
   words of a comment that came along with a join (or deletes its row) writes an `unfollow`, not a resolve: it
   leaves this branch and stays as it was in its own, where the words still are.

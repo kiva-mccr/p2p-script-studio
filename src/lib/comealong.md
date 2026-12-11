@@ -14,6 +14,9 @@ for them (an `unfollow` each). Which notes a branch shows is `notesIn` (lib/comm
   by its names, as comments see it). A cell typed by hand to the same words counts too: nothing says otherwise.
 - Only open comments and suggestions come along (on hold counts as open); a resolved one's story is over. A comment
   on a whole row has field `dialogue`, so it comes along only when the Dialogue cell is taken.
+- A row's flag comes along when any of its cells is taken and the row is flagged in the source branch (an unflag
+  stays put). In the branch joined into, the newest flag or unflag about the row decides, so an unflag there written
+  after the flag still wins. **Tests** for this: `comealong.test.ts`, `branchreview.spec.ts` (flags).
 - A comment that had itself come into the source branch comes along again, named from that branch.
 - One the branch joined into already shows is left alone, so joining twice writes nothing twice.
 - It reads all of History and the notes once per join, never while typing.
