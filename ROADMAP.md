@@ -2207,11 +2207,12 @@ One at a time, each merged and checked live. A step with anything visible gets i
   rate) and each says so on its line (`rules.test.ts`). Of the 13 specs not importing folder.ts, 4 go through it by
   long.ts and 9 pick no folder at all (first screen, the example, the sealed file), so none moved. Five specs' own
   copies of "open the example" became the fixture. Checked by the whole suite three times over on CI before and after.
-- [ ] **AR-9a** Opening never ends when script.md already holds the newer of two change files nobody folded in
-  (found by AR-9, 2026-12-11, in the test browser; not ranked): handoff.spec's "a keeper closed after writing
-  script.md but before its note". `main` stays busy, comments and takes are never read, and the 5 s check never
-  starts, so the test's 6 s wait passed with no round run at all. Look at what Editor's open awaits before
-  `noted.load`.
+- [x] **AR-9a** Opening never ended when script.md already held the newer of two change files nobody folded in
+  (found by AR-9, 2026-12-11; the user's go to start on it, 2026-12-11). The cause, in lib/saving.svelte.ts's sync: a
+  stale change that clashed kept script.md's side through a new `text` that called `merged.text` after `merged` was
+  replaced, so it called itself for ever. Fixed by working the kept text out first. No library: a one-line bug.
+  handoff.spec's "a keeper closed after writing script.md but before its note" now waits for opening to end and for a
+  whole round of the check (it failed on that before the fix) instead of a 6 s window.
 - [x] **AR-10** The rest, measured once (the user's go, 2026-12-10: a one-off run): wiki pages and calculators,
   Feedback, the tour, the script list, the Planning panel, Find, on the 240-row script (the list: 31 scripts; the
   tour: the example), at full speed and slowed 4× (`npm run speed:rest`, tests/speedrest/README.md, never on a PR).
