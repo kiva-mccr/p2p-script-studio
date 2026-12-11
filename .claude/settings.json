@@ -1,0 +1,14 @@
+{
+  "extraKnownMarketplaces": {
+    "pixijs-skills": {
+      "source": { "source": "github", "repo": "pixijs/pixijs-skills" }
+    },
+    "svelte": {
+      "source": { "source": "github", "repo": "sveltejs/ai-tools" }
+    }
+  },
+  "enabledPlugins": {
+    "pixijs-skills@pixijs-skills": true,
+    "svelte@svelte": true
+  }
+}

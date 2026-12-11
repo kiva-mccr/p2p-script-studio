@@ -23,3 +23,14 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   (`scripts/models.md`); a new model file the workers load must be pinned (`WANTED`) and stay under 100 MB.
 - A video played backwards takes its frames from `backwards` (lib/backwards.md, PB-12), never by seeking the element
   a frame at a time: every seek decodes from the last keyframe, which was chunky sped up (Kiva, 2026-12-10).
+
+## Docs to read first (for Claude)
+- PixiJS (the app is on 8.23.0): https://pixijs.com/llms.txt, and the `pixijs-skills` plugin.
+- Mediabunny: https://mediabunny.dev/llms-full.txt
+- MDN: WebCodecs https://developer.mozilla.org/en-US/docs/Web/API/WebCodecs_API, media guides
+  https://developer.mozilla.org/en-US/docs/Web/Media, HTMLMediaElement
+  https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement, Web Audio
+  https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API
+- Svelte 5: https://svelte.dev/docs/ai, and the `svelte` plugin (its MCP server and skills).
+- Both plugins are listed in `.claude/settings.json` (marketplaces pixijs/pixijs-skills and sveltejs/ai-tools; the
+  Svelte docs' older name sveltejs/mcp points to the same repo).
