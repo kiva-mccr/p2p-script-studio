@@ -143,7 +143,7 @@ except as the `who` of what they write.
 ## branches/: branches that hold their own text (HI-4c)
 
 `script.md` is the first working branch, and stays where it is. Split Off in History starts another from any older
-version, under a name: a record, `branches/20261209T190000000Z_k3f9a1b2.json` (time, the branch's id),
+version, or from a line's newest save (a new pass, HI-4k), under a name: a record, `branches/20261209T190000000Z_k3f9a1b2.json` (time, the branch's id),
 
 ```json
 { "v": 1, "id": "k3f9a1b2", "name": "Shorter cut", "who": "Sam", "when": "2026-12-09T19:00:00.000Z", "from": "ab12cd34" }

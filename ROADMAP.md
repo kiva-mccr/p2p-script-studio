@@ -500,7 +500,10 @@ and suggestions, keeps every version, and exports them for production.
     Undo takes it back. Flags written before name no branch and stay every branch's. No library: our own note format.
   - [x] **HI-4j**, built 2026-12-11 (Kiva couldn't split off from a clicked tick; the user's pick on the card): with
     one dot clicked on the timeline and nothing taken, Split Off starts from that dot (it becomes the base; Return goes
-    back; Cancel puts the base back). The newest dot of a line still says why not. No library: one line in History.
+    back; Cancel puts the base back); HI-4k lifted the newest-dot rule. No library: one line in History.
+  - [x] **HI-4k**, built 2026-12-11 (Kiva: "split off at the end of a line to make a new named pass so it is easy to
+    go back to the last one"; Go on the five-line plan): Split Off also starts from the newest save of a line, as a
+    new named branch; the old line stays open. No library: the existing branches, one condition in History.
   - [x] **HI-5**, built 2026-12-10 (the user: "any stylizing changes of video/timeline editing/settings just appear
     as little dashes"; option A of the mock-up, https://claude.ai/artifact/P1ktspLKEX5DiZWevuj97S): a save that only
     changed how the video looks (a video's cut, speed, mute, reverse or crop, a row's storyboard timeline, the shape

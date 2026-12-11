@@ -156,7 +156,8 @@ Status: a first working version. What it does today:
   On the timeline the line you took from glides into yours and the new dot pops in first (no motion if your
   computer asks for less).
   Split Off starts a branch from an older version: light that one dot, press Split Off, name the branch, and you are
-  in it. A branch keeps its own text, so two people can work in different branches at once without touching each
+  in it. From the newest save, Split Off starts a new named pass (say "Pass 2"): the last pass stays as it was, one
+  click on its name away. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
   another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row; takes and
   files are shared by all branches.

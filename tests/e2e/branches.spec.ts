@@ -38,6 +38,59 @@ test('Split Off starts from the one dot clicked on the timeline (HI-4j)', async 
   await expect(page.getByRole('banner')).toContainText('From the click');
 });
 
+test('Split Off from the newest save starts a new named pass, and the last one is a click away (HI-4k)', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByLabel('On screen, row 1').fill('Pass one text.');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await expect(versions(page)).toHaveCount(2);
+  await expect(timeline.getByText('New branch', { exact: true })).toHaveCount(0);
+  const splitOff = timeline.getByRole('button', { name: 'Split Off', exact: true });
+  await expect(splitOff).not.toHaveClass(/\boff\b/);
+  await splitOff.click();
+  const form = page.getByRole('form', { name: 'Split Off' });
+  await expect(timeline.getByText('New branch', { exact: true })).toBeVisible();
+  await form.getByLabel('Name the new branch').press('Escape');
+  await expect(form).toHaveCount(0);
+  await expect(timeline.getByText('New branch', { exact: true })).toHaveCount(0);
+  await splitOff.click();
+  await form.getByLabel('Name the new branch').fill('Pass 2');
+  await form.getByLabel('Name the new branch').press('Enter');
+
+  // In Pass 2, with the newest text; saves go to its own copy.
+  await expect(page.getByRole('banner')).toContainText('Pass 2');
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Pass one text.');
+  await page.getByLabel('On screen, row 1').fill('Pass two text.');
+  await expect(page.getByRole('status')).toHaveText('Saved');
+  const [record] = await readJsonFiles<{ id: string }>(page, BRANCHES);
+  await expect.poll(() => readFile(page, `${BRANCHES}/${record.id}/script.md`)).toContain('Pass two text.');
+  const saved = await readJsonFiles<{ id: string; parents: string[]; kind: string; branch?: string }>(page, 'Episode 03/.studio/versions');
+  const tip = saved.find((v) => v.kind === 'edit' && !v.branch)!;
+  expect(saved.find((v) => v.kind === 'split')).toMatchObject({ parents: [tip.id] });
+  expect(await readFile(page, SCRIPT)).toContain('Pass one text.');
+  expect(await readFile(page, SCRIPT)).not.toContain('Pass two text.');
+
+  // The last pass is one click on its name away, as it was left.
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await timeline.getByRole('button', { name: 'Work in Working line' }).click();
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Pass one text.');
+  await expect(page.getByRole('banner')).not.toContainText('Pass 2');
+
+  // Pass 2's newest dot clicked from the working line: Split Off starts from it too (HI-4j), Cancel puts the base back.
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const base = timeline.locator('[data-dot][aria-current="true"]');
+  const baseBefore = await base.getAttribute('data-dot');
+  expect(baseBefore).not.toBe('0');
+  await timeline.locator('[data-dot="0"]').click(); // the newest save of all: Pass 2's
+  await splitOff.click();
+  await expect(form).toBeVisible();
+  await expect(base).toHaveAttribute('data-dot', '0');
+  await expect(timeline.getByRole('heading')).toHaveText('Starting a new branch');
+  await form.getByRole('button', { name: 'Cancel' }).click();
+  await expect(base).toHaveAttribute('data-dot', baseBefore!);
+});
+
 test('Split Off starts a named branch from an older version, with its own text, and a line name goes back (HI-4c)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { [SCRIPT]: example });
   await page.getByLabel('On screen, row 1').fill('Wide shot of a forest.');
@@ -45,15 +98,13 @@ test('Split Off starts a named branch from an older version, with its own text, 
   const timeline = page.getByRole('region', { name: 'Timeline' });
   await expect(versions(page)).toHaveCount(2);
 
-  // At the newest save there is nothing to split from: the button says why.
+  // At the newest save, nothing lit: no new line is previewed until Split Off is clicked (HI-4k).
   const splitOff = timeline.getByRole('button', { name: 'Split Off' });
-  await splitOff.click();
-  await expect(timeline.getByRole('status')).toContainText('Click a dot that is not the newest of its line first.');
-  await expect(page.getByRole('form', { name: 'Split Off' })).toHaveCount(0);
+  await expect(timeline.getByText('New branch', { exact: true })).toHaveCount(0);
 
   // An older version lit alone: the new line is previewed, and Split Off asks for a name.
   await versions(page).last().click();
-  await expect(timeline.getByText('New branch')).toBeVisible();
+  await expect(timeline.getByText('New branch', { exact: true })).toBeVisible();
   await splitOff.click();
   const form = page.getByRole('form', { name: 'Split Off' });
   await form.getByRole('button', { name: 'Split Off' }).click();
