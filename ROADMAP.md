@@ -2135,9 +2135,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   each with a test that failed first): the stills after a deploy (`frames.ts`), the stalled take whose restart was
   refused (the rest of its row passes in silence), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`; its charts were since redrawn as SVG by RM-3, labelled by commit). Left, each
   for the thread that owns the file: the Pencils-off rename and the double-click wait (AR-7 gestures), the
-  read-ahead on pause (PB-15); the filmstrip's full-size frames went with AR-4 (made at their width, in a worker); and, from the fix's own review, a restart whose `play()` never settles at all
-  (not seen; `takesound.md`). The findings:
-  Risk: the restart whose `play()` never settles is neither seen nor tested; playback could still hang on a row.
+  read-ahead on pause (PB-15); the filmstrip's full-size frames went with AR-4 (made at their width, in a worker); and, from the fix's own review, a restart whose `play()` never settles at all,
+  since fixed (2026-12-11, Kiva's Go: given up on after 2 s like a refused one, `takesound.md`). The findings:
+  Risk: a restart that never settles is only made up in a test (a `play()` that never answers), never seen for real.
   - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
     deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
     fail where the `<video>` fallback would work.
@@ -3120,7 +3120,7 @@ each carry a one-line "Risk:".
   and say so in a small message instead of carrying on through the speakers. PB-19 already restarts a take after a
   device switch; a real switch was never seen. Mock-up first.
 - [ ] **KP-10** Older bugs found by reviews, not yet fixed: RL-3a (the drawer folding mid-drag leaves the playhead
-  held), CR-12's leftovers (a restart whose `play()` never settles; the read-ahead on pause, PB-15), PB-24 (the 4K
+  held), CR-12's leftover (the read-ahead on pause, PB-15; the restart whose `play()` never settles is fixed, 2026-12-11), PB-24 (the 4K
   clip standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.

@@ -137,9 +137,11 @@ test('a take that stands still while it plays is started again, and plays to its
 
 // CR-12: a take that stood still and then couldn't be started again (its play() refused) left the row waiting forever,
 // as the restart's failure was swallowed with the look already stopped. The rest of the row now passes in silence, as
-// for a take that can't be played, so playback goes on and the row keeps its length.
-test('a stalled take that can\'t be started again lets the rest of its row pass in silence (CR-12)', async ({ page, studio }) => {
-  await page.addInitScript(() => {
+// for a take that can't be played, so playback goes on and the row keeps its length. A restart whose play() never
+// settles at all (neither plays nor is refused) is given up on after `RESTART` the same way (CR-12's leftover).
+for (const how of ['is refused', 'never settles'] as const)
+test(`a stalled take whose restart ${how} lets the rest of its row pass in silence (CR-12)`, async ({ page, studio }) => {
+  await page.addInitScript((how) => {
     const w = window as unknown as { freeze: () => boolean; refused: number };
     w.refused = 0;
     w.freeze = () => {
@@ -149,11 +151,11 @@ test('a stalled take that can\'t be started again lets the rest of its row pass 
       Object.defineProperty(media, 'currentTime', { configurable: true, get: () => at, set: (v) => { delete (media as Partial<HTMLMediaElement>).currentTime; media.currentTime = v; } });
       media.play = function () {
         w.refused++;
-        return Promise.reject(new DOMException('refused', 'NotAllowedError'));
+        return how === 'is refused' ? Promise.reject(new DOMException('refused', 'NotAllowedError')) : new Promise<void>(() => {});
       };
       return true;
     };
-  });
+  }, how);
   await studio.open({
     'Takes/script.md': script(2),
     'Takes/voice/row-r001.webm': wav(2.5),
