@@ -17,3 +17,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,c5bcbc1,624,322,30355,5272,668,88,"AR-7a: Settings › Helpers, double-click edits a name, the pencils a helper"
 2026-12-11,ebb9917,625,322,30366,5275,668,88,"HI-4i: flags stay in their branch and follow a joined row"
 2026-12-11,9c548ba,627,322,30366,5275,668,88,"BX-10: the big example's clips named for what they show; snowfall trimmed to one shot"
+2026-12-11,5e051d8,628,322,30357,5275,668,88,"PB-15 follow-up: the timeline's videos play with Play again, not after the first take"
