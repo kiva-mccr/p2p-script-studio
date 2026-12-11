@@ -85,8 +85,9 @@ async function heavy(page: import('@playwright/test').Page, ms: number): Promise
 // Ceilings, in ms, about twice the worst of five runs on CI (2026-12-11): Play's stand 272, Play until the first shot
 // was on 610, black 0, a stand after a cut 14, the reversed clip's 18, a cut 171 (the last, back to row 1's cut clip,
 // waits for its seek). Undone, PB-21 read black 127 to 138 ms and PB-25 the reversed clip's stand 222 to 258 ms, in
-// every run here. Play's two (`play`, `opening`) are PB-15's, still being worked on: tighten them once it lands.
-const CEILING = { play: 600, opening: 1300, black: 60, stand: 60, reversed: 100, cut: 400 };
+// every run here. Play's two (`play`, `opening`) were set again once PB-15 had landed (PRs 615, 619, 628): the worst
+// of six CI runs then was 182 and 336 (272 and 610 before).
+const CEILING = { play: 400, opening: 700, black: 60, stand: 60, reversed: 100, cut: 400 };
 
 test('playing a script of every type of shot: no black, no stand and no late cut past their ceilings', async ({ page, studio }) => {
   const clips: Record<string, string> = {};
