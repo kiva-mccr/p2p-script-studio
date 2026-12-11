@@ -2,7 +2,7 @@
   // Lifting and carrying (AR-7c): everything inside can be picked up, by a grip at once or by a held press (a ring
   // fills, the user's pick 2C), and put down somewhere. The carrying is dnd-kit's; this file says when a press lifts,
   // draws the ring, and shows the red bin beside a file carried out of the rows. See Lift.md.
-  import type { Snippet } from 'svelte';
+  import { untrack, type Snippet } from 'svelte';
   import { DragDropProvider, PointerSensor } from '@dnd-kit/svelte';
   import { AutoScroller, DragDropManager, Feedback, PointerActivationConstraints, StyleInjector, type Draggable, type Droppable } from '@dnd-kit/dom';
   import '../lift.css';
@@ -17,7 +17,8 @@
   // ("Take off row 3"). The bin is the user's pick (2026-12-11) over a cross or the words themselves.
   // hint: "Hold to move" beside the ring of a held row (the `row-hold` helper, HP-4). Left out, the helper decides;
   // its picture in Settings says it for itself.
-  let { children, onStart, onOver, onAt, onEnd, leaving, hint }: {
+  // scrolls: the page scrolls when a thing is carried near its top or bottom edge (not for a side panel's tab).
+  let { children, onStart, onOver, onAt, onEnd, leaving, hint, scrolls = true }: {
     children: Snippet<[DragDropManager]>;
     onStart?: (source: Draggable) => void;
     onOver?: (source: Draggable, target: Droppable) => void;
@@ -25,13 +26,15 @@
     onEnd: (source: Draggable, target: Droppable | null, dropped: boolean) => void;
     leaving?: (source: Draggable) => string;
     hint?: boolean;
+    scrolls?: boolean;
   } = $props();
   const hinted = $derived(hint ?? helpers.on('row-hold'));
 
   // The library adds its styles in a <style> tag, which the policy refuses (lib/csp.md): they are in lift.css, and
   // its injector is given nowhere to put them. Its "draggable" roles on every row, and its keyboard carrying, are
   // left out too: the keys that move things are the app's own (Alt+↑ and Alt+↓ on a row, the menu's Move up and down).
-  const manager = new DragDropManager({ plugins: [AutoScroller, Feedback] });
+  const plugins = untrack(() => (scrolls ? [AutoScroller, Feedback] : [Feedback]));
+  const manager = new DragDropManager({ plugins });
   Object.defineProperty(manager.registry.plugins.get(StyleInjector), 'roots', { value: new Set() });
   const carrying = (on: boolean) => document.documentElement.classList.toggle('carrying', on);
   $effect(() => () => (carrying(false), manager.destroy()));
@@ -79,7 +82,7 @@
 
 <svelte:window onpointerup={() => (ring = null)} onpointercancel={() => (ring = null)} onpointermovecapture={strayed} />
 
-<DragDropProvider {manager} {sensors} plugins={[AutoScroller, Feedback]}
+<DragDropProvider {manager} {sensors} {plugins}
   onDragStart={(e) => {
     ring = null;
     carrying(true);

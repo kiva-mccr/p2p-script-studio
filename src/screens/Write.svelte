@@ -57,8 +57,8 @@
   // visit: rows others changed since this person last looked (RV-15), marked; the rows stay editable as ever.
   // came: a file just added to a row from a comment (RV-12), named under its chip.
   // started: each row's words when the script was opened (AP-38), shown under a cell you changed; Put it back.
-  let { script = $bindable(), finding = $bindable(), shown = true, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
-    script: Script; finding: boolean; shown?: boolean; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
+  let { script = $bindable(), finding = $bindable(), shown = true, room = null, dir, root, folderName, voice, player, canPlay, name, flagged, talk, talking, visit, came = null, started, onChange, onDeleted, onUndo, onStep, onAct, onNotice, onPlayFrom, onFlag, onTalk }: {
+    script: Script; finding: boolean; shown?: boolean; room?: number | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; name: string;
     flagged: Map<string, Flag>; onFlag: (row: string, note: string | null) => Promise<boolean>;
     talk: Thread[]; talking: string; onTalk: (id: string | string[]) => void; visit: Marks | null; started: ReadonlyMap<string, Words>;
     came?: { row: string; line: string; from: string } | null;
@@ -84,6 +84,8 @@
 
   // Columns folded away to a thin strip (AP-17), remembered in this browser for every script, never in the script.
   const folds = new Folds('write-folded');
+  // room: the width left for the table with a side panel open on each side (DK-1), when columns fold for now to fit.
+  $effect(() => folds.squeeze(room));
   // Who says each row (#221, board 88): the script's speakers are its credits with a short name; the column shows once
   // there is one (or a row still names someone), and a row's button goes round them, the narrator first.
   const cast = $derived(speakers(script.front));
@@ -568,7 +570,7 @@
 <Lift onStart={() => rowCarry.begin()} onOver={(source, target) => source.type === 'row' && rowCarry.over(String(source.id), String(target.id))} onEnd={putDown} leaving={(source) => `Take off row ${numbers.get(rowsById.get((source.data as { row: string }).row)!) ?? ''}`}>
 {#snippet children()}
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="table" bind:this={table} onkeydown={tableKeys} style:--find-h="{finding ? findHeight : 0}px">
+<div class="table" bind:this={table} onkeydown={tableKeys} style:--find-h="{finding ? findHeight : 0}px" style:min-width="{folds.least}px">
   <div class="head grid" style:grid-template-columns={columns}>
     <span>#</span><span></span>
     <FoldHeads {folds} speaker={speakerColumn} />
@@ -641,7 +643,6 @@
 {/snippet}
 
 <style>
-  .table { min-width: 860px; }
   /* Its columns are set on the element (`columns`), as a folded column is a thin strip. */
   .grid { display: grid; gap: 0 24px; padding-left: 12px; padding-right: 12px; }
   /* Stays at the top while scrolling. No scrolling box around the table, or it would stick to that instead. */
