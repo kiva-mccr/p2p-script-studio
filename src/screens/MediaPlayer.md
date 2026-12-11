@@ -41,6 +41,10 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   way, the element is stepped back a frame at a time, which was "chunky" sped up (Kiva, 2026-12-10): every seek
   decodes from the last keyframe.
 - The end of the cut is watched every animation frame.
+- PB-25: `warm` (the timeline's preview) opens the backwards decoding while still paused, once the file's length and
+  the box's width are known (the width sets the frames' size), so the cut's end is decoded before Play or the cut;
+  opened on the first play, a reversed clip stood about 210 ms on its first frame. Not on Preview or the tiles: a
+  worker and a whole stretch decoded for each reversed tile on screen.
 - Reversed, the canvas has `data-running` while its clock runs: the picture sensors (lib/pictures.md) read it to know
   frames should be coming.
 - `onReady`: as edited, once it has sought to the cut's start; following, once its first frame can be drawn (or it

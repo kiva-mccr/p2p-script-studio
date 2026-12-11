@@ -19,12 +19,15 @@
   // itself (the script's player, which plays takes in it: lib/takesound.ts hands it each take, so it has no `url`).
   let {
     url, kind = 'video', edit = null, poster = '', playing = true, rate = 1, muted = false, natural = false, seconds, label = '',
-    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at,
+    controls = false, autoplay = false, preload = 'auto', follow = false, led = false, at, warm = false,
     time = $bindable(0), on = $bindable(false), length = $bindable(NaN),
     onEnded = () => {}, onReady = () => {}, onMedia = () => {}, onFrames = () => {}, onError = () => {},
   }: {
     url?: string; kind?: 'video' | 'audio'; edit?: ClipEdit | null; poster?: string; playing?: boolean; rate?: number; muted?: boolean; natural?: boolean;
     seconds?: number; label?: string; controls?: boolean; autoplay?: boolean; preload?: 'auto' | 'metadata'; follow?: boolean; led?: boolean; at?: number;
+    // Reversed: start decoding its frames backwards while still paused (PB-25: the timeline's preview, for the shot on
+    // show before Play and the one made ready ahead), not on the first play.
+    warm?: boolean;
     time?: number; on?: boolean; length?: number;
     onEnded?: () => void; onReady?: () => void; onMedia?: (media: HTMLMediaElement) => void; onError?: () => void;
     // Reversed: the canvas its frames are drawn on, once the first is (the timeline's stage draws from it instead).
@@ -151,6 +154,12 @@
       b?.warm(sourceTime(e, whole, 0)); // the cut's end, where it starts again
     });
   }
+  // PB-25: warm, it opens as soon as the file's length and the box's size are known, so the cut's end is decoded
+  // before it plays (it stood about 210 ms on its first frame after Play and each cut).
+  $effect(() => {
+    const e = edit, whole = raw;
+    if (warm && e?.reversed && whole !== null && boxW > 0) untrack(() => open(e, whole));
+  });
   function draw(c: ImageBitmap) {
     const out = canvas;
     if (!out) return;

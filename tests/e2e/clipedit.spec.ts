@@ -376,3 +376,31 @@ test('a clip sped up and reversed plays smoothly, in the timeline and in the Edi
   await expect(stage).toBeAttached({ timeout: 10000 });
   backwardsSmooth(await watchBack(stage));
 });
+
+// PB-25: a reversed clip stood about 210 ms on its first frame after Play and at its cut, while the stretch it starts
+// in was decoded. In the timeline's preview its decoding now starts while it is paused: the shot on show before Play
+// and the one made ready ahead. Paused, both reversed clips' first stretches come back from the worker.
+test("the timeline's reversed clips are decoded before Play, the one on show and the next", async ({ page }) => {
+  const [a, b] = [await ramp(page, 1500), await ramp(page, 1500)];
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    (window as unknown as { decoded: number }).decoded = 0;
+    window.Worker = class extends Real {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        this.addEventListener('message', (e: MessageEvent<{ kind: string }>) => {
+          if (e.data.kind === 'frames') (window as unknown as { decoded: number }).decoded++;
+        });
+      }
+    };
+    localStorage.setItem('timeline-open', '1');
+  });
+  const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it.\n\nFiles:\n- assets/a.webm (edit: reversed)\n\n'
+    + '## 2 <!-- id: b -->\nDialogue:\nAnd at this one, which is darker, and wait.\n\nFiles:\n- assets/b.webm (edit: reversed)\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/a.webm': a, 'Clip/assets/b.webm': b });
+  await expect(page.locator('.preview .layer')).toHaveCount(2, { timeout: 10000 });
+  await expect.poll(() => page.evaluate(() => (window as unknown as { decoded: number }).decoded), { timeout: 10000 }).toBeGreaterThanOrEqual(2);
+  await expect(page.locator('.cut canvas.drawn')).toHaveCount(0); // nothing drawn from them until they play
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.locator('.cut canvas.drawn').first()).toBeAttached({ timeout: 5000 });
+});
