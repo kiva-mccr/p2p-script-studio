@@ -39,7 +39,7 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   reached only when the script couldn't play, which never happens with a take on show.
 - SB-8: `words` in a take's JSON are what the speech model heard (`lib/hear.ts`), each word with its start in the
   whole recording (before the crop), and since AU-14 its end (`[word, start, end]`; older ones have no end, and older
-  apps keep the third number). `hearAll` hears the takes the Editor hands it (every take not heard yet, Write only, AU-14),
+  apps keep the third number). Hearing waits while the script plays or a take is recorded (PB-16, `wait`, set by `Playing`): the take being heard finishes, the next starts once that stops. `hearAll` hears the takes the Editor hands it (every take not heard yet, Write only, AU-14),
   one at a time; it writes them only if the take wasn't recorded again meanwhile (same `at`). `[]` means heard with
   no words, and is not heard again. One failure stops it until the script is opened again (`failed`).
   `readTake` keeps only the fields it knows: a new field in the JSON must be read there too (`words` once wasn't, so a

@@ -22,15 +22,18 @@ function ask(audio: Float32Array): Promise<Heard> {
 }
 
 // The words of a take's sound. Tests stand in for the model with `window.studioHear` (tests/e2e/heard.spec.ts).
+// The sensor (PB-16) times only the hearing itself, from when the worker is asked: the wait for it to finish another
+// take or a piece of a video is "speech: take", around it, so a long line no longer reads as slow hearing.
+const heard = sensed('speech: word times', ask, (audio) => ({ seconds: Math.round(audio.length / 160) / 100 }));
 async function hearNow(sound: Blob): Promise<Heard> {
   const fake = (window as unknown as { studioHear?: (sound: Blob) => Promise<Heard> }).studioHear;
   if (fake) return fake(sound);
   const audio = await decoder(16000)(await sound.arrayBuffer());
-  const next = busy.then(() => ask(audio));
+  const next = busy.then(() => heard(audio));
   busy = next.catch(() => {});
   return next;
 }
-export const hear = sensed('speech: word times', hearNow, (sound) => ({ bytes: sound.size }));
+export const hear = sensed('speech: take', hearNow, (sound) => ({ bytes: sound.size }));
 
 // A whole video's words (CC-1): its sound decoded once, then heard in pieces of about 30 s cut at the quietest
 // moment near each piece's end (so no word is cut in two), one after another, saying how far it has got. Each word's

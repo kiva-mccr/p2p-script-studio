@@ -111,6 +111,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Cuts timed from the take (SB-8) and words lit (AU-14): Whisper ran here once, in Node on the live site's pinned files,
   on the example's made-up Kokoro takes (good timings); in the browser tests use a stand-in. A real human voice, WebGPU
   vs WebAssembly in real Chrome, and the 150 MB download now made by everyone who records are unseen.
+- Hearing waits while playing (PB-16): seen with the stand-in only; whether the freezes in Kiva's readings go is
+  for Kiva's next reading. The big example's build-time words were made here in Node (CPU) on its Kokoro takes.
 - Resolve / Premiere export (EX-19): the FCP7 XML was never opened in real Resolve or Premiere (neither runs here);
   only its tags, frames and the zip's files were checked. Relative media paths may need one relink; the mp4 in the
   test isn't measured (test Chromium has no H.264), so a real camera video's scale and length in the XML are unseen.

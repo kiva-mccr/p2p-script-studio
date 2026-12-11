@@ -96,6 +96,12 @@ export class Playing {
       const { dir } = this.#at;
       if (this.#toHear && dir) this.voice.hearAll(dir, this.#toHear.split(' '));
     });
+    // Hearing waits while the script plays or a take is recorded (PB-16): it froze the page during Play.
+    $effect(() => {
+      const busy = this.player.on || !!this.voice.recording;
+      const { dir } = this.#at;
+      untrack(() => this.voice.wait(busy, dir));
+    });
     // One player for every ▶ (AU-13): it makes its plan from here each time it starts. Rows with no take last their
     // read time at the speaking speed (Settings, shared with the teleprompter).
     this.player.source = () => {

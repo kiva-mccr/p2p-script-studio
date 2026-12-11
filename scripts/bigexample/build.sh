@@ -20,6 +20,8 @@ sha256sum -c - <<SUMS
 bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d  $voices
 SUMS
 "$work/.venv/bin/python" "$here/takes.py" "$work" "$model" "$voices"
+# Each take heard now (PB-16), with the app's pinned Whisper, so the big example opens with nothing to hear.
+node --experimental-strip-types --no-warnings "$here/words.ts" "$work"
 BIG_EXAMPLE="$work" npx vitest run -c "$here/vitest.config.ts"
 cd "$work" && rm -f big-example.zip
 find "Water Cycle" -exec touch -d 2026-12-09T00:00:00Z {} +

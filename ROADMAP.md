@@ -2527,6 +2527,10 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and
     whether the freezes go when it is idle (a reading with it finished).
+    Done (2026-12-11, the full option): hearing is background work, it waits while the script plays or records and
+    goes on when it stops (lib/voice.md); "speech: word times" now times only the hearing, the wait in line is
+    "speech: take" (lib/hear.md); the big example's takes are heard at build time (scripts/bigexample/words.md), so
+    it opens with nothing to hear. Kiva's next reading shows whether the freezes go.
   Also in that reading, as expected: Save 187 ms and a small JSON written in 61-193 ms, the shared drive's own speed
   (our code 0.1 ms); the first cut 129 ms, down from 396 ms before AR-10l (#579), with freezes of 115 and 148 ms as
   the preview starts; 14 waveforms drawn in one go, the last after 368 ms; scrolling smooth (2 of 537 frames over

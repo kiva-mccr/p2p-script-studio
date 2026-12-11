@@ -70,3 +70,34 @@ test('a take heard before (its words in the folder) is used as it is and not hea
   await timeline(page).getByRole('button', { name: /^Row 2 · / }).click();
   await expect(timeline(page).getByText('Cuts timed from the take.')).toBeVisible();
 });
+
+// PB-16: hearing is background work. While the script plays, the take being heard finishes but the next waits; it
+// goes on once Play stops. The stand-in notes, for each take it is asked for, whether the script was playing.
+test('takes wait to be heard while the script plays, and are heard once it stops', async ({ page, studio }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { studioHear: () => Promise<[string, number][]>; heardWhile: boolean[]; letGo: () => void };
+    w.heardWhile = [];
+    let first: Promise<void> | null = new Promise((r) => (w.letGo = r));
+    w.studioHear = async () => {
+      w.heardWhile.push(!!document.querySelector('[aria-label^="Pause at row"]'));
+      if (first) await first, (first = null);
+      return [['Heard', 0]];
+    };
+  });
+  // Row 1 has no take: it plays for its read time, made long so Play lasts while the test looks.
+  const long = 'Every leaf you have ever seen is running a tiny factory. '.repeat(8).trim();
+  const take = (id: string) => ({ [`Episode 03/voice/row-${id}.webm`]: 'sound', [`Episode 03/voice/row-${id}.json`]: JSON.stringify({ by: 'Alex', at: 1, seconds: 5, text: '' }) });
+  await studio.open({ 'Episode 03/script.md': example.replace('Every leaf you have ever seen is running a tiny factory.', long), ...take('p8x2m'), ...take('t1q7c'), ...take('b6n0w') });
+  const heardWhile = () => page.evaluate(() => (window as unknown as { heardWhile: boolean[] }).heardWhile);
+  await expect.poll(async () => (await heardWhile()).length).toBe(1); // the first take is being heard
+  await page.getByRole('button', { name: 'Play from row 1' }).click();
+  await expect(page.getByRole('button', { name: 'Pause at row 1' })).toBeVisible();
+  await page.evaluate(() => (window as unknown as { letGo: () => void }).letGo());
+  // The first take's words are kept; nothing more is asked while it plays.
+  await expect.poll(async () => JSON.parse(await readFile(page, 'Episode 03/voice/row-p8x2m.json')).words?.length).toBe(1);
+  await studio.readsDone();
+  expect(await heardWhile()).toEqual([false]);
+  await page.getByRole('button', { name: 'Pause at row 1' }).click();
+  // Stopped: the other two are heard, neither while playing.
+  await expect.poll(heardWhile).toEqual([false, false, false]);
+});
