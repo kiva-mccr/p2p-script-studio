@@ -2736,6 +2736,12 @@ and a Settings section on the website).
   hand. Built as agreed: once Big example publishes a release, it starts Deploy itself (`gh workflow run`, with
   `actions: write`; a run started by the workflow's own token is allowed to start another). Nothing runs when no
   release was made. No library: one step in the workflow.
+- [x] **BX-10** The big example's clips named for what they show (Kiva's go, 2026-12-11, plan 3 of
+  tonight-more/plans.md): sea-and-sun is surf-on-the-beach, misty-lake winter-lake, wind-in-the-forest
+  wind-over-the-valley, snowfall snow-on-the-sign. snowfall held three shots (a street sign, the crossing sign from
+  0:13.2, a branch from 0:18.6): it is now the crossing sign alone, 5 s, and row 18 plays it at 0.75× (a single shot
+  can't fill 6.5 s at 1.5×), so it runs 6.7 s as before. BX-5's guard missed both cuts: soft cuts between grey, snowy
+  shots scored 0.19 and 0.29, under its 0.3; it stops at 0.15 now (single shots stay under 0.1), and every clip passes.
 - [x] **BX-9** Deploys that time out (found 2026-12-10, Kiva: "a huge issue that needs fixing, not just raising the
   timeout"). Every merge published the whole site again, 420 MB: about 340 MB of speech models and the big example,
   which change only with a new pin or release, beside a few MB of app. GitHub's publishing step took 0.5 to 6.6
