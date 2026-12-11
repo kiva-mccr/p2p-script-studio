@@ -158,5 +158,6 @@ test('A hostile script.md shows as text over the timeline preview', async ({ pag
   await page.getByRole('button', { name: 'Play from row 1' }).click();
   await expect(page.locator('.preview .cap:not(.os)')).toContainText('<script>window.pwned=1</script>');
   await expect(page.locator('.preview .cap.os')).toContainText('<script>window.pwned=1</script>'); // SB-26: both at once
+  await expect(page.locator('.preview .cap.os .katex').first()).toBeVisible(); // EQ-2: its \\href equations drawn by KaTeX
   expect(await planted(page), 'Dialogue and on-screen text over the preview').toEqual([]);
 });

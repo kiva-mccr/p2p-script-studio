@@ -2846,6 +2846,11 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   line everywhere and Review says why ("a brace is missing"); colour a term with one of four app colours, saved as
   `\textcolor`. script.md keeps plain `$…$` (lib/equations.md). The editor sits in a strip
   under the cell rather than inline in it, as the cell stays one text box. Still open: real equations over the video.
+- [x] **EQ-2** Real equations over the video (Kiva's go, 2026-12-11, "as its own step"): the on-screen text over the
+  timeline's preview draws `$…$` with KaTeX as Review does (chemistry, units and colours too), and the exported video
+  draws each as a picture (KaTeX drawn to a canvas by modern-screenshot, both already in the app; lib/texpicture.md).
+  plainTex stays the fallback: before KaTeX loads, for an equation it can't read, or if the picture fails. No new
+  library (MathJax's SVG output was the other choice: a second renderer that would look unlike Review).
 
 ## Last (the user's order: these wait until everything above is done)
 

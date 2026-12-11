@@ -39,6 +39,11 @@ with the same code. Small helpers: `frameSize`, `videoFrame`, `videoFps`, `video
 - Pictures fit inside the frame on black, never cropped. Subtitles (EX-30) are white on a dark band at the foot, at
   1/22 of the frame's short side, smaller if a line is wider than the frame (upright), each word in its tone (lit
   yellow, later grey, as the preview); the on-screen title is dark on a light band at the top, at most two lines.
+- The title's equations are pictures (EQ-2, lib/texpicture.md), made by `titlePictures` before the first frame (in
+  `makeVideo` and `frame`), since `paint` can't wait; one with no picture is drawn as `plainTex`. Lines break only at a
+  space (an equation and its comma stay together), a line's band is as tall as its tallest equation, an equation wider
+  than the room or taller than three lines is drawn smaller. `frame` draws only if no newer call for its canvas
+  started meanwhile (two clips clicked quickly: the older could land last). A title with no equation drawn is laid out as before (`drawLines`).
 - An edited video (AS-5) picks its frames with `sourceTime` (backwards too: mediabunny takes timestamps in any
   order, more slowly), crops each with `lib/warp.ts`, and its own sound (if asked) is cut, stretched at its pitch, or
   left out when muted or reversed.

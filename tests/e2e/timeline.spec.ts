@@ -1346,6 +1346,20 @@ test('the dialogue and the on-screen text show over the preview, alone or togeth
   await expect(page.locator('.preview .cap')).toHaveCount(0);
 });
 
+// EQ-2 (Kiva, 2026-12-11): the on-screen text's equations are drawn over the preview as Review draws them (KaTeX,
+// with \ce), not as plain characters; one KaTeX can't read shows its plain form.
+test("the on-screen text's equations are drawn over the preview; a broken one shows plain", async ({ page }) => {
+  const withMaths = script.replace('Sun, water drop and CO₂ icons slide in one at a time.', 'Water $\\ce{H2O}$ and $\\frac{1}{2}$ of $x^{2$ arrive.')
+    .replace('status:', 'preview text: on screen\nstatus:');
+  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': withMaths });
+  await page.getByRole('button', { name: 'Play from row 2' }).click();
+  const title = page.locator('.preview .cap.os');
+  await expect(title.locator('.katex')).toHaveCount(2);
+  await expect(title.locator('.katex .mfrac')).toHaveCount(1); // a real fraction, not "1/2"
+  await expect(title).toContainText('of x^2 arrive.'); // the broken one: plain, no code's dollars
+  await expect(title).not.toContainText('$');
+});
+
 // SB-25 (mock-up agreed by the user, 2026-12-08): playing or not, the drawer looks the same; a click on a block moves
 // the playhead (one cursor); Space plays and pauses from the timeline's own buttons; Home goes back to the start; the
 // preview keeps open or closed and small or big; the drawer spans the whole width.

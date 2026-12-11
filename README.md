@@ -110,7 +110,8 @@ Status: a first working version. What it does today:
   a reaction, units…), and with the caret in an equation you edit it like a calculator, with a symbol keyboard, or,
   with "Type equations visually" off in Settings › Helpers, type its code and see it drawn as you go. Chemistry
   (`\ce{6CO2 + 6H2O -> C6H12O6 + 6O2}`) and units (`\pu{9.81 m/s^2}`) work everywhere; four colour dots colour a term;
-  an equation that can't be read gets a red wavy line, and Review says why.
+  an equation that can't be read gets a red wavy line, and Review says why. The on-screen text over the timeline's
+  preview and in the exported video draws equations the same way.
   Once you change a Dialogue or On screen box, a small "▸ Before you started" under it shows the words as they were
   when you opened the script, to compare as you go; "Put it back" restores them (Undo at the bottom brings yours back).
   Other people's changes don't count as yours, and a box that was empty (a new row, say) has nothing to show.

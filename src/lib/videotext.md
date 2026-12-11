@@ -18,5 +18,5 @@ subtitle word with its tone (said, lit, later), for lib/video.ts to draw.
 - Each line's words are matched to the pieces in order (one piece is one word, split on spaces as `toLines` joins
   them); a cue typed over doesn't exist here (only Subtitles' own screen edits cues).
 - The on-screen title shows only while its row's pictures do (`picks`), as on the preview; a placeholder or card row
-  gets none. Marks and citations are left out (`onScreenShown`); the text is drawn on the canvas, never HTML.
+  gets none. Marks and citations are left out (`onScreenShown`, parts: words and equations, EQ-2); the text is drawn on the canvas, never HTML.
 - Whether each shows starts as the script's `preview text:` (lib/caption.ts) and is Export's own state after: not kept.

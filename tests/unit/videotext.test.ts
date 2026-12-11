@@ -41,11 +41,11 @@ describe('text on the exported video (EX-30)', () => {
   it('cuts the dialogue into subtitles, as Export › Subtitles does, and the on-screen text only while pictures show', () => {
     const v = made({ dialogue: true, onScreen: true, lit: false });
     expect(v.subs.map((s) => plainAt(s.lines).join(' / '))).toEqual(['Leaves catch light. They make sugar.', 'Roots drink water.']);
-    expect(v.titles).toEqual([{ start: 0, end: 4, text: 'A sunlit leaf.' }]); // marks left out; row 2 has no picture
+    expect(v.titles).toEqual([{ start: 0, end: 4, parts: [{ text: 'A sunlit leaf.' }] }]); // marks left out; row 2 has no picture
     const now = textAt(v, 1);
-    expect(now.title).toBe('A sunlit leaf.');
+    expect(now.title).toEqual([{ text: 'A sunlit leaf.' }]);
     expect(now.lines.flat().every((w) => w.tone === 'said')).toBe(true); // plain: every word white
-    expect(textAt(v, 5).title).toBe('');
+    expect(textAt(v, 5).title).toEqual([]);
     expect(plainAt(textAt(v, 5).lines)).toEqual(['Roots drink water.']);
   });
 
