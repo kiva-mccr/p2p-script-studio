@@ -40,7 +40,7 @@ On screen:
 Title: **The Water Cycle**, over a misty lake.
 
 Files:
-- assets/misty-lake.mp4 (edit: to 0:02.15)
+- assets/winter-lake.mp4 (edit: to 0:02.15)
 - Title card animation (to find: Maya)
 
 # Evaporation
@@ -53,7 +53,7 @@ On screen:
 Sunlight on the sea, sped up.
 
 Files:
-- assets/sea-and-sun.mp4 (edit: 0:00.5 to 0:11.6, 1.5×)
+- assets/surf-on-the-beach.mp4 (edit: 0:00.5 to 0:11.6, 1.5×)
 
 ## 5 <!-- id: wc5ee -->
 Dialogue:
@@ -63,7 +63,7 @@ On screen:
 The bright sea, cropped close.
 
 Files:
-- assets/sea-and-sun.mp4 (edit: to 0:03, crop 10% 25% 80% 45%)
+- assets/surf-on-the-beach.mp4 (edit: to 0:03, crop 10% 25% 80% 45%)
 
 ## 6 <!-- id: wc6ff -->
 Dialogue:
@@ -134,7 +134,7 @@ On screen:
 Snow three ways, all slowed down: falling, cleared from a road, at sunset.
 
 Files:
-- assets/snowfall.webm (edit: 0.5×)
+- assets/snow-on-the-sign.webm (edit: 0.5×)
 - assets/snowplough.mp4 (edit: 0.5×, reversed)
 - assets/snowy-sunset.mp4 (edit: 0.5×)
 
@@ -198,7 +198,7 @@ On screen:
 The forest in the wind, with its own sound.
 
 Files:
-- assets/wind-in-the-forest.mp4 (edit: to 0:08)
+- assets/wind-over-the-valley.mp4 (edit: to 0:08)
 - assets/music-bed.mp3
 
 Timeline: clip waits
@@ -230,7 +230,7 @@ Four clips at once, each at its own speed.
 Files:
 - assets/raindrop.mp4 (edit: 0.5×)
 - assets/misty-forest.webm
-- assets/snowfall.webm (edit: 1.5×)
+- assets/snow-on-the-sign.webm (edit: 0.75×)
 - assets/coast.webm (edit: 1.5×, reversed)
 
 Timeline: collage

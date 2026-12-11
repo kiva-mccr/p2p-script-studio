@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { readsDone, setUp, webm } from './folder';
+import { readsDone, setUp } from './folder';
 
 // AR-5: a take plays in the one player (lib/takesound.ts), and the timeline makes waveforms only near its view.
 
@@ -135,17 +135,50 @@ test('a take that stands still while it plays is started again, and plays to its
   await expect.poll(() => page.evaluate(() => (window as unknown as { resumed: number }).resumed)).toBeGreaterThan(before);
 });
 
+// CR-12: a take that stood still and then couldn't be started again (its play() refused) left the row waiting forever,
+// as the restart's failure was swallowed with the look already stopped. The rest of the row now passes in silence, as
+// for a take that can't be played, so playback goes on and the row keeps its length.
+test('a stalled take that can\'t be started again lets the rest of its row pass in silence (CR-12)', async ({ page, studio }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { freeze: () => boolean; refused: number };
+    w.refused = 0;
+    w.freeze = () => {
+      const media = [...document.querySelectorAll('audio')].find((a) => !a.paused);
+      if (!media) return false;
+      const at = media.currentTime;
+      Object.defineProperty(media, 'currentTime', { configurable: true, get: () => at, set: (v) => { delete (media as Partial<HTMLMediaElement>).currentTime; media.currentTime = v; } });
+      media.play = function () {
+        w.refused++;
+        return Promise.reject(new DOMException('refused', 'NotAllowedError'));
+      };
+      return true;
+    };
+  });
+  await studio.open({
+    'Takes/script.md': script(2),
+    'Takes/voice/row-r001.webm': wav(2.5),
+    'Takes/voice/row-r001.json': JSON.stringify({ by: 'Alex', at: 1700000000000, seconds: 2.5, text: 'Line 1 of the script.', words: [] }),
+  }, 'Takes');
+  await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  const started = Date.now();
+  await page.waitForTimeout(300); // a moment of playing before it is frozen
+  expect(await page.evaluate(() => (window as unknown as { freeze: () => boolean }).freeze())).toBe(true);
+  await expect.poll(() => page.evaluate(() => (window as unknown as { refused: number }).refused), { timeout: 3000 }).toBeGreaterThan(0);
+  // Still the row's turn once refused (its time goes on in silence), then over at about its length rather than never.
+  await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible({ timeout: 5000 });
+  expect(Date.now() - started).toBeGreaterThan(1800);
+});
+
 // PB-15: on Kiva's first computer the first take after Play stood still for 0.3 to 0.8 s just after it began (the
 // page's audio starting, while the next take was read beside it), and ran that far behind the clock for its whole
-// row. Here the first take's time stands still for 400 ms after it says it plays, as there: the clock and the
-// timeline's video wait for it, so it isn't behind; and the next take is read only once it plays steadily.
-test('a take whose sound starts late holds the clock and the video, and the next take is read once it plays (PB-15)', async ({ page, studio }) => {
-  const clip = await webm(page, 3000);
+// row. Here the first take's time stands still for 400 ms after it says it plays, as there: the clock waits for it,
+// so it isn't behind; and the next take is read only once it plays steadily.
+test('a take whose sound starts late holds the clock, and the next take is read once it plays (PB-15)', async ({ page, studio }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('timeline-open', '1');
-    const w = window as unknown as { stood: boolean; videoAt: number; nextReadAt: number };
+    const w = window as unknown as { stood: boolean; nextReadAt: number };
     w.stood = false;
-    w.videoAt = -1;
     w.nextReadAt = -1;
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = async function (this: HTMLMediaElement) {
@@ -154,10 +187,7 @@ test('a take whose sound starts late holds the clock and the video, and the next
       w.stood = true;
       const media = this, at = media.currentTime;
       Object.defineProperty(media, 'currentTime', { configurable: true, get: () => at });
-      setTimeout(() => {
-        w.videoAt = Math.max(0, ...[...document.querySelectorAll('video')].map((v) => v.currentTime));
-        delete (media as Partial<HTMLMediaElement>).currentTime;
-      }, 400);
+      setTimeout(() => delete (media as Partial<HTMLMediaElement>).currentTime, 400);
     };
     // The moment the other <audio> is handed the next take: how far the playing one is.
     new MutationObserver((changes) => {
@@ -173,19 +203,14 @@ test('a take whose sound starts late holds the clock and the video, and the next
     [`Takes/voice/row-r00${n}.json`]: JSON.stringify({ by: 'Alex', at: 1700000000000, seconds: 3, text: `Line ${n} of the script.`, words: [] }),
   });
   await studio.open({
-    'Takes/script.md': script(2).replace('A leaf.\n', 'A leaf.\n\nFiles:\n- assets/clip.webm\n'),
-    'Takes/assets/clip.webm': clip,
-    ...take(1), ...take(2),
+    'Takes/script.md': script(2), ...take(1), ...take(2),
   }, 'Takes');
   await studio.settled(); // both takes read, so Play plays them
   await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
   await page.getByRole('button', { name: 'Play the script' }).click();
-  type Seen = { videoAt: number; nextReadAt: number };
-  const seen = () => page.evaluate(() => { const w = window as unknown as Seen; return { videoAt: w.videoAt, nextReadAt: w.nextReadAt }; });
-  await expect.poll(async () => Math.min(...Object.values(await seen())), { timeout: 10000 }).toBeGreaterThanOrEqual(0);
-  const { videoAt, nextReadAt } = await seen();
-  expect(videoAt).toBeLessThan(0.15); // the video waited with the sound (it had run 0.4 s ahead)
-  expect(nextReadAt).toBeGreaterThanOrEqual(0.4); // read once the first take had played half a second, not at its start
+  const nextRead = () => page.evaluate(() => (window as unknown as { nextReadAt: number }).nextReadAt);
+  await expect.poll(nextRead, { timeout: 10000 }).toBeGreaterThanOrEqual(0);
+  expect(await nextRead()).toBeGreaterThanOrEqual(0.4); // read once the first take had played half a second, not at its start
   type Read = { name: string; data: { drift?: number } };
   const drifts = async () => (await page.evaluate(() => (window as unknown as { sensors: { readings(): Read[] } }).sensors.readings()))
     .filter((r) => r.name === 'play: drift').map((r) => r.data.drift!);

@@ -494,6 +494,10 @@ and suggestions, keeps every version, and exports them for production.
     branch someone else sent for review shows on its script's row in the script list as "Your review · <branch>",
     counts in For me, and the row opens the script in that branch, on Review (`branch` in lib/forme.ts). No library:
     a few lines on what the list already reads.
+  - [x] **HI-4i**, built 2026-12-11 (a side idea; the user's go on the five-line plan, tonight-more plan 2): a flag
+    set in a branch stays in it, like a comment: a `flag` or `unflag` names its branch (`""` for script.md), and when
+    a join takes any cell of a flagged row it follows the row with a `follow` note (lib/comealong.ts); the join's
+    Undo takes it back. Flags written before name no branch and stay every branch's. No library: our own note format.
   - [x] **HI-5**, built 2026-12-10 (the user: "any stylizing changes of video/timeline editing/settings just appear
     as little dashes"; option A of the mock-up, https://claude.ai/artifact/P1ktspLKEX5DiZWevuj97S): a save that only
     changed how the video looks (a video's cut, speed, mute, reverse or crop, a row's storyboard timeline, the shape
@@ -2068,7 +2072,12 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     AR-9a (#621): run on the old commits, the skill reviewed everything merged since (hence "on the PR's branch,
     before merge"); the two runs, independently, agreed on real bugs, listed as CR-12.
   - Idea only, for the user to rank: recorded sensor sessions from teammates' computers.
-- [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code, not yet fixed):
+- [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code). Fixed (2026-12-11,
+  each with a test that failed first): the stills after a deploy (`frames.ts`), the stalled take whose restart was
+  refused (the rest of its row passes in silence), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`; its charts were since redrawn as SVG by RM-3, labelled by commit). Left, each
+  for the thread that owns the file: the Pencils-off rename and the double-click wait (AR-7 gestures), the
+  read-ahead on pause (PB-15); the filmstrip's full-size frames went with AR-4 (made at their width, in a worker); and, from the fix's own review, a restart whose `play()` never settles at all
+  (not seen; `takesound.md`). The findings:
   - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
     deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
     fail where the `<video>` fallback would work.
@@ -2190,7 +2199,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [x] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): lamejs replaced by
     wasm-media-encoders (LAME 3.100 as WebAssembly, MIT). 300 takes: Save ready 15 to 18 s after a tick instead of
     55 s, the same length, size and quality (compared against the .wav), not the same bytes.
-- [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
+- [x] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose). Measured first
+  (2026-12-11, overnight queue; `tests/speedrest/clip.spec.ts` on the big example's 4K clip and reversed raindrop, full
+  speed and slowed 4×, test browser): playing in place had no freezes and showed every frame (4K: 117 of 120 in 4 s,
+  slowed 4× too), dragging the cut's end 80 steps none, the window opened in 15 to 67 ms. The one slow spot was the
+  filmstrip on the 4K clip: its ten stills were drawn by the page at the file's size, 12 freezes of up to 125 ms
+  slowed 4×. They are now made in a worker at twice the strip's size (`stillsAt`, lib/frames.md): 2 to 6. So, as
+  planned, nothing else changed: the stage keeps its own `<video>` (the shared Pixi stage would buy nothing the
+  numbers show) and the file is not split (no reason found).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
   player: no whole-take decode before each ▶, the browser keeps the pitch at other speeds, and the voice store's second
@@ -2562,14 +2578,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Done (approved for the overnight queue, 2026-12-11): not seen in the test browser (a fresh page at 1×, 4× and 6×
     slower: the first take within 8 ms); in Kiva's readings only on the first computer (-290 and -790 ms on 2026-12-10,
     none on the second). Now (lib/takesound.md, lib/play.md): `Sound.play` resolves once the take's time really moves,
-    so the clock and the drift start there; while Play waits for the first sound (`Player.waiting`) the timeline's
-    videos wait too rather than run ahead; the next take is read once this one has played 0.5 s (or 1.5 s before its
+    so the clock and the drift start there; the next take is read once this one has played 0.5 s (or 1.5 s before its
     end); and both takes' players are wired into the page's audio together, not the second while the first starts.
-    Tested with a take that stands 400 ms after it says it plays (takesound.spec): the video had run 0.44 s ahead,
-    now under 0.15 s, drift under 100 ms. Whether the stall itself goes on that computer is for Kiva's next reading.
+    Tested with a take that stands 400 ms after it says it plays (takesound.spec): drift under 100 ms (400 before). Whether the stall itself goes on that computer is for Kiva's next reading.
     Follow-up (the live big example's reading after the merge): the wait also held takes made ready ahead, and a busy
     page at a cut noticed their start late, so "play: row gap" read 31 to 350 ms (4 to 30 before) though the sound was
     on time. A take made ready ahead no longer waits (takesound.spec: a readied take standing 300 ms, gap under 200 ms).
+    And the timeline's videos no longer wait for the first take (they did from #615): it made the first cut's row gap
+    about 100 ms on the big example (20 without), every run; a video off the clock is put right by PB-1's follow.
+    Live big example after all three: first take's drift 1 to 3 ms, every row's under 7 ms.
   - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and
@@ -2737,6 +2754,12 @@ and a Settings section on the website).
   hand. Built as agreed: once Big example publishes a release, it starts Deploy itself (`gh workflow run`, with
   `actions: write`; a run started by the workflow's own token is allowed to start another). Nothing runs when no
   release was made. No library: one step in the workflow.
+- [x] **BX-10** The big example's clips named for what they show (Kiva's go, 2026-12-11, plan 3 of
+  tonight-more/plans.md): sea-and-sun is surf-on-the-beach, misty-lake winter-lake, wind-in-the-forest
+  wind-over-the-valley, snowfall snow-on-the-sign. snowfall held three shots (a street sign, the crossing sign from
+  0:13.2, a branch from 0:18.6): it is now the crossing sign alone, 5 s, and row 18 plays it at 0.75× (a single shot
+  can't fill 6.5 s at 1.5×), so it runs 6.7 s as before. BX-5's guard missed both cuts: soft cuts between grey, snowy
+  shots scored 0.19 and 0.29, under its 0.3; it stops at 0.15 now (single shots stay under 0.1), and every clip passes.
 - [x] **BX-9** Deploys that time out (found 2026-12-10, Kiva: "a huge issue that needs fixing, not just raising the
   timeout"). Every merge published the whole site again, 420 MB: about 340 MB of speech models and the big example,
   which change only with a new pin or release, beside a few MB of app. GitHub's publishing step took 0.5 to 6.6
@@ -2774,6 +2797,11 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   a GitHub page of shipped work): Speed's save job writes the `speed-readings` branch's README.md
   (scripts/readings.md), the newest merges with their PR titles and Mermaid charts of the app's size and speed. Public,
   so no plans.
+- [x] **RM-3** A better GitHub page (the user, 2026-12-11: "where are the roadmap steps??? and the charts look mid";
+  picked step names only and Vega-Lite images): the README shows the steps being worked on and next (names only,
+  from the private plan, published by the roadmap folder's sync; a step drops off once a merged PR names its ID),
+  then the merges, then charts drawn by Vega-Lite (scripts/charts.md) with the size running from the rebuild's
+  start (scripts/tally-before.csv).
 
 ### Rebuild less later (planned 2026-12-11, /mnt/project-files/rebuild-less/plans.md; Kiva's go on each)
 
@@ -2783,6 +2811,13 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   fallback where WebCodecs can't decode. web-demuxer with raw WebCodecs (more of our own code) and ffmpeg.wasm
   (about 30 MB) were looked at. Tests: clipedit, editexport (now checking the collage's video half has a picture) and
   previews, each with and without WebCodecs (`noWebCodecs`), passed three runs over at 4 and 8 workers.
+- [x] **RL-2** A lasting playback guard in CI (tests/e2e/playguard.spec.ts): a five-row script (a cut clip, a photo, a
+  video, a reversed clip, a collage of two; 720p clips with noise, so seeks and decoding take time) plays through
+  with the picture sensors on, and black, the stand after cuts, the reversed clip's stand, late cuts and Play's start
+  are held to ceilings about twice the worst of five CI runs. Undone, PB-21 read black 127 to 138 ms (ceiling 60) and
+  PB-25 a reversed stand of 222 to 258 ms (ceiling 100), every run. PB-18's stand no longer comes back in the test
+  browser with its fix undone, so pictures.spec's PB-18 test stays its guard. Play's ceilings are loose until PB-15
+  lands; tighten them then. No library: Playwright and our own sensors.
 
 ## Last (the user's order: these wait until everything above is done)
 

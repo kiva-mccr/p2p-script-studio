@@ -48,8 +48,10 @@ export class Notes {
     if (!at) return false;
     try {
       // Straight onto the screen: the folder isn't listed again (slow on a far drive); the check brings others' notes.
-      // A comment or suggestion belongs to the branch it is made in (HI-4d); script.md's name none, as before.
-      const branch = this.#at.branch && (entry.kind === 'comment' || entry.kind === 'suggestion') ? { branch: this.#at.branch } : {};
+      // A comment or suggestion belongs to the branch it is made in (HI-4d); script.md's name none, as before. A flag
+      // or unflag always names one, `''` for script.md: one that names none is from before, every branch's.
+      const flag = entry.kind === 'flag' || entry.kind === 'unflag';
+      const branch = flag || (this.#at.branch && (entry.kind === 'comment' || entry.kind === 'suggestion')) ? { branch: this.#at.branch } : {};
       const added = await addNote(at, { ...entry, ...branch, who: this.#at.name }, undefined, files);
       if (this.#at.dir === at) this.list = withNote(this.list, added);
       return true;

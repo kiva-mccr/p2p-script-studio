@@ -40,8 +40,8 @@ type Clip = Made & { at: number; seconds: number; encode: string[]; sound?: stri
 const CLIPS: Clip[] = [
   // The one big file: 30 s of 4K straight from NASA's master, not re-encoded (about 40 MB).
   { file: 'earth-from-orbit-4k.mp4', from: 'earth', what: '30 s from 39:50, as filmed (4096×2160)', at: 2390, seconds: 30, encode: ['-c', 'copy'] },
-  { file: 'sea-and-sun.mp4', from: 'olympex', what: '1:00.5 to 1:12.5, the waves', at: 60.5, seconds: 12, encode: h264() },
-  { file: 'wind-in-the-forest.mp4', from: 'olympex', what: '0:18 to 0:32, with its own sound (raised 18 dB)', at: 18, seconds: 14, encode: h264(),
+  { file: 'surf-on-the-beach.mp4', from: 'olympex', what: '1:00.5 to 1:12.5, the waves', at: 60.5, seconds: 12, encode: h264() },
+  { file: 'wind-over-the-valley.mp4', from: 'olympex', what: '0:18 to 0:32, with its own sound (raised 18 dB)', at: 18, seconds: 14, encode: h264(),
     sound: ['-c:a', 'aac', '-b:a', '128k', '-af', 'volume=18dB'] },
   { file: 'misty-forest.webm', from: 'olympex', what: '0:21 to 0:37', at: 21, seconds: 16, encode: vp9() },
   { file: 'forest-upright.mp4', from: 'olympex', what: '0:24 to 0:34, cropped upright (9:16) at 60 frames a second', at: 24, seconds: 10,
@@ -52,8 +52,9 @@ const CLIPS: Clip[] = [
   // Apple ProRes in a .mov: no browser plays it, so the app names it as a file it can't play.
   { file: 'raindrop-camera-original.mov', from: 'raindrop', what: '0:00 to 0:04 as Apple ProRes (no browser plays it)', at: 0, seconds: 4,
     encode: ['-vf', 'scale=640:360', '-c:v', 'prores_ks', '-profile:v', '0'] },
-  { file: 'misty-lake.mp4', from: 'snow', what: '0:43.5 to 0:59.5', at: 43.5, seconds: 16, encode: h264() },
-  { file: 'snowfall.webm', from: 'snow', what: '0:12 to 0:22', at: 12, seconds: 10, encode: vp9() },
+  { file: 'winter-lake.mp4', from: 'snow', what: '0:43.5 to 0:59.5', at: 43.5, seconds: 16, encode: h264() },
+  // One shot, the crossing sign: 0:12 to 0:22 also held a street sign before 0:13.2 and a branch after 0:18.6 (cuts.md).
+  { file: 'snow-on-the-sign.webm', from: 'snow', what: '0:13.4 to 0:18.4, the crossing sign', at: 13.4, seconds: 5, encode: vp9() },
   { file: 'snowplough.mp4', from: 'snow', what: '0:29.5 to 0:37.5', at: 29.5, seconds: 8, encode: h264() },
   { file: 'snowy-sunset.mp4', from: 'snow', what: '1:08 to 1:16', at: 68, seconds: 8, encode: h264() },
   { file: 'harvey-swirl.webm', from: 'harvey', what: '0:03 to 0:18 (1080p)', at: 3, seconds: 15, encode: vp9(1080) },
@@ -149,7 +150,7 @@ All from NASA's image and video library. NASA's own material is not protected by
 (the NASA Media Usage Guidelines, https://www.nasa.gov/nasa-brand-center/images-and-media/). Credit: NASA. Using it
 here doesn't mean NASA endorses this app. No NASA logo or insignia is used, and the footage was checked for
 third-party material (the parts taken have none). The videos' sound is left out, except in
-\`wind-in-the-forest.mp4\`, which keeps the location's own wind.
+\`wind-over-the-valley.mp4\`, which keeps the location's own wind.
 
 | File | Source | What was taken |
 |------|--------|----------------|

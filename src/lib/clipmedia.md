@@ -8,7 +8,8 @@ and `drawLoupe` (the magnifier while a crop corner is placed).
 
 ## Rules and pitfalls
 
-- RL-1: `drawStills` decodes the ten stills with Mediabunny (`framesAt`, lib/frames.md) from the blob URL's file.
+- RL-1: `drawStills` decodes the ten stills with Mediabunny from the blob URL's file; AR-4: in a worker, at twice the
+  strip's size (`stillsAt`, lib/frames.md), so a 4K clip's stills don't freeze the page.
   Only when WebCodecs can't decode it does it seek a second, hidden, muted copy of the file (so the stage's playhead
   never moves; emptied after).
 - PB-7 (that fallback): each still is drawn from a bitmap taken once the sought frame is really there (`onFrame`, lib/preview.ts):

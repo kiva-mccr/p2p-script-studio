@@ -743,7 +743,7 @@
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
   <TimelinePreview paths={showing.paths} edits={showing.edits} at={onScreen.at} next={upcoming} urls={playUrls} card={showing.card} placeholder={now?.kind === 'placeholder'} tag={showing.tag} said={words} {title}
-    time={headTime} total={player.started ? player.total : total} on={player.on} waiting={player.waiting} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
+    time={headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 
 <!-- The thin strip of the whole script: in the bar when folded; open, it is the tracks' scroll bar, under them (#336),

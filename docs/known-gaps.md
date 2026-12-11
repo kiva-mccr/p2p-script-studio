@@ -289,6 +289,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - The black after the last row (PB-21, 2026-12-11): the cause was seen in the test browser (a cut clip's shot shown
   while still seeking) and the test holds the fix, but the black itself only ever showed on a real graphics card with
   the 4K clip. Kiva's next reading should have no "picture: black" after row 19.
+- The playback guard (RL-2, 2026-12-11, playguard.spec): its ceilings come from CI's runner (no graphics card) and
+  made-up 720p clips, not real footage on a real card. It does not catch PB-18 coming back: undone, that stand no
+  longer showed in the test browser (pictures.spec's PB-18 test checks the frame is asked for instead).
 - Claude's plugins (2026-12-11): the PixiJS and Svelte plugins installed and enabled from `.claude/settings.json` by
   the plugin command, but a new cloud session picking them up on its own was not seen.
 - A paused video in the preview copied on 7 frames instead of 30 after a load or a seek (AR-1c, 2026-12-11): seen
@@ -297,9 +300,15 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Video stills, the Edit window's filmstrip and the export's video pictures read by Mediabunny (RL-1, 2026-12-11):
   seen only in the test browser (WebM and the example's .mp4). Real camera files on the work PC in Edge (H.264, HEVC
   from a phone, a turned phone video) were not tried; one WebCodecs can't decode falls back to the old seek.
+- The Edit window measured (AR-4, 2026-12-11): only in the test browser, with no graphics card, on the big example's
+  4K clip and its reversed raindrop. The filmstrip's stills now come from a worker (freezes while it fills, slowed 4×:
+  12 to 2-6). On a real graphics card drawing a frame is cheap, so the freezes may never have shown there; and in the
+  worker the strip may fill later than it did on the page. Kiva opening Edit on the 4K clip with the sensors on says.
 - Double-click to edit a name (AR-7a, 2026-12-11): seen only in the test browser. Not seen: a link opening in a
   new tab after the 260 ms wait in real Chrome or Edge with a pop-up blocker on, and how the wait feels with a slow
   double-click (Windows allows 500 ms: a slow one opens the link, then edits).
 - Right-click menus (AR-7b, 2026-12-11): seen only in the test browser. Not seen: Shift+right-click giving the
   browser's menu in real Chrome and Edge on Windows (a test can only see that the page left the click alone), and
   the keyboard's menu key.
+- Stills after a deploy (CR-12, 2026-12-11): a tab left open across a real GitHub Pages deploy was never tried; the
+  test makes the decoder's chunk 404 by hand. A take whose restart is refused was also made up (a rejected play()).

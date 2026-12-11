@@ -33,4 +33,14 @@ describe('the shot cuts in a clip', () => {
     expect(cuts).toHaveLength(1);
     expect(cuts[0]).toBeCloseTo(1, 1);
   });
+
+  // The snow montage's cut from a street sign to a crossing sign scored 0.19, under the first threshold (0.3).
+  it.runIf(ffmpeg)('finds a soft cut between two shots that look alike', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'cuts-'));
+    const file = join(dir, 'soft.mp4');
+    spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=size=320x180:rate=25:duration=2,eq=brightness=0.12:enable=gte(t\\,1)', '-pix_fmt', 'yuv420p', file]);
+    const cuts = cutsIn(file);
+    expect(cuts).toHaveLength(1);
+    expect(cuts[0]).toBeCloseTo(1, 1);
+  });
 });
