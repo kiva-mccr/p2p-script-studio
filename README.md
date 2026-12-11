@@ -137,6 +137,9 @@ Status: a first working version. What it does today:
   marked yellow; click either to open that card, which flashes yellow (click the bubble again to unselect it), and click a card to go to its row. New comments are still started
   in Review. After a send back, Write opens on Comments with the reviewers' notes at the top, formatted, and the writer can tick their tick boxes. A file on a comment
   can go straight into the script: "Use in script" under it copies it into assets/ and adds it to that comment's row.
+- **History's timeline moves like a map:** drag its empty space to move around, turn the wheel (or pinch) to zoom in
+  where the pointer is, and − + Fit to step or see it all again. Zoomed in, the dots spread apart and labels that had
+  no room show.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
   and what changed, word for word. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the app (say, in Notepad) are noted.
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share

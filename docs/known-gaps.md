@@ -337,3 +337,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - "Drop here" on every row (HP-3, 2026-12-11): tests send made-up drag events, and the Settings picture was dragged with the
   test browser's mouse. Not seen: a real file dragged from Explorer over a long script, or over the Settings picture.
 - Docking the side panels (DK-1, 2026-12-11): seen in the test browser with a mouse at 1280, 1500 and 1600 px wide. Not seen: a finger or pen carrying a tab on Windows, or a very narrow window with a panel grown on each side.
+- History's timeline zoom (HI-6, 2026-12-11): seen in the test browser with a mouse wheel and mouse drags. Not seen: a
+  trackpad's pinch and two-finger pan, a touch screen, or Edge on Windows.

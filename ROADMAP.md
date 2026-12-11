@@ -514,6 +514,13 @@ and suggestions, keeps every version, and exports them for production.
     https://claude.ai/artifact/H1eCbvoHU46ZDCxvzjLJFq: a picked tick stays a bar, thicker, with a thinner yellow ring,
     taller as the base; no spacing changes. Not picked: more room for every tick, room only while picked. No
     library: a few lines of CSS.
+  - [x] **HI-6** Zoom in History's timeline, built 2026-12-11 (asked by Kiva: "we need zoom navigating in the
+    history timeline", then "I want 2D drag navigation controls and smooth zoom where you are looking"; mock-up
+    https://claude.ai/artifact/SNefW8gii6byhDt9nuG8FW, take 2): a drag on the timeline's empty space moves it any way,
+    the wheel or a pinch zooms smoothly round the pointer (up to 8×), − + Fit glide; places spread with the zoom while
+    dots and text grow a little, twice their size at the most (Kiva's "alil of A alil of B", then 2×). Clicks, the
+    base's drag and renaming work as before. Not picked: the video timeline's stepped zoom (take 1), dots and text
+    kept their size, everything magnified like a map. Library: d3-zoom (lib/panzoom.svelte.md).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

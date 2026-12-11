@@ -633,7 +633,79 @@ test('a long History draws its newest 40 dots and says so (HI-4a)', async ({ pag
   await expect(timeline.locator('[data-dot]')).toHaveCount(40);
   await expect(timeline).toContainText('Older versions are in the list.');
   // Nothing spills: the box is no wider than its place on the page.
-  expect(await timeline.locator('.scroll').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  expect(await timeline.locator('.view').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+// Kiva, 2026-12-11: the timeline moves like a map. The wheel zooms smoothly round the pointer, a drag on its empty
+// space moves it any way, − + Fit glide; places spread by the zoom, dots and text grow only by its cube root.
+test('History\'s timeline zooms with the wheel, moves when dragged, and Fit puts it back', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', historyFiles(Array.from({ length: 70 }, (_, i) => ({
+    id: `v${String(i).padStart(7, '0')}`, parents: i ? [`v${String(i - 1).padStart(7, '0')}`] : [], who: 'Jo',
+    text: example.replace('Slow push-in on a sunlit leaf.', `Shot ${Math.floor(i / 2)}.`).replace('They turn it into sugar', `They make sugar ${Math.ceil(i / 2)}`),
+  }))));
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const view = timeline.locator('.view');
+  const box = timeline.locator('.box');
+  const zoom = () => box.evaluate((b) => new DOMMatrix(getComputedStyle(b).transform));
+  await expect(timeline.locator('[data-dot]')).toHaveCount(40);
+  const labels = await timeline.locator('.label').count(); // the squeezed older dots have none
+  const dot = timeline.locator('[data-dot="5"]');
+  const before = (await dot.boundingBox())!;
+  const mark = () => timeline.locator('[data-dot="35"] .mark').evaluate((m) => m.getBoundingClientRect().width);
+  const size = await mark();
+  // The wheel just under dot 5 zooms round the pointer: dot 5 stays where it was, its neighbours spread.
+  const v = (await view.boundingBox())!;
+  await page.mouse.move(before.x + before.width / 2, before.y + before.height + 4);
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, -200);
+  await expect.poll(async () => (await zoom()).a).toBeGreaterThan(2);
+  const after = (await dot.boundingBox())!;
+  expect(Math.abs(after.x + after.width / 2 - (before.x + before.width / 2))).toBeLessThan(4);
+  const k = (await zoom()).a;
+  // Dots grow by the cube root of the zoom, not the zoom.
+  expect((await mark()) / size).toBeCloseTo(Math.cbrt(k), 1);
+  await expect.poll(() => timeline.locator('.label').count()).toBeGreaterThan(labels); // the older dots have room for theirs
+  // A click on a dot still lights it, zoomed in.
+  await expect(dot).toHaveAttribute('aria-pressed', 'false');
+  await dot.click();
+  await expect(dot).toHaveAttribute('aria-pressed', 'true');
+  // A drag on the empty space moves it, left and up.
+  const { e, f } = await zoom();
+  await page.mouse.move(v.x + v.width / 2, v.y + 100);
+  await page.mouse.down();
+  await page.mouse.move(v.x + v.width / 2 - 150, v.y + 60, { steps: 6 });
+  await page.mouse.up();
+  const moved = await zoom();
+  expect(moved.e).toBeCloseTo(e - 150, 0);
+  expect(moved.f).toBeCloseTo(f - 40, 0);
+  // Fit glides back to it all; − is greyed there.
+  await timeline.getByRole('button', { name: 'Fit' }).click();
+  await expect.poll(async () => (await zoom()).a).toBe(1);
+  await expect(timeline.getByRole('button', { name: 'Zoom out' })).toBeDisabled();
+  await timeline.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(async () => (await zoom()).a).toBe(2);
+});
+
+// The base's ring is still carried onto another dot when zoomed in: the drawing's own place is the pointer's over k.
+test('zoomed in, the base still drags onto another dot', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', twoLines().files);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const mine = timeline.getByRole('button', { name: 'Version: Edited row 1' });
+  const first = timeline.getByRole('button', { name: 'Version: History starts here' });
+  // The wheel zooms over a dot too, round it.
+  const at = (await mine.boundingBox())!;
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.wheel(0, -200);
+  await expect.poll(() => timeline.locator('.box').evaluate((b) => new DOMMatrix(getComputedStyle(b).transform).a)).toBeGreaterThan(1.2);
+  const [from, to] = [(await mine.boundingBox())!, (await first.boundingBox())!];
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+  const ring = (await timeline.locator('.carried').boundingBox())!;
+  expect(Math.abs(ring.x + ring.width / 2 - (to.x + to.width / 2))).toBeLessThan(3);
+  await page.mouse.up();
+  await expect(first).toHaveAttribute('aria-current', 'true');
 });
 
 // AR-7d: with the join helper off the base drags the same, with only the ring: no note, no growing, no line.

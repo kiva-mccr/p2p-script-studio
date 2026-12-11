@@ -24,15 +24,13 @@ export function wheelDoes(e: Pick<WheelEvent, 'deltaX' | 'deltaY' | 'shiftKey'>,
 // `use:wheelZoom` on the tracks' scroll box. The zoom is the Timeline's; once it has drawn the new width, the time
 // that was under the pointer is put back under it.
 export function wheelZoom(box: HTMLElement, zoom: Zoom) {
-  let pageAt = -Infinity, zoomAt = -Infinity;
-  const elsewhere = (e: WheelEvent) => {
-    if (!(e.target instanceof Node && box.contains(e.target))) pageAt = performance.now();
-  };
+  const page = pageWheels(box);
+  let zoomAt = -Infinity;
   const wheel = (e: WheelEvent) => {
     const now = performance.now();
     if (e.ctrlKey) e.preventDefault(); // a pinch or Ctrl+wheel never zooms the whole page over the tracks
-    const does = wheelDoes(e, now, pageAt, zoomAt);
-    if (does === 'page') return void (pageAt = now); // it keeps carrying on while the wheel turns
+    const does = wheelDoes(e, now, page.at, zoomAt);
+    if (does === 'page') return void (page.at = now); // it keeps carrying on while the wheel turns
     if (does === 'scroll') return; // the browser's own sideways scroll
     e.preventDefault(); // over the tracks a plain wheel never scrolls the page
     if (does === 'wait') return;
@@ -42,10 +40,23 @@ export function wheelZoom(box: HTMLElement, zoom: Zoom) {
     zoomAt = now;
     requestAnimationFrame(() => (box.scrollLeft = at * box.scrollWidth - x));
   };
-  addEventListener('wheel', elsewhere, { capture: true, passive: true });
   box.addEventListener('wheel', wheel, { passive: false });
   return {
     update: (z: Zoom) => (zoom = z),
-    destroy: () => (removeEventListener('wheel', elsewhere, { capture: true }), box.removeEventListener('wheel', wheel)),
+    destroy: () => (page.destroy(), box.removeEventListener('wheel', wheel)),
   };
+}
+
+// When the last wheel elsewhere on the page was (`at`), heard on the window in the capture phase: a wheel over `box`
+// within PASS of it carries on scrolling the page. Also used by History's timeline (lib/panzoom.svelte.ts).
+export function pageWheels(box: HTMLElement) {
+  const page = {
+    at: -Infinity,
+    destroy: () => removeEventListener('wheel', elsewhere, { capture: true }),
+  };
+  const elsewhere = (e: WheelEvent) => {
+    if (!(e.target instanceof Node && box.contains(e.target))) page.at = performance.now();
+  };
+  addEventListener('wheel', elsewhere, { capture: true, passive: true });
+  return page;
 }
