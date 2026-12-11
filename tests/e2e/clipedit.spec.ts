@@ -288,6 +288,45 @@ test("the timeline's preview draws a video whole, cropped and flattened", async 
   }
 });
 
+// AR-1c: a paused video loaded or sought was copied whole to the graphics card on every frame for half a second (30
+// copies, about 300 ms of work a click on its row with the processor slowed 4×). It is copied on 7 of those frames now,
+// the early ones kept in case the first finds no frame yet, and it is still drawn. (A load and a seek: 14 at most.)
+test("a paused video in the preview is copied a few times after a click on its row, not on every frame", async ({ page }) => {
+  const clip = await webm(page, 1500, true);
+  const row = (n: number) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/clip${n}.webm\n`;
+  await page.addInitScript(() => {
+    localStorage.setItem('timeline-open', '1');
+    const w = window as unknown as { copies: number };
+    w.copies = 0;
+    // As an unseen, paused video under load: the browser never says a new frame came (the case the copies are for).
+    HTMLVideoElement.prototype.requestVideoFrameCallback = () => 0;
+    for (const P of [WebGL2RenderingContext.prototype, WebGLRenderingContext.prototype]) {
+      const copy = P.texImage2D as (...a: unknown[]) => void;
+      P.texImage2D = function (this: WebGLRenderingContext, ...a: unknown[]) {
+        if (a.some((x) => x instanceof HTMLVideoElement)) w.copies++;
+        return copy.apply(this, a);
+      } as typeof P.texImage2D;
+    }
+  });
+  const files = Object.fromEntries([1, 2, 3].map((n) => [`Clip/assets/clip${n}.webm`, clip]));
+  await setUp(page, '#/Clip', { 'Clip/script.md': `# Clip\n\n${row(1)}\n${row(2)}\n${row(3)}`, ...files });
+  const t = page.getByRole('region', { name: 'Timeline' });
+  const screen = t.locator('.preview .screen');
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(t.getByRole('img', { name: 'Preview: Row 1' })).toBeVisible();
+  await page.waitForTimeout(1500); // the first row's video loaded and settled
+  await page.evaluate(() => ((window as unknown as { copies: number }).copies = 0));
+  // Row 3, not row 2: row 2's video was made ready ahead under row 1's, and copied then.
+  await t.getByRole('button', { name: /^Row 3 · / }).click();
+  await expect(t.getByRole('img', { name: 'Preview: Row 3' })).toBeVisible();
+  await page.waitForTimeout(1500); // 90 frames: before, a copy on each of the first 30 after every load and seek
+  const copies = await page.evaluate(() => (window as unknown as { copies: number }).copies);
+  expect(copies).toBeGreaterThan(0);
+  expect(copies).toBeLessThanOrEqual(14);
+  const sides = async () => (await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6]])).map(([r, , b]) => (r > 150 && b < 80 ? 'red' : b > 150 && r < 80 ? 'blue' : 'other'));
+  await expect.poll(sides, { timeout: 10000 }).toEqual(['red', 'blue']);
+});
+
 test('the video export plays an edited clip flattened, backwards and at its speed', async ({ page }) => {
   test.setTimeout(90_000);
   const clip = await webm(page, 3000);
