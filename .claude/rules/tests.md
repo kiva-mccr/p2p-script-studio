@@ -52,7 +52,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   UX-3 test failed 15 runs in 20 slowed 6×, 2026-12-11).
 - A wheel scrolls a box before the page hears the wheel event, and a timer (the player's 10 ms tick) can run in
   between: code that tells a hand scroll from its own by the wheel must not undo a scroll it didn't make at once
-  (Timeline.md, `SETTLE`). Test it with `el.scrollLeft = …`, a short wait, then a dispatched `WheelEvent`.
+  (lib/timelinescroll.svelte.md, `SETTLE`). Test it with `el.scrollLeft = …`, a short wait, then a dispatched `WheelEvent`.
 
 - No fixed wait for something the page can say is done (AR-9): `readsDone` (opening, the list, a copy's read),
   `checkRounds` (a whole round of the 5 s check ran, in place of "a 5 s check"), `still` (after a scroll, before a

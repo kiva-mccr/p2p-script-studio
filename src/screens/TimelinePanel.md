@@ -6,7 +6,7 @@ The panel under the storyboard timeline's tracks (SB-1) for the block picked: a 
 longer than the row does (SB-20: runs on, the row waits, or stops), and + Hold or + Placeholder; for a hold or
 placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split out of `Timeline.svelte` (CU-1).
 
-- **Used by:** `screens/Timeline.svelte` (Write only: Review is read only and has no panel; hidden while playing).
+- **Used by:** `screens/TimelineTracks.svelte` (Write only: Review is read only and has no panel; hidden while playing).
   **Tests:** `tests/e2e/timeline.spec.ts`.
 
 ## Rules and pitfalls
