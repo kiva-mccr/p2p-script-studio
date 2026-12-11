@@ -2193,7 +2193,14 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [x] **AR-3b** A faster .mp3 encoder (the user picked "swap it, in a second PR"): lamejs replaced by
     wasm-media-encoders (LAME 3.100 as WebAssembly, MIT). 300 takes: Save ready 15 to 18 s after a tick instead of
     55 s, the same length, size and quality (compared against the .wav), not the same bytes.
-- [ ] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose).
+- [x] **AR-4** Edit clip's inside (688 lines, its own stage player, left out of CR-8 on purpose). Measured first
+  (2026-12-11, overnight queue; `tests/speedrest/clip.spec.ts` on the big example's 4K clip and reversed raindrop, full
+  speed and slowed 4×, test browser): playing in place had no freezes and showed every frame (4K: 117 of 120 in 4 s,
+  slowed 4× too), dragging the cut's end 80 steps none, the window opened in 15 to 67 ms. The one slow spot was the
+  filmstrip on the 4K clip: its ten stills were drawn by the page at the file's size, 12 freezes of up to 125 ms
+  slowed 4×. They are now made in a worker at twice the strip's size (`stillsAt`, lib/frames.md): 2 to 6. So, as
+  planned, nothing else changed: the stage keeps its own `<video>` (the shared Pixi stage would buy nothing the
+  numbers show) and the file is not split (no reason found).
 - [x] **AR-5** Recording and takes (2026-12-09; measured first, perf/ar-5 in the project files; the user picked "through
   the shared player"). A take plays in the one `<audio>` (lib/takesound.ts, drawn by `MediaPlayer`), led by the script's
   player: no whole-take decode before each ▶, the browser keeps the pitch at other speeds, and the voice store's second
