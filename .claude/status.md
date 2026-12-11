@@ -56,7 +56,8 @@ line; finished steps themselves go in ROADMAP.md.
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
   media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
-  BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main.
+  BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main. BX-10 (the clips renamed for what
+  they show, snowfall trimmed to one shot, the scene-cut guard at 0.15, 2026-12-11) is done.
   PB-15 (the first take after Play ran behind: the clock and the timeline's videos wait for its sound to really start,
   the next take is read once it plays steadily, lib/takesound.md, 2026-12-11) is done.
   RL-1 (one video frame reader: stills, filmstrip and export pictures by Mediabunny, lib/frames.md, 2026-12-11) is done.
