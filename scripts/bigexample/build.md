@@ -6,7 +6,8 @@ NASA footage, for finding bugs in playback and the export. It is never in the re
 anything here changes on main. People download it, unzip it and open the **Water Cycle** folder.
 
 `build.sh` runs, in order: `media.ts` (footage and photos, `media.md`), `made.py` (the handout, notes and slides),
-`takes.py` (one take per row, Kokoro 1.0 int8 as for the small example; the model's SHA-256 is checked), then
+`takes.py` (one take per row, Kokoro 1.0 int8 as for the small example; the model's SHA-256 is checked), `words.ts`
+(each take heard by the app's pinned Whisper, its words kept in its JSON, PB-16: `words.md`), then
 `build.test.ts` through `vitest.config.ts`, which copies everything into the folder and writes `.studio/` through
 the app's own functions on a folder on disk (`diskfolder.ts`). `episode/` holds the text: script, plan, wiki, drawings.
 

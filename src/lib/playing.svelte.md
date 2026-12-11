@@ -19,4 +19,6 @@ addresses, hearing new takes for their word times, the keys (Space, Esc) and "Ba
   too (AR-5: the voice store has no player of its own any more).
 - While playing and not following (UX-12), `look` runs on every scroll (the Editor's window listener) and on every
   new row; a hold or placeholder step counts as its row.
+- Hearing is background work (PB-16): an effect tells the voice to wait while the player is on or a take is being
+  recorded. In Kiva's reading it ran beside Play the whole time, and the page froze 24 times.
 - Leaving the script: the Editor stops the player and the voice, and frees the videos (`forgetVideos`).

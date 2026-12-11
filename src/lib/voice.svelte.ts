@@ -400,12 +400,20 @@ export class VoiceOver {
   hearing = $state(''); // the row whose take is being heard
   failed = $state(false);
   #queue: string[] = [];
+  #held = false;
   hearAll(dir: FileSystemDirectoryHandle, ids: string[]) {
     this.#queue = ids.filter((id) => id !== this.hearing);
     if (!this.hearing && !this.failed) void this.#next(dir);
   }
+  // PB-16: hearing is background work. It waits while the script plays or a take is recorded (a take being heard
+  // finishes; the next isn't started) and goes on once that stops.
+  wait(on: boolean, dir: FileSystemDirectoryHandle | null) {
+    this.#held = on;
+    if (!on && dir && !this.hearing && !this.failed) void this.#next(dir);
+  }
 
   async #next(dir: FileSystemDirectoryHandle): Promise<void> {
+    if (this.#held) return;
     const id = this.#queue.shift();
     if (!id) return;
     const take = this.takes[id];
