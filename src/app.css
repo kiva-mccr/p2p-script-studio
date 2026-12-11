@@ -13,6 +13,7 @@
   --added: #1b6b3e; /* words added, an approved version's name */
   --added-bg: #e7f4ec;
   --removed: #8a2b2b; /* words taken out */
+  --lit: #ffd24d; /* History's yellow ring: a lit version, the one carried, a drop target */
   --pop-shadow: 0 8px 28px rgb(0 0 0 / 0.12); /* a card or menu over the page (EQ-1's strip; older ones still write it out) */
   --clip-hatch: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); /* a clip's still past its row, or held (ClipBar, ClipEnd) */
   font-family: Inter, system-ui, sans-serif;

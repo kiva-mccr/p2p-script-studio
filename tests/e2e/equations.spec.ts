@@ -117,10 +117,10 @@ test('Settings › Helpers: both equation helpers switch, and their pictures wor
   // The samples' On picture: ∑ Equation offers the samples, in the picture.
   const samples = settings.getByRole('group', { name: 'Start equations from a sample on: try it' });
   await samples.getByRole('textbox').click();
+  await page.keyboard.press('Control+End'); // the sample goes at the cursor: put it after the words
   await samples.getByRole('button', { name: '∑ Equation' }).click();
   await samples.getByRole('menuitem', { name: 'Fraction' }).click();
   await expect(samples.getByLabel('Start equations from a sample, on: a sample cell')).toHaveValue(/\$\\frac\{a\}\{b\}\$$/);
-  await page.screenshot({ path: '/tmp/shots/settings-samples.png' });
 });
 
 test('visually: a colour from the box, Ctrl+Z stays in the field, ∑ Equation never types over selected words', async ({ page, studio }) => {

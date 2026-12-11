@@ -49,7 +49,8 @@ describe('standing rules', () => {
   it('one right-click menu (AR-7b, lib/acts.md): a thing lists its actions, and only ActMenu hears a right-click', () => {
     // Feedback's picking holds the page's right-clicks back while it is on; it shows no menu.
     expect(using(/contextmenu/i, ['src/screens/ActMenu.svelte', 'src/screens/Feedback.svelte'])).toEqual([]);
-    expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
+    // The speaker list (AR-7d) is the one other Bits UI menu: it picks a value, it lists no actions.
+    expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
   });
 
   it('no browser dialogs: messages and checks are shown in the page', () => {
@@ -98,7 +99,7 @@ describe('standing rules', () => {
 
   it('the screens’ hard-coded colours never grow in number', () => {
     // Lower this when colours are folded into app.css. Raise it only for a colour that truly has no variable.
-    const LIMIT = 681;
+    const LIMIT = 676;
     const count = styles.reduce((n, [, s]) => n + (s.match(/#[0-9a-f]{3,8}\b|\b(?:rgba?|hsla?)\(/gi) ?? []).length, 0);
     expect(count, 'Use a colour variable from app.css (add one there if the colour is shared)').toBeLessThanOrEqual(LIMIT);
   });

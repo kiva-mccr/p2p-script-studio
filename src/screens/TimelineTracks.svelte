@@ -17,14 +17,15 @@
   import ClipEnd from './ClipEnd.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelineStrip from './TimelineStrip.svelte';
+  import { wheelZoom } from '../lib/wheelzoom';
 
   // The open drawer's tracks and lanes (RL-3, out of Timeline.svelte): the ruler, the sections, the blocks with their
   // pictures, the playhead, the voice-over, the strip under them with ◀ ▶, the docked preview beside them (`docked`,
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
-  // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243).
-  let { laid, byId, numbers, span, widen, zoom, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
+  // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
+  let { laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
     selected = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onPlayFrom, onNotice }: {
-    laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number;
+    laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
     fit: (node: HTMLElement) => void; small: Record<string, string>; waves: Record<string, string>; dir: FileSystemDirectoryHandle;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
     selected: string; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[]) => void;
@@ -98,7 +99,7 @@
 
       <div class="beside">
       <div class="lanes">
-      <div class="scroll" id={tracksId} use:fit use:scroll.inView use:scroll.tracksBox>
+      <div class="scroll" id={tracksId} use:fit use:scroll.inView use:scroll.tracksBox use:wheelZoom={{ zoomIn: () => zoomBy(2), zoomOut: () => zoomBy(1 / 2) }}>
         <div class="tracks" style:width="{zoom * widen * 100}%">
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="ruler" class:grab={canPlay} aria-hidden="true" onpointerdown={head.grab} onpointermove={head.move} onpointerup={head.drop} onpointercancel={head.drop}>

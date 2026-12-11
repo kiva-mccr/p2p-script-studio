@@ -286,6 +286,8 @@
 <!-- The right-click menu (AR-7b): one for the whole app, loaded after the page is up so its library (Bits UI, about
      32 kB zipped) never slows the start; until it is there, and if it can't be fetched, a right-click is the browser's. -->
 {#await import('./screens/ActMenu.svelte') then menu}<menu.default />{:catch}<!-- not fetched: the browser's menu stays -->{/await}
+<!-- The speaker list (AR-7d), on the same library: until it is there, a click on a row's speaker steps to the next. -->
+{#await import('./screens/SpeakerList.svelte') then list}<list.default />{:catch}<!-- not fetched: a click steps -->{/await}
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->
 <Feedback />
 {#if __SEALED__}

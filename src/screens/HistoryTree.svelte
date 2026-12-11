@@ -5,6 +5,7 @@
   import { seriesOf, touched, type Version } from '../lib/history';
   import { fold, glides, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
   import type { Snippet } from 'svelte';
+  import { helpers } from '../lib/helpers.svelte';
 
   let {
     versions,
@@ -78,6 +79,9 @@
   // The base's ring can be dragged onto another dot: a ring follows the pointer, and the dot under it is the one
   // that would be the base.
   let drag = $state<{ x: number; y: number; over: number } | null>(null);
+  // The join helper (AR-7d, the user's pick 9C, Settings › Helpers): the base grows under the pointer, with a hand and
+  // a note; carried, a line follows from it and the other dots glow. Off, the drag works the same with none of them.
+  const signs = $derived(helpers.on('join'));
   let box = $state<HTMLElement>();
   const dotAt = (e: PointerEvent) => Number((document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-dot]') as HTMLElement | null)?.dataset.dot ?? -1);
   function move(e: PointerEvent) {
@@ -118,7 +122,7 @@
 <section class="tree" aria-label="Timeline">
   {@render bar()}
   <div class="scroll" bind:clientWidth={width} {@attach glide}>
-    <div class="box" class:dragging={drag} bind:this={box} style:width="{drawn.width}px" style:height="{drawn.height}px">
+    <div class="box" class:dragging={drag} class:signs bind:this={box} style:width="{drawn.width}px" style:height="{drawn.height}px">
       <svg viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true">
         {#each drawn.lines as line, i (i)}
           <path d={line.d} fill="none" stroke={line.color} stroke-width={line.casing ? 7 : line.wide ? 4 : 2} stroke-dasharray={line.dash ? '6 5' : undefined} />
@@ -180,6 +184,12 @@
           <!-- A tick has no label: its note shows while the pointer or the keyboard is on it (HI-5). -->
           <span class="note" style:left="{Math.min(Math.max(dot.x, 170), drawn.width - 170)}px" style:top="{dot.y + 16}px">{title(at(k))} · <span data-hide>{versions[at(k)].who}</span> · {clock(Date.parse(versions[at(k)].when))}</span>
         {/if}
+        {#if k === base && signs && !drag}
+          <!-- The join helper's note, shown by CSS while the pointer or the keyboard is on the base (`~`: a base tick's own note comes first). -->
+          <!-- Beside the dot, on the side with room: under it the box ends, and the lines' names sit above. -->
+          {@const right = dot.x + 230 <= drawn.width}
+          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'}>Drag onto a version to join</span>
+        {/if}
         {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
           <!-- Where an official version came from (HI-4d), once the script has named branches. -->
           {@const of = versions[at(k)].branch}
@@ -197,6 +207,13 @@
       {#if current !== base}
         <span class="label committed" style:left="{drawn.dots[current].x - 40}px" style:top="{drawn.dots[current].y - 32}px"><span>committed</span></span>
       {/if}
+      {#if drag && signs && base >= 0}
+        {@const from = drawn.dots[base]}
+        <svg class="follow" viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true"
+          style:color={cut.tree.branches.find((b) => b.id === cut.tree.nodes[base].b)!.color}>
+          <line x1={from.x} y1={from.y} x2={drag.x} y2={drag.y} stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" />
+        </svg>
+      {/if}
       {#if drag}<span class="carried" style:left="{drag.x - 20}px" style:top="{drag.y - 20}px"></span>{/if}
     </div>
   </div>
@@ -212,6 +229,7 @@
   .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
   .box { position: relative; }
   .box > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .box > svg.follow { z-index: 1; overflow: visible; }
   .name { position: absolute; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; }
   .name.main { width: 100px; white-space: normal; line-height: 1.3; }
   .mine { padding: 2px 10px; border-radius: 999px; color: #fff; }
@@ -234,26 +252,33 @@
   .version-tag { box-shadow: 0 0 0 3px #fff; }
   /* A lit one has the yellow ring. The base, the version shown, is a dot twice the size in its line's colour, with a
      white centre, inside the lit ring (the agreed option A, 2026-12-09); it can be dragged. */
-  .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 9px #ffd24d; }
+  .lit .mark, .lit .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 9px var(--lit); }
   .base .mark, .dragging .over .mark { width: 22px; height: 22px; border: 0; background: radial-gradient(circle, var(--ground) 0 3.5px, var(--dot) 4px); }
   /* A base pill keeps its own colours, a size up, with a thick border in its line's colour (option C, 2026-12-09). */
   .base .version-tag, .dragging .over .version-tag { padding: 2px 10px; border: 3px solid var(--dot); font-size: 13px; }
-  .base { cursor: grab; }
+  /* The join helper (AR-7d): a hand, the base growing under the pointer, the other dots glowing while it is carried. */
+  .signs .base { cursor: grab; }
+  .signs:not(.dragging) .base:hover .mark, .signs:not(.dragging) .base:focus-visible .mark { transform: scale(1.45); }
+  .signs:not(.dragging) .base:hover .version-tag, .signs:not(.dragging) .base:focus-visible .version-tag { transform: scale(1.15); }
+  .signs .base .mark, .signs .base .version-tag { transition: transform 0.12s; }
+  @media (prefers-reduced-motion: reduce) { .signs .base .mark, .signs .base .version-tag { transition: none; } }
+  .base:hover ~ .join-note, .base:focus-visible ~ .join-note { display: block; }
+  .join-note { border: 1px solid var(--line); background: var(--ground); color: var(--flag-mark); }
   .dragging, .dragging .dot { cursor: grabbing; }
-  .dragging .dot:not(.lit) .mark, .dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px #ffd24d; }
+  .signs.dragging .dot:not(.lit) .mark, .signs.dragging .dot:not(.lit) .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 7px color-mix(in srgb, var(--accent) 22%, transparent); }
+  .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--dot), 0 0 0 11px var(--lit); }
   /* A picked tick stays a bar (HI-5a, option C of the mock-up, 2026-12-10): a tick sits 18 px after the dot before it,
      whose edge is 9 px out, so a bar's half-width, ground gap and ring stay within 9 px. The base is the taller one. */
-  .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: 3px; background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px #ffd24d; }
+  .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: 3px; background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px var(--lit); }
   .base .mark.tick, .dragging .over .mark.tick { height: 28px; }
-  .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid #ffd24d; border-radius: 50%; pointer-events: none; }
+  .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid var(--lit); border-radius: 50%; pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: 50%; background: #fff; }
   /* Join Lines (agreed 2026-12-10): the lines taken from glide into the new dot's line and fade, then the new dot
      pops in, solid with the lit ring; about 0.75 s, which History waits before the join is made. Still when the
      computer asks for less motion (History doesn't wait then). */
   .glide path { animation: rise 0.6s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
   @keyframes rise { 80% { transform: translateY(var(--dy)); opacity: 1; } 100% { transform: translateY(var(--dy)); opacity: 0; } }
-  .new.landed { border: 0; background: var(--dot); box-shadow: 0 0 0 3px #fff, 0 0 0 7px #ffd24d; animation: pop 0.3s 0.45s both; }
+  .new.landed { border: 0; background: var(--dot); box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--lit); animation: pop 0.3s 0.45s both; }
   @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 70% { transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .glide path, .new.landed { animation: none; } }
   .label { position: absolute; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
