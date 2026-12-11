@@ -1,10 +1,10 @@
 # `src/lib/plaintex.ts`
 
 An equation (`$…$`, LaTeX) as plain readable text (`plainTex`), where KaTeX can't draw it (EQ-2): the on-screen title
-over the timeline's preview until KaTeX loads or when it can't read the equation (`texSpot`, lib/equations.ts), and in
+over the timeline's preview until its picture is made or when KaTeX can't read it (`texImage`, lib/texpicture.ts), and in
 the exported video when its picture can't be made (lib/video.ts); `partsText` in lib/caption.ts.
 
-- **Used by:** `lib/caption.ts`, `lib/equations.ts`, `lib/video.ts`. **Tests:** `tests/unit/plaintex.test.ts`.
+- **Used by:** `lib/caption.ts`, `lib/texpicture.ts`, `lib/video.ts`. **Tests:** `tests/unit/plaintex.test.ts`.
 
 ## Rules and pitfalls
 
