@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+  import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
   import { exampleBar } from '../lib/examplebar.svelte';
@@ -69,6 +70,7 @@
   let sendMakes = $state<{ name: string; still: boolean } | null>(null); // shown in the send panel once known
   let approveMakes = $state(''); // "ap1": what Approve makes (#240), on its button's hover and in its panel
   let settings = $state(false); // the Settings window (AU-3), opened from ⋯
+  $effect(() => void (settingsAsk.helper && (settings = true))); // or from a helper's intro (HP-8), at that helper
 
   // Approve at once when nothing is open; otherwise list what is (mock-up 20), and History says how much was left.
   function approve(anyway = false) {
@@ -291,7 +293,7 @@
   {/if}
 </header>
 
-{#if settings}<Settings {voiceWpm} {root} onClose={() => (settings = false)} />{/if}
+{#if settings}<Settings {voiceWpm} {root} onClose={() => ((settings = false), (settingsAsk.helper = null))} />{/if}
 
 <style>
   header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--line); }

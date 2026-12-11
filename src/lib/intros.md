@@ -1,0 +1,16 @@
+# `src/lib/intros.ts`
+
+A helper's first-time intro (HP-8): for each helper with a sign, where the sign is (`sign`, a selector) and what its
+card says, in the order they are looked for; and `seen`, whether a sign can be seen now.
+
+- **Used by:** `screens/Intro.svelte`, `playwright.config.ts` (the tests start with every intro met).
+  **Tests:** `tests/e2e/intro.spec.ts`.
+
+## Rules and pitfalls
+
+- The first three (the ⋯, the row's keys, the wheel's words) are the ones the user tried in the mock-up; the others'
+  words are Claude's, in the same voice.
+- A new helper with a sign gets a line here, or it never introduces itself (and the tour's last part, HP-9, has no
+  card for it). `drop-cells` has none: its sign shows only while a file is in the air, when a card would be in the
+  way. Learning mode and the equation helpers have no sign.
+- A selector must not match inside Settings' pictures; `Intro.svelte` skips `.pic` to be sure.

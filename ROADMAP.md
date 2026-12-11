@@ -2906,9 +2906,13 @@ One PR each, in this order.
   Take the tour opens the example and plays the tours from anywhere; Turn helpers off / on in the card and the
   example's bar, with an Undo bar; "Helpers on / off" atop Settings › Helpers, each switch grey with its tick kept.
   "Meet the helpers" joins the card and the bar with HP-9, which builds it.
-- [ ] **HP-8** A helper's first-time intro (mock-up https://claude.ai/artifact/3BPw1VHVzixcNZxUEyqy1T, "Looks
+- [x] **HP-8** A helper's first-time intro (mock-up https://claude.ai/artifact/3BPw1VHVzixcNZxUEyqy1T, "Looks
   right"): once, for a helper the tour has not introduced; the sign ringed, a card, the gesture shown; gone on "Got
   it" or when the gesture is done; "Turn this helper off…" opens Settings › Helpers with it and Learning mode lit.
+  Done 2026-12-11 (screens/Intro.md, lib/intros.md): eight helpers introduce themselves (not "Drop here", whose sign
+  shows only mid-drag), one per opening. Simpler than the mock-up in one way: a pointer glides to the sign and taps,
+  but the small plays (a menu opening, a block widening) are not built. No library: driver.js and Shepherd are made
+  for blocking step sequences.
 - [ ] **HP-9** Meet the helpers, the tour's optional last part (mock-up
   https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2, "Looks right"): an offer on the tour's last card, one card per
   helper that is on, ending on Settings › Helpers.

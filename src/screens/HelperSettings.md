@@ -13,6 +13,9 @@ in History (AR-7d) are `JoinPicture.svelte`; the two equation helpers are `Helpe
 
 ## Rules and pitfalls
 
+- Opened from an intro's "Turn this helper off…" (HP-8, `settingsAsk.helper`, read once as Settings opens): that
+  helper's switch is lit and scrolled into view, with a line on Learning mode under it, and Learning mode's own
+  switch is lit too, saying what it does to the helpers left on. Switched off, the lit helper offers Undo in place.
 - "Helpers on / off" is the first line (HP-7): off, every switch under it is disabled and grey and keeps its tick;
   the pictures still work.
 - Learning mode (HP-6) is the first switch, with `LearningPicture.svelte`. Tick boxes and "in use" follow

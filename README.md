@@ -195,6 +195,9 @@ Status: a first working version. What it does today:
   you still need. A sign fades once you have used what it points at three times, and returns if you then leave that
   unused for about two months. A helper you switch off stays off, and Settings says which signs it has faded. Kept
   in this browser only.
+- **A helper's first time**: the first time one of the small grey signs shows, it is ringed and a small card says
+  what it means, once. It blocks nothing and goes on Got it, or as soon as you do what it points at; "Turn this
+  helper off…" opens Settings at that helper. One at a time, and at most one each time a script opens.
 - **The welcome**: the first time the app opens, a small card in the corner offers Take the tour and Turn helpers
   off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
   are new, a month after a few weeks, never after months of use). Turn helpers off (also in the example's bar, and

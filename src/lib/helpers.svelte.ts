@@ -21,6 +21,7 @@ const KEY = 'helpers-off';
 const KEY_ON = 'helpers-on';
 const ALL_OFF = 'helpers-all-off'; // 'yes': every helper off by the one switch (HP-7); each keeps its own tick
 const WELCOMED = 'welcome-seen'; // 'yes' once the first-open welcome has been answered: this browser's own, as `learning`
+const MET = 'helpers-met'; // the helpers that have introduced themselves (HP-8): this browser's own
 const LEARNT = 'learning'; // this browser's own, not a setting: how one person has used this one browser
 const list = (key: string) => recall(key).split(' ').filter(Boolean);
 const today = () => dayOf(Date.now());
@@ -57,6 +58,21 @@ class Helpers {
     applyHelpers();
   }
 
+  private metList = $state<string[]>(list(MET));
+  /** The last gesture used (a new object each time): an intro on screen for it ends (screens/Intro.svelte). */
+  did = $state.raw<{ id: Helper } | null>(null);
+
+  /** Whether a helper has introduced itself (HP-8), by its own intro or in the tour's last part. */
+  met(id: Helper): boolean {
+    return this.metList.includes(id);
+  }
+
+  meet(id: Helper): void {
+    if (this.met(id)) return;
+    this.metList = [...this.metList, id];
+    keep(MET, this.metList.join(' '));
+  }
+
   /** The welcome was answered or closed. */
   welcomed(): void {
     this.welcome = null;
@@ -84,6 +100,7 @@ class Helpers {
 
   /** The gesture a helper points at was used (with or without its sign). */
   used(id: Helper): void {
+    this.did = { id };
     const next = used(this.learnt, id, today());
     if (next) keep(LEARNT, JSON.stringify((this.learnt = next)));
   }

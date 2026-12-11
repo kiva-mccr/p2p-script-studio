@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
@@ -130,6 +131,7 @@
   let reading = $state(false); // the wiki (AP-69)
   let meeting = $state(false); // People in the folder (AP-31)
   let tuning = $state(false); // Settings, from the list as from a script's ⋯
+  $effect(() => void (settingsAsk.helper && (tuning = true))); // or from a helper's intro (HP-8), at that helper
   // A branch waiting for your review (HI-4d): the row opens the script in that branch, on Review.
   function open(script: Entry) {
     const branch = script.counts?.mine.branch;
@@ -182,7 +184,7 @@
 {#if reading}<WikiWindow root={folder} me={name} onClose={() => (reading = false)} />{/if}
 {#if browsing}<SharedFiles root={folder} onClose={() => (browsing = false)} />{/if}
 {#if meeting}<People root={folder} me={name} onClose={() => (meeting = false)} />{/if}
-{#if tuning}<Settings root={folder} onClose={() => (tuning = false)} />{/if}
+{#if tuning}<Settings root={folder} onClose={() => ((tuning = false), (settingsAsk.helper = null))} />{/if}
 
 <main>
   {#if adding}

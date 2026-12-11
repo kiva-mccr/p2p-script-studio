@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fakeFolder, setUp } from './folder';
 
 // The folder on this computer (LF-1). Every other spec starts with its offer skipped (playwright.config.ts); here it shows.
-test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-skipped', value: 'yes' }, { name: 'welcome-seen', value: 'yes' }, { name: 'settings-every', value: '50' }] }] } });
+test.use({ storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'tour-skipped', value: 'yes' }, { name: 'welcome-seen', value: 'yes' }, { name: 'helpers-met', value: 'dots row-keys wheel-zoom row-hold grip pencils speaker-list join' }, { name: 'settings-every', value: '50' }] }] } });
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const FILES = { 'Episode 03/script.md': example };
