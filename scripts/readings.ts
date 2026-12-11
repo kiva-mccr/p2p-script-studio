@@ -41,11 +41,11 @@ export function chart(rows: Record<string, string>[], key: string, title: string
   return [
     `### ${title}: ${last.toLocaleString('en-US')}${unit}`,
     '',
-    `${change >= 0 ? '+' : '−'}${Math.abs(round(change)).toLocaleString('en-US')}${unit} since PR ${have[0].pr || have[0].commit} (${have.length} merges).`,
+    `${change >= 0 ? '+' : '−'}${Math.abs(round(change)).toLocaleString('en-US')}${unit} since ${have[0].pr ? `PR ${have[0].pr}` : have[0].commit} (${have.length} merges).`,
     '',
     '```mermaid',
     'xychart-beta',
-    `  x-axis [${have.map((r) => `"${(r.pr || r.commit).replace(/\D/g, '') || '?'}"`).join(', ')}]`,
+    `  x-axis [${have.map((r) => `"${r.pr || r.commit || '?'}"`).join(', ')}]`,
     `  y-axis "${unit.trim() || title}" ${round(lo - pad)} --> ${round(hi + pad)}`,
     `  line [${v.join(', ')}]`,
     '```',
@@ -60,7 +60,7 @@ export function readme(tally: Record<string, string>[], speed: Record<string, st
   return [
     '# Script Studio: what shipped, and the numbers',
     '',
-    `Written by the Speed workflow on every merge to main${newest ? ` (newest: PR ${newest.pr}, ${newest.date})` : ''}. ` +
+    `Written by the Speed workflow on every merge to main${newest ? ` (newest: ${newest.pr ? `PR ${newest.pr}` : newest.commit}, ${newest.date})` : ''}. ` +
       'The numbers are in [tally.csv](tally.csv) (the app\'s size) and [index.csv](index.csv) (the speed session); ' +
       'each merge is measured on whatever machine GitHub gives it, so read the speed charts over several merges.',
     '',

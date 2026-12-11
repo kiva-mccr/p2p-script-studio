@@ -29,6 +29,10 @@ describe('readings README', () => {
     expect(c).toContain('x-axis ["605", "606"]');
     expect(c).toContain('line [30066, 30100]');
     expect(chart(tally.slice(0, 1), 'lines', 'Lines of code')).toBe('');
+    // CR-12: a merge with no PR is named by its commit, not by the digits in its hash.
+    const nopr = chart([{ pr: '', commit: 'a1b2c3d', lines: '1' }, { pr: '7', commit: 'e4f5a6b', lines: '2' }], 'lines', 'Lines');
+    expect(nopr).toContain('since a1b2c3d (2 merges).');
+    expect(nopr).toContain('x-axis ["a1b2c3d", "7"]');
     expect(chart([{ pr: '1', ms: '' }, { pr: '2', ms: '5' }], 'ms', 'Empty')).toBe('');
   });
 });

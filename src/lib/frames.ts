@@ -8,9 +8,11 @@ export type Frames = { duration: number; frames: (HTMLCanvasElement | null)[] };
 // The frames at `times(duration)` (seconds; a time past the end gives the last frame), at the video's own size (as a
 // <video> shows it, turned as the file says). Each frame is its own canvas, kept by the caller.
 export async function framesAt(file: Blob, times: (duration: number) => number[]): Promise<Frames | null> {
-  const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
-  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  let input: import('mediabunny').Input | undefined;
   try {
+    // Inside the try: a tab left open across a deploy can't load the old chunk, and the caller's <video> still works.
+    const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
+    input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
     const track = await input.getPrimaryVideoTrack();
     if (!track || !(await track.canDecode())) return null;
     const duration = await track.computeDuration();
@@ -26,7 +28,7 @@ export async function framesAt(file: Blob, times: (duration: number) => number[]
   } catch {
     return null;
   } finally {
-    input.dispose();
+    input?.dispose();
   }
 }
 

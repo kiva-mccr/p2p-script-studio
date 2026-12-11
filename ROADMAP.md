@@ -2068,7 +2068,11 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
     AR-9a (#621): run on the old commits, the skill reviewed everything merged since (hence "on the PR's branch,
     before merge"); the two runs, independently, agreed on real bugs, listed as CR-12.
   - Idea only, for the user to rank: recorded sensor sessions from teammates' computers.
-- [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code, not yet fixed):
+- [ ] **CR-12** Bugs the first fresh-eyes reviews found on main (2026-12-11; checked in the code). Fixed (2026-12-11,
+  each with a test that failed first): the stills after a deploy (`frames.ts`), the stalled take whose restart was
+  refused (now ends its row), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`). Left, each
+  for the thread that owns the file: the Pencils-off rename and the double-click wait (AR-7 gestures), the
+  filmstrip's full-size frames (AR-4 clip editor), the read-ahead on pause (PB-15). The findings:
   - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
     deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
     fail where the `<video>` fallback would work.

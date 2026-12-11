@@ -197,7 +197,9 @@ export class Sound {
     sample('play: stall', Math.round(stood), {}, 0);
     clearInterval(this.#watch);
     this.#media.pause();
-    this.#go(this.#media).then(() => this.#wanted && this.onrestart?.(), () => {});
+    // Refused (CR-12): the look is stopped, so nothing would start it again and the row (and `play`'s wait) would hang:
+    // the take ends there instead, and playback goes on.
+    this.#go(this.#media).then(() => this.#wanted && this.onrestart?.(), () => this.#end());
   }
 
   #end = () => {
