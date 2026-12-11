@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { glide, glideInside } from '../lib/glide';
-  import { onDestroy, tick } from 'svelte';
+  import { glideInside } from '../lib/glide';
+  import { mount, onDestroy, untrack, unmount } from 'svelte';
+  import type { EditorView } from '@codemirror/view';
   import { combinePlans } from '../lib/planning';
   import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
   import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
@@ -11,10 +12,12 @@
   import WikiFile from './WikiFile.svelte';
   import { shows } from '../lib/opening.svelte';
   import SharedFiles from './SharedFiles.svelte';
+  import MarkdownBox from './MarkdownBox.svelte';
+  import type { FileView } from '../lib/livemd';
 
   // One wiki page (AP-69, board B): shown with its pictures and calculators, its links to other pages, and where it is
-  // cited and linked from. Edit swaps in its Markdown, saved 1.5 s after typing (someone else's save meanwhile is
-  // combined, as the plan's is). No History for every save: "Save as a major version" keeps one, and Versions lists them.
+  // cited and linked from. The page is its own box of live Markdown (LM-1, MarkdownBox): formatted, the marks showing
+  // only on the caret's lines; saved 1.5 s after typing (someone else's save meanwhile is combined, as the plan's is). No History for every save: "Save as a major version" keeps one, and Versions lists them.
   let { root, path, heading = '', me, edited = 0, citing = [], linkedFrom = [], onPage, onSaved }: {
     root: FileSystemDirectoryHandle; path: string; heading?: string; me: string; edited?: number;
     citing?: Citing[]; linkedFrom?: { path: string; name: string }[]; onPage: (path: string, heading?: string) => void; onSaved: () => void;
@@ -23,7 +26,6 @@
   const SAVE_AFTER = 1500;
   let text = $state<string | null>(null);
   let onDisk = '';
-  let editing = $state(false);
   let status = $state<'saved' | 'waiting' | 'saving' | 'failed'>('saved');
   let failed = $state('');
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -32,15 +34,14 @@
   let old = $state<{ v: Version; text: string } | null>(null);
   let kept = $state('');
   let reusing = $state(false);
-  let box = $state<HTMLTextAreaElement>();
-  let shown = $state<HTMLElement>();
+  let box = $state<EditorView>();
   shows('wiki: page', () => text !== null); // each page from the click until it shows (AR-10)
 
   $effect(() => {
     void path;
     let gone = false;
     text = null;
-    editing = false;
+    box = undefined;
     showing = 'page';
     kept = '';
     readPage(root, path).then((t) => {
@@ -52,34 +53,43 @@
   onDestroy(() => (clearTimeout(timer), status === 'waiting' && save()));
 
   const title = $derived(titleOf(text ?? '', path.split('/').at(-1) ?? path));
-  const chunks = $derived(text === null ? [] : pageChunks(withoutTitle(text, title)));
 
-  async function scrollToHeading() {
-    await tick();
-    if (!heading || !shown) return;
-    const h = [...shown.querySelectorAll<HTMLElement>('[data-heading]')].find((el) => el.dataset.heading?.toLowerCase() === heading.toLowerCase());
-    h?.scrollIntoView({ block: 'start' });
+  // The heading a link asked for: found in the text, as the box draws only the lines near the view. The box is made a
+  // moment after the text is read (CodeMirror is fetched then), so it waits for the box.
+  let toHeading = $state(false);
+  const scrollToHeading = () => (toHeading = true);
+  $effect(() => {
+    if (heading) untrack(scrollToHeading); // a link to a heading on the page already open
+  });
+  $effect(() => {
+    if (box && toHeading) ((toHeading = false), findHeading(box));
+  });
+  async function findHeading(box: EditorView) {
+    if (heading) (await import('../lib/livemd')).toHeading(box, heading);
   }
 
-  // Links between pages go through the Wiki, not the address bar.
-  function clicked(e: MouseEvent) {
-    const a = (e.target as Element).closest<HTMLAnchorElement>('a.page');
-    if (!a) return;
-    e.preventDefault();
-    onPage(a.dataset.page ?? '', a.dataset.heading);
-  }
+  // A picture or calculator on a line of its own, drawn by WikiFile inside the box.
+  const fileView: FileView = (name, alt) => {
+    const dom = document.createElement('div');
+    const made = mount(WikiFile, { target: dom, props: { root, name, alt } });
+    return { dom, destroy: () => void unmount(made) };
+  };
   function math(node: HTMLElement, _c: unknown) {
     renderMath(node);
     return { update: () => renderMath(node) };
   }
 
-  async function edit() {
+  // The page may have been saved by someone else since it was read: read it again when the box is clicked into or
+  // the wiki says it changed, with nothing of ours waiting, so typing starts from their text (as Edit did).
+  async function fresh() {
+    if (status !== 'saved' || text === null) return;
+    const was = path;
     const now = await readPage(root, path);
-    if (now !== null && status === 'saved') text = onDisk = now;
-    editing = true;
-    await tick();
-    box?.focus();
+    if (now !== null && path === was && status === 'saved' && now !== onDisk) text = onDisk = now;
   }
+  $effect(() => {
+    if (edited) untrack(fresh);
+  });
 
   function changed() {
     status = 'waiting';
@@ -105,11 +115,6 @@
       status = 'failed';
       timer = setTimeout(save, 6000);
     }
-  }
-
-  async function done() {
-    if (status === 'waiting') await save();
-    editing = false;
   }
 
   async function keepVersion() {
@@ -145,7 +150,7 @@
   // A file goes in on a line of its own, after the caret's line.
   function insertFile(name: string) {
     if (text === null) return;
-    const at = box ? text.indexOf('\n', box.selectionEnd) : -1;
+    const at = box ? text.indexOf('\n', box.state.selection.main.to) : -1;
     const cut = at < 0 ? text.length : at;
     text = `${text.slice(0, cut)}\n\n![[${name}]]\n${text.slice(cut)}`;
     changed();
@@ -165,27 +170,18 @@
 
 <article class="page">
   <div class="tools">
-    {#if editing}
-      <label class="outline small">+ Add a file<input type="file" hidden onchange={picked} /></label>
-      <button class="outline small" onclick={() => (reusing = true)}>Reuse a file…</button>
-      <button class="primary small" onclick={done}>Done</button>
-    {:else}
-      <button class="outline small" onclick={edit}>Edit</button>
-      <button class="outline small" aria-pressed={showing === 'versions'} onclick={() => ((showing = showing === 'versions' ? 'page' : 'versions'), (old = null))}>Versions · {versions.length}</button>
-    {/if}
+    <label class="outline small">+ Add a file<input type="file" hidden onchange={picked} /></label>
+    <button class="outline small" onclick={() => (reusing = true)}>Reuse a file…</button>
+    <button class="outline small" aria-pressed={showing === 'versions'} onclick={() => ((showing = showing === 'versions' ? 'page' : 'versions'), (old = null))}>Versions · {versions.length}</button>
   </div>
   <h2 data-hide>{title}</h2>
   <p class="meta">
-    {#if editing}
-      <span aria-live="polite">{status === 'failed' ? failed : status === 'saving' ? 'Saving…' : status === 'waiting' ? 'Editing…' : 'Saved'}</span>
-      · <span class="help">Markdown: # heading, **bold**, - list, [[Page]] links, ![[file]] on its own line shows a picture or runs a calculator.</span>
-    {:else}
-      {#if edited}Edited {ago(edited)} ·{' '}{/if}<button class="link" onclick={keepVersion}>Save as a major version</button>
-      {#if kept}<span aria-live="polite"> · {kept}</span>{/if}
-    {/if}
+    <span aria-live="polite">{status === 'failed' ? failed : status === 'saving' ? 'Saving…' : status === 'waiting' ? 'Editing…' : edited ? `Edited ${ago(edited)}` : 'Saved'}</span>
+    · <button class="link" onclick={keepVersion}>Save as a major version</button>
+    {#if kept}<span aria-live="polite"> · {kept}</span>{/if}
   </p>
 
-  {#if showing === 'versions' && !editing}
+  {#if showing === 'versions'}
     <section class="versions" aria-label="Versions">
       {#if !versions.length}
         <p class="help">No major versions yet. "Save as a major version" keeps the page as it is now.</p>
@@ -204,17 +200,15 @@
     </section>
   {:else if text === null}
     <p class="help">Opening…</p>
-  {:else if editing}
-    <textarea {@attach glide} bind:this={box} bind:value={text} oninput={changed} aria-label="The page, in Markdown" spellcheck="true" data-hide></textarea>
   {:else}
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions (the links inside are real links) -->
-    <div class="shown" {@attach glideInside('pre')} bind:this={shown} onclick={clicked} use:math={chunks}>
-      {#if !withoutTitle(text, title).trim()}<p class="help">This page is empty. Press Edit to write it.</p>{/if}
-      {#each chunks as c, i (i)}{#if 'html' in c}<div data-hide>{@html c.html}</div>{:else}<WikiFile {root} name={c.file} alt={c.alt} />{/if}{/each}
-    </div>
+    {#key path}
+      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={fresh} label="The page" {title} file={fileView} {onPage}
+        placeholder="This page is empty. Write here: # heading, **bold**, - list, [[Page]] links, ![[file]] on its own line." />
+    {/key}
+    <p class="help">Click any line to see and change its Markdown. [[Page]] links to a page; ![[file]] on its own line shows a picture or runs a calculator.</p>
   {/if}
 
-  {#if !editing && (citing.length || linkedFrom.length)}
+  {#if citing.length || linkedFrom.length}
     <footer>
       {#if citing.length}
         <p>Cited in:
@@ -241,8 +235,7 @@
   h2 { margin: 0; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
   .meta { margin: 0; font-size: 13px; color: var(--muted); }
   .meta .link { padding: 0; min-height: 0; }
-  textarea { width: 100%; min-height: 55vh; box-sizing: border-box; padding: 12px; border: 1px solid var(--line-strong); border-radius: 8px;
-    font: 13px/1.6 ui-monospace, Menlo, Consolas, monospace; color: var(--ink); resize: vertical; }
+  .page :global(.md .cm-content) { min-height: 55vh; }
   .shown { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
   .shown :global(h3), .shown :global(h4), .shown :global(h5), .shown :global(h6) { margin: 18px 0 6px; font-weight: 600; }
   .shown :global(h3) { font-size: 17px; }
