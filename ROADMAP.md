@@ -2126,7 +2126,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
   The page moving down about 500 px after a click in a test (seen before AR-1): in the test folder the comments sit
   under the script (AR-1d), so the box or the card a click asks for is at the bottom of the page and the page goes to
   it. As built for a narrow window, not a fault.
-- [ ] **AR-1c** A click on a row in Review (found measuring AR-1b, 2026-12-09; not ranked by the user yet): slowed
+- [x] **AR-1c** A click on a row in Review (found measuring AR-1b, 2026-12-09; not ranked by the user yet): slowed
   4×, a selected word still takes about 105 ms to show and about 50 ms of it stays with the cards hidden and
   nothing growing. The click picks the row for the player (`pickLine`), which the timeline and the video window
   answer (pictures looked up again, layers remade); the rest is the comment box growing open (`in:grow`, 180 ms, the
@@ -2137,7 +2137,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
   those frames (lib/shotstage.md); the work after a click on a video's row went from about 1.1 s to 0.6 s of
   processor time in the 1.5 s after it. No library: Pixi's own upload, asked less often. The selected word: about
   110 ms with the comment box's grow, about 50 ms without it, 12 ms either way at full speed; whether to keep the
-  grow is Kiva's call (asked 2026-12-11).
+  grow was Kiva's call: kept (2026-12-11). Checked on the live site: the copy test passes there.
 - [x] **AR-1d** A suggestion's long reason pushes Review's comments under the script (found measuring AR-1b,
   2026-12-09; seen in the made-up folder only, at 1280 and 1920 wide, not checked by hand; not ranked by the user
   yet): the folded reason (`button.why` in `CommentCard`) is one line that can't shrink, so the column's least width
