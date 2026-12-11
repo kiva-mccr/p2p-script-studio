@@ -45,6 +45,9 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   the box's width are known (the width sets the frames' size), so the cut's end is decoded before Play or the cut;
   opened on the first play, a reversed clip stood about 210 ms on its first frame. Not on Preview or the tiles: a
   worker and a whole stretch decoded for each reversed tile on screen.
+- PB-26: `name` (the file's path, from PreviewShot) takes the decoding the timeline opened two shots ahead
+  (lib/backwards.md `early`) instead of opening its own. The element is stepped back until the first frame is drawn
+  (the code did so only where the file couldn't be decoded, though this note said so: the snowplough stood still).
 - Reversed, the canvas has `data-running` while its clock runs: the picture sensors (lib/pictures.md) read it to know
   frames should be coming.
 - `onReady`: as edited, once it has sought to the cut's start; following, once its first frame can be drawn (or it

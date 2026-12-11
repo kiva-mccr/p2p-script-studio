@@ -459,3 +459,68 @@ test("the timeline's reversed clips are decoded before Play, the one on show and
   await page.getByRole('button', { name: 'Play the script' }).click();
   await expect(page.locator('.cut canvas.drawn').first()).toBeAttached({ timeout: 5000 });
 });
+
+// The snowplough (2026-12-11): a reversed clip with one key frame in 8 s, in a collage on Kiva's busy computer, stood
+// still for its whole row while its stretch was decoded. Its decoding now starts two shots ahead (opened once, and
+// taken by the player that shows it), and until its first frame is there the element is stepped back.
+test('a reversed clip two shots ahead is opened early, and taken by its player rather than opened again', async ({ page }) => {
+  const [a, b] = [await ramp(page, 1500), await ramp(page, 1500)];
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    const w = window as unknown as { opened: number };
+    w.opened = 0;
+    window.Worker = class extends Real {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        if (String(url).includes('backwards')) w.opened++;
+      }
+    };
+    localStorage.setItem('timeline-open', '1');
+  });
+  const three = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it.\n\nFiles:\n- assets/a.webm\n\n'
+    + '## 2 <!-- id: b -->\nDialogue:\nAnd at this one, which is darker.\n\nFiles:\n- assets/a.webm\n\n'
+    + '## 3 <!-- id: c -->\nDialogue:\nAnd this one, played the other way, and wait.\n\nFiles:\n- assets/b.webm (edit: reversed)\n';
+  await setUp(page, '#/Clip', { 'Clip/script.md': three, 'Clip/assets/a.webm': a, 'Clip/assets/b.webm': b });
+  await expect(page.locator('.preview .layer').first()).toBeAttached({ timeout: 10000 });
+  // On row 1, row 3's clip is already open (row 2's layer, made ready ahead, holds no reversed clip).
+  await expect.poll(() => page.evaluate(() => (window as unknown as { opened: number }).opened), { timeout: 10000 }).toBe(1);
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.locator('.cut canvas.drawn')).toBeAttached({ timeout: 15000 });
+  expect(await page.evaluate(() => (window as unknown as { opened: number }).opened)).toBe(1);
+});
+
+test('a reversed clip is stepped back while its first frame is still being decoded', async ({ page }) => {
+  const clip = await ramp(page, 3000);
+  await page.addInitScript(() => {
+    // The worker's frames held back until the test lets them go: a slow computer decoding a long stretch.
+    const Real = window.Worker;
+    const w = window as unknown as { held: (() => void)[]; hold: boolean };
+    [w.held, w.hold] = [[], true];
+    window.Worker = class extends Real {
+      set onmessage(run: ((e: MessageEvent) => void) | null) {
+        super.onmessage = run && ((e: MessageEvent<{ kind: string }>) => (e.data.kind === 'frames' && w.hold ? w.held.push(() => run.call(this, e)) : run.call(this, e)));
+      }
+      get onmessage() { return super.onmessage; }
+    };
+    localStorage.setItem('timeline-open', '1');
+  });
+  await setUp(page, '#/Clip', {
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: reversed)')
+      .replace('Look at this.', 'Look at this leaf, close up, as the light comes through it from behind, and wait a while longer before the next one.'),
+    'Clip/assets/clip.webm': clip,
+  });
+  const video = page.locator('.cut video');
+  await expect(video).toBeAttached({ timeout: 10000 });
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(2);
+  const start = await video.evaluate((v: HTMLVideoElement) => v.currentTime);
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  // Going back with no decoded frame yet; then the frames come and the canvas takes over.
+  await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 5000 }).toBeLessThan(start - 0.3);
+  await expect(page.locator('.cut canvas.drawn')).toHaveCount(0);
+  await page.evaluate(() => {
+    const w = window as unknown as { held: (() => void)[]; hold: boolean };
+    w.hold = false;
+    for (const run of w.held.splice(0)) run();
+  });
+  await expect(page.locator('.cut canvas.drawn')).toBeAttached({ timeout: 5000 });
+});

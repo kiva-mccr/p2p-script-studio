@@ -2702,6 +2702,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     preview a reversed clip opens its backwards decoding while paused, both the shot on show before Play and the one
     made ready ahead. Numbered clips in the test browser: 150 to 256 ms before, 17 to 63 ms after, no frames passed
     over (5 to 8 before); a new case cuts from one reversed clip to another.
+  - [x] **PB-26** (Kiva saw it on the work computer, 2026-12-11; Kiva's go, 2026-12-11) The big example's reversed
+    snowplough (row 11's collage, 0.5×) never moved: the file has one key frame in 8 s, so all 240 frames were decoded
+    and made into pictures before the first shown backwards; that work started only one shot ahead, and with the
+    collage's two other clips playing it didn't end within the row (the picture sensors read parts 1 and 3, never 2).
+    Done (2026-12-11, lib/backwards.md): a long stretch is handed over a part at a time from its end (only those
+    frames made into pictures, the part before asked for in time); the timeline opens the reversed clips of the two
+    shots after the one on show, and the player takes that one; until its first frame comes the element is stepped
+    back; new sensor "backwards: decode". With the footage in a collage on a 4× slowed test browser: before, it stood
+    still the whole row; after, it moved from its cut.
   - [x] **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
     stalls the take's sound: "play: drift" climbs a second every second (to 20.9 s in Kiva's reading), the row waits
     for a take that never ends, and its clip ends and stands. Pause and Play recovers. Plan: notice the take standing
