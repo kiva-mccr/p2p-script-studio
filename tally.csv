@@ -1,0 +1,2 @@
+date,commit,pr,files,lines,functions,tokens_k,sensors,title
+2026-12-11,ea81762,605,317,30066,5217,658,87,"RM-1: record each merge's size in tally.csv for the roadmap's charts"
