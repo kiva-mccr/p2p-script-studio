@@ -37,6 +37,7 @@
   let {
     dir,
     root,
+    title,
     script,
     notes,
     notesRead = true,
@@ -56,7 +57,8 @@
     onNotice,
   }: {
     dir: FileSystemDirectoryHandle; // the script's folder: files on comments (RV-11) are read from it
-    root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8)
+    root: FileSystemDirectoryHandle; // the picked folder: the wiki's sources (AP-8) and lessons (WL-1)
+    title: string; // the script's title, for a lesson (WL-1)
     script: Script;
     notes: Note[];
     notesRead?: boolean; // false while the comments are still being read (AP-75)
@@ -359,7 +361,7 @@
       onComment={(row) => start({ row, field: 'dialogue', quote: '', on: 'timeline' })} />
   </div>
 
-  <ReviewComments bind:this={comments} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
+  <ReviewComments bind:this={comments} {root} {title} bind:drafts bind:openDraft bind:active={() => active, pick} {lit} playing={player.on ? player.row : ''} {dir} {notes} {notesRead} {ends} {me} rows={rowList} {numbers} {onAdd} {onApply}
     onShow={(row) => { const el = rowEl(row); if (el) bring(el); }} />
 </div>
 {#if card}

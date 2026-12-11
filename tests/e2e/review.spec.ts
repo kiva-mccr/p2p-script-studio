@@ -408,7 +408,7 @@ test('edit and delete your own comment, reply and suggestion, with Undo; never s
   await anaCard.getByRole('button', { name: 'Edit' }).click();
   await expect(anaCard.getByLabel('Edit reply')).toHaveValue('Yse.');
   await anaCard.getByLabel('Edit reply').fill('Yes.');
-  await anaCard.getByRole('button', { name: 'Save' }).click();
+  await anaCard.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(anaCard).toContainText('Yes.');
   await expect(anaCard).toContainText('edited');
   await anaCard.getByRole('button', { name: 'Delete' }).click();
@@ -423,13 +423,13 @@ test('edit and delete your own comment, reply and suggestion, with Undo; never s
   const mine = page.getByRole('article', { name: 'Comment by Sam' });
   await mine.getByRole('button', { name: 'Edit' }).click();
   await mine.getByLabel('Edit comment').fill(' ');
-  await mine.getByRole('button', { name: 'Save' }).click();
+  await mine.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(mine.getByRole('alert')).toHaveText('Write something first, or Delete it.');
   await mine.getByLabel('Edit comment').press('Escape');
   await expect(mine).toContainText('Too fsat?');
   await mine.getByRole('button', { name: 'Edit' }).click();
   await mine.getByLabel('Edit comment').fill('Too fast?');
-  await mine.getByRole('button', { name: 'Save' }).click();
+  await mine.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(mine).toContainText('Too fast?');
   await expect(page.getByRole('heading', { name: 'Open · 2' })).toBeVisible();
   await mine.getByRole('button', { name: 'Delete' }).click();
@@ -443,7 +443,7 @@ test('edit and delete your own comment, reply and suggestion, with Undo; never s
   const suggestion = page.getByRole('article', { name: 'Suggestion by Sam' });
   await suggestion.getByRole('button', { name: 'Edit' }).click();
   await suggestion.getByLabel('Replace with').fill('absorb');
-  await suggestion.getByRole('button', { name: 'Save' }).click();
+  await suggestion.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(suggestion).toContainText('Replace “catch” with “absorb”.');
   await suggestion.getByRole('button', { name: 'Accept' }).click();
   await expect(page.getByLabel('Dialogue, row 3')).toContainText('chloroplasts absorb the light');

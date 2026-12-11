@@ -16,6 +16,8 @@ Video Scripts/
     .versions/
       Style guide/
         2026-12-04T03-05-09Z Sam.md  a major version, written once ("Save as a major version")
+    Lessons/
+      name-where-the-oxygen-goes.md  a comment saved as a lesson (WL-1)
     sources/
       how-leaves-make-food.md        one source per file
       how-leaves-make-food.png       an excerpt as a picture, beside its source (optional)
@@ -88,3 +90,57 @@ A page is written over when saved, like script.md; nothing else keeps its past b
 An `.html` file in `wiki/assets/`, one self-contained file (its own scripts and styles inside it). It runs in a frame
 with no origin of its own and a policy that reaches no address: it can't read the folder, the app's storage or page,
 or fetch anything, so a library from a CDN won't load. The downloaded (sealed) app doesn't run them.
+
+## Lessons
+
+A comment card's bookmark ("Save as a lesson", WL-1) asks for the lesson in one line and writes a page in
+`wiki/Lessons/`, named from the lesson like a source's key and never over another. It is an ordinary page after that.
+Its front matter holds the facts, one line each, for a program to read later (WL-2); the page shows the same in words.
+
+```markdown
+---
+lesson: Name where the oxygen goes
+comment: ben00001
+kind: comment
+script: How Photosynthesis Works
+row: 4
+field: Dialogue
+from: Ben
+outcome: resolved
+decided-by: Kiva
+decided: 2026-11-10
+saved-by: Kiva
+saved: 2026-12-11
+---
+
+# Name where the oxygen goes
+
+## The row
+From **How Photosynthesis Works**, row 4.
+- **Dialogue:** They turn it into sugar …
+
+## The comment
+**Ben** commented (Dialogue):
+
+> Say where the oxygen goes too.
+
+## Replies
+- **Ana:** Agreed.
+
+## How it ended
+
+Resolved by Kiva, 2026-11-10.
+```
+
+| Key | Holds |
+|-----|-------|
+| `lesson` | the line typed when saving; also the page's title |
+| `comment` | the comment's id: how its card knows it is saved (take it out and the bookmark is plain again) |
+| `kind` | `comment` or `suggestion` |
+| `script`, `row` | the script's title and the row's number when saved (`deleted` for a row since deleted) |
+| `field` | `Dialogue`, `On screen`, `Images & files` or `timeline` |
+| `from` | who wrote the comment |
+| `outcome` | `open`, `on hold`, `resolved`, `accepted` or `rejected` when saved; `decided-by` and `decided` with the last three |
+| `saved-by`, `saved` | who saved it, and the day |
+
+The row is as shown (citations out, formatting kept); deleted replies are left out.

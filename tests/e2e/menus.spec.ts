@@ -94,7 +94,8 @@ test('a timeline block\'s menu shows its row; in Review it comments on it, and t
   // The card's menu lists the buttons it shows now, and Resolve from the menu resolves it.
   const card = page.getByRole('article', { name: 'Comment by Sam' }).filter({ hasText: 'Name the river here?' });
   await expect(card).toBeVisible();
-  const shown = (await card.locator('.actions').getByRole('button').allTextContents()).map((t) => t.trim());
+  // And Save as a lesson, the bookmark in its corner (WL-1).
+  const shown = [...(await card.locator('.actions').getByRole('button').allTextContents()).map((t) => t.trim()), 'Save as a lesson'];
   await card.locator('.who').first().click({ button: 'right' });
   await expect(menu(page)).toBeVisible();
   expect((await menu(page).getByRole('menuitem').allTextContents()).sort()).toEqual([...shown].sort());

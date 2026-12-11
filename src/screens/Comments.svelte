@@ -6,11 +6,12 @@
   import { keys } from '../lib/keys';
   import { flash } from '../lib/quotehit';
   import { grow, slideAway } from '../lib/slide';
-  import { quoteGone, threads, type Attachment, type Field, type Note } from '../lib/comments';
+  import { quoteGone, threads, type Attachment, type Field, type Note, type Thread } from '../lib/comments';
   import type { Version } from '../lib/history';
   import type { Row, Script } from '../lib/script';
   import { ago } from '../lib/when';
   import CommentCard from './CommentCard.svelte';
+  import { lessonKit, readLessons } from '../lib/lessons.svelte';
   import SortSwitch from './SortSwitch.svelte';
   import { heading, newestResolved, sortThreads, toSort, SORT_KEY } from '../lib/commentsort';
   import { recall } from '../lib/remember';
@@ -24,6 +25,8 @@
   // beside the text. New comments are started in Review. A card takes you to its row (onShow).
   let {
     dir,
+    root,
+    title,
     script,
     notes,
     ready = true,
@@ -40,6 +43,8 @@
     onUse,
   }: {
     dir: FileSystemDirectoryHandle;
+    root: FileSystemDirectoryHandle; // the picked folder: lessons go in its wiki (WL-1)
+    title: string; // the script's title, for a lesson
     script: Script;
     notes: Note[];
     ready?: boolean; // false while the comments are still being read (AP-75)
@@ -92,6 +97,10 @@
     if (!row) return undefined;
     return { row: numbers.get(row.id)!, lines: row.files, add: (item: Attachment, from: string) => onUse(row.id, item, from) };
   }
+
+  // Save as a lesson (WL-1): which comments are saved is read when the tab opens.
+  $effect(() => void readLessons(root));
+  const lesson = (t: Thread) => lessonKit(root, title, me, t, rows, numbers.get(t.comment.row ?? '') ?? 0);
 
   function where(c: Note) {
     const n = numbers.get(c.row ?? '');
@@ -162,7 +171,7 @@
     {#if heading(shown, i, sort)}<h3 class="kind">{heading(shown, i, sort)}</h3>{/if}
     <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
       {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-      <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || lit.includes(t.comment.id)}
+      <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active || lit.includes(t.comment.id)}
         recent={recent.has(t.comment.id)} undoResolve use={t.resolved ? undefined : use(t.comment)} onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))}
         {onAdd} {onApply} onDecided={(id) => recent.add(id)} onHeld={(id) => recent.add(id)}
         onGone={(id, deleted) => (gone = deleted ? [...gone, id] : gone.filter((g) => g !== id))} />
@@ -181,7 +190,7 @@
         {#each held as t (t.comment.id)}
           <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
             {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-            <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
+            <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={t.comment.id === active}
               onActivate={() => ((active = t.comment.id), t.comment.row && onShow(t.comment.row))} {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
             {/if}
           </div>
@@ -199,7 +208,7 @@
         {#each resolved as t (t.comment.id)}
           <div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>
             {#if cards.isFar(t.comment.id)}{@render far(t.comment.id)}{:else}
-            <CommentCard {t} {dir} {me} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={false} onActivate={() => {}}
+            <CommentCard {t} {dir} {me} lesson={lesson(t)} where={where(t.comment)} gone={quoteGone(t.comment, rows)} active={false} onActivate={() => {}}
               {onAdd} {onApply} onDecided={() => {}} onGone={() => {}} />
             {/if}
           </div>
