@@ -40,7 +40,7 @@ nothing and hands `place` to whichever element is the thing.
   its grip lift it. A slow press that slipped on × used to start a carry and swallow the click (fresh-eyes review).
 - Lift makes the manager, so Lift destroys it when it goes (the provider only destroys one it made itself).
 - A second carry can't start until the first has glided home (about a quarter of a second).
-- The red bin (a file carried outside everything that takes it; letting go removes it, with Undo) is the mock-up's
-  sign. Its icon is the user's to settle.
+- The red bin (a file carried outside everything that takes it; letting go removes it, with Undo) is the user's pick
+  (2026-12-11, over a cross or the words "Take off row 1", which it still says to a screen reader).
 - Rows only make room when the pointer is over another row, and the page scrolls when a thing is carried near its top
   or bottom edge: in a test, measure the target before lifting and keep away from the edges.

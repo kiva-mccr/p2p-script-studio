@@ -9,8 +9,8 @@
   let { on }: { on: boolean } = $props();
 
   const START = $derived(on
-    ? 'Drag the file to row 2: the grip shows it can, and row 2 lights up. Out of the rows a red sign shows: let go there and it comes off its row.'
-    : 'Drag the file to row 2. It works, with no sign. Out of the rows, the red sign still shows.');
+    ? 'Drag the file to row 2: the grip shows it can, and row 2 lights up. Out of the rows a red bin shows: let go there and it comes off its row.'
+    : 'Drag the file to row 2. It works, with no sign. Out of the rows, the red bin still shows.');
   let has = $state([true, false]); // which rows use the file
   let from = $state<number | null>(null); // the row whose file is being carried
   let over = $state<number | null>(null);

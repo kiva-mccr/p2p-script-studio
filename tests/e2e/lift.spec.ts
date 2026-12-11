@@ -120,7 +120,7 @@ test('a file carried to another row is used there too; carried out of the rows i
   await expect(page.locator('html')).toHaveClass(/carrying/);
   const head = await middle(page.locator('.table .head'));
   await page.mouse.move(head.x, head.y - 30, { steps: 8 });
-  await expect(page.locator('.bin')).toHaveText('Take off row 1'); // the sign says what letting go does
+  await expect(page.locator('.bin')).toHaveAttribute('aria-label', 'Take off row 1'); // the red bin, and what it means
   await page.mouse.up();
   await expect(words).toHaveCount(0);
   await expect.poll(() => readFile(page, 'Trailer/script.md')).not.toContain('Rain sound');

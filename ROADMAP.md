@@ -2251,7 +2251,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
     because the app has no call for them yet: "add a row above" and "add a hold after" from the menu.
   - [x] **AR-7c** Moving things: a grip on a row on hover; a hold (a ring fills) lifts a row or a picture, on a Write
     row only outside its text boxes (the user's pick); a file dropped outside the rows comes off its row, with Undo
-    (its sign is settled with the user: mock-up https://claude.ai/artifact/HunziaPcopjYerge6isdoZ); the file grip and
+    (its sign is a red bin, the user's pick 2026-12-11 over a cross or words: mock-up https://claude.ai/artifact/HunziaPcopjYerge6isdoZ); the file grip and
     lit rows are a helper. Built 2026-12-11 on dnd-kit 0.5.3 (screens/Lift.md): `Lift` and `SortBlock` round Write's
     rows, sections and files; the row order changes as it is carried and is saved once, when put down. The library's
     styles are served from src/lift.css because the Content Security Policy refuses the `<style>` tag it would add

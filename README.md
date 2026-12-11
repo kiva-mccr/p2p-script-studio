@@ -90,7 +90,7 @@ Status: a first working version. What it does today:
   scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline while you drag, and the one under the pointer turns solid.
   A file in Images & files can be carried onto another row, which then uses the same file (no copy); carried out of
-  the rows it comes off its row (a red sign says so before you let go, and Undo puts it back).
+  the rows it comes off its row (a red bin shows before you let go, and Undo puts it back).
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
   date time.png"). A file being added shows at once as a tile with its first frame and a bar while it copies; × stops it.
   The script list's Files button shows the files of every script, to browse.

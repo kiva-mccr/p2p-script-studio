@@ -270,7 +270,7 @@ test('Helpers: the file grip\'s pictures carry a file, light the other row when 
   await expect(off.locator('.tile')).toHaveCount(2);
   // Out of the rows a red bin shows; let go there and the file comes off. With none left, one comes back.
   const out = { x: second.x, y: (await on.boundingBox())!.y - 30 };
-  await carry(on, out, () => expect(settings.locator('.bin')).toHaveText('Take off row 1'));
+  await carry(on, out, () => expect(settings.locator('.bin')).toHaveAttribute('aria-label', 'Take off row 1'));
   await expect(on.locator('.tile')).toHaveCount(1);
   await carry(on, out);
   await expect(on.locator('.tile')).toHaveCount(0);

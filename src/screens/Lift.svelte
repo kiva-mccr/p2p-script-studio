@@ -12,7 +12,8 @@
   // everything that takes it), or `dropped` false when the carry was called off (Esc).
   // onAt: what a carried thing that is not a row is over now (null: nothing that takes it). children is handed the
   // manager, for things made with the library's own classes (a file in FilesCell, GripPicture).
-  // leaving: the words of the sign beside a thing carried outside everything that takes it ("Take off row 3").
+  // leaving: what the red bin beside a thing carried outside everything that takes it says to a screen reader
+  // ("Take off row 3"). The bin is the user's pick (2026-12-11) over a cross or the words themselves.
   let { children, onStart, onOver, onAt, onEnd, leaving }: {
     children: Snippet<[DragDropManager]>;
     onStart?: (source: Draggable) => void;
@@ -104,7 +105,9 @@
 
 {#if ring}<span class="ring" popover="manual" {@attach top} style:left="{ring.x}px" style:top="{ring.y}px" style:--hold="{HOLD}ms" aria-hidden="true"></span>{/if}
 {#if words}
-  <span class="bin" popover="manual" {@attach top} style:left="{where.x}px" style:top="{where.y}px" role="status">{words}</span>
+  <span class="bin" popover="manual" {@attach top} style:left="{where.x}px" style:top="{where.y}px" role="status" aria-label={words}>
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /><path d="M10 11v5M14 11v5" /></svg>
+  </span>
 {/if}
 
 <style>
@@ -117,6 +120,6 @@
     animation: fill calc(var(--hold) - 120ms) linear 120ms forwards; }
   @keyframes fill { from { --filled: 0%; opacity: 1; } to { --filled: 100%; opacity: 1; } }
   .bin:popover-open { display: grid; }
-  .bin { place-items: center; margin: 14px 0 0 14px; padding: 5px 11px; font-size: 13px; font-weight: 600; white-space: nowrap;
-    border-radius: 999px; background: var(--danger); color: var(--ground); box-shadow: var(--lift-shadow); pointer-events: none; }
+  .bin { place-items: center; width: 32px; height: 32px; margin: 12px 0 0 12px;
+    border-radius: 50%; background: var(--danger); color: var(--ground); box-shadow: var(--lift-shadow); pointer-events: none; }
 </style>
