@@ -1,0 +1,38 @@
+// A video's frames as pictures (RL-1): the row's still, the Edit window's filmstrip and the export's video pictures, all
+// decoded by Mediabunny's `CanvasSink` (already the export's and reversed clips' decoder) instead of seeking a hidden
+// <video> and waiting for `seeked`, which on a busy page came before the frame (PB-7). null when WebCodecs can't
+// decode the file: the caller then seeks a <video> as before.
+
+export type Frames = { duration: number; frames: (HTMLCanvasElement | null)[] };
+
+// The frames at `times(duration)` (seconds; a time past the end gives the last frame), at the video's own size (as a
+// <video> shows it, turned as the file says). Each frame is its own canvas, kept by the caller.
+export async function framesAt(file: Blob, times: (duration: number) => number[]): Promise<Frames | null> {
+  const { Input, BlobSource, ALL_FORMATS, CanvasSink } = await import('mediabunny');
+  const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
+  try {
+    const track = await input.getPrimaryVideoTrack();
+    if (!track || !(await track.canDecode())) return null;
+    const duration = await track.computeDuration();
+    const first = await track.getFirstTimestamp();
+    const end = Math.max(first, duration - 0.001);
+    const sink = new CanvasSink(track, { poolSize: 0 });
+    const frames: (HTMLCanvasElement | null)[] = [];
+    // A time before the first frame gives none: it is asked for at the first frame's time instead.
+    for await (const got of sink.canvasesAtTimestamps(times(duration).map((t) => Math.min(Math.max(t, first), end)))) {
+      frames.push((got?.canvas as HTMLCanvasElement | undefined) ?? null);
+    }
+    return { duration, frames };
+  } catch {
+    return null;
+  } finally {
+    input.dispose();
+  }
+}
+
+// One frame, and the video's length; null as for `framesAt`, or when no frame came.
+export async function frameAt(file: Blob, time: (duration: number) => number): Promise<{ frame: HTMLCanvasElement; duration: number } | null> {
+  const got = await framesAt(file, (d) => [time(d)]);
+  const frame = got?.frames[0];
+  return got && frame ? { frame, duration: got.duration } : null;
+}
