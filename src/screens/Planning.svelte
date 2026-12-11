@@ -3,11 +3,11 @@
   import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
-  import { onDestroy, onMount, tick, untrack, type Snippet } from 'svelte';
-  import { caretAt } from '../lib/caret';
-  import { combinePlans, flipTick, placeIn, planLines, readPlan, writePlan } from '../lib/planning';
-  import TextField from './TextField.svelte';
-  import NoteText from './NoteText.svelte';
+  import { onDestroy, onMount, untrack, type Snippet } from 'svelte';
+  import type { EditorView } from '@codemirror/view';
+  import { combinePlans, readPlan, writePlan } from '../lib/planning';
+  import { toggleList, type List } from '../lib/format';
+  import MarkdownBox from './MarkdownBox.svelte';
   import { Droppable, type Draggable } from '@dnd-kit/dom';
   import { pointerIntersection } from '@dnd-kit/collision';
   import { SIDES, SIDE_TABS, type Docks, type Side, type SideTab } from '../lib/docks.svelte';
@@ -20,9 +20,8 @@
   // (null while they are still being read: a spinner, AP-75).
   // Each tab docks on the left or the right of the script (DK-1, `docks`, lib/docks.svelte.md): this file keeps the
   // plan and says what each tab shows, `SideDock.svelte` draws a side. The Editor opens Comments after a send back.
-  // The plan is shown (#233, board 82; in Write too since AP-71, #395): its tick boxes tick with a click, a click elsewhere
-  // opens the text box right where it landed (#395: the user found double-click awkward), and Esc or a click outside
-  // the box shows the plan again.
+  // The plan is one box of live Markdown (LM-2, MarkdownBox): formatted, its tick boxes ticking with a click, and only
+  // the caret's line showing its marks. Before, it was shown and a click swapped in a text box (#233, AP-71).
   // And a third, the Wiki (AP-69): `wiki` is its content; it can open wide (720 px) for long pages.
   let {
     dir,
@@ -30,11 +29,10 @@
     wiki,
     count = 0,
     looks = 0,
-    review = false,
     locked = false,
     docks,
   }: {
-    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number | null; looks?: number; review?: boolean;
+    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number | null; looks?: number;
     locked?: boolean; // a published script (YT-1c): the plan goes, Comments and the wiki stay
     docks: Docks;
   } = $props();
@@ -103,59 +101,17 @@
     if (dropped && target) docks.move((source.data as { tab: SideTab }).tab, target.id as Side);
   }
 
-  // The plan is shown until it is clicked, and starts shown again on each switch between Write and Review.
-  // An empty plan is the text box straight away; typing in it counts as editing, so it stays the box.
-  let editing = $state(false);
-  $effect(() => {
-    void review;
-    untrack(() => (editing = false));
-  });
-  const lines = $derived(planLines(text));
-  const typing = $derived(editing || !lines.length);
-  let shown = $state<HTMLElement>();
-  let plan = $state<HTMLElement>();
-
-  // A click puts the caret where it landed (`placeIn` matches the shown words against plan.md's line), at the
-  // same height in the window, so nothing seems to move; with no line under it, at the end.
-  async function edit(e?: MouseEvent) {
-    let at = text.length;
-    const word = e && (e.target as Element).closest?.('[data-line]');
-    if (e && word) {
-      const index = Number(word.getAttribute('data-line'));
-      const place = document.caretPositionFromPoint?.(e.clientX, e.clientY);
-      const words = word.classList.contains('words') ? word : word.querySelector('.words');
-      let before = '';
-      if (place && words?.contains(place.offsetNode)) {
-        const range = document.createRange();
-        range.setStart(words, 0);
-        range.setEnd(place.offsetNode, place.offset);
-        before = range.toString();
-      } else if (words) before = words.textContent ?? '';
-      at = placeIn(text, index, before);
-    }
-    getSelection()?.removeAllRanges();
-    editing = true;
-    await tick();
-    const box = plan?.querySelector<HTMLTextAreaElement>('textarea');
+  // The list buttons above the box (AP-24), on the lines the caret or selection is on.
+  let box = $state<EditorView>();
+  const LISTS: { kind: List; text: string; name: string }[] = [
+    { kind: 'bullet', text: '•', name: 'Bulleted list' },
+    { kind: 'number', text: '1.', name: 'Numbered list' },
+    { kind: 'tick', text: '☐', name: 'Tick box (again to tick it)' },
+  ];
+  async function list(kind: List) {
     if (!box) return;
-    box.focus({ preventScroll: true });
-    box.setSelectionRange(at, at);
-    const body = box.closest<HTMLElement>('.body');
-    if (e && body) body.scrollTop += box.getBoundingClientRect().top + caretAt(box, at).top - e.clientY + 10;
-  }
-  async function done() {
-    editing = false;
-    await tick();
-    shown?.focus();
-  }
-  // Esc, or a press anywhere but the box and its list buttons.
-  function away(e: PointerEvent) {
-    if (editing && !(e.target as Element).closest?.('.plan .typing')) editing = false;
-  }
-  // A tick saves as typing does.
-  function flip(index: number) {
-    text = flipTick(text, index);
-    changed();
+    (await import('../lib/livemd')).change(box, (t, a, b) => toggleList(t, a, b, kind));
+    box.focus();
   }
 
   function changed() {
@@ -199,7 +155,6 @@
   }
 </script>
 
-<svelte:window onpointerdown={away} />
 <svelte:document onvisibilitychange={() => document.hidden && status === 'waiting' && save()} />
 
 <Lift scrolls={false} onStart={() => (carried = true)} onAt={(target) => (over = target ? (target.id as Side) : null)} onEnd={putDown}>
@@ -217,20 +172,15 @@
   {:else if tab === 'wiki'}
     <div {@attach glide} class="body">{@render wiki?.()}</div>
   {:else}
-    <div class="body plan" bind:this={plan}>
-      {#if ready && !typing}
-        <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions (Enter edits; its boxes are its own) -->
-        <div class="notes" role="group" aria-label="The plan, click or Enter to edit" tabindex="0" bind:this={shown}
-          onclick={(e) => !(e.target as Element).closest('input, a') && getSelection()?.isCollapsed !== false && edit(e)}
-          onkeydown={(e) => e.key === 'Enter' && e.target === shown && (e.preventDefault(), edit())}>
-          <NoteText text={text} onflip={flip} />
+    <div class="body plan">
+      {#if ready}
+        <div class="lists" role="toolbar" aria-label="Lists">
+          {#each LISTS as tool (tool.kind)}
+            <button class="tool" aria-label={tool.name} title={tool.name} onmousedown={(e) => e.preventDefault()} onclick={() => list(tool.kind)}>{tool.text}</button>
+          {/each}
         </div>
-      {:else if ready}
-        <!-- svelte-ignore a11y_no_static_element_interactions (Esc in the box inside) -->
-        <div class="typing" onfocusin={() => (editing = true)} onkeydown={(e) => e.key === 'Escape' && lines.length && (e.stopPropagation(), done())}>
-          <TextField bind:value={text} oninput={changed} lists label="Planning notes"
-            placeholder="Learning goals, an outline, notes… anything that helps you plan this video. Not part of the script." />
-        </div>
+        <MarkdownBox bind:value={text} bind:box oninput={changed} label="Planning notes"
+          placeholder="Learning goals, an outline, notes… anything that helps you plan this video. Not part of the script." />
       {/if}
     </div>
     <p class="foot" aria-live="polite">
@@ -241,9 +191,10 @@
 
 <style>
   .body { flex: 1; overflow-y: auto; padding: 12px 20px 16px; font-size: 14px; }
-  .plan :global(textarea) { min-height: 50vh; }
-  .notes { min-height: 50vh; cursor: text; border-radius: 4px; }
-  .notes:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+  .plan :global(.md .cm-content) { min-height: 50vh; }
+  .lists { display: flex; gap: 2px; margin: 0 0 10px -8px; }
+  .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 14px; }
+  .tool:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
   .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid #f0f0f0; font-size: 12px; color: var(--muted); }
   /* Where a carried tab can be put down: each half of the window, shown as a dashed box the panel's size at its edge. */
   .half { position: fixed; z-index: 7; top: var(--bar-h, 0px); bottom: 0; width: 50%; visibility: hidden; pointer-events: none; }

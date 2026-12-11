@@ -4,12 +4,12 @@
 // The marks are the app's own (lib/format.ts, lib/wikitext.ts): **bold**, *italic*, ~~strike~~, <u>underline</u>,
 // [link](https://…), $equation$, # headings, lists and tick boxes, quotes, code, and the wiki's [[Page]] and
 // ![[file]]. The text is untrusted (SE-3): it reaches the page only as text nodes, never as HTML.
-import { markdownLanguage, insertNewlineContinueMarkup, deleteMarkupBackward } from '@codemirror/lang-markdown';
+import { markdownLanguage } from '@codemirror/lang-markdown';
 import { syntaxTree } from '@codemirror/language';
 import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction, type Extension, type Range, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder as placeholderText, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
-import { equationSpans } from './format';
+import { clearMarks, continueList, equationSpans, renumber, toggle, unlist, type Mark } from './format';
 import { drawTex, loadKatex } from './equations';
 
 const LINK = /\[\[([^\]\n|#]+)(?:#([^\]\n|]+))?(?:\|([^\]\n]+))?\]\]/g;
@@ -59,15 +59,15 @@ class Bullet extends WidgetType {
 }
 
 class Tick extends WidgetType {
-  constructor(readonly done: boolean, readonly at: number, readonly readonly: boolean) { super(); }
-  eq(o: Tick) { return o.done === this.done && o.at === this.at && o.readonly === this.readonly; }
+  constructor(readonly done: boolean, readonly at: number, readonly readonly: boolean, readonly words: string) { super(); }
+  eq(o: Tick) { return o.done === this.done && o.at === this.at && o.readonly === this.readonly && o.words === this.words; }
   toDOM(view: EditorView) {
     const box = document.createElement('input');
     box.type = 'checkbox';
     box.className = 'md-tick';
     box.checked = this.done;
     box.disabled = this.readonly;
-    box.setAttribute('aria-label', this.done ? 'Done' : 'To do');
+    box.setAttribute('aria-label', this.words || (this.done ? 'Done' : 'To do')); // named by its words, as NoteText's were
     box.addEventListener('mousedown', (e) => e.preventDefault()); // the caret stays where it was
     box.addEventListener('click', (e) => {
       e.preventDefault();
@@ -256,7 +256,8 @@ function build(view: EditorView, o: LiveOptions): DecorationSet {
           else if (task) out.push(hide.range(node.from, Math.min(node.to + 1, doc.lineAt(node.from).to)));
         } else if (name === 'TaskMarker' && !on) {
           const done = /x/i.test(doc.sliceString(node.from, node.to));
-          out.push(Decoration.replace({ widget: new Tick(done, node.from, !!o.readonly) }).range(node.from, node.to));
+          const words = clearMarks(doc.sliceString(node.to, doc.lineAt(node.to).to)).trim();
+          out.push(Decoration.replace({ widget: new Tick(done, node.from, !!o.readonly, words) }).range(node.from, node.to));
           if (done) line(n).cls.push('md-done');
         }
       },
@@ -353,8 +354,35 @@ function adoptStyles() {
   }
 }
 
+/** A change made by a button or key on the text and its selection (lists, Bold): one Ctrl+Z step, typed. */
+export function change(view: EditorView, make: (text: string, start: number, end: number) => { text: string; start: number; end: number }) {
+  const { from, to } = view.state.selection.main;
+  const r = make(view.state.doc.toString(), from, to);
+  view.dispatch({ changes: diff(view.state.doc.toString(), r.text), selection: { anchor: r.start, head: r.end }, userEvent: 'input', scrollIntoView: true });
+}
+
+function listKey(view: EditorView, act: (text: string, at: number) => { text: string; at: number } | null): boolean {
+  const { from, to } = view.state.selection.main;
+  if (view.state.readOnly || from !== to) return false;
+  const r = act(view.state.doc.toString(), from);
+  if (!r) return false;
+  change(view, () => ({ text: r.text, start: r.at, end: r.at }));
+  return true;
+}
+
+const FORMAT_KEYS: [string, Mark][] = [['Mod-b', 'bold'], ['Mod-i', 'italic'], ['Mod-u', 'underline'], ['Mod-k', 'link']];
+
 // A change put in from outside (`setText`): not a step for Ctrl+Z, and not typing.
 const outside = Annotation.define<boolean>();
+
+// Numbered lists count again after every change typed (AP-29, lib/format.ts's `renumber`), in the same step, so one
+// Ctrl+Z takes back the change and its numbers. Never after an undo or redo, nor a text from outside.
+const counted = EditorState.transactionFilter.of((tr) => {
+  if (!tr.docChanged || tr.isUserEvent('undo') || tr.isUserEvent('redo') || tr.annotation(outside)) return tr;
+  const text = tr.newDoc.toString();
+  const next = renumber(text);
+  return next === text ? tr : [tr, { changes: diff(text, next), sequential: true }];
+});
 
 /** Makes the box in `parent`, holding `text`. */
 export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): EditorView {
@@ -370,9 +398,13 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
       extensions: [
         history(),
         keymap.of([
-          { key: 'Enter', run: insertNewlineContinueMarkup },
-          { key: 'Backspace', run: deleteMarkupBackward },
+          // Lists as in every field of the app (AP-29, lib/format.ts): Enter carries a list on or splits its line, an
+          // empty item ends it; Backspace just after a mark takes it off.
+          { key: 'Enter', run: (v) => listKey(v, continueList) },
+          { key: 'Backspace', run: (v) => listKey(v, unlist) },
           { key: 'Escape', run: () => (o.onEscape ? (o.onEscape(), true) : false) },
+          // Ctrl+B, I, U and K as in Write's cells (lib/format.ts's marks).
+          ...FORMAT_KEYS.map(([key, m]) => ({ key, run: (v: EditorView) => (o.readonly ? false : (change(v, (t, a, b) => toggle(t, a, b, m)), true)) })),
           ...historyKeymap,
           ...defaultKeymap,
         ]),
@@ -383,6 +415,7 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
         EditorView.contentAttributes.of({ 'aria-label': o.label, 'aria-multiline': 'true', role: 'textbox', spellcheck: 'true' }),
         o.placeholder ? placeholderText(o.placeholder) : [],
         titled.of(o.title ? titleLine(o.title) : []),
+        counted,
         marks(o),
         look,
         EditorView.updateListener.of((u) => {
@@ -399,12 +432,8 @@ export function setText(view: EditorView, text: string) {
   const doc: Text = view.state.doc;
   const now = doc.toString();
   if (now === text) return;
-  let a = 0;
-  while (a < now.length && a < text.length && now[a] === text[a]) a++;
-  let b = 0;
-  while (b < now.length - a && b < text.length - a && now[now.length - 1 - b] === text[text.length - 1 - b]) b++;
   view.dispatch({
-    changes: { from: a, to: now.length - b, insert: text.slice(a, text.length - b) },
+    changes: diff(now, text),
     annotations: [outside.of(true), Transaction.addToHistory.of(false)],
   });
 }
@@ -417,4 +446,13 @@ export function toHeading(view: EditorView, heading: string) {
     const m = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(doc.line(n).text);
     if (m && m[1].toLowerCase() === want) return void view.dispatch({ effects: EditorView.scrollIntoView(doc.line(n).from, { y: 'start' }) });
   }
+}
+
+// The one stretch that differs between two texts, as a change (so the caret and the rest of the box stay put).
+function diff(now: string, text: string) {
+  let a = 0;
+  while (a < now.length && a < text.length && now[a] === text[a]) a++;
+  let b = 0;
+  while (b < now.length - a && b < text.length - a && now[now.length - 1 - b] === text[text.length - 1 - b]) b++;
+  return { from: a, to: now.length - b, insert: text.slice(a, text.length - b) };
 }

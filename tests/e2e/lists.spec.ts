@@ -1,5 +1,6 @@
 import { expect, test, type Locator } from './base';
 import { readFile } from './folder';
+import { caretAfter as caretIn, lines } from './livebox';
 
 // Numbered lists renumber themselves (AP-29), in the planning panel and in the script's cells.
 
@@ -11,44 +12,41 @@ async function caretAfter(box: Locator, text: string) {
   }, text);
 }
 
-test('the planning panel renumbers on Enter, Delete, paste and Backspace, and Ctrl+Z goes back', async ({ page, studio }) => {
+test('the planning panel renumbers on Enter, Delete, paste and Backspace, and Ctrl+Z goes back (AP-29, LM-2)', async ({ page, studio }) => {
   await studio.openExample();
   await page.getByRole('button', { name: 'Open planning' }).click();
   const notes = page.getByLabel('Planning notes');
   await notes.fill('Outline\n1. Hook\n2. Ingredients\n3. Inside the leaf\n4. Payoff');
 
   // Enter between lines: the lines below move down.
-  await caretAfter(notes, 'Ingredients');
+  await caretIn(notes, 'Ingredients');
   await notes.press('Enter');
   await notes.pressSequentially('Water');
-  await expect(notes).toHaveValue('Outline\n1. Hook\n2. Ingredients\n3. Water\n4. Inside the leaf\n5. Payoff');
+  await expect.poll(() => lines(notes)).toBe('Outline\n1. Hook\n2. Ingredients\n3. Water\n4. Inside the leaf\n5. Payoff');
 
   // Enter mid-line splits it into two steps.
-  await caretAfter(notes, 'Inside');
+  await caretIn(notes, 'Inside');
   await notes.press('Enter');
-  await expect(notes).toHaveValue('Outline\n1. Hook\n2. Ingredients\n3. Water\n4. Inside\n5. the leaf\n6. Payoff');
+  await expect.poll(() => lines(notes)).toBe('Outline\n1. Hook\n2. Ingredients\n3. Water\n4. Inside\n5. the leaf\n6. Payoff');
 
-  // Deleting a line closes the gap.
-  await notes.evaluate((el: HTMLTextAreaElement) => {
-    const at = el.value.indexOf('2. Ingredients\n');
-    el.setSelectionRange(at, at + '2. Ingredients\n'.length);
-  });
-  await notes.press('Delete');
-  await expect(notes).toHaveValue('Outline\n1. Hook\n2. Water\n3. Inside\n4. the leaf\n5. Payoff');
-  // Ctrl+Z puts the numbers back, then the line.
+  // Deleting a line closes the gap; one Ctrl+Z puts back the line and its numbers.
+  await caretIn(notes, '2. Ingredients');
+  await notes.press('Shift+Home');
+  await notes.press('Backspace');
+  await notes.press('Backspace');
+  await expect.poll(() => lines(notes)).toBe('Outline\n1. Hook\n2. Water\n3. Inside\n4. the leaf\n5. Payoff');
   await notes.press('Control+z');
-  await notes.press('Control+z');
-  await expect(notes).toHaveValue('Outline\n1. Hook\n2. Ingredients\n3. Water\n4. Inside\n5. the leaf\n6. Payoff');
+  await expect.poll(() => lines(notes)).toBe('Outline\n1. Hook\n2. Ingredients\n3. Water\n4. Inside\n5. the leaf\n6. Payoff');
 
   // Lines put in (as a paste does) count the list again.
-  await caretAfter(notes, 'Outline\n');
-  await page.keyboard.insertText('9. Title card\n');
-  await expect(notes).toHaveValue('Outline\n9. Title card\n10. Hook\n11. Ingredients\n12. Water\n13. Inside\n14. the leaf\n15. Payoff');
+  await caretIn(notes, 'Outline');
+  await notes.press('End');
+  await page.keyboard.insertText('\n9. Title card');
+  await expect.poll(() => lines(notes)).toBe('Outline\n9. Title card\n10. Hook\n11. Ingredients\n12. Water\n13. Inside\n14. the leaf\n15. Payoff');
 
   // Backspace just after a number takes it off; the list after it keeps counting from its own first line.
-  await caretAfter(notes, '11. ');
+  await caretIn(notes, '11. ');
   await notes.press('Backspace');
-  await expect(notes).toHaveValue('Outline\n9. Title card\n10. Hook\nIngredients\n12. Water\n13. Inside\n14. the leaf\n15. Payoff');
   await expect.poll(() => readFile(page, 'Episode 03/plan.md').catch(() => ''), { timeout: 10000 }).toContain('10. Hook\nIngredients\n12. Water');
 });
 

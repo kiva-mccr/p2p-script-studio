@@ -207,7 +207,7 @@ test('a page is live Markdown: formatted as it is typed, the marks showing only 
   await expect.poll(() => readFile(page, 'wiki/Style guide.md')).toContain('How we write. Keep it **short**\n');
 
   // A tick box ticks with a click and saves; a [[link]] still goes to its page.
-  await wiki.getByRole('checkbox', { name: 'To do' }).click();
+  await wiki.getByRole('checkbox', { name: 'Check the glossary: [[Glossary]]' }).click();
   await expect.poll(() => readFile(page, 'wiki/Style guide.md')).toContain('- [x] Check the **glossary**');
   await wiki.getByRole('link', { name: 'Glossary' }).click();
   await expect(wiki.getByRole('heading', { name: 'Glossary', level: 2 })).toBeVisible();
