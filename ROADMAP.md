@@ -3142,8 +3142,8 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   in lib/saving.svelte.ts) with no test that it keeps the ones not yet read. A slip there loses a teammate's save
   without a sound. Also untested: an export with a missing clip ("Saved, but N files couldn't be read", lib/editmedia.ts)
   and a source saved twice keeping its file (lib/sources.svelte.ts).
-- [ ] **KP-17** The licence disagrees: LICENSE and README say MIT, package.json says GPL-3.0-only. The user picks one;
-  the fix is one line.
+- [x] **KP-17** The licence disagrees: LICENSE and README say MIT, package.json says GPL-3.0-only. The user picks one;
+  the fix is one line. Done 2026-12-11: MIT, the user's pick.
 - [ ] **KP-18** The Guardrails are out of date: "No sidebars" (the docked panels, DK-1, are side panels now) and "the
   team's OneDrive folder" (a mapped network drive now), also in Decisions. New wording for the user to agree.
 - [ ] **KP-19** Notes that no longer match the code: screens/Editor.md names five things gone (`lookForRow`,
