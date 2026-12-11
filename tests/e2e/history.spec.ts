@@ -450,6 +450,10 @@ test('a save that only changed how the video looks is a tick, with a note on hov
   await versions(page).nth(2).click();
   await expect(dots.nth(3)).toHaveAttribute('aria-current', 'true');
   await expect(page.getByRole('region', { name: 'Changes' })).toContainText('(edit: 0:01 to 0:03, muted)');
+  // As the base its note still shows, beside the join helper's (AR-7d).
+  await dots.nth(3).hover();
+  await expect(note).toBeVisible();
+  await expect(timeline.getByText('Drag onto a version to join')).toBeVisible();
   // Picked, a tick stays a bar (HI-5a, option C): its ring clears the dot 18 px before it, lit or the base.
   const reach = (k: number) => dots.nth(k).locator('.mark').evaluate((m) => {
     const r = m.getBoundingClientRect();
@@ -530,9 +534,14 @@ test('the base ring can be dragged onto another dot (HI-4b)', async ({ page }) =
   await anas.click();
   const [from, to] = [(await mine.boundingBox())!, (await first.boundingBox())!];
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  // The join helper (AR-7d), on until switched off: resting on the base it grows and says what it does.
+  await expect(timeline.getByText('Drag onto a version to join')).toBeVisible();
+  await expect.poll(() => mine.locator('.mark').evaluate((m) => m.getBoundingClientRect().width)).toBeGreaterThan(30);
   await page.mouse.down();
   await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
   await expect(timeline.locator('.carried')).toBeVisible(); // a ring follows the pointer
+  await expect(timeline.locator('svg.follow line')).toHaveCount(1); // and, with the helper, a line from the base
+  await expect(timeline.getByText('Drag onto a version to join')).toHaveCount(0);
   await page.mouse.up();
   // That dot is the base, the old base is dark, the other lit dot stays.
   await expect(first).toHaveAttribute('aria-current', 'true');
@@ -625,4 +634,24 @@ test('a long History draws its newest 40 dots and says so (HI-4a)', async ({ pag
   await expect(timeline).toContainText('Older versions are in the list.');
   // Nothing spills: the box is no wider than its place on the page.
   expect(await timeline.locator('.scroll').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+// AR-7d: with the join helper off the base drags the same, with only the ring: no note, no growing, no line.
+test('with the join helper off, the base still drags onto another dot, with no signs', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('helpers-off', 'join'));
+  await setUp(page, '#/Episode%2003', twoLines().files);
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const mine = timeline.getByRole('button', { name: 'Version: Edited row 1' });
+  const first = timeline.getByRole('button', { name: 'Version: History starts here' });
+  const [from, to] = [(await mine.boundingBox())!, (await first.boundingBox())!];
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await expect(timeline.getByText('Drag onto a version to join')).toHaveCount(0);
+  expect(await mine.locator('.mark').evaluate((m) => m.getBoundingClientRect().width)).toBe(22);
+  await page.mouse.down();
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 5 });
+  await expect(timeline.locator('.carried')).toBeVisible();
+  await expect(timeline.locator('svg.follow')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(first).toHaveAttribute('aria-current', 'true');
 });

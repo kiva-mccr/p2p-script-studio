@@ -1,0 +1,16 @@
+/* Bits UI's menus (AR-7b, AR-7d): the right-click menu (screens/ActMenu.svelte) and the speaker list
+   (screens/SpeakerList.svelte). Drawn at the end of <body>, outside any screen's own styles, so they are here,
+   imported by both and loaded with them, after the page is up. */
+.act-menu { z-index: 1000; min-width: 200px; max-width: 320px; padding: 5px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--ink) 18%, transparent); font-size: 14px; color: var(--ink); outline: 0; }
+.act-menu .act { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 7px 10px; border-radius: 6px; cursor: default; user-select: none; outline: 0; }
+.act-menu .act[data-highlighted] { background: color-mix(in srgb, var(--line) 60%, var(--ground)); }
+.act-menu .act.danger { color: var(--danger); }
+.act-menu kbd { font: inherit; font-size: 12px; color: var(--muted); white-space: nowrap; }
+.act-menu .act-line { height: 1px; margin: 4px 0; background: var(--line); }
+.act-menu .act-foot { margin-top: 4px; padding: 6px 10px 3px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); user-select: none; }
+.speaker-list { min-width: 160px; }
+.speaker-list .tick { color: var(--accent); }
+.speaker-list .who { display: inline-flex; align-items: center; gap: 8px; }
+.speaker-list .initial { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 50%;
+  color: #fff; font-size: 10px; font-weight: 600; }

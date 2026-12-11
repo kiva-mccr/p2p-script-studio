@@ -8,7 +8,9 @@ newest save carries "committed" when another is picked. Read-only: joining and s
 A click lights a dot or turns it off (HI-4b); the first lit is the base, the version shown: a dot twice the size in its
 line's colour, with a white centre, inside a wider yellow ring (agreed 2026-12-09, "the current one isn't clear enough"). A pill keeps its
 own colours, a size up, with a thick border in its line's colour (option C, the same day).
-The base's ring can be dragged onto another dot: a ring follows the pointer. With more than one dot lit and the base
+The base's ring can be dragged onto another dot: a ring follows the pointer. The join helper (AR-7d, `join` in
+Settings › Helpers, on until switched off) adds the signs: a hand on the base, which grows under the pointer with the
+note "Drag onto a version to join" beside it, and while carried a dashed line from it and the other dots glowing. With more than one dot lit and the base
 on the newest save, the join is previewed in dashes. What is said and offered above the timeline is History's (`bar`).
 
 - **Used by:** `screens/History.svelte`. **Tests:** `tests/e2e/history.spec.ts` (the two HI-4a tests),
@@ -62,3 +64,6 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 - HI-4d: once the script has named branches, each pill says "from …" under it (the branch its version names,
   "Working line" for none) and the line out for review (`reviewing`) says "in review" after its name. A script
   with no named branches shows neither, so it looks as it did.
+- The join helper only adds signs (lib/helpers.svelte.md): with it off the drag works the same, the ring follows and
+  the dot under it is marked. Its note sits beside the base, on the side with room: under the base the box ends and
+  clipped it, and above sit the lines' names. It follows the base's button (and a base tick's own note, which keeps `+`): CSS shows it with `~` on hover.

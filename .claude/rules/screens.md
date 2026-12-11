@@ -55,7 +55,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   its own.
 - A thing that can be carried goes inside `Lift` (AR-7c, screens/Lift.md): a list item in a `SortBlock`, anything
   else as the library's `Draggable` with a `type`. Never a second drag of our own, the browser's `draggable`, or a
-  second DragDropProvider's settings: the hold, the ring, the sign and the policy-safe styles live in Lift. A grip is
+  second DragDropProvider's settings (the one exception: History's base-dot drag, older than Lift and kept as it was
+  by AR-7d, and its picture in Settings, screens/JoinPicture.md): the hold, the ring, the sign and the policy-safe styles live in Lift. A grip is
   an element with class `grip`.
 - Keep screen files small: a new screen, panel or chunk of logic gets its own file rather than growing
   `Editor.svelte` or `Write.svelte`.

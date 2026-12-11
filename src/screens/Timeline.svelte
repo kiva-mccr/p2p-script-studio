@@ -82,7 +82,14 @@
     if (!zoomed) zoom = fitZoom(laid.blocks.filter((b) => b.kind === 'row').map((b) => b.seconds), total, node.clientWidth);
     zoomed = true;
   }
-  const zoomBy = (f: number) => ((zoomed = true), (zoom = Math.min(ZOOM_MAX, Math.max(1, zoom * f))));
+  // A step in or out (the − + buttons, and the wheel over the tracks: lib/wheelzoom.md); false when it can't go further.
+  function zoomBy(f: number): boolean {
+    const to = Math.min(ZOOM_MAX, Math.max(1, zoom * f));
+    if (to === zoom) return false;
+    zoomed = true;
+    zoom = to;
+    return true;
+  }
   // The page keeps the drawer's height as its bottom scroll padding, so a row brought into view (a click on a block,
   // Play following the rows, the cursor) isn't left behind the drawer; and as --drawer, which lifts the corner links,
   // Undo and the messages above it.
@@ -261,7 +268,7 @@
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
-      <TimelineTracks {laid} {byId} {numbers} {span} {widen} {zoom} {fit} {small} {waves} {dir} {voice} {player} {canPlay} {upright} {head} {scroll}
+      <TimelineTracks {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {voice} {player} {canPlay} {upright} {head} {scroll}
         docked={dockedPreview} bind:selected {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onPlayFrom} {onNotice} />
     {/if}
   </div>

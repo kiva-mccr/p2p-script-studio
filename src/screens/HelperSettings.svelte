@@ -6,6 +6,7 @@
   import { helpers, type Helper } from '../lib/helpers.svelte';
   import DotsPicture from './DotsPicture.svelte';
   import GripPicture from './GripPicture.svelte';
+  import JoinPicture from './JoinPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
 
   type Key = 'link' | 'branch';
@@ -84,6 +85,18 @@
     <div class="pic" class:cur role="group" aria-label="Menu dots {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'dots', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
       <DotsPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check"><input type="checkbox" checked={helpers.on('join')} onchange={(e) => helpers.set('join', e.currentTarget.checked)} />
+  <span>Signs for joining versions in History<small>The filled dot can be dragged onto another version to join them. This makes that dot grow under the pointer, and adds a hand, a note, a line and glowing targets.</small></span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('join') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Join signs {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'join', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <JoinPicture on={!!pic} />
     </div>
   {/each}
 </div>
