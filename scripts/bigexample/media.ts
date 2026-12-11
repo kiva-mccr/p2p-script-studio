@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cutsIn } from './cuts.ts';
+import { KEYS, keyGap } from './keyframes.ts';
 
 const NASA = 'https://images-assets.nasa.gov';
 const CACHE = '.bigexample-cache';
@@ -31,9 +32,10 @@ const SOURCES: Record<string, Source> = {
 };
 
 // H.264 (MP4) and VP9 (WebM) at 720p unless said otherwise: the browsers the app supports play both, and the
-// test browser (Chromium without H.264) plays only the WebMs, which is part of what the example tests.
-const h264 = (height = 720, fps = 30) => ['-vf', `scale=-2:${height},fps=${fps}`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'];
-const vp9 = (height = 720) => ['-vf', `scale=-2:${height}`, '-c:v', 'libvpx-vp9', '-crf', '34', '-b:v', '0', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2'];
+// test browser (Chromium without H.264) plays only the WebMs, which is part of what the example tests. Each has a key
+// frame every second (KEYS, BX-11), so reversed and sought clips start fast.
+const h264 = (height = 720, fps = 30) => ['-vf', `scale=-2:${height},fps=${fps}`, '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS];
+const vp9 = (height = 720) => ['-vf', `scale=-2:${height}`, '-c:v', 'libvpx-vp9', '-crf', '34', '-b:v', '0', '-row-mt', '1', '-deadline', 'good', '-cpu-used', '2', ...KEYS];
 
 type Made = { file: string; from: keyof typeof SOURCES; what: string };
 type Clip = Made & { at: number; seconds: number; encode: string[]; sound?: string[] };
@@ -45,7 +47,7 @@ const CLIPS: Clip[] = [
     sound: ['-c:a', 'aac', '-b:a', '128k', '-af', 'volume=18dB'] },
   { file: 'misty-forest.webm', from: 'olympex', what: '0:21 to 0:37', at: 21, seconds: 16, encode: vp9() },
   { file: 'forest-upright.mp4', from: 'olympex', what: '0:24 to 0:34, cropped upright (9:16) at 60 frames a second', at: 24, seconds: 10,
-    encode: ['-vf', 'crop=ih*9/16:ih,scale=720:1280,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart'] },
+    encode: ['-vf', 'crop=ih*9/16:ih,scale=720:1280,fps=60', '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', ...KEYS] },
   { file: 'clouds-over-forest.mp4', from: 'olympex', what: '0:37.5 to 0:49, at 25 frames a second', at: 37.5, seconds: 11.5, encode: h264(720, 25) },
   { file: 'coast.webm', from: 'olympex', what: '0:49.5 to 1:00, the sea from the hill', at: 49.5, seconds: 10.5, encode: vp9() },
   { file: 'raindrop.mp4', from: 'raindrop', what: '0:00 to 0:20', at: 0, seconds: 20, encode: h264() },
@@ -120,6 +122,12 @@ async function main(out: string) {
     if (cuts.length) {
       rmSync(to);
       throw new Error(`${c.file} holds a shot cut at ${cuts.map((t) => t.toFixed(2)).join(', ')} s: move its start (at) or shorten it`);
+    }
+    // A key frame every second (BX-11), except where nothing is encoded: the 4K copy and ProRes (all key frames).
+    const gap = c.encode.includes(KEYS[1]) ? keyGap(to) : 0;
+    if (gap > 1.1) {
+      rmSync(to);
+      throw new Error(`${c.file} goes ${gap.toFixed(2)} s without a key frame: check its encode has KEYS`);
     }
   }
   for (const p of PHOTOS) {

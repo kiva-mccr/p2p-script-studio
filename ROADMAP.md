@@ -3160,8 +3160,11 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
 
-- [ ] **BX-10** The big example's clips get a key frame every second (`-g` in scripts/bigexample/media.ts), so reversed
-  and sought clips start fast (PB-26); after the snowplough fix. Opus.
+- [x] **BX-11** The big example's clips get a key frame every second, so reversed and sought clips start fast (PB-26);
+  after the snowplough fix (Kiva's go, 2026-12-11; planned as BX-10, an ID already taken). Built with ffmpeg's
+  `-force_key_frames expr:gte(t,n_forced)` (scripts/bigexample/keyframes.ts) rather than `-g`, which counts frames and the
+  clips run at 25, 30 and 60; the build stops on a clip with a gap over 1.1 s. All 16 clips rebuilt from NASA's
+  footage: every gap 1.0 s (the 4K clip, copied as filmed, already was; ProRes is all key frames). Opus.
 - [ ] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
   fix only what is slow. Opus.
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.

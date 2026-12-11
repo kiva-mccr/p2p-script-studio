@@ -15,3 +15,6 @@ at 720p or 1080p, one ProRes .mov, the 4K clip copied as filmed), and `CREDITS.m
   coast) is worth avoiding too.
 - A clip's name says what is on screen (BX-10, 2026-12-11): after a clip is moved or trimmed, look at it and rename
   it in `CLIPS` and `episode/script.md` together if the name no longer fits.
+- Every encoded clip has a key frame every second (`keyframes.ts`, BX-11): a reversed clip decodes from the key frame
+  before its end, so libx264's default (one in 250 frames) left the snowplough waiting for all 240 frames (PB-26).
+  A clip whose gap is over 1.1 s stops the build and is deleted, like a shot cut.
