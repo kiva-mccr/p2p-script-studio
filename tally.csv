@@ -20,3 +20,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,5e051d8,628,322,30357,5275,668,88,"PB-15 follow-up: the timeline's videos play with Play again, not after the first take"
 2026-12-11,c9efd3d,629,323,30382,5283,669,88,"AR-4: Edit clip measured; the 4K filmstrip's stills made in a worker"
 2026-12-11,69afda7,630,323,30382,5283,669,88,"RM-3: steps and Vega-Lite charts on the GitHub roadmap page"
+2026-12-11,69ef6e5,622,323,30382,5283,669,88,"RL-2: a lasting playback guard in CI"
