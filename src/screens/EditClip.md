@@ -13,7 +13,7 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the
   file's line once, so one Ctrl+Z takes it back. Esc in the speed box only leaves the box.
 - Sound and Direction are the app's segmented switches (the user, 2026-12-07: the mock-up's toggle "doesn't look right").
-- A recorded webm says its length is Infinity until asked for a time past its end: `loaded` seeks far ahead first (`fullLength`, lib/clipmedia.ts).
+- A recorded webm says its length is Infinity until asked for a time past its end: `loaded` seeks far ahead first (`mediaLength`, lib/media.ts).
 - The filmstrip's stills come from a second, hidden copy of the file, drawn on canvases (no image URLs; `drawStills`, lib/clipmedia.ts).
 - The file's name is in `data-hide` (Feedback's Cover); cover.spec can't reach this window (the example's .mp4 has no
   preview in test Chromium), so clipedit.spec checks it.

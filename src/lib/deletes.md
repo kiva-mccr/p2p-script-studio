@@ -4,7 +4,7 @@ Deletes in a row of them (Write's deletes, pastes, section changes, Replace all)
 toast (the user, 2026-12-04). Split out of the Editor in CU-2; the Editor makes one `Deletes` and hands Write's
 `onDeleted` to `deleted`.
 
-- **Used by:** `screens/Editor.svelte`. **Tests:** `tests/unit/deletes.test.ts`, `tests/e2e/undo.spec.ts`.
+- **Used by:** `screens/Editor.svelte`. **Tests:** `tests/unit/deletes.test.ts`, the Undo tests in `tests/e2e/editor.spec.ts`.
 
 ## Rules and pitfalls
 

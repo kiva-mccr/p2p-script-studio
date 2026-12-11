@@ -4,7 +4,7 @@ What an Undo offer says and its button: the words (with the broom for files move
 Feedback's picture), then Undo or the offer's own label. Written once for every place that shows an offer.
 
 - **Used by:** `screens/Toasts.svelte` (the script's toast), `screens/People.svelte` (inside the window).
-  **Tests:** `tests/e2e/people.spec.ts`, the Undo tests in `tests/e2e/editor.spec.ts` and the others that click Undo.
+  **Tests:** `tests/unit/people.test.ts`, the Undo tests in `tests/e2e/editor.spec.ts` and the others that click Undo.
 
 ## Rules and pitfalls
 

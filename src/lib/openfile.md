@@ -2,7 +2,7 @@
 
 Opens a file from the script's folder (SE-3, docs/security.md): pictures, PDFs, text, video and sound in a new tab,
 everything else downloaded under its own name. Used by Images & files (`FilesCell`), Assets, files from other scripts
-(`SharedFiles`) and files on comments (`Attached`). **Tests:** `tests/unit/openfile.test.ts`,
+(`SharedFiles`) and files on comments (`Attached`). **Tests:** `tests/unit/untrusted.test.ts`,
 `tests/e2e/untrusted.spec.ts`.
 
 ## Rules and pitfalls

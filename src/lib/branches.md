@@ -13,7 +13,7 @@ moved; Split Off asks for a name; a click on a line's name on History's timeline
 ## Rules and pitfalls
 
 - A branch's working copy is shaped like a script folder on purpose: `script.md`, `.studio/changes/` and
-  `.studio/editing/` inside `.studio/branches/<id>/`. Saving (lib/saving.svelte.md) hands that folder to the same
+  `.studio/editing/` inside `.studio/branches/<id>/`. Saving (lib/saving.md) hands that folder to the same
   functions as the script's own (`work`), so there is no second way of saving. Versions, comments, takes and
   assets stay in the script's folder, shared by every branch; a version says which branch it was saved in (`branch`).
 - script.md is a branch with no record and no id (`''`). Older copies of the app know only that one, and never

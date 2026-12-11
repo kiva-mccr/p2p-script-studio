@@ -19,9 +19,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   IndexedDB were seen with the file served from the test site (sealed.spec.ts), not opened from disk. The first-open
   offer (SE-11) was seen on a file:// open in test Chromium; whether real Chrome keeps "offered" across openings is unseen.
 - The team now uses a Windows mapped network drive (SMB), not OneDrive. FX-2's change files, keeper and spinner with
-  two real computers there are unseen (no SMB share here; others are simulated by writing change files in tests).
-- The editor's saves and the 5 s check for others' saves with real OneDrive sync delays.
-- Conflicts and "… is editing" with two real computers (only simulated by writing files in tests).
+  two real computers there are unseen (no SMB share here; others are simulated by writing change files in tests), nor
+  conflicts, "… is editing" and the 5 s check for others' saves on the real drive (KP-4).
 - Name the files one by one (AS-10) on the real network drive: the rename uses the browser's `move`, seen only in
   test Chromium's private folder; a teammate's app showing the renamed file is simulated, not seen on two computers.
 - Follow my voice (EX-8, EX-12) with real Moonshine, WebGPU and a real microphone: since SE-5 the live site's models
@@ -352,5 +351,13 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Parts 2 and 3 (the exports): seen in the test browser's video preview with coloured pictures, and in the plan's
   unit tests. Not seen: such a collage in Resolve or Premiere (a track per place, or a PNG per stretch), or a real clip
   carried on over a cut in the made video (its frames were not read back).
+- Reuse a file, several at once (AS-11): ticking, Shift+click runs and dragging a file within its row were seen only
+  in test Chromium with the mouse; a copy failing part-way on the real drive is unseen (and see KP-13).
+- Video previews in Reuse a file (AS-15, 2026-12-11): stills, length and skimming seen only with small made-up clips;
+  real 4K, HEVC and .mov files on the network drive are unseen (KP-6).
+- Branches (HI-4i to HI-4k, DK-2): flags following a joined row, Split Off from a dot or the newest save, and a tab
+  taking on its new side's state were seen only in tests on one computer (KP-4).
+- The files site's Publish started by each Deploy (KP-8, 2026-12-11): a real deploy with `FILES_PUBLISH_TOKEN` set,
+  and the wait for a new pin, are unseen until the next pin.
 - PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
