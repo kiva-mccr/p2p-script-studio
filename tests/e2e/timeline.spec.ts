@@ -1357,7 +1357,7 @@ test("the on-screen text's equations are drawn over the preview; a broken one sh
   const title = page.locator('.preview .cap.os');
   await expect(title.locator('img')).toHaveCount(2);
   await expect(title.locator('img').nth(1)).toHaveAttribute('alt', '1/2'); // drawn as a fraction; its plain form for the alt
-  expect(await title.locator('img').nth(1).evaluate((i: HTMLImageElement) => i.naturalHeight)).toBeGreaterThan(0);
+  await expect.poll(() => title.locator('img').nth(1).evaluate((i: HTMLImageElement) => i.naturalHeight)).toBeGreaterThan(0);
   await expect(title).toContainText('of x^2 arrive.'); // the broken one: plain, no code's dollars
   await expect(title).not.toContainText('$');
 });

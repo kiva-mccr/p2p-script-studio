@@ -81,12 +81,15 @@ export async function texPictures(texs: string[], size: number): Promise<Map<str
   for (const tex of new Set(texs)) {
     const key = `${size}|${tex}`;
     if (!made.has(key)) made.set(key, picture(tex, size));
-    const pic = await made.get(key)!.catch(() => (made.delete(key), null));
+    const trying = made.get(key)!;
+    // A failed load is forgotten, unless a newer try already took its place (the preview and the export both waited).
+    const pic = await trying.catch(() => (made.get(key) === trying && made.delete(key), null));
     if (pic) out.set(tex, pic);
   }
   return out;
 }
 
+const urls = new WeakMap<HTMLCanvasElement, string>(); // each picture as a PNG once, not on every row change
 const PREVIEW = 24; // px: the preview's title is never over 22 px, so its pictures are made once, a little larger
 
 // An attachment that shows `tex` in its element as the video draws it (the on-screen text over the timeline's
@@ -100,11 +103,12 @@ export const texImage = (tex: string) => (spot: HTMLElement) => {
     const p = pics.get(tex);
     if (gone || !p) return;
     const img = document.createElement('img');
-    img.src = p.pic.toDataURL();
+    if (!urls.has(p.pic)) urls.set(p.pic, p.pic.toDataURL());
+    img.src = urls.get(p.pic)!;
     img.alt = plainTex(tex);
     img.style.height = `${p.height / PREVIEW}em`;
     img.style.verticalAlign = 'middle';
     spot.replaceChildren(img);
-  });
+  }).catch(() => {}); // the plain form stays
   return () => void (gone = true);
 };
