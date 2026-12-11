@@ -28,8 +28,9 @@ export function orderPictures(files: string[], order: string[]): string[] {
 // picture moved to where another is in the numbered line, the places keeping their sizes (so who shares a place
 // with whom goes by position: the line is the order, the links say which neighbours share).
 export function swapPlaces(places: string[][], a: number, b: number): string[][] {
+  if (a === b || !places[a] || !places[b]) return places;
   const out = [...places];
-  if (out[a] && out[b]) [out[a], out[b]] = [out[b], out[a]];
+  [out[a], out[b]] = [out[b], out[a]];
   return out;
 }
 export function movePicture(places: string[][], path: string, to: string): string[][] {

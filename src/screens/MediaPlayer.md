@@ -69,3 +69,6 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   timeline's preview on hover). Uncropped and not `natural`, `.frame.fit` is the whole box and the picture fits it with
   `object-fit: contain`, laid out in the same frame as a resize; cropped or natural it is still sized from the box's
   measured size (`shown`), which the crop's matrix needs.
+- AS-12: `start` puts an edited clip that far into its cut as its file loads (read once), for a collage's video
+  whose player is made at a cut in another place, mid-film; kept 0.1 s short of the cut's end, or `run` would take it
+  as run out and start it again. Without it an edited clip beside a turning place went back to its start at each cut.

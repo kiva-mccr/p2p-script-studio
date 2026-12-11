@@ -24,3 +24,4 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
   inside one place is a new shot (a new layer) holding the other places' pictures again, so a collage with turns
   gives `ats`, each picture's own seconds: a video elsewhere is made ready ahead at its moment and carries on, where
   without it it started again (timeline.spec holds it). A collage without turns gives none, as before.
+  A hold after such a collage gives `ats` too (each place's last picture, since its own turn began).

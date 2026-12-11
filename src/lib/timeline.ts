@@ -214,9 +214,9 @@ const placed = perRow(
   (row: Row, long: Long, words: (row: Row, seconds: number) => Words | null) => {
     const c = readChoices(row.timeline);
     const shown = long.seconds > 0 ? picks(row) : [];
-    const collage = c.collage && placesOf(shown, c.same).length > 1;
+    const places = rowPlaces(row, c, shown), collage = c.collage && places.length > 1;
     const said = long.seconds > 0 ? long.words ?? words(row, long.seconds) : null;
-    return { c, shown, collage, cut: long.seconds > 0 ? shots(shown, long.seconds, c, said) : [], places: collage ? placeShots(shown, long.seconds, c, said) : [] };
+    return { c, shown, collage, cut: long.seconds > 0 ? shots(shown, long.seconds, c, said, places) : [], places: collage ? placeShots(places, long.seconds, c, said) : [] };
   },
   (row, long, words) => [row.timeline, row.files.join('\n'), row.dialogue, long.seconds, long.words, words],
 );
@@ -305,15 +305,21 @@ export function overrun(last: Shot, seconds: number, length: number | undefined)
 }
 
 // A collage's places (AS-12): each picture has its own, but one named in `same` shares the place of the picture
-// before it (of those shown) and plays after it there. The order is the Files order, as everywhere.
-export function placesOf(paths: string[], same: string[]): string[][] {
+// before it in Files and plays after it there. The order is the Files order, as everywhere. `shown`: the pictures not
+// left out. A place is worked out from every picture, then loses the ones left out: with a place's first picture
+// left out, the rest keep that place, and never join the place before.
+export function placesOf(paths: string[], same: string[], shown: string[] = paths): string[][] {
   const out: string[][] = [];
   for (const path of paths) {
     if (out.length && same.includes(path)) out.at(-1)!.push(path);
     else out.push([path]);
   }
-  return out;
+  if (shown === paths) return out;
+  const on = new Set(shown);
+  return out.map((p) => p.filter((path) => on.has(path))).filter((p) => p.length);
 }
+// A row's places: of all its pictures, less the ones left out (`shown`, its `picks`).
+export const rowPlaces = (row: Row, c: Choices, shown: string[]) => placesOf(pictureFiles(row).map((p) => p.path), c.same, shown);
 
 // The place that cuts on a word: the only one holding a few pictures. With two such places the cuts would be
 // anyone's, so each shares the row's time equally.
@@ -324,17 +330,17 @@ export function cutPlace(places: string[][]): string[] | null {
 
 // Each place of a collage with its pictures' turns: one picture stays the whole row; a few share the row's time as a
 // sequence does, on the cut words when theirs is the only such place.
-export function placeShots(paths: string[], seconds: number, c: Choices, words: Words | null): Shot[][] {
-  const places = placesOf(paths, c.same), cut = cutPlace(places);
+export function placeShots(places: string[][], seconds: number, c: Choices, words: Words | null): Shot[][] {
+  const cut = cutPlace(places);
   return places.map((p) => turns(p, seconds, p === cut ? c.cuts : [], words));
 }
 
 // Each picture's turn in a sequence: from a cut word to the next, or equal shares without cuts (or without word
 // timings). A collage or a single picture is one turn for the whole row (a collage's own turns are `placeShots`;
 // every picture in one place is a sequence, not a collage).
-export function shots(paths: string[], seconds: number, c: Choices, words: Words | null): Shot[] {
+export function shots(paths: string[], seconds: number, c: Choices, words: Words | null, places = placesOf(paths, c.same)): Shot[] {
   if (!paths.length) return [];
-  if (c.collage && placesOf(paths, c.same).length > 1) return paths.map((path) => ({ path, start: 0, seconds }));
+  if (c.collage && places.length > 1) return paths.map((path) => ({ path, start: 0, seconds }));
   return turns(paths, seconds, c.cuts, words);
 }
 function turns(paths: string[], seconds: number, cuts: string[], words: Words | null): Shot[] {

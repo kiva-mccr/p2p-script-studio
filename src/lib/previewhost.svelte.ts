@@ -113,8 +113,11 @@ export class PreviewHost {
     if (b.kind !== 'row') {
       if (b.kind === 'placeholder') return { paths: [], card: `Placeholder${b.label ? `: ${b.label}` : ''}`, tag: 'Placeholder' };
       const before = blocks.slice(0, blocks.indexOf(b)).findLast((x) => x.kind === 'row');
-      const last = before?.kind === 'row' ? (before.collage ? before.places.map((p) => p.at(-1)!.path) : before.shots.slice(-1).map((x) => x.path)) : [];
-      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? this.#sinceShot(before.id, b, t) : undefined };
+      // After a collage: each place's last picture, and (AS-12) with turns each one's own time since its turn began.
+      const ends = before?.kind === 'row' && before.collage ? before.places.map((p) => p.at(-1)!) : null;
+      const last = ends ? ends.map((x) => x.path) : before?.kind === 'row' ? before.shots.slice(-1).map((x) => x.path) : [];
+      const ats = ends && before!.kind === 'row' && before!.places.some((p) => p.length > 1) ? ends.map((x) => Math.max(0, b.start + t - before!.start - x.start)) : undefined;
+      return { paths: last, card: last.length ? '' : 'Hold', tag: 'Hold', from: before?.id, at: before ? this.#sinceShot(before.id, b, t) : undefined, ...(ats ? { ats } : {}) };
     }
     const n = numbers.get(b.id);
     if (!b.picks.length) return { paths: [], card: plain(byId.get(b.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };

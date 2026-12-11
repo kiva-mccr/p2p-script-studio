@@ -3,7 +3,7 @@
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, placesOf, readChoices, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords } from '../lib/readtime.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
@@ -52,8 +52,10 @@
     const c = readChoices(row.timeline);
     const on = cutPositions(words, c.cuts);
     let next = on.includes(at) ? on.filter((i) => i !== at) : [...on, at];
-    if (next.length > room) {
-      const near = on.reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
+    // More cuts than there is room for (always one; more when pictures were left out or linked since, AS-12): the
+    // nearest go, never the word just clicked.
+    while (next.length > room && next.length > 1) {
+      const near = next.filter((i) => i !== at).reduce((a, b) => (Math.abs(b - at) < Math.abs(a - at) ? b : a));
       next = next.filter((i) => i !== near);
     }
     next.sort((a, b) => a - b);
@@ -69,7 +71,8 @@
   const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
   // A collage's places changed (AS-12): the order goes into the row's Files and who shares a place into its Timeline
   // line, as one change. A picture left out keeps its own mark.
-  function setPlaces(row: Row, places: string[][]) {
+  function setPlaces(row: Row, places: string[][], was: string[][]) {
+    if (places === was) return; // put down where it was: nothing to save
     const shown = new Set(places.flat());
     onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => (c.same = [...c.same.filter((p) => !shown.has(p)), ...sharing(places)])));
   }
@@ -102,7 +105,7 @@
   {@const files = pictureFiles(selRow)}
   {@const c = readChoices(selRow.timeline)}
   {@const long = longClip(block)}
-  {@const places = c.collage ? placesOf(block.picks, c.same) : []}
+  {@const places = c.collage ? rowPlaces(selRow, c, block.picks) : []}
   {@const turn = c.collage ? cutPlace(places) : block.picks}
   <div class="panel">
     <div class="line">
@@ -129,9 +132,9 @@
     </div>
     {#if block.picks.length > 1 && c.collage}
       <div class="line">
-        {#if places.length > 1}<CollageArrange {places} {upright} {picture} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b))} />{/if}
+        {#if places.length > 1}<CollageArrange {places} {upright} {picture} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)} />{/if}
         <span class="share">
-          <PlaceLine {places} {picture} onLink={(path) => link(selRow, path)} onMove={(path, to) => setPlaces(selRow, movePicture(places, path, to))} />
+          <PlaceLine {places} {picture} onLink={(path) => link(selRow, path)} onMove={(path, to) => setPlaces(selRow, movePicture(places, path, to), places)} />
           <span class="help">Click + between two pictures: the second plays after the first, in the same place. Drag a picture along the line to change the order{places.length > 1 ? ', or one place onto another in the box to swap them' : ''}. The order is the row’s Files order, so Write follows it too.</span>
         </span>
       </div>

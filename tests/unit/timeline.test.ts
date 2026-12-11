@@ -121,15 +121,21 @@ describe('pictures', () => {
     expect(placesOf(paths, c.same)).toEqual([['assets/leaf.png'], ['assets/a.mp4', 'assets/b.mp4', 'assets/c (1).mp4']]);
     // One named first, or not in the row at all, shares nothing.
     expect(placesOf(['x', 'y'], ['x', 'gone'])).toEqual([['x'], ['y']]);
-    expect(placeShots(paths, 9, c, null).map((p) => p.map((s) => [s.path.slice(7, 8), s.start, s.seconds]))).toEqual([[['l', 0, 9]], [['a', 0, 3], ['b', 3, 3], ['c', 6, 3]]]);
+    expect(placeShots(placesOf(paths, c.same), 9, c, null).map((p) => p.map((s) => [s.path.slice(7, 8), s.start, s.seconds]))).toEqual([[['l', 0, 9]], [['a', 0, 3], ['b', 3, 3], ['c', 6, 3]]]);
     // The one place with turns cuts on a word, as a sequence does.
     const words = [{ word: 'Light', start: 0 }, { word: 'water', start: 2 }, { word: 'sugar', start: 7 }];
     const cut = readChoices('collage, same place b, same place c, cuts at "water" "sugar"');
-    expect(placeShots(['leaf', 'a', 'b', 'c'], 9, cut, words)[1].map((s) => s.start)).toEqual([0, 2, 7]);
+    expect(placeShots(placesOf(['leaf', 'a', 'b', 'c'], cut.same), 9, cut, words)[1].map((s) => s.start)).toEqual([0, 2, 7]);
     // Two such places: whose cuts would they be? Each shares the time equally.
     const two = readChoices('collage, same place a, same place c, cuts at "water"');
     expect(cutPlace(placesOf(['leaf', 'a', 'b', 'c'], two.same))).toBeNull();
-    expect(placeShots(['leaf', 'a', 'b', 'c'], 8, two, words).map((p) => p.map((s) => s.start))).toEqual([[0, 4], [0, 4]]);
+    expect(placeShots(placesOf(['leaf', 'a', 'b', 'c'], two.same), 8, two, words).map((p) => p.map((s) => s.start))).toEqual([[0, 4], [0, 4]]);
+    // A place's first picture left out: the rest keep their place, and never join the one before.
+    expect(placesOf(['leaf', 'a', 'b', 'c'], ['b', 'c'], ['leaf', 'b', 'c'])).toEqual([['leaf'], ['b', 'c']]);
+    expect(placesOf(['leaf', 'a', 'b'], ['b'], ['leaf', 'b'])).toEqual([['leaf'], ['b']]);
+    const script = parseScript('## 1 <!-- id: r1 -->\nDialogue:\nLight, water, sugar.\n\nFiles:\n- assets/leaf.png\n- assets/a.mp4\n- assets/b.mp4\n\nTimeline: collage, without assets/a.mp4, same place assets/b.mp4\n');
+    const laid = layout(script, () => ({ seconds: 6, take: false })).blocks[0];
+    expect(laid.kind === 'row' && laid.collage && laid.places.map((p) => p.map((s) => s.path))).toEqual([['assets/leaf.png'], ['assets/b.mp4']]);
     // Every picture in one place is a sequence, cuts and all.
     const all = readChoices('collage, same place b, cuts at "water"');
     expect(shots(['a', 'b'], 8, all, words).map((s) => s.start)).toEqual([0, 2]);

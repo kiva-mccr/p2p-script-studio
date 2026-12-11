@@ -432,9 +432,9 @@ test('a collage of four is a 2×2 grid; its pictures are swapped by dragging the
 
 // AS-12 (Kiva's picks on the mock-up: link buttons, reordering, cut on a word): pictures linked in the numbered line
 // share one place of the collage and play one after another there, beside the others.
-test('a collage: linked pictures share a place and take turns there; the line reorders them; they cut on a word', async ({ page }) => {
+test('a collage: linked pictures share a place and take turns there; the line reorders them; they cut on a word', async ({ page, studio }) => {
   const three = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
-  await setUp(page, '#/Episode%2003', { ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a') });
+  await studio.open({ ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a') });
   const t = timeline(page);
   const row2 = t.getByRole('button', { name: /^Row 2 · / });
   await row2.click();
@@ -482,27 +482,30 @@ test('a collage: linked pictures share a place and take turns there; the line re
 });
 
 // AS-12: at a cut inside one place, the pictures of the other places come again in the new shot. A video among them
-// must carry on from its moment (made ready there ahead of the cut), never start again.
-test('a collage: a video beside a place whose pictures take turns carries on over their cut', async ({ page }) => {
-  const clip = await webm(page, 5000);
-  const one = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it from behind, and then at the veins.\n\nFiles:\n- assets/clip.webm\n- assets/a.svg\n- assets/b.svg\n\nTimeline: collage, same place assets/b.svg\n';
-  await setUp(page, '#/Clip', { 'Clip/script.md': one, 'Clip/assets/clip.webm': clip, 'Clip/assets/a.svg': svg('#b5651d'), 'Clip/assets/b.svg': svg('#3f8f4a') });
-  const t = timeline(page);
-  await t.getByRole('button', { name: /^Row 1 · / }).click();
-  // Paused at the start: the shot on show and the one after the cut, ready beneath it, each with the video.
-  await expect(page.locator('.preview .layer')).toHaveCount(2);
-  await expect(page.locator('.preview video')).toHaveCount(2);
-  const shown = page.locator('.preview .layer[data-ready]');
-  await t.getByRole('button', { name: 'Make the preview big' }).click();
-  const right = async () => (await colourAt(page, page.locator('.preview.big .screen'), [[0.7, 0.5]])).map(([r, g, b]) => (r > 150 && b < 70 ? 'orange' : g > 120 && r < 110 && b < 110 ? 'green' : 'other'))[0];
-  await expect.poll(right).toBe('orange');
-  await t.getByRole('button', { name: 'Play from here' }).click();
-  await expect.poll(right, { timeout: 10000, intervals: [50] }).toBe('green');
-  await expect(shown).toHaveCount(1); // the shot before the cut has gone
-  const at = await shown.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime);
-  await page.keyboard.press('Escape');
-  expect(at).toBeGreaterThan(1.5); // the cut is about 3 s in: started again, it would be near 0
-});
+// must carry on from its moment (made ready there ahead of the cut), never start again; an edited one too (its cut
+// starts 1 s into the file).
+for (const [which, mark, least] of [['a video', '', 1.5], ['an edited video', ' (edit: from 0:01)', 2.5]] as const) {
+  test(`a collage: ${which} beside a place whose pictures take turns carries on over their cut`, async ({ page, studio }) => {
+    const clip = await webm(page, 5000);
+    const one = `# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook at this leaf, close up, as the light comes through it from behind, and then at the veins.\n\nFiles:\n- assets/clip.webm${mark}\n- assets/a.svg\n- assets/b.svg\n\nTimeline: collage, same place assets/b.svg\n`;
+    await studio.open({ 'Clip/script.md': one, 'Clip/assets/clip.webm': clip, 'Clip/assets/a.svg': svg('#b5651d'), 'Clip/assets/b.svg': svg('#3f8f4a') }, 'Clip');
+    const t = timeline(page);
+    await t.getByRole('button', { name: /^Row 1 · / }).click();
+    // Paused at the start: the shot on show and the one after the cut, ready beneath it, each with the video.
+    await expect(page.locator('.preview .layer')).toHaveCount(2);
+    await expect(page.locator('.preview video')).toHaveCount(2);
+    const shown = page.locator('.preview .layer[data-ready]');
+    await t.getByRole('button', { name: 'Make the preview big' }).click();
+    const right = async () => (await colourAt(page, page.locator('.preview.big .screen'), [[0.7, 0.5]])).map(([r, g, b]) => (r > 150 && b < 70 ? 'orange' : g > 120 && r < 110 && b < 110 ? 'green' : 'other'))[0];
+    await expect.poll(right).toBe('orange');
+    await t.getByRole('button', { name: 'Play from here' }).click();
+    await expect.poll(right, { timeout: 10000, intervals: [50] }).toBe('green');
+    await expect(shown).toHaveCount(1); // the shot before the cut has gone
+    const at = await shown.locator('video').evaluate((v: HTMLVideoElement) => v.currentTime);
+    await page.keyboard.press('Escape');
+    expect(at).toBeGreaterThan(least); // the cut is about 3 s in: started again, it would be near its start
+  });
+}
 
 test('a file only for the timeline is minimised in Files', async ({ page }) => {
   await setUp(page, '#/Episode%2003', files);
