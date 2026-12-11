@@ -7,6 +7,7 @@
   import { AutoScroller, DragDropManager, Feedback, PointerActivationConstraints, StyleInjector, type Draggable, type Droppable } from '@dnd-kit/dom';
   import '../lift.css';
   import { HOLD, SLACK, lift } from '../lib/lift.svelte';
+  import { helpers } from '../lib/helpers.svelte';
 
   // onOver: the thing carried is over another (rows make room there). onEnd: put down on `target` (none: outside
   // everything that takes it), or `dropped` false when the carry was called off (Esc).
@@ -14,14 +15,18 @@
   // manager, for things made with the library's own classes (a file in FilesCell, GripPicture).
   // leaving: what the red bin beside a thing carried outside everything that takes it says to a screen reader
   // ("Take off row 3"). The bin is the user's pick (2026-12-11) over a cross or the words themselves.
-  let { children, onStart, onOver, onAt, onEnd, leaving }: {
+  // hint: "Hold to move" beside the ring of a held row (the `row-hold` helper, HP-4). Left out, the helper decides;
+  // its picture in Settings says it for itself.
+  let { children, onStart, onOver, onAt, onEnd, leaving, hint }: {
     children: Snippet<[DragDropManager]>;
     onStart?: (source: Draggable) => void;
     onOver?: (source: Draggable, target: Droppable) => void;
     onAt?: (target: Droppable | null) => void;
     onEnd: (source: Draggable, target: Droppable | null, dropped: boolean) => void;
     leaving?: (source: Draggable) => string;
+    hint?: boolean;
   } = $props();
+  const hinted = $derived(hint ?? helpers.on('row-hold'));
 
   // The library adds its styles in a <style> tag, which the policy refuses (lib/csp.md): they are in lift.css, and
   // its injector is given nowhere to put them. Its "draggable" roles on every row, and its keyboard carrying, are
@@ -38,7 +43,7 @@
   const WINDOW = 'dialog, [role="dialog"]';
   const ROW_NEVER = `${NEVER}, button, a, .dialogue, .screen`;
 
-  let ring = $state<{ x: number; y: number } | null>(null);
+  let ring = $state<{ x: number; y: number; row: boolean } | null>(null);
   let where = $state({ x: 0, y: 0 }); // the pointer, while something is carried
   let words = $state(''); // the sign's words, while it shows
   let out = false; // a carried thing that is not a row is over nothing that takes it
@@ -58,7 +63,7 @@
       // A grip is for dragging: it lifts as soon as it moves. Anywhere else the press must rest until the ring is
       // full; a file also lifts when dragged off, as it always has.
       if ((event.target as Element).closest('.grip')) return [new Distance({ value: 3 })];
-      ring = { x: event.clientX, y: event.clientY };
+      ring = { x: event.clientX, y: event.clientY, row: source.type === 'row' };
       const hold = new Delay({ value: HOLD, tolerance: SLACK });
       return source.type === 'row' ? [hold] : [hold, new Distance({ value: 5 })];
     },
@@ -103,7 +108,10 @@
   {@render children(manager)}
 </DragDropProvider>
 
-{#if ring}<span class="ring" popover="manual" {@attach top} style:left="{ring.x}px" style:top="{ring.y}px" style:--hold="{HOLD}ms" aria-hidden="true"></span>{/if}
+{#if ring}<span class="ring" popover="manual" {@attach top} style:left="{ring.x}px" style:top="{ring.y}px" style:--hold="{HOLD}ms" aria-hidden="true"></span>
+  <!-- To the right of the ring, or to its left near the window's right edge. -->
+  {#if ring.row && hinted}<span class="hold-words" class:left={ring.x > innerWidth - 150} popover="manual" {@attach top} style:left="{ring.x}px" style:top="{ring.y}px" aria-hidden="true">Hold to move</span>{/if}
+{/if}
 {#if words}
   <span class="bin" popover="manual" {@attach top} style:left="{where.x}px" style:top="{where.y}px" role="status" aria-label={words}>
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /><path d="M10 11v5M14 11v5" /></svg>
@@ -113,11 +121,16 @@
 <style>
   @property --filled { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
   /* The ring waits a moment before it shows, so a plain click never flashes one. */
-  .ring, .bin { position: fixed; inset: auto; padding: 0; border: 0; overflow: visible; }
+  .ring, .bin, .hold-words { position: fixed; inset: auto; padding: 0; border: 0; overflow: visible; }
   .ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; pointer-events: none;
     background: conic-gradient(var(--accent) var(--filled), transparent 0);
     mask: radial-gradient(circle, transparent 11px, black 12px); opacity: 0;
     animation: fill calc(var(--hold) - 120ms) linear 120ms forwards; }
+  /* Shows with the ring, after the same moment's wait. */
+  .hold-words { margin: -11px 0 0 24px; padding: 1px 7px; border: 1px solid var(--line); border-radius: 6px; background: var(--ground); color: var(--ink);
+    font-size: 12px; line-height: 18px; white-space: nowrap; box-shadow: var(--pop-shadow); pointer-events: none; opacity: 0; animation: say 1ms linear 120ms forwards; }
+  .hold-words.left { margin-left: 0; translate: calc(-100% - 24px) 0; }
+  @keyframes say { to { opacity: 1; } }
   @keyframes fill { from { --filled: 0%; opacity: 1; } to { --filled: 100%; opacity: 1; } }
   .bin:popover-open { display: grid; }
   .bin { place-items: center; width: 32px; height: 32px; margin: 12px 0 0 12px;

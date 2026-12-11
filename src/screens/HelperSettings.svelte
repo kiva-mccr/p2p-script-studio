@@ -7,6 +7,7 @@
   import DotsPicture from './DotsPicture.svelte';
   import DropPicture from './DropPicture.svelte';
   import GripPicture from './GripPicture.svelte';
+  import HoldPicture from './HoldPicture.svelte';
   import JoinPicture from './JoinPicture.svelte';
   import KeysPicture from './KeysPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
@@ -100,6 +101,18 @@
     <div class="pic" class:cur role="group" aria-label="Row keys {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-keys', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
       <KeysPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check"><input type="checkbox" checked={helpers.on('row-hold')} onchange={(e) => helpers.set('row-hold', e.currentTarget.checked)} />
+  <span>“Hold to move”, and a faint grip on every row<small>A row can be dragged by its grip, or lifted by pressing and holding it until a ring fills. This shows the grip faintly on every row, and the words “Hold to move” beside the ring.</small></span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.on('row-hold') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Hold to move {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-hold', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <HoldPicture on={!!pic} />
     </div>
   {/each}
 </div>

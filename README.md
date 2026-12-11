@@ -74,7 +74,7 @@ Status: a first working version. What it does today:
   shows, so a computer new to the folder shows its counts in seconds, while the script's files still match it.
 - **Writing:** each row is dialogue, what's on screen, and its images and files. Click to type; hover a row to move,
   add or delete it. A row can also be carried to its new place: drag the ⠿ grip beside its number, or hold the mouse
-  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
+  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). The grip is faint on every row and the ring says "Hold to move" (a helper: Settings › Helpers). + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
   below or above (same column, past section titles), Ctrl+Enter adds a row below and Ctrl+Shift+Enter one above,
   Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
   any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or

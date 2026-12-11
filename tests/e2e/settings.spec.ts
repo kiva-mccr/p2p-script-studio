@@ -468,3 +468,49 @@ test('Helpers: the Drop here pictures take the made-up file, and every row light
   await off.locator('.tag').dblclick();
   await expect(tick).not.toBeChecked();
 });
+
+// HP-4: the Hold to move pictures. A row moves by its grip or a held press in both; the faint grip and the words only in On.
+test('Helpers: the Hold to move pictures move a row, with the faint grip and the words only when on', async ({ page }) => {
+  await open(page, mics);
+  await openSettings(page);
+  await section(page, 'Helpers').click();
+  const settings = page.getByRole('dialog', { name: 'Settings' });
+  const tick = settings.getByRole('checkbox', { name: /Hold to move.*faint grip on every row/ });
+  const off = settings.getByRole('group', { name: 'Hold to move off: try it' });
+  const on = settings.getByRole('group', { name: 'Hold to move on: try it' });
+  await on.scrollIntoViewIfNeeded();
+  await expect(tick).toBeChecked();
+  const lines = (pic: import('@playwright/test').Locator) => pic.locator('.line:not([data-dnd-placeholder])');
+  await expect(lines(on).nth(1).locator('.grip')).toHaveCSS('opacity', '0.3');
+  await expect(lines(off).nth(1).locator('.grip')).toHaveCSS('opacity', '0');
+
+  // A held press on a row of the On picture: the ring and its words, then the row follows to the third place.
+  const first = (await lines(on).nth(0).boundingBox())!;
+  const third = (await lines(on).nth(2).boundingBox())!;
+  await page.mouse.move(first.x + 140, first.y + first.height / 2);
+  await page.mouse.down();
+  await expect(page.locator('.ring')).toHaveCount(1);
+  await expect(page.locator('.hold-words')).toHaveText('Hold to move');
+  await expect(lines(on).nth(0)).toHaveClass(/carried/);
+  await page.mouse.move(first.x + 140, third.y + third.height / 2, { steps: 10 });
+  await expect(lines(on).nth(2)).toContainText('The river starts as snow.');
+  await page.mouse.up();
+  await expect(lines(on).nth(2)).toContainText('The river starts as snow.');
+  await expect(on).toContainText('Moved.');
+
+  // The Off picture: the same hold, with no words, though the helper is on.
+  const one = (await lines(off).nth(0).boundingBox())!;
+  await page.mouse.move(one.x + 140, one.y + one.height / 2);
+  await page.mouse.down();
+  await expect(page.locator('.ring')).toHaveCount(1);
+  await expect(page.locator('.hold-words')).toHaveCount(0);
+  await expect(lines(off).nth(0)).toHaveClass(/carried/);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect(off).toContainText('Put back.');
+  await expect(settings).toBeVisible(); // Esc called off the carry, not Settings
+  await expect(tick).toBeChecked();
+
+  await off.locator('.tag').dblclick();
+  await expect(tick).not.toBeChecked();
+});
