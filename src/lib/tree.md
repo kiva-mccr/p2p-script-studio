@@ -44,8 +44,10 @@ versions' `parents` as they are today.
   `newest` they are renumbered, a parent left off is dropped, and `cut` says the line comes in from the left.
 - Lanes bend (`laneOf`): once a closed line has ended, lines outside it move a lane in, so the lane of a branch
   depends on the dot. Ask `lanes[i]` for a dot and `lineLane` for a line above a dot, never `branch.lane`.
-- `layout` never draws narrower than `NARROWEST`: under that the newest dots' room would not fit, and the box
-  scrolls instead.
+- `layout` never draws narrower than `NARROWEST`: under that the newest dots' room would not fit, and the drawing is
+  dragged to see the rest (lib/panzoom.svelte.md).
+- `z` (History's zoom over how much dots grow) moves nothing: it only lets squeezed dots and their labels show as
+  they would with that much room.
 - A long history squeezes its older part (`old`, `tight`) once an even step would be under 26 px; the newest 12
   keep 36 px each. `tiny` and `quiet` tell the screen to draw a small dot and leave the label off there.
 - Lines are returned in drawing order: plain ones, the white edges of bridges, then the lines that hop. A new kind

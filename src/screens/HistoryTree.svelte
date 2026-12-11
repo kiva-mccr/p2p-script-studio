@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { glide } from '../lib/glide';
   import { click, double } from '../lib/clicks';
   import { at as clock } from '../lib/when';
   import { seriesOf, touched, type Version } from '../lib/history';
   import { fold, glides, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
   import type { Snippet } from 'svelte';
   import { helpers } from '../lib/helpers.svelte';
+  import { grows, PanZoom, ZOOM_MOST } from '../lib/panzoom.svelte';
 
   let {
     versions,
@@ -42,6 +42,7 @@
   } = $props();
 
   const SHOWN = 40; // dots drawn
+  const TALL = 240; // px: the box is at least this high, the drawing in its middle, so there is room to zoom into
   const READ = 120; // versions looked at to make them: each one's rows are read
   let width = $state(0);
 
@@ -73,7 +74,17 @@
   // Split Off's, and a join's from an older dot, is the same dot on a line of its own.
   const ghost = $derived(base >= 0 && (apart !== undefined || (joining && others.length > 0)));
   const shownTree = $derived(ghost ? preview(cut.tree, base, others, apart) : cut.tree);
-  const drawn = $derived(layout(shownTree, width, 1));
+  // Moved and zoomed like a map (lib/panzoom.svelte.md): places spread by k, dots and text grow by f, so each item
+  // is drawn at `s` inside the box that is scaled by k. The drawing is laid out as at k 1 (`z` only lets squeezed
+  // dots and labels show once they have the room).
+  const pan = new PanZoom('.dot, .name, .zoom, input');
+  const zoom = $derived(pan.t.k); // a number: a move that keeps the zoom draws nothing again
+  const f = $derived(grows(zoom));
+  const s = $derived(f / zoom);
+  const drawn = $derived(layout(shownTree, width, 1, zoom / f));
+  const dw = $derived(drawn.width), dh = $derived(drawn.height);
+  const tall = $derived(Math.max(dh, TALL));
+  $effect(() => pan.size(width, tall, dw, dh));
   const gliding = $derived(landing && ghost ? glides(shownTree, drawn) : []);
 
   // The base's ring can be dragged onto another dot: a ring follows the pointer, and the dot under it is the one
@@ -86,8 +97,8 @@
   const dotAt = (e: PointerEvent) => Number((document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-dot]') as HTMLElement | null)?.dataset.dot ?? -1);
   function move(e: PointerEvent) {
     if (!drag || !box) return;
-    const edge = box.getBoundingClientRect();
-    drag = { x: e.clientX - edge.left, y: e.clientY - edge.top, over: dotAt(e) };
+    const edge = box.getBoundingClientRect(); // scaled by the zoom: the drawing's own place is back by k
+    drag = { x: (e.clientX - edge.left) / pan.t.k, y: (e.clientY - edge.top) / pan.t.k, over: dotAt(e) };
   }
   function drop(e: PointerEvent) {
     if (!drag) return;
@@ -121,16 +132,17 @@
 
 <section class="tree" aria-label="Timeline">
   {@render bar()}
-  <div class="scroll" bind:clientWidth={width} {@attach glide}>
-    <div class="box" class:dragging={drag} class:signs bind:this={box} style:width="{drawn.width}px" style:height="{drawn.height}px">
+  <div class="view" bind:clientWidth={width} style:height="{tall}px" {@attach pan.attach}>
+    <div class="box" class:dragging={drag} class:signs bind:this={box} style:width="{drawn.width}px" style:height="{drawn.height}px"
+      style:transform="translate({pan.t.x}px, {pan.t.y}px) scale({pan.t.k})" style:--s={s}>
       <svg viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true">
         {#each drawn.lines as line, i (i)}
-          <path d={line.d} fill="none" stroke={line.color} stroke-width={line.casing ? 7 : line.wide ? 4 : 2} stroke-dasharray={line.dash ? '6 5' : undefined} />
+          <path d={line.d} fill="none" stroke={line.color} stroke-width={(line.casing ? 7 : line.wide ? 4 : 2) * s} stroke-dasharray={line.dash ? `${6 * s} ${5 * s}` : undefined} />
         {/each}
       </svg>
       {#if gliding.length}
         <svg class="glide" viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true">
-          {#each gliding as g, i (i)}<path d={g.d} fill="none" stroke={g.color} stroke-width="4" stroke-linecap="round" style:--dy="{g.dy}px" />{/each}
+          {#each gliding as g, i (i)}<path d={g.d} fill="none" stroke={g.color} stroke-width={4 * s} stroke-linecap="round" style:--dy="{g.dy}px" />{/each}
         </svg>
       {/if}
       {#each drawn.names as { x, y, branch } (branch.id)}
@@ -139,7 +151,9 @@
         {@const mine = branch.id === cut.tree.mine}
         {@const own = branch.go !== undefined && branch.go !== '' ? '' : undefined}
         {@const renamable = !!branch.go && named.has(branch.go) && !branch.closed}
-        <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}>
+        <!-- Grown round the line it names (main's sits 20 px above its line, the others 40 px above and 6 px before). -->
+        <span class="name" class:main={branch.id === MAIN} style:left="{x}px" style:top="{y}px" style:color={branch.color}
+          style:transform-origin={branch.id === MAIN ? '0 20px' : '6px 40px'}>
           {#if renamable && renaming === branch.go}
             <input class="rename" aria-label="Rename {branch.name}" value={branch.name} maxlength="40" size={Math.max(branch.name.length, 8)} data-hide
               style:border-color={branch.color} {@attach field}
@@ -182,13 +196,14 @@
         </button>
         {#if dot.small}
           <!-- A tick has no label: its note shows while the pointer or the keyboard is on it (HI-5). -->
-          <span class="note" style:left="{Math.min(Math.max(dot.x, 170), drawn.width - 170)}px" style:top="{dot.y + 16}px">{title(at(k))} · <span data-hide>{versions[at(k)].who}</span> · {clock(Date.parse(versions[at(k)].when))}</span>
+          {@const left = Math.min(Math.max(dot.x, 170), drawn.width - 170)}
+          <span class="note" style:left="{left}px" style:top="{dot.y + 16}px" style:transform-origin="{dot.x - left}px -16px">{title(at(k))} · <span data-hide>{versions[at(k)].who}</span> · {clock(Date.parse(versions[at(k)].when))}</span>
         {/if}
         {#if k === base && signs && !drag}
           <!-- The join helper's note, shown by CSS while the pointer or the keyboard is on the base (`~`: a base tick's own note comes first). -->
           <!-- Beside the dot, on the side with room: under it the box ends, and the lines' names sit above. -->
           {@const right = dot.x + 230 <= drawn.width}
-          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'}>Drag onto a version to join</span>
+          <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'} style:transform-origin={right ? `calc(-50% - ${dot.half + 12}px) 14px` : `calc(50% + ${dot.half + 12}px) 14px`}>Drag onto a version to join</span>
         {/if}
         {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
           <!-- Where an official version came from (HI-4d), once the script has named branches. -->
@@ -196,7 +211,7 @@
           <span class="label from" style:left="{dot.x - 60}px" style:top="{dot.y + 14}px"><span>from <span data-hide={of ? '' : undefined}>{of ? (named.get(of)?.name ?? 'Branch') : 'Working line'}</span></span></span>
         {/if}
         {#if labels[k] && (on || !dot.quiet)}
-          <span class="label" class:lit={k === base} style:left="{dot.x - 40}px" style:top="{dot.y + (k === base ? 18 : 14)}px"><span>{labels[k]}</span></span>
+          <span class="label" class:lit={k === base} style:left="{dot.x - 40}px" style:top="{dot.y + (k === base ? 18 : 14)}px" style:transform-origin={k === base ? "50% -18px" : undefined}><span>{labels[k]}</span></span>
         {/if}
       {/each}
       {#if ghost}
@@ -211,26 +226,46 @@
         {@const from = drawn.dots[base]}
         <svg class="follow" viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true"
           style:color={cut.tree.branches.find((b) => b.id === cut.tree.nodes[base].b)!.color}>
-          <line x1={from.x} y1={from.y} x2={drag.x} y2={drag.y} stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" />
+          <line x1={from.x} y1={from.y} x2={drag.x} y2={drag.y} stroke="currentColor" stroke-width={2 * s} stroke-dasharray="{4 * s} {4 * s}" />
         </svg>
       {/if}
       {#if drag}<span class="carried" style:left="{drag.x - 20}px" style:top="{drag.y - 20}px"></span>{/if}
     </div>
   </div>
+  <div class="under">
   <p class="help">Each dot is the saves that changed the same rows, and a new dot starts when another row is first changed. Pills are official versions.{cut.tree.nodes.some((x) => x.small)
       ? ' A tick is a save that only changed how the video looks.'
       : ''}{older
       ? ' Older versions are in the list.'
       : ''}</p>
+    <!-- Under the box, clear of the drawing (a name or "committed" at the top right would sit under it). -->
+    <span class="zoom" role="group" aria-label="Zoom the timeline">
+      <span class="help">Drag to move · wheel zooms</span>
+      <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => pan.by(1 / 2)}>−</button>
+      <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MOST} onclick={() => pan.by(2)}>+</button>
+      <button title="Show it all" disabled={pan.fitted} onclick={() => pan.fit()}>Fit</button>
+    </span>
+  </div>
 </section>
 
 <style>
   .tree { margin-bottom: 28px; }
-  .scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
-  .box { position: relative; }
+  /* Looked through like a map (lib/panzoom.svelte.md): the box is moved and scaled by the zoom, and everything in it
+     but the lines is scaled back by --s, round its own anchor (a dot's middle, a label's dot), so it grows only by f. */
+  /* clip, not hidden: a hidden box still scrolls (to a focused dot, Find), behind d3-zoom's back. */
+  .view { position: relative; overflow: clip; border: 1px solid var(--line); border-radius: 10px; cursor: grab; touch-action: pan-y; }
+  .view:active { cursor: grabbing; }
+  .box { position: relative; transform-origin: 0 0; }
+  .box > :not(svg) { scale: var(--s); }
   .box > svg { position: absolute; left: 0; top: 0; pointer-events: none; }
+  .under { display: flex; align-items: flex-start; gap: 16px; }
+  .under > .help { flex: 1; }
+  .zoom { display: flex; flex: none; align-items: center; gap: 2px; margin-top: 6px; }
+  .zoom .help { margin: 0 8px 0 0; font-size: 12px; color: var(--muted); }
+  .zoom button { min-width: 32px; height: 32px; min-height: 0; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 6px; background: var(--ground); font-size: 14px; }
+  .zoom button:disabled { opacity: 0.4; }
   .box > svg.follow { z-index: 1; overflow: visible; }
-  .name { position: absolute; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; }
+  .name { position: absolute; transform-origin: 0 100%; font-size: 13px; font-weight: 600; white-space: nowrap; background: #fff; }
   .name.main { width: 100px; white-space: normal; line-height: 1.3; }
   .mine { padding: 2px 10px; border-radius: 999px; color: #fff; }
   .go { min-height: 0; padding: 2px 9px; border: 1px solid currentColor; border-radius: 999px; background: var(--ground); font: inherit; }
@@ -247,7 +282,7 @@
   /* A save that only changed how the video looks (HI-5, option A of the mock-up, 2026-12-10): a tick across the line. */
   .mark.tick { width: 3px; height: 14px; border-radius: 2px; box-shadow: 0 0 0 2px var(--ground); }
   .dot:not(.lit):hover .mark.tick, .dot:not(.lit):focus-visible .mark.tick { box-shadow: 0 0 0 2px var(--ground), 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
-  .note { position: absolute; z-index: 1; display: none; padding: 4px 9px; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 12px; line-height: 18px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  .note { position: absolute; z-index: 1; transform-origin: 0 -16px; display: none; padding: 4px 9px; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 12px; line-height: 18px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
   .dot:hover + .note, .dot:focus-visible + .note { display: block; }
   .version-tag { box-shadow: 0 0 0 3px #fff; }
   /* A lit one has the yellow ring. The base, the version shown, is a dot twice the size in its line's colour, with a
@@ -281,12 +316,12 @@
   .new.landed { border: 0; background: var(--dot); box-shadow: 0 0 0 3px #fff, 0 0 0 7px var(--lit); animation: pop 0.3s 0.45s both; }
   @keyframes pop { 0% { opacity: 0; transform: scale(0.3); } 70% { transform: scale(1.25); } 100% { opacity: 1; transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .glide path, .new.landed { animation: none; } }
-  .label { position: absolute; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
+  .label { position: absolute; transform-origin: 50% -14px; width: 80px; text-align: center; font-size: 12px; line-height: 18px; color: var(--muted); pointer-events: none; }
   .label span { padding: 0 4px; background: #fff; }
   .label.from { width: 120px; font-size: 11px; line-height: 15px; }
   .label.from span span { padding: 0; }
   .label.lit { font-weight: 600; color: var(--ink); }
-  .label.committed { font-size: 11px; line-height: 16px; font-weight: 600; }
+  .label.committed { transform-origin: 50% 32px; font-size: 11px; line-height: 16px; font-weight: 600; }
   .label.committed span { padding: 1px 6px; border-radius: 999px; background: var(--ink); color: #fff; }
   .help { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
 </style>

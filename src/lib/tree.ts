@@ -141,13 +141,15 @@ const LANE = 76; // between two lines
 const NEAR = 12; // in a long history the newest dots keep NEAR_STEP each, and the older ones share what is left
 const NEAR_STEP = 36;
 const TIGHT = 26; // a step under this squeezes the older part
-const NARROWEST = 760; // under this the box scrolls instead
+const NARROWEST = 760; // under this the drawing is wider than the box, and is dragged to see the rest
 const TICK = 0.28; // a tick's room, as a part of a dot's (HI-5): 18 px of 64
 const AFTER_TICK = 0.625; // a dot's room after a tick: 40 px of 64
 
 // Where everything is drawn, in a box `width` wide: time runs left to right, the main line through the middle.
 // `room` holds places open after the newest dot (for a preview), so nothing moves under the pointer when one shows.
-export function layout(t: Tree, wide: number, room = 0): Layout {
+// `z` is how much more room each dot has on screen than its size there (History's zoom, lib/panzoom.svelte.md): it
+// moves nothing, it only lets squeezed dots and their labels show as they would with that much room.
+export function layout(t: Tree, wide: number, room = 0, z = 1): Layout {
   const width = Math.max(wide, NARROWEST);
   const { nodes, branches } = t;
   const n = nodes.length;
@@ -270,12 +272,13 @@ export function layout(t: Tree, wide: number, room = 0): Layout {
     });
   });
 
+  const roomy = tight * z;
   const dots = nodes.map((x, i) => ({
     x: T(i),
     y: L(lanes[i]),
-    half: x.small ? Math.min(9, Math.max(2, Math.round(((at[i] < old ? tight : step) * TICK) / 2))) : at[i] < old && tight < 44 ? Math.max(4, Math.floor(tight / 2)) : 22,
-    tiny: at[i] < old && tight < 16,
-    quiet: at[i] < old && tight < 22,
+    half: x.small ? Math.min(9, Math.max(2, Math.round(((at[i] < old ? roomy : step * z) * TICK) / 2))) : at[i] < old && roomy < 44 ? Math.max(4, Math.floor(roomy / 2)) : 22,
+    tiny: at[i] < old && roomy < 16,
+    quiet: at[i] < old && roomy < 22,
     small: !!x.small,
   }));
   const names = branches.map((b) => {
@@ -283,7 +286,7 @@ export function layout(t: Tree, wide: number, room = 0): Layout {
     return b.id === MAIN ? { x: 16, y: L(0) - 20, branch: b } : { x: T(first) - 6, y: L(first < 0 ? 0 : lanes[first]) - 40, branch: b };
   });
   // Lines that hop go on top, over the white edges of their bridges.
-  return { width, height: cy + maxLane * LANE + 52, lines: [...under, ...casings, ...over], dots, names, short: step < 44 };
+  return { width, height: cy + maxLane * LANE + 52, lines: [...under, ...casings, ...over], dots, names, short: step * z < 44 };
 }
 
 // The join animation (agreed 2026-12-10): on Join Lines each line the preview takes from glides into the line the
