@@ -2913,9 +2913,16 @@ One PR each, in this order.
   shows only mid-drag), one per opening. Simpler than the mock-up in one way: a pointer glides to the sign and taps,
   but the small plays (a menu opening, a block widening) are not built. No library: driver.js and Shepherd are made
   for blocking step sequences.
-- [ ] **HP-9** Meet the helpers, the tour's optional last part (mock-up
+- [x] **HP-9** Meet the helpers, the tour's optional last part (mock-up
   https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2, "Looks right"): an offer on the tour's last card, one card per
   helper that is on, ending on Settings › Helpers.
+  Done 2026-12-11 (screens/Tour.md, lib/tour.md): the link on every tab's "Your turn" card, a button on the welcome
+  and a link in the example's bar; the mock-up's eight cards and words, plus one for the speaker list when it is
+  switched on; each sign ringed with a pointer on it; "Turn this helper off…" opens Settings at that helper and
+  closing it returns to the card; a helper met here does not introduce itself again. It plays on Write, in the
+  example. Simpler than the mock-up as HP-8 was: the pointer taps the sign, the small plays are not built. The
+  pencil's card rings a link's pencil in Images & files (the script's own name has none). No library, as HP-8: the
+  part is nine lines of steps on the tour already there. The helpers pass is complete.
 - Parked by the user as "Helpers, later pass" (come back to it in a long time): Feedback's picture (a quick
   animation on first open), teleprompter keys, play keys, row tools faint, a ▶ by every row number, paste a whole
   script, quoted words, the citation mark, Esc on a take, double-click in Reuse a file, comment card keys, a block in

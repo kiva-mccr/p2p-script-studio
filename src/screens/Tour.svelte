@@ -3,11 +3,14 @@
   import { tick, untrack } from 'svelte';
   import { keys } from '../lib/keys';
   import { helpers } from '../lib/helpers.svelte';
-  import { feedback } from '../lib/help.svelte';
-  import { skipTours, TABS, TOURS, tourDue, tourSeen, YOUR_TURN, type Step, type Tab } from '../lib/tour';
+  import { feedback, meet, settingsAsk } from '../lib/help.svelte';
+  import { fileDrag } from '../lib/filedrag.svelte';
+  import { MEET, skipTours, TABS, TOURS, tourDue, tourSeen, YOUR_TURN, type Step, type Tab } from '../lib/tour';
+  import Pointer from './Pointer.svelte';
 
-  // The guided tour in the example (AP-34, board 53). tab: the open tab; again: goes up when Take the tour is clicked.
-  let { tab, again }: { tab: Tab; again: number } = $props();
+  // The guided tour in the example (AP-34, board 53). tab: the open tab; again: goes up when Take the tour is clicked;
+  // onTab: shows another tab (the helpers part plays on Write).
+  let { tab, again, onTab }: { tab: Tab; again: number; onTab: (to: Tab) => void } = $props();
 
   const PAD = 6; // room around the part shown
   const GAP = 12; // between it and the card
@@ -28,11 +31,22 @@
   let glide = $state(false); // the ring and card slide to a new step, but follow a part that moves (a scroll) at once
   let glideTimer: ReturnType<typeof setTimeout> | undefined;
   let seenAgain = untrack(() => again); // a new script opened after Take the tour doesn't replay it
+  // Meet the helpers (HP-9), the optional last part: one card per helper that is on, on Write.
+  let meeting = $state(false);
+  let paused = $state(false); // Settings is open from "Turn this helper off…": the tour waits behind it
+  let before = $state.raw<{ tab: Tab; steps: Step[] } | null>(null); // the tour whose last card it was taken from: Back returns there
+  let lit = false; // the Images & files cells were lit for the "Drop here" card
 
   // A tab's tour plays by itself the first time it opens; Take the tour plays the open tab's tour again.
   $effect(() => {
     const now = tab;
-    if (again !== seenAgain) {
+    if (meet.asked) {
+      if (now !== 'write') return void onTab('write');
+      meet.asked = false;
+      untrack(meetHelpers);
+    } else if (meeting) {
+      return;
+    } else if (again !== seenAgain) {
       seenAgain = again;
       start(now);
     } else if (playing !== now && tourDue(now)) start(now);
@@ -50,6 +64,60 @@
     steps = [...list];
     playing = which;
     show(0);
+  }
+
+  const helperSteps = () => MEET.filter((step) => helpers.on(step.helper));
+
+  // The helpers part waits for Write's rows as a tab's tour waits for its first part. With every helper off there is
+  // no card: it goes straight to where they are switched on.
+  async function meetHelpers() {
+    if (playing) finish();
+    meeting = true;
+    const until = performance.now() + 5000;
+    while (!document.querySelector('[data-tour="row"]') && performance.now() < until) await frame();
+    if (tab !== 'write') return void (meeting = false);
+    helpers.welcomed();
+    steps = helperSteps();
+    playing = 'write';
+    if (steps.length) show(0);
+    else toSettings();
+  }
+
+  // The offer on a tour's last card: that tour is over, and Back on the first helper's card returns to its last card.
+  function toHelpers() {
+    const from = { tab: playing!, steps };
+    finish();
+    before = from;
+    meet.asked = true;
+  }
+
+  // The helpers part ends where every switch is: Settings › Helpers, none lit.
+  function toSettings() {
+    finish();
+    settingsAsk.helper = 'all';
+  }
+
+  // "Turn this helper off…": Settings opens at this helper, lit, and the tour waits; closed, the same card is back,
+  // or the next helper's if this one was switched off there.
+  function turnOff() {
+    paused = true;
+    release();
+    settingsAsk.helper = steps[at].helper!;
+  }
+  $effect(() => {
+    if (!paused || settingsAsk.helper !== null) return;
+    untrack(() => {
+      paused = false;
+      steps = helperSteps();
+      if (steps.length) show(Math.min(at, steps.length - 1));
+      else finish();
+    });
+  });
+
+  // What a helper's card held up is put away: the ⋯ on its row, the lit cells.
+  function release() {
+    meet.dots = null;
+    if (lit) fileDrag.on = lit = false;
   }
 
   const frame = () => new Promise((r) => requestAnimationFrame(r));
@@ -81,8 +149,9 @@
     return () => cancelAnimationFrame(frame);
   });
 
+  // A helper's card (HP-9) rings the helper's sign itself, the first on the page.
   function find(step: Step | undefined): Element | null {
-    return step ? document.querySelector(`[data-tour="${step.target}"]`) : null;
+    return step ? document.querySelector(step.sign ?? `[data-tour="${step.target}"]`) : null;
   }
 
   // The part, with the pieces beside it marked data-tour-with (a row's flag and § sit outside its tools). A part marked
@@ -95,6 +164,7 @@
       const pieces = [...first.querySelectorAll(':scope > [data-tour-piece]')];
       if (pieces.length) return [first, ...pieces]; // the part keeps tour-on; box() leaves it out
     }
+    if (step!.sign) return [first];
     return [first, ...(first.parentElement?.querySelectorAll(`:scope > [data-tour-with="${step!.target}"]`) ?? [])];
   }
 
@@ -147,6 +217,17 @@
       await tick();
       if (mine !== showing) return;
     }
+    // A helper's card (HP-9) starts from the top of the page, where the first row's signs are clear of the column
+    // heads (a sign further down, a link's pencil, is scrolled to below). The ⋯ is held on the first row, placed by
+    // where the row is then; or every Images & files cell is lit as while a file is dragged over the page.
+    if (steps[i]?.helper) scrollTo({ top: 0 });
+    const row = steps[i]?.dots ? document.querySelector('[data-tour="row"]') : null;
+    if (meet.dots !== row || lit !== !!steps[i]?.drop) {
+      meet.dots = row;
+      if (lit !== !!steps[i]?.drop) fileDrag.on = lit = !lit;
+      await tick();
+      if (mine !== showing) return;
+    }
     // Feedback mode's outline is drawn a moment after the mode is shown (it finds a row on screen first).
     for (let tries = 0; tries < 10 && steps[i]?.show && !find(steps[i]); tries++) {
       await wait(20);
@@ -165,6 +246,7 @@
       return;
     }
     shown = parts(steps[i]);
+    if (steps[i]?.helper) helpers.meet(steps[i].helper!); // met here, it doesn't introduce itself again later (HP-8)
     for (const el of shown) el.classList.add('tour-on'); // shows the parts that only show on hover, such as a row's tools
     inView();
     await tick();
@@ -228,12 +310,23 @@
   }
 
   function next() {
-    if (at < steps.length) show(at + 1);
+    if (meeting && at >= steps.length - 1) toSettings();
+    else if (at < steps.length) show(at + 1);
     else finish();
   }
 
+  // Back on the first helper's card returns to the last card of the tour it was taken from, on that tour's tab.
   function back() {
-    if (at > 0) show(at - 1, true);
+    if (at > 0) return void show(at - 1, true);
+    if (!meeting || !before) return;
+    const { tab: was, steps: list } = before;
+    release();
+    before = null;
+    meeting = false;
+    steps = list;
+    playing = was;
+    onTab(was);
+    show(list.length);
   }
 
   function finish() {
@@ -242,6 +335,9 @@
     drawer(false);
     wikiTab(false);
     feedback.tour = null;
+    release();
+    before = null;
+    meeting = false;
     for (const el of shown) el.classList.remove('tour-on');
     shown = [];
     playing = null;
@@ -259,7 +355,7 @@
   const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
   // While a step shows its keys are on top (lib/keys.ts): the page under it doesn't scroll or play.
   function key(e: KeyboardEvent) {
-    if (e.key === 'Escape') skip();
+    if (e.key === 'Escape') meeting ? finish() : skip(); // leaving the helpers part skips no tour
     else if (e.key === 'ArrowRight') next();
     else if (e.key === 'ArrowLeft') back();
     else if (!(SCROLL_KEYS.has(e.key) && !(e.key === ' ' && (e.target as Element | null)?.closest?.('button')))) return;
@@ -267,10 +363,10 @@
     return true;
   }
   $effect(() => {
-    if (playing) return keys.on({ '*': key });
+    if (playing && !paused) return keys.on({ '*': key });
   });
   $effect(() => {
-    if (!playing) return;
+    if (!playing || paused) return;
     const stop = (e: Event) => e.preventDefault();
     addEventListener('wheel', stop, { passive: false, capture: true });
     addEventListener('touchmove', stop, { passive: false, capture: true });
@@ -282,24 +378,27 @@
 </script>
 
 
-{#if playing}
+{#if playing && !paused}
   {@const end = at >= steps.length}
   <div class="tour">
     <!-- Catches clicks while a step shows, so a stray click doesn't lose the tour. The hole's shadow dims the rest. -->
     <div class="block" aria-hidden="true"></div>
     {#if hole}
       <div class="hole" class:glide class:plain={steps[at]?.show === 'feedback'} style:left="{hole.x}px" style:top="{hole.y}px" style:width="{hole.w}px" style:height="{hole.h}px"></div>
+      {#if meeting}{#key at}<Pointer x={hole.x + hole.w / 2} y={hole.y + hole.h / 2} />{/key}{/if}
     {:else}
       <div class="dim"></div>
     {/if}
     <div class="card" class:glide role="dialog" aria-label="Tour" bind:this={cardEl} style:left="{card.x}px" style:top="{card.y}px">
-      <p class="count">{end ? `${TABS[playing]} tour` : `${TABS[playing]} · ${at + 1} of ${steps.length}`}</p>
+      <p class="count">{end ? `${TABS[playing]} tour` : `${meeting ? 'Helpers' : TABS[playing]} · ${at + 1} of ${steps.length}`}</p>
       <h2>{end ? 'Your turn' : steps[at].title}</h2>
       <p class="text">{end ? YOUR_TURN[playing] : steps[at].text}</p>
       <div class="buttons">
-        {#if !end}<button class="skip" onclick={skip}>Skip tour</button>{/if}
-        {#if at > 0}<button class="outline" onclick={back}>Back</button>{/if}
-        <button class="go" bind:this={nextEl} onclick={next}>{end ? 'Start playing' : 'Next'}</button>
+        {#if meeting && !end}<button class="skip link" onclick={turnOff}>Turn this helper off…</button>
+        {:else if end}<button class="skip link" onclick={toHelpers}>Meet the helpers</button>
+        {:else}<button class="skip" onclick={skip}>Skip tour</button>{/if}
+        {#if at > 0 || (meeting && before)}<button class="outline" onclick={back}>Back</button>{/if}
+        <button class="go" bind:this={nextEl} onclick={next}>{end ? 'Start playing' : meeting && at === steps.length - 1 ? 'Finish' : 'Next'}</button>
       </div>
     </div>
   </div>
@@ -326,6 +425,9 @@
   .buttons .outline { min-height: 40px; padding: 0 14px; }
   .skip { margin-right: auto; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-weight: 500; font-size: 14px; }
   .skip:hover { color: var(--ink); }
+  .skip.link { color: var(--accent-dark); font-size: 13px; }
+  .buttons button { white-space: nowrap; } /* three on the last card: none wraps */
+  .skip.link:hover { text-decoration: underline; }
   .go { margin-left: auto; min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--ink); color: #fff;
     font-size: 14px; font-weight: 500; }
   .skip + .outline, .skip + .go { margin-left: 0; }

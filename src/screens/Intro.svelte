@@ -8,6 +8,7 @@
   import { settingsAsk } from '../lib/help.svelte';
   import { helpers } from '../lib/helpers.svelte';
   import { INTROS, seen } from '../lib/intros';
+  import Pointer from './Pointer.svelte';
 
   const EVERY = 700; // ms between looks for a sign, while any helper is still to be met
   const GAP = 12; // px between the sign and the card
@@ -82,13 +83,6 @@
       if (showing && (off || (did && did !== didThen && did.id === showing.id))) end();
     });
   });
-
-  function glideIn(node: HTMLElement) {
-    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!calm) node.animate([{ transform: 'translate(120px, 90px)' }, { transform: 'none' }], { duration: 900, easing: 'ease-out' });
-    const timer = setTimeout(() => (pointer = false), 2400);
-    return () => clearTimeout(timer);
-  }
 </script>
 
 <svelte:window onhashchange={() => (spent = false)} />
@@ -97,9 +91,7 @@
   {#if ring}
     <div class="ring" aria-hidden="true" style:left="{ring.x}px" style:top="{ring.y}px" style:width="{ring.w}px" style:height="{ring.h}px"></div>
     {#if pointer}
-      <div class="pointer" aria-hidden="true" style:left="{ring.x + ring.w / 2}px" style:top="{ring.y + ring.h / 2}px" {@attach glideIn}>
-        <svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 2l12 7-5 1.5L8 16z" /></svg>
-      </div>
+      <Pointer x={ring.x + ring.w / 2} y={ring.y + ring.h / 2} onDone={() => (pointer = false)} />
     {/if}
   {/if}
   <section class="intro" aria-label={showing.title} bind:this={cardEl} style:left="{card.x}px" style:top="{card.y}px">
@@ -126,10 +118,4 @@
   .link { min-height: 0; padding: 2px 0; border: 0; background: none; color: var(--accent-dark); font-size: 13px; }
   .link:hover { text-decoration: underline; }
   .dark { min-height: 36px; padding: 0 14px; }
-  .pointer { position: fixed; z-index: 9; width: 20px; height: 20px; pointer-events: none; }
-  .pointer path { fill: var(--ink); stroke: var(--ground); stroke-width: 1.2; }
-  .pointer::after { content: ''; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 50%;
-    opacity: 0; animation: tap 0.5s ease-out 0.9s 2; }
-  @keyframes tap { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.5); } }
-  @media (prefers-reduced-motion: reduce) { .pointer::after { animation-delay: 0s; } }
 </style>
