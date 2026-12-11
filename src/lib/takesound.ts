@@ -8,6 +8,7 @@ import { sample } from './sense';
 
 const WATCH = 10; // ms between looks at the crop's end and the ride while it plays
 const STALL = 500; // ms a playing take's time may stand still before it is started again (PB-19)
+const RESTART = 2000; // ms a restart's waking of the page's audio, then its play(), may each take before it is given up on (CR-12)
 
 let players: HTMLMediaElement[] = [];
 let context: AudioContext | null = null; // one for the page: a gain over 1 and the ride need Web Audio
@@ -62,6 +63,13 @@ function load(media: HTMLMediaElement, url: string): Promise<void> {
     };
     for (const type of ['loadedmetadata', 'error', 'emptied']) media.addEventListener(type, done);
   });
+}
+
+// `going`, or a failure once `ms` have passed without it settling.
+function within<T>(going: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, fail) => (timer = setTimeout(() => fail(new Error(`not settled in ${ms} ms`)), ms)));
+  return Promise.race([going, late]).finally(() => clearTimeout(timer));
 }
 
 export class Sound {
@@ -146,10 +154,13 @@ export class Sound {
     }
     return this.#go(media);
   }
-  async #go(media: HTMLMediaElement, wait = true) {
-    await context?.resume();
+  async #go(media: HTMLMediaElement, wait = true, limit = 0) {
+    // A restart's limit runs for each wait on its own, so a slow device switch waking the page's audio (PB-19)
+    // doesn't eat into the play()'s time.
+    const settled = <T>(p: Promise<T>) => (limit ? within(p, limit) : p);
+    await settled(context?.resume() ?? Promise.resolve());
     if (!this.#wanted || !this.#mine) return;
-    await media.play();
+    await settled(media.play());
     if (!this.#wanted || !this.#mine) return;
     clearInterval(this.#watch);
     this.#stood = { at: media.currentTime, since: performance.now() };
@@ -198,11 +209,14 @@ export class Sound {
     sample('play: stall', Math.round(stood), {}, 0);
     clearInterval(this.#watch);
     this.#media.pause();
-    // Refused (CR-12): the look is stopped, so nothing would start it again and the row (and `play`'s wait) would hang:
-    // the player is told instead, and the rest of the row passes in silence, as a take that can't be played at all.
-    this.#go(this.#media).then(() => this.#wanted && this.onrestart?.(), () => {
-      this.#moved();
-      if (this.#mine && this.#wanted) this.onfailed?.();
+    // Refused, or not settled within `RESTART` (CR-12): the look is stopped, so nothing would start it again and the
+    // row (and `play`'s wait) would hang: the player is told instead, and the rest of the row passes in silence, as a
+    // take that can't be played at all. Paused here (which ends a play() still on its way), so one that plays late
+    // can't sound with nothing watching it.
+    this.#go(this.#media, true, RESTART).then(() => this.#wanted && this.onrestart?.(), () => {
+      const failed = this.#mine && this.#wanted;
+      this.pause();
+      if (failed) this.onfailed?.();
     });
   }
 
