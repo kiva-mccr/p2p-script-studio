@@ -13,6 +13,8 @@ shown read-only with `lib/wikitext.ts`) and Bring this version back.
 - A heading asked for by a link is found in the text (`toHeading`), once the box is made: the box draws only the lines
   near the view, so it can't be found in the page.
 - Each picture or calculator is a `WikiFile` mounted inside the box (`fileView`), unmounted when CodeMirror drops it.
+- The page is read again when the box is clicked into, or the wiki says it was edited, with nothing of ours waiting
+  (`fresh`): typing must start from the newest text, or the merge keeps a colleague's old and new line both.
 - Saves 1.5 s after typing and on leaving; the page is read again first and someone else's save meanwhile is combined
   with `combinePlans` (their new lines after yours), as the plan does. A failed save tries again every 6 s.
 - No History for every save (the user): only "Save as a major version" keeps one. Bring back keeps the page as it is

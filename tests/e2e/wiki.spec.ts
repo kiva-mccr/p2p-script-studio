@@ -213,14 +213,17 @@ test('a page is live Markdown: formatted as it is typed, the marks showing only 
   await expect(wiki.getByRole('heading', { name: 'Glossary', level: 2 })).toBeVisible();
 });
 
-test('a hostile wiki page shows as text in the live box: no HTML, no script link (LM-1, SE-3)', async ({ page }) => {
-  const wiki = await openWiki(page, { 'wiki/Trap.md': '# Trap\n\n<img src=x onerror="document.title=\'owned\'"> and [click](javascript:document.title=\'owned\')\n' });
-  await wiki.getByRole('button', { name: /^Trap/ }).click();
+test('code shows as written in the live box, and a link over two lines keeps its marks (LM-1)', async ({ page }) => {
+  const wiki = await openWiki(page, { 'wiki/Shell.md': '# Shell\n\n```\necho $HOME and $PATH\n![[calc.html]]\n```\n\nSee [the\nguide](https://a.example/) and `$x$`.\n', 'wiki/assets/calc.html': CALC });
+  await wiki.getByRole('button', { name: /^Shell/ }).click();
   const box = wiki.getByLabel('The page');
-  await expect(box).toContainText('<img src=x onerror=');
-  await expect(box.locator('img:not(.cm-widgetBuffer)')).toHaveCount(0);
-  const link = box.locator('a.md-link', { hasText: 'click' });
-  await expect(link).not.toHaveAttribute('href', /.+/);
-  await link.click();
-  expect(await page.title()).not.toBe('owned');
+  await expect(box.getByText('echo $HOME and $PATH')).toBeVisible();
+  await expect(box.getByText('![[calc.html]]')).toBeVisible();
+  await expect(wiki.locator('iframe')).toHaveCount(0);
+  await expect(box.locator('.md-math')).toHaveCount(0);
+  await expect(box.getByText('See [the')).toBeVisible();
+  // Tab into the box starts after the hidden title: typing never goes into it.
+  await box.focus();
+  await page.keyboard.type('X');
+  await expect.poll(() => readFile(page, 'wiki/Shell.md')).toMatch(/^# Shell\n\nX```/);
 });

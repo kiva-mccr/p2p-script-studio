@@ -1,6 +1,6 @@
 <script lang="ts">
   import { glideInside } from '../lib/glide';
-  import { mount, onDestroy, unmount } from 'svelte';
+  import { mount, onDestroy, untrack, unmount } from 'svelte';
   import type { EditorView } from '@codemirror/view';
   import { combinePlans } from '../lib/planning';
   import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
@@ -56,8 +56,11 @@
 
   // The heading a link asked for: found in the text, as the box draws only the lines near the view. The box is made a
   // moment after the text is read (CodeMirror is fetched then), so it waits for the box.
-  let toHeading = false;
+  let toHeading = $state(false);
   const scrollToHeading = () => (toHeading = true);
+  $effect(() => {
+    if (heading) untrack(scrollToHeading); // a link to a heading on the page already open
+  });
   $effect(() => {
     if (box && toHeading) ((toHeading = false), findHeading(box));
   });
@@ -75,6 +78,18 @@
     renderMath(node);
     return { update: () => renderMath(node) };
   }
+
+  // The page may have been saved by someone else since it was read: read it again when the box is clicked into or
+  // the wiki says it changed, with nothing of ours waiting, so typing starts from their text (as Edit did).
+  async function fresh() {
+    if (status !== 'saved' || text === null) return;
+    const was = path;
+    const now = await readPage(root, path);
+    if (now !== null && path === was && status === 'saved' && now !== onDisk) text = onDisk = now;
+  }
+  $effect(() => {
+    if (edited) untrack(fresh);
+  });
 
   function changed() {
     status = 'waiting';
@@ -187,7 +202,7 @@
     <p class="help">Opening…</p>
   {:else}
     {#key path}
-      <MarkdownBox bind:value={text} bind:box oninput={changed} label="The page" {title} file={fileView} {onPage}
+      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={fresh} label="The page" {title} file={fileView} {onPage}
         placeholder="This page is empty. Write here: # heading, **bold**, - list, [[Page]] links, ![[file]] on its own line." />
     {/key}
     <p class="help">Click any line to see and change its Markdown. [[Page]] links to a page; ![[file]] on its own line shows a picture or runs a calculator.</p>

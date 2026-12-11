@@ -6,7 +6,7 @@
 // ![[file]]. The text is untrusted (SE-3): it reaches the page only as text nodes, never as HTML.
 import { markdownLanguage, insertNewlineContinueMarkup, deleteMarkupBackward } from '@codemirror/lang-markdown';
 import { syntaxTree } from '@codemirror/language';
-import { EditorState, StateField, type Extension, type Range, type Text } from '@codemirror/state';
+import { Annotation, Compartment, EditorState, StateEffect, StateField, Transaction, type Extension, type Range, type Text } from '@codemirror/state';
 import { Decoration, EditorView, ViewPlugin, WidgetType, keymap, placeholder as placeholderText, type DecorationSet, type ViewUpdate } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { equationSpans } from './format';
@@ -30,7 +30,9 @@ export type LiveOptions = {
   onPage?: (page: string, heading?: string) => void;
   /** A first `# Title` line that only repeats the title shown above the box is hidden, until the caret goes to it. */
   title?: string;
+  /** Typing only: never a text put in with `setText`. */
   onChange: (text: string) => void;
+  onFocus?: () => void;
   onEscape?: () => void;
 };
 
@@ -150,6 +152,7 @@ function lineMarks(text: string, from: number, active: boolean, o: LiveOptions, 
     if (m.index > 0 && text[m.index - 1] === '!') continue;
     const a = from + m.index;
     const b = a + m[0].length;
+    if (taken.some(([x, y]) => a < y && b > x)) continue;
     taken.push([a, b]);
     const page = m[1].trim();
     const words = m[3]?.trim() || (m[2] ? `${page} › ${m[2].trim()}` : page);
@@ -183,10 +186,19 @@ function build(view: EditorView, o: LiveOptions): DecorationSet {
   };
   for (const { from, to } of view.visibleRanges) {
     const taken: [number, number][] = [];
+    // Code is shown as written: no equations, links or files are drawn inside it (a `$HOME` in a shell line).
+    syntaxTree(view.state).iterate({
+      from, to,
+      enter: (node) => {
+        if (/^(FencedCode|CodeBlock|InlineCode)$/.test(node.name)) return void taken.push([node.from, node.to]);
+      },
+    });
+    const code = taken.slice();
     for (let n = doc.lineAt(from).number; n <= doc.lineAt(to).number; n++) {
       const l = doc.line(n);
       const on = active.has(n);
-      const file = o.file && (EMBED.exec(l.text) ?? PICTURE.exec(l.text));
+      const inCode = code.some(([x, y]) => l.from < y && l.to > x);
+      const file = o.file && !inCode && (EMBED.exec(l.text) ?? PICTURE.exec(l.text));
       if (file) {
         taken.push([l.from, l.to]);
         if (!on) {
@@ -197,7 +209,7 @@ function build(view: EditorView, o: LiveOptions): DecorationSet {
       line(n).attrs['data-hide'] = ''; // the script's words: covered in Feedback's picture (AP-65)
       lineMarks(l.text, l.from, on, o, out, taken);
     }
-    const inside = (a: number, b: number) => taken.some(([x, y]) => a >= x && b <= y);
+    const inside = (a: number, b: number) => taken.slice(code.length).some(([x, y]) => a >= x && b <= y);
     syntaxTree(view.state).iterate({
       from, to,
       enter: (node) => {
@@ -222,8 +234,10 @@ function build(view: EditorView, o: LiveOptions): DecorationSet {
           if (doc.lineAt(node.to).number === n && !/^FencedCode$/.test(node.node.parent?.name ?? '')) out.push(hide.range(node.from, node.to));
         } else if (name === 'Link') {
           const url = node.node.getChild('URL');
-          const words = doc.sliceString(node.from, node.to).match(/^\[([^\]]*)\]/)?.[1];
-          if (!on && url && words) {
+          const marks = node.node.getChildren('LinkMark');
+          const words = marks.length >= 2 ? doc.sliceString(marks[0].to, marks[1].from) : '';
+          // A link over two lines keeps its marks: a plugin may not hide a line break.
+          if (!on && url && words && doc.lineAt(node.to).number === n) {
             out.push(Decoration.replace({ widget: new WebLink(words, doc.sliceString(url.from, url.to)) }).range(node.from, node.to));
             return false;
           }
@@ -266,20 +280,34 @@ function marks(o: LiveOptions) {
 }
 
 // The first `# Title` line, when it only repeats the title shown above: a block decoration, so it has to be a field.
+// It shows while the focused box's caret is on it. The title comes in through a compartment, so a renamed page's
+// new first line hides too (`setTitle`).
+const focusIs = StateEffect.define<boolean>();
+const titled = new Compartment();
+const hasTitleLine = (state: EditorState, title: string) => {
+  const m = /^\s*#\s+(.+?)\s*#*\s*$/.exec(state.doc.line(1).text);
+  return !!m && !!title && m[1].trim().toLowerCase() === title.trim().toLowerCase() && state.doc.lines > 1;
+};
 function titleLine(title: string): Extension {
   const hidden = (state: EditorState, focused: boolean) => {
-    const first = state.doc.line(1);
-    const m = /^\s*#\s+(.+?)\s*#*\s*$/.exec(first.text);
-    if (!m || m[1].trim().toLowerCase() !== title.trim().toLowerCase() || state.doc.lines < 2) return Decoration.none;
-    if (focused && state.selection.ranges.some((r) => r.from <= first.to)) return Decoration.none;
+    if (!hasTitleLine(state, title)) return Decoration.none;
+    if (focused && state.selection.ranges.some((r) => r.from <= state.doc.line(1).to)) return Decoration.none;
     return Decoration.set([Decoration.replace({ block: true }).range(0, state.doc.line(2).from)]);
   };
-  const field = StateField.define<DecorationSet>({
-    create: (s) => hidden(s, false),
-    update: (d, tr) => (tr.docChanged || tr.selection ? hidden(tr.state, true) : d),
-    provide: (f) => EditorView.decorations.from(f),
+  const field = StateField.define<{ focused: boolean; d: DecorationSet }>({
+    create: (s) => ({ focused: false, d: hidden(s, false) }),
+    update: (v, tr) => {
+      const focused = tr.effects.reduce((f, e) => (e.is(focusIs) ? e.value : f), v.focused);
+      return tr.docChanged || tr.selection || focused !== v.focused ? { focused, d: hidden(tr.state, focused) } : v;
+    },
+    provide: (f) => EditorView.decorations.from(f, (v) => v.d),
   });
-  return field;
+  return [field, EditorView.focusChangeEffect.of((_s, focusing) => focusIs.of(focusing))];
+}
+
+/** A new title for the box's hidden first line (the page renamed). */
+export function setTitle(view: EditorView, title: string) {
+  view.dispatch({ effects: titled.reconfigure(title ? titleLine(title) : []) });
 }
 
 const look = EditorView.theme({
@@ -311,24 +339,34 @@ const look = EditorView.theme({
 // CodeMirror's styles (style-mod) go in a `<style>` tag, which the page's policy refuses (SE-1, lib/csp.md), unless the
 // root has no head: then they go in a constructed sheet the document adopts, which the policy allows. So the first
 // box is made while `document.head` reads as nothing; style-mod keeps that choice for the document from then on.
+// An empty box, made and dropped at once, makes that choice, so nothing else (KaTeX's loader, a mounted WikiFile)
+// runs while the head is hidden.
 let adopted = false;
-function made(make: () => EditorView): EditorView {
-  if (adopted) return make();
+function adoptStyles() {
+  if (adopted) return;
   adopted = true;
   Object.defineProperty(document, 'head', { get: () => null, configurable: true });
   try {
-    return make();
+    new EditorView({ state: EditorState.create() }).destroy();
   } finally {
     delete (document as { head?: unknown }).head; // the prototype's getter again
   }
 }
 
+// A change put in from outside (`setText`): not a step for Ctrl+Z, and not typing.
+const outside = Annotation.define<boolean>();
+
 /** Makes the box in `parent`, holding `text`. */
 export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): EditorView {
-  return made(() => new EditorView({
+  adoptStyles();
+  const state = EditorState.create({ doc: text });
+  // The caret starts after a hidden title line, so Tab into the box never types into it.
+  const start = o.title && hasTitleLine(state, o.title) ? state.doc.line(2).from : 0;
+  return new EditorView({
     parent,
     state: EditorState.create({
       doc: text,
+      selection: { anchor: start },
       extensions: [
         history(),
         keymap.of([
@@ -344,13 +382,16 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
         EditorView.editable.of(!o.readonly),
         EditorView.contentAttributes.of({ 'aria-label': o.label, 'aria-multiline': 'true', role: 'textbox', spellcheck: 'true' }),
         o.placeholder ? placeholderText(o.placeholder) : [],
-        o.title ? titleLine(o.title) : [],
+        titled.of(o.title ? titleLine(o.title) : []),
         marks(o),
         look,
-        EditorView.updateListener.of((u) => u.docChanged && o.onChange(u.state.doc.toString())),
+        EditorView.updateListener.of((u) => {
+          if (u.docChanged && !u.transactions.some((t) => t.annotation(outside))) o.onChange(u.state.doc.toString());
+          if (u.focusChanged && u.view.hasFocus) o.onFocus?.();
+        }),
       ],
     }),
-  }));
+  });
 }
 
 /** Puts `text` in the box (someone else's save, a version brought back), changing only the stretch that differs. */
@@ -362,7 +403,10 @@ export function setText(view: EditorView, text: string) {
   while (a < now.length && a < text.length && now[a] === text[a]) a++;
   let b = 0;
   while (b < now.length - a && b < text.length - a && now[now.length - 1 - b] === text[text.length - 1 - b]) b++;
-  view.dispatch({ changes: { from: a, to: now.length - b, insert: text.slice(a, text.length - b) } });
+  view.dispatch({
+    changes: { from: a, to: now.length - b, insert: text.slice(a, text.length - b) },
+    annotations: [outside.of(true), Transaction.addToHistory.of(false)],
+  });
 }
 
 /** Scrolls the box's heading named `heading` (any case) to the top of the view. */

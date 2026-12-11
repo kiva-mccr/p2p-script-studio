@@ -161,3 +161,16 @@ test('A hostile script.md shows as text over the timeline preview', async ({ pag
   await expect.poll(() => page.locator('.preview .cap.os img').first().evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0); // EQ-2: its \\href equations drawn as KaTeX's pictures
   expect(await planted(page), 'Dialogue and on-screen text over the preview').toEqual([]);
 });
+
+test('A hostile wiki page shows as text in its live box, its marks and equations drawn safely (LM-1)', async ({ page }) => {
+  await setUp(page, '#/Sneaky', { 'Sneaky/script.md': SCRIPT, 'wiki/Trap.md': `# Trap\n\n${BAD.replaceAll('\n', '\n\n')}\n\n- [ ] ${IMG}\n` }); // paragraphs: an HTML line starts a block
+  await expect(page.getByLabel('Dialogue, row 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await wiki.getByRole('button', { name: /^Trap/ }).click();
+  const box = wiki.getByLabel('The page');
+  await expect(box).toContainText('<script>window.pwned=1</script>');
+  await box.locator('a.md-link').first().click();
+  await expect(box.locator('.md-math').first()).toBeVisible();
+  expect(await planted(page)).toEqual([]);
+});
