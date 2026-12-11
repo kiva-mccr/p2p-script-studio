@@ -2922,6 +2922,22 @@ One PR each, in this order.
   Review, the ruler and playhead, the folded bar, a word's cut, the preview window, the plan; and two features with
   no intro: Ctrl+wheel in the clip picture's key line, ticks on the timeline.
 
+### Side panels as tabs that dock (asked by the user, 2026-12-11: "a tab management system for planning comments and wiki, that way you can see more of them at the same time… grab the tab and drag it out it can lock to the left side of the screen and then they meet in the middle over the script")
+
+- [x] **DK-1** Planning, Comments and Wiki dock left or right (mock-up
+  https://claude.ai/artifact/XrZHQqoLkzz337eGDyxayy; the user picked C, "Between, plus grow to the middle", fixed
+  widths with no new library, and "the order should always stay the same on either side, planning then comments then
+  wiki"). Built so (2026-12-11, lib/docks.svelte.md, screens/SideDock.md): a tab carried out of its panel, or off the
+  window's edge when folded, docks on the half of the window it is dropped on; "Move to the left / right side" on its
+  right-click menu does the same. Each side folds and opens by itself and has a ⤢ that grows it to the middle over
+  the script (before, only the wiki opened wide, to 720 px). With a panel open on each side, Write folds columns for
+  now to fit (Images & files, then On screen, then Speaker), never remembered. The timeline's drawer starts where the
+  left side ends. Review's Planning docks the same way. Libraries: dnd-kit, already in the app (Lift), for the carry;
+  Dockview (a full docking system, far more than three tabs need) and PaneForge (only for dragging a width) were
+  looked at and left out; golden-layout is unkept since 2022.
+- Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
+  helper (a sign and a Settings picture) for the tab drag.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
