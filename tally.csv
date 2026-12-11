@@ -15,3 +15,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,ada6ef8,621,319,30240,5251,665,88,"Opening ends when script.md already holds the newer of two unfolded change files (AR-9a)"
 2026-12-11,5458a36,623,319,30240,5251,665,88,"RM-2: what shipped, with charts, on the speed-readings branch's README"
 2026-12-11,c5bcbc1,624,322,30355,5272,668,88,"AR-7a: Settings › Helpers, double-click edits a name, the pencils a helper"
+2026-12-11,ebb9917,625,322,30366,5275,668,88,"HI-4i: flags stay in their branch and follow a joined row"
