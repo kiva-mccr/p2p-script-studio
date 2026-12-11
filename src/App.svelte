@@ -26,6 +26,7 @@
   import SealedLinks from './screens/SealedLinks.svelte';
   import SealedUpdate from './screens/SealedUpdate.svelte';
   import SealedUpdated from './screens/SealedUpdated.svelte';
+  import NewVersion from './screens/NewVersion.svelte';
   import { big as bigAsk, example as exampleAsk, meet, update } from './lib/help.svelte';
   import { openBig, removeBig, startOverBig } from './lib/bigexample';
 
@@ -111,6 +112,7 @@
     });
   });
   let undoStart = $state<(() => Promise<FileSystemDirectoryHandle>) | null>(null);
+  let reloading = $state(false); // closed before a reload to a new version, so the open script saves (KP-11)
   let swapping = $state(false); // the example's screens are closed while its folder is swapped (lib/leaving.md)
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -253,6 +255,14 @@
     example = { ...example, folder, fresh: example.fresh + 1 };
   }
 
+  // A new version is live (KP-11): the open script is closed and has saved, then the new version loads.
+  async function reloadNew() {
+    reloading = true;
+    await tick();
+    await closed();
+    location.reload();
+  }
+
   // The open script is closed and has saved before the folder changes under it (lib/leaving.md).
   async function swap<T>(change: () => Promise<T>): Promise<T> {
     swapping = true;
@@ -268,7 +278,9 @@
 
 <svelte:window onhashchange={onHash} />
 
-{#if downloading}
+{#if reloading}
+  <!-- Closed, so the open script saves before the reload (KP-11). -->
+{:else if downloading}
   <DownloadSealed {forUpdate} onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if forIt}
   <ForIT onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
@@ -323,6 +335,8 @@
 <Intro />
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->
 <Feedback />
+<!-- A newer version went live while this tab was open (KP-11). -->
+<NewVersion onReload={reloadNew} />
 {#if __SEALED__}
   <SealedLinks />
   <SealedUpdated />

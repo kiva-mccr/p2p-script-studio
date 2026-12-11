@@ -4,6 +4,7 @@
 import { decoder } from './voiceexport';
 import type { Heard } from './timeline';
 import { sense, sensed } from './sense';
+import { watched } from './newversion';
 
 export type { Heard };
 
@@ -11,7 +12,7 @@ let worker: Worker | null = null;
 let busy: Promise<unknown> = Promise.resolve();
 
 function ask(audio: Float32Array): Promise<Heard> {
-  worker ??= new Worker(new URL('./hear.worker.ts', import.meta.url), { type: 'module' });
+  worker ??= watched(new Worker(new URL('./hear.worker.ts', import.meta.url), { type: 'module' }));
   const w = worker;
   return new Promise((resolve, reject) => {
     w.onmessage = (e: MessageEvent<{ type: 'heard'; words: Heard } | { type: 'error' }>) =>

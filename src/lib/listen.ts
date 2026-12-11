@@ -2,6 +2,7 @@
 // (`speech.worker.ts`), and what it hears comes back as text. Everything stays in the browser.
 import { chosenMic, openMic } from './mic';
 import { sensed } from './sense';
+import { watched } from './newversion';
 
 export type Listening = { stop: () => void };
 // onFellBack: the mic picked in Settings isn't there, so the default listens instead (AR-5b).
@@ -39,7 +40,7 @@ async function listenNow(hooks: Hooks): Promise<Listening> {
     context.close().catch(() => {});
     throw new ListenError('microphone');
   }
-  const worker = new Worker(new URL('./speech.worker.ts', import.meta.url), { type: 'module' });
+  const worker = watched(new Worker(new URL('./speech.worker.ts', import.meta.url), { type: 'module' }));
 
   // The microphone's sound, a piece at a time. A ScriptProcessorNode, not an AudioWorklet: a worklet's module is a
   // script, and the policy (SE-1, and the sealed app's) refuses one made in the page (a blob:), which broke Follow my

@@ -3126,6 +3126,9 @@ each carry a one-line "Risk:".
   standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
+  - [x] **KP-11a** A tab left open across a deploy (2026-12-11): a test swaps the site under an open tab (the old build's
+    files answer 404); the voice-over's worker broke quietly. Now a part that can't be fetched, or the tab coming back,
+    checks the site, and "A new version of the studio is live" offers Reload, which saves first (lib/newversion.md).
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
   wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
 
