@@ -9,6 +9,26 @@ const SCRIPT = 'Episode 03/script.md';
 const BRANCHES = 'Episode 03/.studio/branches';
 const versions = (page: Page) => page.getByRole('navigation', { name: 'Versions' }).getByRole('button');
 
+test('Split Off starts from the one dot clicked on the timeline (HI-4j)', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: example });
+  await page.getByLabel('On screen, row 1').fill('Wide shot of a forest.');
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await expect(versions(page)).toHaveCount(2);
+  const dots = timeline.locator('[data-dot]');
+  // The older dot lit by a click (the base stays on the newest): Split Off makes it the base and asks for a name.
+  await dots.first().click();
+  await expect(dots.first()).toHaveAttribute('aria-pressed', 'true');
+  await timeline.getByRole('button', { name: 'Split Off' }).click();
+  const form = page.getByRole('form', { name: 'Split Off' });
+  await expect(form).toBeVisible();
+  await expect(dots.first()).toHaveAttribute('aria-current', 'true');
+  await form.getByLabel('Name the new branch').fill('From the click');
+  await form.getByLabel('Name the new branch').press('Enter');
+  await expect(page.getByLabel('On screen, row 1')).toHaveValue('Slow push-in on a sunlit leaf.');
+  await expect(page.getByRole('banner')).toContainText('From the click');
+});
+
 test('Split Off starts a named branch from an older version, with its own text, and a line name goes back (HI-4c)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { [SCRIPT]: example });
   await page.getByLabel('On screen, row 1').fill('Wide shot of a forest.');

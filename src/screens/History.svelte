@@ -259,6 +259,9 @@
   }
   function startSplit() {
     if (canSplit) return startNaming('split');
+    // One dot clicked on the timeline, nothing taken: it is the one meant (the user, 2026-12-11), so it becomes the base.
+    const [only] = others;
+    if (others.length === 1 && !takes.length && !tips.has(only)) return light([only]), startNaming('split');
     say(others.length ? 'Split Off starts from one version. Turn the other lit dots off first.' : 'Split Off starts a branch from an older version. Click a dot that is not the newest of its line first.');
   }
   async function split(e: SubmitEvent) {
