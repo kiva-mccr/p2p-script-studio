@@ -59,15 +59,15 @@
 </span>
 
 <style>
-  .speed { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .speed { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-m); color: var(--muted); }
   .slider { display: inline-flex; align-items: center; gap: 8px; }
   .track { position: relative; display: block; width: 200px; padding-bottom: 14px; margin-top: 14px; }
   .track input { display: block; width: 100%; margin: 0; accent-color: var(--accent); }
-  .tick { position: absolute; top: 18px; transform: translateX(-50%); font-size: 10px; font-variant-numeric: tabular-nums; color: var(--muted); pointer-events: none; }
+  .tick { position: absolute; top: 18px; transform: translateX(-50%); font-size: var(--text-2xs); font-variant-numeric: tabular-nums; color: var(--muted); pointer-events: none; }
   .tick.at { color: var(--accent); font-weight: 600; }
   /* Always two places and even-width digits (the user's pick A): the value never changes width. */
-  .value { box-sizing: border-box; width: 60px; height: 30px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff;
-    font: inherit; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; color: var(--muted); cursor: text; }
+  .value { box-sizing: border-box; width: 60px; height: 30px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white);
+    font: inherit; font-size: var(--text-l); font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; color: var(--muted); cursor: text; }
   .value.off { color: var(--accent); }
   input.value { border-color: var(--accent); color: var(--ink); }
 </style>

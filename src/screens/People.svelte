@@ -129,24 +129,24 @@
 </Window>
 
 <style>
-  .count { flex: 1; font-size: 13px; color: var(--muted); }
+  .count { flex: 1; font-size: var(--text-m); color: var(--muted); }
   .body { padding: 4px 20px 16px; }
-  .person { padding: 10px 0; border-bottom: 1px solid #f0f0f0; font-size: 14px; }
+  .person { padding: 10px 0; border-bottom: 1px solid var(--grey-09); font-size: var(--text-l); }
   .name { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none;
-    color: var(--ink); font-size: 14px; text-align: left; }
+    color: var(--ink); font-size: var(--text-l); text-align: left; }
   .name b { flex: 1; font-weight: 500; }
   .name:hover b { color: var(--accent); }
-  .on, .role { font-size: 12px; color: var(--muted); }
+  .on, .role { font-size: var(--text-s); color: var(--muted); }
   .role, .reach { display: block; }
-  .reach { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; font-size: 12px; color: var(--muted); }
+  .reach { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 2px; font-size: var(--text-s); color: var(--muted); }
   .reach a { color: var(--accent); overflow-wrap: anywhere; }
   .details { margin-top: 10px; }
-  .credited { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .credited { margin: 8px 0 0; font-size: var(--text-m); color: var(--muted); }
   .credited a { color: var(--accent); }
-  .empty { margin: 16px 0; font-size: 14px; color: var(--muted); }
-  .error { margin: 12px 0 0; font-size: 13px; color: var(--danger); }
-  .undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; }
-  .undo :global(p) { margin: 0; flex: 1 1 200px; font-size: 14px; }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid #eee;
-    font-size: 12px; color: var(--muted); }
+  .empty { margin: 16px 0; font-size: var(--text-l); color: var(--muted); }
+  .error { margin: 12px 0 0; font-size: var(--text-m); color: var(--danger); }
+  .undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
+  .undo :global(p) { margin: 0; flex: 1 1 200px; font-size: var(--text-l); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--grey-10);
+    font-size: var(--text-s); color: var(--muted); }
 </style>

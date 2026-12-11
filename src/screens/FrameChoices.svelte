@@ -52,13 +52,13 @@
 
 <style>
   fieldset { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; border: 0; }
-  legend { padding: 0; margin-bottom: 4px; font-size: 12px; color: var(--muted); }
+  legend { padding: 0; margin-bottom: 4px; font-size: var(--text-s); color: var(--muted); }
   .rates { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; }
   label { display: flex; align-items: center; gap: 8px; min-height: 32px; }
-  .own { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
-  .own input { box-sizing: border-box; width: 60px; min-height: 30px; padding: 0 8px; border: 1px solid var(--accent); border-radius: 6px; font: inherit; }
+  .own { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-m); }
+  .own input { box-sizing: border-box; width: 60px; min-height: 30px; padding: 0 8px; border: 1px solid var(--accent); border-radius: var(--radius-m); font: inherit; }
   .own input.rate { width: 72px; }
-  .own input[aria-invalid='true'] { border-color: #b3261e; }
-  .note { margin: 0; font-size: 12px; color: var(--muted); }
-  .note.wrong { color: #b3261e; }
+  .own input[aria-invalid='true'] { border-color: var(--red-12); }
+  .note { margin: 0; font-size: var(--text-s); color: var(--muted); }
+  .note.wrong { color: var(--red-12); }
 </style>

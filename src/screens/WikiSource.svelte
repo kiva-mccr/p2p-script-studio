@@ -90,24 +90,24 @@
 </article>
 
 <style>
-  .source { display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.55; }
+  .source { display: flex; flex-direction: column; gap: 8px; font-size: var(--text-l); line-height: 1.55; }
   .tools { display: flex; justify-content: flex-end; }
-  .kind { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-  h2 { margin: 0; font-size: 22px; font-weight: 600; overflow-wrap: anywhere; }
+  .kind { margin: 0; font-size: var(--text-s); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  h2 { margin: 0; font-size: var(--text-6xl); font-weight: 600; overflow-wrap: anywhere; }
   dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 4px 0; padding: 10px 0; border-block: 1px solid var(--line); }
   dt { color: var(--muted); }
   dd { margin: 0; overflow-wrap: anywhere; }
   dd a { color: var(--accent); }
-  blockquote { margin: 0; padding: 8px 10px; background: #f7f7f5; border-radius: 6px; white-space: pre-wrap; }
-  img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: 6px; border: 1px solid var(--line); }
+  blockquote { margin: 0; padding: 8px 10px; background: var(--grey-04); border-radius: var(--radius-m); white-space: pre-wrap; }
+  img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--radius-m); border: 1px solid var(--line); }
   .shown :global(p) { margin: 0 0 10px; }
   .shown :global(a) { color: var(--accent); }
-  footer { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  footer { margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--text-m); color: var(--muted); }
   footer p { margin: 0; }
   footer a { color: var(--accent); }
   form { display: flex; flex-direction: column; gap: 8px; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-  input, textarea { min-height: 36px; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; font-size: 14px; color: var(--ink); }
-  .problem { margin: 0; color: var(--danger); font-size: 13px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-m); color: var(--muted); }
+  input, textarea { min-height: 36px; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; font-size: var(--text-l); color: var(--ink); }
+  .problem { margin: 0; color: var(--danger); font-size: var(--text-m); }
   .acts { display: flex; justify-content: flex-end; gap: 6px; }
 </style>

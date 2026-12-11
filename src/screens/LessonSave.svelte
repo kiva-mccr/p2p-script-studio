@@ -43,10 +43,10 @@
 
 <style>
   .body { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px 20px; }
-  label { font-size: 13px; color: var(--muted); }
-  input { font: inherit; font-size: 15px; padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: 8px; }
-  .carries { margin-top: 4px; padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--line) 50%, transparent); font-size: 13px; color: var(--muted); }
+  label { font-size: var(--text-m); color: var(--muted); }
+  input { font: inherit; font-size: var(--text-xl); padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); }
+  .carries { margin-top: 4px; padding: 8px 12px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--line) 50%, transparent); font-size: var(--text-m); color: var(--muted); }
   ul { margin: 4px 0 0; padding-left: 18px; }
-  .failed { margin: 0; font-size: 13px; color: var(--danger); }
+  .failed { margin: 0; font-size: var(--text-m); color: var(--danger); }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
 </style>

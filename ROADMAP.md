@@ -2702,6 +2702,15 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     preview a reversed clip opens its backwards decoding while paused, both the shot on show before Play and the one
     made ready ahead. Numbered clips in the test browser: 150 to 256 ms before, 17 to 63 ms after, no frames passed
     over (5 to 8 before); a new case cuts from one reversed clip to another.
+  - [x] **PB-26** (Kiva saw it on the work computer, 2026-12-11; Kiva's go, 2026-12-11) The big example's reversed
+    snowplough (row 11's collage, 0.5×) never moved: the file has one key frame in 8 s, so all 240 frames were decoded
+    and made into pictures before the first shown backwards; that work started only one shot ahead, and with the
+    collage's two other clips playing it didn't end within the row (the picture sensors read parts 1 and 3, never 2).
+    Done (2026-12-11, lib/backwards.md): a long stretch is handed over a part at a time from its end (only those
+    frames made into pictures, the part before asked for in time); the timeline opens the reversed clips of the two
+    shots after the one on show, and the player takes that one; until its first frame comes the element is stepped
+    back; new sensor "backwards: decode". With the footage in a collage on a 4× slowed test browser: before, it stood
+    still the whole row; after, it moved from its cut.
   - [x] **PB-19** (Kiva saw it, 2026-12-10; the sensors confirm) Connecting another audio device while the script plays
     stalls the take's sound: "play: drift" climbs a second every second (to 20.9 s in Kiva's reading), the row waits
     for a take that never ends, and its clip ends and stands. Pause and Play recovers. Plan: notice the take standing
@@ -3064,6 +3073,19 @@ since 2024). Write's cells keep their own field (they already show marks only wh
 - [x] **LM-3** Comment boxes as the same box (2026-12-11): a new comment, its reason, a reply, and editing a comment
   or reply. A suggestion's new words stay a plain box (they are the script's words, not a comment). Comments and
   replies are shown formatted (NoteText), the reason in one line (toHtml).
+
+### A new UI style (asked by the user, 2026-12-11: designing a new style elsewhere, "prepare for stuff to land when I am done")
+
+- [x] **UI-1** One token layer, nothing visible changed (2026-12-11, the user's pick: colours, type, corners and
+  shadows; spacing left as it is). src/tokens.css holds every colour (the named roles, then 173 by family, lightest
+  first, keeping the exact values the screens wrote out), type size, corner and shadow; the screens, app.css,
+  menu.css and lift.css use only var(--…), and rules.test.ts fails a value written by hand. The 17 screens were
+  pixel-identical before and after. A style brief for the style chat: /mnt/project-files/ui-style/style-brief.md.
+  Left by hand: SVG fill attributes, canvas and video drawing in lib/ (no var() there), the monospace and print
+  fonts. Risk: a screen the 17 pictures don't show uses a token wrongly; each token keeps its old value, so only a
+  typo could show.
+- [ ] **UI-2** Land the new style: set the tokens to it, evening out near twins (several greys and blue tints a shade
+  apart), then each component's look. Waits on the user's style.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 

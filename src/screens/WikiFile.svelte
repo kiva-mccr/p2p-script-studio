@@ -65,11 +65,11 @@
 {/if}
 
 <style>
-  .runs { margin: 12px 0; border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; }
-  figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: #f6f6f6; border-bottom: 1px solid var(--line);
-    font-size: 12px; color: var(--muted); }
-  iframe { display: block; width: 100%; border: 0; background: #fff; }
-  img { display: block; max-width: 100%; margin: 10px 0; border-radius: 6px; }
-  .missing { margin: 8px 0; padding: 8px 10px; font-size: 13px; color: var(--muted); background: #f7f7f5; border-radius: 6px; }
-  .named { min-height: 36px; padding: 0 10px; margin: 6px 0; border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; font: inherit; font-size: 13px; }
+  .runs { margin: 12px 0; border: 1px solid var(--line-strong); border-radius: var(--radius-xl); overflow: hidden; }
+  figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--grey-05); border-bottom: 1px solid var(--line);
+    font-size: var(--text-s); color: var(--muted); }
+  iframe { display: block; width: 100%; border: 0; background: var(--white); }
+  img { display: block; max-width: 100%; margin: 10px 0; border-radius: var(--radius-m); }
+  .missing { margin: 8px 0; padding: 8px 10px; font-size: var(--text-m); color: var(--muted); background: var(--grey-04); border-radius: var(--radius-m); }
+  .named { min-height: 36px; padding: 0 10px; margin: 6px 0; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font: inherit; font-size: var(--text-m); }
 </style>

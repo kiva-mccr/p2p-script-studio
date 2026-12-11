@@ -297,38 +297,38 @@
 {#snippet title(g: SharedScript)}{#if g.here || g.wiki}{g.title}{:else}<span data-hide>{g.title}</span>{/if}{/snippet}
 
 <style>
-  .sum { flex: 1; font-size: 13px; color: var(--muted); }
-  .find { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
-  .find input { width: 180px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #d0d0d0; border-radius: 6px;
-    font: inherit; font-size: 13px; color: var(--ink); }
+  .sum { flex: 1; font-size: var(--text-m); color: var(--muted); }
+  .find { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); color: var(--muted); }
+  .find input { width: 180px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--grey-24); border-radius: var(--radius-m);
+    font: inherit; font-size: var(--text-m); color: var(--ink); }
   .body { max-height: 60vh; overflow: auto; padding: 4px 20px 16px; }
   .more { display: flex; align-items: center; gap: 8px; }
-  .empty { margin: 16px 0; font-size: 14px; color: var(--muted); }
-  h3 { margin: 16px 0 8px; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .empty { margin: 16px 0; font-size: var(--text-l); color: var(--muted); }
+  h3 { margin: 16px 0 8px; font-size: var(--text-s); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
   h3 a { color: inherit; }
   h3 a:hover { color: var(--accent); }
   h3 span { font-weight: 400; text-transform: none; letter-spacing: 0; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
-  .tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px;
-    background: #fff; text-align: left; font-size: 13px; color: var(--ink); }
+  .tile { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: var(--radius-l);
+    background: var(--white); text-align: left; font-size: var(--text-m); color: var(--ink); }
   .tile:hover { border-color: var(--line-strong); }
-  .tile.on { border: 2px solid var(--accent); padding: 7px; background: #eef2fb; }
+  .tile.on { border: 2px solid var(--accent); padding: 7px; background: var(--blue-13); }
   /* The tick (the user's pick A, 2026-12-11): an empty ring on every tile, filled and numbered once picked. */
   .tick { position: absolute; top: 12px; right: 12px; z-index: 1; display: flex; align-items: center; justify-content: center;
-    width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ground); border-radius: 50%; background: var(--ground);
-    box-shadow: 0 0 0 1px var(--line-strong); font-size: 12px; font-weight: 700; color: var(--ground); }
+    width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--ground); border-radius: var(--round); background: var(--ground);
+    box-shadow: 0 0 0 1px var(--line-strong); font-size: var(--text-s); font-weight: 700; color: var(--ground); }
   .tile.on .tick { top: 11px; right: 11px; background: var(--accent); box-shadow: none; }
   .clear { margin-left: 8px; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer; }
-  .pic { position: relative; display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 4px; background: #f2f2f2;
-    overflow: hidden; font-size: 12px; font-weight: 600; color: #3d3d3d; }
+  .pic { position: relative; display: flex; align-items: center; justify-content: center; height: 72px; border-radius: var(--radius-s); background: var(--grey-08);
+    overflow: hidden; font-size: var(--text-s); font-weight: 600; color: var(--grey-43); }
   .pic img { width: 100%; height: 100%; object-fit: cover; }
   .skim { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
   .skim.on { visibility: visible; }
   .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
-  .length { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: 3px; background: var(--badge);
-    font-size: 11px; font-weight: 600; color: var(--ground); font-variant-numeric: tabular-nums; }
+  .length { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: var(--radius-xs); background: var(--badge);
+    font-size: var(--text-xs); font-weight: 600; color: var(--ground); font-variant-numeric: tabular-nums; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
-  .uses { font-size: 12px; color: var(--muted); }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid #eee;
-    font-size: 13px; color: var(--muted); }
+  .uses { font-size: var(--text-s); color: var(--muted); }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 20px; border-top: 1px solid var(--grey-10);
+    font-size: var(--text-m); color: var(--muted); }
 </style>

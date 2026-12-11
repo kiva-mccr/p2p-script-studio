@@ -25,6 +25,6 @@
 
 <style>
   .note { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px));
-    box-sizing: border-box; margin: 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08); font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+    box-sizing: border-box; margin: 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--ground);
+    box-shadow: var(--shadow-7); font-size: var(--text-l); line-height: 1.5; overflow-wrap: anywhere; }
 </style>

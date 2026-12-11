@@ -18,7 +18,7 @@
 {/if}
 
 <style>
-  .loading { --spin: var(--accent); display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--muted); font-size: 13px; }
+  .loading { --spin: var(--accent); display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--muted); font-size: var(--text-m); }
   .inline { display: inline-flex; margin: 0 0 0 10px; font-size: inherit; gap: 6px; }
-  .big { justify-content: center; padding: 15vh 0; font-size: 15px; gap: 10px; }
+  .big { justify-content: center; padding: 15vh 0; font-size: var(--text-xl); gap: 10px; }
 </style>

@@ -58,14 +58,14 @@
 
 <style>
   .offer { display: flex; flex-direction: column; gap: 10px; width: min(560px, calc(100% - 32px)); box-sizing: border-box;
-    margin: 8px auto 0; padding: 16px; border: 1px solid #c9d5f2; border-radius: 10px; background: #eef2fb;
-    font-size: 14px; line-height: 1.5; }
+    margin: 8px auto 0; padding: 16px; border: 1px solid var(--blue-25); border-radius: var(--radius-xl); background: var(--blue-13);
+    font-size: var(--text-l); line-height: 1.5; }
   .offer b { font-weight: 600; }
-  .line { margin: 0; color: #3d3d3d; }
+  .line { margin: 0; color: var(--grey-43); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   .file { display: inline-flex; align-items: center; cursor: pointer; position: relative; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .outline { background: #fff; }
-  .hint { margin: 0; font-size: 12px; color: var(--muted); }
-  .bad { margin: 0; font-size: 13px; color: var(--danger); }
+  .outline { background: var(--white); }
+  .hint { margin: 0; font-size: var(--text-s); color: var(--muted); }
+  .bad { margin: 0; font-size: var(--text-m); color: var(--danger); }
 </style>

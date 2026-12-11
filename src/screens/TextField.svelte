@@ -322,28 +322,28 @@
   textarea, .shown { grid-area: 1 / 1; min-width: 0; }
   textarea { width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; resize: none; field-sizing: content; min-height: 1.55em;
     font: inherit; line-height: 1.55; color: inherit; background: none; }
-  textarea:focus { outline: none; background: #f7f9ff; box-shadow: 0 0 0 6px #f7f9ff; border-radius: 2px; }
+  textarea:focus { outline: none; background: var(--blue-01); box-shadow: 0 0 0 6px var(--blue-01); border-radius: var(--radius-2xs); }
   /* Not being typed in: the formatted text shows, over a see-through text box that still takes the click. */
   .shown { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; pointer-events: none; }
   .field:not(.focused):not(.empty) textarea { opacity: 0; }
   .focused .shown, .empty .shown { visibility: hidden; }
   .shown :global(a) { color: var(--accent); }
-  .shown :global(s) { color: #8a8a8a; }
+  .shown :global(s) { color: var(--grey-36); }
   .toolbar { position: absolute; z-index: 3; display: flex; align-items: center; gap: 2px; padding: 4px;
-    border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1); }
-  .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; color: var(--ink); font-size: 14px; }
-  .tool:hover { background: #f0f3fc; color: var(--accent); }
+    border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--shadow-8); }
+  .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--ink); font-size: var(--text-l); }
+  .tool:hover { background: var(--blue-08); color: var(--accent); }
   .lists { display: flex; gap: 2px; margin: 0 0 10px -8px; }
   .lists .tool { color: var(--muted); }
   .bold { font-weight: 700; }
   .italic { font-style: italic; font-family: Georgia, serif; }
   .underline { text-decoration: underline; }
   .strike { text-decoration: line-through; }
-  .link, .clear { font-size: 13px; }
+  .link, .clear { font-size: var(--text-m); }
   .equation { font-style: italic; font-family: Georgia, serif; }
   .clear { color: var(--muted); }
   .equation, .clear { margin-left: 6px; }
-  .cite { font-size: 13px; margin-left: 6px; color: var(--accent); font-weight: 500; }
+  .cite { font-size: var(--text-m); margin-left: 6px; color: var(--accent); font-weight: 500; }
   .shown :global(sup.cite) { color: var(--accent); font-size: 0.72em; font-weight: 600; padding: 0 1px; }
   .pop { position: absolute; z-index: 4; }
   .pop.under { top: 100%; left: 0; margin-top: 8px; }

@@ -158,24 +158,24 @@
 </div>
 
 <style>
-  .wiki { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+  .wiki { display: flex; flex-direction: column; gap: 8px; font-size: var(--text-l); }
   .back { align-self: flex-start; min-height: 36px; padding: 0 6px; border: 0; background: none; color: var(--accent); font: inherit; }
   .top { display: flex; align-items: center; gap: 8px; }
-  .sum { font-size: 13px; color: var(--muted); }
-  .find { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; color: var(--muted); }
+  .sum { font-size: var(--text-m); color: var(--muted); }
+  .find { display: flex; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); color: var(--muted); }
   .find input { flex: 1; min-height: 38px; border: 0; outline: 0; font: inherit; color: var(--ink); background: none; }
   .find:focus-within { border-color: var(--accent); }
-  h3 { margin: 10px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  h3 { margin: 10px 0 0; font-size: var(--text-s); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   ul { list-style: none; margin: 0; padding: 0; }
   .item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 8px;
-    border: 0; border-radius: 6px; background: none; text-align: left; font: inherit; color: var(--ink); }
-  .item:hover { background: #eef2fb; }
+    border: 0; border-radius: var(--radius-m); background: none; text-align: left; font: inherit; color: var(--ink); }
+  .item:hover { background: var(--blue-13); }
   .name { min-width: 0; overflow-wrap: anywhere; }
-  .when { flex: 0 0 auto; font-size: 12px; color: var(--muted); }
-  .runs { margin-left: 4px; padding: 1px 6px; border-radius: 4px; background: #eef2fd; color: var(--accent-dark); font-size: 11px; }
+  .when { flex: 0 0 auto; font-size: var(--text-s); color: var(--muted); }
+  .runs { margin-left: 4px; padding: 1px 6px; border-radius: var(--radius-s); background: var(--blue-11); color: var(--accent-dark); font-size: var(--text-xs); }
   .adds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .new { display: flex; flex-direction: column; gap: 8px; }
-  .new label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); }
-  .new input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; color: var(--ink); }
-  .problem { margin: 0; color: var(--danger); font-size: 13px; }
+  .new label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-m); color: var(--muted); }
+  .new input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; color: var(--ink); }
+  .problem { margin: 0; color: var(--danger); font-size: var(--text-m); }
 </style>

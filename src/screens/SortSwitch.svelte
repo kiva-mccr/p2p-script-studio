@@ -17,8 +17,8 @@
 </div>
 
 <style>
-  .sort { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .tabs { display: flex; gap: 2px; padding: 2px; border-radius: 8px; background: #f2f2f2; }
-  button { min-height: 28px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 12px; font-weight: 500; }
-  button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+  .sort { display: flex; align-items: center; gap: 6px; font-size: var(--text-s); color: var(--muted); }
+  .tabs { display: flex; gap: 2px; padding: 2px; border-radius: var(--radius-l); background: var(--grey-08); }
+  button { min-height: 28px; padding: 0 9px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-s); font-weight: 500; }
+  button[aria-pressed='true'] { background: var(--white); color: var(--ink); box-shadow: var(--shadow-1); }
 </style>

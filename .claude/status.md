@@ -61,6 +61,8 @@ line; finished steps themselves go in ROADMAP.md.
   closed Start over that seemed dead, 2026-12-10) is done.
   DK-1 (Planning, Comments and Wiki as tabs that dock left or right, lib/docks.svelte.md, 2026-12-11) is done, and DK-2 (a moved tab folds or opens with the side it lands on).
   HI-6 (History's timeline moves like a map: drag, smooth wheel zoom, − + Fit; d3-zoom, lib/panzoom.svelte.md, 2026-12-11) is done.
+  PB-26 (the big example's reversed snowplough stood still in its collage: long stretches handed over a part at a time,
+  reversed clips opened two shots ahead, the element stepped back until the first frame, lib/backwards.md, 2026-12-11) is done.
   WL-1 (save a comment as a lesson in the wiki, lib/lessons.md, 2026-12-11) is done; WL-2 (an assistant that learns from
   the lessons) is an idea to rank.
   Live Markdown (LM, the user's pick B, 2026-12-11): LM-1 (wiki pages as one live box, CodeMirror 6, lib/livemd.md) is
@@ -133,3 +135,6 @@ line; finished steps themselves go in ROADMAP.md.
   (CHECKLIST.md §4). Its first runs found bugs on main, listed as CR-12 in ROADMAP.md, not yet fixed.
   EQ-1 (two equation helpers, MathLive and samples, with chemistry and units; broken equations marked, colour a term; Kiva 2026-12-11) is done: lib/equations.md. Real equations over the video is still Kiva's call.
   Helpers pass (Kiva's go on all ten mock-ups, 2026-12-11; HP-1 to HP-9 in ROADMAP.md, one PR each, in that order): HP-1 (the ⋯ on things that have a menu, screens/ActMenu.md) and HP-2 (keys under the row being typed in, screens/RowKeys.md) and HP-3 ("Drop here" on every row while a file is dragged, the `drop-cells` helper, screens/FilesCell.md) and HP-4 ("Hold to move" beside the ring and a faint grip on every row, the `row-hold` helper, screens/Lift.md) and HP-5 (the `speaker-list` helper, the first that starts off: `helpers-on`; and the `wheel-zoom` helper's words by the timeline's − +) are done. HP-6 (Learning mode: a sign fades after 3 uses, lib/learning.md) and HP-7 (the first-open welcome and its return, the one switch for every helper: screens/Welcome.md) are done. HP-8 (a helper's first-time intro: screens/Intro.md, lib/intros.md) is done. HP-9 (Meet the helpers, the tour's optional last part, also on the welcome and in the example's bar: screens/Tour.md, lib/tour.md `MEET`) is done: the helpers pass is complete.
+- A new UI style (2026-12-11): the user is designing one elsewhere. UI-1 (every colour, type size, corner and shadow
+  as a token in src/tokens.css, nothing visible changed) is done; UI-2 (land the style there) waits on the user's
+  style. Brief given to the user: /mnt/project-files/ui-style/style-brief.md.

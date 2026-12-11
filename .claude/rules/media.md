@@ -25,7 +25,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   off the page from `stillsAt` (lib/frames.md, RL-1, AR-4, Mediabunny), never by seeking a `<video>` and waiting for `seeked`, except as their fallback
   where WebCodecs can't decode.
 - A video played backwards takes its frames from `backwards` (lib/backwards.md, PB-12), never by seeking the element
-  a frame at a time: every seek decodes from the last keyframe, which was chunky sped up (Kiva, 2026-12-10).
+  a frame at a time: every seek decodes from the last keyframe, which was chunky sped up (Kiva, 2026-12-10). The one
+  exception (PB-26, Kiva's go, 2026-12-11): until its first frame is decoded, a step back every quarter second, so a
+  long stretch on a busy computer never stands still (the snowplough stood still its whole row).
 
 ## Docs to read first (for Claude)
 - PixiJS (the app is on 8.23.0): https://pixijs.com/llms.txt, and the `pixijs-skills` plugin.

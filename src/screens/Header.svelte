@@ -306,23 +306,23 @@
   /* The long "Not saved" and Allow editing don't fit beside the tabs: the bar wraps instead of hiding them. */
   .crumbs.locked { flex: 1 0 auto; max-width: 100%; }
   .back { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; margin-left: -10px;
-    border-radius: 8px; color: var(--muted); }
-  .back:hover { background: #f2f2f2; color: var(--accent); }
-  .branch { flex: none; max-width: 160px; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    border-radius: var(--radius-l); color: var(--muted); }
+  .back:hover { background: var(--grey-08); color: var(--accent); }
+  .branch { flex: none; max-width: 160px; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: var(--text-s); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .title { font-size: var(--text-xl); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* The title side and the buttons side grow alike, so the tabs sit in the middle of the window (#188, the user's
      pick); a side with more in it than its half pushes them over; it wraps whole onto a line of its own (fit-content) before its buttons wrap. */
   .right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; flex: 1 1 260px; min-width: fit-content; margin-left: auto; }
   .right > * { white-space: nowrap; }
   .right :global(.outline), .right .dark { padding: 0 12px; } /* narrower than elsewhere: the bar is one line at 1280 */
-  .modes { display: flex; gap: 2px; padding: 3px; border-radius: 10px; background: #f2f2f2; }
-  .modes button { min-height: 40px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-size: 14px; font-weight: 500; }
-  .modes button[aria-current] { background: var(--ground); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); color: var(--ink); }
-  .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; box-sizing: border-box; border-radius: 10px;
-    background: var(--accent); color: #fff; font-size: 12px; text-align: center; }
+  .modes { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--grey-08); }
+  .modes button { min-height: 40px; padding: 0 8px; border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); font-size: var(--text-l); font-weight: 500; }
+  .modes button[aria-current] { background: var(--ground); box-shadow: var(--shadow-1); color: var(--ink); }
+  .count { display: inline-block; min-width: 20px; margin-left: 6px; padding: 1px 6px; box-sizing: border-box; border-radius: var(--radius-xl);
+    background: var(--accent); color: var(--white); font-size: var(--text-s); text-align: center; }
   .checking { --spin: var(--accent); margin-left: 6px; color: var(--muted); }
   .count.bad { background: var(--danger); }
-  .state { padding: 4px 10px; border-radius: 999px; background: var(--added-bg); color: var(--added); font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .state { padding: 4px 10px; border-radius: var(--pill); background: var(--added-bg); color: var(--added); font-size: var(--text-m); font-weight: 500; white-space: nowrap; }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
   .outline:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
   .state.published { background: color-mix(in srgb, var(--accent) 9%, var(--ground)); color: var(--accent-dark); }
@@ -331,56 +331,56 @@
   @media (max-width: 1180px) { .age { display: none; } }
   /* The speed's badge on Play (AU-15) takes about the age's room, so the age goes sooner while it shows. */
   @media (max-width: 1360px) { .right:has(.rate) .age { display: none; } }
-  .status, .voice { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .status, .voice { flex: none; font-size: var(--text-m); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
   .status { margin-left: 6px; }
   .voice::before { content: '· '; } /* drawn, so the length's text stays just the time */
   .status.bad { color: var(--danger); }
-  .allow { flex: none; min-height: 36px; margin-left: 4px; padding: 0 14px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .allow { flex: none; min-height: 36px; margin-left: 4px; padding: 0 14px; border: 0; border-radius: var(--radius-l); background: var(--ink); color: var(--white); font-size: var(--text-m); font-weight: 500; white-space: nowrap; }
   .play { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
   /* A take played on its own (AU-13). */
-  .only { font-size: 12px; font-weight: 600; }
+  .only { font-size: var(--text-s); font-weight: 600; }
   /* The speed when it isn't 1× (AU-15): it waits while the timeline's slider is held. */
-  .rate { padding: 1px 6px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 600; }
-  .play.started { border-color: var(--accent); background: #eef2fb; color: var(--accent); }
+  .rate { padding: 1px 6px; border-radius: var(--radius-xl); background: var(--accent); color: var(--white); font-size: var(--text-s); font-weight: 600; }
+  .play.started { border-color: var(--accent); background: var(--blue-13); color: var(--accent); }
   .more { position: relative; }
-  .dots { min-width: 44px; padding: 0 12px; font-size: 18px; line-height: 1; }
+  .dots { min-width: 44px; padding: 0 12px; font-size: var(--text-4xl); line-height: 1; }
   .menu { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; display: flex; flex-direction: column; align-items: stretch;
-    min-width: 220px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: var(--ground);
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10); font-size: 14px; }
-  .menu > button:not(.dark) { min-height: 40px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--ink);
-    font-size: 14px; text-align: left; }
-  .menu > button:not(.dark):hover { background: #f2f2f2; }
-  .group { margin: 4px 12px 2px; font-size: 12px; color: var(--muted); }
+    min-width: 220px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--ground);
+    box-shadow: var(--shadow-8); font-size: var(--text-l); }
+  .menu > button:not(.dark) { min-height: 40px; padding: 0 12px; border: 0; border-radius: var(--radius-m); background: none; color: var(--ink);
+    font-size: var(--text-l); text-align: left; }
+  .menu > button:not(.dark):hover { background: var(--grey-08); }
+  .group { margin: 4px 12px 2px; font-size: var(--text-s); color: var(--muted); }
   .group.rule { margin-top: 6px; padding-top: 8px; border-top: 1px solid var(--line); }
-  .failed { padding: 4px 12px; font-size: 13px; color: var(--danger); }
+  .failed { padding: 4px 12px; font-size: var(--text-m); color: var(--danger); }
   /* Share (#234): the link with Copy, and the Teams message as it will look, above the exports. */
   .share-menu { width: 360px; max-width: calc(100vw - 32px); white-space: normal; } /* the bar's nowrap ran long lines out of the box */
   .share { display: flex; flex-direction: column; gap: 6px; padding: 6px 12px; }
-  .share .label { font-size: 12px; font-weight: 600; color: var(--muted); }
-  .share .help { font-size: 12px; color: var(--muted); }
+  .share .label { font-size: var(--text-s); font-weight: 600; color: var(--muted); }
+  .share .help { font-size: var(--text-s); color: var(--muted); }
   .link-row { display: flex; gap: 6px; }
-  .link-row input { flex: 1; min-width: 0; min-height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: 6px;
-    background: #fafafa; font: 12px ui-monospace, Menlo, monospace; color: #3d3d3d; }
-  .small { min-height: 32px; padding: 0 10px; font-size: 13px; }
+  .link-row input { flex: 1; min-width: 0; min-height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--radius-m);
+    background: var(--grey-02); font: 12px ui-monospace, Menlo, monospace; color: var(--grey-43); }
+  .small { min-height: 32px; padding: 0 10px; font-size: var(--text-m); }
   .teams-copy { align-self: flex-start; }
   /* A small picture of the message in Teams: its lavender and its purple links. */
-  .teams { padding: 10px; border: 1px solid #e1dff5; border-radius: 6px; background: #f5f5fc; font-size: 13px; line-height: 1.5;
+  .teams { padding: 10px; border: 1px solid var(--blue-20); border-radius: var(--radius-m); background: var(--blue-06); font-size: var(--text-m); line-height: 1.5;
     overflow-wrap: anywhere; }
   .teams :global(p) { margin: 0; }
-  .teams :global(a) { color: #4f52b2; }
+  .teams :global(a) { color: var(--blue-36); }
   .teams .waiting { color: var(--muted); }
   .approve-menu { width: 380px; gap: 12px; padding: 16px; white-space: normal; }
   .approve-menu p { margin: 0; }
   .lead { font-weight: 600; }
   .approve-menu textarea { box-sizing: border-box; width: 100%; min-height: 96px; padding: 10px 12px; border: 1px solid var(--line-strong);
-    border-radius: 8px; font: inherit; font-size: 14px; line-height: 1.5; resize: vertical; }
-  .quiet { font-size: 13px; color: var(--muted); }
-  .makes { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 13px; }
-  .held { margin: 0; padding: 8px 10px; border-radius: 8px; background: #fff4e5; font-size: 13px; line-height: 1.45; color: #3d3d3d; }
+    border-radius: var(--radius-l); font: inherit; font-size: var(--text-l); line-height: 1.5; resize: vertical; }
+  .quiet { font-size: var(--text-m); color: var(--muted); }
+  .makes { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--text-m); }
+  .held { margin: 0; padding: 8px 10px; border-radius: var(--radius-l); background: var(--orange-03); font-size: var(--text-m); line-height: 1.45; color: var(--grey-43); }
   .loose { display: flex; flex-direction: column; gap: 2px; max-height: 280px; overflow-y: auto; }
-  .loose button { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 6px;
-    background: none; color: var(--ink); font-size: 13px; text-align: left; }
-  .loose button:hover { background: #f2f2f2; }
+  .loose button { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 4px 8px; border: 0; border-radius: var(--radius-m);
+    background: none; color: var(--ink); font-size: var(--text-m); text-align: left; }
+  .loose button:hover { background: var(--grey-08); }
   .loose b { font-weight: 600; }
   .loose span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
   .actions { display: flex; justify-content: flex-end; gap: 8px; }

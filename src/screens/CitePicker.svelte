@@ -71,19 +71,19 @@
 
 <style>
   .picker { width: 420px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px; border: 1px solid var(--line-strong);
-    border-radius: 10px; background: #fff; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12); font-size: 14px; color: var(--ink);
+    border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-17); font-size: var(--text-l); color: var(--ink);
     white-space: normal; line-height: 1.4; }
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-  input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--accent); border-radius: 8px; font: inherit; }
+  label { display: block; font-size: var(--text-s); color: var(--muted); margin-bottom: 4px; }
+  input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--accent); border-radius: var(--radius-l); font: inherit; }
   .list { max-height: 300px; overflow-y: auto; margin-top: 4px; }
-  .group { padding: 8px 10px 2px; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
-  .item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none;
+  .group { padding: 8px 10px 2px; font-size: var(--text-xs); font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
+  .item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-l); background: none;
     text-align: left; font: inherit; color: inherit; }
-  .item.on { background: #f0f3fc; }
+  .item.on { background: var(--blue-08); }
   .name { font-weight: 500; }
-  .about { font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .about { font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .none { margin: 8px 10px; color: var(--muted); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); }
   .add { min-height: 36px; padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 500; }
-  .help { font-size: 12px; color: var(--muted); }
+  .help { font-size: var(--text-s); color: var(--muted); }
 </style>

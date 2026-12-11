@@ -21,7 +21,7 @@
 <style>
   .pointer { position: fixed; z-index: 9; width: 20px; height: 20px; pointer-events: none; }
   .pointer path { fill: var(--ink); stroke: var(--ground); stroke-width: 1.2; }
-  .pointer::after { content: ''; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: 50%;
+  .pointer::after { content: ''; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: var(--round);
     opacity: 0; animation: tap 0.5s ease-out 0.9s 2; }
   @keyframes tap { from { opacity: 1; transform: scale(0.4); } to { opacity: 0; transform: scale(1.5); } }
   @media (prefers-reduced-motion: reduce) { .pointer::after { animation-delay: 0s; } }

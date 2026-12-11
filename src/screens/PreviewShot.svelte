@@ -182,7 +182,7 @@
   <div class="layer" class:waiting={!layer.ready && !layer.ahead} style:z-index={layer.z} class:collage-on={layer.paths.length > 1} class:grid={layer.paths.length === 4} class:upright class:in={layer.ready} data-ready={layer.ready || undefined}>
     {#each layer.paths as path, i (path)}
       {#if isVideo(path) && layer.urls[path]}
-        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
+        <span class="cut" use:late={[layer.id, path]}><MediaPlayer url={layer.urls[path]} edit={layer.edits[path] ?? null} follow={!layer.edits[path]} at={layer.ahead ? layer.ats?.[i] ?? layer.at : layer.key === key ? ats?.[i] ?? at : undefined} start={layer.edits[path] ? (layer.ahead ? layer.ats?.[i] : ats?.[i]) : undefined} playing={!layer.ahead && playing} rate={playback.rate} muted warm name={path} onReady={() => readyFor(layer.id, path)} onMedia={(v) => seen(layer.id, path, v)} onFrames={(c) => seen(layer.id, path, c)} /></span>
       {:else if layer.urls[path] && stage !== false && !/\.gif$/i.test(path)}
         <span class="pic" use:photo={[layer.id, path, layer.urls[path]]}></span>
       {:else if layer.urls[path]}
@@ -199,7 +199,7 @@
 <style>
   /* Its own stacking order (the layers' z-index), under the preview's card, tag and words. */
   .shots { position: absolute; inset: 0; z-index: 0; }
-  .layer { position: absolute; inset: 0; display: flex; gap: 3px; background: #0b0b0b; }
+  .layer { position: absolute; inset: 0; display: flex; gap: 3px; background: var(--grey-50); }
   .layer.waiting { opacity: 0; }
   /* PB-3: a cut fades the new shot in over the old one in one frame (BLEND, 33 ms); the old stays whole beneath it. */
   .layer.in { animation: cut-in 33ms linear; }
@@ -218,5 +218,5 @@
   .gl .layer { background: none; animation: none; }
   .gl .cut, .pic { opacity: 0; }
   .gl .layer:not([data-ready]) :is(.vid, img) { visibility: hidden; }
-  .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: #2b2b2b; color: #eee; font-size: 10px; overflow: hidden; white-space: nowrap; }
+  .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: var(--grey-46); color: var(--grey-10); font-size: var(--text-2xs); overflow: hidden; white-space: nowrap; }
 </style>

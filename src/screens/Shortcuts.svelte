@@ -96,14 +96,14 @@
 <p class="hint help">Click a key to change it. No key switches between Write, Review and History: that step is always a click.</p>
 
 <style>
-  .group { margin: 14px 0 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
-  .line { display: flex; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid #f2f2f2; font-size: 14px; }
+  .group { margin: 14px 0 2px; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
+  .line { display: flex; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid var(--grey-08); font-size: var(--text-l); }
   .what { flex: 1; }
-  kbd, .key { padding: 2px 8px; border: 1px solid #cfcfcf; border-bottom-width: 2px; border-radius: 5px; background: #fafafa;
-    font-family: inherit; font-size: 12px; font-weight: 500; line-height: 18px; color: var(--ink); white-space: nowrap; }
+  kbd, .key { padding: 2px 8px; border: 1px solid var(--grey-25); border-bottom-width: 2px; border-radius: var(--radius-s-plus); background: var(--grey-02);
+    font-family: inherit; font-size: var(--text-s); font-weight: 500; line-height: 18px; color: var(--ink); white-space: nowrap; }
   .key { min-height: 28px; cursor: pointer; }
   .key:hover { border-color: var(--accent); }
-  .key.changing { border-color: var(--accent); background: #f2f5fd; color: var(--accent); }
-  .reset { border: 0; background: none; padding: 4px; font-size: 12px; color: var(--accent); cursor: pointer; }
-  .message { margin: 4px 0 0; font-size: 13px; color: #9a3412; }
+  .key.changing { border-color: var(--accent); background: var(--blue-07); color: var(--accent); }
+  .reset { border: 0; background: none; padding: 4px; font-size: var(--text-s); color: var(--accent); cursor: pointer; }
+  .message { margin: 4px 0 0; font-size: var(--text-m); color: var(--orange-25); }
 </style>

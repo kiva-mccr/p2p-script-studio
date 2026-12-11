@@ -556,46 +556,46 @@
 </div>
 
 <style>
-  .credit { padding: 0; border: 0; background: none; font: inherit; font-size: 12px; color: var(--muted); cursor: pointer; }
+  .credit { padding: 0; border: 0; background: none; font: inherit; font-size: var(--text-s); color: var(--muted); cursor: pointer; }
   .credit .mark { color: var(--accent); font-weight: 600; }
   .credit-pop { position: relative; z-index: 4; }
-  .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: 6px; }
+  .files { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; border-radius: var(--radius-m); }
   /* #262: dashed while files are over the page, solid under the pointer (the user's note on board 81). */
-  .files.target { outline: 2px dashed #9db0e0; outline-offset: 4px; }
+  .files.target { outline: 2px dashed var(--blue-31); outline-offset: 4px; }
   .files.drop-over { outline: 2px solid var(--accent); }
   .drop-here { position: absolute; inset: -4px; z-index: 2; display: flex; align-items: center; justify-content: center;
-    padding: 8px; border-radius: 8px; background: rgba(238, 242, 251, 0.94); color: var(--accent); font-size: 13px;
+    padding: 8px; border-radius: var(--radius-l); background: var(--mist-a94); color: var(--accent); font-size: var(--text-m);
     font-weight: 500; text-align: center; pointer-events: none; }
   .drop-here.all { opacity: 0.9; } /* a little of the cell shows through; no new colour (rules.test.ts) */
-  .drop-hint { font-size: 12px; color: var(--muted); }
-  .stand-in { display: block; width: 160px; max-width: 100%; height: 120px; border-radius: 6px; background: #ededed; }
+  .drop-hint { font-size: var(--text-s); color: var(--muted); }
+  .stand-in { display: block; width: 160px; max-width: 100%; height: 120px; border-radius: var(--radius-m); background: var(--grey-11); }
   .stand-in.video { width: 213px; }
-  .stand-in.pdf { width: 86px; height: 112px; border-radius: 3px; }
-  .stand-in.audio { width: 220px; height: 42px; border-radius: 22px; }
+  .stand-in.pdf { width: 86px; height: 112px; border-radius: var(--radius-xs); }
+  .stand-in.audio { width: 220px; height: 42px; border-radius: var(--radius-4xl); }
   .stand-in.text, .stand-in.word { width: 260px; height: 92px; }
   /* A file being copied in: a tile the size of a video's preview, its still dimmed under a bar (mock-up, 2026-12-04). */
   .copying { position: relative; display: block; width: 213px; max-width: 100%; height: 120px; overflow: hidden;
-    border-radius: 6px; background: #ededed; }
+    border-radius: var(--radius-m); background: var(--grey-11); }
   .copying img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
   .copying .bar { position: absolute; left: 10px; right: 10px; bottom: 30px; height: 5px; overflow: hidden;
-    border-radius: 3px; background: rgba(0, 0, 0, 0.15); }
-  .copying .bar i { display: block; height: 100%; border-radius: 3px; background: var(--accent); transition: width 0.25s linear; }
-  .copying .say { position: absolute; left: 10px; right: 30px; bottom: 7px; overflow: hidden; font-size: 12px;
+    border-radius: var(--radius-xs); background: var(--black-a15); }
+  .copying .bar i { display: block; height: 100%; border-radius: var(--radius-xs); background: var(--accent); transition: width 0.25s linear; }
+  .copying .say { position: absolute; left: 10px; right: 30px; bottom: 7px; overflow: hidden; font-size: var(--text-s);
     color: var(--ink); text-overflow: ellipsis; white-space: nowrap; }
   .copying .remove { position: absolute; right: 0; bottom: 0; opacity: 1; }
-  .copying.failed { background: #fbeeed; }
+  .copying.failed { background: var(--red-02); }
   .copying.failed .say { bottom: 36px; right: 10px; color: var(--danger); white-space: normal; }
   .copying .again { position: absolute; left: 10px; bottom: 8px; padding: 2px 8px; border: 1px solid var(--line-strong);
-    border-radius: 6px; background: #fff; font-size: 12px; }
+    border-radius: var(--radius-m); background: var(--white); font-size: var(--text-s); }
   @media (prefers-reduced-motion: reduce) { .copying .bar i { transition: none; } }
-  .file-grip { color: var(--muted); font-size: 14px; line-height: 1; cursor: grab; opacity: 0; touch-action: none; user-select: none; }
+  .file-grip { color: var(--muted); font-size: var(--text-l); line-height: 1; cursor: grab; opacity: 0; touch-action: none; user-select: none; }
   .chip .file-grip { padding: 0 0 0 6px; margin-right: -4px; }
-  .shot .file-grip { position: absolute; top: 4px; left: 4px; z-index: 2; padding: 3px 2px; border-radius: 4px; background: color-mix(in srgb, var(--ground) 90%, transparent); }
+  .shot .file-grip { position: absolute; top: 4px; left: 4px; z-index: 2; padding: 3px 2px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--ground) 90%, transparent); }
   .chip:hover .file-grip, .shot:hover .file-grip { opacity: 1; }
-  .chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: 6px; background: #f5f5f5; font-size: 13px; }
+  .chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: var(--radius-m); background: var(--grey-06); font-size: var(--text-m); }
   .chip > a, .open, .words { padding: 6px 4px 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
   .chip > a { text-decoration: underline; text-decoration-color: var(--line-strong); }
-  .open { border: 0; background: none; font-size: 13px; text-align: left; }
+  .open { border: 0; background: none; font-size: var(--text-m); text-align: left; }
   .open:hover, .chip > a:hover { color: var(--accent); }
   .kind, .site { color: var(--muted); }
   /* In a narrow column the site gives way before the name (the whole address is on hover). */
@@ -604,9 +604,9 @@
   .rename { display: inline-flex; padding: 4px 3px 4px 6px; }
   .name-line { display: flex; gap: 6px; }
   .name-line input { flex: 1; min-width: 0; }
-  .put { flex: none; padding: 5px 12px; border: 0; border-radius: 6px; background: var(--ink); color: var(--ground); font-size: 13px; }
+  .put { flex: none; padding: 5px 12px; border: 0; border-radius: var(--radius-m); background: var(--ink); color: var(--ground); font-size: var(--text-m); }
   .words { color: var(--muted); font-style: italic; }
-  .remove { border: 0; background: none; color: var(--muted); padding: 4px 8px; font-size: 15px; opacity: 0; }
+  .remove { border: 0; background: none; color: var(--muted); padding: 4px 8px; font-size: var(--text-xl); opacity: 0; }
   .chip:hover .remove, .remove:focus-visible { opacity: 1; }
   .remove:hover { color: var(--danger); }
   /* #209: the name over the preview's bottom, faded in on hover or focus; clicks on the name reach the preview. */
@@ -614,45 +614,45 @@
   .shot { position: relative; display: flex; align-items: center; justify-content: center; width: fit-content;
     max-width: 100%; min-width: 120px; min-height: 48px; }
   .over { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 4px;
-    padding: 18px 2px 4px 8px; border-radius: 0 0 6px 6px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
-    color: #fff; font-size: 12px; line-height: 1.3; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+    padding: 18px 2px 4px 8px; border-radius: 0 0 var(--radius-m) var(--radius-m); background: linear-gradient(transparent, var(--black-a65));
+    color: var(--white); font-size: var(--text-s); line-height: 1.3; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
   .shot:hover .over, .shot:focus-within .over { opacity: 1; }
   .over .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .over .remove { color: #fff; opacity: 1; pointer-events: auto; }
-  .over .edit { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 2px 6px; border: 0; border-radius: 4px;
-    background: rgba(255, 255, 255, 0.18); color: #fff; font-size: 12px; pointer-events: none; }
+  .over .remove { color: var(--white); opacity: 1; pointer-events: auto; }
+  .over .edit { display: inline-flex; align-items: center; gap: 3px; flex: none; padding: 2px 6px; border: 0; border-radius: var(--radius-s);
+    background: var(--white-a18); color: var(--white); font-size: var(--text-s); pointer-events: none; }
   .shot:hover .over .edit, .shot:focus-within .over .edit { pointer-events: auto; }
-  .over .edit:hover { background: rgba(255, 255, 255, 0.32); }
+  .over .edit:hover { background: var(--white-a32); }
   /* The credit quotes (AP-8) only take clicks while the strip shows, at its left, so a small preview's middle still
      opens it. On a chip they always show, so a file still needing a credit is seen without hovering. */
   .credit-add { display: inline-flex; padding: 3px; opacity: 1; }
   .credit-add:hover { color: var(--ink); }
-  .credit-add .badge { stroke: #f5f5f5; stroke-width: 2; }
+  .credit-add .badge { stroke: var(--grey-06); stroke-width: 2; }
   .credit-add .x { fill: var(--danger); }
   .credit-add .check { fill: var(--accent); }
-  .over .credit-add:hover { color: #fff; }
-  .over .credit-add .badge { stroke: #3a3a3a; }
+  .over .credit-add:hover { color: var(--white); }
+  .over .credit-add .badge { stroke: var(--grey-44); }
   .over .credit-add { pointer-events: none; }
   .shot:hover .over .credit-add, .shot:focus-within .over .credit-add { pointer-events: auto; }
-  .over .remove:hover { color: #ffb4ab; }
+  .over .remove:hover { color: var(--red-06); }
   /* A video being played has its controls at the bottom: the name goes to the top instead. */
-  .shot:has(:global(video)) .over { top: 0; bottom: auto; padding: 4px 2px 18px 8px; border-radius: 6px 6px 0 0;
-    background: linear-gradient(rgba(0, 0, 0, 0.65), transparent); }
+  .shot:has(:global(video)) .over { top: 0; bottom: auto; padding: 4px 2px 18px 8px; border-radius: var(--radius-m) var(--radius-m) 0 0;
+    background: linear-gradient(var(--black-a65), transparent); }
   .files:focus { outline: 1px solid var(--line-strong); outline-offset: 4px; }
   /* The hint never takes a second line: in a narrow column it is cut short, so rows don't grow (#304). */
   .add-line { display: flex; align-items: baseline; gap: 6px; max-width: 100%; }
   .add, .paste-hint { opacity: 0; }
-  .add { flex: none; border: 0; background: none; padding: 4px 0; color: var(--muted); font-size: 13px; white-space: nowrap; }
-  .paste-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--muted); }
+  .add { flex: none; border: 0; background: none; padding: 4px 0; color: var(--muted); font-size: var(--text-m); white-space: nowrap; }
+  .paste-hint { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-s); color: var(--muted); }
   .add:focus-visible, :global(.row:hover) :is(.add, .paste-hint), :global(.row:focus-within) :is(.add, .paste-hint) { opacity: 1; }
   .add:hover { color: var(--accent); }
   .add-form { display: flex; flex-direction: column; gap: 6px; width: 100%; }
   .ways { display: flex; flex-wrap: wrap; gap: 6px; }
-  .copied { font-size: 12px; color: var(--muted); }
+  .copied { font-size: var(--text-s); color: var(--muted); }
   /* Where a file carried over its own row would land: a blue line that takes no room (the gaps either side cancel). */
-  .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: 2px; background: var(--accent); pointer-events: none; }
-  .extras { padding: 2px 8px; border: 0; border-radius: 10px; background: #f2f2f2; font-size: 12px; color: var(--muted); }
-  .extras:hover { background: #e4e4e4; color: var(--ink); }
-  .choose { border: 1px solid var(--line-strong); border-radius: 6px; background: #fff; padding: 5px 10px; font-size: 13px; }
-  .add-form input { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: 6px; }
+  .slot { align-self: stretch; height: 3px; margin: -7.5px 0; border-radius: var(--radius-2xs); background: var(--accent); pointer-events: none; }
+  .extras { padding: 2px 8px; border: 0; border-radius: var(--radius-xl); background: var(--grey-08); font-size: var(--text-s); color: var(--muted); }
+  .extras:hover { background: var(--grey-17); color: var(--ink); }
+  .choose { border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); padding: 5px 10px; font-size: var(--text-m); }
+  .add-form input { font: inherit; font-size: var(--text-m); padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); }
 </style>

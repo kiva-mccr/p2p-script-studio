@@ -50,17 +50,17 @@
 
 <style>
   .help-menu { position: relative; flex: none; }
-  .q { font-size: 15px; font-weight: 600; }
+  .q { font-size: var(--text-xl); font-weight: 600; }
   .dim .q:not(:hover, [aria-expanded='true']) { border-color: var(--line); color: var(--muted); }
-  .dark .q { border-color: #555; background: none; color: #bbb; }
-  .dark .q:hover, .dark .q[aria-expanded='true'] { border-color: #999; color: #eee; }
+  .dark .q { border-color: var(--grey-40); background: none; color: var(--grey-30); }
+  .dark .q:hover, .dark .q[aria-expanded='true'] { border-color: var(--grey-34); color: var(--grey-10); }
   .dark .list { top: auto; bottom: calc(100% + 8px); }
   .list { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 220px; padding: 6px; box-sizing: border-box; border: 1px solid var(--line);
-    border-radius: 10px; background: #fff; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12); display: flex; flex-direction: column; }
-  .list button, .list a { display: flex; align-items: center; min-height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none;
-    font: inherit; font-size: 14px; color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; gap: 8px; }
-  .list button:hover, .list a:hover { background: #f5f5f5; }
-  .list .version { min-height: 36px; font-size: 12px; color: var(--muted); }
+    border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-13); display: flex; flex-direction: column; }
+  .list button, .list a { display: flex; align-items: center; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-m); background: none;
+    font: inherit; font-size: var(--text-l); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; gap: 8px; }
+  .list button:hover, .list a:hover { background: var(--grey-06); }
+  .list .version { min-height: 36px; font-size: var(--text-s); color: var(--muted); }
   span.version { display: flex; align-items: center; padding: 0 10px; }
-  hr { height: 1px; margin: 4px; border: 0; background: #eee; }
+  hr { height: 1px; margin: 4px; border: 0; background: var(--grey-10); }
 </style>

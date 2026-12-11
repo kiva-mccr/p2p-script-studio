@@ -55,8 +55,8 @@
 
 <style>
   /* Its full height from the start, before CodeMirror is fetched, so nothing grows a moment after it shows. */
-  .md { box-sizing: border-box; min-height: calc(var(--lines, 1) * 1.6em + 22px); border: 1px solid var(--line-strong); border-radius: 8px;
-    padding: 4px 10px; background: var(--ground); font-size: 14px; }
+  .md { box-sizing: border-box; min-height: calc(var(--lines, 1) * 1.6em + 22px); border: 1px solid var(--line-strong); border-radius: var(--radius-l);
+    padding: 4px 10px; background: var(--ground); font-size: var(--text-l); }
   .md:focus-within { border-color: var(--accent); }
   .md :global(.cm-content) { min-height: calc(var(--lines, 1) * 1.6em + 12px); }
 </style>

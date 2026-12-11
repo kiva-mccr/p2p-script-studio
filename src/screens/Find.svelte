@@ -175,16 +175,16 @@
 
 <style>
   .find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 -8px 8px; padding: 10px 8px;
-    border-bottom: 1px solid var(--line); background: #fafafa; }
-  label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
-  input { width: 200px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #bdbdbd; border-radius: 8px; font: inherit; font-size: 14px; color: var(--ink); background: #fff; }
-  .count { min-width: 76px; font-size: 13px; color: var(--muted); }
+    border-bottom: 1px solid var(--line); background: var(--grey-02); }
+  label { display: flex; align-items: center; gap: 8px; font-size: var(--text-m); color: var(--muted); }
+  input { width: 200px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--grey-29); border-radius: var(--radius-l); font: inherit; font-size: var(--text-l); color: var(--ink); background: var(--white); }
+  .count { min-width: 76px; font-size: var(--text-m); color: var(--muted); }
   .count.none { color: var(--danger); }
-  button { min-height: 36px; padding: 0 12px; border: 1px solid #dadada; border-radius: 8px; background: #fff; color: var(--ink); font-size: 14px; font-weight: 500; }
-  button:disabled { color: #9a9a9a; }
+  button { min-height: 36px; padding: 0 12px; border: 1px solid var(--grey-21); border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-l); font-weight: 500; }
+  button:disabled { color: var(--grey-33); }
   .icon { width: 36px; padding: 0; }
-  .toggle { padding: 0 10px; font-size: 13px; }
-  .toggle[aria-pressed='true'] { border-color: var(--accent); background: #eef2fb; }
-  .split { width: 1px; height: 24px; margin: 0 4px; background: #dadada; }
+  .toggle { padding: 0 10px; font-size: var(--text-m); }
+  .toggle[aria-pressed='true'] { border-color: var(--accent); background: var(--blue-13); }
+  .split { width: 1px; height: 24px; margin: 0 4px; background: var(--grey-21); }
   .close { margin-left: auto; }
 </style>

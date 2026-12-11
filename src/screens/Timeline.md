@@ -105,3 +105,5 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - Waveforms (AR-5) are asked for only for takes in view or a view's width either side, 150 ms after the view last
   moved, and never before the tracks were measured (`viewKnown`): on opening, the view can be read before the zoom fits,
   when every take looks in view, and all were decoded.
+- PB-26: the reversed clips two shots ahead (`host.backSoon`) are opened early (lib/backwards.md `early`), with the
+  URLs the preview plays from; all closed as the timeline goes.

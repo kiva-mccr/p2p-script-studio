@@ -171,26 +171,26 @@
 </Window>
 
 <style>
-  .body { padding: 12px 20px 16px; font-size: 14px; line-height: 1.5; }
+  .body { padding: 12px 20px 16px; font-size: var(--text-l); line-height: 1.5; }
   .this { margin: 0 0 4px; color: var(--muted); }
-  .step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid #f0f0f0; }
+  .step { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--grey-09); }
   .step:first-of-type { border-top: 0; }
   .step p { margin: 2px 0 8px; }
-  .n { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--line-strong); border-radius: 50%;
+  .n { display: grid; place-items: center; width: 28px; height: 28px; border: 1.5px solid var(--line-strong); border-radius: var(--round);
     color: var(--muted); font-weight: 600; }
-  .done .n { border-color: #17703a; background: #17703a; color: #fff; }
+  .done .n { border-color: var(--green-08); background: var(--green-08); color: var(--white); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  code { padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #f7f7f7; font-size: 13px; overflow-wrap: anywhere; }
-  .outline { background: #fff; }
+  code { padding: 5px 8px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--grey-03); font-size: var(--text-m); overflow-wrap: anywhere; }
+  .outline { background: var(--white); }
   .drop { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px; border: 1.5px dashed var(--line-strong);
-    border-radius: 8px; }
-  .drop.over { border-color: var(--accent); background: #eef2fb; }
-  .drop.ok { border-color: #17703a; background: #ecf8f0; }
-  .drop span { color: #3d3d3d; }
+    border-radius: var(--radius-l); }
+  .drop.over { border-color: var(--accent); background: var(--blue-13); }
+  .drop.ok { border-color: var(--green-08); background: var(--green-01); }
+  .drop span { color: var(--grey-43); }
   .drop .muted { color: var(--muted); }
-  .fp { font-size: 12px; }
-  .note { margin: 6px 0 0; font-size: 13px; color: #17703a; }
-  .help { margin: 6px 0 0; font-size: 12px; color: var(--muted); }
+  .fp { font-size: var(--text-s); }
+  .note { margin: 6px 0 0; font-size: var(--text-m); color: var(--green-08); }
+  .help { margin: 6px 0 0; font-size: var(--text-s); color: var(--muted); }
   .path { overflow-wrap: anywhere; }
-  .bad { margin: 8px 0 0; font-size: 13px; color: var(--danger); }
+  .bad { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

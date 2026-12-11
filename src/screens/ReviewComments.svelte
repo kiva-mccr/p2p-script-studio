@@ -364,29 +364,29 @@
   .top, .list { display: flex; flex-direction: column; gap: 12px; }
   .top { flex: none; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
   .list { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: -12px -4px 0; padding: 12px 4px 4px; }
-  h2 { margin: 0; font-size: 14px; font-weight: 600; }
+  h2 { margin: 0; font-size: var(--text-l); font-weight: 600; }
   .open { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 8px; }
-  .kind { margin: 4px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
-  .card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .kind { margin: 4px 0 0; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
+  .card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--white); }
   .compose { border-color: var(--accent); }
-  .folded-draft { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border: 1px dashed var(--line); border-radius: 8px; font-size: 13px; }
+  .folded-draft { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 10px; border: 1px dashed var(--line); border-radius: var(--radius-l); font-size: var(--text-m); }
   .folded-draft .what { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
   .folded-draft b { color: var(--ink); font-weight: 500; }
   .folded-draft .link { font-weight: 500; white-space: nowrap; }
-  .who { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; color: var(--muted); }
-  .switch { display: flex; gap: 2px; padding: 3px; border-radius: 8px; background: #f2f2f2; align-self: flex-start; }
-  .switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 13px; }
-  .switch button[aria-pressed='true'] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
-  blockquote { margin: 0; padding-left: 10px; border-left: 3px solid #e0b100; font-size: 14px; color: #3d3d3d; }
-  textarea { font: inherit; font-size: 14px; padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: 8px; resize: vertical; }
-  .why { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-  .add-why { align-self: flex-start; font-size: 13px; }
+  .who { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-m); color: var(--muted); }
+  .switch { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-l); background: var(--grey-08); align-self: flex-start; }
+  .switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-m); }
+  .switch button[aria-pressed='true'] { background: var(--white); color: var(--ink); box-shadow: var(--shadow-1); }
+  blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--yellow-06); font-size: var(--text-l); color: var(--grey-43); }
+  textarea { font: inherit; font-size: var(--text-l); padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); resize: vertical; }
+  .why { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-s); color: var(--muted); }
+  .add-why { align-self: flex-start; font-size: var(--text-m); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .small { min-height: 40px; padding: 0 16px; font-size: 14px; }
-  .missing { margin: 0; font-size: 13px; color: var(--danger); }
-  .quiet { margin: 0; font-size: 13px; color: var(--muted); }
+  .small { min-height: 40px; padding: 0 16px; font-size: var(--text-l); }
+  .missing { margin: 0; font-size: var(--text-m); color: var(--danger); }
+  .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
   .slot { display: flex; flex-direction: column; }
   /* Playing: the playing row's cards are lit as its row (under the script too, the list then scrolls on its own). */
-  .slot.now { border-radius: 10px; box-shadow: 0 0 0 3px #c9d7f2; }
+  .slot.now { border-radius: var(--radius-xl); box-shadow: 0 0 0 3px var(--blue-23); }
   .group { display: flex; flex-direction: column; gap: inherit; }
 </style>

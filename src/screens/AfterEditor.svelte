@@ -28,11 +28,11 @@
 </div>
 
 <style>
-  .after-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: 13px; color: var(--muted); }
+  .after-editor { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; font-size: var(--text-m); color: var(--muted); }
   .words { display: inline-flex; align-items: center; gap: 8px; }
-  .words input { width: 260px; max-width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 8px; font: inherit; color: var(--ink); }
+  .words input { width: 260px; max-width: 100%; min-height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); font: inherit; color: var(--ink); }
   .seconds { display: inline-flex; align-items: center; gap: 6px; }
-  .seconds button { width: 36px; height: 36px; border: 1px solid var(--line-strong); border-radius: 8px; background: #fff; font-size: 16px; color: var(--ink); }
+  .seconds button { width: 36px; height: 36px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-2xl); color: var(--ink); }
   .seconds button:disabled { opacity: 0.4; }
   .value { min-width: 44px; text-align: center; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
 </style>

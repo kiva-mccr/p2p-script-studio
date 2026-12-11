@@ -99,21 +99,21 @@
 {#if __SEALED__}<SealedModels />{/if}
 
 <style>
-  label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 500; }
+  label { display: block; margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; }
   .picker { position: relative; }
-  .field { width: 100%; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border: 1px solid #d0d0d0;
-    border-radius: 8px; background: #fff; color: var(--ink); font: inherit; font-size: 14px; text-align: left; }
+  .field { width: 100%; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--grey-24);
+    border-radius: var(--radius-l); background: var(--white); color: var(--ink); font: inherit; font-size: var(--text-l); text-align: left; }
   .field[aria-expanded='true'] { border-color: var(--accent); }
   .field svg { flex: none; color: var(--muted); }
   .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tag { flex: none; font-size: 13px; color: var(--muted); }
+  .tag { flex: none; font-size: var(--text-m); color: var(--muted); }
   .list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1; margin: 0; padding: 6px; list-style: none;
-    border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1); }
-  .list li { min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
-  .list li.active { background: #f2f5fd; }
+    border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-15); }
+  .list li { min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius-m); font-size: var(--text-l); cursor: pointer; }
+  .list li.active { background: var(--blue-07); }
   .tick { width: 14px; flex: none; color: var(--accent); }
-  .group { margin: 20px 0 8px; font-size: 14px; font-weight: 500; }
+  .group { margin: 20px 0 8px; font-size: var(--text-l); font-weight: 500; }
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-weight: 400; line-height: 1.4; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: var(--accent); }
-  .check small { display: block; font-size: 13px; color: var(--muted); }
+  .check small { display: block; font-size: var(--text-m); color: var(--muted); }
 </style>
