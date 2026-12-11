@@ -3,6 +3,8 @@
 Read this before starting a step (CLAUDE.md points here). Keep it current: after a step lands, say so here in a
 line; finished steps themselves go in ROADMAP.md.
 
+- Known problems (2026-12-11): KP-1 to KP-12 in ROADMAP.md group what was never seen for real, unfixed bugs and
+  risks, unranked; open steps each carry a "Risk:" line. Add a new problem there, not only to docs/known-gaps.md.
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
   AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. News and the
