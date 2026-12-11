@@ -13,3 +13,5 @@ at 720p or 1080p, one ProRes .mov, the 4K clip copied as filmed), and `CREDITS.m
 - Every clip sits inside one shot (BX-5): a clip with a shot cut stops the build (`cuts.ts`) and is deleted. Places
   were picked from the cut times listed in `cuts.md`; the same view twice (rows 4 and 19 once both showed the
   coast) is worth avoiding too.
+- A clip's name says what is on screen (BX-10, 2026-12-11): after a clip is moved or trimmed, look at it and rename
+  it in `CLIPS` and `episode/script.md` together if the name no longer fits.

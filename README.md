@@ -139,7 +139,8 @@ Status: a first working version. What it does today:
   Split Off starts a branch from an older version: light that one dot, press Split Off, name the branch, and you are
   in it. A branch keeps its own text, so two people can work in different branches at once without touching each
   other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
-  another line's name on the timeline takes you into that one. Comments, takes and files are shared by all branches.
+  another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row; takes and
+  files are shared by all branches.
   To rename an open branch, hover its name on the timeline and click the pencil: Enter keeps the new name, Esc puts
   the old one back, and Undo is offered.
   Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
@@ -349,7 +350,8 @@ Status: a first working version. What it does today:
   Review, no comments.
 - **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an
   optional note such as "Needs a source". Step through flagged rows with ‹ › above the table or on any flag's note ("2 of 4"), and Clear each one.
-  Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. Flags never change the
+  Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. A flag set in a branch
+  stays in it until a join takes its row. Flags never change the
   script, never make a History version and never show in exports.
 - **Voice-over:** the mic beside each row's dialogue records a take of that line (grey: none yet; blue: there is
   one). Play it back, see its length and words a minute, record again or delete it (both with Undo at the bottom:
