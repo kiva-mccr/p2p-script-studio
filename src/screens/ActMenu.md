@@ -15,7 +15,15 @@ keys; choosing one does what its button does.
   of the app's own code (measured 2026-12-11), and nobody right-clicks in the first second. Until it has loaded a
   right-click gives the browser's menu.
 - Shift+right-click, a text box, and anywhere nothing has a list: the browser's own menu, untouched.
-- Esc is taken by a capture layer of `keys` while it is open, so the Settings window or the screen under it stays.
-- Right-click on another thing while open: it closes, then opens there (the anchor is read when it opens).
+- Esc is taken by a capture layer of `keys` while it is open, and the layer stops the key itself: without that the
+  bubble layers heard it too, and Esc on the menu paused the player or threw away a take being recorded (the
+  fresh-eyes review, 2026-12-11).
+- While it is open Bits UI's scroll lock puts `pointer-events: none` on `<body>`, so a right-click on a second
+  thing landed on `<html>`, found no list and showed the browser's menu over ours: `menu` lifts that for one
+  `elementFromPoint` to find what is under the pointer, then closes and opens there. The lock stays on
+  (`preventScroll={false}` was tried: focusing the menu then scrolled the page).
+- An action runs after the menu has closed and the focus is on nothing (`choose`): a box it opens with `autofocus`
+  (a link's rename, a comment's edit) then takes the keyboard; left to the library, the focus ended on `<body>`.
+- Words selected under the pointer get the browser's menu, for Copy.
 - It is drawn at the end of `<body>`: its styles are `:global`. Feedback's picking holds right-clicks back before
   this hears them.

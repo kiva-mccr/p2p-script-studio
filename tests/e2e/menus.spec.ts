@@ -1,7 +1,16 @@
 import { expect, test } from './base';
 
 // AR-7b: a right-click on a thing shows its actions and their keys (lib/acts.md, screens/ActMenu.md).
-const menu = (page: import('@playwright/test').Page) => page.getByRole('menu', { name: 'Actions' });
+type Page = import('@playwright/test').Page;
+const menu = (page: Page) => page.getByRole('menu', { name: 'Actions' });
+// Whether the page took the next right-click for itself (the browser's own menu can't be seen from a test):
+// `watch` before the click, `took` after it.
+type Told = { took?: boolean };
+const watch = (page: Page) => page.evaluate(() => {
+  delete (window as Told).took;
+  addEventListener('contextmenu', (e) => setTimeout(() => ((window as Told).took = e.defaultPrevented)), { once: true, capture: true });
+});
+const took = (page: Page) => expect.poll(() => page.evaluate(() => (window as Told).took));
 
 test('a row\'s right-click menu lists its actions with their keys, and does what the buttons do', async ({ page, studio }) => {
   await studio.openExample();
@@ -34,19 +43,17 @@ test('a row\'s right-click menu lists its actions with their keys, and does what
 test('Shift+right-click and a text box keep the browser\'s own menu', async ({ page, studio }) => {
   await studio.openExample();
   const row = page.locator('[data-row]').nth(1);
-  // Whether the page took the right-click for itself (the browser's menu can't be seen from a test).
-  const taken = () => page.evaluate(() => new Promise<boolean>((done) => addEventListener('contextmenu', (e) => setTimeout(() => done(e.defaultPrevented)), { once: true, capture: true })));
-  let took = taken();
+  await watch(page);
   await row.locator('.num').click({ button: 'right', modifiers: ['Shift'] });
-  expect(await took).toBe(false);
+  await took(page).toBe(false);
   await expect(menu(page)).toHaveCount(0);
-  took = taken();
+  await watch(page);
   await page.getByLabel('Dialogue, row 2').click({ button: 'right' });
-  expect(await took).toBe(false);
+  await took(page).toBe(false);
   await expect(menu(page)).toHaveCount(0);
-  took = taken();
+  await watch(page);
   await row.locator('.num').click({ button: 'right' });
-  expect(await took).toBe(true);
+  await took(page).toBe(true);
   await expect(menu(page)).toBeVisible();
 });
 
@@ -92,6 +99,60 @@ test('a timeline block\'s menu shows its row; in Review it comments on it, and t
   await expect(menu(page)).toBeVisible();
   expect((await menu(page).getByRole('menuitem').allTextContents()).sort()).toEqual([...shown].sort());
   expect(shown).toContain('Resolve');
+  await page.keyboard.press('Escape');
+  // Words selected under the pointer are left to the browser, for Copy.
+  const words = card.getByText('Name the river here?');
+  await words.evaluate((el) => getSelection()!.selectAllChildren(el));
+  await watch(page);
+  await words.click({ button: 'right' });
+  await took(page).toBe(false);
+  await expect(menu(page)).toHaveCount(0);
+  await card.locator('.who').first().click({ button: 'right' });
   await menu(page).getByRole('menuitem', { name: 'Resolve' }).click();
   await expect(card.locator('.actions').getByRole('button', { name: 'Resolve' })).toHaveCount(0);
+});
+
+// Found by the fresh-eyes review (2026-12-11).
+test('the menu keeps to itself: Esc goes no further, a second right-click moves it, a window has no menu of what opened it', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const rows = page.locator('[data-row]');
+  // Esc on the menu closes it and does not reach the player: a script that is playing plays on.
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await rows.nth(3).locator('.num').click({ button: 'right' });
+  await expect(menu(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu(page)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
+  await page.keyboard.press('Escape'); // now it is the player's: paused
+  await expect(page.getByRole('button', { name: 'Pause the script' })).toHaveCount(0);
+
+  // A right-click on another thing while it is open: ours again, there (never the browser's on top).
+  await rows.nth(1).locator('.num').click({ button: 'right' });
+  await expect(menu(page).getByRole('menuitem', { name: 'Delete row' })).toBeVisible();
+  await watch(page);
+  const file = page.getByRole('group', { name: 'Images and files, row 1' }).locator('.chip, .shot').first(); // row 1: clear of the preview window
+  await file.click({ button: 'right', force: true });
+  await took(page).toBe(true);
+  await expect(menu(page).getByRole('menuitem', { name: 'Remove' })).toBeVisible();
+  await expect(menu(page).getByRole('menuitem', { name: 'Delete row' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  // Inside a window (Reuse a file…, opened from a row's cell) a right-click is not the row's menu.
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('dialog', { name: 'Settings' }).getByRole('heading', { name: 'Settings' }).click({ button: 'right' });
+  await expect(menu(page)).toHaveCount(0);
+});
+
+test('Rename from a link\'s menu puts the keyboard in the name box', async ({ page, studio }) => {
+  await studio.openExample();
+  await studio.settled();
+  const link = page.getByRole('link', { name: /Chloroplast zoom/ });
+  await link.click({ button: 'right' });
+  await menu(page).getByRole('menuitem', { name: 'Rename' }).click();
+  await expect(page.getByLabel('Name for the link')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Name for the link')).toHaveCount(0);
 });

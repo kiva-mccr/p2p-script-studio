@@ -42,7 +42,7 @@
   // row before it. onShape sets the video's shape (SB-3), wide or upright, for the preview, its collages and the export.
   // onCaption sets the text over the preview (SB-23): in Write and Review, kept in the script for everyone.
   let { script, dir, voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow = () => {}, onComment = () => {}, onShape = () => {}, onCaption = () => {}, onPlayFrom, onNotice }: {
+    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onPlayFrom, onNotice }: {
     script: Script; dir: FileSystemDirectoryHandle; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[]) => void; onRemoveAfter?: (id: string) => void;
     onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
@@ -334,7 +334,7 @@
     const before = drag === null ? null : at(drag);
     drag = t;
     const b = at(t);
-    if (b && b !== before) onShow(rowOf(b));
+    if (b && b !== before) onShow?.(rowOf(b));
   }
   function reachUp() {
     pressX = null;
@@ -354,7 +354,7 @@
     if (!b) return;
     e.preventDefault();
     if (canPlay) player.pick(b.id);
-    onShow(rowOf(b));
+    onShow?.(rowOf(b));
   }
   // SB-25: Space plays and pauses in the timeline too, even on its buttons (the Editor's Space leaves buttons alone,
   // and a block clicked keeps the focus). Not on its menus and fields (View's panel, the block's panel).
@@ -427,7 +427,7 @@
     if (!box || player.on) return;
     const t = ((box.scrollLeft + box.clientWidth / 2) / (box.scrollWidth || 1)) * span;
     const b = laid.blocks.findLast((x) => x.start <= t) ?? laid.blocks[0];
-    if (b) onShow(b.kind === 'row' ? b.id : b.after);
+    if (b) onShow?.(b.kind === 'row' ? b.id : b.after);
   }
   // ◀ ▶ (and ← → on the strip) move half the view; Home and End go to the ends.
   function step(by: number) {
@@ -556,21 +556,21 @@
   const TIP = 280; // the hover text's width, padding included
 
   function pick(b: TimeBlock) {
-    if (readOnly) return (canPlay && player.pick(b.id), onComment(b.kind === 'row' ? b.id : b.after));
+    if (readOnly) return (canPlay && player.pick(b.id), onComment?.(b.kind === 'row' ? b.id : b.after));
     const id = b.kind === 'hold' && b.clip ? b.after : b.id; // a row waiting for its clip (SB-20) is the row's choice
     selected = selected === id ? '' : id;
     if (canPlay) player.pick(b.id); // one cursor (SB-25): the playhead goes to the block; playing plays on from it
     // The drawer never leaves the screen, so a click brings its row into view while the panel stays at hand.
-    if (selected) onShow(b.kind === 'row' ? b.id : b.after);
+    if (selected) onShow?.(b.kind === 'row' ? b.id : b.after);
   }
 
   // What a block can do (AR-7b, lib/acts.md): its right-click menu. A hold or a placeholder acts on the row it follows.
   const blockActs = (b: TimeBlock) => () => {
     const row = b.kind === 'row' ? b.id : b.after;
     return [
-      canPlay && { name: 'Play from here', run: () => onPlayFrom(row) },
-      { name: `Show row ${numbers.get(row) ?? ''}`.trim(), run: () => onShow(row) },
-      readOnly && { name: 'Comment on this row', run: () => onComment(row) },
+      canPlay && { name: player.on && now?.id === b.id ? 'Pause' : 'Play from here', run: () => onPlayFrom(row) },
+      !!onShow && { name: `Show row ${numbers.get(row) ?? ''}`.trim(), run: () => onShow(row) },
+      readOnly && !!onComment && { name: 'Comment on this row', run: () => onComment(row) },
       '-' as const,
       !readOnly && b.kind !== 'row' && !(b.kind === 'hold' && b.clip) && { name: b.kind === 'hold' ? 'Remove the hold' : 'Remove the placeholder', run: () => onRemoveAfter(row), danger: true },
     ];
@@ -636,7 +636,7 @@
           <div class="lane">
             {#each laid.lanes as lane (lane.start + lane.title)}
               <button class="sec" style:left="{pct(lane.start)}%" style:width="{pct(lane.seconds)}%" title="{lane.title} · {clock(lane.seconds)}"
-                onclick={() => lane.first && onShow(lane.first)}><span class="name">{#if lane.title}<span data-hide>{lane.title}</span>{:else}Untitled section{/if} <span class="len">· {clock(lane.seconds)}</span></span></button>
+                onclick={() => lane.first && onShow?.(lane.first)}><span class="name">{#if lane.title}<span data-hide>{lane.title}</span>{:else}Untitled section{/if} <span class="len">· {clock(lane.seconds)}</span></span></button>
             {/each}
           </div>
           <div class="lane blocks">

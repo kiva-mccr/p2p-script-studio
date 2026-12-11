@@ -17,20 +17,45 @@
 
   async function menu(e: MouseEvent) {
     if (e.shiftKey || e.defaultPrevented) return;
-    const list = actsAt(e.target);
+    // While it is open Bits UI stops the page under it taking the pointer (`pointer-events: none` on <body>), so a
+    // right-click on another thing lands on <html>: what is really under the pointer is looked up with that lifted.
+    // (Read from the page, not from `open`: the press that came before this event has already closed the menu.)
+    let on = e.target instanceof Element ? e.target : null;
+    if (getComputedStyle(document.body).pointerEvents === 'none') {
+      const was = document.body.style.pointerEvents;
+      document.body.style.pointerEvents = 'auto';
+      on = document.elementFromPoint(e.clientX, e.clientY);
+      document.body.style.pointerEvents = was;
+      if (on?.closest('.act-menu')) return e.preventDefault(); // on the menu itself: nothing
+    }
+    if (!on) return;
+    // Words selected under the pointer: the browser's menu, for its Copy.
+    const sel = getSelection();
+    if (sel && !sel.isCollapsed && sel.containsNode(on, true)) return;
+    const list = actsAt(on);
     if (!list) return;
     e.preventDefault();
     if (open) (open = false), await tick(); // open on another thing: it closes and opens there
     // From the keyboard's menu key there is no pointer: it opens under the thing itself.
-    const box = (e.target as Element).getBoundingClientRect();
+    const box = on.getBoundingClientRect();
     at = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : { x: box.left, y: box.bottom };
     items = list;
     open = true;
   }
 
-  // Esc closes only the menu, not the window or screen under it (lib/keys.md).
+  // The action runs once the menu has gone and nothing holds the keyboard, so a box it opens (a rename, a comment's
+  // edit) takes the focus itself; `onCloseAutoFocus` below keeps Bits UI from moving it after.
+  async function choose(act: Act) {
+    open = false;
+    await tick();
+    if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+    act.run();
+  }
+
+  // While it is open: Esc closes only the menu, and the key goes no further (not to the player, a recording or the
+  // window under it: lib/keys.md, a capture layer stops the key itself).
   $effect(() => {
-    if (open) return keys.on({ Escape: () => ((open = false), true) }, { capture: true });
+    if (open) return keys.on({ Escape: (e) => (e.stopPropagation(), e.preventDefault(), (open = false), true) }, { capture: true });
   });
 </script>
 
@@ -38,12 +63,13 @@
 
 <DropdownMenu.Root bind:open>
   <DropdownMenu.Portal>
-    <DropdownMenu.Content class="act-menu" customAnchor={anchor} side="bottom" align="start" sideOffset={2} collisionPadding={8} aria-label="Actions">
+    <DropdownMenu.Content class="act-menu" customAnchor={anchor} side="bottom" align="start" sideOffset={2} collisionPadding={8} aria-label="Actions"
+      onCloseAutoFocus={(e) => e.preventDefault()}>
       {#each items as item, i (i)}
         {#if item === '-'}
           <DropdownMenu.Separator class="act-line" />
         {:else}
-          <DropdownMenu.Item class={item.danger ? 'act danger' : 'act'} onSelect={item.run}>{item.name}{#if item.key}<kbd>{show(item.key)}</kbd>{/if}</DropdownMenu.Item>
+          <DropdownMenu.Item class={item.danger ? 'act danger' : 'act'} onSelect={() => choose(item)}>{item.name}{#if item.key}<kbd>{show(item.key)}</kbd>{/if}</DropdownMenu.Item>
         {/if}
       {/each}
     </DropdownMenu.Content>

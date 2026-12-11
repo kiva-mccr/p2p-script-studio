@@ -16,5 +16,7 @@ nearest thing under the pointer that has one (`actsAt`, drawn by `screens/ActMen
   flagged row). Leave an action out with `cond && { … }`; `tidy` drops it and any line left dangling.
 - A text box keeps the browser's menu (spell-check, paste): `actsAt` gives null inside `input`, `textarea`, `select`
   and `[contenteditable]`. Shift+right-click gives the browser's menu anywhere (ActMenu).
+- The walk up stops at a window (`dialog`, `role="dialog"`): the clip editor is drawn inside its file's tile, and
+  a right-click in it showed the file's menu, Remove and all (the fresh-eyes review, 2026-12-11).
 - The nearest thing wins: a file inside a row shows the file's list, not the row's.
 - Something locked or read-only leaves its changing actions out, as it hides their buttons.

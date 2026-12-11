@@ -32,6 +32,7 @@ export function actsAt(target: EventTarget | null): (Act | '-')[] | null {
     const list = lists.get(el);
     const made = list && tidy(list());
     if (made?.length) return made;
+    if (el.matches('dialog, [role="dialog"]')) return null; // a window is its own place: never the list of what opened it
   }
   return null;
 }

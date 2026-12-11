@@ -59,7 +59,7 @@
 
   // What the row can do (AR-7b, lib/acts.md): its right-click menu, each the same call as its button.
   const rowActs = () => [
-    canPlay && { name: here && !player.on ? 'Carry on' : 'Play from here', run: () => onPlayFrom(block.id) },
+    canPlay && (here && player.on ? { name: 'Pause', run: () => player.toggle() } : { name: here ? 'Carry on' : 'Play from here', run: () => onPlayFrom(block.id) }),
     '-' as const,
     !lock.on && { name: 'Add a row below', key: shortcuts.key('addBelow'), run: onInsert },
     !lock.on && { name: 'Move up', key: shortcuts.key('moveUp'), run: () => onMove(-1) },

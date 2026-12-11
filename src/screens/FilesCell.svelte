@@ -169,6 +169,8 @@
     click(e, () => window.open(link, '_blank', 'noopener,noreferrer'));
   }
   let renameForm = $state<HTMLFormElement>();
+  // A locked script's link keeps its name (YT-1c): no way in, where Save would have silently kept the old one.
+  const renameIf = (i: number) => !locked && rename(i);
   function rename(i: number) {
     const ref = readFileRef(files[i]);
     renaming = { i, link: ref.target, name: ref.label === ref.target ? '' : ref.label };
@@ -194,7 +196,7 @@
       ref.kind === 'path' && { name: 'Open', run: () => void openAsset(ref.target) },
       ref.kind === 'link' && { name: 'Open the link', run: () => void window.open(ref.target, '_blank', 'noopener,noreferrer') },
       ref.kind === 'path' && previews[ref.target]?.kind === 'video' && !locked && { name: 'Edit clip', run: () => (editing = i) },
-      ref.kind === 'link' && { name: 'Rename', run: () => rename(i) },
+      ref.kind === 'link' && !locked && { name: 'Rename', run: () => rename(i) },
       !!cite && ref.kind !== 'words' && (!locked || credited) && { name: credited ? 'See its credit' : 'Add a credit', run: () => (crediting = { i, pick: !credited }) },
       '-' as const,
       !locked && { name: 'Remove', run: () => removeAt(i, ref.label), danger: true },
@@ -403,11 +405,11 @@
         <!-- AP-23: the name and the site it goes to (a link with no name: its address, site first); the whole address on hover. -->
         {@const named = ref.label !== ref.target}
         <a href={ref.target} target="_blank" rel="noopener noreferrer" title={ref.target} class:named
-          onclick={(e) => openLink(e, ref.target)} ondblclick={(e) => double(e, () => rename(i))} onkeydown={(e) => e.key === 'F2' && rename(i)}><span data-hide>{named ? ref.label : shortLink(ref.target)}</span></a>
+          onclick={(e) => openLink(e, ref.target)} ondblclick={(e) => double(e, () => renameIf(i))} onkeydown={(e) => e.key === 'F2' && renameIf(i)}><span data-hide>{named ? ref.label : shortLink(ref.target)}</span></a>
         {#if named}<span class="site">· <span data-hide>{linkSite(ref.target)}</span></span>{/if}
-        <button class="remove rename pencil" aria-label="Rename {ref.label}" title="Rename the link" onclick={() => rename(i)}>
+        {#if !locked}<button class="remove rename pencil" aria-label="Rename {ref.label}" title="Rename the link" onclick={() => rename(i)}>
           <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
-        </button>
+        </button>{/if}
       {:else if ref.kind === 'path'}
         <button class="open" title={ref.target} onclick={() => openAsset(ref.target)}><span data-hide>{ref.label}</span>{#if sizes[ref.target] !== undefined && (previews[ref.target] === null || !previewKind(ref.target))}<span class="kind">{` · ${kindName(ref.target)}, ${sizeText(sizes[ref.target])}`}</span>{/if}</button>
       {:else}
