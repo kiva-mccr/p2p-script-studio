@@ -3,8 +3,12 @@
 export const feedback = $state<{ asked: number; tour: 'menu' | 'feedback' | null }>({ asked: 0, tour: null });
 
 // "Turn this helper off…" on a helper's intro (HP-8): the open screen's Settings (Header, List) opens at Helpers with
-// that helper lit, and clears it when Settings closes.
+// that helper lit, and clears it when Settings closes. 'all' (the end of Meet the helpers, HP-9) lights none.
 export const settingsAsk = $state<{ helper: string | null }>({ helper: null });
+
+// Meet the helpers (HP-9), the tour's last part: `asked` is set by the welcome and the example's bar and taken by the
+// tour once its screen is there (Tour.svelte); `dots` is the thing the ⋯ is held on while its card shows (ActMenu).
+export const meet = $state<{ asked: boolean; dots: Element | null }>({ asked: false, dots: null });
 
 // See the example in the ? menu (issue #239, board 87): App.svelte watches `asked` and opens the example, and sets
 // `open` while it is shown, which hides the item.

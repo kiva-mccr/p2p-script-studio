@@ -5,7 +5,7 @@ not clickable, and a card beside it (below, above, right or left, whichever fits
 ending on "Your turn". → and ← step, Esc skips. The steps are `lib/tour.ts`.
 
 - **Used by:** `screens/Editor.svelte`, only in the example (App.svelte passes `tour`, which goes up when Take the
-  tour is clicked). **Tests:** `tests/e2e/tour.spec.ts`.
+  tour is clicked). **Tests:** `tests/e2e/tour.spec.ts`, `tests/e2e/meet.spec.ts` (the helpers part).
 
 ## Rules and pitfalls
 
@@ -44,3 +44,20 @@ ending on "Your turn". → and ← step, Esc skips. The steps are `lib/tour.ts`.
   `transition: all` from two shadows to one grew the blue ring over the whole window (a blue flash, Kiva). That step's
   hole has no padding, so the dim meets the orange outline.
 - The card skips a place over a part marked `data-tour-avoid` (Feedback's sample box).
+- Meet the helpers (HP-9, mock-up https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2) is the optional last part: a
+  link on every "Your turn" card, a button on the welcome and a link in the example's bar (`meet.asked`,
+  lib/help.svelte.ts, taken here once this screen is there; from another tab it asks for Write first). One card per
+  helper that is on (`MEET`, lib/tour.md), with the tour's own ring, dimming and keys, a pointer on the sign
+  (Pointer.md), and each helper shown is `helpers.meet`: it does not introduce itself again (Intro.md). Finish opens
+  Settings › Helpers (`settingsAsk.helper = 'all'`: nothing lit); with every helper off there is no card at all.
+- Signs not on screen at rest are brought up for their card only, and put away by `release()` on every way out: the
+  ⋯ is held on the first row (`meet.dots`, ActMenu.md), the row's keys are shown by `tour-on` (app.css), "Drop here"
+  lights the cells through `fileDrag.on`, the wheel's words unfold the drawer. Each helper's card starts from the top
+  of the page: lower down the first row's grips sat under the column heads.
+- "Turn this helper off…" pauses the tour (`paused`: no card, no keys, no stopped wheel, so Settings scrolls) and
+  opens Settings at that helper; when Settings closes the same card is back, or the next helper's if that one was
+  switched off there. Esc in the helpers part only leaves it: it never skips the tabs' tours.
+- Back on the first helper's card returns to the "Your turn" card it was taken from, on that tour's tab (`before`).
+  Started from the welcome or the bar there is no such card, so no Back.
+- The helpers part marks Write's tour seen when it ends: on a first visit Write's own tour would otherwise start
+  over Settings the moment the part finished. Take the tour still plays it.

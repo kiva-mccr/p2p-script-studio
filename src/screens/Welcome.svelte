@@ -5,7 +5,7 @@
   // off, from here or from the example's bar. One for the whole app, in App.svelte. See Welcome.md.
   import { helpers } from '../lib/helpers.svelte';
 
-  let { onTour }: { onTour: () => void } = $props();
+  let { onTour, onMeet }: { onTour: () => void; onMeet: () => void } = $props();
 </script>
 
 {#if helpers.welcome}
@@ -16,6 +16,7 @@
       ? 'It has been a while. The small grey signs are back to show what you can do.'
       : 'The small grey signs you will see are helpers: they show what you can do, and they fade as you learn.'}</p>
     <button class="dark" onclick={() => (helpers.welcomed(), onTour())}>Take the tour</button>
+    <button class="outline" onclick={() => (helpers.welcomed(), onMeet())}>Meet the helpers</button>
     <button class="link" onclick={() => (helpers.welcomed(), helpers.setAll(false, true))}>Turn helpers off</button>
   </section>
 {/if}

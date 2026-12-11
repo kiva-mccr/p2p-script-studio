@@ -18,9 +18,11 @@
 
   // Opened from a helper's intro (HP-8, "Turn this helper off…"): that helper is lit and in view, with Learning mode
   // lit beside it and saying what it does to the helpers left on.
-  const lit = settingsAsk.helper;
+  // 'all' (the end of Meet the helpers, HP-9): the section's top, nothing lit.
+  const lit = settingsAsk.helper === 'all' ? null : settingsAsk.helper;
   $effect(() => {
     if (lit) document.querySelector(`#settings-helpers [data-helper="${lit}"]`)?.scrollIntoView({ block: 'center' });
+    else if (settingsAsk.helper) document.getElementById('settings-helpers')?.scrollIntoView();
   });
 
   type Key = 'link' | 'branch';

@@ -6,6 +6,7 @@
   import { DropdownMenu } from 'bits-ui';
   import { tick } from 'svelte';
   import { actsAt, thingAt, type Act } from '../lib/acts';
+  import { meet } from '../lib/help.svelte';
   import { helpers } from '../lib/helpers.svelte';
   import { keys } from '../lib/keys';
   import { show } from '../lib/shortcuts.svelte';
@@ -62,6 +63,7 @@
   let last = { x: 0, y: 0 };
   function hover(e: PointerEvent) {
     last = { x: e.clientX, y: e.clientY };
+    if (meet.dots) return; // held by the tour (below)
     if (e.pointerType === 'touch' || e.buttons) dots = null;
     else put(e.target);
   }
@@ -86,10 +88,17 @@
     let frame = 0;
     const moved = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => dots && put(document.elementFromPoint(last.x, last.y)));
+      frame = requestAnimationFrame(() => dots && put(meet.dots ?? document.elementFromPoint(last.x, last.y)));
     };
     addEventListener('scroll', moved, { capture: true, passive: true });
     return () => (removeEventListener('scroll', moved, { capture: true }), cancelAnimationFrame(frame));
+  });
+
+  // Meet the helpers (HP-9): the tour holds the ⋯ on a thing while its card shows, wherever the pointer is.
+  $effect(() => {
+    if (!meet.dots) return;
+    put(meet.dots);
+    return () => (dots = null);
   });
 
   // The action runs once the menu has gone and nothing holds the keyboard, so a box it opens (a rename, a comment's
