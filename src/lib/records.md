@@ -24,4 +24,4 @@ tried again quietly (`patient`). The shelf finds the folder, lists the finished 
   made yet; the script list's fingerprint lists every name in `versions/` and `comments/` as it always has, since a
   different fingerprint would make other computers' summaries stop matching; comment attachments (`files/`) are
   people's files, not records.
-- `lib/records.test.ts` fails a new `studioFolder(` in lib/ outside this file: a new `.studio/` folder is a shelf.
+- `tests/unit/records.test.ts` fails a new `studioFolder(` in lib/ outside this file: a new `.studio/` folder is a shelf.

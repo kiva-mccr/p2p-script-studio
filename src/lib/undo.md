@@ -7,7 +7,7 @@ recorded again, a file removed from a row, and Restore in History all go through
 there is one, `undo` (made once; `undo.test.ts` holds it). Its words and button are `screens/UndoMessage.svelte`.
 
 - **Used by:** `screens/Editor.svelte` (the toast is `screens/Toasts.svelte`), `screens/Write.svelte`, `screens/WriteRow.svelte`,
-  `screens/People.svelte`. **Tests:** `tests/unit/undo.test.ts`, `tests/e2e/undo.spec.ts`.
+  `screens/People.svelte`. **Tests:** `tests/unit/undo.test.ts`, the Undo tests in `tests/e2e/editor.spec.ts`.
 
 ## Rules and pitfalls
 

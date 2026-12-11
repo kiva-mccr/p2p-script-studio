@@ -1795,7 +1795,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   the `pick-keys` helper says "Shift+click ticks a run". A file's grip carried up or down in its own row moves it
   there, with a blue line where it lands. Libraries: dnd-kit (already the carry) does the drag; the tiles stay the
   window's own toggle buttons (bits-ui's ToggleGroup would have changed the window's focus and markup for no gain).
-- [x] **AS-13** Video previews in Reuse a file (Kiva, 2026-12-11: "The lack of video preview on the file picker is an
+- [x] **AS-15** Video previews in Reuse a file (Kiva, 2026-12-11: "The lack of video preview on the file picker is an
   issue"). Built (mock-up https://claude.ai/artifact/K1M8fQy21gjWypMgXPBGaS, Kiva's pick B): a video's tile shows its
   still and length (the still kept in the browser as a picture's copy is, PB-9), and the pointer across it skims
   through ten stills made in a worker the first time (lib/frames.ts `stillsAt`, as the Edit window's filmstrip), with
@@ -2663,7 +2663,7 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     And the timeline's videos no longer wait for the first take (they did from #615): it made the first cut's row gap
     about 100 ms on the big example (20 without), every run; a video off the clock is put right by PB-1's follow.
     Live big example after all three: first take's drift 1 to 3 ms, every row's under 7 ms.
-  - **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
+  - [x] **PB-16** (Kiva's reading, 2026-12-10) "speech: word times" (Whisper in its worker) ran from opening the script
     to the end of the reading, over 110 s, and never finished; 24 of 27 freezes (50-192 ms, 2.5 s in all) had none
     of our code in them, all while it ran. Plan: check whether hearing is stuck or just long on Kiva's computer, and
     whether the freezes go when it is idle (a reading with it finished).
@@ -3095,7 +3095,7 @@ each carry a one-line "Risk:".
 - [ ] **KP-1** Windows and Edge: nearly every step was seen only in test Chromium on Linux. Not seen on the work PC:
   Edge's spell check and IME in the live Markdown boxes (LM-1 to LM-3), the sealed app's Save and Open windows
   (SE-10, SE-13), picture-in-picture (PB-4), printing (EX-15, EX-18), right-click and Shift+right-click (AR-7b), the
-  helpers (HP-1 to HP-8). Needs one short pass on the work PC from a check list.
+  helpers (HP-1 to HP-9). Needs one short pass on the work PC from a check list.
 - [ ] **KP-2** Trackpad, touch and pen: History's pinch and two-finger pan (HI-6), the timeline strip (SB-18, SB-28),
   Review's scroll (RV-30), holds and carries (HP-4, AR-7c, DK-1) were driven only by the test browser's mouse.
 - [ ] **KP-3** The shared network drive: renames and moves (AS-3, AS-10), the news folder, chapters, kept folders and
@@ -3126,6 +3126,33 @@ each carry a one-line "Risk:".
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
   wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
+
+Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; nothing here was run in a browser):
+
+- [ ] **KP-13** Reuse a file, several ticked (AS-11): when one copy fails part-way, the ones copied so far are handed
+  to the row, which closes the window, so the "couldn't be copied" message and the files still ticked are never seen
+  (screens/SharedFiles.svelte `add`, FilesCell `addShared`, WikiPage). Keep the window open on a partial add.
+- [ ] **KP-14** A sequence inside a collage (AS-12): a left-out picture between two pictures breaks `same place`.
+  `placesOf` (lib/timeline.ts) counts left-out pictures, the panel's + links only shown ones, so the + seems dead and
+  moving a picture can quietly unlink two (timeline, preview and exports).
+- [ ] **KP-15** History's timeline (HI-6): a dot reached with Tab or Find can stay out of view when zoomed in or in a
+  narrow window; `overflow: clip` stopped the browser scrolling to it and nothing pans to it instead (HistoryTree,
+  lib/panzoom.svelte.ts).
+- [ ] **KP-16** Untested deletes in the shared folder: saving clears old change files in `.studio/changes/` (`#keep`
+  in lib/saving.svelte.ts) with no test that it keeps the ones not yet read. A slip there loses a teammate's save
+  without a sound. Also untested: an export with a missing clip ("Saved, but N files couldn't be read", lib/editmedia.ts)
+  and a source saved twice keeping its file (lib/sources.svelte.ts).
+- [ ] **KP-17** The licence disagrees: LICENSE and README say MIT, package.json says GPL-3.0-only. The user picks one;
+  the fix is one line.
+- [ ] **KP-18** The Guardrails are out of date: "No sidebars" (the docked panels, DK-1, are side panels now) and "the
+  team's OneDrive folder" (a mapped network drive now), also in Decisions. New wording for the user to agree.
+- [ ] **KP-19** Notes that no longer match the code: screens/Editor.md names five things gone (`lookForRow`,
+  `officialNumber`, `sideOpen`, `sideTab`, `openThreads`), lib/followrow.md names `playKeys`; screens/SortBlock.svelte
+  and lib/speech.worker.ts have no note; lib/sandbox.md sits away from public/sandbox.html.
+- [ ] **KP-20** .claude/status.md is one bullet of about 110 lines, mostly "X is done" that ROADMAP.md already holds.
+  Rewrite it as about 15 lines: Now, Next, Waiting on the user.
+- [ ] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
+  called there since LM-2).
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
