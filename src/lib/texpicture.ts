@@ -2,6 +2,7 @@
 // KaTeX (with mhchem's \ce and \pu, and \textcolor) drawn to a canvas with modern-screenshot, both already in the app.
 // An equation KaTeX can't read, or a picture that can't be made, is left out of the map: the caller draws `plainTex`.
 import { loadKatex } from './equations';
+import { plainTex } from './plaintex';
 
 export type TexPicture = { pic: HTMLCanvasElement; width: number; height: number }; // its size to draw at, px
 const SHARP = 2; // drawn at twice its size, so it stays sharp when the frame scales it
@@ -40,6 +41,9 @@ function katexFonts(): Promise<string> {
       });
       return rule.cssText.replace(/src:[^;]+;/, `src: url("${data}") format("woff2");`);
     }));
+    // None found (the stylesheet not in yet): not kept. An empty cssText also makes modern-screenshot read the sheets
+    // its own way, through a <style> tag the policy refuses.
+    if (!css.some(Boolean)) throw new Error("KaTeX's fonts aren't in the page");
     return css.join('\n');
   })();
   fonts.catch(() => (fonts = null));
@@ -57,7 +61,8 @@ async function picture(tex: string, size: number): Promise<TexPicture | null> {
   document.body.append(away);
   try {
     // A load that fails (KaTeX's or modern-screenshot's chunk after a deploy, the fonts) throws: not kept, tried again.
-    const [katex, { domToCanvas }, cssText] = await Promise.all([loadKatex(), import('modern-screenshot'), katexFonts()]);
+    const [katex, { domToCanvas }] = await Promise.all([loadKatex(), import('modern-screenshot')]);
+    const cssText = await katexFonts(); // after KaTeX's stylesheet is in, or it finds no fonts
     try {
       katex.render(tex, spot, { throwOnError: true });
     } catch {
@@ -81,3 +86,25 @@ export async function texPictures(texs: string[], size: number): Promise<Map<str
   }
   return out;
 }
+
+const PREVIEW = 24; // px: the preview's title is never over 22 px, so its pictures are made once, a little larger
+
+// An attachment that shows `tex` in its element as the video draws it (the on-screen text over the timeline's
+// preview): plain characters (lib/plaintex.ts) until its picture is made, or for good if it can't be. A picture, not
+// KaTeX's HTML: that HTML's placed parts (sub- and superscripts) were painted past the one-line preview's … and below
+// the big one's second line; a picture is one box, cut off whole. Its height is in em, so it follows the title's size.
+export const texImage = (tex: string) => (spot: HTMLElement) => {
+  spot.textContent = plainTex(tex);
+  let gone = false;
+  void texPictures([tex], PREVIEW).then((pics) => {
+    const p = pics.get(tex);
+    if (gone || !p) return;
+    const img = document.createElement('img');
+    img.src = p.pic.toDataURL();
+    img.alt = plainTex(tex);
+    img.style.height = `${p.height / PREVIEW}em`;
+    img.style.verticalAlign = 'middle';
+    spot.replaceChildren(img);
+  });
+  return () => void (gone = true);
+};

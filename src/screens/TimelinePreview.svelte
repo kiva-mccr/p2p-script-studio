@@ -5,7 +5,7 @@
   import PlayIcon from './PlayIcon.svelte';
   import PreviewShot from './PreviewShot.svelte';
   import type { Part, Shown } from '../lib/caption';
-  import { texSpot } from '../lib/equations';
+  import { texImage } from '../lib/texpicture';
   import type { ClipEdit } from '../lib/clipedit';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
@@ -97,7 +97,7 @@
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->
-    {#if title?.length}<p class="cap os" data-hide>{#each title as p, i (i)}{#if 'tex' in p}{#key p.tex}<span class="eq" {@attach texSpot(p.tex)}></span>{/key}{:else}{p.text}{/if}{/each}</p>{/if}
+    {#if title?.length}<p class="cap os" data-hide>{#each title as p, i (i)}{#if 'tex' in p}{#key p.tex}<span class="eq" {@attach texImage(p.tex)}></span>{/key}{:else}{p.text}{/if}{/each}</p>{/if}
     {#if said}
       <p class="cap" data-hide>{#each said.words as w, i (i)}{#if i}{' '}{/if}<span class:said={i < said.said} class:lit={i === said.lit}>{w}</span>{/each}</p>
     {/if}
@@ -131,7 +131,9 @@
   .cap { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); width: max-content; max-width: 88%; box-sizing: border-box; margin: 0; padding: 4px 10px; border-radius: 6px; background: rgba(0, 0, 0, 0.72); color: #9a9a9a; font-size: clamp(11px, 4cqw, 22px); line-height: 1.35; text-align: center; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; pointer-events: none; }
   .cap .said { color: #fff; }
   /* SB-26: the on-screen text as a title at the top (under the row's tag), dark on light, so it reads as the video's own words. */
-  .cap.os { top: 30px; bottom: auto; max-width: 80%; background: rgba(255, 255, 255, 0.92); color: #111; font-weight: 600; -webkit-line-clamp: 2; line-clamp: 2; }
+  .cap.os { top: 30px; bottom: auto; max-width: 80%; background: rgba(255, 255, 255, 0.92); color: #111; font-weight: 600; -webkit-line-clamp: 2; line-clamp: 2; padding-bottom: 0; border-bottom: 4px solid transparent; }
+  /* EQ-2: its foot is a border, not padding, so what is cut is cut at the words: a tall equation on a third line
+     showed its top in the padding. */
   /* In the small preview there's room for one line of it above three of dialogue. */
   @container (max-width: 400px) { .cap.os { display: block; white-space: nowrap; text-overflow: ellipsis; } }
   .cap .lit { color: #ffd166; }

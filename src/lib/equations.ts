@@ -3,7 +3,6 @@
 // the samples ∑ Equation offers, and the colours a term can take.
 // script.md always keeps the plain `$…$`.
 import type katexType from 'katex';
-import { plainTex } from './plaintex';
 
 type Katex = typeof katexType;
 let loading: Promise<Katex> | null = null;
@@ -46,22 +45,6 @@ export function drawTex(katex: Katex, tex: string, spot: HTMLElement) {
     spot.title = `This equation can't be read: ${why}`;
   }
 }
-
-// An attachment that draws `tex` into its element as Review does (EQ-2, the on-screen text over the timeline's
-// preview): plain characters (lib/plaintex.ts) until KaTeX is loaded, and if it can't read the equation or won't load.
-export const texSpot = (tex: string) => (spot: HTMLElement) => {
-  spot.textContent = plainTex(tex);
-  let gone = false;
-  loadKatex().then((katex) => {
-    if (gone) return;
-    try {
-      katex.render(tex, spot, { throwOnError: true });
-    } catch {
-      spot.textContent = plainTex(tex);
-    }
-  }, () => {});
-  return () => void (gone = true);
-};
 
 // Ready-made equations to start from (the user's pick, "Start equations from a sample").
 export const SAMPLES: { name: string; tex: string }[] = [

@@ -92,9 +92,9 @@ test("text on the picture starts as the timeline's View, and each tick changes t
 
 // EQ-2 (Kiva, 2026-12-11): the on-screen title draws its equations as Review does (KaTeX drawn to a picture), not as
 // plain characters: "a/b" plain and \frac{a}{b} (whose plain form is a/b) differ, and a tall one makes its band taller.
-test("the video's on-screen title draws its equations, a fraction as a fraction", async ({ browser }) => {
+test("the video's on-screen title draws its equations, a fraction as a fraction", async ({ context }) => {
   const look = async (onScreen: string) => {
-    const page = await (await browser.newContext()).newPage();
+    const page = await context.newPage(); // the test's own context, so the policy watch sees it
     await openVideo(page, { 'Episode 03/script.md': script.replace('status:', 'preview text: on screen\nstatus:').replace('Slow push-in on a sunlit leaf.', onScreen) });
     const canvas = page.getByRole('region', { name: 'Preview' }).locator('canvas');
     // The title's band, lighter than anything in the leaf's picture: its rows across the middle, and the top's pixels.
@@ -111,7 +111,7 @@ test("the video's on-screen title draws its equations, a fraction as a fraction"
     await expect.poll(async () => (await top()).rows).toBeGreaterThan(5);
     await page.waitForTimeout(500); // drawn and still
     const out = await top();
-    await page.context().close();
+    await page.close();
     return out;
   };
   const plain = await look('Half of it: a/b');
