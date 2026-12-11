@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 652, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 653, 2026-12-11). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-11 · [PR 653](https://github.com/kiva-mccr/p2p-script-studio/pull/653): LM-1: a wiki page is one box of live Markdown
 - 2026-12-11 · [PR 652](https://github.com/kiva-mccr/p2p-script-studio/pull/652): HI-4j: Split Off starts from the one dot clicked on the timeline
 - 2026-12-11 · [PR 651](https://github.com/kiva-mccr/p2p-script-studio/pull/651): DK-2: a moved tab takes on the state of the side it lands on
 - 2026-12-11 · [PR 650](https://github.com/kiva-mccr/p2p-script-studio/pull/650): DK-1: Planning, Comments and Wiki are tabs that dock on the left or the right
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 610](https://github.com/kiva-mccr/p2p-script-studio/pull/610): PB-21: a cut clip's shot shows once it has its first frame, no black after the last row
 - 2026-12-11 · [PR 609](https://github.com/kiva-mccr/p2p-script-studio/pull/609): Start a take again when it stands still after a device change (PB-19)
 - 2026-12-11 · [PR 608](https://github.com/kiva-mccr/p2p-script-studio/pull/608): PB-25: reversed clips decoded before Play and their cut
-- 2026-12-11 · [PR 607](https://github.com/kiva-mccr/p2p-script-studio/pull/607): Turn on the PixiJS skills and Svelte plugin for Claude
 
 ## The app's size
 
