@@ -143,3 +143,5 @@ line; finished steps themselves go in ROADMAP.md.
 - A new UI style (2026-12-11): the user is designing one elsewhere. UI-1 (every colour, type size, corner and shadow
   as a token in src/tokens.css, nothing visible changed) is done; UI-2 (land the style there) waits on the user's
   style. Brief given to the user: /mnt/project-files/ui-style/style-brief.md.
+- AR-8 (2026-12-12, the user's go): AR-8a (one look for messages, screens/Notice.md) is done; AR-8b (every remembered
+  choice listed in Settings, with a search box) is next.

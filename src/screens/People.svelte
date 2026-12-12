@@ -1,7 +1,7 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   // People (AP-31, board 50): everyone in the folder and how to reach them, from the script list's People button, so
   // nobody has to open a script to find someone. A name opens their contact details and the scripts that credit
   // them; someone no script credits can be taken out of the list. People are added from a script's Credits.
@@ -84,9 +84,9 @@
       <span class="count">{#if people}{people.length} in <span data-hide>{root.name}</span>{/if}</span>
   {/snippet}
     <div class="body">
-      {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
+      {#if error}<Notice details={error} --notice-margin="12px 0 0">{error}</Notice>{/if}
       {#if undo.shown}
-        <div class="undo" aria-live="polite" data-undo><UndoMessage offer={undo.shown} onUndo={() => undo.take().catch((e) => (error = problem("They couldn't be put back. If the shared folder is still syncing, wait a moment and try again.", 'putting a person back', e)))} /></div>
+        <Notice kind="note" row --notice-margin="12px 0 0" aria-live="polite" data-undo><UndoMessage offer={undo.shown} onUndo={() => undo.take().catch((e) => (error = problem("They couldn't be put back. If the shared folder is still syncing, wait a moment and try again.", 'putting a person back', e)))} /></Notice>
       {/if}
       {#if !people && !error}<Loading text="Reading the people…" />{/if}
       {#if people && !people.length && !error}
@@ -144,9 +144,6 @@
   .credited { margin: 8px 0 0; font-size: var(--text-m); color: var(--muted); }
   .credited a { color: var(--accent); }
   .empty { margin: 16px 0; font-size: var(--text-l); color: var(--muted); }
-  .error { margin: 12px 0 0; font-size: var(--text-m); color: var(--danger); }
-  .undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 12px 0 0; padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
-  .undo :global(p) { margin: 0; flex: 1 1 200px; font-size: var(--text-l); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--grey-10);
     font-size: var(--text-s); color: var(--muted); }
 </style>
