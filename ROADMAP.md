@@ -3223,9 +3223,12 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     kept for every ask (one started per video was 4 s slower over 276 videos). Measured with the same run: everything
     in after the scroll 11.6 → 9.5 s full speed, 41 → 29 s slowed; freezes while scrolling 5 → 0 full speed, 127
     (11.3 s) → 68 (4.8 s) slowed, the same as with every picture kept (that rest is AS-14c).
-  - [ ] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
+  - [x] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
     started, ten stills are sought across the clip and sent all at once, and they are dropped when the window closes.
     Fix: send each still as it is made, the one under the pointer first, and keep them while the app is open.
+    Built (Kiva's go, 2026-12-12, lib/skims.md): the moment under the pointer asked alone first (the nearest come shown
+    meanwhile), the other nine after, the last 24 videos' stills kept. First moment 1.5-2.0 → 0.3-0.4 s full speed,
+    2.0-2.2 → 0.6 s slowed; skimmed again after the window reopens, 0.2 / 0.4 s with nothing made.
   - [ ] **AS-14c** Scrolling slowed 4×, even with every picture kept: about 20 frames a second and 60 freezes (6 s) in
     10 s. Nothing of ours runs in them; Chromium's trace shows painting and layering. Suspect: a hidden skim canvas on
     every video tile (276 canvases, each a layer of its own). Fix: the canvas only on the tile being skimmed; measured
