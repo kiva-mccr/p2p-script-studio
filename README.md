@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 676, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 679, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 679](https://github.com/kiva-mccr/p2p-script-studio/pull/679): KP-11a: a tab left open across a deploy offers a reload to the new version
 - 2026-12-12 · [PR 676](https://github.com/kiva-mccr/p2p-script-studio/pull/676): BX-11: the big example's clips have a key frame every second
 - 2026-12-11 · [PR 672](https://github.com/kiva-mccr/p2p-script-studio/pull/672): CR-12: a stalled take's restart that never settles is given up on after 2 s
 - 2026-12-11 · [PR 675](https://github.com/kiva-mccr/p2p-script-studio/pull/675): RL-3a test: press the ruler once it stands still in view (raced the drawer's slide on the live site)
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 633](https://github.com/kiva-mccr/p2p-script-studio/pull/633): EQ-1: equation helpers (type visually or with a live preview, start from a sample), chemistry and units
 - 2026-12-11 · [PR 632](https://github.com/kiva-mccr/p2p-script-studio/pull/632): RL-2 follow-up: tighter Play-start limits in the playback guard
 - 2026-12-11 · [PR 634](https://github.com/kiva-mccr/p2p-script-studio/pull/634): AR-7b: right-click menus from one list of actions per thing; F2 renames
-- 2026-12-11 · [PR 631](https://github.com/kiva-mccr/p2p-script-studio/pull/631): Fix bugs from the fresh-eyes reviews (CR-12)
 
 ## The app's size
 
