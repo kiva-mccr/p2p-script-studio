@@ -24,6 +24,15 @@ describe('styled (HI-5)', () => {
     expect(title(example, example.replace(VIDEO, `${VIDEO} (edit: 0:01 to 0:03, 2×)`))).toBe('Edited the video in row 1');
   });
 
+  it('says what a picture\'s turn and crop did (AS-6)', () => {
+    const PIC = '- assets/leaf-closeup.jpg';
+    expect(title(example, example.replace(PIC, `${PIC} (edit: turned right)`))).toBe('Turned the picture in row 1');
+    expect(title(example, example.replace(PIC, `${PIC} (edit: crop 10% 10% 80% 80%)`))).toBe('Cropped the picture in row 1');
+    expect(title(example, example.replace(PIC, `${PIC} (edit: turned left, crop 10% 10% 80% 80%)`))).toBe('Edited the picture in row 1');
+    // Turning a cropped picture turns its crop's numbers too: still the same part of the photo, so only Turned.
+    expect(title(example.replace(PIC, `${PIC} (edit: crop 10% 20% 30% 40%)`), example.replace(PIC, `${PIC} (edit: turned right, crop 40% 10% 40% 30%)`))).toBe('Turned the picture in row 1');
+  });
+
   it('says a row\'s timeline changed: its line, or a file added only for it', () => {
     expect(title(example, example.replace(VIDEO, `${VIDEO}\n- assets/icon-water.png (timeline)`))).toBe('Changed the timeline of row 1');
     const line = example.replace(`${VIDEO}\n`, `${VIDEO}\n\nTimeline: anything a copy wrote\n`);
@@ -66,6 +75,6 @@ describe('styled (HI-5)', () => {
 
   it('numbers a row far down a script, read as a stretch', () => {
     const low = example.replace('- assets/glucose-model.png', '- assets/glucose-model.png (edit: muted)');
-    expect(title(example, low)).toBe('Muted the video in row 4');
+    expect(title(example, low)).toBe('Muted the picture in row 4');
   });
 });

@@ -14,3 +14,4 @@ note's words (`copiedText`), and the context Write uses to hand the list to ever
 - A copied cut is clamped to this file's length; a cut that starts past its end is dropped.
 - Crop is kept as fractions of the picture, so it copies between videos of different sizes as the same share.
 - `sharedEdited` gives an empty list outside Write (no context), so EditClip still works anywhere.
+- Only videos are listed (AS-6): a picture's crop is placed on the picture as turned, so it would land elsewhere on a video.
