@@ -697,7 +697,7 @@
       </div>
     </div>
     <div class="foot">
-      <span class="help">{isPicture ? 'Used by the row’s tile and the timeline. The file itself is never changed. · Alt drags freely'
+      <span class="help">{isPicture ? 'Used by the row’s tile, the timeline and the exports. The file itself is never changed. · Alt drags freely'
         : 'Space plays · ← → a frame · I / O set the cut · Shift keeps the video’s shape · Alt drags freely'}</span>
       <button class="done" onclick={finish}>Done</button>
     </div>

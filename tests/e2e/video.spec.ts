@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './base';
 import { readdirSync, readFileSync } from 'node:fs';
 import { ALL_FORMATS, BufferSource, Input } from 'mediabunny';
-import { colourAt, readFile, setUp } from './folder';
+import { bmp, colourAt, readFile, setUp } from './folder';
 
 // The storyboard timeline as a video (SB-3, board 70). The example with its pictures and real takes (a made-up
 // voice), row 2 as a collage with a hold after it.
@@ -395,6 +395,26 @@ test("a collage's linked pictures take turns in their place in the video, beside
   await expect.poll(sides).toBe('blue,orange');
   await clips.nth(1).click();
   await expect.poll(sides).toBe('blue,green');
+});
+
+// AS-6: a picture's turn and crop are drawn in the video as in the timeline. The picture is green on its left half
+// and blue on its right: turned right, green is on top; cropped to its right half, all blue.
+test("a picture's turn and crop are drawn in the video", async ({ page }) => {
+  const row = (n: number, edit: string) => `## ${n} <!-- id: p${n} -->\nDialogue:\nA row with a few words in it, so it lasts a moment.\n\nFiles:\n- assets/pic.bmp${edit}\n`;
+  const own = `# Pics\n\n${row(1, ' (edit: turned right)')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)')}`;
+  await setUp(page, '#/Pics', { 'Pics/script.md': own, 'Pics/assets/pic.bmp': 'base64:' + bmp(320, 180).toString('base64') });
+  await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Export / Share' }).click();
+  await page.getByRole('button', { name: 'Video (.mp4)' }).click();
+  const preview = page.getByRole('region', { name: 'Preview' });
+  const clips = preview.locator('.clip');
+  await expect(clips).toHaveCount(2);
+  const name = ([r, g, b]: [number, number, number]) => (g > 130 && b < 110 ? 'green' : b > 150 && g < 110 ? 'blue' : `${r},${g},${b}`);
+  const at = (places: [number, number][]) => async () => (await colourAt(page, preview.locator('canvas'), places)).map(name).join();
+  await clips.nth(0).click();
+  await expect.poll(at([[0.5, 0.25], [0.5, 0.75]])).toBe('green,blue');
+  await clips.nth(1).click();
+  await expect.poll(at([[0.3, 0.5], [0.7, 0.5]])).toBe('blue,blue');
 });
 
 test('a clip slowed to 0.5× mixes neighbouring frames instead of showing each twice (PB-8)', async ({ page }) => {

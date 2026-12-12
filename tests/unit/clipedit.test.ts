@@ -216,3 +216,27 @@ describe('the edit on the timeline and in the exports (AS-5)', () => {
     expect(p.markers.some((m) => m.name.includes('flatten drone.mp4') && m.comment.includes('90% 5%'))).toBe(true);
   });
 });
+
+describe('a picture’s turn and crop in the exports (AS-6)', () => {
+  const pics = (files: string, timeline = '') => parseScript(`# Clip\n\n## 1 <!-- id: aaaaa -->\nDialogue:\nLook.\n\nFiles:\n${files}\n${timeline}`);
+  const len = () => ({ seconds: 2, take: false });
+  const none = () => undefined;
+
+  it('goes into Resolve / Premiere drawn so, as name-edited.png, with no crop filter', () => {
+    const s = pics('- assets/board.jpg (edit: turned right, crop 10% 10% 80% 80%)\n- assets/plain.jpg');
+    const p = plan(s, layout(s, len, none), EDIT);
+    expect([...p.media]).toEqual([
+      ['board-edited.png', { kind: 'png', path: 'assets/board.jpg', edit: { ...NO_EDIT, turn: 1, crop: { kind: 'rect', x: 0.1, y: 0.1, w: 0.8, h: 0.8 } } }],
+      ['plain.jpg', { kind: 'copy', path: 'assets/plain.jpg', video: false }],
+    ]);
+    expect(p.video[0][0].edit).toBeUndefined(); // the clip itself is a plain still
+    expect(toXml(p, 'Clip', EDIT)).not.toContain('<effectid>crop</effectid>');
+  });
+
+  it('a collage’s pictures carry their turns and crops', () => {
+    const s = pics('- assets/a.jpg (edit: turned left)\n- assets/b.jpg', 'Timeline: collage\n');
+    const p = plan(s, layout(s, len, none), EDIT);
+    expect([...p.media.values()][0]).toEqual({ kind: 'collage', paths: ['assets/a.jpg', 'assets/b.jpg'], edits: [{ ...NO_EDIT, turn: 3 }, null] });
+  });
+});
+

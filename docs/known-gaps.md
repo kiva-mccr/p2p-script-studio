@@ -380,8 +380,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   browser on Linux. Not seen: Edge on Windows, the sealed file's own messages (the link note, the update window), and
   the print, review and assets choices travelling through `settings.json` in a real folder on this computer.
 - Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
-  browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The
-  exported video and Resolve / Premiere don't follow a picture's edit until AS-6's second part.
+  browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The zip's
+  `name-edited.png` never opened in real Resolve or Premiere.
 - Recording a row while the take before is still being saved (KP-26, 2026-12-12): seen only on the test browser's
   made-up folder, where a save takes milliseconds. Not seen: the work PC's network drive, where saves are slow enough
   to overlap for real, nor stopped takes' saves going one after another there.

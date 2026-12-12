@@ -27,3 +27,5 @@ hold, turns takes into WAV, measures them for the XML, and zips the .xml (and .s
   moment is `moment` (the edit's first or last frame, else 0.01 s or 0.05 s before the end).
 - PB-7 (the fallback, when WebCodecs can't decode): `picture` returns a video only once its sought frame can really be drawn (`frameThere`, lib/preview.ts); right
   after `seeked` a busy page could draw a blank. Tested by editexport.spec with `slowFrames`.
+- `picture` draws an image's turn and crop too (AS-6, `picturePart`): the video export, a collage, and an edited
+  picture's PNG for the zip (on black, as the timeline shows it; an .svg's PNG stays on white).
