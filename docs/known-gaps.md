@@ -42,6 +42,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A take started again after the sound moved to another device (PB-19): tested only with a take frozen on purpose
   and a made-up `devicechange`; a real headphone or speaker switch on Kiva's computer is unseen. Ask Kiva to plug in
   or switch a device while the script plays and say whether the take carries on within about a second.
+- The script pausing with a notice when the browser pauses a take itself (PB-27): tested only by pausing the take's
+  element from the page. Whether Chrome or Edge really pause it when Bluetooth earbuds disconnect (the work PC's
+  reading suggests so) is for Kiva's home PC: play, switch the earbuds off, and see whether the notice shows.
 - The first take after Play standing still at its start (PB-15): seen only on Kiva's first computer; tested only
   with a take frozen on purpose for 400 ms. Whether the stall itself is gone there is for Kiva's next reading.
 - Play the script (AU-2, AU-7, AU-9) with real takes: tests play the fake WAV takes, and nothing was heard here. Whether the
@@ -312,9 +315,12 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Right-click menus (AR-7b, 2026-12-11): seen only in the test browser. Not seen: Shift+right-click giving the
   browser's menu in real Chrome and Edge on Windows (a test can only see that the page left the click alone), and
   the keyboard's menu key.
-- Stills after a deploy (CR-12, 2026-12-11): a tab left open across a real GitHub Pages deploy was never tried; the
-  test makes the decoder's chunk 404 by hand. A take whose restart is refused was also made up (a rejected play()), and so was one that never settles (a play() that
-  never answers, given up on after 2 s): whether 2 s is enough for a real device switch on Windows was never seen.
+- Stills after a deploy (CR-12, 2026-12-11) and the "New version" notice (KP-11, 2026-12-11): a tab left open across
+  a real GitHub Pages deploy was never tried; the tests make the old build's files 404 by hand, and the tab coming
+  back into view is a made-up event; Pages' CDN holding the old entry file (hence the check's `?v=`) was reasoned, not
+  seen. A take whose restart is refused was also made up (a rejected play()), and so was
+  one that never settles (a play() that never answers, given up on after 2 s): whether 2 s is enough for a real
+  device switch on Windows was never seen.
 - Carrying rows and files (AR-7c, 2026-12-11): seen only in the test browser, with a mouse. Not seen: a real hand's
   hold (450 ms) and how the ring feels, the page scrolling at its edges while a row is carried through a long script
   (rows far from the screen are empty boxes until near), a touch screen or a pen, and a film's tile carried by its

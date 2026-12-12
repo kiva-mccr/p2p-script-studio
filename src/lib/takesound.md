@@ -40,11 +40,21 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
   the look stopped, and the row and `play`'s wait hung there for good. A restart whose `play()` (or the page's audio
   waking before it) hasn't settled within `RESTART` (2 s) is given up on the same way (CR-12's leftover, not seen for
   real): paused (which ends a play() still on its way), then `onfailed`. The limit runs for the waking and for the
-  play() each on its own, so a slow device switch doesn't eat the play()'s time. Only a restart has the limit: a
+  play() each on its own, so a slow device switch doesn't eat the play()'s time. PB-19's own pause and play
+  (`#restarting`) isn't the browser's pause below. Only a restart has the limit: a
   take's first `play()` waits as before. A row given up on this way ends late by the time it stood and waited (its
   time didn't move meanwhile). The
   browser's `devicechange` and the AudioContext's `statechange` only wake the page's audio (`resume`): restarting
   then would hitch a take that is still moving. Tested by freezing an element's `currentTime` (takesound.spec.ts), with its restart refused or never settling.
+- A take whose element the browser pauses itself (PB-27: on Kiva's work PC, Bluetooth earbuds disconnecting; no
+  stall fired, since a paused element isn't standing) is let go as a pause and `onstopped` tells the player, which
+  pauses the script there; the Editor's notice says why (until OK or Play). Sensor "play: stopped" (its ms: how far
+  into the take). Not ours: our `pause` and `close` clear `#wanted` first, PB-19's restart sets `#restarting` (cleared
+  by its own `pause` event, so a browser pause while the restart waits still counts), and its own end fires `pause`
+  with `ended` set. Checked when the event runs, so an element playing again by then is left alone. The browser
+  starting an element the player didn't ask for (media keys, Chrome's toolbar, earbuds back) is paused again
+  (`#unasked`): it would sound with no crop or clock. A play() cut short by such a pause keeps the take for Play
+  (play.svelte.ts). Tested by pausing the element from the page (takesound.spec.ts); a real disconnect only on Kiva's PCs.
 - `play` resolves only once the element's time has moved (PB-15, `#moving`), or it was paused, ended or let go: on
   Kiva's first computer the first take after Play said it played and then stood 0.3 to 0.8 s (the page's audio
   starting), and the clock and drift counted from before. One wait covers a start and PB-19's restarts within it. A take made ready ahead
