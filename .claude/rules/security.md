@@ -19,6 +19,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - Plugins (PL-1, lib/plugins.md) run in the same box, only at the fingerprint agreed to. plugin.json is untrusted text
   (`readManifest` checks every field; shown as text only). The box can't switch off WebRTC (lib/sandbox.md): the app
   never says a plugin "can't send anything out", and whatever hands a plugin data says so where the person agrees.
+  A plugin's messages (PL-1c, Penpal) are answered only for what its agreed plugin.json `asks`, and what it sends is
+  checked in one place (`checkSuggestion`); a plugin never changes the script, it suggests (screens/PluginBox.md).
 - For IT (SE-8) is made from `lib/forit.ts`: a new IndexedDB database, a script-naming storage key or a new address goes
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
 - `npm run build` also makes the sealed file (SE-10, lib/sealed.md); a worker made other than with

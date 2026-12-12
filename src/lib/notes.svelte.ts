@@ -42,8 +42,8 @@ export class Notes {
   }
 
   // A comment, reply, resolve or reopen, in this person's name. Returns false if it couldn't be written.
-  // `files` are new files attached to it (RV-11).
-  add = async (entry: Entry, files: File[] = []): Promise<boolean> => {
+  // `files` are new files attached to it (RV-11). `as` is for a plugin's suggestion (PL-1c): its name, not the person's.
+  add = async (entry: Entry, files: File[] = [], as = ''): Promise<boolean> => {
     const at = this.#at.dir;
     if (!at) return false;
     try {
@@ -52,7 +52,7 @@ export class Notes {
       // or unflag always names one, `''` for script.md: one that names none is from before, every branch's.
       const flag = entry.kind === 'flag' || entry.kind === 'unflag';
       const branch = flag || (this.#at.branch && (entry.kind === 'comment' || entry.kind === 'suggestion')) ? { branch: this.#at.branch } : {};
-      const added = await addNote(at, { ...entry, ...branch, who: this.#at.name }, undefined, files);
+      const added = await addNote(at, { ...entry, ...branch, who: as || this.#at.name }, undefined, files);
       if (this.#at.dir === at) this.list = withNote(this.list, added);
       return true;
     } catch (e) {

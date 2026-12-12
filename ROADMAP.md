@@ -3386,10 +3386,14 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     Save as a new file on row N"; only that button saves, through `addAsset`, so always a new name. The Add page now
     says a plugin is handed a file you choose and that a harmful one could send it out (KP-31). Not caught: a save
     through the browser's save picker, a new tab or a form.
-  - [ ] **PL-1c** An adapter script beside the app plus Penpal messages: read the script's words, and suggest a
-    change the user accepts or rejects (shown as a reviewer's suggestion, named after the plugin). Risk: Penpal's
-    plugin half must be inlined into sandbox.html at build (the box loads no file); every message is checked by the
-    site, and KP-31 applies to the words handed over.
+  - [x] **PL-1c** (2026-12-12) An adapter script beside the app plus Penpal messages. plugin.json may name an
+    `adapter` (a .js file in the plugin's folder, part of the fingerprint) and what it `asks` for: `"words"`
+    (`studio.words()`: each row's id, number, dialogue and on screen, as they read) and `"suggest"`
+    (`studio.suggest({ row, field, quote, replace, why })`: a suggestion in Comments by "<name> (plugin)", accepted
+    or rejected like a reviewer's). The Add page lists what is asked, and says a harmful plugin could send out the
+    words it reads (KP-31). Every part of a suggestion is checked by the site; 30 at most per plugin while a script
+    is open, none on a published script. Library: Penpal 8.0.1 (MIT), its box half built into sandbox.html
+    (lib/boxbuild.ts), since the box loads no file. A wiki calculator gets no `studio`.
 - [ ] **PL-2** (unranked side ideas, the user, 2026-12-11; not to build) Plugin candidates Kiva found, kept as
   links (private Claude artifacts, readable only by Kiva):
   - "Vignette", a professional photo editor (https://claude.ai/artifact/MezD4eCtthL58aUxjAnKsa): the user wants it

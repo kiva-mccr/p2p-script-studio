@@ -33,6 +33,7 @@ const CALC = `<!doctype html><html><body>
   w.addEventListener('input', show); show();
   try { document.getElementById('parent').textContent = parent.document.title; } catch { document.getElementById('parent').textContent = 'parent locked'; }
   document.addEventListener('DOMContentLoaded', () => (document.getElementById('loaded').textContent = 'loaded'));
+  document.getElementById('parent').dataset.studio = typeof window.studio;
 </script></body></html>`;
 
 async function openWiki(page: Page, files: Record<string, string> = {}) {
@@ -154,6 +155,7 @@ test('a calculator runs in a locked box: its script works, the app is out of rea
   await calc.locator('#w').fill('450');
   await expect(calc.locator('#out')).toHaveText('3.0 min');
   await expect(calc.locator('#parent')).toHaveText('parent locked');
+  await expect(calc.locator('#parent')).toHaveAttribute('data-studio', 'undefined'); // a plugin's way to the site (PL-1c) is no calculator's
   await expect(calc.locator('#loaded')).toHaveText('loaded');
 });
 

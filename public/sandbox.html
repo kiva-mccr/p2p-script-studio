@@ -10,6 +10,7 @@
 // policy (the meta tag) lets it reach no network, not even this site: the script is inline, because the site's
 // Cross-Origin-Resource-Policy refuses a file to a frame with no origin. The app posts one calculator's HTML; it is put in place here and
 // its scripts run. Its height is posted back so the frame fits it.
+/*STUDIO_BOX*/
 (function () {
   var started = false;
   addEventListener('message', function (e) {
@@ -17,6 +18,10 @@
     if (started) { if (e.data.file instanceof File) give(e.data.file); return; }
     if (typeof e.data.html !== 'string') return;
     started = true;
+    // A plugin's way to the site (PL-1c, src/box/studio.ts, put in above when the site is built): `studio.words()` and
+    // `studio.suggest(change)`, there before the app runs. The site answers only what the plugin asked for and the
+    // person agreed to.
+    if (e.data.plugin && window.studioBox) window.studio = window.studioBox();
     // A page with no origin has no storage: reading localStorage throws, which stops many apps at their first line.
     // Each gets a stand-in that forgets everything when the frame goes (PL-1a).
     ['localStorage', 'sessionStorage'].forEach(function (name) {
@@ -57,6 +62,13 @@
     // Calculators often wait for the page to load: it has, so they're told again.
     document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
     dispatchEvent(new Event('load'));
+    // The plugin's adapter (PL-1c): a small script of ours beside someone else's app, run after it, that works the
+    // app for the site (reads the words in, sends a suggestion out).
+    if (typeof e.data.adapter === 'string' && e.data.adapter) {
+      var adapter = document.createElement('script');
+      adapter.textContent = e.data.adapter;
+      document.body.appendChild(adapter);
+    }
     parent.postMessage({ loaded: true }, '*');
     var tell = function () {
       parent.postMessage({ height: Math.ceil(document.documentElement.scrollHeight) }, '*');

@@ -42,3 +42,10 @@ says it's ready; its inline script puts it in place, runs its scripts and posts 
 - Not caught: a save through `showSaveFilePicker` (not there without an origin), a new tab or a form.
 - `URL.revokeObjectURL` is wrapped too, so a remembered blob goes when the app takes its address back (an image tool
   making an address per edit otherwise kept every one).
+- PL-1c: the box's script holds Penpal and `studioBox()` (src/box/studio.ts, put in at build by lib/boxbuild.ts in
+  place of `/*STUDIO_BOX*/`). For a plugin (`plugin: true` in the first message) `window.studio` is there before the
+  app's scripts run; the adapter (`adapter`, a text) runs after them and after `load`, as an inline script at the end
+  of the body. A calculator gets neither, and nothing on the wiki's side answers Penpal. The app shares the page with
+  `studio`, so nothing the box sends is trusted by the site.
+- The adapter runs after the app's ordinary scripts; a module or deferred script of the app runs later, so an adapter
+  for such an app must wait for what it needs (docs/plugins.md, docs/known-gaps.md).

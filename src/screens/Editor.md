@@ -134,7 +134,9 @@ bottom (`Toasts.svelte`).
   `unpublish` (the strip) puts the status back, then clears `published` and `branch` in video.md, as the page does.
 - Plugins (PL-1a, lib/plugins.md): `plugs` (a `Plugged`) is what this browser agreed to run for the folder; the Plugins
   window and a window plugin are mounted here, a tab plugin is Planning's `plugins` snippet. `openPlugin` goes to Write
-  for a tab plugin, where the side panel has its Plugins tab.
+  for a tab plugin, where the side panel has its Plugins tab. PL-1c: `plugs.reader` gives the rows' words as they
+  read (`plain`); `plugs.suggester` checks a plugin's suggestion (`checkSuggestion`), refuses it on a published
+  script and writes it through `noted.add` in the plugin's name. A plugin never reaches `apply`: only Accept does.
 - `keepFile` (RV-12's Use in script, and PL-1b's Save as a new file): a file made elsewhere goes through `addAsset`
   (never over one there) and, with a row, onto that row as any edit; with no row it stays in assets/ and a message
   says where. Refused on a published script.

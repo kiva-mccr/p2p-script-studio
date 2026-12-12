@@ -6,6 +6,7 @@ import { parseMerge, stampText } from './src/lib/version';
 import { marks } from './src/lib/marks';
 import { csp } from './src/lib/csp';
 import { sri } from './src/lib/sri';
+import { box } from './src/lib/boxbuild';
 import { sealed, sealedWorker, SEALED_FILE } from './src/lib/sealed';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
@@ -49,7 +50,7 @@ export default defineConfig(({ mode }) => {
   }
   return {
     base: './',
-    plugins: [titled(), marks(), svelte(), csp(), sri()], // marks: each element names its .svelte file, for feedback (AP-48)
+    plugins: [titled(), marks(), svelte(), csp(), sri(), box()], // marks: each element names its .svelte file, for feedback (AP-48)
     define,
     test: { include: ['tests/unit/**/*.test.ts'] },
   };

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isApp, markOf, readManifest, titleOf } from '../../src/lib/plugins';
+import { checkSuggestion, isApp, markOf, readManifest, titleOf } from '../../src/lib/plugins';
 import { Plugged } from '../../src/lib/plugged.svelte';
 
 // PL-1a (lib/plugins.md): a plugin's manifest is the folder's text, so every field is checked; what was agreed to is
@@ -8,11 +8,11 @@ const GOOD = { name: 'Reading level', licence: 'MIT', source: 'https://example.o
 const read = (over: Record<string, unknown>) => readManifest(JSON.stringify({ ...GOOD, ...over }));
 
 describe('plugin.json', () => {
-  it('reads its five fields and nothing else', () => {
-    expect(readManifest(JSON.stringify({ ...GOOD, extra: '<b>', permissions: ['folder'] }))).toEqual(GOOD);
+  it('reads its own fields and nothing else', () => {
+    expect(readManifest(JSON.stringify({ ...GOOD, extra: '<b>', permissions: ['folder'] }))).toEqual({ ...GOOD, adapter: '', asks: [] });
   });
   it('takes "license" for the licence, index.html for no app, and no source', () => {
-    expect(readManifest(JSON.stringify({ name: 'A', license: 'Apache-2.0', show: 'window' }))).toEqual({ name: 'A', licence: 'Apache-2.0', source: '', show: 'window', app: 'index.html' });
+    expect(readManifest(JSON.stringify({ name: 'A', license: 'Apache-2.0', show: 'window' }))).toEqual({ name: 'A', licence: 'Apache-2.0', source: '', show: 'window', app: 'index.html', adapter: '', asks: [] });
   });
   it('refuses, in plain words, what it can not use', () => {
     expect(readManifest('{')).toMatch(/isn't JSON/);
@@ -33,7 +33,52 @@ describe('plugin.json', () => {
   });
 });
 
+describe('what a plugin asks for (PL-1c)', () => {
+  it('an adapter is a .js file in the plugin’s own folder, and asks are only the two the site knows', () => {
+    expect(read({})).toMatchObject({ adapter: '', asks: [] });
+    expect(read({ adapter: 'adapter.js', asks: ['suggest', 'words', 'words'] })).toMatchObject({ adapter: 'adapter.js', asks: ['words', 'suggest'] });
+    for (const adapter of ['../x.js', 'a/b.js', '.x.js', 'c:x.js', 'x.html', '', 7]) expect(read({ adapter }), String(adapter)).toMatch(/"adapter" must be a \.js file/);
+    for (const asks of [['folder'], 'words', [['words']], { 0: 'words' }]) expect(read({ asks }), JSON.stringify(asks)).toMatch(/"asks" can only hold/);
+    expect(read({ asks: ['suggest'] })).toMatch(/needs "words" with "suggest"/); // it could feel for the words through refusals
+    // The name stands beside its suggestions as "<name> (plugin)": one line, nothing hidden.
+    for (const name of ['Kiva\u202e)nigulp(', 'Kiva\nsaid', 'a\u0000b', 'a\tb']) expect(read({ name }), JSON.stringify(name)).toMatch(/needs a "name"/);
+  });
+
+  const rows = [{ id: 'a1', n: 1, dialogue: 'Every leaf is a tiny factory.', onScreen: 'LEAF = FACTORY' }];
+  const ok = { row: 'a1', field: 'dialogue', quote: 'tiny', replace: 'small', why: ' shorter ' };
+  it('a suggestion names a row that is there, quotes words it has now and offers others', () => {
+    expect(checkSuggestion(ok, rows)).toEqual({ ...ok, why: 'shorter' });
+    expect(checkSuggestion({ row: 'a1', quote: 'leaf', replace: 'tree' }, rows)).toEqual({ row: 'a1', field: 'dialogue', quote: 'leaf', replace: 'tree', why: '' });
+    expect(checkSuggestion({ ...ok, field: 'on_screen', quote: 'LEAF' }, rows)).toMatchObject({ field: 'on_screen' });
+    expect(checkSuggestion({ ...ok, row: 'zz' }, rows)).toMatch(/no such row/);
+    expect(checkSuggestion({ ...ok, quote: 'huge' }, rows)).toMatch(/doesn't have those words/);
+    expect(checkSuggestion({ ...ok, quote: 'LEAF' }, rows)).toMatch(/doesn't have those words/); // the other field's
+    expect(checkSuggestion({ ...ok, replace: 'tiny' }, rows)).toMatch(/must differ/);
+  });
+  it('nothing a plugin sends is taken as it comes', () => {
+    for (const sent of [null, 'x', 7, [], { ...ok, row: 1 }, { ...ok, replace: { toString: () => 'x' } }, { ...ok, why: 7 }, { ...ok, quote: undefined }]) expect(checkSuggestion(sent, rows), JSON.stringify(sent)).toMatch(/A suggestion is/);
+    expect(checkSuggestion({ ...ok, field: 'files' }, rows)).toMatch(/"dialogue" or "on_screen"/);
+    expect(checkSuggestion({ ...ok, field: '__proto__' }, rows)).toMatch(/"dialogue" or "on_screen"/);
+    expect(checkSuggestion({ ...ok, quote: ' ' }, rows)).toMatch(/up to 2000/);
+    expect(checkSuggestion({ ...ok, replace: 'x'.repeat(2001) }, rows)).toMatch(/up to 2000/);
+    expect(checkSuggestion({ ...ok, why: 'x'.repeat(501) }, rows)).toMatch(/up to 2000/);
+    expect(checkSuggestion({ ...ok, replace: 'a\u202eb' }, rows)).toMatch(/control characters/);
+    expect(checkSuggestion({ ...ok, why: 'a\u0000b' }, rows)).toMatch(/control characters/);
+    expect(checkSuggestion({ ...ok, replace: 'x <!-- id: zz -->' }, rows)).toMatch(/<!--/);
+    expect(checkSuggestion({ ...ok, replace: 'two\nlines' }, rows)).toMatchObject({ replace: 'two\nlines' });
+  });
+});
+
 describe('a plugin’s fingerprint', () => {
+  it('with no adapter is what it was before there were adapters, and changes with the adapter', async () => {
+    const mark = await markOf('{"a":1}', '<p>one</p>');
+    expect(mark).toBe('50ec5ea349cae46b8bf1155cc4a8e24c0a954d4859e3546464bb3b5443cea1b0');
+    const adapted = await markOf('{"a":1}', '<p>one</p>', 'go()');
+    expect(adapted).not.toBe(mark);
+    expect(await markOf('{"a":1}', '<p>one</p>', '')).not.toBe(mark); // an empty adapter is still one
+    expect(await markOf('{"a":1}', '<p>one</p>', 'go( )')).not.toBe(adapted);
+    expect(await markOf('{"a":1}', '<p>one</p>\ngo', '()')).not.toBe(await markOf('{"a":1}', '<p>one</p>', 'go()'));
+  });
   it('changes with the app or the manifest', async () => {
     const mark = await markOf('{"a":1}', '<p>one</p>');
     expect(mark).toMatch(/^[0-9a-f]{64}$/);
@@ -84,6 +129,10 @@ describe('what this browser agreed to', () => {
     kept.set('plugins:Video Scripts', '{"x":{"mark":1},"y":null,"z":{"mark":"m","name":"Z","show":"everywhere"}}');
     expect(new Plugged(root('Video Scripts')).agreed).toEqual({});
     expect([plugged.of('constructor'), plugged.of('__proto__'), plugged.open('constructor')]).toEqual([undefined, undefined, null]); // a folder's name is not ours either
+    plugged.countSuggestion('constructor', 1);
+    plugged.countSuggestion('constructor', 1);
+    plugged.countSuggestion('constructor', -1);
+    expect([plugged.suggestedBy('constructor'), plugged.suggestedBy('toString')]).toEqual([1, 0]);
     kept.set('plugins:Video Scripts', 'not json');
     expect(new Plugged(root('Video Scripts')).agreed).toEqual({});
   });

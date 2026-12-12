@@ -10,7 +10,7 @@ P2P Script Studio: what it does on a computer, and how to check it yourself. The
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
 - The page connects to two addresses, its own and its files site. It sends nothing to either: it only downloads the app, the speech models and, if asked for in Settings, the big example.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
-- Calculators the team keeps in its wiki, and plugins a person adds from the folder's `plugins/` (both HTML files in the team's folder), run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and the policy names no address to load from. A browser limit: no policy switches off WebRTC, so such a file could still send out what it is handed; a calculator is handed nothing, a plugin only a file the person chooses to open in it.
+- Calculators the team keeps in its wiki, and plugins a person adds from the folder's `plugins/` (both HTML files in the team's folder), run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and the policy names no address to load from. A browser limit: no policy switches off WebRTC, so such a file could still send out what it is handed; a calculator is handed nothing, a plugin only a file the person chooses to open in it and, when it asked for them and the person agreed, the open script's words.
 
 ## Where the data goes
 
