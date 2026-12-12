@@ -49,9 +49,12 @@ its gain and ride through one Web Audio gain, at any speed. `play(offset)`, `pau
 - A take whose element the browser pauses itself (PB-27: on Kiva's work PC, Bluetooth earbuds disconnecting; no
   stall fired, since a paused element isn't standing) is let go as a pause and `onstopped` tells the player, which
   pauses the script there; the Editor's notice says why (until OK or Play). Sensor "play: stopped" (its ms: how far
-  into the take). Not ours: our `pause` and `close` clear `#wanted` first, PB-19's restart sets `#restarting`, and its
-  own end fires `pause` with `ended` set. Checked when the event runs, so an element playing again by then is left
-  alone. Tested by pausing the element from the page (takesound.spec.ts); a real disconnect only on Kiva's PCs.
+  into the take). Not ours: our `pause` and `close` clear `#wanted` first, PB-19's restart sets `#restarting` (cleared
+  by its own `pause` event, so a browser pause while the restart waits still counts), and its own end fires `pause`
+  with `ended` set. Checked when the event runs, so an element playing again by then is left alone. The browser
+  starting an element the player didn't ask for (media keys, Chrome's toolbar, earbuds back) is paused again
+  (`#unasked`): it would sound with no crop or clock. A play() cut short by such a pause keeps the take for Play
+  (play.svelte.ts). Tested by pausing the element from the page (takesound.spec.ts); a real disconnect only on Kiva's PCs.
 - `play` resolves only once the element's time has moved (PB-15, `#moving`), or it was paused, ended or let go: on
   Kiva's first computer the first take after Play said it played and then stood 0.3 to 0.8 s (the page's audio
   starting), and the clock and drift counted from before. One wait covers a start and PB-19's restarts within it. A take made ready ahead

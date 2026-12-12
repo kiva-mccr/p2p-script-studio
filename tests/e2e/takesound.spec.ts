@@ -156,12 +156,23 @@ test('a take the browser pauses itself pauses the script, with a notice saying w
   })).toBe(true);
   await expect(notice).toContainText('headphones or speakers were disconnected');
   await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible();
-  // Paused where it stopped, not from the top: it stays paused part way in.
+  const take = () => page.evaluate(() => {
+    const media = [...document.querySelectorAll('audio')].find((a) => a.src);
+    return media ? { at: media.currentTime, paused: media.paused } : null;
+  });
+  const stopped = (await take())!;
+  expect(stopped.at).toBeGreaterThan(0.1); // where it stopped, not the top
+  // The browser starting it again by itself (a media key, earbuds back) isn't Play: it is paused again.
+  await page.evaluate(() => [...document.querySelectorAll('audio')].find((a) => a.src)?.play());
+  await expect.poll(async () => (await take())?.paused).toBe(true);
   await page.waitForTimeout(600); // longer than a few of the player's ticks: a pause that didn't hold would have moved on
   await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
   await expect(notice).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  // Carries on from where it stopped, never back to the top: its time is past that as soon as it plays, then goes on.
+  expect((await take())!.at).toBeGreaterThanOrEqual(stopped.at - 0.05);
+  await expect.poll(async () => (await take())?.at ?? 0).toBeGreaterThan(stopped.at + 0.2);
   // Plays out to its end, and the end's own pause shows no notice.
   await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible({ timeout: 5000 });
   await page.waitForTimeout(300); // the end's pause event comes after the button changes: give it time to (not) show
