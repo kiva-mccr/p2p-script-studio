@@ -3218,8 +3218,9 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Fixed (Kiva's go, 2026-12-12): the stand-in folder starts a file empty as the browser does; the build checks each
   copy of the script reads back as written with no id twice; opening a script gives a repeated row id a new one
   (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
-- [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
-  version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
+- [x] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
+  version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review. Done
+  (2026-12-12): History gives ids to the versions it joins (History.svelte), on load only.
 - [ ] **KP-24** Small: opening a script shows it, then folds in the change files saved since (`#sync` in
   lib/saving.svelte.ts), and the fold makes every block anew, so Write draws every row again: a click in a row in that
   moment (about half a second) loses its cursor, and so does any fold while someone types. Found by AR-7e's CI
@@ -3247,6 +3248,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 - [ ] **KP-29** Small, text: ROADMAP.md has two ticked **PB-7**s (the export's collage videos, and the filmstrip
   waiting for `seeked`); the user picks a new ID for the second. screens/List.md says "Last edited by" isn't shown,
   but List.svelte shows it (one more for KP-19).
+- [ ] **KP-30** Small, found by KP-23 (seen in an e2e test): a version holding one row id twice still gets the wrong
+  summary in History ("Edited rows 1 and 2" when only row 1 changed), because the summary and the other readers of
+  old versions (lib/history.ts, changes.ts, visit.ts, comealong.ts, merge.ts, autoresolve.ts, started.ts) parse
+  without `giveIds`. Fix: one `readVersion` that parses and gives ids, used by all of them.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

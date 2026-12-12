@@ -11,6 +11,7 @@ line; finished steps themselves go in ROADMAP.md.
   KP-22 is done (2026-12-12): a row id twice no longer blanks Write; the big example's Shorter cut is whole again.
   KP-26 is done (2026-12-12): four CI flakes steadied; one was a real bug (recording while a take saved).
   PB-24a is done (2026-12-12): a clip in a collage without turns that waited for its file catches up too.
+  KP-23 is done (2026-12-12): History's Join panel gives ids to the versions it reads; KP-30 is the rest of History.
   The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
   list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note

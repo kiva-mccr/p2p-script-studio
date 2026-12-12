@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
 import { pickKey, joined, moveBase, offers, pieces, taken, toggleLit, type Picks } from '../../src/lib/joining';
-import { parseScript, rows, writeScript } from '../../src/lib/script';
+import { giveIds, parseScript, rows, writeScript } from '../../src/lib/script';
 
 const base = parseScript(example);
 const ana = parseScript(example.replace('Slow push-in on a sunlit leaf.', 'Wide shot.').replace('They turn it into sugar', 'They make sugar'));
@@ -32,6 +32,13 @@ describe('offers', () => {
     const short = parseScript(example.replace(/## 2 <!-- id: p8x2m -->[\s\S]*?(?=# Inside)/, ''));
     expect(offers([base, short])[1]).toMatchObject({ id: 'p8x2m', differs: false });
     expect(offers([short, base]).map((r) => r.id)).not.toContain('p8x2m'); // rows come from the base
+  });
+  it('a version holding a row id twice, given ids on load, offers each row once and the same in every version (KP-23)', () => {
+    const twice = (text: string) => giveIds(parseScript(text.replace('<!-- id: t1q7c -->', '<!-- id: p8x2m -->')));
+    const list = offers([twice(example), twice(example.replace('They turn it into sugar', 'They make sugar'))]);
+    expect(new Set(list.map((r) => r.id)).size).toBe(list.length);
+    expect(list.filter((r) => r.differs).map((r) => r.n)).toEqual([4]);
+    expect(list[2].cells.dialogue).toHaveLength(1); // row 3, the copy, is the same row in both
   });
 });
 

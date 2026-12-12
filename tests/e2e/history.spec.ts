@@ -594,6 +594,28 @@ test('Join Lines takes cells from another line into the script, as a version mad
   await expect(page.getByLabel('Dialogue, row 4')).toHaveValue(/They turn it into sugar/);
 });
 
+test('Join Lines works on versions holding one row id twice, saved before ids were mended (KP-23)', async ({ page }) => {
+  const twice = (text: string) => text.replace('<!-- id: t1q7c -->', '<!-- id: p8x2m -->');
+  const { anas, mine } = twoLines();
+  await setUp(page, '#/Episode%2003', historyFiles([
+    { id: 'aaaaaaa0', parents: [], text: twice(example) },
+    { id: 'aaaaaaa1', parents: ['aaaaaaa0'], who: 'Ana', text: twice(anas).replace('leaf to cell to chloroplast', 'cell to chloroplast') },
+    { id: 'aaaaaaa2', parents: ['aaaaaaa0'], text: twice(mine) },
+  ]));
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  // Ana's dot by place: a version's summary is still read without ids mended (KP-30 in ROADMAP.md)
+  await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: /^Version: / }).nth(1).click();
+  const rowsToJoin = page.getByRole('region', { name: 'Rows to join' });
+  // Row 3, the copy, is told apart from row 2 in every version: only it differs, not row 2 too.
+  await expect(rowsToJoin).toContainText('Rows 1, 3, 4 differ.');
+  await rowsToJoin.getByRole('button', { name: /^Take On screen of row 3 from Ana/ }).click();
+  await rowsToJoin.getByRole('button', { name: /^Take Dialogue of row 4 from Ana/ }).click();
+  await page.getByRole('button', { name: 'Join Lines' }).click();
+  await expect(page.getByLabel('Dialogue, row 4')).toHaveValue(/They make sugar/);
+  await expect(page.getByLabel('On screen, row 3')).toHaveValue('Animated zoom: cell to chloroplast.');
+  await expect(page.getByLabel('On screen, row 2')).not.toHaveValue('Animated zoom: cell to chloroplast.');
+});
+
 // Join Lines plays the join first (agreed 2026-12-10): the line taken from glides into the base's, the new dot pops.
 // `glided` notes whether the glide was ever drawn, so the still case can be told apart.
 for (const still of [false, true]) {
