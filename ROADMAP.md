@@ -3206,6 +3206,8 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Done 2026-12-12 (Kiva's Go): `placesOf` counts places over the shown pictures only, so a marked picture joins the
   shown one before it, past a left-out one; the panel's `sameAfter` keeps a left-out picture's own mark. Format
   unchanged; timeline, preview and exports all read `placesOf` (timeline.test, collage.test, timeline.spec).
+  Leaving a picture out keeps the others' places (the one after it is unmarked). A script saved before with a picture
+  left out at the head of a shared place reads one place fewer (its next picture joins the place before).
 - [x] **KP-15** History's timeline (HI-6): a dot reached with Tab or Find can stay out of view when zoomed in or in a
   narrow window; `overflow: clip` stopped the browser scrolling to it and nothing pans to it instead (HistoryTree,
   lib/panzoom.svelte.ts). Done (2026-12-12): a dot or name reached with the keyboard glides into the middle of
