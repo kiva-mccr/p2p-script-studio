@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 705, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 704, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -37,6 +37,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 704](https://github.com/kiva-mccr/p2p-script-studio/pull/704): PL-1a: HTML plugins from plugins/ run in the locked box
 - 2026-12-12 · [PR 705](https://github.com/kiva-mccr/p2p-script-studio/pull/705): KP-21: a suggestion's Why draws its equations; one math action in lib/format.ts instead of four copies
 - 2026-12-12 · [PR 703](https://github.com/kiva-mccr/p2p-script-studio/pull/703): KP-23: History's Join panel works on versions holding a row id twice
 - 2026-12-12 · [PR 701](https://github.com/kiva-mccr/p2p-script-studio/pull/701): TR-2: tour cards act their gesture out with a ghost pointer on a copy
@@ -76,7 +77,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 655](https://github.com/kiva-mccr/p2p-script-studio/pull/655): AS-11: tick several files in Reuse a file, and drag a file up or down in its row
 - 2026-12-11 · [PR 654](https://github.com/kiva-mccr/p2p-script-studio/pull/654): WL-1: save a comment as a lesson in the wiki
 - 2026-12-11 · [PR 653](https://github.com/kiva-mccr/p2p-script-studio/pull/653): LM-1: a wiki page is one box of live Markdown
-- 2026-12-11 · [PR 652](https://github.com/kiva-mccr/p2p-script-studio/pull/652): HI-4j: Split Off starts from the one dot clicked on the timeline
 
 ## The app's size
 
