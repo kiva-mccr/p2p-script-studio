@@ -62,3 +62,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-11,1e7e637,672,366,34063,5986,766,89,"CR-12: a stalled take's restart that never settles is given up on after 2 s"
 2026-12-12,32e9bd2,676,366,34063,5986,766,89,"BX-11: the big example's clips have a key frame every second"
 2026-12-12,f75f7c4,679,368,34140,6004,769,89,"KP-11a: a tab left open across a deploy offers a reload to the new version"
+2026-12-12,171420a,678,368,34172,6010,770,89,"PB-27: pause with a notice when the headphones disconnect"
