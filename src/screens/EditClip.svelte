@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { onDestroy, onMount, untrack } from 'svelte';
   import { keys } from '../lib/keys';
@@ -689,7 +690,7 @@
           </span>
           {#if edit.reversed}<span class="help">Played backwards without sound.</span>{/if}
         </div>
-        {#if copied}<p class="copied" role="status"><span data-hide>{copied.text}</span> <button class="link" onclick={uncopy}>Undo</button></p>{/if}
+        {#if copied}<Notice kind="done" row><p data-hide>{copied.text}</p><button class="link" onclick={uncopy}>Undo</button></Notice>{/if}
         {#if raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
         {/if}
         {#if isPicture && ready}<p class="sum" role="status">{badges(edit).length ? 'Used as' : 'The whole picture'}: <b>{used}</b></p>{/if}
@@ -718,8 +719,6 @@
   .ticks label { display: flex; align-items: center; gap: 8px; min-height: 28px; }
   .from .done { align-self: flex-end; }
   .from .done:disabled { opacity: 0.5; cursor: default; }
-  .copied { display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 6px 6px 12px; border-radius: var(--radius-l); background: var(--blue-13); line-height: 1.4; }
-  .copied span { flex: 1; }
   .link { border: 0; background: none; color: var(--accent); font-size: var(--text-m); padding: 8px; }
   .body { display: flex; flex-wrap: wrap; gap: 24px; padding: 18px 20px; }
   .left { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }

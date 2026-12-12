@@ -7,6 +7,7 @@ shows them under a Files change, only for files put in (in colour) or taken out 
 
 - **Used by:** `screens/ReviewRow.svelte`, `History.svelte`. **Tests:** `tests/e2e/previews.spec.ts` (Review and
   History), `tests/unit/shown.test.ts` (`filesNotIn`).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

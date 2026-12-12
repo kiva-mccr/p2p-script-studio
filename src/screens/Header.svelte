@@ -1,10 +1,18 @@
 <script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 90, { target: 'actions', title: 'Play, share and export', text: 'Play the script, copy a link, print, or export. ⋯ has Find and replace, Teleprompter, Credits and Settings, where you can change the keyboard shortcuts or hide help text like this.' });
+  tourStep('review', 70, { target: 'actions', title: 'Approve or send back', text: 'When you are done, approve the script, or send it back to the writer with a note.' });
+  tourStep('helpers', 90, { helper: 'join', target: 'history-tab', title: 'Join versions in History', text: 'In History, the filled dot grows under the pointer: drag it onto another version to join them.' });
+
   // Something still open, listed before Approve (RV-5): a comment or suggestion (its id), or missing files (id '').
   // `who` sits between `head` and `after`, and `text` is the note's or the files' own words: both covered in Feedback's picture.
   export type Loose = { id: string; head: string; who?: string; after?: string; text: string; own?: boolean };
 </script>
 
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
@@ -264,7 +272,7 @@
               </div>
               <button class="outline small teams-copy" onclick={copyTeams}>{copied === 'teams' ? 'Copied, paste it in Teams' : 'Copy for Teams'}</button>
             </div>
-            {#if copied === 'failed'}<span class="failed" role="alert">Couldn't copy. Try again.</span>{/if}
+            {#if copied === 'failed'}<Notice small --notice-margin="4px 12px">Couldn't copy. Try again.</Notice>{/if}
             <span class="group rule">Export</span>
             <button onclick={() => ((menu = ''), onExport('print'))}>Print…</button>
             <button onclick={() => ((menu = ''), onExport('fountain'))}>Fountain (.fountain)</button>

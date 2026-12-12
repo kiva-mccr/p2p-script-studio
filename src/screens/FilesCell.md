@@ -9,6 +9,7 @@ preview get their kind and size on the chip. A file with a preview has no chip: 
 preview's bottom on hover or focus (#209, AP-58).
 
 - **Used by:** `screens/WriteRow.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `shared.spec.ts`, `previews.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

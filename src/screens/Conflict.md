@@ -4,6 +4,7 @@ Two saves made at the same time (mock-up 6): each field both changed, side by si
 then saves the combined version.
 
 - **Used by:** `Editor.svelte`. **Tests:** `tests/e2e/conflict.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

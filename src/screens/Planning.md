@@ -17,6 +17,7 @@ line showing its marks, its tick boxes real check boxes that tick with a click a
 plan was shown (`NoteText`, RV-26, AP-71) and a click swapped in a text box where it landed.
 
 - **Used by:** `Editor.svelte`. **Tests:** `tests/e2e/planning.spec.ts`, `comments.spec.ts`, `docks.spec.ts`, `tests/unit/planning.test.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

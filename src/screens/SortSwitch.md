@@ -4,6 +4,7 @@ The "Sort Line · Time · Type" switch above the comment lists (RV-16, board 55)
 
 - **Used by:** `Review.svelte` (beside "Open · n"), `Comments.svelte` (top of Write's Comments tab).
   **Tests:** `tests/e2e/comments.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

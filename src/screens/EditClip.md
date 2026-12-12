@@ -10,6 +10,7 @@ https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL): the same window with only Tu
 picture / Result, zoom and the magnifier; the size used in the file's pixels where the timeline's length was.
 
 - **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/clipedit.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

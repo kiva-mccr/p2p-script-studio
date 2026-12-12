@@ -5,6 +5,7 @@ opens the app's own list and takes a first letter. `on`: a ▾ on each speaker a
 list; without, the speaker looks as it always did and the list has no first line.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

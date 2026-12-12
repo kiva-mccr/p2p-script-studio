@@ -5,6 +5,7 @@ made-up rows. While it is dragged every cell is outlined and says "Drop here" (`
 pointer shows.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

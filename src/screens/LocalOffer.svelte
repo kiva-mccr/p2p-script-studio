@@ -1,9 +1,9 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // The offer of a folder on this computer (LF-1), shown once after the team's folder opens: Choose a folder… or
   // Skip for now. Settings › This computer has it afterwards.
   import { chooseLocal, skipLocal } from '../lib/localfolder.svelte';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import LocalWhy from './LocalWhy.svelte';
 
   let { team, onDone }: { team: FileSystemDirectoryHandle; onDone: () => void } = $props();
@@ -34,7 +34,7 @@
       <button class="primary" onclick={choose}>Choose a folder…</button>
     </section>
     <button class="link" onclick={skip}>Skip for now</button>
-    {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
+    {#if error}<Notice details={error}>{error}</Notice>{/if}
   </div>
 </main>
 
@@ -47,5 +47,4 @@
   h2 { margin: 0 0 10px; font-size: var(--text-xl); font-weight: 600; }
   h2 span { font-weight: 400; color: var(--muted); }
   .primary { margin-top: 16px; }
-  .error { margin: 0; font-size: var(--text-l); color: var(--danger); }
 </style>

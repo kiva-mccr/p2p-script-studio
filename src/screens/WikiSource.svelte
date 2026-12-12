@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   import { cites, pictureUrl, saveSource } from '../lib/sources.svelte';
   import type { Source } from '../lib/cite';
@@ -52,7 +53,7 @@
       {/each}
       <label>Excerpt<textarea {@attach glide} rows="3" bind:value={draft.excerpt} data-hide></textarea></label>
       <label>Notes<textarea {@attach glide} rows="5" bind:value={draft.body} data-hide></textarea></label>
-      {#if failed}<p class="problem" role="alert">{failed}</p>{/if}
+      {#if failed}<Notice>{failed}</Notice>{/if}
       <div class="acts">
         <button type="button" class="outline small" onclick={() => ((draft = null), (failed = ''))}>Cancel</button>
         <button type="submit" class="primary small">Save</button>
@@ -108,6 +109,5 @@
   form { display: flex; flex-direction: column; gap: 8px; }
   label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-m); color: var(--muted); }
   input, textarea { min-height: 36px; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; font-size: var(--text-l); color: var(--ink); }
-  .problem { margin: 0; color: var(--danger); font-size: var(--text-m); }
   .acts { display: flex; justify-content: flex-end; gap: 6px; }
 </style>

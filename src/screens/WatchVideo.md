@@ -5,6 +5,7 @@ mark, in a dark rounded square in the thumbnail's top corner, on a published row
 view. No words on it; its hover tip is "Watch the video". It opens the link in a new tab.
 
 - **Used by:** `screens/List.svelte`. **Tests:** `tests/e2e/publishedlist.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -5,6 +5,7 @@ mock-up (https://claude.ai/artifact/4oygLFFApoZujmY5vJL5nq), the user's pick, dr
 inspiration, not a copy of it.
 
 - **Used by:** `screens/Prune.svelte`, `screens/Toasts.svelte`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -1,4 +1,12 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 110, { target: 'feedback', title: 'Feedback mode', text: 'Feedback… turns the pointer into a picker: click the part it\'s about (outlined in orange), write what\'s wrong, and send it with a picture of that part, the script\'s words covered.', show: 'feedback' });
+</script>
+
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { shows } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { keys } from '../lib/keys';
@@ -428,10 +436,10 @@
       {/if}
       <button type="button" class="link" onclick={stop}>{done ? 'Close' : 'Cancel'}</button>
     </div>
-    {#if done === 'sent'}<p class="done" role="status">GitHub opened in a new tab with your note filled in. The picture is copied: click in the issue's box and press Ctrl+V, then Submit new issue.</p>
-    {:else if done === 'sent-alone'}<p class="done" role="status">GitHub opened in a new tab with your note filled in. Press Submit new issue there.</p>
-    {:else if done === 'copied'}<p class="done" role="status">Copied. Paste it into Teams or an email to whoever looks after the app.</p>
-    {:else if done === 'failed'}<p class="done bad" role="status">Couldn't copy.{__SEALED__ ? '' : ' Try Open on GitHub instead.'}</p>{/if}
+    {#if done === 'sent'}<Notice kind="done">GitHub opened in a new tab with your note filled in. The picture is copied: click in the issue's box and press Ctrl+V, then Submit new issue.</Notice>
+    {:else if done === 'sent-alone'}<Notice kind="done">GitHub opened in a new tab with your note filled in. Press Submit new issue there.</Notice>
+    {:else if done === 'copied'}<Notice kind="done">Copied. Paste it into Teams or an email to whoever looks after the app.</Notice>
+    {:else if done === 'failed'}<Notice>Couldn't copy.{__SEALED__ ? '' : ' Try Open on GitHub instead.'}</Notice>{/if}
     {#if !__SEALED__}<p class="help">GitHub is public. Nothing from the script goes in unless you tick it, and you see it all on GitHub before you submit.</p>{/if}
   </section>
 {/if}
@@ -481,7 +489,5 @@
   .actions .primary { min-height: 40px; padding: 0 16px; font-size: var(--text-l); }
   .actions .outline { min-height: 40px; }
   .actions .link { min-height: 40px; }
-  .done { margin: 0; font-size: var(--text-m); line-height: 1.5; color: var(--grey-43); }
-  .done.bad { color: var(--danger); }
   .help { margin: 0; font-size: var(--text-s); line-height: 1.5; color: var(--grey-39); }
 </style>

@@ -1,4 +1,15 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 30, { target: 'files', title: 'Pictures and files', text: 'Drop a file here, paste a link, note something still to find, or pick a file from another script. Click one to preview it; ✎ Edit on a video cuts, speeds up or crops it.' });
+  tourStep('helpers', 10, { helper: 'pencils', sign: '.pencil', title: 'A pencil means you can rename', text: 'Double-click any name with a pencil beside it to edit it. The pencil is only the sign: double-click works without it.' });
+  tourStep('helpers', 50, { helper: 'grip', sign: '.file-grip', title: 'Drag a file to another row', text: 'The grip on a file says it can be dragged to another row to use it there too. The rows that can take it light up.' });
+  tourStep('helpers', 60, { helper: 'drop-cells', target: 'files', drop: true, title: 'Drop files on a row', text: 'Drag a file from your computer over the page: every Images & files cell lights with “Drop here”.' });
+</script>
+
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { onDestroy, untrack } from 'svelte';
   import { citedIn, type CiteKit } from '../lib/cite';
   import CitePicker from './CitePicker.svelte';
@@ -523,7 +534,7 @@
     <span class="copying" class:failed={copy.error} role="status" aria-label="Copying {copy.file.name}">
       {#if picture && !copy.error}<img src={picture} alt="" />{/if}
       {#if copy.error}
-        <span class="say" role="alert">{copy.error}</span>
+        <span class="say"><Notice small>{copy.error}</Notice></span>
         <button class="again" onclick={() => copyAgain(copy.id)}>Try again</button>
       {:else}
         <span class="bar"><i style="width: {copy.file.size ? (100 * copy.done) / copy.file.size : 0}%"></i></span>

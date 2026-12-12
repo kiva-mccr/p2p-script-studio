@@ -4,6 +4,7 @@ The window that chooses the published video's thumbnail (YT-1): the pictures in 
 button; "No thumbnail" takes the choice away.
 
 - **Used by:** `screens/ExportPublished.svelte`. **Tests:** `tests/e2e/published.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

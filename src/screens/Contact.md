@@ -4,6 +4,7 @@ One person's contact details (AP-31, board 50): Email and LinkedIn (agreed: no p
 each with a copy icon in the box (AP-77) and Write ↗ / Open ↗ (AP-55, board 88).
 
 - **Used by:** `screens/Credits.svelte`, `screens/People.svelte`. **Tests:** `tests/e2e/credits.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

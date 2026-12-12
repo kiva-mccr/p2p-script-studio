@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { MEET } from '../../src/lib/tour';
+import { MEET } from '../toursteps';
 
 // HP-9: Meet the helpers, the tour's optional last part (screens/Tour.md): one card per helper that is on, each sign
 // ringed, ending on Settings › Helpers; from a tour's last card, the welcome and the example's bar.

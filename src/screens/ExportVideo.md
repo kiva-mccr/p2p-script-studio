@@ -6,6 +6,7 @@ settings are kept as `export-video`.
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/video.spec.ts`; `tests/unit/video.test.ts`,
   `videotext.test.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

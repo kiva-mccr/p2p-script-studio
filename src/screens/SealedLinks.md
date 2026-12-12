@@ -5,6 +5,7 @@ a note instead of opening it, so the sealed app never opens anything outside the
 
 - **Used by:** `App.svelte` (when `__SEALED__`). **Tests:** none open a script in the sealed file (no fake folder works
   on file://, `tests/e2e/folder.ts` needs private storage).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

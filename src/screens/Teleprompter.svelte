@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { glide as glideBar } from '../lib/glide';
   import { keys } from '../lib/keys';
@@ -285,14 +286,14 @@
   <div class="marker" aria-hidden="true"></div>
   {#if voice === 'on'}<p class="listening" role="status"><span class="dot" aria-hidden="true"></span>Listening: it follows as you speak</p>{/if}
   {#if voice === 'loading' || voiceError || micNote}
-    <div class="notice" role={voiceError ? 'alert' : 'status'}>
+    <div class="notice"><Notice lifted kind={voiceError ? 'problem' : 'note'}>
       {#if micNote}<p class="mic">{micNote}</p>{/if}
       {#if voiceError}{voiceError}<CopyDetails message={voiceError} />
       {:else if got.total}
         Getting speech recognition ready: {mb(got.loaded)} of {mb(got.total)} MB. Only the first time; it stays on this computer.
         <progress max={got.total} value={got.loaded}></progress>
       {:else if voice === 'loading'}Getting speech recognition ready…{/if}
-    </div>
+    </Notice></div>
   {/if}
 
   <div class="controls">
@@ -346,8 +347,7 @@
   .listening { position: absolute; left: 24px; top: 24px; display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px;
     border-radius: var(--pill); background: var(--charcoal-a92); font-size: var(--text-m); color: var(--grey-16); }
   .dot { width: 8px; height: 8px; border-radius: var(--round); background: var(--red-08); }
-  .notice { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); box-sizing: border-box;
-    padding: 12px 16px; border-radius: var(--radius-2xl); background: var(--charcoal-a92); font-size: var(--text-l); line-height: 1.5; color: var(--grey-16); }
+  .notice { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(440px, calc(100% - 32px)); }
   .notice .mic { margin: 0 0 8px; }
   .notice .mic:last-child { margin: 0; }
   .notice progress { display: block; width: 100%; margin-top: 8px; accent-color: var(--accent); }

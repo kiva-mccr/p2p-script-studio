@@ -2338,7 +2338,17 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [ ] **AR-7e** (an idea to rank, from AR-7c) Load dnd-kit lazily: it adds about 35 kB zipped to the start; using
     `@dnd-kit/dom` directly (not the Svelte adapter) could load it with the first carry.
     Risk: a late load can stutter the first carry, or fail on a tab left open across a deploy (as the stills did, CR-12).
-- [ ] **AR-8** One way to tell the user things, and one settings list.
+- [ ] **AR-8** One way to tell the user things, and one settings list (mock-up
+  https://claude.ai/artifact/7xL2QTH6qezo7HSE8KiRx6; the user's picks and go, 2026-12-12), in two parts.
+  - [x] **AR-8a** Messages stay where they happen, in one look (the user's pick, C, over one strip at the bottom and a
+    strip with a bell list): `screens/Notice.svelte`, a box with an edge coloured by its kind (problem, note, done),
+    used by the 40 screens that wrote a message style of their own (the script's toasts, the windows' red lines, the
+    exports' waits, Feedback's done lines). Words and places are unchanged. No library: with messages left in place
+    there is nothing for a toast library (svelte-sonner 1.2.3 was the one considered) to place or stack.
+    `rules.test.ts` fails a `role="alert"` outside Notice; `notice.spec.ts`. Left as they were: the explainer on
+    Published video, the conflict screen's heading, progress lines that are part of a control.
+  - [ ] **AR-8b** The Settings window lists every remembered choice (six new sections that mirror Print, the
+    teleprompter, Review, the side panels, the script list and Files) and has a search box (the user's pick, B).
   Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
@@ -3045,6 +3055,9 @@ One PR each, in this order.
   window over to a closed bar it should close too… and vice versa"; a five-line plan, "Go, build it"): dropped on a
   folded side it joins the tabs on the edge and the side stays folded; on an open side it is shown; by drag or by the
   menu alike. A side with no tab yet opens; a tab put down on its own side changes nothing. Done 2026-12-11.
+- [x] **DK-3** A half-typed reply survives the move (the user's go, 2026-12-11): a reply or an edit being typed in
+  a comment card, with its files, is back in its box after the Comments tab is carried or sent to the other side, or
+  its side is folded and opened (lib/typed.md; in memory, for this visit). Done 2026-12-11.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
 
@@ -3189,11 +3202,34 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   `-force_key_frames expr:gte(t,n_forced)` (scripts/bigexample/keyframes.ts) rather than `-g`, which counts frames and the
   clips run at 25, 30 and 60; the build stops on a clip with a gap over 1.1 s. All 16 clips rebuilt from NASA's
   footage: every gap 1.0 s (the 4K clip, copied as filmed, already was; ProRes is all key frames). Opus.
-- [ ] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
-  fix only what is slow. Opus.
+- [x] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
+  fix only what is slow. Opus. Measured (Kiva's go, 2026-12-11; tests/speedrest/README.md, `assets.spec.ts`): the big
+  example plus 11 copies of its episode (13 scripts, 288 pictures and videos, 1.6 GB), test Chromium, numbers full
+  speed / slowed 4×. Not slow: Reuse a file shows in 0.2 / 0.6 s, every script listed and the pictures in view by
+  0.4 / 1.6 s the first time, 0.35 / 1 s after; Find 29 / 121 ms a key at worst; the Assets tab's 26 pictures
+  0.36 / 1.06 s. Slow, each a step for Kiva (a five-line plan and a Go each):
+  - [ ] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
+    (32 s slowed), and the page froze 127 times (11 s in all) while scrolling slowed. Each video's still is a whole
+    frame (a 4K one too) decoded and shrunk on the page itself (preview.ts `videoStill` through `frameAt`): about 2.3
+    s of the page's time full speed. Fix: make it in the frames worker at tile size (`stillsAt`, as the skim and Edit
+    clip's filmstrip), which Write, Assets and `warmThumbs` share.
+  - [ ] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
+    started, ten stills are sought across the clip and sent all at once, and they are dropped when the window closes.
+    Fix: send each still as it is made, the one under the pointer first, and keep them while the app is open.
+  - [ ] **AS-14c** Scrolling slowed 4×, even with every picture kept: about 20 frames a second and 60 freezes (6 s) in
+    10 s. Nothing of ours runs in them; Chromium's trace shows painting and layering. Suspect: a hidden skim canvas on
+    every video tile (276 canvases, each a layer of its own). Fix: the canvas only on the tile being skimmed; measured
+    before and after with the same run.
+  Seen too: the big example's ProRes .mov never gets a still (Chromium can't decode ProRes); its tile shows "MOV".
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
-- [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
-  missing, animations where they help. Mock-up first. Fable.
+- [x] **TR-1** The tour, future-proof (2026-12-12; the user: "smart and adaptive to the features themselves rather than
+  hardcoded"). The user's picks: each feature carries its own step (our own ring and card stay; driver.js still wants
+  one list, intro.js and Shepherd are AGPL); every screen must say whether it is in the tour; animations later (TR-2).
+  Built: a screen declares its cards beside the part they ring (`tourStep`, lib/tour.md) and the tour, Meet the
+  helpers included, is whatever is declared; no central list. `tour.test.ts` fails a card whose part is not in its
+  file, and a screen whose note has no "Tour:" line. Nothing visible changed (every card's words, order and ring
+  place compared before and after).
+- [ ] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). Mock-up first. Fable.
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 

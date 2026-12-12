@@ -5,6 +5,7 @@ line (Save stays greyed until it is typed, Kiva's pick) and the list of what is 
 card's bookmark or its right-click menu; the page is written by lib/lessons.ts.
 
 - **Used by:** `Editor.svelte` (asked for by `CommentCard.svelte` through `asking`, lib/lessons.svelte.ts). **Tests:** `tests/e2e/lessons.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

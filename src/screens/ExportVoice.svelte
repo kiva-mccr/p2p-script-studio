@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   // Export > Voice-over (EX-11, #237): every row's take joined in one .mp3 or .wav. The takes and the file being made
   // are the session's (lib/exportsession.svelte.ts), so they are still there after a look at another format.
@@ -9,7 +10,6 @@
   import { KBPS } from '../lib/mp3';
   import type { Script } from '../lib/script';
   import { RATE, VOICE_FAILED } from '../lib/voicejoin.svelte';
-  import CopyDetails from './CopyDetails.svelte';
   import ExportFrame from './ExportFrame.svelte';
   import VoicePreview from './VoicePreview.svelte';
 
@@ -26,11 +26,11 @@
   {#snippet preview()}
     <p class="caption"><span data-hide>{name}</span> voice-over.{how.mp3 ? `mp3 · 48 kHz mono · ${KBPS} kbps` : 'wav · 48 kHz mono'}{voice.saved ? ` · ${sizeText(voice.saved.size)}` : ''}</p>
     {#if voice.failed}
-      <p class="message" role="alert">{VOICE_FAILED}<CopyDetails message={VOICE_FAILED} /></p>
+      <Notice details={VOICE_FAILED}>{VOICE_FAILED}</Notice>
     {:else if !voice.clips}
-      <p class="message">Putting the takes together…</p>
+      <Notice kind="note">Putting the takes together…</Notice>
     {:else if !voice.clips.length}
-      <p class="message" role="alert">No voice-over has been recorded yet. Record a take with the mic beside a row first.</p>
+      <Notice>No voice-over has been recorded yet. Record a take with the mic beside a row first.</Notice>
     {:else}
       <VoicePreview {rows} lined={voice.lined} gap={voice.gap} rate={RATE} sound={voice.sound} />
       <p class="caption">{voice.clips.length} of {rows.length} rows have a take{voice.missing ? `; the other ${voice.missing === 1 ? 'is' : `${voice.missing} are`} ${how.silence ? 'silent for their read time' : 'left out'}` : ''}. Click a row to hear it.</p>

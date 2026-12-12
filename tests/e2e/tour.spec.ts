@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './base';
 import { still } from './folder';
-import { TABS, TOURS, type Tab } from '../../src/lib/tour';
+import { TABS, type Tab } from '../../src/lib/tour';
+import { TOURS } from '../toursteps';
 
 // The guided tour in the example (AP-34, board 53). Other tests start with it skipped (playwright.config.ts).
 // Every helper has introduced itself (HP-8), so no intro's card follows a tour here.

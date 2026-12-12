@@ -6,6 +6,7 @@ Settings › This computer (AP-76): what is this machine's alone. The folder on 
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/localfolder.spec.ts`, `tests/e2e/videokeep.spec.ts`,
   `tests/e2e/sensors.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

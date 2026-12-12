@@ -6,6 +6,7 @@ clicked. In the sealed app it shows the steps to download the zip from the
 release instead.
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/bigexample.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
@@ -14,4 +15,4 @@ release instead.
 - Start over while it is closed runs here, with the same bar as Get and Undo in place of Start over for 10 s: it
   copies the old one for Undo and fetches 150 MB again, and done in the App it showed nothing for minutes, then opened
   it (bug, 2026-12-10). Undo shows a status too, so Open can't open it half put back.
-- A failure shows in the page (`role="alert"`), never a browser dialog.
+- A failure shows in the page (a `Notice`), never a browser dialog.
