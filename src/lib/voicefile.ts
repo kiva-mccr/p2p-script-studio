@@ -3,6 +3,7 @@
 // 250 MB for 300 takes) to a new worker on the page's thread: 0.4 to 0.7 s of freeze each time.
 import { sense } from './sense';
 import type { Clip } from './voiceexport';
+import { watched } from './newversion';
 
 type Order = { row: number; length: number; silent?: boolean }[];
 export type Ask = { kind: 'take'; row: number; samples: Float32Array } | { kind: Kind; id: number; order: Order; rate: number; gap: number };
@@ -11,7 +12,7 @@ type Kind = 'wav' | 'mp3';
 type Waiting = { id: number; resolve: (file: Blob | null) => void; reject: (error: unknown) => void };
 
 export class VoiceFile {
-  #worker = new Worker(new URL('./voicefile.worker.ts', import.meta.url), { type: 'module' });
+  #worker = watched(new Worker(new URL('./voicefile.worker.ts', import.meta.url), { type: 'module' }));
   #id = 0;
   #waiting: Record<Kind, Waiting | null> = { wav: null, mp3: null }; // one of each kind at a time
 

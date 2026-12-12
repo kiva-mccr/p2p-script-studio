@@ -6,6 +6,7 @@
 // decoded (the caller keeps what it last drew).
 
 import { sample } from './sense';
+import { watched } from './newversion';
 
 export type Backwards = {
   /** The frame at `t` seconds into the file (the last one starting at or before it), or null while it's coming. */
@@ -24,7 +25,7 @@ type Decode = (k: number, gap: number, lo: number, hi: number) => Promise<Frame[
 // Opens `url` (a blob URL) for playing backwards, decoded `width` px wide at most (never wider than the file).
 // Null when the browser can't decode it: the caller steps the element back as before.
 export async function backwards(url: string, width: number): Promise<Backwards | null> {
-  const worker = new Worker(new URL('./backwards.worker.ts', import.meta.url), { type: 'module' });
+  const worker = watched(new Worker(new URL('./backwards.worker.ts', import.meta.url), { type: 'module' }));
   const asks = new Map<number, (frames: Frame[]) => void>();
   let opened!: (keys: number[] | null) => void, length = Infinity;
   const keys = new Promise<number[] | null>((resolve) => (opened = resolve));

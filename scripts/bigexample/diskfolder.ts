@@ -12,8 +12,10 @@ class DiskFile {
   async getFile() {
     return new File([readFileSync(this.path)], this.name, { lastModified: statSync(this.path).mtimeMs });
   }
-  async createWritable() {
-    let data = existsSync(this.path) ? new Uint8Array(readFileSync(this.path)) : new Uint8Array();
+  // As in the browser, the file starts empty unless keepExistingData (KP-22: a shorter text written over a longer one
+  // kept the longer one's end, and the Shorter cut branch held row 19 twice).
+  async createWritable(options?: { keepExistingData?: boolean }) {
+    let data = options?.keepExistingData && existsSync(this.path) ? new Uint8Array(readFileSync(this.path)) : new Uint8Array();
     let at = 0;
     const path = this.path;
     return {

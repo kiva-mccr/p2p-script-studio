@@ -3,6 +3,8 @@
 // <video> and waiting for `seeked`, which on a busy page came before the frame (PB-7). null when WebCodecs can't
 // decode the file: the caller then seeks a <video> as before.
 
+import { watched } from './newversion';
+
 export type Frames = { duration: number; frames: (HTMLCanvasElement | null)[] };
 
 // The frames at `times(duration)` (seconds; a time past the end gives the last frame), at the video's own size (as a
@@ -50,7 +52,7 @@ export function stillsAt(file: Blob, at: number[], width: number): Promise<(Imag
     if (typeof VideoDecoder === 'undefined') return done(null);
     let worker: Worker;
     try {
-      worker = new Worker(new URL('./frames.worker.ts', import.meta.url), { type: 'module' });
+      worker = watched(new Worker(new URL('./frames.worker.ts', import.meta.url), { type: 'module' }));
     } catch {
       return done(null);
     }

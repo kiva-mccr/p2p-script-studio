@@ -168,6 +168,35 @@ export function rows(script: Script): Row[] {
   return script.blocks.filter((block): block is Row => block.type === 'row');
 }
 
+// Gives an id to every row with none, and a new one to a row whose id an earlier row has (KP-22: a row copied by
+// hand, or a file with a row twice, blanked Write: its lists are keyed by row id). Ids are given when a script is
+// loaded, never when it is written. A repeated id's new one comes from the id and which copy it is, so every
+// computer that opens the file gives the same one: a comment or take on it before anyone saves stays on it.
+export const giveIds = sensed('giveIds', (script: Script): Script => {
+  const used = new Set(rows(script).map((row) => row.id).filter(Boolean));
+  const seen = new Map<string, number>();
+  for (const row of rows(script)) {
+    if (!row.id) used.add((row.id = newId(used)));
+    else if (seen.has(row.id)) {
+      const copy = seen.get(row.id)! + 1;
+      seen.set(row.id, copy);
+      used.add((row.id = copyId(row.id, copy, used)));
+    }
+    seen.set(row.id, seen.get(row.id) ?? 0);
+  }
+  return script;
+}, (script) => ({ blocks: script.blocks.length }));
+
+// Five letters and digits from a repeated id and its copy number (FNV-1a), the next try when that one is taken.
+function copyId(id: string, copy: number, used: Set<string>): string {
+  for (let k = 0; ; k++) {
+    let h = 0x811c9dc5;
+    for (const c of `${id}#${copy}#${k}`) h = Math.imul(h ^ c.charCodeAt(0), 0x01000193) >>> 0;
+    const made = (h % 36 ** 5).toString(36).padStart(5, '0');
+    if (!used.has(made)) return made;
+  }
+}
+
 export function emptyRow(script: Script): Row {
   return blankRow(newId(new Set(rows(script).map((row) => row.id))));
 }
