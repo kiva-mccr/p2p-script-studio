@@ -3208,8 +3208,9 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   and lib/speech.worker.ts have no note; lib/sandbox.md sits away from public/sandbox.html.
 - [ ] **KP-20** .claude/status.md is one bullet of about 110 lines, mostly "X is done" that ROADMAP.md already holds.
   Rewrite it as about 15 lines: Now, Next, Waiting on the user.
-- [ ] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
-  called there since LM-2).
+- [x] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
+  called there since LM-2). Done (2026-12-12): the Why draws its equations (`use:math`, now one action in lib/format.ts
+  instead of four copies).
 - [x] **KP-22** The big example's "Shorter cut" branch blanks Write (found 2026-12-12): its script.md holds row 19
   twice, so the timeline strip's rows clash (Svelte each_key_duplicate) and Write draws 0 rows, after a reload too.
   Cause: the build's stand-in folder (scripts/bigexample/diskfolder.ts) keeps a file's old bytes when a shorter text

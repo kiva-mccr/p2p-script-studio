@@ -1,6 +1,6 @@
 <script lang="ts">
   import { planLines } from '../lib/planning';
-  import { renderMath, showLists, toHtml } from '../lib/format';
+  import { math, showLists, toHtml } from '../lib/format';
 
   // Notes shown with their formatting, one line each, tick box lines as real check boxes (RV-26, #248): the plan
   // (AP-71), and the notes for the writer. Without `onflip` the boxes only show. Only the box ticks, not its words, so
@@ -11,10 +11,6 @@
   const id = $props.id();
   const lines = $derived(planLines(text));
   const line = (words: string) => toHtml(showLists(words));
-  function math(node: HTMLElement, _lines: unknown) {
-    renderMath(node);
-    return { update: () => renderMath(node) };
-  }
 </script>
 
 <div class="shown" data-hide use:math={lines}>

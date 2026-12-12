@@ -249,6 +249,20 @@ test('a suggestion can carry a reason, folded to one line on its card (#242)', a
   await expect(page.getByRole('button', { name: /^Why:/ })).toHaveCount(1);
 });
 
+test('an equation in a suggestion\'s reason shows drawn, not as its code (KP-21)', async ({ page }) => {
+  await openReview(page);
+  await commentOn(page, 'Dialogue, row 3', 'catch');
+  const form = page.getByRole('form', { name: 'New comment' });
+  await form.getByRole('button', { name: 'Suggest a change' }).click();
+  await form.getByLabel('Replace with').fill('absorb');
+  await form.getByRole('button', { name: '+ Add a reason' }).click();
+  await form.getByLabel('Why (optional)').fill('The area grows as $x^2$ here.');
+  await form.getByRole('button', { name: 'Add suggestion' }).click();
+  const why = page.getByRole('article', { name: 'Suggestion by Sam' }).getByRole('button', { name: /^Why:/ });
+  await expect(why.locator('.math .katex')).toBeVisible();
+  await expect(why).not.toContainText('$x^2$');
+});
+
 test('rejecting keeps the original; a suggestion whose words are replaced is resolved (RV-24)', async ({ page }) => {
   await openReview(page);
   await suggestOn(page, 'On screen, row 2', 'slide in one at a time', 'pop in, timed to each word');
