@@ -3186,8 +3186,25 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   `-force_key_frames expr:gte(t,n_forced)` (scripts/bigexample/keyframes.ts) rather than `-g`, which counts frames and the
   clips run at 25, 30 and 60; the build stops on a clip with a gap over 1.1 s. All 16 clips rebuilt from NASA's
   footage: every gap 1.0 s (the 4K clip, copied as filmed, already was; ProRes is all key frames). Opus.
-- [ ] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
-  fix only what is slow. Opus.
+- [x] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
+  fix only what is slow. Opus. Measured (Kiva's go, 2026-12-11; tests/speedrest/README.md, `assets.spec.ts`): the big
+  example plus 11 copies of its episode (13 scripts, 288 pictures and videos, 1.6 GB), test Chromium, numbers full
+  speed / slowed 4×. Not slow: Reuse a file shows in 0.2 / 0.6 s, every script listed and the pictures in view by
+  0.4 / 1.6 s the first time, 0.35 / 1 s after; Find 29 / 121 ms a key at worst; the Assets tab's 26 pictures
+  0.36 / 1.06 s. Slow, each a step for Kiva (a five-line plan and a Go each):
+  - [ ] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
+    (32 s slowed), and the page froze 127 times (11 s in all) while scrolling slowed. Each video's still is a whole
+    frame (a 4K one too) decoded and shrunk on the page itself (preview.ts `videoStill` through `frameAt`): about 2.3
+    s of the page's time full speed. Fix: make it in the frames worker at tile size (`stillsAt`, as the skim and Edit
+    clip's filmstrip), which Write, Assets and `warmThumbs` share.
+  - [ ] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
+    started, ten stills are sought across the clip and sent all at once, and they are dropped when the window closes.
+    Fix: send each still as it is made, the one under the pointer first, and keep them while the app is open.
+  - [ ] **AS-14c** Scrolling slowed 4×, even with every picture kept: about 20 frames a second and 60 freezes (6 s) in
+    10 s. Nothing of ours runs in them; Chromium's trace shows painting and layering. Suspect: a hidden skim canvas on
+    every video tile (276 canvases, each a layer of its own). Fix: the canvas only on the tile being skimmed; measured
+    before and after with the same run.
+  Seen too: the big example's ProRes .mov never gets a still (Chromium can't decode ProRes); its tile shows "MOV".
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
 - [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
   missing, animations where they help. Mock-up first. Fable.
