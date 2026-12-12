@@ -272,19 +272,19 @@ export async function writeChange(page: Page, scriptDir: string, who: string, be
 
 // A real webm, recorded from a canvas in the test's browser, `ms` long.
 // `halves`: its left half red and its right half blue, steady (to see a crop); else one colour that changes.
-export async function webm(page: Page, ms = 600, halves = false): Promise<string> {
+export async function webm(page: Page, ms = 600, halves = false, width = 64, height = 36): Promise<string> {
   await page.goto('about:blank');
-  return page.evaluate(async ([ms, halves]) => {
-    const canvas = Object.assign(document.createElement('canvas'), { width: 64, height: 36 });
+  return page.evaluate(async ([ms, halves, width, height]) => {
+    const canvas = Object.assign(document.createElement('canvas'), { width, height });
     const ctx = canvas.getContext('2d')!;
     const recorder = new MediaRecorder(canvas.captureStream(25), { mimeType: 'video/webm' });
     const parts: Blob[] = [];
     recorder.ondataavailable = (e) => parts.push(e.data);
     const timer = setInterval(() => {
       ctx.fillStyle = halves ? '#d00000' : `hsl(${Date.now() % 360} 60% 50%)`;
-      ctx.fillRect(0, 0, 64, 36);
+      ctx.fillRect(0, 0, width, height);
       ctx.fillStyle = '#0000d0';
-      if (halves) ctx.fillRect(32, Date.now() % 2, 32, 36); // a pixel's change, so every frame is a new one
+      if (halves) ctx.fillRect(width / 2, Date.now() % 2, width / 2, height); // a pixel's change, so every frame is a new one
     }, 40);
     recorder.start();
     await new Promise((resolve) => setTimeout(resolve, ms));
@@ -293,7 +293,7 @@ export async function webm(page: Page, ms = 600, halves = false): Promise<string
     clearInterval(timer);
     const bytes = new Uint8Array(await new Blob(parts).arrayBuffer());
     return 'base64:' + btoa(String.fromCharCode(...bytes));
-  }, [ms, halves] as const);
+  }, [ms, halves, width, height] as const);
 }
 
 // The colour on screen at a place in `box` (fractions of its width and height), from a screenshot: what is really

@@ -9,6 +9,8 @@ line; finished steps themselves go in ROADMAP.md.
   BX-11 is done (2026-12-11): the big example's clips have a key frame every second (scripts/bigexample/keyframes.md).
   KP-11a is done (2026-12-11): a tab left open across a deploy offers "New version" Reload (lib/newversion.md).
   KP-22 is done (2026-12-12): a row id twice no longer blanks Write; the big example's Shorter cut is whole again.
+  The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
+  list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (animations in the tour) waits for a mock-up.
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
@@ -107,7 +109,7 @@ line; finished steps themselves go in ROADMAP.md.
   PB-17 (picture sensors: lib/pictures.md, their own switch in Settings) is done (2026-12-10); PB-17b (the numbered-clip
   test run, `npm run speed:pictures`, tests/speedpictures/README.md, measure only) is done; what the two and Kiva's own reading (2026-12-10,
   /mnt/project-files/picture-sensors/) found is PB-18 to PB-22 and PB-17c, for Kiva to rank; PB-17c (the sensor
-  cheap, a reading per collage picture, quiet footage no longer frozen) is done; PB-17d (Kiva's third reading: readings on a budget, `unread`) is done, and its ROADMAP entry holds the order suggested to Kiva (PB-23, PB-18 with PB-14, PB-24, the black, PB-15), which Kiva has yet to confirm; Kiva's fourth reading (ROADMAP.md, PB-17d) leaves the stand after cuts (PB-18 with PB-14) as the one fault felt and measured. Kiva wants the sensors to find playback's
+  cheap, a reading per collage picture, quiet footage no longer frozen) is done; PB-23 (heavy shots: a video bigger than it is shown is handed to the graphics card at the size shown, lib/shotstage.md, 2026-12-12) is done; Kiva's work-PC reading (KP-12) is still to come. PB-17d (Kiva's third reading: readings on a budget, `unread`) is done, and its ROADMAP entry holds the order suggested to Kiva (PB-23, PB-18 with PB-14, PB-24, the black, PB-15), which Kiva has yet to confirm; Kiva's fourth reading (ROADMAP.md, PB-17d) leaves the stand after cuts (PB-18 with PB-14) as the one fault felt and measured. Kiva wants the sensors to find playback's
   "small issues" unprompted: run them on the big example on the live site and report.
   SB-28 (folded, a drag along the timeline's strip moves the playhead and the script; a click still opens, Kiva 2026-12-10) is done.
   Kiva's speed reading (2026-12-10) gave PB-13 to PB-16 (ROADMAP.md under PB-5). PB-13 (an undecodable video asked to

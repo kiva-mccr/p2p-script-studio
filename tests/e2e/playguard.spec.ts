@@ -87,7 +87,10 @@ async function heavy(page: import('@playwright/test').Page, ms: number): Promise
 // waits for its seek). Undone, PB-21 read black 127 to 138 ms and PB-25 the reversed clip's stand 222 to 258 ms, in
 // every run here. Play's two (`play`, `opening`) were set again once PB-15 had landed (PRs 615, 619, 628): the worst
 // of six CI runs then was 182 and 336 (272 and 610 before).
-const CEILING = { play: 400, opening: 700, black: 60, stand: 60, reversed: 100, cut: 400 };
+// PB-23: `handed`, the most video pixels given to the graphics card in a cut's drawing ("preview: draw"'s `px`). The
+// 720p clips are shown 220 px wide (256 × 144 as handed over; a collage's two and a shot made ready ahead in one
+// drawing: 4 of them at most). Undone, one whole frame is 921,600.
+const CEILING = { play: 400, opening: 700, black: 60, stand: 60, reversed: 100, cut: 400, handed: 4 * 256 * 144 };
 
 test('playing a script of every type of shot: no black, no stand and no late cut past their ceilings', async ({ page, studio }) => {
   const clips: Record<string, string> = {};
@@ -105,6 +108,7 @@ test('playing a script of every type of shot: no black, no stand and no late cut
   await expect(page.locator('.preview .layer[data-ready] .cut')).toHaveCount(1, { timeout: 5000 });
   await page.waitForTimeout(500); // a window: a black after the return would be read now
 
+  const draws = await page.evaluate((from) => (window as unknown as Win).sensors.readings().filter((r) => r.name === 'preview: draw' && r.at >= from), played);
   const readings = await page.evaluate((from) => (window as unknown as Win).sensors.readings().filter((r) => r.name.startsWith('picture: ') && r.at >= from), played);
   // Play itself: until the cut to row 2's photo, the first shot is coming on (`opening`, its cuts) and starting to move
   // (`play`, its stand). After the photo, every reading is a cut's.
@@ -127,4 +131,6 @@ test('playing a script of every type of shot: no black, no stand and no late cut
   expect(seen.stand, 'longest stand (ms)').toBeLessThanOrEqual(CEILING.stand);
   expect(seen.reversed, 'reversed clip\'s stand (ms)').toBeLessThanOrEqual(CEILING.reversed);
   expect(seen.cut, 'latest cut (ms)').toBeLessThanOrEqual(CEILING.cut);
+  expect(draws.some((r) => Number(r.data.px) > 0), 'video pixels handed over were read').toBe(true);
+  expect(Math.max(0, ...draws.map((r) => Number(r.data.px))), 'most video pixels handed to the graphics card in a drawing').toBeLessThanOrEqual(CEILING.handed);
 });
