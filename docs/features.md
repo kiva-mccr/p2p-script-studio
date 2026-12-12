@@ -338,7 +338,7 @@ Status: a first working version. What it does today:
   with their ‹ as in Write, but Review keeps its own (all open until you fold them here); picking a comment on a
   folded column opens it. Edit or Delete what you wrote yourself while it is still open ("edited" shows after the time; Delete
   has Undo). Comments and replies can carry files: Attach file, drop files on the box, or paste a screenshot (up to
-  50 MB each; bigger things go in OneDrive as a link). They show the same previews as Images & files, with the name
+  50 MB each; bigger things go in the shared folder as a link). They show the same previews as Images & files, with the name
   and size under them; other files a chip; clicking opens one. They are kept in the script's `.studio/files/` and never deleted. The Write and Review tabs show what's new for you: Review, once it is sent for review, the rows changed since it was last sent back; Write, once it is sent back, the comments and suggestions from the review still open. Opening a tab clears its number, and it then counts only what comes later (your own never count). Send for review (in Write), with an optional note for the
   reviewers that they see at the top of Review, then Approve or Send back to writer (with an optional note for the
   writer, with bold, italic, lists and tick boxes, shown at the top of Comments in Write; each reviewer can "Add my note"
@@ -398,7 +398,7 @@ Status: a first working version. What it does today:
   line changes; its × hides it when the take already says the edited line (words a minute then counts the new words,
   and the next edit shows Outdated again). The small file button under the mic (on the row's hover) uses a sound file
   instead (.wav, .mp3, .m4a or .webm): it is copied in as the row's take, cropped and timed like a recording, and its
-  take says which file it came from ("from narration.mp3"). Takes are kept in the script's `voice/` folder, so OneDrive shares them.
+  take says which file it came from ("from narration.mp3"). Takes are kept in the script's `voice/` folder, so everyone with the shared folder has them.
   If the shared folder won't take a new take (someone has it open, or it is syncing), it is tried again for a few
   seconds, then kept on the page and tried every 10 seconds until it goes in; the page says when it has.
   The top bar shows the takes' length and the whole script's length beside the save status ("0:14/2:05").
@@ -544,4 +544,5 @@ Status: a first working version. What it does today:
 Needs Chrome or Edge on a desktop computer. The ? at the right end of the top bar, on every screen (a touch dimmer
 in a script; at the bottom right in the Teleprompter), has Feedback…, See the example, the link to the code on GitHub and the live version, "Version: PR #62" for
 example: after a refresh it tells you whether a new version is live, hovering shows what that version added and when,
-and clicking opens it on GitHub.
+and clicking opens it on GitHub. A tab left open while a new version goes live says so and offers Reload, which
+saves first (KP-11a).

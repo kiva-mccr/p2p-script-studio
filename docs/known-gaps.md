@@ -382,3 +382,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
   browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The
   exported video and Resolve / Premiere don't follow a picture's edit until AS-6's second part.
+- Recording a row while the take before is still being saved (KP-26, 2026-12-12): seen only on the test browser's
+  made-up folder, where a save takes milliseconds. Not seen: the work PC's network drive, where saves are slow enough
+  to overlap for real, nor stopped takes' saves going one after another there.
+- A skim's stills (AS-14a, AS-14b, 2026-12-12): timed only in test Chromium on the 13-script set; the first moment's
+  0.3 to 0.6 s on the work PC's network drive with real 4K and HEVC clips is unseen (KP-6).
+- A half-typed reply carried to the other side (DK-3, 2026-12-11): seen only in the test browser with a mouse. Not
+  seen: Edge on Windows with its spell check, or an IME holding a word mid-composition when the tab moves.

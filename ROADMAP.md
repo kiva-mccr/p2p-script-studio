@@ -2837,9 +2837,9 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     (screens/MediaPlayer.md), and "video: waiting" says how long and how much file was loaded ahead.
     Kiva's next work-PC reading: any "video: waiting" with `ahead` near 0 is the drive, plenty is the card.
     Left (for Kiva to rank): a collage with no turns gets no row time, so a clip in one that waits isn't caught up.
-  - **PB-26** (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
+  - PB-26 (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
     ran; row 18's coast, reversed, froze 1,659 and 801 ms. Cause for row 11: one key frame in 8 s, so going backwards
-    decodes the whole clip first. The snowplough fix thread is on it.
+    decodes the whole clip first. Fixed: PB-26 above and BX-11 (a key frame every second).
   - [x] **PB-6** (Kiva's go 2026-12-10, plan 3 of the easy wins) Ask WebCodecs for the graphics card in the video export
     (`hardwareAcceleration: 'prefer-hardware'`, the browser's own choice as the fallback). Built: `tries` in lib/video.ts
     tries each format on the card first, then as the browser chooses, each on the three-frame trial. Measure on Kiva's
@@ -3230,6 +3230,42 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
 - [ ] **KP-27** Small, found by KP-26's review (not seen happen): a double click on Stop, or Esc during the cue while a
   stop is waiting, sets the recorder's `onstop` twice in `record()` (lib/voice.svelte.ts), so the first stop never
   settles and `saving` stays set; and a take deleted or undone while its save still runs comes back when it lands.
+
+Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; nothing here was run in a browser):
+
+- [ ] **KP-28** Reuse a file: after skimming more than 24 different videos in one sitting, going back to one of the
+  first shows only its plain still, and the console logs an InvalidStateError. `skimOf` (lib/skims.ts) drops the
+  oldest skim past `KEEP` and closes its pictures, but SharedFiles.svelte keeps its own map of skims while the window
+  is open and draws the closed ones. Fix: ask `skimOf` each time instead of keeping a second map. Smaller: a skim
+  whose first still came back empty (a broken worker) is kept and never asked for again.
+- [ ] **KP-29** Small, text: ROADMAP.md has two ticked **PB-7**s (the export's collage videos, and the filmstrip
+  waiting for `seeked`); the user picks a new ID for the second. screens/List.md says "Last edited by" isn't shown,
+  but List.svelte shows it (one more for KP-19).
+
+### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
+
+Read in the code only, nothing run in a browser. Already rejected ideas (AP-44's Duplicate row, keys to switch screens)
+were left out.
+
+- [ ] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
+  zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
+  Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e
+  (440 → 405 kB). The list and Welcome would show sooner, most of all on the work PC. Medium. Opus.
+- [ ] **IM-2** Find across every script, and a filter box on the list: type a word on the list to see which scripts
+  and rows say it, or narrow the list by name. RV-12 left "every script at once" out; the list's per-script cache
+  (lib/scriptlist.svelte.ts) could feed it. Medium. Mock-up first.
+- [ ] **IM-3** "Copy link to this row" in a row's menu: the link opens the script at that row (by its id, which
+  survives moves), for "look here" in Teams. lib/route.ts knows only the script and `?review` today. Small to medium.
+- [ ] **IM-4** Windows and the keyboard: opening Settings, People and the like leaves Tab able to reach the page
+  behind, and closing one drops focus to the top. Window.svelte opens without `showModal()` on purpose (Feedback must
+  stay usable over a window), so: make the page behind inert except Feedback, focus the first field, and give focus
+  back to the button that opened it. Small.
+- [ ] **IM-5** Row tools too faint: the idle mic (#c4c4c4, 1.7:1 on white), the speaker dot (#b8b8b8, 2.0:1) and
+  Find's and Export's greyed parts (#9a9a9a, 2.8:1) are under the 3:1 asked for controls. A floor in the token
+  layer (UI-1) for anything clickable, with a rules test; can land before or inside UI-2. Small.
+- [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
+  delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
+  user's click.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
