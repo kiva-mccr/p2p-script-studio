@@ -42,6 +42,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A take started again after the sound moved to another device (PB-19): tested only with a take frozen on purpose
   and a made-up `devicechange`; a real headphone or speaker switch on Kiva's computer is unseen. Ask Kiva to plug in
   or switch a device while the script plays and say whether the take carries on within about a second.
+- A clip in the timeline's preview waiting for its file (PB-24): reproduced only with bytes held back in test
+  Chromium (a MediaSource, and a 4K file served at 9.2 Mbit/s). Not seen: the catch-up on Kiva's work PC and network
+  drive, and whether "video: waiting" shows the drive (`ahead` near 0) or the graphics card there.
 - The first take after Play standing still at its start (PB-15): seen only on Kiva's first computer; tested only
   with a take frozen on purpose for 400 ms. Whether the stall itself is gone there is for Kiva's next reading.
 - Play the script (AU-2, AU-7, AU-9) with real takes: tests play the fake WAV takes, and nothing was heard here. Whether the
