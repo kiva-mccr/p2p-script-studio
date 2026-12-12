@@ -154,7 +154,7 @@
     offering = offerLocal();
     const inExample = session('');
     const big = (() => { try { return sessionStorage.getItem('studio.example-big') === 'yes'; } catch { return false; } })();
-    if (inExample) return (big ? tryBig(inExample) : tryExample(inExample)).catch(() => leaveExample()); // a reload stays in the example
+    if (inExample) return (big ? tryBig(inExample) : tryExample(inExample, false)).catch(() => leaveExample()); // a reload stays in the example
     // Nothing shows while this looks, so it gives up after CHECK_FOR: on a drive that isn't mounted (seen on Fedora)
     // the browser never answered and the page stayed blank. The first-time screen then says so.
     let remembered: FileSystemDirectoryHandle | null = null;
@@ -194,8 +194,10 @@
     screen = 'open';
   }
 
-  async function tryExample(typed: string) {
-    if (typed !== 'Guest') saveName((name = typed));
+  // `keep`: the name typed on the first screen becomes yours. Not on a reload inside the example: the name may be
+  // one taken there in Settings › You (ME-1), which is the example's own.
+  async function tryExample(typed: string, keep = true) {
+    if (keep && typed !== 'Guest') saveName((name = typed));
     example = { folder: await openExample(), name: typed, fresh: 0 };
     session(typed);
   }

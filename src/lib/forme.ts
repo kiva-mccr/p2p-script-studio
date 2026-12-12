@@ -4,7 +4,7 @@
 
 import { threads, type Note } from './comments';
 import { holdEnds, isSend, type Version } from './history';
-import { nowNamed } from './renamed';
+import { metName, nowNamed } from './renamed';
 
 // `finds` is missing in counts kept before #211. `branch`: a branch (HI-4c) someone else sent for review, waiting
 // for yours (the one out for review, HI-4d); its id and name.
@@ -41,6 +41,7 @@ export function forAll(status: string, versions: Version[], notes: Note[], finds
 export function pick(all: ForAll, me: string): ForMe {
   if (!me.trim()) return { ...NONE };
   // A summary another computer left before you changed your name (ME-1) still files you under the earlier one.
+  for (const name of Object.keys(all.by)) metName(name); // everyone who wrote in this script: nobody else takes their name
   const was = Object.keys(all.by).find((name) => nameKey(nowNamed(name)) === nameKey(me));
   return all.by[nameKey(me)] ?? (was ? all.by[was] : all.anyone);
 }

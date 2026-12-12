@@ -420,4 +420,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   opens, so an open script shows them on its next open), "Is that you?" on a real second computer, the colour picker
   in Edge, and the sealed file. Known and left: a script's credits and its `authors` line keep the earlier name until
   the credit is added again or that person next saves; a second person who types a renamed person's earlier name
-  writes under that person's name until they answer "Is that you?" (closing it asks again on the next load).
+  writes under that person's name until they answer "Is that you?" (closing it asks again on the next load). A new
+  name is refused when someone wrote under it in a script read this visit; someone who only wrote in a script not
+  opened this visit, with no file among the people, is not seen, and taking their name would join the two.

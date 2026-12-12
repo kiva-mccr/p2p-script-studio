@@ -40,7 +40,7 @@ export const LOCAL_KEYS: Record<string, string> = {
   'seen-': 'When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs).',
   'plugins:': "Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name.",
   'studio.name': 'Your name, as you typed it.',
-  'people-now': "The people in the folder who picked a colour or changed their name: each name, colour and earlier names, so they show right before the folder is read. No script text.",
+  'people-now:': "Under the folder's name: the people in the folder who picked a colour or changed their name: each name, colour and earlier names, so they show right before the folder is read. No script text.",
 };
 
 /** The links in the page. */

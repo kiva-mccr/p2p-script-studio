@@ -5,17 +5,17 @@
 
 import { listPeople, savePerson, type Person } from './people';
 import { cleanName, keep, recall } from './remember';
-import { nowNamed, setRenamed } from './renamed';
+import { nowNamed, setRenamed, wasMet } from './renamed';
 
 /** The set colours, in order: a person's `colour` "1" to "8" (tokens.css `--person-1` …). */
 export const COLOURS = ['Blue', 'Green', 'Plum', 'Rust', 'Teal', 'Violet', 'Raspberry', 'Slate'];
-const KEPT = 'people-now';
+const KEPT = 'people-now:'; // then the folder's name: another folder's people are other people
 const key = (name: string) => name.trim().toLowerCase();
 type Known = Pick<Person, 'name' | 'colour' | 'was'>;
 
-function kept(): Known[] {
+function kept(folder: string): Known[] {
   try {
-    const found = JSON.parse(recall(KEPT) || '[]');
+    const found = JSON.parse(recall(KEPT + folder) || '[]');
     return Array.isArray(found) ? found.filter((p) => p && typeof p.name === 'string') : [];
   } catch {
     return [];
@@ -45,16 +45,12 @@ export function drawn(colour: string): { fill: string; ink: string } {
 }
 
 class Who {
-  people = $state<Known[]>(kept());
+  people = $state<Known[]>([]);
   me = $state(''); // your name in the folder that is open
   example = $state(false); // the example: its people are never kept as the team's
   read = $state(false); // the open folder's people have been read (until then, the last visit's)
   renamedTo = $state(''); // Settings › You changed your name: the App keeps it and loads the page again
   #root: FileSystemDirectoryHandle | null = null;
-
-  constructor() {
-    setRenamed(this.people);
-  }
 
   /** The folder that is open, and who you are in it. */
   sit(root: FileSystemDirectoryHandle | null, me: string, example: boolean): void {
@@ -63,7 +59,7 @@ class Who {
     this.#root = root;
     this.example = example;
     this.read = false;
-    this.#take(example || !root ? [] : kept());
+    this.#take(example || !root ? [] : kept(root.name));
     void this.refresh();
   }
 
@@ -74,7 +70,7 @@ class Who {
     const people = await listPeople(root).catch(() => null);
     if (!people || root !== this.#root) return;
     this.#take(people);
-    if (!this.example) keep(KEPT, JSON.stringify(people.filter((p) => p.colour || p.was).map(({ name, colour, was }) => ({ name, colour, was }))));
+    if (!this.example) keep(KEPT + root.name, JSON.stringify(people.filter((p) => p.colour || p.was).map(({ name, colour, was }) => ({ name, colour, was }))));
     this.read = true;
   }
 
@@ -94,7 +90,11 @@ class Who {
     const name = cleanName(typed);
     if (!name) return 'Type your name first.';
     const other = this.people.find((p) => key(p.name) !== key(this.me) && [p.name, ...(p.was ?? [])].some((n) => key(n) === key(name)));
-    return other ? `${other.name} is already someone in this folder${key(other.name) === key(name) ? '' : ` (${name} was their name before)`}. Pick another name.` : '';
+    if (other) return `${other.name} is already someone in this folder${key(other.name) === key(name) ? '' : ` (${name} was their name before)`}. Pick another name.`;
+    // Someone with no file among the people who wrote in a script read this visit (a comment, a save, the list's counts).
+    const mine = this.people.find((p) => key(p.name) === key(nowNamed(this.me)));
+    const own = [this.me, ...(mine ? [mine.name, ...(mine.was ?? [])] : [])].some((n) => key(n) === key(name));
+    return !own && wasMet(name) ? `Someone called ${name} has written in this folder's scripts. Pick another name.` : '';
   }
 
   /** Your colour or your name, changed: one new file about you in the folder's people (you are added if you weren't
@@ -102,10 +102,14 @@ class Who {
   async change(to: { name?: string; colour?: string }): Promise<void> {
     const root = this.#root;
     if (!root) return;
-    const had = (await listPeople(root)).find((p) => key(p.name) === key(this.me));
-    const name = cleanName(to.name ?? this.me);
-    const was = name === this.me ? had?.was : [...(had?.was ?? []).filter((n) => n !== name && n !== this.me), this.me];
-    await savePerson(root, { ...(had ?? { role: '', email: '', linkedin: '' }), name, colour: to.colour ?? had?.colour, was }, name);
+    // You, by the name you have now: a tab still open under an earlier name changes the same person, never a new one.
+    const people = await listPeople(root);
+    setRenamed(people);
+    const had = people.find((p) => key(p.name) === key(nowNamed(this.me)));
+    const name = cleanName(to.name ?? had?.name ?? this.me);
+    const was = [...new Set([...(had?.was ?? []), ...(had ? [had.name] : []), this.me])].filter((n) => n !== name);
+    const colour = to.colour && /^(?:[1-8]|#[0-9a-f]{6})$/i.test(to.colour) ? to.colour : had?.colour;
+    await savePerson(root, { ...(had ?? { role: '', email: '', linkedin: '' }), name, colour, was }, name);
     await this.refresh();
     if (name !== this.me) this.renamedTo = name;
   }

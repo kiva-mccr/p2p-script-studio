@@ -22,6 +22,10 @@ lib/people.ts), and records are shown under the name the person has now. `setRen
   table changes: screens key and remember by object.
 - A name someone has today is never another person's earlier name (the second Sam, after the first became Sam K).
   Their own name in other letters ("sam" to "Sam") is mapped, since the checks compare letter for letter.
+- `once(record, shown)` is the remembering behind `asNow`, for a record with names deeper than its own fields (a
+  version's notes, a branch's `renamed.by`); `named` is the same mapping without remembering, for use inside it.
+- `metName`/`wasMet`: every name read in a record or a summary this visit, so Settings › You can refuse the name of
+  someone who wrote here without a file among the people (found in review: two people would have become one).
 - A version's `who` can be several people ("Sam and Ana"): each is mapped.
 - Plain values only, no `$state`: workers reach the readers that import this (rules/security.md).
 - Not mapped, on purpose: names typed into the script itself (a flag, a finder, a credit's name, a speaker), a wiki

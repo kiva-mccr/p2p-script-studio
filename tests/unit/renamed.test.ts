@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { addNote, listNotes, threads } from '../../src/lib/comments';
+import { readEditing, writeEditing } from '../../src/lib/editing';
 import { pick } from '../../src/lib/forme';
 import { addVersion, listVersions } from '../../src/lib/history';
 import { memFolder } from '../../src/lib/memfolder';
@@ -58,6 +59,16 @@ describe('what was written under an earlier name', () => {
     setRenamed([]);
     expect((await listNotes(dir)).map((n) => n.who).sort()).toEqual(['Sam', 'Sam K']); // the files never changed
   });
+  it('a renamed person with the script open under both names is one person, the newest seen', async () => {
+    const dir = await memFolder('renamed-editing');
+    const from = Date.now();
+    const at = (ms: number) => new Date(from - ms).toISOString();
+    await writeEditing(dir, { v: 1, who: 'Sam', since: at(9000), seen: at(5000), last_written: at(5000) });
+    await writeEditing(dir, { v: 1, who: 'Sam K', since: at(2000), seen: at(1000), last_written: at(1000) });
+    expect((await readEditing(dir)).length).toBe(2);
+    setRenamed([{ name: 'Sam K', was: ['Sam'] }]);
+    expect((await readEditing(dir)).map((e) => [e.who, e.since])).toEqual([['Sam K', at(2000)]]);
+  });
   it('For me finds you in a summary left under your earlier name', () => {
     const waiting = { review: true, replies: 2, back: false, finds: 0 };
     const all = { by: { sam: waiting }, anyone: { review: false, replies: 0, back: false, finds: 0 } };
@@ -94,7 +105,10 @@ describe('the folder’s people', () => {
     expect(who.refused(' ')).toBe('Type your name first.');
     expect(who.refused('ana')).toContain('Ana is already someone in this folder.');
     expect(who.refused('Annie')).toContain('Annie was their name before');
-    expect(who.refused('Sam K')).toBe('');
+    expect(who.refused('Sammy J')).toBe('');
+    asNow({ who: 'Lee' }, 'who'); // Lee wrote a comment read this visit, with no file among the people
+    expect(who.refused('lee')).toContain('Someone called lee has written');
+    expect(who.refused('Sam')).toBe(''); // your own name, written by you, is never refused
     const tick = () => new Promise((done) => setTimeout(done, 3)); // the newest file about a person counts, to the millisecond
     await who.change({ colour: '3' });
     expect(who.colour('Sam')).toBe('3');
@@ -107,6 +121,14 @@ describe('the folder’s people', () => {
     expect((await listPeople(root)).find((p) => p.name === 'Samuel')).toMatchObject({ colour: '3', was: ['Sam', 'Sam K'] });
     expect(who.colour('Sam')).toBe('3'); // a record under the first name gets today's colour
     expect(nowNamed('Sam K')).toBe('Samuel');
+    // A tab still open under the first name changes the same person: one Samuel, never a second person called Sam.
+    who.sit(root, 'Sam', true);
+    await tick();
+    await who.change({ colour: '#12ab34' });
+    await who.change({ colour: 'red' }); // not a colour: the one before stays
+    const people = await listPeople(root);
+    expect(people.map((p) => p.name)).toEqual(['Ana', 'Samuel']);
+    expect(people[1]).toMatchObject({ colour: '#12ab34', was: ['Sam', 'Sam K'] });
     who.sit(null, '', false);
   });
   it('a dot’s colours: a set colour by its token with a white letter, a pale colour of their own with a dark one', () => {

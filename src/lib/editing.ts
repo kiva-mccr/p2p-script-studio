@@ -30,8 +30,10 @@ export async function writeEditing(dir: FileSystemDirectoryHandle, entry: Editin
 export async function readEditing(dir: FileSystemDirectoryHandle, now = Date.now()): Promise<Editing[]> {
   const newest = new Map<string, Editing>();
   for (const name of await editing.names(dir)) {
-    const entry = await editing.read(dir, name);
-    if (!entry) continue; // half-written: skipped
+    const read = await editing.read(dir, name);
+    if (!read) continue; // half-written: skipped
+    // Under the name they have now (ME-1): a renamed person's files under both names are one person's, newest kept.
+    const entry = asNow(read, 'who');
     if (now - Date.parse(entry.seen) > KEEP_FOR) {
       await editing.remove(dir, name);
       continue;
@@ -39,7 +41,7 @@ export async function readEditing(dir: FileSystemDirectoryHandle, now = Date.now
     const had = newest.get(fileName(entry.who));
     if (!had || had.seen <= entry.seen) newest.set(fileName(entry.who), entry);
   }
-  return [...newest.values()].map((e) => asNow(e, 'who')); // under the name they have now (ME-1)
+  return [...newest.values()];
 }
 
 // This person's files: `sam_<time>.json`, and `sam.json` from before FX-2.

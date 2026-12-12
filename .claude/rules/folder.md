@@ -29,4 +29,5 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   thing that is per branch reads `work`; never a second way of saving.
 - People can change their name (ME-1, lib/renamed.md): a record keeps the name written that day, and its reader hands
   it to the screens through `asNow(record, 'who')`. A new kind of record with a person's name in it does the same in
-  its list function; whatever is written back, cached or packed takes the record as it was read from the file.
+  its list function (`once` for names deeper in it); what is cached or packed is the record as read from the file. A
+  new file written about an old record (a branch closed, a note ticked) may carry today's names: it is today's.

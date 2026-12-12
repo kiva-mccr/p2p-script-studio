@@ -30,6 +30,14 @@
     void keep({ name: typed });
   }
 
+  // A drag in the picker can end anywhere on the page (the library follows the pointer over the whole window).
+  $effect(() => {
+    if (!picking) return;
+    const up = () => void settle();
+    window.addEventListener('pointerup', up);
+    return () => window.removeEventListener('pointerup', up);
+  });
+
   // The picker tells every move; the colour is kept once the hand lets go (a pointer up, a key up, a typed value).
   async function settle() {
     if (!trying || trying === who.colour(who.me)) return;
@@ -61,7 +69,7 @@
 </div>
 {#if picking}
   <!-- svelte-ignore a11y_no_static_element_interactions (the picker's own controls take the keys; this only hears them let go) -->
-  <div onpointerup={settle} onkeyup={settle} onchange={settle}>
+  <div onkeyup={settle} onchange={settle}>
     {#await import('./ColourPicker.svelte')}
       <p class="hint">Opening the colours…</p>
     {:then { default: ColourPicker }}

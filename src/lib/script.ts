@@ -259,8 +259,9 @@ export function frontList(front: string | null, key: string): string[] {
 
 // Adds a name to `authors` if it is not there yet. An earlier name of theirs (ME-1, lib/renamed.md) becomes this
 // one in its place, so a renamed author is never listed twice.
-export function withAuthor(script: Script, name: string): Script {
+export function withAuthor(script: Script, typed: string): Script {
   const authors = frontList(script.front, 'authors');
+  const name = nowNamed(typed); // a tab still open under the earlier name adds the name of today
   if (!name || authors.includes(name)) return script;
   const named = [...new Set(authors.map((a) => (nowNamed(a) === name ? name : a)))];
   return { ...script, front: setFrontValue(script.front, 'authors', `[${(named.includes(name) ? named : [...named, name]).join(', ')}]`) };

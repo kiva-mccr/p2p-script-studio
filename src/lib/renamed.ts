@@ -25,21 +25,41 @@ export const nowNamed = (name: string): string => now.get(key(name)) ?? name;
 /** A version's authors ("Sam and Ana"), each by their name now. */
 const nowNames = (who: string): string => (now.size ? who.split(' and ').map(nowNamed).join(' and ') : who);
 
+// Every name met in a record or a summary this visit (lower case): people who wrote in the folder's scripts, with or
+// without a file among the people. Settings › You refuses them as a new name (lib/who.svelte.ts).
+const met = new Set<string>();
+/** A name someone wrote under: kept so nobody else can take it. */
+export const metName = (name: string): void => void (name.trim() && met.add(key(name)));
+/** Whether this name wrote something read this visit. */
+export const wasMet = (name: string): boolean => met.has(key(name));
+
 const copies = new WeakMap<object, { round: number; as: object }>();
+
+/** `shown(record)` once per record and table: the same answer each time until the people change (screens key and
+ * remember by object). For a record with names deeper than its own fields. */
+export function once<T extends object>(record: T, shown: (record: T) => T): T {
+  const had = copies.get(record);
+  if (had?.round === round) return had.as as T;
+  const as = shown(record);
+  copies.set(record, { round, as });
+  return as;
+}
 
 /** A record with its people's names as they are now: the same object when nobody in it was renamed, else one copy,
  * the same one each time (screens key and remember by object). The record read from the folder is never changed. */
 export function asNow<T extends object>(record: T, ...fields: (keyof T)[]): T {
-  if (!now.size) return record;
-  const had = copies.get(record);
-  if (had?.round === round) return had.as as T;
+  return once(record, () => named(record, fields));
+}
+
+/** As `asNow`, never remembered: for a part of a record (a version's notes) inside a `once`. */
+export function named<T extends object>(record: T, fields: (keyof T)[]): T {
   let as = record;
   for (const field of fields) {
     const value = record[field];
     if (typeof value !== 'string') continue;
-    const named = nowNames(value);
-    if (named !== value) as = { ...as, [field]: named };
+    for (const one of value.split(' and ')) metName(one);
+    const today = nowNames(value);
+    if (today !== value) as = { ...as, [field]: today };
   }
-  copies.set(record, { round, as });
   return as;
 }

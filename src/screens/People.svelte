@@ -115,8 +115,9 @@
                   {#each scripts as info, i (info.path.join('/'))}{i ? ', ' : ' '}<a href={routeHash(info.path)}><span data-hide>{info.title}</span></a>{/each}
                 </p>
               {:else}
+                <!-- Someone who changed their name or picked a colour (ME-1) stays: removing them would undo the rename for everyone. -->
                 <p class="credited">No script credits <span data-hide>{person.name}</span>.
-                  <button class="link" onclick={() => remove(person)}>Remove from the folder</button></p>
+                  {#if !person.was?.length && !person.colour}<button class="link" onclick={() => remove(person)}>Remove from the folder</button>{/if}</p>
               {/if}
             </div>
           {/if}

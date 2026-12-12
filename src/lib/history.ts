@@ -4,7 +4,7 @@
 import { COMPARED, fieldText, ROW_FIELDS, type Compared } from './fields';
 import { frontValue, parseScript, type Row, type Script } from './script';
 import { keepVersions, nameKey, recallVersions, remembered } from './versioncache';
-import { asNow } from './renamed';
+import { named as nowNamed1, once } from './renamed';
 import { announce } from './news';
 import { contents, listChapters, range, readChapter, type Contents } from './chapters';
 import type { SentNote } from './backnotes';
@@ -48,7 +48,13 @@ export function listVersions(dir: FileSystemDirectoryHandle): Promise<Version[]>
 
 // Each version under the name its author has now (ME-1, lib/renamed.md). Only what the screens are handed: the
 // chapters are packed from the versions as they were written (versionsNamed, chapterContents).
-const named = (versions: Version[]) => versions.map((v) => asNow(v, 'who'));
+const named = (versions: Version[]) => versions.map(shown);
+// A send back's notes (`notes`, #248) name their writers too.
+const shown = (v: Version) => once(v, () => {
+  const as = nowNamed1(v, ['who']);
+  const notes = v.notes?.map((n) => nowNamed1(n, ['by']));
+  return notes && notes.some((n, i) => n !== v.notes![i]) ? { ...as, notes } : as;
+});
 
 // The versions an open script needs (PF-11), oldest first: from the newest send for review on, and back to the review
 // that ended before it (or the send before that, whichever is newer), so Review's "What's changed" and the tab counts
@@ -308,7 +314,7 @@ export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string
   // Two made in the same second: only the full list knows which came last.
   if (names.at(-2)?.slice(0, 16) === newest.slice(0, 16)) return (await sinceSend(dir)).at(-1)?.who ?? '';
   const last = await versions.read(dir, newest);
-  return last ? asNow(last, 'who').who : '';
+  return last ? shown(last).who : '';
 }
 
 export async function sha256(text: string): Promise<string> {

@@ -4,10 +4,17 @@
   import ColorPicker from 'svelte-awesome-color-picker';
 
   let { hex, onPick }: { hex: string; onPick: (hex: string) => void } = $props();
+
+  // Only a whole colour is passed on ("#ffee00"; the library also takes one typed without its #, and tells the
+  // colour it was given as it opens: that one is nobody's pick).
+  function pick(told: string | null) {
+    const colour = (told ?? '').toLowerCase().replace(/^(?!#)/, '#').slice(0, 7);
+    if (/^#[0-9a-f]{6}$/.test(colour) && colour !== hex) onPick(colour);
+  }
 </script>
 
 <div class="picker">
-  <ColorPicker {hex} label="" isDialog={false} isAlpha={false} textInputModes={['hex']} onInput={(c) => c.hex && onPick(c.hex.slice(0, 7).toLowerCase())} />
+  <ColorPicker {hex} label="" isDialog={false} isAlpha={false} textInputModes={['hex']} onInput={(c) => pick(c.hex)} />
 </div>
 
 <style>
