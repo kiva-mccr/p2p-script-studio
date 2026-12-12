@@ -446,8 +446,9 @@ Status: a first working version. What it does today:
   script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
 - **Turn and crop a picture:** hover a photo in a row and click ✎ Edit: ↺ Left and ↻ Right turn a photo saved on its
   side, and Crop keeps a rectangle of it or flattens a board or screen photographed at an angle, with the same
-  handles, magnifier and zoom as a video's. The photo itself is never changed; the edit is saved on its line, and the
-  tile and the timeline show it.
+  handles, magnifier and zoom as a video's (a small picture has Edit picture on its right-click menu). The photo itself
+  is never changed; the edit is saved on its line, and the tile, the timeline, the video export and the Resolve /
+  Premiere zip (as `name-edited.png`) show it.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times

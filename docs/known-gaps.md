@@ -372,5 +372,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
 - Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
-  browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The
-  exported video and Resolve / Premiere don't follow a picture's edit until AS-6's second part.
+  browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The zip's
+  `name-edited.png` never opened in real Resolve or Premiere.
