@@ -1775,7 +1775,13 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   draw a collage per stretch between turns, a video going on over a cut; "each on its own track" is a track per
   place with its pictures one after another.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
-  Crop for pictures, e.g. a whiteboard photo flattened. Not started.
+  Crop for pictures, e.g. a whiteboard photo flattened. Mock-up https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL;
+  Kiva's picks (2026-12-11): the crop kept on the file's line (not a new file), and Turn left / right added. No new
+  library (cropperjs and svelte-easy-crop crop rectangles only; Chrome and Edge turn a phone photo upright
+  themselves, so exifr isn't needed).
+  - [x] **AS-6a** ✎ Edit on a picture's tile: Turn and Crop, kept on its line (`turned right, crop …`), drawn on the
+    tile and in the timeline's preview (lib/clipedit.md `sourceCrop`, lib/warp.md `picturePart`).
+  - [ ] **AS-6b** The exported video and Resolve / Premiere follow a picture's turn and crop.
   Risk: small; phone photos carry a rotation (EXIF) that the video crop window never had to handle.
 - [x] **AS-10** Name the files one by one (asked by the user, 2026-12-10: "a button in assets that takes you through
   assets one by one to give them names"). Built (Kiva's picks, mock-up https://claude.ai/artifact/UnhKLdNuTyLg9Zdjqw6BMq,
@@ -2806,9 +2812,16 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Confirmed, on the work PC only (Kiva's reading, 2026-12-11): rows 1 to 4, 9 to 12, 18 and 19 at 7 to 8 frames a
     second against 25 to 32 on light rows; about 100 ms a frame behind on the graphics card; 28 freezes adding to
     3.1 s; the sensor costs 14 to 20 ms there.
-  - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
+  - [x] **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
     once: reproduce before anything else.
-    Risk: seen once, so it may never reproduce, and a guessed fix could hide it.
+    Reproduced (2026-12-11, /mnt/project-files/pb24/findings.md): the clip was waiting, its clock stopped while it
+    still counted as playing (the reading's freeze ended only at the cut, and the clip never reached its end). In the
+    test browser a 4K H.264 clip whose bytes came at 9.2 Mbit/s (it needs 11) gave the same picture; a CPU slowed 1
+    to 8× never did (frames dropped, the clip ended on time). Likely the drive; a graphics card holding the decoder
+    can't be ruled out here. Built (Kiva's Go): an edited clip off its row by over half a second is put back
+    (screens/MediaPlayer.md), and "video: waiting" says how long and how much file was loaded ahead.
+    Kiva's next work-PC reading: any "video: waiting" with `ahead` near 0 is the drive, plenty is the card.
+    Left (for Kiva to rank): a collage with no turns gets no row time, so a clip in one that waits isn't caught up.
   - **PB-26** (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
     ran; row 18's coast, reversed, froze 1,659 and 801 ms. Cause for row 11: one key frame in 8 s, so going backwards
     decodes the whole clip first. The snowplough fix thread is on it.

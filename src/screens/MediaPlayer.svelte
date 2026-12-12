@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { mediaLength, mediaRate } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
-  import { sample, sense } from '../lib/sense';
+  import { opening, sample, sense } from '../lib/sense';
   import { croppedSize, cropTransform, editedLength, sourceTime, type ClipEdit } from '../lib/clipedit';
   import { backwards, paint, taken, type Backwards } from '../lib/backwards';
 
@@ -209,6 +209,46 @@
     untrack(() => run(v, total, go, e, r));
     return stop;
   });
+  // PB-24: an edited clip runs on its own clock, so one that waited for its file (a 4K clip on a busy drive stood
+  // 2.2 s, then stayed behind its row) is put where its row is (`at`, the shot's seconds) once it is over half a
+  // second behind. Only behind: a row's clock that stands (a take stalling) must not pull the picture back again and
+  // again. Never while it still waits or seeks, nor within a second of its last seek ending (a seek on a slow drive
+  // may wait again). Past the cut's end: its last frame, and the end check pauses it.
+  let caught = -Infinity;
+  function catchUp(v: HTMLVideoElement, whole: number, total: number, e: ClipEdit | null, now: number) {
+    const due = at;
+    if (due === undefined || !Number.isFinite(due) || v.paused || v.error || v.seeking || v.readyState < 3 || performance.now() - caught < 1000) return;
+    const off = now - Math.min(due, total);
+    if (off >= -DRIFT) return;
+    caught = Infinity; // until the seek is over
+    v.addEventListener('seeked', () => (caught = performance.now()), { once: true });
+    untrack(() => sample('video: resync', Math.round(-off * 1000), { edited: true }, 0));
+    v.currentTime = sourceTime(e, whole, Math.min(due, total));
+  }
+  // Sensor "video: waiting" (PB-24): from the element stopping to wait (for its file's bytes, or after a seek) until it
+  // plays again or is paused. `ahead`: the seconds of file it had loaded past where it stood, as it began to wait
+  // (none: the file came too slowly; plenty: the decoder or the graphics card held it). `seek`: a seek brought it.
+  $effect(() => {
+    const v = video;
+    if (!v || bare) return;
+    let done: ((data: Record<string, number | boolean>) => void) | null = null, ahead = 0, seek = false;
+    const wait = () => {
+      if (v.paused || done) return;
+      const t = v.currentTime, range = [...Array(v.buffered.length).keys()].find((i) => v.buffered.start(i) <= t + 0.05 && v.buffered.end(i) >= t);
+      ahead = range === undefined ? 0 : Math.round((v.buffered.end(range) - t) * 100) / 100;
+      seek = v.seeking;
+      done = opening('video: waiting', performance.now());
+    };
+    const over = () => { done?.({ ahead, seek }); done = null; };
+    const ends = ['playing', 'pause', 'emptied', 'ended', 'error'];
+    v.addEventListener('waiting', wait);
+    for (const n of ends) v.addEventListener(n, over);
+    return () => {
+      over();
+      v.removeEventListener('waiting', wait);
+      for (const n of ends) v.removeEventListener(n, over);
+    };
+  });
   function run(v: HTMLVideoElement, whole: number, go: boolean, e: ClipEdit | null, r: number) {
     stop();
     const total = editedLength(e, whole);
@@ -241,6 +281,7 @@
     void untrack(() => sense('video: start', () => v.play())).catch(() => {});
     const tick = () => {
       if (into() >= total - 0.01) return (v.pause(), onEnded());
+      catchUp(v, whole, total, e, into());
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
