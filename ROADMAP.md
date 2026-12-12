@@ -3335,6 +3335,15 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   Prior art to read then: Figma (plugin code in a sandbox, UI in an iframe, postMessage between), VS Code webviews
   (iframe, own CSP, `postMessage` and a `localResourceRoots` list), Obsidian (no sandbox: full trust, the
   community-review model is the lesson), and the iframe sandbox / CSP `sandbox` docs on MDN.
+- [ ] **PL-2** (unranked side ideas, the user, 2026-12-11; not to build) Plugin candidates Kiva found, kept as
+  links (private Claude artifacts, readable only by Kiva):
+  - "Vignette", a professional photo editor (https://claude.ai/artifact/MezD4eCtthL58aUxjAnKsa): the user wants it
+    as one of the HTML plugins for a future image editor. It carries its own libraries (flashraw, MIT, a WebAssembly
+    camera-RAW reader), so its licences and size need checking first.
+  - "Icons in motion" (https://claude.ai/artifact/H8GjxJhv51i8it2wRyBKMv): animated icons drawn on a grid; "could be
+    cool to use", perhaps for the app's own icons or as on-screen graphics in scripts.
+  - A third artifact (https://claude.ai/artifact/VYTNG7sxfM26e9qhHxCCxF): written outside the user's organization,
+    so it wasn't opened; look at it with the user before filing it anywhere.
 
 ## Last (the user's order: these wait until everything above is done)
 
