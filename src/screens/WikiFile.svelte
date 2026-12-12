@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { IMAGE } from './Attached.svelte';
   import { RUNS } from '../lib/wikitext';
   import { wikiFile } from '../lib/wiki';
@@ -45,7 +46,7 @@
 <svelte:window onmessage={heard} />
 
 {#if file === null}
-  <p class="missing">Can't find <span data-hide>{name}</span> in the wiki's assets folder.</p>
+  <Notice kind="note" --notice-margin="8px 0">Can't find <span data-hide>{name}</span> in the wiki's assets folder.</Notice>
 {:else if file && runs}
   <figure class="runs">
     <figcaption>
@@ -53,7 +54,7 @@
       <span data-hide>{name}</span><span class="help"> · runs in a locked box: no folder, no internet</span>
     </figcaption>
     {#if __SEALED__}
-      <p class="missing">Calculators run on the website version of the app, not the downloaded one.</p>
+      <Notice kind="note" --notice-margin="8px 0">Calculators run on the website version of the app, not the downloaded one.</Notice>
     {:else}
       <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} style:height="{height}px" data-hide></iframe>
     {/if}
@@ -70,6 +71,5 @@
     font-size: var(--text-s); color: var(--muted); }
   iframe { display: block; width: 100%; border: 0; background: var(--white); }
   img { display: block; max-width: 100%; margin: 10px 0; border-radius: var(--radius-m); }
-  .missing { margin: 8px 0; padding: 8px 10px; font-size: var(--text-m); color: var(--muted); background: var(--grey-04); border-radius: var(--radius-m); }
   .named { min-height: 36px; padding: 0 10px; margin: 6px 0; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font: inherit; font-size: var(--text-m); }
 </style>

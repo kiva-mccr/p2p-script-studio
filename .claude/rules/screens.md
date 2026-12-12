@@ -63,7 +63,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   screen declares its card beside the part it rings (`tourStep`); `tour.test.ts` fails a screen that says neither.
 - Keep screen files small: a new screen, panel or chunk of logic gets its own file rather than growing
   `Editor.svelte` or `Write.svelte`.
-- No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page.
+- No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page, in a `Notice`
+  (AR-8, screens/Notice.md): a problem, a wait or heads-up (`note`), or a thing done, where it happens. Never a
+  message style of a screen's own or a `role="alert"` written by hand (`rules.test.ts`).
 - A new grey line that explains how a feature works gets `class="help"`, so Hide help text (AP-43) hides it
   (`src/lib/helptext.md`).
 - Never read a size (offsetHeight, getBoundingClientRect, clientWidth) while a screen is being made: in an action or

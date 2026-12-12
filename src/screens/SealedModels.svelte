@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // Speech models in the sealed app (SE-5, board 89): Settings' section, in the sealed build only. The zip from the
   // Download sealed page is added once, checked file by file against the pinned SHA-256, and kept by the browser.
   import { addModels, forgetModels, keptModels, outdatedModels } from '../lib/sealedmodels';
@@ -46,11 +47,10 @@
   <p class="hint help">Download it from the Download sealed page, beside this app. It's checked here, file by file, and
     kept in this browser.</p>
 {/if}
-{#if problem}<p class="bad" role="alert">{problem}</p>{/if}
+{#if problem}<Notice --notice-margin="8px 0 0">{problem}</Notice>{/if}
 
 <style>
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--text-l); color: var(--grey-43); }
   .file { display: inline-flex; align-items: center; cursor: pointer; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-  .bad { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

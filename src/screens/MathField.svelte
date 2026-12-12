@@ -15,6 +15,7 @@
 </script>
 
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import type { MathfieldElement } from 'mathlive';
 
   // One equation as MathLive's field, with its symbol keyboard: `tex` in, `oninput` with the new LaTeX out.
@@ -59,7 +60,7 @@
   <!-- svelte-ignore a11y_interactive_supports_focus (MathLive makes it focusable itself) -->
   <math-field bind:this={field} role="textbox" aria-label={label} data-hide oninput={() => field && oninput(field.value)} onkeydown={keydown}></math-field>
 {:else if failed}
-  <span class="wait" role="alert">The equation editor didn't load. Reload the page, or type the code here in the box above.</span>
+  <Notice small>The equation editor didn't load. Reload the page, or type the code here in the box above.</Notice>
 {:else}
   <span class="wait">Loading the equation editor…</span>
 {/if}

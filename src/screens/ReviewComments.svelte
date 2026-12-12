@@ -6,6 +6,7 @@
 </script>
 
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
   import { onDestroy, tick } from 'svelte';
@@ -289,7 +290,7 @@
         {:else}
           <MarkdownBox bind:box={live} bind:value={cur!.text} oninput={() => (draftMissing = '')} label="Comment" lines={3} autofocus={takeFocus} />
         {/if}
-        {#if draftMissing}<p class="missing" role="alert">{draftMissing}</p>{/if}
+        {#if draftMissing}<Notice small>{draftMissing}</Notice>{/if}
       {/snippet}
       {#snippet buttons()}
         <button class="primary small" class:busy={adding} type="submit" disabled={adding}>{#if adding}<Spin />Adding…{:else}{cur!.suggesting ? 'Add suggestion' : 'Add comment'}{/if}</button>
@@ -390,7 +391,6 @@
   .add-why { align-self: flex-start; font-size: var(--text-m); }
   .actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .small { min-height: 40px; padding: 0 16px; font-size: var(--text-l); }
-  .missing { margin: 0; font-size: var(--text-m); color: var(--danger); }
   .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
   .slot { display: flex; flex-direction: column; }
   /* Playing: the playing row's cards are lit as its row (under the script too, the list then scrolls on its own). */

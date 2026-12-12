@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // Settings › Big example (BX-2, mock-up https://claude.ai/artifact/DZZHadohUJHWF1WN32RpYh): the long episode with
   // NASA footage (BX-1). On the website it is fetched into this browser here, with its progress; then Open, Start over
   // and Remove, which App.svelte does (lib/help.svelte.ts `big`). The sealed app can't reach a website: it shows the
@@ -113,11 +114,11 @@
   {:else}
     <p class="hint help">Start over works like the small example's, with Undo. Remove frees the space; Get fetches it again.</p>
   {/if}
-  {#if failed}<p class="problem" role="alert">{failed}</p>{/if}
+  {#if failed}<Notice --notice-margin="8px 0 0">{failed}</Notice>{/if}
 {:else}
   <p class="hint">One long episode with real footage that uses every feature, for checking playback and export. About 145 MB, kept in this browser.</p>
   <p class="row"><button class="dark" onclick={get}>Get the big example</button></p>
-  {#if failed}<p class="problem" role="alert">{failed}</p>{/if}
+  {#if failed}<Notice --notice-margin="8px 0 0">{failed}</Notice>{/if}
 {/if}
 
 <style>
@@ -130,5 +131,4 @@
   .breathe { animation: breathe 2.4s ease-in-out infinite; }
   @keyframes breathe { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 28%, transparent); } }
   @media (prefers-reduced-motion: reduce) { .breathe { animation: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); } }
-  .problem { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

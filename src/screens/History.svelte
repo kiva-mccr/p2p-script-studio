@@ -8,10 +8,10 @@
 </script>
 
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
@@ -381,7 +381,7 @@
 </script>
 
 {#if error}
-  <p class="error" role="alert">{error}<CopyDetails message={error} /></p>
+  <Notice details={error}>{error}</Notice>
 {:else if !versions}
   <Loading text="Reading History…" big />
 {:else if versions && versions.length === 0}
@@ -407,7 +407,7 @@
         <p class="meta help">{status}</p>
       </div>
       <div class="actions">
-        {#if nothing}<span class="nothing" role="status">{nothing}</span>{/if}
+        {#if nothing}<Notice kind="note" small>{nothing}</Notice>{/if}
         <button class="outline" disabled={!trail.length} onclick={back}>Return</button>
         <button class="primary" class:shake={nothing} class:off={!takes.length} onclick={join}>Join Lines</button>
         <button class="outline" class:off={!canSplit && !fromLit} onclick={startSplit}>Split Off</button>
@@ -421,7 +421,7 @@
         </label>
         <button class="primary" type="submit" disabled={splitting}>{does}</button>
         <button class="link" type="button" onclick={stopNaming}>Cancel</button>
-        {#if branchMissing}<p class="missing" role="alert">Give it a name first.</p>{/if}
+        {#if branchMissing}<Notice small>Give it a name first.</Notice>{/if}
         <p class="meta help">It starts as {short(picked)}{naming === 'join' ? ', with the cells you took,' : ''} and keeps its own text. You go straight into it; the other lines stay as they are.</p>
       </form>
     {/if}
@@ -473,7 +473,7 @@
           <label>Name it
             <input bind:this={nameInput} bind:value={typedName} oninput={() => (nameMissing = false)} placeholder="Final for recording" />
           </label>
-          {#if nameMissing}<p class="missing" role="alert">Give it a name first.</p>{/if}
+          {#if nameMissing}<Notice small>Give it a name first.</Notice>{/if}
           <p class="meta">It becomes {nextPublished}: the script as it is now, kept and shown in History. Everyone sees it.</p>
           <div class="actions">
             <button class="primary" type="submit">Publish {nextPublished}</button>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // Settings › This computer (LF-1): the folder on this computer, what is kept there, Change folder… and Stop using it.
   import { allowLocal, chooseLocal, forgetLocal, local } from '../lib/localfolder.svelte';
   import { SETTINGS_FILE } from '../lib/localsettings';
@@ -54,7 +55,7 @@
   <LocalWhy />
   <button class="outline choose" onclick={choose}>Choose a folder…</button>
 {/if}
-{#if error}<p class="error" role="alert">{error}</p>{/if}
+{#if error}<Notice --notice-margin="8px 0 0">{error}</Notice>{/if}
 
 <style>
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -66,5 +67,4 @@
     font: inherit; font-size: var(--text-l); }
   .choose { margin-top: 10px; }
   .stop { padding: 0; margin-top: 4px; font-size: var(--text-m); }
-  .error { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

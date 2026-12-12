@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   // Export › Published video (YT-1, the mock-up https://claude.ai/artifact/3hk5U9Nvq1PeymSyvmzU7N): the video's title,
   // description, thumbnail and link, kept beside the script as video.md and saved as typed; the files to upload, made
@@ -101,7 +102,7 @@
         </div>
       </div>
       {#if page.state === 'unread'}
-        <p class="message" role="alert">{VIDEO_UNREAD}<CopyDetails message={VIDEO_UNREAD} /> <button class="outline small" onclick={() => page.read()}>Try again</button></p>
+        <Notice>{VIDEO_UNREAD}<CopyDetails message={VIDEO_UNREAD} /> <button class="outline small" onclick={() => page.read()}>Try again</button></Notice>
       {:else}
         <div class="shown" aria-label="How it will read">
           <div class="thumb">
@@ -138,7 +139,7 @@
         <button class="add" disabled={!open || !creditLines(script.front)} title={creditLines(script.front) ? undefined : 'This script has no credits yet'}
           onclick={() => add(creditLines(script.front))}>Add the credits</button>
       </div>
-      {#if copied === 'failed'}<span class="bad" role="alert">Couldn't copy. Try again.</span>{/if}
+      {#if copied === 'failed'}<Notice small>Couldn't copy. Try again.</Notice>{/if}
     </div>
     <div class="files">
       <span class="group">Files to upload</span>
@@ -147,7 +148,7 @@
         <span class="how">{making !== null ? `Making it… ${Math.round(making * 100)}%` : ['.mp4', length, frame ? `${frame.width}×${frame.height}` : ''].filter(Boolean).join(' · ')}</span>
         <button class="outline small" disabled={!make.can} onclick={() => make.save()}>Save…</button>
       </div>
-      {#if session.video.failed}<p class="bad" role="alert">{VIDEO_FAILED}<CopyDetails message={VIDEO_FAILED} /></p>{/if}
+      {#if session.video.failed}<Notice details={VIDEO_FAILED}>{VIDEO_FAILED}</Notice>{/if}
       <div class="file">
         <span class="what">Subtitles</span>
         {#if subs.from === 'video'}
@@ -170,7 +171,7 @@
       <input id="video-link" type="url" inputmode="url" placeholder="Paste it once the video is up" disabled={!open} bind:value={page.video.link} oninput={() => page.changed()} data-hide />
       {#if video.link.trim() && !link}<span class="bad">A link starts with https:// or http://</span>{/if}
     </div>
-    {#if failed}<p class="bad" role="alert">{failed}<CopyDetails message={failed} /></p>{/if}
+    {#if failed}<Notice details={failed}>{failed}</Notice>{/if}
   {/snippet}
   {#snippet after()}
     {#if !published && !elsewhere}<p class="kept help">You move the script to Published yourself, from Draft, In review or Approved. Nothing else changes its status.</p>{/if}

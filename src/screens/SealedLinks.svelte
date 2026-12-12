@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // The sealed app (SE-10) opens no website: a click on a link to one (a script's link, a file's link) copies the
   // address instead, with a note, so it can be pasted into a browser on purpose. Mounted by App in the sealed app only.
   let note = $state('');
@@ -21,10 +22,8 @@
 
 <svelte:document onclickcapture={onClick} onauxclickcapture={onClick} />
 
-{#if note}<p class="note" role="status">{note}</p>{/if}
+{#if note}<div class="note"><Notice kind="note" lifted>{note}</Notice></div>{/if}
 
 <style>
-  .note { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px));
-    box-sizing: border-box; margin: 0; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--ground);
-    box-shadow: var(--shadow-7); font-size: var(--text-l); line-height: 1.5; overflow-wrap: anywhere; }
+  .note { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); }
 </style>
