@@ -372,7 +372,7 @@
   function addShared(added: { line: string; from: string }[]) {
     onChange(added.reduce((list, a) => withLine(list, a.line), files));
     copied = added.filter((a) => a.from);
-    browsing = adding = false;
+    adding = false; // the window closes itself once every file is in (KP-13)
   }
 
   function addTyped(event: SubmitEvent) {

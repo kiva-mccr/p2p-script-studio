@@ -345,6 +345,34 @@ test('several files are ticked, numbered in the order picked, and added to the r
   await expect(page.getByText('Copied from The Water Cycle')).toHaveCount(3); // each says where it came from
 });
 
+// KP-13: one ticked file can't be copied part-way through (removed, still syncing): the row gets the ones copied, and
+// the window stays open with the failed one and the rest still ticked, saying so.
+test('when one of several ticked files can\'t be copied, the row gets the copied ones and the window stays open on the rest', async ({ page }) => {
+  const box = await openBrowser(page);
+  const water = box.getByRole('region', { name: 'The Water Cycle' });
+  await water.getByRole('button', { name: /leaf\.svg/ }).click();
+  await water.getByRole('button', { name: /cloud\.mp4/ }).click();
+  await water.getByRole('button', { name: /Rain sound/ }).click();
+  // The clip goes from the shared folder after it was ticked, before Add.
+  await page.evaluate(async () => {
+    const root = await (await navigator.storage.getDirectory()).getDirectoryHandle('Video Scripts');
+    await (await (await root.getDirectoryHandle('Water Cycle')).getDirectoryHandle('assets')).removeEntry('cloud.mp4');
+  });
+  await box.getByRole('button', { name: 'Add 3 to row 1' }).click();
+  await expect(box.locator('.foot')).toContainText("cloud.mp4 couldn't be copied.");
+  await expect(box).toBeVisible();
+  await expect(box.locator('.tile.on .name')).toHaveText(['cloud.mp4', 'Rain sound']);
+  await expect(box.locator('.tile.on .tick')).toHaveText(['1', '2']);
+  await expect(box.getByRole('button', { name: 'Add 2 to row 1' })).toBeEnabled();
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/leaf.svg\n- assets/leaf 2.svg\n');
+  expect(await readFile(page, 'Trailer/script.md')).not.toContain('cloud.mp4');
+  // Untick the lost clip; the rest goes in and the window closes as usual.
+  await water.getByRole('button', { name: /cloud\.mp4/ }).click();
+  await box.getByRole('button', { name: 'Add to row 1' }).click();
+  await expect(box).toHaveCount(0);
+  await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- assets/leaf 2.svg\n- [Rain sound](https://example.com/rain.mp3)\n');
+});
+
 // Kiva, 2026-12-11 (pick B): a video's tile shows its still and length, and the pointer across it skims through the
 // clip, with a bar for where it is; off it, the still again.
 test('a video shows its still and length, and skims as the pointer moves across it', async ({ page }) => {
