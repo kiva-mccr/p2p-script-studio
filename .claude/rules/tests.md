@@ -25,7 +25,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - The timeline's drawer starts folded (SB-4): a test that uses the timeline sets `timeline-open` to '1' first
   (timeline.spec's beforeEach), or clicks its bar (/^Timeline/).
 - e2e tests start with the example's tour skipped (playwright.config.ts); a feature named in the tour keeps its
-  `data-tour` mark, and its step in `lib/tour.ts` changes with it. The example opens on `samsVersion` of
+  `data-tour` mark, and its card is declared in the same file (`tourStep`, lib/tour.md; tests read the cards with `tests/toursteps.ts`). The example opens on `samsVersion` of
   docs/example's script.md (lib/example.md).
 - A file being written shows in a folder listing as "name.crswap" until it closes, and its real name is there, empty
   (or briefly gone), from the start. Tests read a folder's JSON files with `readJsonFiles` (waits for whole files)

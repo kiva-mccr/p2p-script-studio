@@ -7,6 +7,7 @@ was here 12 min ago" until the bar had to fit on one line at 1280 (the user, 202
 button that opens a list of everyone who opened the script in the last 30 days, newest first.
 
 - **Used by:** `screens/Header.svelte`. **Tests:** `tests/e2e/conflict.spec.ts`, `tests/unit/editing.test.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

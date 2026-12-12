@@ -13,6 +13,7 @@ With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the 
 
 - **Used by:** `WriteRow.svelte`, `Planning.svelte`, `HelperEquations.svelte`. Uses `lib/caret.ts`. **Tests:** `tests/e2e/format.spec.ts`, `tests/e2e/editor.spec.ts`,
   `tests/e2e/lists.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -6,6 +6,7 @@ Sources list is written (APA 7, the default, MLA 9, Chicago, Plain). For the who
 
 - **Used by:** `Settings.svelte` (only inside a script, which passes the picked folder). **Tests:**
   `tests/e2e/citations.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

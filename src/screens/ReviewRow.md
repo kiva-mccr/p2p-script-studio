@@ -5,6 +5,7 @@ columns to read (or a dot for a folded one), the take to listen to, and the flag
 
 - **Used by:** `screens/Review.svelte`. **Tests:** `tests/e2e/review.spec.ts`, `longreview.spec.ts`, `play.spec.ts`,
   `visit.spec.ts`, `quoteclick.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

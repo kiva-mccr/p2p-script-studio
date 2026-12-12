@@ -7,6 +7,7 @@ left out (`hidden`, EX-16); widths come from `lib/printcolumns.ts`. It is seen w
 printing (the browser's print window makes the PDF, "Save as PDF"), and with `onScreen` as the export screen's preview (EX-9).
 
 - **Used by:** `screens/Editor.svelte` (to print) and `screens/ExportPrint.svelte` (the preview, and Print's choices). **Tests:** `tests/e2e/print.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

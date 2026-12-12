@@ -6,6 +6,7 @@ clicked. In the sealed app it shows the steps to download the zip from the
 release instead.
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/bigexample.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

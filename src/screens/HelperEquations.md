@@ -5,6 +5,7 @@ each with its tick box and two working pictures, Off and On (the Helpers rule, `
 real Write cell (`TextField` with `equations`) on made-up words kept nowhere.
 
 - **Used by:** `HelperSettings.svelte`. **Tests:** `tests/e2e/equations.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

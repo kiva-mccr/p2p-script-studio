@@ -5,6 +5,7 @@ first; New script; Change folder; Files, to browse every script's files (`Shared
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/list.spec.ts`, `listcache.spec.ts`, `assets.spec.ts`, `shared.spec.ts`,
   `readtime.spec.ts` (length and the mic's ring).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

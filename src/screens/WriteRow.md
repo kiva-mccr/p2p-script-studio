@@ -6,6 +6,7 @@ flag's note.
 
 - **Used by:** `screens/Write.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `format.spec.ts`, `voice.spec.ts`,
   `play.spec.ts`, `flags.spec.ts`, `visit.spec.ts`, `comments.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

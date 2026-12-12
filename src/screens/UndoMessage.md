@@ -5,6 +5,7 @@ Feedback's picture), then Undo or the offer's own label. Written once for every 
 
 - **Used by:** `screens/Toasts.svelte` (the script's toast), `screens/People.svelte` (inside the window).
   **Tests:** `tests/unit/people.test.ts`, the Undo tests in `tests/e2e/editor.spec.ts` and the others that click Undo.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

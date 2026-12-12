@@ -4,6 +4,7 @@ The playing preview's picture(s), inside the storyboard timeline's preview (`.sc
 moment, a collage's all, or a hold's last picture. Its own file so Timeline.svelte doesn't grow.
 
 - **Used by:** `screens/Timeline.svelte`. **Tests:** `tests/e2e/timeline.spec.ts` (the cut test).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

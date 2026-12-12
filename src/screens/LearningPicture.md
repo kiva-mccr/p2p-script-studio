@@ -4,6 +4,7 @@ The working picture of Learning mode in Settings › Helpers (HP-6): a made-up r
 ⋯, and a count of the times the menu was used. `on`: the ⋯ fades at the third use; without, it stays.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

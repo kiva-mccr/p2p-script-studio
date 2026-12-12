@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 80, { target: 'presence', title: 'Saved, and who was here', text: 'Every change saves as you type, beside how long the script runs. "Ana · 3 h ago" is who was here last: click it to see everyone who opened the script.' });
+</script>
+
 <script lang="ts">
   // Who else is here (AP-37, board 62): "Sam is editing" as before, or else the last person here ("Sam was here
   // 12 min ago", "Sam last seen 3 min ago" when they went quiet without leaving). A click lists everyone.

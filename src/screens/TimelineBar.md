@@ -5,6 +5,7 @@ board 63). A click opens the same editing as the timeline's panel (`AfterEditor.
 once, with Undo in the Undo bar. Orange while it plays.
 
 - **Used by:** `screens/Write.svelte`. **Tests:** `tests/e2e/timeline.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

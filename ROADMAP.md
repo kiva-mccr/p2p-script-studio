@@ -3206,8 +3206,14 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     before and after with the same run.
   Seen too: the big example's ProRes .mov never gets a still (Chromium can't decode ProRes); its tile shows "MOV".
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
-- [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
-  missing, animations where they help. Mock-up first. Fable.
+- [x] **TR-1** The tour, future-proof (2026-12-12; the user: "smart and adaptive to the features themselves rather than
+  hardcoded"). The user's picks: each feature carries its own step (our own ring and card stay; driver.js still wants
+  one list, intro.js and Shepherd are AGPL); every screen must say whether it is in the tour; animations later (TR-2).
+  Built: a screen declares its cards beside the part they ring (`tourStep`, lib/tour.md) and the tour, Meet the
+  helpers included, is whatever is declared; no central list. `tour.test.ts` fails a card whose part is not in its
+  file, and a screen whose note has no "Tour:" line. Nothing visible changed (every card's words, order and ring
+  place compared before and after).
+- [ ] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). Mock-up first. Fable.
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 

@@ -13,6 +13,7 @@ changes. Join Lines works when the base is the newest save (index 0) and a cell 
 Otherwise it says why in a dark line beside it and shakes; it is never `disabled`, so the click can explain.
 
 - **Used by:** `screens/Editor.svelte` (the Write · History switch). **Tests:** `tests/e2e/history.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

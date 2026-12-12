@@ -9,6 +9,7 @@ button for the whole app, put in the top right corner of the nearest thing under
 click opens that thing's menu. With the helper on the menu ends "Shift+right-click: the browser's menu".
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/menus.spec.ts`, `tests/e2e/settings.spec.ts` (the ⋯ pictures).
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 
