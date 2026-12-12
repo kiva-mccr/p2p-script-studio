@@ -409,3 +409,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   A plugin can offer a file with a program's ending (`.exe`, `.lnk`, `.html`): the whole name shows before Save and
   the site never runs it, but it would sit in the shared folder. The row number on the offer is the one at hand-over
   (rows added above since aren't counted; the file still lands on the right row).
+- A plugin reading the words and suggesting (PL-1c, 2026-12-12): seen only in test Chromium with a made-up app and
+  adapter. Not seen: a real published app worked by an adapter, Edge on Windows, a long script (hundreds of rows in
+  one message), two people running the same plugin on one script (each can add its 30 suggestions). A plugin's
+  suggestions are files in `.studio/comments/` written without a click, in its name; rejecting them is by hand, one
+  at a time. Leaving the Plugins tab for Comments ends the app (it starts again on coming back).

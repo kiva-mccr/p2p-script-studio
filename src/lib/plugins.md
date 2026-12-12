@@ -24,4 +24,12 @@ folder (`addPlugin`). What this browser agreed to is `lib/plugged.svelte.ts`; a 
   plugins/ is ever written over or deleted by the site. Remove only forgets this browser's agreement.
 - PL-1b (2026-12-12): a row's file is handed in as if dropped, and the app's own Download comes back as an offer to
   save a new file (lib/plugged.svelte.md, screens/PluginBox.md, lib/sandbox.md). PL-1c (an adapter and Penpal
-  messages: read the words, suggest) is not built yet.
+  messages: read the words, suggest) came the same day:
+- PL-1c: plugin.json may name an `adapter` (a plain `.js` name in the plugin's own folder, up to 1 MB: a small script
+  of ours run beside someone else's app) and `asks` (`"words"`, `"suggest"`; anything else refuses the manifest). The
+  fingerprint takes the adapter in (`markOf`'s third argument); with none it is the PL-1a mark, so nobody was asked
+  again. What was agreed to is the manifest at that mark, so the asks are read from the same read that is run.
+- `checkSuggestion` is the one place a plugin's suggestion is checked, and it trusts nothing: texts only, `dialogue`
+  or `on_screen` (never `files`), a row that is there, a quote the row's words have now (as they read: `plain`),
+  other words to replace it, length caps, no control or direction marks, no `<!--`. It returns why not in plain
+  words, which the plugin's author sees.

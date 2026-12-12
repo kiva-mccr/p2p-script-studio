@@ -2,8 +2,8 @@
 
 A plugin is an HTML tool someone else wrote (or one written for this site), run inside the site in a locked box. The
 site gains tools without growing, and nobody has to rebuild what already exists. Built in steps: PL-1a (this page) is
-the folder, the Plugins window and running an app; PL-1b (below) hands a file in and catches the app's download; PL-1c lets a
-plugin read the script's words and suggest changes.
+the folder, the Plugins window and running an app; PL-1b (below) hands a file in and catches the app's download; PL-1c
+(below) lets a plugin read the script's words and suggest changes.
 
 ## The folder
 
@@ -49,6 +49,41 @@ opened the plugin from ⋯ › Plugins and gave it a file yourself) it is kept i
 
 No adapter is needed for this: the app knows nothing about the site.
 
+## Reading the words and suggesting changes
+
+A plugin can ask for two more things in `plugin.json`, and gets only what it asks for:
+
+```json
+{
+  "name": "Plain words",
+  "licence": "MIT",
+  "show": "tab",
+  "app": "checker.html",
+  "adapter": "adapter.js",
+  "asks": ["words", "suggest"]
+}
+```
+
+- `"words"`: `await studio.words()` gives `{ rows: [{ id, n, dialogue, onScreen }] }`, the open script's rows as
+  they read (no formatting marks). Nothing else: no files, names, comments or other scripts.
+- `"suggest"`: `await studio.suggest({ row, field, quote, replace, why })` adds a suggestion to Comments in the
+  plugin's name ("Plain words (plugin)"), which someone accepts or rejects like any reviewer's. `row` is a row's
+  `id`, `field` is `"dialogue"` (the default) or `"on_screen"`, `quote` is words that row has now, `replace` is what
+  to put instead, `why` is optional. The site checks every part and the call fails with the reason if one is wrong.
+  A plugin can make 30 suggestions while a script is open, and none on a published script.
+
+`studio` is there before the app's own scripts run, so an app written for this site can call it directly. For
+someone else's app, left unchanged, the `adapter` is a small script kept beside it (a `.js` file in the same folder)
+that runs after the app has loaded, in the same locked box. It works the app for the site: for example
+
+```js
+const { rows } = await studio.words();
+document.querySelector('textarea').value = rows.map((r) => r.dialogue).join('\n');
+```
+
+The messages are carried by [Penpal](https://github.com/Aaronius/penpal) (MIT), which is built into the box's page.
+The adapter is part of the fingerprint: change it and the plugin is asked about again.
+
 ## What an app must be
 
 One self-contained .html file. The locked box loads nothing, so an app that fetches a library from a CDN, its own
@@ -58,8 +93,8 @@ One self-contained .html file. The locked box loads nothing, so an app that fetc
 ## Adding, and what is agreed
 
 Everyone who opens the folder sees the same plugins; each person adds the ones they want, once per browser. Adding
-shows the licence, the source and what a plugin can't do, then Allow. The site keeps a fingerprint (SHA-256) of
-plugin.json and the app: if either changes, the plugin isn't run until it is agreed to again. Remove forgets the
+shows the licence, the source, what the plugin asks for and what a plugin can't do, then Allow. The site keeps a
+fingerprint (SHA-256) of plugin.json, the app and its adapter: if any of them changes, the plugin isn't run until it is agreed to again. Remove forgets the
 agreement in that browser; the folder stays for everyone else.
 
 ## The locked box
@@ -71,8 +106,8 @@ A plugin runs in `sandbox.html`, in a frame with `sandbox="allow-scripts"` and i
 - the site's own policy does not loosen for it.
 
 One limit to know: browsers do not let a page's policy switch off WebRTC, so code written to do harm could still send
-out what it is given. A plugin is given only the file the person chooses to hand it (and from PL-1c the
-script's words), which is why plugins are open source, added by a person who has seen the licence and
+out what it is given. A plugin is given only the file the person chooses to hand it and, if it asked and was
+agreed to, the open script's words, which is why plugins are open source, added by a person who has seen the licence and
 source, and pinned by fingerprint.
 
 The downloaded (sealed) file has no locked box: it shows a note instead of plugins.

@@ -39,6 +39,8 @@
   import Planning from './Planning.svelte';
   import { DOCK_WIDTH, Docks } from '../lib/docks.svelte';
   import { Plugged, plugging } from '../lib/plugged.svelte';
+  import { checkSuggestion } from '../lib/plugins';
+  import { plain } from '../lib/format';
   import PluginTab from './PluginTab.svelte';
   import PluginWindow from './PluginWindow.svelte';
   import Plugins from './Plugins.svelte';
@@ -159,6 +161,19 @@
   const openPlugin = (id: string) => plugs.open(id) === 'tab' && (switchMode('write'), side.show('plugins'));
   plugs.shower = openPlugin;
   plugs.keeper = (row, made, from) => keepFile(row, made, from, true);
+  // A plugin that asked for them (PL-1c) reads the words as they read on the page, and its suggestion is one more
+  // in Comments, in its name: nothing of the script changes until a person accepts it there.
+  const rowWords = () => (script ? rows(script).map((r, i) => ({ id: r.id, n: i + 1, dialogue: plain(r.dialogue), onScreen: plain(r.onScreen) })) : []);
+  plugs.reader = rowWords;
+  plugs.suggester = async (from, change) => {
+    if (!script) return 'No script is open.';
+    if (locked) return 'This script is published, so it takes no suggestions.';
+    const s = checkSuggestion(change, rowWords());
+    if (typeof s === 'string') return s;
+    const { why, ...said } = s;
+    const sent = await noted.add({ kind: 'suggestion', ...said, ...(why ? { text: why } : {}) }, [], `${from} (plugin)`);
+    return sent ? '' : "The suggestion couldn't be saved.";
+  };
   $effect(() => {
     plugging.at = plugs;
     return () => (plugging.at = null);

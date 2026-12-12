@@ -20,3 +20,6 @@ shows it as its tab (`tab`, `shown`) or its window (`win`); `managing` is the Pl
   shows the plugin; `keeper` and `shower` are the Editor's (keeping a made file goes through its `keepFile`, which
   never writes over a file and refuses on a published script). A plugin can call neither: only buttons do.
 - `plugging.at` is the open script's `Plugged`, for a part far from the Editor; null with no script open.
+- PL-1c: `reader` and `suggester` are the Editor's (the open script's words; a checked suggestion written in the
+  plugin's name). `suggestedBy`/`countSuggestion` count each plugin's suggestions while the script is open (own
+  entries only, as `of`: a folder may be named `constructor`); the most is PluginBox's.

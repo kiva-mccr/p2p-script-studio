@@ -78,13 +78,21 @@
       {@const p = asking.plugin}
       <p class="about">Licence: <b data-hide>{p.licence}</b>{#if p.source}{' · '}<a href={p.source} target="_blank" rel="noopener noreferrer" data-hide>{p.source}</a>{/if}</p>
       <p>It opens as a {p.show}. It is handed only a file you choose (a row's file, then “Open in <span data-hide>{p.name}</span>”), and a file it makes is saved only when you press Save as a new file.</p>
+      {#if p.asks.length}
+        <p>It asks to:</p>
+        <ul>
+          {#if p.asks.includes('words')}<li>Read the words of the script you have open (dialogue and on screen)</li>{/if}
+          {#if p.asks.includes('suggest')}<li>Suggest changes to them, which you accept or reject in Comments</li>{/if}
+        </ul>
+      {/if}
+      {#if p.adapter}<p>It comes with an adapter (<span data-hide>{p.adapter}</span>): a small script that works the app for this site, in the same locked box.</p>{/if}
       <p>A plugin can't:</p>
       <ul>
         <li>Read the folder, other scripts or what this browser keeps</li>
         <li>Change the script or the site</li>
         <li>Load anything from the internet</li>
       </ul>
-      <p class="help">It is someone else's code, and a plugin made to do harm could send out a file you hand it: add it only if you trust where it comes from. You agree once per plugin, in this browser, and can remove it at any time. If its files change, you are asked again.</p>
+      <p class="help">It is someone else's code, and a plugin made to do harm could send out a file you hand it{p.asks.includes('words') ? ' or the words it reads' : ''}: add it only if you trust where it comes from. You agree once per plugin, in this browser, and can remove it at any time. If its files change, you are asked again.</p>
       <div class="ends">
         <button class="outline" onclick={() => ((asking = null), asked++)}>Not now</button>
         <button class="dark" onclick={allow}>Allow</button>

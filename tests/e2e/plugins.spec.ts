@@ -289,3 +289,154 @@ test('a published script takes no file from a plugin, and the same bytes still m
   await expect(box.getByText('Saved as a new file')).toHaveCount(0);
   expect((await listFiles(page, 'Episode 03/assets')).sort()).toEqual(['notes 2.txt', 'notes.txt']);
 });
+
+// PL-1c: an adapter (a small script beside the app, named in plugin.json) and Penpal messages. A plugin that asked,
+// and was agreed to, reads the open script's words and suggests changes; each is a suggestion in Comments, in the
+// plugin's name, that a person accepts or rejects. Nothing a plugin sends is taken as it comes.
+const SCRIPT = { 'Episode 03/script.md': EXAMPLE };
+// Someone else's app, as published: it knows nothing of the site. It finds long words in what is typed into it.
+const CHECKER = `<!doctype html><html><head><title>Plain words</title></head><body>
+<textarea id="text" aria-label="Text"></textarea><button id="check">Check</button><ul id="found"></ul>
+<script>
+  const swaps = { simple: 'plain', ingredients: 'things' };
+  document.getElementById('check').addEventListener('click', () => {
+    const found = document.getElementById('found');
+    found.textContent = '';
+    for (const word of Object.keys(swaps)) if (document.getElementById('text').value.includes(word)) {
+      const li = document.createElement('li');
+      li.dataset.word = word; li.dataset.swap = swaps[word]; li.textContent = word + ' > ' + swaps[word];
+      found.append(li);
+    }
+  });
+</script></body></html>`;
+// Ours, beside it: puts the script's words in the app's box, and sends what the app finds as suggestions.
+const ADAPTER = `(async () => {
+  const said = document.body.appendChild(document.createElement('p'));
+  said.id = 'said';
+  const { rows } = await studio.words();
+  document.getElementById('text').value = rows.map((r) => r.dialogue).join('\\n');
+  said.textContent = rows.length + ' rows read: ' + Object.keys(rows[0]).sort();
+  document.getElementById('check').addEventListener('click', async () => {
+    for (const li of document.querySelectorAll('#found li')) for (const row of rows) if (row.dialogue.includes(li.dataset.word)) {
+      await studio.suggest({ row: row.id, field: 'dialogue', quote: li.dataset.word, replace: li.dataset.swap, why: 'A plainer word' });
+      said.textContent = 'suggested ' + li.dataset.word;
+    }
+  });
+})();`;
+const PLAIN = { name: 'Plain words', licence: 'MIT', source: 'https://example.org/plain', show: 'tab', app: 'checker.html' };
+const checker = (about: object) => ({ ...SCRIPT, 'plugins/plain-words/checker.html': CHECKER, 'plugins/plain-words/adapter.js': ADAPTER, 'plugins/plain-words/plugin.json': JSON.stringify({ ...PLAIN, ...about }) });
+
+test('an adapter reads the script’s words into someone else’s app and sends its finds as suggestions to accept', async ({ page, studio }) => {
+  await studio.open(checker({ adapter: 'adapter.js', asks: ['words', 'suggest'] }));
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Plain words' }).click();
+  // What it asks for is said before it is agreed to, with what that could cost.
+  await expect(win.getByText('Read the words of the script you have open (dialogue and on screen)')).toBeVisible();
+  await expect(win.getByText('Suggest changes to them, which you accept or reject in Comments')).toBeVisible();
+  await expect(win.getByText('It comes with an adapter (adapter.js)')).toBeVisible();
+  await expect(win.getByText('could send out a file you hand it or the words it reads')).toBeVisible();
+  await win.getByRole('button', { name: 'Allow' }).click();
+
+  const app = page.frameLocator('iframe[title="Plain words"]');
+  // Each row's id, number and words: nothing else of the script.
+  await expect(app.locator('#said')).toHaveText(/^\d+ rows read: dialogue,id,n,onScreen$/);
+  await expect(app.getByLabel('Text')).toHaveValue(/It needs three simple ingredients/);
+  await app.getByRole('button', { name: 'Check' }).click();
+  await expect(app.locator('#said')).toHaveText('suggested ingredients');
+  const box = page.getByRole('complementary', { name: 'Plugins' });
+  await expect(box.getByText('It suggested 2 changes: accept or reject them in Comments.')).toBeVisible();
+  // Nothing of the script changed: they wait in Comments, in the plugin's name.
+  expect(await readFile(page, 'Episode 03/script.md')).toBe(EXAMPLE);
+  const notes = await listFiles(page, 'Episode 03/.studio/comments');
+  expect(notes).toHaveLength(2);
+  expect(JSON.parse(await readFile(page, `Episode 03/.studio/comments/${notes[0]}`))).toMatchObject({ kind: 'suggestion', who: 'Plain words (plugin)', row: 'p8x2m', field: 'dialogue', text: 'A plainer word' });
+
+  await box.getByRole('button', { name: 'Comments · 2' }).click();
+  const suggestion = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Suggestion by Plain words (plugin)' }).filter({ hasText: 'things' });
+  await suggestion.getByRole('button', { name: 'Accept' }).click();
+  await expect(suggestion).toContainText('Accepted. The script is updated.');
+  await expect(page.getByLabel('Dialogue, row 2')).toHaveValue(/three simple things/);
+});
+
+// A plugin written for the site: it calls `studio` itself, with whatever the test asks it to send.
+const DIRECT = `<!doctype html><html><head><title>Direct</title></head><body><p id="out"></p><button id="again">Again</button>
+<script>
+  const out = document.getElementById('out');
+  const tell = (said) => (out.textContent = said);
+  const tried = (call) => call.then((v) => 'ok ' + JSON.stringify(v), (e) => 'no: ' + e.message);
+  const ok = { row: 'p8x2m', quote: 'simple', replace: 'plain' };
+  const run = async (what) => {
+    if (what === 'words') tell(await tried(studio.words()));
+    else if (what === 'many') { const all = await Promise.all(Array.from({ length: 32 }, () => tried(studio.suggest(ok)))); tell(all.filter((a) => a.startsWith('ok')).length + ' ok, then ' + all.at(-1)); }
+    else tell(await tried(studio.suggest(JSON.parse(what))));
+  };
+  const box = document.body.appendChild(document.createElement('input'));
+  box.setAttribute('aria-label', 'Send');
+  box.addEventListener('change', () => run(box.value));
+  document.getElementById('again').addEventListener('click', () => location.reload());
+  tell('ready ' + typeof studio);
+</script></body></html>`;
+const direct = (asks?: string[]) => ({ ...SCRIPT, 'plugins/direct/index.html': DIRECT, 'plugins/direct/plugin.json': JSON.stringify({ name: 'Direct', licence: 'MIT', show: 'tab', ...(asks ? { asks } : {}) }) });
+async function addDirect(page: Page) {
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Direct' }).click();
+  await win.getByRole('button', { name: 'Allow' }).click();
+  const app = page.frameLocator('iframe[title="Direct"]');
+  await expect(app.locator('#out')).toHaveText('ready object');
+  const send = async (what: string | object) => {
+    await app.getByLabel('Send').fill(typeof what === 'string' ? what : JSON.stringify(what));
+    await app.getByLabel('Send').press('Enter');
+  };
+  return { win, app, send, out: app.locator('#out') };
+}
+
+test('a plugin that asked for nothing is answered nothing, and says so before it is agreed to', async ({ page, studio }) => {
+  await studio.open(direct());
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Direct' }).click();
+  await expect(win.getByText('It asks to:')).toHaveCount(0);
+  await win.getByRole('button', { name: 'Not now' }).click();
+  await win.getByRole('button', { name: 'Close' }).click();
+  const { send, out } = await addDirect(page);
+  await send('words');
+  await expect(out).toHaveText(/^no: This plugin did not ask to read the words/);
+  await send({ row: 'p8x2m', quote: 'simple', replace: 'plain' });
+  await expect(out).toHaveText(/^no: This plugin did not ask to suggest changes/);
+  expect(await listFiles(page, 'Episode 03/.studio/comments').catch(() => [])).toEqual([]);
+});
+
+test('what a plugin sends is checked: a made-up row, other words, a file’s line and too many are refused', async ({ page, studio }) => {
+  await studio.open(direct(['suggest']));
+  const { app, send, out } = await addDirect(page);
+  await send('words'); // asked to suggest only
+  await expect(out).toHaveText(/^no: This plugin did not ask to read the words/);
+  await send({ row: 'nope', quote: 'simple', replace: 'plain' });
+  await expect(out).toHaveText('no: There is no such row.');
+  await send({ row: 'p8x2m', quote: 'never said', replace: 'plain' });
+  await expect(out).toHaveText(/^no: That row doesn't have those words/);
+  await send({ row: 'p8x2m', field: 'files', quote: 'assets', replace: 'x' });
+  await expect(out).toHaveText(/^no: A suggestion's "field" is/);
+  await send({ row: 'p8x2m', quote: 'simple', replace: 'x <!-- id: k3f9a -->' });
+  await expect(out).toHaveText(/^no: A suggestion can't hold "<!--"/);
+  expect(await listFiles(page, 'Episode 03/.studio/comments').catch(() => [])).toEqual([]);
+
+  // The app starts over (its own reload): the site answers the new page, and the count of what it suggested stays.
+  await send({ row: 'p8x2m', quote: 'simple', replace: 'plain' });
+  await expect(out).toHaveText('ok true');
+  await app.getByRole('button', { name: 'Again' }).click();
+  await expect(out).toHaveText('ready object');
+  await send('many');
+  await expect(out).toHaveText('29 ok, then no: A plugin can suggest 30 changes at most while a script is open.');
+  await expect(page.getByRole('complementary', { name: 'Plugins' }).getByText('It suggested 30 changes')).toBeVisible();
+  expect(await listFiles(page, 'Episode 03/.studio/comments')).toHaveLength(30);
+});
+
+test('a published script takes no suggestion from a plugin', async ({ page, studio }) => {
+  await studio.open({ ...direct(['words', 'suggest']), 'Episode 03/script.md': EXAMPLE.replace(/^status:.*$/m, 'status: published') });
+  const { send, out } = await addDirect(page);
+  await send('words');
+  await expect(out).toHaveText(/^ok \{"rows":\[\{"id":"k3f9a","n":1,"dialogue":"Every leaf/);
+  await send({ row: 'p8x2m', quote: 'simple', replace: 'plain' });
+  await expect(out).toHaveText('no: This script is published, so it takes no suggestions.');
+  expect(await listFiles(page, 'Episode 03/.studio/comments').catch(() => [])).toEqual([]);
+});

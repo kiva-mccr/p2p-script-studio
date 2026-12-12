@@ -29,3 +29,13 @@ One plugin running (PL-1a, lib/plugins.md): a line with its name and Remove, the
   agreeing to or removing another plugin doesn't start this one again.
 - Not refused: a made file with a program's ending (`.exe`, `.lnk`, `.html`). The person sees the whole name before
   saving, and the site never runs it (docs/known-gaps.md).
+- PL-1c, the messages: each time the frame says `ready` the old Penpal connection is destroyed and a new one made to
+  that frame's window (`answer`), then the app, its adapter and `plugin: true` are posted. `words` and `suggest` are
+  always there and each throws unless the agreed plugin.json asked for it, so an author reads why. `words` gives
+  `plugged.reader()` (row id, number, dialogue, on screen: no file, name or comment). `suggest` goes to
+  `plugged.suggester` (the Editor: `checkSuggestion`, refused on a published script, written as a suggestion by
+  "<name> (plugin)"); it is counted before it is written, so thirty sent at once are thirty: 30 is the most per
+  plugin while a script is open, and a reload of the app doesn't start the count again.
+- A suggestion is a file in `.studio/comments/` everyone sees, written without a click: that is what "suggest" was
+  agreed to mean on the Add page. It changes nothing of the script until a person accepts it in Comments.
+- Never add a method that hands over more than the Add page says (lib/sandbox.md: the box can't stop WebRTC).

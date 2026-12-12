@@ -7,23 +7,29 @@ import { writeFile, writeText } from './files';
 import { exists, freeName, safeName } from './folder';
 import { sha256 } from './history';
 import { listing, readFile, readText } from './read';
+import type { Field } from './comments';
 
 export const PLUGINS_DIR = 'plugins';
 const MANIFEST = 'plugin.json';
 const APP_LIMIT = 50 * 1024 * 1024; // the whole app is handed to the frame as one message
+const ADAPTER_LIMIT = 1024 * 1024;
 
 export type Show = 'tab' | 'window';
-/** What plugin.json says. */
-export type About = { name: string; licence: string; source: string; show: Show; app: string };
+/** What a plugin may ask the site for (PL-1c): the open script's words, and to suggest a change to them. */
+export type Ask = 'words' | 'suggest';
+const ASKS: readonly Ask[] = ['words', 'suggest'];
+/** What plugin.json says. `adapter` is a script of the plugin's folder run beside the app ('' for none). */
+export type About = { name: string; licence: string; source: string; show: Show; app: string; adapter: string; asks: Ask[] };
 /** A plugin in the folder: `id` is its folder's name. */
 export type Plugin = About & { id: string };
 /** A folder of plugins/: a plugin, or what is wrong with it in plain words. */
 export type Found = { id: string; plugin: Plugin | null; problem: string };
 /** A plugin read to run: its app's HTML and the fingerprint of its manifest and app together. */
-export type Loaded = { plugin: Plugin; html: string; mark: string };
+export type Loaded = { plugin: Plugin; html: string; adapter: string; mark: string };
 
 const words = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
 export const isApp = (name: string): boolean => /^[^./\\:][^/\\:]*\.html?$/i.test(name);
+const isAdapter = (name: string): boolean => /^[^./\\:][^/\\:]*\.js$/i.test(name);
 
 /** A web address a link may go to (http or https only), or ''. */
 function webAddress(text: string): string {
@@ -36,7 +42,7 @@ function webAddress(text: string): string {
 }
 
 /** plugin.json's text as what it says, or what is wrong with it. The folder is the team's, but its text is not
- * trusted: every field is checked, and nothing but these five is kept. */
+ * trusted: every field is checked, and nothing but these seven is kept. */
 export function readManifest(text: string): About | string {
   let said: Record<string, unknown>;
   try {
@@ -54,7 +60,11 @@ export function readManifest(text: string): About | string {
   if (source && (source.length > 500 || !webAddress(source))) return `${MANIFEST}'s "source" must be a web address (https://…).`;
   if (said.show !== 'tab' && said.show !== 'window') return `${MANIFEST} must say "show": "tab" or "window".`;
   if (!isApp(app)) return `${MANIFEST}'s "app" must be an .html file in the plugin's own folder.`;
-  return { name, licence, source: source && webAddress(source), show: said.show, app };
+  const adapter = words(said.adapter);
+  if (said.adapter !== undefined && !isAdapter(adapter)) return `${MANIFEST}'s "adapter" must be a .js file in the plugin's own folder.`;
+  const asked: unknown = said.asks ?? [];
+  if (!Array.isArray(asked) || asked.some((a) => !ASKS.includes(a))) return `${MANIFEST}'s "asks" can only hold "words" and "suggest".`;
+  return { name, licence, source: source && webAddress(source), show: said.show, app, adapter, asks: ASKS.filter((a) => asked.includes(a)) };
 }
 
 async function pluginsDir(root: FileSystemDirectoryHandle): Promise<FileSystemDirectoryHandle | null> {
@@ -86,8 +96,12 @@ export async function listPlugins(root: FileSystemDirectoryHandle): Promise<Foun
   return Promise.all(ids.map(async (id) => (({ id, plugin, problem }) => ({ id, plugin, problem }))(await found(dir, id))));
 }
 
-/** The fingerprint of a plugin as agreed to: its manifest and its app, so a change to either asks again. */
-export const markOf = (manifest: string, html: string): Promise<string> => sha256(`${manifest}\n${html}`);
+/** The fingerprint of a plugin as agreed to: its manifest, its app and its adapter, so a change to any asks again.
+ * With no adapter it is what it was before there were adapters (PL-1a), so nobody is asked again for nothing. */
+export async function markOf(manifest: string, html: string, adapter: string | null = null): Promise<string> {
+  const mark = await sha256(`${manifest}\n${html}`);
+  return adapter === null ? mark : sha256(`${mark}\n${adapter}`);
+}
 
 /** One plugin read to run, or what is wrong with it. */
 export async function loadPlugin(root: FileSystemDirectoryHandle, id: string): Promise<Loaded | string> {
@@ -104,11 +118,24 @@ export async function loadPlugin(root: FileSystemDirectoryHandle, id: string): P
     const file = await readFile(got.at, got.plugin.app);
     if (file.size > APP_LIMIT) return `${got.plugin.app} is over 50 MB, too big to run here.`;
     const html = await file.text();
-    return { plugin: got.plugin, html, mark: await markOf(got.text, html) };
+    let adapter: string | null = null;
+    if (got.plugin.adapter) {
+      try {
+        const script = await readFile(got.at, got.plugin.adapter);
+        if (script.size > ADAPTER_LIMIT) return `${got.plugin.adapter} is over 1 MB, too big for an adapter.`;
+        adapter = await script.text();
+      } catch {
+        return `Can't find ${got.plugin.adapter} in plugins/${id}.`;
+      }
+    }
+    return { plugin: got.plugin, html, adapter: adapter ?? '', mark: await markOf(got.text, html, adapter) };
   } catch {
     return `Can't find ${got.plugin.app} in plugins/${id}.`;
   }
 }
+
+/** What the New plugin form says of one: an app by itself, with no adapter and nothing asked for. */
+type Fresh = Pick<About, 'name' | 'licence' | 'source' | 'show'>;
 
 /** The name an app gives itself (its <title>), to start the form with. Read as text: nothing of it runs. */
 export function titleOf(html: string): string {
@@ -118,7 +145,7 @@ export function titleOf(html: string): string {
 
 /** What stops a new plugin being put in the folder, in plain words, or '': the same checks it is read with, so the
  * form can't write a plugin that is then refused for everyone. */
-export function refused(file: File, about: Omit<About, 'app'>): string {
+export function refused(file: File, about: Fresh): string {
   if (!/\.html?$/i.test(file.name)) return 'A plugin is an .html file.';
   if (file.size > APP_LIMIT) return `${file.name} is over 50 MB, too big to run here.`;
   if (!about.name || !about.licence) return 'Give it a name and say its licence (such as MIT).';
@@ -128,7 +155,7 @@ export function refused(file: File, about: Omit<About, 'app'>): string {
 
 /** Puts a new plugin in plugins/: a folder named after it, holding the app as it came and its plugin.json (written
  * last, so a half-made folder never lists as a plugin). Never over a folder already there. Returns its id. */
-export async function addPlugin(root: FileSystemDirectoryHandle, file: File, about: Omit<About, 'app'>): Promise<string> {
+export async function addPlugin(root: FileSystemDirectoryHandle, file: File, about: Fresh): Promise<string> {
   const dir = await subdir(root, PLUGINS_DIR, true);
   const id = await freeName(safeName(about.name.replace(/\./g, ' ')) || 'plugin', (name) => exists(dir, name));
   const at = await subdir(dir, id, true);
@@ -136,4 +163,33 @@ export async function addPlugin(root: FileSystemDirectoryHandle, file: File, abo
   await writeFile(at, app, file);
   await writeText(at, MANIFEST, JSON.stringify({ ...about, app }, null, 2) + '\n');
   return id;
+}
+
+/** What a plugin is given of a row (PL-1c): its id, its number and its words as they read. Nothing else of the
+ * script: no file, no name, no comment. */
+export type RowWords = { id: string; n: number; dialogue: string; onScreen: string };
+/** A change a plugin suggests, checked. */
+export type Suggested = { row: string; field: Exclude<Field, 'files'>; quote: string; replace: string; why: string };
+
+const SUGGEST_LIMIT = 2000;
+const WHY_LIMIT = 500;
+// Nothing that hides what the text is (control and direction marks); a new line and a tab are words' own.
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+
+/** What a plugin sent as a suggestion, as one the site can show, or why not in plain words (the plugin is told).
+ * Nothing of it is trusted: it must name a row that is there, quote words that row has now, and offer other words. */
+export function checkSuggestion(sent: unknown, rows: RowWords[]): Suggested | string {
+  if (!sent || typeof sent !== 'object') return 'A suggestion is { row, field, quote, replace, why }.';
+  const { row, field = 'dialogue', quote, replace, why = '' } = sent as Record<string, unknown>;
+  if (typeof row !== 'string' || typeof quote !== 'string' || typeof replace !== 'string' || typeof why !== 'string') return 'A suggestion is { row, field, quote, replace, why }, each a text.';
+  if (field !== 'dialogue' && field !== 'on_screen') return 'A suggestion\'s "field" is "dialogue" or "on_screen".';
+  if (!quote.trim() || quote.length > SUGGEST_LIMIT || replace.length > SUGGEST_LIMIT || why.length > WHY_LIMIT) return `A suggestion's "quote" and "replace" are up to ${SUGGEST_LIMIT} letters, its "why" up to ${WHY_LIMIT}.`;
+  if (HIDDEN.test(replace) || HIDDEN.test(why)) return 'A suggestion can\'t hold control characters.';
+  // A comment mark is how the script's file keeps a row's id: a plugin's words never bring one.
+  if (replace.includes('<!--')) return 'A suggestion can\'t hold "<!--".';
+  if (replace === quote) return 'A suggestion\'s "replace" must differ from its "quote".';
+  const at = rows.find((r) => r.id === row);
+  if (!at) return 'There is no such row.';
+  if (!(field === 'on_screen' ? at.onScreen : at.dialogue).includes(quote)) return 'That row doesn\'t have those words (the "quote") now.';
+  return { row, field, quote, replace, why: why.trim() };
 }

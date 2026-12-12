@@ -1,7 +1,8 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
   import Spin from './Spin.svelte';
-  import { loadPlugin } from '../lib/plugins';
+  import { connect, WindowMessenger, type Connection } from 'penpal';
+  import { loadPlugin, type Ask } from '../lib/plugins';
   import type { Plugged } from '../lib/plugged.svelte';
 
   // One plugin running (PL-1a, lib/plugins.md): someone else's HTML app, in the locked box (public/sandbox.html,
@@ -10,6 +11,8 @@
   let { plugged, id }: { plugged: Plugged; id: string } = $props();
 
   let html = '';
+  let adapter = '';
+  let asks: Ask[] = [];
   let at = $state<'reading' | 'runs' | 'changed' | 'problem'>('reading');
   let problem = $state('');
   let frame = $state<HTMLIFrameElement>();
@@ -26,7 +29,7 @@
       if (gone) return;
       if (typeof got === 'string') ((problem = got), (at = 'problem'));
       else if (got.mark !== mark) at = 'changed';
-      else ((html = got.html), (at = 'runs'));
+      else ((html = got.html), (adapter = got.adapter), (asks = got.plugin.asks), (at = 'runs'));
     });
     return () => (gone = true);
   });
@@ -35,10 +38,44 @@
   // messages count, and all it is ever sent is the agreed app.
   function heard(e: MessageEvent) {
     if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-    if (e.data.ready && html) ((loaded = false), frame.contentWindow?.postMessage({ html }, '*'));
+    if (e.data.ready && html) ((loaded = false), answer(frame.contentWindow!), frame.contentWindow?.postMessage({ html, adapter, plugin: true }, '*'));
     else if (e.data.loaded) loaded = true;
     else if (e.data.download) caught(e.data.download);
   }
+
+  // What the plugin may ask the site (PL-1c), over Penpal: the box's half is `studio` in the frame (src/box/studio.ts).
+  // Made again each time the frame loads, and gone with it. Both methods are always there, and each answers only if
+  // the agreed plugin.json asked for it; the plugin is told why not. What a plugin sends is checked by the Editor
+  // (lib/plugins.ts `checkSuggestion`), and there is a most it can suggest while a script is open.
+  const MOST = 30;
+  let line: Connection | undefined;
+  const count = $derived(plugged.suggestedBy(id));
+  function answer(to: Window) {
+    line?.destroy();
+    line = connect({
+      messenger: new WindowMessenger({ remoteWindow: to, allowedOrigins: ['*'] }),
+      methods: {
+        words: () => {
+          if (!asks.includes('words')) throw new Error('This plugin did not ask to read the words ("asks" in plugin.json).');
+          return { rows: plugged.reader() };
+        },
+        suggest: async (change: unknown) => {
+          if (!asks.includes('suggest')) throw new Error('This plugin did not ask to suggest changes ("asks" in plugin.json).');
+          if (plugged.suggestedBy(id) >= MOST) throw new Error(`A plugin can suggest ${MOST} changes at most while a script is open.`);
+          // Counted before it is written: thirty sent at once are thirty, not one.
+          plugged.countSuggestion(id, 1);
+          const no = await plugged.suggester(name, change).catch(() => "The suggestion couldn't be saved.");
+          if (no) {
+            plugged.countSuggestion(id, -1);
+            throw new Error(no);
+          }
+          return true;
+        },
+      },
+    });
+    line.promise.catch(() => {}); // the frame went before it answered
+  }
+  $effect(() => () => line?.destroy());
 
   // A file of a row handed to this plugin (PL-1b): once the app has run, it is dropped on it, and again for each
   // new hand-over. The app gets a copy of that one file's bytes and its name: no folder, no path.
@@ -114,6 +151,9 @@
       </Notice>
     {:else if saved}
       <Notice kind="done" --notice-margin="8px 12px">Saved as a new file, <b data-hide>{saved.line}</b>{saved.n ? `, on row ${saved.n}` : ''}.</Notice>
+    {/if}
+    {#if count}
+      <Notice kind="note" --notice-margin="8px 12px">It suggested {count === 1 ? 'a change' : `${count} changes`}: accept or reject {count === 1 ? 'it' : 'them'} in Comments.</Notice>
     {/if}
     <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} data-hide></iframe>
   {/if}

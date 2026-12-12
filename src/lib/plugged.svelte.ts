@@ -1,7 +1,7 @@
 // The plugins this browser agreed to run for one folder (PL-1a, lib/plugins.md), and which are open now. Agreeing
 // keeps the plugin's fingerprint, so a plugin whose files changed since is not run until it is agreed to again; its
 // name and where it shows are kept beside it, so opening a script reads nothing from plugins/.
-import type { Plugin, Show } from './plugins';
+import type { Plugin, RowWords, Show } from './plugins';
 import { keep, recall } from './remember';
 
 type Agreed = { mark: string; name: string; show: Show };
@@ -38,6 +38,13 @@ export class Plugged {
    * on a row or just in the script's folder ('' for no row). Never over a file that is there. */
   shower: (id: string) => void = () => {};
   keeper: (row: string, file: File, from: string) => Promise<string> = async () => ''; // its Files line, '' when not kept
+  /** Set by the Editor (PL-1c), for a plugin that asked and was agreed to: the open script's words, row by row, and a
+   * change a plugin suggests, checked there and written as a suggestion in the plugin's name ('' when written, else
+   * why not, which the plugin is told). */
+  reader: () => RowWords[] = () => [];
+  suggester: (from: string, change: unknown) => Promise<string> = async () => 'No script is open.';
+  /** How many suggestions each plugin made while this script is open: there is a most (PluginBox.svelte). */
+  #suggested = $state<Record<string, number>>({});
 
   constructor(readonly root: FileSystemDirectoryHandle) {
     this.#key = `plugins:${root.name}`;
@@ -47,6 +54,15 @@ export class Plugged {
   /** What was agreed to for a plugin, if anything. Its own entry only: a folder may be named `constructor`. */
   of(id: string): Agreed | undefined {
     return Object.hasOwn(this.agreed, id) ? this.agreed[id] : undefined;
+  }
+
+  /** Its own entry only, as `of`. */
+  suggestedBy(id: string): number {
+    return Object.hasOwn(this.#suggested, id) ? this.#suggested[id] : 0;
+  }
+
+  countSuggestion(id: string, by: 1 | -1) {
+    this.#suggested = { ...this.#suggested, [id]: this.suggestedBy(id) + by };
   }
 
   /** Every agreed plugin, by name: a row's file offers "Open in …" for each. */
@@ -70,7 +86,7 @@ export class Plugged {
     return this.tabs.some((t) => t.id === this.tab) ? this.tab : (this.tabs[0]?.id ?? '');
   }
 
-  agree(plugin: Plugin, mark: string) {
+  agree(plugin: Pick<Plugin, 'id' | 'name' | 'show'>, mark: string) {
     this.agreed = { ...kept(this.#key), [plugin.id]: { mark, name: plugin.name, show: plugin.show } };
     this.#keep();
   }

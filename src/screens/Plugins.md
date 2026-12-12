@@ -17,5 +17,7 @@ source, tab or window) and is put in the folder.
 - The "Add …?" page must stay true: it says only what the locked box really stops. It says what a plugin is handed (PL-1b: a file you
   choose) and that a harmful one could send that out. It does not promise that nothing
   can be sent out (lib/sandbox.md: WebRTC is not covered by the policy); it says to add only code you trust.
+- PL-1c: the page lists what the plugin's `asks` are ("It asks to:") and names its adapter, and the caution adds "or
+  the words it reads" when it asks for them. A plugin made with the form has no adapter and asks for nothing.
 - A new plugin needs a name and a licence; the form's checks show in a `Notice`, never a browser bubble.
 - The sealed file has no sandbox.html: the window shows a note and nothing else (`__SEALED__`).

@@ -22,3 +22,5 @@ ones (`add`, `flag`). Reading and writing the files is `lib/comments.ts`.
   script.md). A save that replaces the
   words of a comment that came along with a join (or deletes its row) writes an `unfollow`, not a resolve: it
   leaves this branch and stays as it was in its own, where the words still are.
+- `add`'s third argument (PL-1c) writes the note in another name: only a plugin's suggestion uses it
+  ("<plugin> (plugin)"), so it can't pass for a person's.
