@@ -8,7 +8,7 @@ vi.mock('../../src/lib/voiceexport', () => ({ decoder: () => async () => new Flo
 afterEach(() => { sensors.off(); sensors.clear(); vi.unstubAllGlobals(); });
 
 it('times the hearing of a take with its real length, though its sound went to the worker', async () => {
-  class FakeWorker {
+  class FakeWorker extends EventTarget {
     onmessage: ((e: { data: unknown }) => void) | null = null;
     onerror: (() => void) | null = null;
     postMessage(data: { audio: Float32Array }, transfer: Transferable[]) {

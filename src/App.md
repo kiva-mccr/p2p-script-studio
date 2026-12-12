@@ -8,7 +8,7 @@ bar, and Open your scripts folder).
 
 Also the Download sealed page for `#download-sealed` (SE-10, website only), and in the sealed app `SealedLinks`.
 
-- **Tests:** `tests/e2e/sealed.spec.ts`, `tests/e2e/app.spec.ts`, `tests/e2e/setup.spec.ts`, `tests/e2e/example.spec.ts`.
+- **Tests:** `tests/e2e/sealed.spec.ts`, `tests/e2e/app.spec.ts`, `tests/e2e/setup.spec.ts`, `tests/e2e/example.spec.ts`, `tests/e2e/newversion.spec.ts`.
 
 ## Rules and pitfalls
 

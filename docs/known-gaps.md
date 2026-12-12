@@ -312,9 +312,12 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Right-click menus (AR-7b, 2026-12-11): seen only in the test browser. Not seen: Shift+right-click giving the
   browser's menu in real Chrome and Edge on Windows (a test can only see that the page left the click alone), and
   the keyboard's menu key.
-- Stills after a deploy (CR-12, 2026-12-11): a tab left open across a real GitHub Pages deploy was never tried; the
-  test makes the decoder's chunk 404 by hand. A take whose restart is refused was also made up (a rejected play()), and so was one that never settles (a play() that
-  never answers, given up on after 2 s): whether 2 s is enough for a real device switch on Windows was never seen.
+- Stills after a deploy (CR-12, 2026-12-11) and the "New version" notice (KP-11, 2026-12-11): a tab left open across
+  a real GitHub Pages deploy was never tried; the tests make the old build's files 404 by hand, and the tab coming
+  back into view is a made-up event; Pages' CDN holding the old entry file (hence the check's `?v=`) was reasoned, not
+  seen. A take whose restart is refused was also made up (a rejected play()), and so was
+  one that never settles (a play() that never answers, given up on after 2 s): whether 2 s is enough for a real
+  device switch on Windows was never seen.
 - Carrying rows and files (AR-7c, 2026-12-11): seen only in the test browser, with a mouse. Not seen: a real hand's
   hold (450 ms) and how the ring feels, the page scrolling at its edges while a row is carried through a long script
   (rows far from the screen are empty boxes until near), a touch screen or a pen, and a film's tile carried by its
