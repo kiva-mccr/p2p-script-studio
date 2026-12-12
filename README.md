@@ -4,6 +4,9 @@
 
 A free, minimalist web app for writing, reviewing and producing educational video scripts.
 
+**[Roadmap](https://github.com/kiva-mccr/p2p-script-studio/tree/speed-readings):** the steps being worked on, what shipped,
+and charts of the app's size and speed, updated on every merge.
+
 - **Three columns:** dialogue, what's on screen, and images and files, one row per shot.
 - **Your files stay yours:** scripts live in your team's shared folder, not on any server.
 - **Locked down:** a Content Security Policy lets the browser run code only from this site and talk only to this
