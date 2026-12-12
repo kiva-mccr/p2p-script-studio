@@ -30,7 +30,7 @@
   import { reviewRows } from '../lib/rowwindow.svelte';
   const { heightOf, isFar, near, rowsAre } = reviewRows;
   import { parseScript, type Row, type Script } from '../lib/script';
-  import { keep, recall } from '../lib/remember';
+  import { choices } from '../lib/choices.svelte';
   import { Folds, type Column } from '../lib/folds.svelte';
   import { sectionWords, speaking } from '../lib/readtime.svelte';
   import { clock } from '../lib/time';
@@ -193,8 +193,8 @@
 
   // What's changed since the last review (RV-4, mock-up 28). On unless this person turned it off; Show the edits is
   // remembered too, Only changed rows is not.
-  let marking = $state(recall('review-changes') !== 'off');
-  let showEdits = $state(!!recall('review-edits'));
+  const marking = $derived(choices.get('review-changes') !== 'off');
+  const showEdits = $derived(!!choices.get('review-edits'));
   let onlyChanged = $state(false);
   // Rows shown again (Only changed rows off) grow in; rows drawn as they come near the screen don't.
   let growing = false;
@@ -332,12 +332,12 @@
     <p class="hint help">Select any text to comment or suggest a change. The writer accepts or rejects each suggestion.</p>
     {#if since}
       <div class="changes" class:off={!marking} data-tour="review-changed" role="group" aria-label="What's changed">
-        <label class="tick"><input type="checkbox" bind:checked={marking} onchange={() => keep('review-changes', marking ? '' : 'off')} /> What's changed</label>
+        <label class="tick"><input type="checkbox" checked={marking} onchange={(e) => choices.set('review-changes', e.currentTarget.checked ? '' : 'off')} /> What's changed</label>
         {#if marking}
           <span class="what"><b>{sinceText.what}</b> since <span data-hide>{sinceText.who}</span>{sinceText.when}</span>
           {#if since.changed.size || since.removed.length}
             <label class="tick"><input type="checkbox" bind:checked={onlyChanged} /> Only changed rows</label>
-            <label class="tick"><input type="checkbox" bind:checked={showEdits} onchange={() => keep('review-edits', showEdits ? '1' : '')} /> Show the edits</label>
+            <label class="tick"><input type="checkbox" checked={showEdits} onchange={(e) => choices.set('review-edits', e.currentTarget.checked ? '1' : '')} /> Show the edits</label>
           {/if}
         {:else}
           <span class="what">Off: the script shows as it is, with no marks.</span>

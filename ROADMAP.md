@@ -2340,7 +2340,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
     adapter is gone (`@dnd-kit/dom` directly, its renderer and Sortable set-up kept in Lift and SortBlock). A press
     made before it comes still carries (pressed again for it); a failed fetch (a tab open across a deploy) leaves the
     page working with nothing lifting (Chromium keeps the failure; KP-11a's notice offers the reload). Start bundle 440 → 405 kB zipped.
-- [ ] **AR-8** One way to tell the user things, and one settings list (mock-up
+- [x] **AR-8** One way to tell the user things, and one settings list (mock-up
   https://claude.ai/artifact/7xL2QTH6qezo7HSE8KiRx6; the user's picks and go, 2026-12-12), in two parts.
   - [x] **AR-8a** Messages stay where they happen, in one look (the user's pick, C, over one strip at the bottom and a
     strip with a bell list): `screens/Notice.svelte`, a box with an edge coloured by its kind (problem, note, done),
@@ -2349,8 +2349,13 @@ One at a time, each merged and checked live. A step with anything visible gets i
     there is nothing for a toast library (svelte-sonner 1.2.3 was the one considered) to place or stack.
     `rules.test.ts` fails a `role="alert"` outside Notice; `notice.spec.ts`. Left as they were: the explainer on
     Published video, the conflict screen's heading, progress lines that are part of a control.
-  - [ ] **AR-8b** The Settings window lists every remembered choice (six new sections that mirror Print, the
-    teleprompter, Review, the side panels, the script list and Files) and has a search box (the user's pick, B).
+  - [x] **AR-8b** The Settings window lists every remembered choice and has a search box (the user's pick, B): six
+    new sections (`screens/ScreenChoices.svelte`: Print, Teleprompter, Review, Side panels, Script list, Assets) show
+    the same switches as their own screens under the same keys, so a choice saved by an older copy still reads. A
+    screen open behind the window follows at once (`lib/choices.svelte.ts`). Find a setting shows the sections and
+    parts that hold the words (a plain match on the page's own words; no library for about 45 settings). The print,
+    review and assets choices are now kept in the folder on this computer with the rest (`SETTINGS`).
+    `settingslist.spec.ts`, `choices.test.ts`.
   Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
@@ -3229,18 +3234,27 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   speed / slowed 4×. Not slow: Reuse a file shows in 0.2 / 0.6 s, every script listed and the pictures in view by
   0.4 / 1.6 s the first time, 0.35 / 1 s after; Find 29 / 121 ms a key at worst; the Assets tab's 26 pictures
   0.36 / 1.06 s. Slow, each a step for Kiva (a five-line plan and a Go each):
-  - [ ] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
+  - [x] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
     (32 s slowed), and the page froze 127 times (11 s in all) while scrolling slowed. Each video's still is a whole
     frame (a 4K one too) decoded and shrunk on the page itself (preview.ts `videoStill` through `frameAt`): about 2.3
     s of the page's time full speed. Fix: make it in the frames worker at tile size (`stillsAt`, as the skim and Edit
-    clip's filmstrip), which Write, Assets and `warmThumbs` share.
-  - [ ] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
+    clip's filmstrip), which Write, Assets and `warmThumbs` share. Built (Kiva's go, 2026-12-12): `stillAt`, in one worker
+    kept for every ask (one started per video was 4 s slower over 276 videos). Measured with the same run: everything
+    in after the scroll 11.6 → 9.5 s full speed, 41 → 29 s slowed; freezes while scrolling 5 → 0 full speed, 127
+    (11.3 s) → 68 (4.8 s) slowed, the same as with every picture kept (that rest is AS-14c).
+  - [x] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
     started, ten stills are sought across the clip and sent all at once, and they are dropped when the window closes.
     Fix: send each still as it is made, the one under the pointer first, and keep them while the app is open.
+    Built (Kiva's go, 2026-12-12, lib/skims.md): the moment under the pointer asked alone first (the nearest come shown
+    meanwhile), the other nine after, the last 24 videos' stills kept. First moment 1.5-2.0 → 0.3-0.4 s full speed,
+    2.0-2.2 → 0.6 s slowed; skimmed again after the window reopens, 0.2 / 0.4 s with nothing made.
   - [ ] **AS-14c** Scrolling slowed 4×, even with every picture kept: about 20 frames a second and 60 freezes (6 s) in
     10 s. Nothing of ours runs in them; Chromium's trace shows painting and layering. Suspect: a hidden skim canvas on
     every video tile (276 canvases, each a layer of its own). Fix: the canvas only on the tile being skimmed; measured
     before and after with the same run.
+    Tried (Kiva's go, 2026-12-12) and not kept: with the canvas only on the tile being skimmed, the same run still had
+    62 freezes (6.2 s), frames 46 ms, slowed: the suspect was wrong. At full speed scrolling is smooth (frames 6-10 ms,
+    no freeze). Waits on Kiva: close it, or see first whether the work PC stutters.
   Seen too: the big example's ProRes .mov never gets a still (Chromium can't decode ProRes); its tile shows "MOV".
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
 - [x] **TR-1** The tour, future-proof (2026-12-12; the user: "smart and adaptive to the features themselves rather than

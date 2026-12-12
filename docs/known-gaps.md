@@ -376,6 +376,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
 - The carrying library fetched after the start (AR-7e): a first carry on the work PC's network, and a tab left open
   across a real deploy, are unseen; only test Chromium with the file held back or refused.
+- AR-8 (2026-12-12): the one look for messages and the Settings list with Find a setting were seen only in the test
+  browser on Linux. Not seen: Edge on Windows, the sealed file's own messages (the link note, the update window), and
+  the print, review and assets choices travelling through `settings.json` in a real folder on this computer.
 - Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
   browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The
   exported video and Resolve / Premiere don't follow a picture's edit until AS-6's second part.

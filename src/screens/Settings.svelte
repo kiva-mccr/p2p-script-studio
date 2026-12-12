@@ -11,17 +11,46 @@
   import ComputerSettings from './ComputerSettings.svelte';
   import GeneralSettings from './GeneralSettings.svelte';
   import HelperSettings from './HelperSettings.svelte';
+  import ScreenChoices, { SCREENS } from './ScreenChoices.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import VoiceSettings from './VoiceSettings.svelte';
+  import Notice from './Notice.svelte';
   import Window from './Window.svelte';
 
   // root: the picked folder, for the team's citation settings (AP-8); none outside a script.
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
   opens('window: Settings');
 
-  const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', helpers: 'Helpers', computer: 'This computer', big: 'Big example' };
+  const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', helpers: 'Helpers', computer: 'This computer', big: 'Big example', ...SCREENS };
   type Id = keyof typeof NAMES;
-  const ids = $derived((Object.keys(NAMES) as Id[]).filter((id) => id !== 'citations' || root));
+  const every = $derived((Object.keys(NAMES) as Id[]).filter((id) => id !== 'citations' || root));
+  // Find a setting (AR-8b): the sections, and inside one the parts under each small heading, that hold the words.
+  let sought = $state('');
+  let found = $state<Id[] | null>(null); // null: nothing sought, every section shows
+  const ids = $derived(found ?? every);
+  $effect(() => {
+    const words = sought.trim().toLowerCase();
+    const hits: Id[] = [];
+    for (const id of every) {
+      const parts: Element[][] = [[]]; // a section's children, a new part at each small heading
+      for (const el of part(id).children) {
+        if (el.tagName === 'H3') continue;
+        if (el.tagName === 'H4') parts.push([]);
+        parts.at(-1)!.push(el);
+      }
+      const whole = !words || NAMES[id].toLowerCase().includes(words);
+      let any = whole;
+      for (const els of parts) {
+        const has = whole || els.some((el) => (el.textContent ?? '').toLowerCase().includes(words));
+        for (const el of els) el.classList.toggle('unsought', !has);
+        any ||= has && els.length > 0;
+      }
+      part(id).classList.toggle('unsought', !any);
+      if (any) hits.push(id);
+    }
+    found = words ? hits : null;
+    if (words) body!.scrollTop = 0;
+  });
   let at = $state<Id>(settingsAsk.helper ? 'helpers' : 'general');
   let body = $state<HTMLDivElement>();
   let done = $state<HTMLButtonElement>();
@@ -54,13 +83,15 @@
       <h2 id="settings-title">Settings</h2>
   {/snippet}
     <div class="mid">
-      <nav aria-label="Sections">
+      <nav {@attach glide} aria-label="Sections">
         {#each ids as id (id)}
           <button aria-current={at === id ? 'true' : undefined} onclick={() => go(id)}>{NAMES[id]}{#if id === 'citations'}<small>team</small>{/if}</button>
         {/each}
       </nav>
       <div {@attach glide} class="body" bind:this={body} onscroll={() => !gliding && (at = place())} onscrollend={() => ((gliding = false), (at = place()))}>
-        {#each ids as id (id)}
+        <input class="find" type="search" placeholder="Find a setting" aria-label="Find a setting" bind:value={sought} />
+        {#if found && !found.length}<Notice kind="note">No setting has that word.</Notice>{/if}
+        {#each every as id (id)}
           <section id="settings-{id}">
             <h3>{NAMES[id]}</h3>
             {#if id === 'general'}<GeneralSettings {voiceWpm} />
@@ -69,7 +100,8 @@
             {:else if id === 'shortcuts'}<Shortcuts />
             {:else if id === 'helpers'}<HelperSettings />
             {:else if id === 'computer'}<ComputerSettings team={root} />
-            {:else}<BigSettings />{/if}
+            {:else if id === 'big'}<BigSettings />
+            {:else}<ScreenChoices of={id} />{/if}
           </section>
         {/each}
       </div>
@@ -84,14 +116,17 @@
   /* The grey line under a setting, the same in every section (CR-8 part 3). */
   .body :global(.hint) { margin: 8px 0 0; font-size: var(--text-m); line-height: 1.5; color: var(--muted); }
   .mid { display: flex; height: min(520px, 100vh - 264px); min-height: 240px; }
-  nav { flex: none; width: 196px; box-sizing: border-box; padding: 12px 8px; border-right: 1px solid var(--grey-10); }
+  nav { flex: none; width: 196px; box-sizing: border-box; padding: 12px 8px; border-right: 1px solid var(--grey-10); overflow-y: auto; }
   nav button { width: 100%; min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: var(--radius-l);
     background: none; color: var(--ink); font-size: var(--text-l); text-align: left; white-space: nowrap; }
   nav button:hover { background: var(--grey-06); }
   nav button[aria-current] { background: var(--blue-07); color: var(--accent); font-weight: 500; }
   nav small { margin-left: auto; font-size: var(--text-xs); font-weight: 400; color: var(--muted); }
   .body { position: relative; flex: 1; min-width: 0; padding: 20px; overflow: auto; }
-  section + section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .find { position: sticky; top: 0; z-index: 1; background: var(--ground); width: 100%; min-height: 40px; box-sizing: border-box; margin: 0 0 20px; padding: 0 12px; border: 1px solid var(--grey-24); border-radius: var(--radius-l); font: inherit; font-size: var(--text-l); }
+  .body :global(.unsought) { display: none !important; }
+  section ~ section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .body:has(.find:not(:placeholder-shown)) section { margin-top: 0; padding-top: 0; border-top: 0; margin-bottom: 24px; }
   h3 { margin: 0 0 14px; font-size: var(--text-2xl); font-weight: 600; }
   /* A section's smaller headings (the sections' own files): a hairline above each but the first. */
   .body :global(h4) { margin: 24px 0 12px; padding-top: 20px; border-top: 1px solid var(--grey-09); font-size: var(--text-m); font-weight: 600; color: var(--muted); }

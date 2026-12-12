@@ -22,7 +22,7 @@
   import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
   import { thumbKey } from '../lib/thumbs';
   import { onDestroy, untrack } from 'svelte';
-  import { keep, recall } from '../lib/remember';
+  import { choices } from '../lib/choices.svelte';
   import type { Script } from '../lib/script';
   import Loading from './Loading.svelte';
   import NameFiles from './NameFiles.svelte';
@@ -53,7 +53,7 @@
     onChange();
   }
 
-  let byRow = $state(recall('assets-order') === 'row');
+  const byRow = $derived(choices.get('assets-order') === 'row');
   const rows = $derived(assetRows(script));
   const all = $derived(assetList(script));
   const lost = $derived(all.filter((a) => a.kind === 'path' && missing.has(a.target)));
@@ -108,8 +108,7 @@
   }
 
   function order() {
-    byRow = !byRow;
-    keep('assets-order', byRow ? 'row' : '');
+    choices.set('assets-order', byRow ? '' : 'row');
   }
 
   async function open(asset: Asset) {

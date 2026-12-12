@@ -14,7 +14,7 @@
   import { onMount } from 'svelte';
   import { waiting } from '../lib/forme';
   import { arriveOnReview, chooseBranch } from '../lib/branches';
-  import { keep, recall } from '../lib/remember';
+  import { choices } from '../lib/choices.svelte';
   import FlagIcon from './FlagIcon.svelte';
   import MicRing from './MicRing.svelte';
   import { createScript, findScript } from '../lib/folder';
@@ -51,8 +51,8 @@
   let addError = $state('');
   // The All · For me · Published switch, kept in this browser ('' all, '1' For me, as before YT-1 added the third).
   type View = '' | '1' | 'published';
-  let view = $state<View>(((v) => (v === '1' || v === 'published' ? v : ''))(recall('list-for-me')));
-  const show = (to: View) => keep('list-for-me', (view = to));
+  const view = $derived<View>(((v) => (v === '1' || v === 'published' ? v : ''))(choices.get('list-for-me')));
+  const show = (to: View) => choices.set('list-for-me', to);
   const forMe = (s: Entry) => !s.template && waiting(s.counts?.mine);
   let mineCount = $derived(scripts?.filter(forMe).length ?? 0);
   let shown = $derived(view === '1' ? (scripts ?? []).filter(forMe) : (scripts ?? []));
