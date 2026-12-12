@@ -7,7 +7,7 @@ import { readFile } from './read';
 import type { Fps, Plan, Source, Item } from './editxml';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { assetFile } from './folder';
-import { card, collage, fit, free, loadImage, picture, type Drawable } from './editmedia';
+import { card, collage, fit, free, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
 import { NO_EDIT, sourceTime, type ClipEdit } from './clipedit';
@@ -93,7 +93,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
   const one = async (path: string, last = false, edit?: ClipEdit) => {
     const file = await assetFile(dir, path).catch(() => null);
     if (!file) return null;
-    return await (isVideo(path) ? picture(file, path, last, edit, most) : loadImage(file)).catch(() => null);
+    return await picture(file, path, last, edit, most).catch(() => null); // a picture with its turn and crop (AS-6)
   };
   // A video played frame by frame, or null (with its path in `stills` when the file is there but won't decode).
   const play = async (path: string, clip: Item): Promise<Playing | null> => {
@@ -111,7 +111,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
       // turns (AS-12), from where it was when this stretch began (`into`); a still stands in until its first frame.
       const on = (i: number): Item => ({ ...item, edit: item.into?.[i] ? { ...NO_EDIT, from: item.into[i] } : undefined });
       const videos = await Promise.all(source.paths.map((path, i) => (playing && isVideo(path) ? play(path, on(i)) : null)));
-      const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path))));
+      const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path, false, source.edits?.[i] ?? undefined))));
       source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
       return { kind: 'pics', pics, collage: true, videos: videos.some(Boolean) ? videos : undefined };
     }
@@ -120,7 +120,7 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
     case 'png': {
-      const pic = await one(source.path);
+      const pic = await one(source.path, false, source.edit);
       return pic ? { kind: 'pics', pics: [pic], collage: false } : lost(source.path);
     }
     case 'copy': {
