@@ -26,7 +26,8 @@ line; finished steps themselves go in ROADMAP.md.
   box can't switch off WebRTC, so nothing may claim a plugin can't send anything out.
 - ME-1 (your name, picture and colour, the user 2026-12-12): ME-1a is done (2026-12-12): Settings › You, a person's
   dot, and records shown under the name their writer has now (lib/renamed.md, lib/who.svelte.md); nothing is
-  rewritten. ME-1b (the picture) has the user's Go and is next: mock-up https://claude.ai/artifact/8bU56GtGXSTFwY4pG1SMJZ.
+  rewritten. ME-1b (2026-12-12): the picture, a small square in the person's file (lib/portrait.md), placed with
+  svelte-easy-crop (screens/PlacePicture.md). ME-1 is complete; ME-2 (comments in a person's colour) is an unranked idea.
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost
   pointer on a copy over the page (screens/TourDemo.md, lib/tourdemo.md); select, hold, drag and wheel so far.

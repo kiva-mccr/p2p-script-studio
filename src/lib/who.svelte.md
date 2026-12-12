@@ -21,6 +21,8 @@ handed to `lib/renamed.ts` so records show under today's names. `COLOURS` names 
   (no role, no contact details): People then lists you with "On 0 scripts".
 - `change` reads the people afresh before writing, so a colour picked on another computer a moment ago is kept.
 - A colour before anyone picks comes from the name (`fromName`), always the same, so dots differ from day one.
+- `picture(name)` is the person's picture, or '' for their letter. Pictures are left out of what this browser keeps
+  (faces stay in the team's folder), so a dot shows its letter until the folder's people are read.
 - `refused`: a name another person has, or had, can't be taken, nor one someone wrote under in a script read this
   visit (`wasMet`); your own earlier names can. Someone who only wrote in a script not opened this visit is not
   seen (docs/known-gaps.md).

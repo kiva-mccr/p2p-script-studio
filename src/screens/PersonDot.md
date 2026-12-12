@@ -1,6 +1,7 @@
 # `src/screens/PersonDot.svelte`
 
-A person's dot (ME-1, the user's pick 2026-12-12): the first letter of their name in a circle of their colour,
+A person's dot (ME-1, the user's pick 2026-12-12): their picture ringed by their colour (ME-1b), or the
+first letter of their name in a circle of it,
 beside their name in comment cards, History, the People list, the top bar and Settings › You. Three sizes
 (`s` 18, `m` 22, `l` 56 pixels).
 

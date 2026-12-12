@@ -30,5 +30,8 @@ file per change, the newest counts) and a script's credits (a `credits:` line of
   each written only when set, so other people's files read as before. They ride along through `savePerson`: a caller
   that spreads the listed person (Contact, Credits, People's Undo) keeps them; one that builds a person from parts
   would drop them. A colour that isn't one is dropped on reading and writing (it goes into a style).
+- `picture` (ME-1b): the person's small square picture as a data: address (lib/portrait.md), riding along the same
+  way. `isPicture` holds what counts: a JPEG, PNG or WebP data: address of at most 60,000 letters; anything else (a
+  web address, an SVG, something typed by hand) is dropped on reading and writing, since it goes into an `<img>`.
 - People are renamed in Settings › You (lib/who.svelte.md). A credit still keeps the name it was given: a script's
   credits say the earlier name until the credit is added again (known-gaps).

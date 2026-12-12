@@ -10,7 +10,8 @@ import { shelf } from './records';
 
 // `colour` (ME-1): the person's own pick for their dot, a set colour's number ("1" to "8", lib/who.svelte.ts) or
 // any colour ("#2a5bd7"); '' until they pick. `was`: the names they had before, oldest first (lib/renamed.md).
-export type Person = { id: string; name: string; role: string; email: string; linkedin: string; colour?: string; was?: string[] };
+// `picture`: their own small square picture, as a data: address (lib/portrait.ts).
+export type Person = { id: string; name: string; role: string; email: string; linkedin: string; colour?: string; was?: string[]; picture?: string };
 // One credit on a script. `name` is kept too, so the script reads on its own (exports, a text editor). `as` (#221):
 // the short name they speak rows under in this script ("Ana"), or left out for someone who doesn't speak.
 export type Credit = { id: string; name: string; role: string; as?: string };
@@ -25,7 +26,7 @@ export async function listPeople(root: FileSystemDirectoryHandle): Promise<Perso
   for (const entry of entries.sort((a, b) => a.when.localeCompare(b.when))) newest.set(entry.id, entry);
   return [...newest.values()]
     .filter((e) => !e.removed)
-    .map(({ id, name, role, email, linkedin, colour, was }) => ({ id, name, role: role ?? '', email: email ?? '', linkedin: linkedin ?? '', ...extras({ colour, was }) }))
+    .map(({ id, name, role, email, linkedin, colour, was, picture }) => ({ id, name, role: role ?? '', email: email ?? '', linkedin: linkedin ?? '', ...extras({ colour, was, picture }) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -39,12 +40,17 @@ export async function savePerson(root: FileSystemDirectoryHandle, person: Omit<P
   return saved;
 }
 
-// A person's colour and earlier names as they are kept: each only when there is one, so a person without them is
-// written as before ME-1. Anything that isn't a set colour's number or a six-figure colour is dropped (the file is
-// anyone's to edit, and the colour goes into a style).
-function extras({ colour, was }: { colour?: unknown; was?: unknown }): Pick<Person, 'colour' | 'was'> {
+// A person's colour, earlier names and picture as they are kept: each only when there is one, so a person without
+// them is written as before ME-1. Anything that isn't a set colour's number or a six-figure colour is dropped, and a
+// picture that isn't a small JPEG, PNG or WebP as a data: address (the file is anyone's to edit, the colour goes into
+// a style and the picture into an `<img>`).
+const PICTURE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+/** Whether this is a picture a person can have: a data: address of at most 60,000 letters. */
+export const isPicture = (picture: unknown): picture is string => typeof picture === 'string' && picture.length <= 60_000 && PICTURE.test(picture);
+function extras({ colour, was, picture }: { colour?: unknown; was?: unknown; picture?: unknown }): Pick<Person, 'colour' | 'was' | 'picture'> {
   const names = Array.isArray(was) ? was.filter((n): n is string => typeof n === 'string' && !!n.trim()) : [];
-  return { ...(typeof colour === 'string' && /^(?:[1-8]|#[0-9a-f]{6})$/i.test(colour) ? { colour: colour.toLowerCase() } : {}), ...(names.length ? { was: names } : {}) };
+  return { ...(typeof colour === 'string' && /^(?:[1-8]|#[0-9a-f]{6})$/i.test(colour) ? { colour: colour.toLowerCase() } : {}), ...(names.length ? { was: names } : {}),
+    ...(isPicture(picture) ? { picture } : {}) };
 }
 
 // Takes a person out of the folder's list (only offered once no script credits them).

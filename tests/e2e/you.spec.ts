@@ -131,3 +131,80 @@ test('“Is that you?”: the same person on another computer takes the new name
   await expect(card.getByRole('button', { name: 'Edit' })).toBeVisible();
   expect(await fill(card)).toBe('var(--person-5)');
 });
+
+// ME-1b: a made-up photo, 900 by 300: red on the left, green in the middle, blue on the right.
+const photo = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 300;
+    const pen = canvas.getContext('2d')!;
+    ['#ff0000', '#00ff00', '#0000ff'].forEach((colour, i) => ((pen.fillStyle = colour), pen.fillRect(i * 300, 0, 300, 300)));
+    return canvas.toDataURL('image/png').split(',')[1];
+  });
+// The colour in the middle of a kept picture, and its size.
+const middleOf = (page: Page, picture: string) =>
+  page.evaluate(async (address) => {
+    const bitmap = await createImageBitmap(await (await fetch(address)).blob());
+    const canvas = document.createElement('canvas');
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const pen = canvas.getContext('2d')!;
+    pen.drawImage(bitmap, 0, 0);
+    const [r, g, b] = pen.getImageData(bitmap.width / 2, bitmap.height / 2, 1, 1).data;
+    return { side: [bitmap.width, bitmap.height], colour: r > 200 ? 'red' : g > 200 ? 'green' : b > 200 ? 'blue' : 'other' };
+  }, picture);
+
+test('a picture: centred by itself, placed by dragging and the wheel with the whole photo and thirds lines, and removed', async ({ page, studio }) => {
+  await studio.openExample(mine);
+  await review(page);
+  const dot = page.getByRole('article', { name: 'Comment by Sam' }).locator('.person-dot').first();
+  await expect(dot).toHaveText('S');
+  const settings = await openYou(page);
+  const newest = async () => (await readJsonFiles(page, PEOPLE)).sort((a, b) => a.when.localeCompare(b.when)).at(-1);
+  await expect(settings.getByRole('button', { name: 'Place it…' })).toHaveCount(0);
+
+  // A file that is no picture is said so, and nothing is kept.
+  await settings.getByLabel('A photo of you').setInputFiles({ name: 'me.heic', mimeType: 'image/heic', buffer: Buffer.from('not a picture') });
+  await expect(settings.getByRole('alert')).toContainText("couldn't be read as a picture");
+  expect(await readJsonFiles(page, PEOPLE)).toEqual([]);
+
+  // Chosen: the middle square at once, small, in the folder's people, and in the dot beside the comment.
+  await settings.getByLabel('A photo of you').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(await photo(page), 'base64') });
+  await expect.poll(async () => typeof (await newest())?.picture).toBe('string');
+  const centred = (await newest())!.picture as string;
+  expect(centred).toMatch(/^data:image\/jpeg;base64,/);
+  expect(centred.length).toBeLessThan(20_000);
+  expect(await middleOf(page, centred)).toEqual({ side: [128, 128], colour: 'green' });
+  await expect(dot.locator('img')).toHaveAttribute('src', centred);
+  await expect(settings.getByRole('alert')).toHaveCount(0);
+
+  // Place it: the whole photo with the circle and its thirds lines; the wheel zooms, Centre again puts it back.
+  await settings.getByRole('button', { name: 'Place it…' }).click();
+  const stage = settings.getByLabel('Your photo: drag to move it, scroll to zoom');
+  await expect(stage.locator('.svelte-easy-crop-area.svelte-easy-crop-round.svelte-easy-crop-grid')).toBeVisible();
+  const zoom = settings.getByRole('slider', { name: 'Zoom' });
+  await expect(zoom).toHaveValue('1');
+  await stage.hover();
+  await page.mouse.wheel(0, -400);
+  await expect.poll(async () => Number(await zoom.inputValue())).toBeGreaterThan(1.2);
+  await settings.getByRole('button', { name: 'Centre again' }).click();
+  await expect(zoom).toHaveValue('1');
+  // Dragged to the right, the photo's left end sits in the circle.
+  await stage.scrollIntoViewIfNeeded(); // pressing Centre again moved the list
+  const box = (await stage.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 400, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await settings.getByRole('button', { name: 'Keep it like this' }).click();
+  await expect.poll(async () => (await newest())?.picture).not.toBe(centred);
+  expect(await middleOf(page, (await newest())!.picture as string)).toEqual({ side: [128, 128], colour: 'red' });
+  await expect(stage).toHaveCount(0);
+
+  // Removed: the letter is back, and the person's colour and name are kept.
+  await settings.getByRole('button', { name: 'Remove' }).click();
+  await expect(dot).toHaveText('S');
+  await expect.poll(async () => (await newest())?.picture).toBeUndefined();
+  expect(await newest()).toMatchObject({ name: 'Sam' });
+});
