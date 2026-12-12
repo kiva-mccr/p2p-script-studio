@@ -12,7 +12,7 @@
   // crop (AS-6), its small copy drawn through them.
   let { preview, name, onOpen, onFail, edit = null }: { preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null } =
     $props();
-  const TALL = 120, WIDE = 320; // the most a picture's tile is shown at, px
+  const TALL = 120, WIDE = 213; // as wide as an edited video's tile // the most a picture's tile is shown at, px
   let natural = $state({ width: 0, height: 0 });
   const part = $derived(preview.kind === 'image' || preview.kind === 'tif' ? sourceCrop(edit) : undefined);
   const framed = $derived.by(() => {

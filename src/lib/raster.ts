@@ -9,7 +9,7 @@ export type Raster = { image: ImageBitmap | HTMLCanvasElement; whole: boolean };
 /** A photo started early for a box: `made`, the size asked for (its longer side, px); `image`, the decoding. */
 export type Early = { made: number; image: Promise<Raster | null> };
 
-import type { ClipEdit } from './clipedit';
+import { croppedSize, sourceCrop, type ClipEdit } from './clipedit';
 import { picturePart } from './warp';
 
 // A picture's file fitted inside `w` × `h` px. A photo is decoded off the page and scaled down with the best filter
@@ -21,7 +21,9 @@ export async function raster(url: string, path: string, w: number, h: number, ed
       const img = new Image();
       img.src = url;
       await img.decode();
-      const k = Math.min(w / (img.naturalWidth || 300), h / (img.naturalHeight || 150));
+      // Cropped, the drawing is made as much larger as the part kept is smaller, so the part stays sharp.
+      const part = croppedSize(sourceCrop(edit), 1, 1), more = Math.min(4, 1 / Math.min(part.width, part.height));
+      const k = Math.min(w / (img.naturalWidth || 300), h / (img.naturalHeight || 150)) * (edit ? more : 1);
       const canvas = document.createElement('canvas');
       canvas.width = Math.max(1, Math.round((img.naturalWidth || 300) * k));
       canvas.height = Math.max(1, Math.round((img.naturalHeight || 150) * k));
@@ -31,8 +33,9 @@ export async function raster(url: string, path: string, w: number, h: number, ed
     const all = await createImageBitmap(await (await fetch(url)).blob());
     const part = edit && picturePart(all, all.width, all.height, edit, { width: w, height: h });
     if (part) {
+      const full = croppedSize(sourceCrop(edit), all.width, all.height);
       all.close();
-      return { image: part, whole: false };
+      return { image: part, whole: part.width >= Math.round(full.width) && part.height >= Math.round(full.height) };
     }
     const k = Math.min(1, w / all.width, h / all.height);
     if (k === 1) return { image: all, whole: true };

@@ -10,6 +10,7 @@ export function cropped(src: CanvasImageSource, width: number, height: number, c
   const w = Math.max(1, Math.round(full.width * k)), h = Math.max(1, Math.round(full.height * k));
   if (out.width !== w || out.height !== h) [out.width, out.height] = [w, h];
   const g = out.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
   if (crop.kind === 'rect') {
     g.drawImage(src, crop.x * width, crop.y * height, crop.w * width, crop.h * height, 0, 0, w, h);
     return out;

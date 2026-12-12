@@ -3,18 +3,21 @@
 import { getContext, setContext } from 'svelte';
 import { badges, readEdit, timeText, type ClipEdit } from './clipedit';
 import { readFileRef } from './script';
+import { isVideo } from './timeline';
 
 export type Source = { path: string; row: number; edit: ClipEdit };
 export type Part = 'crop' | 'speed' | 'sound' | 'direction' | 'cut';
 
-// Every edited file on the rows' Files lines, in the script's order, with its row's number (from 1).
+// Every edited video on the rows' Files lines, in the script's order, with its row's number (from 1). A picture's turn
+// and crop (AS-6) aren't listed: its crop is placed on the picture as turned.
 export function editedFiles(rows: { files: string[] }[]): Source[] {
   const out: Source[] = [];
   rows.forEach(({ files }, i) => {
     for (const line of files) {
       const edit = readEdit(line);
-      if (!edit || !badges(edit).length) continue;
-      out.push({ path: readFileRef(line).target, row: i + 1, edit });
+      const path = readFileRef(line).target;
+      if (!edit || !badges(edit).length || !isVideo(path)) continue;
+      out.push({ path, row: i + 1, edit });
     }
   });
   return out;

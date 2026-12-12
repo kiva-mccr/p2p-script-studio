@@ -468,7 +468,7 @@
   // A picture's size as used (AS-6), in the file's own pixels.
   const used = $derived.by(() => {
     if (!photo) return '';
-    const k = Math.max(photo.naturalWidth, photo.naturalHeight) / Math.max(size.width, size.height);
+    const k = Math.max(photo.naturalWidth || 300, photo.naturalHeight || 150) / Math.max(size.width, size.height);
     const c = croppedSize(edit.crop, size.width * k, size.height * k);
     return `${Math.round(c.width)} × ${Math.round(c.height)} px`;
   });
@@ -696,7 +696,7 @@
       </div>
     </div>
     <div class="foot">
-      <span class="help">{isPicture ? 'Used by the row’s tile, the timeline and the exports. The file itself is never changed. · Alt drags freely'
+      <span class="help">{isPicture ? 'Used by the row’s tile and the timeline. The file itself is never changed. · Alt drags freely'
         : 'Space plays · ← → a frame · I / O set the cut · Shift keeps the video’s shape · Alt drags freely'}</span>
       <button class="done" onclick={finish}>Done</button>
     </div>

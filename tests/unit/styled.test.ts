@@ -29,6 +29,8 @@ describe('styled (HI-5)', () => {
     expect(title(example, example.replace(PIC, `${PIC} (edit: turned right)`))).toBe('Turned the picture in row 1');
     expect(title(example, example.replace(PIC, `${PIC} (edit: crop 10% 10% 80% 80%)`))).toBe('Cropped the picture in row 1');
     expect(title(example, example.replace(PIC, `${PIC} (edit: turned left, crop 10% 10% 80% 80%)`))).toBe('Edited the picture in row 1');
+    // Turning a cropped picture turns its crop's numbers too: still the same part of the photo, so only Turned.
+    expect(title(example.replace(PIC, `${PIC} (edit: crop 10% 20% 30% 40%)`), example.replace(PIC, `${PIC} (edit: turned right, crop 40% 10% 40% 30%)`))).toBe('Turned the picture in row 1');
   });
 
   it('says a row\'s timeline changed: its line, or a file added only for it', () => {

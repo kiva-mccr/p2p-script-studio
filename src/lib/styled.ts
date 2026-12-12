@@ -1,11 +1,12 @@
 // A save that only changed how the video looks (HI-5, lib/styled.md): a video's edit, a row's storyboard timeline,
 // or the script's video settings. History draws such a save as a tick and titles it by what it did.
 
-import { NO_EDIT, type ClipEdit } from './clipedit';
+import { corners, NO_EDIT, sourceCrop, type ClipEdit, type Crop } from './clipedit';
 import { fieldText, ROW_PARTS } from './fields';
 import { setFileOption } from './fileline';
 import { frontValue, type Row, type Script } from './script';
 import { shown as read } from './shown';
+import { isVideo } from './timeline';
 
 // `said` is what each row's change is called, `rows` the numbers of the rows styled, `settings` what a changed
 // setting is called.
@@ -23,6 +24,13 @@ const shown = (row: Row) => lines(row).filter((f) => !f.timeline).map((f) => f.b
 const forTimeline = (row: Row) => lines(row).filter((f) => f.timeline).map((f) => f.bare).join('\n');
 const rest = (front: string | null) => (front ?? '').split('\n').filter((l) => !PASSED.some((k) => l.startsWith(k + ':'))).join('\n');
 
+// Two crops on the same part of the file, their corners in any order (none: the whole picture, as a turn alone is).
+const WHOLE: Crop = { kind: 'rect', x: 0, y: 0, w: 1, h: 1 };
+function samePart(a: Crop = WHOLE, b: Crop = WHOLE): boolean {
+  const key = (c: Crop) => corners(c).map(([x, y]) => `${x.toFixed(4)} ${y.toFixed(4)}`).sort().join(',');
+  return key(a) === key(b);
+}
+
 // What changed between two edits of one video (or picture, AS-6), in the words of History's title.
 function edits(a: ClipEdit, b: ClipEdit): string[] {
   const said: string[] = [];
@@ -31,21 +39,23 @@ function edits(a: ClipEdit, b: ClipEdit): string[] {
   if (a.muted !== b.muted) said.push(b.muted ? 'Muted' : 'Unmuted');
   if (a.reversed !== b.reversed) said.push('Reversed');
   if ((a.turn ?? 0) !== (b.turn ?? 0)) said.push('Turned');
-  if (JSON.stringify(a.crop) !== JSON.stringify(b.crop)) said.push(b.crop ? 'Cropped' : 'Uncropped');
+  // A turn turns the crop's numbers with it (AS-6): the crop changed only if it covers another part of the file.
+  if (!samePart(sourceCrop(a), sourceCrop(b))) said.push(b.crop ? 'Cropped' : 'Uncropped');
   return said;
 }
 
 // What a row's change is called, or '' when nothing of its style changed. The rows read the same but for style.
 function rowSaid(old: Row, row: Row, n: number): string {
   const was = new Map(lines(old).map((f) => [f.bare, f]));
-  let picture = false; // a picture's turn or crop (AS-6), not a video's edit
+  let pictures = 0, videos = 0; // the files whose edit changed: a picture's turn or crop (AS-6), or a video's edit
   const video = lines(row).flatMap((f) => {
     const before = was.get(f.bare);
     if (before === undefined || before.line === f.line) return [];
-    if (!/\.(mp4|webm|mov|m4v|ogv)$/i.test(f.ref.target)) picture = true;
+    if (isVideo(f.ref.target)) videos++;
+    else pictures++;
     return edits(before.edit ?? NO_EDIT, f.edit ?? NO_EDIT);
   });
-  const what = picture ? 'picture' : 'video';
+  const what = pictures && !videos ? 'picture' : 'video';
   const timeline = old.timeline !== row.timeline || forTimeline(old) !== forTimeline(row);
   if (timeline) return video.length ? `Styled row ${n}` : `Changed the timeline of row ${n}`;
   if (!video.length) return old.files.join('\n') === row.files.join('\n') ? '' : `Edited the ${what} in row ${n}`;
