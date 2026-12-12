@@ -3186,6 +3186,13 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
 - [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
   version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
+- [x] **KP-24** Flaky tests on CI (Kiva, 2026-12-12: "I trust your judgement with the flaky tests"). Four failed on
+  today's code: play.spec's SB-22 test hid a real bug (a row recorded while the take before was still being saved
+  lost its recording when that save ended; fixed in lib/voice.svelte.ts, voice.spec "still saving"); newversion.spec
+  counted a check rightly asked by PixiJS's lazy chunks failing under the test's deploy (reproduced 2 in 16 under
+  load; only the entry goes now); feedback.spec's ring click and shortcuts.spec's Alt+J now wait for the picture and
+  the cursor. Left to watch: timeline.spec "a cut in a sequence keeps a decoded picture" and playguard's stand
+  ceiling, once each on main (2026-12-11).
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 

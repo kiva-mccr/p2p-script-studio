@@ -578,11 +578,14 @@ test('a click on the picture rings the spot, a drag draws, and the copied pictur
   const picture = panel.getByRole('img', { name: 'The part, outlined' });
   await expect(picture).toBeVisible();
   const marks = panel.getByRole('img', { name: 'Marks on the picture' });
-  const box = (await marks.boundingBox())!;
   await expect(panel.getByRole('button', { name: 'Undo' })).toHaveCount(0);
 
-  // A click: a ring.
-  await page.mouse.click(box.x + 40, box.y + box.height / 2);
+  // A click: a ring. Through the locator, which waits for the picture to hold still and to be what is under the
+  // pointer (a trial click first, so the box is measured then): a bare mouse click at a place measured as the picture
+  // came was lost on CI twice (the ring never came).
+  await marks.click({ trial: true });
+  const box = (await marks.boundingBox())!;
+  await marks.click({ position: { x: 40, y: box.height / 2 } });
   await expect(marks.locator('circle')).toHaveCount(1);
   // Undo and Clear come in without moving the picture: a drag right after the ring started 10 px off (seen live).
   await expect(panel.getByRole('button', { name: 'Undo' })).toBeVisible();

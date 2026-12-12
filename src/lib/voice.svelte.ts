@@ -296,23 +296,29 @@ export class VoiceOver {
   // text: the row's dialogue now, kept with the take.
   async stop(dir: FileSystemDirectoryHandle, by: string, text: string) {
     const id = this.recording;
-    if (!id || !this.#take) return;
+    const recording = this.#take;
+    if (!id || !recording) return;
     const now = Date.now();
     const seconds = Math.max(0.1, (now - this.started) / 1000);
     // The timeline keeps the row at the length it was recorded for (from the cue) until the take is in.
-    this.saving = { id, seconds: Math.max(0.1, (now - this.started - CUE) / 1000) };
-    try {
-      const blob = await this.#take.stop();
+    const saving = (this.saving = { id, seconds: Math.max(0.1, (now - this.started - CUE) / 1000) });
+    // Once the button has turned back another row can be recorded while this take is measured and written: only
+    // this recording, and this save, are ended here, never a newer one.
+    const end = () => {
+      if (this.#take !== recording) return;
       this.#take = null;
       this.#end();
+    };
+    try {
+      const blob = await recording.stop();
+      end();
       const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
       const found = await study(blob);
       if (found) Object.assign(take, found.measured, { wave: found.wave });
       await this.#keep(dir, id, blob, take);
     } finally {
-      this.#take = null;
-      this.#end();
-      this.saving = null;
+      end();
+      if (this.saving === saving) this.saving = null;
     }
   }
 

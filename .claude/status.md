@@ -9,6 +9,7 @@ line; finished steps themselves go in ROADMAP.md.
   BX-11 is done (2026-12-11): the big example's clips have a key frame every second (scripts/bigexample/keyframes.md).
   KP-11a is done (2026-12-11): a tab left open across a deploy offers "New version" Reload (lib/newversion.md).
   KP-22 is done (2026-12-12): a row id twice no longer blanks Write; the big example's Shorter cut is whole again.
+  KP-24 is done (2026-12-12): four CI flakes steadied; one was a real bug (recording while a take saved).
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (animations in the tour) waits for a mock-up.
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
