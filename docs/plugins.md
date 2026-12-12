@@ -2,7 +2,7 @@
 
 A plugin is an HTML tool someone else wrote (or one written for this site), run inside the site in a locked box. The
 site gains tools without growing, and nobody has to rebuild what already exists. Built in steps: PL-1a (this page) is
-the folder, the Plugins window and running an app; PL-1b hands a file in and catches the app's download; PL-1c lets a
+the folder, the Plugins window and running an app; PL-1b (below) hands a file in and catches the app's download; PL-1c lets a
 plugin read the script's words and suggest changes.
 
 ## The folder
@@ -36,6 +36,19 @@ plugins/
 
 ⋯ › Plugins in a script lists the folder, and can make this folder for you from an .html file you drop or choose.
 
+## A file in, a file out
+
+Right-click a file on a row (or its ⋯) and choose Open in <plugin>. The plugin opens and is handed that one file as
+if you had dropped it on the app (or picked it, when the app has a file box). It gets a copy of the file's bytes and
+its name: never the folder, a path or any other file.
+
+When the app downloads something (its own Save or Export button), the site catches it and shows "It made <name>"
+with Save as a new file on row N. Nothing is saved until you press it. The file always gets a new name in the
+script's assets/ ("photo 2.jpg" if "photo.jpg" is there): a plugin can't change or replace a file. With no row (you
+opened the plugin from ⋯ › Plugins and gave it a file yourself) it is kept in assets/ on no row.
+
+No adapter is needed for this: the app knows nothing about the site.
+
 ## What an app must be
 
 One self-contained .html file. The locked box loads nothing, so an app that fetches a library from a CDN, its own
@@ -58,8 +71,8 @@ A plugin runs in `sandbox.html`, in a frame with `sandbox="allow-scripts"` and i
 - the site's own policy does not loosen for it.
 
 One limit to know: browsers do not let a page's policy switch off WebRTC, so code written to do harm could still send
-out what it is given. Today (PL-1a) a plugin is given nothing. From PL-1b on it is given the file or the words the
-person chooses to hand it, which is why plugins are open source, added by a person who has seen the licence and
+out what it is given. A plugin is given only the file the person chooses to hand it (and from PL-1c the
+script's words), which is why plugins are open source, added by a person who has seen the licence and
 source, and pinned by fingerprint.
 
 The downloaded (sealed) file has no locked box: it shows a note instead of plugins.

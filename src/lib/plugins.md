@@ -22,5 +22,6 @@ folder (`addPlugin`). What this browser agreed to is `lib/plugged.svelte.ts`; a 
 - Listing reads only the manifests; an app is read when it is asked about or run. Opening a script reads nothing here.
 - `addPlugin` writes the app first and plugin.json last, into a folder that wasn't there (`freeName`): nothing in
   plugins/ is ever written over or deleted by the site. Remove only forgets this browser's agreement.
-- PL-1b (a file in, the app's download out) and PL-1c (an adapter and Penpal messages: read the words, suggest) are
-  not built yet: today a plugin is handed nothing and can hand nothing back.
+- PL-1b (2026-12-12): a row's file is handed in as if dropped, and the app's own Download comes back as an offer to
+  save a new file (lib/plugged.svelte.md, screens/PluginBox.md, lib/sandbox.md). PL-1c (an adapter and Penpal
+  messages: read the words, suggest) is not built yet.

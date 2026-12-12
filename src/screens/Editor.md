@@ -135,3 +135,6 @@ bottom (`Toasts.svelte`).
 - Plugins (PL-1a, lib/plugins.md): `plugs` (a `Plugged`) is what this browser agreed to run for the folder; the Plugins
   window and a window plugin are mounted here, a tab plugin is Planning's `plugins` snippet. `openPlugin` goes to Write
   for a tab plugin, where the side panel has its Plugins tab.
+- `keepFile` (RV-12's Use in script, and PL-1b's Save as a new file): a file made elsewhere goes through `addAsset`
+  (never over one there) and, with a row, onto that row as any edit; with no row it stays in assets/ and a message
+  says where. Refused on a published script.

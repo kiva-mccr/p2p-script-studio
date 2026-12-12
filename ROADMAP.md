@@ -3361,9 +3361,12 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     sessionStorage; the sealed file shows a note. No library needed yet (the manifest is five checked fields).
     Found while building: the box can't switch off WebRTC (KP-31), so the Add page says "add it only if you trust
     where it comes from" and never "can't send anything out".
-  - [ ] **PL-1b** A file goes in as if dropped, and the app's own Download is caught as "Save as a new file" on the
-    row; no adapter. Risk: the first step that hands a plugin data, so KP-31 starts to matter; an app that saves
-    some other way than a download link or a blob is not caught.
+  - [x] **PL-1b** (2026-12-12) A file in, a file out, no adapter. A row's file › Open in <plugin> hands that one
+    file to the app as if dropped (into its file box when it has one), and the app's own Download (a `download`
+    link to a blob: or data: address, pressed any of three ways) is caught in the box and shown as "It made <name>:
+    Save as a new file on row N"; only that button saves, through `addAsset`, so always a new name. The Add page now
+    says a plugin is handed a file you choose and that a harmful one could send it out (KP-31). Not caught: a save
+    through the browser's save picker, a new tab or a form.
   - [ ] **PL-1c** An adapter script beside the app plus Penpal messages: read the script's words, and suggest a
     change the user accepts or rejects (shown as a reviewer's suggestion, named after the plugin). Risk: Penpal's
     plugin half must be inlined into sandbox.html at build (the box loads no file); every message is checked by the

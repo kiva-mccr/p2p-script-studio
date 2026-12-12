@@ -33,7 +33,39 @@
   // messages count, and all it is ever sent is the agreed app.
   function heard(e: MessageEvent) {
     if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-    if (e.data.ready && html) frame.contentWindow?.postMessage({ html }, '*');
+    if (e.data.ready && html) ((loaded = false), frame.contentWindow?.postMessage({ html }, '*'));
+    else if (e.data.loaded) loaded = true;
+    else if (e.data.download) caught(e.data.download);
+  }
+
+  // A file of a row handed to this plugin (PL-1b): once the app has run, it is dropped on it, and again for each
+  // new hand-over. The app gets a copy of that one file's bytes and its name: no folder, no path.
+  let loaded = $state(false);
+  const hand = $derived(plugged.hand?.id === id ? plugged.hand : null);
+  $effect(() => {
+    if (loaded && hand) frame?.contentWindow?.postMessage({ file: hand.file }, '*');
+  });
+
+  // The app's own Download, caught in the box (PL-1b): nothing is saved until the person presses Save as a new file.
+  // What a plugin posts is not trusted: only a name and a Blob of a size the folder can take are kept, and only the
+  // newest, so a plugin can't pile up offers.
+  const MADE_LIMIT = 500 * 1024 * 1024;
+  let made = $state.raw<File | null>(null);
+  let saving = $state(false);
+  let saved = $state('');
+  function caught(d: unknown) {
+    const { name, blob } = (d ?? {}) as { name?: unknown; blob?: unknown };
+    if (typeof name !== 'string' || !(blob instanceof Blob) || !blob.size || blob.size > MADE_LIMIT) return;
+    made = new File([blob], (name.split(/[\\/]/).pop() ?? '').replace(/^\.+/, '').trim().slice(0, 120) || 'download', { type: blob.type });
+    saved = '';
+  }
+  async function save() {
+    if (!made || saving) return;
+    saving = true;
+    const file = made;
+    const ok = await plugged.keeper(hand?.row ?? '', file, name).catch(() => false);
+    saving = false;
+    if (ok) ((saved = file.name), made === file && (made = null));
   }
 </script>
 
@@ -57,6 +89,19 @@
       <button class="outline small" onclick={() => (plugged.remove(id), (plugged.managing = true))}>Look at it again</button>
     </Notice>
   {:else}
+    {#if hand}
+      <p class="handed"><span>Working on <b data-hide>{hand.file.name}</b>, from row {hand.n}</span>
+        <button class="link small" onclick={() => frame?.contentWindow?.postMessage({ file: hand.file }, '*')}>Hand it over again</button></p>
+    {/if}
+    {#if made}
+      <Notice kind="note" row --notice-margin="8px 12px">
+        <p>It made <b data-hide>{made.name}</b>.</p>
+        <button class="dark small" class:busy={saving} disabled={saving} onclick={save}>{#if saving}<Spin /> Saving…{:else}Save as a new file{hand ? ` on row ${hand.n}` : ''}{/if}</button>
+        <button class="link small" onclick={() => (made = null)}>Discard</button>
+      </Notice>
+    {:else if saved}
+      <Notice kind="done" --notice-margin="8px 12px">Saved <b data-hide>{saved}</b> as a new file{hand ? ` on row ${hand.n}` : ''}.</Notice>
+    {/if}
     <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} data-hide></iframe>
   {/if}
 </section>
@@ -68,6 +113,8 @@
   header b { color: var(--ink); font-weight: 600; }
   header button { margin-left: auto; }
   iframe { flex: 1; min-height: 0; display: block; width: 100%; border: 0; background: var(--white); }
+  .handed { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--line); font-size: var(--text-s); color: var(--muted); }
+  .handed span { min-width: 0; overflow-wrap: anywhere; }
   .wait { display: flex; align-items: center; gap: 8px; margin: 12px; color: var(--muted); font-size: var(--text-m); }
   p { margin: 0; }
 </style>

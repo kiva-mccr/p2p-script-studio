@@ -13,7 +13,9 @@
 (function () {
   var started = false;
   addEventListener('message', function (e) {
-    if (started || e.source !== parent || !e.data || typeof e.data.html !== 'string') return;
+    if (e.source !== parent || !e.data) return;
+    if (started) { if (e.data.file instanceof File) give(e.data.file); return; }
+    if (typeof e.data.html !== 'string') return;
     started = true;
     // A page with no origin has no storage: reading localStorage throws, which stops many apps at their first line.
     // Each gets a stand-in that forgets everything when the frame goes (PL-1a).
@@ -55,12 +57,65 @@
     // Calculators often wait for the page to load: it has, so they're told again.
     document.dispatchEvent(new Event('DOMContentLoaded', { bubbles: true }));
     dispatchEvent(new Event('load'));
+    parent.postMessage({ loaded: true }, '*');
     var tell = function () {
       parent.postMessage({ height: Math.ceil(document.documentElement.scrollHeight) }, '*');
     };
     new ResizeObserver(tell).observe(document.documentElement);
     tell();
   });
+  // A file handed in (PL-1b), as if the person had picked or dropped it: into the app's own file box when it has
+  // one, else dropped in the middle of its page.
+  function give(file) {
+    var carried = new DataTransfer();
+    carried.items.add(file);
+    var box = document.querySelector('input[type=file]');
+    if (box) {
+      box.files = carried.files;
+      box.dispatchEvent(new Event('input', { bubbles: true }));
+      box.dispatchEvent(new Event('change', { bubbles: true }));
+      return;
+    }
+    var x = innerWidth / 2, y = innerHeight / 2, at = document.elementFromPoint(x, y) || document.body;
+    ['dragenter', 'dragover', 'drop'].forEach(function (type) {
+      at.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer: carried, clientX: x, clientY: y }));
+    });
+  }
+  // The app's own Download (PL-1b): the box allows no download, so a link with `download` to a file made here (a
+  // blob: or data: address) is handed to the site instead, which offers "Save as a new file". Nothing else leaves.
+  var blobs = Object.create(null), address = URL.createObjectURL;
+  URL.createObjectURL = function (blob) {
+    var made = address.call(URL, blob);
+    if (blob instanceof Blob) blobs[made] = blob;
+    return made;
+  };
+  function fromData(href) {
+    try {
+      var comma = href.indexOf(','), head = href.slice(5, comma), body = href.slice(comma + 1), type = head.replace(/;base64$/i, '') || 'text/plain';
+      if (!/;base64$/i.test(head)) return new Blob([decodeURIComponent(body)], { type: type });
+      var bin = atob(body), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: type });
+    } catch (err) { return null; }
+  }
+  function caught(link) {
+    if (!link || !link.hasAttribute || !link.hasAttribute('download')) return false;
+    var blob = blobs[link.href] || (/^data:/i.test(link.href) ? fromData(link.href) : null);
+    if (!blob) return false;
+    parent.postMessage({ download: { name: link.getAttribute('download') || 'download', blob: blob } }, '*');
+    return true;
+  }
+  // The three ways apps press their link: link.click(), a click event sent to a link not in the page, a real click.
+  var press = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () { if (!caught(this)) press.call(this); };
+  HTMLAnchorElement.prototype.dispatchEvent = function (event) {
+    if (event && event.type === 'click' && !this.isConnected && caught(this)) return true;
+    return EventTarget.prototype.dispatchEvent.call(this, event);
+  };
+  addEventListener('click', function (e) {
+    var link = e.target && e.target.closest && e.target.closest('a[download]');
+    if (link && caught(link)) e.preventDefault();
+  }, true);
   parent.postMessage({ ready: true }, '*');
 })();
 </script>
