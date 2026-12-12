@@ -26,7 +26,8 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   grows with the zoom (a tick's note 880 px away at 8×). The svgs' strokes are times `s`. The box is at least `TALL`
   high, the drawing in its middle at Fit. − + Fit sit under the box, beside the help line: inside it they covered a
   name or "committed" at the top right. The box is `overflow: clip`, never `hidden`, which the browser still scrolls
-  (to a focused dot, for Find) behind d3-zoom's back.
+  (to a focused dot, for Find) behind d3-zoom's back. So a dot or name reached with the keyboard (`:focus-visible`) out of the box is
+  glided into it by `pan.show` (KP-15); the browser's own Find in page can't be followed (it sends no event).
 
 - HI-5 (option A of the mock-up, agreed 2026-12-10): a plain edit that only changed how the video looks
   (`touched`'s `style`, lib/styled.md) is a tick across the line (`.mark.tick`), with no label. Its note (what it

@@ -390,16 +390,16 @@
 
 <style>
   .cite-card { position: fixed; z-index: 20; }
-  .sent { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--blue-21);
-    border-radius: var(--radius-xl); background: var(--blue-04); }
+  .sent { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--accent-tint-strong);
+    border-radius: var(--radius-xl); background: var(--accent-tint); }
   .sent > div { flex: 1; min-width: 0; }
   .sent p { margin: 0; }
   .sent .from { margin-bottom: 4px; font-size: var(--text-m); color: var(--muted); }
   .from b { color: var(--ink); font-weight: 600; }
-  .message { font-size: var(--text-xl); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .message { font-size: var(--text-l); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
   .sent .fold, .sent-folded { flex: none; min-height: 44px; padding: 0 12px; border-radius: var(--radius-l); color: var(--accent); font-size: var(--text-m); font-weight: 500; }
   .sent .fold { border: 0; background: none; }
-  .sent-folded { display: block; margin: 0 0 20px; border: 1px solid var(--blue-21); background: var(--blue-04); }
+  .sent-folded { display: block; margin: 0 0 20px; border: 1px solid var(--accent-tint-strong); background: var(--accent-tint); }
   .review { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
   .script { position: relative; flex: 999 1 640px; min-width: 0; }
   .hint { margin: 0 0 20px; font-size: var(--text-l); color: var(--muted); }
@@ -410,17 +410,17 @@
   .section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; padding: 28px 12px 8px; font-size: var(--text-4xl); font-weight: 600; border-bottom: 1px solid var(--line); }
   .time { font-size: var(--text-m); font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
   /* What's changed (RV-4): a blue bar at the row's edge, a grey one for a removed row. */
-  .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 16px; padding: 4px 8px 4px 4px; border-radius: var(--radius-l); background: var(--blue-13); font-size: var(--text-l); }
-  .changes.off { background: var(--grey-08); }
+  .changes { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 16px; padding: 4px 8px 4px 4px; border-radius: var(--radius-l); background: var(--accent-tint); font-size: var(--text-l); }
+  .changes.off { background: var(--tray); }
   .changes .what { flex: 1 1 300px; }
   .changes.off .what { color: var(--muted); }
   .what b { font-weight: 600; }
   .tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; cursor: pointer; }
   .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   .tag { font-size: var(--text-xs); font-weight: 600; color: var(--accent-dark); }
-  .removed { align-items: center; margin: 0; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--grey-09); box-shadow: inset 4px 0 0 var(--grey-33); }
+  .removed { align-items: center; margin: 0; padding-top: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--tray); box-shadow: inset 4px 0 0 var(--faint); }
   .removed .tag { color: var(--muted); }
   .removed .gone { grid-column: 2 / -1; font-size: var(--text-l); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .far-row { border-bottom: 1px solid var(--grey-09); }
-  .folded { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--grey-09); font-size: var(--text-m); color: var(--muted); }
+  .far-row { border-bottom: 1px solid var(--tray); }
+  .folded { margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--tray); font-size: var(--text-m); color: var(--muted); }
 </style>

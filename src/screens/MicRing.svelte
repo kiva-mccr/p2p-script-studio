@@ -27,7 +27,7 @@
 
 <style>
   .ring { flex: none; display: inline-flex; }
-  .track { stroke: var(--red-05); stroke-width: 2.5; }
-  .done { stroke: var(--green-06); stroke-width: 2.5; }
-  .mic { stroke: var(--grey-43); }
+  .track { stroke: var(--danger-tint); stroke-width: 2.5; }
+  .done { stroke: var(--status-approved); stroke-width: 2.5; }
+  .mic { stroke: var(--ink-2); }
 </style>

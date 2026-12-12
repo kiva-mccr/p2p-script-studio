@@ -99,7 +99,7 @@
   dt { color: var(--muted); }
   dd { margin: 0; overflow-wrap: anywhere; }
   dd a { color: var(--accent); }
-  blockquote { margin: 0; padding: 8px 10px; background: var(--grey-04); border-radius: var(--radius-m); white-space: pre-wrap; }
+  blockquote { margin: 0; padding: 8px 10px; background: var(--surface-sunken); border-radius: var(--radius-m); white-space: pre-wrap; }
   img { max-width: 100%; max-height: 240px; object-fit: contain; border-radius: var(--radius-m); border: 1px solid var(--line); }
   .shown :global(p) { margin: 0 0 10px; }
   .shown :global(a) { color: var(--accent); }

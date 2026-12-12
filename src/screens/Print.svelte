@@ -78,8 +78,8 @@
     if (onScreen) return;
     const sheet = new CSSStyleSheet();
     sheet.replaceSync(`@page { size: ${landscape ? 'landscape' : 'portrait'}; margin: 14mm 12mm 16mm;
-      @bottom-left { content: "${footer}"; font: 8pt Inter, system-ui, sans-serif; color: var(--grey-36); }
-      @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt Inter, system-ui, sans-serif; color: var(--grey-36); } }`);
+      @bottom-left { content: "${footer}"; font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); }
+      @bottom-right { content: "Page " counter(page) " of " counter(pages); font: 8pt 'Inter Variable', Inter, system-ui, sans-serif; color: var(--faint); } }`);
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
     return () => (document.adoptedStyleSheets = document.adoptedStyleSheets.filter((s) => s !== sheet));
   });
@@ -174,7 +174,7 @@
   /* Only while a print view is mounted: every screen's styles are in one stylesheet, so a bare #app > :not(.print-view)
      blanked every other page printed, For IT's among them (#365). */
   @media print { :global(#app:has(> .print-view) > :not(.print-view)) { display: none !important; } }
-  .sheet { font: 10pt/1.5 Inter, system-ui, sans-serif; color: var(--ink); }
+  .sheet { font: 10pt/1.5 var(--font); color: var(--ink); }
   .top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-bottom: 8px; border-bottom: 1.5px solid var(--ink); }
   /* Sizes in em, so the text size choice scales them all. */
   h1 { margin: 0; font-size: 1.6em; font-weight: 600; }
@@ -182,7 +182,7 @@
   .stand { text-align: right; white-space: nowrap; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th { padding: 8px 6px 4px; text-align: left; font-size: 0.8em; font-weight: 600; color: var(--muted); text-transform: uppercase;
-    letter-spacing: 0.04em; border-bottom: 1px solid var(--grey-25); }
+    letter-spacing: 0.04em; border-bottom: 1px solid var(--line-strong); }
   .blank { border-left: 1px solid var(--line); }
   tr { break-inside: avoid; }
   td { padding: 8px 6px; vertical-align: top; border-bottom: 1px solid var(--line); overflow-wrap: break-word; }
@@ -192,14 +192,14 @@
   .dialogue { font-size: 1.05em; }
   /* Who says the row (#221), above its dialogue; none is the narrator. */
   .who { margin: 0 0 2px; font-size: 0.8em; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
-  .screen { color: var(--grey-43); }
+  .screen { color: var(--ink-2); }
   .files { font-size: 0.9em; }
   .files div + div { margin-top: 4px; }
-  .files img { display: block; max-width: 100%; max-height: 22mm; margin-bottom: 2px; border-radius: var(--radius-2xs); }
+  .files img { display: block; max-width: 100%; max-height: 22mm; margin-bottom: 2px; border-radius: var(--radius-s); }
   .words, .target, .note { color: var(--muted); }
   .target { display: block; }
   .note { margin: 0 0 4px; font-size: 0.9em; white-space: pre-wrap; }
-  .section td { padding-top: 14px; font-size: 1.1em; font-weight: 600; border-bottom: 1px solid var(--grey-25); }
+  .section td { padding-top: 14px; font-size: 1.1em; font-weight: 600; border-bottom: 1px solid var(--line-strong); }
   /* The Notes lines: printed, at the foot of every page, above the footer; on screen, at the foot of the preview's
      page. Their height is fixed, and printed, .room (the rows' bottom padding, cloned onto every page) is just as tall.
      A repeated <tfoot> did this before #356, but Chrome stops repeating one taller than a quarter of the page. */
@@ -211,7 +211,7 @@
   .on-screen .rows { flex: 1 1 0; min-height: 0; overflow: auto; }
   .on-screen .lines { flex: none; }
   h2 { margin: 0; font-size: 1.1em; line-height: 1.6; font-weight: 600; }
-  .line { height: 8mm; border-bottom: 1px solid var(--grey-25); }
+  .line { height: 8mm; border-bottom: 1px solid var(--line-strong); }
   .sheet :global(a) { color: inherit; }
   .sources { padding-top: 1.2em; }
   .sources p { margin: 0.3em 0 0; padding-left: 1.6em; text-indent: -1.6em; overflow-wrap: anywhere; }
@@ -219,5 +219,5 @@
   .sheet :global(sup.cite) { font-size: 0.7em; }
   .credits { padding-top: 1.2em; break-inside: avoid; }
   .credits p { display: grid; grid-template-columns: 30% 1fr; gap: 1em; margin: 0.3em 0 0; }
-  .credits .role { color: var(--grey-43); }
+  .credits .role { color: var(--ink-2); }
 </style>

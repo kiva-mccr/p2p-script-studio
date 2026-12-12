@@ -204,7 +204,7 @@
   .lists { display: flex; gap: 2px; margin: 0 0 10px -8px; }
   .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-l); }
   .tool:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
-  .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--grey-09); font-size: var(--text-s); color: var(--muted); }
+  .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--tray); font-size: var(--text-s); color: var(--muted); }
   /* Where a carried tab can be put down: each half of the window, shown as a dashed box the panel's size at its edge. */
   .half { position: fixed; z-index: 7; top: var(--bar-h, 0px); bottom: 0; width: 50%; visibility: hidden; pointer-events: none; }
   .half.left { left: 0; }

@@ -807,8 +807,8 @@
 {/if}
 <style>
   .back-to-row { position: fixed; z-index: 6; left: 50%; top: calc(var(--bar-h, 0px) + 12px); transform: translateX(-50%); min-height: 40px;
-    padding: 0 16px; border: 1px solid var(--blue-21); border-radius: var(--pill); background: var(--ground); color: var(--accent); font-size: var(--text-l);
-    font-weight: 500; box-shadow: var(--shadow-8); }
+    padding: 0 16px; border: 1px solid var(--accent-tint-strong); border-radius: var(--pill); background: var(--ground); color: var(--accent); font-size: var(--text-l);
+    font-weight: 500; box-shadow: var(--pop-shadow); }
   .page { display: flex; }
   .locked { display: flex; align-items: center; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 16px; padding: 10px 16px; border-radius: var(--radius-l);
     background: color-mix(in srgb, var(--accent) 8%, var(--ground)); color: var(--accent); font-size: var(--text-l); line-height: 1.5; }

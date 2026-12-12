@@ -83,31 +83,31 @@
   aside.left { order: -1; }
   .edge { display: flex; flex-direction: column; gap: 8px; padding-top: 72px; }
   .tab { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 34px; min-height: 120px; padding: 12px 0;
-    border: 1px solid var(--grey-21); background: var(--grey-02); color: var(--grey-43); font-size: var(--text-m); font-weight: 500; }
+    border: 1px solid var(--line-strong); background: var(--surface); color: var(--ink-2); font-size: var(--text-m); font-weight: 500; }
   .right .tab { border-right: 0; border-radius: var(--radius-l) 0 0 var(--radius-l); }
   .left .tab { border-left: 0; border-radius: 0 var(--radius-l) var(--radius-l) 0; }
-  .tab:hover { background: var(--blue-08); color: var(--accent); }
-  .tab.talk { border-color: var(--blue-24); background: var(--blue-13); color: var(--accent); }
+  .tab:hover { background: var(--accent-tint); color: var(--accent); }
+  .tab.talk { border-color: var(--accent-line); background: var(--accent-tint); color: var(--accent); }
   .tab span:first-child { font-size: var(--text-2xl); line-height: 1; }
   .word { writing-mode: vertical-rl; transform: rotate(180deg); letter-spacing: 0.02em; }
   .right { display: flex; }
-  .panel { width: 380px; box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--grey-01); }
+  .panel { width: 380px; box-sizing: border-box; height: 100vh; display: flex; flex-direction: column; border-left: 1px solid var(--line); background: var(--surface); }
   .panel.left { border-left: 0; border-right: 1px solid var(--line); }
   /* Grown, it reaches the middle of the window from its 380 px place and lies over the script, which can't get any
      narrower: one grown on each side meet in the middle. */
   .panel.wide { width: 50%; z-index: 5; /* over the timeline's drawer (4) too */ --to: -8px; box-shadow: var(--to) 0 24px var(--black-a08); }
   .panel.right.wide { margin-left: calc(380px - 50%); }
   .panel.left.wide { --to: 8px; margin-right: calc(380px - 50%); }
-  .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--grey-10); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--tray); }
   /* On the left the tabs sit by the script and the buttons by the window's edge, as on the right. */
   .left .top { flex-direction: row-reverse; padding: 8px 12px 8px 8px; }
   .left .right { flex-direction: row-reverse; }
-  .tabs { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-l); background: var(--grey-08); }
+  .tabs { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-l); background: var(--tray); }
   .tabs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-m); font-weight: 500; white-space: nowrap; }
   .tabs.many button { padding: 0 7px; } /* four tabs (with Plugins, PL-1a) and the two buttons still fit 380 px */
   .tabs button[aria-pressed='true'] { background: var(--white); color: var(--ink); box-shadow: var(--shadow-1); }
   /* In the air, a tab is a chip of its own. */
   .tabs button:global([data-dnd-dragging]), .tab:global([data-dnd-dragging]) { border: 1px solid var(--accent); border-radius: var(--radius-l); background: var(--ground); color: var(--ink); box-shadow: var(--lift-shadow); }
-  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: var(--radius-l); background: none; color: var(--grey-43); font-size: var(--text-4xl); }
-  .close:hover { background: var(--grey-09); }
+  .close { min-width: 44px; min-height: 44px; border: 0; border-radius: var(--radius-l); background: none; color: var(--ink-2); font-size: var(--text-4xl); }
+  .close:hover { background: var(--tray); }
 </style>

@@ -147,7 +147,7 @@
   p { margin: 8px 0; }
   ul { margin: 4px 0 12px; padding-left: 20px; }
   .about { color: var(--muted); font-size: var(--text-m); overflow-wrap: anywhere; }
-  .item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--grey-10); }
+  .item { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--tray); }
   .item > div { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
   small { color: var(--muted); font-size: var(--text-s); }
   .ends { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

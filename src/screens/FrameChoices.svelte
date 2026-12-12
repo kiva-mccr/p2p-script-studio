@@ -58,7 +58,7 @@
   .own { display: inline-flex; align-items: center; gap: 6px; font-size: var(--text-m); }
   .own input { box-sizing: border-box; width: 60px; min-height: 30px; padding: 0 8px; border: 1px solid var(--accent); border-radius: var(--radius-m); font: inherit; }
   .own input.rate { width: 72px; }
-  .own input[aria-invalid='true'] { border-color: var(--red-12); }
+  .own input[aria-invalid='true'] { border-color: var(--danger); }
   .note { margin: 0; font-size: var(--text-s); color: var(--muted); }
-  .note.wrong { color: var(--red-12); }
+  .note.wrong { color: var(--danger); }
 </style>

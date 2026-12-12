@@ -109,12 +109,12 @@
 </ExportFrame>
 
 <style>
-  .page { box-sizing: content-box; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow-4); }
+  .page { box-sizing: content-box; overflow: hidden; background: var(--white); border: 1px solid var(--line); box-shadow: var(--pop-shadow); }
   .paper { box-sizing: border-box; padding: 53px 45px 60px; } /* Print's margins: 14, 12 and 16 mm */
   .size input { flex: 1; min-width: 0; }
   .turns { display: flex; gap: 8px; }
   .turns label { flex: 1; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-l); cursor: pointer; }
-  .turns label:has(input:checked) { border-color: var(--accent); background: var(--blue-05); }
+  .turns label:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
   .turns input { margin: 0; }
   .turns svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
   .count { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-left: 26px; color: var(--muted); }

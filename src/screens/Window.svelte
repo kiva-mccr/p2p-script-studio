@@ -34,10 +34,10 @@
 <style>
   dialog { position: fixed; inset: 0; z-index: 20; display: flex; justify-content: center; align-items: flex-start; width: auto; height: auto;
     max-width: none; max-height: none; margin: 0; box-sizing: border-box; border: 0; background: var(--ink-a25); color: inherit; overflow: auto; }
-  .window { position: relative; width: 100%; box-sizing: border-box; border-radius: var(--radius-2xl); background: var(--ground); box-shadow: var(--shadow-21); }
-  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--grey-10); }
+  .window { position: relative; width: 100%; box-sizing: border-box; border-radius: var(--radius-2xl); background: var(--ground); box-shadow: var(--window-shadow); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 8px 8px 8px 20px; border-bottom: 1px solid var(--tray); }
   /* Every window's title, the same size and weight. */
-  .top :global(h2) { margin: 0; font-size: var(--text-3xl); font-weight: 600; }
-  .close { margin-left: auto; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); font-size: var(--text-5xl); }
-  .close:hover { background: var(--grey-08); }
+  .top :global(h2) { margin: 0; font-size: var(--text-4xl); font-weight: 600; }
+  .close { margin-left: auto; min-width: 44px; min-height: 44px; border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); font-size: var(--text-4xl); }
+  .close:hover { background: var(--tray); }
 </style>

@@ -3137,8 +3137,17 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   Left by hand: SVG fill attributes, canvas and video drawing in lib/ (no var() there), the monospace and print
   fonts. Risk: a screen the 17 pictures don't show uses a token wrongly; each token keeps its old value, so only a
   typo could show.
-- [ ] **UI-2** Land the new style: set the tokens to it, evening out near twins (several greys and blue tints a shade
-  apart), then each component's look. Waits on the user's style.
+- [x] **UI-2** The standard landed (2026-12-12, the user's pick: "centralizing, refining, and defining a style and
+  standard" from the look as it is, fiddling with the look after). The design system "P2P Script Studio"
+  (https://claude.ai/artifact/2uY4N9QarQZBZE4acQjfoD) is the reference: its README says where each role goes, its
+  "Landing the standard" section is the map used. src/tokens.css went from 173 shades by family to about 45 roles
+  (surface, tray, faint, ink-2, accent-tint, flag-tint, …); 655 uses in 107 files renamed by script; type sizes 9,
+  10, 11.5, 15 and 20px gone (nothing under 11px), corners from 15 to 5 plus pill and round, shadows from 21 to 6;
+  the right-click menu and the bar's menus are one style; window titles 18px; weight 700 only for the script's own
+  bold. Inter now comes from the site (@fontsource-variable/inter 5.3.0, OFL), the app mounting once it is ready.
+  Kept apart on purpose: the edit preview's two greens (added-line), the fold button's hover. Every screen's picture
+  changes by under 2% of its pixels. rules.test.ts holds tokens.css to roles. Left: the timeline's peach mark is now
+  amber (flag-line) and the recording block danger red, to look at when fiddling.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 
@@ -3186,15 +3195,19 @@ each carry a one-line "Risk:".
 
 Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; nothing here was run in a browser):
 
-- [ ] **KP-13** Reuse a file, several ticked (AS-11): when one copy fails part-way, the ones copied so far are handed
+- [x] **KP-13** Reuse a file, several ticked (AS-11): when one copy fails part-way, the ones copied so far are handed
   to the row, which closes the window, so the "couldn't be copied" message and the files still ticked are never seen
   (screens/SharedFiles.svelte `add`, FilesCell `addShared`, WikiPage). Keep the window open on a partial add.
+  Done 2026-12-12 (Kiva's Go): `onAdd` only adds and the window closes itself once every file is in; a partial add
+  keeps it open on the failed file and the rest, ticked, with the message (shared.spec).
 - [ ] **KP-14** A sequence inside a collage (AS-12): a left-out picture between two pictures breaks `same place`.
   `placesOf` (lib/timeline.ts) counts left-out pictures, the panel's + links only shown ones, so the + seems dead and
   moving a picture can quietly unlink two (timeline, preview and exports).
-- [ ] **KP-15** History's timeline (HI-6): a dot reached with Tab or Find can stay out of view when zoomed in or in a
+- [x] **KP-15** History's timeline (HI-6): a dot reached with Tab or Find can stay out of view when zoomed in or in a
   narrow window; `overflow: clip` stopped the browser scrolling to it and nothing pans to it instead (HistoryTree,
-  lib/panzoom.svelte.ts).
+  lib/panzoom.svelte.ts). Done (2026-12-12): a dot or name reached with the keyboard glides into the middle of
+  the view, the zoom kept, at once with less motion (`PanZoom.show`). The browser's own Find in page sends no event,
+  so a match it finds in the timeline can still sit out of view.
 - [ ] **KP-16** Untested deletes in the shared folder: saving clears old change files in `.studio/changes/` (`#keep`
   in lib/saving.svelte.ts) with no test that it keeps the ones not yet read. A slip there loses a teammate's save
   without a sound. Also untested: an export with a missing clip ("Saved, but N files couldn't be read", lib/editmedia.ts)
@@ -3283,6 +3296,7 @@ were left out.
 - [ ] **IM-5** Row tools too faint: the idle mic (#c4c4c4, 1.7:1 on white), the speaker dot (#b8b8b8, 2.0:1) and
   Find's and Export's greyed parts (#9a9a9a, 2.8:1) are under the 3:1 asked for controls. A floor in the token
   layer (UI-1) for anything clickable, with a rules test; can land before or inside UI-2. Small.
+  Colours done in UI-2 (2026-12-12): all three are `--faint` #8a8a8a, 3.5:1. Left: the rules test for the floor.
 - [ ] **IM-6** Delete a branch on GitHub once its PR merges (a repository setting the user switches on, "Automatically
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.

@@ -71,7 +71,7 @@
 
 <style>
   .picker { width: 420px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px; border: 1px solid var(--line-strong);
-    border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-17); font-size: var(--text-l); color: var(--ink);
+    border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--pop-shadow); font-size: var(--text-l); color: var(--ink);
     white-space: normal; line-height: 1.4; }
   label { display: block; font-size: var(--text-s); color: var(--muted); margin-bottom: 4px; }
   input { box-sizing: border-box; width: 100%; height: 40px; padding: 0 10px; border: 1px solid var(--accent); border-radius: var(--radius-l); font: inherit; }
@@ -79,7 +79,7 @@
   .group { padding: 8px 10px 2px; font-size: var(--text-xs); font-weight: 600; color: var(--muted); letter-spacing: 0.04em; text-transform: uppercase; }
   .item { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius-l); background: none;
     text-align: left; font: inherit; color: inherit; }
-  .item.on { background: var(--blue-08); }
+  .item.on { background: var(--accent-tint); }
   .name { font-weight: 500; }
   .about { font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .none { margin: 8px 10px; color: var(--muted); }

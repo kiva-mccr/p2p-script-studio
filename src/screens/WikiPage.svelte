@@ -222,7 +222,7 @@
 
 {#if reusing}
   <!-- Each goes right after the caret's line, so the last first keeps the order picked. -->
-  <SharedFiles {root} wiki onAdd={(added) => ((reusing = false), [...added].reverse().forEach((a) => insertFile(a.line)))} onClose={() => (reusing = false)} />
+  <SharedFiles {root} wiki onAdd={(added) => [...added].reverse().forEach((a) => insertFile(a.line))} onClose={() => (reusing = false)} />
 {/if}
 
 <style>
@@ -236,16 +236,16 @@
   .shown { font-size: var(--text-l); line-height: 1.6; overflow-wrap: anywhere; }
   .shown :global(h3), .shown :global(h4), .shown :global(h5), .shown :global(h6) { margin: 18px 0 6px; font-weight: 600; }
   .shown :global(h3) { font-size: var(--text-3xl); }
-  .shown :global(h4) { font-size: var(--text-xl); }
+  .shown :global(h4) { font-size: var(--text-l); }
   .shown :global(p) { margin: 0 0 10px; }
   .shown :global(ul), .shown :global(ol) { margin: 0 0 10px; padding-left: 22px; }
   .shown :global(li.tick) { list-style: none; margin-left: -20px; }
-  .shown :global(blockquote) { margin: 0 0 10px; padding: 6px 12px; border-left: 3px solid var(--line-strong); color: var(--grey-42); }
-  .shown :global(pre) { margin: 0 0 10px; padding: 10px; background: var(--grey-05); border-radius: var(--radius-m); overflow-x: auto; font-size: var(--text-s); }
+  .shown :global(blockquote) { margin: 0 0 10px; padding: 6px 12px; border-left: 3px solid var(--line-strong); color: var(--ink-2); }
+  .shown :global(pre) { margin: 0 0 10px; padding: 10px; background: var(--surface-sunken); border-radius: var(--radius-m); overflow-x: auto; font-size: var(--text-s); }
   .shown :global(a) { color: var(--accent); }
   .versions { display: flex; flex-direction: column; gap: 4px; }
   .version { text-align: left; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--white); font: inherit; font-size: var(--text-m); }
-  .version[aria-pressed='true'] { border-color: var(--accent); background: var(--blue-13); }
+  .version[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-tint); }
   .old { margin-top: 8px; padding: 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); }
   footer { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: var(--text-m); color: var(--muted); }
   footer p { margin: 0 0 4px; }

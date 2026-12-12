@@ -318,17 +318,17 @@
   textarea, .shown { grid-area: 1 / 1; min-width: 0; }
   textarea { width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; resize: none; field-sizing: content; min-height: 1.55em;
     font: inherit; line-height: 1.55; color: inherit; background: none; }
-  textarea:focus { outline: none; background: var(--blue-01); box-shadow: 0 0 0 6px var(--blue-01); border-radius: var(--radius-2xs); }
+  textarea:focus { outline: none; background: var(--accent-tint); box-shadow: 0 0 0 6px var(--accent-tint); border-radius: var(--radius-s); }
   /* Not being typed in: the formatted text shows, over a see-through text box that still takes the click. */
   .shown { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; pointer-events: none; }
   .field:not(.focused):not(.empty) textarea { opacity: 0; }
   .focused .shown, .empty .shown { visibility: hidden; }
   .shown :global(a) { color: var(--accent); }
-  .shown :global(s) { color: var(--grey-36); }
+  .shown :global(s) { color: var(--faint); }
   .toolbar { position: absolute; z-index: 3; display: flex; align-items: center; gap: 2px; padding: 4px;
-    border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--shadow-8); }
+    border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--pop-shadow); }
   .tool { min-width: 32px; height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--ink); font-size: var(--text-l); }
-  .tool:hover { background: var(--blue-08); color: var(--accent); }
+  .tool:hover { background: var(--accent-tint); color: var(--accent); }
   .lists { display: flex; gap: 2px; margin: 0 0 10px -8px; }
   .lists .tool { color: var(--muted); }
   .bold { font-weight: 700; }

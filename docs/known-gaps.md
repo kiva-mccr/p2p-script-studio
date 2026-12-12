@@ -400,6 +400,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   candidate inside the box); no real leak was attempted.
   In the box pop-ups and `alert`/`confirm` do nothing (its Download is caught since PL-1b); an app that
   relies on them looks broken until then. A folder that can't be read lists as "no plugins" rather than saying why.
+- UI-2's Inter (2026-12-12): seen only in test Chromium on Linux. Unseen in Edge on Windows (where Segoe UI showed
+  before), in print, and in the sealed file opened from disk (it carries every subset, about 0.3 MB more).
 - A file in and out of a plugin (PL-1b, 2026-12-12): seen only in test Chromium with made-up tools (a drop zone, a
   file box; a blob link clicked, a data link sent a click as FileSaver.js does, a link in the page). Not seen: a real
   published app (one that reads the drop from `dataTransfer.items`, wants a real pointer place, or saves through the

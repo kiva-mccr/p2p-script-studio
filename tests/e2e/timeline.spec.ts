@@ -805,7 +805,7 @@ test('recording: the take shows red on the timeline and grows, pushing the next 
   await page.getByRole('button', { name: 'Record row 2', exact: true }).click();
   const rec = t.locator('.vo.rec');
   await expect(rec.getByRole('img', { name: /^Recording, / })).toBeVisible();
-  expect(await rec.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(240, 68, 56)');
+  expect(await rec.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe('rgb(180, 35, 24)');
   const left = async () => (await row3.boundingBox())!.x;
   const before = await left(); // row 2 starts at nothing, then lasts as long as it has been recording
   // It doesn't grow while getting ready (the ring before ■): row 3 stays put, sampled while the ring still shows.

@@ -63,7 +63,7 @@
 
 <style>
   .places { display: inline-flex; align-items: center; flex-wrap: wrap; row-gap: 6px; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 9px 3px 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-m-plus); background: var(--ground);
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 9px 3px 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground);
     font: inherit; font-size: var(--text-m); color: var(--ink); cursor: grab; touch-action: none; }
   .chip.joins, .chip.joined { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--ground)); }
   .chip.joins { border-top-right-radius: 0; border-bottom-right-radius: 0; }
@@ -76,7 +76,7 @@
   .pic :global(.still img) { width: 100%; }
   .pic :global(.vid) { font-size: 0; }
   .link { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 4px; padding: 0; border: 1px dashed var(--line-strong); border-radius: var(--round);
-    background: var(--ground); font: inherit; font-size: var(--text-xl); line-height: 1; color: var(--muted); cursor: pointer; }
+    background: var(--ground); font: inherit; font-size: var(--text-l); line-height: 1; color: var(--muted); cursor: pointer; }
   .link:hover { border-color: var(--accent); color: var(--accent); }
   .link.on { align-self: stretch; height: auto; margin: 0; border: 1px solid var(--accent); border-radius: 0; background: var(--accent); color: var(--ground); }
 </style>

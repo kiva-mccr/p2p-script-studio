@@ -74,22 +74,22 @@
 {/if}
 
 <style>
-  .clipbar { position: absolute; bottom: 5px; height: 20px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 2px; border: 0; border-radius: var(--radius-s-plus); background: var(--black-a45); color: var(--white); font: inherit; overflow: hidden; z-index: 3; cursor: pointer; }
+  .clipbar { position: absolute; bottom: 5px; height: 20px; box-sizing: border-box; display: flex; align-items: center; gap: 6px; padding: 0 2px; border: 0; border-radius: var(--radius-s); background: var(--black-a45); color: var(--white); font: inherit; overflow: hidden; z-index: 3; cursor: pointer; }
   span.clipbar { pointer-events: none; }
   .clipbar:hover { background: var(--black-a58); }
   .clipbar:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .play { flex: none; width: 16px; text-align: center; font-size: var(--text-3xs); line-height: 16px; }
-  .end { margin-left: auto; display: flex; align-items: center; gap: 4px; height: 16px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--grey-30); border-radius: var(--radius-s); background: var(--white); color: var(--grey-48); font-size: var(--text-xs); line-height: 1; white-space: nowrap; min-width: 0; overflow: hidden; }
+  .play { flex: none; width: 16px; text-align: center; font-size: var(--text-xs); line-height: 16px; }
+  .end { margin-left: auto; display: flex; align-items: center; gap: 4px; height: 16px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--faint); border-radius: var(--radius-s); background: var(--white); color: var(--ink); font-size: var(--text-xs); line-height: 1; white-space: nowrap; min-width: 0; overflow: hidden; }
   .words { overflow: hidden; text-overflow: ellipsis; } /* a short tile keeps the icon, the words go first */
   svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .tail { position: absolute; top: 6px; bottom: 6px; overflow: hidden; border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--grey-43); z-index: 2; pointer-events: none; }
+  .tail { position: absolute; top: 6px; bottom: 6px; overflow: hidden; border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--ink-2); z-index: 2; pointer-events: none; }
   .tail img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); display: block; }
   .tail::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
   .tail.on { box-shadow: 0 0 0 2px var(--accent); }
-  .cut { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--red-11); z-index: 3; pointer-events: none; }
-  .menu { position: fixed; z-index: 30; width: 260px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line, var(--grey-20)); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--shadow-10); font-size: var(--text-m); }
+  .cut { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--danger); z-index: 3; pointer-events: none; }
+  .menu { position: fixed; z-index: 30; width: 260px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line, var(--line-strong)); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--pop-shadow); font-size: var(--text-m); }
   .menu p { margin: 2px 8px 4px; color: var(--muted); font-size: var(--text-s); }
   .menu button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 8px; border: 0; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-  .menu button:hover, .menu button:focus-visible { background: var(--blue-11); outline: none; }
-  .tick { flex: none; width: 12px; color: var(--accent); font-weight: 700; }
+  .menu button:hover, .menu button:focus-visible { background: var(--accent-tint); outline: none; }
+  .tick { flex: none; width: 12px; color: var(--accent); font-weight: 600; }
 </style>

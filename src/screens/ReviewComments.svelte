@@ -382,10 +382,10 @@
   .folded-draft b { color: var(--ink); font-weight: 500; }
   .folded-draft .link { font-weight: 500; white-space: nowrap; }
   .who { display: flex; justify-content: space-between; gap: 8px; font-size: var(--text-m); color: var(--muted); }
-  .switch { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-l); background: var(--grey-08); align-self: flex-start; }
+  .switch { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-l); background: var(--tray); align-self: flex-start; }
   .switch button { min-height: 32px; padding: 0 12px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-m); }
   .switch button[aria-pressed='true'] { background: var(--white); color: var(--ink); box-shadow: var(--shadow-1); }
-  blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--yellow-06); font-size: var(--text-l); color: var(--grey-43); }
+  blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--comment-line); font-size: var(--text-l); color: var(--ink-2); }
   textarea { font: inherit; font-size: var(--text-l); padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); resize: vertical; }
   .why { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-s); color: var(--muted); }
   .add-why { align-self: flex-start; font-size: var(--text-m); }
@@ -394,6 +394,6 @@
   .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
   .slot { display: flex; flex-direction: column; }
   /* Playing: the playing row's cards are lit as its row (under the script too, the list then scrolls on its own). */
-  .slot.now { border-radius: var(--radius-xl); box-shadow: 0 0 0 3px var(--blue-23); }
+  .slot.now { border-radius: var(--radius-xl); box-shadow: 0 0 0 3px var(--accent-line); }
   .group { display: flex; flex-direction: column; gap: inherit; }
 </style>

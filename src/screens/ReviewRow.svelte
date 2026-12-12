@@ -142,45 +142,45 @@
   .cell :global(sup.cite) { color: var(--accent); font-size: 0.72em; font-weight: 600; padding: 0 1px; cursor: pointer; }
   /* Its columns are set on the element (`grid`), as a folded column is a thin strip. */
   .grid { display: grid; gap: 20px; padding: 0 12px; }
-  .dot { text-align: center; color: var(--grey-31); }
-  .row { align-items: start; padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--grey-09); }
-  .row.active { background: var(--blue-02); }
+  .dot { text-align: center; color: var(--faint); }
+  .row { align-items: start; padding-top: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--tray); }
+  .row.active { background: var(--accent-tint); }
   /* Play the script (AU-9, as in Write): the row being played is tinted; its number turns into ▶ under the mouse. */
-  .row.here { border-radius: var(--radius-l); background: var(--blue-13); }
+  .row.here { border-radius: var(--radius-l); background: var(--accent-tint); }
   .playfrom { margin: -4px -8px; padding: 4px 8px; border: 0; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; }
-  .playfrom:hover { background: var(--grey-09); color: var(--accent); }
+  .playfrom:hover { background: var(--tray); color: var(--accent); }
   .playfrom .go, .row:hover .playfrom .n { display: none; }
   .row:hover .playfrom .go, .playfrom.paused .go { display: inline-flex; color: var(--accent); }
   .playfrom.paused .n { display: none; }
   .row.here .playfrom { color: var(--accent); }
   .spoken { min-width: 0; }
   .waiting { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: var(--text-m); color: var(--muted); }
-  .bar { flex: 0 1 72px; height: 4px; border-radius: var(--radius-2xs); background: var(--line); overflow: hidden; }
-  .bar span { display: block; height: 100%; background: var(--grey-36); }
+  .bar { flex: 0 1 72px; height: 4px; border-radius: var(--radius-s); background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--faint); }
   /* What's changed (RV-4): a blue bar at the row's edge. */
   .row.changed { box-shadow: inset 4px 0 0 var(--accent); }
   .tag { font-size: var(--text-xs); font-weight: 600; color: var(--accent-dark); }
   /* Changed since you last looked (RV-15): who, and ✓ Seen, under the tag; the row stepped to is tinted. */
   .by-who { margin-top: -4px; max-width: 56px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-xs); }
-  .seen { width: 26px; height: 24px; margin-left: -4px; padding: 0; border: 1px solid var(--blue-25); border-radius: var(--radius-m); background: var(--white); color: var(--accent); font-size: var(--text-m); }
+  .seen { width: 26px; height: 24px; margin-left: -4px; padding: 0; border: 1px solid var(--accent-line); border-radius: var(--radius-m); background: var(--white); color: var(--accent); font-size: var(--text-m); }
   .seen:hover { border-color: var(--accent); }
-  .row.visit-on { background: var(--blue-04); }
+  .row.visit-on { background: var(--accent-tint); }
   .edited { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
   .was { margin: 0; line-height: 1.55; white-space: pre-wrap; color: var(--removed); text-decoration: line-through; }
   .edited .cell { color: var(--added); }
   .flag-note { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; margin: 0; padding: 6px 12px; border-radius: var(--radius-l);
-    background: var(--orange-02); color: var(--flag); font-size: var(--text-m); }
+    background: var(--flag-tint); color: var(--flag); font-size: var(--text-m); }
   .flag-note .by { margin-left: auto; font-size: var(--text-s); }
   .num { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: var(--text-m); color: var(--muted); padding-top: 3px; }
   .add { padding: 2px 6px; margin-left: -6px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-s); opacity: 0; }
   .row:hover .add, .add:focus { opacity: 1; }
-  .add:hover { background: var(--grey-09); color: var(--ink); }
+  .add:hover { background: var(--tray); color: var(--ink); }
   .cell { margin: 0; line-height: 1.55; white-space: pre-wrap; }
   .cell:global(.quoted) { cursor: pointer; } /* over a comment's words: a click goes to its card (RV-29) */
   .dialogue { font-size: var(--text-3xl); }
   .who { margin: 0 0 2px; font-size: var(--text-s); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
-  .on_screen { font-size: var(--text-xl); color: var(--grey-43); }
-  .files { font-size: var(--text-m); color: var(--grey-43); }
+  .on_screen { font-size: var(--text-l); color: var(--ink-2); }
+  .files { font-size: var(--text-m); color: var(--ink-2); }
   .cell :global(a) { color: var(--accent); }
-  .cell :global(s) { color: var(--grey-36); }
+  .cell :global(s) { color: var(--faint); }
 </style>

@@ -456,7 +456,7 @@ test("the picture shows the chosen row's blue, as the app does (issue #235)", as
   const bubble = page.getByRole('button', { name: '1 open comment on row 4' });
   await bubble.click();
   const row = page.locator('.row.talking');
-  await expect(row).toHaveCSS('background-color', 'rgb(238, 243, 253)');
+  await expect(row).toHaveCSS('background-color', 'rgb(238, 242, 251)');
   await startFeedback(page);
   // The bubble sticks out of its number cell a little: the picture is still of the whole row, not the cell.
   await bubble.click();
@@ -474,7 +474,7 @@ test("the picture shows the chosen row's blue, as the app does (issue #235)", as
     // An empty spot near the bottom of the row, in the middle (12 px of margin round the row).
     return [...g.getImageData(Math.round((12 + box.width / 2) * scale), Math.round((12 + box.height - 12) * scale), 1, 1).data.slice(0, 3)].join(',');
   }, box);
-  expect(colour).toBe('238,243,253');
+  expect(colour).toBe('238,242,251');
 });
 
 test("Cover hides the timeline's section titles and its words, but keeps its times (issue #334)", async ({ page }) => {

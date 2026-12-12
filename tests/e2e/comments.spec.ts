@@ -220,7 +220,7 @@ test('the card stands out; clicking the bubble again unselects it, and once more
   const ben = page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Comment by Ben' });
   await expect(ben).toBeInViewport({ ratio: 0.9 });
   expect(await ben.evaluate((el) => getComputedStyle(el).borderColor)).toBe('rgb(42, 91, 215)');
-  await expect(page.locator('.row.talking')).toHaveCSS('background-color', 'rgb(238, 243, 253)');
+  await expect(page.locator('.row.talking')).toHaveCSS('background-color', 'rgb(238, 242, 251)');
   await expect(bubble).toHaveAttribute('aria-pressed', 'true');
   // A second click on the same bubble lets go of the comment: the row and the card lose their blue.
   await bubble.click();

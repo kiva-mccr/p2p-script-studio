@@ -44,19 +44,19 @@
   /* Folded (SB-28): the strip is reached over the bar's whole height, and a label says where the pointer is. */
   .reach { position: relative; flex: 1; min-width: 60px; align-self: stretch; display: flex; align-items: center; cursor: ew-resize; touch-action: none; }
   .at { position: absolute; bottom: calc(100% - 6px); z-index: 6; transform: translateX(-50%); padding: 3px 8px; border-radius: var(--radius-m); background: var(--ink); color: var(--ground); font-size: var(--text-s); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
-  .strip span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-right: 2px solid var(--ground); border-radius: var(--radius-xs); background: var(--blue-23); }
+  .strip span { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border-right: 2px solid var(--ground); border-radius: var(--radius-s); background: var(--accent-line); }
   .strip .mark-b.on { background: var(--accent); }
-  .strip .mark-b.now { background: var(--orange-13); }
-  .strip .head { top: -4px; bottom: -4px; border: 0; border-radius: 0; background: var(--orange-19); }
+  .strip .mark-b.now { background: var(--flag-line); }
+  .strip .head { top: -4px; bottom: -4px; border: 0; border-radius: 0; background: var(--flag-mark); }
   /* Open, the strip is the tracks' scroll bar (#336, board 92): grey section boxes above the blue line boxes, a box
      round the part in view, ◀ ▶ at its ends. The browser's own bar is hidden; Shift + wheel and trackpads still scroll. */
   .strip.open { height: 24px; cursor: pointer; touch-action: none; border-radius: var(--radius-s); }
   .strip.open:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .strip.open span { pointer-events: none; }
-  .strip.open .mark-s { top: 3px; bottom: auto; height: 6px; background: var(--grey-23); }
+  .strip.open .mark-s { top: 3px; bottom: auto; height: 6px; background: var(--line-strong); }
   .strip.open .mark-b { top: 12px; bottom: auto; height: 8px; }
   .strip.open .head { top: 0; bottom: 0; }
-  .strip .view { top: 0; bottom: 0; border: 1.5px solid var(--blue-35); border-radius: var(--radius-s); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .strip .view { top: 0; bottom: 0; border: 1.5px solid var(--accent-dark); border-radius: var(--radius-s); background: color-mix(in srgb, var(--accent) 8%, transparent); }
   /* The playhead's line: its colour is in `.strip .head`. */
   .head { position: absolute; top: 7px; bottom: 0; width: 2px; margin-left: -1px; pointer-events: none; z-index: 2; }
 </style>

@@ -39,7 +39,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; width: 100%; }
   .grid button { display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-l); background: none; text-align: left; }
   .grid button:hover, .grid button[aria-pressed='true'] { border-color: var(--accent); }
-  .box { display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-s-plus); background: var(--line); overflow: hidden; }
+  .box { display: block; aspect-ratio: 16 / 9; border-radius: var(--radius-s); background: var(--line); overflow: hidden; }
   .name { font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   p { margin: 0; line-height: 1.5; }
 </style>

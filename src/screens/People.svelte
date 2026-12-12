@@ -131,7 +131,7 @@
 <style>
   .count { flex: 1; font-size: var(--text-m); color: var(--muted); }
   .body { padding: 4px 20px 16px; }
-  .person { padding: 10px 0; border-bottom: 1px solid var(--grey-09); font-size: var(--text-l); }
+  .person { padding: 10px 0; border-bottom: 1px solid var(--tray); font-size: var(--text-l); }
   .name { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none;
     color: var(--ink); font-size: var(--text-l); text-align: left; }
   .name b { flex: 1; font-weight: 500; }
@@ -144,6 +144,6 @@
   .credited { margin: 8px 0 0; font-size: var(--text-m); color: var(--muted); }
   .credited a { color: var(--accent); }
   .empty { margin: 16px 0; font-size: var(--text-l); color: var(--muted); }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--grey-10);
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--tray);
     font-size: var(--text-s); color: var(--muted); }
 </style>

@@ -54,13 +54,13 @@
 <style>
   .view { position: relative; flex: none; }
   .open { display: inline-flex; align-items: center; gap: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radius-m); background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; white-space: nowrap; }
-  .open.on { background: var(--blue-12); font-weight: 600; }
+  .open.on { background: var(--accent-tint); font-weight: 600; }
   .open svg { flex: none; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
   .dot { white-space: pre; }
   /* The drawer sits at the bottom of the window, so the panel opens upwards, over the script. */
   .panel { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;
-    padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-9); }
-  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--grey-15); }
+    padding: 12px 16px; border: 1px solid var(--line-strong); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--pop-shadow); }
+  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
   .segs button { min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-s); font-weight: 500; }
   .segs button.on { background: var(--white); box-shadow: var(--shadow-1); }
   .lab { align-self: center; padding: 0 4px 0 6px; font-size: var(--text-s); color: var(--muted); }

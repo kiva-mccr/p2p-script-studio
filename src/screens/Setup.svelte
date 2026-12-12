@@ -145,7 +145,7 @@
 </main>
 
 <style>
-  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; font-size: var(--text-xl); font-weight: 600; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; font-size: var(--text-l); font-weight: 600; }
   main { display: flex; justify-content: center; padding: 12vh 16px 96px; }
   .box { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; }
   h1 { margin: 0; font-size: var(--text-7xl); font-weight: 600; letter-spacing: -0.01em; }
@@ -163,10 +163,10 @@
     padding: 16px 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
   .example svg { flex: none; margin-top: 2px; color: var(--muted); }
   .example div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .example h2 { margin: 0; font-size: var(--text-xl); font-weight: 600; }
+  .example h2 { margin: 0; font-size: var(--text-l); font-weight: 600; }
   .example p { margin: 0 0 4px; font-size: var(--text-l); line-height: 1.5; color: var(--muted); }
   .fold { flex: none; width: 44px; height: 44px; margin-top: -8px; border: 0; border-radius: var(--radius-l); background: none;
-    color: var(--muted); font-size: var(--text-5xl); }
+    color: var(--muted); font-size: var(--text-4xl); }
   .fold:hover { color: var(--accent); }
   .unfold { align-self: stretch; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--line);
     background: none; color: var(--ink); text-align: left; font-size: var(--text-l); }

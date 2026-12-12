@@ -132,22 +132,22 @@
   /* Many clips (#220): each is a size container, so a narrow one shows its picture alone, a sliver drops it, then its padding; a clip too narrow
      for its own border can't push past the row's ends (overflow-x: clip, which keeps focus rings above and below). */
   .clips { position: relative; width: 100%; height: 40px; overflow-x: clip; overflow-clip-margin: 3px; }
-  .clip { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; padding: 0; min-width: 0; border: 1px solid var(--blue-26); border-radius: var(--radius-s); background: var(--blue-10);
-    font-size: var(--text-xs); color: var(--blue-41); text-align: left; white-space: nowrap; overflow: hidden; container-type: inline-size; }
+  .clip { position: absolute; top: 2px; bottom: 2px; box-sizing: border-box; padding: 0; min-width: 0; border: 1px solid var(--accent-line); border-radius: var(--radius-s); background: var(--accent-tint);
+    font-size: var(--text-xs); color: var(--accent-dark); text-align: left; white-space: nowrap; overflow: hidden; container-type: inline-size; }
   .in { display: flex; align-items: center; gap: 5px; height: 100%; padding: 3px; box-sizing: border-box; }
-  .thumb { flex: 0 0 auto; width: 40px; max-width: 100%; height: 100%; border-radius: var(--radius-xs); object-fit: cover; background: var(--blue-16); }
-  .thumb.grey { background: var(--grey-33); }
+  .thumb { flex: 0 0 auto; width: 40px; max-width: 100%; height: 100%; border-radius: var(--radius-s); object-fit: cover; background: var(--accent-tint-strong); }
+  .thumb.grey { background: var(--faint); }
   .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   @container (max-width: 64px) { .thumb + .name { display: none; } } /* narrow: the picture alone (its name is in the hover text) */
   @container (max-width: 20px) { .thumb { display: none; } .thumb + .name { display: inline; } }
   @container (max-width: 12px) { .in { padding: 0; } }
-  .clip.card { border: 1px dashed var(--grey-33); background: var(--grey-14); color: var(--grey-43); }
-  .clip[aria-pressed='true'] { border: 2px solid var(--accent); background: var(--blue-22); }
+  .clip.card { border: 1px dashed var(--faint); background: var(--line); color: var(--ink-2); }
+  .clip[aria-pressed='true'] { border: 2px solid var(--accent); background: var(--accent-tint-strong); }
   .help { margin: 0; width: 100%; font-size: var(--text-s); color: var(--muted); }
   .making { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); font-size: var(--text-m); }
   .line { display: flex; align-items: center; gap: 12px; }
   .line b { flex: 1; font-weight: 600; }
   .line button { min-height: 36px; padding: 0 12px; }
-  .bar { height: 8px; border-radius: var(--pill); background: var(--grey-11); overflow: hidden; }
+  .bar { height: 8px; border-radius: var(--pill); background: var(--tray); overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--accent); }
 </style>

@@ -31,10 +31,10 @@
 <style>
   .meter {
     position: relative; display: inline-block; width: 160px; height: 8px; border-radius: var(--radius-s); overflow: hidden;
-    background: linear-gradient(to right, var(--grey-12) 0 var(--quiet), var(--green-02) var(--quiet) var(--loud), var(--red-04) var(--loud) 100%);
+    background: linear-gradient(to right, var(--line) 0 var(--quiet), var(--added-bg) var(--quiet) var(--loud), var(--danger-tint) var(--loud) 100%);
   }
-  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-s); background: var(--grey-36); }
-  .good .fill { background: var(--green-07); }
-  .loud .fill { background: var(--orange-22); }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--radius-s); background: var(--faint); }
+  .good .fill { background: var(--added); }
+  .loud .fill { background: var(--flag-mark); }
   .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ink); }
 </style>

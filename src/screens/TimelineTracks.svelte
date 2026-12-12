@@ -213,17 +213,17 @@
 
 <style>
   .slider { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
-  .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); color: var(--grey-43); }
+  .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); color: var(--ink-2); }
   .step svg { width: 10px; height: 10px; fill: currentColor; }
   .step:disabled { opacity: 0.4; }
-  .head { position: absolute; top: 7px; bottom: 0; width: 2px; margin-left: -1px; background: var(--orange-19); pointer-events: none; z-index: 2; }
+  .head { position: absolute; top: 7px; bottom: 0; width: 2px; margin-left: -1px; background: var(--flag-mark); pointer-events: none; z-index: 2; }
   /* The playhead's dot (#207): in the ruler's top band, above its times; the button round it is far bigger than the
      dot, so it's easy to catch. */
   .grip { position: absolute; top: -4px; z-index: 3; width: 32px; height: 26px; margin-left: -16px; padding: 0; border: 0; border-radius: var(--radius-m); background: none; cursor: grab; touch-action: none; }
-  .grip::before { content: ''; position: absolute; left: 50%; top: 4px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box; border: 2px solid var(--white); border-radius: var(--round); background: var(--orange-19); box-shadow: var(--shadow-3); }
+  .grip::before { content: ''; position: absolute; left: 50%; top: 4px; width: 14px; height: 14px; margin-left: -7px; box-sizing: border-box; border: 2px solid var(--white); border-radius: var(--round); background: var(--flag-mark); box-shadow: var(--mark-shadow); }
   .grip:hover::before, .grip.held::before { transform: scale(1.2); }
   .grip.held { cursor: grabbing; }
-  .blk.now { box-shadow: inset 0 0 0 2px var(--orange-19); }
+  .blk.now { box-shadow: inset 0 0 0 2px var(--flag-mark); }
   /* Open, the preview sits right of the tracks (#226); the strip and tracks take the rest. */
   .beside { display: flex; gap: 14px; align-items: flex-start; }
   .lanes { flex: 1 1 auto; min-width: 0; }
@@ -231,60 +231,60 @@
   .tracks { position: relative; min-width: 100%; }
   .ruler { position: relative; height: 32px; margin-bottom: 4px; border-bottom: 1px solid var(--line); touch-action: none; }
   .ruler.grab { cursor: pointer; }
-  .ruler span { position: absolute; bottom: 2px; padding-left: 3px; border-left: 1px solid var(--line-strong); font-size: var(--text-2xs); line-height: 12px; color: var(--grey-39); font-variant-numeric: tabular-nums; }
+  .ruler span { position: absolute; bottom: 2px; padding-left: 3px; border-left: 1px solid var(--line-strong); font-size: var(--text-xs); line-height: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
   .lane { position: relative; height: 30px; margin-bottom: 4px; }
   .lane.blocks { height: 92px; }
   .lane.voice { height: 34px; margin-bottom: 0; }
   .sec, .blk, .vo { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 1.5px solid var(--ground); }
   /* #332: a section's name and length stay pinned to the left of the view while the section is in it, and slide out
      with its end. Sticky needs the button to clip without being a scroll box: overflow: clip, never hidden. */
-  .sec { padding: 0 10px; border-radius: var(--radius-m-plus); background: var(--grey-11); color: var(--grey-43); font-size: var(--text-m); font-weight: 600; text-align: left; white-space: nowrap; overflow: clip; }
+  .sec { padding: 0 10px; border-radius: var(--radius-m); background: var(--tray); color: var(--ink-2); font-size: var(--text-m); font-weight: 600; text-align: left; white-space: nowrap; overflow: clip; }
   .sec .name { position: sticky; left: 10px; display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
-  .sec .len { font-weight: 400; color: var(--grey-39); }
-  .blk { padding: 0; border-radius: var(--radius-m-plus); background: var(--white); box-shadow: inset 0 0 0 1px var(--grey-19); overflow: visible; text-align: left; }
+  .sec .len { font-weight: 400; color: var(--muted); }
+  .blk { padding: 0; border-radius: var(--radius-m); background: var(--white); box-shadow: inset 0 0 0 1px var(--line); overflow: visible; text-align: left; }
   .blk.on { box-shadow: inset 0 0 0 2px var(--accent); }
   .blk:hover { filter: brightness(0.97); }
   .seq, .collage, .card, .hold-in, .ph-in { position: absolute; inset: 1px; display: flex; overflow: hidden; border-radius: var(--radius-m); }
   .seq { gap: 2px; padding: 2px; }
-  .shot { height: 100%; flex: none; overflow: hidden; border-radius: var(--radius-xs); }
-  .collage { align-items: center; justify-content: center; background: var(--grey-07); }
+  .shot { height: 100%; flex: none; overflow: hidden; border-radius: var(--radius-s); }
+  .collage { align-items: center; justify-content: center; background: var(--surface-sunken); }
   .collage img, .collage .vid, .collage .gap, .collage .still { height: 62px; width: auto; max-width: 48%; margin: 0 1px; }
   .seq img, .seq .vid, .seq .gap, .seq .still { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: var(--grey-46); color: var(--grey-10); font-size: var(--text-2xs); overflow: hidden; white-space: nowrap; }
-  .gap { display: block; background: var(--grey-17); min-width: 20px; }
-  .card { align-items: center; justify-content: center; padding: 8px; background: var(--grey-07); color: var(--muted); font-size: var(--text-xs); line-height: 1.35; text-align: center; }
+  .vid { display: flex; align-items: flex-end; box-sizing: border-box; padding: 4px; background: var(--ink-2); color: var(--tray); font-size: var(--text-xs); overflow: hidden; white-space: nowrap; }
+  .gap { display: block; background: var(--line); min-width: 20px; }
+  .card { align-items: center; justify-content: center; padding: 8px; background: var(--surface-sunken); color: var(--muted); font-size: var(--text-xs); line-height: 1.35; text-align: center; }
   /* #264: a row with no picture and no On screen words: a picture with a line through it, centred. */
   .card .none { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .card .none .halo { stroke: var(--grey-07); stroke-width: 4; }
-  .hold-in, .ph-in { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; font-size: var(--text-xs); font-weight: 500; color: var(--grey-43); text-align: center; }
-  .hold-in { background: repeating-linear-gradient(135deg, var(--grey-07) 0 6px, var(--grey-13) 6px 12px); }
+  .card .none .halo { stroke: var(--surface-sunken); stroke-width: 4; }
+  .hold-in, .ph-in { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; font-size: var(--text-xs); font-weight: 500; color: var(--ink-2); text-align: center; }
+  .hold-in { background: repeating-linear-gradient(135deg, var(--surface-sunken) 0 6px, var(--line) 6px 12px); }
   /* SB-21: the row waiting for its clip is the video's tile carried on: its still, faded and hatched. */
-  .hold-in.clip { padding: 0; background: var(--grey-43); }
+  .hold-in.clip { padding: 0; background: var(--ink-2); }
   .hold-in.clip img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); }
   .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
   .blk.barred .shot:last-child .badge { display: none; }
   /* SB-20: a clip running on, a dark band along the foot of the blocks it covers; clicks go through to them. */
-  .ph-in { border: 1px dashed var(--grey-33); background: var(--grey-02); }
+  .ph-in { border: 1px dashed var(--faint); background: var(--surface); }
   small { font-size: var(--text-xs); font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
   .n, .mode { position: absolute; top: 4px; padding: 1px 5px; border-radius: var(--radius-s); background: var(--white-a92); font-size: var(--text-xs); }
   .n { left: 4px; font-weight: 600; }
-  .mode { right: 4px; font-size: var(--text-2xs); color: var(--grey-43); }
+  .mode { right: 4px; font-size: var(--text-xs); color: var(--ink-2); }
   .tip.end { left: auto; right: 0; }
-  .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: var(--radius-l); background: var(--ink); color: var(--grey-06); font-size: var(--text-s); line-height: 1.45; box-shadow: var(--shadow-5); }
-  .vo { display: flex; align-items: center; justify-content: center; border-radius: var(--radius-m-plus); background: var(--grey-02); overflow: hidden; }
-  .vo.said { background: var(--blue-05); }
-  .vo.rec { background: var(--red-09); box-shadow: inset 0 0 0 1px var(--danger); }
+  .tip { position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 6; width: 260px; padding: 8px 10px; border-radius: var(--radius-l); background: var(--ink); color: var(--surface-sunken); font-size: var(--text-s); line-height: 1.45; box-shadow: var(--lift-shadow); }
+  .vo { display: flex; align-items: center; justify-content: center; border-radius: var(--radius-m); background: var(--surface); overflow: hidden; }
+  .vo.said { background: var(--accent-tint); }
+  .vo.rec { background: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
   .recording { width: 100%; height: 100%; }
   .vo svg { width: 100%; height: 30px; }
   .vo path { stroke: var(--accent); stroke-width: 2; vector-effect: non-scaling-stroke; fill: none; }
-  .read { width: calc(100% - 12px); padding: 3px 0; border: 1px dashed var(--grey-32); border-radius: var(--radius-s); color: var(--muted); font-size: var(--text-xs); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .read { width: calc(100% - 12px); padding: 3px 0; border: 1px dashed var(--faint); border-radius: var(--radius-s); color: var(--muted); font-size: var(--text-xs); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* A video's still (#205), with a small ▶ so it reads as a clip. */
   .copying { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--white-a20); }
   .copying span { display: block; height: 100%; background: var(--accent); }
   .vid { position: relative; }
   .still { position: relative; display: inline-block; overflow: hidden; }
   .still img { width: 100%; height: 100%; max-width: none; margin: 0; object-fit: cover; display: block; }
-  .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: var(--radius-xs); background: var(--black-a55); color: var(--white); font-size: var(--text-3xs); line-height: 14px; }
+  .still .badge { position: absolute; left: 3px; bottom: 3px; padding: 0 4px; border-radius: var(--radius-s); background: var(--black-a55); color: var(--white); font-size: var(--text-xs); line-height: 14px; }
   .collage .still img { width: auto; }
   /* Four make a 2×2 grid, as in the preview and the exports (lib/collage.ts). */
   .collage.grid { display: grid; grid-template: 1fr 1fr / 1fr 1fr; gap: 2px; padding: 2px; }
