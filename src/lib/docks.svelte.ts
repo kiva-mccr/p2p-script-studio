@@ -26,14 +26,19 @@ export class Docks {
   last = $state<SideTab>('planning');
 
   constructor() {
+    this.read();
+    this.last = this.at.right;
+  }
+
+  /** The kept sides as the browser has them now: when made, and again when Settings changed one (AR-8b). */
+  read = () => {
     this.left = SIDE_TABS.filter((t) => recall('side-left').split(',').includes(t));
     this.open = { left: recall('side-left-open') === '1', right: recall('planning-open') === '1' };
     const tab = (key: string) => [recall(key)].find(isTab) ?? 'planning';
     this.at = { left: tab('side-left-tab'), right: tab('side-tab') };
-    this.last = this.at.right;
     const wide = recall('side-wide').split(',');
     this.wide = { left: wide.includes('left'), right: wide.includes('right') };
-  }
+  };
 
   side = (tab: SideTab): Side => (this.left.includes(tab) ? 'left' : 'right');
 
