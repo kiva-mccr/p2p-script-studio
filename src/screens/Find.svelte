@@ -175,16 +175,16 @@
 
 <style>
   .find { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 -8px 8px; padding: 10px 8px;
-    border-bottom: 1px solid var(--line); background: var(--grey-02); }
+    border-bottom: 1px solid var(--line); background: var(--surface); }
   label { display: flex; align-items: center; gap: 8px; font-size: var(--text-m); color: var(--muted); }
-  input { width: 200px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--grey-29); border-radius: var(--radius-l); font: inherit; font-size: var(--text-l); color: var(--ink); background: var(--white); }
+  input { width: 200px; height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--faint); border-radius: var(--radius-l); font: inherit; font-size: var(--text-l); color: var(--ink); background: var(--white); }
   .count { min-width: 76px; font-size: var(--text-m); color: var(--muted); }
   .count.none { color: var(--danger); }
-  button { min-height: 36px; padding: 0 12px; border: 1px solid var(--grey-21); border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-l); font-weight: 500; }
-  button:disabled { color: var(--grey-33); }
+  button { min-height: 36px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-l); font-weight: 500; }
+  button:disabled { color: var(--faint); }
   .icon { width: 36px; padding: 0; }
   .toggle { padding: 0 10px; font-size: var(--text-m); }
-  .toggle[aria-pressed='true'] { border-color: var(--accent); background: var(--blue-13); }
-  .split { width: 1px; height: 24px; margin: 0 4px; background: var(--grey-21); }
+  .toggle[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-tint); }
+  .split { width: 1px; height: 24px; margin: 0 4px; background: var(--line-strong); }
   .close { margin-left: auto; }
 </style>

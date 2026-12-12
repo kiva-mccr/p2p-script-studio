@@ -118,6 +118,17 @@ describe('standing rules', () => {
     expect(found, 'Use a token from src/tokens.css (add one there for a value that is new)').toEqual([]);
   });
 
+  // UI-2: tokens.css holds roles, not shades: no family of near twins comes back, and no text under 11px.
+  it('tokens.css holds roles, not shades (UI-2, the design system "P2P Script Studio")', () => {
+    const tokens = readFileSync('src/tokens.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(tokens.match(/--(?:grey|blue|green|yellow|orange|red)-\d+\s*:/g) ?? [], 'Use or add a role, never a shade by number').toEqual([]);
+    const opaque = [...tokens.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6})\b/gi)].filter(([, n]) => !/^(?:speaker-|white$|black$|on-dark$)/.test(n));
+    const twins = opaque.filter(([, n, v], i) => opaque.findIndex(([, , w]) => w.toLowerCase() === v.toLowerCase()) !== i && n !== 'accent');
+    expect(twins.map(([, n, v]) => `${n} ${v}`), 'Two roles with one value: use the first').toEqual([]);
+    const sizes = [...tokens.matchAll(/--text-[\w-]+:\s*([\d.]+)px/g)].map((m) => Number(m[1]));
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(11);
+  });
+
   it('the calculators’ frame never gets allow-same-origin (lib/sandbox.md)', () => {
     expect(using(/allow-same-origin/)).toEqual([]);
     expect(readFileSync('public/sandbox.html', 'utf8')).not.toContain('allow-same-origin');

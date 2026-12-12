@@ -59,10 +59,10 @@
 
 <style>
   .offer { display: flex; flex-direction: column; gap: 10px; width: min(560px, calc(100% - 32px)); box-sizing: border-box;
-    margin: 8px auto 0; padding: 16px; border: 1px solid var(--blue-25); border-radius: var(--radius-xl); background: var(--blue-13);
+    margin: 8px auto 0; padding: 16px; border: 1px solid var(--accent-line); border-radius: var(--radius-xl); background: var(--accent-tint);
     font-size: var(--text-l); line-height: 1.5; }
   .offer b { font-weight: 600; }
-  .line { margin: 0; color: var(--grey-43); }
+  .line { margin: 0; color: var(--ink-2); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   .file { display: inline-flex; align-items: center; cursor: pointer; position: relative; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }

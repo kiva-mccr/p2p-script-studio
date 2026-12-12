@@ -583,7 +583,7 @@
   .tag { margin-right: 8px; }
   .entry.official { min-height: 64px; }
   .entry.official .note { font-weight: 600; }
-  .publish { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--grey-02); }
+  .publish { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--surface); }
   .publish h2 { font-size: var(--text-2xl); }
   .publish label { display: flex; flex-direction: column; gap: 6px; font-size: var(--text-l); font-weight: 500; }
   .publish input { font: inherit; font-size: var(--text-2xl); font-weight: 400; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); }
@@ -591,8 +591,8 @@
   .actions { display: flex; gap: 8px; }
   .versions button.entry { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 56px; padding: 10px 14px;
     border: 0; border-radius: var(--radius-l); background: none; text-align: left; }
-  .versions button.entry:hover { background: var(--grey-03); }
-  .versions button.entry.picked { background: var(--blue-08); }
+  .versions button.entry:hover { background: var(--surface-sunken); }
+  .versions button.entry.picked { background: var(--accent-tint); }
   .note { font-size: var(--text-l); font-weight: 500; color: var(--ink); }
   .message { margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--line-strong); font-size: var(--text-m); line-height: 1.5;
     color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -600,11 +600,11 @@
   .meta a { color: var(--accent); overflow-wrap: anywhere; }
   .detail { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-  .top h2 { font-size: var(--text-5xl); }
+  .top h2 { font-size: var(--text-4xl); }
   .change { border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
-  .where { padding: 10px 16px; font-size: var(--text-m); color: var(--muted); background: var(--grey-02); border-bottom: 1px solid var(--line); }
+  .where { padding: 10px 16px; font-size: var(--text-m); color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--line); }
   .body { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
-  .body p { margin: 0; font-size: var(--text-xl); line-height: 1.55; white-space: pre-wrap; }
+  .body p { margin: 0; font-size: var(--text-l); line-height: 1.55; white-space: pre-wrap; }
   .old { color: var(--removed); }
   .struck { text-decoration: line-through; }
   .new { color: var(--added); }
@@ -618,12 +618,12 @@
   .comment { display: flex; flex-direction: column; gap: 6px; }
   .comment .who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: var(--text-m); color: var(--muted); }
   .comment strong { color: var(--ink); font-weight: 600; }
-  .state { padding: 1px 8px; border-radius: var(--pill); background: var(--grey-08); color: var(--grey-43); font-size: var(--text-s); font-weight: 500; }
-  .comment blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--yellow-06); font-size: var(--text-m); color: var(--grey-43); }
+  .state { padding: 1px 8px; border-radius: var(--pill); background: var(--tray); color: var(--ink-2); font-size: var(--text-s); font-weight: 500; }
+  .comment blockquote { margin: 0; padding-left: 10px; border-left: 3px solid var(--comment-line); font-size: var(--text-m); color: var(--ink-2); }
   .comment .text { margin: 0; font-size: var(--text-l); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
   .was { color: var(--removed); text-decoration: line-through; }
   .is { color: var(--accent); }
-  .comment .why { font-size: var(--text-m); color: var(--grey-43); }
+  .comment .why { font-size: var(--text-m); color: var(--ink-2); }
   .why b { font-weight: 600; }
   .comment .link { align-self: flex-start; min-height: 32px; padding: 0 4px; color: var(--accent); font-size: var(--text-m); }
   .reply { display: flex; flex-direction: column; gap: 2px; padding-left: 12px; border-left: 2px solid var(--line); }

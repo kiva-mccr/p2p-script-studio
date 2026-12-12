@@ -38,7 +38,7 @@
   .line:not(:first-child) { border-top: 1px solid var(--line); }
   .line.carried { box-shadow: var(--lift-shadow); }
   .n { font-size: var(--text-s); line-height: 21px; color: var(--muted); text-align: right; }
-  .grip { position: absolute; top: 9px; left: 4px; padding: 2px 1px; color: var(--muted); font-size: var(--text-xl); line-height: 1; cursor: grab; opacity: 0; touch-action: none; }
+  .grip { position: absolute; top: 9px; left: 4px; padding: 2px 1px; color: var(--muted); font-size: var(--text-l); line-height: 1; cursor: grab; opacity: 0; touch-action: none; }
   .faint .grip { opacity: 0.3; }
   .line:hover .grip { opacity: 1; }
   .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }

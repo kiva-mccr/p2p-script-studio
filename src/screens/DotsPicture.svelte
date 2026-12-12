@@ -23,10 +23,10 @@
   .things { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
   .row, .card { padding: 8px 34px 8px 8px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--ground); line-height: 1.4; }
   .num { margin-right: 8px; font-size: var(--text-s); color: var(--muted); }
-  .file { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 34px 3px 4px; border: 1px solid var(--line); border-radius: var(--radius-m-plus); background: color-mix(in srgb, var(--line) 35%, var(--ground)); }
-  .shot { width: 28px; height: 20px; border-radius: var(--radius-xs); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, var(--ground)), var(--accent) 60%, var(--accent-dark)); }
+  .file { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; padding: 3px 34px 3px 4px; border: 1px solid var(--line); border-radius: var(--radius-m); background: color-mix(in srgb, var(--line) 35%, var(--ground)); }
+  .shot { width: 28px; height: 20px; border-radius: var(--radius-s); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, var(--ground)), var(--accent) 60%, var(--accent-dark)); }
   .track { display: flex; gap: 3px; }
-  .blk { flex: 1; min-height: 30px; box-sizing: border-box; padding: 6px 8px; border-radius: var(--radius-s-plus); background: color-mix(in srgb, var(--accent) 22%, var(--ground)); font-size: var(--text-s); }
+  .blk { flex: 1; min-height: 30px; box-sizing: border-box; padding: 6px 8px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--accent) 22%, var(--ground)); font-size: var(--text-s); }
   .blk.now { flex: 2; background: color-mix(in srgb, var(--accent) 40%, var(--ground)); }
   .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

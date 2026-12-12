@@ -1,65 +1,64 @@
-/* Design tokens (UI-1): every colour, type size, corner and shadow the site uses, in one place, so a new style is set
-   here and the screens follow. Screens write var(--…), never a value (rules.test.ts holds it; rules/screens.md).
-   Loaded first (main.ts). The named roles come first; the families below keep the exact values the screens once
-   wrote out by hand, so near twins (two greys a shade apart) are still apart until a new style evens them out. */
+/* Design tokens: every colour, type size, corner and shadow the site uses, in one place. Screens write var(--…),
+   never a value (rules.test.ts holds it; rules/screens.md). Loaded first (main.ts).
+   UI-2 (2026-12-12): the standard from the design system "P2P Script Studio"
+   (https://claude.ai/artifact/2uY4N9QarQZBZE4acQjfoD): roles, not shades. Its README says where each one goes; a new
+   colour is a new role there first, never a near twin of one here. */
 :root {
-  --font: Inter, system-ui, sans-serif;
-  --ink: #141414;
-  --muted: #5f5f5f;
-  --line: #e6e6e6;
-  --line-strong: #c9c9c9;
-  --ground: #ffffff;
-  --lift-shadow: 0 8px 24px rgb(0 0 0 / 0.18); /* under a thing being carried (AR-7c) */
+  --font: 'Inter Variable', Inter, system-ui, sans-serif; /* Inter from the app's own files (main.ts), so every computer sees the same face */
+
+  /* Neutrals, lightest first. */
+  --ground: #ffffff; /* the page, windows, cards, menus, inputs */
+  --surface: #fafafa; /* quiet panels: a resolved card, the side tabs and panels */
+  --surface-sunken: #f5f5f5; /* a well inside a card or row: a suggestion's reason, the old wording */
+  --tray: #f2f2f2; /* behind segmented tabs; the hover of quiet buttons and menu items */
+  --line: #e6e6e6; /* hairline dividers */
+  --line-strong: #c9c9c9; /* borders of controls */
+  --thumb: #c1c1c1; /* the scrollbar's thumb at rest */
+  --faint: #8a8a8a; /* the lightest grey that means something: idle icons, placeholders (3.5:1, IM-5); never body text */
+  --muted: #5f5f5f; /* secondary text */
+  --ink-2: #3d3d3d; /* strong secondary text: a status, a side tab's word, a quote */
+  --ink: #141414; /* text, and the dark button */
+  --on-dark: #ffffff; /* text on ink, accent, danger and a speaker's dot */
+  --white: #ffffff;
+  --black: #000000;
+
+  /* The one action colour and its tints. */
   --accent: #2a5bd7;
-  --accent-dark: #1e47ae;
+  --accent-dark: #1e47ae; /* hover, pressed, and accent text on a tint */
+  --accent-tint: #eef2fb; /* the example banner, the play pill, a selected item */
+  --accent-tint-strong: #d6e2fb; /* the spoken word, the ring of the comment being read */
+  --accent-line: #c9d5f2; /* borders on accent tints */
+
+  /* Signals: each keeps its meaning everywhere. */
   --danger: #b42318;
-  --flag: #8a4b0b; /* flag text, on #fff7ed (AP-9) */
+  --danger-tint: #fdecec;
+  --flag: #8a4b0b; /* flag text, on flag-tint (AP-9) */
   --flag-mark: #b45309; /* the flag itself */
+  --flag-tint: #fff7ed;
+  --flag-tint-strong: #ffe9cc; /* hover in a flag bar */
+  --flag-line: #f5d9b5; /* borders round flag-tint */
+  --warn-ink: #6b4a00; /* amber text on flag-tint that isn't a flag: an older take, a "w" tag */
   --added: #1b6b3e; /* words added, an approved version's name */
   --added-bg: #e7f4ec;
+  --added-line: #bfe3d2; /* the darker of two greens side by side: every other take in the edit preview */
   --removed: #8a2b2b; /* words taken out */
+  --status-review: #e08a1e; /* the list's In review dot, always beside its word */
+  --status-approved: #1f8a4c;
+
+  /* Marks on the script's words, weakest to strongest. */
+  --comment: #fff1c2;
+  --comment-on: #ffe38a;
+  --comment-line: #e0b100;
+  --find: #ffd43b;
+  --find-on: #ffb547;
   --lit: #ffd24d; /* History's yellow ring: a lit version, the one carried, a drop target */
-  --pop-shadow: 0 8px 28px rgb(0 0 0 / 0.12); /* a card or menu over the page (EQ-1's strip; older ones still write it out) */
-  --badge: rgb(20 20 20 / 0.72); /* a video's length over its still (Preview, Reuse a file) */
-  --clip-hatch: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); /* a clip's still past its row, or held (ClipBar, ClipEnd) */
+
   /* A speaker's dot on the rows, by their place in the cast; no speaker; one no longer in the cast. */
   --speaker-1: #2a5bd7; --speaker-2: #1e6b45; --speaker-3: #9b3d8f; --speaker-4: #a4500f; --speaker-5: #0f6f78;
   --speaker-6: #5b4bc4; --speaker-none: #7a7a7a; --speaker-gone: #a3a3a3;
-  /* Colours by family, lightest first: the exact values the screens wrote out by hand before UI-1. */
-  --white: #ffffff;
-  --black: #000000;
-  --grey-01: #fcfcfc; --grey-02: #fafafa; --grey-03: #f7f7f7; --grey-04: #f7f7f5; --grey-05: #f6f6f6;
-  --grey-06: #f5f5f5; --grey-07: #f4f4f4; --grey-08: #f2f2f2; --grey-09: #f0f0f0; --grey-10: #eeeeee;
-  --grey-11: #ededed; --grey-12: #ececec; --grey-13: #eaeaea; --grey-14: #e9e9e9; --grey-15: #e8e8e8;
-  --grey-16: #e6e6e6; --grey-17: #e4e4e4; --grey-18: #e3e3e8; --grey-19: #e0e0e0; --grey-20: #dddddd;
-  --grey-21: #dadada; --grey-22: #d6d6d6; --grey-23: #d4d4d4; --grey-24: #d0d0d0; --grey-25: #cfcfcf;
-  --grey-26: #c4c4c4; --grey-27: #c1c1c1; --grey-28: #bfbfbf; --grey-29: #bdbdbd; --grey-30: #bbbbbb;
-  --grey-31: #b8b8b8; --grey-32: #a8a8a8; --grey-33: #9a9a9a; --grey-34: #999999; --grey-35: #8e8e8e;
-  --grey-36: #8a8a8a; --grey-37: #7a7a7a; --grey-38: #6e6e6e; --grey-39: #6b6b6b; --grey-40: #555555;
-  --grey-41: #4a4a4a; --grey-42: #444444; --grey-43: #3d3d3d; --grey-44: #3a3a3a; --grey-45: #333333;
-  --grey-46: #2b2b2b; --grey-47: #222222; --grey-48: #1d1d1d; --grey-49: #111111; --grey-50: #0b0b0b;
-  --blue-01: #f7f9ff; --blue-02: #f7f9fe; --blue-03: #f5f8ff; --blue-04: #f5f8fe; --blue-05: #f3f6fd;
-  --blue-06: #f5f5fc; --blue-07: #f2f5fd; --blue-08: #f0f3fc; --blue-09: #eef3fd; --blue-10: #eef3fc;
-  --blue-11: #eef2fd; --blue-12: #eef2fc; --blue-13: #eef2fb; --blue-14: #eaf0fd; --blue-15: #dfe7f8;
-  --blue-16: #dfe5ee; --blue-17: #dbe4f8; --blue-18: #d9e3fb; --blue-19: #d6e2fb; --blue-20: #e1dff5;
-  --blue-21: #d6e0f7; --blue-22: #cfddf8; --blue-23: #c9d7f2; --blue-24: #c9d6f5; --blue-25: #c9d5f2;
-  --blue-26: #b9cdf5; --blue-27: #b8c8f0; --blue-28: #b9c7ee; --blue-29: #9db4e6; --blue-30: #9db3ea;
-  --blue-31: #9db0e0; --blue-32: #8faae6; --blue-33: #8fa8e8; --blue-34: #5c82e3; --blue-35: #6b7fa8;
-  --blue-36: #4f52b2; --blue-37: #2457d6; --blue-38: #22479f; --blue-39: #1e46ae; --blue-40: #1b44a8;
-  --blue-41: #1c3a80;
-  --green-01: #ecf8f0; --green-02: #dcefe3; --green-03: #d6efe2; --green-04: #bfe3d2; --green-05: #5fb08a;
-  --green-06: #1f8a4c; --green-07: #1f7a4d; --green-08: #17703a; --green-09: #1e6b3a; --green-10: #0f4a31;
-  --green-11: #1f3b2a;
-  --yellow-01: #fff1c2; --yellow-02: #fff1a8; --yellow-03: #ffe38a; --yellow-04: #ffd43b; --yellow-05: #f2b705;
-  --yellow-06: #e0b100;
-  --orange-01: #fffbf5; --orange-02: #fff7ed; --orange-03: #fff4e5; --orange-04: #fff3e0; --orange-05: #fff1e8;
-  --orange-06: #fdebd3; --orange-07: #ffe9cc; --orange-08: #fde7c7; --orange-09: #ffe3bf; --orange-10: #f5d9b5;
-  --orange-11: #ffd166; --orange-12: #f0cfa0; --orange-13: #f2c3ad; --orange-14: #ffb547; --orange-15: #e89a3c;
-  --orange-16: #e08a1e; --orange-17: #a07850; --orange-18: #e8590c; --orange-19: #d9480f; --orange-20: #b45309;
-  --orange-21: #8a5300; --orange-22: #c2410c; --orange-23: #7a4a00; --orange-24: #6b4a00; --orange-25: #9a3412;
-  --orange-26: #6b3d00;
-  --red-01: #fdf0ef; --red-02: #fbeeed; --red-03: #fdecec; --red-04: #f8dcd6; --red-05: #f2c9c5; --red-06: #ffb4ab;
-  --red-07: #d08a84; --red-08: #e5484d; --red-09: #f04438; --red-10: #e0322b; --red-11: #c92a2a; --red-12: #b3261e;
+
+  --badge: rgb(20 20 20 / 0.72); /* a video's length over its still (Preview, Reuse a file) */
+  --clip-hatch: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); /* a clip's still past its row, or held (ClipBar, ClipEnd) */
   /* See-through colours. */
   --black-a08: rgb(0 0 0 / 0.08); --black-a15: rgb(0 0 0 / 0.15); --black-a30: rgb(0 0 0 / 0.3);
   --black-a45: rgb(0 0 0 / 0.45); --black-a55: rgb(0 0 0 / 0.55); --black-a58: rgb(0 0 0 / 0.58);
@@ -70,34 +69,18 @@
   --white-a18: rgb(255 255 255 / 0.18); --white-a20: rgb(255 255 255 / 0.2); --white-a25: rgb(255 255 255 / 0.25);
   --white-a32: rgb(255 255 255 / 0.32); --white-a70: rgb(255 255 255 / 0.7); --white-a75: rgb(255 255 255 / 0.75);
   --white-a92: rgb(255 255 255 / 0.92);
-  /* Type sizes. */
-  --text-3xs: 9px; --text-2xs: 10px; --text-xs: 11px; --text-xs-plus: 11.5px; --text-s: 12px; --text-m: 13px;
-  --text-l: 14px; --text-xl: 15px; --text-2xl: 16px; --text-3xl: 17px; --text-4xl: 18px; --text-5xl: 20px;
+  /* Type sizes: caption, small, ui, body, button-l, script, heading, title, display. Nothing under 11px. */
+  --text-xs: 11px; --text-s: 12px; --text-m: 13px; --text-l: 14px; --text-2xl: 16px; --text-3xl: 17px; --text-4xl: 18px;
   --text-6xl: 22px; --text-7xl: 28px;
-  /* Corners. */
-  --radius-hair: 1px; --radius-2xs: 2px; --radius-xs: 3px; --radius-s: 4px; --radius-s-plus: 5px; --radius-m: 6px;
-  --radius-m-plus: 7px; --radius-l: 8px; --radius-l-plus: 9px; --radius-xl: 10px; --radius-2xl: 12px;
-  --radius-2xl-plus: 14px; --radius-3xl: 16px; --radius-4xl: 22px; --round: 50%; --pill: 999px;
-  /* Shadows, smallest first. */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.08);
-  --shadow-2: 0 1px 3px rgb(0 0 0 / 0.1);
-  --shadow-3: 0 1px 3px rgb(0 0 0 / 0.3);
-  --shadow-4: 0 2px 10px rgb(0 0 0 / 0.08);
-  --shadow-5: 0 4px 14px rgb(0 0 0 / 0.2);
-  --shadow-6: 0 4px 14px rgb(0 0 0 / 0.45);
-  --shadow-7: 0 4px 16px rgb(0 0 0 / 0.08);
-  --shadow-8: 0 4px 16px rgb(0 0 0 / 0.1);
-  --shadow-9: 0 6px 18px rgb(0 0 0 / 0.12);
-  --shadow-10: 0 6px 18px rgb(0 0 0 / 0.18);
-  --shadow-11: 0 -6px 20px rgb(0 0 0 / 0.08);
-  --shadow-12: 0 6px 24px rgb(0 0 0 / 0.1);
-  --shadow-13: 0 6px 24px rgb(0 0 0 / 0.12);
-  --shadow-14: 0 6px 24px rgb(0 0 0 / 0.25);
-  --shadow-15: 0 8px 24px rgb(0 0 0 / 0.1);
-  --shadow-16: 0 8px 24px rgb(0 0 0 / 0.12);
-  --shadow-17: 0 8px 28px rgb(0 0 0 / 0.12);
-  --shadow-18: 0 8px 28px rgb(0 0 0 / 0.18);
-  --shadow-19: 0 8px 28px rgb(0 0 0 / 0.22);
-  --shadow-20: 0 10px 30px rgb(0 0 0 / 0.3);
-  --shadow-21: 0 16px 48px rgb(0 0 0 / 0.18);
+
+  /* Corners grow with the thing: inside a row, in a menu, buttons, containers, windows. */
+  --radius-s: 4px; --radius-m: 6px; --radius-l: 8px; --radius-xl: 10px; --radius-2xl: 12px; --round: 50%; --pill: 999px;
+
+  /* Shadows: flat by default. */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.08); /* the selected tab on its tray, a thumbnail */
+  --mark-shadow: 0 1px 3px rgb(0 0 0 / 0.3); /* a small mark drawn over a picture or video, to stand off it */
+  --pop-shadow: 0 8px 28px rgb(0 0 0 / 0.12); /* anything floating: menus, toolbars, popovers */
+  --drawer-shadow: 0 -8px 28px rgb(0 0 0 / 0.12); /* the timeline's drawer, the one upward shadow */
+  --lift-shadow: 0 8px 24px rgb(0 0 0 / 0.18); /* under a thing being carried (AR-7c) */
+  --window-shadow: 0 16px 48px rgb(0 0 0 / 0.18); /* a window over the dimmed page, the tour's card, the big preview */
 }

@@ -39,5 +39,5 @@
   .check { display: flex; gap: 10px; align-items: center; margin: 0 0 8px; font-weight: 400; cursor: pointer; }
   .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   .eg { color: var(--accent); font-size: var(--text-m); }
-  select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--grey-24); border-radius: var(--radius-l); background: var(--white); font: inherit; font-size: var(--text-l); }
+  select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); font: inherit; font-size: var(--text-l); }
 </style>

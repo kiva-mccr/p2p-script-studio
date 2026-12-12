@@ -99,7 +99,7 @@ test('the preview zooms in and scrolls sideways in its box; names show only wher
   const clips = await preview.locator('.clip:not(.take)').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => [r.left, r.right]));
   for (let i = 1; i < clips.length; i++) expect(clips[i][0] - clips[i - 1][1]).toBeGreaterThanOrEqual(0.5);
   const shades = await preview.locator('.clip.take').evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundImage + ' ' + getComputedStyle(e).backgroundColor));
-  expect(shades[0]).toBe('none rgb(214, 239, 226)');
+  expect(shades[0]).toBe('none rgb(231, 244, 236)');
   expect(shades[1]).toBe('none rgb(191, 227, 210)');
 
   // Zoomed in to 16×, the tracks scroll sideways inside the box (never the page) and the names show.

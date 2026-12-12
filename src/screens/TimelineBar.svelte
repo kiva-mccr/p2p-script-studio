@@ -32,16 +32,16 @@
 </div>
 
 <style>
-  .bar { margin: 6px 0; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--grey-07); }
-  .bar.ph { border-style: dashed; background: var(--grey-02); }
+  .bar { margin: 6px 0; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--surface-sunken); }
+  .bar.ph { border-style: dashed; background: var(--surface); }
   .bar.open { border-color: var(--accent); }
-  .bar.lit { border-color: var(--orange-19); background: var(--orange-05); }
+  .bar.lit { border-color: var(--flag-mark); background: var(--flag-tint); }
   .line { display: flex; align-items: center; }
   .main { flex: 1; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 14px; border: 0; background: none; font-size: var(--text-m); text-align: left; color: var(--muted); }
   .name { font-weight: 600; color: var(--ink); }
   .what { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .len { font-size: var(--text-s); font-variant-numeric: tabular-nums; }
-  .x { width: 44px; height: 44px; margin-right: 2px; border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); font-size: var(--text-xl); }
+  .x { width: 44px; height: 44px; margin-right: 2px; border: 0; border-radius: var(--radius-l); background: none; color: var(--muted); font-size: var(--text-l); }
   .x:hover { color: var(--danger); }
   .edit { padding: 10px 14px 12px; border-top: 1px solid var(--line); }
 </style>

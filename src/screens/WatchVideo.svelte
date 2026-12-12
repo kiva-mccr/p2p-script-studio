@@ -12,6 +12,6 @@
 <style>
   .watch { position: absolute; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: var(--radius-m);
     background: color-mix(in srgb, var(--ink) 80%, transparent); color: var(--ground); }
-  .watch.big { width: 32px; height: 32px; border-radius: var(--radius-m-plus); }
+  .watch.big { width: 32px; height: 32px; border-radius: var(--radius-m); }
   .watch:hover, .watch:focus-visible { background: var(--ink); }
 </style>

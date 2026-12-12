@@ -99,5 +99,5 @@
   .pick > span, .count > span { min-width: 120px; font-weight: 500; }
   .pick label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
   .pick input { accent-color: var(--accent); }
-  .count input { width: 80px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--grey-24); border-radius: var(--radius-l); font: inherit; }
+  .count input { width: 80px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); font: inherit; }
 </style>

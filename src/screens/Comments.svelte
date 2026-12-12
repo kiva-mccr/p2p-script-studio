@@ -221,7 +221,7 @@
 
 <style>
   .comments { display: flex; flex-direction: column; gap: 10px; }
-  .back { padding: 10px 12px; border-radius: var(--radius-l); background: var(--orange-03); font-size: var(--text-m); line-height: 1.5; color: var(--grey-43); }
+  .back { padding: 10px 12px; border-radius: var(--radius-l); background: var(--flag-tint); font-size: var(--text-m); line-height: 1.5; color: var(--ink-2); }
   .back p { margin: 0; }
   .back b { color: var(--ink); font-weight: 600; }
   .message { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }

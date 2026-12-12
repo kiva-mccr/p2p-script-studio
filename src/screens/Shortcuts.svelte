@@ -98,12 +98,12 @@
 
 <style>
   .group { margin: 14px 0 2px; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
-  .line { display: flex; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid var(--grey-08); font-size: var(--text-l); }
+  .line { display: flex; align-items: center; gap: 8px; min-height: 36px; border-bottom: 1px solid var(--tray); font-size: var(--text-l); }
   .what { flex: 1; }
-  kbd, .key { padding: 2px 8px; border: 1px solid var(--grey-25); border-bottom-width: 2px; border-radius: var(--radius-s-plus); background: var(--grey-02);
+  kbd, .key { padding: 2px 8px; border: 1px solid var(--line-strong); border-bottom-width: 2px; border-radius: var(--radius-s); background: var(--surface);
     font-family: inherit; font-size: var(--text-s); font-weight: 500; line-height: 18px; color: var(--ink); white-space: nowrap; }
   .key { min-height: 28px; cursor: pointer; }
   .key:hover { border-color: var(--accent); }
-  .key.changing { border-color: var(--accent); background: var(--blue-07); color: var(--accent); }
+  .key.changing { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
   .reset { border: 0; background: none; padding: 4px; font-size: var(--text-s); color: var(--accent); cursor: pointer; }
 </style>

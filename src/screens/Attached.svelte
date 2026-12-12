@@ -122,12 +122,12 @@
     overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .under:hover { color: var(--accent); }
   .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 0 10px;
-    border: 1px solid var(--line); border-radius: var(--radius-3xl); background: var(--white); color: var(--ink); font-size: var(--text-m); }
+    border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--white); color: var(--ink); font-size: var(--text-m); }
   .chip:hover { border-color: var(--line-strong); }
   .chip svg, .size { flex: none; color: var(--muted); }
   .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .use { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-m); }
   .use:hover { border-color: var(--accent); color: var(--accent); }
-  .in-row { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--text-m); color: var(--green-09); }
+  .in-row { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--text-m); color: var(--added); }
 </style>

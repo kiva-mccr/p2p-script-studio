@@ -220,34 +220,34 @@
   .bad, .lost .open, li.lost { color: var(--danger); }
   .outline, .name-files { min-height: 40px; padding: 0 12px; font-size: var(--text-m); }
   .box { border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
-  h2 { margin: 0; padding: 10px 16px; background: var(--grey-02); font-size: var(--text-s); font-weight: 600; color: var(--muted);
+  h2 { margin: 0; padding: 10px 16px; background: var(--surface); font-size: var(--text-s); font-weight: 600; color: var(--muted);
     text-transform: uppercase; letter-spacing: 0.04em; }
   h2:not(:first-child) { border-top: 1px solid var(--line); }
-  .lost-head { background: var(--red-01); color: var(--danger); }
-  .find-head { background: var(--orange-02); color: var(--orange-23); }
+  .lost-head { background: var(--danger-tint); color: var(--danger); }
+  .find-head { background: var(--flag-tint); color: var(--warn-ink); }
   ul { margin: 0; padding: 0; list-style: none; }
-  .box > ul > li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--grey-09); }
+  .box > ul > li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--tray); }
   .thumb { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 32px;
-    border-radius: var(--radius-s); background: var(--grey-08); overflow: hidden; color: var(--accent); font-size: var(--text-m); }
+    border-radius: var(--radius-s); background: var(--tray); overflow: hidden; color: var(--accent); font-size: var(--text-m); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
-  .lost .thumb { border: 1px dashed var(--red-07); box-sizing: border-box; }
-  .find .thumb { background: var(--orange-03); }
+  .lost .thumb { border: 1px dashed var(--danger); box-sizing: border-box; }
+  .find .thumb { background: var(--flag-tint); }
   .name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .here .name { flex: 0 1 auto; max-width: 40%; }
   .here .rows { margin-left: auto; }
   .excerpt { flex: 1; min-width: 0; font-size: var(--text-m); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .find .name { color: var(--orange-23); font-size: var(--text-l); }
+  .find .name { color: var(--warn-ink); font-size: var(--text-l); }
   .open { align-self: flex-start; max-width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font-size: var(--text-l);
     font-weight: 500; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .open:hover { text-decoration: underline; }
   .where { font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rows { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
   .jump { min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--accent); font-size: var(--text-m); white-space: nowrap; }
-  .jump:hover { background: var(--blue-13); }
-  .by-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 16px; border-top: 1px solid var(--grey-09); font-size: var(--text-l); }
+  .jump:hover { background: var(--accent-tint); }
+  .by-row { display: flex; align-items: flex-start; gap: 12px; padding: 8px 16px; border-top: 1px solid var(--tray); font-size: var(--text-l); }
   .by-row ul { flex: 1; display: flex; flex-direction: column; gap: 4px; padding-top: 6px; }
   .by-row .open { font-weight: 400; }
-  li.find { color: var(--orange-23); }
+  li.find { color: var(--warn-ink); }
   .empty, .hint { font-size: var(--text-m); color: var(--muted); }
   .empty { padding: 24px 0; }
   .hint { margin: 8px 0 0; }

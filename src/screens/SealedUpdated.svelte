@@ -57,9 +57,9 @@
 
 <style>
   .updated { position: fixed; top: 64px; left: 50%; z-index: 19; transform: translateX(-50%); width: min(560px, calc(100% - 32px));
-    box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--green-08); border-radius: var(--radius-xl); background: var(--green-01);
-    box-shadow: var(--shadow-16); font-size: var(--text-l); line-height: 1.5; }
-  .updated p { margin: 0 0 8px; color: var(--green-11); }
+    box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--added); border-radius: var(--radius-xl); background: var(--added-bg);
+    box-shadow: var(--pop-shadow); font-size: var(--text-l); line-height: 1.5; }
+  .updated p { margin: 0 0 8px; color: var(--ink); }
   .updated .bad { color: var(--danger); }
   .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
   .outline { background: var(--white); }

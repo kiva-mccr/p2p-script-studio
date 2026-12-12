@@ -46,11 +46,11 @@
   .sum { color: var(--muted); font-variant-numeric: tabular-nums; }
   .words { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: right; font-size: var(--text-s); color: var(--muted); }
   .zoom { flex: none; display: inline-flex; gap: 2px; }
-  .zoom button { width: 28px; height: 28px; min-height: 0; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground); font-size: var(--text-xl); }
+  .zoom button { width: 28px; height: 28px; min-height: 0; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground); font-size: var(--text-l); }
   .zoom button:disabled { opacity: 0.4; }
-  .tracks { overflow-x: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-m-plus); background: color-mix(in srgb, var(--line) 35%, var(--ground)); }
+  .tracks { overflow-x: auto; overscroll-behavior: contain; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-m); background: color-mix(in srgb, var(--line) 35%, var(--ground)); }
   .in { display: flex; gap: 3px; }
-  .blk { flex: 1 0 0; min-width: 0; min-height: 30px; box-sizing: border-box; padding: 6px 8px; overflow: hidden; border-radius: var(--radius-s-plus); background: color-mix(in srgb, var(--accent) 22%, var(--ground)); font-size: var(--text-s); white-space: nowrap; }
+  .blk { flex: 1 0 0; min-width: 0; min-height: 30px; box-sizing: border-box; padding: 6px 8px; overflow: hidden; border-radius: var(--radius-s); background: color-mix(in srgb, var(--accent) 22%, var(--ground)); font-size: var(--text-s); white-space: nowrap; }
   .blk.now { background: color-mix(in srgb, var(--accent) 40%, var(--ground)); }
   .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

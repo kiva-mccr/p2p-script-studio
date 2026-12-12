@@ -67,7 +67,7 @@
 
 <style>
   .runs { margin: 12px 0; border: 1px solid var(--line-strong); border-radius: var(--radius-xl); overflow: hidden; }
-  figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--grey-05); border-bottom: 1px solid var(--line);
+  figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface-sunken); border-bottom: 1px solid var(--line);
     font-size: var(--text-s); color: var(--muted); }
   iframe { display: block; width: 100%; border: 0; background: var(--white); }
   img { display: block; max-width: 100%; margin: 10px 0; border-radius: var(--radius-m); }

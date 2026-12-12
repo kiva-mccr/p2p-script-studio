@@ -101,16 +101,16 @@
 <style>
   label { display: block; margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; }
   .picker { position: relative; }
-  .field { width: 100%; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--grey-24);
+  .field { width: 100%; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-l); background: var(--white); color: var(--ink); font: inherit; font-size: var(--text-l); text-align: left; }
   .field[aria-expanded='true'] { border-color: var(--accent); }
   .field svg { flex: none; color: var(--muted); }
   .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag { flex: none; font-size: var(--text-m); color: var(--muted); }
   .list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1; margin: 0; padding: 6px; list-style: none;
-    border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-15); }
+    border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--pop-shadow); }
   .list li { min-height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border-radius: var(--radius-m); font-size: var(--text-l); cursor: pointer; }
-  .list li.active { background: var(--blue-07); }
+  .list li.active { background: var(--accent-tint); }
   .tick { width: 14px; flex: none; color: var(--accent); }
   .group { margin: 20px 0 8px; font-size: var(--text-l); font-weight: 500; }
   .check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 10px; font-weight: 400; line-height: 1.4; cursor: pointer; }

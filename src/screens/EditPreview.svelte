@@ -160,7 +160,7 @@
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; }
   .top .small { flex: 1 1 300px; margin: 0; }
   .zoom { display: inline-flex; align-items: center; gap: 4px; }
-  .zoom button { width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font-size: var(--text-xl); }
+  .zoom button { width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font-size: var(--text-l); }
   .zoom button:disabled { opacity: 0.4; }
   .times { min-width: 28px; font-size: var(--text-s); color: var(--muted); }
   .tracks { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 0 8px; font-size: var(--text-xs); }
@@ -172,21 +172,21 @@
   .ruler { position: relative; overflow: hidden; box-sizing: border-box; color: var(--muted); border-bottom: 1px solid var(--line); }
   .ruler span { white-space: nowrap; }
   .ruler span, .section, .pin, .clip { position: absolute; }
-  .lane { position: relative; flex: none; overflow: hidden; border-radius: var(--radius-s); background: var(--grey-02); }
+  .lane { position: relative; flex: none; overflow: hidden; border-radius: var(--radius-s); background: var(--surface); }
   .lane.h-sections, .lane.h-marks { background: none; }
-  .section { top: 0; bottom: 0; box-sizing: border-box; padding: 3px 6px; border-left: 2px solid var(--orange-15); border-radius: 0 var(--radius-xs) var(--radius-xs) 0; background: var(--orange-08);
-    color: var(--orange-26); font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .pin { top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: var(--radius-hair); background: var(--orange-15); }
-  .clip { top: 0; bottom: 0; box-sizing: border-box; padding: 4px 6px; border: 1px solid var(--blue-32); border-radius: var(--radius-s); background: var(--blue-22);
-    color: var(--blue-41); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  .clip.tiny { border-radius: var(--radius-2xs); }
-  .clip.card { border: 1px dashed var(--grey-33); background: var(--grey-14); color: var(--grey-43); }
-  .clip.take { padding: 3px 6px; border-color: var(--green-05); background: var(--green-03); color: var(--green-10); }
-  .clip.take.odd { background: var(--green-04); }
-  .clip.words { border-color: var(--grey-26); background: var(--white); color: var(--grey-43); padding: 3px 6px; }
+  .section { top: 0; bottom: 0; box-sizing: border-box; padding: 3px 6px; border-left: 2px solid var(--status-review); border-radius: 0 var(--radius-s) var(--radius-s) 0; background: var(--flag-tint-strong);
+    color: var(--warn-ink); font-weight: 500; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pin { top: 0; bottom: 0; width: 2px; margin-left: -1px; border-radius: var(--radius-s); background: var(--status-review); }
+  .clip { top: 0; bottom: 0; box-sizing: border-box; padding: 4px 6px; border: 1px solid var(--accent-line); border-radius: var(--radius-s); background: var(--accent-tint-strong);
+    color: var(--accent-dark); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .clip.tiny { border-radius: var(--radius-s); }
+  .clip.card { border: 1px dashed var(--faint); background: var(--line); color: var(--ink-2); }
+  .clip.take { padding: 3px 6px; border-color: var(--status-approved); background: var(--added-bg); color: var(--added); }
+  .clip.take.odd { background: var(--added-line); }
+  .clip.words { border-color: var(--line-strong); background: var(--white); color: var(--ink-2); padding: 3px 6px; }
   .clip.bare { padding: 0; }
   h3 { margin: 0 0 6px; font-size: var(--text-l); font-weight: 600; }
-  .list { margin: 0; padding: 0; list-style: none; font: 12.5px/1.8 ui-monospace, Menlo, monospace; color: var(--grey-43); }
+  .list { margin: 0; padding: 0; list-style: none; font: 12.5px/1.8 ui-monospace, Menlo, monospace; color: var(--ink-2); }
   .list .in { padding-left: 2ch; }
   .list span { color: var(--muted); }
   .run { display: block; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }

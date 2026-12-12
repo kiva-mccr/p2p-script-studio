@@ -37,18 +37,18 @@
 
 <style>
   .take { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 0; font-size: var(--text-m); color: var(--muted); }
-  .old { display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: var(--pill); background: var(--orange-03);
-    color: var(--orange-23); font-size: var(--text-s); font-weight: 500; }
+  .old { display: inline-flex; align-items: center; gap: 2px; padding: 1px 8px; border-radius: var(--pill); background: var(--flag-tint);
+    color: var(--warn-ink); font-size: var(--text-s); font-weight: 500; }
   .old:has(button) { padding-right: 2px; }
   .old button { min-width: 20px; min-height: 20px; padding: 0; border: 0; border-radius: var(--pill); background: none; color: inherit;
     font-size: var(--text-l); cursor: pointer; }
-  .old button:hover { background: var(--orange-09); }
+  .old button:hover { background: var(--flag-tint-strong); }
   .play { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0 10px; border: 1px solid var(--accent);
-    border-radius: var(--pill); background: var(--blue-13); color: var(--accent); font-size: var(--text-m); font-weight: 500; }
-  .bar { flex: 0 1 72px; height: 4px; border-radius: var(--radius-2xs); background: var(--line); overflow: hidden; }
+    border-radius: var(--pill); background: var(--accent-tint); color: var(--accent); font-size: var(--text-m); font-weight: 500; }
+  .bar { flex: 0 1 72px; height: 4px; border-radius: var(--radius-s); background: var(--line); overflow: hidden; }
   .bar span { display: block; height: 100%; background: var(--accent); }
   .timing { --spin: var(--accent); flex-basis: 100%; display: flex; align-items: center; gap: 6px; font-size: var(--text-s); }
-  .drop { min-height: 28px; padding: 0 6px; border: 0; background: none; color: var(--grey-36); font-size: var(--text-xl); opacity: 0; }
+  .drop { min-height: 28px; padding: 0 6px; border: 0; background: none; color: var(--faint); font-size: var(--text-l); opacity: 0; }
   /* Seen while the mouse is on the row (Write's .row) or the button has the keyboard. */
   :global(.row:hover) .drop, .drop:focus-visible { opacity: 1; }
   .drop:hover { color: var(--danger); }

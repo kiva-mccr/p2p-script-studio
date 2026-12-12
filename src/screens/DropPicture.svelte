@@ -56,14 +56,14 @@
 
 <style>
   .desk { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-s); color: var(--muted); }
-  .tile { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border: 1px solid var(--line); border-radius: var(--radius-m-plus); background: var(--ground); color: var(--ink); font-size: var(--text-m); }
+  .tile { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px 3px 3px; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--ground); color: var(--ink); font-size: var(--text-m); }
   .desk .tile { cursor: grab; }
-  .shot { width: 28px; height: 20px; border-radius: var(--radius-xs); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, var(--ground)), var(--accent) 60%, var(--accent-dark)); }
+  .shot { width: 28px; height: 20px; border-radius: var(--radius-s); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 55%, var(--ground)), var(--accent) 60%, var(--accent-dark)); }
   .rows { align-self: stretch; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--ground); }
   .line { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: start; padding: 6px 8px 6px 4px; }
   .line + .line { border-top: 1px solid var(--line); }
   .n { padding-top: 6px; font-size: var(--text-s); color: var(--muted); text-align: right; padding-right: 6px; }
-  .cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 34px; box-sizing: border-box; padding: 3px 6px; border: 1.5px solid transparent; border-radius: var(--radius-m-plus); }
+  .cell { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-height: 34px; box-sizing: border-box; padding: 3px 6px; border: 1.5px solid transparent; border-radius: var(--radius-m); }
   .add { font-size: var(--text-m); color: var(--muted); }
   .here { display: none; font-size: var(--text-s); font-weight: 500; color: var(--accent); }
   .lit .cell { border-style: dashed; border-color: color-mix(in srgb, var(--accent) 55%, var(--ground)); background: color-mix(in srgb, var(--accent) 8%, var(--ground)); }

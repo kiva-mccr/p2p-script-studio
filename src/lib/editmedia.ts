@@ -207,8 +207,8 @@ export function card(g: CanvasRenderingContext2D, text: string, width: number, h
     }
     return lines.length > most ? [...lines.slice(0, most - 1), `${lines[most - 1]}…`] : lines;
   };
-  const big = `${size}px Inter, system-ui, sans-serif`;
-  const note = `${small}px Inter, system-ui, sans-serif`;
+  const big = `${size}px 'Inter Variable', Inter, system-ui, sans-serif`;
+  const note = `${small}px 'Inter Variable', Inter, system-ui, sans-serif`;
   const shown = wrapped(text, big, 8);
   const extra = find.length ? ['Still to find or film:', ...wrapped(find.join(' · '), note, 4)] : [];
   const gap = shown.length && extra.length ? size * 0.6 : 0;

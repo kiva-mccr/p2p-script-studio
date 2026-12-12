@@ -85,18 +85,18 @@
   ol { margin: 0; padding: 8px; list-style: none; font-size: var(--text-m); }
   li { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto 120px 48px; gap: 12px; align-items: center; padding: 0 8px; border-radius: var(--radius-m); }
   li > :last-child { text-align: right; }
-  li.lit { background: var(--blue-09); }
+  li.lit { background: var(--accent-tint); }
   li.lit .row { font-weight: 600; }
   .num { color: var(--muted); }
   .row { min-height: 36px; padding: 0; border: 0; background: none; text-align: left; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .row:hover { color: var(--accent); }
-  .row.silent, .left { color: var(--orange-21); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .row.silent, .left { color: var(--warn-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .left { min-height: 36px; line-height: 36px; }
-  .missing { font-size: var(--text-s); color: var(--orange-21); }
-  .pause { font-size: var(--text-s); color: var(--grey-36); min-height: 20px; }
+  .missing { font-size: var(--text-s); color: var(--warn-ink); }
+  .pause { font-size: var(--text-s); color: var(--faint); min-height: 20px; }
   .wave { position: relative; height: 22px; }
   .wave svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .wave path { fill: none; stroke: var(--grey-26); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
-  .wave.on path { stroke: var(--blue-29); }
+  .wave path { fill: none; stroke: var(--line-strong); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .wave.on path { stroke: var(--accent-line); }
   .wave .played path { stroke: var(--accent); }
 </style>
