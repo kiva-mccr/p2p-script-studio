@@ -13,6 +13,7 @@ line; finished steps themselves go in ROADMAP.md.
   PB-24a is done (2026-12-12): a clip in a collage without turns that waited for its file catches up too.
   KP-23 is done (2026-12-12): History's Join panel gives ids to the versions it reads; KP-30 is the rest of History.
   KP-21 is done (2026-12-12): a suggestion's Why draws its equations.
+  KP-15 is done (2026-12-12): History's timeline glides to a dot reached with the keyboard, the zoom kept.
   The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
   list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
 - PL-1 (HTML plugins, docs/plugins.md, lib/plugins.md): PL-1a is done (2026-12-12): the `plugins/` folder, plugin.json,

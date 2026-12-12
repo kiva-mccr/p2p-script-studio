@@ -24,3 +24,7 @@ k while dots and text grow only by `grows(k)` (k^⅓: 2× at the most zoom, 8×)
 - The drawing is laid out as at k 1 (`layout`'s `z` = k / f only lets squeezed dots and their labels show once they
   have the room): a place in it is the pointer's place in the box over k (the base drag does this).
 - `d3-transition` is imported for its side effect (a selection's `transition()`): keep the import.
+- `show` (KP-15, a dot reached with the keyboard) glides with its own tween, never `translateTo` in a transition:
+  d3-zoom's glide (`interpolateZoom`) zooms out and back in on the way, and the zoom level must stay. The transition
+  has its own name (`SHOW`), because each step's `zoom.transform` interrupts the unnamed one (it stopped after 1 px);
+  so a wheel or drag (`start` with a `sourceEvent`) interrupts it by name.

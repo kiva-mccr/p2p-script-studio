@@ -3192,9 +3192,11 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
 - [ ] **KP-14** A sequence inside a collage (AS-12): a left-out picture between two pictures breaks `same place`.
   `placesOf` (lib/timeline.ts) counts left-out pictures, the panel's + links only shown ones, so the + seems dead and
   moving a picture can quietly unlink two (timeline, preview and exports).
-- [ ] **KP-15** History's timeline (HI-6): a dot reached with Tab or Find can stay out of view when zoomed in or in a
+- [x] **KP-15** History's timeline (HI-6): a dot reached with Tab or Find can stay out of view when zoomed in or in a
   narrow window; `overflow: clip` stopped the browser scrolling to it and nothing pans to it instead (HistoryTree,
-  lib/panzoom.svelte.ts).
+  lib/panzoom.svelte.ts). Done (2026-12-12): a dot or name reached with the keyboard glides into the middle of
+  the view, the zoom kept, at once with less motion (`PanZoom.show`). The browser's own Find in page sends no event,
+  so a match it finds in the timeline can still sit out of view.
 - [ ] **KP-16** Untested deletes in the shared folder: saving clears old change files in `.studio/changes/` (`#keep`
   in lib/saving.svelte.ts) with no test that it keeps the ones not yet read. A slip there loses a teammate's save
   without a sound. Also untested: an export with a missing clip ("Saved, but N files couldn't be read", lib/editmedia.ts)

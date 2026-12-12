@@ -711,6 +711,38 @@ test('History\'s timeline zooms with the wheel, moves when dragged, and Fit puts
   await expect.poll(async () => (await zoom()).a).toBe(2);
 });
 
+// KP-15: the box clips, so the browser can't scroll to a dot reached with the keyboard; the drawing glides to it,
+// the zoom kept.
+for (const still of [false, true]) test(`zoomed in, a dot reached with Tab out of view is brought into it${still ? ', at once with less motion' : ''}`, async ({ page, studio }) => {
+  if (still) await page.emulateMedia({ reducedMotion: 'reduce' });
+  await studio.open(historyFiles(Array.from({ length: 70 }, (_, i) => ({
+    id: `v${String(i).padStart(7, '0')}`, parents: i ? [`v${String(i - 1).padStart(7, '0')}`] : [], who: 'Jo',
+    text: example.replace('Slow push-in on a sunlit leaf.', `Shot ${Math.floor(i / 2)}.`).replace('They turn it into sugar', `They make sugar ${Math.ceil(i / 2)}`),
+  }))));
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const view = timeline.locator('.view');
+  const zoom = () => timeline.locator('.box').evaluate((b) => new DOMMatrix(getComputedStyle(b).transform).a);
+  for (const k of [2, 4, 8]) {
+    await timeline.getByRole('button', { name: 'Zoom in' }).click();
+    await expect.poll(zoom).toBe(k);
+  }
+  const inside = async (n: number) => {
+    const [v, d] = [(await view.boundingBox())!, (await timeline.locator(`[data-dot="${n}"]`).boundingBox())!];
+    return d.x >= v.x && d.x + d.width <= v.x + v.width && d.y >= v.y && d.y + d.height <= v.y + v.height;
+  };
+  expect(await inside(0)).toBe(false);
+  // Focus on dot 1 (it may be out of view too), then the keyboard to dot 0.
+  await timeline.locator('[data-dot="1"]').focus();
+  await page.keyboard.press('Shift+Tab');
+  await expect(timeline.locator('[data-dot="0"]')).toBeFocused();
+  expect(await zoom()).toBe(8); // on the way too: d3-zoom's own glide would zoom out and back
+  if (still) expect(await inside(0)).toBe(true);
+  await expect.poll(() => inside(0)).toBe(true);
+  expect(await zoom()).toBe(8);
+});
+
 // The base's ring is still carried onto another dot when zoomed in: the drawing's own place is the pointer's over k.
 test('zoomed in, the base still drags onto another dot', async ({ page }) => {
   await setUp(page, '#/Episode%2003', twoLines().files);
