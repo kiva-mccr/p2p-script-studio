@@ -3039,6 +3039,9 @@ One PR each, in this order.
   window over to a closed bar it should close too… and vice versa"; a five-line plan, "Go, build it"): dropped on a
   folded side it joins the tabs on the edge and the side stays folded; on an open side it is shown; by drag or by the
   menu alike. A side with no tab yet opens; a tab put down on its own side changes nothing. Done 2026-12-11.
+- [x] **DK-3** A half-typed reply survives the move (the user's go, 2026-12-11): a reply or an edit being typed in
+  a comment card, with its files, is back in its box after the Comments tab is carried or sent to the other side, or
+  its side is folded and opened (lib/typed.md; in memory, for this visit). Done 2026-12-11.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
 
