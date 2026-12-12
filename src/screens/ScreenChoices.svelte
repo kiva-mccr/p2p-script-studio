@@ -52,7 +52,7 @@
 {/snippet}
 
 {#if of === 'sides'}
-  {#each SIDE_TABS as tab (tab)}
+  {#each SIDE_TABS.filter((t) => !(__SEALED__ && t === 'plugins')) as tab (tab)}
     <div class="pick" role="radiogroup" aria-label={TAB_NAMES[tab]}>
       <span>{TAB_NAMES[tab]}</span>
       <label><input type="radio" name="side-{tab}" checked={left.includes(tab)} onchange={() => dock(tab, true)} /> Left</label>

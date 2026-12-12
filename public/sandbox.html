@@ -18,18 +18,28 @@
     // A page with no origin has no storage: reading localStorage throws, which stops many apps at their first line.
     // Each gets a stand-in that forgets everything when the frame goes (PL-1a).
     ['localStorage', 'sessionStorage'].forEach(function (name) {
-      var kept = {};
-      var has = function (k) { return Object.prototype.hasOwnProperty.call(kept, k); };
-      try {
-        Object.defineProperty(window, name, { configurable: true, value: {
-          getItem: function (k) { return has(k) ? kept[k] : null; },
-          setItem: function (k, v) { kept[k] = String(v); },
-          removeItem: function (k) { delete kept[k]; },
-          clear: function () { kept = {}; },
-          key: function (i) { var k = Object.keys(kept)[i]; return k === undefined ? null : k; },
-          get length() { return Object.keys(kept).length; }
-        } });
-      } catch (err) { /* the browser kept its own: the app sees what it would anyway */ }
+      var kept = Object.create(null);
+      var own = {
+        getItem: function (k) { return k in kept ? kept[k] : null; },
+        setItem: function (k, v) { kept[k] = String(v); },
+        removeItem: function (k) { delete kept[k]; },
+        clear: function () { kept = Object.create(null); },
+        key: function (i) { var k = Object.keys(kept)[i]; return k === undefined ? null : k; }
+      };
+      // As the real one: `localStorage.theme`, `localStorage.theme = 'dark'` and Object.keys() see what is kept.
+      var stand = new Proxy(own, {
+        get: function (o, k) { return k === 'length' ? Object.keys(kept).length : k in o ? o[k] : typeof k === 'string' && k in kept ? kept[k] : undefined; },
+        set: function (o, k, v) { kept[k] = String(v); return true; },
+        has: function (o, k) { return k in o || k in kept; },
+        deleteProperty: function (o, k) { delete kept[k]; return true; },
+        ownKeys: function () { return Object.keys(kept); },
+        getOwnPropertyDescriptor: function (o, k) { return k in kept ? { value: kept[k], writable: true, enumerable: true, configurable: true } : undefined; }
+      });
+      try { Object.defineProperty(window, name, { configurable: true, value: stand }); } catch (err) { /* the browser kept its own: the app sees what it would anyway */ }
+    });
+    // A file dropped on an app that takes no drops would send the frame off to show that file: nothing happens instead.
+    ['dragover', 'drop'].forEach(function (type) {
+      addEventListener(type, function (e) { if (!e.defaultPrevented) e.preventDefault(); });
     });
     var doc = new DOMParser().parseFromString(e.data.html, 'text/html');
     var html = document.importNode(doc.documentElement, true);

@@ -10,7 +10,8 @@ const APP = `<!doctype html><html><head><title>Word counter</title></head><body>
 <textarea id="t" aria-label="Text"></textarea><output id="n"></output><p id="parent"></p><p id="store"></p><p id="loaded"></p>
 <script>
   localStorage.setItem('seen', 'yes');
-  document.getElementById('store').textContent = 'kept ' + localStorage.getItem('seen') + ' ' + localStorage.length + ' ' + (localStorage.getItem('none') === null);
+  localStorage.theme = 'dark';
+  document.getElementById('store').textContent = 'kept ' + localStorage.seen + ' ' + localStorage.getItem('theme') + ' ' + localStorage.length + ' ' + Object.keys(localStorage) + ' ' + (localStorage.getItem('none') === null);
   const t = document.getElementById('t');
   t.addEventListener('input', () => (document.getElementById('n').textContent = t.value.trim().split(/\\s+/).filter(Boolean).length + ' words'));
   try { document.getElementById('parent').textContent = parent.document.title; } catch { document.getElementById('parent').textContent = 'parent locked'; }
@@ -44,7 +45,7 @@ test('a plugin from the folder is added by agreeing once, runs locked in the sid
   await app.getByLabel('Text').fill('every leaf is a factory');
   await expect(app.locator('#n')).toHaveText('5 words');
   await expect(app.locator('#parent')).toHaveText('parent locked');
-  await expect(app.locator('#store')).toHaveText('kept yes 1 true'); // a stand-in: the box has no storage of its own
+  await expect(app.locator('#store')).toHaveText('kept yes dark 2 seen,theme true'); // a stand-in: the box has no storage of its own
   await expect(app.locator('#loaded')).toHaveText('loaded');
   expect(await page.evaluate(() => localStorage.getItem('seen'))).toBeNull(); // nothing of it reached the site's own
 
@@ -77,7 +78,13 @@ test('a plugin whose files changed since it was agreed to is not run until agree
   const again = page.getByRole('dialog');
   await again.getByRole('button', { name: 'Add Word counter' }).click();
   await again.getByRole('button', { name: 'Allow' }).click();
-  await expect(page.frameLocator('iframe[title="Word counter"]').locator('#loaded')).toHaveText('changed app');
+  const app = page.frameLocator('iframe[title="Word counter"]');
+  await expect(app.locator('#loaded')).toHaveText('changed app');
+  // An app that reloads itself ("Start over") is handed the same agreed app again, not left blank.
+  await app.getByLabel('Text').fill('typed before the reload');
+  await app.getByLabel('Text').evaluate(() => location.reload());
+  await expect(app.getByLabel('Text')).toHaveValue('');
+  await expect(app.locator('#loaded')).toHaveText('changed app');
 });
 
 test('a plugin that says "window" opens in a window over the page', async ({ page, studio }) => {
@@ -89,7 +96,7 @@ test('a plugin that says "window" opens in a window over the page', async ({ pag
   const box = page.getByRole('dialog', { name: 'Photo editor' });
   await expect(box.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
   await expect(page.frameLocator('iframe[title="Photo editor"]').locator('#parent')).toHaveText('parent locked');
-  expect((await box.locator('iframe').boundingBox())!.height).toBeGreaterThan(300);
+  await expect.poll(async () => (await box.locator('iframe').boundingBox())?.height ?? 0).toBeGreaterThan(300);
   await expect(page.getByRole('complementary', { name: 'Plugins' })).toHaveCount(0);
   await box.getByRole('button', { name: 'Close' }).click();
   await expect(page.locator('iframe')).toHaveCount(0);
@@ -109,6 +116,9 @@ test('an .html file is put in plugins/ with its manifest, then asked about like 
   await win.getByRole('button', { name: 'Put it in plugins/' }).click();
   await expect(win.getByRole('alert')).toContainText('say its licence');
   await win.getByLabel(/^Licence/).fill('MIT');
+  await win.getByLabel(/^Where it comes from/).fill('https://github.com:someone/x'); // what the reader would refuse, the form refuses first
+  await win.getByRole('button', { name: 'Put it in plugins/' }).click();
+  await expect(win.getByRole('alert')).toContainText('web address');
   await win.getByLabel(/^Where it comes from/).fill('javascript:alert(1)');
   await win.getByRole('button', { name: 'Put it in plugins/' }).click();
   await expect(win.getByRole('alert')).toContainText('web address');

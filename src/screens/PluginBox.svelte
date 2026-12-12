@@ -29,11 +29,11 @@
     return () => (gone = true);
   });
 
-  // The frame says when it's ready; only this frame's messages count, and the app is handed over once.
-  let sent = false;
+  // The frame says when it's ready, each time it loads (an app's "Start over" may reload it); only this frame's
+  // messages count, and all it is ever sent is the agreed app.
   function heard(e: MessageEvent) {
     if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-    if (e.data.ready && html && !sent) ((sent = true), frame.contentWindow?.postMessage({ html }, '*'));
+    if (e.data.ready && html) frame.contentWindow?.postMessage({ html }, '*');
   }
 </script>
 
@@ -50,7 +50,7 @@
   {:else if at === 'reading'}
     <p class="wait"><Spin /> Reading the plugin…</p>
   {:else if at === 'problem'}
-    <Notice --notice-margin="12px">{problem}</Notice>
+    <Notice --notice-margin="12px" data-hide>{problem}</Notice>
   {:else if at === 'changed'}
     <Notice kind="note" row --notice-margin="12px">
       <p>This plugin's files changed since you agreed to it, so it wasn't run.</p>

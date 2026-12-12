@@ -51,13 +51,14 @@ export class Plugged {
   }
 
   agree(plugin: Plugin, mark: string) {
-    this.agreed[plugin.id] = { mark, name: plugin.name, show: plugin.show };
+    this.agreed = { ...kept(this.#key), [plugin.id]: { mark, name: plugin.name, show: plugin.show } };
     this.#keep();
   }
 
   /** Forgets the agreement in this browser; the plugin's folder stays for everyone else. */
   remove(id: string) {
-    delete this.agreed[id];
+    const { [id]: _gone, ...rest } = kept(this.#key);
+    this.agreed = rest;
     if (this.win === id) this.win = '';
     if (this.tab === id) this.tab = '';
     this.#keep();
@@ -73,6 +74,8 @@ export class Plugged {
     return a.show;
   }
 
+  // Each change starts from what the browser holds now, not from what this tab read on opening: another tab's Remove
+  // must not be undone by this tab's Add.
   #keep() {
     keep(this.#key, JSON.stringify(this.agreed));
   }

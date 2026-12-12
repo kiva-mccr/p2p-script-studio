@@ -81,7 +81,8 @@ async function found(dir: FileSystemDirectoryHandle, id: string): Promise<{ at: 
 export async function listPlugins(root: FileSystemDirectoryHandle): Promise<Found[]> {
   const dir = await pluginsDir(root);
   if (!dir) return [];
-  const ids = (await listing(dir)).filter((h) => h.kind === 'directory' && !h.name.startsWith('.')).map((h) => h.name).sort((a, b) => a.localeCompare(b));
+  // `__proto__` could never be kept as agreed to (lib/plugged.svelte.ts keeps them by folder name): it is no plugin.
+  const ids = (await listing(dir)).filter((h) => h.kind === 'directory' && !h.name.startsWith('.') && h.name !== '__proto__').map((h) => h.name).sort((a, b) => a.localeCompare(b));
   return Promise.all(ids.map(async (id) => (({ id, plugin, problem }) => ({ id, plugin, problem }))(await found(dir, id))));
 }
 
@@ -115,11 +116,21 @@ export function titleOf(html: string): string {
   return title.replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim().slice(0, 80);
 }
 
+/** What stops a new plugin being put in the folder, in plain words, or '': the same checks it is read with, so the
+ * form can't write a plugin that is then refused for everyone. */
+export function refused(file: File, about: Omit<About, 'app'>): string {
+  if (!/\.html?$/i.test(file.name)) return 'A plugin is an .html file.';
+  if (file.size > APP_LIMIT) return `${file.name} is over 50 MB, too big to run here.`;
+  if (!about.name || !about.licence) return 'Give it a name and say its licence (such as MIT).';
+  const read = readManifest(JSON.stringify({ ...about, app: 'index.html' }));
+  return typeof read !== 'string' ? '' : /source/.test(read) ? 'Its source must be a web address (https://…), or left empty.' : read;
+}
+
 /** Puts a new plugin in plugins/: a folder named after it, holding the app as it came and its plugin.json (written
  * last, so a half-made folder never lists as a plugin). Never over a folder already there. Returns its id. */
 export async function addPlugin(root: FileSystemDirectoryHandle, file: File, about: Omit<About, 'app'>): Promise<string> {
   const dir = await subdir(root, PLUGINS_DIR, true);
-  const id = await freeName(safeName(about.name).replace(/\./g, ' ') || 'plugin', (name) => exists(dir, name));
+  const id = await freeName(safeName(about.name.replace(/\./g, ' ')) || 'plugin', (name) => exists(dir, name));
   const at = await subdir(dir, id, true);
   const app = await freeName(isApp(file.name) ? file.name : 'index.html', () => false);
   await writeFile(at, app, file);

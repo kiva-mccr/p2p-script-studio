@@ -4,7 +4,7 @@
   import Window from './Window.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
-  import { addPlugin, listPlugins, loadPlugin, titleOf, PLUGINS_DIR, type Found, type Loaded, type Show } from '../lib/plugins';
+  import { addPlugin, listPlugins, loadPlugin, refused, titleOf, PLUGINS_DIR, type Found, type Loaded, type Show } from '../lib/plugins';
   import type { Plugged } from '../lib/plugged.svelte';
 
   // The Plugins window (PL-1a, lib/plugins.md; mock-up https://claude.ai/artifact/1nPUZViArmHsieKuD118q8): the
@@ -22,9 +22,14 @@
   const read = async () => (list = __SEALED__ ? [] : await listPlugins(plugged.root).catch(() => []));
   $effect(() => void read());
 
+  // Only the plugin asked for last is ever shown to agree to: a slow read of an earlier one must not take its place
+  // under the Allow button.
+  let asked = 0;
   async function ask(id: string) {
+    const mine = ++asked;
     error = '';
     const got = await loadPlugin(plugged.root, id);
+    if (mine !== asked) return;
     if (typeof got === 'string') error = got;
     else asking = got;
   }
@@ -38,19 +43,18 @@
   async function picked(file: File | undefined) {
     error = '';
     if (!file) return;
-    if (!/\.html?$/i.test(file.name)) return void (error = 'A plugin is an .html file.');
+    if ((error = refused(file, { name: 'x', licence: 'x', source: '', show: 'tab' }))) return;
     fresh = { file, name: titleOf(await file.slice(0, 65536).text()) || file.name.replace(/\.html?$/i, ''), licence: '', source: '', show: 'tab' };
   }
 
   async function put() {
     if (!fresh || busy) return;
-    const { file, ...about } = fresh;
-    if (!about.name.trim() || !about.licence.trim()) return void (error = 'Give it a name and say its licence (such as MIT).');
-    if (about.source.trim() && !/^https?:\/\/\S+$/i.test(about.source.trim())) return void (error = 'Its source must be a web address (https://…), or left empty.');
+    const { file } = fresh;
+    const about = { name: fresh.name.trim(), licence: fresh.licence.trim(), source: fresh.source.trim(), show: fresh.show };
+    if ((error = refused(file, about))) return;
     busy = true;
-    error = '';
     try {
-      const id = await addPlugin(plugged.root, file, { name: about.name.trim(), licence: about.licence.trim(), source: about.source.trim(), show: about.show });
+      const id = await addPlugin(plugged.root, file, about);
       fresh = null;
       await read();
       await ask(id);
@@ -82,7 +86,7 @@
       </ul>
       <p class="help">It is someone else's code: add it only if you trust where it comes from. You agree once per plugin, in this browser, and can remove it at any time. If its files change, you are asked again.</p>
       <div class="ends">
-        <button class="outline" onclick={() => (asking = null)}>Not now</button>
+        <button class="outline" onclick={() => ((asking = null), asked++)}>Not now</button>
         <button class="dark" onclick={allow}>Allow</button>
       </div>
     {:else if fresh}
@@ -95,7 +99,7 @@
         <label><input type="radio" bind:group={fresh.show} value="tab" /> A tab in the side panel</label>
         <label><input type="radio" bind:group={fresh.show} value="window" /> A window over the page</label>
       </div>
-      {#if error}<Notice --notice-margin="12px 0 0">{error}</Notice>{/if}
+      {#if error}<Notice --notice-margin="12px 0 0" data-hide>{error}</Notice>{/if}
       <div class="ends">
         <button class="outline" onclick={() => ((fresh = null), (error = ''))}>Cancel</button>
         <button class="dark" class:busy disabled={busy} onclick={put}>{#if busy}<Spin /> Adding…{:else}Put it in {PLUGINS_DIR}/{/if}</button>
@@ -128,7 +132,7 @@
           <p class="about">No plugins in this folder yet.</p>
         {/each}
       {/if}
-      {#if error}<Notice --notice-margin="12px 0 0">{error}</Notice>{/if}
+      {#if error}<Notice --notice-margin="12px 0 0" data-hide>{error}</Notice>{/if}
       <label class="drop" ondragover={(e) => e.dataTransfer?.types.includes('Files') && e.preventDefault()}
         ondrop={(e) => (e.preventDefault(), picked(e.dataTransfer?.files[0]))}>
         Drop an .html file here, or <span>choose a file…</span>

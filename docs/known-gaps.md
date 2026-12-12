@@ -394,3 +394,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   file), a big one (tens of MB posted to the frame), Edge on Windows, the network drive, and two people adding the
   same plugin. The locked box's WebRTC gap (KP-30) was seen to exist in test Chromium (a peer connection gathered a
   candidate inside the box); no real leak was attempted.
+  In the box an app's own Download, pop-ups and `alert`/`confirm` do nothing (PL-1b catches the download); an app that
+  relies on them looks broken until then. A folder that can't be read lists as "no plugins" rather than saying why.

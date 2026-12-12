@@ -68,6 +68,15 @@ describe('what this browser agreed to', () => {
     expect([plugged.tabs, plugged.shown, plugged.open('Reading level')]).toEqual([[], '', null]);
     expect(new Plugged(root('Video Scripts')).agreed).toEqual({});
   });
+  it('another tab’s Remove is not undone by this tab’s Add', () => {
+    const here = new Plugged(root('Video Scripts'));
+    const there = new Plugged(root('Video Scripts'));
+    here.agree(plugin, 'abc');
+    there.agree({ ...plugin, id: 'Other', name: 'Other' }, 'def');
+    here.remove('Reading level');
+    there.agree({ ...plugin, id: 'Third', name: 'Third' }, 'ghi');
+    expect(Object.keys(new Plugged(root('Video Scripts')).agreed).sort()).toEqual(['Other', 'Third']);
+  });
   it('a window plugin is no tab; a kept value that is not ours agrees to nothing', () => {
     const plugged = new Plugged(root('Video Scripts'));
     plugged.agree({ ...plugin, id: 'Photo', name: 'Photo', show: 'window' }, 'def');
