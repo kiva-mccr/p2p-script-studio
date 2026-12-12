@@ -3,14 +3,14 @@
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, picks, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords } from '../lib/readtime.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
   import AfterEditor from './AfterEditor.svelte';
   import CollageArrange from './CollageArrange.svelte';
   import PlaceLine from './PlaceLine.svelte';
-  import { movePicture, orderPictures, sharing, swapPlaces } from '../lib/collage';
+  import { movePicture, orderPictures, sameAfter, swapPlaces } from '../lib/collage';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
   // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
@@ -63,9 +63,14 @@
   }
   let quiet = $state(-1); // the word just clicked: no "a cut would go here" line until the pointer leaves it
 
+  // A picture left out of a collage leaves the others' places as they were (KP-14): places are counted over the shown
+  // pictures, so the one after it, if it shared its place, would otherwise join the place before.
   function toggle(row: Row, path: string) {
     onTimeline(row.id, changeChoices(row, (c) => {
-      c.without = c.without.includes(path) ? c.without.filter((p) => p !== path) : [...c.without, path];
+      if (c.without.includes(path)) return void (c.without = c.without.filter((p) => p !== path));
+      const shown = picks(row);
+      c.same = sameAfter(c.same, rowPlaces(row, c, shown).map((p) => p.filter((q) => q !== path)).filter((p) => p.length));
+      c.without = [...c.without, path];
     }));
   }
   const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));
@@ -73,8 +78,7 @@
   // line, as one change. A picture left out keeps its own mark.
   function setPlaces(row: Row, places: string[][], was: string[][]) {
     if (places === was) return; // put down where it was: nothing to save
-    const shown = new Set(places.flat());
-    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => (c.same = [...c.same.filter((p) => !shown.has(p)), ...sharing(places)])));
+    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => (c.same = sameAfter(c.same, places))));
   }
   const link = (row: Row, path: string) => onTimeline(row.id, changeChoices(row, (c) => (c.same = c.same.includes(path) ? c.same.filter((p) => p !== path) : [...c.same, path])));
   const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));

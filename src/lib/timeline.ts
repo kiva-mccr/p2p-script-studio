@@ -306,17 +306,18 @@ export function overrun(last: Shot, seconds: number, length: number | undefined)
 
 // A collage's places (AS-12): each picture has its own, but one named in `same` shares the place of the picture
 // before it in Files and plays after it there. The order is the Files order, as everywhere. `shown`: the pictures not
-// left out. A place is worked out from every picture, then loses the ones left out: with a place's first picture
-// left out, the rest keep that place, and never join the place before.
+// left out. Places are counted over the shown pictures only (KP-14): a picture named in `same` joins the place of the
+// shown picture before it, so the panel's line (which has only the shown ones) and the timeline, preview and exports
+// agree. A left-out picture keeps its own mark in `same`, and takes it up again when it is shown.
 export function placesOf(paths: string[], same: string[], shown: string[] = paths): string[][] {
+  const on = shown === paths ? null : new Set(shown);
   const out: string[][] = [];
   for (const path of paths) {
+    if (on && !on.has(path)) continue;
     if (out.length && same.includes(path)) out.at(-1)!.push(path);
     else out.push([path]);
   }
-  if (shown === paths) return out;
-  const on = new Set(shown);
-  return out.map((p) => p.filter((path) => on.has(path))).filter((p) => p.length);
+  return out;
 }
 // A row's places: of all its pictures, less the ones left out (`shown`, its `picks`).
 export const rowPlaces = (row: Row, c: Choices, shown: string[]) => placesOf(pictureFiles(row).map((p) => p.path), c.same, shown);

@@ -3,7 +3,8 @@
 A collage's layout and order (Kiva, 2026-12-08): `collageBoxes` says where each picture goes (four in a 2×2 grid in
 reading order, else side by side, or stacked in an upright frame); `orderPictures` puts picture lines of a row's
 Files in a new order, which is how the panel reorders a collage. AS-12: a place can hold a few pictures that take turns
-(`placesOf`, lib/timeline.ts); `swapPlaces` and `movePicture` change the places, `sharing` lists who shares one.
+(`placesOf`, lib/timeline.ts); `swapPlaces` and `movePicture` change the places, `sharing` lists who shares one,
+`sameAfter` gives the Timeline line's marks after a change (a left-out picture keeps its own, KP-14).
 
 - **Used by:** `lib/editmedia.ts` (the collage PNG and the video export's frames), `lib/editxml.ts` (a track per
   picture), `screens/TimelinePanel.svelte` (the arrange box and the numbered line), `screens/PreviewShot.svelte` and `screens/Timeline.svelte`

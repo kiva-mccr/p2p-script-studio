@@ -130,12 +130,17 @@ describe('pictures', () => {
     const two = readChoices('collage, same place a, same place c, cuts at "water"');
     expect(cutPlace(placesOf(['leaf', 'a', 'b', 'c'], two.same))).toBeNull();
     expect(placeShots(placesOf(['leaf', 'a', 'b', 'c'], two.same), 8, two, words).map((p) => p.map((s) => s.start))).toEqual([[0, 4], [0, 4]]);
-    // A place's first picture left out: the rest keep their place, and never join the one before.
-    expect(placesOf(['leaf', 'a', 'b', 'c'], ['b', 'c'], ['leaf', 'b', 'c'])).toEqual([['leaf'], ['b', 'c']]);
-    expect(placesOf(['leaf', 'a', 'b'], ['b'], ['leaf', 'b'])).toEqual([['leaf'], ['b']]);
-    const script = parseScript('## 1 <!-- id: r1 -->\nDialogue:\nLight, water, sugar.\n\nFiles:\n- assets/leaf.png\n- assets/a.mp4\n- assets/b.mp4\n\nTimeline: collage, without assets/a.mp4, same place assets/b.mp4\n');
+    // KP-14: places are counted over the shown pictures only, as the panel's line shows them: a picture left out
+    // between two, the one after joins the one before (the + between them works), and its own mark waits for it.
+    expect(placesOf(['leaf', 'a', 'b', 'c'], ['b', 'c'], ['leaf', 'b', 'c'])).toEqual([['leaf', 'b', 'c']]);
+    expect(placesOf(['leaf', 'a', 'b'], ['b'], ['leaf', 'b'])).toEqual([['leaf', 'b']]);
+    expect(placesOf(['leaf', 'a', 'b'], ['a'], ['leaf', 'b'])).toEqual([['leaf'], ['b']]);
+    expect(placesOf(['leaf', 'a', 'b'], ['a'])).toEqual([['leaf', 'a'], ['b']]);
+    expect(placesOf(['a', 'leaf', 'b'], ['leaf', 'b'], ['leaf', 'b'])).toEqual([['leaf', 'b']]);
+    const script = parseScript('## 1 <!-- id: r1 -->\nDialogue:\nLight, water, sugar.\n\nFiles:\n- assets/leaf.png\n- assets/a.mp4\n- assets/b.mp4\n- assets/c.png\n\nTimeline: collage, without assets/a.mp4, same place assets/b.mp4\n');
+    // The timeline (and so the preview and the exports, which draw its places) agrees: b takes turns with leaf.
     const laid = layout(script, () => ({ seconds: 6, take: false })).blocks[0];
-    expect(laid.kind === 'row' && laid.collage && laid.places.map((p) => p.map((s) => s.path))).toEqual([['assets/leaf.png'], ['assets/b.mp4']]);
+    expect(laid.kind === 'row' && laid.collage && laid.places.map((p) => p.map((s) => [s.path, s.start]))).toEqual([[['assets/leaf.png', 0], ['assets/b.mp4', 3]], [['assets/c.png', 0]]]);
     // Every picture in one place is a sequence, cuts and all.
     const all = readChoices('collage, same place b, cuts at "water"');
     expect(shots(['a', 'b'], 8, all, words).map((s) => s.start)).toEqual([0, 2]);
