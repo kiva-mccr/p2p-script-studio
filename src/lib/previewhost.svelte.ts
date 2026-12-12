@@ -169,10 +169,10 @@ export class PreviewHost {
     const after = blocks[blocks.indexOf(b) + 1];
     return after ? { b: after, t: 0 } : null;
   }
-  // A shot's pictures, card, tag and each video's edit: what makes it a new layer in the preview.
+  // A shot's pictures, card, tag and each file's edit (a video's, or a picture's turn and crop, AS-6): what makes it a new layer in the preview.
   #describe(shot: OnScreen) {
     const row = shot.from ? this.#at.byId.get(shot.from) : undefined;
-    return JSON.stringify([shot.paths, shot.card, shot.tag, shot.paths.map((p) => (row && isVideo(p) ? editOf(row, p) : null))]);
+    return JSON.stringify([shot.paths, shot.card, shot.tag, shot.paths.map((p) => (row ? editOf(row, p) : null))]);
   }
   #unpack(key: string) {
     const [paths, card, tag, edits] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[]];

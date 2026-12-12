@@ -45,7 +45,7 @@ export async function drawStills(url: string, seconds: number, count: number, ca
 
 // The magnifier: a `side` × `side` close-up of the picture around corner `at` of the crop, four times its size on
 // screen (`shownWidth` is the picture's width on screen), with the crop's edges in white and a red cross on the corner.
-export function drawLoupe(g: CanvasRenderingContext2D, video: HTMLVideoElement, quad: Point[], at: number,
+export function drawLoupe(g: CanvasRenderingContext2D, video: CanvasImageSource, quad: Point[], at: number,
   size: { width: number; height: number }, shownWidth: number, side: number) {
   const [x, y] = quad[at];
   const vw = size.width, vh = size.height;

@@ -13,6 +13,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   script's player: never a decoded buffer of its own (`createBufferSource`; `oneplayer.test.ts` holds it).
 - A video's edit (AS-5, lib/clipedit.md) is on its Files line: a new place that plays, times or exports a row's video
   asks `editIn(row.files, path)` (lengths: `editedClip`), never the file as it is.
+  A picture's turn and crop (AS-6) too: draw it through `sourceCrop` (CSS, a mesh) or `picturePart` (a canvas).
 - Media on demand (CR-5): videos are copied into memory only when the Timeline `want`s them (lib/videokeep.svelte.md);
   background work nobody waits for asks `await quiet(stop)` first (lib/quiet.md).
 - A new place that shows a folder picture as a thumbnail passes `thumbKey(folder, path)` to `makePreview` (PF-21,

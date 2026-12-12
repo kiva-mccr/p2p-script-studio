@@ -42,6 +42,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A take started again after the sound moved to another device (PB-19): tested only with a take frozen on purpose
   and a made-up `devicechange`; a real headphone or speaker switch on Kiva's computer is unseen. Ask Kiva to plug in
   or switch a device while the script plays and say whether the take carries on within about a second.
+- A clip in the timeline's preview waiting for its file (PB-24): reproduced only with bytes held back in test
+  Chromium (a MediaSource, and a 4K file served at 9.2 Mbit/s). Not seen: the catch-up on Kiva's work PC and network
+  drive, and whether "video: waiting" shows the drive (`ahead` near 0) or the graphics card there. A collage with no
+  turns isn't caught up (it has no `at`): a clip in one that waits still ends late.
 - The script pausing with a notice when the browser pauses a take itself (PB-27): tested only by pausing the take's
   element from the page. Whether Chrome or Edge really pause it when Bluetooth earbuds disconnect (the work PC's
   reading suggests so) is for Kiva's home PC: play, switch the earbuds off, and see whether the notice shows.
@@ -370,3 +374,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - AR-8 (2026-12-12): the one look for messages and the Settings list with Find a setting were seen only in the test
   browser on Linux. Not seen: Edge on Windows, the sealed file's own messages (the link note, the update window), and
   the print, review and assets choices travelling through `settings.json` in a real folder on this computer.
+- Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
+  browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The
+  exported video and Resolve / Premiere don't follow a picture's edit until AS-6's second part.
