@@ -80,3 +80,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,bbd175f,699,374,34864,6135,789,90,"PB-24a: a clip in a collage without turns that waited for its file catches up"
 2026-12-12,62996fa,701,376,35117,6174,794,93,"TR-2: tour cards act their gesture out with a ghost pointer on a copy"
 2026-12-12,1f7922b,703,376,35120,6174,795,93,"KP-23: History's Join panel works on versions holding a row id twice"
+2026-12-12,6bb1031,705,376,35108,6168,795,93,"KP-21: a suggestion's Why draws its equations; one math action in lib/format.ts instead of four copies"

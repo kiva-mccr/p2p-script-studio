@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 703, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 705, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -13,7 +13,6 @@ Written on every merge to main (newest: PR 703, 2026-12-12). The numbers are in 
 - KP-13: Reuse a file keeps the window open on a partial add
 - KP-14: a left-out picture breaks a collage's same place
 - KP-15: History pans to a dot reached by Tab or Find
-- KP-21: equations in a suggestion's Why
 - KP-1: a check list for the work PC
 - HI-7: miniplayer in History
 - KP-1: Windows and Edge never seen
@@ -38,6 +37,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 705](https://github.com/kiva-mccr/p2p-script-studio/pull/705): KP-21: a suggestion's Why draws its equations; one math action in lib/format.ts instead of four copies
 - 2026-12-12 · [PR 703](https://github.com/kiva-mccr/p2p-script-studio/pull/703): KP-23: History's Join panel works on versions holding a row id twice
 - 2026-12-12 · [PR 701](https://github.com/kiva-mccr/p2p-script-studio/pull/701): TR-2: tour cards act their gesture out with a ghost pointer on a copy
 - 2026-12-12 · [PR 699](https://github.com/kiva-mccr/p2p-script-studio/pull/699): PB-24a: a clip in a collage without turns that waited for its file catches up
@@ -77,7 +77,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 654](https://github.com/kiva-mccr/p2p-script-studio/pull/654): WL-1: save a comment as a lesson in the wiki
 - 2026-12-11 · [PR 653](https://github.com/kiva-mccr/p2p-script-studio/pull/653): LM-1: a wiki page is one box of live Markdown
 - 2026-12-11 · [PR 652](https://github.com/kiva-mccr/p2p-script-studio/pull/652): HI-4j: Split Off starts from the one dot clicked on the timeline
-- 2026-12-11 · [PR 651](https://github.com/kiva-mccr/p2p-script-studio/pull/651): DK-2: a moved tab takes on the state of the side it lands on
 
 ## The app's size
 
