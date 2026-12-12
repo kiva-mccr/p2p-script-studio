@@ -594,15 +594,16 @@ test('Join Lines takes cells from another line into the script, as a version mad
   await expect(page.getByLabel('Dialogue, row 4')).toHaveValue(/They turn it into sugar/);
 });
 
-test('Join Lines works on versions holding one row id twice, saved before ids were mended (KP-23)', async ({ page }) => {
+test('Join Lines works on versions holding one row id twice, saved before ids were mended (KP-23)', async ({ page, studio }) => {
   const twice = (text: string) => text.replace('<!-- id: t1q7c -->', '<!-- id: p8x2m -->');
   const { anas, mine } = twoLines();
-  await setUp(page, '#/Episode%2003', historyFiles([
+  await studio.open(historyFiles([
     { id: 'aaaaaaa0', parents: [], text: twice(example) },
     { id: 'aaaaaaa1', parents: ['aaaaaaa0'], who: 'Ana', text: twice(anas).replace('leaf to cell to chloroplast', 'cell to chloroplast') },
     { id: 'aaaaaaa2', parents: ['aaaaaaa0'], text: twice(mine) },
   ]));
   await page.getByRole('button', { name: 'History', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'History', exact: true })).toHaveAttribute('aria-current', 'page');
   // Ana's dot by place: a version's summary is still read without ids mended (KP-30 in ROADMAP.md)
   await page.getByRole('region', { name: 'Timeline' }).getByRole('button', { name: /^Version: / }).nth(1).click();
   const rowsToJoin = page.getByRole('region', { name: 'Rows to join' });

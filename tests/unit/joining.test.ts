@@ -40,6 +40,11 @@ describe('offers', () => {
     expect(list.filter((r) => r.differs).map((r) => r.n)).toEqual([4]);
     expect(list[2].cells.dialogue).toHaveLength(1); // row 3, the copy, is the same row in both
   });
+  it('mending only repeats leaves a row with no id empty, so it is still the same row in every version (KP-23)', () => {
+    const noId = (text: string) => giveIds(parseScript(text.replace(' <!-- id: t1q7c -->', '')), true);
+    const list = offers([noId(example), noId(example.replace('leaf to cell to chloroplast', 'cell to chloroplast'))]);
+    expect(list[2]).toMatchObject({ id: '', differs: true });
+  });
 });
 
 describe('pieces', () => {
