@@ -84,3 +84,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,7e0739a,704,382,35537,6231,804,95,"PL-1a: HTML plugins from plugins/ run in the locked box"
 2026-12-12,841780f,706,382,35554,6237,804,95,"KP-15: History's timeline glides to a dot reached with the keyboard, the zoom kept"
 2026-12-12,9eb1d43,707,382,35555,6237,804,95,"KP-13: Reuse a file stays open when one of several ticked files can't be copied, the rest still ticked"
+2026-12-12,8dbf879,702,382,35558,6240,805,95,"UI-2: land the standard (tokens become roles, Inter from the site)"
