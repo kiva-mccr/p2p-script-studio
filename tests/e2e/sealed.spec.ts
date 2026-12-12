@@ -96,7 +96,7 @@ test('the sealed app keeps its example inside the browser, and its Settings take
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.getByRole('heading', { name: 'Speech models' })).toBeVisible();
   await expect(settings.getByText('Not added.')).toBeVisible();
-  await settings.locator('input[type="file"]').setInputFiles({ name: 'speech-models.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') });
+  await settings.locator('input[type="file"][accept=".zip"]').setInputFiles({ name: 'speech-models.zip', mimeType: 'application/zip', buffer: Buffer.from('not a zip') });
   await expect(settings.getByRole('alert')).toContainText("That file can't be used: it isn't a zip.");
   await expect(settings.getByText('Not added.')).toBeVisible();
   await settings.getByRole('button', { name: 'Done' }).click();
