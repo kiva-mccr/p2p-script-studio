@@ -71,14 +71,17 @@ test('the toolbar sits by the selected words, and below them when there is no ro
 
   // The field's top just under the column names: the toolbar opens below the words, all of it in the window.
   await box.evaluate((el: HTMLTextAreaElement) => el.blur()); // the toolbar goes, so the next click lands in the box
-  // Twice: the column names stick only once scrolled past, so where they are before the first scroll depends on how
-  // the rows above wrap (a font's widths: failed on CI once Inter came from the site, UI-2).
+  // The words are picked first: the click into the box can move the page, by how much depends on the rows' heights,
+  // which depend on the computer's fonts for the glyphs Inter's files lack (CO₂'s ₂; failed on CI 3 of 3, UI-2).
+  await select(page, 'Dialogue, row 3', 'Inside each cell');
+  // Then scrolled there, twice: the column names stick only once scrolled past.
   let head = (await page.locator('.table .head').boundingBox())!;
   for (let i = 0; i < 2; i++) {
     await box.evaluate((el, under) => scrollBy(0, el.getBoundingClientRect().top - under - 4), head.y + head.height);
     head = (await page.locator('.table .head').boundingBox())!;
   }
-  await select(page, 'Dialogue, row 3', 'Inside each cell');
+  await box.evaluate((el: HTMLTextAreaElement) => el.dispatchEvent(new Event('select'))); // the toolbar places itself again
+  expect((await box.boundingBox())!.y).toBeLessThan(head.y + head.height + 10); // the premise: just under the names
   tools = (await bar.boundingBox())!;
   const now = (await box.boundingBox())!;
   expect(tools.y).toBeGreaterThan(now.y + line - 2); // under the first line
