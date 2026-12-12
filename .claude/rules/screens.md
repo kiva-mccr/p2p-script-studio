@@ -57,7 +57,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   a file, a timeline block or a comment card goes in its list too; a new kind of thing gets a list, never a menu of
   its own.
 - A thing that can be carried goes inside `Lift` (AR-7c, screens/Lift.md): a list item in a `SortBlock`, anything
-  else as the library's `Draggable` with a `type`. Never a second drag of our own, the browser's `draggable`, or a
+  else as the library's `Draggable` with a `type`, made from the `Carrier` Lift hands over (`carrier.lib.Draggable`,
+  null until the library is fetched: AR-7e); `@dnd-kit/*` is imported only in lib/carrylib.ts (types aside). Never a second drag of our own, the browser's `draggable`, or a
   second DragDropProvider's settings (the one exception: History's base-dot drag, older than Lift and kept as it was
   by AR-7d, and its picture in Settings, screens/JoinPicture.md): the hold, the ring, the sign and the policy-safe styles live in Lift. A grip is
   an element with class `grip`.

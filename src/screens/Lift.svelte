@@ -2,24 +2,25 @@
   // Lifting and carrying (AR-7c): everything inside can be picked up, by a grip at once or by a held press (a ring
   // fills, the user's pick 2C), and put down somewhere. The carrying is dnd-kit's; this file says when a press lifts,
   // draws the ring, and shows the red bin beside a file carried out of the rows. See Lift.md.
-  import { untrack, type Snippet } from 'svelte';
-  import { DragDropProvider, PointerSensor } from '@dnd-kit/svelte';
-  import { AutoScroller, DragDropManager, Feedback, PointerActivationConstraints, StyleInjector, type Draggable, type Droppable } from '@dnd-kit/dom';
+  import { tick, untrack, type Snippet } from 'svelte';
+  import type { Draggable, Droppable } from '@dnd-kit/dom';
   import '../lift.css';
-  import { HOLD, SLACK, lift } from '../lib/lift.svelte';
+  import { HOLD, SLACK, giveHands, lift, loadLib, type Carrier, type Lib } from '../lib/lift.svelte';
   import { helpers } from '../lib/helpers.svelte';
+  import { quiet } from '../lib/quiet';
 
   // onOver: the thing carried is over another (rows make room there). onEnd: put down on `target` (none: outside
   // everything that takes it), or `dropped` false when the carry was called off (Esc).
   // onAt: what a carried thing that is not a row is over now (null: nothing that takes it). children is handed the
-  // manager, for things made with the library's own classes (a file in FilesCell, GripPicture).
+  // library and the manager (null until the library is here, AR-7e), for things made with the library's own classes
+  // (a file in FilesCell, GripPicture).
   // leaving: what the red bin beside a thing carried outside everything that takes it says to a screen reader
   // ("Take off row 3"). The bin is the user's pick (2026-12-11) over a cross or the words themselves.
   // hint: "Hold to move" beside the ring of a held row (the `row-hold` helper, HP-4). Left out, the helper decides;
   // its picture in Settings says it for itself.
   // scrolls: the page scrolls when a thing is carried near its top or bottom edge (not for a side panel's tab).
   let { children, onStart, onOver, onAt, onEnd, leaving, hint, scrolls = true }: {
-    children: Snippet<[DragDropManager]>;
+    children: Snippet<[Carrier | null]>;
     onStart?: (source: Draggable) => void;
     onOver?: (source: Draggable, target: Droppable) => void;
     onAt?: (target: Droppable | null) => void;
@@ -30,16 +31,30 @@
   } = $props();
   const hinted = $derived(hint ?? helpers.on('row-hold'));
 
-  // The library adds its styles in a <style> tag, which the policy refuses (lib/csp.md): they are in lift.css, and
-  // its injector is given nowhere to put them. Its "draggable" roles on every row, and its keyboard carrying, are
-  // left out too: the keys that move things are the app's own (Alt+↑ and Alt+↓ on a row, the menu's Move up and down).
-  const plugins = untrack(() => (scrolls ? [AutoScroller, Feedback] : [Feedback]));
-  const manager = new DragDropManager({ plugins });
-  Object.defineProperty(manager.registry.plugins.get(StyleInjector), 'roots', { value: new Set() });
-  const carrying = (on: boolean) => document.documentElement.classList.toggle('carrying', on);
-  $effect(() => () => (carrying(false), manager.destroy()));
+  // The library and this Lift's manager, once fetched (AR-7e): every thing inside reads them from here and is made
+  // again when they come.
+  let carrier = $state.raw<Carrier | null>(null);
+  giveHands({ get now() { return carrier; } });
 
-  const { Delay, Distance } = PointerActivationConstraints;
+  const carrying = (on: boolean) => document.documentElement.classList.toggle('carrying', on);
+
+  // The library waits for the page to be drawn after each change it asks for, before it measures (the Svelte adapter's
+  // own way, kept when the adapter went: AR-7e).
+  let drawn = $state(0);
+  let drawing: Promise<void> | null = null;
+  let done: (() => void) | null = null;
+  $effect(() => {
+    void drawn;
+    done?.();
+    drawing = null;
+  });
+  const renderer = { get rendering() { return drawing ?? Promise.resolve(); } };
+  function redraws(run: () => void) {
+    drawing ??= new Promise((resolve) => (done = resolve));
+    run();
+    void tick().then(() => drawn++);
+  }
+
   // Where a press never lifts: a row's text boxes (the user's pick: a hold there selects words, as ever), anything
   // that is pressed for itself, a window opened from the thing, and a film's own controls.
   const NEVER = 'textarea, input, select, [contenteditable], form, video, audio';
@@ -54,23 +69,108 @@
   // it and so above it.
   const top = (node: HTMLElement) => node.showPopover();
 
-  const sensors = [PointerSensor.configure({
-    preventActivation(event, source) {
-      const at = event.target as Element;
-      if (at.closest('.grip')) return false;
-      const opened = at.closest(WINDOW);
-      if (opened && source.element?.contains(opened)) return true;
-      return !!at.closest(source.type === 'row' ? ROW_NEVER : `${NEVER}, .over button, .chip button:not(.open)`);
-    },
-    activationConstraints(event, source) {
-      // A grip is for dragging: it lifts as soon as it moves. Anywhere else the press must rest until the ring is
-      // full; a file also lifts when dragged off, as it always has.
-      if ((event.target as Element).closest('.grip')) return [new Distance({ value: 3 })];
-      ring = { x: event.clientX, y: event.clientY, row: source.type === 'row' };
-      const hold = new Delay({ value: HOLD, tolerance: SLACK });
-      return source.type === 'row' ? [hold] : [hold, new Distance({ value: 5 })];
-    },
-  })];
+  function make(lib: Lib): Carrier {
+    const { Delay, Distance } = lib.PointerActivationConstraints;
+    const sensors = [lib.PointerSensor.configure({
+      preventActivation(event, source) {
+        const at = event.target as Element;
+        if (at.closest('.grip')) return false;
+        const opened = at.closest(WINDOW);
+        if (opened && source.element?.contains(opened)) return true;
+        return !!at.closest(source.type === 'row' ? ROW_NEVER : `${NEVER}, .over button, .chip button:not(.open)`);
+      },
+      activationConstraints(event, source) {
+        // A grip is for dragging: it lifts as soon as it moves. Anywhere else the press must rest until the ring is
+        // full; a file also lifts when dragged off, as it always has.
+        if ((event.target as Element).closest('.grip')) return [new Distance({ value: 3 })];
+        ring = { x: event.clientX, y: event.clientY, row: source.type === 'row' };
+        const hold = new Delay({ value: HOLD, tolerance: SLACK });
+        return source.type === 'row' ? [hold] : [hold, new Distance({ value: 5 })];
+      },
+    })];
+    // The library adds its styles in a <style> tag, which the policy refuses (lib/csp.md): they are in lift.css, and
+    // its injector is given nowhere to put them. Its "draggable" roles on every row, and its keyboard carrying, are
+    // left out too: the keys that move things are the app's own (Alt+↑ and Alt+↓ on a row, the menu's Move up and down).
+    const plugins = untrack(() => (scrolls ? [lib.AutoScroller, lib.Feedback] : [lib.Feedback]));
+    const manager = new lib.DragDropManager({ plugins, sensors, modifiers: [], renderer });
+    Object.defineProperty(manager.registry.plugins.get(lib.StyleInjector), 'roots', { value: new Set() });
+    const { monitor } = manager;
+    monitor.addEventListener('dragstart', (e) => {
+      ring = null;
+      carrying(true);
+      const source = e.operation.source;
+      if (!source) return;
+      if (source.type === 'file') lift.file = source.data as { row: string; line: string; i: number };
+      onStart?.(source);
+    });
+    monitor.addEventListener('dragover', (e) => redraws(() => {
+      const { source, target } = e.operation;
+      if (!source) return;
+      if (source.type === 'row') return void (target && onOver?.(source, target));
+      out = !target;
+      words = out ? (leaving?.(source) ?? '') : '';
+      if (out && last) where = last;
+      if (source.type === 'file') lift.over = target ? String(target.id) : null;
+      onAt?.(target);
+    }));
+    monitor.addEventListener('dragend', (e) => redraws(() => {
+      out = false;
+      words = '';
+      carrying(false);
+      lift.file = lift.over = null;
+      if (e.operation.source) onEnd(e.operation.source, e.operation.target, !e.canceled);
+      lift.slot = null; // read by onEnd: a file put down on its own row moves to it
+    }));
+    return { lib, manager };
+  }
+
+  // The library is fetched when the pointer first moves, or in the first quiet moment (lib/quiet.ts), whichever
+  // comes first; a fetch that failed (a tab left open across a deploy) is asked for again at the next move (the
+  // browser may keep the failure; KP-11a offers a reload to the new version), and meanwhile nothing lifts and the page works as ever (AR-7e).
+  // A press that came before it, still held when it comes, is pressed again for the library, so that carry still
+  // happens (a fast first press, or a test).
+  let early: { at: Element; init: PointerEventInit } | null = null;
+  $effect(() => {
+    const stop = new AbortController();
+    const fetch = () => void loadLib().then((lib) => {
+      if (stop.signal.aborted || carrier) return;
+      carrier = make(lib);
+      removeEventListener('pointermove', fetch);
+      void tick().then(again);
+    }, () => {});
+    addEventListener('pointermove', fetch, { passive: true, signal: stop.signal });
+    void quiet(stop.signal).then(() => !stop.signal.aborted && fetch());
+    return () => {
+      stop.abort();
+      carrying(false);
+      carrier?.manager.destroy(); // Lift made the manager, so Lift destroys it
+      carrier = null;
+    };
+  });
+  function pressed(e: PointerEvent) {
+    early = !carrier && e.isTrusted && e.isPrimary && e.button === 0 && e.target instanceof Element
+      ? { at: e.target, init: { bubbles: true, cancelable: true, composed: true, pointerId: e.pointerId, pointerType: e.pointerType, isPrimary: true, button: 0, buttons: e.buttons, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY } }
+      : null;
+  }
+  // Pressed again only on a thing this Lift carries, and stopped at the outermost one, so the page's other listeners
+  // (a menu closing on a press outside it) hear the press once.
+  function again() {
+    const press = early;
+    early = null;
+    if (!press || !carrier || !press.at.isConnected) return;
+    let outer: Element | null = null;
+    for (const thing of carrier.manager.registry.draggables) {
+      const el = thing.element;
+      if (el?.contains(press.at) && (!outer || el.contains(outer))) outer = el;
+    }
+    const above = outer?.parentElement;
+    if (!above) return;
+    const event = new PointerEvent('pointerdown', press.init);
+    const hush = (e: Event) => e === event && e.stopPropagation();
+    above.addEventListener('pointerdown', hush);
+    press.at.dispatchEvent(event);
+    above.removeEventListener('pointerdown', hush);
+  }
 
   let last: { x: number; y: number } | null = null;
   function strayed(e: PointerEvent) {
@@ -80,37 +180,9 @@
   }
 </script>
 
-<svelte:window onpointerup={() => (ring = null)} onpointercancel={() => (ring = null)} onpointermovecapture={strayed} />
+<svelte:window onpointerdowncapture={pressed} onpointerup={() => ((ring = null), (early = null))} onpointercancel={() => ((ring = null), (early = null))} onpointermovecapture={strayed} />
 
-<DragDropProvider {manager} {sensors} {plugins}
-  onDragStart={(e) => {
-    ring = null;
-    carrying(true);
-    const source = e.operation.source;
-    if (!source) return;
-    if (source.type === 'file') lift.file = source.data as { row: string; line: string; i: number };
-    onStart?.(source);
-  }}
-  onDragOver={(e) => {
-    const { source, target } = e.operation;
-    if (!source) return;
-    if (source.type === 'row') return void (target && onOver?.(source, target));
-    out = !target;
-    words = out ? (leaving?.(source) ?? '') : '';
-    if (out && last) where = last;
-    if (source.type === 'file') lift.over = target ? String(target.id) : null;
-    onAt?.(target);
-  }}
-  onDragEnd={(e) => {
-    out = false;
-    words = '';
-    carrying(false);
-    lift.file = lift.over = null;
-    if (e.operation.source) onEnd(e.operation.source, e.operation.target, !e.canceled);
-    lift.slot = null; // read by onEnd: a file put down on its own row moves to it
-  }}>
-  {@render children(manager)}
-</DragDropProvider>
+{@render children(carrier)}
 
 {#if ring}<span class="ring" popover="manual" {@attach top} style:left="{ring.x}px" style:top="{ring.y}px" style:--hold="{HOLD}ms" aria-hidden="true"></span>
   <!-- To the right of the ring, or to its left near the window's right edge. -->

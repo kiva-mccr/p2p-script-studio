@@ -2335,9 +2335,11 @@ One at a time, each merged and checked live. A step with anything visible gets i
     "Drag onto a version to join" beside it, a dashed line follows, the other dots glow; off, only the yellow ring
     follows (the mock-up's Off: the hand and the glow, there before, now come with the helper). A click on a
     timeline block in Review stays as it is (pick 7A). Built 2026-12-11.
-  - [ ] **AR-7e** (an idea to rank, from AR-7c) Load dnd-kit lazily: it adds about 35 kB zipped to the start; using
-    `@dnd-kit/dom` directly (not the Svelte adapter) could load it with the first carry.
-    Risk: a late load can stutter the first carry, or fail on a tab left open across a deploy (as the stills did, CR-12).
+  - [x] **AR-7e** (Kiva's go, 2026-12-11) Load dnd-kit lazily: it added about 35 kB zipped to the start. Built: the
+    library is its own file (lib/carrylib.ts), fetched on the first pointer move or the first quiet moment; the Svelte
+    adapter is gone (`@dnd-kit/dom` directly, its renderer and Sortable set-up kept in Lift and SortBlock). A press
+    made before it comes still carries (pressed again for it); a failed fetch (a tab open across a deploy) leaves the
+    page working with nothing lifting (Chromium keeps the failure; KP-11a's notice offers the reload). Start bundle 440 → 405 kB zipped.
 - [x] **AR-8** One way to tell the user things, and one settings list (mock-up
   https://claude.ai/artifact/7xL2QTH6qezo7HSE8KiRx6; the user's picks and go, 2026-12-12), in two parts.
   - [x] **AR-8a** Messages stay where they happen, in one look (the user's pick, C, over one strip at the bottom and a
@@ -3212,6 +3214,10 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
 - [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
   version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
+- [ ] **KP-24** Small: opening a script shows it, then folds in the change files saved since (`#sync` in
+  lib/saving.svelte.ts), and the fold makes every block anew, so Write draws every row again: a click in a row in that
+  moment (about half a second) loses its cursor, and so does any fold while someone types. Found by AR-7e's CI
+  (shortcuts.spec now waits for opening to finish).
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 

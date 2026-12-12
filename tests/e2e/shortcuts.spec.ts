@@ -20,6 +20,14 @@ async function open(page: Page, files: [string, string][] = []) {
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 }
 
+// Reloaded, the script shows before opening is done: folding in the change files saved earlier then draws every row
+// again, and a click on a row in between loses its cursor. Opening is done once the comments are read (aria-busy).
+async function reopen(page: Page) {
+  await page.reload();
+  await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
+}
+
 const dialogue = (page: Page, n: number) => page.getByLabel(`Dialogue, row ${n}`, { exact: true });
 
 test('Ctrl+Up and Ctrl+Down go to the row above or below in the same column, past section titles', async ({ page }) => {
@@ -168,13 +176,13 @@ test('the keys show under the row with the cursor, take no room, follow a change
 
   // A changed key shows changed.
   await page.evaluate(() => localStorage.setItem('shortcuts', JSON.stringify({ rowDown: 'Alt+J' })));
-  await page.reload();
+  await reopen(page);
   await dialogue(page, 1).click();
   await expect(keys(1)).toContainText('Ctrl+↑ Alt+J row to row');
 
   // Switched off: no line, and the keys still work.
   await page.evaluate(() => localStorage.setItem('helpers-off', 'row-keys'));
-  await page.reload();
+  await reopen(page);
   await dialogue(page, 1).click();
   await expect(keys(1)).toBeHidden();
   await page.keyboard.press('Alt+J');
