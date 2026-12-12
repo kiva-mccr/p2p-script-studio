@@ -110,6 +110,9 @@ Each row has three fields, each starting with its label at the start of a line, 
   `muted`, `reversed`, and a crop: `crop left top width height` or `flatten` and the four corners (top left, top
   right, bottom right, bottom left) as `x y` pairs, all in % of the picture. The file itself is never changed; the
   tile, the timeline and the exports follow the edit.
+- A picture may carry an edit too (AS-6): a turn (`turned right`, `turned upside down` or `turned left`, before the
+  crop) and a crop as above, placed on the picture as turned: `- assets/board.jpg (edit: turned right, crop 10% 5%
+  80% 60%)`. Copies of the app from before AS-6 drop a turn they don't know when the edit is next saved.
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 

@@ -1,6 +1,6 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import CopyIcon from './CopyIcon.svelte';
   // One person's contact details (AP-31, board 50): email and LinkedIn, kept once for the whole folder. Done saves
   // them (a new file in .studio/people/) when they changed. Used by the Credits window and by People.
@@ -64,7 +64,7 @@
       </div>
       {#if href}<a class="act" {href} target="_blank" rel="noopener noreferrer" aria-label={goLabel}>{go} ↗</a>{/if}
     </div>
-    {#if copied?.box === box && !copied.ok}<span class="failed" role="status">Couldn't copy</span>{/if}
+    {#if copied?.box === box && !copied.ok}<Notice small>Couldn't copy</Notice>{/if}
   </div>
 {/snippet}
 
@@ -73,7 +73,7 @@
     {@render field('email', 'Email', 'Write', 'Write an email', email.trim() && `mailto:${email.trim()}`)}
     {@render field('linkedin', 'LinkedIn', 'Open', 'Open the LinkedIn page', linkedinUrl(linkedin))}
   </div>
-  {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
+  {#if error}<Notice details={error} --notice-margin="8px 0 0">{error}</Notice>{/if}
   <div class="foot">
     <span>Shared by every script: a change here shows in all {uses}.</span>
     <button class="primary small" onclick={done}>Done</button>
@@ -95,7 +95,6 @@
     color: var(--ink); opacity: 0.55; cursor: pointer;
   }
   .copy:hover, .copy:focus-visible { opacity: 1; }
-  .failed { font-size: var(--text-s); color: var(--danger); }
   .act {
     display: inline-flex; align-items: center; flex: none; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-m); background: var(--white); font-size: var(--text-m); color: var(--ink); text-decoration: none; white-space: nowrap;
@@ -103,5 +102,4 @@
   .act:hover { background: var(--grey-09); }
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
   .foot span { flex: 1 1 200px; font-size: var(--text-s); color: var(--muted); }
-  .error { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

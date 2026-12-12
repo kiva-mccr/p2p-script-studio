@@ -8,13 +8,16 @@ export type Point = [number, number]; // a place in the picture, as fractions of
 export type Crop =
   | { kind: 'rect'; x: number; y: number; w: number; h: number } // left, top, width, height
   | { kind: 'flat'; corners: [Point, Point, Point, Point] }; // top left, top right, bottom right, bottom left
-export type ClipEdit = { from?: number; to?: number; speed: number; muted: boolean; reversed: boolean; crop?: Crop };
+// A picture's turn (AS-6): quarter turns to the right. A crop is placed on the picture as turned.
+export type Turn = 1 | 2 | 3;
+export type ClipEdit = { from?: number; to?: number; speed: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn };
+const TURNS: Record<Turn, string> = { 1: 'turned right', 2: 'turned upside down', 3: 'turned left' };
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
 const SPEEDS = { min: 0.25, max: 4 };
 
 export const isPlain = (e: ClipEdit): boolean =>
-  e.from === undefined && e.to === undefined && e.speed === 1 && !e.muted && !e.reversed && !e.crop;
+  e.from === undefined && e.to === undefined && e.speed === 1 && !e.muted && !e.reversed && !e.crop && !e.turn;
 
 // "0:03", "1:02.5", "12.5" (seconds) → seconds; null if it isn't a time.
 export function readTime(text: string): number | null {
@@ -50,6 +53,7 @@ export function editText(e: ClipEdit): string {
   if (e.speed !== 1) parts.push(`${Math.round(e.speed * 100) / 100}×`);
   if (e.muted) parts.push('muted');
   if (e.reversed) parts.push('reversed');
+  if (e.turn) parts.push(TURNS[e.turn]);
   if (e.crop?.kind === 'rect') parts.push(`crop ${[e.crop.x, e.crop.y, e.crop.w, e.crop.h].map(pct).join(' ')}`);
   if (e.crop?.kind === 'flat') parts.push(`flatten ${e.crop.corners.flat().map(pct).join(' ')}`);
   return parts.join(', ');
@@ -71,6 +75,7 @@ export function readEdit(line: string): ClipEdit | null {
     else if ((g = part.match(/^(\d+(?:\.\d+)?)\s*[×x]$/i))) e.speed = Math.min(SPEEDS.max, Math.max(SPEEDS.min, Number(g[1]) || 1));
     else if (part === 'muted') e.muted = true;
     else if (part === 'reversed') e.reversed = true;
+    else if (Object.values(TURNS).includes(part)) e.turn = Number(Object.entries(TURNS).find(([, t]) => t === part)![0]) as Turn;
     else if ((g = part.match(/^crop (.+)$/))) {
       const n = g[1].split(/\s+/).map(unpct);
       if (n.length === 4 && n.every((v) => v !== null) && n[2]! > 0 && n[3]! > 0) e.crop = { kind: 'rect', x: n[0]!, y: n[1]!, w: Math.min(n[2]!, 1 - n[0]!), h: Math.min(n[3]!, 1 - n[1]!) };
@@ -123,6 +128,7 @@ export function badges(e: ClipEdit | null): string[] {
   if (e.speed !== 1) out.push(`${Math.round(e.speed * 100) / 100}×`);
   if (e.muted) out.push('muted');
   if (e.reversed) out.push('reversed');
+  if (e.turn) out.push(TURNS[e.turn]);
   if (e.crop) out.push(e.crop.kind === 'flat' ? 'flattened' : 'cropped');
   return out;
 }
@@ -132,6 +138,33 @@ export function corners(c: Crop): [Point, Point, Point, Point] {
   if (c.kind === 'flat') return c.corners;
   return [[c.x, c.y], [c.x + c.w, c.y], [c.x + c.w, c.y + c.h], [c.x, c.y + c.h]];
 }
+
+// Turning a picture (AS-6). `unturn`: a place in the turned picture (fractions) → the same place in the file's own.
+export function unturn(turn: Turn | undefined, [u, v]: Point): Point {
+  if (turn === 1) return [v, 1 - u];
+  if (turn === 2) return [1 - u, 1 - v];
+  if (turn === 3) return [1 - v, u];
+  return [u, v];
+}
+// The picture's size once turned.
+export const turnedSize = (turn: Turn | undefined, width: number, height: number) =>
+  turn === 1 || turn === 3 ? { width: height, height: width } : { width, height };
+// The crop on the file's own picture, the turn taken in: unturned, a turn is a crop whose corners have moved round, so
+// everything that draws a crop (the tile, the preview, the exports) draws a turn with it. Undefined: the whole picture.
+export function sourceCrop(e: Pick<ClipEdit, 'crop' | 'turn'> | null | undefined): Crop | undefined {
+  if (!e?.turn) return e?.crop;
+  const q = corners(e.crop ?? { kind: 'rect', x: 0, y: 0, w: 1, h: 1 }).map((p) => unturn(e.turn, p));
+  return { kind: 'flat', corners: q as [Point, Point, Point, Point] };
+}
+// The crop kept on the same part of the picture when it is turned a quarter to the right (1) or left (-1).
+export function turnCrop(c: Crop, d: 1 | -1): Crop {
+  if (c.kind === 'rect') return d > 0 ? { kind: 'rect', x: 1 - (c.y + c.h), y: c.x, w: c.h, h: c.w } : { kind: 'rect', x: c.y, y: 1 - (c.x + c.w), w: c.h, h: c.w };
+  const m = ([u, v]: Point): Point => (d > 0 ? [1 - v, u] : [v, 1 - u]);
+  const [a, b, cc, e] = c.corners.map(m);
+  return { kind: 'flat', corners: d > 0 ? [e, a, b, cc] : [b, cc, e, a] };
+}
+// The turn after one more quarter to the right (1) or left (-1).
+export const turned = (t: Turn | undefined, d: 1 | -1): Turn | undefined => (((((t ?? 0) + d) % 4) + 4) % 4 || undefined) as Turn | undefined;
 
 // The cropped picture's size in pixels, from the whole picture's: a flattened one is as wide as its top and bottom
 // edges on average, and as tall as its sides.

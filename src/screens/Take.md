@@ -5,6 +5,7 @@ and when. Write passes `onCurrent` (× on Outdated, AU-8) and `onDrop` (× to de
 listens (AU-9).
 
 - **Used by:** `WriteRow.svelte`, `Review.svelte`. **Tests:** `tests/e2e/voice.spec.ts`, `play.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

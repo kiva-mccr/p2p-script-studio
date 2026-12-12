@@ -13,6 +13,7 @@ every format reads the script through `lib/exported.ts`.
 - **Used by:** `screens/Editor.svelte` (`openExport`, which saves what is waiting and works out the version first).
   **Tests:** `tests/e2e/export.spec.ts`, `print.spec.ts`, `editor.spec.ts`, `voice.spec.ts`, `editexport.spec.ts`,
   `video.spec.ts`, `subtitles.spec.ts`, `published.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

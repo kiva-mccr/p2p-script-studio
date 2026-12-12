@@ -5,6 +5,7 @@ size) or .wav. This file is the preview, the settings and Save; the takes and th
 session (`session.voice`, lib/voicejoin.svelte.md, with its settings `session.voiceHow`).
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/voice.spec.ts`, `export.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

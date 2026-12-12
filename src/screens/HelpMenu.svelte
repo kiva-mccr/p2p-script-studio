@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 100, { target: 'help', title: 'Tell us what you think', text: '? holds Feedback… and the app\'s version. Anything odd, missing or confusing, or an idea: we want to hear it, from everyone who uses the app.', show: 'menu' });
+</script>
+
 <script lang="ts">
   import { keys } from '../lib/keys';
   import { example, feedback, update } from '../lib/help.svelte';

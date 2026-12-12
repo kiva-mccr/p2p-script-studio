@@ -1,8 +1,17 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('history', 10, { target: 'versions', title: 'Every version', text: 'Each save is a version, newest first, with who made it, when, and the note sent with it.' });
+  tourStep('history', 20, { target: 'changes', title: 'What changed', text: 'Old words struck through, new ones in green. Restore this version brings back any older one.' });
+  tourStep('history', 30, { target: 'publish', title: 'Official versions', text: 'Publish a named version, w1, w2 …, when a draft is signed off. The small saves between them fold away.' });
+</script>
+
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
@@ -372,7 +381,7 @@
 </script>
 
 {#if error}
-  <p class="error" role="alert">{error}<CopyDetails message={error} /></p>
+  <Notice details={error}>{error}</Notice>
 {:else if !versions}
   <Loading text="Reading History…" big />
 {:else if versions && versions.length === 0}
@@ -398,7 +407,7 @@
         <p class="meta help">{status}</p>
       </div>
       <div class="actions">
-        {#if nothing}<span class="nothing" role="status">{nothing}</span>{/if}
+        {#if nothing}<Notice kind="note" small>{nothing}</Notice>{/if}
         <button class="outline" disabled={!trail.length} onclick={back}>Return</button>
         <button class="primary" class:shake={nothing} class:off={!takes.length} onclick={join}>Join Lines</button>
         <button class="outline" class:off={!canSplit && !fromLit} onclick={startSplit}>Split Off</button>
@@ -412,7 +421,7 @@
         </label>
         <button class="primary" type="submit" disabled={splitting}>{does}</button>
         <button class="link" type="button" onclick={stopNaming}>Cancel</button>
-        {#if branchMissing}<p class="missing" role="alert">Give it a name first.</p>{/if}
+        {#if branchMissing}<Notice small>Give it a name first.</Notice>{/if}
         <p class="meta help">It starts as {short(picked)}{naming === 'join' ? ', with the cells you took,' : ''} and keeps its own text. You go straight into it; the other lines stay as they are.</p>
       </form>
     {/if}
@@ -464,7 +473,7 @@
           <label>Name it
             <input bind:this={nameInput} bind:value={typedName} oninput={() => (nameMissing = false)} placeholder="Final for recording" />
           </label>
-          {#if nameMissing}<p class="missing" role="alert">Give it a name first.</p>{/if}
+          {#if nameMissing}<Notice small>Give it a name first.</Notice>{/if}
           <p class="meta">It becomes {nextPublished}: the script as it is now, kept and shown in History. Everyone sees it.</p>
           <div class="actions">
             <button class="primary" type="submit">Publish {nextPublished}</button>

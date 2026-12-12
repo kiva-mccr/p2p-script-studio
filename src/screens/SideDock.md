@@ -6,6 +6,7 @@ What a tab shows comes from `Planning.svelte` (`body`), which draws one of these
 
 - **Used by:** `Planning.svelte`. **Tests:** `tests/e2e/docks.spec.ts`, and every test of the panel
   (`planning.spec.ts`, `comments.spec.ts`, `wiki.spec.ts`).
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 
@@ -24,5 +25,5 @@ What a tab shows comes from `Planning.svelte` (`body`), which draws one of these
   wide" / "Narrow the wiki", and the same for planning and comments.
 - `count` null: the comments aren't read yet; the tab shows a spinner and the edge tab is named "Open comments,
   still reading them" (AP-75).
-- Moving a tab to the other side makes its content again (the Comments list, the wiki's page): what was typed in an
-  unsent reply there is lost. The plan is kept by Planning.svelte, which stays.
+- Moving a tab to the other side makes its content again (the Comments list, the wiki's page). A reply or edit
+  being typed in a comment card comes back (DK-3, lib/typed.md); the plan is kept by Planning.svelte, which stays.

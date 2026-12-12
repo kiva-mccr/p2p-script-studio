@@ -1,4 +1,4 @@
-import { apply, croppedSize, squareToQuad, type Crop, type Point } from './clipedit';
+import { apply, croppedSize, sourceCrop, squareToQuad, turnedSize, type ClipEdit, type Crop, type Point } from './clipedit';
 
 // A video frame's crop drawn on a canvas (AS-5), for the exports: a rectangle is a part of the frame scaled; a
 // flattened crop is straightened pixel by pixel (each output pixel looks up its place in the frame, blended from
@@ -10,6 +10,7 @@ export function cropped(src: CanvasImageSource, width: number, height: number, c
   const w = Math.max(1, Math.round(full.width * k)), h = Math.max(1, Math.round(full.height * k));
   if (out.width !== w || out.height !== h) [out.width, out.height] = [w, h];
   const g = out.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
   if (crop.kind === 'rect') {
     g.drawImage(src, crop.x * width, crop.y * height, crop.w * width, crop.h * height, 0, 0, w, h);
     return out;
@@ -45,4 +46,27 @@ export function flatten(from: Uint8ClampedArray, sw: number, sh: number, quad: [
       }
     }
   }
+}
+
+// A picture's edit (AS-6: a turn and a crop) drawn on a canvas, at most `most` (fitted inside, never larger than the
+// file). Null when the edit changes nothing: draw the picture as it is. A turn with a rectangle (or no crop) is drawn
+// turned on the canvas; a flattened crop goes through `cropped` with its corners on the file's own picture.
+export function picturePart(src: CanvasImageSource, width: number, height: number, edit: Pick<ClipEdit, 'crop' | 'turn'> | null | undefined, most: { width: number; height: number }): HTMLCanvasElement | null {
+  if (!edit?.turn && !edit?.crop) return null;
+  if (!edit.turn || edit.crop?.kind === 'flat') return cropped(src, width, height, sourceCrop(edit)!, most);
+  const t = turnedSize(edit.turn, width, height);
+  const r = edit.crop ?? { kind: 'rect', x: 0, y: 0, w: 1, h: 1 };
+  const full = { width: r.w * t.width, height: r.h * t.height };
+  const k = Math.min(1, most.width / full.width, most.height / full.height);
+  const out = document.createElement('canvas');
+  [out.width, out.height] = [Math.max(1, Math.round(full.width * k)), Math.max(1, Math.round(full.height * k))];
+  const g = out.getContext('2d')!;
+  g.imageSmoothingQuality = 'high';
+  g.setTransform(k, 0, 0, k, -r.x * t.width * k, -r.y * t.height * k);
+  // The file's pixels onto the turned picture's: right (x, y) → (H − y, x); upside down → (W − x, H − y); left → (y, W − x).
+  const m: [number, number, number, number, number, number] =
+    edit.turn === 1 ? [0, 1, -1, 0, height, 0] : edit.turn === 2 ? [-1, 0, 0, -1, width, height] : [0, -1, 1, 0, 0, width];
+  g.transform(...m);
+  g.drawImage(src, 0, 0, width, height);
+  return out;
 }

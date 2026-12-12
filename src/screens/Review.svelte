@@ -1,3 +1,12 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('review', 10, { target: 'review-note', title: 'The note from the writer', text: 'What Sam asked when sending it for review again. The number on the Review tab was the rows changed since it was sent back.' });
+  tourStep('review', 20, { target: 'review-changed', title: 'What\'s changed', text: 'Rows changed since the last review are marked in blue, with what they said before.' });
+  tourStep('review', 40, { target: 'review-folds', title: 'Fold a column', text: '‹ folds a column you don\'t need right now; a grey dot shows a row has something in it.' });
+</script>
+
 <script lang="ts">
   import { keys } from '../lib/keys';
   import { opens } from '../lib/opening.svelte';

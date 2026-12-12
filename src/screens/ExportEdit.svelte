@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   // Export > Resolve / Premiere (EX-19): the session's layout of the script in time as tracks, markers and captions.
   // The plan is redrawn as the settings change; the media are only made on Save .zip.
@@ -10,7 +11,6 @@
   import { problem } from '../lib/problems';
   import type { Script } from '../lib/script';
   import EditPreview from './EditPreview.svelte';
-  import CopyDetails from './CopyDetails.svelte';
   import ExportFrame from './ExportFrame.svelte';
   import FrameChoices from './FrameChoices.svelte';
 
@@ -49,10 +49,10 @@
   {#snippet preview()}
     {#if edited}
       <EditPreview plan={edited} {how} {name} />
-      {#if session.edit.failed}<p class="message left-out" role="alert">{FAILED}<CopyDetails message={FAILED} /></p>{/if}
-      {#if leftOut.length}<p class="message left-out" role="alert">Saved, but {leftOut.length === 1 ? 'one file' : `${leftOut.length} files`} couldn't be read and {leftOut.length === 1 ? 'is' : 'are'} left out (the editor sees {leftOut.length === 1 ? 'it' : 'them'} offline): {leftOut.join(', ')}.</p>{/if}
+      {#if session.edit.failed}<Notice details={FAILED} --notice-margin="16px 0 0">{FAILED}</Notice>{/if}
+      {#if leftOut.length}<Notice --notice-margin="16px 0 0">Saved, but {leftOut.length === 1 ? 'one file' : `${leftOut.length} files`} couldn't be read and {leftOut.length === 1 ? 'is' : 'are'} left out (the editor sees {leftOut.length === 1 ? 'it' : 'them'} offline): {leftOut.join(', ')}.</Notice>{/if}
     {:else}
-      <p class="message">Reading the takes…</p>
+      <Notice kind="note">Reading the takes…</Notice>
     {/if}
   {/snippet}
   {#snippet settings()}
@@ -68,5 +68,4 @@
 </ExportFrame>
 
 <style>
-  .message.left-out { margin-top: 16px; }
 </style>

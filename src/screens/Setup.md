@@ -7,6 +7,7 @@ note for other browsers. Under the folder steps, the offer of the example to try
 to one line, remembered by the browser (`lib/example.ts`).
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/setup.spec.ts`, `tests/e2e/example.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

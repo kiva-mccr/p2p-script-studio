@@ -29,7 +29,7 @@ Slow push-in on a sunlit leaf [@okafor-leaf-photo].
 
 Files:
 - assets/leaf-closeup.jpg [@okafor-leaf-photo]
-- assets/icon-sun.png
+- assets/icon-sun.png (edit: turned left, crop 10% 20% 50% 40%)
 - assets/icon-water.png (timeline)
 - assets/icon-air.png [@plant-cell-atlas] (timeline)
 

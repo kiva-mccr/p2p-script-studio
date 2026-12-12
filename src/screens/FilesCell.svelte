@@ -1,4 +1,15 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 30, { target: 'files', title: 'Pictures and files', text: 'Drop a file here, paste a link, note something still to find, or pick a file from another script. Click one to preview it; ✎ Edit on a video cuts, speeds up or crops it.' });
+  tourStep('helpers', 10, { helper: 'pencils', sign: '.pencil', title: 'A pencil means you can rename', text: 'Double-click any name with a pencil beside it to edit it. The pencil is only the sign: double-click works without it.' });
+  tourStep('helpers', 50, { helper: 'grip', sign: '.file-grip', title: 'Drag a file to another row', text: 'The grip on a file says it can be dragged to another row to use it there too. The rows that can take it light up.' });
+  tourStep('helpers', 60, { helper: 'drop-cells', target: 'files', drop: true, title: 'Drop files on a row', text: 'Drag a file from your computer over the page: every Images & files cell lights with “Drop here”.' });
+</script>
+
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { onDestroy, untrack } from 'svelte';
   import { citedIn, type CiteKit } from '../lib/cite';
   import CitePicker from './CitePicker.svelte';
@@ -63,8 +74,14 @@
     onChange(files.map((l, j) => (j === i ? next : l)));
   }
 
-  // A video's edit (AS-5): ✎ Edit on its tile opens the window; what it hands back is written on the file's line.
+  // A video's edit (AS-5), or a picture's turn and crop (AS-6): ✎ Edit on its tile opens the window; what it hands
+  // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none.
   let editing = $state<number | null>(null);
+  const editable = (p: Made, path: string) => p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path));
+  // A picture's tile under SMALL px wide has no ✎ Edit over it (it would cover the picture, and a carry can't start on
+  // a button): its right-click menu still has Edit picture.
+  const SMALL = 110;
+  let wide = $state<Record<string, number>>({}); // each picture's width as shown, by path
   function edited(i: number, edit: ClipEdit) {
     editing = null;
     const next = withEdit(files[i], edit);
@@ -200,7 +217,7 @@
     return [
       ref.kind === 'path' && { name: 'Open', run: () => void openAsset(ref.target) },
       ref.kind === 'link' && { name: 'Open the link', run: () => void window.open(ref.target, '_blank', 'noopener,noreferrer') },
-      ref.kind === 'path' && previews[ref.target]?.kind === 'video' && !locked && { name: 'Edit clip', run: () => (editing = i) },
+      ref.kind === 'path' && previews[ref.target] && editable(previews[ref.target]!, ref.target) && !locked && { name: previews[ref.target]!.kind === 'video' ? 'Edit clip' : 'Edit picture', run: () => (editing = i) },
       ref.kind === 'link' && !locked && { name: 'Rename', run: () => rename(i) },
       ref.kind === 'words' && !locked && { name: 'Edit', run: () => rename(i) },
       !!cite && ref.kind !== 'words' && (!locked || credited) && { name: credited ? 'See its credit' : 'Add a credit', run: () => (crediting = { i, pick: !credited }) },
@@ -412,10 +429,10 @@
       {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
       <span class="shot" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
         {@render grip()}
-        <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
+        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? readEdit(line) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
-          {#if preview.kind === 'video' && !locked}
-            <button class="edit" aria-label="Edit {ref.label}" title="Cut, speed, sound, direction and crop" onclick={() => (editing = i)}>
+          {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || (wide[ref.target] ?? 0) >= SMALL)}
+            <button class="edit" aria-label="Edit {ref.label}" title={preview.kind === 'video' ? 'Cut, speed, sound, direction and crop' : 'Turn and crop'} onclick={() => (editing = i)}>
               <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>Edit</button>
           {/if}
           {@render credit(ref.label, i)}
@@ -424,6 +441,8 @@
         </span>
         {#if editing === i && preview.kind === 'video'}
           <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
+        {:else if editing === i && editable(preview, ref.target)}
+          <EditClip name={ref.label} path={ref.target} url="" picture={() => assetFile(dir, ref.target)} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
         {/if}
       </span>
     {:else}
@@ -515,7 +534,7 @@
     <span class="copying" class:failed={copy.error} role="status" aria-label="Copying {copy.file.name}">
       {#if picture && !copy.error}<img src={picture} alt="" />{/if}
       {#if copy.error}
-        <span class="say" role="alert">{copy.error}</span>
+        <span class="say"><Notice small>{copy.error}</Notice></span>
         <button class="again" onclick={() => copyAgain(copy.id)}>Try again</button>
       {:else}
         <span class="bar"><i style="width: {copy.file.size ? (100 * copy.done) / copy.file.size : 0}%"></i></span>

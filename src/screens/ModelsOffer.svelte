@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // The speech models offered on the sealed app's first open (#327, board 92): a card in the page, once on this
   // computer, only when no models are kept. Not now or an import closes it for good; Settings › Speech models stays.
   import { onMount } from 'svelte';
@@ -50,7 +51,7 @@
         <label class="primary small file">Import the models file…<input type="file" accept=".zip" onchange={add} /></label>
         <button class="outline small" onclick={() => (step = 'hidden')}>Not now</button>
       </div>
-      {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
+      {#if problem}<Notice>{problem}</Notice>{/if}
       <p class="hint help">This card won't show again. You can import them later in Settings › Speech models.</p>
     {/if}
   </div>
@@ -67,5 +68,4 @@
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .outline { background: var(--white); }
   .hint { margin: 0; font-size: var(--text-s); color: var(--muted); }
-  .bad { margin: 0; font-size: var(--text-m); color: var(--danger); }
 </style>

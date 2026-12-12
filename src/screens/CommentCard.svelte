@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   import { acts } from '../lib/acts';
   import type { Attachment, Field, Note, Thread } from '../lib/comments';
@@ -11,6 +12,8 @@
   import NoteText from './NoteText.svelte';
   import { toHtml } from '../lib/format';
   import { asking, type LessonKit } from '../lib/lessons.svelte';
+  import { keepTyped, typedOf } from '../lib/typed';
+  import { untrack } from 'svelte';
 
   // One comment or suggestion with its replies, as a card: reply, resolve and reopen, accept or reject with Undo, and
   // edit or delete your own (RV-7), put on hold and take off hold (RV-19). Shared by Review and Write's Comments panel (RV-13).
@@ -53,16 +56,20 @@
   } = $props();
 
   const suggestion = $derived(t.comment.kind === 'suggestion');
-  let replying = $state(false);
-  let reply = $state('');
-  let replyFiles = $state<File[]>([]);
+  // A reply or an edit left open when the card last went from the page (its tab moved to the other side, its side
+  // folded: lib/typed.md) is open again, as it was.
+  const typed = untrack(() => typedOf(t.comment.id));
+  let replying = $state(typed?.replying ?? false);
+  let reply = $state(typed?.reply ?? '');
+  let replyFiles = $state<File[]>(typed?.replyFiles ?? []);
   let whyShown = $state(false); // a suggestion's reason (#242) starts folded to one line
 
   // Editing your own (RV-7): one comment, suggestion or reply at a time, in place.
-  let editing = $state('');
-  let edit = $state('');
-  let editKept = $state<Attachment[]>([]); // files the edited one keeps (RV-11)
-  let editFiles = $state<File[]>([]); // and new ones
+  let editing = $state(typed?.editing ?? '');
+  let edit = $state(typed?.edit ?? '');
+  let editKept = $state<Attachment[]>(typed?.editKept ?? []); // files the edited one keeps (RV-11)
+  let editFiles = $state<File[]>(typed?.editFiles ?? []); // and new ones
+  $effect(() => keepTyped(t.comment.id, replying || editing ? { replying, reply, replyFiles: [...replyFiles], editing, edit, editKept: $state.snapshot(editKept), editFiles: [...editFiles] } : null));
   let editMissing = $state('');
   const mine = (n: Note) => n.who === me && !t.resolved;
 
@@ -308,7 +315,7 @@
       {:else}
         <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus />
       {/if}
-      {#if editMissing}<p class="missing" role="alert">{editMissing}</p>{/if}
+      {#if editMissing}<Notice small>{editMissing}</Notice>{/if}
     {/snippet}
     {#snippet buttons()}
       <button disabled={!!busy} class:busy={busy === 'save'} class="primary small" type="submit">{@render act('save', 'Save', 'Saving…')}</button>
@@ -359,7 +366,6 @@
   .inline { min-height: 28px; padding: 0 6px; font-size: var(--text-m); }
   .deleted { flex-direction: row; align-items: center; margin: 0; padding: 10px 16px; border-style: dashed; font-size: var(--text-m); color: var(--muted); }
   .small { min-height: 40px; padding: 0 16px; font-size: var(--text-l); }
-  .missing { margin: 0; font-size: var(--text-m); color: var(--danger); }
   .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
   /* What a deleted row or replaced words said (RV-24, board 81). */
   .was { padding: 8px 10px; border-left: 3px solid var(--grey-26); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--white); font-size: var(--text-m); line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }

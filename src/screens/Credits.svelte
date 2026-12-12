@@ -1,8 +1,8 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   // Credits (AP-31, board 50): a window in the page, opened from ⋯ in a script. The script's credits pick from the
   // people kept once for the folder (lib/people.ts) and add a short blurb on what each did on this script. Contact
   // details are the folder's, so a change shows in every script. Changing the credits changes the script's front
@@ -152,7 +152,7 @@
       <span class="count">{credits.length === 1 ? '1 person' : `${credits.length} people`} on this script</span>
   {/snippet}
     <div class="body">
-      {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
+      {#if error}<Notice details={error} --notice-margin="12px 0 0">{error}</Notice>{/if}
       {#each credits as credit (credit.id)}
         {@const person = byId.get(credit.id)}
         <div class="credit">
@@ -183,7 +183,7 @@
         <p class="empty">No credits yet.<span class="help"> Add the people who worked on this script.</span></p>
       {/each}
 
-      {#if clash}<p class="error" role="alert">{clash}</p>{/if}
+      {#if clash}<Notice --notice-margin="12px 0 0">{clash}</Notice>{/if}
       {#if credits.length}<p class="speaks help">Speaks as: a short name for someone who says rows in this script. Write then shows a Speaker on each row; rows with none are the narrator's.</p>{/if}
 
       {#if adding}
@@ -250,7 +250,6 @@
   .new { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; padding: 12px; background: var(--grey-02); }
   .new label { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-s); color: var(--muted); }
   .new button:disabled { opacity: 0.5; cursor: default; }
-  .error { margin: 12px 0 0; font-size: var(--text-m); color: var(--danger); }
   .foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 20px; border-top: 1px solid var(--grey-10);
     font-size: var(--text-s); color: var(--muted); }
 </style>

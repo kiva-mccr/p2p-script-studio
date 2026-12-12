@@ -4,6 +4,7 @@ The live level beside "● Recording" in a row of Write (AU-11, board 97). It re
 shown; the sums are `lib/levelmeter.ts`.
 
 - **Used by:** `WriteRow.svelte`. **Tests:** `tests/e2e/cleanup.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

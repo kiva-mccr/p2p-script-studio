@@ -1775,7 +1775,13 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   draw a collage per stretch between turns, a video going on over a cut; "each on its own track" is a track per
   place with its pictures one after another.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
-  Crop for pictures, e.g. a whiteboard photo flattened. Not started.
+  Crop for pictures, e.g. a whiteboard photo flattened. Mock-up https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL;
+  Kiva's picks (2026-12-11): the crop kept on the file's line (not a new file), and Turn left / right added. No new
+  library (cropperjs and svelte-easy-crop crop rectangles only; Chrome and Edge turn a phone photo upright
+  themselves, so exifr isn't needed).
+  - [x] **AS-6a** ✎ Edit on a picture's tile: Turn and Crop, kept on its line (`turned right, crop …`), drawn on the
+    tile and in the timeline's preview (lib/clipedit.md `sourceCrop`, lib/warp.md `picturePart`).
+  - [ ] **AS-6b** The exported video and Resolve / Premiere follow a picture's turn and crop.
   Risk: small; phone photos carry a rotation (EXIF) that the video crop window never had to handle.
 - [x] **AS-10** Name the files one by one (asked by the user, 2026-12-10: "a button in assets that takes you through
   assets one by one to give them names"). Built (Kiva's picks, mock-up https://claude.ai/artifact/UnhKLdNuTyLg9Zdjqw6BMq,
@@ -2334,7 +2340,17 @@ One at a time, each merged and checked live. A step with anything visible gets i
     adapter is gone (`@dnd-kit/dom` directly, its renderer and Sortable set-up kept in Lift and SortBlock). A press
     made before it comes still carries (pressed again for it); a failed fetch (a tab open across a deploy) leaves the
     page working with nothing lifting (Chromium keeps the failure; KP-11a's notice offers the reload). Start bundle 440 → 405 kB zipped.
-- [ ] **AR-8** One way to tell the user things, and one settings list.
+- [ ] **AR-8** One way to tell the user things, and one settings list (mock-up
+  https://claude.ai/artifact/7xL2QTH6qezo7HSE8KiRx6; the user's picks and go, 2026-12-12), in two parts.
+  - [x] **AR-8a** Messages stay where they happen, in one look (the user's pick, C, over one strip at the bottom and a
+    strip with a bell list): `screens/Notice.svelte`, a box with an edge coloured by its kind (problem, note, done),
+    used by the 40 screens that wrote a message style of their own (the script's toasts, the windows' red lines, the
+    exports' waits, Feedback's done lines). Words and places are unchanged. No library: with messages left in place
+    there is nothing for a toast library (svelte-sonner 1.2.3 was the one considered) to place or stack.
+    `rules.test.ts` fails a `role="alert"` outside Notice; `notice.spec.ts`. Left as they were: the explainer on
+    Published video, the conflict screen's heading, progress lines that are part of a control.
+  - [ ] **AR-8b** The Settings window lists every remembered choice (six new sections that mirror Print, the
+    teleprompter, Review, the side panels, the script list and Files) and has a search box (the user's pick, B).
   Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
@@ -2798,9 +2814,16 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Confirmed, on the work PC only (Kiva's reading, 2026-12-11): rows 1 to 4, 9 to 12, 18 and 19 at 7 to 8 frames a
     second against 25 to 32 on light rows; about 100 ms a frame behind on the graphics card; 28 freezes adding to
     3.1 s; the sensor costs 14 to 20 ms there.
-  - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
+  - [x] **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
     once: reproduce before anything else.
-    Risk: seen once, so it may never reproduce, and a guessed fix could hide it.
+    Reproduced (2026-12-11, /mnt/project-files/pb24/findings.md): the clip was waiting, its clock stopped while it
+    still counted as playing (the reading's freeze ended only at the cut, and the clip never reached its end). In the
+    test browser a 4K H.264 clip whose bytes came at 9.2 Mbit/s (it needs 11) gave the same picture; a CPU slowed 1
+    to 8× never did (frames dropped, the clip ended on time). Likely the drive; a graphics card holding the decoder
+    can't be ruled out here. Built (Kiva's Go): an edited clip off its row by over half a second is put back
+    (screens/MediaPlayer.md), and "video: waiting" says how long and how much file was loaded ahead.
+    Kiva's next work-PC reading: any "video: waiting" with `ahead` near 0 is the drive, plenty is the card.
+    Left (for Kiva to rank): a collage with no turns gets no row time, so a clip in one that waits isn't caught up.
   - **PB-26** (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
     ran; row 18's coast, reversed, froze 1,659 and 801 ms. Cause for row 11: one key frame in 8 s, so going backwards
     decodes the whole clip first. The snowplough fix thread is on it.
@@ -3041,6 +3064,9 @@ One PR each, in this order.
   window over to a closed bar it should close too… and vice versa"; a five-line plan, "Go, build it"): dropped on a
   folded side it joins the tabs on the edge and the side stays folded; on an open side it is shown; by drag or by the
   menu alike. A side with no tab yet opens; a tab put down on its own side changes nothing. Done 2026-12-11.
+- [x] **DK-3** A half-typed reply survives the move (the user's go, 2026-12-11): a reply or an edit being typed in
+  a comment card, with its files, is back in its box after the Comments tab is carried or sent to the other side, or
+  its side is folded and opened (lib/typed.md; in memory, for this visit). Done 2026-12-11.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
 
@@ -3175,6 +3201,10 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
 - [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
   version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
+- [ ] **KP-24** Small: opening a script shows it, then folds in the change files saved since (`#sync` in
+  lib/saving.svelte.ts), and the fold makes every block anew, so Write draws every row again: a click in a row in that
+  moment (about half a second) loses its cursor, and so does any fold while someone types. Found by AR-7e's CI
+  (shortcuts.spec now waits for opening to finish).
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
@@ -3185,11 +3215,34 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   `-force_key_frames expr:gte(t,n_forced)` (scripts/bigexample/keyframes.ts) rather than `-g`, which counts frames and the
   clips run at 25, 30 and 60; the build stops on a clip with a gap over 1.1 s. All 16 clips rebuilt from NASA's
   footage: every gap 1.0 s (the 4K clip, copied as filmed, already was; ProRes is all key frames). Opus.
-- [ ] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
-  fix only what is slow. Opus.
+- [x] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
+  fix only what is slow. Opus. Measured (Kiva's go, 2026-12-11; tests/speedrest/README.md, `assets.spec.ts`): the big
+  example plus 11 copies of its episode (13 scripts, 288 pictures and videos, 1.6 GB), test Chromium, numbers full
+  speed / slowed 4×. Not slow: Reuse a file shows in 0.2 / 0.6 s, every script listed and the pictures in view by
+  0.4 / 1.6 s the first time, 0.35 / 1 s after; Find 29 / 121 ms a key at worst; the Assets tab's 26 pictures
+  0.36 / 1.06 s. Slow, each a step for Kiva (a five-line plan and a Go each):
+  - [ ] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
+    (32 s slowed), and the page froze 127 times (11 s in all) while scrolling slowed. Each video's still is a whole
+    frame (a 4K one too) decoded and shrunk on the page itself (preview.ts `videoStill` through `frameAt`): about 2.3
+    s of the page's time full speed. Fix: make it in the frames worker at tile size (`stillsAt`, as the skim and Edit
+    clip's filmstrip), which Write, Assets and `warmThumbs` share.
+  - [ ] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
+    started, ten stills are sought across the clip and sent all at once, and they are dropped when the window closes.
+    Fix: send each still as it is made, the one under the pointer first, and keep them while the app is open.
+  - [ ] **AS-14c** Scrolling slowed 4×, even with every picture kept: about 20 frames a second and 60 freezes (6 s) in
+    10 s. Nothing of ours runs in them; Chromium's trace shows painting and layering. Suspect: a hidden skim canvas on
+    every video tile (276 canvases, each a layer of its own). Fix: the canvas only on the tile being skimmed; measured
+    before and after with the same run.
+  Seen too: the big example's ProRes .mov never gets a still (Chromium can't decode ProRes); its tile shows "MOV".
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
-- [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
-  missing, animations where they help. Mock-up first. Fable.
+- [x] **TR-1** The tour, future-proof (2026-12-12; the user: "smart and adaptive to the features themselves rather than
+  hardcoded"). The user's picks: each feature carries its own step (our own ring and card stay; driver.js still wants
+  one list, intro.js and Shepherd are AGPL); every screen must say whether it is in the tour; animations later (TR-2).
+  Built: a screen declares its cards beside the part they ring (`tourStep`, lib/tour.md) and the tour, Meet the
+  helpers included, is whatever is declared; no central list. `tour.test.ts` fails a card whose part is not in its
+  file, and a screen whose note has no "Tour:" line. Nothing visible changed (every card's words, order and ring
+  place compared before and after).
+- [ ] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). Mock-up first. Fable.
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 

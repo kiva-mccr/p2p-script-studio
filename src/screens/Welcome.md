@@ -6,6 +6,7 @@ the helpers, Turn helpers off, ×. Shown the very first time the app opens in th
 after Turn helpers off (`helpers.undo`), whether the link was here or in the example's bar.
 
 - **Used by:** `App.svelte` (one for the whole app; not on the download and For IT pages). **Tests:** `tests/e2e/welcome.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

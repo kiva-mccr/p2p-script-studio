@@ -5,6 +5,7 @@ Settings › Voice-over (AP-76): the Microphone drop-down (AU-3, `lib/mic.ts`; o
 `lib/cleanup.svelte.ts`), and in the sealed app Speech models (`SealedModels.svelte`).
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`, `tests/e2e/cleanup.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

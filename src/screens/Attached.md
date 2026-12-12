@@ -8,6 +8,7 @@ With `use` (Write's Comments tab only, RV-12, board 49) each file
 has "Use in script" under it, or "In row N" once it is in the comment's row.
 
 - **Used by:** `screens/CommentCard.svelte` (Review and Write). **Tests:** `tests/e2e/attach.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

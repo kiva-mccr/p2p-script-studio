@@ -5,6 +5,7 @@ or delete your own (RV-7), with files (RV-11). Taken out of Review for Write's C
 the same card.
 
 - **Used by:** `Review.svelte`, `Comments.svelte`. **Tests:** `tests/e2e/review.spec.ts`, `attach.spec.ts`, `comments.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
@@ -20,6 +21,9 @@ the same card.
   from the view is not in the page (AR-1b, `lib/cardwindow.md`), and what a card keeps in itself would go with it:
   `held` there keeps a card with a `form`, a `.busy` button or something `aria-expanded="true"` drawn. A new thing
   kept in the card must show in `held` too.
+- A card that leaves the page with a reply or edit box open (the Comments tab moved to the other side, its side
+  folded) keeps its words and files in `lib/typed.ts` as they are typed, and the next card for that comment opens the box with them
+  (DK-3). A new box kept in the card goes in `Typed` too.
 - Edit and Delete show only on `me`'s own while open. While its own edit box is open its other actions are hidden.
 - `use` (Write only, RV-12) passes "Use in script" to its files and its replies' files, naming who it came from.
 - A click anywhere on it calls `onActivate` (marks it, and in Write goes to its row), buttons included.

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { fileOf } from '../lib/read';
   // Update… (SE-13, mock-up agreed 2026-12-02), in the sealed app's ? menu: copy the Download sealed page's link, drop
@@ -125,7 +126,7 @@
         <div>
           <p><b>Copy the link</b> and paste it into a Chrome or Edge tab. Its page shows the newest version; press Download the app there.</p>
           <div class="row"><code>{UPDATE_LINK}</code><button class="outline small" onclick={copy}>Copy</button></div>
-          {#if copied}<p class="note" role="status">{copied}</p>{/if}
+          {#if copied}<Notice kind="note" --notice-margin="6px 0 0">{copied}</Notice>{/if}
         </div>
       </section>
 
@@ -162,7 +163,7 @@
             <button class="primary small" disabled={!next || busy} onclick={place}>{busy ? 'Putting it in place…' : 'Put it in place of this one…'}</button>
             <button class="outline small" disabled={busy} onclick={onClose}>Cancel</button>
           </div>
-          {#if problem}<p class="bad" role="alert">{problem}</p>{/if}
+          {#if problem}<Notice --notice-margin="8px 0 0">{problem}</Notice>{/if}
           <p class="help">This app's file: <span class="path" data-hide>{ownPath}</span>. The app checks the file you pick is the one open now before it writes, then reloads this tab.</p>
           {#if !kept}<p class="help">Next time the app remembers its own file, so this step is one Allow in Chrome, with no Save window.</p>{/if}
         </div>
@@ -189,8 +190,6 @@
   .drop span { color: var(--grey-43); }
   .drop .muted { color: var(--muted); }
   .fp { font-size: var(--text-s); }
-  .note { margin: 6px 0 0; font-size: var(--text-m); color: var(--green-08); }
   .help { margin: 6px 0 0; font-size: var(--text-s); color: var(--muted); }
   .path { overflow-wrap: anywhere; }
-  .bad { margin: 8px 0 0; font-size: var(--text-m); color: var(--danger); }
 </style>

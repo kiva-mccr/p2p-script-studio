@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import type { Snippet } from 'svelte';
   import { sizeText, tooBig, type Attachment } from '../lib/comments';
   import { assetFile } from '../lib/folder';
@@ -91,7 +92,7 @@
       {/each}
     </ul>
   {/if}
-  {#if problem}<p class="missing" role="alert">{problem}</p>{/if}
+  {#if problem}<Notice small>{problem}</Notice>{/if}
   <div class="actions">
     {@render actions()}
     <button type="button" class="outline attach-button" onclick={() => picker.click()}>
@@ -129,5 +130,4 @@
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
   .attach-button { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 40px; padding: 0 12px; font-size: var(--text-l); }
   .hint { margin: 0; font-size: var(--text-s); color: var(--muted); }
-  .missing { margin: 0; font-size: var(--text-m); color: var(--danger); }
 </style>

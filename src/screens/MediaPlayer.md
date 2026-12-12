@@ -12,7 +12,8 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
 - **Used by:** `screens/Preview.svelte` (a file's video, edited or not, and its sound), `PreviewShot.svelte` (the
   timeline's preview), `VideoPreview.svelte`, `VoicePreview.svelte` and `Subtitles.svelte` (Export), `Editor.svelte` (the takes' player).
   **Tests:** `tests/unit/oneplayer.test.ts` (no other screen draws a `<video>` or `<audio>`), `tests/e2e/previews.spec.ts`,
-  `clipedit.spec.ts`, `timeline.spec.ts`, `video.spec.ts`, `voice.spec.ts`, `subtitles.spec.ts`.
+  `clipedit.spec.ts`, `catchup.spec.ts`, `timeline.spec.ts`, `video.spec.ts`, `voice.spec.ts`, `subtitles.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
@@ -59,8 +60,7 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   timeline.spec.ts holds it.
 - Following: never `autoplay`; an ended clip, or one the browser can't decode (`error`), isn't played again on each
   tick (PB-13: an undecodable video was asked to play on every frame, 120 times a second on Kiva's computer); it is
-  put at `at` while paused, and while playing only when over half a second off (PreviewShot.md). An edited video
-  isn't put at `at` yet.
+  put at `at` while paused, and while playing only when over half a second off (PreviewShot.md).
 - `onMedia` and `onReady` are called inside `untrack`: an attachment runs in an effect, and a screen's state read in
   those would run it again.
 - Following, a clip that has run out while its row goes on (the clock past its end, the video at its end) is left
@@ -75,3 +75,17 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
 - AS-12: `start` puts an edited clip that far into its cut as its file loads (read once), for a collage's video
   whose player is made at a cut in another place, mid-film; kept 0.1 s short of the cut's end, or `run` would take it
   as run out and start it again. Without it an edited clip beside a turning place went back to its start at each cut.
+- PB-24: as edited, the clip runs on its own clock, so one that waited (its file's bytes came slower than it plays: a
+  4K clip on Kiva's first computer stood 2.2 s and stayed behind its row to the end) never came back. Playing, it is
+  put at `at` (the shot's seconds, PreviewShot hands it every frame) once it is over half a second behind
+  ("video: resync" with `edited`). Only behind: a row's clock that stands (a take stalling, PB-19) would pull a clip
+  that is ahead back again and again. Never while it still waits (`readyState` under 3), seeks, is paused or failed,
+  nor within a second of its last seek ending: on a slow drive a seek asked every second could keep it seeking for
+  ever. Past the cut's end it is put at its last frame, and the end check pauses it. Paused, an edited clip still
+  isn't put at `at`. Not caught up: a collage with no turns, which is handed no `at` (lib/previewhost: its videos
+  simply follow the player).
+  catchup.spec.ts holds it with a MediaSource that holds the file back (today's code stayed 2.8 s behind). A slowed
+  CPU never made it wait: frames are dropped and the clock goes on.
+- "video: waiting" (PB-24): from the element's `waiting` while playing until `playing`, `pause`, `emptied`, `ended` or `error`. `ahead`
+  is the seconds of file it had loaded past where it stood (about none: the file came too slowly; plenty: the decoder
+  or the graphics card held it), `seek` whether a seek brought it.

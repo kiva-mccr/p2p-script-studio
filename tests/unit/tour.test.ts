@@ -1,6 +1,11 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { INTROS } from '../../src/lib/intros';
-import { MEET } from '../../src/lib/tour';
+import { TABS } from '../../src/lib/tour';
+import { DECLARED, MEET, SCREENS, TOURS } from '../toursteps';
+
+const DIR = 'src/screens';
+const code = (file: string) => readFileSync(`${DIR}/${file}`, 'utf8');
 
 // HP-9 (lib/tour.md): Meet the helpers has a card for every helper that introduces itself, so a new helper with a
 // sign can't be left out of it; and one helper never has two cards.
@@ -9,4 +14,47 @@ test('every helper with an intro has a card in Meet the helpers, once', () => {
   for (const intro of INTROS) expect(met, intro.id).toContain(intro.id);
   expect(new Set(met).size).toBe(met.length);
   for (const step of MEET) expect(!!step.sign !== !!step.target, `${step.helper}: a sign or a marked part`).toBe(true);
+});
+
+// TR-1 (lib/tour.md): the tour is made of the cards the screens declare. Each is one plain line, so the tests (and a
+// person) can read it where it stands; a call written another way would be in the app's tour and in no test.
+test('every card a screen declares is one plain line the tests can read', () => {
+  for (const file of SCREENS) {
+    const calls = code(file).match(/\btourStep\(/g)?.length ?? 0;
+    expect(DECLARED.filter((d) => d.file === file).length, `${file}: a tourStep(…) that is not one line of ('tab', number, { … });`).toBe(calls);
+  }
+  for (const d of DECLARED) expect(['helpers', ...Object.keys(TABS)], `${d.file}: '${d.part}' is no tab`).toContain(d.part);
+});
+
+test('no two cards share a place, each tab has a tour, and a tab\'s cards point at a marked part', () => {
+  const places = DECLARED.map((d) => `${d.part} ${d.order}`);
+  expect(places.filter((p, i) => places.indexOf(p) !== i), 'two cards with one number in the same tour').toEqual([]);
+  for (const [tab, steps] of Object.entries(TOURS)) expect(steps.length, tab).toBeGreaterThan(0);
+  for (const d of DECLARED.filter((d) => d.part !== 'helpers')) expect(d.step.target, `${d.file}: "${d.step.title}"`).toBeTruthy();
+});
+
+// The card and the part it rings stay in one file: a part that moves to another screen, or goes, takes its card along.
+test('a card\'s part is drawn by the screen that declares it', () => {
+  for (const { file, step } of DECLARED) {
+    const text = code(file);
+    if (step.target) expect(new RegExp(`data-tour=("${step.target}"|\\{[^}]*'${step.target}')`).test(text), `${file}: no data-tour="${step.target}" here for "${step.title}"`).toBe(true);
+    const sign = step.sign?.match(/\.([\w-]+)$/)?.[1];
+    if (step.sign) expect(!!sign && new RegExp(`class[=:][^>]*\\b${sign}\\b`).test(text), `${file}: nothing with class ${step.sign} here for "${step.title}"`).toBe(true);
+  }
+});
+
+// The user's pick (2026-12-12): every screen says whether it is in the tour, so a new one can't be left out by
+// forgetting. Its note (name.md, or the note that names it in its title) has a "- **Tour:**" line: "none", or its cards.
+test('every screen says whether it is in the tour', () => {
+  const notes = readdirSync(DIR).filter((name) => name.endsWith('.md'));
+  for (const file of SCREENS) {
+    const own = file.replace(/\.svelte$/, '.md');
+    const note = existsSync(`${DIR}/${own}`) ? own : notes.find((name) => code(name).split('\n')[0].includes(file));
+    expect(note, `${file}: no note`).toBeTruthy();
+    const line = code(note!).match(/^- \*\*Tour:\*\* (.*)$/m)?.[1];
+    expect(line, `${note}: add "- **Tour:** none." or give ${file} a card (tourStep, lib/tour.md)`).toBeTruthy();
+    const cards = DECLARED.some((d) => d.file === file);
+    const none = line!.startsWith('none');
+    if (own === note) expect(none, `${note} says "${line}", but ${file} declares ${cards ? 'cards' : 'no card'}`).toBe(!cards);
+  }
 });

@@ -5,6 +5,7 @@ between them, with the helper's signs (`on`: the grip, the lit row, "Drop to use
 standing rule (2026-12-10): every helper is tried in a working picture, Off beside On.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

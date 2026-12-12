@@ -13,6 +13,7 @@ nothing and hands `place` to whichever element is the thing.
 - **Used by:** `screens/Write.svelte` (rows, sections, and the files in `FilesCell.svelte`), `screens/Planning.svelte` (the side panels' tabs, DK-1), `screens/GripPicture.svelte`, `screens/HoldPicture.svelte`.
   **Tests:** `tests/e2e/lift.spec.ts`, `tests/e2e/shared.spec.ts`, `tests/e2e/settings.spec.ts`,
   `tests/unit/lift.test.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

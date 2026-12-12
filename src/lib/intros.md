@@ -11,6 +11,6 @@ card says, in the order they are looked for; and `seen`, whether a sign can be s
 - The first three (the ⋯, the row's keys, the wheel's words) are the ones the user tried in the mock-up; the others'
   words are Claude's, in the same voice.
 - A new helper with a sign gets a line here, or it never introduces itself (the tour's last part, HP-9, has its own
-  list: `MEET` in lib/tour.ts). `drop-cells` has none: its sign shows only while a file is in the air, when a card would be in the
+  list: the cards declared for `'helpers'`, lib/tour.md). `drop-cells` has none: its sign shows only while a file is in the air, when a card would be in the
   way. Learning mode and the equation helpers have no sign.
 - A selector must not match inside Settings' pictures; `Intro.svelte` skips `.pic` to be sure.

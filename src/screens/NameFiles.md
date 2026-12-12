@@ -5,6 +5,7 @@ Assets: each file with a camera's name in turn, large, with its first row's word
 Skip, and Rename and next (Enter); Esc or × closes. After the last file the window closes.
 
 - **Used by:** `screens/Assets.svelte`. **Tests:** `tests/e2e/namefiles.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

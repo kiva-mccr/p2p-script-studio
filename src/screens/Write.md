@@ -6,6 +6,7 @@ script as it plays (AU-2). Each row is `WriteRow.svelte`; Write keeps what spans
 deleting, keys, the flag bar, find, quotes marked, removed rows, the word count by + Add row, AP-51). Any column but the last one open folds to a thin strip (AP-17).
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `readtime.spec.ts` (word count), `format.spec.ts`, `voice.spec.ts`, `play.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

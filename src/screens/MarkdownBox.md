@@ -6,6 +6,7 @@ differs, so the caret stays). `box` hands the CodeMirror view to the parent (the
 
 - **Used by:** `WikiPage.svelte`, `Planning.svelte`, `CommentCard.svelte`, `ReviewComments.svelte`. **Tests:**
   `tests/e2e/wiki.spec.ts`, `planning.spec.ts`, `review.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

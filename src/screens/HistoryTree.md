@@ -15,6 +15,7 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
 
 - **Used by:** `screens/History.svelte`. **Tests:** `tests/e2e/history.spec.ts` (the two HI-4a tests),
   `cover.spec.ts` and `glide.spec.ts` (their History steps).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

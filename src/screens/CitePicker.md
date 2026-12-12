@@ -5,6 +5,7 @@ Cite (AP-8, board 1): one picker for the whole wiki, Sources then Wiki pages, se
 
 - **Used by:** `TextField.svelte` (the toolbar's Cite), `FilesCell.svelte` (a picture's credit). **Tests:**
   `tests/e2e/citations.spec.ts`, `cover.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

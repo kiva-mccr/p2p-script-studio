@@ -57,6 +57,10 @@ describe('standing rules', () => {
     expect(using(/(^|[^.\w])(window\.)?(alert|confirm|prompt)\(/m)).toEqual([]);
   });
 
+  it('a problem is shown only through Notice (AR-8, screens/Notice.md): no screen writes role="alert" itself', () => {
+    expect(using(/role="alert"|role=\{[^}]*'alert'/, ['src/screens/Notice.svelte'])).toEqual([]);
+  });
+
   it('no AudioWorklet: the page’s policy refuses a script made in the page (lib/listen.md)', () => {
     expect(using(/AudioWorklet|audioWorklet/)).toEqual([]);
   });

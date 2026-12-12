@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('helpers', 30, { helper: 'row-keys', sign: '[data-row] .row-keys', title: 'Keys for the row you are in', text: 'A grey line under the row with the cursor lists its keys: add a row, move it, go row to row, delete.' });
+</script>
+
 <script lang="ts">
   // The keys under the row being typed in (HP-2, the `row-keys` helper; mock-up
   // https://claude.ai/artifact/LfgNAAZNgrdxLf43ZBxMox): one grey line of the four that do most of the work on a row,
