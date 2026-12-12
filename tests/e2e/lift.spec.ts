@@ -295,7 +295,7 @@ test('a file carried up or down in its own row changes the order there, with a b
 
 // AR-7e: the carrying library is not part of the website's start; it is fetched a moment later. A tab left open
 // across a deploy can't fetch it (the old file is gone): the page works and nothing lifts. (Whether a move fetches it
-// again depends on the browser: CI's Chromium keeps the failure. KP-11 is about such a tab.)
+// again depends on the browser: CI's Chromium keeps the failure. KP-11a offers such a tab a reload.)
 test('the carrying library comes after the start, and a failed fetch leaves the page working with nothing lifted', async ({ page, studio }) => {
   const LIB = /carrylib/;
   const errors: string[] = [];

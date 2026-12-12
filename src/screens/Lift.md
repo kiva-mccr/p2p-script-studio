@@ -27,7 +27,8 @@ nothing and hands `place` to whichever element is the thing.
   only listeners in the capture phase (quiet, the sensors) hear it twice.
 - A fetch that fails (a tab left open across a deploy: the old file is gone) leaves the page working and nothing
   lifting. It is asked for again at the next pointer move, but Chromium may keep the failure (CI's does), so a tab
-  left open across a deploy carries nothing until reloaded (KP-11). The keys still move rows (Alt+↑, Alt+↓).
+  left open across a deploy carries nothing until reloaded: the failed fetch is a `vite:preloadError`, so KP-11a's
+  check offers the reload to the new version (lib/newversion). The keys still move rows (Alt+↑, Alt+↓).
 - What the Svelte adapter did is here and in SortBlock now, as it did it: the manager waits for Svelte to draw after
   `dragover` and `dragend` (`renderer`), a SortBlock leaves out the library's own reordering
   (`OptimisticSortingPlugin`: it moves elements under Svelte's list), and `carried` follows the library's
