@@ -71,3 +71,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,94f979b,681,370,34464,6060,779,90,"AS-6a: turn and crop a picture in Images and Files"
 2026-12-12,cebfb3a,689,370,34464,6060,779,90,"README: short pitch with a looping picture of the big example"
 2026-12-12,2d52489,690,370,34502,6064,780,90,"PB-23: a video bigger than the preview shows it goes to the graphics card at the size shown"
+2026-12-12,b4bf88f,696,371,34585,6079,782,90,"AS-14b: a skim shows the moment under the pointer first, and keeps its stills"

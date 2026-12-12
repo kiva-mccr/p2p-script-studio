@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 690, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 696, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -21,6 +21,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 696](https://github.com/kiva-mccr/p2p-script-studio/pull/696): AS-14b: a skim shows the moment under the pointer first, and keeps its stills
 - 2026-12-12 · [PR 690](https://github.com/kiva-mccr/p2p-script-studio/pull/690): PB-23: a video bigger than the preview shows it goes to the graphics card at the size shown
 - 2026-12-12 · [PR 689](https://github.com/kiva-mccr/p2p-script-studio/pull/689): README: short pitch with a looping picture of the big example
 - 2026-12-12 · [PR 681](https://github.com/kiva-mccr/p2p-script-studio/pull/681): AS-6a: turn and crop a picture in Images and Files
@@ -60,7 +61,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 644](https://github.com/kiva-mccr/p2p-script-studio/pull/644): HP-5: a ▾ on the speaker with "Type a letter to pick" (a helper that starts off), and the wheel words by the timeline's − +
 - 2026-12-11 · [PR 643](https://github.com/kiva-mccr/p2p-script-studio/pull/643): HP-4: "Hold to move" beside the ring and a faint grip on every row, a helper with its two working pictures
 - 2026-12-11 · [PR 642](https://github.com/kiva-mccr/p2p-script-studio/pull/642): HP-3: "Drop here" on every row while a file is dragged, a helper with its two working pictures
-- 2026-12-11 · [PR 641](https://github.com/kiva-mccr/p2p-script-studio/pull/641): HP-2: keys under the row you type in (a helper)
 
 ## The app's size
 
