@@ -26,6 +26,8 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
   when it is written, or a row that has not been saved yet gets a new id on each save.
 - `giveIds` also gives a new id to a row whose id an earlier row has (KP-22): Write's lists are keyed by row id, and
   a row twice (copied by hand, or the big example's Shorter cut) blanked Write with Svelte's each_key_duplicate.
+  That new id comes from the old id and the copy's number, never at random: two computers opening the same file
+  must agree on it, or a change file saved on one adds the row again on the other.
 - A line inside a field that starts with a label or `#` is written with a backslash in front, or it would read
   back as a label or a heading.
 - `Timeline:` is a label like the others, so a field line starting with it is escaped. Change files written before

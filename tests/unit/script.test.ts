@@ -100,6 +100,14 @@ describe('giveIds (KP-22)', () => {
     expect(ids.every(Boolean)).toBe(true);
   });
 
+  it('gives a repeated id the same new one every time, so two computers agree', () => {
+    const text = '## 1 <!-- id: aaaaa -->\nDialogue:\nOne\n\n## 2 <!-- id: aaaaa -->\nDialogue:\nTwo\n\n## 3 <!-- id: aaaaa -->\nDialogue:\nThree\n';
+    const once = rows(giveIds(parseScript(text))).map((row) => row.id);
+    expect(rows(giveIds(parseScript(text))).map((row) => row.id)).toEqual(once);
+    expect(new Set(once).size).toBe(3);
+    expect(once.every((id) => /^[a-z0-9]{5}$/.test(id))).toBe(true);
+  });
+
   it('leaves a script whose ids are all different as it was', () => {
     expect(writeScript(giveIds(parseScript(example)))).toBe(example);
   });
