@@ -68,3 +68,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,9feeea6,685,369,34250,6022,773,90,"TR-1: the tour is made of the cards each screen declares"
 2026-12-12,a6e2ea9,688,370,34266,6022,774,90,"AR-8a: one look for messages, where they happen (Notice)"
 2026-12-12,78f2ed2,687,370,34299,6030,775,90,"PB-24: a clip that waited for its file catches up with its row; ""video: waiting"" sensor"
+2026-12-12,94f979b,681,370,34464,6060,779,90,"AS-6a: turn and crop a picture in Images and Files"
