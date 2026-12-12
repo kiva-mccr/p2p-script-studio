@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 706, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 707, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -10,7 +10,6 @@ Written on every merge to main (newest: PR 706, 2026-12-12). The numbers are in 
 
 **Next**
 
-- KP-13: Reuse a file keeps the window open on a partial add
 - KP-14: a left-out picture breaks a collage's same place
 - KP-1: a check list for the work PC
 - HI-7: miniplayer in History
@@ -36,6 +35,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 707](https://github.com/kiva-mccr/p2p-script-studio/pull/707): KP-13: Reuse a file stays open when one of several ticked files can't be copied, the rest still ticked
 - 2026-12-12 · [PR 706](https://github.com/kiva-mccr/p2p-script-studio/pull/706): KP-15: History's timeline glides to a dot reached with the keyboard, the zoom kept
 - 2026-12-12 · [PR 704](https://github.com/kiva-mccr/p2p-script-studio/pull/704): PL-1a: HTML plugins from plugins/ run in the locked box
 - 2026-12-12 · [PR 705](https://github.com/kiva-mccr/p2p-script-studio/pull/705): KP-21: a suggestion's Why draws its equations; one math action in lib/format.ts instead of four copies
@@ -75,7 +75,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 656](https://github.com/kiva-mccr/p2p-script-studio/pull/656): HI-6: History's timeline moves like a map (drag, smooth zoom, − + Fit)
 - 2026-12-11 · [PR 658](https://github.com/kiva-mccr/p2p-script-studio/pull/658): WL-1: a lesson page's front matter stays hidden in the live box
 - 2026-12-11 · [PR 655](https://github.com/kiva-mccr/p2p-script-studio/pull/655): AS-11: tick several files in Reuse a file, and drag a file up or down in its row
-- 2026-12-11 · [PR 654](https://github.com/kiva-mccr/p2p-script-studio/pull/654): WL-1: save a comment as a lesson in the wiki
 
 ## The app's size
 
