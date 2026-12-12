@@ -7,6 +7,7 @@ that row in Write; a name opens the file or link. Each item still to find or fil
 the "Name files one by one" button (`NameFiles.svelte`, AS-10), shown only when there are some.
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/assets.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

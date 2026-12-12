@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('review', 50, { target: 'review-cards', title: 'Comments and suggestions', text: 'Reply, resolve, accept a suggestion, or put a comment On hold. Sort them by line, time or type.' });
+</script>
+
 <script lang="ts">
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';

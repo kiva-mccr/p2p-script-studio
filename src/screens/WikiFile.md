@@ -4,6 +4,7 @@ A file a wiki page shows (AP-69): a picture, a calculator or simulation (`.html`
 (`public/sandbox.html`, lib/sandbox.md), or any other file as its name, which opens as Write opens files.
 
 - **Used by:** `WikiPage.svelte`, `WikiSource.svelte`. **Tests:** `tests/e2e/wiki.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

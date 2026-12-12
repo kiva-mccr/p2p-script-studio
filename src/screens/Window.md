@@ -7,6 +7,7 @@ closes with ×, Esc or a press on the dimmed page around it. The window gives it
 - **Used by:** `screens/Settings.svelte`, `People.svelte`, `Credits.svelte`, `SharedFiles.svelte`,
   `WikiWindow.svelte`, `SealedUpdate.svelte`, `EditClip.svelte`. **Tests:** `tests/unit/onewindow.test.ts` (no other
   screen draws its own), and each window's own spec (settings, credits, shared, wiki, clipedit, sealedupdate).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -5,6 +5,7 @@ a small card says what it means ("Helper · shown once", a title, a line, "Turn 
 pointer glides to the sign and taps. One for the whole app, in `App.svelte`; the signs and words are lib/intros.md.
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/intro.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

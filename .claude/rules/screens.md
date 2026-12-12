@@ -59,6 +59,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   second DragDropProvider's settings (the one exception: History's base-dot drag, older than Lift and kept as it was
   by AR-7d, and its picture in Settings, screens/JoinPicture.md): the hold, the ring, the sign and the policy-safe styles live in Lift. A grip is
   an element with class `grip`.
+- A new screen says whether it is in the guided tour (TR-1, lib/tour.md): its note gets `- **Tour:** none.`, or the
+  screen declares its card beside the part it rings (`tourStep`); `tour.test.ts` fails a screen that says neither.
 - Keep screen files small: a new screen, panel or chunk of logic gets its own file rather than growing
   `Editor.svelte` or `Write.svelte`.
 - No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page.

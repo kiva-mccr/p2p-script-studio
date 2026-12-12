@@ -5,7 +5,7 @@
   import { helpers } from '../lib/helpers.svelte';
   import { feedback, meet, settingsAsk } from '../lib/help.svelte';
   import { fileDrag } from '../lib/filedrag.svelte';
-  import { MEET, skipTours, TABS, TOURS, tourDue, tourSeen, YOUR_TURN, type Step, type Tab } from '../lib/tour';
+  import { skipTours, TABS, tourDue, tourSeen, tourSteps, YOUR_TURN, type Step, type Tab } from '../lib/tour';
   import Pointer from './Pointer.svelte';
 
   // The guided tour in the example (AP-34, board 53). tab: the open tab; again: goes up when Take the tour is clicked;
@@ -56,17 +56,21 @@
   // first step at once (AR-10k): the ring follows the part while pictures come in, and scrolls to it again if it slides
   // off screen. A later step's part is looked for when its step comes (show()), not waited for here.
   async function start(which: Tab) {
-    const list = TOURS[which];
+    // The cards are what the tab's screens declare (TR-1, lib/tour.md), read once they are drawn: none, no tour.
+    let list = tourSteps(which);
     const until = performance.now() + 5000;
-    while (!find(list[0]) && performance.now() < until) await frame();
-    if (which !== tab) return;
+    while (!find(list[0]) && performance.now() < until) {
+      await frame();
+      list = tourSteps(which);
+    }
+    if (which !== tab || !list.length) return;
     helpers.welcomed(); // a tour is an answer to the welcome (HP-7): its card never sits beside the tour's
     steps = [...list];
     playing = which;
     show(0);
   }
 
-  const helperSteps = () => MEET.filter((step) => helpers.on(step.helper));
+  const helperSteps = () => tourSteps('helpers').filter((step) => helpers.on(step.helper!));
 
   // The helpers part waits for Write's rows as a tab's tour waits for its first part. With every helper off there is
   // no card: it goes straight to where they are switched on.

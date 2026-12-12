@@ -5,6 +5,7 @@ waveform and length. While it plays, the row being heard is lit (pale blue, bold
 waveform fills in blue up to the playhead. Click a row to hear the file from there.
 
 - **Used by:** `screens/ExportVoice.svelte`, which makes the file and the lined-up clips. **Tests:** `tests/e2e/voice.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

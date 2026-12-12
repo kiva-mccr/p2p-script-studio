@@ -4,6 +4,7 @@ Feedback's picture with marks on it (AP-78): the `<img>` and an SVG over it the 
 draws a line (lib/drawn.ts). `marks` is bound to Feedback, which owns Undo, Clear and the copy.
 
 - **Used by:** `Feedback.svelte`. **Tests:** `tests/e2e/feedback.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

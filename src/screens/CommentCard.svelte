@@ -11,6 +11,8 @@
   import NoteText from './NoteText.svelte';
   import { toHtml } from '../lib/format';
   import { asking, type LessonKit } from '../lib/lessons.svelte';
+  import { keepTyped, typedOf } from '../lib/typed';
+  import { untrack } from 'svelte';
 
   // One comment or suggestion with its replies, as a card: reply, resolve and reopen, accept or reject with Undo, and
   // edit or delete your own (RV-7), put on hold and take off hold (RV-19). Shared by Review and Write's Comments panel (RV-13).
@@ -53,16 +55,20 @@
   } = $props();
 
   const suggestion = $derived(t.comment.kind === 'suggestion');
-  let replying = $state(false);
-  let reply = $state('');
-  let replyFiles = $state<File[]>([]);
+  // A reply or an edit left open when the card last went from the page (its tab moved to the other side, its side
+  // folded: lib/typed.md) is open again, as it was.
+  const typed = untrack(() => typedOf(t.comment.id));
+  let replying = $state(typed?.replying ?? false);
+  let reply = $state(typed?.reply ?? '');
+  let replyFiles = $state<File[]>(typed?.replyFiles ?? []);
   let whyShown = $state(false); // a suggestion's reason (#242) starts folded to one line
 
   // Editing your own (RV-7): one comment, suggestion or reply at a time, in place.
-  let editing = $state('');
-  let edit = $state('');
-  let editKept = $state<Attachment[]>([]); // files the edited one keeps (RV-11)
-  let editFiles = $state<File[]>([]); // and new ones
+  let editing = $state(typed?.editing ?? '');
+  let edit = $state(typed?.edit ?? '');
+  let editKept = $state<Attachment[]>(typed?.editKept ?? []); // files the edited one keeps (RV-11)
+  let editFiles = $state<File[]>(typed?.editFiles ?? []); // and new ones
+  $effect(() => keepTyped(t.comment.id, replying || editing ? { replying, reply, replyFiles: [...replyFiles], editing, edit, editKept: $state.snapshot(editKept), editFiles: [...editFiles] } : null));
   let editMissing = $state('');
   const mine = (n: Note) => n.who === me && !t.resolved;
 

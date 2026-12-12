@@ -6,6 +6,7 @@ SHA-256 with PowerShell's Get-FileHash, GitHub's signed build attestation (`gh a
 CSP Evaluator), watching it (DevTools Network, Process Monitor, Wireshark), and VirusTotal or Defender.
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/sealed.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

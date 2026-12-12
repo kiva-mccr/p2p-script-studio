@@ -6,6 +6,7 @@
 
 - **Used by:** `Header.svelte`, `WriteRow.svelte`, `Review.svelte`, `Take.svelte`, `TimelinePreview.svelte`,
   `Teleprompter.svelte`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

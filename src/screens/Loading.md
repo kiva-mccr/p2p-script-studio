@@ -9,6 +9,7 @@ line of text.
 - **Used by:** `Editor.svelte` (opening the script), `Comments.svelte`, `ReviewComments.svelte`, `WriteRow.svelte`
   (the take), `Assets.svelte`, `History.svelte`, `List.svelte`, `Wiki.svelte`, `People.svelte`.
 - **Tests:** `tests/e2e/loading.spec.ts` (reads held back by name with `window.hold`, writes with `window.holdWrites`).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

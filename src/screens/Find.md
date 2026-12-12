@@ -5,6 +5,7 @@ Replace with, Replace, Replace all, ×. The logic is `lib/find.ts`.
 
 - **Used by:** `screens/Write.svelte` (open while `finding`). **Tests:** `tests/e2e/find.spec.ts`,
   `tests/e2e/longscript.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

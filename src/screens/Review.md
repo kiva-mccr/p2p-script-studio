@@ -7,6 +7,7 @@ box, the cards, On hold, Resolved, sorting) are `ReviewComments.svelte` (AP-42);
 shared with Write's Comments tab (RV-13). Approve / Send back (RV-3) are in `Header.svelte`.
 
 - **Used by:** `Editor.svelte` (the Write · Review · History switch). **Tests:** `tests/e2e/review.spec.ts`, `play.spec.ts` (AU-9).
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

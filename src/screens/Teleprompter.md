@@ -7,6 +7,7 @@ voice (EX-8, `lib/listen.ts`, `lib/follow.ts`): the marker follows the words hea
 
 - **Used by:** `screens/Editor.svelte` (the Teleprompter button in `Header.svelte`). **Tests:**
   `tests/e2e/teleprompter.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

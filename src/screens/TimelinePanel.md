@@ -8,6 +8,7 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
 
 - **Used by:** `screens/TimelineTracks.svelte` (Write only: Review is read only and has no panel; hidden while playing).
   **Tests:** `tests/e2e/timeline.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

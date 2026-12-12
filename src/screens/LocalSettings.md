@@ -4,6 +4,7 @@ Settings › This computer (LF-1): the folder on this computer by name, what is 
 it, and Allow when the browser wants its OK again. With no folder: what it is for (`LocalWhy.svelte`) and Choose a folder….
 
 - **Used by:** `screens/ComputerSettings.svelte`. **Tests:** `tests/e2e/localfolder.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

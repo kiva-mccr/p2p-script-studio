@@ -6,6 +6,7 @@ roughly how a screenplay app shows it; Final Draft shows only the look (its file
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/export.spec.ts`, `credits.spec.ts`;
   `tests/unit/fountain.test.ts`, `fdx.test.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

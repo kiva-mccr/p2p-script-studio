@@ -5,6 +5,7 @@ script wait to be copied to the folder on this computer (`copies.waiting`, `lib/
 when nothing waits, or with no folder on this computer.
 
 - **Used by:** `screens/Header.svelte`. **Tests:** `tests/e2e/localcopies.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

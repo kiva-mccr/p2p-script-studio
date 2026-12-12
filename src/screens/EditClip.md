@@ -6,6 +6,7 @@ Flatten, with handles over the picture), Speed (the timeline's slider), Sound (O
 Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Reset and Done.
 
 - **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/clipedit.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

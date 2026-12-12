@@ -5,6 +5,7 @@ markers and captions (`plan`, lib/editxml.md), drawn by `EditPreview.svelte`, an
 (`editZip`, lib/editmedia.md). Settings are kept as `export-edit`.
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/editexport.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

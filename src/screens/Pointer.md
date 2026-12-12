@@ -5,6 +5,7 @@ and is gone after 2.4 s.
 
 - **Used by:** `screens/Intro.svelte` (HP-8), `screens/Tour.svelte` (the helpers part, HP-9).
   **Tests:** `tests/e2e/intro.spec.ts`, `tests/e2e/meet.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

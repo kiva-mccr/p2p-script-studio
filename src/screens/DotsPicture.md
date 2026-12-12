@@ -5,6 +5,7 @@ https://claude.ai/artifact/MhkcGstbeqCUbZvrvqb5Hq): a made-up row with a file in
 each with a real right-click menu of made-up actions, shown with the ⋯ (`on`) or without.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

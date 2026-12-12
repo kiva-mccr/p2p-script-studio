@@ -5,6 +5,7 @@ the grip or by a held press. `on`: the grip is faint on every row and the ring s
 shows only under the pointer and the ring says nothing.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

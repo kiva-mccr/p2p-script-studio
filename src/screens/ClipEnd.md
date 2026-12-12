@@ -7,6 +7,7 @@ its last frame (the Resolve / Premiere export leaves a gap there).
 
 - **Used by:** `screens/TimelineTracks.svelte`, one per `clipEnds` entry (lib/timeline.ts). **Tests:**
   `tests/unit/timeline.test.ts` (`clipEnds`), `tests/e2e/timeline.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
