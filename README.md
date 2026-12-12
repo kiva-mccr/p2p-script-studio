@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 697, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 677, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -21,6 +21,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 677](https://github.com/kiva-mccr/p2p-script-studio/pull/677): AR-7e: fetch the carrying library after the start
 - 2026-12-12 · [PR 697](https://github.com/kiva-mccr/p2p-script-studio/pull/697): PB-23 test: read the top layer's size, and go back to row 1 before the big preview (failed at random under load)
 - 2026-12-12 · [PR 693](https://github.com/kiva-mccr/p2p-script-studio/pull/693): AR-8b: Settings lists every remembered choice, with Find a setting
 - 2026-12-12 · [PR 696](https://github.com/kiva-mccr/p2p-script-studio/pull/696): AS-14b: a skim shows the moment under the pointer first, and keeps its stills
@@ -60,7 +61,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 647](https://github.com/kiva-mccr/p2p-script-studio/pull/647): HP-8: a helper introduces itself the first time its sign shows
 - 2026-12-11 · [PR 646](https://github.com/kiva-mccr/p2p-script-studio/pull/646): HP-7: the first-open welcome, its return with Learning mode, and one switch for every helper
 - 2026-12-11 · [PR 645](https://github.com/kiva-mccr/p2p-script-studio/pull/645): HP-6: Learning mode fades a helper's sign once its gesture has been used three times
-- 2026-12-11 · [PR 644](https://github.com/kiva-mccr/p2p-script-studio/pull/644): HP-5: a ▾ on the speaker with "Type a letter to pick" (a helper that starts off), and the wheel words by the timeline's − +
 
 ## The app's size
 
