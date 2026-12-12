@@ -137,6 +137,13 @@ it('makes the big example', async () => {
   await writeEditing(dir, { v: 1, who: 'Leo', since: '2026-12-08T08:00:00.000Z', seen: '2026-12-08T08:30:00.000Z', last_written: '', left: '2026-12-08T08:30:00.000Z' });
   await writeEditing(dir, { v: 1, who: 'Ana', since: '2026-12-08T09:30:00.000Z', seen: '2026-12-08T10:05:00.000Z', last_written: '', left: '2026-12-08T10:05:00.000Z' });
   await writeFile(dir, 'script.md', final);
+  // Each copy of the script reads back as it was written, no row twice (KP-22: the Shorter cut held row 19 twice).
+  for (const [where, text] of [['', final], [`.studio/branches/${kids.id}`, kidsText], [`.studio/branches/${short.id}`, shortText]]) {
+    const onDisk = readFileSync(join(dirPath, where, 'script.md'), 'utf8');
+    if (onDisk !== text) throw new Error(`${where || 'script.md'} doesn't read back as written`);
+    const ids = rows(parseScript(onDisk)).map((row) => row.id);
+    if (new Set(ids).size !== ids.length) throw new Error(`${where || 'script.md'} has a row id twice`);
+  }
   // Every file a wiki page shows is there (the Style guide's calculator was once left out).
   for (const name of readdirSync(join(top, 'wiki')).filter((n) => n.endsWith('.md'))) {
     for (const [, shown] of readFileSync(join(top, 'wiki', name), 'utf8').matchAll(/!\[\[([^\]]+)\]\]/g)) {

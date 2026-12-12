@@ -14,6 +14,8 @@ bottom (`Toasts.svelte`).
 
 ## Rules and pitfalls
 
+- PB-27's notice (`STOPPED`: the browser paused a take, headphones gone) is set by `player.onstopped` and cleared by
+  the `player.on` effect when the script plays again; AR-8 may move notices elsewhere.
 - The bottom message (`Toasts.svelte`) shows `CopyDetails` (AP-41): it appears only for messages given to `problem()`, so hints
   shown there get no icon.
 - "Use in script" (RV-12, `useFile`) copies a comment's file through `addAsset` (never overwrites), adds the line

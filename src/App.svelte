@@ -16,7 +16,7 @@
   import Welcome from './screens/Welcome.svelte';
   import Intro from './screens/Intro.svelte';
   import { tourAfresh } from './lib/tour';
-  import { closed } from './lib/leaving';
+  import { closed, saved } from './lib/leaving';
   import { tick, untrack } from 'svelte';
   import Feedback from './screens/Feedback.svelte';
   import { exampleBar } from './lib/examplebar.svelte';
@@ -26,6 +26,7 @@
   import SealedLinks from './screens/SealedLinks.svelte';
   import SealedUpdate from './screens/SealedUpdate.svelte';
   import SealedUpdated from './screens/SealedUpdated.svelte';
+  import NewVersion from './screens/NewVersion.svelte';
   import { big as bigAsk, example as exampleAsk, meet, update } from './lib/help.svelte';
   import { openBig, removeBig, startOverBig } from './lib/bigexample';
 
@@ -253,6 +254,13 @@
     example = { ...example, folder, fresh: example.fresh + 1 };
   }
 
+  // A new version is live (KP-11): the open script saves what is waiting, then the new version loads. The script stays
+  // open meanwhile, so a save that failed (or a lost OK) still has the browser hold the page (Session.unload).
+  async function reloadNew() {
+    await saved();
+    location.reload();
+  }
+
   // The open script is closed and has saved before the folder changes under it (lib/leaving.md).
   async function swap<T>(change: () => Promise<T>): Promise<T> {
     swapping = true;
@@ -323,6 +331,8 @@
 <Intro />
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->
 <Feedback />
+<!-- A newer version went live while this tab was open (KP-11). -->
+<NewVersion onReload={reloadNew} />
 {#if __SEALED__}
   <SealedLinks />
   <SealedUpdated />
