@@ -69,6 +69,10 @@
   // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none.
   let editing = $state<number | null>(null);
   const editable = (p: Made, path: string) => p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path));
+  // A picture's tile under SMALL px wide has no ✎ Edit over it (it would cover the picture, and a carry can't start on
+  // a button): its right-click menu still has Edit picture.
+  const SMALL = 110;
+  let wide = $state<Record<string, number>>({}); // each picture's width as shown, by path
   function edited(i: number, edit: ClipEdit) {
     editing = null;
     const next = withEdit(files[i], edit);
@@ -414,9 +418,9 @@
       {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
       <span class="shot" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
         {@render grip()}
-        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
+        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? readEdit(line) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
-          {#if editable(preview, ref.target) && !locked}
+          {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || (wide[ref.target] ?? 0) >= SMALL)}
             <button class="edit" aria-label="Edit {ref.label}" title={preview.kind === 'video' ? 'Cut, speed, sound, direction and crop' : 'Turn and crop'} onclick={() => (editing = i)}>
               <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>Edit</button>
           {/if}

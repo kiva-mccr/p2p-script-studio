@@ -10,8 +10,10 @@
   // that won't draw just hides.
   // edit: a video's edit (AS-5), played as it says, with its badges and its edited length; or a picture's turn and
   // crop (AS-6), its small copy drawn through them.
-  let { preview, name, onOpen, onFail, edit = null }: { preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null } =
-    $props();
+  // onWidth: a picture's width as shown, once drawn (FilesCell leaves ✎ Edit off a small one).
+  let { preview, name, onOpen, onFail, edit = null, onWidth }: {
+    preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null; onWidth?: (px: number) => void;
+  } = $props();
   const TALL = 120, WIDE = 213; // as wide as an edited video's tile // the most a picture's tile is shown at, px
   let natural = $state({ width: 0, height: 0 });
   const part = $derived(preview.kind === 'image' || preview.kind === 'tif' ? sourceCrop(edit) : undefined);
@@ -47,13 +49,13 @@
     style:width={framed ? `${framed.width}px` : undefined} style:height={framed ? `${framed.height}px` : undefined}>
     <img src={preview.url} alt="" style:width={framed ? `${natural.width}px` : undefined} style:height={framed ? `${natural.height}px` : undefined}
       style:transform={framed?.transform} style:visibility={framed ? undefined : 'hidden'}
-      onload={(e) => { const i = e.currentTarget as HTMLImageElement; natural = { width: i.naturalWidth, height: i.naturalHeight }; }}
+      onload={(e) => { const i = e.currentTarget as HTMLImageElement; natural = { width: i.naturalWidth, height: i.naturalHeight }; requestAnimationFrame(() => onWidth?.(framed?.width ?? 0)); }}
       onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
     <span class="badges">{#each badges(edit) as b (b)}<span>{b}</span>{/each}</span>
   </button>
 {:else if preview.kind === 'image' || preview.kind === 'tif'}
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
-    <img src={preview.url} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
+    <img src={preview.url} alt="" onload={(e) => onWidth?.(e.currentTarget.clientWidth)} onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
   </button>
 {:else if preview.kind === 'pdf'}
   <button type="button" class="pdf" aria-label="Open {name}" onclick={onOpen}>

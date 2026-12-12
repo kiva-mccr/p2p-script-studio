@@ -83,4 +83,6 @@ preview's bottom on hover or focus (#209, AP-58).
   file and its stand-in, both `data-file-i` of the carried one, are skipped); a blue `.slot` line shows it, unless the
   gap is either side of the file itself. Write moves the line there. The line takes no room (negative margins).
 - ✎ Edit is on pictures too (AS-6, `editable`): not a GIF (it moves), a TIFF or a PDF. A picture's window gets
-  `picture`, which reads the whole file (`assetFile`); its right-click menu says "Edit picture".
+  `picture`, which reads the whole file (`assetFile`); its right-click menu says "Edit picture". A picture shown
+  under 110 px wide (`SMALL`, its width from Preview's `onWidth`) has no ✎ Edit over it: on a tiny icon the bar's
+  button covered the picture's middle, where a carry starts, and a carry can't start on a button (lift.spec caught it).

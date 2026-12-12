@@ -529,17 +529,17 @@ test('a reversed clip is stepped back while its first frame is still being decod
 // the tile shows them, and the timeline's preview draws the picture turned and cropped. The picture is green on its
 // left half and blue on its right (`bmp`).
 test('a picture is turned and cropped, kept on its line, shown on its tile and in the timeline', async ({ page }) => {
-  const pic = 'base64:' + bmp(64, 36).toString('base64');
+  const pic = 'base64:' + bmp(320, 180).toString('base64');
   const row = (n: number, edit: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/pic.bmp${edit}\n`;
-  const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)')}\n${row(3, ' (edit: turned right)')}\n${row(4, ' (edit: turned left, crop 0% 50% 100% 50%)')}`;
+  const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)\n- assets/icon.bmp')}\n${row(3, ' (edit: turned right)')}\n${row(4, ' (edit: turned left, crop 0% 50% 100% 50%)')}`;
   await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
-  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/pic.bmp': pic });
+  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/pic.bmp': pic, 'Clip/assets/icon.bmp': 'base64:' + bmp(40, 30).toString('base64') });
 
   const tile = page.getByRole('group', { name: 'Images and files, row 1' });
   await tile.locator('.shot').hover();
   await tile.getByRole('button', { name: 'Edit pic.bmp' }).click();
   const window = page.getByRole('dialog', { name: /Edit pic\.bmp/ });
-  await expect(window.getByRole('status')).toContainText('The whole picture: 64 × 36 px');
+  await expect(window.getByRole('status')).toContainText('The whole picture: 320 × 180 px');
   // Only Turn and Crop: no cut, speed, sound or direction.
   await expect(window.getByRole('group', { name: 'Turn' })).toBeVisible();
   for (const gone of ['Speed', 'Sound', 'Direction']) await expect(window.getByText(gone, { exact: true })).toHaveCount(0);
@@ -547,14 +547,23 @@ test('a picture is turned and cropped, kept on its line, shown on its tile and i
 
   // A crop, then a turn: the crop turns with the picture, staying on the same part of it.
   await window.getByRole('button', { name: 'Rectangle' }).click();
-  await expect(window.getByRole('status')).toContainText('Used as: 51 × 29 px');
+  await expect(window.getByRole('status')).toContainText('Used as: 256 × 144 px');
   await window.getByRole('button', { name: 'Turn right' }).click();
-  await expect(window.getByRole('status')).toContainText('Used as: 29 × 51 px');
+  await expect(window.getByRole('status')).toContainText('Used as: 144 × 256 px');
   await window.getByRole('button', { name: 'Result' }).click();
   await expect.poll(() => window.getByLabel('pic.bmp, as edited').evaluate((c: HTMLCanvasElement) => c.style.transform)).toMatch(/^matrix3d/);
   await window.getByRole('button', { name: 'Done' }).click();
   await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 10000 }).toContain('- assets/pic.bmp (edit: turned right, crop 10% 10% 80% 80%)');
   await expect(tile.locator('.badges')).toHaveText('turned rightcropped');
+  // A small picture's tile has no ✎ Edit over it (it would cover the picture): its right-click menu has Edit picture.
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  await second.getByRole('button', { name: 'Open icon.bmp' }).hover();
+  await expect(second.getByRole('button', { name: 'Edit icon.bmp' })).toHaveCount(0);
+  await second.getByRole('button', { name: 'Open icon.bmp' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Edit picture' }).click();
+  await expect(page.getByRole('dialog', { name: /Edit icon\.bmp/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: /Edit icon\.bmp/ })).toHaveCount(0);
 
   // The timeline's preview: row 1 as just edited and row 3 turned right (the green half on top), row 2 its right half
   // (blue), row 4 turned left and its bottom half kept (turned left, the green left side is at the bottom).
