@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 692, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 699, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -10,6 +10,25 @@ Written on every merge to main (newest: PR 692, 2026-12-12). The numbers are in 
 
 **Next**
 
+- TR-2: animations in the tour
+- KP-23: History's Join panel with a row id twice
+- KP-13: Reuse a file keeps the window open on a partial add
+- KP-14: a left-out picture breaks a collage's same place
+- KP-15: History pans to a dot reached by Tab or Find
+- KP-21: equations in a suggestion's Why
+- KP-1: a check list for the work PC
+- HI-7: miniplayer in History
+- KP-1: Windows and Edge never seen
+- KP-2: trackpad, touch and pen
+- KP-3: the real network drive
+- KP-4: two computers at once
+- KP-5: Resolve and Premiere never opened
+- KP-6: real camera files
+- KP-7: a real voice and mic
+- KP-9: headphones unplugged while playing
+- KP-10: older unfixed bugs
+- KP-11: things that take weeks or a deploy
+- KP-12: speed on the work PC
 - RL-4: transformers.js 4
 - Asset browser, re-measured
 - Speech: Follow my voice, word times
@@ -21,6 +40,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 699](https://github.com/kiva-mccr/p2p-script-studio/pull/699): PB-24a: a clip in a collage without turns that waited for its file catches up
 - 2026-12-12 · [PR 692](https://github.com/kiva-mccr/p2p-script-studio/pull/692): AS-6b: the exported video and Resolve / Premiere follow a picture's turn and crop
 - 2026-12-12 · [PR 695](https://github.com/kiva-mccr/p2p-script-studio/pull/695): KP-26: steady four flaky CI tests (one was a real recording bug)
 - 2026-12-12 · [PR 677](https://github.com/kiva-mccr/p2p-script-studio/pull/677): AR-7e: fetch the carrying library after the start
@@ -60,7 +80,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 651](https://github.com/kiva-mccr/p2p-script-studio/pull/651): DK-2: a moved tab takes on the state of the side it lands on
 - 2026-12-11 · [PR 650](https://github.com/kiva-mccr/p2p-script-studio/pull/650): DK-1: Planning, Comments and Wiki are tabs that dock on the left or the right
 - 2026-12-11 · [PR 649](https://github.com/kiva-mccr/p2p-script-studio/pull/649): HP-9: Meet the helpers, the tour's optional last part
-- 2026-12-11 · [PR 647](https://github.com/kiva-mccr/p2p-script-studio/pull/647): HP-8: a helper introduces itself the first time its sign shows
 
 ## The app's size
 
