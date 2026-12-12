@@ -77,7 +77,8 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   as run out and start it again. Without it an edited clip beside a turning place went back to its start at each cut.
 - PB-24: as edited, the clip runs on its own clock, so one that waited (its file's bytes came slower than it plays: a
   4K clip on Kiva's first computer stood 2.2 s and stayed behind its row to the end) never came back. Playing, it is
-  put at `at` (the shot's seconds, PreviewShot hands it every frame) once it is over half a second behind
+  put at `at` (the shot's seconds, PreviewShot hands it every frame; a collage without turns gets the row's time
+  since PB-24a, one with turns each picture's own) once it is over half a second behind
   ("video: resync" with `edited`). Only behind: a row's clock that stands (a take stalling, PB-19) would pull a clip
   that is ahead back again and again. Never while it still waits (`readyState` under 3), seeks, is paused or failed,
   nor within a second of its last seek ending: on a slow drive a seek asked every second could keep it seeking for

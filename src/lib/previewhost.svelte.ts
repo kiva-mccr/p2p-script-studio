@@ -146,11 +146,12 @@ export class PreviewHost {
     const n = numbers.get(b.id);
     if (!b.picks.length) return { paths: [], card: plain(byId.get(b.id)?.onScreen ?? '').trim() || `Row ${n}`, tag: `Row ${n}` };
     if (b.collage) {
-      // Each place's picture of the moment (AS-12). Only a collage with turns says when each is: one without stays
-      // as it was, its videos simply following the player.
+      // Each place's picture of the moment (AS-12). A collage with turns says when each is (`ats`); one without is
+      // handed the row's time (`at`, PB-24a), as every picture in it starts with the row: a clip in it that waited for
+      // its file is put back on its row's time, as a plain clip is (MediaPlayer `catchUp`).
       const now = b.places.map((p) => p[Math.max(0, p.findLastIndex((x) => x.start <= t))]);
       const turning = b.places.some((p) => p.length > 1);
-      return { paths: now.map((x) => x.path), card: '', tag: `Row ${n} · collage`, from: b.id, ...(turning ? { ats: now.map((x) => Math.max(0, t - x.start)) } : {}) };
+      return { paths: now.map((x) => x.path), card: '', tag: `Row ${n} · collage`, from: b.id, ...(turning ? { ats: now.map((x) => Math.max(0, t - x.start)) } : { at: t }) };
     }
     const i = Math.max(0, b.shots.findLastIndex((x) => x.start <= t));
     return { paths: [b.shots[i].path], card: '', tag: `Row ${n}${b.shots.length > 1 ? ` · ${i + 1} of ${b.shots.length}` : ''}`, from: b.id, at: Math.max(0, t - b.shots[i].start) };
