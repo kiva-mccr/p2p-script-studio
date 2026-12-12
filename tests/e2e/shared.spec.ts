@@ -387,9 +387,11 @@ test('a skim asks for the moment under the pointer first, and keeps its stills f
   const pic = () => box.getByRole('region', { name: 'The Water Cycle' }).getByRole('button', { name: /rain\.webm/ }).locator('.pic');
   await expect(pic().locator('.length')).toBeVisible();
   const asks = () => page.evaluate(() => (window as unknown as { skimAsks: number[][] }).skimAsks);
+  // Through the locator, which places the pointer once the picture holds still and is what's under it: a bare move to
+  // a box measured as the window opened again once missed it (CI, PR 695). (A trial hover moves the pointer too.)
   const skimAt = async (x: number) => {
     const b = (await pic().boundingBox())!;
-    await page.mouse.move(b.x + b.width * x, b.y + b.height / 2);
+    await pic().hover({ position: { x: b.width * x, y: b.height / 2 } });
     await expect(pic().locator('.skim')).toBeVisible();
   };
   await skimAt(0.75);

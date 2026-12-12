@@ -8,8 +8,8 @@
   import { combinePlans, readPlan, writePlan } from '../lib/planning';
   import { toggleList, type List } from '../lib/format';
   import MarkdownBox from './MarkdownBox.svelte';
-  import { Droppable, type Draggable } from '@dnd-kit/dom';
-  import { pointerIntersection } from '@dnd-kit/collision';
+  import type { Draggable, Droppable } from '@dnd-kit/dom';
+  import type { Carrier } from '../lib/lift.svelte';
   import { SIDES, SIDE_TABS, type Docks, type Side, type SideTab } from '../lib/docks.svelte';
   import Lift from './Lift.svelte';
   import SideDock from './SideDock.svelte';
@@ -91,8 +91,10 @@
   // A tab carried (Lift.md): each half of the window takes it, and says so while one is in the air.
   let carried = $state(false);
   let over = $state<Side | null>(null);
-  const takes = (side: Side, manager: ConstructorParameters<typeof Droppable>[1]) => (node: HTMLElement) => {
-    const half = new Droppable({ id: side, element: node, accept: 'tab', collisionDetector: pointerIntersection }, manager);
+  const takes = (side: Side, carrier: Carrier | null) => (node: HTMLElement) => {
+    if (!carrier) return; // the library is not here yet (AR-7e)
+    const { lib, manager } = carrier;
+    const half = new lib.Droppable({ id: side, element: node, accept: 'tab', collisionDetector: lib.pointerIntersection }, manager);
     return () => half.destroy();
   };
   function putDown(source: Draggable, target: Droppable | null, dropped: boolean) {
@@ -161,10 +163,10 @@
 <svelte:document onvisibilitychange={() => document.hidden && status === 'waiting' && save()} />
 
 <Lift scrolls={false} onStart={() => (carried = true)} onAt={(target) => (over = target ? (target.id as Side) : null)} onEnd={putDown}>
-  {#snippet children(manager)}
+  {#snippet children(carrier)}
     {#each SIDES as side (side)}
-      <SideDock {side} {docks} {count} {manager} {body} tour={toured === side} />
-      <div class="half {side}" class:carried class:over={over === side} aria-hidden="true" {@attach takes(side, manager)}><span><b>Dock on the {side}</b></span></div>
+      <SideDock {side} {docks} {count} {carrier} {body} tour={toured === side} />
+      <div class="half {side}" class:carried class:over={over === side} aria-hidden="true" {@attach takes(side, carrier)}><span><b>Dock on the {side}</b></span></div>
     {/each}
   {/snippet}
 </Lift>

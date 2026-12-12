@@ -374,6 +374,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   and the wait for a new pin, are unseen until the next pin.
 - PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
+- The carrying library fetched after the start (AR-7e): a first carry on the work PC's network, and a tab left open
+  across a real deploy, are unseen; only test Chromium with the file held back or refused.
 - AR-8 (2026-12-12): the one look for messages and the Settings list with Find a setting were seen only in the test
   browser on Linux. Not seen: Edge on Windows, the sealed file's own messages (the link note, the update window), and
   the print, review and assets choices travelling through `settings.json` in a real folder on this computer.
