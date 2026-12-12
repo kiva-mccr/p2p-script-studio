@@ -88,7 +88,7 @@ export function forIt(sealed: boolean): Section[] {
       "The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.",
       sealed
         ? "Calculators the team keeps in its wiki and plugins (HTML files) don't run in the sealed file; they show as a note."
-        : "Calculators the team keeps in its wiki, and plugins a person adds from the folder's `plugins/` (both HTML files in the team's folder), run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and the policy names no address to load from. A browser limit: no policy switches off WebRTC, so such a file could still send out what it is handed; a calculator is handed nothing, a plugin only a file the person chooses to open in it.",
+        : "Calculators the team keeps in its wiki, and plugins a person adds from the folder's `plugins/` (both HTML files in the team's folder), run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and the policy names no address to load from. A browser limit: no policy switches off WebRTC, so such a file could still send out what it is handed; a calculator is handed nothing, a plugin only a file the person chooses to open in it and, when it asked for them and the person agreed, the open script's words.",
     ] }] },
     { id: 'data', title: 'Where the data goes', blocks: [{ flow: true }, { p: sealed
       ? 'The file opens from the computer, and the app talks only to the folder you pick. There is nothing to connect to.'

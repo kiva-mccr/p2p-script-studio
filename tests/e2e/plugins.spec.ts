@@ -293,7 +293,7 @@ test('a published script takes no file from a plugin, and the same bytes still m
 // PL-1c: an adapter (a small script beside the app, named in plugin.json) and Penpal messages. A plugin that asked,
 // and was agreed to, reads the open script's words and suggests changes; each is a suggestion in Comments, in the
 // plugin's name, that a person accepts or rejects. Nothing a plugin sends is taken as it comes.
-const SCRIPT = { 'Episode 03/script.md': EXAMPLE };
+const SCRIPT = { 'Episode 03/script.md': EXAMPLE.replace('running a tiny factory', 'running a **tiny** factory') };
 // Someone else's app, as published: it knows nothing of the site. It finds long words in what is typed into it.
 const CHECKER = `<!doctype html><html><head><title>Plain words</title></head><body>
 <textarea id="text" aria-label="Text"></textarea><button id="check">Check</button><ul id="found"></ul>
@@ -344,9 +344,9 @@ test('an adapter reads the script’s words into someone else’s app and sends 
   await app.getByRole('button', { name: 'Check' }).click();
   await expect(app.locator('#said')).toHaveText('suggested ingredients');
   const box = page.getByRole('complementary', { name: 'Plugins' });
-  await expect(box.getByText('It suggested 2 changes: accept or reject them in Comments.')).toBeVisible();
+  await expect(box.getByText('It sent 2 suggestions to Comments, where each is accepted or rejected.')).toBeVisible();
   // Nothing of the script changed: they wait in Comments, in the plugin's name.
-  expect(await readFile(page, 'Episode 03/script.md')).toBe(EXAMPLE);
+  expect(await readFile(page, 'Episode 03/script.md')).toBe(SCRIPT['Episode 03/script.md']);
   const notes = await listFiles(page, 'Episode 03/.studio/comments');
   expect(notes).toHaveLength(2);
   expect(JSON.parse(await readFile(page, `Episode 03/.studio/comments/${notes[0]}`))).toMatchObject({ kind: 'suggestion', who: 'Plain words (plugin)', row: 'p8x2m', field: 'dialogue', text: 'A plainer word' });
@@ -406,16 +406,16 @@ test('a plugin that asked for nothing is answered nothing, and says so before it
 });
 
 test('what a plugin sends is checked: a made-up row, other words, a file’s line and too many are refused', async ({ page, studio }) => {
-  await studio.open(direct(['suggest']));
+  await studio.open(direct(['words', 'suggest']));
   const { app, send, out } = await addDirect(page);
-  await send('words'); // asked to suggest only
-  await expect(out).toHaveText(/^no: This plugin did not ask to read the words/);
   await send({ row: 'nope', quote: 'simple', replace: 'plain' });
   await expect(out).toHaveText('no: There is no such row.');
   await send({ row: 'p8x2m', quote: 'never said', replace: 'plain' });
   await expect(out).toHaveText(/^no: That row doesn't have those words/);
   await send({ row: 'p8x2m', field: 'files', quote: 'assets', replace: 'x' });
   await expect(out).toHaveText(/^no: A suggestion's "field" is/);
+  await send({ row: 'k3f9a', quote: 'tiny factory', replace: 'small plant' }); // reads so, but "tiny" is bold as written
+  await expect(out).toHaveText(/^no: Those words run across formatting/);
   await send({ row: 'p8x2m', quote: 'simple', replace: 'x <!-- id: k3f9a -->' });
   await expect(out).toHaveText(/^no: A suggestion can't hold "<!--"/);
   expect(await listFiles(page, 'Episode 03/.studio/comments').catch(() => [])).toEqual([]);
@@ -427,7 +427,7 @@ test('what a plugin sends is checked: a made-up row, other words, a file’s lin
   await expect(out).toHaveText('ready object');
   await send('many');
   await expect(out).toHaveText('29 ok, then no: A plugin can suggest 30 changes at most while a script is open.');
-  await expect(page.getByRole('complementary', { name: 'Plugins' }).getByText('It suggested 30 changes')).toBeVisible();
+  await expect(page.getByRole('complementary', { name: 'Plugins' }).getByText('It sent 30 suggestions to Comments')).toBeVisible();
   expect(await listFiles(page, 'Episode 03/.studio/comments')).toHaveLength(30);
 });
 
@@ -439,4 +439,26 @@ test('a published script takes no suggestion from a plugin', async ({ page, stud
   await send({ row: 'p8x2m', quote: 'simple', replace: 'plain' });
   await expect(out).toHaveText('no: This script is published, so it takes no suggestions.');
   expect(await listFiles(page, 'Episode 03/.studio/comments').catch(() => [])).toEqual([]);
+});
+
+test('an accepted suggestion’s new words are put in as written, whatever they hold', async ({ page, studio }) => {
+  await studio.open(direct(['words', 'suggest']));
+  const { send, out } = await addDirect(page);
+  await send({ row: 'p8x2m', quote: 'simple', replace: "$' $& $$" });
+  await expect(out).toHaveText('ok true');
+  await page.getByRole('complementary', { name: 'Plugins' }).getByRole('button', { name: 'Comments · 1' }).click();
+  await page.getByRole('complementary', { name: 'Comments' }).getByRole('article', { name: 'Suggestion by Direct (plugin)' }).getByRole('button', { name: 'Accept' }).click();
+  await expect(page.getByLabel('Dialogue, row 2')).toHaveValue("It needs three $' $& $$ ingredients: sunlight, water, and carbon dioxide.");
+});
+
+test('an adapter that is missing or too big is said, and the plugin is not offered to agree to', async ({ page, studio }) => {
+  const about = (name: string, adapter: string) => JSON.stringify({ name, licence: 'MIT', show: 'tab', adapter });
+  await studio.open({ ...SCRIPT, 'plugins/gone/index.html': DIRECT, 'plugins/gone/plugin.json': about('Gone', 'adapter.js'),
+    'plugins/big/index.html': DIRECT, 'plugins/big/plugin.json': about('Big', 'big.js'), 'plugins/big/big.js': '/'.repeat(1024 * 1024 + 1) });
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Gone' }).click();
+  await expect(win.getByText("Can't find adapter.js in plugins/gone.")).toBeVisible();
+  await win.getByRole('button', { name: 'Add Big' }).click();
+  await expect(win.getByText('big.js is over 1 MB, too big for an adapter.')).toBeVisible();
+  await expect(win.getByRole('button', { name: 'Allow' })).toHaveCount(0);
 });

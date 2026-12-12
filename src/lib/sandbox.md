@@ -47,3 +47,5 @@ says it's ready; its inline script puts it in place, runs its scripts and posts 
   app's scripts run; the adapter (`adapter`, a text) runs after them and after `load`, as an inline script at the end
   of the body. A calculator gets neither, and nothing on the wiki's side answers Penpal. The app shares the page with
   `studio`, so nothing the box sends is trusted by the site.
+- The adapter runs after the app's ordinary scripts; a module or deferred script of the app runs later, so an adapter
+  for such an app must wait for what it needs (docs/plugins.md, docs/known-gaps.md).

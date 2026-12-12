@@ -33,3 +33,6 @@ folder (`addPlugin`). What this browser agreed to is `lib/plugged.svelte.ts`; a 
   or `on_screen` (never `files`), a row that is there, a quote the row's words have now (as they read: `plain`),
   other words to replace it, length caps, no control or direction marks, no `<!--`. It returns why not in plain
   words, which the plugin's author sees.
+- From the fresh-eyes review (PL-1c): `"suggest"` needs `"words"` (a refusal says whether a row has the quoted
+  words, so suggesting alone would be reading without the person's yes); `name` and `licence` are one line with no
+  control or direction marks (the name stands beside a suggestion as "<name> (plugin)").

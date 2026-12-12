@@ -1,14 +1,22 @@
 // Puts the box's half of the plugin messages (src/box/studio.ts, Penpal) inside sandbox.html (PL-1c): the locked box
 // can load no file, so its script must be inline. A Vite plugin: the built site's sandbox.html and the dev server's
 // both carry it, in place of the mark in public/sandbox.html.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { build, type Plugin } from 'vite';
 
 export const BOX_MARK = '/*STUDIO_BOX*/';
 
+// Built once for each state of the file: the dev server asks for the page on every plugin opened.
+let made: { at: string; script: Promise<string> } | null = null;
+function boxScript(root: string): Promise<string> {
+  const at = `${root}:${statSync(resolve(root, 'src/box/studio.ts')).mtimeMs}`;
+  if (made?.at !== at) made = { at, script: buildBox(root) };
+  return made.script;
+}
+
 /** The box's script as one self-running piece, safe inside a <script> tag. */
-async function boxScript(root: string): Promise<string> {
+async function buildBox(root: string): Promise<string> {
   const built = await build({
     configFile: false, root, logLevel: 'silent',
     build: { write: false, minify: true, lib: { entry: resolve(root, 'src/box/studio.ts'), formats: ['iife'], name: 'studioBoxBuilt' } },

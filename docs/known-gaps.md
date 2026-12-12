@@ -414,3 +414,4 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   one message), two people running the same plugin on one script (each can add its 30 suggestions). A plugin's
   suggestions are files in `.studio/comments/` written without a click, in its name; rejecting them is by hand, one
   at a time. Leaving the Plugins tab for Comments ends the app (it starts again on coming back).
+  An adapter runs before an app's module or deferred scripts: never tried with a real bundled app.

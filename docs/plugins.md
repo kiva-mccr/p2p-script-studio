@@ -70,16 +70,23 @@ A plugin can ask for two more things in `plugin.json`, and gets only what it ask
   plugin's name ("Plain words (plugin)"), which someone accepts or rejects like any reviewer's. `row` is a row's
   `id`, `field` is `"dialogue"` (the default) or `"on_screen"`, `quote` is words that row has now, `replace` is what
   to put instead, `why` is optional. The site checks every part and the call fails with the reason if one is wrong.
-  A plugin can make 30 suggestions while a script is open, and none on a published script.
+  A plugin can make 30 suggestions while a script is open, and none on a published script. `"suggest"` needs
+  `"words"` beside it, and the quote must not run across formatting (bold, a citation).
 
 `studio` is there before the app's own scripts run, so an app written for this site can call it directly. For
 someone else's app, left unchanged, the `adapter` is a small script kept beside it (a `.js` file in the same folder)
 that runs after the app has loaded, in the same locked box. It works the app for the site: for example
 
 ```js
-const { rows } = await studio.words();
-document.querySelector('textarea').value = rows.map((r) => r.dialogue).join('\n');
+(async () => {
+  const { rows } = await studio.words();
+  document.querySelector('textarea').value = rows.map((r) => r.dialogue).join('\n');
+})();
 ```
+
+The adapter is a plain script, run once the app's ordinary scripts have run. An app whose own script is a module
+(`type="module"`, as many bundled apps are) or deferred starts a moment later, so its adapter should wait for what it
+needs to be on the page before using it.
 
 The messages are carried by [Penpal](https://github.com/Aaronius/penpal) (MIT), which is built into the box's page.
 The adapter is part of the fingerprint: change it and the plugin is asked about again.

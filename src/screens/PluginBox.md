@@ -39,3 +39,8 @@ One plugin running (PL-1a, lib/plugins.md): a line with its name and Remove, the
 - A suggestion is a file in `.studio/comments/` everyone sees, written without a click: that is what "suggest" was
   agreed to mean on the Add page. It changes nothing of the script until a person accepts it in Comments.
 - Never add a method that hands over more than the Add page says (lib/sandbox.md: the box can't stop WebRTC).
+- From the fresh-eyes review (PL-1c): a `ready` inside 250 ms of the last answer is answered at the end of that time
+  (never dropped: a dropped one leaves a reloaded app blank), so a plugin can't make the site post its app without
+  end; refused suggestions count too (200 tries per opening); the Penpal line is destroyed with the frame (the load
+  effect's cleanup). The Editor also refuses a quote that isn't in the words as written (across bold or a citation),
+  since Accept could never apply it, and `apply` puts new words in with a function, so `$&` is no pattern.

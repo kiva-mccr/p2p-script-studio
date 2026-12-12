@@ -28,6 +28,10 @@ export type Found = { id: string; plugin: Plugin | null; problem: string };
 export type Loaded = { plugin: Plugin; html: string; adapter: string; mark: string };
 
 const words = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
+// Nothing that hides what a text is (control and direction marks); a new line and a tab are words' own.
+const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
+// A name is one line: it is shown beside what the plugin suggests ("<name> (plugin)"), and must read as it is.
+const oneLine = (text: string): boolean => !HIDDEN.test(text) && !/[\n\t]/.test(text);
 export const isApp = (name: string): boolean => /^[^./\\:][^/\\:]*\.html?$/i.test(name);
 const isAdapter = (name: string): boolean => /^[^./\\:][^/\\:]*\.js$/i.test(name);
 
@@ -55,8 +59,8 @@ export function readManifest(text: string): About | string {
   const licence = words(said.licence) || words(said.license);
   const source = words(said.source);
   const app = words(said.app) || 'index.html';
-  if (!name || name.length > 80) return `${MANIFEST} needs a "name" (up to 80 letters).`;
-  if (!licence || licence.length > 80) return `${MANIFEST} needs a "licence", such as MIT.`;
+  if (!name || name.length > 80 || !oneLine(name)) return `${MANIFEST} needs a "name" (up to 80 letters, on one line).`;
+  if (!licence || licence.length > 80 || !oneLine(licence)) return `${MANIFEST} needs a "licence", such as MIT.`;
   if (source && (source.length > 500 || !webAddress(source))) return `${MANIFEST}'s "source" must be a web address (https://…).`;
   if (said.show !== 'tab' && said.show !== 'window') return `${MANIFEST} must say "show": "tab" or "window".`;
   if (!isApp(app)) return `${MANIFEST}'s "app" must be an .html file in the plugin's own folder.`;
@@ -64,6 +68,9 @@ export function readManifest(text: string): About | string {
   if (said.adapter !== undefined && !isAdapter(adapter)) return `${MANIFEST}'s "adapter" must be a .js file in the plugin's own folder.`;
   const asked: unknown = said.asks ?? [];
   if (!Array.isArray(asked) || asked.some((a) => !ASKS.includes(a))) return `${MANIFEST}'s "asks" can only hold "words" and "suggest".`;
+  // A plugin that suggests knows the rows it suggests on: asking to suggest alone would let it feel for the words
+  // (a refusal says whether a row has them) without the person having agreed to its reading them.
+  if (asked.includes('suggest') && !asked.includes('words')) return `${MANIFEST}'s "asks" needs "words" with "suggest".`;
   return { name, licence, source: source && webAddress(source), show: said.show, app, adapter, asks: ASKS.filter((a) => asked.includes(a)) };
 }
 
@@ -173,8 +180,6 @@ export type Suggested = { row: string; field: Exclude<Field, 'files'>; quote: st
 
 const SUGGEST_LIMIT = 2000;
 const WHY_LIMIT = 500;
-// Nothing that hides what the text is (control and direction marks); a new line and a tab are words' own.
-const HIDDEN = /[\u0000-\u0008\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/;
 
 /** What a plugin sent as a suggestion, as one the site can show, or why not in plain words (the plugin is told).
  * Nothing of it is trusted: it must name a row that is there, quote words that row has now, and offer other words. */

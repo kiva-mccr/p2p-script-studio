@@ -31,16 +31,35 @@
       else if (got.mark !== mark) at = 'changed';
       else ((html = got.html), (adapter = got.adapter), (asks = got.plugin.asks), (at = 'runs'));
     });
-    return () => (gone = true);
+    // The frame goes with what it ran: so does its line to the site.
+    return () => ((gone = true), clearTimeout(later), line?.destroy());
   });
 
   // The frame says when it's ready, each time it loads (an app's "Start over" may reload it); only this frame's
   // messages count, and all it is ever sent is the agreed app.
   function heard(e: MessageEvent) {
     if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-    if (e.data.ready && html) ((loaded = false), answer(frame.contentWindow!), frame.contentWindow?.postMessage({ html, adapter, plugin: true }, '*'));
+    if (e.data.ready && html) ready();
     else if (e.data.loaded) loaded = true;
     else if (e.data.download) caught(e.data.download);
+  }
+
+  // The app is posted each time the frame says it's ready, but not more than a few times a second: a plugin that
+  // says "ready" over and over would have the site send its whole app (up to 50 MB) each time. A second "ready"
+  // inside that time is answered at its end, never dropped (an app that reloads itself must not stay blank).
+  const APART = 250;
+  let sentAt = 0;
+  let later: ReturnType<typeof setTimeout> | undefined;
+  function ready() {
+    clearTimeout(later);
+    const wait = sentAt + APART - performance.now();
+    if (wait > 0) return void (later = setTimeout(ready, wait));
+    const to = frame?.contentWindow;
+    if (!to || !html) return;
+    sentAt = performance.now();
+    loaded = false;
+    answer(to);
+    to.postMessage({ html, adapter, plugin: true }, '*');
   }
 
   // What the plugin may ask the site (PL-1c), over Penpal: the box's half is `studio` in the frame (src/box/studio.ts).
@@ -48,6 +67,8 @@
   // the agreed plugin.json asked for it; the plugin is told why not. What a plugin sends is checked by the Editor
   // (lib/plugins.ts `checkSuggestion`), and there is a most it can suggest while a script is open.
   const MOST = 30;
+  const TRIES = 200; // refused ones count here: each costs the site a look through the script
+  let tries = 0;
   let line: Connection | undefined;
   const count = $derived(plugged.suggestedBy(id));
   function answer(to: Window) {
@@ -61,6 +82,7 @@
         },
         suggest: async (change: unknown) => {
           if (!asks.includes('suggest')) throw new Error('This plugin did not ask to suggest changes ("asks" in plugin.json).');
+          if (++tries > TRIES) throw new Error('This plugin sent too many suggestions that were refused. Open it again to go on.');
           if (plugged.suggestedBy(id) >= MOST) throw new Error(`A plugin can suggest ${MOST} changes at most while a script is open.`);
           // Counted before it is written: thirty sent at once are thirty, not one.
           plugged.countSuggestion(id, 1);
@@ -75,7 +97,6 @@
     });
     line.promise.catch(() => {}); // the frame went before it answered
   }
-  $effect(() => () => line?.destroy());
 
   // A file of a row handed to this plugin (PL-1b): once the app has run, it is dropped on it, and again for each
   // new hand-over. The app gets a copy of that one file's bytes and its name: no folder, no path.
@@ -153,7 +174,7 @@
       <Notice kind="done" --notice-margin="8px 12px">Saved as a new file, <b data-hide>{saved.line}</b>{saved.n ? `, on row ${saved.n}` : ''}.</Notice>
     {/if}
     {#if count}
-      <Notice kind="note" --notice-margin="8px 12px">It suggested {count === 1 ? 'a change' : `${count} changes`}: accept or reject {count === 1 ? 'it' : 'them'} in Comments.</Notice>
+      <Notice kind="note" --notice-margin="8px 12px">It sent {count === 1 ? 'a suggestion' : `${count} suggestions`} to Comments, where each is accepted or rejected.</Notice>
     {/if}
     <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} data-hide></iframe>
   {/if}

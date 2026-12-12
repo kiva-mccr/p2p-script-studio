@@ -163,13 +163,17 @@
   plugs.keeper = (row, made, from) => keepFile(row, made, from, true);
   // A plugin that asked for them (PL-1c) reads the words as they read on the page, and its suggestion is one more
   // in Comments, in its name: nothing of the script changes until a person accepts it there.
-  const rowWords = () => (script ? rows(script).map((r, i) => ({ id: r.id, n: i + 1, dialogue: plain(r.dialogue), onScreen: plain(r.onScreen) })) : []);
+  const rowWords = () => sense('editor: rowWords', () => (script ? rows(script).map((r, i) => ({ id: r.id, n: i + 1, dialogue: plain(r.dialogue), onScreen: plain(r.onScreen) })) : []));
   plugs.reader = rowWords;
   plugs.suggester = async (from, change) => {
     if (!script) return 'No script is open.';
     if (locked) return 'This script is published, so it takes no suggestions.';
     const s = checkSuggestion(change, rowWords());
     if (typeof s === 'string') return s;
+    // Accept changes the words as written (`apply`): a quote that runs across formatting or a citation could never
+    // be accepted, so it is not taken.
+    const row = rows(script).find((r) => r.id === s.row);
+    if (!row?.[s.field === 'on_screen' ? 'onScreen' : 'dialogue'].includes(s.quote)) return 'Those words run across formatting or a citation: quote the words inside it, or beside it.';
     const { why, ...said } = s;
     const sent = await noted.add({ kind: 'suggestion', ...said, ...(why ? { text: why } : {}) }, [], `${from} (plugin)`);
     return sent ? '' : "The suggestion couldn't be saved.";
@@ -420,7 +424,7 @@
       notice = 'That text has changed since the suggestion was made. Change it in Write instead.';
       return false;
     }
-    block[key] = block[key].replace(from, to);
+    block[key] = block[key].replace(from, () => to); // as written: a `$&` in the new words is no pattern
     changed();
     return true;
   }

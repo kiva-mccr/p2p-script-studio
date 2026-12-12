@@ -39,6 +39,9 @@ describe('what a plugin asks for (PL-1c)', () => {
     expect(read({ adapter: 'adapter.js', asks: ['suggest', 'words', 'words'] })).toMatchObject({ adapter: 'adapter.js', asks: ['words', 'suggest'] });
     for (const adapter of ['../x.js', 'a/b.js', '.x.js', 'c:x.js', 'x.html', '', 7]) expect(read({ adapter }), String(adapter)).toMatch(/"adapter" must be a \.js file/);
     for (const asks of [['folder'], 'words', [['words']], { 0: 'words' }]) expect(read({ asks }), JSON.stringify(asks)).toMatch(/"asks" can only hold/);
+    expect(read({ asks: ['suggest'] })).toMatch(/needs "words" with "suggest"/); // it could feel for the words through refusals
+    // The name stands beside its suggestions as "<name> (plugin)": one line, nothing hidden.
+    for (const name of ['Kiva\u202e)nigulp(', 'Kiva\nsaid', 'a\u0000b', 'a\tb']) expect(read({ name }), JSON.stringify(name)).toMatch(/needs a "name"/);
   });
 
   const rows = [{ id: 'a1', n: 1, dialogue: 'Every leaf is a tiny factory.', onScreen: 'LEAF = FACTORY' }];

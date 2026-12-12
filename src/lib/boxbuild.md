@@ -20,3 +20,5 @@ site's Cross-Origin-Resource-Policy refuses a file to a frame with no origin), s
 - The sealed build does not use it: the sealed file has no sandbox.html.
 - The page grows by about 10 KB. `scripts/livecheck.ts` compares the live sandbox.html with the built one, so it sees
   this script too.
+- The built script is kept for each state of `src/box/studio.ts` (its modified time), so the dev server builds it
+  once, not on every plugin opened.
