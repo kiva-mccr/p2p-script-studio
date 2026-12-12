@@ -5,6 +5,7 @@ The speech models offered on the sealed app's first open (#327, board 92): a car
 only when no models are kept; the note on it says Settings › Speech models has them later.
 
 - **Used by:** `Setup.svelte`, `List.svelte` (`{#if __SEALED__}`). **Tests:** `tests/e2e/sealed.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

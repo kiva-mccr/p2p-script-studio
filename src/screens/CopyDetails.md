@@ -5,6 +5,7 @@ details `problemDetails` builds (see `lib/problems.md`); the icon turns into a t
 
 - **Used by:** every screen that shows an error, the bottom message in `Editor.svelte` and the top bar's
   "Couldn't save". **Tests:** `tests/e2e/problems.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

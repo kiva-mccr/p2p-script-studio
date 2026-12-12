@@ -7,6 +7,7 @@ with ← and →) goes where that one is: the order they play in. Its own file s
 
 - **Used by:** `screens/TimelinePanel.svelte` (only in Collage, with two pictures or more).
   **Tests:** `tests/e2e/timeline.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

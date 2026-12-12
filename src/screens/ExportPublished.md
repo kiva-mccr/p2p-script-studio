@@ -6,6 +6,7 @@ line). Right: the Saved line, Title and Description (each with a plain count and
 from the sections", "Add the credits", the files to upload, the link (needed to publish) and Publish.
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/published.spec.ts`, `cover.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

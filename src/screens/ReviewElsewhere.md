@@ -5,6 +5,7 @@ The strip at the top of Review when another branch is the one out for review (HI
 cut", that goes into that branch and opens it on Review. The rows below stay this branch's own.
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/branchreview.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

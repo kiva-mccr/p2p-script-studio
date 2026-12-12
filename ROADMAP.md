@@ -2721,7 +2721,12 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     `devicechange` and the AudioContext's `statechange` wake the page's audio. Tested with a take frozen on purpose;
     a real device switch only on Kiva's computer (docs/known-gaps.md).
     Not fixed on a real Bluetooth disconnect (Kiva's work PC, 2026-12-11): the restart didn't fire, likely because
-    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9).
+    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9): PB-27.
+  - [x] **PB-27** (Kiva's go, 2026-12-11; mock-up https://claude.ai/artifact/3QaAkPYSRFeZ4bLuTmBF5p) When the browser
+    pauses a take by itself (Bluetooth earbuds disconnecting on the work PC), the script pauses at that moment and the
+    existing notice at the bottom says "Paused: the sound stopped, most likely because your headphones or speakers
+    were disconnected. Press Play to carry on." It goes on OK or Play (lib/takesound.md, sensor "play: stopped").
+    Tested by pausing the take from the page; a real disconnect only on Kiva's PCs (docs/known-gaps.md).
   - [x] **PB-20** Closed with no change (PB-17d: row 8's videos play on Kiva's computer; the clock was PB-14's, fixed).
     (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
@@ -3042,6 +3047,9 @@ One PR each, in this order.
   window over to a closed bar it should close too… and vice versa"; a five-line plan, "Go, build it"): dropped on a
   folded side it joins the tabs on the edge and the side stays folded; on an open side it is shown; by drag or by the
   menu alike. A side with no tab yet opens; a tab put down on its own side changes nothing. Done 2026-12-11.
+- [x] **DK-3** A half-typed reply survives the move (the user's go, 2026-12-11): a reply or an edit being typed in
+  a comment card, with its files, is back in its box after the Comments tab is carried or sent to the other side, or
+  its side is folded and opened (lib/typed.md; in memory, for this visit). Done 2026-12-11.
 - Ideas from DK-1, unranked: drag a panel's edge to set its width (PaneForge, MIT); two panels stacked on one side; a
   helper (a sign and a Settings picture) for the tab drag.
 
@@ -3134,6 +3142,9 @@ each carry a one-line "Risk:".
   standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
+  - [x] **KP-11a** A tab left open across a deploy (2026-12-11): a test swaps the site under an open tab (the old build's
+    files answer 404); the voice-over's worker broke quietly. Now a part that can't be fetched, or the tab coming back,
+    checks the site, and "A new version of the studio is live" offers Reload, which saves first (lib/newversion.md).
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
   wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
 
@@ -3163,18 +3174,74 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Rewrite it as about 15 lines: Now, Next, Waiting on the user.
 - [ ] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
   called there since LM-2).
+- [x] **KP-22** The big example's "Shorter cut" branch blanks Write (found 2026-12-12): its script.md holds row 19
+  twice, so the timeline strip's rows clash (Svelte each_key_duplicate) and Write draws 0 rows, after a reload too.
+  Cause: the build's stand-in folder (scripts/bigexample/diskfolder.ts) keeps a file's old bytes when a shorter text
+  is written over it; the browser clears the file first, so people's own saves are not hit. Any script with a row id
+  used twice (a row copied by hand in Notepad) blanks Write the same way.
+  Fixed (Kiva's go, 2026-12-12): the stand-in folder starts a file empty as the browser does; the build checks each
+  copy of the script reads back as written with no id twice; opening a script gives a repeated row id a new one
+  (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
+- [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
+  version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
 
-- [ ] **BX-10** The big example's clips get a key frame every second (`-g` in scripts/bigexample/media.ts), so reversed
-  and sought clips start fast (PB-26); after the snowplough fix. Opus.
-- [ ] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
-  fix only what is slow. Opus.
+- [x] **BX-11** The big example's clips get a key frame every second, so reversed and sought clips start fast (PB-26);
+  after the snowplough fix (Kiva's go, 2026-12-11; planned as BX-10, an ID already taken). Built with ffmpeg's
+  `-force_key_frames expr:gte(t,n_forced)` (scripts/bigexample/keyframes.ts) rather than `-g`, which counts frames and the
+  clips run at 25, 30 and 60; the build stops on a clip with a gap over 1.1 s. All 16 clips rebuilt from NASA's
+  footage: every gap 1.0 s (the 4K clip, copied as filmed, already was; ProRes is all key frames). Opus.
+- [x] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
+  fix only what is slow. Opus. Measured (Kiva's go, 2026-12-11; tests/speedrest/README.md, `assets.spec.ts`): the big
+  example plus 11 copies of its episode (13 scripts, 288 pictures and videos, 1.6 GB), test Chromium, numbers full
+  speed / slowed 4×. Not slow: Reuse a file shows in 0.2 / 0.6 s, every script listed and the pictures in view by
+  0.4 / 1.6 s the first time, 0.35 / 1 s after; Find 29 / 121 ms a key at worst; the Assets tab's 26 pictures
+  0.36 / 1.06 s. Slow, each a step for Kiva (a five-line plan and a Go each):
+  - [ ] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
+    (32 s slowed), and the page froze 127 times (11 s in all) while scrolling slowed. Each video's still is a whole
+    frame (a 4K one too) decoded and shrunk on the page itself (preview.ts `videoStill` through `frameAt`): about 2.3
+    s of the page's time full speed. Fix: make it in the frames worker at tile size (`stillsAt`, as the skim and Edit
+    clip's filmstrip), which Write, Assets and `warmThumbs` share.
+  - [ ] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
+    started, ten stills are sought across the clip and sent all at once, and they are dropped when the window closes.
+    Fix: send each still as it is made, the one under the pointer first, and keep them while the app is open.
+  - [ ] **AS-14c** Scrolling slowed 4×, even with every picture kept: about 20 frames a second and 60 freezes (6 s) in
+    10 s. Nothing of ours runs in them; Chromium's trace shows painting and layering. Suspect: a hidden skim canvas on
+    every video tile (276 canvases, each a layer of its own). Fix: the canvas only on the tile being skimmed; measured
+    before and after with the same run.
+  Seen too: the big example's ProRes .mov never gets a still (Chromium can't decode ProRes); its tile shows "MOV".
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
-- [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
-  missing, animations where they help. Mock-up first. Fable.
+- [x] **TR-1** The tour, future-proof (2026-12-12; the user: "smart and adaptive to the features themselves rather than
+  hardcoded"). The user's picks: each feature carries its own step (our own ring and card stay; driver.js still wants
+  one list, intro.js and Shepherd are AGPL); every screen must say whether it is in the tour; animations later (TR-2).
+  Built: a screen declares its cards beside the part they ring (`tourStep`, lib/tour.md) and the tour, Meet the
+  helpers included, is whatever is declared; no central list. `tour.test.ts` fails a card whose part is not in its
+  file, and a screen whose note has no "Tour:" line. Nothing visible changed (every card's words, order and ring
+  place compared before and after).
+- [ ] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). Mock-up first. Fable.
+
+### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
+
+- [ ] **PL-1** (unranked, an idea to think through, not to build yet) HTML plugins: a tool someone else wrote runs
+  in its own page inside the app and works on the script through a small, fixed set of messages, so the app gains
+  tools without growing. Security questions to settle first:
+  - Sandboxed iframes: `sandbox="allow-scripts"` without `allow-same-origin`, so a plugin has no access to the app's
+    page, storage or folder handle.
+  - CSP: today's policy (SE-1, SE-4) has no plugins and a short connect list; a plugin needs its own stricter policy
+    (no network by default?) and the app's policy must not loosen for it.
+  - A postMessage API with explicit permissions: the plugin asks for each one (read the script, write a suggestion,
+    read a file), the user agrees once per plugin, and the app checks every message.
+  - What a plugin may see: the script, its files, comments, names in History. Read-only first; writes as
+    suggestions the user accepts, never silent edits.
+  - The sealed and offline app: whether plugins work in the download at all, and how they are carried with it.
+  - Where plugins come from and who trusts them: a file in the shared folder, a URL, a list Kiva keeps; pinned by
+    hash so a plugin can't change under the team.
+  Prior art to read then: Figma (plugin code in a sandbox, UI in an iframe, postMessage between), VS Code webviews
+  (iframe, own CSP, `postMessage` and a `localResourceRoots` list), Obsidian (no sandbox: full trust, the
+  community-review model is the lesson), and the iframe sandbox / CSP `sandbox` docs on MDN.
 
 ## Last (the user's order: these wait until everything above is done)
 

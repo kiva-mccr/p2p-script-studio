@@ -5,6 +5,7 @@ many scripts credit them, their email (a mailto link) and LinkedIn. A name opens
 (`Contact.svelte`) and the scripts that credit them, as links; someone no script credits can be removed.
 
 - **Used by:** `screens/List.svelte`. **Tests:** `tests/e2e/credits.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

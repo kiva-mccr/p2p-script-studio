@@ -9,6 +9,7 @@ Download sealed (SE-10), and For IT (SE-8, here and in the sealed app); the seal
   `screens/DownloadSealed.svelte`, `screens/Export.svelte`, `screens/Teleprompter.svelte`. `tone`: `main` on a screen
   of its own, `dim` behind a script's buttons (a touch dimmer until hovered), `dark` on the Teleprompter's black,
   where the menu opens upwards (its controls sit at the bottom). **Tests:** `tests/e2e/app.spec.ts`, `tests/e2e/feedback.spec.ts`, `tests/e2e/tour.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

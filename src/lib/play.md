@@ -44,6 +44,8 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
   where the sound is against the clock since it last started, `drift` in ms, + ahead). The drift's starting point is
   set again on every play, pause, speed change and take; a take held at its end is not drift.
 - A take started again after standing still (PB-19, `Sound.onrestart`) sets the drift's starting point again.
+- A take the browser paused itself (PB-27, `Sound.onstopped`) pauses the player where the sound stopped, as Pause
+  would, and calls `onstopped` (the Editor shows its notice). Play carries on from there.
 - Starting or carrying on calls `claim` (lib/onesound.ts), so a file preview playing is paused, and `pause` lets it
   pause the script. `toggle` hands `play` the elapsed time, so a take paused before it began still starts part way.
 - Playback speed (AU-15, `lib/speed.svelte.ts`): a take opens at `playback.rate`, a silent step's clock counts real time

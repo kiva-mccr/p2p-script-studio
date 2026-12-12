@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 40, { target: 'timeline-bar', title: 'Holds and placeholders', text: 'A bar between rows: hold the last picture 2 s, or keep 3 s for a shot still to come. Click it to change the seconds or the words.' });
+</script>
+
 <script lang="ts">
   import AfterEditor from './AfterEditor.svelte';
   import type { After } from '../lib/timeline';

@@ -1,4 +1,11 @@
 <script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 90, { target: 'actions', title: 'Play, share and export', text: 'Play the script, copy a link, print, or export. ⋯ has Find and replace, Teleprompter, Credits and Settings, where you can change the keyboard shortcuts or hide help text like this.' });
+  tourStep('review', 70, { target: 'actions', title: 'Approve or send back', text: 'When you are done, approve the script, or send it back to the writer with a note.' });
+  tourStep('helpers', 90, { helper: 'join', target: 'history-tab', title: 'Join versions in History', text: 'In History, the filled dot grows under the pointer: drag it onto another version to join them.' });
+
   // Something still open, listed before Approve (RV-5): a comment or suggestion (its id), or missing files (id '').
   // `who` sits between `head` and `after`, and `text` is the note's or the files' own words: both covered in Feedback's picture.
   export type Loose = { id: string; head: string; who?: string; after?: string; text: string; own?: boolean };

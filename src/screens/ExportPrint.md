@@ -4,6 +4,7 @@ Export > Print / PDF (EX-1, EX-9): the page as it will print in the middle, Prin
 the choices to the Editor (`onPrint`).
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/print.spec.ts`, `export.spec.ts`, `credits.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

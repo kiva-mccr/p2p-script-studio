@@ -7,6 +7,7 @@ taken (`lib/joining.ts`).
 
 - **Used by:** `screens/History.svelte`. **Tests:** `tests/e2e/history.spec.ts` (Join Lines), `cover.spec.ts`
   ("History, rows to join").
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -5,6 +5,7 @@ with a thumbnail, when a version last named them and their size; the broom butto
 removed/ and offers Undo (lib/prune.md).
 
 - **Used by:** `screens/Assets.svelte`. **Tests:** `tests/e2e/prune.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

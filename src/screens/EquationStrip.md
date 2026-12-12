@@ -6,6 +6,7 @@ of its code (off), and four colour dots (colour a term). Elsewhere: ∑ Equation
 from a sample" on) or an empty equation (off).
 
 - **Used by:** `TextField.svelte` (when given `equations`). **Tests:** `tests/e2e/equations.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

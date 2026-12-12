@@ -5,6 +5,7 @@ notes, and the notes for the writer (Send back, and Write's Comments tab).
 
 - **Used by:** `Planning.svelte`, `Comments.svelte`, `SendBack.svelte`. **Tests:** `tests/e2e/planning.spec.ts`,
   `tests/e2e/backnotes.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

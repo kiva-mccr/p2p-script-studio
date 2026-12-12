@@ -14,3 +14,17 @@ export function closing(work: Promise<unknown>): void {
 export async function closed(): Promise<void> {
   while (pending.size) await Promise.all(pending);
 }
+
+// The scripts open now, each with how to save what is waiting (KP-11's Reload: saved first, the screen left open so a
+// failed save still has the browser hold the page).
+const open = new Set<() => Promise<unknown>>();
+
+export function saver(save: () => Promise<unknown>): () => void {
+  open.add(save);
+  return () => open.delete(save);
+}
+
+// Resolves once every open script has saved what was waiting (a failure is the script's own to show).
+export async function saved(): Promise<void> {
+  await Promise.all([...open].map((save) => save().catch(() => {})));
+}

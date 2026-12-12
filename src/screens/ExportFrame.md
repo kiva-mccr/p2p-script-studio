@@ -7,6 +7,7 @@ button's words (`action`), whether it can be pressed (`ready`) and what it does 
 
 - **Used by:** `ExportPrint`, `ExportScreenplay`, `ExportVoice`, `ExportEdit`, `ExportVideo`, `ExportSubtitles`.
   **Tests:** `tests/e2e/export.spec.ts` and each format's own spec.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

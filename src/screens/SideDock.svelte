@@ -1,3 +1,11 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 50, { target: 'side', title: 'Planning and comments', text: 'Planning holds the goals and an outline with tick boxes; Comments lists what reviewers asked for, to sort or put On hold. Drag a tab to the left side to see two at once.' });
+  tourStep('write', 60, { target: 'side', title: 'The team\'s wiki', text: 'Pages, sources and small calculators the whole team shares. Cite, on a box\'s toolbar, adds a source or a page to a line, like the [3] in row 5; a "Needs a source" flag clears once its row has one.', wiki: true });
+</script>
+
 <script lang="ts">
   // One side of the script (DK-1, SideDock.md): the panel with its tabs when open, or the tabs on the window's edge
   // when folded. A tab can be carried to the other side (Lift, in Planning.svelte) or sent there from its menu.

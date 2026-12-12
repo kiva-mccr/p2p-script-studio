@@ -7,6 +7,7 @@ swaps with its neighbour on an arrow key. Its own file so TimelinePanel.svelte d
 
 - **Used by:** `screens/TimelinePanel.svelte` (only in Collage, with two pictures or more).
   **Tests:** `tests/e2e/timeline.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

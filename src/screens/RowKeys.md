@@ -6,6 +6,7 @@ caps with a word each (new row, move, row to row, delete).
 
 - **Used by:** `screens/WriteRow.svelte`, `screens/KeysPicture.svelte`. **Tests:** `tests/e2e/shortcuts.spec.ts`,
   `tests/e2e/settings.spec.ts`, `tests/unit/shortcuts.test.ts` (`both`).
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

@@ -4,6 +4,7 @@ The three column headings with their fold buttons (AP-17, RV-23): ‹ beside a h
 strip, whose › brings it back. Which are folded is a `Folds` from `lib/folds.svelte.ts`.
 
 - **Used by:** `Write.svelte`, `Review.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `review.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -4,6 +4,7 @@ Settings > Speed sensors (CR-7): a switch that turns the sensors built into the 
 readings so far, Download (the table as `speed-sensors-<date>.csv`, through the browser's downloads) and Clear.
 
 - **Used by:** `screens/ComputerSettings.svelte`. **Tests:** `tests/e2e/sensors.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

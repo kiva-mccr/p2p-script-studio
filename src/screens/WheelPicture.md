@@ -4,6 +4,7 @@ The working picture of the `wheel-zoom` helper in Settings › Helpers (HP-5): a
 really zooms and Shift+wheel scrolls. `on`: "Wheel zooms · Shift+wheel scrolls" beside − +; without, nothing says so.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
