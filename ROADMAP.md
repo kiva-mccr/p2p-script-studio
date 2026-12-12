@@ -2776,7 +2776,7 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     row 19. Order suggested now: PB-18 with PB-14 first, PB-23 after a reading on the first computer. For PB-18: a stand of 230 to
     248 ms is under `FROZEN` (250 ms) and shows only as the pace's longest gap, so give the stand after a cut its
     own reading first, to compare before and after.
-  - **PB-23** (Kiva's three readings, 2026-12-10; for Kiva to rank) Heavy shots slow the whole page to 10 to 12
+  - [x] **PB-23** (Kiva's three readings, 2026-12-10; Kiva's go, 2026-12-11) Heavy shots slow the whole page to 10 to 12
     frames a second on Kiva's computer, with or without the picture sensor: the 4K clip (row 1), rows 9 to 11 and
     the collages. Guess, not measured: each video frame is handed to the graphics card full size, with its smaller
     copies made anew. Plan: measure the hand-over by clip size first ("preview: draw" beside the clip's pixels).
@@ -2791,6 +2791,14 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Confirmed, on the work PC only (Kiva's reading, 2026-12-11): rows 1 to 4, 9 to 12, 18 and 19 at 7 to 8 frames a
     second against 25 to 32 on light rows; about 100 ms a frame behind on the graphics card; 28 freezes adding to
     3.1 s; the sensor costs 14 to 20 ms there.
+    Built (2026-12-12): measured first, in the test browser, where the graphics card is the processor: a 4K frame
+    handed over whole took 89 ms (9 pictures a second, the work PC's shape), four 1080p clips 23 ms; the smaller
+    copies (mipmaps) were not the cost, the whole frame was. Now a frame bigger than it is shown is made smaller by
+    the browser first, as wide as the preview shows it (steps of 64 px), and that is handed over: 21 ms for the 4K
+    clip (30 a second), 8 ms for the four. The big preview copies it again, bigger. The video export is untouched
+    (it never uses the preview's stage; rules.test.ts holds that). "preview: draw" now carries `px`.
+    Left: Kiva's reading on the work PC (KP-12). If heavy rows are still slow there, decoding is the slow part:
+    small preview copies of big clips, a bigger feature and its own decision.
   - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
     once: reproduce before anything else.
     Risk: seen once, so it may never reproduce, and a guessed fix could hide it.

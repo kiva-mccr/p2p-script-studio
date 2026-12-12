@@ -304,6 +304,62 @@ test("the timeline's preview draws a video whole, cropped and flattened", async 
   }
 });
 
+// PB-23 (Kiva's work PC: heavy shots at 7 to 8 pictures a second): a video bigger than the preview shows it was handed
+// to the graphics card whole on every frame. It goes there at the size shown now (in steps of 64 px), still cropped and
+// flattened as its edit says, and at a bigger size once the preview is made big.
+test("the timeline's preview hands a big video to the graphics card at the size it's shown", async ({ page }) => {
+  const clip = await webm(page, 1500, true, 1280, 720);
+  const row = (n: number, edit: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/clip.webm${edit}\n`;
+  const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)')}\n${row(3, ' (edit: flatten 0% 0% 50% 0% 50% 100% 0% 100%)')}`;
+  await page.addInitScript(() => {
+    localStorage.setItem('timeline-open', '1');
+    const w = window as unknown as { whole: number; small: number };
+    [w.whole, w.small] = [0, 0]; // a video element itself given to the graphics card; one made smaller first
+    const smaller = CanvasRenderingContext2D.prototype.drawImage as (...a: unknown[]) => void;
+    CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...a: unknown[]) {
+      if (a[0] instanceof HTMLVideoElement && this.canvas.width < a[0].videoWidth) w.small++;
+      return smaller.apply(this, a);
+    } as never;
+    for (const name of ['texImage2D', 'texSubImage2D'] as const) {
+      const copy = WebGL2RenderingContext.prototype[name] as (...a: unknown[]) => void;
+      WebGL2RenderingContext.prototype[name] = function (this: WebGL2RenderingContext, ...a: unknown[]) {
+        if (a.some((x) => x instanceof HTMLVideoElement)) w.whole++;
+        return copy.apply(this, a);
+      } as never;
+    }
+  });
+  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/clip.webm': clip });
+  const t = page.getByRole('region', { name: 'Timeline' });
+  const screen = t.locator('.preview .screen');
+  const sides = async () => (await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6]])).map(([r, , b]) => (r > 150 && b < 80 ? 'red' : b > 150 && r < 80 ? 'blue' : 'other'));
+  const shown = t.locator('.preview .layer[data-ready] .cut[data-drawn]');
+  const drawn = async () => ((await shown.getAttribute('data-drawn')) ?? '0x0').split('x').map(Number);
+  // As wide as the docked preview shows it (220 px; a half as high as the preview is), in steps of 64.
+  for (const [n, want] of [[1, ['red', 'blue']], [2, ['blue', 'blue']], [3, ['red', 'red']]] as const) {
+    await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
+    await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
+    await expect.poll(sides, { timeout: 10000 }).toEqual(want);
+    const [w, h] = await drawn();
+    expect(w).toBeGreaterThanOrEqual(192);
+    expect(w).toBeLessThanOrEqual(256);
+    expect(Math.abs(w / h - 16 / 9)).toBeLessThan(0.02); // the frame's own shape
+  }
+  // Playing, every frame goes the same way.
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  await page.getByRole('button', { name: /^(Play|Carry on playing) the script$/ }).click();
+  const small = () => page.evaluate(() => (window as unknown as { small: number }).small);
+  const paused = await small();
+  await expect.poll(small).toBeGreaterThan(paused + 5);
+  expect(await page.evaluate(() => (window as unknown as { whole: number }).whole)).toBe(0);
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+  // Made big, the paused picture is copied again, bigger (never past the frame's own size).
+  const [before] = await drawn();
+  await t.getByRole('button', { name: 'Make the preview big' }).click();
+  await expect.poll(async () => (await drawn())[0]).toBeGreaterThan(before);
+  expect((await drawn())[0]).toBeLessThanOrEqual(1280);
+  await expect.poll(sides, { timeout: 10000 }).toEqual(['red', 'blue']);
+});
+
 // AR-1c: a paused video loaded or sought was copied whole to the graphics card on every frame for half a second (30
 // copies, about 300 ms of work a click on its row with the processor slowed 4×). It is copied on 7 of those frames now,
 // the early ones kept in case the first finds no frame yet, and it is still drawn. (A load and a seek: 14 at most.)

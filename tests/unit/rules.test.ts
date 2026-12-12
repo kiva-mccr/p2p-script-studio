@@ -33,6 +33,11 @@ describe('standing rules', () => {
     expect(missing, 'Write a short note beside each: its purpose, then "Rules and pitfalls"').toEqual([]);
   });
 
+  it("the video export never takes its pictures from the preview's stage, which makes them smaller (PB-23, Kiva's rule)", () => {
+    const stage = using(/['"][^'"]*\/shotstage['"]/);
+    expect(stage.sort()).toEqual(['src/screens/PreviewShot.svelte', 'src/screens/Timeline.svelte']);
+  });
+
   it('an export never walks the script itself: rows and their numbers come from lib/exported.ts', () => {
     const exports = code.filter((f) => /\/(Export\w*\.svelte|Print\.svelte|Subtitles\.svelte|(fountain|fdx|editxml|videotext|voiceexport|voicejoin\.svelte|exportsession\.svelte)\.ts)$/.test(f));
     expect(exports.length).toBeGreaterThan(12);

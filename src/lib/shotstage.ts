@@ -20,11 +20,14 @@ const BLEND = 33; // ms: a cut is a one-frame blend (PB-3)
 const COPY_ON = new Set([30, 29, 28, 26, 22, 14, 1]);
 const GRID = 9; // a cropped video is a mesh of this many squares each way (a flattened one bends between them); at most 100
 // corners, so Pixi draws it in the same batch as the rest
+const SIZES = 64; // px: a video's smaller copy is as wide as it is shown, rounded up to this, so a resize isn't a new size at every pixel
 
 type Pic = {
   el: Element; layer: number; view: Sprite | Mesh; source: ImageSource;
   width: number; height: number; // the picture's own size (a video's after its crop), px
   video?: HTMLVideoElement | HTMLCanvasElement; crop?: Crop; speed?: number; fresh: boolean; stop?: () => void;
+  frame?: [number, number]; // the video's whole frame, px
+  small?: HTMLCanvasElement; pen?: CanvasRenderingContext2D | null; // a frame bigger than it is shown, made smaller here first (PB-23)
   photo?: { url: string; path: string; made: number; whole: boolean; busy: boolean };
 };
 type Layer = { box: Container; ground: Sprite; z: number; on: boolean; ahead: boolean; since: number };
@@ -44,6 +47,14 @@ export type Stage = {
 
 // A video element's or canvas's picture size, px (0 while a video has none yet).
 const sizeOf = (v: HTMLVideoElement | HTMLCanvasElement) => (v instanceof HTMLCanvasElement ? [v.width, v.height] : [v.videoWidth, v.videoHeight]);
+
+// The size a video's frame goes to the graphics card at (PB-23): its own, or, shown smaller (`scale` under 1: screen
+// pixels to the frame's), as wide as it is shown, rounded up to SIZES. The picture is always as sharp as the screen can
+// show it. Only the preview: the export reads the files themselves (lib/video.ts), every frame at its real size.
+function handed(vw: number, vh: number, scale: number): [number, number] {
+  const w = Math.ceil((vw * scale) / SIZES) * SIZES || SIZES;
+  return w < vw ? [w, Math.max(1, Math.round((w * vh) / vw))] : [vw, vh];
+}
 
 // A cropped picture's shape: a unit square of GRID × GRID squares, each corner looking up its place in the frame.
 function cropShape(crop: Crop): MeshGeometry {
@@ -328,14 +339,40 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       l.ground.setSize(width, height);
     }
     const origin = host.getBoundingClientRect();
+    let px = 0; // the pixels handed to the graphics card in this drawing (videos' frames)
     for (const pic of pics.values()) {
       const v = pic.video, [vw, vh] = v ? sizeOf(v) : [0, 0];
+      if (v && vw && (pic.frame?.[0] !== vw || pic.frame[1] !== vh)) {
+        pic.frame = [vw, vh];
+        ({ width: pic.width, height: pic.height } = croppedSize(pic.crop, vw, vh));
+      }
+      // Fitted inside its place-holder's box, centred, as `object-fit: contain` did.
+      const box = pic.el.getBoundingClientRect();
+      const k = Math.min(box.width / pic.width, box.height / pic.height) || 0;
+      // PB-23: a frame bigger than it is shown is made smaller first (the browser's own scaling, on a 2D canvas), and
+      // that goes to the graphics card. Whole, a 4K frame and its smaller copies were handed over on every frame:
+      // 89 ms each where the graphics card is the processor (9 pictures a second; 21 ms this way), as on Kiva's work PC.
+      const [tw, th] = v && vw ? handed(vw, vh, k * dpr || 1) : [0, 0]; // a box with no size yet: whole, as before
+      if (tw && (pic.source.pixelWidth !== tw || pic.source.pixelHeight !== th)) pic.fresh = true; // shown bigger or smaller: copied again at that size
       // A layer already gone (its shot cut away, its place-holder not yet taken) is never drawn again: no copy (AR-1c).
       if (v && pic.fresh && vw && layers.has(pic.layer) && (v instanceof HTMLCanvasElement || v.readyState >= 2)) {
         pic.fresh = false;
-        if (pic.source.pixelWidth !== vw || pic.source.pixelHeight !== vh) {
-          pic.source.resize(vw, vh, 1);
-          ({ width: pic.width, height: pic.height } = croppedSize(pic.crop, vw, vh));
+        let from: HTMLVideoElement | HTMLCanvasElement = v;
+        if (tw < vw) {
+          const small = pic.small!;
+          if (small.width !== tw || small.height !== th) [small.width, small.height] = [tw, th];
+          pic.pen ??= small.getContext('2d', { alpha: false });
+          if (pic.pen) {
+            pic.pen.imageSmoothingQuality = 'medium'; // set again: a canvas forgets it when its size changes
+            pic.pen.drawImage(v, 0, 0, tw, th);
+            from = small;
+          }
+        }
+        const [sw, sh] = from === v ? [vw, vh] : [tw, th];
+        if (pic.source.resource !== from) pic.source.resource = from;
+        if (pic.source.pixelWidth !== sw || pic.source.pixelHeight !== sh) {
+          pic.source.resize(sw, sh, 1);
+          (pic.el as HTMLElement).dataset.drawn = `${sw}x${sh}`;
         }
         // Copied whole each time, never into the texture as it stands: when the element has no frame to hand over yet
         // (it can say it has, under load), the browser copies nothing and says nothing, the texture has no size, and
@@ -343,10 +380,8 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
         // size it remembers differs, so that is forgotten first.
         renderer.texture.getGlSource(pic.source).width = -1;
         pic.source.update();
+        px += sw * sh;
       }
-      // Fitted inside its place-holder's box, centred, as `object-fit: contain` did.
-      const box = pic.el.getBoundingClientRect();
-      const k = Math.min(box.width / pic.width, box.height / pic.height) || 0;
       const w = pic.width * k, h = pic.height * k;
       pic.view.position.set(box.left - origin.left + (box.width - w) / 2, box.top - origin.top + (box.height - h) / 2);
       if (pic.view instanceof Mesh) pic.view.scale.set(w, h);
@@ -356,7 +391,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     renderer.render(root);
     read(width, height);
     // Sensor: the stage's drawing of a cut, the shot's pictures put on the graphics card and drawn (AR-10l).
-    if (sensing) sample('preview: draw', Math.round(performance.now() - from), {}, 0);
+    if (sensing) sample('preview: draw', Math.round(performance.now() - from), { px }, 0);
     if (canvas.dataset.mix !== String(mix)) canvas.dataset.mix = String(mix); // how far the newest shot is blended in (tests read it)
     if (fading) frame = requestAnimationFrame(ask);
   }
@@ -387,11 +422,14 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     },
     video(el, layer, video, crop, speed) {
       // Small in a small preview, so every level between is kept (mipmaps): a 4K frame drawn 220 px wide stays smooth.
+      // Its texture starts as the small canvas, not the video: Pixi hands a new texture's picture over as it is first
+      // drawn, which for the video itself was one whole frame at every cut (PB-23).
       const [w, h] = sizeOf(video).map((x, i) => x || [16, 9][i]);
-      const source = new ImageSource({ resource: video, width: w, height: h, resolution: 1, autoGenerateMipmaps: true, mipmapFilter: 'linear' });
-      const texture = new Texture({ source });
+      const small = Object.assign(document.createElement('canvas'), { width: 16, height: 9 });
+      const source = new ImageSource({ resource: small, resolution: 1, autoGenerateMipmaps: true, mipmapFilter: 'linear' });
+      const texture = new Texture({ source, dynamic: true }); // dynamic: its sprite follows a change of size (PB-23), which Pixi otherwise leaves as first drawn
       const view = crop ? new Mesh({ geometry: cropShape(crop), texture }) : new Sprite(texture);
-      const pic: Pic = { el, layer, view, source, crop, speed, video, fresh: true, ...croppedSize(crop, w, h) };
+      const pic: Pic = { el, layer, view, source, crop, speed, video, small, fresh: true, ...croppedSize(crop, w, h) };
       if (video instanceof HTMLCanvasElement) {
         // Played backwards: MediaPlayer says when it has drawn a frame on the canvas.
         const drew = () => ((pic.fresh = true), ask());

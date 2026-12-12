@@ -37,8 +37,20 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   book-keeping stays true). Off, it is one test a drawing. `showing` says what is on show: the top layer's pictures,
   moving while a video's element plays (a reversed one: `data-running` on MediaPlayer's canvas); `partsOf` gives a
   collage's videos their own cells.
+- PB-23 (Kiva's work PC: heavy shots at 7 to 8 pictures a second, about 100 ms behind on the graphics card; Kiva's
+  idea: "only use real size when rendering and the rest of the time just use enough size for the given preview"): a
+  video's frame bigger than it is shown is drawn smaller on a 2D canvas first (`handed`: as wide as shown in screen
+  pixels, in steps of 64; the browser's scaling, `medium`), and that canvas goes to the graphics card; a frame shown
+  at its own size or bigger goes whole, as before. Measured in the test browser, where the graphics card is the
+  processor (as a PC with no hardware acceleration): a 4K frame whole took 89 ms (9 pictures a second), 21 ms this
+  way (30); four 1080p clips 23 ms against 8. Leaving out the mipmaps alone saved nothing. A change of the shown size
+  (the big preview, a resize) copies the frame again at the new size, paused too. The texture starts as the small
+  canvas, never the video (Pixi hands a new texture over whole as it is first drawn: one 4K frame at every cut), and
+  is `dynamic`, or its sprite keeps the shape of the size first drawn (the picture showed its left fifth). The video
+  export never comes here (lib/video.ts reads the files; rules.test.ts holds it): Kiva's rule, the export keeps the
+  real size and every frame. "preview: draw" carries `px`, the pixels handed over in that drawing.
 - A video's frames are copied from its element (MediaPlayer's, unseen in the page) on `requestVideoFrameCallback`,
-  and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a 4K frame in a small preview is
+  and on `loadeddata` and `seeked` for a paused one. Its texture has mipmaps, so a frame a step bigger than shown is
   smooth. It is an `ImageSource`, not Pixi's `VideoSource`, which would play and time the element itself.
 - PB-18: a frame is asked for again (`requestVideoFrameCallback`) in the video's `play` event. The element is unseen
   (`opacity: 0`), and Chromium hands over an unseen video's frames only every 250 ms unless a frame was asked for
@@ -54,7 +66,7 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   not at all when nothing is on show above it.
 - `destroy` gives the WebGL context back at once (`WEBGL_lose_context`): browsers allow about 16, and the preview is
   made again each time it moves between docked and big.
-- `data-drawn` on a place-holder (the texture's size) and `data-mix` on the canvas (how far the newest shot is
+- `data-drawn` on a place-holder (the texture's size: a video's as handed over, PB-23) and `data-mix` on the canvas (how far the newest shot is
   blended in) are for the tests.
 - A video's frame is copied whole every time (the size Pixi remembers for the texture is forgotten first, in `draw`),
   never into the texture as it stands. Seen under load (2026-12-09): a paused video said it had a frame before the

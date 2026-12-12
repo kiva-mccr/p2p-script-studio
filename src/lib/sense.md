@@ -46,7 +46,7 @@ the readings can be analysed by path and by condition.
   ("write: words"…); every screen, tab, panel and window opening; startup; input, scroll and drag frames; freezes;
   (AR-11b) play: take, play: seek, play: row gap, play: drift, play: stall (PB-19); video: start, video: drift, video: resync; readTakes;
   build: read takes, wav, mp3, zip, video, fdx, fountain; each export format opening; speech: take, speech: word times (PB-16: the hearing alone), hear
-  video, start listening; timeline: waveform; find, find: replace all; local copy, local copies: measure; memory; (PB-1) preview: cut; (AR-10l) preview: start, preview: decode, preview: draw; (AR-10) wiki: page,
+  video, start listening; timeline: waveform; find, find: replace all; local copy, local copies: measure; memory; (PB-1) preview: cut; (AR-10l) preview: start, preview: decode, preview: draw (PB-23: `px`, the video pixels handed to the graphics card in it); (AR-10) wiki: page,
   wiki: calculator, panel: side, feedback: picture; (PB-17, lib/pictures.md, their own switch) picture: frozen,
   picture: black, picture: cut, picture: pace (PB-17c: `part` for one picture of a collage; PB-17d: `unread`);
   (PB-26) backwards: decode (a reversed clip's stretch, or part of one: `decoded` s from its key frame, `kept` frames).
