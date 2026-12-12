@@ -6,7 +6,7 @@ import { sense } from './sense';
 import { askAccess, hasAccess } from './remember';
 import { branchFolder } from './branches';
 import { readScript, scriptAt, writeScriptFile } from './folder';
-import { frontValue, newId, parseScript, rows, setFrontValue, withAuthor, writeScript, type Script } from './script';
+import { frontValue, giveIds, parseScript, setFrontValue, withAuthor, writeScript, type Script } from './script';
 import { fileName, isEditing, readEditing, othersEditing, whoWasHere, writeEditing, writerOf, type Editing, type Seen } from './editing';
 import { addVersion, heads, listVersions, nextName, officialName, OUTSIDE, PUBLISHED, recentVersions, sendVersion, sha256, UNPUBLISHED, type Series, type Version } from './history';
 import { merge, type Merged, type Side } from './merge';
@@ -517,10 +517,8 @@ export class Saving {
   }
 
   load(text: string) {
-    const parsed = parseScript(text);
     // Ids are given now, not on save, so a row keeps the same id from its first save on.
-    const used = new Set(rows(parsed).map((row) => row.id));
-    for (const row of rows(parsed)) if (!row.id) used.add((row.id = newId(used)));
+    const parsed = giveIds(parseScript(text));
     clearTimeout(this.#timer);
     this.#timer = undefined;
     this.script = parsed;

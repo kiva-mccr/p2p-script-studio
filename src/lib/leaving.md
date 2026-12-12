@@ -3,7 +3,10 @@
 `closing(work)` and `closed()`: what a script screen still writes as it closes (the Editor's `leave()` and its "… was
 here" file), so the example's Start over and Undo (`App.svelte`) can wait for it before swapping the folder.
 
-- **Used by:** `screens/Editor.svelte`, `App.svelte`. **Tests:** `tests/e2e/example.spec.ts` (Start over, with Undo).
+`saver(save)` and `saved()`: each open script's way to save what is waiting (lib/session.svelte.ts registers it while
+open), so "New version" Reload (KP-11) saves before the page goes.
+
+- **Used by:** `screens/Editor.svelte`, `lib/session.svelte.ts`, `App.svelte`. **Tests:** `tests/e2e/example.spec.ts` (Start over, with Undo), `tests/e2e/newversion.spec.ts` (Reload saves first).
 
 ## Rules and pitfalls
 

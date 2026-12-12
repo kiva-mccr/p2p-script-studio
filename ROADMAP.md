@@ -2136,9 +2136,9 @@ in this order (the user's pick): CR-0, CR-1, CR-3, CR-4, CR-2, CR-5, CR-6.
   each with a test that failed first): the stills after a deploy (`frames.ts`), the stalled take whose restart was
   refused (the rest of its row passes in silence), the sensor's 0 s word times (`hear.ts`) and the merge labels (`readings.ts`; its charts were since redrawn as SVG by RM-3, labelled by commit). Left, each
   for the thread that owns the file: the Pencils-off rename and the double-click wait (AR-7 gestures), the
-  read-ahead on pause (PB-15); the filmstrip's full-size frames went with AR-4 (made at their width, in a worker); and, from the fix's own review, a restart whose `play()` never settles at all
-  (not seen; `takesound.md`). The findings:
-  Risk: the restart whose `play()` never settles is neither seen nor tested; playback could still hang on a row.
+  read-ahead on pause (PB-15); the filmstrip's full-size frames went with AR-4 (made at their width, in a worker); and, from the fix's own review, a restart whose `play()` never settles at all,
+  since fixed (2026-12-11, Kiva's Go: given up on after 2 s like a refused one, `takesound.md`). The findings:
+  Risk: a restart that never settles is only made up in a test (a `play()` that never answers), never seen for real.
   - `lib/frames.ts`: `await import('mediabunny')` and `new Input` sit outside the `try`, so a tab left open across a
     deploy (its old chunk gone) throws instead of returning null, and row stills, the filmstrip and export pictures
     fail where the `<video>` fallback would work.
@@ -2721,7 +2721,12 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     `devicechange` and the AudioContext's `statechange` wake the page's audio. Tested with a take frozen on purpose;
     a real device switch only on Kiva's computer (docs/known-gaps.md).
     Not fixed on a real Bluetooth disconnect (Kiva's work PC, 2026-12-11): the restart didn't fire, likely because
-    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9).
+    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9): PB-27.
+  - [x] **PB-27** (Kiva's go, 2026-12-11; mock-up https://claude.ai/artifact/3QaAkPYSRFeZ4bLuTmBF5p) When the browser
+    pauses a take by itself (Bluetooth earbuds disconnecting on the work PC), the script pauses at that moment and the
+    existing notice at the bottom says "Paused: the sound stopped, most likely because your headphones or speakers
+    were disconnected. Press Play to carry on." It goes on OK or Play (lib/takesound.md, sensor "play: stopped").
+    Tested by pausing the take from the page; a real disconnect only on Kiva's PCs (docs/known-gaps.md).
   - [x] **PB-20** Closed with no change (PB-17d: row 8's videos play on Kiva's computer; the clock was PB-14's, fixed).
     (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
@@ -3121,11 +3126,14 @@ each carry a one-line "Risk:".
 - [ ] **KP-9** Headphones unplugged while playing (idea, 2026-12-11): when the sound device goes away mid-play, pause
   and say so in a small message instead of carrying on through the speakers. PB-19 already restarts a take after a
   device switch; a real switch was never seen. Mock-up first.
-- [ ] **KP-10** Older bugs found by reviews, not yet fixed: RL-3a (done 2026-12-11), CR-12's leftovers (a restart
-  whose `play()` never settles; the read-ahead on pause, PB-15), PB-24 (the 4K clip standing still, seen once), AP-36
-  (a pop-up opening away from where the viewer is looking).
+- [ ] **KP-10** Older bugs found by reviews, not yet fixed: RL-3a (done 2026-12-11), CR-12's leftover (the
+  read-ahead on pause, PB-15; the restart whose `play()` never settles is fixed, 2026-12-11), PB-24 (the 4K clip
+  standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
+  - [x] **KP-11a** A tab left open across a deploy (2026-12-11): a test swaps the site under an open tab (the old build's
+    files answer 404); the voice-over's worker broke quietly. Now a part that can't be fetched, or the tab coming back,
+    checks the site, and "A new version of the studio is live" offers Reload, which saves first (lib/newversion.md).
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
   wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
 
@@ -3155,13 +3163,26 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Rewrite it as about 15 lines: Now, Next, Waiting on the user.
 - [ ] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
   called there since LM-2).
+- [x] **KP-22** The big example's "Shorter cut" branch blanks Write (found 2026-12-12): its script.md holds row 19
+  twice, so the timeline strip's rows clash (Svelte each_key_duplicate) and Write draws 0 rows, after a reload too.
+  Cause: the build's stand-in folder (scripts/bigexample/diskfolder.ts) keeps a file's old bytes when a shorter text
+  is written over it; the browser clears the file first, so people's own saves are not hit. Any script with a row id
+  used twice (a row copied by hand in Notepad) blanks Write the same way.
+  Fixed (Kiva's go, 2026-12-12): the stand-in folder starts a file empty as the browser does; the build checks each
+  copy of the script reads back as written with no id twice; opening a script gives a repeated row id a new one
+  (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
+- [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
+  version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
 
-- [ ] **BX-10** The big example's clips get a key frame every second (`-g` in scripts/bigexample/media.ts), so reversed
-  and sought clips start fast (PB-26); after the snowplough fix. Opus.
+- [x] **BX-11** The big example's clips get a key frame every second, so reversed and sought clips start fast (PB-26);
+  after the snowplough fix (Kiva's go, 2026-12-11; planned as BX-10, an ID already taken). Built with ffmpeg's
+  `-force_key_frames expr:gte(t,n_forced)` (scripts/bigexample/keyframes.ts) rather than `-g`, which counts frames and the
+  clips run at 25, 30 and 60; the build stops on a clip with a gap over 1.1 s. All 16 clips rebuilt from NASA's
+  footage: every gap 1.0 s (the 4K clip, copied as filmed, already was; ProRes is all key frames). Opus.
 - [x] **AS-14** The asset browser re-measured now that video previews landed (Reuse a file, Files, on the big example);
   fix only what is slow. Opus. Measured (Kiva's go, 2026-12-11; tests/speedrest/README.md, `assets.spec.ts`): the big
   example plus 11 copies of its episode (13 scripts, 288 pictures and videos, 1.6 GB), test Chromium, numbers full
@@ -3184,6 +3205,26 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
 - [ ] **TR-1** The tour, future-proof: steps tied to stable anchors, a test that fails when a step's target goes
   missing, animations where they help. Mock-up first. Fable.
+
+### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
+
+- [ ] **PL-1** (unranked, an idea to think through, not to build yet) HTML plugins: a tool someone else wrote runs
+  in its own page inside the app and works on the script through a small, fixed set of messages, so the app gains
+  tools without growing. Security questions to settle first:
+  - Sandboxed iframes: `sandbox="allow-scripts"` without `allow-same-origin`, so a plugin has no access to the app's
+    page, storage or folder handle.
+  - CSP: today's policy (SE-1, SE-4) has no plugins and a short connect list; a plugin needs its own stricter policy
+    (no network by default?) and the app's policy must not loosen for it.
+  - A postMessage API with explicit permissions: the plugin asks for each one (read the script, write a suggestion,
+    read a file), the user agrees once per plugin, and the app checks every message.
+  - What a plugin may see: the script, its files, comments, names in History. Read-only first; writes as
+    suggestions the user accepts, never silent edits.
+  - The sealed and offline app: whether plugins work in the download at all, and how they are carried with it.
+  - Where plugins come from and who trusts them: a file in the shared folder, a URL, a list Kiva keeps; pinned by
+    hash so a plugin can't change under the team.
+  Prior art to read then: Figma (plugin code in a sandbox, UI in an iframe, postMessage between), VS Code webviews
+  (iframe, own CSP, `postMessage` and a `localResourceRoots` list), Obsidian (no sandbox: full trust, the
+  community-review model is the lesson), and the iframe sandbox / CSP `sandbox` docs on MDN.
 
 ## Last (the user's order: these wait until everything above is done)
 
