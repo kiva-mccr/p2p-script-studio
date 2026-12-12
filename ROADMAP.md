@@ -3166,6 +3166,8 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Fixed (Kiva's go, 2026-12-12): the stand-in folder starts a file empty as the browser does; the build checks each
   copy of the script reads back as written with no id twice; opening a script gives a repeated row id a new one
   (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
+- [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
+  version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
