@@ -38,6 +38,10 @@
   import History from './History.svelte';
   import Planning from './Planning.svelte';
   import { DOCK_WIDTH, Docks } from '../lib/docks.svelte';
+  import { Plugged } from '../lib/plugged.svelte';
+  import PluginTab from './PluginTab.svelte';
+  import PluginWindow from './PluginWindow.svelte';
+  import Plugins from './Plugins.svelte';
   import { innerWidth } from 'svelte/reactivity/window';
   import Wiki from './Wiki.svelte';
   import { wikiNav } from '../lib/wikinav.svelte';
@@ -149,6 +153,10 @@
   $effect(() => (void choices.told, untrack(side.read))); // Settings moved a panel or opened a side (AR-8b)
   // With a panel open on each side, Write folds columns to fit the room left between them (lib/folds.svelte.md).
   const room = $derived(side.both ? (innerWidth.current ?? 0) - 2 * DOCK_WIDTH - 48 : null);
+  // Plugins (PL-1a, lib/plugins.md): what this browser agreed to run for this folder. A plugin that shows as a tab
+  // opens the side panel's Plugins tab, in Write.
+  const plugs = new Plugged(untrack(() => folder));
+  const openPlugin = (id: string) => plugs.open(id) === 'tab' && (switchMode('write'), side.show('plugins'));
   // A citation's card opens the wiki at its page (AP-69), in Write's side panel.
   $effect(() => {
     wikiNav.here = mode === 'write';
@@ -711,7 +719,7 @@
 <Header folder={folder.name} root={folder} title={title ?? ''} branch={branchNamed} reviewed={out} elsewhere={!!elsewhere} ready={!!script} {locked} outThere={outThere && outName ? { on: publishedOn(outThere.published), name: outName, named: !!outThere.branch } : null} {mode} writeCount={mode === 'write' ? 0 : fresh.write} reviewCount={mode === 'review' ? 0 : fresh.review} {loose} missingCount={lostFiles.size} {filesChecked} {going} voiceText={playing.length} voiceWpm={takesSpeed(voice.takes)} editors={file.editors} seen={file.seen} folding={file.folding} {reviewStatus} stateAge={fresh.age} heldCount={noted.held} {status} problem={file.problem}
   play={canPlay ? { time: player.started ? `${clock(player.time)} / ${clock(player.total)}` : '', on: player.on, only: player.only ? playing.number : 0 } : null} onPlay={() => play()}
   onMode={switchMode}
-  onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
+  onAllow={() => file.allow()} onStatus={setStatus} onLoose={showLoose} onExport={openExport} onShare={shareNow} nextVersion={(series) => file.nextVersion(series)} {backMenu} onFind={() => (switchMode('write'), (finding = true))} onCredits={() => (crediting = true)} onPlugins={() => (plugs.managing = true)} onPrompt={() => (status === 'waiting' && save(), player.stop(), (promptFrom = whereAmI()), (prompting = true))} />
 
 <div class="page">
 <!-- Every take plays in these two (AR-5, PB-2, lib/takesound.md), taking turns: the next row's take is made ready in
@@ -764,10 +772,13 @@
     onDone={() => visits.done()} />
 {/snippet}
 {#if script && dir && !clash && (mode === 'write' || (mode === 'review' && !locked))}
-  <Planning {dir} {locked} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} />
+  <Planning {dir} {locked} looks={session.looks} docks={side} count={noted.read ? noted.open.length : null} comments={mode === 'write' ? comments : undefined} wiki={mode === 'write' ? wikiPanel : undefined} plugins={mode === 'write' && plugs.tabs.length ? pluginsPanel : undefined} />
 {/if}
 {#if tour !== undefined && script && dir && !clash && !printing && !exporting}<Tour tab={mode} again={tour} onTab={switchMode} />{/if}
 {#snippet wikiPanel()}<Wiki root={folder} me={name} />{/snippet}
+{#snippet pluginsPanel()}<PluginTab plugged={plugs} />{/snippet}
+{#if plugs.managing}<Plugins plugged={plugs} onOpen={openPlugin} onClose={() => (plugs.managing = false)} />{/if}
+{#if plugs.win}<PluginWindow plugged={plugs} />{/if}
 {#snippet comments()}
   {#if script && dir}
     <Comments {dir} root={folder} title={title ?? ''} {script} {notes} ready={noted.read} ends={noted.ends} me={name} {back} looks={session.looks} bind:active={() => talking, (id) => ((talking = id), (talkLit = []))} lit={talkLit} {goTo} onAdd={noted.add} onApply={apply} onShow={showRow} onUse={useFile} />

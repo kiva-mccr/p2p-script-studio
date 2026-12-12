@@ -126,6 +126,9 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.getByRole('search').getByRole('textbox').first().fill('leaf');
   await check(page, 'Write, find');
   await page.keyboard.press('Escape');
+  await more(page, 'Plugins');
+  await check(page, 'Write, plugins', false);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await check(page, 'Write, export and share menu', false);
   await page.keyboard.press('Escape');

@@ -49,3 +49,5 @@ plan was shown (`NoteText`, RV-26, AP-71) and a click swapped in a text box wher
   the panel made with the script, open or folded.
 - `locked` (YT-1c): the Planning tab and its edge tab are not drawn; a panel left on Planning shows Comments.
   In Review, where the panel is only the plan, the Editor leaves the panel out.
+- Plugins (PL-1a): `plugins` is a fourth tab's content (`PluginTab.svelte`), given by the Editor only in Write and only
+  while a tab plugin is added; it fills the panel itself (no `.body` padding, its frame scrolls).

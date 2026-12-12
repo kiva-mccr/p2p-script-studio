@@ -132,3 +132,6 @@ bottom (`Toasts.svelte`).
   reached without a button. `video` (video.md) is read on opening, after the Published video page and when the
   status changes; `outThere` is another branch being the published one, named on the top bar's pill.
   `unpublish` (the strip) puts the status back, then clears `published` and `branch` in video.md, as the page does.
+- Plugins (PL-1a, lib/plugins.md): `plugs` (a `Plugged`) is what this browser agreed to run for the folder; the Plugins
+  window and a window plugin are mounted here, a tab plugin is Planning's `plugins` snippet. `openPlugin` goes to Write
+  for a tab plugin, where the side panel has its Plugins tab.

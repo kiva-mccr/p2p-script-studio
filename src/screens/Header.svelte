@@ -37,7 +37,7 @@
   import { outside } from '../lib/outside';
 
   type Mode = 'write' | 'review' | 'history' | 'assets';
-  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onExport, onShare, onPlay, nextVersion, backMenu }: {
+  let { folder, root, title, branch = '', reviewed = null, elsewhere = false, ready, locked = false, outThere = null, mode, writeCount = 0, reviewCount = 0, loose, missingCount, filesChecked = true, going = '', voiceText, voiceWpm, play, editors, seen = [], folding = '', reviewStatus, stateAge = null, heldCount = 0, status, problem = '', onAllow, onLoose, onMode, onStatus, onFind, onPrompt, onCredits, onPlugins, onExport, onShare, onPlay, nextVersion, backMenu }: {
     folder: string; root?: FileSystemDirectoryHandle; title: string; branch?: string; reviewed?: Reviewed | null; elsewhere?: boolean; ready: boolean; mode: Mode;
     locked?: boolean; // this branch is the published one (YT-1c): no Send for review, no Credits
     outThere?: { on: string; name: string; named: boolean } | null; // another branch is the published one: the pill names it
@@ -54,6 +54,7 @@
     onStatus: (to: 'draft' | 'in review' | 'approved', note: string, message?: string) => void; onPrompt: () => void;
     onFind: () => void; // ⋯ › Find and replace, in Write (AP-32)
     onCredits: () => void; // ⋯ › Credits (AP-31)
+    onPlugins: () => void; // ⋯ › Plugins (PL-1a)
     onExport: (to: Format) => void; onShare: () => Promise<Shared>;
     nextVersion: (series: 'r' | 'ap') => Promise<{ name: string; still: boolean }>; // what Send for review or Approve makes (RV-9, #240)
     backMenu: Snippet<[() => void]>; // Send back's menu (#248, SendBack.svelte), given a way to close it
@@ -292,6 +293,7 @@
             {#if mode === 'write'}<button onclick={() => ((menu = ''), onFind())}>Find and replace</button>{/if}
             <button onclick={() => ((menu = ''), onPrompt())}>Teleprompter</button>
             {#if !locked}<button onclick={() => ((menu = ''), onCredits())}>Credits</button>{/if}
+            <button onclick={() => ((menu = ''), onPlugins())}>Plugins</button>
             <button onclick={() => ((menu = ''), (settings = true))}>Settings</button>
           </div>
         {/if}

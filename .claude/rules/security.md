@@ -16,6 +16,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
 - The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
+- Plugins (PL-1, lib/plugins.md) run in the same box, only at the fingerprint agreed to. plugin.json is untrusted text
+  (`readManifest` checks every field; shown as text only). The box can't switch off WebRTC (lib/sandbox.md): the app
+  never says a plugin "can't send anything out", and whatever hands a plugin data says so where the person agrees.
 - For IT (SE-8) is made from `lib/forit.ts`: a new IndexedDB database, a script-naming storage key or a new address goes
   there, and `UPDATE_DOCS=1 npx vitest run forit` rewrites docs/for-it.md (the test fails until it matches).
 - `npm run build` also makes the sealed file (SE-10, lib/sealed.md); a worker made other than with

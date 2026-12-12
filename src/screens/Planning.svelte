@@ -23,16 +23,18 @@
   // The plan is one box of live Markdown (LM-2, MarkdownBox): formatted, its tick boxes ticking with a click, and only
   // the caret's line showing its marks. Before, it was shown and a click swapped in a text box (#233, AP-71).
   // And a third, the Wiki (AP-69): `wiki` is its content; it can open wide (720 px) for long pages.
+  // And Plugins (PL-1a): `plugins` is its content, given only while a plugin that shows as a tab is added.
   let {
     dir,
     comments,
     wiki,
+    plugins,
     count = 0,
     looks = 0,
     locked = false,
     docks,
   }: {
-    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; count?: number | null; looks?: number;
+    dir: FileSystemDirectoryHandle; comments?: Snippet; wiki?: Snippet; plugins?: Snippet; count?: number | null; looks?: number;
     locked?: boolean; // a published script (YT-1c): the plan goes, Comments and the wiki stay
     docks: Docks;
   } = $props();
@@ -66,7 +68,7 @@
   });
 
   // The tabs there are now: no Planning on a published script (YT-1c), only Planning in Review.
-  const have = $derived(SIDE_TABS.filter((t) => (t === 'planning' ? !locked : t === 'comments' ? !!comments : !!wiki)));
+  const have = $derived(SIDE_TABS.filter((t) => (t === 'planning' ? !locked : t === 'comments' ? !!comments : t === 'wiki' ? !!wiki : !!plugins)));
   $effect.pre(() => {
     docks.have = have;
     return () => (docks.have = []);
@@ -176,6 +178,8 @@
     <div {@attach glide} class="body">{@render comments?.()}</div>
   {:else if tab === 'wiki'}
     <div {@attach glide} class="body">{@render wiki?.()}</div>
+  {:else if tab === 'plugins'}
+    {@render plugins?.()}
   {:else}
     <div class="body plan">
       {#if ready}

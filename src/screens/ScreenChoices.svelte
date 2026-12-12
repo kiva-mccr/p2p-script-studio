@@ -35,7 +35,7 @@
     list: [{ pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['published', 'Published']] }],
     assets: [{ pick: 'assets-order', label: 'Order', options: [['', 'By what needs doing'], ['row', 'By row']] }],
   };
-  const TAB_NAMES: Record<SideTab, string> = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki' };
+  const TAB_NAMES: Record<SideTab, string> = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki', plugins: 'Plugins' };
 
   let { of }: { of: keyof typeof SCREENS } = $props();
 
@@ -52,7 +52,7 @@
 {/snippet}
 
 {#if of === 'sides'}
-  {#each SIDE_TABS as tab (tab)}
+  {#each SIDE_TABS.filter((t) => !(__SEALED__ && t === 'plugins')) as tab (tab)}
     <div class="pick" role="radiogroup" aria-label={TAB_NAMES[tab]}>
       <span>{TAB_NAMES[tab]}</span>
       <label><input type="radio" name="side-{tab}" checked={left.includes(tab)} onchange={() => dock(tab, true)} /> Left</label>

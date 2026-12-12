@@ -38,6 +38,7 @@ export const LOCAL_KEYS: Record<string, string> = {
   'branch:': "Which branch of a script this person works in, under the folder's and script's names.",
   'unsaved:': "Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved.",
   'seen-': 'When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs).',
+  'plugins:': "Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name.",
   'studio.name': 'Your name, as you typed it.',
 };
 
@@ -86,8 +87,8 @@ export function forIt(sealed: boolean): Section[] {
         : 'The page connects to two addresses, its own and its files site. It sends nothing to either: it only downloads the app, the speech models and, if asked for in Settings, the big example.',
       "The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.",
       sealed
-        ? "Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note."
-        : "Calculators the team keeps in its wiki (HTML files) run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and can't reach any address.",
+        ? "Calculators the team keeps in its wiki and plugins (HTML files) don't run in the sealed file; they show as a note."
+        : "Calculators the team keeps in its wiki, and plugins a person adds from the folder's `plugins/` (both HTML files in the team's folder), run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and the policy names no address to load from. A browser limit: no policy switches off WebRTC, so such a file could still send out what it is handed; a calculator and a plugin are handed nothing today.",
     ] }] },
     { id: 'data', title: 'Where the data goes', blocks: [{ flow: true }, { p: sealed
       ? 'The file opens from the computer, and the app talks only to the folder you pick. There is nothing to connect to.'

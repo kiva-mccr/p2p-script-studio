@@ -1,0 +1,162 @@
+import { expect, test, type Page } from './base';
+import { listFiles, readFile, writeFile } from './folder';
+
+// HTML plugins (PL-1a, lib/plugins.md): someone else's app, unchanged, in its own folder of plugins/ beside the
+// scripts with a plugin.json; added by agreeing once in this browser, run in the locked box as a tab or a window.
+
+// An app written for some other place: it uses localStorage at its first line, waits for the page's load, and
+// tries to reach the page it sits in.
+const APP = `<!doctype html><html><head><title>Word counter</title></head><body>
+<textarea id="t" aria-label="Text"></textarea><output id="n"></output><p id="parent"></p><p id="store"></p><p id="loaded"></p>
+<script>
+  localStorage.setItem('seen', 'yes');
+  localStorage.theme = 'dark';
+  document.getElementById('store').textContent = 'kept ' + localStorage.seen + ' ' + localStorage.getItem('theme') + ' ' + localStorage.length + ' ' + Object.keys(localStorage) + ' ' + (localStorage.getItem('none') === null);
+  const t = document.getElementById('t');
+  t.addEventListener('input', () => (document.getElementById('n').textContent = t.value.trim().split(/\\s+/).filter(Boolean).length + ' words'));
+  try { document.getElementById('parent').textContent = parent.document.title; } catch { document.getElementById('parent').textContent = 'parent locked'; }
+  addEventListener('load', () => (document.getElementById('loaded').textContent = 'loaded'));
+</script></body></html>`;
+const about = (over: Record<string, string> = {}) => JSON.stringify({ name: 'Word counter', licence: 'MIT', source: 'https://example.org/word-counter', show: 'tab', app: 'counter.html', ...over });
+const COUNTER = { 'plugins/word-counter/counter.html': APP, 'plugins/word-counter/plugin.json': about() };
+
+async function openPlugins(page: Page) {
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('button', { name: 'Plugins', exact: true }).click();
+  return page.getByRole('dialog', { name: /Plugins|Add|New plugin/ });
+}
+
+test('a plugin from the folder is added by agreeing once, runs locked in the side panel, and can be removed', async ({ page, studio }) => {
+  await studio.openExample(COUNTER);
+  await expect(page.getByRole('complementary', { name: 'Plugins' })).toHaveCount(0);
+  const win = await openPlugins(page);
+  await expect(win.getByText('MIT · opens as a tab')).toBeVisible();
+  await win.getByRole('button', { name: 'Add Word counter' }).click();
+  // Its licence and where it comes from show before anything runs.
+  await expect(win.getByRole('heading', { name: 'Add “Word counter”?' })).toBeVisible();
+  await expect(win.getByText('Licence: MIT')).toBeVisible();
+  await expect(win.getByRole('link', { name: 'https://example.org/word-counter' })).toHaveAttribute('rel', 'noopener noreferrer');
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await win.getByRole('button', { name: 'Allow' }).click();
+
+  const panel = page.getByRole('complementary', { name: 'Plugins' });
+  await expect(panel.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  const app = page.frameLocator('iframe[title="Word counter"]');
+  await app.getByLabel('Text').fill('every leaf is a factory');
+  await expect(app.locator('#n')).toHaveText('5 words');
+  await expect(app.locator('#parent')).toHaveText('parent locked');
+  await expect(app.locator('#store')).toHaveText('kept yes dark 2 seen,theme true'); // a stand-in: the box has no storage of its own
+  await expect(app.locator('#loaded')).toHaveText('loaded');
+  expect(await page.evaluate(() => localStorage.getItem('seen'))).toBeNull(); // nothing of it reached the site's own
+
+  // Agreed once: after a reload it is there without asking, and nothing in plugins/ changed.
+  await page.reload();
+  await page.getByRole('button', { name: 'Choose folder' }).or(page.getByLabel('Dialogue, row 1')).first().waitFor();
+  await expect(page.frameLocator('iframe[title="Word counter"]').locator('#loaded')).toHaveText('loaded');
+
+  await panel.getByRole('button', { name: 'Remove' }).click();
+  await expect(page.getByRole('complementary', { name: 'Plugins' })).toHaveCount(0);
+  await expect(page.locator('iframe')).toHaveCount(0);
+  expect((await listFiles(page, 'plugins/word-counter')).sort()).toEqual(['counter.html', 'plugin.json']); // the folder stays for the others
+  await expect((await openPlugins(page)).getByRole('button', { name: 'Add Word counter' })).toBeVisible();
+});
+
+test('a plugin whose files changed since it was agreed to is not run until agreed to again', async ({ page, studio }) => {
+  await studio.openExample(COUNTER);
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Word counter' }).click();
+  await win.getByRole('button', { name: 'Allow' }).click();
+  await expect(page.frameLocator('iframe[title="Word counter"]').locator('#loaded')).toHaveText('loaded');
+
+  await writeFile(page, 'plugins/word-counter/counter.html', APP.replace("= 'loaded'", "= 'changed app'"));
+  await page.reload();
+  await page.getByRole('button', { name: 'Choose folder' }).or(page.getByLabel('Dialogue, row 1')).first().waitFor();
+  const panel = page.getByRole('complementary', { name: 'Plugins' });
+  await expect(panel.getByText('changed since you agreed')).toBeVisible();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  await panel.getByRole('button', { name: 'Look at it again' }).click();
+  const again = page.getByRole('dialog');
+  await again.getByRole('button', { name: 'Add Word counter' }).click();
+  await again.getByRole('button', { name: 'Allow' }).click();
+  const app = page.frameLocator('iframe[title="Word counter"]');
+  await expect(app.locator('#loaded')).toHaveText('changed app');
+  // An app that reloads itself ("Start over") is handed the same agreed app again, not left blank.
+  await app.getByLabel('Text').fill('typed before the reload');
+  await app.getByLabel('Text').evaluate(() => location.reload());
+  await expect(app.getByLabel('Text')).toHaveValue('');
+  await expect(app.locator('#loaded')).toHaveText('changed app');
+});
+
+test('a plugin that says "window" opens in a window over the page', async ({ page, studio }) => {
+  await studio.openExample({ 'plugins/photo/index.html': APP, 'plugins/photo/plugin.json': JSON.stringify({ name: 'Photo editor', license: 'Apache-2.0', show: 'window' }) });
+  const win = await openPlugins(page);
+  await expect(win.getByText('Apache-2.0 · opens as a window')).toBeVisible();
+  await win.getByRole('button', { name: 'Add Photo editor' }).click();
+  await win.getByRole('button', { name: 'Allow' }).click();
+  const box = page.getByRole('dialog', { name: 'Photo editor' });
+  await expect(box.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts');
+  await expect(page.frameLocator('iframe[title="Photo editor"]').locator('#parent')).toHaveText('parent locked');
+  await expect.poll(async () => (await box.locator('iframe').boundingBox())?.height ?? 0).toBeGreaterThan(300);
+  await expect(page.getByRole('complementary', { name: 'Plugins' })).toHaveCount(0);
+  await box.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('iframe')).toHaveCount(0);
+  // Open, from the list, brings it back without asking.
+  await (await openPlugins(page)).getByRole('button', { name: 'Open Photo editor' }).click();
+  await expect(page.getByRole('dialog', { name: 'Photo editor' }).locator('iframe')).toBeVisible();
+});
+
+test('an .html file is put in plugins/ with its manifest, then asked about like any other', async ({ page, studio }) => {
+  await studio.openExample();
+  const win = await openPlugins(page);
+  await expect(win.getByText('No plugins in this folder yet.')).toBeVisible();
+  await win.getByLabel("A plugin's .html file").setInputFiles({ name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') });
+  await expect(win.getByRole('alert')).toHaveText('A plugin is an .html file.');
+  await win.getByLabel("A plugin's .html file").setInputFiles({ name: 'counter v2.html', mimeType: 'text/html', buffer: Buffer.from(APP) });
+  await expect(win.getByLabel('Name')).toHaveValue('Word counter'); // the app's own title
+  await win.getByRole('button', { name: 'Put it in plugins/' }).click();
+  await expect(win.getByRole('alert')).toContainText('say its licence');
+  await win.getByLabel(/^Licence/).fill('MIT');
+  await win.getByLabel(/^Where it comes from/).fill('https://github.com:someone/x'); // what the reader would refuse, the form refuses first
+  await win.getByRole('button', { name: 'Put it in plugins/' }).click();
+  await expect(win.getByRole('alert')).toContainText('web address');
+  await win.getByLabel(/^Where it comes from/).fill('javascript:alert(1)');
+  await win.getByRole('button', { name: 'Put it in plugins/' }).click();
+  await expect(win.getByRole('alert')).toContainText('web address');
+  await win.getByLabel(/^Where it comes from/).fill('https://example.org/counter');
+  await win.getByRole('radio', { name: 'A window over the page' }).check();
+  await win.getByRole('button', { name: 'Put it in plugins/' }).click();
+
+  await expect(win.getByRole('heading', { name: 'Add “Word counter”?' })).toBeVisible();
+  expect(await readFile(page, 'plugins/Word counter/counter v2.html')).toBe(APP); // the app as it came
+  expect(JSON.parse(await readFile(page, 'plugins/Word counter/plugin.json'))).toEqual({ name: 'Word counter', licence: 'MIT', source: 'https://example.org/counter', show: 'window', app: 'counter v2.html' });
+  await win.getByRole('button', { name: 'Allow' }).click();
+  await expect(page.frameLocator('iframe[title="Word counter"]').locator('#loaded')).toHaveText('loaded');
+});
+
+test('a folder that is no plugin says why, and a manifest’s words are only ever text', async ({ page, studio }) => {
+  await studio.openExample({
+    'plugins/a-broken/plugin.json': '{ "name": "Broken"',
+    'plugins/b-empty/readme.txt': 'no manifest',
+    'plugins/c-away/plugin.json': about({ name: 'Away', app: '../../Episode 03/script.md' }),
+    'plugins/d-gone/plugin.json': about({ name: 'Gone', app: 'missing.html' }),
+    'plugins/e-mark/app.html': APP,
+    'plugins/e-mark/plugin.json': about({ name: '<img src=x onerror="document.title=\'pwned\'">Bold', licence: '<b>MIT</b>', source: 'javascript:alert(1)', app: 'app.html' }),
+    'plugins/f-mark/app.html': APP,
+    'plugins/f-mark/plugin.json': about({ name: '<img src=x onerror="document.title=\'pwned\'">Bold', licence: '<b>MIT</b>', app: 'app.html' }),
+  });
+  const win = await openPlugins(page);
+  await expect(win.getByText("plugin.json can't be read (it isn't JSON).")).toBeVisible();
+  await expect(win.getByText('This folder has no plugin.json.')).toBeVisible();
+  await expect(win.getByText('"app" must be an .html file in the plugin\'s own folder.')).toBeVisible();
+  await expect(win.getByText('"source" must be a web address')).toBeVisible(); // e-mark: a script link is refused whole
+  await expect(win.getByRole('button', { name: /^Add/ })).toHaveCount(2); // Gone and f-mark
+  await win.getByRole('button', { name: 'Add Gone' }).click();
+  await expect(win.getByRole('alert')).toHaveText("Can't find missing.html in plugins/d-gone.");
+  await win.getByRole('button', { name: /^Add <img/ }).click();
+  await expect(win.getByRole('heading')).toContainText('<img src=x');
+  await expect(win.getByText('<b>MIT</b>')).toBeVisible();
+  await expect(win.locator('img')).toHaveCount(0);
+  await win.getByRole('button', { name: 'Allow' }).click();
+  await expect(page.getByRole('complementary', { name: 'Plugins' }).getByText('<img src=x')).toBeVisible();
+  expect(await page.title()).not.toBe('pwned');
+});

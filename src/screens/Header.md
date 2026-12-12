@@ -101,3 +101,4 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   entry (lib/statusage.md); Export / Share's menu ends with Published video.
 - `locked` (YT-1c): no Send for review and no Credits. `outThere`: another branch is the published one, so a
   pill names it ("Published · Dec 10 · Working line"); a named branch's name is the person's words (`data-hide`).
+- ⋯ › Plugins (PL-1a, `onPlugins`) opens the Plugins window, which the Editor mounts; in every tab, published or not.
