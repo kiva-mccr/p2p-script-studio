@@ -42,7 +42,7 @@
     "@codemirror/view": "6.44.3",
     "@dnd-kit/collision": "0.5.3",
     "@dnd-kit/dom": "0.5.3",
-    "@dnd-kit/svelte": "0.5.3",
+    "@dnd-kit/state": "0.5.3",
     "@huggingface/transformers": "^3.8.1",
     "bits-ui": "2.24.0",
     "d3-selection": "3.0.0",

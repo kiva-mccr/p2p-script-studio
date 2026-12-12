@@ -2,9 +2,10 @@
 
 Lifting and carrying (AR-7c, the user's picks 2C, 3B and 8C): everything inside it can be picked up and put down. A
 grip (`.grip`) lifts as soon as it moves; anywhere else a press must rest 450 ms while a ring fills (`HOLD`), and a
-file also lifts when simply dragged off, as it always did. The carrying itself is dnd-kit (`@dnd-kit/svelte`,
-`@dnd-kit/dom`, `@dnd-kit/collision`, 0.5.3, MIT, the user's pick over our own pointer code): making room, scrolling
-the page at its edges, Esc to call it off, and the glide home.
+file also lifts when simply dragged off, as it always did. The carrying itself is dnd-kit (`@dnd-kit/dom`,
+`@dnd-kit/collision`, 0.5.3, MIT, the user's pick over our own pointer code): making room, scrolling
+the page at its edges, Esc to call it off, and the glide home. Since AR-7e it is fetched a moment after the start
+(lib/carrylib.md), not part of it, and used without its Svelte adapter.
 
 `SortBlock.svelte` (beside this note) is one thing in a list that can be carried to another place in it: it draws
 nothing and hands `place` to whichever element is the thing.
@@ -15,6 +16,24 @@ nothing and hands `place` to whichever element is the thing.
 - **Tour:** none.
 
 ## Rules and pitfalls
+
+- **The library comes late (AR-7e).** Lift fetches it (`loadLib`, lib/lift.svelte.ts) on the first pointer move or in
+  the first quiet moment, makes its manager then, and hands `{ lib, manager }` (a `Carrier`, null before) to its
+  children and, through `handsOf()`, to things deeper in (a SortBlock, a file in FilesCell). A thing to carry is made
+  in an attachment that reads the carrier, so it is made when the carrier comes; until then it does nothing, and the
+  page looks the same (a file's grip shows from the start).
+- A press made before the library came, still held when it comes, is pressed again (a made-up `pointerdown` on the
+  same element) once the things are made, so that first carry still happens. It goes only to a thing this Lift
+  carries and is stopped at the outermost one, so window listeners (a menu closing on a press outside) hear it once;
+  only listeners in the capture phase (quiet, the sensors) hear it twice.
+- A fetch that fails (a tab left open across a deploy: the old file is gone) leaves the page working and nothing
+  lifting. It is asked for again at the next pointer move, but Chromium may keep the failure (CI's does), so a tab
+  left open across a deploy carries nothing until reloaded: the failed fetch is a `vite:preloadError`, so KP-11a's
+  check offers the reload to the new version (lib/newversion). The keys still move rows (Alt+↑, Alt+↓).
+- What the Svelte adapter did is here and in SortBlock now, as it did it: the manager waits for Svelte to draw after
+  `dragover` and `dragend` (`renderer`), a SortBlock leaves out the library's own reordering
+  (`OptimisticSortingPlugin`: it moves elements under Svelte's list), and `carried` follows the library's
+  `isDragSource` through its `effect`.
 
 - **The library's styles are in `src/lift.css`, not added by the library.** It would put them in a `<style>` tag, which
   the Content Security Policy refuses (lib/csp.md; the policy is the user's settled decision and is also sent by

@@ -9,7 +9,7 @@ line; finished steps themselves go in ROADMAP.md.
   BX-11 is done (2026-12-11): the big example's clips have a key frame every second (scripts/bigexample/keyframes.md).
   KP-11a is done (2026-12-11): a tab left open across a deploy offers "New version" Reload (lib/newversion.md).
   KP-22 is done (2026-12-12): a row id twice no longer blanks Write; the big example's Shorter cut is whole again.
-  KP-24 is done (2026-12-12): four CI flakes steadied; one was a real bug (recording while a take saved).
+  KP-26 is done (2026-12-12): four CI flakes steadied; one was a real bug (recording while a take saved).
   The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
   list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
@@ -78,7 +78,7 @@ line; finished steps themselves go in ROADMAP.md.
   Live Markdown (LM, the user's pick B, 2026-12-11): LM-1 (wiki pages as one live box, CodeMirror 6, lib/livemd.md) is
   done; LM-2 (the plan) and LM-3 (comment boxes) are done too.
   AR-7 (one interaction system) is done: AR-7d (the speaker list, the braked wheel zoom, History's join signs as a
-  helper, 2026-12-11) was its last step; AR-7e (dnd-kit loaded lazily) is an idea to rank.
+  helper, 2026-12-11) was its last step; AR-7e (dnd-kit fetched a moment after the start, lib/carrylib.md, 2026-12-11) is done.
   BX-7 (a new big-example release starts Deploy itself, 2026-12-10) is done, seen working on main. BX-10 (the clips renamed for what
   they show, snowfall trimmed to one shot, the scene-cut guard at 0.15, 2026-12-11) is done.
   PB-15 (the first take after Play ran behind: the clock and the timeline's videos wait for its sound to really start,

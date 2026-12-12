@@ -4,8 +4,7 @@
   // the same place; a click on the chain gives each its own place again. A picture carried onto another moves there,
   // which is the order they play in. See PlaceLine.md.
   import type { Snippet } from 'svelte';
-  import { Draggable, Droppable, type DragDropManager } from '@dnd-kit/dom';
-  import { pointerIntersection } from '@dnd-kit/collision';
+  import type { Carrier } from '../lib/lift.svelte';
   import Lift from './Lift.svelte';
 
   // places: the collage's places, each with its pictures' paths. onLink: this picture joins, or leaves, the place of
@@ -19,9 +18,12 @@
   let over = $state('');
 
   // A chip is carried, and takes one carried onto it (Lift.md: the library's own classes, as a file in FilesCell).
-  const chip = (manager: DragDropManager, path: string) => (node: HTMLElement) => {
-    const carried = new Draggable({ id: `picture ${path}`, element: node, type: 'picture', data: { path } }, manager);
-    const takes = new Droppable({ id: path, element: node, accept: 'picture', collisionDetector: pointerIntersection }, manager);
+  // Made once the library is here (AR-7e).
+  const chip = (carrier: Carrier | null, path: string) => (node: HTMLElement) => {
+    if (!carrier) return;
+    const { lib, manager } = carrier;
+    const carried = new lib.Draggable({ id: `picture ${path}`, element: node, type: 'picture', data: { path } }, manager);
+    const takes = new lib.Droppable({ id: path, element: node, accept: 'picture', collisionDetector: lib.pointerIntersection }, manager);
     return () => (carried.destroy(), takes.destroy());
   };
   // Arrow keys move a focused picture one along; the focus goes with it.
@@ -38,12 +40,12 @@
 
 <Lift scrolls={false} onAt={(target) => (over = target ? String(target.id) : '')}
   onEnd={(source, target, dropped) => { over = ''; if (dropped && target) onMove((source.data as { path: string }).path, String(target.id)); }}>
-  {#snippet children(manager)}
+  {#snippet children(carrier)}
     <span class="places" role="group" aria-label="Pictures that share a place">
       {#each line as p, i (p.path)}
         <button class="chip grip" class:joined={p.joined} class:joins={p.joins} class:over={over === p.path} data-picture={p.path}
           title="Drag onto another picture to move it there" aria-label="Picture {i + 1}: {name(p.path)}. Arrow keys move it along the line."
-          onkeydown={(e) => key(e, i)} {@attach chip(manager, p.path)}>
+          onkeydown={(e) => key(e, i)} {@attach chip(carrier, p.path)}>
           <span class="pic">{@render picture(p.path)}</span>{i + 1}
         </button>
         {#if i < line.length - 1}

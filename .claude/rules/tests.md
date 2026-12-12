@@ -72,7 +72,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   Before a key a box should hear, `toBeFocused()` it (shortcuts.spec's Alt+J went nowhere twice).
 - Routing the site's files to 404 also fails the lazy chunks still on their way (PixiJS's `browserAll`, `init`), and
   each failure rightly asks for a new version: a test that counts those checks 404s only the entry
-  (`/assets/index-`), not every file (newversion.spec, 2 in 16 under load, KP-24).
+  (`/assets/index-`), not every file (newversion.spec, 2 in 16 under load, KP-26).
 
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and

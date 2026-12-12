@@ -10,15 +10,15 @@
   // One side of the script (DK-1, SideDock.md): the panel with its tabs when open, or the tabs on the window's edge
   // when folded. A tab can be carried to the other side (Lift, in Planning.svelte) or sent there from its menu.
   import type { Snippet } from 'svelte';
-  import { Draggable, type DragDropManager } from '@dnd-kit/dom';
+  import type { Carrier } from '../lib/lift.svelte';
   import { acts } from '../lib/acts';
   import type { Docks, Side, SideTab } from '../lib/docks.svelte';
   import Spin from './Spin.svelte';
 
   // count: the open comments (null while they are still being read: a spinner, AP-75). tour: the tour's ring goes
   // round this side. body: what a tab shows under the tabs.
-  let { side, docks, count, tour, manager, body }: {
-    side: Side; docks: Docks; count: number | null; tour: boolean; manager: DragDropManager; body: Snippet<[SideTab]>;
+  let { side, docks, count, tour, carrier, body }: {
+    side: Side; docks: Docks; count: number | null; tour: boolean; carrier: Carrier | null; body: Snippet<[SideTab]>;
   } = $props();
 
   const tabs = $derived(docks.tabs(side));
@@ -37,9 +37,11 @@
     if (panel) fit();
   });
 
-  // A tab is a thing that can be carried (Lift.md), and lists its one action for the right-click menu (lib/acts.md).
+  // A tab is a thing that can be carried (Lift.md), once the library is here (AR-7e), and lists its one action for
+  // the right-click menu (lib/acts.md).
   const carry = (tab: SideTab) => (node: HTMLElement) => {
-    const thing = new Draggable({ id: `tab ${tab}`, element: node, type: 'tab', data: { tab } }, manager);
+    if (!carrier) return;
+    const thing = new carrier.lib.Draggable({ id: `tab ${tab}`, element: node, type: 'tab', data: { tab } }, carrier.manager);
     return () => thing.destroy();
   };
   const moves = (tab: SideTab) => acts(() => [{ name: `Move to the ${other} side`, run: () => docks.move(tab, other) }]);
