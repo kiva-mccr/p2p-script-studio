@@ -61,7 +61,10 @@ Status: a first working version. What it does today:
   offer to one line for good. Inside it, a short guided tour shows each tab the first time you open it, the timeline
   included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
   Feedback mode in use, so everyone knows where to send what they think: Next (or →)
-  moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. The strip stays at the top of the window as you scroll.
+  moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. A card that explains a gesture shows it:
+  a ghost pointer acts it out once on a copy over the page (selecting words to comment, holding a row to move it, dragging a file
+  to another row, the wheel zooming the timeline), never changing the script, and ↻ Again on the card plays it once more; with
+  your computer set to reduce motion, the gesture's end is shown still instead. The strip stays at the top of the window as you scroll.
 - **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
   playback and the export: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
   glows until clicked; Start over (with Undo) and Remove. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and

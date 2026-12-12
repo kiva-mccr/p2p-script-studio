@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { INTROS } from '../../src/lib/intros';
-import { TABS } from '../../src/lib/tour';
+import { DEMOS, TABS } from '../../src/lib/tour';
 import { DECLARED, MEET, SCREENS, TOURS } from '../toursteps';
 
 const DIR = 'src/screens';
@@ -57,4 +57,12 @@ test('every screen says whether it is in the tour', () => {
     const none = line!.startsWith('none');
     if (own === note) expect(none, `${note} says "${line}", but ${file} declares ${cards ? 'cards' : 'no card'}`).toBe(!cards);
   }
+});
+
+// TR-2 (lib/tourdemo.md): a card's `demo` names a gesture the tour can act out. A name it doesn't know would leave
+// the card words only without anyone noticing; and a gesture no card uses is code to take out.
+test('a card\'s demo is a gesture the tour knows, and every gesture has a card', () => {
+  const named = DECLARED.filter((d) => d.step.demo !== undefined);
+  for (const d of named) expect(DEMOS, `${d.file}: "${d.step.title}" asks for the demo '${d.step.demo}', which isn't one`).toContain(d.step.demo);
+  for (const demo of DEMOS) expect(named.some((d) => d.step.demo === demo), `no card shows '${demo}'`).toBe(true);
 });

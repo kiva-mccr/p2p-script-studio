@@ -4,7 +4,7 @@
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
   tourStep('write', 10, { target: 'row', title: 'A row is one moment', text: 'What is said, what is on screen, and its pictures and files, side by side. Click any cell to type; hover for its tools: move, flag, add, delete, or § to make a section.' });
   tourStep('write', 20, { target: 'take', title: 'Record the voice-over', text: 'The microphone records a take of this line. This example has takes already: Play in the top bar plays the whole script with them.' });
-  tourStep('helpers', 40, { helper: 'row-hold', sign: '[data-row] .grip', title: 'Hold a row to move it', text: 'Press and hold a row until the ring fills, then move it. The faint grip drags it at once.' });
+  tourStep('helpers', 40, { helper: 'row-hold', sign: '[data-row] .grip', demo: 'hold', title: 'Hold a row to move it', text: 'Press and hold a row until the ring fills, then move it. The faint grip drags it at once.' });
   tourStep('helpers', 70, { helper: 'speaker-list', sign: '.speaker .opens', title: 'Pick the speaker from a list', text: 'The ▾ on a row\'s speaker opens a list of who can say it. Click it, or select the speaker and type a first letter.' });
 
   // Each speaker's dot, by their place in the credits; told apart by lightness as well as hue.
