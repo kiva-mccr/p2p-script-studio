@@ -44,7 +44,12 @@ ending on "Your turn". → and ← step, Esc skips. The steps are what the scree
 - The hole's shadow keeps two parts on Feedback's step (the blue one see-through) and only its box transitions:
   `transition: all` from two shadows to one grew the blue ring over the whole window (a blue flash, Kiva). That step's
   hole has no padding, so the dim meets the orange outline.
-- The card skips a place over a part marked `data-tour-avoid` (Feedback's sample box).
+- The card skips a place over a part marked `data-tour-avoid` (Feedback's sample box, a demo's `.keep`). When no
+  place beside the part is clear (a helper's sign is small and its demo plays across the whole row), the card goes
+  under what it keeps clear of, or over it (`beyond`).
+- A step with `demo` (TR-2) gets a `TourDemo` once its part is ringed (`acting`, set at the end of `show`, cleared
+  at its start and by `finish`), in place of the helpers' pointer, and ↻ Again on its card's first line (not with
+  reduced motion, where the demo is a still). TourDemo.md has the rest.
 - Meet the helpers (HP-9, mock-up https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2) is the optional last part: a
   link on every "Your turn" card, a button on the welcome and a link in the example's bar (`meet.asked`,
   lib/help.svelte.ts, taken here once this screen is there; from another tab it asks for Write first). One card per

@@ -3218,8 +3218,9 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Fixed (Kiva's go, 2026-12-12): the stand-in folder starts a file empty as the browser does; the build checks each
   copy of the script reads back as written with no id twice; opening a script gives a repeated row id a new one
   (`giveIds`, lib/script.md), so Write shows every row. A new big-example release follows the merge.
-- [ ] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
-  version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review.
+- [x] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
+  version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review. Done
+  (2026-12-12): History mends repeated ids in the versions it joins (History.svelte), on load only; a row with no id is left as it is.
 - [ ] **KP-24** Small: opening a script shows it, then folds in the change files saved since (`#sync` in
   lib/saving.svelte.ts), and the fold makes every block anew, so Write draws every row again: a click in a row in that
   moment (about half a second) loses its cursor, and so does any fold while someone types. Found by AR-7e's CI
@@ -3247,7 +3248,13 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 - [ ] **KP-29** Small, text: ROADMAP.md has two ticked **PB-7**s (the export's collage videos, and the filmstrip
   waiting for `seeked`); the user picks a new ID for the second. screens/List.md says "Last edited by" isn't shown,
   but List.svelte shows it (one more for KP-19).
-- [ ] **KP-30** The locked box can't switch off WebRTC (found 2026-12-12, PL-1a; seen in test Chromium): no policy
+- [ ] **KP-30** Small, found by KP-23 (seen in an e2e test): a version holding one row id twice still gets the wrong
+  summary in History ("Edited rows 1 and 2" when only row 1 changed), because the summary and the other readers of
+  old versions (lib/history.ts, changes.ts, visit.ts, comealong.ts, merge.ts, autoresolve.ts, started.ts, History's
+  `rowNumbers`, Review's "since review") parse without `giveIds`. The first save of such a file (Write's or a join's)
+  carries the mended ids, so its own summary is off too. Fix: one `readVersion` that parses and mends repeated ids
+  (`giveIds(script, true)`), used by all of them.
+- [ ] **KP-31** The locked box can't switch off WebRTC (found 2026-12-12, PL-1a; seen in test Chromium): no policy
   directive covers it, so HTML run in sandbox.html (a wiki calculator, a plugin) could send what it is handed to a
   server its author runs. Nothing is handed to either today; PL-1b and PL-1c hand a plugin a file or the script's
   words. Held by: plugins are open source, added by a person who saw the licence and source, and pinned by
@@ -3324,7 +3331,14 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   helpers included, is whatever is declared; no central list. `tour.test.ts` fails a card whose part is not in its
   file, and a screen whose note has no "Tour:" line. Nothing visible changed (every card's words, order and ring
   place compared before and after).
-- [ ] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). Mock-up first. Fable.
+- [x] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). The ring and card
+  already glided, so this is showing gestures. The user's picks (mock-up
+  https://claude.ai/artifact/4pdgdXbPnaHw7Xdvd58nB7): A, a ghost pointer acts the gesture out on the page, on a copy,
+  never on the script; it plays once by itself with ↻ Again on the card; with reduced motion the end is shown still.
+  Built: `demo:` in a card's `tourStep` line (select: Review's "Select text to comment"; hold, drag and wheel: their
+  helpers' cards), drawn by screens/TourDemo.svelte from lib/tourdemo.ts, moved with Svelte's own `Tween` and `fade`
+  (no new library; Motion One, GSAP and Lottie weighed more for the same four moves). The card keeps clear of the
+  demo. Not seen: real Windows with "Animation effects" off (docs/known-gaps.md).
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
@@ -3344,15 +3358,15 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     Plugins tab (one tab for all of them, in Write), a window plugin in a wide window. It runs in sandbox.html
     (`sandbox="allow-scripts"`, the calculators' policy, unchanged), with stand-ins for localStorage and
     sessionStorage; the sealed file shows a note. No library needed yet (the manifest is five checked fields).
-    Found while building: the box can't switch off WebRTC (KP-30), so the Add page says "add it only if you trust
+    Found while building: the box can't switch off WebRTC (KP-31), so the Add page says "add it only if you trust
     where it comes from" and never "can't send anything out".
   - [ ] **PL-1b** A file goes in as if dropped, and the app's own Download is caught as "Save as a new file" on the
-    row; no adapter. Risk: the first step that hands a plugin data, so KP-30 starts to matter; an app that saves
+    row; no adapter. Risk: the first step that hands a plugin data, so KP-31 starts to matter; an app that saves
     some other way than a download link or a blob is not caught.
   - [ ] **PL-1c** An adapter script beside the app plus Penpal messages: read the script's words, and suggest a
     change the user accepts or rejects (shown as a reviewer's suggestion, named after the plugin). Risk: Penpal's
     plugin half must be inlined into sandbox.html at build (the box loads no file); every message is checked by the
-    site, and KP-30 applies to the words handed over.
+    site, and KP-31 applies to the words handed over.
 - [ ] **PL-2** (unranked side ideas, the user, 2026-12-11; not to build) Plugin candidates Kiva found, kept as
   links (private Claude artifacts, readable only by Kiva):
   - "Vignette", a professional photo editor (https://claude.ai/artifact/MezD4eCtthL58aUxjAnKsa): the user wants it

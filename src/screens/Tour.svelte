@@ -1,12 +1,14 @@
 <script lang="ts">
   import { shows } from '../lib/opening.svelte';
   import { tick, untrack } from 'svelte';
+  import { prefersReducedMotion } from 'svelte/motion';
   import { keys } from '../lib/keys';
   import { helpers } from '../lib/helpers.svelte';
   import { feedback, meet, settingsAsk } from '../lib/help.svelte';
   import { fileDrag } from '../lib/filedrag.svelte';
-  import { skipTours, TABS, tourDue, tourSeen, tourSteps, YOUR_TURN, type Step, type Tab } from '../lib/tour';
+  import { skipTours, TABS, tourDue, tourSeen, tourSteps, YOUR_TURN, type Demo, type Step, type Tab } from '../lib/tour';
   import Pointer from './Pointer.svelte';
+  import TourDemo from './TourDemo.svelte';
 
   // The guided tour in the example (AP-34, board 53). tab: the open tab; again: goes up when Take the tour is clicked;
   // onTab: shows another tab (the helpers part plays on Write).
@@ -36,6 +38,9 @@
   let paused = $state(false); // Settings is open from "Turn this helper off…": the tour waits behind it
   let before = $state.raw<{ tab: Tab; steps: Step[] } | null>(null); // the tour whose last card it was taken from: Back returns there
   let lit = false; // the Images & files cells were lit for the "Drop here" card
+  // The gesture the card's step acts out (TR-2, TourDemo.md), once its part is ringed.
+  let acting = $state.raw<{ demo: Demo; part: Element } | null>(null);
+  let demoEl = $state<TourDemo>();
 
   // A tab's tour plays by itself the first time it opens; Take the tour plays the open tab's tour again.
   $effect(() => {
@@ -201,6 +206,7 @@
 
   async function show(i: number, back = false) {
     const mine = ++showing;
+    acting = null;
     for (const el of shown) el.classList.remove('tour-on');
     clearTimeout(glideTimer);
     glide = true;
@@ -255,6 +261,7 @@
     inView();
     await tick();
     place();
+    if (steps[i]?.demo && shown.length) acting = { demo: steps[i].demo!, part: shown[0] };
     clearTimeout(glideTimer);
     glideTimer = setTimeout(() => (glide = false), 250);
     nextEl?.focus();
@@ -310,7 +317,9 @@
       right + w <= innerWidth - EDGE && { x: right, y: fitY(r.top) },
       left >= EDGE && { x: left, y: fitY(r.top) },
     ].filter((c): c is { x: number; y: number } => !!c);
-    card = fits.find(clear) ?? fits[0] ?? { x: innerWidth - w - EDGE, y: innerHeight - h - EDGE };
+    // Nowhere beside the part is clear (a demo plays across the row its sign is in): under what is kept clear, or over it.
+    const beyond = avoid.flatMap((a) => [a.bottom + GAP, a.top - GAP - h]).filter((y) => y >= EDGE && y + h <= floor).map((y) => ({ x: fitX(r.left), y }));
+    card = fits.find(clear) ?? beyond.find(clear) ?? fits[0] ?? { x: innerWidth - w - EDGE, y: innerHeight - h - EDGE };
   }
 
   function next() {
@@ -340,6 +349,7 @@
     wikiTab(false);
     feedback.tour = null;
     release();
+    acting = null;
     before = null;
     meeting = false;
     for (const el of shown) el.classList.remove('tour-on');
@@ -389,12 +399,14 @@
     <div class="block" aria-hidden="true"></div>
     {#if hole}
       <div class="hole" class:glide class:plain={steps[at]?.show === 'feedback'} style:left="{hole.x}px" style:top="{hole.y}px" style:width="{hole.w}px" style:height="{hole.h}px"></div>
-      {#if meeting}{#key at}<Pointer x={hole.x + hole.w / 2} y={hole.y + hole.h / 2} />{/key}{/if}
+      {#if acting}{#key acting}<TourDemo bind:this={demoEl} demo={acting.demo} part={acting.part} moved="{hole.x} {hole.y} {hole.w} {hole.h}" />{/key}
+      {:else if meeting && !steps[at]?.demo}{#key at}<Pointer x={hole.x + hole.w / 2} y={hole.y + hole.h / 2} />{/key}{/if}
     {:else}
       <div class="dim"></div>
     {/if}
     <div class="card" class:glide role="dialog" aria-label="Tour" bind:this={cardEl} style:left="{card.x}px" style:top="{card.y}px">
-      <p class="count">{end ? `${TABS[playing]} tour` : `${meeting ? 'Helpers' : TABS[playing]} · ${at + 1} of ${steps.length}`}</p>
+      <p class="count">{end ? `${TABS[playing]} tour` : `${meeting ? 'Helpers' : TABS[playing]} · ${at + 1} of ${steps.length}`}
+        {#if acting && !prefersReducedMotion.current}<button class="again" onclick={() => demoEl?.again()} title="Show it again">↻ Again</button>{/if}</p>
       <h2>{end ? 'Your turn' : steps[at].title}</h2>
       <p class="text">{end ? YOUR_TURN[playing] : steps[at].text}</p>
       <div class="buttons">
@@ -422,7 +434,9 @@
   .card { position: absolute; box-sizing: border-box; width: min(340px, calc(100vw - 32px)); padding: 18px 18px 14px;
     border-radius: var(--radius-2xl); background: var(--white); box-shadow: var(--shadow-19); }
   .card.glide { transition: left 0.2s ease, top 0.2s ease; }
-  .count { margin: 0; font-size: var(--text-s); font-weight: 500; color: var(--muted); }
+  .count { display: flex; align-items: baseline; margin: 0; font-size: var(--text-s); font-weight: 500; color: var(--muted); }
+  .again { margin: -4px 0 -4px auto; padding: 0 4px; border: 0; background: none; color: var(--accent-dark); font: inherit; }
+  .again:hover { text-decoration: underline; }
   h2 { margin: 6px 0; font-size: var(--text-2xl); font-weight: 600; }
   .text { margin: 0; font-size: var(--text-l); line-height: 1.5; color: var(--grey-43); }
   .buttons { display: flex; align-items: center; gap: 8px; margin-top: 14px; }

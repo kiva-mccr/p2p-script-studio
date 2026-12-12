@@ -2,7 +2,7 @@
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
-  tourStep('review', 30, { target: 'review-row', title: 'Select text to comment', text: 'Select any words, or double-click one, and the comment box opens on them: comment, or suggest new words. Comment on a row works too.' });
+  tourStep('review', 30, { target: 'review-row', demo: 'select', title: 'Select text to comment', text: 'Select any words, or double-click one, and the comment box opens on them: comment, or suggest new words. Comment on a row works too.' });
 </script>
 
 <script lang="ts">

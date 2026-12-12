@@ -12,8 +12,11 @@ export type Tab = 'write' | 'review' | 'history' | 'assets';
 // The helpers part (HP-9) adds: helper, whose card it is; sign, a selector for the helper's sign, ringed in place of a
 // marked part; dots, the ⋯ held on the first row for the step; drop, every Images & files cell lit as if a file were
 // dragged over the page.
+// demo (TR-2): the gesture a ghost pointer acts out on a copy drawn over the page while the card shows (lib/tourdemo.ts).
+export const DEMOS = ['select', 'hold', 'drag', 'wheel'] as const;
+export type Demo = (typeof DEMOS)[number];
 export type Step = { target?: string; title: string; text: string; unfold?: true; show?: 'menu' | 'feedback'; wiki?: true;
-  helper?: Helper; sign?: string; dots?: true; drop?: true };
+  helper?: Helper; sign?: string; dots?: true; drop?: true; demo?: Demo };
 
 export const TABS: Record<Tab, string> = { write: 'Write', review: 'Review', history: 'History', assets: 'Assets' };
 

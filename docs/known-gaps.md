@@ -99,6 +99,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   branch closed while someone has it open: they keep working in it until they open the script again.
 - History at scale (HI-3) on real OneDrive with "online only" files: only a made-up 2,000-version script in test
   Chromium was timed; a first visit on a new computer still reads every file.
+- The tour's gesture demos (TR-2, 2026-12-12): seen in test Chromium at 1280 × 800 and 1920 × 1080, with reduced
+  motion emulated. Not seen: Windows with "Animation effects" switched off for real (Chrome and Edge pass it on as
+  reduced motion), a window so short that no second row shows (the drag card should then stay words only), or a
+  script whose first row has a video as its first file (its copy loads the film again to show its first picture).
 - The example's tour (AP-34) in real Chrome/Edge at other window sizes: only 1280 × 800 and 1920 × 1080 test Chromium
   were seen. Its takes are a made-up voice (Kokoro since AP-61); nothing was heard here, only lengths and loudness checked.
 - Tab counts (RV-21) with two real computers: others' versions and comments are only simulated by writing their
@@ -392,7 +396,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Plugins (PL-1a, 2026-12-12): seen only in test Chromium with a made-up app. Not seen: a real open-source app
   someone else published (many load libraries from a CDN, which the locked box refuses, or need bundling into one
   file), a big one (tens of MB posted to the frame), Edge on Windows, the network drive, and two people adding the
-  same plugin. The locked box's WebRTC gap (KP-30) was seen to exist in test Chromium (a peer connection gathered a
+  same plugin. The locked box's WebRTC gap (KP-31) was seen to exist in test Chromium (a peer connection gathered a
   candidate inside the box); no real leak was attempted.
   In the box an app's own Download, pop-ups and `alert`/`confirm` do nothing (PL-1b catches the download); an app that
   relies on them looks broken until then. A folder that can't be read lists as "no plugins" rather than saying why.

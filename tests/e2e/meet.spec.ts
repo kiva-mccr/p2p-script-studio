@@ -30,7 +30,7 @@ test('Meet the helpers in the example\'s bar: a card for every helper that is on
     await expect(card(page)).toContainText(`Helpers · ${i + 1} of ${ON.length}`);
     await expect(card(page).getByRole('heading', { name: step.title })).toBeVisible();
     await expect(card(page)).toContainText(step.text);
-    await expect(card(page).getByRole('button')).toHaveText(['Turn this helper off…', ...(i ? ['Back'] : []), i === ON.length - 1 ? 'Finish' : 'Next']);
+    await expect(card(page).getByRole('button')).toHaveText([...(step.demo ? ['↻ Again'] : []), 'Turn this helper off…', ...(i ? ['Back'] : []), i === ON.length - 1 ? 'Finish' : 'Next']);
     // The sign itself is on screen, clear of the top bar and the column heads, and the ring is round it.
     const sign = page.locator(step.sign ?? `[data-tour="${step.target}"]`).first();
     await expect(sign).toHaveClass(/tour-on/);
@@ -49,7 +49,9 @@ test('Meet the helpers in the example\'s bar: a card for every helper that is on
     // What a card holds up is there for its card only.
     await expect(page.locator('.act-dots')).toHaveCount(step.dots ? 1 : 0);
     await expect(page.getByText('Drop here', { exact: true }).first()).toBeVisible({ visible: !!step.drop });
-    await expect(page.locator('.tour .pointer')).toHaveCount(1); // the gesture's pointer, once per card
+    // The gesture's pointer, once per card; a card with a demo (TR-2) acts the gesture out instead (tour.spec.ts).
+    await expect(page.locator('.tour .pointer')).toHaveCount(step.demo ? 0 : 1);
+    await expect(page.locator('.tour .demo')).toHaveCount(step.demo ? 1 : 0);
     await card(page).getByRole('button', { name: i === ON.length - 1 ? 'Finish' : 'Next' }).click();
   }
   // The last stop: Settings › Helpers, nothing lit. Every helper shown is met, so none introduces itself later.

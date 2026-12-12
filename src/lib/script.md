@@ -28,6 +28,8 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
   a row twice (copied by hand, or the big example's Shorter cut) blanked Write with Svelte's each_key_duplicate.
   That new id comes from the old id and the copy's number, never at random: two computers opening the same file
   must agree on it, or a change file saved on one adds the row again on the other.
+- `giveIds(script, true)` mends only repeated ids and leaves a missing one empty (KP-23): History reads versions
+  one by one, and a missing id's new one is random, so the same row would get a different id in each version.
 - A line inside a field that starts with a label or `#` is written with a backslash in front, or it would read
   back as a label or a heading.
 - `Timeline:` is a label like the others, so a field line starting with it is escaped. Change files written before

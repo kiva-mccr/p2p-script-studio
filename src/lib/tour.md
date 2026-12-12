@@ -22,6 +22,10 @@ what this browser remembers: which tabs' tours were seen, and Skip tour (no tab'
   first card (a part read late, such as who was here, is waited for when its card comes). A screen fetched later
   (ActMenu) adds its card when it arrives: the lists are read when a tour starts.
 
+- A card that explains a gesture can show it (TR-2): `demo: 'select' | 'hold' | 'drag' | 'wheel'` in its line, and a
+  ghost pointer acts it out on a copy over the page (screens/TourDemo.md, lib/tourdemo.md). The gestures are `DEMOS`;
+  `tour.test.ts` fails a card naming one that isn't there. A card without `demo` is as before.
+
 - `tourAfresh` (HP-7, Take the tour on the welcome) forgets Skip tour and the tabs seen, so every tab plays again
   by itself: the welcome can be clicked before any script is open, where no tour's screen is there to be told.
 - A step points at a part of the page by its `data-tour="…"` mark, never by a class or text. When a feature in the
