@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 702, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 708, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -10,7 +10,6 @@ Written on every merge to main (newest: PR 702, 2026-12-12). The numbers are in 
 
 **Next**
 
-- KP-14: a left-out picture breaks a collage's same place
 - KP-1: a check list for the work PC
 - HI-7: miniplayer in History
 - KP-1: Windows and Edge never seen
@@ -35,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 708](https://github.com/kiva-mccr/p2p-script-studio/pull/708): KP-14: a collage's places are counted over the shown pictures, so + links over a left-out one
 - 2026-12-12 · [PR 702](https://github.com/kiva-mccr/p2p-script-studio/pull/702): UI-2: land the standard (tokens become roles, Inter from the site)
 - 2026-12-12 · [PR 707](https://github.com/kiva-mccr/p2p-script-studio/pull/707): KP-13: Reuse a file stays open when one of several ticked files can't be copied, the rest still ticked
 - 2026-12-12 · [PR 706](https://github.com/kiva-mccr/p2p-script-studio/pull/706): KP-15: History's timeline glides to a dot reached with the keyboard, the zoom kept
@@ -74,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 661](https://github.com/kiva-mccr/p2p-script-studio/pull/661): Split Off from the newest save starts a new named pass (HI-4k)
 - 2026-12-11 · [PR 657](https://github.com/kiva-mccr/p2p-script-studio/pull/657): LM-2, LM-3: the plan and comment boxes are live Markdown
 - 2026-12-11 · [PR 656](https://github.com/kiva-mccr/p2p-script-studio/pull/656): HI-6: History's timeline moves like a map (drag, smooth zoom, − + Fit)
-- 2026-12-11 · [PR 658](https://github.com/kiva-mccr/p2p-script-studio/pull/658): WL-1: a lesson page's front matter stays hidden in the live box
 
 ## The app's size
 
