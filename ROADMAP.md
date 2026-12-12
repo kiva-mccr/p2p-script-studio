@@ -3186,9 +3186,11 @@ each carry a one-line "Risk:".
 
 Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; nothing here was run in a browser):
 
-- [ ] **KP-13** Reuse a file, several ticked (AS-11): when one copy fails part-way, the ones copied so far are handed
+- [x] **KP-13** Reuse a file, several ticked (AS-11): when one copy fails part-way, the ones copied so far are handed
   to the row, which closes the window, so the "couldn't be copied" message and the files still ticked are never seen
   (screens/SharedFiles.svelte `add`, FilesCell `addShared`, WikiPage). Keep the window open on a partial add.
+  Done 2026-12-12 (Kiva's Go): `onAdd` only adds and the window closes itself once every file is in; a partial add
+  keeps it open on the failed file and the rest, ticked, with the message (shared.spec).
 - [ ] **KP-14** A sequence inside a collage (AS-12): a left-out picture between two pictures breaks `same place`.
   `placesOf` (lib/timeline.ts) counts left-out pictures, the panel's + links only shown ones, so the + seems dead and
   moving a picture can quietly unlink two (timeline, preview and exports).

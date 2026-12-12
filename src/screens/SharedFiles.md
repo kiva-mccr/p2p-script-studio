@@ -15,6 +15,8 @@ listed, a file or link opens in a new tab, and a script's name opens that script
 
 - `onAdd` gets every file added, in the order picked, each with the script it was copied from ('' when used as it
   is). They are copied one after another; if one fails, the ones before it are already added and the rest stay ticked.
+- `onAdd` only adds: the window closes itself (`onClose`) once every file is in. A caller that closed it in `onAdd`
+  hid the "couldn't be copied" message and the still-ticked files after a partial add (KP-13).
 - Find narrows what is shown but keeps what is ticked. "Shift+click ticks a run" in the footer is the `pick-keys`
   helper (Settings › Helpers).
 

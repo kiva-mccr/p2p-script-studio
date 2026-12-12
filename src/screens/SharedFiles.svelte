@@ -203,8 +203,9 @@
     openFile(file, f.target);
   }
 
-  // One file (a double-click), or every ticked one, in the order picked. Each is copied in turn; if one fails the
-  // window stays open with the ones not yet added still ticked.
+  // One file (a double-click), or every ticked one, in the order picked. Each is copied in turn. All added: the
+  // window closes. One fails (KP-13): the row gets only the ones copied, and the window stays open with the failed
+  // one and the rest still ticked and the message shown (onAdd never closes it, so a partial add can't hide them).
   async function add(only?: Pick) {
     const list = only ? [only] : picked;
     if (!list.length || adding || !onAdd || (!dir && !wiki)) return;
@@ -213,6 +214,7 @@
     try {
       for (const p of list) done.push(await addOne(p));
       onAdd(done);
+      onClose();
     } catch (e) {
       if (done.length) onAdd(done); // the ones copied so far are in the row
       picked = list.slice(done.length);

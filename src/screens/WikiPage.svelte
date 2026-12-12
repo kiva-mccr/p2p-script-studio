@@ -222,7 +222,7 @@
 
 {#if reusing}
   <!-- Each goes right after the caret's line, so the last first keeps the order picked. -->
-  <SharedFiles {root} wiki onAdd={(added) => ((reusing = false), [...added].reverse().forEach((a) => insertFile(a.line)))} onClose={() => (reusing = false)} />
+  <SharedFiles {root} wiki onAdd={(added) => [...added].reverse().forEach((a) => insertFile(a.line))} onClose={() => (reusing = false)} />
 {/if}
 
 <style>
