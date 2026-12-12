@@ -13,7 +13,8 @@ line; finished steps themselves go in ROADMAP.md.
   The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
   list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
-  needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (animations in the tour) waits for a mock-up.
+  needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost
+  pointer on a copy over the page (screens/TourDemo.md, lib/tourdemo.md); select, hold, drag and wheel so far.
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
   CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. News and the

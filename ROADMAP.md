@@ -3314,7 +3314,14 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   helpers included, is whatever is declared; no central list. `tour.test.ts` fails a card whose part is not in its
   file, and a screen whose note has no "Tour:" line. Nothing visible changed (every card's words, order and ring
   place compared before and after).
-- [ ] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). Mock-up first. Fable.
+- [x] **TR-2** Animations in the tour where they help (split from TR-1, the user, 2026-12-12). The ring and card
+  already glided, so this is showing gestures. The user's picks (mock-up
+  https://claude.ai/artifact/4pdgdXbPnaHw7Xdvd58nB7): A, a ghost pointer acts the gesture out on the page, on a copy,
+  never on the script; it plays once by itself with ↻ Again on the card; with reduced motion the end is shown still.
+  Built: `demo:` in a card's `tourStep` line (select: Review's "Select text to comment"; hold, drag and wheel: their
+  helpers' cards), drawn by screens/TourDemo.svelte from lib/tourdemo.ts, moved with Svelte's own `Tween` and `fade`
+  (no new library; Motion One, GSAP and Lottie weighed more for the same four moves). The card keeps clear of the
+  demo. Not seen: real Windows with "Animation effects" off (docs/known-gaps.md).
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './base';
 import { still } from './folder';
-import { TABS, type Tab } from '../../src/lib/tour';
-import { TOURS } from '../toursteps';
+import { DEMOS, TABS, type Demo, type Tab } from '../../src/lib/tour';
+import { MEET, TOURS } from '../toursteps';
 
 // The guided tour in the example (AP-34, board 53). Other tests start with it skipped (playwright.config.ts).
 // Every helper has introduced itself (HP-8), so no intro's card follows a tour here.
@@ -338,4 +338,83 @@ test('a later part missing when its step comes is left out, and the count drops'
   await expect(card(page).getByRole('heading', { name: steps[at + 1].title })).toBeVisible();
   await card(page).getByRole('button', { name: 'Back' }).click();
   await expect(card(page).getByRole('heading', { name: steps[at - 1].title })).toBeVisible();
+});
+
+// TR-2: a card that explains a gesture shows it. A ghost pointer acts it out once on a copy drawn over the page (never
+// on the script), ↻ Again plays it once more, and with reduced motion its end is shown still, with nothing moving.
+const END: Record<Demo, string[]> = { select: ['.words', '.box'], hold: ['.copy'], drag: ['.copy'], wheel: ['.window'] };
+
+// Shows the card that carries a gesture's demo: in Review's tour, or in Meet the helpers.
+async function toDemo(page: Page, demo: Demo) {
+  await openExample(page);
+  await expect(card(page)).toContainText('Write · 1 of');
+  await page.keyboard.press('Escape');
+  const title = [...TOURS.review, ...MEET].find((step) => step.demo === demo)!.title;
+  if (TOURS.review.some((step) => step.demo === demo)) {
+    await page.getByRole('button', { name: /^Review/ }).first().click();
+    await expect(page.getByRole('button', { name: /^Review/ }).first()).toHaveAttribute('aria-current', 'page');
+    await page.getByRole('button', { name: 'Take the tour' }).click();
+  } else await page.getByRole('button', { name: 'Meet the helpers' }).click();
+  const heading = card(page).getByRole('heading');
+  await expect(heading).toBeVisible();
+  while ((await heading.textContent()) !== title) {
+    const was = await heading.textContent();
+    await card(page).getByRole('button', { name: 'Next' }).click();
+    await expect(heading).not.toHaveText(was!);
+  }
+  return page.locator(`.tour .demo[data-demo="${demo}"]`);
+}
+
+// What a demo must leave as it was: the rows in their order, the words selected (none), how wide the timeline is
+// drawn (its zoom), and nothing to save. (What is inside a row isn't compared: its pictures are still coming in.)
+const pageNow = (page: Page) => page.evaluate(() => ({
+  rows: [...document.querySelectorAll('main [data-row]:not([data-field])')].map((row) => row.getAttribute('data-row')).join(),
+  picked: String(getSelection()),
+  zoom: document.querySelector<HTMLElement>('[data-tour="timeline"] .tracks, [data-tour="review-timeline"] .tracks')?.style.width ?? '',
+  saved: !!document.querySelector('header')?.textContent?.includes('Saved'),
+}));
+
+for (const demo of DEMOS) {
+  test(`the ${demo} card acts its gesture out once on a copy, and ↻ Again plays it again`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const shown = await toDemo(page, demo);
+    await expect(shown).toHaveAttribute('data-done', 'false');
+    const before = await pageNow(page);
+    await expect(shown.locator('.ghost')).toBeVisible();
+    await expect(shown).toHaveAttribute('data-done', 'true');
+    for (const part of END[demo]) await expect(shown.locator(part)).toBeVisible();
+    // The card is clear of where the gesture played.
+    const [c, kept] = [(await card(page).boundingBox())!, (await shown.locator('.keep').boundingBox())!];
+    expect(c.x + c.width <= kept.x || c.x >= kept.x + kept.width || c.y + c.height <= kept.y || c.y >= kept.y + kept.height, 'the card is over the demo').toBe(true);
+    await card(page).getByRole('button', { name: '↻ Again' }).click();
+    await expect(shown).toHaveAttribute('data-done', 'false');
+    await expect(shown.locator('.ghost')).toBeVisible();
+    await expect(shown).toHaveAttribute('data-done', 'true');
+    // A copy: it carries none of the marks the page finds its parts by, and the page itself is as it was.
+    await expect(shown).toHaveAttribute('inert', '');
+    await expect(page.locator('.tour').locator('[data-row], [data-tour], [id], [aria-label]:not([role="dialog"])')).toHaveCount(0);
+    expect(await pageNow(page)).toEqual(before);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.demo')).toHaveCount(0);
+    expect(await pageNow(page)).toEqual({ ...before, zoom: demo === 'wheel' ? expect.any(String) : before.zoom }); // the drawer folds again
+  });
+}
+
+test.describe('with reduced motion', () => {
+  test.use({ contextOptions: { reducedMotion: 'reduce' } });
+  for (const demo of DEMOS) {
+    test(`the ${demo} card shows the gesture's end, still`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      const shown = await toDemo(page, demo);
+      await expect(shown).toHaveAttribute('data-done', 'true');
+      for (const part of END[demo]) await expect(shown.locator(part)).toBeVisible();
+      await expect(shown.locator('.ghost')).toHaveCount(0);
+      await expect(card(page).getByRole('button', { name: '↻ Again' })).toHaveCount(0);
+      expect(await shown.evaluate((el) => el.getAnimations({ subtree: true }).length), 'something in the demo is moving').toBe(0);
+      await still(page); // the page has stopped moving under the tour (pictures coming in): the still follows its part
+      const was = await shown.locator(END[demo].at(-1)!).boundingBox();
+      await page.waitForTimeout(600); // a window: a gesture playing would have moved its copy
+      expect(await shown.locator(END[demo].at(-1)!).boundingBox()).toEqual(was);
+    });
+  }
 });
