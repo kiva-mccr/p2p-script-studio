@@ -126,7 +126,7 @@
 <style>
   .demo { position: fixed; inset: 0; pointer-events: none; }
   .demo > * { position: fixed; }
-  .words { border-radius: var(--radius-2xs); background: color-mix(in srgb, var(--accent) 30%, transparent); }
+  .words { border-radius: var(--radius-s); background: color-mix(in srgb, var(--accent) 30%, transparent); }
   .box { box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; padding: 10px; border: 1px solid var(--accent); border-radius: var(--radius-xl);
     background: var(--ground); box-shadow: var(--pop-shadow); font-size: var(--text-m); color: var(--muted); }
   .tabs { display: flex; gap: 12px; white-space: nowrap; }
@@ -141,7 +141,7 @@
   /* The ring a held press fills (Lift.svelte's, filled here by the demo). */
   .ring { width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: var(--round);
     background: conic-gradient(var(--accent) var(--filled), transparent 0); mask: radial-gradient(circle, transparent 11px, black 12px); }
-  .ghost { overflow: visible; margin: -2px 0 0 -3px; filter: drop-shadow(var(--shadow-3)); }
+  .ghost { overflow: visible; margin: -2px 0 0 -3px; filter: drop-shadow(var(--mark-shadow)); }
   .ghost path { fill: var(--ink); stroke: var(--ground); stroke-width: 1.2; }
   .ghost.pressed path { fill: var(--accent); }
 </style>

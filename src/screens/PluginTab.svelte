@@ -22,7 +22,7 @@
 
 <style>
   .plugins { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .names { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--grey-10); }
+  .names { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px; border-bottom: 1px solid var(--tray); }
   .names button[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
-  .foot { margin: 0; padding: 2px 8px; border-top: 1px solid var(--grey-09); }
+  .foot { margin: 0; padding: 2px 8px; border-top: 1px solid var(--tray); }
 </style>
