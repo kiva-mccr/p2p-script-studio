@@ -24,6 +24,9 @@ line; finished steps themselves go in ROADMAP.md.
   is done (2026-12-12): an adapter and Penpal 8 (built into sandbox.html, lib/boxbuild.ts); a plugin that asks reads
   the words and suggests, each a suggestion in Comments in its name. PL-1 is complete. KP-31: the
   box can't switch off WebRTC, so nothing may claim a plugin can't send anything out.
+- ME-1 (your name, picture and colour, the user 2026-12-12): ME-1a is done (2026-12-12): Settings › You, a person's
+  dot, and records shown under the name their writer has now (lib/renamed.md, lib/who.svelte.md); nothing is
+  rewritten. ME-1b (the picture) has the user's Go and is next: mock-up https://claude.ai/artifact/8bU56GtGXSTFwY4pG1SMJZ.
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost
   pointer on a copy over the page (screens/TourDemo.md, lib/tourdemo.md); select, hold, drag and wheel so far.

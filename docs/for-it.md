@@ -61,6 +61,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage plugins:…` | Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name. |
 | `localStorage studio.name` | Your name, as you typed it. |
+| `localStorage people-now:…` | Under the folder's name: the people in the folder who picked a colour or changed their name: each name, colour and earlier names, so they show right before the folder is read. No script text. |
 | localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 | `sessionStorage studio.example-big` | Whether the example this tab is in is the big one. Gone when the tab closes. |
@@ -163,6 +164,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
 | `localStorage plugins:…` | Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name. |
 | `localStorage studio.name` | Your name, as you typed it. |
+| `localStorage people-now:…` | Under the folder's name: the people in the folder who picked a colour or changed their name: each name, colour and earlier names, so they show right before the folder is read. No script text. |
 | localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
 | `sessionStorage local-taken` | That this tab already loaded again with the settings from the folder on this computer, so it never does twice. Gone when the tab closes. |

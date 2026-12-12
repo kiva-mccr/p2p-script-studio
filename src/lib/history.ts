@@ -4,6 +4,7 @@
 import { COMPARED, fieldText, ROW_FIELDS, type Compared } from './fields';
 import { frontValue, parseScript, type Row, type Script } from './script';
 import { keepVersions, nameKey, recallVersions, remembered } from './versioncache';
+import { named as nowNamed1, once } from './renamed';
 import { announce } from './news';
 import { contents, listChapters, range, readChapter, type Contents } from './chapters';
 import type { SentNote } from './backnotes';
@@ -42,8 +43,18 @@ export const OUTSIDE = 'Outside the app';
 
 // Every version, oldest first. Files that can't be read (half-synced) are skipped.
 export function listVersions(dir: FileSystemDirectoryHandle): Promise<Version[]> {
-  return inTurn(dir, () => readVersions(dir));
+  return inTurn(dir, () => readVersions(dir)).then(named);
 }
+
+// Each version under the name its author has now (ME-1, lib/renamed.md). Only what the screens are handed: the
+// chapters are packed from the versions as they were written (versionsNamed, chapterContents).
+const named = (versions: Version[]) => versions.map(shown);
+// A send back's notes (`notes`, #248) name their writers too.
+const shown = (v: Version) => once(v, () => {
+  const as = nowNamed1(v, ['who']);
+  const notes = v.notes?.map((n) => nowNamed1(n, ['by']));
+  return notes && notes.some((n, i) => n !== v.notes![i]) ? { ...as, notes } : as;
+});
 
 // The versions an open script needs (PF-11), oldest first: from the newest send for review on, and back to the review
 // that ended before it (or the send before that, whichever is newer), so Review's "What's changed" and the tab counts
@@ -70,7 +81,7 @@ export function recentVersions(dir: FileSystemDirectoryHandle, since = '', branc
       const seen = newest.findIndex((v) => v.when <= since);
       return seen < 0 ? -1 : Math.max(cut, seen);
     }),
-  );
+  ).then(named);
 }
 
 // A branch's own versions (HI-4d): a version is its branch's when it names it (none: script.md's).
@@ -111,7 +122,7 @@ async function readVersions(dir: FileSystemDirectoryHandle): Promise<Version[]> 
 // The versions from the newest send for review on, oldest first: all the script list's For me needs (RV-14). With no
 // send in History, every version.
 export function sinceSend(dir: FileSystemDirectoryHandle): Promise<Version[]> {
-  return readBack(dir, (newest) => newest.findIndex(isSend));
+  return readBack(dir, (newest) => newest.findIndex(isSend)).then(named);
 }
 
 // Reads History newest first (PF-3), until `enough` (given what was read, newest first) names the oldest version
@@ -302,7 +313,8 @@ export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string
   if (!newest) return '';
   // Two made in the same second: only the full list knows which came last.
   if (names.at(-2)?.slice(0, 16) === newest.slice(0, 16)) return (await sinceSend(dir)).at(-1)?.who ?? '';
-  return (await versions.read(dir, newest))?.who ?? '';
+  const last = await versions.read(dir, newest);
+  return last ? shown(last).who : '';
 }
 
 export async function sha256(text: string): Promise<string> {

@@ -27,7 +27,8 @@ test('Hide help text (AP-43) is off by default, hides the explaining lines every
   await expect(speedHint).toBeHidden();
   await expect(page.getByText('Click a key to change it.')).toBeHidden();
   await expect(ownLine).toBeVisible(); // so it can be found again
-  await expect(page.getByText('Kept in this browser only.')).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'Settings' }).locator('.foot')).toContainText(/Kept in this browser only\.|kept in the shared folder\./); // whichever section is in view
+  await expect(page.getByRole('dialog', { name: 'Settings' }).locator('.foot span').first()).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(reviewHint).toBeHidden();
 

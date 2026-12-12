@@ -74,3 +74,5 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
 - YT-1: a published video is an official version of its own series, `p` ("p1 · Published"), with the `link` as
   pasted and `was`, the status Unpublish puts back. "Unpublished" (`isUnpublish`) is a plain review entry. Neither
   brings comments on hold back (`holdEnds`).
+- The lists the screens are handed (`listVersions`, `recentVersions`, `sinceSend`, `lastEditor`) give each version
+  under the name its author has now (ME-1, lib/renamed.md); packing reads them as written.

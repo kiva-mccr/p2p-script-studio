@@ -40,3 +40,4 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
   `timelineOnly` read the line without it.
 - A Files line is read and written in `lib/fileline.ts` (CR-1, part 2); this file only passes its readers on.
 - `readFileRef` strips a video's edit (AS-5, ` (edit: …)`, lib/clipedit.md) as it does a credit and ` (timeline)`.
+- `withAuthor` puts a renamed person's new name in place of the earlier one (ME-1), never both.

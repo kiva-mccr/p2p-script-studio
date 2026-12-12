@@ -4,6 +4,7 @@
 import { announce } from './news';
 import { randomId } from './files';
 import { shelf } from './records';
+import { asNow } from './renamed';
 
 // `by` wrote the note; `who` wrote this file (a tick in Write is the writer's). `made`: when the note was first added.
 export type BackNote = { v: 1; id: string; by: string; who: string; when: string; made: string; text: string; removed?: true };
@@ -13,7 +14,8 @@ export type SentNote = { id: string; by: string; made: string; text: string };
 // Every note, newest file each. A file still being written is skipped; the next read finds it.
 export async function readBackNotes(dir: FileSystemDirectoryHandle): Promise<Map<string, BackNote>> {
   const notes = new Map<string, BackNote>();
-  for (const [, note] of await shelved.readAll(dir)) notes.set(note.id, note); // names sort by time: the last one counts
+  // Names sort by time: the last one counts. Each under the names its people have now (ME-1, lib/renamed.md).
+  for (const [, note] of await shelved.readAll(dir)) notes.set(note.id, asNow(note, 'by', 'who'));
   return notes;
 }
 

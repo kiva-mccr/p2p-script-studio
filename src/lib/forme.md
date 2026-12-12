@@ -26,3 +26,4 @@ them ("For me").
   `pick` still matches `forMe`. `review` stays script.md's own.
 - Comments on hold (RV-19) don't count as answered replies until a send or a version brings them back
   (`holdEnds(versions)`).
+- `pick` also finds you under an earlier name (ME-1): a summary another computer left before the rename.

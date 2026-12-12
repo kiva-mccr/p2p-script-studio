@@ -17,7 +17,7 @@ whole team" while Citations is the section in view.
 - Find a setting reads the page itself (each part's own words), so a new setting is found with no list to keep. It
   hides what doesn't match with the class `unsought`; every section stays drawn, so a choice half made is not lost.
   A part is what lies under one `<h4>`: give a setting its own `<h4>` when it should be found alone.
-- The list of sections scrolls when the window is short (thirteen names).
+- The list of sections scrolls when the window is short (fourteen names).
 - Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - A new setting goes in its section's file, under a small heading (`<h4>`, styled here for every section). The grey
   line under a setting is `class="hint"` (with `help` to hide it), also styled here once for every section. A new
@@ -35,3 +35,5 @@ whole team" while Citations is the section in view.
 - The Write screen has a file chip called "leaf-closeup.jpg": tests pick ×'s "Close" with `exact: true`.
 - Citations show only when given `root` (the Header and the List both pass the team's folder): they are the team's,
   kept in the wiki, not this browser's.
+- You (ME-1, screens/YouSettings.md) is the first section, shown only with a folder open (`root`): it is the one
+  section kept in the team's folder besides Citations, and the foot says so.

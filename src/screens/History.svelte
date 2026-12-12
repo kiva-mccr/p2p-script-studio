@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import PersonDot from './PersonDot.svelte';
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
@@ -14,7 +15,7 @@
   import { problem } from '../lib/problems';
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
-  import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
+  import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, versionNames, type Version } from '../lib/history';
   import { threads, type Note, type Thread } from '../lib/comments';
   import { math, toHtml } from '../lib/format';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
@@ -390,7 +391,7 @@
     <button class="entry" class:official={n} class:picked={i === picked} aria-current={i === picked ? 'true' : undefined}
       onclick={() => light([i])}>
       <span class="note">{#if n}<span class="tag version-tag {seriesOf(n)}">{n}</span>{@render note(version)}{:else}{title(i)}{/if}</span>
-      <span class="meta">{version.kind === 'official' ? 'Published by ' : ''}<span data-hide>{version.who}</span>{` · `}{at(Date.parse(version.when))}{c ? ` · ${c === 1 ? '1 comment' : `${c} comments`}` : ''}</span>
+      <span class="meta">{version.kind === 'official' ? 'Published by ' : ''}{#if !version.who.includes(' and ') && version.who !== OUTSIDE}<PersonDot name={version.who} size="s" />{' '}{/if}<span data-hide>{version.who}</span>{` · `}{at(Date.parse(version.when))}{c ? ` · ${c === 1 ? '1 comment' : `${c} comments`}` : ''}</span>
       {#if version.message}<span class="message" data-hide>{version.message}</span>{/if}
       {#if version.link}<span class="message" data-hide>{version.link}</span>{/if}
       {#each version.notes ?? [] as n (n.id)}<span class="message"><b><span data-hide>{n.by}</span>:</b> <span data-hide>{n.text}</span></span>{/each}
@@ -493,7 +494,7 @@
       {#snippet thread(t: Thread, inRest: boolean)}
         {@const suggestion = t.comment.kind === 'suggestion'}
         <div class="comment" role="group" aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}">
-          <div class="who"><span><strong data-hide>{t.comment.who}</strong> {suggestion ? 'suggested' : 'commented'}{inRest ? ` · ${cell(t)}` : ''} · {at(Date.parse(t.comment.when))}{t.comment.edited ? ' · edited' : ''}</span><span class="state">{@render state(t)}</span></div>
+          <div class="who"><span><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong> {suggestion ? 'suggested' : 'commented'}{inRest ? ` · ${cell(t)}` : ''} · {at(Date.parse(t.comment.when))}{t.comment.edited ? ' · edited' : ''}</span><span class="state">{@render state(t)}</span></div>
           {#if suggestion}
             <p class="text">Replace “<span class="was" data-hide>{t.comment.quote}</span>” with “<span class="is" data-hide>{t.comment.replace}</span>”.</p>
             {#if t.comment.text}<p class="text why"><b>Why:</b> <span data-hide>{t.comment.text}</span></p>{/if}
@@ -510,7 +511,7 @@
             {#if shown}
               {#each t.replies as r (r.id)}
                 <div class="reply">
-                  <div class="who"><span><strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
+                  <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
                   {#if r.text}<p class="text" data-hide>{r.text}</p>{/if}
                   {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
                 </div>

@@ -18,3 +18,5 @@ many scripts credit them, their email (a mailto link) and LinkedIn. A name opens
   say "Finding the scripts that credit …", and Remove from the folder is not offered (it needs to know nobody is
   credited).
 - Closing or opening another name saves open contact details first.
+- Each name has the person's dot (ME-1, `PersonDot`). Someone who picked a colour or changed their name in Settings ›
+  You is listed here even when no script credits them.

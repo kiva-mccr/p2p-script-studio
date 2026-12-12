@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PersonDot from './PersonDot.svelte';
   import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   import { acts } from '../lib/acts';
@@ -195,7 +196,7 @@
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
 <article class="card" data-id={t.comment.id} class:active class:done={t.resolved} class:held={t.held && !recent} aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}"
   onclick={onActivate} {@attach acts(cardActs)}>
-  <div class="who"><span><strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span class="corner">{#if lesson}{@render mark(lesson)}{/if}{@render time(t.comment)}</span></div>
+  <div class="who"><span><PersonDot name={t.comment.who} /> <strong data-hide>{t.comment.who}</strong> <span>{suggestion ? 'suggested' : 'commented'} · {where}</span></span><span class="corner">{#if lesson}{@render mark(lesson)}{/if}{@render time(t.comment)}</span></div>
   <!-- It came into this branch with a join (HI-4d): the branch it was made in. -->
   {#if t.comment.from}<span class="from">from <span data-hide>{t.comment.from}</span></span>{/if}
   {#if t.back}<p class="back-tag">Back from hold · put on hold by <span data-hide>{t.back}</span></p>{/if}
@@ -226,7 +227,7 @@
       <p class="reply quiet">Reply deleted. <button disabled={!!busy} class:busy={busy === `undelete ${r.id}`} class="link inline" onclick={() => restore(r)}>{@render act(`undelete ${r.id}`, 'Undo', 'Undoing…')}</button></p>
     {:else}
       <div class="reply">
-        <div class="who"><strong data-hide>{r.who}</strong><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button disabled={!!busy} class:busy={busy === `delete ${r.id}`} class="link inline" onclick={() => remove(r)}>{@render act(`delete ${r.id}`, 'Delete', 'Deleting…')}</button>{/if}</span></div>
+        <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong></span><span class="when">{@render time(r)}{#if mine(r) && editing !== r.id}<button class="link inline" onclick={() => startEdit(r)}>Edit</button><button disabled={!!busy} class:busy={busy === `delete ${r.id}`} class="link inline" onclick={() => remove(r)}>{@render act(`delete ${r.id}`, 'Delete', 'Deleting…')}</button>{/if}</span></div>
         {#if editing === r.id}{@render editor(r, 'Edit reply')}{:else}{#if r.text}<div class="text" data-hide><NoteText text={r.text} /></div>{/if}{#if r.files?.length}<Attached {dir} files={r.files} use={using(r)} />{/if}{/if}
       </div>
     {/if}

@@ -1,0 +1,18 @@
+# `src/screens/PersonDot.svelte`
+
+A person's dot (ME-1, the user's pick 2026-12-12): the first letter of their name in a circle of their colour,
+beside their name in comment cards, History, the People list, the top bar and Settings › You. Three sizes
+(`s` 18, `m` 22, `l` 56 pixels).
+
+- **Used by:** `screens/CommentCard.svelte`, `History.svelte`, `People.svelte`, `Presence.svelte`,
+  `YouSettings.svelte`, `WhoAreYou.svelte`. **Tests:** `tests/e2e/you.spec.ts`.
+- **Tour:** none.
+
+## Rules and pitfalls
+
+- The name is given as the record has it: the letter and colour come from `who` (lib/who.svelte.md), so a renamed
+  person's older work shows their dot of today.
+- `data-hide` and `aria-hidden`: the letter is part of a person's name (Feedback's Cover hides it), and a reader
+  hears the name beside it, never the letter twice.
+- The fill and the letter's colour are set as `--fill` and `--letter` through `style:` (the page's policy lets a
+  script set a style; a colour of a person's own is a value from the folder, checked in `lib/people.ts`).

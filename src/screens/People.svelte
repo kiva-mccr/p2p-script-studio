@@ -1,4 +1,5 @@
 <script lang="ts">
+  import PersonDot from './PersonDot.svelte';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { problem } from '../lib/problems';
@@ -96,7 +97,7 @@
         {@const scripts = on?.get(person.id) ?? []}
         <div class="person">
           <button class="name" aria-expanded={open === person.id} onclick={() => toggle(person.id)}>
-            <b data-hide>{person.name}</b><span class="on">{count(person.id)}</span>
+            <PersonDot name={person.name} /><b data-hide>{person.name}</b><span class="on">{count(person.id)}</span>
           </button>
           <span class="role">{#if person.role}<span data-hide>{person.role}</span>{:else}No usual role{/if}</span>
           <span class="reach">
@@ -114,8 +115,9 @@
                   {#each scripts as info, i (info.path.join('/'))}{i ? ', ' : ' '}<a href={routeHash(info.path)}><span data-hide>{info.title}</span></a>{/each}
                 </p>
               {:else}
+                <!-- Someone who changed their name or picked a colour (ME-1) stays: removing them would undo the rename for everyone. -->
                 <p class="credited">No script credits <span data-hide>{person.name}</span>.
-                  <button class="link" onclick={() => remove(person)}>Remove from the folder</button></p>
+                  {#if !person.was?.length && !person.colour}<button class="link" onclick={() => remove(person)}>Remove from the folder</button>{/if}</p>
               {/if}
             </div>
           {/if}
@@ -132,7 +134,7 @@
   .count { flex: 1; font-size: var(--text-m); color: var(--muted); }
   .body { padding: 4px 20px 16px; }
   .person { padding: 10px 0; border-bottom: 1px solid var(--tray); font-size: var(--text-l); }
-  .name { display: flex; align-items: baseline; gap: 8px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none;
+  .name { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 32px; padding: 0; border: 0; background: none;
     color: var(--ink); font-size: var(--text-l); text-align: left; }
   .name b { flex: 1; font-weight: 500; }
   .name:hover b { color: var(--accent); }

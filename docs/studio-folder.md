@@ -24,7 +24,7 @@ The picked folder itself has a `.studio/` too, for what every script shares (AP-
 ```
 Video Scripts/
   .studio/
-    people/     one file per person added, or change to one: name, usual role, email, LinkedIn
+    people/     one file per person added, or change to one: name, usual role, email, LinkedIn, colour, earlier names
     news/       a tiny note for each write in any script, so others know where to look (PF-15)
 ```
 
@@ -34,6 +34,12 @@ Video Scripts/
 { "v": 1, "id": "ab12cd34", "name": "Priya", "role": "Science reviewer", "email": "priya@example.org",
   "linkedin": "linkedin.com/in/priya", "who": "Sam", "when": "2026-11-13T10:15:00.000Z" }
 ```
+
+A person who picked a colour or changed their name in Settings › You (ME-1) has two more fields, each only when set:
+`"colour"`, a set colour's number (`"1"` to `"8"`) or any colour (`"#2a5bd7"`), and `"was"`, the names they had before,
+oldest first (`["Sam"]`). Nothing else is rewritten for a rename: every comment, version and "… is editing" file keeps
+the name its writer had that day, and the app shows them under the name the person has now. A name someone has today
+is never read as another person's earlier name.
 
 The newest file about a person counts. `"removed": true` takes them out of the list (only offered once no script
 credits them). A script's credits (who, and a blurb on what they did) are in its own `script.md`.

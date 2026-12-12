@@ -44,3 +44,4 @@ moved; Split Off asks for a name; a click on a line's name on History's timeline
   names count every version) and the branch records, so the Editor calls it only when another send becomes the
   newest. A closed or missing branch is not out. `arriveOnReview`/`arrivedOnReview` is handed over once, like
   `land`: the Editor made for the branch gone into opens on Review.
+- `listBranches` gives who made and renamed a branch under their names of today (ME-1, lib/renamed.md).

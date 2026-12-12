@@ -26,3 +26,9 @@ file per change, the newest counts) and a script's credits (a `credits:` line of
 - `as` (#221) is a credit's short name for this script: who says a row (`Speaker:` in script.md). Written only when
   set (`creditData`), so a script with no speakers keeps its credits line as before. `speakers` lists them in the
   credits' order; renaming one renames their rows (Credits.svelte).
+- `colour` and `was` (ME-1): a person's own colour (a set colour's number or `#rrggbb`) and the names they had before,
+  each written only when set, so other people's files read as before. They ride along through `savePerson`: a caller
+  that spreads the listed person (Contact, Credits, People's Undo) keeps them; one that builds a person from parts
+  would drop them. A colour that isn't one is dropped on reading and writing (it goes into a style).
+- People are renamed in Settings › You (lib/who.svelte.md). A credit still keeps the name it was given: a script's
+  credits say the earlier name until the credit is added again (known-gaps).

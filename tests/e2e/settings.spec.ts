@@ -40,7 +40,7 @@ test('Settings opens at the top, with Done still focused', async ({ page }) => {
   await open(page, mics);
   await openSettings(page);
   await expect(page.getByRole('button', { name: 'Done' })).toBeFocused();
-  await expect(page.getByRole('heading', { name: 'Screen' })).toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'You', exact: true })).toBeInViewport(); // the first section (ME-1)
   expect(await page.locator('dialog').evaluate((el) => el.scrollTop)).toBe(0);
 });
 
@@ -52,10 +52,13 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   await open(page, mics);
   await openSettings(page);
   await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
-    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example', 'Print', 'Teleprompter', 'Review', 'Side panels',
+    ['You', 'General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example', 'Print', 'Teleprompter', 'Review', 'Side panels',
       'Script list', 'Assets']);
-  await expect(lit(page)).toHaveText('General');
+  await expect(lit(page)).toHaveText('You');
   const settings = page.getByRole('dialog', { name: 'Settings' });
+  await expect(settings.locator('.foot')).toHaveText(/For the whole team to see, kept in the shared folder\./); // You is the team's (ME-1)
+  await section(page, 'General').click();
+  await expect(lit(page)).toHaveText('General');
   await expect(settings.getByText('Kept in this browser only.')).toBeVisible();
 
   // A click glides there and lights it; the foot says whose the section's settings are.
@@ -71,7 +74,7 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   await expect(lit(page)).toHaveText('Assets');
   await expect(settings.getByRole('heading', { name: 'Assets', exact: true })).toBeInViewport();
   await body.evaluate((el) => el.scrollTo(0, 0));
-  await expect(lit(page)).toHaveText('General');
+  await expect(lit(page)).toHaveText('You');
 
   // The last section is too short to reach the top: a click still lights it.
   await section(page, 'Assets').click();
@@ -176,7 +179,7 @@ test('the gear on the script list opens Settings, with every section', async ({ 
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings).toBeVisible();
   await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
-    ['General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example', 'Print', 'Teleprompter', 'Review', 'Side panels',
+    ['You', 'General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example', 'Print', 'Teleprompter', 'Review', 'Side panels',
       'Script list', 'Assets']);
   await expect(settings.getByLabel('Speaking speed')).toBeVisible();
   await settings.getByRole('button', { name: 'Done' }).click();

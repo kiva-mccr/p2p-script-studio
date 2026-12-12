@@ -3,6 +3,7 @@
 // `.studio/editing/`), so saving works in it as it does in the script's own folder. script.md itself is the first
 // working branch (the user's pick, 2026-12-09) and has no record. See branches.md.
 import { subpath } from './dirs';
+import { named, once } from './renamed';
 import { randomId, stamp } from './files';
 import { writeScriptFile } from './folder';
 import { addVersion, listVersions, versionNames, type Version } from './history';
@@ -18,7 +19,12 @@ const records = shelf<Branch>({ folder: 'branches', whole: (b) => b.v === 1 && t
 export async function listBranches(dir: FileSystemDirectoryHandle): Promise<Branch[]> {
   const found = new Map<string, Branch>();
   for (const [, branch] of await records.readAll(dir)) found.set(branch.id, branch);
-  return [...found.values()];
+  // Under the names people have now (ME-1, lib/renamed.md).
+  return [...found.values()].map((b) => once(b, () => {
+    const as = named(b, ['who']);
+    const renamed = b.renamed && named(b.renamed, ['by']);
+    return renamed && renamed !== b.renamed ? { ...as, renamed } : as;
+  }));
 }
 
 /** The folder a branch's working copy is in, or null when it isn't there (not synced yet, or removed by hand). */

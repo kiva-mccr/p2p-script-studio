@@ -3404,6 +3404,31 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   - A third artifact (https://claude.ai/artifact/VYTNG7sxfM26e9qhHxCCxF): written outside the user's organization,
     so it wasn't opened; look at it with the user before filing it anywhere.
 
+### Your name, picture and colour (asked by the user, 2026-12-12: "let's allow people to change their name, picture, and color")
+
+Mock-up, working: https://claude.ai/artifact/8bU56GtGXSTFwY4pG1SMJZ. The user's picks (2026-12-12): edited in
+Settings › You; older work follows a new name; the picture is centred, and can be placed by dragging and zooming
+(the wheel too) with the rest of the photo and thirds lines showing; any colour, with a real picker
+(svelte-awesome-color-picker, picked from three shown working beside Zag's and Pickr).
+
+- [x] **ME-1a** Name and colour (2026-12-12). Settings › You, the first section: your name with Change name, eight
+  set colours and Any colour (the picker, fetched on its first press). Both are kept in the folder's people
+  (`.studio/people/`: `colour`, and `was` for earlier names), so everyone sees them. A person's dot (their letter on
+  their colour) sits beside their name in comment cards, History, the People list and "Who has been here". A rename
+  rewrites nothing: comments, versions, branches, send-back notes and "… is editing" files are shown under the name
+  their writer has now (lib/renamed.md), so they stay yours to edit, and the page loads again to bring that in.
+  Another person's name, or earlier name, can't be taken. "Is that you?" (not in the mock-up; needed so two people
+  who share a first name are never merged): when a browser still has someone's earlier name it asks, one press takes
+  the new name, or a different name is typed. Not followed, on purpose: names typed into the script (flags, finders,
+  credits, speakers) and a wiki version's file name. Risk: the real shared drive and a second computer are unseen
+  (docs/known-gaps.md).
+- [ ] **ME-1b** The picture (the user's Go, 2026-12-12): Choose a picture in Settings › You, centred by itself; Place
+  it shows the whole photo dimmed outside the circle with thirds lines, drag to move, the wheel or a slider to zoom.
+  Shrunk to a small square in the browser and kept in the folder's people, never on GitHub; it takes the letter's
+  place in the dot, ringed by the colour. Feedback's Cover hides it. Risk: a format the browser can't read (HEIC).
+- [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
+  the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

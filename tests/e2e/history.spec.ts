@@ -127,7 +127,7 @@ test('an official version is published by name, and the small saves before it fo
   await form.getByRole('button', { name: 'Publish w1' }).click();
   await expect(form).toHaveCount(0);
   await expect(versions(page).first()).toContainText('w1First draft');
-  await expect(versions(page).first()).toContainText('Published by Sam ·');
+  await expect(versions(page).first()).toContainText(/Published by S\s+Sam ·/); // his dot's letter, then his name (ME-1)
   await expect(page.getByRole('heading', { name: 'w1 · First draft' })).toBeVisible();
   const fold = page.getByRole('button', { name: '2 changes before w1' });
   await expect(fold).toHaveAttribute('aria-expanded', 'false');
