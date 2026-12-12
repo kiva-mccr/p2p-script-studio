@@ -45,7 +45,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A clip in the timeline's preview waiting for its file (PB-24): reproduced only with bytes held back in test
   Chromium (a MediaSource, and a 4K file served at 9.2 Mbit/s). Not seen: the catch-up on Kiva's work PC and network
   drive, and whether "video: waiting" shows the drive (`ahead` near 0) or the graphics card there. A collage with no
-  turns isn't caught up (it has no `at`): a clip in one that waits still ends late.
+  turns is caught up too since PB-24a, seen the same way only (a two-picture collage, its clip's bytes held back).
 - The script pausing with a notice when the browser pauses a take itself (PB-27): tested only by pausing the take's
   element from the page. Whether Chrome or Edge really pause it when Bluetooth earbuds disconnect (the work PC's
   reading suggests so) is for Kiva's home PC: play, switch the earbuds off, and see whether the notice shows.
