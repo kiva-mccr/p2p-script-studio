@@ -374,6 +374,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   and the wait for a new pin, are unseen until the next pin.
 - PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
+- AR-8 (2026-12-12): the one look for messages and the Settings list with Find a setting were seen only in the test
+  browser on Linux. Not seen: Edge on Windows, the sealed file's own messages (the link note, the update window), and
+  the print, review and assets choices travelling through `settings.json` in a real folder on this computer.
 - Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
   browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The zip's
   `name-edited.png` never opened in real Resolve or Premiere.
