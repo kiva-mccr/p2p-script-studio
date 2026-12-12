@@ -28,7 +28,7 @@ export function moved<T>(list: readonly T[], from: number, to: number): T[] | nu
 /** The carrying library (lib/carrylib.ts), fetched when first asked for and never at the start (AR-7e). */
 export type Lib = typeof import('./carrylib');
 let loading: Promise<Lib> | null = null;
-/** Fetches the library once; a fetch that failed (a tab left open across a deploy) is tried again next time. */
+/** Fetches the library once; a fetch that failed (a tab left open across a deploy) is asked for again next time (the browser may keep the failure). */
 export const loadLib = (): Promise<Lib> => (loading ??= import('./carrylib').catch((e: unknown) => ((loading = null), Promise.reject(e))));
 
 /** What a Lift hands to the things inside it once the library is here: the library and the Lift's manager. */

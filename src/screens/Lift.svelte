@@ -125,8 +125,8 @@
   }
 
   // The library is fetched when the pointer first moves, or in the first quiet moment (lib/quiet.ts), whichever
-  // comes first; a fetch that failed (a tab left open across a deploy) is tried again at the next move, and until
-  // then nothing lifts and the page works as ever (AR-7e).
+  // comes first; a fetch that failed (a tab left open across a deploy) is asked for again at the next move (the
+  // browser may keep the failure, KP-11), and meanwhile nothing lifts and the page works as ever (AR-7e).
   // A press that came before it, still held when it comes, is pressed again for the library, so that carry still
   // happens (a fast first press, or a test).
   let early: { at: Element; init: PointerEventInit } | null = null;

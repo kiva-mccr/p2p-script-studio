@@ -2333,7 +2333,7 @@ One at a time, each merged and checked live. A step with anything visible gets i
     library is its own file (lib/carrylib.ts), fetched on the first pointer move or the first quiet moment; the Svelte
     adapter is gone (`@dnd-kit/dom` directly, its renderer and Sortable set-up kept in Lift and SortBlock). A press
     made before it comes still carries (pressed again for it); a failed fetch (a tab open across a deploy) leaves the
-    page working, nothing lifting, and is tried again at the next move. Start bundle 440 → 405 kB zipped.
+    page working with nothing lifting (Chromium keeps the failure, so such a tab carries again once reloaded: KP-11). Start bundle 440 → 405 kB zipped.
 - [ ] **AR-8** One way to tell the user things, and one settings list.
   Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
