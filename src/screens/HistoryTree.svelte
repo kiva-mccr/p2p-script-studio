@@ -132,7 +132,8 @@
 
 <section class="tree" aria-label="Timeline">
   {@render bar()}
-  <div class="view" bind:clientWidth={width} style:height="{tall}px" {@attach pan.attach}>
+  <div class="view" bind:clientWidth={width} style:height="{tall}px" {@attach pan.attach}
+    onfocusin={(e) => (e.target as Element).matches(':focus-visible') && pan.show(e.target as Element)}>
     <div class="box" class:dragging={drag} class:signs bind:this={box} style:width="{drawn.width}px" style:height="{drawn.height}px"
       style:transform="translate({pan.t.x}px, {pan.t.y}px) scale({pan.t.k})" style:--s={s}>
       <svg viewBox="0 0 {drawn.width} {drawn.height}" width={drawn.width} height={drawn.height} aria-hidden="true">

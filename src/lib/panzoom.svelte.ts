@@ -10,6 +10,7 @@ import 'd3-transition'; // gives a selection its `transition()`, for − + Fit
 import { PASS, pageWheels } from './wheelzoom';
 
 export const ZOOM_MOST = 8;
+const SHOW = 'show'; // the glide to a dot reached with the keyboard
 const GROWN = 2; // dots and text at the most zoom: twice their size (Kiva's pick, 2026-12-11)
 
 // How much dots and text grow at zoom k: 1 at 1, GROWN at ZOOM_MOST, gently in between (k to the power ⅓).
@@ -35,6 +36,7 @@ export class PanZoom {
     this.#zoom = zoom<HTMLElement, unknown>()
       .scaleExtent([1, ZOOM_MOST])
       .filter((e: MouseEvent) => moves(e, still) && !(e.type === 'wheel' && this.#passing()))
+      .on('start', (e: D3ZoomEvent<HTMLElement, unknown>) => e.sourceEvent && this.#view && select(this.#view).interrupt(SHOW))
       .on('zoom', (e: D3ZoomEvent<HTMLElement, unknown>) => {
         const { k, x, y } = e.transform;
         if (k !== this.t.k || x !== this.t.x || y !== this.t.y) this.t = { k, x, y };
@@ -80,6 +82,25 @@ export class PanZoom {
   // Fit goes to where d3-zoom's limits put k 1 (its `transform` isn't held to them, so the middle is given).
   fit() {
     if (this.#view) select(this.#view).transition().duration(glide()).call(this.#zoom.transform, zoomIdentity.translate(0, this.#rest));
+  }
+  // Something reached with the keyboard (a dot, a name) out of the box is glided to its middle, the zoom kept (KP-15):
+  // the box clips, so the browser can't scroll to it. At once when the computer asks for less motion. Not
+  // `translateTo` in a transition: d3-zoom's glide (`interpolateZoom`) zooms out and back in on the way.
+  show(el: Element, room = 8) {
+    const view = this.#view;
+    if (!view) return;
+    const v = view.getBoundingClientRect(), r = el.getBoundingClientRect();
+    if (r.left >= v.left + room && r.right <= v.right - room && r.top >= v.top + room && r.bottom <= v.bottom - room) return;
+    // Its middle in the drawing: back from the box's inside edge by the move, then by the zoom (as the base drag).
+    const { k, x, y } = this.t;
+    const [px, py] = [(r.left + r.width / 2 - v.left - view.clientLeft - x) / k, (r.top + r.height / 2 - v.top - view.clientTop - y) / k];
+    const [w, h] = [view.clientWidth, view.clientHeight];
+    const to = this.#zoom.constrain()(zoomIdentity.translate(w / 2 - k * px, h / 2 - k * py).scale(k), [[0, 0], [w, h]], this.#zoom.translateExtent());
+    const place = (s: number) => zoomIdentity.translate(x + (to.x - x) * s, y + (to.y - y) * s).scale(k);
+    const at = select(view);
+    // Its own name: each step's `transform` interrupts the unnamed transition. A wheel or drag stops it (`start`).
+    if (!glide()) at.interrupt(SHOW).call(this.#zoom.transform, to);
+    else at.transition(SHOW).duration(glide()).tween(SHOW, () => (s: number) => this.#zoom.transform(at, place(s)));
   }
   get fitted() {
     return this.t.k === 1 && this.t.x === 0 && Math.abs(this.t.y - this.#rest) < 0.5;
