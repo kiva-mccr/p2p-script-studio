@@ -121,6 +121,12 @@ export async function renderMath(el: HTMLElement) {
   }
 }
 
+// `use:math={text}`: fills in the equations under the element now and again whenever `text` (what it shows) changes.
+export function math(node: HTMLElement, _shown: unknown) {
+  renderMath(node);
+  return { update: () => renderMath(node) };
+}
+
 // A Range over the first place `quote` reads in `el`'s text, across any formatting; null if it isn't there.
 export function rangeOf(el: HTMLElement, quote: string): Range | null {
   const at = (el.textContent ?? '').indexOf(quote);

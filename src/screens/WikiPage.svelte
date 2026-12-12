@@ -5,7 +5,7 @@
   import { combinePlans } from '../lib/planning';
   import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
   import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
-  import { renderMath } from '../lib/format';
+  import { math } from '../lib/format';
   import { routeHash } from '../lib/route';
   import { ago, at } from '../lib/when';
   import { problem } from '../lib/problems';
@@ -74,10 +74,6 @@
     const made = mount(WikiFile, { target: dom, props: { root, name, alt } });
     return { dom, destroy: () => void unmount(made) };
   };
-  function math(node: HTMLElement, _c: unknown) {
-    renderMath(node);
-    return { update: () => renderMath(node) };
-  }
 
   // The page may have been saved by someone else since it was read: read it again when the box is clicked into or
   // the wiki says it changed, with nothing of ours waiting, so typing starts from their text (as Edit did).

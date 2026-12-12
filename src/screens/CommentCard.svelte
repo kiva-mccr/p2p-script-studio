@@ -10,7 +10,7 @@
   import Spin from './Spin.svelte';
   import MarkdownBox from './MarkdownBox.svelte';
   import NoteText from './NoteText.svelte';
-  import { toHtml } from '../lib/format';
+  import { math, toHtml } from '../lib/format';
   import { asking, type LessonKit } from '../lib/lessons.svelte';
   import { keepTyped, typedOf } from '../lib/typed';
   import { untrack } from 'svelte';
@@ -207,7 +207,7 @@
     <p class="text">Replace “<span class="old" data-hide>{t.comment.quote}</span>” with “<span class="new" data-hide>{t.comment.replace}</span>”.</p>
     {#if t.comment.text}
       <button type="button" class="why" class:open={whyShown} aria-expanded={whyShown} onclick={() => (whyShown = !whyShown)}>
-        <span class="chev" aria-hidden="true">›</span><span class="why-text"><b>Why:</b> <span data-hide>{@html toHtml(t.comment.text)}</span></span>
+        <span class="chev" aria-hidden="true">›</span><span class="why-text"><b>Why:</b> <span data-hide use:math={t.comment.text}>{@html toHtml(t.comment.text)}</span></span>
       </button>
     {/if}
   {:else}

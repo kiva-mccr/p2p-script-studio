@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { changed, clearMarks, continueList, equationAt, equationSpans, renderMath, renumber, showLists, toggleList, toHtml, toggle, unlist, type List, type Mark } from '../lib/format';
+  import { changed, clearMarks, continueList, equationAt, equationSpans, math, renumber, showLists, toggleList, toHtml, toggle, unlist, type List, type Mark } from '../lib/format';
   import { paragraphs } from '../lib/script';
   import { caretAt } from '../lib/caret';
   import { tag, type CiteKit } from '../lib/cite';
@@ -63,10 +63,6 @@
   ];
   const KEYS: Record<string, Mark> = { b: 'bold', i: 'italic', u: 'underline', k: 'link' };
 
-  function math(node: HTMLElement, _html: string) {
-    renderMath(node);
-    return { update: () => renderMath(node) };
-  }
 
   function look() {
     selecting = !!box && box.selectionStart !== box.selectionEnd;

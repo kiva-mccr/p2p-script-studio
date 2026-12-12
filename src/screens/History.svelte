@@ -16,7 +16,7 @@
   import { webLink } from '../lib/published';
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, seriesOf, summary, versionNames, type Version } from '../lib/history';
   import { threads, type Note, type Thread } from '../lib/comments';
-  import { renderMath, toHtml } from '../lib/format';
+  import { math, toHtml } from '../lib/format';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
   import { giveIds, parseScript, rows, writeScript } from '../lib/script';
   import { at } from '../lib/when';
@@ -316,10 +316,6 @@
     await load();
   }
 
-  function math(node: HTMLElement, _text: string) {
-    renderMath(node);
-    return { update: () => renderMath(node) };
-  }
 
   const selected = $derived(versions?.[picked]);
   const selectedChanges = $derived(versions && selected ? changes(before(picked)?.text, selected.text) : []);
