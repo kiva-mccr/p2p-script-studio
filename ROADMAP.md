@@ -3422,10 +3422,14 @@ Settings › You; older work follows a new name; the picture is centred, and can
   the new name, or a different name is typed. Not followed, on purpose: names typed into the script (flags, finders,
   credits, speakers) and a wiki version's file name. Risk: the real shared drive and a second computer are unseen
   (docs/known-gaps.md).
-- [ ] **ME-1b** The picture (the user's Go, 2026-12-12): Choose a picture in Settings › You, centred by itself; Place
-  it shows the whole photo dimmed outside the circle with thirds lines, drag to move, the wheel or a slider to zoom.
-  Shrunk to a small square in the browser and kept in the folder's people, never on GitHub; it takes the letter's
-  place in the dot, ringed by the colour. Feedback's Cover hides it. Risk: a format the browser can't read (HEIC).
+- [x] **ME-1b** The picture (2026-12-12). Settings › You: Choose a picture… keeps the photo's middle square at once;
+  Place it… shows the whole photo dimmed outside the circle with thirds lines, drag to move, the wheel or the slider
+  to zoom, Centre again, Keep it like this (svelte-easy-crop 5, MIT: library first, it is what the mock-up drew by
+  hand); Remove brings the letter back. Shrunk in the browser to a 128 px JPEG (about 5 KB) and kept in the person's
+  file among the folder's people (`picture`, a data: address), never on GitHub or in the browser's storage; it takes
+  the letter's place in the dot, ringed by the colour. Feedback's Cover hides it (every picture is covered). Place
+  it… is there while the photo is in hand (this visit); later, choose the photo again. A file the browser can't read
+  (a phone's HEIC) is said in words. Unseen: a real phone photo, the shared drive (docs/known-gaps.md).
 - [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
   the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
 

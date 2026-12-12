@@ -1,6 +1,7 @@
 <script lang="ts">
   // Settings › You (ME-1): your name, and your colour: one of eight set ones or any colour. Both are kept in the
   // team's folder (lib/who.svelte.md), so everyone sees them. A new name loads the page again (the App does).
+  import { portrait, type Area } from '../lib/portrait';
   import { COLOURS, who } from '../lib/who.svelte';
   import Notice from './Notice.svelte';
   import PersonDot from './PersonDot.svelte';
@@ -13,7 +14,42 @@
   const colour = $derived(trying || who.colour(who.me));
   const changed = $derived(typed.trim().replace(/\s+/g, ' ') !== who.me);
 
-  async function keep(change: { name?: string; colour?: string }) {
+  // The photo chosen this visit, for placing: only its small square is ever kept (lib/portrait.md).
+  let photo = $state<{ file: File; address: string } | null>(null);
+  let placing = $state(false);
+  let picker = $state<HTMLInputElement>();
+  let unread = $state(false); // the chosen file isn't a picture the browser can read
+  $effect(() => {
+    const address = photo?.address;
+    return () => void (address && URL.revokeObjectURL(address));
+  });
+
+  // A photo is kept at once, its middle square: placing it is there for whoever wants to.
+  async function chosen(file: File | undefined) {
+    if (!file) return;
+    unread = false;
+    placing = false;
+    try {
+      const picture = await portrait(file);
+      photo = { file, address: URL.createObjectURL(file) };
+      await keep({ picture });
+    } catch {
+      unread = true;
+    }
+  }
+
+  async function placed(area: Area) {
+    if (!photo) return;
+    unread = false;
+    try {
+      await keep({ picture: await portrait(photo.file, area) });
+      if (!problem) placing = false;
+    } catch {
+      unread = true; // the photo's file was moved or changed since it was chosen
+    }
+  }
+
+  async function keep(change: { name?: string; colour?: string; picture?: string }) {
     problem = '';
     busy = true;
     try {
@@ -56,9 +92,30 @@
 {#if problem}<Notice --notice-margin="10px 0 0">{problem}</Notice>{/if}
 <p class="hint help">What you wrote under your earlier name shows the new one and stays yours. The page loads again to bring it in.</p>
 
-<h4>Colour</h4>
+<h4>Picture</h4>
 <div class="colour">
   <PersonDot name={who.me} size="l" {colour} />
+  <div class="set">
+    <button class="outline any" disabled={busy} onclick={() => picker?.click()}>Choose a picture…</button>
+    <input type="file" accept="image/*" hidden aria-label="A photo of you" bind:this={picker} onchange={(e) => (chosen(e.currentTarget.files?.[0]), (e.currentTarget.value = ''))} />
+    {#if photo && who.picture(who.me)}<button class="outline any" aria-expanded={placing} onclick={() => (placing = !placing)}>Place it…</button>{/if}
+    {#if who.picture(who.me)}<button class="link" disabled={busy} onclick={() => ((photo = null), (placing = false), (unread = false), keep({ picture: '' }))}>Remove</button>{/if}
+  </div>
+</div>
+{#if unread}<Notice --notice-margin="10px 0 0">That file couldn't be read as a picture. Try a JPEG or a PNG.</Notice>{/if}
+{#if placing && photo}
+  {#await import('./PlacePicture.svelte')}
+    <p class="hint">Opening your photo…</p>
+  {:then { default: PlacePicture }}
+    <PlacePicture photo={photo.address} {busy} onKeep={placed} onClose={() => (placing = false)} />
+  {:catch}
+    <Notice --notice-margin="10px 0 0">The placing view couldn't be fetched. Check the connection and press Place it again.</Notice>
+  {/await}
+{/if}
+<p class="hint help">A new photo is centred for you. Only a small copy is kept, in the team's folder, and it takes your letter's place.</p>
+
+<h4>Colour</h4>
+<div class="colour">
   <div class="set" role="radiogroup" aria-label="Your colour">
     {#each COLOURS as name, i (name)}
       <button class="swatch" role="radio" aria-checked={colour === String(i + 1)} aria-label={name} title={name} disabled={busy}
@@ -79,7 +136,7 @@
     {/await}
   </div>
 {/if}
-<p class="hint help">Your colour sits behind your letter wherever your name shows. Everyone on the team sees it.</p>
+<p class="hint help">Your colour sits behind your letter, or round your picture, wherever your name shows. Everyone on the team sees it.</p>
 
 <style>
   label { display: block; margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; }
@@ -92,5 +149,5 @@
   .set { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .swatch { width: 30px; height: 30px; padding: 0; border: 0; border-radius: var(--round); background: var(--fill); }
   .swatch[aria-checked='true'] { outline: 2px solid var(--fill); outline-offset: 2px; }
-  .any { margin-left: 4px; }
+  .swatch + .any { margin-left: 4px; }
 </style>

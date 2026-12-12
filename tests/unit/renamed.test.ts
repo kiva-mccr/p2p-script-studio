@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { addNote, listNotes, threads } from '../../src/lib/comments';
 import { readEditing, writeEditing } from '../../src/lib/editing';
 import { pick } from '../../src/lib/forme';
@@ -96,6 +96,51 @@ describe('the folder’s people', () => {
       { id: expect.any(String), name: 'Ana', role: '', email: '', linkedin: '' },
       { id: sam.id, name: 'Sam K', role: '', email: 'sam@example.org', linkedin: '', colour: '#a1b2c3', was: ['Sam'] },
     ]);
+  });
+  it('a picture is kept only as a small data: picture, through a change of anything else, and taken away with \'\'', async () => {
+    const root = await memFolder('renamed-picture');
+    const picture = 'data:image/jpeg;base64,/9j/4AAQ==';
+    who.sit(root, 'Sam', true);
+    // The newest file about a person counts, to the millisecond: no two changes share one.
+    const change = async (to: Parameters<typeof who.change>[0]) => (await new Promise((done) => setTimeout(done, 3)), who.change(to));
+    await change({ picture });
+    await change({ colour: '4' });
+    expect(who.picture('Sam')).toBe(picture);
+    for (const bad of ['https://example.org/me.jpg', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/html;base64,PGI+', `data:image/png;base64,${'A'.repeat(60_000)}`, 'data:image/jpeg;base64,/9j" onerror="x']) {
+      await change({ picture: bad }); // not a picture: the one before stays
+      expect(who.picture('Sam')).toBe(picture);
+      await savePerson(root, { name: bad.slice(0, 22), role: '', email: '', linkedin: '', picture: bad }, 'Lee'); // typed into a file by hand
+    }
+    expect((await listPeople(root)).filter((p) => p.picture).map((p) => p.name)).toEqual(['Sam']);
+    await change({ name: 'Sam K' });
+    expect(who.picture('Sam')).toBe(picture); // a record under the earlier name gets today's picture
+    await change({ picture: '' });
+    expect((await listPeople(root)).find((p) => p.name === 'Sam K')).toEqual({ id: expect.any(String), name: 'Sam K', role: '', email: '', linkedin: '', colour: '4', was: ['Sam'] });
+    who.sit(null, '', false);
+  });
+  it('a window opened before someone renamed themselves saves their contact details without undoing it', async () => {
+    const root = await memFolder('renamed-stale');
+    const before = await savePerson(root, { name: 'Sam', role: '', email: '', linkedin: '' }, 'Ana');
+    const tick = () => new Promise((done) => setTimeout(done, 3)); // the newest file counts, to the millisecond
+    who.sit(root, 'Sam', true);
+    await tick();
+    await who.change({ name: 'Sam K', colour: '6', picture: 'data:image/png;base64,AAAA' });
+    await tick();
+    await savePerson(root, { ...before, email: 'sam@example.org' }, 'Ana'); // Ana's copy is from before
+    expect(await listPeople(root)).toEqual([{ id: before.id, name: 'Sam K', role: '', email: 'sam@example.org', linkedin: '', colour: '6', was: ['Sam'], picture: 'data:image/png;base64,AAAA' }]);
+    who.sit(null, '', false);
+  });
+  it('the people kept in this browser hold no picture', async () => {
+    const kept = new Map<string, string>();
+    vi.stubGlobal('localStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) });
+    const root = await memFolder('renamed-kept');
+    await savePerson(root, { name: 'Sam', role: '', email: '', linkedin: '', colour: '2', picture: 'data:image/png;base64,AAAA' }, 'Sam');
+    who.sit(root, 'Sam', false);
+    await who.refresh();
+    expect(who.picture('Sam')).toBe('data:image/png;base64,AAAA');
+    expect(JSON.parse(kept.get('people-now:renamed-kept')!)).toEqual([{ name: 'Sam', colour: '2' }]);
+    who.sit(null, '', false);
+    vi.unstubAllGlobals();
   });
   it('Settings › You: a colour adds you to the people; a new name keeps the earlier one, and another person’s name is refused', async () => {
     const root = await memFolder('renamed-you');

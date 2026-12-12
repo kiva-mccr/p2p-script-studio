@@ -3,7 +3,7 @@
 // writer has today. Read from `.studio/people/` (lib/people.ts) when a folder opens; the last read is kept in this
 // browser, so the names are right from the first record read on the next visit.
 
-import { listPeople, savePerson, type Person } from './people';
+import { isPicture, listPeople, savePerson, type Person } from './people';
 import { cleanName, keep, recall } from './remember';
 import { nowNamed, setRenamed, wasMet } from './renamed';
 
@@ -11,7 +11,7 @@ import { nowNamed, setRenamed, wasMet } from './renamed';
 export const COLOURS = ['Blue', 'Green', 'Plum', 'Rust', 'Teal', 'Violet', 'Raspberry', 'Slate'];
 const KEPT = 'people-now:'; // then the folder's name: another folder's people are other people
 const key = (name: string) => name.trim().toLowerCase();
-type Known = Pick<Person, 'name' | 'colour' | 'was'>;
+type Known = Pick<Person, 'name' | 'colour' | 'was' | 'picture'>;
 
 function kept(folder: string): Known[] {
   try {
@@ -85,6 +85,13 @@ class Who {
     return this.people.find((p) => key(p.name) === key(now))?.colour || fromName(now);
   }
 
+  /** The picture of the person a record names (a data: address), or '' for their letter. Never kept in the browser:
+   * it shows once the folder's people are read. */
+  picture(name: string): string {
+    const now = nowNamed(name);
+    return this.people.find((p) => key(p.name) === key(now))?.picture ?? '';
+  }
+
   /** Why a name can't be yours, in words for the page; '' when it can. */
   refused(typed: string): string {
     const name = cleanName(typed);
@@ -97,9 +104,9 @@ class Who {
     return !own && wasMet(name) ? `Someone called ${name} has written in this folder's scripts. Pick another name.` : '';
   }
 
-  /** Your colour or your name, changed: one new file about you in the folder's people (you are added if you weren't
+  /** Your colour, your picture ('' takes it away) or your name, changed: one new file about you in the folder's people (you are added if you weren't
    * there). A new name keeps the earlier one in `was`, so what you wrote under it stays yours. */
-  async change(to: { name?: string; colour?: string }): Promise<void> {
+  async change(to: { name?: string; colour?: string; picture?: string }): Promise<void> {
     const root = this.#root;
     if (!root) return;
     // You, by the name you have now: a tab still open under an earlier name changes the same person, never a new one.
@@ -109,7 +116,8 @@ class Who {
     const name = cleanName(to.name ?? had?.name ?? this.me);
     const was = [...new Set([...(had?.was ?? []), ...(had ? [had.name] : []), this.me])].filter((n) => n !== name);
     const colour = to.colour && /^(?:[1-8]|#[0-9a-f]{6})$/i.test(to.colour) ? to.colour : had?.colour;
-    await savePerson(root, { ...(had ?? { role: '', email: '', linkedin: '' }), name, colour, was }, name);
+    const picture = to.picture === '' ? undefined : isPicture(to.picture) ? to.picture : had?.picture;
+    await savePerson(root, { ...(had ?? { role: '', email: '', linkedin: '' }), name, colour, was, picture }, name, new Date(), false, true);
     await this.refresh();
     if (name !== this.me) this.renamedTo = name;
   }

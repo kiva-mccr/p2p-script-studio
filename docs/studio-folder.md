@@ -24,7 +24,7 @@ The picked folder itself has a `.studio/` too, for what every script shares (AP-
 ```
 Video Scripts/
   .studio/
-    people/     one file per person added, or change to one: name, usual role, email, LinkedIn, colour, earlier names
+    people/     one file per person added, or change to one: name, usual role, email, LinkedIn, colour, earlier names, picture
     news/       a tiny note for each write in any script, so others know where to look (PF-15)
 ```
 
@@ -39,7 +39,9 @@ A person who picked a colour or changed their name in Settings › You (ME-1) ha
 `"colour"`, a set colour's number (`"1"` to `"8"`) or any colour (`"#2a5bd7"`), and `"was"`, the names they had before,
 oldest first (`["Sam"]`). Nothing else is rewritten for a rename: every comment, version and "… is editing" file keeps
 the name its writer had that day, and the app shows them under the name the person has now. A name someone has today
-is never read as another person's earlier name.
+is never read as another person's earlier name. A person who chose a picture has `"picture"` too: a small square
+(128 pixels, a JPEG of about 5 KB) written into the file as a `data:image/jpeg;base64,…` address. The photo it was
+made from is never copied anywhere. Anything else in that field (a web address, an SVG, over 60,000 letters) is ignored.
 
 The newest file about a person counts. `"removed": true` takes them out of the list (only offered once no script
 credits them). A script's credits (who, and a blurb on what they did) are in its own `script.md`.

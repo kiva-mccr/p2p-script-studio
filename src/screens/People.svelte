@@ -117,7 +117,7 @@
               {:else}
                 <!-- Someone who changed their name or picked a colour (ME-1) stays: removing them would undo the rename for everyone. -->
                 <p class="credited">No script credits <span data-hide>{person.name}</span>.
-                  {#if !person.was?.length && !person.colour}<button class="link" onclick={() => remove(person)}>Remove from the folder</button>{/if}</p>
+                  {#if !person.was?.length && !person.colour && !person.picture}<button class="link" onclick={() => remove(person)}>Remove from the folder</button>{/if}</p>
               {/if}
             </div>
           {/if}

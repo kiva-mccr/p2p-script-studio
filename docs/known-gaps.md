@@ -415,6 +415,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   suggestions are files in `.studio/comments/` written without a click, in its name; rejecting them is by hand, one
   at a time. Leaving the Plugins tab for Comments ends the app (it starts again on coming back).
   An adapter runs before an app's module or deferred scripts: never tried with a real bundled app.
+- Your picture (ME-1b): seen only with a made-up picture in test Chromium. Unseen: a real phone photo (its EXIF
+  turn in the placing view and in the kept square), a very large photo, HEIC (expected: "couldn't be read"), two
+  fingers on a touch screen, Edge, and a team of many pictures on the shared drive (each person's file grows by
+  about 5 KB a change).
 - Your name and colour (ME-1a) on the real shared drive and a second computer: seen only in test Chromium with its
   stand-in folder. Unseen: a teammate's computer showing the new name and colour (it reads the people when the folder
   opens, so an open script shows them on its next open), "Is that you?" on a real second computer, the colour picker
