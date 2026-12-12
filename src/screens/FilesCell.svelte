@@ -17,10 +17,8 @@
   import { linkSite, namedLink, namedWords, setFileOption, shortLink } from '../lib/fileline';
   import { near } from '../lib/near';
   import { fileDrag } from '../lib/filedrag.svelte';
-  import { lift, slotTo } from '../lib/lift.svelte';
+  import { handsOf, lift, slotTo } from '../lib/lift.svelte';
   import { helpers } from '../lib/helpers.svelte';
-  import { getDragDropManager } from '@dnd-kit/svelte';
-  import { Draggable } from '@dnd-kit/dom';
   import { pastedName } from '../lib/pasted';
   import { click, double } from '../lib/clicks';
   import { acts } from '../lib/acts';
@@ -251,12 +249,14 @@
   // line, never a copy), or out of the rows, which takes it off this one. The browser's own drag of a picture or a
   // link is refused, or Chrome would hand the preview over as a new file (2026-12-07). Outside Write there is nothing
   // to carry to, and no manager.
-  const manager = (() => { try { return getDragDropManager(); } catch { return null; } })();
+  // The library comes a moment after the screen (AR-7e): each file is made a thing to carry then.
+  const hands = handsOf();
   const carry = (line: string, i: number) => (node: HTMLElement) => {
-    if (!manager || locked || !id) return;
+    const carrier = hands?.now;
+    if (!carrier || locked || !id) return;
     const stop = (e: DragEvent) => e.preventDefault();
     node.addEventListener('dragstart', stop);
-    const thing = new Draggable({ id: `file ${id} ${i} ${line}`, element: node, type: 'file', data: { row: id, line, i, label: readFileRef(line).label } }, manager);
+    const thing = new carrier.lib.Draggable({ id: `file ${id} ${i} ${line}`, element: node, type: 'file', data: { row: id, line, i, label: readFileRef(line).label } }, carrier.manager);
     return () => (node.removeEventListener('dragstart', stop), thing.destroy());
   };
   // The `grip` helper: while a file is carried, every other row shows it would take it, and the one under it says so.
@@ -389,7 +389,7 @@
 {/snippet}
 <!-- The `grip` helper (AR-7c, the user's pick 8C): a sign that the file can be carried. It drags at once. -->
 {#snippet grip()}
-  {#if manager && !locked}<span class="grip file-grip" title="Drag up or down to change the order, or to another row to use it there too" aria-hidden="true">⠿</span>{/if}
+  {#if hands && !locked}<span class="grip file-grip" title="Drag up or down to change the order, or to another row to use it there too" aria-hidden="true">⠿</span>{/if}
 {/snippet}
 {#snippet remove(label: string, i: number)}
   {#if !locked}<button class="remove" aria-label="Remove {label}" onclick={() => removeAt(i, label)}>×</button>{/if}

@@ -1,3 +1,5 @@
+import { getContext, setContext } from 'svelte';
+
 // What is being carried (AR-7c, screens/Lift.md): a file lifted from a row's Images & files, and the row it is over,
 // so every other row's cell can show that it would take it (the `grip` helper) and the one under it can say so.
 // slot: carried over its own row, where in that row's list it would land (0 before the first file, files.length
@@ -22,3 +24,19 @@ export function moved<T>(list: readonly T[], from: number, to: number): T[] | nu
   next.splice(to, 0, ...next.splice(from, 1));
   return next;
 }
+
+/** The carrying library (lib/carrylib.ts), fetched when first asked for and never at the start (AR-7e). */
+export type Lib = typeof import('./carrylib');
+let loading: Promise<Lib> | null = null;
+/** Fetches the library once; a fetch that failed (a tab left open across a deploy) is tried again next time. */
+export const loadLib = (): Promise<Lib> => (loading ??= import('./carrylib').catch((e: unknown) => ((loading = null), Promise.reject(e))));
+
+/** What a Lift hands to the things inside it once the library is here: the library and the Lift's manager. */
+export type Carrier = { lib: Lib; manager: InstanceType<Lib['DragDropManager']> };
+/** What a thing inside a Lift reads: `now` is null until the library is here, and the things made then. */
+export type Hands = { readonly now: Carrier | null };
+const HANDS = Symbol('lift');
+/** Called by Lift as it is made. */
+export const giveHands = (hands: Hands) => setContext(HANDS, hands);
+/** A thing's Lift, or undefined outside every Lift (a file in Review: nothing to carry it to). */
+export const handsOf = (): Hands | undefined => getContext<Hands>(HANDS);

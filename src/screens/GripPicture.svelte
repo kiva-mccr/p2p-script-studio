@@ -3,8 +3,7 @@
   // https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): two made-up rows and a file to carry between them, with the
   // helper's signs (`on`) or without. Nothing here touches a script. See HelperSettings.md.
   import Lift from './Lift.svelte';
-  import { Draggable, Droppable, type DragDropManager } from '@dnd-kit/dom';
-  import { pointerIntersection } from '@dnd-kit/collision';
+  import type { Carrier } from '../lib/lift.svelte';
 
   let { on }: { on: boolean } = $props();
 
@@ -18,12 +17,17 @@
   let fresh: ReturnType<typeof setTimeout> | undefined;
   $effect(() => () => clearTimeout(fresh));
 
-  const cell = (manager: DragDropManager, n: number) => (node: HTMLElement) => {
-    const thing = new Droppable({ id: n, element: node, accept: 'clip', collisionDetector: pointerIntersection }, manager);
+  // Made once the library is here (Lift.md, AR-7e).
+  const cell = (carrier: Carrier | null, n: number) => (node: HTMLElement) => {
+    if (!carrier) return;
+    const { lib, manager } = carrier;
+    const thing = new lib.Droppable({ id: n, element: node, accept: 'clip', collisionDetector: lib.pointerIntersection }, manager);
     return () => thing.destroy();
   };
-  const tile = (manager: DragDropManager, n: number) => (node: HTMLElement) => {
-    const thing = new Draggable({ id: `clip ${n}`, element: node, type: 'clip', data: { row: n } }, manager);
+  const tile = (carrier: Carrier | null, n: number) => (node: HTMLElement) => {
+    if (!carrier) return;
+    const { lib, manager } = carrier;
+    const thing = new lib.Draggable({ id: `clip ${n}`, element: node, type: 'clip', data: { row: n } }, manager);
     return () => thing.destroy();
   };
 
@@ -47,13 +51,13 @@
 </script>
 
 <Lift leaving={(source) => `Take off row ${(source.data as { row: number }).row + 1}`} onStart={(source) => (from = (source.data as { row: number }).row)} onAt={at} onEnd={(_, target, dropped) => end(target, dropped)}>
-  {#snippet children(manager)}
+  {#snippet children(carrier)}
     <div class="cells">
       {#each has as used, n (n)}
-        <div class="cell" class:target={on && from !== null && from !== n && !used} class:taking={on && over === n && from !== n} {@attach cell(manager, n)}>
+        <div class="cell" class:target={on && from !== null && from !== n && !used} class:taking={on && over === n && from !== n} {@attach cell(carrier, n)}>
           <span class="small">Row {n + 1}</span>
           {#if used}
-            <span class="tile" {@attach tile(manager, n)}>{#if on}<span class="grip" aria-hidden="true">⠿</span>{/if}<span class="shot" aria-hidden="true"></span>clip</span>
+            <span class="tile" {@attach tile(carrier, n)}>{#if on}<span class="grip" aria-hidden="true">⠿</span>{/if}<span class="shot" aria-hidden="true"></span>clip</span>
           {/if}
           <span class="hint">Drop to use it here too</span>
         </div>

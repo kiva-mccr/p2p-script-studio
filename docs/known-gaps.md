@@ -361,3 +361,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   and the wait for a new pin, are unseen until the next pin.
 - PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
+- The carrying library fetched after the start (AR-7e): a first carry on the work PC's network, and a tab left open
+  across a real deploy, are unseen; only test Chromium with the file held back or refused.

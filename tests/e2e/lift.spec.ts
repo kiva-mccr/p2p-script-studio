@@ -292,3 +292,53 @@ test('a file carried up or down in its own row changes the order there, with a b
   await page.mouse.up();
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('Files:\n- Rain sound\n- assets/leaf.svg\n');
 });
+
+// AR-7e: the carrying library is not part of the website's start; it is fetched a moment later. A tab left open
+// across a deploy can't fetch it (the old file is gone): the page works and nothing lifts, and it is tried again. A
+// press made before it comes, still held when it comes, carries as ever.
+test('the carrying library comes after the start; a failed fetch leaves the page working, and a press made before it still carries', async ({ page, studio }) => {
+  const LIB = /carrylib/;
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.route(LIB, (r) => r.fulfill({ status: 404, body: '' }));
+  const fetched: string[] = [];
+  page.on('request', (r) => LIB.test(r.url()) && fetched.push(r.url()));
+  await studio.open(FILES, 'Trailer');
+  await expect.poll(() => fetched.length).toBeGreaterThan(0); // asked for on its own, in a quiet moment
+  // Nothing in the start's own scripts is the library: it is a file of its own.
+  expect(await page.evaluate(() => [...document.scripts].some((s) => /carrylib/.test(s.src)))).toBe(false);
+  const rows = page.locator('[data-row]:not([data-dnd-placeholder])');
+  await expect(rows).toHaveCount(2);
+  const second = await middle(rows.nth(1));
+  await rows.nth(0).hover();
+  const grip = await middle(rows.nth(0).locator('.num .grip'));
+  await page.mouse.move(grip.x, grip.y);
+  await page.mouse.down();
+  await page.mouse.move(grip.x, second.y, { steps: 10 });
+  await page.mouse.up();
+  await expect(page.locator('.carried')).toHaveCount(0);
+  expect(await order(page)).toEqual(['Hello.', 'Bye.']); // nothing lifted, and the page is as it was
+  await page.locator('textarea[aria-label^="Dialogue"]').first().fill('Hello again.');
+  await expect(page.locator('textarea[aria-label^="Dialogue"]').first()).toHaveValue('Hello again.');
+
+  // Now the file is there again, but slow: the press comes first, and is still held when it arrives.
+  await page.unroute(LIB);
+  let arrive!: () => void;
+  const gate = new Promise<void>((done) => (arrive = done));
+  await page.route(LIB, async (r) => (await gate, r.continue()));
+  const asked = fetched.length;
+  await page.mouse.move(grip.x, grip.y); // a move asks for it again
+  await expect.poll(() => fetched.length).toBeGreaterThan(asked);
+  await page.mouse.down();
+  arrive();
+  await page.mouse.move(grip.x, grip.y + 20, { steps: 4 });
+  await expect(rows.nth(0)).toHaveClass(/carried/);
+  await page.mouse.move(grip.x, second.y, { steps: 10 });
+  await expect.poll(() => order(page)).toEqual(['Bye.', 'Hello again.']);
+  await page.mouse.up();
+  await expect.poll(async () => {
+    const file = await readFile(page, 'Trailer/script.md');
+    return file.indexOf('Bye.') < file.indexOf('Hello again.');
+  }).toBe(true);
+  expect(errors).toEqual([]);
+});

@@ -114,6 +114,10 @@ describe('standing rules', () => {
     expect(readFileSync('public/sandbox.html', 'utf8')).not.toContain('allow-same-origin');
   });
 
+  it('the carrying library is imported only by lib/carrylib.ts, so the start never holds it (screens.md, AR-7e)', () => {
+    expect(using(/import\s+(?!type\b)[^;]*from\s+'@dnd-kit\//, ['src/lib/carrylib.ts'])).toEqual([]);
+  });
+
   it('a fixed wait in an e2e test says why: a wait on what it waits for comes first (rules/tests.md, AR-9)', () => {
     const specs = walk('tests/e2e').filter((f) => f.endsWith('.ts'));
     const unexplained = specs.flatMap((f) => readFileSync(f, 'utf8').split('\n').flatMap((line, i) => (/waitForTimeout\(/.test(line) && !/\/\/ \S/.test(line) ? [`${f}:${i + 1}`] : [])));

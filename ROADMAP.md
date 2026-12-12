@@ -2329,9 +2329,11 @@ One at a time, each merged and checked live. A step with anything visible gets i
     "Drag onto a version to join" beside it, a dashed line follows, the other dots glow; off, only the yellow ring
     follows (the mock-up's Off: the hand and the glow, there before, now come with the helper). A click on a
     timeline block in Review stays as it is (pick 7A). Built 2026-12-11.
-  - [ ] **AR-7e** (an idea to rank, from AR-7c) Load dnd-kit lazily: it adds about 35 kB zipped to the start; using
-    `@dnd-kit/dom` directly (not the Svelte adapter) could load it with the first carry.
-    Risk: a late load can stutter the first carry, or fail on a tab left open across a deploy (as the stills did, CR-12).
+  - [x] **AR-7e** (Kiva's go, 2026-12-11) Load dnd-kit lazily: it added about 35 kB zipped to the start. Built: the
+    library is its own file (lib/carrylib.ts), fetched on the first pointer move or the first quiet moment; the Svelte
+    adapter is gone (`@dnd-kit/dom` directly, its renderer and Sortable set-up kept in Lift and SortBlock). A press
+    made before it comes still carries (pressed again for it); a failed fetch (a tab open across a deploy) leaves the
+    page working, nothing lifting, and is tried again at the next move. Start bundle 440 → 405 kB zipped.
 - [ ] **AR-8** One way to tell the user things, and one settings list.
   Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
