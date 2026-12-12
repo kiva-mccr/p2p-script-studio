@@ -504,7 +504,13 @@ test('a collage with a picture left out between two: + links its neighbours, and
   await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/b.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage, without assets/sun.svg, same place assets/b.svg\n');
   await expect(spots).toHaveCount(2);
   await expect(spots.first()).toHaveAccessibleName(/^Place 1: icons-ingredients\.svg, then b\.svg\./);
-  await expect(line.getByRole('button', { name: 'Pictures 1 and 2 share a place: give each its own' })).toBeVisible();
+  // Leaving out the first picture of a shared place leaves the others where they were: a keeps its own place.
+  await line.getByRole('button', { name: 'Pictures 1 and 2 share a place: give each its own' }).click();
+  await line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' }).click();
+  await saved(page).toContain('Timeline: collage, without assets/sun.svg, same place assets/a.svg\n');
+  await t.getByRole('button', { name: /^✓ b\.svg/ }).click();
+  await saved(page).toContain('Timeline: collage, without assets/sun.svg, without assets/b.svg\n');
+  await expect(spots).toHaveCount(2);
 });
 
 // AS-12: at a cut inside one place, the pictures of the other places come again in the new shot. A video among them

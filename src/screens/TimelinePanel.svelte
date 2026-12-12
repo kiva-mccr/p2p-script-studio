@@ -3,7 +3,7 @@
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, picks, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords } from '../lib/readtime.svelte';
   import type { VoiceOver } from '../lib/voice.svelte';
@@ -63,9 +63,14 @@
   }
   let quiet = $state(-1); // the word just clicked: no "a cut would go here" line until the pointer leaves it
 
+  // A picture left out of a collage leaves the others' places as they were (KP-14): places are counted over the shown
+  // pictures, so the one after it, if it shared its place, would otherwise join the place before.
   function toggle(row: Row, path: string) {
     onTimeline(row.id, changeChoices(row, (c) => {
-      c.without = c.without.includes(path) ? c.without.filter((p) => p !== path) : [...c.without, path];
+      if (c.without.includes(path)) return void (c.without = c.without.filter((p) => p !== path));
+      const shown = picks(row);
+      c.same = sameAfter(c.same, rowPlaces(row, c, shown).map((p) => p.filter((q) => q !== path)).filter((p) => p.length));
+      c.without = [...c.without, path];
     }));
   }
   const setClip = (row: Row, clip: Clip) => onTimeline(row.id, changeChoices(row, (c) => (c.clip = clip)));

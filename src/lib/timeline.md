@@ -59,7 +59,9 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   (`placesOf`, `rowPlaces`); a path first in the row, or not in it, shares nothing and is kept as typed.
   KP-14: places are counted over the shown pictures only, so a picture named in `same` joins the shown one before it,
   past any left out. (Counting every picture first left the panel's + dead across a left-out picture, and a move then
-  dropped that link.) A left-out picture keeps its own mark and takes it up again when shown. A row's block carries
+  dropped that link.) A left-out picture keeps its own mark and takes it up again when shown.
+  So leaving a picture out (the panel's `toggle`) first unmarks the one after it if it shared its place, so the
+  others' places stay as they were; a script saved before KP-14 with that shape reads one place fewer. A row's block carries
   `places` (each place's turns, `placeShots`) when it is a collage; `shots` and `picks` stay every picture, as before.
   A collage is two places or more: every picture linked into one place is a sequence (cuts, a clip running on and
   all). Cuts go to the one place with turns (`cutPlace`); with two such places each shares the time equally. Anything
