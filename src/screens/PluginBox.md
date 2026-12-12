@@ -16,3 +16,16 @@ One plugin running (PL-1a, lib/plugins.md): a line with its name and Remove, the
   else a plugin posts is acted on (PL-1c adds the messages, each checked).
 - Leaving its tab or closing its window ends the frame: the app starts again next time, and what it held is gone.
 - The sealed app has no sandbox.html: a note instead.
+- PL-1b, a file in: once the frame says `loaded`, the handed file (`plugged.hand`, for this plugin only) is posted to
+  it, and again on a new hand-over or "Hand it over again". The app gets that one file's bytes and name, nothing else.
+- PL-1b, a file out: a `download` message is only ever an offer. `caught` keeps it only if it is a string name and a
+  Blob of 1 byte to 500 MB, keeps the newest alone, and takes the last part of the name (no path, no leading dots);
+  nothing is written until the person presses Save as a new file, which goes through the Editor's `keepFile`
+  (`addAsset`: a new name, never over a file). Any other message a plugin posts does nothing.
+- From the fresh-eyes review (PL-1b): the offer keeps the row it was made for; a new offer is ignored while one is being
+  saved, and Save can't be pressed for half a second after an offer shows or changes (it pushes the app down, so a
+  click meant for the app, or timed by a plugin, would land on it); the name loses control and direction marks; "Saved"
+  shows the name the file really got (`keeper` returns its line). The agreed mark is read as its own `$derived`, so
+  agreeing to or removing another plugin doesn't start this one again.
+- Not refused: a made file with a program's ending (`.exe`, `.lnk`, `.html`). The person sees the whole name before
+  saving, and the site never runs it (docs/known-gaps.md).

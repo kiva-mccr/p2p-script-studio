@@ -10,7 +10,7 @@
   opens('window: Plugin');
 </script>
 
-<Window labelledby="plugin-title" width={1100} gap={32} onClose={() => (plugged.win = '')}>
+<Window labelledby="plugin-title" width={1100} gap={32} onClose={() => ((plugged.win = ''), plugged.hand?.id === id && (plugged.hand = null))}>
   {#snippet top()}
     <h2 id="plugin-title" data-hide>{plugged.of(id)?.name ?? id}</h2>
   {/snippet}

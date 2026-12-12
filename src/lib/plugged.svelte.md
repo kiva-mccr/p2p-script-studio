@@ -16,3 +16,7 @@ shows it as its tab (`tab`, `shown`) or its window (`win`); `managing` is the Pl
   is the one agreed to.
 - The name and tab-or-window are kept beside the mark so the side panel knows its Plugins tab on opening a script
   without reading plugins/ (nothing may slow opening).
+- PL-1b: `handOver` (from a row's file › Open in …, `plugging.at` in FilesCell) keeps the one file handed (`hand`) and
+  shows the plugin; `keeper` and `shower` are the Editor's (keeping a made file goes through its `keepFile`, which
+  never writes over a file and refuses on a published script). A plugin can call neither: only buttons do.
+- `plugging.at` is the open script's `Plugged`, for a part far from the Editor; null with no script open.

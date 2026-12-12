@@ -33,6 +33,7 @@
   import { pastedName } from '../lib/pasted';
   import { click, double } from '../lib/clicks';
   import { acts } from '../lib/acts';
+  import { plugging } from '../lib/plugged.svelte';
 
   // files: the row's Files lines. root and here: the picked folder and this script's folder name, for "Reuse a
   // file…" (AS-1, #262); row: the row's number. onChange: called with the new list. onNotice: a message for the page.
@@ -218,6 +219,7 @@
       ref.kind === 'path' && { name: 'Open', run: () => void openAsset(ref.target) },
       ref.kind === 'link' && { name: 'Open the link', run: () => void window.open(ref.target, '_blank', 'noopener,noreferrer') },
       ref.kind === 'path' && previews[ref.target] && editable(previews[ref.target]!, ref.target) && !locked && { name: previews[ref.target]!.kind === 'video' ? 'Edit clip' : 'Edit picture', run: () => (editing = i) },
+      ...(ref.kind === 'path' ? (plugging.at?.all ?? []).map((p) => ({ name: `Open in ${p.name}`, run: () => void handTo(p.id, ref.target) })) : []),
       ref.kind === 'link' && !locked && { name: 'Rename', run: () => rename(i) },
       ref.kind === 'words' && !locked && { name: 'Edit', run: () => rename(i) },
       !!cite && ref.kind !== 'words' && (!locked || credited) && { name: credited ? 'See its credit' : 'Add a credit', run: () => (crediting = { i, pick: !credited }) },
@@ -226,6 +228,13 @@
     ];
   };
   let picker: HTMLInputElement;
+
+  // Open in a plugin (PL-1b): the file is handed to it as if dropped on it; what it makes can come back to this row.
+  async function handTo(plugin: string, path: string) {
+    const file = await assetFile(dir, path);
+    if (!file) return onNotice(`${path} isn't in the script's folder. If someone just added it, the shared folder may still be syncing.`);
+    plugging.at?.handOver(plugin, file, id, row);
+  }
 
   async function openAsset(path: string) {
     const file = await assetFile(dir, path);

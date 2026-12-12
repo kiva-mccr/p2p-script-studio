@@ -14,7 +14,8 @@ source, tab or window) and is put in the folder.
   `readManifest` let it through as http(s), opened with `rel="noopener noreferrer"`.
 - Allow agrees to exactly what was read for the "Add …?" page (`asking`: its mark), not to whatever is in the folder
   a moment later.
-- The "Add …?" page must stay true: it says only what the locked box really stops. It does not promise that nothing
+- The "Add …?" page must stay true: it says only what the locked box really stops. It says what a plugin is handed (PL-1b: a file you
+  choose) and that a harmful one could send that out. It does not promise that nothing
   can be sent out (lib/sandbox.md: WebRTC is not covered by the policy); it says to add only code you trust.
 - A new plugin needs a name and a licence; the form's checks show in a `Notice`, never a browser bubble.
 - The sealed file has no sandbox.html: the window shows a note and nothing else (`__SEALED__`).

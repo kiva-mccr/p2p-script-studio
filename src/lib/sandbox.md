@@ -32,3 +32,13 @@ says it's ready; its inline script puts it in place, runs its scripts and posts 
   anything that hands the box data (PL-1b, PL-1c) says so where the person agrees.
 - A frame can also take itself to another page of this site (`frame-src 'self'` allows it, nothing else), where the
   site's own headers refuse to be framed; it stays sandboxed with no origin.
+- PL-1b, in the box's own script: `give` puts a handed file into the app's `input[type=file]` when it has one, else
+  drops it on the middle of the page (dragenter, dragover, drop with a `DataTransfer`). The app's Download is caught, after the app's own click handlers ran (some set the address only then),
+  three ways (`link.click()`, a click event sent to a link not in the page as FileSaver.js does, a real click): a
+  link with `download` to a blob: made here (`URL.createObjectURL` is wrapped to remember them) or a data: address is
+  posted to the site as `{ download: { name, blob } }`. A blob: address can't be fetched under the policy, hence the
+  wrap. The app shares this page, so it can post the same messages itself: the site trusts none of them
+  (screens/PluginBox.md). A calculator's download is caught too and WikiFile ignores it.
+- Not caught: a save through `showSaveFilePicker` (not there without an origin), a new tab or a form.
+- `URL.revokeObjectURL` is wrapped too, so a remembered blob goes when the app takes its address back (an image tool
+  making an address per edit otherwise kept every one).

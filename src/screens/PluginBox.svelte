@@ -15,9 +15,11 @@
   let frame = $state<HTMLIFrameElement>();
   const name = $derived(plugged.of(id)?.name ?? id);
 
+  // Read as its own value: agreeing to or removing another plugin must not start this one again.
+  const agreedMark = $derived(plugged.of(id)?.mark);
   $effect(() => {
     let gone = false;
-    const mark = plugged.of(id)?.mark;
+    const mark = agreedMark;
     at = 'reading';
     if (__SEALED__) return;
     loadPlugin(plugged.root, id).then((got) => {
@@ -33,7 +35,50 @@
   // messages count, and all it is ever sent is the agreed app.
   function heard(e: MessageEvent) {
     if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
-    if (e.data.ready && html) frame.contentWindow?.postMessage({ html }, '*');
+    if (e.data.ready && html) ((loaded = false), frame.contentWindow?.postMessage({ html }, '*'));
+    else if (e.data.loaded) loaded = true;
+    else if (e.data.download) caught(e.data.download);
+  }
+
+  // A file of a row handed to this plugin (PL-1b): once the app has run, it is dropped on it, and again for each
+  // new hand-over. The app gets a copy of that one file's bytes and its name: no folder, no path.
+  let loaded = $state(false);
+  const hand = $derived(plugged.hand?.id === id ? plugged.hand : null);
+  $effect(() => {
+    if (loaded && hand) frame?.contentWindow?.postMessage({ file: hand.file }, '*');
+  });
+
+  // The app's own Download, caught in the box (PL-1b): nothing is saved until the person presses Save as a new file.
+  // What a plugin posts is not trusted: only a name and a Blob of a size the folder can take are kept, and only the
+  // newest, so a plugin can't pile up offers.
+  const MADE_LIMIT = 500 * 1024 * 1024;
+  // The offer keeps the row it was made for: a file handed from another row meanwhile doesn't move it there.
+  let made = $state.raw<{ file: File; row: string; n: number } | null>(null);
+  let saving = $state(false);
+  let saved = $state<{ line: string; n: number } | null>(null);
+  // Save can't be pressed for a moment after an offer shows or changes: the offer pushes the app down the page, and
+  // a click meant for the app (or one a plugin timed its offer for) must not land on Save.
+  let settled = $state(false);
+  let settle: ReturnType<typeof setTimeout> | undefined;
+  function caught(d: unknown) {
+    const { name, blob } = (d ?? {}) as { name?: unknown; blob?: unknown };
+    if (saving || typeof name !== 'string' || !(blob instanceof Blob) || !blob.size || blob.size > MADE_LIMIT) return;
+    // The last part of its name only, with nothing that hides what it is (control and direction marks).
+    const clean = (name.split(/[\\/]/).pop() ?? '').replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/^\.+/, '').trim().slice(0, 120);
+    made = { file: new File([blob], clean || 'download', { type: blob.type }), row: hand?.row ?? '', n: hand?.n ?? 0 };
+    saved = null;
+    settled = false;
+    clearTimeout(settle);
+    settle = setTimeout(() => (settled = true), 500);
+  }
+  $effect(() => () => clearTimeout(settle));
+  async function save() {
+    if (!made || saving || !settled) return;
+    saving = true;
+    const { file, row, n } = made;
+    const line = await plugged.keeper(row, file, name).catch(() => '');
+    saving = false;
+    if (line) ((saved = { line: line.replace(/^assets\//, ''), n: row ? n : 0 }), (made = null));
   }
 </script>
 
@@ -57,6 +102,19 @@
       <button class="outline small" onclick={() => (plugged.remove(id), (plugged.managing = true))}>Look at it again</button>
     </Notice>
   {:else}
+    {#if hand}
+      <p class="handed"><span>Working on <b data-hide>{hand.file.name}</b>, from row {hand.n}</span>
+        <button class="link small" onclick={() => frame?.contentWindow?.postMessage({ file: hand.file }, '*')}>Hand it over again</button></p>
+    {/if}
+    {#if made}
+      <Notice kind="note" row --notice-margin="8px 12px">
+        <p>It made <b data-hide>{made.file.name}</b>.</p>
+        <button class="dark small" class:busy={saving} disabled={saving || !settled} onclick={save}>{#if saving}<Spin /> Saving…{:else}Save as a new file{made.row ? ` on row ${made.n}` : ''}{/if}</button>
+        <button class="link small" onclick={() => (made = null)}>Discard</button>
+      </Notice>
+    {:else if saved}
+      <Notice kind="done" --notice-margin="8px 12px">Saved as a new file, <b data-hide>{saved.line}</b>{saved.n ? `, on row ${saved.n}` : ''}.</Notice>
+    {/if}
     <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} data-hide></iframe>
   {/if}
 </section>
@@ -68,6 +126,8 @@
   header b { color: var(--ink); font-weight: 600; }
   header button { margin-left: auto; }
   iframe { flex: 1; min-height: 0; display: block; width: 100%; border: 0; background: var(--white); }
+  .handed { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 4px 0 12px; border-bottom: 1px solid var(--line); font-size: var(--text-s); color: var(--muted); }
+  .handed span { min-width: 0; overflow-wrap: anywhere; }
   .wait { display: flex; align-items: center; gap: 8px; margin: 12px; color: var(--muted); font-size: var(--text-m); }
   p { margin: 0; }
 </style>

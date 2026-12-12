@@ -1,5 +1,6 @@
 import { expect, test, type Page } from './base';
 import { listFiles, readFile, writeFile } from './folder';
+import { readFileSync } from 'node:fs';
 
 // HTML plugins (PL-1a, lib/plugins.md): someone else's app, unchanged, in its own folder of plugins/ beside the
 // scripts with a plugin.json; added by agreeing once in this browser, run in the locked box as a tab or a window.
@@ -159,4 +160,132 @@ test('a folder that is no plugin says why, and a manifest’s words are only eve
   await win.getByRole('button', { name: 'Allow' }).click();
   await expect(page.getByRole('complementary', { name: 'Plugins' }).getByText('<img src=x')).toBeVisible();
   expect(await page.title()).not.toBe('pwned');
+});
+
+// PL-1b: a row's file goes into the app as if dropped (or picked, when the app has a file box), and the app's own
+// Download is caught as "Save as a new file" on that row. No adapter: the app knows nothing of the site.
+const EXAMPLE = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
+// Someone else's tool: takes a dropped text file, upper-cases it, and downloads the result the way `how` says.
+const tool = (how: string, input = false) => `<!doctype html><html><head><title>Shouter</title></head><body style="margin:0">
+<div id="zone" style="height:100vh">${input ? '<input type="file" id="pick">' : 'Drop a file'}<button id="save">Download</button><p id="got"></p></div>
+<script>
+  let name = '', text = '';
+  const take = async (file) => { name = file.name; text = (await file.text()).toUpperCase(); document.getElementById('got').textContent = name + ': ' + text; };
+  ${input ? "document.getElementById('pick').addEventListener('change', (e) => take(e.target.files[0]));" : `
+  const zone = document.getElementById('zone');
+  zone.addEventListener('dragover', (e) => e.preventDefault());
+  zone.addEventListener('drop', (e) => { e.preventDefault(); take(e.dataTransfer.files[0]); });`}
+  document.getElementById('save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.download = '../loud ' + name;
+    ${how}
+  });
+</script></body></html>`;
+const BLOB_CLICK = "a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.click(); URL.revokeObjectURL(a.href);";
+const DATA_EVENT = "a.href = 'data:text/plain;base64,' + btoa(text); a.dispatchEvent(new MouseEvent('click'));"; // as FileSaver.js does
+const IN_PAGE = "a.href = 'data:text/plain,' + encodeURIComponent(text); a.textContent = 'here'; document.body.append(a); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));";
+const NOTES = { 'Episode 03/script.md': EXAMPLE.replace('assets/leaf-closeup.jpg', 'assets/notes.txt'), 'Episode 03/assets/notes.txt': 'every leaf' };
+
+async function addAndOpenIn(page: Page, plugin: string) {
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: `Add ${plugin}` }).click();
+  await expect(win.getByText('a plugin made to do harm could send out a file you hand it')).toBeVisible(); // said before it is agreed to
+  await win.getByRole('button', { name: 'Allow' }).click();
+  await expect(page.locator('iframe')).toBeVisible();
+  if (await page.getByRole('dialog').count()) await page.getByRole('dialog').getByRole('button', { name: 'Close' }).click(); // a window plugin opened over the row
+  await page.getByRole('group', { name: 'Images and files, row 1' }).locator('.chip, .shot').first().click({ button: 'right' });
+  await page.getByRole('menu', { name: 'Actions' }).getByRole('menuitem', { name: `Open in ${plugin}` }).click();
+}
+
+for (const [way, how, input] of [['a blob link clicked', BLOB_CLICK, false], ['a data link sent a click, as FileSaver.js does', DATA_EVENT, true], ['a link in the page', IN_PAGE, false]] as const) {
+  test(`a row's file goes into a plugin and its download comes back as a new file on the row: ${way}`, async ({ page, studio }) => {
+    await studio.open({ ...NOTES, 'plugins/shouter/index.html': tool(how, input), 'plugins/shouter/plugin.json': JSON.stringify({ name: 'Shouter', licence: 'MIT', show: 'window' }) });
+    await addAndOpenIn(page, 'Shouter');
+    const box = page.getByRole('dialog', { name: 'Shouter' });
+    await expect(box.getByText('Working on notes.txt, from row 1')).toBeVisible();
+    const app = page.frameLocator('iframe[title="Shouter"]');
+    await expect(app.locator('#got')).toHaveText('notes.txt: EVERY LEAF');
+    await expect(box.getByRole('status')).toHaveCount(0);
+    await app.locator('#got').evaluate((el) => (el.textContent = ''));
+    await box.getByRole('button', { name: 'Hand it over again' }).click();
+    await expect(app.locator('#got')).toHaveText('notes.txt: EVERY LEAF');
+    const downloads: unknown[] = [];
+    page.on('download', (d) => downloads.push(d));
+    await app.getByRole('button', { name: 'Download' }).click();
+    await expect(box.getByRole('status')).toContainText('It made loud notes.txt.'); // its name can't carry a path
+    expect(await listFiles(page, 'Episode 03/assets')).toEqual(['notes.txt']); // nothing is saved until asked
+    await box.getByRole('button', { name: 'Save as a new file on row 1' }).click();
+    await expect(box.getByRole('status')).toContainText('Saved as a new file, loud notes.txt, on row 1.');
+    expect(await readFile(page, 'Episode 03/assets/loud notes.txt')).toBe('EVERY LEAF');
+    expect(await readFile(page, 'Episode 03/assets/notes.txt')).toBe('every leaf'); // the file handed in is as it was
+    await box.getByRole('button', { name: 'Close' }).click();
+    await expect(page.getByRole('group', { name: 'Images and files, row 1' })).toContainText('loud notes.txt');
+    await expect.poll(async () => readFile(page, 'Episode 03/script.md')).toContain('- assets/loud notes.txt');
+    expect(downloads).toEqual([]); // the browser itself downloaded nothing
+  });
+}
+
+test('a second download of the same name never writes over the first, and a plugin can’t make the site save by itself', async ({ page, studio }) => {
+  await studio.open({ ...NOTES, 'Episode 03/assets/loud notes.txt': 'already here', 'plugins/shouter/index.html': tool(BLOB_CLICK), 'plugins/shouter/plugin.json': JSON.stringify({ name: 'Shouter', licence: 'MIT', show: 'tab' }) });
+  await addAndOpenIn(page, 'Shouter');
+  const panel = page.getByRole('complementary', { name: 'Plugins' });
+  const app = page.frameLocator('iframe[title="Shouter"]');
+  await expect(app.locator('#got')).toHaveText('notes.txt: EVERY LEAF');
+  await app.getByRole('button', { name: 'Download' }).click();
+  await panel.getByRole('button', { name: 'Save as a new file on row 1' }).click();
+  await expect(panel.getByRole('status')).toContainText('Saved as a new file, loud notes 2.txt, on row 1.'); // the name it really got
+  expect(await readFile(page, 'Episode 03/assets/loud notes.txt')).toBe('already here');
+  expect(await readFile(page, 'Episode 03/assets/loud notes 2.txt')).toBe('EVERY LEAF');
+  // A plugin can't make the site save by itself, whatever it posts: only the newest offer shows, and waits.
+  await app.locator('body').evaluate(() => {
+    for (let i = 0; i < 5; i++) parent.postMessage({ download: { name: `spam ${i}.txt`, blob: new Blob(['x']) } }, '*');
+    parent.postMessage({ download: { name: 'C:\\\\Users\\\\..\\\\\u202egpj.exe', blob: new Blob(['x']) } }, '*');
+    parent.postMessage({ download: { name: 7, blob: 'not a blob' } }, '*');
+    parent.postMessage({ save: true, keeper: true, html: '<p>mine</p>' }, '*');
+  });
+  await expect(panel.getByRole('status')).toContainText('It made gpj.exe.'); // no path, no mark that turns its name round
+  await expect(panel.getByRole('status')).toHaveCount(1);
+  await expect(panel.getByRole('button', { name: /^Save as a new file/ })).toBeEnabled(); // only after a moment: an offer can't arrive under a click
+  expect((await listFiles(page, 'Episode 03/assets')).sort()).toEqual(['loud notes 2.txt', 'loud notes.txt', 'notes.txt']);
+  await panel.getByRole('button', { name: 'Discard' }).click();
+  await expect(panel.getByRole('status')).toHaveCount(0);
+});
+
+test('a file made by a plugin that was handed none is kept in the script’s folder, on no row', async ({ page, studio }) => {
+  await studio.open({ ...NOTES, 'plugins/shouter/index.html': tool("a.download = 'made.txt'; a.href = URL.createObjectURL(new Blob(['made here'])); a.click();"), 'plugins/shouter/plugin.json': JSON.stringify({ name: 'Shouter', licence: 'MIT', show: 'window' }) });
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Shouter' }).click();
+  await win.getByRole('button', { name: 'Allow' }).click();
+  const box = page.getByRole('dialog', { name: 'Shouter' });
+  await page.frameLocator('iframe[title="Shouter"]').getByRole('button', { name: 'Download' }).click();
+  await expect(box.getByRole('status')).toContainText('It made made.txt.');
+  await box.getByRole('button', { name: 'Save as a new file', exact: true }).click();
+  await expect(box.getByRole('status')).toContainText('Saved as a new file, made.txt.');
+  await expect(page.getByText("Saved as assets/made.txt in the script's folder.")).toBeVisible();
+  expect(await readFile(page, 'Episode 03/assets/made.txt')).toBe('made here');
+  expect(await readFile(page, 'Episode 03/script.md')).not.toContain('made.txt');
+});
+
+test('a published script takes no file from a plugin, and the same bytes still make a new file', async ({ page, studio }) => {
+  const made = "a.download = 'notes.txt'; a.href = URL.createObjectURL(new Blob(['every leaf'])); a.click();"; // byte for byte the file already there
+  const plugin = { 'plugins/shouter/index.html': tool(made), 'plugins/shouter/plugin.json': JSON.stringify({ name: 'Shouter', licence: 'MIT', show: 'window' }) };
+  await studio.open({ ...NOTES, ...plugin });
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Shouter' }).click();
+  await win.getByRole('button', { name: 'Allow' }).click();
+  const box = page.getByRole('dialog', { name: 'Shouter' });
+  await page.frameLocator('iframe[title="Shouter"]').getByRole('button', { name: 'Download' }).click();
+  await box.getByRole('button', { name: 'Save as a new file', exact: true }).click();
+  await expect(box.getByRole('status')).toContainText('Saved as a new file, notes 2.txt.');
+  expect(await readFile(page, 'Episode 03/assets/notes 2.txt')).toBe('every leaf');
+
+  await writeFile(page, 'Episode 03/script.md', NOTES['Episode 03/script.md'].replace(/^status:.*$/m, 'status: published'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Choose folder' }).or(page.getByText('Every leaf you have ever seen').first()).first().waitFor();
+  await (await openPlugins(page)).getByRole('button', { name: 'Open Shouter' }).click();
+  await page.frameLocator('iframe[title="Shouter"]').getByRole('button', { name: 'Download' }).click();
+  await box.getByRole('button', { name: 'Save as a new file', exact: true }).click();
+  await expect(box.getByText('It made notes.txt.')).toBeVisible(); // still only an offer
+  await expect(box.getByText('Saved as a new file')).toHaveCount(0);
+  expect((await listFiles(page, 'Episode 03/assets')).sort()).toEqual(['notes 2.txt', 'notes.txt']);
 });

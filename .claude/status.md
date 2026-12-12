@@ -19,8 +19,9 @@ line; finished steps themselves go in ROADMAP.md.
   The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
   list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
 - PL-1 (HTML plugins, docs/plugins.md, lib/plugins.md): PL-1a is done (2026-12-12): the `plugins/` folder, plugin.json,
-  ⋯ › Plugins, a plugin running in the locked box as a tab or a window, agreed once per browser by fingerprint. Next:
-  PL-1b (a file in, the app's download out), then PL-1c (an adapter and Penpal: read the words, suggest). KP-31: the
+  ⋯ › Plugins, a plugin running in the locked box as a tab or a window, agreed once per browser by fingerprint.
+  PL-1b is done (2026-12-12): a row's file › Open in …, the app's download caught as Save as a new file. Next:
+  PL-1c (an adapter and Penpal: read the words, suggest). KP-31: the
   box can't switch off WebRTC, so nothing may claim a plugin can't send anything out.
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost

@@ -87,3 +87,5 @@ preview's bottom on hover or focus (#209, AP-58).
   `picture`, which reads the whole file (`assetFile`); its right-click menu says "Edit picture". A picture shown
   under 110 px wide (`SMALL`, its width from Preview's `onWidth`) has no ✎ Edit over it: on a tiny icon the bar's
   button covered the picture's middle, where a carry starts, and a carry can't start on a button (lift.spec caught it).
+- A file's menu lists "Open in <plugin>" for each plugin agreed to (PL-1b, `plugging.at`): `handTo` reads the file and
+  hands it over. Offered on a published script too: it changes nothing; saving what comes back is refused there.

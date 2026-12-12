@@ -5,6 +5,8 @@ import type { Plugin, Show } from './plugins';
 import { keep, recall } from './remember';
 
 type Agreed = { mark: string; name: string; show: Show };
+/** A file of a row, handed to a plugin (PL-1b): `row` is the row's id, `n` its number, `seq` counts the hand-overs. */
+export type Handed = { id: string; file: File; row: string; n: number; seq: number };
 
 function kept(key: string): Record<string, Agreed> {
   const good: Record<string, Agreed> = {};
@@ -29,6 +31,13 @@ export class Plugged {
   /** The plugin the side panel's tab shows, and the one open in a window ('' for none). */
   tab = $state('');
   win = $state('');
+  /** The file last handed to a plugin from a row (PL-1b): its box drops it on the app, and a file the app makes then
+   * is offered for that row. */
+  hand = $state.raw<Handed | null>(null);
+  /** Set by the Editor: shows an opened plugin (its tab is in Write), and keeps a file a plugin made as a new file,
+   * on a row or just in the script's folder ('' for no row). Never over a file that is there. */
+  shower: (id: string) => void = () => {};
+  keeper: (row: string, file: File, from: string) => Promise<string> = async () => ''; // its Files line, '' when not kept
 
   constructor(readonly root: FileSystemDirectoryHandle) {
     this.#key = `plugins:${root.name}`;
@@ -38,6 +47,17 @@ export class Plugged {
   /** What was agreed to for a plugin, if anything. Its own entry only: a folder may be named `constructor`. */
   of(id: string): Agreed | undefined {
     return Object.hasOwn(this.agreed, id) ? this.agreed[id] : undefined;
+  }
+
+  /** Every agreed plugin, by name: a row's file offers "Open in …" for each. */
+  get all(): { id: string; name: string }[] {
+    return Object.entries(this.agreed).map(([id, a]) => ({ id, name: a.name })).sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  /** Opens a plugin and hands it one file of a row, as if dropped on it. */
+  handOver(id: string, file: File, row: string, n: number) {
+    this.hand = { id, file, row, n, seq: (this.hand?.seq ?? 0) + 1 };
+    this.shower(id);
   }
 
   /** The agreed plugins that show as a tab, by name: the side panel has its Plugins tab while there is one. */
@@ -60,6 +80,7 @@ export class Plugged {
     const { [id]: _gone, ...rest } = kept(this.#key);
     this.agreed = rest;
     if (this.win === id) this.win = '';
+    if (this.hand?.id === id) this.hand = null;
     if (this.tab === id) this.tab = '';
     this.#keep();
   }
@@ -80,3 +101,6 @@ export class Plugged {
     keep(this.#key, JSON.stringify(this.agreed));
   }
 }
+
+/** The open script's plugins, for a part far from the Editor (a row's file, in its menu): null with no script open. */
+export const plugging = $state<{ at: Plugged | null }>({ at: null });

@@ -398,7 +398,14 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   file), a big one (tens of MB posted to the frame), Edge on Windows, the network drive, and two people adding the
   same plugin. The locked box's WebRTC gap (KP-31) was seen to exist in test Chromium (a peer connection gathered a
   candidate inside the box); no real leak was attempted.
-  In the box an app's own Download, pop-ups and `alert`/`confirm` do nothing (PL-1b catches the download); an app that
+  In the box pop-ups and `alert`/`confirm` do nothing (its Download is caught since PL-1b); an app that
   relies on them looks broken until then. A folder that can't be read lists as "no plugins" rather than saying why.
 - UI-2's Inter (2026-12-12): seen only in test Chromium on Linux. Unseen in Edge on Windows (where Segoe UI showed
   before), in print, and in the sealed file opened from disk (it carries every subset, about 0.3 MB more).
+- A file in and out of a plugin (PL-1b, 2026-12-12): seen only in test Chromium with made-up tools (a drop zone, a
+  file box; a blob link clicked, a data link sent a click as FileSaver.js does, a link in the page). Not seen: a real
+  published app (one that reads the drop from `dataTransfer.items`, wants a real pointer place, or saves through the
+  save picker won't work), a photo of tens of MB, Edge on Windows.
+  A plugin can offer a file with a program's ending (`.exe`, `.lnk`, `.html`): the whole name shows before Save and
+  the site never runs it, but it would sit in the shared folder. The row number on the offer is the one at hand-over
+  (rows added above since aren't counted; the file still lands on the right row).
