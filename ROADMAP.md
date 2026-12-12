@@ -2806,9 +2806,16 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     Confirmed, on the work PC only (Kiva's reading, 2026-12-11): rows 1 to 4, 9 to 12, 18 and 19 at 7 to 8 frames a
     second against 25 to 32 on light rows; about 100 ms a frame behind on the graphics card; 28 freezes adding to
     3.1 s; the sensor costs 14 to 20 ms there.
-  - **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
+  - [x] **PB-24** (Kiva's third reading only, 2026-12-10) The 4K clip stood still for the last 2.2 s of row 1. Seen
     once: reproduce before anything else.
-    Risk: seen once, so it may never reproduce, and a guessed fix could hide it.
+    Reproduced (2026-12-11, /mnt/project-files/pb24/findings.md): the clip was waiting, its clock stopped while it
+    still counted as playing (the reading's freeze ended only at the cut, and the clip never reached its end). In the
+    test browser a 4K H.264 clip whose bytes came at 9.2 Mbit/s (it needs 11) gave the same picture; a CPU slowed 1
+    to 8× never did (frames dropped, the clip ended on time). Likely the drive; a graphics card holding the decoder
+    can't be ruled out here. Built (Kiva's Go): an edited clip off its row by over half a second is put back
+    (screens/MediaPlayer.md), and "video: waiting" says how long and how much file was loaded ahead.
+    Kiva's next work-PC reading: any "video: waiting" with `ahead` near 0 is the drive, plenty is the card.
+    Left (for Kiva to rank): a collage with no turns gets no row time, so a clip in one that waits isn't caught up.
   - **PB-26** (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
     ran; row 18's coast, reversed, froze 1,659 and 801 ms. Cause for row 11: one key frame in 8 s, so going backwards
     decodes the whole clip first. The snowplough fix thread is on it.

@@ -68,6 +68,8 @@ line; finished steps themselves go in ROADMAP.md.
   HI-6 (History's timeline moves like a map: drag, smooth wheel zoom, − + Fit; d3-zoom, lib/panzoom.svelte.md, 2026-12-11) is done.
   PB-26 (the big example's reversed snowplough stood still in its collage: long stretches handed over a part at a time,
   reversed clips opened two shots ahead, the element stepped back until the first frame, lib/backwards.md, 2026-12-11) is done.
+  PB-24 (the 4K clip standing still: it waited for its file; an edited clip off its row is put back, and "video: waiting",
+  screens/MediaPlayer.md, 2026-12-12) is done; the work PC's next reading says drive or graphics card.
   WL-1 (save a comment as a lesson in the wiki, lib/lessons.md, 2026-12-11) is done; WL-2 (an assistant that learns from
   the lessons) is an idea to rank.
   Live Markdown (LM, the user's pick B, 2026-12-11): LM-1 (wiki pages as one live box, CodeMirror 6, lib/livemd.md) is
