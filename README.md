@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 685, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 688, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 688](https://github.com/kiva-mccr/p2p-script-studio/pull/688): AR-8a: one look for messages, where they happen (Notice)
 - 2026-12-12 · [PR 685](https://github.com/kiva-mccr/p2p-script-studio/pull/685): TR-1: the tour is made of the cards each screen declares
 - 2026-12-12 · [PR 686](https://github.com/kiva-mccr/p2p-script-studio/pull/686): DK-3: a reply being typed in Comments survives moving the tab to the other side
 - 2026-12-12 · [PR 682](https://github.com/kiva-mccr/p2p-script-studio/pull/682): KP-22: a row id twice no longer blanks Write; the big example's branch copies are written whole
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 639](https://github.com/kiva-mccr/p2p-script-studio/pull/639): AR-7d: speaker list with first-letter pick, braked wheel zoom, join signs as a helper
 - 2026-12-11 · [PR 638](https://github.com/kiva-mccr/p2p-script-studio/pull/638): AR-7c: a grip or a held press carries a row or a file; the grip helper
 - 2026-12-11 · [PR 637](https://github.com/kiva-mccr/p2p-script-studio/pull/637): EQ-2 follow-up: preview equations as pictures; KaTeX fonts read after its stylesheet
-- 2026-12-11 · [PR 636](https://github.com/kiva-mccr/p2p-script-studio/pull/636): EQ-2: real equations over the timeline preview and in the exported video
 
 ## The app's size
 

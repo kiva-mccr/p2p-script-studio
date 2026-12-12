@@ -66,3 +66,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,b16712b,682,368,34192,6013,770,90,"KP-22: a row id twice no longer blanks Write; the big example's branch copies are written whole"
 2026-12-12,250c0b0,686,369,34204,6017,771,90,"DK-3: a reply being typed in Comments survives moving the tab to the other side"
 2026-12-12,9feeea6,685,369,34250,6022,773,90,"TR-1: the tour is made of the cards each screen declares"
+2026-12-12,a6e2ea9,688,370,34266,6022,774,90,"AR-8a: one look for messages, where they happen (Notice)"
