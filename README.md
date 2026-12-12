@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 678, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 682, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -23,6 +23,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 682](https://github.com/kiva-mccr/p2p-script-studio/pull/682): KP-22: a row id twice no longer blanks Write; the big example's branch copies are written whole
 - 2026-12-12 · [PR 678](https://github.com/kiva-mccr/p2p-script-studio/pull/678): PB-27: pause with a notice when the headphones disconnect
 - 2026-12-12 · [PR 679](https://github.com/kiva-mccr/p2p-script-studio/pull/679): KP-11a: a tab left open across a deploy offers a reload to the new version
 - 2026-12-12 · [PR 676](https://github.com/kiva-mccr/p2p-script-studio/pull/676): BX-11: the big example's clips have a key frame every second
@@ -62,7 +63,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 636](https://github.com/kiva-mccr/p2p-script-studio/pull/636): EQ-2: real equations over the timeline preview and in the exported video
 - 2026-12-11 · [PR 635](https://github.com/kiva-mccr/p2p-script-studio/pull/635): RL-3: split Timeline.svelte (nothing on screen changes)
 - 2026-12-11 · [PR 633](https://github.com/kiva-mccr/p2p-script-studio/pull/633): EQ-1: equation helpers (type visually or with a live preview, start from a sample), chemistry and units
-- 2026-12-11 · [PR 632](https://github.com/kiva-mccr/p2p-script-studio/pull/632): RL-2 follow-up: tighter Play-start limits in the playback guard
 
 ## The app's size
 
