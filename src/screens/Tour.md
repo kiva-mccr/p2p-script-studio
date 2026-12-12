@@ -2,10 +2,11 @@
 
 The guided tour's card and dimming (AP-34, board 53): a ring round the part a step points at, the rest dimmed and
 not clickable, and a card beside it (below, above, right or left, whichever fits) with Skip tour, Back and Next,
-ending on "Your turn". → and ← step, Esc skips. The steps are `lib/tour.ts`.
+ending on "Your turn". → and ← step, Esc skips. The steps are what the screens declare (TR-1, `lib/tour.md`).
 
 - **Used by:** `screens/Editor.svelte`, only in the example (App.svelte passes `tour`, which goes up when Take the
   tour is clicked). **Tests:** `tests/e2e/tour.spec.ts`, `tests/e2e/meet.spec.ts` (the helpers part).
+- **Tour:** none (it draws the tour).
 
 ## Rules and pitfalls
 
@@ -47,7 +48,7 @@ ending on "Your turn". → and ← step, Esc skips. The steps are `lib/tour.ts`.
 - Meet the helpers (HP-9, mock-up https://claude.ai/artifact/4ya8CvZ2UnPZSkbn9yTjN2) is the optional last part: a
   link on every "Your turn" card, a button on the welcome and a link in the example's bar (`meet.asked`,
   lib/help.svelte.ts, taken here once this screen is there; from another tab it asks for Write first). One card per
-  helper that is on (`MEET`, lib/tour.md), with the tour's own ring, dimming and keys, a pointer on the sign
+  helper that is on (the cards declared for `'helpers'`, lib/tour.md), with the tour's own ring, dimming and keys, a pointer on the sign
   (Pointer.md), and each helper shown is `helpers.meet`: it does not introduce itself again (Intro.md). Finish opens
   Settings › Helpers (`settingsAsk.helper = 'all'`: nothing lit); with every helper off there is no card at all.
 - Signs not on screen at rest are brought up for their card only, and put away by `release()` on every way out: the

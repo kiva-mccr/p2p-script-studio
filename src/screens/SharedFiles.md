@@ -9,6 +9,7 @@ Without `onAdd` it only browses ("Files in every script", from the script list's
 listed, a file or link opens in a new tab, and a script's name opens that script.
 
 - **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

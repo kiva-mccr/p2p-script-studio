@@ -6,6 +6,7 @@ What a tab shows comes from `Planning.svelte` (`body`), which draws one of these
 
 - **Used by:** `Planning.svelte`. **Tests:** `tests/e2e/docks.spec.ts`, and every test of the panel
   (`planning.spec.ts`, `comments.spec.ts`, `wiki.spec.ts`).
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

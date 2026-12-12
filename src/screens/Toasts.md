@@ -5,6 +5,7 @@ the Undo offer (UX-1, `lib/undo.svelte.ts`; its words are `UndoMessage.svelte`) 
 `Editor.svelte` (CU-1).
 
 - **Used by:** `screens/Editor.svelte`. **Tests:** many e2e tests find them by `.toasts` and `[data-undo]` (keep both).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

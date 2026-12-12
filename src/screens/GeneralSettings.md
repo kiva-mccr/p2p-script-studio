@@ -5,6 +5,7 @@ the speaking speed with − and + (10 at a time), and "Use N", the takes' speed,
 the speed already.
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/helptext.spec.ts`, `tests/e2e/readtime.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

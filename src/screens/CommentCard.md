@@ -5,6 +5,7 @@ or delete your own (RV-7), with files (RV-11). Taken out of Review for Write's C
 the same card.
 
 - **Used by:** `Review.svelte`, `Comments.svelte`. **Tests:** `tests/e2e/review.spec.ts`, `attach.spec.ts`, `comments.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

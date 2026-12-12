@@ -5,6 +5,7 @@ removed" (or "2 changes left" once a row is ticked Seen), ‹ › through the ch
 and Got it.
 
 - **Used by:** `screens/Editor.svelte` (above Write, and above Review when it has no RV-4 round). **Tests:** `tests/e2e/visit.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

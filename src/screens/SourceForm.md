@@ -4,6 +4,7 @@ A new source (AP-8, board 2): title, author, publisher, link, date, an excerpt a
 pasted), and a note; Save and cite writes it to `wiki/sources/` and cites it.
 
 - **Used by:** `CitePicker.svelte`. **Tests:** `tests/e2e/citations.spec.ts`, `cover.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

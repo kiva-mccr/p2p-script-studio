@@ -5,6 +5,7 @@ value; a double-click on the value turns it into a box to type any speed from 0.
 
 - **Used by:** `screens/TimelineView.svelte`, the timeline bar's View panel (SB-24), with something to play; `EditClip.svelte`
   with `rate` and `onRate` for one video's speed (AS-5), which leaves the script's speed alone. **Tests:** `tests/e2e/speed.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

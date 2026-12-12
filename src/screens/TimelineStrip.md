@@ -5,6 +5,7 @@ moves the playhead (SB-28, `Playhead`'s `reach…`); open, the tracks' scroll ba
 
 - **Used by:** `screens/Timeline.svelte` (folded), `screens/TimelineTracks.svelte` (open). **Tests:**
   `tests/e2e/timeline.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

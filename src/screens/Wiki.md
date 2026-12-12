@@ -5,6 +5,7 @@ search, + New page and + New source, and a page or a source opened (`WikiPage`, 
 Write's side panel (a Wiki tab, `Planning.svelte`) and in `WikiWindow.svelte` from the script list.
 
 - **Used by:** `Editor.svelte` (the side panel), `WikiWindow.svelte`. **Tests:** `tests/e2e/wiki.spec.ts`, `cover.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -7,6 +7,7 @@ It is hidden from screen readers: the words beside it, or a `title` on its wrapp
 - **Used by:** `Loading.svelte`, `Header.svelte` (Assets while files are checked; Review and History while switching),
   `Planning.svelte` (the Comments count), `SharedFiles.svelte` (other scripts still being read), `ReviewComments.svelte`, `CommentCard.svelte`, `Take.svelte`.
 - **Tests:** `tests/e2e/loading.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

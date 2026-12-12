@@ -10,6 +10,7 @@ browser only, or also in the folder on this computer when one is picked; the foo
 whole team" while Citations is the section in view.
 
 - **Used by:** `screens/Header.svelte` (⋯ in a script) and `screens/List.svelte` (the gear, UX-18). **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

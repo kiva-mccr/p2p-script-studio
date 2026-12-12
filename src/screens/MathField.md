@@ -4,6 +4,7 @@ One equation in MathLive's field (MIT, pinned 0.111.4; EQ-1), with its symbol ke
 `onleave` on Esc or Enter, `paint(hex)` to colour the selected part (or all of it).
 
 - **Used by:** `EquationStrip.svelte`. **Tests:** `tests/e2e/equations.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

@@ -5,6 +5,7 @@ buttons (`actions`), and adds the list of attached files with ×, Attach file, a
 `files` are new ones (saved with the note by `lib/comments.ts`), `kept` ones already saved (when editing).
 
 - **Used by:** `screens/Review.svelte`. **Tests:** `tests/e2e/attach.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

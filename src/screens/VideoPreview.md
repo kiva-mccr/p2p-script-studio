@@ -6,6 +6,7 @@ video itself playing. While a video is being made: the progress and Cancel (AU-1
 one sound (lib/onesound.ts).
 
 - **Used by:** `screens/ExportVideo.svelte`. **Tests:** `tests/e2e/video.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

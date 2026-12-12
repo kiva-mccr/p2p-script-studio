@@ -1,3 +1,10 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('write', 110, { target: 'feedback', title: 'Feedback mode', text: 'Feedback… turns the pointer into a picker: click the part it\'s about (outlined in orange), write what\'s wrong, and send it with a picture of that part, the script\'s words covered.', show: 'feedback' });
+</script>
+
 <script lang="ts">
   import { shows } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';

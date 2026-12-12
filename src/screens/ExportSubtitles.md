@@ -5,6 +5,7 @@ letters a line, reading speed, .srt or .vtt; kept as `export-subtitles`) and Sav
 which makes the file and gives it back (`out`).
 
 - **Used by:** `screens/Export.svelte`. **Tests:** `tests/e2e/subtitles.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

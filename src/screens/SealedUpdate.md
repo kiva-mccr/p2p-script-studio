@@ -7,6 +7,7 @@ place of this one writes it over the app's own file and reloads the tab.
 
 - **Used by:** `App.svelte` (when `__SEALED__`, on `update.asked` from `HelpMenu.svelte`). **Tests:**
   `tests/e2e/sealedupdate.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
