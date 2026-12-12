@@ -3,7 +3,7 @@
 Read this before starting a step (CLAUDE.md points here). Keep it current: after a step lands, say so here in a
 line; finished steps themselves go in ROADMAP.md.
 
-- Known problems (2026-12-11): KP-1 to KP-12 in ROADMAP.md group what was never seen for real, unfixed bugs and
+- Known problems (2026-12-11): KP-1 to KP-29 in ROADMAP.md group what was never seen for real, unfixed bugs and
   risks, unranked; open steps each carry a "Risk:" line. Add a new problem there, not only to docs/known-gaps.md.
   KP-8 is done (2026-12-11): each deploy starts the files site's Publish (secret FILES_PUBLISH_TOKEN).
   BX-11 is done (2026-12-11): the big example's clips have a key frame every second (scripts/bigexample/keyframes.md).
