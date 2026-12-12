@@ -6,6 +6,7 @@
 
 let entry: string | null = null;
 let live = false;
+let lookedAt = 0; // the last check on coming back to the tab: at most one a minute
 const waiting = new Set<() => void>();
 
 /** Starts watching, from main.ts with the entry's own `import.meta.url`. Not in the sealed app (one file, no site). */
@@ -14,7 +15,11 @@ export function watchVersion(url: string): void {
   entry = url;
   // Vite's own signal that a lazy part of the app couldn't be fetched (a dynamic import or what it preloads).
   addEventListener('vite:preloadError', () => void checkVersion());
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && void checkVersion());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || Date.now() - lookedAt < 60_000) return;
+    lookedAt = Date.now();
+    void checkVersion();
+  });
 }
 
 /** `then` runs once a newer version is found live (at once if it already was). */
@@ -28,7 +33,8 @@ export function onNewVersion(then: () => void): () => void {
 async function checkVersion(): Promise<void> {
   if (!entry || live) return;
   try {
-    if ((await fetch(entry, { method: 'HEAD', cache: 'no-store' })).status !== 404 || live) return;
+    // A query of its own each time: a cache in front of the site (Pages' CDN) may still hold the old file under its name.
+    if ((await fetch(`${entry}?v=${Date.now()}`, { method: 'HEAD', cache: 'no-store' })).status !== 404 || live) return;
   } catch {
     return; // unreachable: not a new version
   }

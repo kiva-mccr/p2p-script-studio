@@ -314,7 +314,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   the keyboard's menu key.
 - Stills after a deploy (CR-12, 2026-12-11) and the "New version" notice (KP-11, 2026-12-11): a tab left open across
   a real GitHub Pages deploy was never tried; the tests make the old build's files 404 by hand, and the tab coming
-  back into view is a made-up event. A take whose restart is refused was also made up (a rejected play()), and so was
+  back into view is a made-up event; Pages' CDN holding the old entry file (hence the check's `?v=`) was reasoned, not
+  seen. A take whose restart is refused was also made up (a rejected play()), and so was
   one that never settles (a play() that never answers, given up on after 2 s): whether 2 s is enough for a real
   device switch on Windows was never seen.
 - Carrying rows and files (AR-7c, 2026-12-11): seen only in the test browser, with a mouse. Not seen: a real hand's

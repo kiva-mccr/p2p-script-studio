@@ -32,11 +32,33 @@ test('coming back to the tab after a deploy brings the notice; Reload saves the 
   await expect(notice(page)).toHaveCount(0);
 });
 
-test('coming back with no deploy, or with the site out of reach, brings no notice', async ({ page, studio }) => {
+test('a lazy part of the app fetched after a deploy (planning\'s live Markdown) brings the notice too', async ({ page, studio }) => {
   await studio.openExample();
-  const asked = page.waitForResponse((r) => r.request().method() === 'HEAD' && /\/assets\/index-/.test(r.url()));
+  await deploy(page);
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  await expect(notice(page)).toBeVisible();
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
+const asked = (page: Page) => page.waitForResponse((r) => r.request().method() === 'HEAD' && /\/assets\/index-/.test(r.url()));
+
+test('coming back with no deploy brings no notice, and the next minute\'s returns ask nothing', async ({ page, studio }) => {
+  await studio.openExample();
+  const answer = asked(page);
   await comeBack(page);
-  expect((await asked).status()).toBe(200);
+  expect((await answer).status()).toBe(200);
+  let more = 0;
+  page.on('request', (r) => r.method() === 'HEAD' && more++);
+  await deploy(page);
+  await comeBack(page);
+  await page.waitForTimeout(500); // nothing is asked, so nothing can be waited on
+  expect(more).toBe(0);
+  await expect(notice(page)).toHaveCount(0);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+});
+
+test('coming back with the site out of reach brings no notice', async ({ page, studio }) => {
+  await studio.openExample();
   await page.route(/\/assets\//, (r) => r.abort('internetdisconnected'));
   const failed = page.waitForEvent('requestfailed', (r) => r.method() === 'HEAD');
   await comeBack(page);

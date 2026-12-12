@@ -16,7 +16,7 @@
   import Welcome from './screens/Welcome.svelte';
   import Intro from './screens/Intro.svelte';
   import { tourAfresh } from './lib/tour';
-  import { closed } from './lib/leaving';
+  import { closed, saved } from './lib/leaving';
   import { tick, untrack } from 'svelte';
   import Feedback from './screens/Feedback.svelte';
   import { exampleBar } from './lib/examplebar.svelte';
@@ -112,7 +112,6 @@
     });
   });
   let undoStart = $state<(() => Promise<FileSystemDirectoryHandle>) | null>(null);
-  let reloading = $state(false); // closed before a reload to a new version, so the open script saves (KP-11)
   let swapping = $state(false); // the example's screens are closed while its folder is swapped (lib/leaving.md)
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -255,11 +254,10 @@
     example = { ...example, folder, fresh: example.fresh + 1 };
   }
 
-  // A new version is live (KP-11): the open script is closed and has saved, then the new version loads.
+  // A new version is live (KP-11): the open script saves what is waiting, then the new version loads. The script stays
+  // open meanwhile, so a save that failed (or a lost OK) still has the browser hold the page (Session.unload).
   async function reloadNew() {
-    reloading = true;
-    await tick();
-    await closed();
+    await saved();
     location.reload();
   }
 
@@ -278,9 +276,7 @@
 
 <svelte:window onhashchange={onHash} />
 
-{#if reloading}
-  <!-- Closed, so the open script saves before the reload (KP-11). -->
-{:else if downloading}
+{#if downloading}
   <DownloadSealed {forUpdate} onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if forIt}
   <ForIT onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />

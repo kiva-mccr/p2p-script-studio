@@ -7,6 +7,7 @@ everything but Feedback, once `lib/newversion.ts` finds a newer version live. It
 
 ## Rules and pitfalls
 
-- Reload goes through the App (`reloadNew`): the screens close first (`reloading`) and `closed()` (lib/leaving.ts) is
-  awaited, so typing not yet saved is written before the page goes. A plain `location.reload()` lost it (the test
-  fails that way).
+- Reload goes through the App (`reloadNew`): `saved()` (lib/leaving.ts) has every open script save what is waiting,
+  then the page reloads. A plain `location.reload()` lost typing (the test fails that way). The script stays open
+  meanwhile, not closed as Start over does: a failed save or a lost OK then still has the browser hold the page
+  (`Session.unload`), where closing it first would have reloaded over the unsaved text.
