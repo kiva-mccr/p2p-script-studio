@@ -168,6 +168,19 @@ export function rows(script: Script): Row[] {
   return script.blocks.filter((block): block is Row => block.type === 'row');
 }
 
+// Gives an id to every row with none, and a new one to a row whose id an earlier row has (KP-22: a row copied by
+// hand, or a file with a row twice, blanked Write: its lists are keyed by row id). Ids are given when a script is
+// loaded, never when it is written.
+export function giveIds(script: Script): Script {
+  const used = new Set(rows(script).map((row) => row.id).filter(Boolean));
+  const seen = new Set<string>();
+  for (const row of rows(script)) {
+    if (!row.id || seen.has(row.id)) used.add((row.id = newId(used)));
+    seen.add(row.id);
+  }
+  return script;
+}
+
 export function emptyRow(script: Script): Row {
   return blankRow(newId(new Set(rows(script).map((row) => row.id))));
 }

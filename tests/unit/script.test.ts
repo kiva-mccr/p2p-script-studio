@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  emptyRow, frontList, frontValue, paragraphs, parseScript, readFileRef, rows, setFrontValue, withAuthor, writeScript,
+  emptyRow, frontList, frontValue, giveIds, paragraphs, parseScript, readFileRef, rows, setFrontValue, withAuthor, writeScript,
 } from '../../src/lib/script';
 
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
@@ -88,5 +88,19 @@ describe('paragraphs (AP-13)', () => {
   it('gives one paragraph for one line, and none for blank text', () => {
     expect(paragraphs('Just one line.')).toEqual(['Just one line.']);
     expect(paragraphs(' \n\n ')).toEqual([]);
+  });
+});
+
+describe('giveIds (KP-22)', () => {
+  it('gives a row with no id one, and a row whose id came before a new one, keeping the first', () => {
+    const text = '# A\n\n## 1 <!-- id: aaaaa -->\nDialogue:\nOne\n\n## 2 <!-- id: aaaaa -->\nDialogue:\nTwo\n\n## 3\nDialogue:\nThree\n';
+    const ids = rows(giveIds(parseScript(text))).map((row) => row.id);
+    expect(ids[0]).toBe('aaaaa');
+    expect(new Set(ids).size).toBe(3);
+    expect(ids.every(Boolean)).toBe(true);
+  });
+
+  it('leaves a script whose ids are all different as it was', () => {
+    expect(writeScript(giveIds(parseScript(example)))).toBe(example);
   });
 });

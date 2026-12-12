@@ -8,6 +8,7 @@ line; finished steps themselves go in ROADMAP.md.
   KP-8 is done (2026-12-11): each deploy starts the files site's Publish (secret FILES_PUBLISH_TOKEN).
   BX-11 is done (2026-12-11): the big example's clips have a key frame every second (scripts/bigexample/keyframes.md).
   KP-11a is done (2026-12-11): a tab left open across a deploy offers "New version" Reload (lib/newversion.md).
+  KP-22 is done (2026-12-12): a row id twice no longer blanks Write; the big example's Shorter cut is whole again.
 - Every step through EX-30 (2026-12-08) is built and ticked in ROADMAP.md. Not built: AP-36 (shelved by the user),
   AS-6 (crop photos, later), CC-2 (update the script to match the video, a maybe), UX-5 (dropped for SB-4).
 - Now: a rebuild of the core in place (the user, 2026-12-08). The plan: https://claude.ai/artifact/7fEQde7CPF25e5z8ArvkDi. News and the
