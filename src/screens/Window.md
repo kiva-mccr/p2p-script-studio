@@ -5,7 +5,7 @@ closes with ×, Esc or a press on the dimmed page around it. The window gives it
 `<h2 id={labelledby}>` and anything beside it), its width, and its body.
 
 - **Used by:** `screens/Settings.svelte`, `People.svelte`, `Credits.svelte`, `SharedFiles.svelte`,
-  `WikiWindow.svelte`, `SealedUpdate.svelte`, `EditClip.svelte`. **Tests:** `tests/unit/onewindow.test.ts` (no other
+  `WikiWindow.svelte`, `SealedUpdate.svelte`, `EditClip.svelte`, `Plugins.svelte`, `PluginWindow.svelte`. **Tests:** `tests/unit/onewindow.test.ts` (no other
   screen draws its own), and each window's own spec (settings, credits, shared, wiki, clipedit, sealedupdate).
 - **Tour:** none.
 

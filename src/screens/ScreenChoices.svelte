@@ -35,7 +35,7 @@
     list: [{ pick: 'list-for-me', label: 'Shows', options: [['', 'All'], ['1', 'For me'], ['published', 'Published']] }],
     assets: [{ pick: 'assets-order', label: 'Order', options: [['', 'By what needs doing'], ['row', 'By row']] }],
   };
-  const TAB_NAMES: Record<SideTab, string> = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki' };
+  const TAB_NAMES: Record<SideTab, string> = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki', plugins: 'Plugins' };
 
   let { of }: { of: keyof typeof SCREENS } = $props();
 

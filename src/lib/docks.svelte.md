@@ -13,6 +13,8 @@ draws a side from it.
 
 - `read` takes the kept sides from the browser again: the Editor calls it when Settings changed one (AR-8b,
   lib/choices.svelte.md). Its own changes still go out through `remember`.
+- Plugins (PL-1a) is a fourth tab, last in the order, there only in Write while a plugin that shows as a tab is
+  added (screens/PluginTab.md).
 - The order on either side, open or folded, is always Planning, Comments, Wiki (the user, 2026-12-11): `left` and
   `tabs` are filtered from `SIDE_TABS`, never appended to.
 - Everything starts on the right, as before docking came, and the right side keeps its old keys (`planning-open`,

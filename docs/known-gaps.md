@@ -389,3 +389,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   0.3 to 0.6 s on the work PC's network drive with real 4K and HEVC clips is unseen (KP-6).
 - A half-typed reply carried to the other side (DK-3, 2026-12-11): seen only in the test browser with a mouse. Not
   seen: Edge on Windows with its spell check, or an IME holding a word mid-composition when the tab moves.
+- Plugins (PL-1a, 2026-12-12): seen only in test Chromium with a made-up app. Not seen: a real open-source app
+  someone else published (many load libraries from a CDN, which the locked box refuses, or need bundling into one
+  file), a big one (tens of MB posted to the frame), Edge on Windows, the network drive, and two people adding the
+  same plugin. The locked box's WebRTC gap (KP-30) was seen to exist in test Chromium (a peer connection gathered a
+  candidate inside the box); no real leak was attempted.

@@ -3247,6 +3247,12 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 - [ ] **KP-29** Small, text: ROADMAP.md has two ticked **PB-7**s (the export's collage videos, and the filmstrip
   waiting for `seeked`); the user picks a new ID for the second. screens/List.md says "Last edited by" isn't shown,
   but List.svelte shows it (one more for KP-19).
+- [ ] **KP-30** The locked box can't switch off WebRTC (found 2026-12-12, PL-1a; seen in test Chromium): no policy
+  directive covers it, so HTML run in sandbox.html (a wiki calculator, a plugin) could send what it is handed to a
+  server its author runs. Nothing is handed to either today; PL-1b and PL-1c hand a plugin a file or the script's
+  words. Held by: plugins are open source, added by a person who saw the licence and source, and pinned by
+  fingerprint; the app never claims a plugin can't send anything out (lib/sandbox.md). Look again when browsers gain
+  a way to block it.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
@@ -3322,23 +3328,31 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
 
 ### Plugins (the user, 2026-12-11: "an external tool addon at some point… a way to take advantage of others' code and tools without rebuilding from scratch or otherwise complicating the codebase, basically HTML based plugins")
 
-- [ ] **PL-1** (unranked, an idea to think through, not to build yet) HTML plugins: a tool someone else wrote runs
-  in its own page inside the app and works on the script through a small, fixed set of messages, so the app gains
-  tools without growing. Security questions to settle first:
-  - Sandboxed iframes: `sandbox="allow-scripts"` without `allow-same-origin`, so a plugin has no access to the app's
-    page, storage or folder handle.
-  - CSP: today's policy (SE-1, SE-4) has no plugins and a short connect list; a plugin needs its own stricter policy
-    (no network by default?) and the app's policy must not loosen for it.
-  - A postMessage API with explicit permissions: the plugin asks for each one (read the script, write a suggestion,
-    read a file), the user agrees once per plugin, and the app checks every message.
-  - What a plugin may see: the script, its files, comments, names in History. Read-only first; writes as
-    suggestions the user accepts, never silent edits.
-  - The sealed and offline app: whether plugins work in the download at all, and how they are carried with it.
-  - Where plugins come from and who trusts them: a file in the shared folder, a URL, a list Kiva keeps; pinned by
-    hash so a plugin can't change under the team.
-  Prior art to read then: Figma (plugin code in a sandbox, UI in an iframe, postMessage between), VS Code webviews
-  (iframe, own CSP, `postMessage` and a `localResourceRoots` list), Obsidian (no sandbox: full trust, the
-  community-review model is the lesson), and the iframe sandbox / CSP `sandbox` docs on MDN.
+- [ ] **PL-1** HTML plugins (designed and agreed 2026-12-12, mock-up https://claude.ai/artifact/1nPUZViArmHsieKuD118q8;
+  docs/plugins.md): a tool someone else wrote runs unchanged in its own page inside the site. The user's picks:
+  plugins come from a `plugins/` folder beside the scripts (not a list in the site, not a web address); each says
+  whether it wants a tab or a window; they read and suggest only, and a file they make is saved as a new file;
+  Penpal (MIT) carries the messages. The user's direction: host other people's open-source (MIT-like) HTML apps
+  unchanged, with an optional small adapter of ours beside them, or apps built for the site; the licence shows before
+  adding. Three steps, one PR each:
+  - [x] **PL-1a** (2026-12-12) The folder, the manifest, the Plugins window and the locked box. A plugin is a folder
+    of `plugins/` holding the app as published and a `plugin.json` (name, licence, source, tab or window, the app's
+    file; every field checked, shown as text only). ⋯ › Plugins lists them; Add shows the licence, the source and what
+    a plugin can't do, then Allow, once per browser; the site keeps the SHA-256 of the manifest and app, and files
+    changed since are not run until agreed to again; Remove forgets the agreement and leaves the folder. An .html
+    file dropped or chosen gets a short form and is put in the folder. A tab plugin shows in the side panel's
+    Plugins tab (one tab for all of them, in Write), a window plugin in a wide window. It runs in sandbox.html
+    (`sandbox="allow-scripts"`, the calculators' policy, unchanged), with stand-ins for localStorage and
+    sessionStorage; the sealed file shows a note. No library needed yet (the manifest is five checked fields).
+    Found while building: the box can't switch off WebRTC (KP-30), so the Add page says "add it only if you trust
+    where it comes from" and never "can't send anything out".
+  - [ ] **PL-1b** A file goes in as if dropped, and the app's own Download is caught as "Save as a new file" on the
+    row; no adapter. Risk: the first step that hands a plugin data, so KP-30 starts to matter; an app that saves
+    some other way than a download link or a blob is not caught.
+  - [ ] **PL-1c** An adapter script beside the app plus Penpal messages: read the script's words, and suggest a
+    change the user accepts or rejects (shown as a reviewer's suggestion, named after the plugin). Risk: Penpal's
+    plugin half must be inlined into sandbox.html at build (the box loads no file); every message is checked by the
+    site, and KP-30 applies to the words handed over.
 - [ ] **PL-2** (unranked side ideas, the user, 2026-12-11; not to build) Plugin candidates Kiva found, kept as
   links (private Claude artifacts, readable only by Kiva):
   - "Vignette", a professional photo editor (https://claude.ai/artifact/MezD4eCtthL58aUxjAnKsa): the user wants it

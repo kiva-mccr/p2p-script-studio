@@ -120,6 +120,11 @@ Status: a first working version. What it does today:
   and Edge do this after a tab sits in the background a while), the status says so: click Allow editing and what
   you typed is saved. Choosing "Allow on every visit" in the browser's question keeps this from coming back. The ‹ beside a column heading folds that column away (say,
   to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
+- **Plugins:** a tool someone else wrote (one self-contained .html file, open source) runs inside the site without
+  being rebuilt. Put its folder in `plugins/` beside the scripts, or drop its .html file on ⋯ › Plugins, which asks its
+  name, licence and whether it wants a tab or a window. Each person adds the plugins they want: the licence and source
+  show first, then Allow, once per browser. It runs in a locked box (no folder, nothing loaded from the internet); if
+  its files change, it isn't run until you agree again. Not in the downloaded file. Details: docs/plugins.md.
 - **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
   of the window (or right-click it: Move to the left side) and it docks there (folded if that side is folded, open if it is open), so two show at once with the script
   between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a

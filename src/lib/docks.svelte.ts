@@ -1,12 +1,12 @@
-// The side panels as tabs that dock left or right (DK-1, lib/docks.svelte.md): which side each of Planning, Comments
-// and Wiki is on, and each side's open tab, whether it is open and whether it is grown to the middle. This browser's,
+// The side panels as tabs that dock left or right (DK-1, lib/docks.svelte.md): which side each of Planning, Comments,
+// Wiki and Plugins (PL-1a, only while a plugin that shows as a tab is added) is on, and each side's open tab, whether it is open and whether it is grown to the middle. This browser's,
 // like folded columns; never in the script.
 import { keep, recall } from './remember';
 
-export type SideTab = 'planning' | 'comments' | 'wiki';
+export type SideTab = 'planning' | 'comments' | 'wiki' | 'plugins';
 export type Side = 'left' | 'right';
 /** The tabs' order, on either side, open or folded (the user, 2026-12-11): never the order they were dropped in. */
-export const SIDE_TABS: readonly SideTab[] = ['planning', 'comments', 'wiki'];
+export const SIDE_TABS: readonly SideTab[] = ['planning', 'comments', 'wiki', 'plugins'];
 export const SIDES: readonly Side[] = ['left', 'right'];
 export const DOCK_WIDTH = 380;
 const EDGE_WIDTH = 34; // a folded side: its tabs on the window's edge

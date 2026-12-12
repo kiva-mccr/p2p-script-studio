@@ -25,9 +25,9 @@
   const showing = $derived(docks.showing(side));
   const wide = $derived(docks.wide[side]);
   const other = $derived<Side>(side === 'left' ? 'right' : 'left');
-  const NAME = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki' };
-  const OPEN = { planning: 'Open planning', comments: 'Open comments', wiki: 'Open the wiki' };
-  const WIDE = { planning: ['Open planning wide', 'Narrow planning'], comments: ['Open comments wide', 'Narrow comments'], wiki: ['Open the wiki wide', 'Narrow the wiki'] };
+  const NAME = { planning: 'Planning', comments: 'Comments', wiki: 'Wiki', plugins: 'Plugins' };
+  const OPEN = { planning: 'Open planning', comments: 'Open comments', wiki: 'Open the wiki', plugins: 'Open plugins' };
+  const WIDE = { planning: ['Open planning wide', 'Narrow planning'], comments: ['Open comments wide', 'Narrow comments'], wiki: ['Open the wiki wide', 'Narrow the wiki'], plugins: ['Open plugins wide', 'Narrow plugins'] };
 
   // The panel fills the window below the top bar, which stays up (UX-4), and below the example's banner while that shows.
   let panel = $state<HTMLElement>();
@@ -54,7 +54,7 @@
 {#if showing && docks.open[side]}
   <aside class="panel {side}" class:wide data-tour={tour ? 'side' : null} aria-label={NAME[showing]} bind:this={panel} style:height={height ? `${height}px` : null}>
     <div class="top">
-      <div class="tabs" role="group" aria-label="Panel">
+      <div class="tabs" class:many={tabs.length > 3} role="group" aria-label="Panel">
         {#each tabs as tab (tab)}
           <button data-dots="off" aria-pressed={tab === showing} onclick={() => docks.show(tab)} {@attach carry(tab)} {@attach moves(tab)}>{@render word(tab)}</button>
         {/each}
@@ -104,6 +104,7 @@
   .left .right { flex-direction: row-reverse; }
   .tabs { display: flex; gap: 2px; padding: 3px; border-radius: var(--radius-l); background: var(--grey-08); }
   .tabs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-m); font-weight: 500; white-space: nowrap; }
+  .tabs.many button { padding: 0 7px; } /* four tabs (with Plugins, PL-1a) and the two buttons still fit 380 px */
   .tabs button[aria-pressed='true'] { background: var(--white); color: var(--ink); box-shadow: var(--shadow-1); }
   /* In the air, a tab is a chip of its own. */
   .tabs button:global([data-dnd-dragging]), .tab:global([data-dnd-dragging]) { border: 1px solid var(--accent); border-radius: var(--radius-l); background: var(--ground); color: var(--ink); box-shadow: var(--lift-shadow); }

@@ -26,7 +26,7 @@ export const POLICY: Record<string, string[]> = {
   'form-action': ["'none'"],
 };
 
-/** sandbox.html's own policy (AP-69): the wiki's calculators and simulations are the team's own HTML, so their inline
+/** sandbox.html's own policy (AP-69; plugins run under it too, PL-1a): the wiki's calculators and simulations are the team's own HTML, so their inline
  * scripts run; but only inside a frame with `sandbox="allow-scripts"` (no origin of its own: no folder, no storage,
  * no reaching the app), and nothing at all from the network. public/sandbox.html carries it as a meta tag. */
 export const SANDBOX_POLICY: Record<string, string[]> = {

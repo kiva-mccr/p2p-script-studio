@@ -27,3 +27,4 @@ What a tab shows comes from `Planning.svelte` (`body`), which draws one of these
   still reading them" (AP-75).
 - Moving a tab to the other side makes its content again (the Comments list, the wiki's page). A reply or edit
   being typed in a comment card comes back (DK-3, lib/typed.md); the plan is kept by Planning.svelte, which stays.
+- Four tabs (with Plugins, PL-1a) get narrower padding (`.many`), so the tabs and the two buttons still fit 380 px.

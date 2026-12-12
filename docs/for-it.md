@@ -10,7 +10,7 @@ P2P Script Studio: what it does on a computer, and how to check it yourself. The
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
 - The page connects to two addresses, its own and its files site. It sends nothing to either: it only downloads the app, the speech models and, if asked for in Settings, the big example.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
-- Calculators the team keeps in its wiki (HTML files) run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and can't reach any address.
+- Calculators the team keeps in its wiki, and plugins a person adds from the folder's `plugins/` (both HTML files in the team's folder), run in a locked frame (`sandbox`, with its own policy): they can't read the folder, the app's storage or page, and the policy names no address to load from. A browser limit: no policy switches off WebRTC, so such a file could still send out what it is handed; a calculator and a plugin are handed nothing today.
 
 ## Where the data goes
 
@@ -59,6 +59,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage branch:…` | Which branch of a script this person works in, under the folder's and script's names. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
+| `localStorage plugins:…` | Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name. |
 | `localStorage studio.name` | Your name, as you typed it. |
 | localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
@@ -118,7 +119,7 @@ The sealed file (`p2p-script-studio-sealed.html`, from ? › Download sealed) ca
 - Scripts, takes and comments are files in the team's own folder. The app reads and writes them through the browser; they never go anywhere else.
 - The sealed file connects to nothing at all: its policy allows no address.
 - The browser enforces these rules itself (the Content Security Policy), so a mistake in the app can't quietly break them.
-- Calculators the team keeps in its wiki (HTML files) don't run in the sealed file; they show as a note.
+- Calculators the team keeps in its wiki and plugins (HTML files) don't run in the sealed file; they show as a note.
 
 ### Where the data goes
 
@@ -160,6 +161,7 @@ On this computer, for this site only. Clearing the site's data (the padlock in t
 | `localStorage branch:…` | Which branch of a script this person works in, under the folder's and script's names. |
 | `localStorage unsaved:…` | Typing not saved to the folder yet, in case the tab closes first, under the folder's and script's names. Removed once saved. |
 | `localStorage seen-…` | When you last looked at each tab of a script, under the folder and script names (for the counts on the tabs). |
+| `localStorage plugins:…` | Which plugins from the folder's `plugins/` you agreed to run, each with its file fingerprint, under the folder's name. |
 | `localStorage studio.name` | Your name, as you typed it. |
 | localStorage, other keys | Settings: hide help text, the timeline open, the playback speed, print and teleprompter choices, the microphone picked, the tour seen, which big example was downloaded. |
 | `sessionStorage studio.example` | Whether this tab is in the example. Gone when the tab closes. |
