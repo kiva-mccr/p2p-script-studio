@@ -293,6 +293,7 @@ export class VoiceOver {
     this.recording = '';
   }
 
+  #stops = 0; // takes stopped so far, so only the newest clears `saving`
   #saves: Promise<void> = Promise.resolve(); // the stopped takes being measured and written, one after another
 
   // text: the row's dialogue now, kept with the take.
@@ -303,7 +304,9 @@ export class VoiceOver {
     const now = Date.now();
     const seconds = Math.max(0.1, (now - this.started) / 1000);
     // The timeline keeps the row at the length it was recorded for (from the cue) until the take is in.
-    const saving = (this.saving = { id, seconds: Math.max(0.1, (now - this.started - CUE) / 1000) });
+    // (Which save is newest is told by a count: `saving` read back is $state's proxy, never the object put in.)
+    const mine = ++this.#stops;
+    this.saving = { id, seconds: Math.max(0.1, (now - this.started - CUE) / 1000) };
     // Once the button has turned back another row can be recorded while this take is measured and written: only
     // this recording, and this save, are ended here, never a newer one.
     const end = () => {
@@ -326,7 +329,7 @@ export class VoiceOver {
       await turn;
     } finally {
       end();
-      if (this.saving === saving) this.saving = null;
+      if (this.#stops === mine) this.saving = null;
     }
   }
 

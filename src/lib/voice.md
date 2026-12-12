@@ -73,3 +73,5 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   end once cleared the newer recording; play.spec's SB-22 test timed out on CI, `voice.spec.ts` "still saving").
   The stopped takes are measured and written one after another (`#saves`), so a row recorded again before its last
   take was written ends with the newer take, files and JSON alike. `saving` still holds one row: the newest stopped.
+  It is told by a count, never `this.saving === obj`: a `$state` field reads back as a proxy, so that was never true
+  and `saving` stayed set (spoken.spec's caption never lit).
