@@ -327,8 +327,9 @@ test('the carrying library comes after the start; a failed fetch leaves the page
   const gate = new Promise<void>((done) => (arrive = done));
   await page.route(LIB, async (r) => (await gate, r.continue()));
   const asked = fetched.length;
-  await page.mouse.move(grip.x, grip.y); // a move asks for it again
-  await expect.poll(() => fetched.length).toBeGreaterThan(asked);
+  // A move asks for it again; one made while the refused fetch was still on its way asks nothing new, so keep moving.
+  let n = 0;
+  await expect.poll(async () => (await page.mouse.move(grip.x + (n++ % 2), grip.y), fetched.length)).toBeGreaterThan(asked);
   await page.mouse.down();
   arrive();
   await page.mouse.move(grip.x, grip.y + 20, { steps: 4 });
