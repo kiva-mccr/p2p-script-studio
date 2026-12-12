@@ -17,3 +17,6 @@ One file's preview (AP-19, mock-up 41), made by `lib/preview.ts`: a picture (als
 - A video or sound playing claims the one sound (`claimMedia`, AU-13): the script pauses, and playing the script pauses it.
 - An edited video (AS-5, `edit`) plays through `MediaPlayer` in a 213 × 120 box, with no browser controls (a click
   pauses), its badges at the bottom and its edited length.
+- A picture's turn and crop (AS-6, `edit` for a picture) are drawn by CSS: its small copy placed through
+  `cropTransform(sourceCrop(edit))` in a box of the part's shape, at most 120 px tall and 213 px wide (an edited video's tile), with its badges.
+  The small copy is at most 240 px tall, so a small part of a large photo is soft on the tile (the timeline is sharp).
