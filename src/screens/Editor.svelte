@@ -52,6 +52,7 @@
   import Toasts from './Toasts.svelte';
   import Loading from './Loading.svelte';
   import { sinceVisit, visitKey, type Marks } from '../lib/visit';
+  import { choices } from '../lib/choices.svelte';
   import { VisitMarks } from '../lib/visitmarks.svelte';
   import { TabNew } from '../lib/tabnew.svelte';
   import type { Attachment, Field } from '../lib/comments';
@@ -145,6 +146,7 @@
   // The side panels (Planning, and in Write Comments, RV-13, and the Wiki): which side each is docked on, open or
   // closed and its tab are this browser's (DK-1, lib/docks.svelte.md).
   const side = new Docks();
+  $effect(() => (void choices.told, untrack(side.read))); // Settings moved a panel or opened a side (AR-8b)
   // With a panel open on each side, Write folds columns to fit the room left between them (lib/folds.svelte.md).
   const room = $derived(side.both ? (innerWidth.current ?? 0) - 2 * DOCK_WIDTH - 48 : null);
   // A citation's card opens the wiki at its page (AP-69), in Write's side panel.
