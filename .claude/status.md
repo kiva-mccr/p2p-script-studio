@@ -9,6 +9,7 @@ line; finished steps themselves go in ROADMAP.md.
   BX-11 is done (2026-12-11): the big example's clips have a key frame every second (scripts/bigexample/keyframes.md).
   KP-11a is done (2026-12-11): a tab left open across a deploy offers "New version" Reload (lib/newversion.md).
   KP-22 is done (2026-12-12): a row id twice no longer blanks Write; the big example's Shorter cut is whole again.
+  KP-26 is done (2026-12-12): four CI flakes steadied; one was a real bug (recording while a take saved).
   The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
   list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note

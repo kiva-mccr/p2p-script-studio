@@ -184,6 +184,7 @@ test('the keys show under the row with the cursor, take no room, follow a change
   await page.evaluate(() => localStorage.setItem('helpers-off', 'row-keys'));
   await reopen(page);
   await dialogue(page, 1).click();
+  await expect(dialogue(page, 1)).toBeFocused();
   await expect(keys(1)).toBeHidden();
   await page.keyboard.press('Alt+J');
   await expect(dialogue(page, 2)).toBeFocused();

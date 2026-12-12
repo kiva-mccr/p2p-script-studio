@@ -293,26 +293,43 @@ export class VoiceOver {
     this.recording = '';
   }
 
+  #stops = 0; // takes stopped so far, so only the newest clears `saving`
+  #saves: Promise<void> = Promise.resolve(); // the stopped takes being measured and written, one after another
+
   // text: the row's dialogue now, kept with the take.
   async stop(dir: FileSystemDirectoryHandle, by: string, text: string) {
     const id = this.recording;
-    if (!id || !this.#take) return;
+    const recording = this.#take;
+    if (!id || !recording) return;
     const now = Date.now();
     const seconds = Math.max(0.1, (now - this.started) / 1000);
     // The timeline keeps the row at the length it was recorded for (from the cue) until the take is in.
+    // (Which save is newest is told by a count: `saving` read back is $state's proxy, never the object put in.)
+    const mine = ++this.#stops;
     this.saving = { id, seconds: Math.max(0.1, (now - this.started - CUE) / 1000) };
+    // Once the button has turned back another row can be recorded while this take is measured and written: only
+    // this recording, and this save, are ended here, never a newer one.
+    const end = () => {
+      if (this.#take !== recording) return;
+      this.#take = null;
+      this.#end();
+    };
     try {
-      const blob = await this.#take.stop();
-      this.#take = null;
-      this.#end();
+      const blob = await recording.stop();
+      end();
       const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
-      const found = await study(blob);
-      if (found) Object.assign(take, found.measured, { wave: found.wave });
-      await this.#keep(dir, id, blob, take);
+      // One save after another, in the order they were stopped: a row recorded again meanwhile is written after the
+      // take before it, never under it.
+      const turn = this.#saves.then(async () => {
+        const found = await study(blob);
+        if (found) Object.assign(take, found.measured, { wave: found.wave });
+        await this.#keep(dir, id, blob, take);
+      });
+      this.#saves = turn.catch(() => {});
+      await turn;
     } finally {
-      this.#take = null;
-      this.#end();
-      this.saving = null;
+      end();
+      if (this.#stops === mine) this.saving = null;
     }
   }
 

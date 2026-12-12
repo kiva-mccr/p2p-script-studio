@@ -3218,6 +3218,18 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   lib/saving.svelte.ts), and the fold makes every block anew, so Write draws every row again: a click in a row in that
   moment (about half a second) loses its cursor, and so does any fold while someone types. Found by AR-7e's CI
   (shortcuts.spec now waits for opening to finish).
+- [x] **KP-26** Flaky tests on CI (Kiva, 2026-12-12: "I trust your judgement with the flaky tests"). Four failed on
+  today's code: play.spec's SB-22 test hid a real bug (a row recorded while the take before was still being saved
+  lost its recording when that save ended; fixed in lib/voice.svelte.ts, voice.spec "still saving"); newversion.spec
+  counted a check rightly asked by PixiJS's lazy chunks failing under the test's deploy (reproduced 2 in 16 under
+  load; only the entry goes now); feedback.spec's ring click now waits for the picture to hold still (shortcuts.spec's
+  Alt+J was traced by AR-7e at the same time: KP-24). Saves of stopped takes now go one after another (found by the review; no test tells the order apart
+  yet). Left to watch: timeline.spec "a cut in a sequence keeps a decoded picture" and playguard's stand ceiling,
+  once each on main (2026-12-11), and timeline.spec's RL-3a drawer-during-drag test (`.foldbar .at` never showed,
+  PR 692's run, 2026-12-12).
+- [ ] **KP-27** Small, found by KP-26's review (not seen happen): a double click on Stop, or Esc during the cue while a
+  stop is waiting, sets the recorder's `onstop` twice in `record()` (lib/voice.svelte.ts), so the first stop never
+  settles and `saving` stays set; and a take deleted or undone while its save still runs comes back when it lands.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 

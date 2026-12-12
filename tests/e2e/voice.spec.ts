@@ -66,6 +66,29 @@ test('a take the folder refuses is kept and saved once the folder lets it', asyn
   expect(JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'))).toMatchObject({ by: 'Sam' });
 });
 
+// A stopped take is measured and written after the button turns back: a row recorded meanwhile keeps recording when
+// that save ends (its end once cleared the new recording, and play.spec's SB-22 test timed out on CI).
+test('a take recorded while the one before is still saving keeps recording', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = async function (this: FileSystemFileHandle, ...args: Parameters<typeof real>) {
+      const w = window as unknown as { letIn?: boolean };
+      while (this.name.startsWith('row-k3f9a') && !w.letIn) await new Promise((r) => setTimeout(r, 20));
+      return real.apply(this, args);
+    };
+  });
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await page.getByRole('button', { name: 'Record row 3', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Stop recording row 3' })).toBeVisible();
+  await page.evaluate(() => ((window as unknown as { letIn: boolean }).letIn = true));
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop recording row 3' })).toBeVisible();
+  await page.getByRole('button', { name: 'Stop recording row 3' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 3 again' })).toBeVisible();
+});
+
 test('a take clicked twice while it loads plays once (the second click pauses, AU-13), and its bar only moves forward (#265)', async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
