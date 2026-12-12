@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 711, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 712, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 712](https://github.com/kiva-mccr/p2p-script-studio/pull/712): ME-1b: your picture in Settings › You, centred by itself, placed with the whole photo and thirds lines
 - 2026-12-12 · [PR 711](https://github.com/kiva-mccr/p2p-script-studio/pull/711): ME-1a: your name and colour in Settings › You; older work follows a new name
 - 2026-12-12 · [PR 710](https://github.com/kiva-mccr/p2p-script-studio/pull/710): PL-1c: a plugin's adapter and Penpal messages (read the words, suggest changes)
 - 2026-12-12 · [PR 709](https://github.com/kiva-mccr/p2p-script-studio/pull/709): PL-1b: a row's file opens in a plugin; its download comes back as Save as a new file
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 663](https://github.com/kiva-mccr/p2p-script-studio/pull/663): AS-13: video previews in Reuse a file (still, length, hover to skim)
 - 2026-12-11 · [PR 664](https://github.com/kiva-mccr/p2p-script-studio/pull/664): AS-13: a placeholder's words in Images & files can be edited (pencil, double-click, F2)
 - 2026-12-11 · [PR 662](https://github.com/kiva-mccr/p2p-script-studio/pull/662): AS-12 parts 2 and 3: a collage's turns in the exported video and Resolve / Premiere
-- 2026-12-11 · [PR 660](https://github.com/kiva-mccr/p2p-script-studio/pull/660): AS-12: a sequence inside a collage (part 1: panel, timeline, preview)
 
 ## The app's size
 
