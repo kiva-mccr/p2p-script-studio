@@ -76,6 +76,7 @@ export class Sound {
   onended: (() => void) | null = null;
   onrestart: (() => void) | null = null; // started again after standing still (PB-19)
   onfailed: (() => void) | null = null; // couldn't be started again (CR-12): the rest of the row passes in silence
+  onstopped: (() => void) | null = null; // the browser paused it itself (PB-27: headphones disconnected): the script pauses
   duration = 0; // seconds of the take it plays (at 1×)
   #media: HTMLMediaElement;
   #url: string;
@@ -89,6 +90,7 @@ export class Sound {
   #watch: ReturnType<typeof setInterval> | undefined;
   #stood = { at: -1, since: 0 }; // where the playing element last moved to, and when (performance.now)
   #moving: { started: Promise<void>; done: () => void } | null = null; // PB-15: `play` waits on it until the element's time moves
+  #restarting = false; // PB-19's own pause and play: not the browser's
 
   private constructor(media: HTMLMediaElement, file: File, take: Take) {
     const { from, gain, ride } = span(take);
@@ -122,6 +124,7 @@ export class Sound {
     sound.#level.gain.value = sound.#gain * rideAt(sound.#ride, sound.#from);
     media.addEventListener('ended', sound.#end);
     media.addEventListener('error', sound.#end); // the file went while it played (deleted, recorded again)
+    media.addEventListener('pause', sound.#paused);
     if (cue && sound.#mine) {
       const sought = new Promise((done) => media.addEventListener('seeked', done, { once: true }));
       media.currentTime = sound.#from;
@@ -208,17 +211,30 @@ export class Sound {
     if (!this.#mine || !this.#wanted) return;
     sample('play: stall', Math.round(stood), {}, 0);
     clearInterval(this.#watch);
+    this.#restarting = true;
     this.#media.pause();
     // Refused, or not settled within `RESTART` (CR-12): the look is stopped, so nothing would start it again and the
     // row (and `play`'s wait) would hang: the player is told instead, and the rest of the row passes in silence, as a
     // take that can't be played at all. Paused here (which ends a play() still on its way), so one that plays late
     // can't sound with nothing watching it.
-    this.#go(this.#media, true, RESTART).then(() => this.#wanted && this.onrestart?.(), () => {
+    const done = this.#go(this.#media, true, RESTART).finally(() => (this.#restarting = false));
+    done.then(() => this.#wanted && this.onrestart?.(), () => {
       const failed = this.#mine && this.#wanted;
       this.pause();
       if (failed) this.onfailed?.();
     });
   }
+
+  // PB-27: the element paused while the take should play, by no pause of ours: the browser stopped it (on Kiva's work
+  // PC, Bluetooth earbuds disconnecting). It is let go as a pause, and the player told, so the script pauses with it.
+  // Its own end fires `pause` too, with `ended` set.
+  #paused = () => {
+    const media = this.#media;
+    if (!this.#mine || !this.#wanted || this.#restarting || media.ended || !media.paused) return;
+    sample('play: stopped', Math.round(this.time * 1000), {}, 0);
+    this.pause();
+    this.onstopped?.();
+  };
 
   #end = () => {
     this.#moved();
@@ -231,11 +247,13 @@ export class Sound {
     this.onended = null;
     this.onrestart = null;
     this.onfailed = null;
+    this.onstopped = null;
     clearInterval(this.#watch);
     this.#wanted = false;
     this.#moved();
     this.#media.removeEventListener('ended', this.#end);
     this.#media.removeEventListener('error', this.#end);
+    this.#media.removeEventListener('pause', this.#paused);
     if (live === this) live = null;
     if (this.#mine) {
       owners.delete(this.#media);

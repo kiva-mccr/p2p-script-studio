@@ -8,5 +8,7 @@ the Undo offer (UX-1, `lib/undo.svelte.ts`; its words are `UndoMessage.svelte`) 
 
 ## Rules and pitfalls
 
+- PB-27's notice (the browser paused a take: headphones gone) is a notice like any other; the Editor clears it when
+  the script plays again. AR-8 may move notices elsewhere: it's the one `STOPPED` line in Editor.svelte.
 - It sits `--drawer` higher than the window's bottom, so the drawer never covers it (`use:room` in Timeline.svelte).
 - An Undo offer's `name` is a file's or a person's name: in `data-hide` for Feedback's Cover.

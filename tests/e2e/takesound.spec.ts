@@ -129,10 +129,43 @@ test('a take that stands still while it plays is started again, and plays to its
   type Read = { name: string; ms: number };
   const stalls = await page.evaluate(() => (window as unknown as { sensors: { readings(): Read[] } }).sensors.readings().filter((r) => r.name === 'play: stall'));
   expect(stalls.length).toBeGreaterThanOrEqual(1);
+  await expect(page.locator('.toasts [role=alert]')).toHaveCount(0); // its own pause and play aren't the browser's (PB-27)
   // The browser saying the sound's device changed wakes the page's audio.
   const before = await page.evaluate(() => (window as unknown as { resumed: number }).resumed);
   await page.evaluate(() => navigator.mediaDevices.dispatchEvent(new Event('devicechange')));
   await expect.poll(() => page.evaluate(() => (window as unknown as { resumed: number }).resumed)).toBeGreaterThan(before);
+});
+
+// PB-27: on Kiva's work PC, Bluetooth earbuds disconnecting paused the take's element itself: no stall, the picture
+// waiting and the button still saying Pause. Paused from outside here, the script pauses with it and the notice says
+// why; Play carries on from there and the notice goes, and the row's own end shows none.
+test('a take the browser pauses itself pauses the script, with a notice saying why (PB-27)', async ({ page, studio }) => {
+  await studio.open({
+    'Takes/script.md': script(2),
+    'Takes/voice/row-r001.webm': wav(2.5),
+    'Takes/voice/row-r001.json': JSON.stringify({ by: 'Alex', at: 1700000000000, seconds: 2.5, text: 'Line 1 of the script.', words: [] }),
+  }, 'Takes');
+  const notice = page.locator('.toasts [role=alert]');
+  await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  await page.waitForTimeout(300); // a moment of playing first
+  expect(await page.evaluate(() => {
+    const media = [...document.querySelectorAll('audio')].find((a) => !a.paused);
+    media?.pause();
+    return !!media;
+  })).toBe(true);
+  await expect(notice).toContainText('headphones or speakers were disconnected');
+  await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible();
+  // Paused where it stopped, not from the top: it stays paused part way in.
+  await page.waitForTimeout(600); // longer than a few of the player's ticks: a pause that didn't hold would have moved on
+  await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Play row 1', exact: true }).click();
+  await expect(notice).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Pause row 1' })).toBeVisible();
+  // Plays out to its end, and the end's own pause shows no notice.
+  await expect(page.getByRole('button', { name: 'Play row 1', exact: true })).toBeVisible({ timeout: 5000 });
+  await page.waitForTimeout(300); // the end's pause event comes after the button changes: give it time to (not) show
+  await expect(notice).toHaveCount(0);
 });
 
 // CR-12: a take that stood still and then couldn't be started again (its play() refused) left the row waiting forever,

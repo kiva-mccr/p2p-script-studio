@@ -47,6 +47,10 @@ export class Player {
   #anchor: { wall: number; at: number } | null = null; // sensor: where the take was when it last started playing, and when
   #steady = -1; // PB-15: the step whose take plays, its next one read once it has played `STEADY`
 
+  // The browser paused the take itself (PB-27: headphones or speakers disconnected): the script has paused with it, and
+  // the screen says why (the Editor's notice).
+  onstopped: () => void = () => {};
+
   // What to play, made fresh at each start (the Editor's script, takes and speaking speed): null when nothing can.
   source: () => { dir: FileSystemDirectoryHandle; steps: Step[]; takes: Record<string, Take> } | null = () => null;
 
@@ -222,6 +226,7 @@ export class Player {
       sound.onended = () => turn === this.#turn && this.#next(i);
       sound.onrestart = () => turn === this.#turn && this.#heard(); // PB-19: drift counts from its new start
       sound.onfailed = () => turn === this.#turn && this.#silent(); // CR-12: the rest of the row in silence
+      sound.onstopped = () => turn === this.#turn && this.#stopped(sound);
       this.#sound = sound;
       this.#loading = false;
       if (this.on) await sound.play(offset);
@@ -263,6 +268,15 @@ export class Player {
     this.#gap?.();
     this.#gap = null;
     this.#anchor = this.#sound && sensors.isOn ? { wall: performance.now(), at: this.#sound.time } : null;
+  }
+
+  // PB-27: paused where the sound stopped, as Pause would; Play carries on from there.
+  #stopped(sound: Sound) {
+    if (!this.on) return;
+    this.elapsed = sound.time;
+    this.on = false;
+    this.#anchor = null;
+    this.onstopped();
   }
 
   #silent() {

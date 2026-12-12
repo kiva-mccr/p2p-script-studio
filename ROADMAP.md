@@ -2721,7 +2721,12 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     `devicechange` and the AudioContext's `statechange` wake the page's audio. Tested with a take frozen on purpose;
     a real device switch only on Kiva's computer (docs/known-gaps.md).
     Not fixed on a real Bluetooth disconnect (Kiva's work PC, 2026-12-11): the restart didn't fire, likely because
-    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9).
+    Chrome paused the element itself. A pause with a notice is carded by the sensors thread (KP-9): PB-27.
+  - [x] **PB-27** (Kiva's go, 2026-12-11; mock-up https://claude.ai/artifact/3QaAkPYSRFeZ4bLuTmBF5p) When the browser
+    pauses a take by itself (Bluetooth earbuds disconnecting on the work PC), the script pauses at that moment and the
+    existing notice at the bottom says "Paused: the sound stopped, most likely because your headphones or speakers
+    were disconnected. Press Play to carry on." It goes on OK or Play (lib/takesound.md, sensor "play: stopped").
+    Tested by pausing the take from the page; a real disconnect only on Kiva's PCs (docs/known-gaps.md).
   - [x] **PB-20** Closed with no change (PB-17d: row 8's videos play on Kiva's computer; the clock was PB-14's, fixed).
     (Kiva's reading and both test-browser runs, 2026-12-10) The big example's row 8, a collage with two
     videos: 1 to 6 new pictures a second for its 3 s, drawn about 90 times a second, both videos 2.9 s behind the
