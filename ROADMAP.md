@@ -3215,11 +3215,14 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   speed / slowed 4×. Not slow: Reuse a file shows in 0.2 / 0.6 s, every script listed and the pictures in view by
   0.4 / 1.6 s the first time, 0.35 / 1 s after; Find 29 / 121 ms a key at worst; the Assets tab's 26 pictures
   0.36 / 1.06 s. Slow, each a step for Kiva (a five-line plan and a Go each):
-  - [ ] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
+  - [x] **AS-14a** Looking through the other scripts the first time: pictures keep coming 7 s after the last scroll
     (32 s slowed), and the page froze 127 times (11 s in all) while scrolling slowed. Each video's still is a whole
     frame (a 4K one too) decoded and shrunk on the page itself (preview.ts `videoStill` through `frameAt`): about 2.3
     s of the page's time full speed. Fix: make it in the frames worker at tile size (`stillsAt`, as the skim and Edit
-    clip's filmstrip), which Write, Assets and `warmThumbs` share.
+    clip's filmstrip), which Write, Assets and `warmThumbs` share. Built (Kiva's go, 2026-12-12): `stillAt`, in one worker
+    kept for every ask (one started per video was 4 s slower over 276 videos). Measured with the same run: everything
+    in after the scroll 11.6 → 9.5 s full speed, 41 → 29 s slowed; freezes while scrolling 5 → 0 full speed, 127
+    (11.3 s) → 68 (4.8 s) slowed, the same as with every picture kept (that rest is AS-14c).
   - [ ] **AS-14b** A skim's first moment takes 1.5-2 s on every video, every time the window opens: a worker is
     started, ten stills are sought across the clip and sent all at once, and they are dropped when the window closes.
     Fix: send each still as it is made, the one under the pointer first, and keep them while the app is open.

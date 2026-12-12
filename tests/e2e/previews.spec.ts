@@ -134,6 +134,31 @@ test('a video gets its still where WebCodecs can\'t decode it too', async ({ pag
   await expect.poll(() => page.locator('.video img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 });
 
+// AS-14a: a video's still is decoded in a worker, never on the page (a 4K frame drawn on the page for each video froze
+// it while Reuse a file filled in), and one worker serves every video rather than one started for each.
+test('video stills are made in one worker, off the page', async ({ page }) => {
+  await page.addInitScript(() => {
+    const W = window.Worker, w = window as unknown as { framesWorkers: number };
+    w.framesWorkers = 0;
+    window.Worker = class extends W {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        if (String(url).includes('frames')) w.framesWorkers++;
+      }
+    };
+  });
+  const video = await webm(page);
+  await setUp(page, '#/Two', {
+    'Two/script.md': `---\ntitle: Two\nstatus: draft\n---\n\n${row(1, ['one.webm']) }\n${row(2, ['two.webm'])}`,
+    'Two/assets/one.webm': video,
+    'Two/assets/two.webm': video,
+  });
+  const stills = page.locator('.video img');
+  await expect(stills).toHaveCount(2);
+  for (const still of await stills.all()) await expect.poll(() => still.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => (window as unknown as { framesWorkers: number }).framesWorkers)).toBe(1);
+});
+
 // CR-12: a tab left open across a deploy can't load the old decoder chunk (it is gone from the site); the still then
 // comes from a <video> as where WebCodecs can't decode, rather than failing.
 test('a video gets its still when the decoder\'s chunk can\'t be loaded (a deploy since the page opened)', async ({ page }) => {

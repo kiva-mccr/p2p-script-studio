@@ -4,9 +4,10 @@ A video's frames as pictures (RL-1): `framesAt` (many moments of one file) and `
 by Mediabunny's `CanvasSink`, the decoder the video export (lib/video.ts) and reversed clips (lib/backwards.ts)
 already use.
 
-`stillsAt` (AR-4) runs `framesAt` in a worker (`frames.worker.ts`) and hands back small ImageBitmaps.
+`stillsAt` (AR-4) runs `framesAt` in a worker (`frames.worker.ts`) and hands back small ImageBitmaps; `stillAt`
+(AS-14a) one still and the video's length, for a video's picture (lib/preview.ts).
 
-- **Used by:** `lib/preview.ts` (a video's still), `lib/clipmedia.ts` (the Edit window's filmstrip, `stillsAt`), `screens/SharedFiles.svelte` (skimming a video, `stillsAt`),
+- **Used by:** `lib/preview.ts` (a video's still, `stillAt`), `lib/clipmedia.ts` (the Edit window's filmstrip, `stillsAt`), `screens/SharedFiles.svelte` (skimming a video, `stillsAt`),
   `lib/editmedia.ts` (`picture`: a video's frame in the Resolve / Premiere zip and the video export).
   **Tests:** `tests/e2e/previews.spec.ts`, `tests/e2e/clipedit.spec.ts`, `tests/e2e/editexport.spec.ts`.
 
@@ -27,3 +28,7 @@ already use.
   fills a little later at full speed in the test browser (1 s to 2 s: the worker starts and loads Mediabunny), never
   holding the page. Without WebCodecs on the page it answers null at once, so the `<video>` fallback runs (the
   worker would have none either; `noWebCodecs` takes it from the page only).
+- AS-14a: one worker serves every ask, each answered by its id, and goes after 5 s with nothing asked. Starting one
+  per video (each loading Mediabunny again) made Reuse a file's first look through 276 videos 4 s slower than
+  drawing them on the page. If it breaks (its file gone after a deploy) every ask waiting gets null, so the
+  `<video>` fallback runs, and the next ask starts a new one.
