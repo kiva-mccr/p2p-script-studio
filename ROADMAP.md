@@ -3158,6 +3158,11 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   Rewrite it as about 15 lines: Now, Next, Waiting on the user.
 - [ ] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
   called there since LM-2).
+- [ ] **KP-22** The big example's "Shorter cut" branch blanks Write (found 2026-12-12): its script.md holds row 19
+  twice, so the timeline strip's rows clash (Svelte each_key_duplicate) and Write draws 0 rows, after a reload too.
+  Cause: the build's stand-in folder (scripts/bigexample/diskfolder.ts) keeps a file's old bytes when a shorter text
+  is written over it; the browser clears the file first, so people's own saves are not hit. Any script with a row id
+  used twice (a row copied by hand in Notepad) blanks Write the same way.
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
