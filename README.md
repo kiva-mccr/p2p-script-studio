@@ -4,6 +4,9 @@
 
 A free, minimalist web app for writing, reviewing and producing educational video scripts.
 
+**[Roadmap](https://github.com/kiva-mccr/p2p-script-studio/tree/speed-readings):** the steps being worked on, what shipped,
+and charts of the app's size and speed, updated on every merge.
+
 - **Three columns:** dialogue, what's on screen, and images and files, one row per shot.
 - **Your files stay yours:** scripts live in your team's shared folder, not on any server.
 - **Locked down:** a Content Security Policy lets the browser run code only from this site and talk only to this
@@ -425,7 +428,8 @@ Status: a first working version. What it does today:
   "↓ Back to row 6" button under the top bar takes you back and follows again. A row with no take waits in silence
   for its read time; a row with no dialogue shows for its On screen words' reading time (200 words a minute, at
   least 3 s), 3 s for a picture or a video's own length, whichever is longest; a row with nothing in it is skipped. If the sound moves to another device (headphones in or out) and a take stops
-  moving, it starts again by itself within about a second. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
+  moving, it starts again by itself within about a second. If the browser stops the sound itself (Bluetooth
+  headphones disconnecting), the script pauses there and a notice at the bottom says why; Play carries on. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
   there; a take's own ▶ plays just that take and waits at its end (the top bar says "Row 3 only"); click a line (not
   in its text) or the timeline's ruler to move the playhead there, playing or not. With the timeline folded, drag along its thin strip to move the playhead (the script follows, and a label says the time and row); a click on the bar still opens it, and ← → step a row at a time. ▶ always shows what a click does:
   paused, every ▶ for that place carries on. The word being said is lit light blue in Write and Review as it plays,

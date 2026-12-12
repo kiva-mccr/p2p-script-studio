@@ -3,7 +3,7 @@
 // The script on disk itself is the saver's (`file`, lib/saving.svelte.ts). See session.svelte.md.
 import { Away } from './away';
 import { knob } from './knobs';
-import { closing } from './leaving';
+import { closing, saver } from './leaving';
 import { News } from './news';
 import { Saving } from './saving.svelte';
 import type { Version } from './history';
@@ -39,6 +39,7 @@ export class Session {
   #parts: Parts | undefined;
   #clock: ReturnType<typeof setInterval> | undefined;
   #unlisten = () => {};
+  #unsave = () => {};
   #checking = false;
   #again = false; // a note came last round: looked once more, in case the file it names came in after it
   #roundAt = 0; // when the last round started: alone, the next comes EVERY.alone after it (PF-16)
@@ -69,6 +70,7 @@ export class Session {
     this.#takesAt = this.#hereAt = Date.now();
     this.#clock = setInterval(this.#tick, EVERY.tick);
     this.#unlisten = this.#away.listen();
+    this.#unsave = saver(() => this.file.leave()); // Reload to a new version saves first (KP-11)
   }
 
   // The one clock. Half a tick of slack: a time is noted a moment after its tick, so `>=` alone would skip one more.
@@ -132,6 +134,7 @@ export class Session {
   close(who: string): void {
     clearInterval(this.#clock);
     this.#unlisten();
+    this.#unsave();
     const dir = this.file.work;
     closing(this.file.leave().finally(() => this.file.here(true, who, dir)));
   }
