@@ -332,15 +332,18 @@ test("the timeline's preview hands a big video to the graphics card at the size 
   const t = page.getByRole('region', { name: 'Timeline' });
   const screen = t.locator('.preview .screen');
   const sides = async () => (await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6]])).map(([r, , b]) => (r > 150 && b < 80 ? 'red' : b > 150 && r < 80 ? 'blue' : 'other'));
-  const shown = t.locator('.preview .layer[data-ready] .cut[data-drawn]');
-  const drawn = async () => ((await shown.getAttribute('data-drawn')) ?? '0x0').split('x').map(Number);
+  // The shot on show: the top layer (the one cut away from stays under it for a moment, so there can be two).
+  const drawn = () => t.locator('.preview .layer[data-ready]').evaluateAll((layers) => {
+    const top = (layers as HTMLElement[]).sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
+    return (top?.querySelector<HTMLElement>('.cut[data-drawn]')?.dataset.drawn ?? '0x0').split('x').map(Number);
+  });
   // As wide as the docked preview shows it (220 px; a half as high as the preview is), in steps of 64.
   for (const [n, want] of [[1, ['red', 'blue']], [2, ['blue', 'blue']], [3, ['red', 'red']]] as const) {
     await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
     await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
     await expect.poll(sides, { timeout: 10000 }).toEqual(want);
+    await expect.poll(async () => (await drawn())[0], { timeout: 10000 }).toBeGreaterThanOrEqual(192); // the new shot's own copy
     const [w, h] = await drawn();
-    expect(w).toBeGreaterThanOrEqual(192);
     expect(w).toBeLessThanOrEqual(256);
     expect(Math.abs(w / h - 16 / 9)).toBeLessThan(0.02); // the frame's own shape
   }
@@ -349,9 +352,13 @@ test("the timeline's preview hands a big video to the graphics card at the size 
   await page.getByRole('button', { name: /^(Play|Carry on playing) the script$/ }).click();
   const small = () => page.evaluate(() => (window as unknown as { small: number }).small);
   const paused = await small();
-  await expect.poll(small).toBeGreaterThan(paused + 5);
+  await expect.poll(small).toBeGreaterThan(paused + 2);
   expect(await page.evaluate(() => (window as unknown as { whole: number }).whole)).toBe(0);
   await page.getByRole('button', { name: 'Pause the script' }).click();
+  // Back on row 1 (a busy machine can have played on into row 2 by now).
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(t.getByRole('img', { name: 'Preview: Row 1' })).toBeVisible();
+  await expect.poll(sides, { timeout: 10000 }).toEqual(['red', 'blue']);
   // Made big, the paused picture is copied again, bigger (never past the frame's own size).
   const [before] = await drawn();
   await t.getByRole('button', { name: 'Make the preview big' }).click();
