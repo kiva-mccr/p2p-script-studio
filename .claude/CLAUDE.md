@@ -44,3 +44,6 @@ the new name).
 - Library first: research the libraries for any new feature and show the user the options (working-style.md).
 - Finish a step with `.claude/CHECKLIST.md`, tidy what was touched, update status.md (and this file only if a
   command or hard rule changed), then commit and push. Keep this file short: detail goes in the files above.
+
+## Shared preferences
+Before starting work, read Kiva's cross-project preferences at https://raw.githubusercontent.com/kiva-mccr/claude-preferences/main/PREFERENCES.md (or the kiva-mccr/claude-preferences repo if private) and follow them unless this file says otherwise.
