@@ -42,6 +42,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A take started again after the sound moved to another device (PB-19): tested only with a take frozen on purpose
   and a made-up `devicechange`; a real headphone or speaker switch on Kiva's computer is unseen. Ask Kiva to plug in
   or switch a device while the script plays and say whether the take carries on within about a second.
+- A clip in the timeline's preview waiting for its file (PB-24): reproduced only with bytes held back in test
+  Chromium (a MediaSource, and a 4K file served at 9.2 Mbit/s). Not seen: the catch-up on Kiva's work PC and network
+  drive, and whether "video: waiting" shows the drive (`ahead` near 0) or the graphics card there. A collage with no
+  turns isn't caught up (it has no `at`): a clip in one that waits still ends late.
 - The script pausing with a notice when the browser pauses a take itself (PB-27): tested only by pausing the take's
   element from the page. Whether Chrome or Edge really pause it when Bluetooth earbuds disconnect (the work PC's
   reading suggests so) is for Kiva's home PC: play, switch the earbuds off, and see whether the notice shows.
@@ -249,6 +253,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   video in the small and big preview, cuts and the blend on a real graphics card, and Edge.
 - PB-17 (picture sensors): Kiva read them on their own computer (2026-12-10) and what they flagged matched what
   Kiva saw. Still unseen: Edge, and whether faint movement in real footage is missed at 16 × 9 cells (PB-22).
+- PB-23 (a video handed to the graphics card at the size shown): 4 times faster in the test browser, whose graphics
+  card is the processor; never read on Kiva's work PC, where the 7 to 8 pictures a second were seen, nor on a PC
+  with a real graphics card (there it should cost nothing: the smaller copy is made on the card).
 - PB-17d (readings on a budget): the 8 to 17 ms a reading costs on heavy shots is Kiva's computer's; the test
   browser's readings cost 0.7 ms, so the budget never left a drawing unread there. Whether the sensor is cheap on
   Kiva's first computer still waits on a reading there: the fourth reading (0.5 to 1 ms) came from another computer.
@@ -367,3 +374,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   and the wait for a new pin, are unseen until the next pin.
 - PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
+- AR-8 (2026-12-12): the one look for messages and the Settings list with Find a setting were seen only in the test
+  browser on Linux. Not seen: Edge on Windows, the sealed file's own messages (the link note, the update window), and
+  the print, review and assets choices travelling through `settings.json` in a real folder on this computer.
+- Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
+  browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The
+  exported video and Resolve / Premiere don't follow a picture's edit until AS-6's second part.

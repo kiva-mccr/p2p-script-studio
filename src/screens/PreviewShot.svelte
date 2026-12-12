@@ -138,6 +138,7 @@
   // A photo's place-holder: the stage draws it there, decoded at the size shown. Ready once it is (or can't be read),
   // and after a second at most. The decoding starts at once, while Pixi may still be starting (AR-10l): it waited for
   // the stage first, and its file then queued behind the timeline's other reads.
+  // A picture's turn and crop (AS-6) are drawn into it as it is decoded.
   function photo(node: HTMLElement, [id, path, url]: [number, string, string]) {
     let done = false;
     const finish = () => {
@@ -145,10 +146,11 @@
       done = true;
       decoded(id);
     };
-    const from = performance.now(), early = rasterFor(node, url, path);
+    const edit = layers.find((l) => l.id === id)?.edits[path] ?? null;
+    const from = performance.now(), early = rasterFor(node, url, path, edit);
     // Sensor: the decode, the photo's file read and decoded at its box's size.
     void early.image.then(() => sample('preview: decode', Math.round(performance.now() - from), { kind: kind(path) }, 0));
-    void staged.then((s) => s ? s.photo(node, id, url, path, early) : early.image.then((r) => void (r?.image instanceof ImageBitmap && r.image.close())))
+    void staged.then((s) => s ? s.photo(node, id, url, path, early, edit) : early.image.then((r) => void (r?.image instanceof ImageBitmap && r.image.close())))
       .then((there) => there !== undefined && finish());
     const late = setTimeout(finish, 1000);
     return { destroy: () => { done = true; clearTimeout(late); if (stage) stage.take(node); } };

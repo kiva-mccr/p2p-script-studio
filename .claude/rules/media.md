@@ -13,6 +13,7 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   script's player: never a decoded buffer of its own (`createBufferSource`; `oneplayer.test.ts` holds it).
 - A video's edit (AS-5, lib/clipedit.md) is on its Files line: a new place that plays, times or exports a row's video
   asks `editIn(row.files, path)` (lengths: `editedClip`), never the file as it is.
+  A picture's turn and crop (AS-6) too: draw it through `sourceCrop` (CSS, a mesh) or `picturePart` (a canvas).
 - Media on demand (CR-5): videos are copied into memory only when the Timeline `want`s them (lib/videokeep.svelte.md);
   background work nobody waits for asks `await quiet(stop)` first (lib/quiet.md).
 - A new place that shows a folder picture as a thumbnail passes `thumbKey(folder, path)` to `makePreview` (PF-21,
@@ -28,6 +29,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   a frame at a time: every seek decodes from the last keyframe, which was chunky sped up (Kiva, 2026-12-10). The one
   exception (PB-26, Kiva's go, 2026-12-11): until its first frame is decoded, a step back every quarter second, so a
   long stretch on a busy computer never stands still (the snowplough stood still its whole row).
+- Only the preview may be made smaller (PB-23; Kiva, 2026-12-10: "We need the system willing to take its time to do
+  it right in the render"): lib/shotstage.ts hands a video to the graphics card at the size shown, and the video
+  export never takes a picture from it, keeping the real size and every frame (`rules.test.ts` holds it).
 
 ## Docs to read first (for Claude)
 - PixiJS (the app is on 8.23.0): https://pixijs.com/llms.txt, and the `pixijs-skills` plugin.

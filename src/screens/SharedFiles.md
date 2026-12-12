@@ -26,10 +26,11 @@ listed, a file or link opens in a new tab, and a script's name opens that script
   scripts…" below them, and the count at the top waits until all are in.
 - The key of this script's pictures is `dir.name`, as in Write, so the copies Write made are the ones shown here.
 - Videos (AS-13, Kiva's pick B, 2026-12-11): the tile shows the still `makePreview` keeps (PB-9) and the length;
-  the video's own blob URL is revoked at once. The pointer across the picture skims: ten stills, made once per
-  opening by `stillsAt` (lib/frames.md, in a worker) the first time it moves there, drawn on a canvas over the still,
+  the video's own blob URL is revoked at once. The pointer across the picture skims: ten stills, made once
+  by `stillsAt` (lib/frames.md, in a worker) the first time it moves there, drawn on a canvas over the still,
   cropped to fill, with a bar for where it is. Without WebCodecs `stillsAt` gives null and only the still shows.
-  The stills (ImageBitmaps) are closed when the window closes.
+  AS-14b: the stills are lib/skims.ts's, kept while the app is open (the moment under the pointer asked first, the
+  nearest come shown meanwhile); the window never closes them, it only stops drawing them.
 - A file that can't be copied (still syncing, removed) says so in the footer; the window stays open.
 - A file or link of this script itself is added as the same line, never copied (no "Copied from"). Its list is read
   from script.md as saved, so a link added in the last few seconds may not be in it yet; its assets/ files always are.

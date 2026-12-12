@@ -43,22 +43,58 @@ export async function frameAt(file: Blob, time: (duration: number) => number): P
 }
 
 export type StillsAsk = { file: Blob; at: number[]; width: number };
+export type StillsGot = { stills: (ImageBitmap | null)[]; duration: number } | null;
 
 // Small stills at `at` (seconds), `width` px wide, made in a worker (frames.worker.ts) so the page never draws a
 // whole frame (AR-4: a 4K clip's filmstrip). null as for `framesAt`, or when the worker can't start. A page without
 // WebCodecs gets null without asking: its workers have none either.
-export function stillsAt(file: Blob, at: number[], width: number): Promise<(ImageBitmap | null)[] | null> {
+export async function stillsAt(file: Blob, at: number[], width: number): Promise<(ImageBitmap | null)[] | null> {
+  return (await inWorker({ file, at, width }))?.stills ?? null;
+}
+
+// One small still at `at` seconds and the video's length (AS-14a: a video's picture in Images & files, Assets and
+// Reuse a file, which drew a whole 4K frame on the page for each).
+export async function stillAt(file: Blob, at: number, width: number): Promise<{ still: ImageBitmap; duration: number } | null> {
+  const got = await inWorker({ file, at: [at], width });
+  const still = got?.stills[0];
+  return got && still ? { still, duration: got.duration } : null;
+}
+
+// One worker for every ask (AS-14a): starting one per video (and loading Mediabunny in each) made the first look
+// through 276 videos 4 s slower than drawing them on the page. It stays while asks keep coming and goes after IDLE ms.
+const IDLE = 5000;
+type Shared = { worker: Worker; asks: Map<number, (got: StillsGot) => void>; idle?: ReturnType<typeof setTimeout> };
+let shared: Shared | null = null;
+let asked = 0;
+
+function inWorker(ask: StillsAsk): Promise<StillsGot> {
   return new Promise((done) => {
     if (typeof VideoDecoder === 'undefined') return done(null);
-    let worker: Worker;
-    try {
-      worker = watched(new Worker(new URL('./frames.worker.ts', import.meta.url), { type: 'module' }));
-    } catch {
-      return done(null);
+    if (!shared) {
+      let worker: Worker;
+      try {
+        worker = watched(new Worker(new URL('./frames.worker.ts', import.meta.url), { type: 'module' }));
+      } catch {
+        return done(null);
+      }
+      const mine: Shared = { worker, asks: new Map() };
+      shared = mine;
+      worker.onmessage = (e: MessageEvent<{ id: number; got: StillsGot }>) => {
+        mine.asks.get(e.data.id)?.(e.data.got);
+        mine.asks.delete(e.data.id);
+        if (!mine.asks.size) mine.idle = setTimeout(() => shared === mine && !mine.asks.size && ((shared = null), worker.terminate()), IDLE);
+      };
+      // The worker broke (its file gone after a deploy, or it crashed): every ask still waiting gets null.
+      worker.onerror = () => {
+        if (shared === mine) shared = null;
+        worker.terminate();
+        mine.asks.forEach((then) => then(null));
+        mine.asks.clear();
+      };
     }
-    const end = (stills: (ImageBitmap | null)[] | null) => (worker.terminate(), done(stills));
-    worker.onmessage = (e: MessageEvent<(ImageBitmap | null)[] | null>) => end(e.data);
-    worker.onerror = () => end(null);
-    worker.postMessage({ file, at, width } satisfies StillsAsk);
+    clearTimeout(shared.idle);
+    const id = ++asked;
+    shared.asks.set(id, done);
+    shared.worker.postMessage({ id, ...ask });
   });
 }

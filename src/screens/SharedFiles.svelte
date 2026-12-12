@@ -15,7 +15,7 @@
   import { copyShared, scriptFiles, sharedFiles, wikiGroup, type SharedFile, type SharedScript } from '../lib/shared';
   import { addWikiFile } from '../lib/wiki';
   import { makePreview, previewKind } from '../lib/preview';
-  import { stillsAt } from '../lib/frames';
+  import { nearest, skimOf, type Skim } from '../lib/skims';
   import { clock } from '../lib/time';
   import { thumbKey } from '../lib/thumbs';
   import Spin from './Spin.svelte';
@@ -85,8 +85,10 @@
       made.forEach((url) => URL.revokeObjectURL(url));
       made.clear();
       asked.clear();
-      skims.forEach((stills) => void stills.then((s) => s?.forEach((b) => b?.close())));
-      skims.clear();
+      skims.clear(); // the stills themselves stay kept (lib/skims.ts); only this window's drawing of them stops
+      closed = true;
+      unhear.forEach((stop) => stop());
+      unhear.length = 0;
     };
   });
 
@@ -120,11 +122,14 @@
   }
 
   // Skimming a video (Kiva's pick B, 2026-12-11): the pointer across its picture shows the moment at that point,
-  // from SKIM small stills made in a worker the first time (lib/frames.ts `stillsAt`, as the Edit window's filmstrip),
-  // with a thin bar for where it is. Pointer off: the still again. Without WebCodecs it only shows the still.
+  // from SKIM small stills made in a worker (lib/skims.ts: the one under the pointer first, kept while the app is open,
+  // AS-14b), with a thin bar for where it is. Until the moment itself comes, the nearest one that has. Pointer off:
+  // the still again. Without WebCodecs it only shows the still.
   const SKIM = 10;
   let lengths = $state<Record<string, number>>({});
-  const skims = new Map<string, Promise<(ImageBitmap | null)[] | null>>();
+  const skims = new Map<string, Promise<Skim | null>>();
+  const unhear: (() => void)[] = [];
+  let closed = false;
   let skimming = $state<{ key: string; at: number; drawn: boolean } | null>(null);
   function skim(g: SharedScript, f: SharedFile, e: PointerEvent) {
     const key = `${g.folder}/${f.target}`, seconds = lengths[key];
@@ -132,17 +137,10 @@
     const pic = e.currentTarget as HTMLElement, box = pic.getBoundingClientRect();
     const at = Math.min(1, Math.max(0, (e.clientX - box.left) / box.width));
     skimming = { key, at, drawn: skimming?.key === key && skimming.drawn };
-    let stills = skims.get(key);
-    if (!stills) {
-      const width = Math.min(480, Math.round(box.width * devicePixelRatio));
-      const times = Array.from({ length: SKIM }, (_, i) => ((i + 0.5) / SKIM) * seconds);
-      stills = folderOf(g).then((d) => assetFile(d, f.target)).then((file) => file && stillsAt(file, times, width)).catch(() => null);
-      skims.set(key, stills);
-    }
     const canvas = pic.querySelector('canvas');
-    void stills.then((s) => {
+    const draw = (s: Skim) => {
       if (skimming?.key !== key || !canvas) return;
-      const still = s?.[Math.min(SKIM - 1, Math.floor(skimming.at * SKIM))];
+      const still = nearest(s, Math.min(SKIM - 1, Math.floor(skimming.at * SKIM)));
       if (!still) return;
       canvas.width = Math.round(box.width * devicePixelRatio);
       canvas.height = Math.round(box.height * devicePixelRatio);
@@ -150,7 +148,22 @@
       const scale = Math.max(canvas.width / still.width, canvas.height / still.height), w = still.width * scale, h = still.height * scale;
       canvas.getContext('2d')?.drawImage(still, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
       skimming.drawn = true;
-    });
+    };
+    let got = skims.get(key);
+    if (!got) {
+      const width = Math.min(480, Math.round(box.width * devicePixelRatio)), first = Math.min(SKIM - 1, Math.floor(at * SKIM));
+      got = folderOf(g).then((d) => assetFile(d, f.target)).then((file) => {
+        if (!file || closed) return null;
+        const s = skimOf(`${key}:${file.size}:${file.lastModified}`, file, seconds, SKIM, width, first);
+        // Each still as it comes is drawn if the pointer is still on this video, until the window closes.
+        const redraw = () => draw(s);
+        s.changed.add(redraw);
+        unhear.push(() => s.changed.delete(redraw));
+        return s;
+      }).catch(() => null);
+      skims.set(key, got);
+    }
+    void got.then((s) => s && draw(s));
   }
 
   const shown = $derived.by(() => {
