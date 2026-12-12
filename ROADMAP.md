@@ -2800,6 +2800,7 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     can't be ruled out here. Built (Kiva's Go): an edited clip off its row by over half a second is put back
     (screens/MediaPlayer.md), and "video: waiting" says how long and how much file was loaded ahead.
     Kiva's next work-PC reading: any "video: waiting" with `ahead` near 0 is the drive, plenty is the card.
+    Left (for Kiva to rank): a collage with no turns gets no row time, so a clip in one that waits isn't caught up.
   - **PB-26** (Kiva's work-PC reading, 2026-12-11) Reversed clips inside heavy collages: row 11's snowplough never
     ran; row 18's coast, reversed, froze 1,659 and 801 ms. Cause for row 11: one key frame in 8 s, so going backwards
     decodes the whole clip first. The snowplough fix thread is on it.

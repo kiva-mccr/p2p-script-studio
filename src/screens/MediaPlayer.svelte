@@ -211,15 +211,18 @@
   });
   // PB-24: an edited clip runs on its own clock, so one that waited for its file (a 4K clip on a busy drive stood
   // 2.2 s, then stayed behind its row) is put where its row is (`at`, the shot's seconds) once it is over half a
-  // second off, ahead or behind, at most once a second (each seek may wait again). Past the cut's end: its last frame.
+  // second behind. Only behind: a row's clock that stands (a take stalling) must not pull the picture back again and
+  // again. Never while it still waits or seeks, nor within a second of its last seek ending (a seek on a slow drive
+  // may wait again). Past the cut's end: its last frame, and the end check pauses it.
   let caught = -Infinity;
   function catchUp(v: HTMLVideoElement, whole: number, total: number, e: ClipEdit | null, now: number) {
     const due = at;
-    if (due === undefined || !Number.isFinite(due) || v.seeking || performance.now() - caught < 1000) return;
+    if (due === undefined || !Number.isFinite(due) || v.paused || v.error || v.seeking || v.readyState < 3 || performance.now() - caught < 1000) return;
     const off = now - Math.min(due, total);
-    if (Math.abs(off) <= DRIFT) return;
-    caught = performance.now();
-    untrack(() => sample('video: resync', Math.abs(Math.round(off * 1000)), { edited: true }, 0));
+    if (off >= -DRIFT) return;
+    caught = Infinity; // until the seek is over
+    v.addEventListener('seeked', () => (caught = performance.now()), { once: true });
+    untrack(() => sample('video: resync', Math.round(-off * 1000), { edited: true }, 0));
     v.currentTime = sourceTime(e, whole, Math.min(due, total));
   }
   // Sensor "video: waiting" (PB-24): from the element stopping to wait (for its file's bytes, or after a seek) until it
@@ -237,7 +240,7 @@
       done = opening('video: waiting', performance.now());
     };
     const over = () => { done?.({ ahead, seek }); done = null; };
-    const ends = ['playing', 'pause', 'emptied'];
+    const ends = ['playing', 'pause', 'emptied', 'ended', 'error'];
     v.addEventListener('waiting', wait);
     for (const n of ends) v.addEventListener(n, over);
     return () => {

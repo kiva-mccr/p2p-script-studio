@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { setUp, webm } from './folder';
+import { webm } from './folder';
 
 // PB-24: an edited clip in the timeline's preview runs on its own clock. Kiva's 4K clip waited for its file (bytes
 // coming slower than it plays) and stood still 2.2 s, then stayed behind its row to the end. Here the clip's file comes
@@ -15,10 +15,12 @@ Files:
 `;
 type Reading = { name: string; ms: number; data: Record<string, unknown> };
 
-test('PB-24: an edited clip that waited for its file is put back where its row is, and the wait is a reading', async ({ page }) => {
+test('PB-24: an edited clip that waited for its file is put back where its row is, and the wait is a reading', async ({ page, studio }) => {
   const clip = await webm(page, 8000);
-  const size = Buffer.from(clip.slice(7), 'base64').length;
-  await page.addInitScript((size) => {
+  const bytes = Buffer.from(clip.slice(7), 'base64'), size = bytes.length;
+  // The recorder's own codec, from the file's track (Matroska's codec id), not a guess.
+  const type = `video/webm; codecs="${bytes.includes('V_VP9') ? 'vp9' : 'vp8'}"`;
+  await page.addInitScript(([size, type]) => {
     localStorage.setItem('timeline-open', '1');
     const w = window as unknown as { release(): void };
     const gate = new Promise<void>((done) => (w.release = done));
@@ -28,7 +30,6 @@ test('PB-24: an edited clip that waited for its file is put back where its row i
       if (!(o instanceof Blob) || o.size !== size) return make(o);
       const source = new MediaSource();
       source.addEventListener('sourceopen', async () => {
-        const type = ['video/webm; codecs="vp8"', 'video/webm; codecs="vp9"'].find((t) => MediaSource.isTypeSupported(t))!;
         const buffer = source.addSourceBuffer(type), bytes = new Uint8Array(await o.arrayBuffer());
         const append = (part: Uint8Array<ArrayBuffer>) => new Promise((done) => { buffer.addEventListener('updateend', done, { once: true }); buffer.appendBuffer(part); });
         source.duration = 8;
@@ -39,22 +40,23 @@ test('PB-24: an edited clip that waited for its file is put back where its row i
       }, { once: true });
       return make(source);
     };
-  }, size);
-  await setUp(page, '#/Clip', { 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip });
+  }, [size, type] as const);
+  await studio.open({ 'Clip/script.md': SCRIPT, 'Clip/assets/clip.webm': clip }, 'Clip');
   await expect(page.locator('.preview .cut[data-drawn]')).toBeAttached({ timeout: 15000 });
   await page.evaluate(() => (window as unknown as { sensors: { on(): void } }).sensors.on());
 
-  await page.getByRole('button', { name: 'Play the script' }).click();
   const began = await page.evaluate(() => performance.now());
+  await page.getByRole('button', { name: 'Play the script' }).click();
   const video = page.locator('.preview video');
   // It runs out of file and waits, still playing.
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState < 3 && !v.paused), { timeout: 5000 }).toBe(true);
   await page.waitForTimeout(2500); // the stall itself: the rest of the file is held back this long
   await page.evaluate(() => (window as unknown as { release(): void }).release());
   // With the rest of its file it is put back where its row is (within a second or so): the cut's start plus the time
-  // played. Today's code stayed 2.8 s behind.
+  // since Play, give or take the app's own half second. Today's code stayed 2.8 s behind. (A coarse place, read from
+  // `currentTime` on purpose: what is tested is where the clip is against the clock, not where it started.)
   const off = () => video.evaluate((v: HTMLVideoElement, began) => v.currentTime - (0.5 + (performance.now() - began) / 1000), began);
-  await expect.poll(async () => Math.abs(await off()), { timeout: 2000 }).toBeLessThan(0.45);
+  await expect.poll(async () => Math.abs(await off()), { timeout: 2000 }).toBeLessThan(0.7);
   await page.getByRole('button', { name: 'Pause the script' }).click();
 
   const readings = await page.evaluate(() => (window as unknown as { sensors: { readings(): Reading[] } }).sensors.readings());
