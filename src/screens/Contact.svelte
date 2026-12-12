@@ -81,7 +81,7 @@
 </div>
 
 <style>
-  .contact { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--grey-02); }
+  .contact { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--surface); }
   .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
   .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
   label { font-size: var(--text-s); color: var(--muted); }
@@ -99,7 +99,7 @@
     display: inline-flex; align-items: center; flex: none; min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-m); background: var(--white); font-size: var(--text-m); color: var(--ink); text-decoration: none; white-space: nowrap;
   }
-  .act:hover { background: var(--grey-09); }
+  .act:hover { background: var(--tray); }
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
   .foot span { flex: 1 1 200px; font-size: var(--text-s); color: var(--muted); }
 </style>

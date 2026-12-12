@@ -661,19 +661,19 @@
   .tools { display: flex; flex-wrap: wrap; gap: 2px; opacity: 0; }
   .section:hover .tools, .section:focus-within .tools { opacity: 1; }
   .tools button { width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius-m); background: none; color: var(--muted); font-size: var(--text-l); }
-  .tools button:hover { background: var(--grey-09); color: var(--ink); }
+  .tools button:hover { background: var(--tray); color: var(--ink); }
   .far-row { border-bottom: 1px solid var(--line); }
   .section { display: flex; align-items: center; gap: 12px; padding: 28px 12px 8px; border-bottom: 1px solid var(--line); }
   .title-box { flex: 1; display: flex; position: relative; min-width: 0; }
-  .title-box:focus-within { background: var(--blue-01); }
+  .title-box:focus-within { background: var(--accent-tint); }
   .section-title, .title-marks { padding: 4px 0; font: inherit; font-size: var(--text-4xl); font-weight: 600; }
   .section-title { flex: 1; position: relative; min-width: 0; border: 0; background: none; }
   .section-title:focus { outline: none; }
   /* A match in a title (AP-32, #190): highlights can't reach inside a box, so the same letters lie see-through
      behind it, with the matched words tinted as the other columns' are (app.css `find`, `find-on`). */
   .title-marks { position: absolute; inset: 0; overflow: hidden; white-space: pre; color: transparent; pointer-events: none; }
-  .title-marks mark { color: transparent; background: var(--yellow-02); border-radius: var(--radius-2xs); }
-  .title-marks mark.on { background: var(--orange-14); }
+  .title-marks mark { color: transparent; background: var(--comment); border-radius: var(--radius-s); }
+  .title-marks mark.on { background: var(--find-on); }
   .section.carried { background: var(--ground); box-shadow: var(--lift-shadow); cursor: grabbing; }
   .section .tools { flex-wrap: nowrap; }
   .time { font-size: var(--text-m); color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -683,13 +683,13 @@
   .count { margin-left: auto; font-size: var(--text-m); color: var(--muted); }
   /* Flags (AP-9): amber, like the page's other "come back to this" marks. */
   .flags { display: flex; justify-content: flex-end; margin-bottom: 8px; }
-  .flags > span { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 12px; border: 1px solid var(--orange-10);
-    border-radius: var(--radius-l); background: var(--orange-02); color: var(--flag); font-size: var(--text-m); }
+  .flags > span { display: inline-flex; align-items: center; gap: 4px; padding: 0 4px 0 12px; border: 1px solid var(--flag-line);
+    border-radius: var(--radius-l); background: var(--flag-tint); color: var(--flag); font-size: var(--text-m); }
   .flags .count { padding: 0 6px 0 2px; font-weight: 500; }
   .flags button { min-width: 36px; min-height: 36px; border: 0; border-radius: var(--radius-m); background: none; color: var(--flag); font-size: var(--text-2xl); }
-  .flags button:hover { background: var(--orange-06); }
-  .removed { display: flex; align-items: center; gap: 16px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--grey-09);
-    box-shadow: inset 4px 0 0 var(--grey-33); font-size: var(--text-l); color: var(--muted); }
+  .flags button:hover { background: var(--flag-tint-strong); }
+  .removed { display: flex; align-items: center; gap: 16px; margin: 0; padding: 8px 12px; border-bottom: 1px solid var(--tray);
+    box-shadow: inset 4px 0 0 var(--faint); font-size: var(--text-l); color: var(--muted); }
   .removed .tag { flex: none; font-size: var(--text-xs); font-weight: 600; }
   .removed .gone { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>

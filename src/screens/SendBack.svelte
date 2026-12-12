@@ -80,7 +80,7 @@
 <style>
   p { margin: 0; }
   .lead { font-weight: 600; }
-  .note { padding: 8px 10px; border-radius: var(--radius-l); background: var(--orange-03); font-size: var(--text-m); color: var(--grey-43); }
+  .note { padding: 8px 10px; border-radius: var(--radius-l); background: var(--flag-tint); font-size: var(--text-m); color: var(--ink-2); }
   .note .by { line-height: 1.5; }
   .note b { color: var(--ink); font-weight: 600; }
   .box { padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); font-size: var(--text-l); line-height: 1.5; }

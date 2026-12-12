@@ -63,7 +63,7 @@
 
 <style>
   .plugin { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  header { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-bottom: 1px solid var(--line); background: var(--grey-05);
+  header { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; border-bottom: 1px solid var(--line); background: var(--surface-sunken);
     font-size: var(--text-s); color: var(--muted); }
   header b { color: var(--ink); font-weight: 600; }
   header button { margin-left: auto; }

@@ -104,16 +104,16 @@
   .pair { display: flex; flex-wrap: wrap; gap: 16px; }
   .pair > :global(*) { flex: 1 1 280px; min-width: 0; }
   .file { box-sizing: border-box; margin: 0; max-height: 75vh; overflow: auto; padding: 16px 18px; border: 1px solid var(--line); border-radius: var(--radius-xl);
-    font: 12.5px/1.6 ui-monospace, Menlo, monospace; color: var(--grey-43); white-space: pre-wrap; }
+    font: 12.5px/1.6 ui-monospace, Menlo, monospace; color: var(--ink-2); white-space: pre-wrap; }
   .screenplay { max-height: 75vh; overflow: auto; box-sizing: border-box; padding: 28px 32px; border: 1px solid var(--line); border-radius: var(--radius-s);
-    box-shadow: var(--shadow-4); font: 12.5px/1.5 'Courier New', Courier, monospace; }
+    box-shadow: var(--pop-shadow); font: 12.5px/1.5 'Courier New', Courier, monospace; }
   .screenplay p { margin: 0 0 12px; white-space: pre-wrap; }
   .screenplay .scene { font-weight: 700; }
   .screenplay .general { color: var(--muted); }
   .screenplay .speaker { margin: 0 0 0 37%; }
   .screenplay .dialogue { margin: 0 12% 12px 18%; }
   label.text { flex-direction: column; align-items: stretch; gap: 4px; }
-  label.text input { min-height: 40px; padding: 0 10px; border: 1px solid var(--grey-22); border-radius: var(--radius-m); font: inherit; }
+  label.text input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
   .cast { margin: 0; padding: 0; list-style: none; font-size: var(--text-m); line-height: 1.7; color: var(--muted); }
   .cast b { font-weight: 600; color: var(--ink); }
 </style>

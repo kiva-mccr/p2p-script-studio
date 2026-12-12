@@ -62,8 +62,8 @@
   .name { flex: 1 1 160px; min-width: 0; margin: 0; font-size: var(--text-l); font-weight: 500; overflow-wrap: anywhere; }
   .name small { display: block; font-size: var(--text-m); font-weight: 400; color: var(--muted); }
   label { display: block; margin: 14px 0 6px; font-size: var(--text-l); font-weight: 500; }
-  .took { font-size: var(--text-l); color: var(--grey-43); }
-  #copies-limit { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--grey-24); border-radius: var(--radius-l);
+  .took { font-size: var(--text-l); color: var(--ink-2); }
+  #copies-limit { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l);
     font: inherit; font-size: var(--text-l); }
   .choose { margin-top: 10px; }
   .stop { padding: 0; margin-top: 4px; font-size: var(--text-m); }

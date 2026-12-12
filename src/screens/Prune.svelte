@@ -139,16 +139,16 @@
 
 <style>
   .prune { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
-  h2 { margin: 0 0 4px; font-size: var(--text-xl); font-weight: 600; }
+  h2 { margin: 0 0 4px; font-size: var(--text-l); font-weight: 600; }
   .count { margin-left: 8px; font-size: var(--text-m); font-weight: 400; color: var(--muted); }
   .kept { margin: 0 0 4px; font-size: var(--text-l); color: var(--muted); }
   .help { margin: 0 0 10px; font-size: var(--text-m); color: var(--muted); max-width: 680px; }
   ul { margin: 0 0 12px; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
   li { display: flex; align-items: center; gap: 12px; padding: 8px 16px; font-size: var(--text-l); }
-  li + li { border-top: 1px solid var(--grey-09); }
+  li + li { border-top: 1px solid var(--tray); }
   label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; cursor: pointer; }
   input { width: 18px; height: 18px; flex: none; }
-  .thumb { flex: none; width: 44px; height: 32px; border-radius: var(--radius-s); background: var(--grey-08); overflow: hidden; }
+  .thumb { flex: none; width: 44px; height: 32px; border-radius: var(--radius-s); background: var(--tray); overflow: hidden; }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .when { font-size: var(--text-m); color: var(--muted); white-space: nowrap; }

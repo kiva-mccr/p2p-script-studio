@@ -111,14 +111,14 @@
   .crumbs a, .crumbs .title { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; border: 0; background: none;
     color: var(--muted); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .crumbs a:hover, .crumbs .title:hover { color: var(--accent); }
-  .crumbs span[aria-hidden] { color: var(--grey-33); }
-  .here { font-size: var(--text-xl); font-weight: 600; }
+  .crumbs span[aria-hidden] { color: var(--faint); }
+  .here { font-size: var(--text-l); font-weight: 600; }
   .stand { padding: 4px 10px; border-radius: var(--pill); background: color-mix(in srgb, var(--ink) 6%, var(--ground)); color: var(--muted); font-size: var(--text-m); font-weight: 500; white-space: nowrap; }
   .stand.on { background: color-mix(in srgb, var(--accent) 9%, var(--ground)); color: var(--accent-dark); }
   .export { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 24px; max-width: 1400px; margin: 0 auto; padding: 24px 24px 64px; }
   .formats { flex: 0 0 200px; display: flex; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
   .group { margin: 4px 10px; font-size: var(--text-s); color: var(--muted); }
   .formats button { min-height: 44px; padding: 0 12px; border: 0; border-radius: var(--radius-m); background: none; text-align: left; font-size: var(--text-l); color: var(--ink); }
-  .formats button:hover { background: var(--grey-03); }
-  .formats button[aria-pressed='true'] { background: var(--grey-08); font-weight: 600; }
+  .formats button:hover { background: var(--surface-sunken); }
+  .formats button[aria-pressed='true'] { background: var(--tray); font-weight: 600; }
 </style>

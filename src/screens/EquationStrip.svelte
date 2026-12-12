@@ -86,5 +86,5 @@
   .menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: var(--radius-m);
     background: none; color: var(--ink); font-size: var(--text-m); text-align: left; }
   .menu button:hover, .menu button:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .m { font-size: var(--text-xl); }
+  .m { font-size: var(--text-l); }
 </style>

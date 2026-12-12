@@ -400,3 +400,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   candidate inside the box); no real leak was attempted.
   In the box an app's own Download, pop-ups and `alert`/`confirm` do nothing (PL-1b catches the download); an app that
   relies on them looks broken until then. A folder that can't be read lists as "no plugins" rather than saying why.
+- UI-2's Inter (2026-12-12): seen only in test Chromium on Linux. Unseen in Edge on Windows (where Segoe UI showed
+  before), in print, and in the sealed file opened from disk (it carries every subset, about 0.3 MB more).

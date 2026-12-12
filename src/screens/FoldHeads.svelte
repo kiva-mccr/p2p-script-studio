@@ -29,7 +29,8 @@
 <style>
   .heading { display: flex; align-items: center; gap: 4px; }
   .fold, .unfold { width: 28px; height: 28px; margin: -6px 0; padding: 0; border: 0; border-radius: var(--radius-m); background: none;
-    color: var(--grey-36); font-size: var(--text-2xl); }
-  .fold:hover, .unfold:hover { background: var(--grey-09); color: var(--ink); }
-  .unfold { background: var(--grey-08); color: var(--muted); }
+    color: var(--faint); font-size: var(--text-2xl); }
+  .fold:hover { background: var(--tray); color: var(--ink); }
+  .unfold:hover { background: var(--line); color: var(--ink); } /* the unfold button rests on tray already */
+  .unfold { background: var(--tray); color: var(--muted); }
 </style>

@@ -50,7 +50,7 @@
 {#if problem}<Notice --notice-margin="8px 0 0">{problem}</Notice>{/if}
 
 <style>
-  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--text-l); color: var(--grey-43); }
+  .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--text-l); color: var(--ink-2); }
   .file { display: inline-flex; align-items: center; cursor: pointer; }
   .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 </style>

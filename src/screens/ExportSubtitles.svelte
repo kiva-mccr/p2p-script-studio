@@ -47,5 +47,5 @@
 </ExportFrame>
 
 <style>
-  label.number input { width: 64px; min-height: 32px; padding: 0 6px; border: 1px solid var(--grey-22); border-radius: var(--radius-m); font: inherit; }
+  label.number input { width: 64px; min-height: 32px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
 </style>

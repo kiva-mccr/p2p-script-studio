@@ -432,13 +432,13 @@
   .hole.glide { transition: left 0.2s ease, top 0.2s ease, width 0.2s ease, height 0.2s ease; }
   .dim { position: absolute; inset: 0; background: var(--ink-a55); }
   .card { position: absolute; box-sizing: border-box; width: min(340px, calc(100vw - 32px)); padding: 18px 18px 14px;
-    border-radius: var(--radius-2xl); background: var(--white); box-shadow: var(--shadow-19); }
+    border-radius: var(--radius-2xl); background: var(--white); box-shadow: var(--window-shadow); }
   .card.glide { transition: left 0.2s ease, top 0.2s ease; }
   .count { display: flex; align-items: baseline; margin: 0; font-size: var(--text-s); font-weight: 500; color: var(--muted); }
   .again { margin: -4px 0 -4px auto; padding: 0 4px; border: 0; background: none; color: var(--accent-dark); font: inherit; }
   .again:hover { text-decoration: underline; }
   h2 { margin: 6px 0; font-size: var(--text-2xl); font-weight: 600; }
-  .text { margin: 0; font-size: var(--text-l); line-height: 1.5; color: var(--grey-43); }
+  .text { margin: 0; font-size: var(--text-l); line-height: 1.5; color: var(--ink-2); }
   .buttons { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
   .buttons .outline { min-height: 40px; padding: 0 14px; }
   .skip { margin-right: auto; min-height: 40px; padding: 0 4px; border: 0; background: none; color: var(--muted); font-weight: 500; font-size: var(--text-l); }

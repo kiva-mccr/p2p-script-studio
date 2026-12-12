@@ -21,12 +21,12 @@
 
 <style>
   .notice { box-sizing: border-box; margin: var(--notice-margin, 0); padding: 8px 12px; border-left: 3px solid var(--muted);
-    border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--grey-05); color: var(--ink);
+    border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--surface-sunken); color: var(--ink);
     font-size: var(--text-l); font-weight: 400; line-height: 1.5; text-align: left; overflow-wrap: anywhere; }
   .problem { border-left-color: var(--danger); }
   .done { border-left-color: var(--added); }
   .small { display: inline-block; padding: 2px 8px; font-size: var(--text-s); vertical-align: middle; }
-  .lifted { background: var(--ground); box-shadow: var(--shadow-7); }
+  .lifted { background: var(--ground); box-shadow: var(--pop-shadow); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
   .notice :global(p) { margin: 0; }
   .row > :global(p) { flex: 1 1 200px; }

@@ -281,7 +281,7 @@
   .mark.ring { box-sizing: border-box; width: 16px; height: 16px; border: 3px solid var(--dot); background: var(--white); }
   .mark.tiny { width: 6px; height: 6px; box-shadow: 0 0 0 1px var(--white); }
   /* A save that only changed how the video looks (HI-5, option A of the mock-up, 2026-12-10): a tick across the line. */
-  .mark.tick { width: 3px; height: 14px; border-radius: var(--radius-2xs); box-shadow: 0 0 0 2px var(--ground); }
+  .mark.tick { width: 3px; height: 14px; border-radius: var(--radius-s); box-shadow: 0 0 0 2px var(--ground); }
   .dot:not(.lit):hover .mark.tick, .dot:not(.lit):focus-visible .mark.tick { box-shadow: 0 0 0 2px var(--ground), 0 0 0 5px color-mix(in srgb, var(--accent) 22%, transparent); }
   .note { position: absolute; z-index: 1; transform-origin: 0 -16px; display: none; padding: 4px 9px; border-radius: var(--radius-m); background: var(--ink); color: var(--ground); font-size: var(--text-s); line-height: 18px; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
   .dot:hover + .note, .dot:focus-visible + .note { display: block; }
@@ -305,7 +305,7 @@
   .dragging .over .mark, .dragging .over .version-tag { box-shadow: 0 0 0 3px var(--white), 0 0 0 5px var(--dot), 0 0 0 11px var(--lit); }
   /* A picked tick stays a bar (HI-5a, option C of the mock-up, 2026-12-10): a tick sits 18 px after the dot before it,
      whose edge is 9 px out, so a bar's half-width, ground gap and ring stay within 9 px. The base is the taller one. */
-  .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: var(--radius-xs); background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px var(--lit); }
+  .lit .mark.tick, .base .mark.tick, .dragging .over .mark.tick { width: 6px; height: 20px; border-radius: var(--radius-s); background: var(--dot); box-shadow: 0 0 0 2px var(--ground), 0 0 0 6px var(--lit); }
   .base .mark.tick, .dragging .over .mark.tick { height: 28px; }
   .carried { position: absolute; width: 40px; height: 40px; box-sizing: border-box; border: 6px solid var(--lit); border-radius: var(--round); pointer-events: none; }
   .new { position: absolute; width: 14px; height: 14px; box-sizing: border-box; border: 2px dashed var(--dot); border-radius: var(--round); background: var(--white); }

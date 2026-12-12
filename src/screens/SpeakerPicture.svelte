@@ -52,7 +52,7 @@
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-bottom: 2px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: var(--pill);
     background: var(--ground); color: var(--ink); font-size: var(--text-m); }
   .chip:hover { border-color: var(--line-strong); }
-  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--round); color: var(--ground); font-size: var(--text-2xs); font-weight: 600; }
-  .opens { margin-left: -1px; font-size: var(--text-2xs); color: var(--muted); }
+  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--round); color: var(--ground); font-size: var(--text-xs); font-weight: 600; }
+  .opens { margin-left: -1px; font-size: var(--text-xs); color: var(--muted); }
   .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

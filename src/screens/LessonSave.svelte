@@ -45,7 +45,7 @@
 <style>
   .body { display: flex; flex-direction: column; gap: 8px; padding: 16px 20px 20px; }
   label { font-size: var(--text-m); color: var(--muted); }
-  input { font: inherit; font-size: var(--text-xl); padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); }
+  input { font: inherit; font-size: var(--text-l); padding: 9px 11px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); }
   .carries { margin-top: 4px; padding: 8px 12px; border-radius: var(--radius-l); background: color-mix(in srgb, var(--line) 50%, transparent); font-size: var(--text-m); color: var(--muted); }
   ul { margin: 4px 0 0; padding-left: 18px; }
   .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }

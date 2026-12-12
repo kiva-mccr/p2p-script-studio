@@ -109,7 +109,7 @@
 
 <style>
   /* Over the page, its bars and the timeline's drawer; under the windows (20) and the menus. */
-  .ring { position: fixed; z-index: 9; box-sizing: border-box; border: 2.5px solid var(--accent); border-radius: var(--radius-l-plus); pointer-events: none;
+  .ring { position: fixed; z-index: 9; box-sizing: border-box; border: 2.5px solid var(--accent); border-radius: var(--radius-l); pointer-events: none;
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
   .intro { position: fixed; z-index: 9; box-sizing: border-box; width: min(290px, calc(100vw - 16px)); display: flex; flex-direction: column; gap: 6px; padding: 14px 16px;
     border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--ground); box-shadow: var(--lift-shadow); font-size: var(--text-l); }

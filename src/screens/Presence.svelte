@@ -58,19 +58,19 @@
   .presence { position: relative; }
   button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 8px; border: 0; border-radius: var(--pill);
     font-size: var(--text-m); white-space: nowrap; cursor: pointer; }
-  .editing { background: var(--orange-03); color: var(--orange-23); font-weight: 500; }
-  .editing:hover, .editing[aria-expanded='true'] { background: var(--orange-07); }
+  .editing { background: var(--flag-tint); color: var(--warn-ink); font-weight: 500; }
+  .editing:hover, .editing[aria-expanded='true'] { background: var(--flag-tint-strong); }
   .last { background: none; color: var(--muted); }
-  .last:hover, .last[aria-expanded='true'] { background: var(--grey-08); }
-  .dot, .mark.editing { width: 8px; height: 8px; border-radius: var(--round); background: var(--orange-16); }
-  .ring, .mark { flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: var(--round); border: 2px solid var(--grey-36); }
-  .quiet .ring, .mark.quiet { border-color: var(--orange-20); }
+  .last:hover, .last[aria-expanded='true'] { background: var(--tray); }
+  .dot, .mark.editing { width: 8px; height: 8px; border-radius: var(--round); background: var(--status-review); }
+  .ring, .mark { flex: none; box-sizing: border-box; width: 8px; height: 8px; border-radius: var(--round); border: 2px solid var(--faint); }
+  .quiet .ring, .mark.quiet { border-color: var(--flag-mark); }
   .mark.editing { border: 0; }
-  .spin { width: 10px; height: 10px; border-radius: var(--round); border: 2px solid var(--orange-16); border-right-color: transparent; animation: spin 0.8s linear infinite; }
+  .spin { width: 10px; height: 10px; border-radius: var(--round); border: 2px solid var(--status-review); border-right-color: transparent; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2.4s; } }
   .list { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; width: 300px; padding: 12px 0 8px; border: 1px solid var(--line);
-    border-radius: var(--radius-xl); background: var(--ground); box-shadow: var(--shadow-8); font-size: var(--text-l); white-space: normal; }
+    border-radius: var(--radius-xl); background: var(--ground); box-shadow: var(--pop-shadow); font-size: var(--text-l); white-space: normal; }
   .list p { margin: 0; }
   .head { padding: 0 16px 6px; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
   .person { display: flex; align-items: center; gap: 10px; padding: 7px 16px; }

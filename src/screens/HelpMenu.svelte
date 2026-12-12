@@ -57,17 +57,17 @@
 
 <style>
   .help-menu { position: relative; flex: none; }
-  .q { font-size: var(--text-xl); font-weight: 600; }
+  .q { font-size: var(--text-l); font-weight: 600; }
   .dim .q:not(:hover, [aria-expanded='true']) { border-color: var(--line); color: var(--muted); }
-  .dark .q { border-color: var(--grey-40); background: none; color: var(--grey-30); }
-  .dark .q:hover, .dark .q[aria-expanded='true'] { border-color: var(--grey-34); color: var(--grey-10); }
+  .dark .q { border-color: var(--muted); background: none; color: var(--faint); }
+  .dark .q:hover, .dark .q[aria-expanded='true'] { border-color: var(--faint); color: var(--tray); }
   .dark .list { top: auto; bottom: calc(100% + 8px); }
   .list { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 220px; padding: 6px; box-sizing: border-box; border: 1px solid var(--line);
-    border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--shadow-13); display: flex; flex-direction: column; }
+    border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--pop-shadow); display: flex; flex-direction: column; }
   .list button, .list a { display: flex; align-items: center; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-m); background: none;
     font: inherit; font-size: var(--text-l); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; gap: 8px; }
-  .list button:hover, .list a:hover { background: var(--grey-06); }
+  .list button:hover, .list a:hover { background: var(--surface-sunken); }
   .list .version { min-height: 36px; font-size: var(--text-s); color: var(--muted); }
   span.version { display: flex; align-items: center; padding: 0 10px; }
-  hr { height: 1px; margin: 4px; border: 0; background: var(--grey-10); }
+  hr { height: 1px; margin: 4px; border: 0; background: var(--tray); }
 </style>

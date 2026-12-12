@@ -170,10 +170,10 @@
   ul { list-style: none; margin: 0; padding: 0; }
   .item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 38px; padding: 0 8px;
     border: 0; border-radius: var(--radius-m); background: none; text-align: left; font: inherit; color: var(--ink); }
-  .item:hover { background: var(--blue-13); }
+  .item:hover { background: var(--accent-tint); }
   .name { min-width: 0; overflow-wrap: anywhere; }
   .when { flex: 0 0 auto; font-size: var(--text-s); color: var(--muted); }
-  .runs { margin-left: 4px; padding: 1px 6px; border-radius: var(--radius-s); background: var(--blue-11); color: var(--accent-dark); font-size: var(--text-xs); }
+  .runs { margin-left: 4px; padding: 1px 6px; border-radius: var(--radius-s); background: var(--accent-tint); color: var(--accent-dark); font-size: var(--text-xs); }
   .adds { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   .new { display: flex; flex-direction: column; gap: 8px; }
   .new label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-m); color: var(--muted); }

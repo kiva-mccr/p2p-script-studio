@@ -118,8 +118,8 @@
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .field { flex: 1 1 240px; display: flex; align-items: center; height: 42px; box-sizing: border-box; padding: 0 12px;
     border: 2px solid var(--accent); border-radius: var(--radius-l); }
-  .field input { flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: var(--text-xl); background: none; }
-  .ext { font-size: var(--text-xl); color: var(--muted); }
+  .field input { flex: 1; min-width: 0; border: 0; outline: none; font: inherit; font-size: var(--text-l); background: none; }
+  .ext { font-size: var(--text-l); color: var(--muted); }
   .line button { min-height: 42px; padding: 0 14px; font-size: var(--text-m); }
   .line .primary:disabled { opacity: 0.5; cursor: default; }
   .help { margin: 0; font-size: var(--text-s); color: var(--muted); }

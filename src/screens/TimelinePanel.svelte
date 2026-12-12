@@ -187,18 +187,18 @@
 {/if}
 
 <style>
-  .panel { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-xl); background: var(--grey-03); display: flex; flex-direction: column; gap: 10px; }
+  .panel { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-xl); background: var(--surface-sunken); display: flex; flex-direction: column; gap: 10px; }
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--text-m); }
   .muted { color: var(--muted); }
   .grow { flex: 1; }
   .pick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border: 1px solid var(--accent); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-m); }
   .pick.off { border-color: var(--line-strong); opacity: 0.65; }
   /* The picture comes from Timeline's snippet, so it carries Timeline's styles: only its size is set here. */
-  .mini { display: inline-flex; width: 28px; height: 28px; border-radius: var(--radius-s); overflow: hidden; background: var(--grey-17); }
+  .mini { display: inline-flex; width: 28px; height: 28px; border-radius: var(--radius-s); overflow: hidden; background: var(--line); }
   .mini :global(img), .mini :global(.vid), .mini :global(.still) { width: 100%; height: 100%; object-fit: cover; }
   .mini :global(.still .badge) { display: none; }
-  .add { min-height: 40px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); background: none; font-size: var(--text-m); color: var(--grey-43); }
-  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--grey-15); }
+  .add { min-height: 40px; padding: 0 12px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); background: none; font-size: var(--text-m); color: var(--ink-2); }
+  .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
   .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-m); font-weight: 500; }
   .segs button.on { background: var(--white); box-shadow: var(--shadow-1); }
   .play, .remove { min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-m); font-weight: 500; }
@@ -206,12 +206,12 @@
   /* A cut is a line with the next picture's number before its word (board 78, option B). */
   .said { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 4px; }
   .word { position: relative; min-height: 28px; padding: 2px 6px; border: 1px solid transparent; border-radius: var(--radius-m); background: var(--white); font-size: var(--text-m); color: inherit; }
-  .word.cut { border-color: var(--accent); background: var(--blue-13); color: var(--accent); }
+  .word.cut { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
   .word:disabled { cursor: default; opacity: 1; }
   .word:not(:disabled):not([aria-pressed='true']):not(.quiet):hover::before { content: ''; position: absolute; left: -2px; top: -3px; bottom: -3px; border-left: 2px dashed var(--accent); }
   .mark { display: inline-flex; align-items: center; align-self: stretch; gap: 3px; margin-left: 4px; }
-  .mark::before { content: ''; align-self: stretch; width: 2px; border-radius: var(--radius-hair); background: var(--accent); }
-  .num { min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: var(--radius-l); background: var(--accent); color: var(--white); font-size: var(--text-2xs); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+  .mark::before { content: ''; align-self: stretch; width: 2px; border-radius: var(--radius-s); background: var(--accent); }
+  .num { min-width: 16px; height: 16px; padding: 0 3px; box-sizing: border-box; border-radius: var(--radius-l); background: var(--accent); color: var(--white); font-size: var(--text-xs); font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
   .share { display: flex; flex-direction: column; gap: 6px; flex: 1 1 260px; min-width: 0; }
   .share .help { font-size: var(--text-s); color: var(--muted); }
   .words .help, .words .timed { flex-basis: 100%; font-size: var(--text-s); color: var(--muted); }

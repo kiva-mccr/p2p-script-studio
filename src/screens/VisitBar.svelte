@@ -32,16 +32,16 @@
 
 <style>
   .visit { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0 0 16px; padding: 4px 4px 4px 14px;
-    border-radius: var(--radius-l); background: var(--blue-13); font-size: var(--text-l); }
+    border-radius: var(--radius-l); background: var(--accent-tint); font-size: var(--text-l); }
   .what { flex: 1 1 320px; }
   .what b { font-weight: 600; }
   .steps { display: inline-flex; align-items: center; gap: 4px; }
-  .steps button { min-width: 40px; min-height: 40px; border: 1px solid var(--blue-25); border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-2xl); }
+  .steps button { min-width: 40px; min-height: 40px; border: 1px solid var(--accent-line); border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-2xl); }
   .steps button:hover { border-color: var(--accent); }
   .at:empty { display: none; }
-  .at { min-width: 48px; text-align: center; color: var(--grey-43); font-variant-numeric: tabular-nums; }
+  .at { min-width: 48px; text-align: center; color: var(--ink-2); font-variant-numeric: tabular-nums; }
   .tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 10px; cursor: pointer; }
   .tick input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   .done { min-height: 44px; padding: 0 14px; border: 0; border-radius: var(--radius-l); background: none; color: var(--accent-dark); font: inherit; font-weight: 500; }
-  .done:hover { background: var(--blue-15); }
+  .done:hover { background: var(--accent-tint-strong); }
 </style>

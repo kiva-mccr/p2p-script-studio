@@ -22,7 +22,7 @@
 
 <style>
   label { display: block; margin-bottom: 6px; font-size: var(--text-l); font-weight: 500; }
-  .speed { display: flex; align-items: center; gap: 10px; font-size: var(--text-l); color: var(--grey-43); }
-  #video-memory { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--grey-24); border-radius: var(--radius-l);
+  .speed { display: flex; align-items: center; gap: 10px; font-size: var(--text-l); color: var(--ink-2); }
+  #video-memory { width: 90px; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l);
     font: inherit; font-size: var(--text-l); }
 </style>
