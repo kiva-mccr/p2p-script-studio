@@ -75,3 +75,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,b62b304,693,373,34730,6098,785,90,"AR-8b: Settings lists every remembered choice, with Find a setting"
 2026-12-12,c84934f,697,373,34730,6098,785,90,"PB-23 test: read the top layer's size, and go back to row 1 before the big preview (failed at random under load)"
 2026-12-12,8e56430,677,374,34845,6129,788,90,"AR-7e: fetch the carrying library after the start"
+2026-12-12,51a330b,695,374,34856,6132,788,90,"KP-26: steady four flaky CI tests (one was a real recording bug)"
