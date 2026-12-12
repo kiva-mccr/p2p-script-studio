@@ -6,6 +6,7 @@ https://claude.ai/artifact/7xL2QTH6qezo7HSE8KiRx6): a box with a coloured left e
 
 - **Used by:** every screen that tells the user something went wrong, is waiting or is done.
   **Tests:** `tests/unit/rules.test.ts` (a problem is shown only through it), `tests/e2e/notice.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
