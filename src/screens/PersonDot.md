@@ -11,6 +11,7 @@ beside their name in comment cards, History, the People list, the top bar and Se
 
 ## Rules and pitfalls
 
+- A picture that can't be drawn (its file changed by hand) gives way to the letter (`onerror`).
 - The name is given as the record has it: the letter and colour come from `who` (lib/who.svelte.md), so a renamed
   person's older work shows their dot of today.
 - `data-hide` and `aria-hidden`: the letter is part of a person's name (Feedback's Cover hides it), and a reader

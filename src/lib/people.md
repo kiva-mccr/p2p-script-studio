@@ -27,9 +27,9 @@ file per change, the newest counts) and a script's credits (a `credits:` line of
   set (`creditData`), so a script with no speakers keeps its credits line as before. `speakers` lists them in the
   credits' order; renaming one renames their rows (Credits.svelte).
 - `colour` and `was` (ME-1): a person's own colour (a set colour's number or `#rrggbb`) and the names they had before,
-  each written only when set, so other people's files read as before. They ride along through `savePerson`: a caller
-  that spreads the listed person (Contact, Credits, People's Undo) keeps them; one that builds a person from parts
-  would drop them. A colour that isn't one is dropped on reading and writing (it goes into a style).
+  each written only when set, so other people's files read as before. Only Settings › You sets them (`savePerson`'s `own`): any other save of a person who is in the
+  folder takes them from the folder as it is now, so a People or Credits window opened before someone renamed
+  themselves or chose a picture never undoes it (found in review). People's Undo of a removal keeps the caller's. A colour that isn't one is dropped on reading and writing (it goes into a style).
 - `picture` (ME-1b): the person's small square picture as a data: address (lib/portrait.md), riding along the same
   way. `isPicture` holds what counts: a JPEG, PNG or WebP data: address of at most 60,000 letters; anything else (a
   web address, an SVG, something typed by hand) is dropped on reading and writing, since it goes into an `<img>`.

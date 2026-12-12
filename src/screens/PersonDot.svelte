@@ -9,10 +9,11 @@
   const look = $derived(drawn(colour ?? who.colour(name)));
   const letter = $derived([...nowNamed(name).trim()][0]?.toUpperCase() ?? '?');
   const picture = $derived(who.picture(name));
+  let broken = $state(''); // a picture the browser couldn't draw (a file changed by hand): the letter instead
 </script>
 
 <span class="person-dot {size}" style:--fill={look.fill} style:--letter={look.ink} data-hide aria-hidden="true">
-  {#if picture}<img src={picture} alt="" draggable="false" />{:else}{letter}{/if}
+  {#if picture && picture !== broken}<img src={picture} alt="" draggable="false" onerror={() => (broken = picture)} />{:else}{letter}{/if}
 </span>
 
 <style>

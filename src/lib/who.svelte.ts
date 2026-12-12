@@ -117,7 +117,7 @@ class Who {
     const was = [...new Set([...(had?.was ?? []), ...(had ? [had.name] : []), this.me])].filter((n) => n !== name);
     const colour = to.colour && /^(?:[1-8]|#[0-9a-f]{6})$/i.test(to.colour) ? to.colour : had?.colour;
     const picture = to.picture === '' ? undefined : isPicture(to.picture) ? to.picture : had?.picture;
-    await savePerson(root, { ...(had ?? { role: '', email: '', linkedin: '' }), name, colour, was, picture }, name);
+    await savePerson(root, { ...(had ?? { role: '', email: '', linkedin: '' }), name, colour, was, picture }, name, new Date(), false, true);
     await this.refresh();
     if (name !== this.me) this.renamedTo = name;
   }

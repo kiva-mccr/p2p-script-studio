@@ -30,9 +30,13 @@ export async function listPeople(root: FileSystemDirectoryHandle): Promise<Perso
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-// Adds a person, or changes one (a new file; the newest counts). Returns the person as saved.
+// Adds a person, or changes one (a new file; the newest counts). Returns the person as saved. `own`: the person's
+// colour, earlier names and picture are the caller's to set (Settings › You); from anywhere else they are taken
+// from the folder as it is now, their name too, so a window opened before someone renamed themselves never undoes it.
 export async function savePerson(root: FileSystemDirectoryHandle, person: Omit<Person, 'id'> & { id?: string }, who: string,
-  now = new Date(), removed = false): Promise<Person> {
+  now = new Date(), removed = false, own = false): Promise<Person> {
+  const theirs = !own && person.id ? (await listPeople(root).catch(() => [])).find((p) => p.id === person.id) : undefined;
+  if (theirs) person = { ...person, name: theirs.name, colour: theirs.colour, was: theirs.was, picture: theirs.picture };
   const saved: Person = { id: person.id || randomId(), name: person.name.trim(), role: person.role.trim(), email: person.email.trim(),
     linkedin: person.linkedin.trim(), ...extras(person) };
   const entry: Entry = { v: 1, ...saved, who, when: now.toISOString(), ...(removed ? { removed: true } : {}) };

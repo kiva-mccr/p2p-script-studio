@@ -101,19 +101,33 @@ describe('the folder’s people', () => {
     const root = await memFolder('renamed-picture');
     const picture = 'data:image/jpeg;base64,/9j/4AAQ==';
     who.sit(root, 'Sam', true);
-    await who.change({ picture });
-    await who.change({ colour: '4' });
+    // The newest file about a person counts, to the millisecond: no two changes share one.
+    const change = async (to: Parameters<typeof who.change>[0]) => (await new Promise((done) => setTimeout(done, 3)), who.change(to));
+    await change({ picture });
+    await change({ colour: '4' });
     expect(who.picture('Sam')).toBe(picture);
     for (const bad of ['https://example.org/me.jpg', 'data:image/svg+xml;base64,PHN2Zz4=', 'data:text/html;base64,PGI+', `data:image/png;base64,${'A'.repeat(60_000)}`, 'data:image/jpeg;base64,/9j" onerror="x']) {
-      await who.change({ picture: bad }); // not a picture: the one before stays
+      await change({ picture: bad }); // not a picture: the one before stays
       expect(who.picture('Sam')).toBe(picture);
       await savePerson(root, { name: bad.slice(0, 22), role: '', email: '', linkedin: '', picture: bad }, 'Lee'); // typed into a file by hand
     }
     expect((await listPeople(root)).filter((p) => p.picture).map((p) => p.name)).toEqual(['Sam']);
-    await who.change({ name: 'Sam K' });
+    await change({ name: 'Sam K' });
     expect(who.picture('Sam')).toBe(picture); // a record under the earlier name gets today's picture
-    await who.change({ picture: '' });
+    await change({ picture: '' });
     expect((await listPeople(root)).find((p) => p.name === 'Sam K')).toEqual({ id: expect.any(String), name: 'Sam K', role: '', email: '', linkedin: '', colour: '4', was: ['Sam'] });
+    who.sit(null, '', false);
+  });
+  it('a window opened before someone renamed themselves saves their contact details without undoing it', async () => {
+    const root = await memFolder('renamed-stale');
+    const before = await savePerson(root, { name: 'Sam', role: '', email: '', linkedin: '' }, 'Ana');
+    const tick = () => new Promise((done) => setTimeout(done, 3)); // the newest file counts, to the millisecond
+    who.sit(root, 'Sam', true);
+    await tick();
+    await who.change({ name: 'Sam K', colour: '6', picture: 'data:image/png;base64,AAAA' });
+    await tick();
+    await savePerson(root, { ...before, email: 'sam@example.org' }, 'Ana'); // Ana's copy is from before
+    expect(await listPeople(root)).toEqual([{ id: before.id, name: 'Sam K', role: '', email: 'sam@example.org', linkedin: '', colour: '6', was: ['Sam'], picture: 'data:image/png;base64,AAAA' }]);
     who.sit(null, '', false);
   });
   it('the people kept in this browser hold no picture', async () => {

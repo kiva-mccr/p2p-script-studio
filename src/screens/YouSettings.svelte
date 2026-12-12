@@ -40,8 +40,13 @@
 
   async function placed(area: Area) {
     if (!photo) return;
-    await keep({ picture: await portrait(photo.file, area) });
-    if (!problem) placing = false;
+    unread = false;
+    try {
+      await keep({ picture: await portrait(photo.file, area) });
+      if (!problem) placing = false;
+    } catch {
+      unread = true; // the photo's file was moved or changed since it was chosen
+    }
   }
 
   async function keep(change: { name?: string; colour?: string; picture?: string }) {
@@ -94,7 +99,7 @@
     <button class="outline any" disabled={busy} onclick={() => picker?.click()}>Choose a picture…</button>
     <input type="file" accept="image/*" hidden aria-label="A photo of you" bind:this={picker} onchange={(e) => (chosen(e.currentTarget.files?.[0]), (e.currentTarget.value = ''))} />
     {#if photo && who.picture(who.me)}<button class="outline any" aria-expanded={placing} onclick={() => (placing = !placing)}>Place it…</button>{/if}
-    {#if who.picture(who.me)}<button class="link" disabled={busy} onclick={() => ((photo = null), (placing = false), keep({ picture: '' }))}>Remove</button>{/if}
+    {#if who.picture(who.me)}<button class="link" disabled={busy} onclick={() => ((photo = null), (placing = false), (unread = false), keep({ picture: '' }))}>Remove</button>{/if}
   </div>
 </div>
 {#if unread}<Notice --notice-margin="10px 0 0">That file couldn't be read as a picture. Try a JPEG or a PNG.</Notice>{/if}

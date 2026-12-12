@@ -1,5 +1,5 @@
 import { expect, test, type Page } from './base';
-import { EXAMPLE, readFile, readJsonFiles } from './folder';
+import { EXAMPLE, readFile, readJsonFiles, setUp } from './folder';
 
 // ME-1: Settings › You. Your name and colour are kept in the folder's people; what you wrote under an earlier name
 // shows the new one and stays yours, and no old file is changed.
@@ -197,6 +197,22 @@ test('a picture: centred by itself, placed by dragging and the wheel with the wh
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + 400, box.y + box.height / 2, { steps: 8 });
   await page.mouse.up();
+  // The slider after a drag: zoomed in, dragged to an end, zoomed out again, the photo still fills the circle.
+  const fills = () => stage.evaluate((el) => {
+    const photo = el.querySelector('img')!.getBoundingClientRect();
+    const ring = el.querySelector('.svelte-easy-crop-area')!.getBoundingClientRect();
+    return photo.left <= ring.left + 1 && photo.right >= ring.right - 1 && photo.top <= ring.top + 1 && photo.bottom >= ring.bottom - 1;
+  });
+  await zoom.fill('4');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 900, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  await zoom.fill('1');
+  expect(await fills()).toBe(true);
+  // The placing view's own words show in Feedback's picture; the photo is a picture, and every picture is covered.
+  const plan = await page.evaluate(() => (window as unknown as { studioCoverPlan: () => { shown: { text: string; file: string }[] } }).studioCoverPlan());
+  expect(plan.shown.filter((w) => /PlacePicture/.test(w.file)).map((w) => w.text).join(' ')).toMatch(/Zoom.*Centre again.*Keep it like this/s);
   await settings.getByRole('button', { name: 'Keep it like this' }).click();
   await expect.poll(async () => (await newest())?.picture).not.toBe(centred);
   expect(await middleOf(page, (await newest())!.picture as string)).toEqual({ side: [128, 128], colour: 'red' });
@@ -207,4 +223,25 @@ test('a picture: centred by itself, placed by dragging and the wheel with the wh
   await expect(dot).toHaveText('S');
   await expect.poll(async () => (await newest())?.picture).toBeUndefined();
   expect(await newest()).toMatchObject({ name: 'Sam' });
+});
+
+test('People: someone with a picture shows it and is not offered for removal; a picture that can’t be drawn gives the letter', async ({ page }) => {
+  const dot = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  await setUp(page, '', { 'Episode 03/script.md': EXAMPLE,
+    [`${PEOPLE}/20261109T090000Z_lee00000_aaaaaaaa.json`]: person('lee00000', 'Lee', { picture: dot }),
+    [`${PEOPLE}/20261109T090000Z_bo000000_aaaaaaaa.json`]: person('bo000000', 'Bo', { picture: 'data:image/png;base64,AAAA' }),
+    [`${PEOPLE}/20261109T090000Z_cy000000_aaaaaaaa.json`]: person('cy000000', 'Cy') });
+  await page.getByRole('button', { name: 'People' }).click();
+  const box = page.getByRole('dialog', { name: 'People' });
+  await expect(box.getByRole('button', { name: /Lee/ }).locator('.person-dot img')).toHaveAttribute('src', dot);
+  await expect(box.getByRole('button', { name: /Bo/ }).locator('.person-dot')).toHaveText('B');
+  await box.getByRole('button', { name: /Cy/ }).click();
+  await expect(box.getByRole('button', { name: 'Remove from the folder' })).toBeVisible();
+  await box.getByRole('button', { name: /Lee/ }).click();
+  await expect(box.getByLabel('Email', { exact: true })).toBeVisible();
+  await expect(box.getByRole('button', { name: 'Remove from the folder' })).toHaveCount(0);
+  // Contact details saved from this window keep the picture.
+  await box.getByLabel('Email', { exact: true }).fill('lee@example.org');
+  await box.locator('.contact').getByRole('button', { name: 'Done' }).click();
+  await expect.poll(async () => (await readJsonFiles(page, PEOPLE)).filter((p) => p.name === 'Lee').map((p) => [p.email, p.picture]).sort()).toEqual([['', dot], ['lee@example.org', dot]]);
 });
