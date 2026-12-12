@@ -5,6 +5,7 @@ keys really work in it (a new row, move, row to row, delete), with the grey line
 that has the cursor (`on`) or without.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

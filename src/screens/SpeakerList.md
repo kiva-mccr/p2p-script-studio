@@ -5,6 +5,7 @@ row's speaker opens the cast under it, the narrator first and the row's speaker 
 `App.svelte`. Rows ask for it through lib/speakerlist.md.
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/speakers.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

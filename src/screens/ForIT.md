@@ -5,6 +5,7 @@ For IT (SE-8, board 93): ? › For IT (`#for-it`, App.svelte), on the website an
 jumps to a section when clicked; the data-flow drawing (inline SVG, one for each); Print or save as PDF.
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/forit.spec.ts`, a step in `tests/e2e/cover.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

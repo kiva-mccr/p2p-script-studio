@@ -6,6 +6,7 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 
 - **Used by:** `screens/Timeline.svelte`, only while the drawer is open. **Tests:** `tests/e2e/timeline.spec.ts`,
   `hold.spec.ts`, `clipedit.spec.ts`; `screens.spec.ts` (`write-timeline`).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

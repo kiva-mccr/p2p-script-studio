@@ -1,3 +1,12 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('assets', 10, { target: 'assets-list', title: 'Everything the video needs', text: 'Every file, link and "still to find" note in the script, grouped by what needs doing.' });
+  tourStep('assets', 20, { target: 'assets-jump', title: 'Go to the row', text: 'A row number takes you to that row in Write. A name opens the file or link.' });
+  tourStep('assets', 30, { target: 'assets-order', title: 'Two ways to list', text: 'By what needs doing, or row by row under the section names.' });
+</script>
+
 <script lang="ts">
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';

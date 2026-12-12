@@ -6,6 +6,7 @@ Fold. Closed, the button names whatever isn't at its usual setting ("View · 1.5
 
 - **Used by:** `screens/Timeline.svelte` (open, with something on it). **Tests:** `tests/e2e/timeline.spec.ts`,
   `tests/e2e/speed.spec.ts`, `tests/e2e/video.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

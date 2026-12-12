@@ -5,6 +5,7 @@ still to record, in script order clockwise from 12 o'clock, sized by each row's 
 `lib/micring.ts`; the rows' takes come from the list's counts (`voice` in `lib/scriptlist.svelte.ts`).
 
 - **Used by:** `List.svelte`. **Tests:** `tests/unit/micring.test.ts`, `tests/e2e/readtime.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

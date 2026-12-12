@@ -5,6 +5,7 @@ did on this script; + Add a person picks from the folder's people (the script's 
 a usual role) or adds someone new; Contact details opens `Contact.svelte`.
 
 - **Used by:** `screens/Editor.svelte` (mounted at its top level, like Print). **Tests:** `tests/e2e/credits.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

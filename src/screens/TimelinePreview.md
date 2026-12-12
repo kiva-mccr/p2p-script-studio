@@ -6,6 +6,7 @@ foot; `title`, the on-screen text, at the top; either or both). Its own file so 
 
 - **Used by:** `screens/Timeline.svelte` (the `preview` snippet). **Tests:** `tests/e2e/timeline.spec.ts`; the box's
   maths `tests/unit/floatbox.test.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

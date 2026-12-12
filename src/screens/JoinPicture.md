@@ -6,6 +6,7 @@ filled one (the base) to carry onto another, with the helper's signs (`on`: the 
 History). The user's standing rule (2026-12-10): every helper is tried in a working picture, Off beside On.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

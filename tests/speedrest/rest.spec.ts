@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import { expect, test, type Page } from '../e2e/base';
 import { open, SCRIPT, TEXT } from '../e2e/long';
 import { setUp } from '../e2e/folder';
-import { TABS, TOURS, type Tab } from '../../src/lib/tour';
+import { TABS, type Tab } from '../../src/lib/tour';
+import { TOURS } from '../toursteps';
 
 // AR-10 (the user, 2026-12-10: go as a one-off run): the screens the speed session (tests/speed) doesn't reach,
 // measured once on the 240-row script at full speed and with the processor slowed 4×: the wiki (pages and its

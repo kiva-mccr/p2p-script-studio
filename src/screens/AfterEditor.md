@@ -4,6 +4,7 @@ The editing of a hold or placeholder (SB-1): seconds with − and + (half second
 placeholder), and a placeholder's words. Shown under a bar in the script and in the timeline's panel.
 
 - **Used by:** `screens/TimelineBar.svelte`, `screens/Timeline.svelte`. **Tests:** `tests/e2e/timeline.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

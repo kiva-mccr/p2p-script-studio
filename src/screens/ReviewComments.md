@@ -6,6 +6,7 @@ or Suggest a change, files through `AttachBox.svelte`), "Open · n" with the sor
 
 - **Used by:** `Review.svelte` (opens the box with `start`, binds `active`). **Tests:** `tests/e2e/review.spec.ts`,
   `hold.spec.ts`, `comments.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

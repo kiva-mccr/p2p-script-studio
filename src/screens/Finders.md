@@ -5,6 +5,7 @@ off, and + Who, which opens a picker under the item: the folder's people (Credit
 them by name, and Add "name" for someone typed in.
 
 - **Used by:** `screens/Assets.svelte`. **Tests:** `tests/e2e/assets.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

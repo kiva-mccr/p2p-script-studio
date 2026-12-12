@@ -6,6 +6,7 @@ the strip and orange outline while picking, and the panel by the picked part: a 
 blur the script's words, say which script), Open on GitHub, Copy instead, Cancel.
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/feedback.spec.ts`.
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

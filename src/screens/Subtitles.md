@@ -6,6 +6,7 @@ the list of subtitles to check. Its settings (`How`, kept as `export-subtitles`)
 it gives Export the file to save through `out`.
 
 - **Used by:** `screens/ExportSubtitles.svelte`. **Tests:** `tests/e2e/subtitles.spec.ts`, `cover.spec.ts`, `untrusted.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

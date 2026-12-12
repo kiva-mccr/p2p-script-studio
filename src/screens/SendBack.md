@@ -6,6 +6,7 @@ takes them all.
 
 - **Used by:** `Editor.svelte`, as the `backMenu` snippet inside `Header.svelte`'s menu. Uses `lib/backnotes.ts`.
   **Tests:** `tests/e2e/backnotes.spec.ts`, `tests/e2e/comments.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

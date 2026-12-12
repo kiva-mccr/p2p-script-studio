@@ -10,6 +10,7 @@ picture is `GripPicture.svelte`), the ⋯ on things that have a menu (HP-1, `Dot
 in History (AR-7d) are `JoinPicture.svelte`; the two equation helpers are `HelperEquations.svelte` (EQ-1).
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

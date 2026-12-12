@@ -11,6 +11,7 @@ bottom (`Toasts.svelte`).
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/editor.spec.ts`, `history.spec.ts`, `conflict.spec.ts`, `print.spec.ts`,
   `teleprompter.spec.ts`, `assets.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

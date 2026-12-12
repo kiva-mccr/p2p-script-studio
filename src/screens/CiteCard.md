@@ -5,6 +5,7 @@ or a wiki page's first words; Open link ↗, and in Write Change source and Remo
 
 - **Used by:** `TextField.svelte` (the caret in a tag), `FilesCell.svelte` ("Credit [1]"), `Review.svelte` (a click
   on a mark, no buttons). **Tests:** `tests/e2e/citations.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

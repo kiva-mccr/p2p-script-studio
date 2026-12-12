@@ -9,6 +9,7 @@ a waveform (a dashed "no take" bar for read time). A click picks a block: its ro
 - **Used by:** `screens/Write.svelte`, `screens/Review.svelte` (read only). The playing preview is
   `TimelinePreview.svelte`, the picked block's panel `TimelinePanel.svelte`, and the push past the bottom that opens
   the drawer `lib/drawerpush.ts` (SB-5); its View button `TimelineView.svelte` (SB-24: Speed, Text, Wide / Upright). **Tests:** `tests/e2e/timeline.spec.ts`; `screens.spec.ts` (the drawer open and folded, in Write and Review).
+- **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
 

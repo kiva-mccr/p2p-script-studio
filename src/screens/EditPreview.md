@@ -5,6 +5,7 @@ the editors' apps show it (Marks, V1 and any stacked tracks above, A1 with the t
 files, how to open it, and the links that aren't in the zip.
 
 - **Used by:** `screens/ExportEdit.svelte`. **Tests:** `tests/e2e/editexport.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

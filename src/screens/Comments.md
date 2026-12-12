@@ -6,6 +6,7 @@ the script is a draft again: the sender's, then the other reviewers' (#248), for
 (`NoteText.svelte`; each tick is a file in `.studio/notes/`, read again at each `looks`). New comments are started in Review only.
 
 - **Used by:** `Editor.svelte`, inside the side panel (`Planning.svelte`). **Tests:** `tests/e2e/comments.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

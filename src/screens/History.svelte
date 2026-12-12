@@ -1,3 +1,12 @@
+<script lang="ts" module>
+  import { tourStep } from '../lib/tour';
+
+  // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
+  tourStep('history', 10, { target: 'versions', title: 'Every version', text: 'Each save is a version, newest first, with who made it, when, and the note sent with it.' });
+  tourStep('history', 20, { target: 'changes', title: 'What changed', text: 'Old words struck through, new ones in green. Restore this version brings back any older one.' });
+  tourStep('history', 30, { target: 'publish', title: 'Official versions', text: 'Publish a named version, w1, w2 …, when a draft is signed off. The small saves between them fold away.' });
+</script>
+
 <script lang="ts">
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';

@@ -6,6 +6,7 @@ follows; "Cited in" (scripts and rows) and "Linked from" (pages); "Save as a maj
 shown read-only with `lib/wikitext.ts`) and Bring this version back.
 
 - **Used by:** `Wiki.svelte`. **Tests:** `tests/e2e/wiki.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

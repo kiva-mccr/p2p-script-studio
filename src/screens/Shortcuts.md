@@ -6,6 +6,7 @@ Reset (shown only when changed) puts the default back. The rest (Tab, Ctrl+B …
 listed as they are.
 
 - **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/shortcuts.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 

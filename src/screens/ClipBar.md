@@ -9,6 +9,7 @@ panel (`TimelinePanel.svelte`) keeps them too.
 
 - **Used by:** `screens/TimelineTracks.svelte`, one per `clipBars` entry (lib/timeline.ts). **Tests:**
   `tests/e2e/timeline.spec.ts` (SB-20, SB-21), `tests/unit/timeline.test.ts` (`clipBars`).
+- **Tour:** none.
 
 ## Rules and pitfalls
 

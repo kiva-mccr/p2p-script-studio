@@ -4,6 +4,7 @@
 everything but Feedback, once `lib/newversion.ts` finds a newer version live. It stays until the reload.
 
 - **Used by:** `App.svelte`. **Tests:** `tests/e2e/newversion.spec.ts`.
+- **Tour:** none.
 
 ## Rules and pitfalls
 
