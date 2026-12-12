@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { onDestroy, untrack } from 'svelte';
   import { citedIn, type CiteKit } from '../lib/cite';
   import CitePicker from './CitePicker.svelte';
@@ -515,7 +516,7 @@
     <span class="copying" class:failed={copy.error} role="status" aria-label="Copying {copy.file.name}">
       {#if picture && !copy.error}<img src={picture} alt="" />{/if}
       {#if copy.error}
-        <span class="say" role="alert">{copy.error}</span>
+        <span class="say"><Notice small>{copy.error}</Notice></span>
         <button class="again" onclick={() => copyAgain(copy.id)}>Try again</button>
       {:else}
         <span class="bar"><i style="width: {copy.file.size ? (100 * copy.done) / copy.file.size : 0}%"></i></span>

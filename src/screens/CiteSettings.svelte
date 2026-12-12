@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { STYLES, type CiteSettings } from '../lib/cite';
   import { cites, saveSettings } from '../lib/sources.svelte';
 
@@ -29,7 +30,7 @@
   {#each STYLES as s (s.style)}<option value={s.style}>{s.name}</option>{/each}
 </select>
 <p class="hint help">For the whole team, kept in the wiki. Changing either rewrites nothing in the scripts.</p>
-{#if problem}<p class="hint problem" role="alert">{problem}</p>{/if}
+{#if problem}<Notice>{problem}</Notice>{/if}
 
 <style>
   fieldset { margin: 0 0 12px; padding: 0; border: 0; }
@@ -39,5 +40,4 @@
   .check input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
   .eg { color: var(--accent); font-size: var(--text-m); }
   select { width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--grey-24); border-radius: var(--radius-l); background: var(--white); font: inherit; font-size: var(--text-l); }
-  .problem { color: var(--danger); }
 </style>

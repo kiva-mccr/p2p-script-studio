@@ -1,10 +1,10 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { APP_NAME } from '../appname';
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import { untrack } from 'svelte';
   import { askAccess, canOpenFolders, cleanName, pickFolder } from '../lib/remember';
   import { exampleFolded, foldExample } from '../lib/example';
@@ -140,7 +140,7 @@
       {/if}
     {/if}
 
-    {#if error}<p class="error" role="alert">{error}<CopyDetails message={error} /></p>{/if}
+    {#if error}<Notice details={error}>{error}</Notice>{/if}
   </div>
 </main>
 
@@ -171,5 +171,4 @@
   .unfold { align-self: stretch; min-height: 44px; padding: 0; border: 0; border-top: 1px solid var(--line);
     background: none; color: var(--ink); text-align: left; font-size: var(--text-l); }
   .unfold:hover { color: var(--accent); }
-  .error { margin: 0; font-size: var(--text-l); color: var(--danger); }
 </style>

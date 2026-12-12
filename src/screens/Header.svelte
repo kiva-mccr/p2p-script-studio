@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
@@ -264,7 +265,7 @@
               </div>
               <button class="outline small teams-copy" onclick={copyTeams}>{copied === 'teams' ? 'Copied, paste it in Teams' : 'Copy for Teams'}</button>
             </div>
-            {#if copied === 'failed'}<span class="failed" role="alert">Couldn't copy. Try again.</span>{/if}
+            {#if copied === 'failed'}<Notice small --notice-margin="4px 12px">Couldn't copy. Try again.</Notice>{/if}
             <span class="group rule">Export</span>
             <button onclick={() => ((menu = ''), onExport('print'))}>Print…</button>
             <button onclick={() => ((menu = ''), onExport('fountain'))}>Fountain (.fountain)</button>

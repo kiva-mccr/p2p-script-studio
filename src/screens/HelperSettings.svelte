@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): the signs for people new to
   // the app, each with a switch and two working pictures of what it adds, Off and On (the user's standing rule,
   // 2026-12-10). The pictures are for trying: their names are made up and kept nowhere. A double-click on a picture,
@@ -50,7 +51,7 @@
 {#snippet known(id: Helper)}
   {#if helpers.faded(id)}<small class="known">Faded by Learning mode: you have used this. It returns after about two months unused.</small>{/if}
   {#if lit === id && helpers.switched(id) && helpers.switched('learning')}<small class="learn">Learning mode is on (the first switch here): left on, this sign fades by itself once you know its gesture, and returns if you stop using it.</small>{/if}
-  {#if lit === id && !helpers.switched(id)}<small class="undo" role="status">Switched off. Its sign is gone; what it pointed at still works. <button class="link" onclick={() => helpers.set(id, true)}>Undo</button></small>{/if}
+  {#if lit === id && !helpers.switched(id)}<span class="undo"><Notice kind="note" small>Switched off. Its sign is gone; what it pointed at still works. <button class="link" onclick={() => helpers.set(id, true)}>Undo</button></Notice></span>{/if}
 {/snippet}
 
 {#snippet name(pic: number, key: Key)}

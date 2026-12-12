@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   // Export > Video (SB-3): the same plan as Resolve / Premiere (collages as one picture, no markers), made into an
   // .mp4 here. Rows with no take are silent for their read time, or left out (then the script is laid out again
@@ -10,7 +11,6 @@
   import type { Script } from '../lib/script';
   import { VIDEO } from '../lib/video';
   import { VIDEO_FAILED as FAILED, VideoMake } from '../lib/videomake.svelte';
-  import CopyDetails from './CopyDetails.svelte';
   import ExportFrame from './ExportFrame.svelte';
   import FrameChoices from './FrameChoices.svelte';
   import VideoPreview from './VideoPreview.svelte';
@@ -39,12 +39,12 @@
   {#snippet preview()}
     {#if planned}
       <VideoPreview plan={planned} {dir} {shape} {how} text={words} {name} made={video.made} progress={video.progress} onStop={() => (video.stop = true)} />
-      {#if video.failed}<p class="message left-out" role="alert">{FAILED}<CopyDetails message={FAILED} /></p>{/if}
-      {#if video.made && !video.made.mp4}<p class="message left-out">Saved as WebM: this browser can't make MP4 here. It plays in Chrome, Edge and VLC; YouTube takes it too.</p>{/if}
-      {#if video.missing.length}<p class="message left-out" role="alert">Saved, but {video.missing.length === 1 ? 'one file' : `${video.missing.length} files`} couldn't be read and {video.missing.length === 1 ? 'shows' : 'show'} as a grey card with {video.missing.length === 1 ? 'its' : 'their'} name: {video.missing.join(', ')}.</p>{/if}
-      {#if video.stills.length}<p class="message left-out" role="alert">Saved, but this browser can't play {video.stills.length === 1 ? 'one video' : `${video.stills.length} videos`}, so {video.stills.length === 1 ? 'it' : 'they'} won't move: {video.stills.join(', ')}. Phones often record in HEVC (H.265); saving a copy as H.264 MP4 makes it play.</p>{/if}
+      {#if video.failed}<Notice details={FAILED} --notice-margin="16px 0 0">{FAILED}</Notice>{/if}
+      {#if video.made && !video.made.mp4}<Notice kind="note" --notice-margin="16px 0 0">Saved as WebM: this browser can't make MP4 here. It plays in Chrome, Edge and VLC; YouTube takes it too.</Notice>{/if}
+      {#if video.missing.length}<Notice --notice-margin="16px 0 0">Saved, but {video.missing.length === 1 ? 'one file' : `${video.missing.length} files`} couldn't be read and {video.missing.length === 1 ? 'shows' : 'show'} as a grey card with {video.missing.length === 1 ? 'its' : 'their'} name: {video.missing.join(', ')}.</Notice>{/if}
+      {#if video.stills.length}<Notice --notice-margin="16px 0 0">Saved, but this browser can't play {video.stills.length === 1 ? 'one video' : `${video.stills.length} videos`}, so {video.stills.length === 1 ? 'it' : 'they'} won't move: {video.stills.join(', ')}. Phones often record in HEVC (H.265); saving a copy as H.264 MP4 makes it play.</Notice>{/if}
     {:else}
-      <p class="message">Reading the takes…</p>
+      <Notice kind="note">Reading the takes…</Notice>
     {/if}
   {/snippet}
   {#snippet settings()}
@@ -71,6 +71,5 @@
 </ExportFrame>
 
 <style>
-  .message.left-out { margin-top: 16px; }
   label.under { padding-left: 26px; }
 </style>

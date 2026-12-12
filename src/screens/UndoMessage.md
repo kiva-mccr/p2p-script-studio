@@ -9,5 +9,5 @@ Feedback's picture), then Undo or the offer's own label. Written once for every 
 ## Rules and pitfalls
 
 - The box around it is the caller's, with `data-undo` on it, or clicking Undo would close the offer first
-  (lib/undo.md). Its look (`.banner`, `.undo`) stays with the caller; the words' `p` is styled from there.
+  (lib/undo.md). The box is a `Notice` in a `row` (AR-8): the look and the words' `p` are styled there.
 - `name` goes in `data-hide` (AP-65): it is a file's or a person's name.

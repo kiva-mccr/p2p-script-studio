@@ -2332,7 +2332,17 @@ One at a time, each merged and checked live. A step with anything visible gets i
   - [ ] **AR-7e** (an idea to rank, from AR-7c) Load dnd-kit lazily: it adds about 35 kB zipped to the start; using
     `@dnd-kit/dom` directly (not the Svelte adapter) could load it with the first carry.
     Risk: a late load can stutter the first carry, or fail on a tab left open across a deploy (as the stills did, CR-12).
-- [ ] **AR-8** One way to tell the user things, and one settings list.
+- [ ] **AR-8** One way to tell the user things, and one settings list (mock-up
+  https://claude.ai/artifact/7xL2QTH6qezo7HSE8KiRx6; the user's picks and go, 2026-12-12), in two parts.
+  - [x] **AR-8a** Messages stay where they happen, in one look (the user's pick, C, over one strip at the bottom and a
+    strip with a bell list): `screens/Notice.svelte`, a box with an edge coloured by its kind (problem, note, done),
+    used by the 40 screens that wrote a message style of their own (the script's toasts, the windows' red lines, the
+    exports' waits, Feedback's done lines). Words and places are unchanged. No library: with messages left in place
+    there is nothing for a toast library (svelte-sonner 1.2.3 was the one considered) to place or stack.
+    `rules.test.ts` fails a `role="alert"` outside Notice; `notice.spec.ts`. Left as they were: the explainer on
+    Published video, the conflict screen's heading, progress lines that are part of a control.
+  - [ ] **AR-8b** The Settings window lists every remembered choice (six new sections that mirror Print, the
+    teleprompter, Review, the side panels, the script list and Files) and has a search box (the user's pick, B).
   Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
