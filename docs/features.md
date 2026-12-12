@@ -1,0 +1,549 @@
+# Every feature
+
+The whole of P2P Script Studio, part by part. The [README](../README.md) is the short version.
+
+- **Three columns:** dialogue, what's on screen, and images and files, one row per shot.
+- **Your files stay yours:** scripts live in your team's shared folder, not on any server.
+- **Locked down:** a Content Security Policy lets the browser run code only from this site and talk only to this
+  site: even the speech models are served from it, pinned copies checked by their SHA-256. Links to other sites send no Referer,
+  and a picture linked from another site isn't loaded: its link shows, with no preview. The site also sends the
+  standard security headers (HTTPS only, never shown inside another site's frame), checked every day, and the
+  browser checks the website's own files against a fingerprint made when they were built. The code is scanned by CodeQL,
+  its libraries are checked for known vulnerabilities on every change, and the build tools are pinned to exact versions.
+  Script files are treated as untrusted: tests try to sneak a script in through every part of one, and a page or SVG
+  from the folder downloads rather than opening inside the website.
+- **Every version kept:** see who changed what, and restore any earlier version.
+- **Review:** comments and suggestions that writers accept or reject. The comments scroll on their own, with the new
+  comment box and "Open · n" kept at the top, beside the script or under it. Click a card to go to its words in the
+  script, or the highlighted words to go to their card. Comments, replies and reasons are typed the same way as the
+  plan (formatted as you type, the line you are on showing its Markdown) and shown formatted.
+- **Production:** print, teleprompter, Fountain, Final Draft and subtitle exports, plus captions for YouTube.
+
+Open it at **https://p2p-script-studio.kivamccr.xyz/** (Chrome or Edge on a desktop computer).
+
+**Or download it sealed:** ? › Download sealed gives you the whole website as one file to open in Chrome or Edge, with no
+install. It can reach nothing but the folder you pick: no internet, no other address (its links are copied instead of
+opened, and Feedback is copied to pass on). For a new version, ? › Update… copies the download page's link (that download is named with its version, so it never replaces the website), takes the downloaded file and puts it in place of the old one (one Save or Allow in Chrome), then reopens. The page
+lists five standard checks IT can run: its SHA-256 fingerprint, GitHub's signed build attestation, its security
+policy, watching its network traffic, and a malware scan. The sealed file has the example too, kept inside the browser. For Follow my voice and
+cuts timed from the take, pick "The app and the speech models" and add `speech-models.zip` once: the website offers it
+on its first open, or later in its Settings. It's checked file by file and kept by the browser.
+
+**A folder on this computer (optional):** after you pick the team's folder the website offers a second folder, on your
+own computer. It is best when the team's folder is on a network drive: the pictures, videos and takes of a script you
+open are copied there and read from there after, so only the first visit waits on the drive (a file changed on the
+drive is noticed and copied again); the top bar says "Getting 3 new files…" while it copies. Your settings and keyboard shortcuts are kept there too (`settings.json`), so
+Chrome and Edge share them. Skip it and everything works as before; choose, change or stop using it in ⋯ > Settings >
+This computer, which also shows what the copies take, a limit (10 GB to start) and Clear. Pick an empty folder that
+isn't synced. Nothing in it is shared with the team. What it holds: [docs/local-folder.md](local-folder.md).
+
+**What's running:** each update publishes `sha256sums.txt`, the SHA-256 of every file the site serves, signed by
+GitHub's build attestation, and a daily check compares the live files against it. How to check it yourself:
+[docs/security.md](security.md#se-7-checking-what-the-site-serves).
+
+**For IT:** ? › For IT is one page to read, print or send on: where the data goes, what the website asks permission for,
+the one address it connects to, what the browser keeps, how to check it, the Chrome and Edge policies IT can set, and
+the OWASP ASVS level 1 map. Its contents stay on the left as you scroll. The same text is
+[docs/for-it.md](for-it.md), the full ASVS map is [docs/asvs.md](asvs.md), and problems are reported
+privately as [SECURITY.md](../SECURITY.md) says.
+
+Status: a first working version. What it does today:
+
+- **First time:** type your name and choose your team's scripts folder ("Before you start" explains putting it on this
+  computer, from a network drive or a synced folder such as OneDrive). The browser remembers both. New here? "Open the example" (a made-up script by several made-up people) under it (or See the example in the ? menu, from any screen) opens a
+  made-up script (one file of each kind the website previews, a voice-over take on every row in two voices, a storyboard timeline with
+  a hold, a placeholder and a clip that runs on under the next row, comments of each kind with one on hold, one
+  resolved, one with a file and a suggestion with a reason, two flags (one "Needs a source"), an equation, a plan with
+  tick boxes, credits with six made-up people's contacts, a template, a small wiki (three pages, one in a folder with a
+  picture, two sources, a calculator and a major version) that rows cite (a source, a page, a picture's credit), an
+  old photo no row uses, and a History with a send back)
+  to click around in first; your changes stay in this browser, Start over puts it back as new, and the – folds the
+  offer to one line for good. Inside it, a short guided tour shows each tab the first time you open it, the timeline
+  included (its drawer opens for that step and folds again after), the side panel's Planning and Comments, the Wiki (its tab opens for that step), Assets' files no row uses, and Write's ends by opening the ? menu and showing
+  Feedback mode in use, so everyone knows where to send what they think: Next (or →)
+  moves on, Skip tour (or Esc) stops the tours on every tab, and Take the tour in the blue strip plays it again. The strip stays at the top of the window as you scroll.
+- **The big example:** a long episode with real NASA footage that uses every feature at once, for finding bugs in
+  playback and the export: Settings › Big example gets it into the browser (about 150 MB), with its progress, then Open
+  glows until clicked; Start over (with Undo) and Remove. In the sealed download, download `big-example.zip` from the repo's Releases ("Big example"), unzip it and
+  open the **Water Cycle** folder (scripts/bigexample/build.md).
+- **The list:** every script in the folder, its status, and who last edited it and when. The gear beside ? opens Settings, as ⋯ > Settings does in a script. Settings lists every choice the site remembers, including the ones made on other screens (Print, the teleprompter, Review, the side panels, this list, Assets: the same switches, kept in step), and Find a setting at its top finds one by a word. New script starts one; the arrow beside it starts one from a template, or makes a new template (templates sit at the bottom of the list).
+  It opens fast on a network drive: your computer remembers each script's line, looks only at file names and dates,
+  and reads again only the scripts that changed, the ones on screen first. A first visit reads each script's History
+  only back to its latest send for review, not all of it. Each script also keeps a small summary of what the list
+  shows, so a computer new to the folder shows its counts in seconds, while the script's files still match it.
+- **Writing:** each row is dialogue, what's on screen, and its images and files. Click to type; hover a row to move,
+  add or delete it. A row can also be carried to its new place: drag the ⠿ grip beside its number, or hold the mouse
+  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). The grip is faint on every row and the ring says "Hold to move" (a helper: Settings › Helpers). + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
+  below or above (same column, past section titles), Ctrl+Enter adds a row below and Ctrl+Shift+Enter one above,
+  Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
+  any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or
+  Ctrl+Shift+Z does it again; someone else's saves since stay. In Review and
+  Write's Comments tab, Alt+N and Alt+P go to the next and previous open comment (replying and deciding stay clicks).
+  ⋯ > Settings lists every key; click one to change it (kept in this browser), Reset puts it back. No key switches
+  between Write, Review and History. Add section puts a new section right after the box you are typing in (or at the end); a section
+  left with no title is removed once you click out of it. A row's § (hover it) turns it into a section heading right
+  where it is, and a section's ¶ turns it back into a row. Paste a draft (from Word, say) into a Dialogue box and
+  each paragraph gets its own row; Undo at the bottom puts it back. Taking a file out of a row with × has Undo too. Add a file (copied into the script's `assets` folder; a file already there, the same bytes or the same picture with other metadata, is used instead of a second copy), a link, or a note of something to find. A link can be given a name: it then shows the name and its site ("Chloroplast animation · vimeo.com"), the pencil beside it renames it, and resting on it shows the whole address; a link with no name shows its address without https://. A note of something to find is changed the same way: its pencil, a double-click or F2 opens it in a box, and Enter keeps the new words.
+  "Reuse a file…" lists this script's own files first, then the files and links of every other script in the folder:
+  tick one or several (Shift+click ticks a run) and they are added in that order (copied in from another script). A
+  file's grip dragged up or down in its row changes the order. It opens at once with this script's files, the other
+  scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. A video shows its first frame and length; move the pointer across it to skim through it. Files can also be dragged from Explorer onto a row's
+  Images & files: every row shows a dashed outline and "Drop here" while you drag, and the one under the pointer turns solid
+  (Settings › Helpers switches the outlines and "Drop here" off; a drop works the same).
+  A file in Images & files can be carried onto another row, which then uses the same file (no copy); carried out of
+  the rows it comes off its row (a red bin shows before you let go, and Undo puts it back).
+  A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
+  date time.png"). A file being added shows at once as a tile with its first frame and a bar while it copies; × stops it.
+  The script list's Files button shows the files of every script, to browse.
+  Files show a small preview: a picture (also .tif, and a PDF's first page with its page count), a video that plays
+  in place, a slim player for sound, or the first lines of a Word, text, Markdown or CSV file. Other kinds
+  (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
+  fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Review
+  shows the same previews above the file names, and History shows them for the files a version put in or took out
+  (taken out in grey). Previews are small copies
+  (a video shows a still until you press ▶), made as their rows come near the screen; until then a grey box holds
+  the place, so long scripts with big photos scroll smoothly. A picture's small copy, or a video's still, is kept in this browser (about
+  20 KB, dropped after 30 days unused), and a script's are made in the background when it opens, so thumbnails
+  in Write, Assets and "Reuse a file…" come without reading the photos from the shared folder again. Select text for bold, italic, underline,
+  strikethrough, a link, an equation (LaTeX) or Clear (the toolbar shows just above the words, or below them at the
+  top of the window); Ctrl+B, I, U and K work too.
+  Equations: while you type in a Dialogue or On screen box, ∑ Equation just above it adds one (from a sample: a fraction,
+  a reaction, units…), and with the caret in an equation you edit it like a calculator, with a symbol keyboard, or,
+  with "Type equations visually" off in Settings › Helpers, type its code and see it drawn as you go. Chemistry
+  (`\ce{6CO2 + 6H2O -> C6H12O6 + 6O2}`) and units (`\pu{9.81 m/s^2}`) work everywhere; four colour dots colour a term;
+  an equation that can't be read gets a red wavy line, and Review says why. The on-screen text over the timeline's
+  preview and in the exported video draws equations the same way.
+  Once you change a Dialogue or On screen box, a small "▸ Before you started" under it shows the words as they were
+  when you opened the script, to compare as you go; "Put it back" restores them (Undo at the bottom brings yours back).
+  Other people's changes don't count as yours, and a box that was empty (a new row, say) has nothing to show.
+  It saves on its own a moment after you stop typing. If the browser stops letting the website edit the folder (Chrome
+  and Edge do this after a tab sits in the background a while), the status says so: click Allow editing and what
+  you typed is saved. Choosing "Allow on every visit" in the browser's question keeps this from coming back. The ‹ beside a column heading folds that column away (say,
+  to give the dialogue the whole width early on); › brings it back. The browser remembers which are folded.
+- **Side panels on both sides:** Planning, Comments and the Wiki are tabs. Drag one out and drop it on the left half
+  of the window (or right-click it: Move to the left side) and it docks there (folded if that side is folded, open if it is open), so two show at once with the script
+  between them; with little room the script folds Images & files, then On screen, until a side is closed. ⤢ grows a
+  panel to the middle of the window, over the script: grow one on each side and they meet. The tabs always read
+  Planning, Comments, Wiki, and the layout is remembered in this browser.
+- **Planning:** the Planning tab on the edge of Write and Review opens a panel beside the script for learning
+  goals, an outline and notes. Bullets, numbered lists and tick boxes (click ☐ again to tick it), plus the same
+  formatting as the cells (Ctrl+B, I, U, K). The plan stays formatted as you type, in Write and Review alike: only the line you are on shows its Markdown, and its tick boxes tick with one click. Enter carries a list on, and numbered lists renumber themselves when
+  lines are added, removed or moved (in Dialogue and On screen too, for a list typed as `1. `). It is kept in `plan.md` beside the script, saves on its own and
+  shows others' saves, but is not part of the script: no History versions and not in any export. The browser
+  remembers whether it is open.
+- **Comments in Write:** in Write the same panel has a second tab, Comments, so the writer works through review
+  comments while rewriting: reply, resolve (Undo for 5 seconds, then it slides away into Resolved), and accept or reject suggestions. Rows
+  with something open show a small blue speech bubble with the count under the row number, and the quoted words are
+  marked yellow; click either to open that card, which flashes yellow (click the bubble again to unselect it), and click a card to go to its row. New comments are still started
+  in Review. After a send back, Write opens on Comments with the reviewers' notes at the top, formatted, and the writer can tick their tick boxes. A file on a comment
+  can go straight into the script: "Use in script" under it copies it into assets/ and adds it to that comment's row.
+- **History's timeline moves like a map:** drag its empty space to move around, turn the wheel (or pinch) to zoom in
+  where the pointer is, and − + Fit to step or see it all again. Zoomed in, the dots spread apart and labels that had
+  no room show.
+- **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
+  and what changed, word for word. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the website (say, in Notepad) are noted.
+  At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
+  a dot; a new dot starts when another row is first changed), official versions as pills
+  on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
+  A save that only changed how the video looks (a video's cut, speed or crop, a row's storyboard timeline, the
+  video's shape) is a small tick across the line instead of a dot: rest the pointer on it to see what it did, and
+  the list names it the same way ("Cut the video in row 3"). Picked, it stays a bar, with the yellow ring.
+  Click a dot to light it; the first one lit is the base (drag its ring to another dot to change it), and Return steps
+  back. With more dots lit, the rows that differ are laid out below, each version's words side by side: click the cell
+  you want, then Join Lines puts the taken cells into the script as a new version made from both (Undo takes it back).
+  On the timeline the line you took from glides into yours and the new dot pops in first (no motion if your
+  computer asks for less).
+  Split Off starts a branch from an older version: light that one dot, press Split Off, name the branch, and you are
+  in it. From the newest save, Split Off starts a new named pass (say "Pass 2"): the last pass stays as it was, one
+  click on its name away. A branch keeps its own text, so two people can work in different branches at once without touching each
+  other's; the script's own file stays the working line. The top bar names the branch you are in, and a click on
+  another line's name on the timeline takes you into that one. Comments and flags stay in the branch they were made in, and come along when a join takes their row; takes and
+  files are shared by all branches.
+  To rename an open branch, hover its name on the timeline and click the pencil: Enter keeps the new name, Esc puts
+  the old one back, and Undo is offered.
+  Join Lines lands where the base is: at the newest version of a branch it joins onto that branch (and takes you
+  there); at any older version it starts a new branch, which you name first. When you took cells from another
+  branch's newest version, a tick box offers to close that branch at the join; Undo opens it again.
+  One branch is out for review at a time. Whichever branch you are in, the top bar names the one that is ("In review
+  · r2 · Shorter cut") and Send for review waits until that review is over. Review, in another branch, says where
+  the review is and has a button that takes you into that branch to review it. The tab counts, "what's changed" and
+  "since your last visit" count only the branch you are in. On History's timeline each official version says which
+  branch it came from, and the line that is out says "in review". A new branch always starts as a draft.
+  A comment or suggestion belongs to the branch it is made in and shows only there, so a note on one branch's
+  wording never sits on another's. When Join Lines takes a cell from another branch, the open comments on that cell
+  come along, each marked "from Shorter cut"; Undo sends them back. It is still one comment: a reply or a resolve
+  shows wherever it does. Comments made before a script had branches belong to the working line.
+  Publish official version names the script as it is now (w1, w2 …); History then shows those, with the small
+  saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
+  review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve
+  makes one too (ap1, ap2 …). Each letter counts on its own; versions made before this keep their v1, v2 …. Comments
+  show in History too: under the change they led to, so it is clear why a line changed, or at the bottom of the
+  version they were made on if nothing has changed for them yet (with "Open in Review" while still open).
+  A long History lists the newest 50 first; "Show 50 older" loads more, and after that older ones load as you
+  scroll. Each History file is read once and remembered by the browser, so big histories stay quick: opening a script
+  again opens only History files it hasn't seen (comments too), and only the versions on screen are looked at for comments.
+  Saving a comment, a reply or a decision answers as soon as its file is written, without reading the comments again.
+  Opening a script reads only its recent History (back to the latest send for review, and the review round before
+  it), so a computer new to the folder opens a big script fast; the rest is read the first time History, Print or
+  Send for review needs it. Older History is packed 100 versions to a file, so a big History is a few dozen files
+  in the shared folder rather than thousands.
+- **Saved:** beside the script's name at the top, it says Editing… while what you typed waits to be saved (within 30
+  seconds, or at once with Ctrl+S), then Saved. It's red when a save failed (after a few quiet tries), with the
+  browser's reason: hover for all of it. What you typed is also kept in the browser until it's saved, so closing the
+  page first doesn't lose it.
+- **Still reading:** on a slow drive or VPN, whatever is still being read shows a small spinner where it will
+  appear: "Opening the script…", "Reading comments…" (and a spinner for the Comments count), "Reading the take…" under
+  each line, a spinner on Assets until missing files are checked, "Reading History…", "Reading the scripts…", the wiki
+  and People. It shows only after half a second, so a fast folder looks the same. Buttons that write say so too until
+  it's done ("Adding…", "Resolving…", "Sending…") and can't be pressed twice; Review and History turn on their tab
+  while what you typed is saved first.
+- **The top bar** of a script stays at the top of the window as you scroll.
+- **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
+  Each tab keeps where you were: going to Review and back to Write lands where you left Write.
+- **Learning mode** (Settings › Helpers, on to begin with): each time the website opens it works out which helper signs
+  you still need. A sign fades once you have used what it points at three times, and returns if you then leave that
+  unused for about two months. A helper you switch off stays off, and Settings says which signs it has faded. Kept
+  in this browser only.
+- **A helper's first time**: the first time one of the small grey signs shows, it is ringed and a small card says
+  what it means, once. It blocks nothing and goes on Got it, or as soon as you do what it points at; "Turn this
+  helper off…" opens Settings at that helper. One at a time, and at most one each time a script opens.
+- **Meet the helpers**: every helper that is on, one card each, in the tour's own style: its sign ringed, what it
+  means, and "Turn this helper off…" (Settings opens at that helper, and closing it returns to the card). It is a
+  link on the last card of each tab's tour, a button on the welcome and a link in the example's bar, and it ends on
+  Settings › Helpers. A helper met there does not introduce itself again.
+- **The welcome**: the first time the website opens, a small card in the corner offers Take the tour, Meet the helpers and
+  Turn helpers off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
+  are new, a month after a few weeks, never after months of use). Turn helpers off (also in the example's bar, and
+  the first switch in Settings › Helpers) hides every sign at once and keeps each helper's own setting.
+- **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
+  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections (General, Voice-over, Citations, Keyboard shortcuts, Helpers, This computer, Big example) with their names down the left: click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the website, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), the ⠿ grip on a file with the rows that light up while you carry one, and the signs for joining versions in History (the filled dot grows under the pointer, with a note, a line that follows it and the other dots glowing). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for spell-check). A small **⋯** shows in the corner of whichever of those the pointer is on (just past the end of a file's line) and opens the same menu; it is a helper, so it can be switched off in Settings › Helpers, and the right-click stays. While you type in a row, a grey line under it lists **the row's keys** (a new row, move, row to row, delete); that is a helper too. Settings > Hide
+  help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
+  who know the website.
+- **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
+  it. Add someone from the folder's people (Find narrows by name or role) or someone new by name. Each person's email
+  and LinkedIn are kept once for the whole folder: change them from any script (Contact details) and every script
+  shows the change. Each box there has a grey copy icon at its right end, and Write ↗ (a new email) or Open ↗ (the LinkedIn page). A new person's first blurb becomes their usual role, which fills in the blurb in the next script.
+  The script list's People button shows everyone, how to reach them and the scripts that credit them; someone no
+  script credits can be removed there. Print, Fountain, Final Draft and Copy for Teams carry the names and blurbs,
+  never the contact details; a Credits switch in the export settings leaves them out.
+- **Speakers:** a script can have more than one voice. In ⋯ › Credits, give someone a short name under "Speaks as"
+  ("Ana"); Write then shows a Speaker column, and a click on a row's speaker opens them as a list (Narrator first);
+  with the speaker selected, typing a first letter picks that speaker straight away. A helper that starts off (Settings › Helpers) adds a ▾
+  after the name and "Type a letter to pick" atop the list.
+  Rows with no speaker are the narrator's. Review and Print show the name over the dialogue, Fountain and Final Draft
+  put each row under its speaker, and their settings list each speaker's rows and read time. The Speaker column folds
+  away like the others, keeping each row's coloured initial (a click still changes it, hover shows the name).
+- **Export screen:** each export opens a screen in place of the script, with the formats on the left, a preview of
+  the result in the middle (it follows the settings as you change them) and the settings on the right, with Print…
+  or Save. Settings are remembered on this computer. Back to the script (or Esc) returns.
+- **Print:** Print makes the three-column version for paper or a PDF ("Save as PDF" in the print window; if words can't be selected in the PDF, choose "Microsoft Print to PDF" instead of "Adobe PDF"). Add a
+  blank Notes column on each row or Notes lines at the foot of every page (2 to 8 lines), and set the text size. Untick any of the three
+  columns (for example to print the dialogue only); the others widen to fill the page, Dialogue first, then Notes.
+  Pick Portrait or Landscape for the page: landscape gives the columns more room, and the print window opens already
+  turned. The preview shows one page at the paper's shape; with Notes lines on, they take room at its foot and the rows
+  scroll above them.
+- **Fountain:** saves the script as a `.fountain` file for Trelby, Highland and other screenplay programs.
+  Sections become scene headings, each row's dialogue is spoken by its speaker (NARRATOR when it has none), the On screen column is the action, and row
+  numbers, notes and files are kept as Fountain notes. The title page carries the version and status. Settings: the
+  narrator's name, sections as scene headings or Fountain sections, and row numbers and files as notes or left out.
+- **Final Draft:** saves the script as an `.fdx` file for Final Draft, Fade In and WriterDuet, laid out the same
+  way; the row number, its note and its files are a plain line above each row. Settings: the narrator's name,
+  sections as scene headings or plain lines, and the row numbers and files line.
+- **Resolve / Premiere:** saves the storyboard timeline as a `.zip` for DaVinci Resolve and Adobe Premiere Pro: one
+  Final Cut Pro 7 XML timeline, which both import, and a media folder with copies of the pictures and videos, the
+  takes as WAV, .svg pictures as PNG, grey cards for placeholders and rows with no pictures, and each collage drawn
+  as one picture. V1 has the pictures, A1 the takes, with the timeline's timings (holds keep the picture longer), and
+  a marker on each row carries its number, section and dialogue (and any link that isn't in the zip). Settings: frame
+  size and frames per second (each with Custom, for your own: width × height, or any rate from 1 to 120), collages as one picture or a track per picture (each scaled and moved to its place), markers, and the dialogue as captions
+  (`.srt`). The preview draws the tracks roughly as the websites show them (a band per section, a thin pin per row's
+  marker) and lists the zip's files, three or more numbered ones (take-1.wav … take-5.wav) folded to first ↓ last
+  until clicked; − and + zoom it from 1× to 16×, scrolling sideways in its box, and a clip's
+  name shows where it fits (hover gives it and its length).
+- **Video:** saves the storyboard timeline as a video, made in the browser, faster than playing it: each row's
+  pictures (videos play, in collages too; collages side by side, or stacked when upright, four in a 2×2 grid), holds and placeholders, with the takes as
+  its sound, at the timeline's timings. MP4 where the computer can make it, else WebM (the page says so; each is tried on a few frames first, so a format the browser claims but can't make is passed over). If a video can't be made, the page says so, with details to copy; a clip the browser can't play (a phone's HEVC, say) is named in the page. Settings:
+  720p or 1080p (wide or upright, as set on the timeline) or a size of your own, 24, 25, 29.97 or 30 frames a second
+  or a rate of your own, text on the picture (the dialogue as subtitles at the foot, cut as Export › Subtitles cuts
+  them, with the word being said lit if you like, and the On screen text at the top; both start as set under View on
+  the timeline), rows with no take
+  silent for their read time or left out, videos' own sound kept under the voice, and placeholders (and rows with no
+  picture) saying what their row still has to find or film, from Assets. The preview shows any moment
+  (click a clip; each clip has a tiny picture of itself); once made, the video plays there. Stop ends it early. The page stays usable while it is made.
+- **Published video:** Export › Published video keeps what goes with the finished video beside the script: its title
+  and description (each with a count of characters and a copy icon; chapters from the sections and the credits can be
+  added at a click), a thumbnail chosen from the script's own pictures, and the video's link. The website uploads nothing
+  and never signs in to a video site or reads from one: you save the video and the subtitles here (made as Export ›
+  Video and Subtitles last were), upload them yourself, then paste the link back. What you type is saved for everyone
+  as you type. Publish (once there is a link) moves the script to Published and marks that version in History;
+  Unpublish puts it back to the status it had.
+- **A published script is locked:** once published, the script stays as the video was made. Write says so in a
+  blue strip, with "Open the Published video page" and "Unpublish to edit". You can still read, play, find, comment,
+  flag and export; typing, the row tools, takes, clip edits and Send for review come back when anyone unpublishes
+  it. Only the published branch is locked: in any other branch the top bar names it ("Published · Dec 10 · Working
+  line") and you work as usual.
+- **Published videos on the list:** a published script's row shows the video's thumbnail, its title and the date it
+  went up, with a Published chip. The Published view beside All and For me shows every published video as a grid,
+  newest first; a click on a card opens its script. The small screen icon in a thumbnail's corner opens the video
+  itself in a new tab.
+- **Subtitles:** drop the finished video (.mp4, .mov, .webm) onto Export › Subtitles and it is heard on this computer
+  by the same speech model as cuts on a word (nothing is uploaded). What was heard is lined up with the script's
+  dialogue: the video decides what was said, the script how it's spelled. A word that sounds like the script's
+  ("chlorophyl", "3") takes the script's spelling; reworded words and ad-libs stay as said; script words not said are
+  left out. Each difference is a chip under its subtitle with a button to swap it. Subtitles are cut at up to 2 lines
+  of 42 letters, 1 to 7 seconds, never across rows, split at a full stop or comma; one read faster than 17 letters a
+  second says "fast". Click a time to play from it, nudge a start or end by a tenth of a second, or click the words to
+  type over them. What was heard and the changes are kept in this browser, so the same video isn't heard again.
+  With no video yet, "Timed from: the script's timeline" makes them from the script's words, timed like the timeline.
+  Saves .srt (YouTube, Resolve, Premiere) or .vtt (web players).
+- **Read time:** each section shows how long its dialogue takes to read aloud, and the top bar the whole script
+  beside the save status ("Saved · 2:05"; with takes, "Saved · 0:14/2:05": recorded so far / the whole script, where
+  rows with a take count their take). The speaking speed is set in
+  ⋯ > Settings (150 words a minute to start, kept in this browser); once you have takes it offers their average speed.
+  The script list shows each script's length: the read time, or the recorded voice-over's length once every row has a
+  take. Beside it, once a script has a take, a mic with a ring round it fills as rows are recorded: a pale red gap for
+  each row still to record, which rows on hover, and a whole green ring when every row is done.
+- **Word count:** at the right of + Add row and + Add section in Write, the dialogue's words, live as you type.
+  Equations ($…$) and the On screen and Files columns aren't counted.
+- **Teleprompter:** reads the dialogue full screen, scrolling at the speaking speed (words a minute, the same as read time). Space starts
+  and pauses, ↑ and ↓ change the speed, Esc leaves. It opens at the row your cursor was last in (else the top); ⤒ From the top
+  goes back to the start. Mirror flips it for a teleprompter glass; On-screen cues show
+  the On screen column small. Follow my voice listens through the microphone picked in Settings (the default
+  stands in, and says so, when that one isn't plugged in) and keeps up with you as you read
+  (Moonshine speech recognition runs in the browser, on the graphics card when there is one; the first time it
+  downloads about 100 MB, and no sound leaves the computer). It moves smoothly at your pace and doesn't skip ahead on look-alike
+  sentences, and never scrolls faster than the words a minute set for Start, so a misheard word can't race the text away. Its scroll bar moves through the script. Words
+  grey out once said.
+- **Links:** Export / Share shows the link and the Teams message as it will look, each with its Copy. Copy link gives a link straight to the script, for anyone with the same folder; it opens on Review. Copy for Teams copies a
+  short message to paste into a Teams chat: the title as a link (which also opens on Review), status, version, rows, read-aloud time, who edited
+  last, open comments and voice-over progress. It is a snapshot of when you copied it, and doesn't update.
+- **Review:** Write · Review · History. Select any text, or double-click a word, and the comment box opens on it at once to
+  comment or suggest a change (the words stay selected for copying and the first key typed goes into the box; a box
+  left blank goes away on Esc or a click elsewhere and is never saved; a comment you've started stays on its words
+  when you select others, folded to a line with Continue, and is kept on this computer until you send the script back
+  or approve it; what you type is kept when you switch between the two or pick other
+  words, until Cancel; a suggestion can carry a reason, "+ Add a reason", shown folded to one line on its card until
+  clicked), or comment on a
+  whole row; click a comment's yellow words to go to its card (when several share the words, all are lit and each click goes to the next); reply, resolve, reopen; accept or reject suggestions (accepting changes the script, Undo puts it
+  back). Deleting a row resolves its comments ("Resolved when Sam deleted the row"), keeping the row's words on the
+  card and, if reopened, the card where the row was; replacing the words a comment is on resolves it with the old and new words.
+  Undo brings them back open. What opens (the comment box, a reply box, On hold, Resolved, the review note, rows shown again) grows into
+  place rather than jumping in, unless the computer is set to reduce motion. Put on hold shelves a comment or suggestion for later (here and in Write's Comments tab): after 5 seconds
+  with Undo it slides into a folded "On hold" list, isn't counted as open, and comes back into the open list, marked
+  "Back from hold", at the next Send for review or official version (Send for review says so); Take off hold brings
+  it back sooner. Comments are listed in line order; Sort switches to newest first (Time) or to suggestions, then
+  comments on words, then comments on a whole row (Type), remembered for Review and Write alike. While the script plays in Review, the comments
+  follow it: the playing row's comments are lit and brought to the top of the list, in line order (a sort picked while
+  playing is kept apart, for the next time you play); when it stops, the list goes back to the sort and place it had. Resolved is always
+  newest resolved first, so what you resolved last is on top. Columns fold away
+  with their ‹ as in Write, but Review keeps its own (all open until you fold them here); picking a comment on a
+  folded column opens it. Edit or Delete what you wrote yourself while it is still open ("edited" shows after the time; Delete
+  has Undo). Comments and replies can carry files: Attach file, drop files on the box, or paste a screenshot (up to
+  50 MB each; bigger things go in the shared folder as a link). They show the same previews as Images & files, with the name
+  and size under them; other files a chip; clicking opens one. They are kept in the script's `.studio/files/` and never deleted. The Write and Review tabs show what's new for you: Review, once it is sent for review, the rows changed since it was last sent back; Write, once it is sent back, the comments and suggestions from the review still open. Opening a tab clears its number, and it then counts only what comes later (your own never count). Send for review (in Write), with an optional note for the
+  reviewers that they see at the top of Review, then Approve or Send back to writer (with an optional note for the
+  writer, with bold, italic, lists and tick boxes, shown at the top of Comments in Write; each reviewer can "Add my note"
+  without sending, and whoever sends it back sends them all); each step (and the note)
+  is noted in History, and the list shows the status. The top bar's status says how long it has been there ("In
+  review · 2 days"); hover it for who and when. If comments, suggestions or missing files are still open,
+  Approve first lists them (click one to go to it); "Approve anyway" still approves, and History notes how many were open.
+  **For me:** the script list labels what waits for you: "Your review" (in review and someone else sent it; "Your review · Shorter cut" when it is a branch, and clicking the row opens that branch on Review), "2
+  replies" (open comments you wrote in where someone else has the last word), "Sent back to you" and "2 to find"
+  (missing shots given to you in Assets). The All · For
+  me switch above the list shows only those scripts (remembered on your computer).
+  **What's changed:** once a script has been sent back or approved, Review marks the rows changed since then (a blue
+  bar and "Changed" or "New"; a removed row stays as one struck-through grey line), so a reviewer rereads only those.
+  The bar above the script says how many; "Show the edits" puts the old text struck through above the new, and "Only
+  changed rows" folds the rest to one line. Untick "What's changed" to read without marks (remembered on your computer).
+- **Changed since you last looked:** open a script and the rows other people changed since you last opened it on
+  this computer are marked the same way, with who changed each one ("3 changes since Tuesday by Ana and Jo"). Your
+  own edits are never marked. ‹ › step through them, "Show the edits" shows the old words above the box (you can still
+  type in the row, to fix a typo on the spot), ✓ under a mark clears that row, and Got it clears them all. The marks
+  go when you leave the script. It shows in Write, and in Review unless Review has its own "What's changed" round.
+  Nothing is written to the shared folder: your last visit is kept in this browser.
+- **Find and replace:** Ctrl+F in Write or Review (or ⋯ › Find and replace) opens a bar above the script. It finds in section
+  titles, Dialogue, On screen and the notes and link names in Images & files, never in file names or links, and marks
+  every match (the one you're on darker, both stronger than a comment's yellow, so a match inside a commented quote shows). Enter and Shift+Enter step through; Match case and Whole words narrow it.
+  Replace changes the match you're on and goes to the next; Replace all changes every one, with Undo at the bottom (Ctrl+Z works too). A
+  replacement takes the capitals of the word it replaces (Glucose becomes Sugar). Esc closes the bar; Ctrl+F from
+  inside it gives the browser's own find.
+- **Citations:** select words (or a whole cell) and press Cite on the formatting bar: one picker searches the team's
+  sources and wiki pages, or adds a new source (title, author, publisher, link, date, an excerpt as words or a
+  picture, and a note). The source is kept once in the shared folder's `wiki/sources/`, so every script can reuse
+  it. A small [1] marks the words; put the caret in it to see the source, change it or remove it, and click it in
+  Review. Quote marks beside a file credit where a picture came from (a red X until credited, then a check).
+  Settings › Citations sets, for the whole team, Numbers [1] or Author and year [Lima, 2023], and the Sources
+  list's style (APA 7, MLA 9, Chicago or Plain). Print can show the marks and a Sources page; nothing else exports
+  them, and they're never read aloud or counted. A "Needs a source" flag clears itself once its row cites
+  something. Format: [docs/wiki.md](wiki.md).
+- **Wiki:** the team's shared pages, sources and small calculators, in the shared folder's `wiki/` (one Markdown file
+  per page). Open it from the Wiki tab beside Planning and Comments in Write (it can open wide), or the Wiki button on
+  the script list. Search every page, make a page (any title, even with `/ : ? "`), edit it in place: the page stays
+  formatted and the line you are on shows its Markdown, saved as you type, link pages with `[[Page]]`, show a picture or run a calculator with `![[file]]` on its own line. A calculator is an HTML file that
+  runs in a locked box: no folder, no internet. Each page and source lists the scripts and rows citing it; a row
+  points at a page by citing it, and the card's "Open in the wiki" goes there. No History for every save: "Save as a
+  major version" keeps one, and Versions can bring it back. The asset browser shows the wiki's files first. Never in
+  Review, no comments.
+- **Lessons:** the bookmark in a comment card's corner (Write's Comments tab and Review, open or done; also on its
+  right-click menu) saves the comment as a lesson: type the lesson in one line, and a page in the wiki's Lessons folder
+  keeps it with the row as it was, the comment, its replies and how it ended. The bookmark then shows a + and, in
+  Write, opens the page. The pages are written so an assistant can later learn from them (not built yet).
+- **Flags:** flag a row to come back to it (the flag under its number, shown when you point at the row), with an
+  optional note such as "Needs a source". Step through flagged rows with ‹ › above the table or on any flag's note ("2 of 4"), and Clear each one.
+  Review shows them, the list counts them ("2 flagged"), and they are listed before Approve. A flag set in a branch
+  stays in it until a join takes its row. Flags never change the
+  script, never make a History version and never show in exports.
+- **Voice-over:** the mic beside each row's dialogue records a take of that line (grey: none yet; blue: there is
+  one). Play it back, see its length and words a minute, record again or delete it (both with Undo at the bottom:
+  "Undo, keep the old take" puts back the take you had). A take says Outdated once its
+  line changes; its × hides it when the take already says the edited line (words a minute then counts the new words,
+  and the next edit shows Outdated again). The small file button under the mic (on the row's hover) uses a sound file
+  instead (.wav, .mp3, .m4a or .webm): it is copied in as the row's take, cropped and timed like a recording, and its
+  take says which file it came from ("from narration.mp3"). Takes are kept in the script's `voice/` folder, so everyone with the shared folder has them.
+  If the shared folder won't take a new take (someone has it open, or it is syncing), it is tried again for a few
+  seconds, then kept on the page and tried every 10 seconds until it goes in; the page says when it has.
+  The top bar shows the takes' length and the whole script's length beside the save status ("0:14/2:05").
+  Export > Voice-over joins every row's take, in row order, into one file for the edit: an .mp3 by default (made in
+  the browser, about a tenth the size), or a .wav for full quality. Its preview plays the file and lists the rows,
+  each with its take's waveform; the row being heard lights up as it plays (click one to hear it from there).
+  Settings add half a second between takes, or silence for rows with no take (as long as their read time).
+  ⋯ > Settings picks the microphone takes are recorded with (remembered in this browser). The computer's own default
+  is marked "(default)" and is used until you pick another. If the picked one is unplugged, the take is recorded with
+  the default microphone and the page says so.
+  Clicking the mic records at once: a red ring fills round it for a second, then it turns into ■, your cue to read
+  (Esc while the ring fills throws the new take away). On the timeline the row grows smoothly from the cue, and the rows
+  after it slide right without the rest changing size. While you read, a small bar beside "● Recording" shows the
+  mic's level: grey too quiet, green good, red too loud. The mic records without the browser's automatic gain, which
+  made takes start loud and fade. The silence before your first word and after your last, and the click of the
+  mouse, are cropped off; hover a take's ▶ to see how much. Settings > Voice-over switches the clean-up: crop the
+  silence, the browser's noise reduction, and evening out the loudness (every take at -16 LUFS, and the end of a take
+  as loud as its start, moved at most 2x and slowly, pauses never raised; takes from before are measured again when the
+  script opens). The recording itself is kept whole, so turning crop or loudness off brings it back.
+- **Play the script:** ▶ Play in the top bar, with or without takes, goes through the script line by line and plays
+  each take in time, the next one made ready while the one before plays so rows follow on without a gap; the line being spoken is tinted and the page follows it, until you scroll yourself: then a
+  "↓ Back to row 6" button under the top bar takes you back and follows again. A row with no take waits in silence
+  for its read time; a row with no dialogue shows for its On screen words' reading time (200 words a minute, at
+  least 3 s), 3 s for a picture or a video's own length, whichever is longest; a row with nothing in it is skipped. If the sound moves to another device (headphones in or out) and a take stops
+  moving, it starts again by itself within about a second. If the browser stops the sound itself (Bluetooth
+  headphones disconnecting), the script pauses there and a notice at the bottom says why; Play carries on. There is one player and one playhead: with the mouse on a row, its number becomes ▶ to play from
+  there; a take's own ▶ plays just that take and waits at its end (the top bar says "Row 3 only"); click a line (not
+  in its text) or the timeline's ruler to move the playhead there, playing or not. With the timeline folded, drag along its thin strip to move the playhead (the script follows, and a label says the time and row); a click on the bar still opens it, and ← → step a row at a time. ▶ always shows what a click does:
+  paused, every ▶ for that place carries on. The word being said is lit light blue in Write and Review as it plays,
+  from the times a speech model heard in the take (below); a take not heard yet lights nothing, never a guess. Space plays and pauses (from the top when stopped; on the timeline's blocks and playhead too), Esc pauses. There is no Stop: the playhead stays where you paused (Home on the timeline's playhead goes back to the start). Only
+  one sound plays at a time: playing a file's preview pauses the script, and the other way round. It works the same
+  in Review, where each line also shows its take to listen to, without the mic or delete.
+- **Edit a video:** hover a video in a row and click ✎ Edit to cut it (drag the yellow ends or type the times; drag the yellow box itself, or ← → on it, to slide the cut along the video at the same length), change
+  its speed, mute it, play it backwards (smoothly, even sped up), or crop it: a rectangle, or Flatten, which straightens a board or screen
+  filmed at an angle from its four corners. While placing a corner a magnifier shows it close up, − and +
+  zoom the picture, and a rectangle snaps to halves, thirds and quarters, with guide lines while you drag (hold Alt to
+  drag freely, Shift to keep the video's shape). ▶ plays it in place, round and round the cut, and every control works
+  while it plays; Whole frame or Result picks what you see. Copy from another video takes the crop, speed, sound,
+  direction or cut (tick which) from another edited video in the script. A slowed video in the exported file mixes its neighbouring frames, so it moves smoothly rather than in steps. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
+  script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
+- **Turn and crop a picture:** hover a photo in a row and click ✎ Edit: ↺ Left and ↻ Right turn a photo saved on its
+  side, and Crop keeps a rectangle of it or flattens a board or screen photographed at an angle, with the same
+  handles, magnifier and zoom as a video's (a small picture has Edit picture on its right-click menu). The photo itself
+  is never changed; the edit is saved on its line, and the tile, the timeline, the video export and the Resolve /
+  Premiere zip (as `name-edited.png`) show it.
+- **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
+  and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
+  voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times
+  shown stay the script's own. When it isn't 1×, the top bar's Play shows the speed too. Exports and the
+  teleprompter don't change. This browser remembers it.
+- **Text on the preview:** View on the timeline's bar also has two Text switches, Dialogue and On screen, in Write and Review;
+  either, both or neither can be on. Dialogue lays the playing row's dialogue over the foot of the preview like a
+  subtitle; On screen puts its On screen words at the top, like a title. Dialogue shows the sentence
+  being said with its word lit when the take's words are timed, else the whole line. It is kept in the script
+  (`preview text:`), so everyone sees the same; exports don't change.
+- **Storyboard timeline:** a drawer at the bottom of the screen in Write and Review, across the whole width of the window (in Review up to the comments), the script laid out in time:
+  sections, then each row with its pictures (every image or video in its Files, one after another, or side by side as
+  a collage; photos show as small copies, so it scrolls smoothly with many of them; a video shows a still from its start (kept, so folding the timeline or coming back doesn't make it again); a row with none shows its On screen words, or else a small crossed-out
+  picture), then the voice-over as a waveform (a row with no take gets its read time, a row with no dialogue "no words" and its placeholder length; the row being recorded shows red and grows as you speak, pushing the rows after it right). Click its bar, or Fold at its far right, to fold or
+  unfold it, playing or not; folded, it is one slim bar with a thin strip of the blocks; open, the strip is the timeline's scroll bar,
+  under the tracks: grey sections above the blue rows, a box around the part in view and the picked row lit. Click it,
+  drag its box or use ◀ ▶ at its ends to scroll the timeline, and the script follows to the row in the middle; a section's name and length stay
+  at the left while any of it is in view. It starts folded, and this
+  browser remembers it for every script. Folded, scrolling down again once you're at the end of the script slides it
+  open, and scrolling up folds it again (opened with its bar, it stays open). Open, it takes at most about half the screen, and the script's last row
+  always clears it. Playing or not it looks the same: the playhead, the preview and the picked block's panel stay put, and only the playhead moves. Hover a block for its dialogue (its length is a hover on the timeline's total too); click it to move the playhead to its start (playing, it plays on from there), bring its row into view, light it up, and pick its
+  pictures, switch Sequence or Collage (in a collage, a numbered line of its pictures has a + between neighbours: click it and the second plays after the first in the same place, beside the others, sharing the row's time or cut on a word, in the exported video and Resolve / Premiere too; drag a picture along the line to change the order; a collage's places show where they sit in the frame: drag one onto another,
+  or press an arrow key, to swap them; the order is the row's Files order), or add a picture just for the timeline (Files shows those
+  minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
+  come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
+  remove it (with Undo). A video longer than its row (the row's last picture) runs on under the next row while the
+  voice-over carries on, and the next row's pictures start when it ends. It shows on the video's own tile: its ▶ grows
+  into a bar to where the clip ends, over a faded tail of the video, finished by a white box saying what it does
+  ("under next", "waits" or "cut", with its length). Click the bar (or use the row's panel) to choose: "The row waits
+  for it" holds the row in silence until the clip ends (the tile grows), and "Stop at the row's end" cuts it there. A video shorter than its turn is marked where it ends: a dashed line and "ends · 1.5 s early", with the rest of its turn hatched, where its last frame holds. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
+  with the picture's number marks the cut, and with every cut used a click
+  moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
+  browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any
+  take never heard when the script opens), and keeps the word timings with the take, so no other computer hears it again
+  ("Words timed from the take" under it); until then, and for rows with no take, they are estimated. The row's panel says which.
+  A playhead runs along it as the script plays (along the strip when folded), and a small preview shows the
+  picture at the playhead, cutting from one to the next without a flicker, on the frame it is due, with a one-frame blend (the next picture
+  is made ready under the one on show, so every picture in a collage or sequence cuts together). Its pictures are drawn on one canvas by the graphics card (Pixi.js): a photo at the size shown, a video scaled smoothly, so neither shows rough first; without WebGL they are the page's own pictures. It sits inside the open drawer, right of the
+  tracks (there playing or not), or above the folded drawer's right end while playing. ⤢ makes it big, floating over the script: drag its bar to move it and its
+  corner to resize it (or use the arrow keys on its ⠿ and its corner), and this browser keeps it where you left it,
+  always between the top bar and the drawer. ✕ closes it until you click Show preview in the drawer's bar; this browser
+  remembers whether it is closed, small or big, for every script. While the timeline is open the video at the playhead and the next two are copied into memory in the background (a thin bar
+  on a video's block while it copies), so the preview plays them without waiting on the shared folder; Settings >
+  Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
+  the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
+  playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read and no further out than its first 12 rows; − and + zoom, and so does the mouse wheel over the tracks, one step at a time and
+  round the pointer (Shift+wheel scrolls them sideways; a wheel already scrolling the page carries on past the timeline); small grey words beside − + say so (a helper: Settings › Helpers). View holds what's set
+  once in a while (Speed, Text, Wide / Upright) in a small panel; closed, it names anything not at its usual setting
+  ("View · 1.50× · Upright"). Wide / Upright sets the video's
+  shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the
+  other, here and in the exports. A collage of four is a 2×2 grid, wide or upright.
+  Review shows the same timeline, read only: click a block to comment on its row ("row 2, on the timeline"). Kept in the row's `Timeline:` line in script.md.
+- **Assets:** the Assets tab lists every file, link and "still to find" note in the script once, with the rows that
+  use it, with a thumbnail for pictures, PDFs and videos: what is missing from the folder first, then what is still to find or film, then the rest (or by row).
+  Each shot still to find or film can be given to one or more people: + Who picks from the folder's people (Credits)
+  or takes a name typed in, × takes someone off. Saved in the script's Files line (`(to find: Ana, Sam)`), so it
+  saves, merges and shows in History like any edit.
+  Beside each file in the folder or linked, the start of its row's words (its dialogue, or its On screen words), so
+  you can tell what it is for. The tab and the script list show how many files are missing. A row number goes to that row.
+  At the bottom, "Not used in any row" lists the files in the script's assets/ that no row names, all ticked, with
+  their size and the last version that used them; the broom button moves the ticked ones into the script's removed/
+  folder (Undo for a few seconds; empty removed/ in Explorer when you're sure). A moved file that a row names again
+  goes back to assets/ by itself.
+  When some files still have a camera's name (IMG_, DSC, PXL_, Screenshot, long numbers), "Name files one by one · 3"
+  shows each in turn, large, with its row's words and a box for its new name (Back, Skip, Rename and next; Enter
+  renames and moves on). A rename changes the file in assets/ and every row that names it, as one change that Undo
+  or Ctrl+Z takes back.
+- **Two people:** the top of a script says who else is editing it, with a small spinner while their changes come in.
+  When nobody else is, it says who was last here ("Sam · 12 min ago"), with an amber ring
+  when Sam's computer went quiet without leaving (asleep, or off the drive), so their last typing may not be in yet.
+  Click it to see everyone who opened the script in the last 30 days.
+  Each person saves only their own small change files, so two computers never write the same file; their changes
+  appear on their own, row by row, and only a place you both changed is shown side by side for you to pick. Works
+  on a network drive, OneDrive or any shared folder. To keep the drive quiet, every save, comment or take also
+  leaves a tiny note in one shared "what's new" folder (`.studio/news/`): an open script and the list look there
+  every few seconds (an open script every 5 seconds while someone else is in it, every 30 when you're alone, so
+  someone who just opened it shows up to 30 seconds later) and open a script's files only when it has news, with a full look every 2 minutes for edits
+  made outside the website, and the website remembers where each folder is for the visit rather than asking the drive again.
+  Someone else's new take can take up to 30 seconds to show. A script left open with nobody at the computer for 2 minutes (no mouse, key or scroll)
+  stops looking altogether, and catches up the moment you move; the others see you as "last seen". Each open script
+  tells the others it is still open once a minute, so a laptop closed without leaving shows as editing for up to 3
+  minutes.
+  Where it does read many files (History, comments, takes, Save .zip's media), it reads eight at a time, so a slow
+  drive keeps you waiting far less.
+- **When something goes wrong:** the message says so in plain words, where it happened, with a small grey copy icon after it.
+  Every message has the same look: a box with a red edge for a problem, grey for a heads-up, green for a thing done. The icon
+  copies the details for whoever is fixing it: what the website was doing, the browser's own error, the folder's name,
+  the page, the live version, the browser and the time (plain text, ready to paste into Teams or an email). Hints
+  such as "Give it a name first." have no icon.
+- **Feedback:** Feedback… in the ? menu at the right end of the top bar. Click it, then click the part of the screen
+  that's giving you trouble or could be better (it gets an orange outline), and write a short note. To reach
+  something in a menu or dropdown, press Use the page on the Feedback strip (or U) and open it, then press Pick (or U) and click the item. While paused the strip is grey and every click, Shift+click and scroll bar works as usual; while picking, a click on a scroll bar picks it. Open on GitHub
+  opens a new issue with your note and where the part is filled in, and copies a picture of the part to paste in
+  (Ctrl+V); you sign in to GitHub and press Submit there. GitHub is public, so the script's words, its pictures and people's names
+  are covered with solid grey boxes in the picture, and its name is left out, unless you untick or tick them. Only those are
+  covered: everything the website itself says (buttons, headings, times, dates, counts, help lines) stays readable. The picture shows the part's row as it looks, with a chosen row's blue. To point at the exact spot, click the picture to put a blue ring on it, or drag to draw (circle something, draw an arrow); Undo and Clear take marks off, and the copied picture has them. No GitHub account? Copy instead copies the same text for
+  Teams or an email.
+
+Needs Chrome or Edge on a desktop computer. The ? at the right end of the top bar, on every screen (a touch dimmer
+in a script; at the bottom right in the Teleprompter), has Feedback…, See the example, the link to the code on GitHub and the live version, "Version: PR #62" for
+example: after a refresh it tells you whether a new version is live, hovering shows what that version added and when,
+and clicking opens it on GitHub. A tab left open while a new version goes live says so and offers Reload, which
+saves first (KP-11a).

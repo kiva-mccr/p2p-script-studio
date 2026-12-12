@@ -28,10 +28,8 @@
   import { linkSite, namedLink, namedWords, setFileOption, shortLink } from '../lib/fileline';
   import { near } from '../lib/near';
   import { fileDrag } from '../lib/filedrag.svelte';
-  import { lift, slotTo } from '../lib/lift.svelte';
+  import { handsOf, lift, slotTo } from '../lib/lift.svelte';
   import { helpers } from '../lib/helpers.svelte';
-  import { getDragDropManager } from '@dnd-kit/svelte';
-  import { Draggable } from '@dnd-kit/dom';
   import { pastedName } from '../lib/pasted';
   import { click, double } from '../lib/clicks';
   import { acts } from '../lib/acts';
@@ -76,8 +74,14 @@
     onChange(files.map((l, j) => (j === i ? next : l)));
   }
 
-  // A video's edit (AS-5): ✎ Edit on its tile opens the window; what it hands back is written on the file's line.
+  // A video's edit (AS-5), or a picture's turn and crop (AS-6): ✎ Edit on its tile opens the window; what it hands
+  // back is written on the file's line. A GIF (it moves), a TIFF and a PDF have none.
   let editing = $state<number | null>(null);
+  const editable = (p: Made, path: string) => p.kind === 'video' || (p.kind === 'image' && !/\.gif$/i.test(path));
+  // A picture's tile under SMALL px wide has no ✎ Edit over it (it would cover the picture, and a carry can't start on
+  // a button): its right-click menu still has Edit picture.
+  const SMALL = 110;
+  let wide = $state<Record<string, number>>({}); // each picture's width as shown, by path
   function edited(i: number, edit: ClipEdit) {
     editing = null;
     const next = withEdit(files[i], edit);
@@ -213,7 +217,7 @@
     return [
       ref.kind === 'path' && { name: 'Open', run: () => void openAsset(ref.target) },
       ref.kind === 'link' && { name: 'Open the link', run: () => void window.open(ref.target, '_blank', 'noopener,noreferrer') },
-      ref.kind === 'path' && previews[ref.target]?.kind === 'video' && !locked && { name: 'Edit clip', run: () => (editing = i) },
+      ref.kind === 'path' && previews[ref.target] && editable(previews[ref.target]!, ref.target) && !locked && { name: previews[ref.target]!.kind === 'video' ? 'Edit clip' : 'Edit picture', run: () => (editing = i) },
       ref.kind === 'link' && !locked && { name: 'Rename', run: () => rename(i) },
       ref.kind === 'words' && !locked && { name: 'Edit', run: () => rename(i) },
       !!cite && ref.kind !== 'words' && (!locked || credited) && { name: credited ? 'See its credit' : 'Add a credit', run: () => (crediting = { i, pick: !credited }) },
@@ -262,12 +266,14 @@
   // line, never a copy), or out of the rows, which takes it off this one. The browser's own drag of a picture or a
   // link is refused, or Chrome would hand the preview over as a new file (2026-12-07). Outside Write there is nothing
   // to carry to, and no manager.
-  const manager = (() => { try { return getDragDropManager(); } catch { return null; } })();
+  // The library comes a moment after the screen (AR-7e): each file is made a thing to carry then.
+  const hands = handsOf();
   const carry = (line: string, i: number) => (node: HTMLElement) => {
-    if (!manager || locked || !id) return;
+    const carrier = hands?.now;
+    if (!carrier || locked || !id) return;
     const stop = (e: DragEvent) => e.preventDefault();
     node.addEventListener('dragstart', stop);
-    const thing = new Draggable({ id: `file ${id} ${i} ${line}`, element: node, type: 'file', data: { row: id, line, i, label: readFileRef(line).label } }, manager);
+    const thing = new carrier.lib.Draggable({ id: `file ${id} ${i} ${line}`, element: node, type: 'file', data: { row: id, line, i, label: readFileRef(line).label } }, carrier.manager);
     return () => (node.removeEventListener('dragstart', stop), thing.destroy());
   };
   // The `grip` helper: while a file is carried, every other row shows it would take it, and the one under it says so.
@@ -400,7 +406,7 @@
 {/snippet}
 <!-- The `grip` helper (AR-7c, the user's pick 8C): a sign that the file can be carried. It drags at once. -->
 {#snippet grip()}
-  {#if manager && !locked}<span class="grip file-grip" title="Drag up or down to change the order, or to another row to use it there too" aria-hidden="true">⠿</span>{/if}
+  {#if hands && !locked}<span class="grip file-grip" title="Drag up or down to change the order, or to another row to use it there too" aria-hidden="true">⠿</span>{/if}
 {/snippet}
 {#snippet remove(label: string, i: number)}
   {#if !locked}<button class="remove" aria-label="Remove {label}" onclick={() => removeAt(i, label)}>×</button>{/if}
@@ -423,10 +429,10 @@
       {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
       <span class="shot" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
         {@render grip()}
-        <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? readEdit(line) : null} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
+        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? readEdit(line) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
-          {#if preview.kind === 'video' && !locked}
-            <button class="edit" aria-label="Edit {ref.label}" title="Cut, speed, sound, direction and crop" onclick={() => (editing = i)}>
+          {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || (wide[ref.target] ?? 0) >= SMALL)}
+            <button class="edit" aria-label="Edit {ref.label}" title={preview.kind === 'video' ? 'Cut, speed, sound, direction and crop' : 'Turn and crop'} onclick={() => (editing = i)}>
               <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>Edit</button>
           {/if}
           {@render credit(ref.label, i)}
@@ -435,6 +441,8 @@
         </span>
         {#if editing === i && preview.kind === 'video'}
           <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
+        {:else if editing === i && editable(preview, ref.target)}
+          <EditClip name={ref.label} path={ref.target} url="" picture={() => assetFile(dir, ref.target)} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
         {/if}
       </span>
     {:else}

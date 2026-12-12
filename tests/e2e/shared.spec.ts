@@ -368,3 +368,40 @@ test('a video shows its still and length, and skims as the pointer moves across 
   await expect(pic.locator('.skim')).toBeHidden();
   await expect(pic.locator('.bar')).toHaveCount(0);
 });
+
+// AS-14b (Kiva's go, 2026-12-12): the moment under the pointer is asked for first and alone, so it shows before the
+// other nine are made; the stills are kept, so skimming the same video after the window opens again asks for nothing.
+test('a skim asks for the moment under the pointer first, and keeps its stills for the next opening', async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { skimAsks: number[][] };
+    w.skimAsks = [];
+    const post = Worker.prototype.postMessage;
+    Worker.prototype.postMessage = function (this: Worker, message: unknown, ...rest: never[]) {
+      const at = (message as { at?: number[] })?.at;
+      if (at && (at.length !== 1 || at[0] > 0.1)) w.skimAsks.push(at); // a video's own still is asked at 0.1 s
+      return post.call(this, message, ...rest);
+    } as typeof post;
+  });
+  const clip = await webm(page, 2000);
+  let box = await openBrowser(page, { 'Water Cycle/assets/rain.webm': clip });
+  const pic = () => box.getByRole('region', { name: 'The Water Cycle' }).getByRole('button', { name: /rain\.webm/ }).locator('.pic');
+  await expect(pic().locator('.length')).toBeVisible();
+  const asks = () => page.evaluate(() => (window as unknown as { skimAsks: number[][] }).skimAsks);
+  // Through the locator, which places the pointer once the picture holds still and is what's under it: a bare move to
+  // a box measured as the window opened again once missed it (CI, PR 695). (A trial hover moves the pointer too.)
+  const skimAt = async (x: number) => {
+    const b = (await pic().boundingBox())!;
+    await pic().hover({ position: { x: b.width * x, y: b.height / 2 } });
+    await expect(pic().locator('.skim')).toBeVisible();
+  };
+  await skimAt(0.75);
+  await expect.poll(asks).toHaveLength(2);
+  const [first, rest] = await asks();
+  expect(first).toHaveLength(1);
+  expect(rest).toHaveLength(9);
+  expect(Math.floor((first[0] / Math.max(...rest, first[0])) * 10)).toBeGreaterThanOrEqual(6); // the pointer's moment, 3/4 in
+  await page.keyboard.press('Escape');
+  box = await reopen(page);
+  await skimAt(0.25);
+  expect(await asks()).toHaveLength(2);
+});

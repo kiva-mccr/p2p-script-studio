@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { colourAt, noWebCodecs, readFile, setUp, slowFrames, webm } from './folder';
+import { bmp, colourAt, noWebCodecs, readFile, setUp, slowFrames, webm } from './folder';
 
 // AS-5 (mock-up agreed by the user): ✎ Edit on a video's tile opens a window to cut it, change its speed, mute it,
 // play it backwards and crop it (a rectangle, or four corners flattened). The edit is written on the file's line in
@@ -304,6 +304,69 @@ test("the timeline's preview draws a video whole, cropped and flattened", async 
   }
 });
 
+// PB-23 (Kiva's work PC: heavy shots at 7 to 8 pictures a second): a video bigger than the preview shows it was handed
+// to the graphics card whole on every frame. It goes there at the size shown now (in steps of 64 px), still cropped and
+// flattened as its edit says, and at a bigger size once the preview is made big.
+test("the timeline's preview hands a big video to the graphics card at the size it's shown", async ({ page, studio }) => {
+  const clip = await webm(page, 1500, true, 1280, 720);
+  const row = (n: number, edit: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/clip.webm${edit}\n`;
+  const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)')}\n${row(3, ' (edit: flatten 0% 0% 50% 0% 50% 100% 0% 100%)')}`;
+  await page.addInitScript(() => {
+    localStorage.setItem('timeline-open', '1');
+    const w = window as unknown as { whole: number; small: number };
+    [w.whole, w.small] = [0, 0]; // a video element itself given to the graphics card; one made smaller first
+    const smaller = CanvasRenderingContext2D.prototype.drawImage as (...a: unknown[]) => void;
+    CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...a: unknown[]) {
+      if (a[0] instanceof HTMLVideoElement && this.canvas.width === 256 && !this.canvas.isConnected) w.small++; // the stage's own copy: 256 px wide, never in the page
+      return smaller.apply(this, a);
+    } as never;
+    for (const name of ['texImage2D', 'texSubImage2D'] as const) {
+      const copy = WebGL2RenderingContext.prototype[name] as (...a: unknown[]) => void;
+      WebGL2RenderingContext.prototype[name] = function (this: WebGL2RenderingContext, ...a: unknown[]) {
+        if (a.some((x) => x instanceof HTMLVideoElement)) w.whole++;
+        return copy.apply(this, a);
+      } as never;
+    }
+  });
+  await studio.open({ 'Clip/script.md': script, 'Clip/assets/clip.webm': clip }, 'Clip');
+  const t = page.getByRole('region', { name: 'Timeline' });
+  const screen = t.locator('.preview .screen');
+  const sides = async () => (await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6]])).map(([r, , b]) => (r > 150 && b < 80 ? 'red' : b > 150 && r < 80 ? 'blue' : 'other'));
+  // The shot on show: the top layer (the one cut away from stays under it for a moment, so there can be two).
+  const drawn = () => t.locator('.preview .layer[data-ready]').evaluateAll((layers) => {
+    const top = (layers as HTMLElement[]).sort((a, b) => Number(b.style.zIndex) - Number(a.style.zIndex))[0];
+    return (top?.querySelector<HTMLElement>('.cut[data-drawn]')?.dataset.drawn ?? '0x0').split('x').map(Number);
+  });
+  // As wide as the docked preview shows it (220 px; a half as high as the preview is), in steps of 64.
+  for (const [n, want] of [[1, ['red', 'blue']], [2, ['blue', 'blue']], [3, ['red', 'red']]] as const) {
+    await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
+    await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
+    await expect.poll(sides, { timeout: 10000 }).toEqual(want);
+    await expect.poll(async () => (await drawn())[0], { timeout: 10000 }).toBeGreaterThanOrEqual(192); // the new shot's own copy
+    const [w, h] = await drawn();
+    expect(w).toBeLessThanOrEqual(256);
+    expect(Math.abs(w / h - 16 / 9)).toBeLessThan(0.02); // the frame's own shape
+  }
+  // Playing, every frame goes the same way.
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  await page.getByRole('button', { name: /^(Play|Carry on playing) the script$/ }).click();
+  const small = () => page.evaluate(() => (window as unknown as { small: number }).small);
+  const paused = await small();
+  await expect.poll(small).toBeGreaterThan(paused + 2);
+  expect(await page.evaluate(() => (window as unknown as { whole: number }).whole)).toBe(0);
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+  // Back on row 1 (a busy machine can have played on into row 2 by now).
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(t.getByRole('img', { name: 'Preview: Row 1' })).toBeVisible();
+  await expect.poll(sides, { timeout: 10000 }).toEqual(['red', 'blue']);
+  // Made big, the paused picture is copied again, bigger (never past the frame's own size).
+  const [before] = await drawn();
+  await t.getByRole('button', { name: 'Make the preview big' }).click();
+  await expect.poll(async () => (await drawn())[0]).toBeGreaterThan(before);
+  expect((await drawn())[0]).toBeLessThanOrEqual(1280);
+  await expect.poll(sides, { timeout: 10000 }).toEqual(['red', 'blue']);
+});
+
 // AR-1c: a paused video loaded or sought was copied whole to the graphics card on every frame for half a second (30
 // copies, about 300 ms of work a click on its row with the processor slowed 4×). It is copied on 7 of those frames now,
 // the early ones kept in case the first finds no frame yet, and it is still drawn. (A load and a seek: 14 at most.)
@@ -523,4 +586,57 @@ test('a reversed clip is stepped back while its first frame is still being decod
     for (const run of w.held.splice(0)) run();
   });
   await expect(page.locator('.cut canvas.drawn')).toBeAttached({ timeout: 5000 });
+});
+
+// AS-6 (Kiva's picks, 2026-12-11): a picture's Edit window has only Turn and Crop; the turn and crop go on its line,
+// the tile shows them, and the timeline's preview draws the picture turned and cropped. The picture is green on its
+// left half and blue on its right (`bmp`).
+test('a picture is turned and cropped, kept on its line, shown on its tile and in the timeline', async ({ page }) => {
+  const pic = 'base64:' + bmp(320, 180).toString('base64');
+  const row = (n: number, edit: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/pic.bmp${edit}\n`;
+  const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)\n- assets/icon.bmp')}\n${row(3, ' (edit: turned right)')}\n${row(4, ' (edit: turned left, crop 0% 50% 100% 50%)')}`;
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/pic.bmp': pic, 'Clip/assets/icon.bmp': 'base64:' + bmp(40, 30).toString('base64') });
+
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit pic.bmp' }).click();
+  const window = page.getByRole('dialog', { name: /Edit pic\.bmp/ });
+  await expect(window.getByRole('status')).toContainText('The whole picture: 320 × 180 px');
+  // Only Turn and Crop: no cut, speed, sound or direction.
+  await expect(window.getByRole('group', { name: 'Turn' })).toBeVisible();
+  for (const gone of ['Speed', 'Sound', 'Direction']) await expect(window.getByText(gone, { exact: true })).toHaveCount(0);
+  await expect(window.getByLabel('Cut from')).toHaveCount(0);
+
+  // A crop, then a turn: the crop turns with the picture, staying on the same part of it.
+  await window.getByRole('button', { name: 'Rectangle' }).click();
+  await expect(window.getByRole('status')).toContainText('Used as: 256 × 144 px');
+  await window.getByRole('button', { name: 'Turn right' }).click();
+  await expect(window.getByRole('status')).toContainText('Used as: 144 × 256 px');
+  await window.getByRole('button', { name: 'Result' }).click();
+  await expect.poll(() => window.getByLabel('pic.bmp, as edited').evaluate((c: HTMLCanvasElement) => c.style.transform)).toMatch(/^matrix3d/);
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 10000 }).toContain('- assets/pic.bmp (edit: turned right, crop 10% 10% 80% 80%)');
+  await expect(tile.locator('.badges')).toHaveText('turned rightcropped');
+  // A small picture's tile has no ✎ Edit over it (it would cover the picture): its right-click menu has Edit picture.
+  const second = page.getByRole('group', { name: 'Images and files, row 2' });
+  await second.getByRole('button', { name: 'Open icon.bmp' }).hover();
+  await expect(second.getByRole('button', { name: 'Edit icon.bmp' })).toHaveCount(0);
+  await second.getByRole('button', { name: 'Open icon.bmp' }).click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Edit picture' }).click();
+  await expect(page.getByRole('dialog', { name: /Edit icon\.bmp/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog', { name: /Edit icon\.bmp/ })).toHaveCount(0);
+
+  // The timeline's preview: row 1 as just edited and row 3 turned right (the green half on top), row 2 its right half
+  // (blue), row 4 turned left and its bottom half kept (turned left, the green left side is at the bottom).
+  const t = page.getByRole('region', { name: 'Timeline' });
+  const screen = t.locator('.preview .screen');
+  const at = (places: [number, number][]) => async () => (await colourAt(page, screen, places)).map(([r, g, b]) => (g > 130 && b < 110 ? 'green' : b > 150 && g < 110 ? 'blue' : `${r},${g},${b}`));
+  const across: [number, number][] = [[0.4, 0.5], [0.6, 0.5]], down: [number, number][] = [[0.5, 0.25], [0.5, 0.75]];
+  for (const [n, places, want] of [[1, down, ['green', 'blue']], [2, across, ['blue', 'blue']], [3, down, ['green', 'blue']], [4, across, ['green', 'green']]] as const) {
+    await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
+    await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
+    await expect.poll(at([...places]), { timeout: 10000 }).toEqual(want);
+  }
 });

@@ -41,3 +41,6 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
 - An edited video (AS-5) is one file with the edit on its `Item`: the cut's start is `<in>`, a speed or reverse a
   Time Remap filter, a crop a Crop filter. A flattened crop has no counterpart: it is cropped to its corners' box and
   a marker gives the corners for a corner pin. Neither app was seen opening these here.
+- A picture's turn and crop (AS-6) go in drawn: `{ kind: 'png', path, edit }`, named `name-edited.png`, never a Crop
+  filter (a turn has none, and a flattened picture needs a corner pin); the clip is a plain still. A collage's
+  `edits` carry its pictures' (only when one has one, so an unedited collage's source is as before).

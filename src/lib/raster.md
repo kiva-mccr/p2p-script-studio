@@ -14,3 +14,5 @@ drawn on a canvas at that size. Split out of `lib/shotstage.ts` (AR-10l) so it c
 - `rasterFor` reads the box when it is called: call it once the place-holder is in the page and laid out.
 - A raster nobody takes must be closed (an `ImageBitmap` holds decoded pixels): PreviewShot closes the early one when
   there is no stage.
+- A picture's edit (AS-6) is drawn from the whole photo (`picturePart`, lib/warp.ts) so the part kept is sharp; the
+  layer's key holds the edit, so a change decodes it again. `sharper` keeps the edit (`photo.edit`).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { apply, badges, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
+import { apply, badges, corners, sourceCrop, turnCrop, turned, turnedSize, unturn, type Crop, type Point, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
 import { flatten } from '../../src/lib/warp';
 import { parseScript, readFileRef, timelineOnly, type Row } from '../../src/lib/script';
 import { clipBars, editedClip, layout } from '../../src/lib/timeline';
@@ -130,6 +130,60 @@ Files:
 - assets/leaf.png
 `;
 
+describe('a picture turned and cropped (AS-6)', () => {
+  it('writes and reads a turn, before the crop, and badges it', () => {
+    const e: ClipEdit = { ...NO_EDIT, turn: 1, crop: { kind: 'rect', x: 0.1, y: 0.2, w: 0.5, h: 0.4 } };
+    expect(editText(e)).toBe('turned right, crop 10% 20% 50% 40%');
+    expect(readEdit(withEdit('assets/board.jpg', e))).toEqual(e);
+    for (const [t, words] of [[2, 'turned upside down'], [3, 'turned left']] as const) {
+      expect(editText({ ...NO_EDIT, turn: t })).toBe(words);
+      expect(readEdit(`assets/a.jpg (edit: ${words})`)).toEqual({ ...NO_EDIT, turn: t });
+    }
+    expect(isPlain({ ...NO_EDIT, turn: 3 })).toBe(false);
+    expect(badges(e)).toEqual(['turned right', 'cropped']);
+  });
+
+  it('turns go round in quarters', () => {
+    expect(turned(undefined, 1)).toBe(1);
+    expect(turned(3, 1)).toBeUndefined();
+    expect(turned(undefined, -1)).toBe(3);
+    expect(turnedSize(1, 400, 300)).toEqual({ width: 300, height: 400 });
+    expect(turnedSize(2, 400, 300)).toEqual({ width: 400, height: 300 });
+  });
+
+  it('a place in the turned picture is found again in the file’s own', () => {
+    // Turned right, the file's bottom left corner is the top left; turned left, its top right is.
+    expect(unturn(1, [0, 0])).toEqual([0, 1]);
+    expect(unturn(3, [0, 0])).toEqual([1, 0]);
+    expect(unturn(2, [0.25, 0.1])).toEqual([0.75, 0.9]);
+    expect(unturn(undefined, [0.3, 0.4])).toEqual([0.3, 0.4]);
+  });
+
+  it('the crop on the file’s own picture: the turn is its corners moved round', () => {
+    expect(sourceCrop({ crop: { kind: 'rect', x: 0, y: 0, w: 1, h: 0.5 } })).toEqual({ kind: 'rect', x: 0, y: 0, w: 1, h: 0.5 });
+    expect(sourceCrop(null)).toBeUndefined();
+    // Turned right, the turned picture's top half is the file's left half, its top left corner the file's bottom left.
+    const c = sourceCrop({ turn: 1, crop: { kind: 'rect', x: 0, y: 0, w: 1, h: 0.5 } })!;
+    expect(c).toEqual({ kind: 'flat', corners: [[0, 1], [0, 0], [0.5, 0], [0.5, 1]] });
+    // Its size on a 400 × 300 file: as wide as the file is tall, half as tall as the file is wide.
+    expect(croppedSize(c, 400, 300)).toEqual({ width: 300, height: 200 });
+  });
+
+  it('turning keeps a crop on the same part of the picture', () => {
+    const r: Crop = { kind: 'rect', x: 0.1, y: 0.2, w: 0.3, h: 0.4 };
+    // The same four places on the file (turned, the crop's top left is another of them: compared in any order).
+    const sorted = (c: Crop) => (corners(c) as Point[]).map(([x, y]) => [Math.round(x * 1e6) / 1e6, Math.round(y * 1e6) / 1e6]).sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+    const same = (a: Crop, b: Crop) => expect(sorted(a)).toEqual(sorted(b));
+    // Turned right then the crop turned: the file's own corners are the same ones.
+    same(sourceCrop({ turn: 1, crop: turnCrop(r, 1) })!, r);
+    same(sourceCrop({ turn: 3, crop: turnCrop(r, -1) })!, r);
+    same(turnCrop(turnCrop(r, 1), -1), r);
+    const f: Crop = { kind: 'flat', corners: [[0.2, 0.1], [0.8, 0.15], [0.85, 0.9], [0.1, 0.8]] };
+    same(sourceCrop({ turn: 1, crop: turnCrop(f, 1) })!, f);
+    same(turnCrop(turnCrop(f, -1), 1), f);
+  });
+});
+
 describe('the edit on the timeline and in the exports (AS-5)', () => {
   const script = parseScript(source);
   const rowsById = new Map(script.blocks.filter((b): b is Row => b.type === 'row').map((r) => [r.id, r]));
@@ -162,3 +216,27 @@ describe('the edit on the timeline and in the exports (AS-5)', () => {
     expect(p.markers.some((m) => m.name.includes('flatten drone.mp4') && m.comment.includes('90% 5%'))).toBe(true);
   });
 });
+
+describe('a picture’s turn and crop in the exports (AS-6)', () => {
+  const pics = (files: string, timeline = '') => parseScript(`# Clip\n\n## 1 <!-- id: aaaaa -->\nDialogue:\nLook.\n\nFiles:\n${files}\n${timeline}`);
+  const len = () => ({ seconds: 2, take: false });
+  const none = () => undefined;
+
+  it('goes into Resolve / Premiere drawn so, as name-edited.png, with no crop filter', () => {
+    const s = pics('- assets/board.jpg (edit: turned right, crop 10% 10% 80% 80%)\n- assets/plain.jpg');
+    const p = plan(s, layout(s, len, none), EDIT);
+    expect([...p.media]).toEqual([
+      ['board-edited.png', { kind: 'png', path: 'assets/board.jpg', edit: { ...NO_EDIT, turn: 1, crop: { kind: 'rect', x: 0.1, y: 0.1, w: 0.8, h: 0.8 } } }],
+      ['plain.jpg', { kind: 'copy', path: 'assets/plain.jpg', video: false }],
+    ]);
+    expect(p.video[0][0].edit).toBeUndefined(); // the clip itself is a plain still
+    expect(toXml(p, 'Clip', EDIT)).not.toContain('<effectid>crop</effectid>');
+  });
+
+  it('a collage’s pictures carry their turns and crops', () => {
+    const s = pics('- assets/a.jpg (edit: turned left)\n- assets/b.jpg', 'Timeline: collage\n');
+    const p = plan(s, layout(s, len, none), EDIT);
+    expect([...p.media.values()][0]).toEqual({ kind: 'collage', paths: ['assets/a.jpg', 'assets/b.jpg'], edits: [{ ...NO_EDIT, turn: 3 }, null] });
+  });
+});
+

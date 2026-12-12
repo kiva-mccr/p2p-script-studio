@@ -5,11 +5,11 @@ import { copiedText, copyParts, editedFiles, partsOf } from '../../src/lib/copye
 const drone = readEdit('assets/drone.mp4 (edit: 0:03 to 0:12.5, 2×, muted, reversed, crop 15% 9% 72% 82%)')!;
 
 describe('copy edits from another video (AS-7)', () => {
-  it('lists every edited file with its row, the bare path, never a plain one', () => {
+  it('lists every edited video with its row, the bare path, never a plain one nor a picture (AS-6)', () => {
     const rows = [
       { files: ['assets/drone.mp4 (edit: 2×) [@nasa]', 'assets/plain.mp4'] },
       { files: [] },
-      { files: ['assets/street.mov (edit: muted) (timeline)'] },
+      { files: ['assets/street.mov (edit: muted) (timeline)', 'assets/board.jpg (edit: turned right, crop 10% 10% 80% 80%)'] },
     ];
     expect(editedFiles(rows).map(({ path, row }) => [path, row])).toEqual([['assets/drone.mp4', 1], ['assets/street.mov', 3]]);
   });

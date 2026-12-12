@@ -42,6 +42,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - A take started again after the sound moved to another device (PB-19): tested only with a take frozen on purpose
   and a made-up `devicechange`; a real headphone or speaker switch on Kiva's computer is unseen. Ask Kiva to plug in
   or switch a device while the script plays and say whether the take carries on within about a second.
+- A clip in the timeline's preview waiting for its file (PB-24): reproduced only with bytes held back in test
+  Chromium (a MediaSource, and a 4K file served at 9.2 Mbit/s). Not seen: the catch-up on Kiva's work PC and network
+  drive, and whether "video: waiting" shows the drive (`ahead` near 0) or the graphics card there. A collage with no
+  turns isn't caught up (it has no `at`): a clip in one that waits still ends late.
 - The script pausing with a notice when the browser pauses a take itself (PB-27): tested only by pausing the take's
   element from the page. Whether Chrome or Edge really pause it when Bluetooth earbuds disconnect (the work PC's
   reading suggests so) is for Kiva's home PC: play, switch the earbuds off, and see whether the notice shows.
@@ -249,6 +253,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   video in the small and big preview, cuts and the blend on a real graphics card, and Edge.
 - PB-17 (picture sensors): Kiva read them on their own computer (2026-12-10) and what they flagged matched what
   Kiva saw. Still unseen: Edge, and whether faint movement in real footage is missed at 16 × 9 cells (PB-22).
+- PB-23 (a video handed to the graphics card at the size shown): 4 times faster in the test browser, whose graphics
+  card is the processor; never read on Kiva's work PC, where the 7 to 8 pictures a second were seen, nor on a PC
+  with a real graphics card (there it should cost nothing: the smaller copy is made on the card).
 - PB-17d (readings on a budget): the 8 to 17 ms a reading costs on heavy shots is Kiva's computer's; the test
   browser's readings cost 0.7 ms, so the budget never left a drawing unread there. Whether the sensor is cheap on
   Kiva's first computer still waits on a reading there: the fourth reading (0.5 to 1 ms) came from another computer.
@@ -367,3 +374,18 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   and the wait for a new pin, are unseen until the next pin.
 - PB-26 (reversed clips with key frames far apart): seen only in the test browser with the snowplough footage made VP9
   and the page slowed 4×; the H.264 file on Kiva's work computer, in row 11's collage, is unseen.
+- The carrying library fetched after the start (AR-7e): a first carry on the work PC's network, and a tab left open
+  across a real deploy, are unseen; only test Chromium with the file held back or refused.
+- AR-8 (2026-12-12): the one look for messages and the Settings list with Find a setting were seen only in the test
+  browser on Linux. Not seen: Edge on Windows, the sealed file's own messages (the link note, the update window), and
+  the print, review and assets choices travelling through `settings.json` in a real folder on this computer.
+- Turning and cropping a picture (AS-6): never tried with a real phone photo whose file says it is on its side (the
+  browser turns such a photo upright itself; tests use a plain BMP), nor a big camera photo on the work PC. The zip's
+  `name-edited.png` never opened in real Resolve or Premiere.
+- Recording a row while the take before is still being saved (KP-26, 2026-12-12): seen only on the test browser's
+  made-up folder, where a save takes milliseconds. Not seen: the work PC's network drive, where saves are slow enough
+  to overlap for real, nor stopped takes' saves going one after another there.
+- A skim's stills (AS-14a, AS-14b, 2026-12-12): timed only in test Chromium on the 13-script set; the first moment's
+  0.3 to 0.6 s on the work PC's network drive with real 4K and HEVC clips is unseen (KP-6).
+- A half-typed reply carried to the other side (DK-3, 2026-12-11): seen only in the test browser with a mouse. Not
+  seen: Edge on Windows with its spell check, or an IME holding a word mid-composition when the tab moves.

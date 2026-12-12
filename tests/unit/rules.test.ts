@@ -33,6 +33,11 @@ describe('standing rules', () => {
     expect(missing, 'Write a short note beside each: its purpose, then "Rules and pitfalls"').toEqual([]);
   });
 
+  it("the video export never takes its pictures from the preview's stage, which makes them smaller (PB-23, Kiva's rule)", () => {
+    const stage = using(/['"][^'"]*\/shotstage['"]/);
+    expect(stage.sort()).toEqual(['src/screens/PreviewShot.svelte', 'src/screens/Timeline.svelte']);
+  });
+
   it('an export never walks the script itself: rows and their numbers come from lib/exported.ts', () => {
     const exports = code.filter((f) => /\/(Export\w*\.svelte|Print\.svelte|Subtitles\.svelte|(fountain|fdx|editxml|videotext|voiceexport|voicejoin\.svelte|exportsession\.svelte)\.ts)$/.test(f));
     expect(exports.length).toBeGreaterThan(12);
@@ -116,6 +121,10 @@ describe('standing rules', () => {
   it('the calculators’ frame never gets allow-same-origin (lib/sandbox.md)', () => {
     expect(using(/allow-same-origin/)).toEqual([]);
     expect(readFileSync('public/sandbox.html', 'utf8')).not.toContain('allow-same-origin');
+  });
+
+  it('the carrying library is imported only by lib/carrylib.ts, so the start never holds it (screens.md, AR-7e)', () => {
+    expect(using(/import\s+(?!type\b)[^;]*from\s+'@dnd-kit\//, ['src/lib/carrylib.ts'])).toEqual([]);
   });
 
   it('a fixed wait in an e2e test says why: a wait on what it waits for comes first (rules/tests.md, AR-9)', () => {

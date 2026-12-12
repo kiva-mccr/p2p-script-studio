@@ -1,6 +1,6 @@
 # The script format (SF-1)
 
-A script is a folder in the team's shared OneDrive folder. Inside it, `script.md` holds the words. It is plain
+A script is a folder in the team's shared folder (a Windows mapped network drive; OneDrive works too). Inside it, `script.md` holds the words. It is plain
 Markdown, so it can be read in any text editor, and the app shows it as three columns.
 
 ## The folder
@@ -75,7 +75,8 @@ A line starting with `## ` begins a row: one shot or beat, shown as one line of 
 - **The id** in `<!-- id: … -->` is how comments and history stay attached to a row when rows move or the numbers
   change. It is five lower-case letters and digits, made up by the app, unique in the script and never reused. It
   is an HTML comment, so it is invisible wherever Markdown is shown. A row without one (typed by hand) gets one
-  on the app's next save.
+  on the app's next save. A row whose id an earlier row already has (copied by hand) is given a new id when the
+  script opens, made from the old id and the copy's number, so every computer agrees on it (KP-22).
 
 Each row has three fields, each starting with its label at the start of a line, and may say who speaks it:
 
@@ -110,6 +111,9 @@ Each row has three fields, each starting with its label at the start of a line, 
   `muted`, `reversed`, and a crop: `crop left top width height` or `flatten` and the four corners (top left, top
   right, bottom right, bottom left) as `x y` pairs, all in % of the picture. The file itself is never changed; the
   tile, the timeline and the exports follow the edit.
+- A picture may carry an edit too (AS-6): a turn (`turned right`, `turned upside down` or `turned left`, before the
+  crop) and a crop as above, placed on the picture as turned: `- assets/board.jpg (edit: turned right, crop 10% 5%
+  80% 60%)`. Copies of the app from before AS-6 drop a turn they don't know when the edit is next saved.
 - A line of text that itself starts with a label (a narrator saying "Dialogue: …") is written with a backslash in
   front, `\Dialogue:`, and shown without it.
 

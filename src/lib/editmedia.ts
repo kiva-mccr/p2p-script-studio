@@ -5,7 +5,7 @@ import { readFile } from './read';
 import { assetFile } from './folder';
 import { collageBoxes } from './collage';
 import { editedLength, sourceTime, type ClipEdit } from './clipedit';
-import { cropped } from './warp';
+import { cropped, picturePart } from './warp';
 import { editFrame, toSrt, toXml, type EditHow, type Info, type Plan, type Source } from './editxml';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { wav } from './wav';
@@ -63,14 +63,16 @@ async function make(dir: FileSystemDirectoryHandle, source: Source, width: numbe
     case 'png': {
       const file = await assetFile(dir, source.path);
       if (!file) return null;
+      // A turned or cropped picture (AS-6) on black, as the timeline shows it; an .svg on white.
+      if (source.edit) return { data: await draw(width, height, '#000000', async (g) => fit(g, await picture(file, source.path, false, source.edit, frame), 0, 0, width, height)), info: frame };
       return { data: await draw(width, height, '#ffffff', async (g) => fit(g, await loadImage(file), 0, 0, width, height)), info: frame };
     }
     case 'card':
       return { data: await draw(width, height, '#e9e9e9', (g) => card(g, source.text, width, height, source.find)), info: frame };
     case 'collage': {
-      const pictures = await Promise.all(source.paths.map(async (path) => {
+      const pictures = await Promise.all(source.paths.map(async (path, i) => {
         const file = await assetFile(dir, path);
-        return file ? await picture(file, path, false).catch(() => null) : null;
+        return file ? await picture(file, path, false, source.edits?.[i]).catch(() => null) : null;
       }));
       const data = await draw(width, height, '#000000', (g) => collage(g, pictures, width, height));
       pictures.forEach((pic) => pic && free(pic));
@@ -102,9 +104,12 @@ export type Drawable = HTMLImageElement | HTMLVideoElement | ImageBitmap | HTMLC
 const sizeOf = (d: Drawable) => (d instanceof HTMLVideoElement ? { w: d.videoWidth, h: d.videoHeight } : { w: d.width, h: d.height });
 
 // A picture to draw: an image, or a video's first (or last) frame, as its edit says (AS-5: the cut, the direction,
-// the crop; a cropped frame comes back as a canvas, at most `most` in size).
+// the crop; a cropped frame comes back as a canvas, at most `most` in size). An image's turn and crop (AS-6) likewise.
 export async function picture(file: File, path: string, lastFrame: boolean, edit?: ClipEdit | null, most = { width: 1920, height: 1920 }): Promise<Drawable> {
-  if (!/\.(mp4|webm|mov|m4v)$/i.test(path)) return loadImage(file);
+  if (!/\.(mp4|webm|mov|m4v)$/i.test(path)) {
+    const img = await loadImage(file);
+    return picturePart(img, img.naturalWidth || 300, img.naturalHeight || 150, edit, most) ?? img;
+  }
   // RL-1: decoded by Mediabunny (lib/frames.ts); a <video> sought below only when WebCodecs can't.
   const decoded = await frameAt(file, (length) => moment(edit, length, lastFrame) ?? 0);
   if (decoded) return edit?.crop ? cropped(decoded.frame, decoded.frame.width, decoded.frame.height, edit.crop, most) : decoded.frame;
@@ -129,7 +134,7 @@ function moment(edit: ClipEdit | null | undefined, length: number, lastFrame: bo
   return Math.max(0.01, Math.min(sourceTime(edit, length, lastFrame ? editedLength(edit, length) : 0), length - 0.05));
 }
 
-export function loadImage(file: Blob): Promise<HTMLImageElement> {
+function loadImage(file: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file);
   const img = new Image();
   return new Promise<HTMLImageElement>((done, fail) => {

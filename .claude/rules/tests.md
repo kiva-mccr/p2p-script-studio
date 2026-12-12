@@ -66,6 +66,14 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - `checkRounds` counts lists of folders named `news`: a test's own `listFiles` of `.studio/news` counts as a round.
 - MathLive's field takes the focus a moment (about 70 ms) after the press on it: after `math-field.click()`, wait for
   `toBeFocused()` before sending keys, or they go to the text box (equations.spec.ts failed about half its runs, 2026-12-11).
+- A click at a place inside something that has just appeared goes through its locator (`locator.click({ position })`,
+  after a `trial` click if the box is measured), never `page.mouse.click` at a box measured a moment before: the
+  locator waits until it holds still and is what is under the pointer (feedback.spec's ring was lost twice on CI;
+  shared.spec's skim the same way with `hover({ position })`). A trial hover or click still moves the pointer there.
+  Before a key a box should hear, `toBeFocused()` it (shortcuts.spec's Alt+J went nowhere twice).
+- Routing the site's files to 404 also fails the lazy chunks still on their way (PixiJS's `browserAll`, `init`), and
+  each failure rightly asks for a new version: a test that counts those checks 404s only the entry
+  (`/assets/index-`), not every file (newversion.spec, 2 in 16 under load, KP-26).
 
 ## Docs to read first (for Claude)
 - Playwright (the app pins @playwright/test 1.63.0): https://playwright.dev/docs/intro and

@@ -1,7 +1,7 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
-  import { onDestroy, onMount } from 'svelte';
+  import { onDestroy, onMount, untrack } from 'svelte';
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
   import { drawLoupe, drawStills } from '../lib/clipmedia';
@@ -9,7 +9,7 @@
   import { claimMedia } from '../lib/onesound';
   import { backwards, paint, type Backwards } from '../lib/backwards';
   import {
-    NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, type ClipEdit, type Crop, type Point,
+    NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, turnCrop, turned, type ClipEdit, type Crop, type Point,
   } from '../lib/clipedit';
   import Speed from './Speed.svelte';
   import { copiedText, copyParts, partsOf, sharedEdited, type Part } from '../lib/copyedit';
@@ -18,10 +18,13 @@
   // Edit a video (AS-5, mock-up agreed by the user): cut, speed, sound, direction and crop (a rectangle, or four
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
   // hands the edit to the row, which writes it on the file's line (one Ctrl+Z takes it back).
-  let { name, path, url, row, start, onDone, onNotice }: {
+  // `picture` (AS-6, Kiva's picks, 2026-12-11): a picture instead, read whole from its file: only Turn and Crop.
+  let { name, path, url, row, start, onDone, onNotice, picture }: {
     name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
+    picture?: () => Promise<File | null>;
   } = $props();
-  opens('window: Edit clip');
+  const isPicture = untrack(() => !!picture); // a window is for a video or a picture, never both
+  opens(isPicture ? 'window: Edit picture' : 'window: Edit clip');
 
   let edit = $state<ClipEdit>({ ...NO_EDIT });
   onMount(() => (edit = structuredClone($state.snapshot(start) ?? NO_EDIT)));
@@ -31,7 +34,7 @@
   // tick box for each part the picked one changed (all but the cut ticked at first). Copy sets them here; the note's
   // Undo puts back what was there.
   const edited = sharedEdited();
-  const others = $derived(edited().filter((s) => !(s.path === path && s.row === row)));
+  const others = $derived(isPicture ? [] : edited().filter((s) => !(s.path === path && s.row === row)));
   let copying = $state(false);
   let picked = $state(0);
   let ticks = $state<Part[]>([]);
@@ -86,6 +89,47 @@
   $effect(() => {
     if (stage && raw && !playing) stage.currentTime = Math.min(scrub, raw);
   });
+
+  // A picture (AS-6): read whole from its file (the tile's is a small copy), the browser turning a phone photo upright
+  // as its file says, then drawn on `still` as turned. At most PICTURE px on its longer side: enough to place a crop.
+  const PICTURE = 2400;
+  let still = $state<HTMLCanvasElement>();
+  let photo = $state<HTMLImageElement | null>(null);
+  let unread = $state(false);
+  onMount(() => {
+    if (!picture) return;
+    let gone = false, made = '';
+    void picture().then(async (file) => {
+      if (!file || gone) return void (unread = !gone);
+      made = URL.createObjectURL(file);
+      const img = new Image();
+      img.src = made;
+      await img.decode();
+      if (!gone) photo = img;
+    }).catch(() => (unread = true));
+    return () => ((gone = true), made && URL.revokeObjectURL(made));
+  });
+  $effect(() => {
+    const img = photo, c = still;
+    if (!img || !c) return;
+    const w = img.naturalWidth || 300, h = img.naturalHeight || 150;
+    const k = Math.min(1, PICTURE / Math.max(w, h));
+    const side = edit.turn === 1 || edit.turn === 3;
+    [c.width, c.height] = side ? [Math.round(h * k), Math.round(w * k)] : [Math.round(w * k), Math.round(h * k)];
+    const g = c.getContext('2d')!;
+    g.imageSmoothingQuality = 'high';
+    g.setTransform(1, 0, 0, 1, c.width / 2, c.height / 2);
+    g.rotate(((edit.turn ?? 0) * Math.PI) / 2);
+    g.drawImage(img, (-w * k) / 2, (-h * k) / 2, w * k, h * k);
+    size = { width: c.width, height: c.height };
+  });
+  // Turn a quarter right (1) or left (-1): the crop turns with the picture, so it stays on the same part of it.
+  function turnBy(d: 1 | -1) {
+    edit.turn = turned(edit.turn, d);
+    if (edit.crop) edit.crop = turnCrop($state.snapshot(edit.crop) as Crop, d);
+    for (const k of ['rect', 'flat'] as const) if (kept[k]) kept[k] = turnCrop(kept[k]!, d);
+  }
+  const ready = $derived(isPicture ? !!photo : !!raw);
   // Zoom (the user, 2026-12-07): the stage's picture drawn 1× to 4× its size, scrolled inside the stage; − and +, or
   // Ctrl + the wheel, keep the middle of what's in view where it is.
   // The picture sits inside a gutter (`PAD`) that holds the snapping ruler and leaves room for the corners' handles, so
@@ -147,8 +191,9 @@
   });
   $effect(() => {
     const g = lens?.getContext('2d');
-    if (!g || loupe === null || !quad || !stage) return;
-    drawLoupe(g, stage, quad, loupe, size, pic.width, LOUPE);
+    const from = isPicture ? still : stage;
+    if (!g || loupe === null || !quad || !from) return;
+    drawLoupe(g, from, quad, loupe, size, pic.width, LOUPE);
   });
 
   // Playing in place. Forwards the element plays at the edit's speed and jumps back to the cut's start at its end;
@@ -421,6 +466,13 @@
   const cornerNames = ['top left', 'top right', 'bottom right', 'bottom left'];
 
   const cropKind = $derived(edit.crop?.kind ?? 'none');
+  // A picture's size as used (AS-6), in the file's own pixels.
+  const used = $derived.by(() => {
+    if (!photo) return '';
+    const k = Math.max(photo.naturalWidth || 300, photo.naturalHeight || 150) / Math.max(size.width, size.height);
+    const c = croppedSize(edit.crop, size.width * k, size.height * k);
+    return `${Math.round(c.width)} × ${Math.round(c.height)} px`;
+  });
   const length = $derived(editedLength(edit, raw));
   // Always one decimal, in even-width digits: the lines never change width or rewrap as the cut is dragged.
   const secs = (n: number) => `${n.toFixed(1)} s`;
@@ -428,6 +480,7 @@
   function reset() {
     if (playing) pause();
     edit = { ...NO_EDIT };
+    kept.rect = kept.flat = undefined;
     scrub = 0;
   }
   // Keys (round 2): Space plays and pauses, ← → step a frame, I and O set the cut at the playhead. Not while typing,
@@ -465,7 +518,7 @@
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
           Copy from another video</button>
       {/if}
-      <button class="link" onclick={reset}>Reset to the whole video</button>
+      <button class="link" onclick={reset}>{isPicture ? 'Reset to the whole picture' : 'Reset to the whole video'}</button>
   {/snippet}
     {#if copying && source}
       <div class="from" role="group" aria-label="Copy from another video">
@@ -492,11 +545,11 @@
       <div class="left">
         <div class="above">
           <span class="segs" role="group" aria-label="Show">
-            <button aria-pressed={showing === 'whole'} class:on={showing === 'whole'} onclick={() => (showing = 'whole')}>Whole frame</button>
+            <button aria-pressed={showing === 'whole'} class:on={showing === 'whole'} onclick={() => (showing = 'whole')}>{isPicture ? 'Whole picture' : 'Whole frame'}</button>
             <button aria-pressed={showing === 'result'} class:on={showing === 'result'} onclick={() => (showing = 'result')}>Result</button>
           </span>
           <span class="help">{showing === 'whole' ? 'The crop drawn on the whole picture.' : 'The picture as it will be used.'}</span>
-          {#if raw}
+          {#if ready}
             <span class="zoom" role="group" aria-label="Zoom" title="Zoom the picture (Ctrl + wheel), to place the crop closely">
               <button aria-label="Zoom out" disabled={zoom <= 1 || showing === 'result'} onclick={() => step(-1)}>−</button>
               <span class="pct" aria-live="polite">{Math.round(zz * 100)}%</span>
@@ -509,6 +562,11 @@
             onscroll={() => view && ((scrollX = view.scrollLeft), (scrollY = view.scrollTop))}>
           <div class="sheet" style:width="{sheetW(zz)}px" style:height="{sheetH(zz)}px">
           <div class="frame" class:cropped={!!result} style:left="{box.left}px" style:top="{box.top}px" style:width="{box.width}px" style:height="{box.height}px">
+            {#if isPicture}
+              <canvas bind:this={still} class="drawn" aria-label={result ? `${name}, as edited` : name}
+                style:width={result ? `${size.width}px` : undefined} style:height={result ? `${size.height}px` : undefined}
+                style:transform={result?.transform}></canvas>
+            {:else}
             <!-- svelte-ignore a11y_media_has_caption -->
             <video bind:this={stage} src={url} muted preload="auto" playsinline onloadedmetadata={loaded} onplay={claimMedia} onpause={paused}
               aria-label={result ? `${name}, as edited` : undefined}
@@ -516,6 +574,7 @@
               style:transform={result?.transform}></video>
             <canvas bind:this={canvas} class:drawn aria-hidden="true" style:width={result ? `${size.width}px` : undefined} style:height={result ? `${size.height}px` : undefined}
               style:transform={result?.transform}></canvas>
+            {/if}
           </div>
           {#if showing === 'whole' && rect}
             {#each GUIDES as [f, mark] (f)}
@@ -554,8 +613,9 @@
             <canvas bind:this={lens} class="lens" width={LOUPE} height={LOUPE} aria-hidden="true"
               style:left="{lensAt.left}px" style:top="{lensAt.top}px"></canvas>
           {/if}
-          <span class="tag">{snapped ? snapped : sliding ? `${timeText(from)} to ${timeText(to)}` : playing ? timeText(scrub) : showing === 'whole' && quad ? (cropKind === 'flat' ? 'Drag the dots onto the corners' : 'Drag the box or its corners') : timeText(scrub)}</span>
+          <span class="tag">{unread ? 'This picture can’t be read.' : isPicture && !ready ? 'Reading the picture…' : isPicture && !(showing === 'whole' && quad) ? (showing === 'result' ? 'As it will be used' : 'The whole picture is used') : snapped ? snapped : sliding ? `${timeText(from)} to ${timeText(to)}` : playing ? timeText(scrub) : showing === 'whole' && quad ? (cropKind === 'flat' ? 'Drag the dots onto the corners' : 'Drag the box or its corners') : timeText(scrub)}</span>
         </div>
+        {#if !isPicture}
         <div class="filmline">
           <button class="play" aria-label={playing ? 'Pause' : 'Play'} onclick={play} disabled={!raw}>
             {#if playing}<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="3.5" height="10" fill="#fff" /><rect x="8.5" y="2" width="3.5" height="10" fill="#fff" /></svg>
@@ -585,9 +645,20 @@
           <span class="help num">{!raw ? 'Reading the video…' : playing ? `${timeText(scrub)}, playing the cut round and round · Pause goes back to ${timeText(startAt)}`
             : `${secs(to - from)} of ${secs(raw)} · drag the yellow ends or the whole box, or I and O at the playhead`}</span>
         </div>
+        {/if}
       </div>
 
       <div class="right">
+        {#if isPicture}
+          <div class="part">
+            <b>Turn</b>
+            <span class="segs" role="group" aria-label="Turn">
+              <button aria-label="Turn left" onclick={() => turnBy(-1)}>↺ Left</button>
+              <button aria-label="Turn right" onclick={() => turnBy(1)}>↻ Right</button>
+            </span>
+            <span class="help">For a photo saved on its side. Phones that note which way is up are turned upright by themselves.</span>
+          </div>
+        {/if}
         <div class="part">
           <b>Crop</b>
           <span class="segs" role="group" aria-label="Crop">
@@ -598,6 +669,7 @@
           {#if cropKind === 'flat'}<span class="help">Drag the four dots onto the corners of the page, board or screen; it is straightened into a flat rectangle.</span>{/if}
           {#if cropKind === 'rect'}<span class="help">Snaps to halves, thirds and quarters of the picture; hold Alt to drag freely.</span>{/if}
         </div>
+        {#if !isPicture}
         <div class="part">
           <b>Speed</b>
           <Speed rate={edit.speed} onRate={(r) => (edit.speed = r)} label="Clip speed" named={false} {onNotice} />
@@ -620,10 +692,13 @@
         </div>
         {#if copied}<Notice kind="done" row><p data-hide>{copied.text}</p><button class="link" onclick={uncopy}>Undo</button></Notice>{/if}
         {#if raw}<p class="sum" role="status">On the timeline: <b>{secs(length)}</b><span class="whole">The whole video is {secs(raw)}.</span></p>{/if}
+        {/if}
+        {#if isPicture && ready}<p class="sum" role="status">{badges(edit).length ? 'Used as' : 'The whole picture'}: <b>{used}</b></p>{/if}
       </div>
     </div>
     <div class="foot">
-      <span class="help">Space plays · ← → a frame · I / O set the cut · Shift keeps the video’s shape · Alt drags freely</span>
+      <span class="help">{isPicture ? 'Used by the row’s tile, the timeline and the exports. The file itself is never changed. · Alt drags freely'
+        : 'Space plays · ← → a frame · I / O set the cut · Shift keeps the video’s shape · Alt drags freely'}</span>
       <button class="done" onclick={finish}>Done</button>
     </div>
 </Window>

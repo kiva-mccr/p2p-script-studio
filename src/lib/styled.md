@@ -21,3 +21,6 @@ timeline draws it as a tick (lib/tree.md) and the Versions list titles it by wha
 - A new setting kept in the front matter that only changes how the video looks goes in `LOOKS`, with its words in
   `styled` and its name in `changes` (lib/history.ts), or a save of it shows as "No changes to the rows".
 - Plain TypeScript, no runes.
+- A picture's turn and crop (AS-6) are titled "Turned / Cropped the picture in row n": a changed file that isn't a
+  video makes the title say picture (only when no video changed with it). A turn turns the crop's numbers too, so the
+  crop counts as changed only when `sourceCrop` covers another part of the file (`samePart`).

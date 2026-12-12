@@ -40,10 +40,12 @@ export const editFps = (how: EditHow): number | null => (how.fps === 'custom' ? 
 // Where a file in the zip's media folder comes from.
 export type Source =
   | { kind: 'copy'; path: string; video: boolean } // a picture or video from the script's folder, as it is
-  | { kind: 'png'; path: string } // an .svg, drawn as a PNG (neither app opens .svg)
+  | { kind: 'png'; path: string; edit?: ClipEdit } // an .svg, drawn as a PNG (neither app opens .svg); or a picture
+  // turned or cropped (AS-6), drawn so, in the frame
   | { kind: 'card'; text: string; find?: string[] } // a grey card with words: a placeholder, or a row with no pictures;
   // `find`: what that row still has to find or film (#227), under the words
-  | { kind: 'collage'; paths: string[] } // a collage's pictures as one picture (side by side, or a 2×2 grid for four)
+  | { kind: 'collage'; paths: string[]; edits?: (ClipEdit | null)[] } // a collage's pictures as one picture (side by
+  // side, or a 2×2 grid for four); `edits`: its pictures' turns and crops (AS-6), when any has one
   | { kind: 'last'; path: string; edit?: ClipEdit } // a video's last frame (as edited, AS-5), for a hold after it
   | { kind: 'take'; id: string }; // a row's voice-over take, as WAV
 
@@ -114,8 +116,12 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
     keys.set(key, unique);
     return unique;
   }
-  const picture = (path: string, isVideo: boolean): string =>
-    SVG.test(path) ? file(base(path).replace(SVG, '.png'), { kind: 'png', path }) : file(base(path), { kind: 'copy', path, video: isVideo });
+  // A picture turned or cropped (AS-6) goes in drawn so, as "name-edited.png": both apps then show it as the script does.
+  const picture = (path: string, isVideo: boolean, edit?: ClipEdit | null): string =>
+    !isVideo && edit && (edit.turn || edit.crop) ? file(base(path).replace(/(\.[^.]+)?$/, '-edited.png'), { kind: 'png', path, edit })
+      : SVG.test(path) ? file(base(path).replace(SVG, '.png'), { kind: 'png', path }) : file(base(path), { kind: 'copy', path, video: isVideo });
+  // A picture's own turn and crop (AS-6); a video's edit is the clip's (`item.edit`).
+  const pictureEdit = (row: Row, path: string) => (/\.(mp4|webm|mov|m4v)$/i.test(path) ? null : editOf(row, path));
   const cardOf = (text: string, row: Row | undefined): Source => {
     const find = row && toFind ? toFind(row) : [];
     return find.length ? { kind: 'card', text, find } : { kind: 'card', text };
@@ -142,7 +148,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         // AS-12: one picture for each stretch between two turns in any place, its videos played on from where they were.
         const parts = stretches(b.places, from, b.seconds);
         last = parts.map((s, k) => {
-          const item: Item = { name: file(`row-${n}-collage${parts.length > 1 ? `-${k + 1}` : ''}.png`, { kind: 'collage', paths: s.paths }), start: b.start + s.start, seconds: s.seconds };
+          const edits = s.paths.map((path) => pictureEdit(row, path));
+          const source: Source = edits.some(Boolean) ? { kind: 'collage', paths: s.paths, edits } : { kind: 'collage', paths: s.paths };
+          const item: Item = { name: file(`row-${n}-collage${parts.length > 1 ? `-${k + 1}` : ''}.png`, source), start: b.start + s.start, seconds: s.seconds };
           if (s.into.some((x) => x > 0.001)) item.into = s.into;
           return put(0, item);
         }).slice(-1);
@@ -152,14 +160,14 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const boxes = collageBoxes(b.places.length, frame.height > frame.width);
         last = b.places.flatMap((turns, i) => turns.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
-          return end - at > 0.001 ? [put(i, { name: picture(s.path, isVideo(s.path)), start: b.start + at, seconds: end - at, box: boxes[i] })] : [];
+          return end - at > 0.001 ? [put(i, { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at, box: boxes[i] })] : [];
         }).slice(-1));
       } else {
         const shots = b.shots.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
           if (end - at <= 0.001) return [];
           const edit = isVideo(s.path) ? editOf(row, s.path) : null;
-          const item: Item = { name: picture(s.path, isVideo(s.path)), start: b.start + at, seconds: end - at };
+          const item: Item = { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at };
           if (edit) item.edit = edit;
           if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
           return [put(0, item)];
