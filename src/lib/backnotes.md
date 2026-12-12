@@ -16,3 +16,4 @@ ticked or deleted (docs/studio-folder.md). The newest file about a note counts.
 - Names sort by time (`<time with ms>_<note id>_<random>.json`), so the last one read counts. A file still being
   written is skipped; the next read finds it.
 - Writers call `announce`, so the others' checks look inside the script.
+- `readBackNotes` gives `by` and `who` under their names of today (ME-1, lib/renamed.md).

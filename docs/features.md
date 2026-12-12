@@ -237,6 +237,13 @@ Status: a first working version. What it does today:
   The script list's People button shows everyone, how to reach them and the scripts that credit them; someone no
   script credits can be removed there. Print, Fountain, Final Draft and Copy for Teams carry the names and blurbs,
   never the contact details; a Credits switch in the export settings leaves them out.
+- **Your name and colour:** Settings › You (⋯ › Settings, or the script list's cog) has your name and your colour:
+  eight set colours, or Any colour for a picker. Everyone on the team sees them: your letter on your colour sits
+  beside your name on comments, in History, in People and in "Who has been here". Change your name and everything
+  you wrote under the old one shows the new one and stays yours to edit; no old file is rewritten, and the page loads
+  again to bring it in. A name someone else has, or had, can't be taken. On another computer that still has your old
+  name, "Is that you?" asks once: one press takes the new name (or, for a second person with the same name, a
+  different one is typed).
 - **Speakers:** a script can have more than one voice. In ⋯ › Credits, give someone a short name under "Speaks as"
   ("Ana"); Write then shows a Speaker column, and a click on a row's speaker opens them as a list (Narrator first);
   with the speaker selected, typing a first letter picks that speaker straight away. A helper that starts off (Settings › Helpers) adds a ▾

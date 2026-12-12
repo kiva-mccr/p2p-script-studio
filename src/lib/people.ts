@@ -8,7 +8,9 @@ import { frontValue, setFrontValue } from './script';
 import { randomId } from './files';
 import { shelf } from './records';
 
-export type Person = { id: string; name: string; role: string; email: string; linkedin: string };
+// `colour` (ME-1): the person's own pick for their dot, a set colour's number ("1" to "8", lib/who.svelte.ts) or
+// any colour ("#2a5bd7"); '' until they pick. `was`: the names they had before, oldest first (lib/renamed.md).
+export type Person = { id: string; name: string; role: string; email: string; linkedin: string; colour?: string; was?: string[] };
 // One credit on a script. `name` is kept too, so the script reads on its own (exports, a text editor). `as` (#221):
 // the short name they speak rows under in this script ("Ana"), or left out for someone who doesn't speak.
 export type Credit = { id: string; name: string; role: string; as?: string };
@@ -23,7 +25,7 @@ export async function listPeople(root: FileSystemDirectoryHandle): Promise<Perso
   for (const entry of entries.sort((a, b) => a.when.localeCompare(b.when))) newest.set(entry.id, entry);
   return [...newest.values()]
     .filter((e) => !e.removed)
-    .map(({ id, name, role, email, linkedin }) => ({ id, name, role: role ?? '', email: email ?? '', linkedin: linkedin ?? '' }))
+    .map(({ id, name, role, email, linkedin, colour, was }) => ({ id, name, role: role ?? '', email: email ?? '', linkedin: linkedin ?? '', ...extras({ colour, was }) }))
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -31,10 +33,18 @@ export async function listPeople(root: FileSystemDirectoryHandle): Promise<Perso
 export async function savePerson(root: FileSystemDirectoryHandle, person: Omit<Person, 'id'> & { id?: string }, who: string,
   now = new Date(), removed = false): Promise<Person> {
   const saved: Person = { id: person.id || randomId(), name: person.name.trim(), role: person.role.trim(), email: person.email.trim(),
-    linkedin: person.linkedin.trim() };
+    linkedin: person.linkedin.trim(), ...extras(person) };
   const entry: Entry = { v: 1, ...saved, who, when: now.toISOString(), ...(removed ? { removed: true } : {}) };
   await shelved.write(root, `${entry.when.replace(/\.\d+Z$/, 'Z').replace(/[-:]/g, '')}_${saved.id}_${randomId()}.json`, entry);
   return saved;
+}
+
+// A person's colour and earlier names as they are kept: each only when there is one, so a person without them is
+// written as before ME-1. Anything that isn't a set colour's number or a six-figure colour is dropped (the file is
+// anyone's to edit, and the colour goes into a style).
+function extras({ colour, was }: { colour?: unknown; was?: unknown }): Pick<Person, 'colour' | 'was'> {
+  const names = Array.isArray(was) ? was.filter((n): n is string => typeof n === 'string' && !!n.trim()) : [];
+  return { ...(typeof colour === 'string' && /^(?:[1-8]|#[0-9a-f]{6})$/i.test(colour) ? { colour: colour.toLowerCase() } : {}), ...(names.length ? { was: names } : {}) };
 }
 
 // Takes a person out of the folder's list (only offered once no script credits them).

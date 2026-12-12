@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   // Settings (AU-3), in sections (AP-76): a window in the page, opened from ⋯. The sections are one long page, each in
@@ -14,6 +15,7 @@
   import ScreenChoices, { SCREENS } from './ScreenChoices.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import VoiceSettings from './VoiceSettings.svelte';
+  import YouSettings from './YouSettings.svelte';
   import Notice from './Notice.svelte';
   import Window from './Window.svelte';
 
@@ -21,9 +23,9 @@
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
   opens('window: Settings');
 
-  const NAMES = { general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', helpers: 'Helpers', computer: 'This computer', big: 'Big example', ...SCREENS };
+  const NAMES = { you: 'You', general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', helpers: 'Helpers', computer: 'This computer', big: 'Big example', ...SCREENS };
   type Id = keyof typeof NAMES;
-  const every = $derived((Object.keys(NAMES) as Id[]).filter((id) => id !== 'citations' || root));
+  const every = $derived((Object.keys(NAMES) as Id[]).filter((id) => (id !== 'citations' && id !== 'you') || root));
   // Find a setting (AR-8b): the sections, and inside one the parts under each small heading, that hold the words.
   let sought = $state('');
   let found = $state<Id[] | null>(null); // null: nothing sought, every section shows
@@ -51,7 +53,7 @@
     found = words ? hits : null;
     if (words) body!.scrollTop = 0;
   });
-  let at = $state<Id>(settingsAsk.helper ? 'helpers' : 'general');
+  let at = $state<Id>(settingsAsk.helper ? 'helpers' : untrack(() => root) ? 'you' : 'general');
   let body = $state<HTMLDivElement>();
   let done = $state<HTMLButtonElement>();
   let gliding = false; // on the way to a clicked section: the list keeps showing it, not the ones passed
@@ -94,7 +96,8 @@
         {#each every as id (id)}
           <section id="settings-{id}">
             <h3>{NAMES[id]}</h3>
-            {#if id === 'general'}<GeneralSettings {voiceWpm} />
+            {#if id === 'you'}<YouSettings />
+            {:else if id === 'general'}<GeneralSettings {voiceWpm} />
             {:else if id === 'voice'}<VoiceSettings />
             {:else if id === 'citations'}<CiteSettings root={root!} />
             {:else if id === 'shortcuts'}<Shortcuts />
@@ -107,7 +110,7 @@
       </div>
     </div>
     <div class="foot">
-      <span>{#if at === 'citations'}For the whole team, kept in the wiki.{:else if local.ok && local.folder}Kept on this computer, in <span data-hide>{local.folder.name}</span>.{:else}Kept in this browser only.{/if}</span>
+      <span>{#if at === 'citations'}For the whole team, kept in the wiki.{:else if at === 'you'}For the whole team to see, kept in the shared folder.{:else if local.ok && local.folder}Kept on this computer, in <span data-hide>{local.folder.name}</span>.{:else}Kept in this browser only.{/if}</span>
       <button class="dark" bind:this={done} onclick={onClose}>Done</button>
     </div>
 </Window>

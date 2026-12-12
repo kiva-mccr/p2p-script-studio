@@ -3,6 +3,7 @@
 import { stamp } from './files';
 import { ago, at } from './when';
 import { line, shelf } from './records';
+import { asNow } from './renamed';
 
 // left: when the person left the script (their last file, AP-37); never editing then.
 export type Editing = { v: 1; who: string; since: string; seen: string; last_written: string; left?: string };
@@ -38,7 +39,7 @@ export async function readEditing(dir: FileSystemDirectoryHandle, now = Date.now
     const had = newest.get(fileName(entry.who));
     if (!had || had.seen <= entry.seen) newest.set(fileName(entry.who), entry);
   }
-  return [...newest.values()];
+  return [...newest.values()].map((e) => asNow(e, 'who')); // under the name they have now (ME-1)
 }
 
 // This person's files: `sam_<time>.json`, and `sam.json` from before FX-2.

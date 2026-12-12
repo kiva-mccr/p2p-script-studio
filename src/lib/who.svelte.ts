@@ -1,0 +1,114 @@
+// Who everyone is now (ME-1): the folder's people with their own colour and the names they had before, kept for the
+// screens (a person's dot, Settings › You) and handed to lib/renamed.ts, which shows every record under the name its
+// writer has today. Read from `.studio/people/` (lib/people.ts) when a folder opens; the last read is kept in this
+// browser, so the names are right from the first record read on the next visit.
+
+import { listPeople, savePerson, type Person } from './people';
+import { cleanName, keep, recall } from './remember';
+import { nowNamed, setRenamed } from './renamed';
+
+/** The set colours, in order: a person's `colour` "1" to "8" (tokens.css `--person-1` …). */
+export const COLOURS = ['Blue', 'Green', 'Plum', 'Rust', 'Teal', 'Violet', 'Raspberry', 'Slate'];
+const KEPT = 'people-now';
+const key = (name: string) => name.trim().toLowerCase();
+type Known = Pick<Person, 'name' | 'colour' | 'was'>;
+
+function kept(): Known[] {
+  try {
+    const found = JSON.parse(recall(KEPT) || '[]');
+    return Array.isArray(found) ? found.filter((p) => p && typeof p.name === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+// The colour a person has before they pick one: always the same for a name, so the team is told apart from day one.
+function fromName(name: string): string {
+  let sum = 0;
+  for (const letter of key(name)) sum = (sum * 31 + letter.codePointAt(0)!) % 9973;
+  return String((sum % COLOURS.length) + 1);
+}
+
+// Whether a colour of the person's own needs dark letters on it (its relative luminance, as WCAG works it out).
+function pale(hex: string): boolean {
+  const part = (at: number) => {
+    const v = parseInt(hex.slice(at, at + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * part(1) + 0.7152 * part(3) + 0.0722 * part(5) > 0.4;
+}
+
+/** How a colour is drawn: the dot's fill and the letter's colour on it. */
+export function drawn(colour: string): { fill: string; ink: string } {
+  if (!colour.startsWith('#')) return { fill: `var(--person-${colour})`, ink: 'var(--on-dark)' };
+  return { fill: colour, ink: pale(colour) ? 'var(--ink)' : 'var(--on-dark)' };
+}
+
+class Who {
+  people = $state<Known[]>(kept());
+  me = $state(''); // your name in the folder that is open
+  example = $state(false); // the example: its people are never kept as the team's
+  read = $state(false); // the open folder's people have been read (until then, the last visit's)
+  renamedTo = $state(''); // Settings › You changed your name: the App keeps it and loads the page again
+  #root: FileSystemDirectoryHandle | null = null;
+
+  constructor() {
+    setRenamed(this.people);
+  }
+
+  /** The folder that is open, and who you are in it. */
+  sit(root: FileSystemDirectoryHandle | null, me: string, example: boolean): void {
+    this.me = me;
+    if (root === this.#root) return;
+    this.#root = root;
+    this.example = example;
+    this.read = false;
+    this.#take(example || !root ? [] : kept());
+    void this.refresh();
+  }
+
+  /** Reads the folder's people again. A folder that can't be read now leaves what is known. */
+  async refresh(): Promise<void> {
+    const root = this.#root;
+    if (!root) return;
+    const people = await listPeople(root).catch(() => null);
+    if (!people || root !== this.#root) return;
+    this.#take(people);
+    if (!this.example) keep(KEPT, JSON.stringify(people.filter((p) => p.colour || p.was).map(({ name, colour, was }) => ({ name, colour, was }))));
+    this.read = true;
+  }
+
+  #take(people: Known[]) {
+    this.people = people;
+    setRenamed(people);
+  }
+
+  /** The colour of the person a record names: their pick, or the one their name gives. */
+  colour(name: string): string {
+    const now = nowNamed(name);
+    return this.people.find((p) => key(p.name) === key(now))?.colour || fromName(now);
+  }
+
+  /** Why a name can't be yours, in words for the page; '' when it can. */
+  refused(typed: string): string {
+    const name = cleanName(typed);
+    if (!name) return 'Type your name first.';
+    const other = this.people.find((p) => key(p.name) !== key(this.me) && [p.name, ...(p.was ?? [])].some((n) => key(n) === key(name)));
+    return other ? `${other.name} is already someone in this folder${key(other.name) === key(name) ? '' : ` (${name} was their name before)`}. Pick another name.` : '';
+  }
+
+  /** Your colour or your name, changed: one new file about you in the folder's people (you are added if you weren't
+   * there). A new name keeps the earlier one in `was`, so what you wrote under it stays yours. */
+  async change(to: { name?: string; colour?: string }): Promise<void> {
+    const root = this.#root;
+    if (!root) return;
+    const had = (await listPeople(root)).find((p) => key(p.name) === key(this.me));
+    const name = cleanName(to.name ?? this.me);
+    const was = name === this.me ? had?.was : [...(had?.was ?? []).filter((n) => n !== name && n !== this.me), this.me];
+    await savePerson(root, { ...(had ?? { role: '', email: '', linkedin: '' }), name, colour: to.colour ?? had?.colour, was }, name);
+    await this.refresh();
+    if (name !== this.me) this.renamedTo = name;
+  }
+}
+
+export const who = new Who();

@@ -22,7 +22,12 @@ async function openSettings(page: Page) {
   await page.goto('./#/Episode%2003');
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
-  return page.getByRole('dialog', { name: 'Settings' });
+  const window = page.getByRole('dialog', { name: 'Settings' });
+  // Past You (ME-1, the team's): the foot says where this browser's own settings are kept.
+  const general = window.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'General' });
+  await general.click();
+  await expect(general).toHaveAttribute('aria-current', 'true');
+  return window;
 }
 
 test('offered once after the first open; Skip for now goes on, and it is not offered again', async ({ page }) => {

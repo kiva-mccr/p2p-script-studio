@@ -16,3 +16,4 @@ button that opens a list of everyone who opened the script in the last 30 days, 
 - "Now" is worked out again each time a new list comes in (the 5 s check), so "2 min ago" moves on by itself.
 - The bar names someone only up to 7 days back; your own visits never show (matched by `fileName`).
 - The list closes on Esc and on a click outside it, like the Header's menus; hovering the button gives the exact time.
+- The list has each person's dot (ME-1) after the state mark; the bar itself keeps to one line without it.

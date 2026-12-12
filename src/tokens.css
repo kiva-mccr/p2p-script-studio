@@ -57,6 +57,12 @@
   --speaker-1: #2a5bd7; --speaker-2: #1e6b45; --speaker-3: #9b3d8f; --speaker-4: #a4500f; --speaker-5: #0f6f78;
   --speaker-6: #5b4bc4; --speaker-none: #7a7a7a; --speaker-gone: #a3a3a3;
 
+  /* A person's dot (ME-1): the eight set colours people pick from in Settings › You, each dark enough for a white
+     letter. The first six are the speakers' (a person and a speaker never share a list); a colour of their own is
+     kept as they picked it. */
+  --person-1: var(--speaker-1); --person-2: var(--speaker-2); --person-3: var(--speaker-3); --person-4: var(--speaker-4);
+  --person-5: var(--speaker-5); --person-6: var(--speaker-6); --person-7: #b42346; --person-8: #4a5568;
+
   --badge: rgb(20 20 20 / 0.72); /* a video's length over its still (Preview, Reuse a file) */
   --clip-hatch: repeating-linear-gradient(135deg, transparent 0 6px, rgb(0 0 0 / 0.2) 6px 8px); /* a clip's still past its row, or held (ClipBar, ClipEnd) */
   /* See-through colours. */

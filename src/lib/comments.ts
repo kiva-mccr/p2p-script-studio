@@ -15,6 +15,7 @@ import { type Row } from './script';
 import { shown } from './shown';
 import { announce } from './news';
 import { browserStore, nameKey } from './versioncache';
+import { asNow } from './renamed';
 import { subdir, subpath } from './dirs';
 import { shelf } from './records';
 import { randomId, writeFile } from './files';
@@ -127,7 +128,7 @@ export async function listNotes(dir: FileSystemDirectoryHandle): Promise<Note[]>
       known.set(name, now.get(name)!);
     }
     const note = known.get(name);
-    if (note) notes.push(note);
+    if (note) notes.push(asNow(note, 'who')); // under the name its writer has now (ME-1, lib/renamed.md)
   }
   for (const name of listed) mine.delete(name); // listed at last: known from `read` from now on
   read.set(dir, known);

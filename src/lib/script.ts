@@ -2,6 +2,7 @@
 // as a note and written back as it was. The row's fields come from one list (lib/fields.ts): nothing here names one.
 import { sensed } from './sense';
 import { randomId } from './files';
+import { nowNamed } from './renamed';
 import { blank, empty, ROW_FIELDS, type FieldDef, type RowFields } from './fields';
 
 // note: text before the row's first label. more: lines after its last field under a label this copy doesn't know.
@@ -256,11 +257,13 @@ export function frontList(front: string | null, key: string): string[] {
   return value.split(',').map((v) => unquote(v.trim())).filter(Boolean);
 }
 
-// Adds a name to `authors` if it is not there yet.
+// Adds a name to `authors` if it is not there yet. An earlier name of theirs (ME-1, lib/renamed.md) becomes this
+// one in its place, so a renamed author is never listed twice.
 export function withAuthor(script: Script, name: string): Script {
   const authors = frontList(script.front, 'authors');
   if (!name || authors.includes(name)) return script;
-  return { ...script, front: setFrontValue(script.front, 'authors', `[${[...authors, name].join(', ')}]`) };
+  const named = [...new Set(authors.map((a) => (nowNamed(a) === name ? name : a)))];
+  return { ...script, front: setFrontValue(script.front, 'authors', `[${(named.includes(name) ? named : [...named, name]).join(', ')}]`) };
 }
 
 // --- A row's Files lines: read and written in lib/fileline.ts (CR-1, part 2). ---

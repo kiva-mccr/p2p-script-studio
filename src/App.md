@@ -33,3 +33,6 @@ Also the Download sealed page for `#download-sealed` (SE-10, website only), and 
 - Nothing shows while the remembered folder is looked for, so the look gives up after 5 s (`check-for` in tests) and
   the first-time screen says the folder couldn't be reached. Chrome on Fedora with the folder on a drive that wasn't
   connected never answered, and the page stayed blank until the site's data was cleared (2026-11-19).
+- ME-1: `who.sit` tells lib/who.svelte.ts the folder that is open (the example's, in the example). A new name from
+  Settings › You (`who.renamedTo`) or from "Is that you?" (screens/WhoAreYou.md) is kept, the open script saves
+  (`saved()`), and the page loads again: nothing read under the old name is left on screen.

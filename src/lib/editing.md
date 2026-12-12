@@ -24,3 +24,5 @@ whose a script.md is; `whoWasHere`, `lastHereText` and `seenWhen` say who has be
 - Gone without leaving (no `left`, `seen` over 3 minutes old) is "quiet" (an amber ring in the bar, "last seen" in the list), for 2 hours: the
   laptop slept or lost the drive, and their last typing may not be in. Then it reads as an ordinary "was here".
 - `readEditing` removes anyone's file over 30 days old, at every 5 s check; such files are not listed either.
+- `readEditing` gives each entry under the name the person has now (ME-1). After a rename their older files keep
+  the earlier name in the file name until they age out; read, they are still that person's (and never shown to them).

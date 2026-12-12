@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import PersonDot from './PersonDot.svelte';
   import { tourStep } from '../lib/tour';
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
@@ -46,7 +47,7 @@
       <div class="list" role="region" aria-label="Who has been here">
         <p class="head">Who has been here</p>
         {#each seen as person (person.who)}
-          <p class="person"><span class="mark {person.state}" aria-hidden="true"></span><b data-hide>{person.who}</b><span class="when">{seenWhen(person, now)}</span></p>
+          <p class="person"><span class="mark {person.state}" aria-hidden="true"></span><PersonDot name={person.who} size="s" /><b data-hide>{person.who}</b><span class="when">{seenWhen(person, now)}</span></p>
         {/each}
         <p class="foot">Anyone who opened this script in the last 30 days.</p>
       </div>

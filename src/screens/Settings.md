@@ -35,3 +35,5 @@ whole team" while Citations is the section in view.
 - The Write screen has a file chip called "leaf-closeup.jpg": tests pick ×'s "Close" with `exact: true`.
 - Citations show only when given `root` (the Header and the List both pass the team's folder): they are the team's,
   kept in the wiki, not this browser's.
+- You (ME-1, screens/YouSettings.md) is the first section, shown only with a folder open (`root`): it is the one
+  section kept in the team's folder besides Citations, and the foot says so.

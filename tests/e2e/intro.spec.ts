@@ -112,7 +112,7 @@ test('Turn this helper off… opens Settings at that helper, lit with Learning m
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(settings.locator('.check.lit')).toHaveCount(0);
-  await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'General' })).toHaveAttribute('aria-current', 'true');
+  await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'You' })).toHaveAttribute('aria-current', 'true'); // the first section (ME-1)
 });
 
 test('a helper switched off, or all of them, never introduces itself; nor does one beside the welcome', async ({ page, studio }) => {

@@ -27,3 +27,6 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - A branch's working copy (HI-4c, lib/branches.md) is a script folder in small: saving takes `file.work` for the text,
   change files and "… is editing", and `file.dir` for everything shared (History, comments, takes, assets). A new
   thing that is per branch reads `work`; never a second way of saving.
+- People can change their name (ME-1, lib/renamed.md): a record keeps the name written that day, and its reader hands
+  it to the screens through `asNow(record, 'who')`. A new kind of record with a person's name in it does the same in
+  its list function; whatever is written back, cached or packed takes the record as it was read from the file.

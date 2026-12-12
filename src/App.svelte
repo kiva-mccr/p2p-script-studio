@@ -29,6 +29,9 @@
   import NewVersion from './screens/NewVersion.svelte';
   import { big as bigAsk, example as exampleAsk, meet, update } from './lib/help.svelte';
   import { openBig, removeBig, startOverBig } from './lib/bigexample';
+  import { who } from './lib/who.svelte';
+  import { nowNamed } from './lib/renamed';
+  import WhoAreYou from './screens/WhoAreYou.svelte';
 
 
   let route = $state<string[]>([]);
@@ -115,6 +118,24 @@
   let swapping = $state(false); // the example's screens are closed while its folder is swapped (lib/leaving.md)
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
 
+
+  // Who everyone is now (ME-1, lib/who.svelte.md): the open folder's people, with their colours and earlier names.
+  $effect(() => who.sit(example ? example.folder : screen === 'open' ? folder : null, example ? example.name : name, !!example));
+  // Settings › You changed your name: kept in this browser (the example's, in this tab), then the page loads again so
+  // everything read so far comes in under it.
+  $effect(() => {
+    const to = who.renamedTo;
+    if (to) untrack(() => void takeName(to));
+  });
+  // This browser's name is someone's earlier name: it asks which of the two you are (screens/WhoAreYou.md).
+  let unasked = $state(true);
+  const nowCalled = $derived(who.read && !example && screen === 'open' && unasked && nowNamed(name) !== name ? nowNamed(name) : '');
+  async function takeName(to: string) {
+    if (example) session(to, !!example.big);
+    else saveName(to);
+    await saved();
+    location.reload();
+  }
 
   // Copies on this computer (LF-1c) are made of the open script's files only, never the example's.
   $effect(() => watchCopies(screen === 'open' && !example ? folder : null, route));
@@ -331,6 +352,7 @@
 <Intro />
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->
 <Feedback />
+{#if nowCalled}<WhoAreYou {name} now={nowCalled} onName={takeName} onClose={() => (unasked = false)} />{/if}
 <!-- A newer version went live while this tab was open (KP-11). -->
 <NewVersion onReload={reloadNew} />
 {#if __SEALED__}

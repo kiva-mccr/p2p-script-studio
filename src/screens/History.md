@@ -77,3 +77,5 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   is loaded, left out when that branch is closed or there are no named branches.
 - A published branch (YT-1c, `lock.on`): no Restore. A join into the published branch is stopped by the Editor,
   with a message; Split Off stays, as that is how the next version starts.
+- A version's line and a comment's author have the person's dot (ME-1); a version by several people, or made
+  outside the app, has none.

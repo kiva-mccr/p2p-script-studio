@@ -63,3 +63,5 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
   first, so the slower one, whose listing predates the write, also takes every note `read` gained since it started
   (notes are never removed). Only names learnt meanwhile are added, so a file deleted from the folder still drops out
   (`checkreads.test.ts`). Test: `addnote.test.ts`, "the listNotes race".
+- `listNotes` gives each note under the name its writer has now (ME-1, lib/renamed.md); the caches keep it as
+  written. An edit under a new name still counts as its author's.

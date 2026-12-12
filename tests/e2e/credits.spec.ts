@@ -120,13 +120,13 @@ test('People shows everyone at once, and which scripts credit them once those ar
   });
   await page.getByRole('button', { name: 'People' }).click();
   const box = page.getByRole('dialog', { name: 'People' });
-  await expect(box.locator('.name')).toHaveText([/^Jo$/]);
+  await expect(box.locator('.name b')).toHaveText([/^Jo$/]); // the name itself: her dot's letter comes before it (ME-1)
   await box.getByRole('button', { name: /^Jo/ }).click();
   await expect(box.getByText('Finding the scripts that credit Jo…')).toBeVisible();
   await expect(box.getByRole('button', { name: 'Remove from the folder' })).toHaveCount(0); // not until it's known
   await page.evaluate(() => (window as unknown as { release: () => void }).release());
   await expect(box.getByText('Credited on Trailer')).toBeVisible();
-  await expect(box.locator('.name')).toHaveText([/^Jo\s*On 1 script$/]);
+  await expect(box.locator('.name')).toHaveText([/^JJo\s*On 1 script$/]); // her dot's letter, her name, the count
 });
 
 test('the credits print after the rows, go on the screenplay title page, and one switch leaves them out', async ({ page }) => {
