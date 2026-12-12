@@ -34,3 +34,4 @@ and the files in its `assets/`.
 - `scriptFronts` (AR-10g) is every script's title and front matter, for credits: only the start of script.md is read
   (16 KB; a longer front matter reads the whole file), never its rows or History. `frontOf` (lib/script.ts) reads a
   front matter only when its closing line is whole, since a slice can end mid-line.
+- `addAsset` with `fresh` (PL-1b, a file a plugin made) skips the same-file check: it is always written as a new file.

@@ -206,13 +206,16 @@ for (const [way, how, input] of [['a blob link clicked', BLOB_CLICK, false], ['a
     const app = page.frameLocator('iframe[title="Shouter"]');
     await expect(app.locator('#got')).toHaveText('notes.txt: EVERY LEAF');
     await expect(box.getByRole('status')).toHaveCount(0);
+    await app.locator('#got').evaluate((el) => (el.textContent = ''));
+    await box.getByRole('button', { name: 'Hand it over again' }).click();
+    await expect(app.locator('#got')).toHaveText('notes.txt: EVERY LEAF');
     const downloads: unknown[] = [];
     page.on('download', (d) => downloads.push(d));
     await app.getByRole('button', { name: 'Download' }).click();
     await expect(box.getByRole('status')).toContainText('It made loud notes.txt.'); // its name can't carry a path
     expect(await listFiles(page, 'Episode 03/assets')).toEqual(['notes.txt']); // nothing is saved until asked
     await box.getByRole('button', { name: 'Save as a new file on row 1' }).click();
-    await expect(box.getByRole('status')).toContainText('Saved loud notes.txt as a new file on row 1.');
+    await expect(box.getByRole('status')).toContainText('Saved as a new file, loud notes.txt, on row 1.');
     expect(await readFile(page, 'Episode 03/assets/loud notes.txt')).toBe('EVERY LEAF');
     expect(await readFile(page, 'Episode 03/assets/notes.txt')).toBe('every leaf'); // the file handed in is as it was
     await box.getByRole('button', { name: 'Close' }).click();
@@ -230,17 +233,19 @@ test('a second download of the same name never writes over the first, and a plug
   await expect(app.locator('#got')).toHaveText('notes.txt: EVERY LEAF');
   await app.getByRole('button', { name: 'Download' }).click();
   await panel.getByRole('button', { name: 'Save as a new file on row 1' }).click();
-  await expect(panel.getByRole('status')).toContainText('Saved');
+  await expect(panel.getByRole('status')).toContainText('Saved as a new file, loud notes 2.txt, on row 1.'); // the name it really got
   expect(await readFile(page, 'Episode 03/assets/loud notes.txt')).toBe('already here');
   expect(await readFile(page, 'Episode 03/assets/loud notes 2.txt')).toBe('EVERY LEAF');
   // A plugin can't make the site save by itself, whatever it posts: only the newest offer shows, and waits.
   await app.locator('body').evaluate(() => {
     for (let i = 0; i < 5; i++) parent.postMessage({ download: { name: `spam ${i}.txt`, blob: new Blob(['x']) } }, '*');
+    parent.postMessage({ download: { name: 'C:\\\\Users\\\\..\\\\\u202egpj.exe', blob: new Blob(['x']) } }, '*');
     parent.postMessage({ download: { name: 7, blob: 'not a blob' } }, '*');
     parent.postMessage({ save: true, keeper: true, html: '<p>mine</p>' }, '*');
   });
-  await expect(panel.getByRole('status')).toContainText('It made spam 4.txt.');
+  await expect(panel.getByRole('status')).toContainText('It made gpj.exe.'); // no path, no mark that turns its name round
   await expect(panel.getByRole('status')).toHaveCount(1);
+  await expect(panel.getByRole('button', { name: /^Save as a new file/ })).toBeEnabled(); // only after a moment: an offer can't arrive under a click
   expect((await listFiles(page, 'Episode 03/assets')).sort()).toEqual(['loud notes 2.txt', 'loud notes.txt', 'notes.txt']);
   await panel.getByRole('button', { name: 'Discard' }).click();
   await expect(panel.getByRole('status')).toHaveCount(0);
@@ -255,7 +260,32 @@ test('a file made by a plugin that was handed none is kept in the script’s fol
   await page.frameLocator('iframe[title="Shouter"]').getByRole('button', { name: 'Download' }).click();
   await expect(box.getByRole('status')).toContainText('It made made.txt.');
   await box.getByRole('button', { name: 'Save as a new file', exact: true }).click();
-  await expect(box.getByRole('status')).toContainText('Saved made.txt as a new file.');
+  await expect(box.getByRole('status')).toContainText('Saved as a new file, made.txt.');
+  await expect(page.getByText("Saved as assets/made.txt in the script's folder.")).toBeVisible();
   expect(await readFile(page, 'Episode 03/assets/made.txt')).toBe('made here');
   expect(await readFile(page, 'Episode 03/script.md')).not.toContain('made.txt');
+});
+
+test('a published script takes no file from a plugin, and the same bytes still make a new file', async ({ page, studio }) => {
+  const made = "a.download = 'notes.txt'; a.href = URL.createObjectURL(new Blob(['every leaf'])); a.click();"; // byte for byte the file already there
+  const plugin = { 'plugins/shouter/index.html': tool(made), 'plugins/shouter/plugin.json': JSON.stringify({ name: 'Shouter', licence: 'MIT', show: 'window' }) };
+  await studio.open({ ...NOTES, ...plugin });
+  const win = await openPlugins(page);
+  await win.getByRole('button', { name: 'Add Shouter' }).click();
+  await win.getByRole('button', { name: 'Allow' }).click();
+  const box = page.getByRole('dialog', { name: 'Shouter' });
+  await page.frameLocator('iframe[title="Shouter"]').getByRole('button', { name: 'Download' }).click();
+  await box.getByRole('button', { name: 'Save as a new file', exact: true }).click();
+  await expect(box.getByRole('status')).toContainText('Saved as a new file, notes 2.txt.');
+  expect(await readFile(page, 'Episode 03/assets/notes 2.txt')).toBe('every leaf');
+
+  await writeFile(page, 'Episode 03/script.md', NOTES['Episode 03/script.md'].replace(/^status:.*$/m, 'status: published'));
+  await page.reload();
+  await page.getByRole('button', { name: 'Choose folder' }).or(page.getByText('Every leaf you have ever seen').first()).first().waitFor();
+  await (await openPlugins(page)).getByRole('button', { name: 'Open Shouter' }).click();
+  await page.frameLocator('iframe[title="Shouter"]').getByRole('button', { name: 'Download' }).click();
+  await box.getByRole('button', { name: 'Save as a new file', exact: true }).click();
+  await expect(box.getByText('It made notes.txt.')).toBeVisible(); // still only an offer
+  await expect(box.getByText('Saved as a new file')).toHaveCount(0);
+  expect((await listFiles(page, 'Episode 03/assets')).sort()).toEqual(['notes 2.txt', 'notes.txt']);
 });

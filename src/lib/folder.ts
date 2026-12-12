@@ -142,7 +142,7 @@ async function copyAssets(from: FileSystemDirectoryHandle, to: FileSystemDirecto
 }
 
 // Copies a file the person picked into the script's assets/ folder. Returns its path for the Files column.
-export type Copying = { onProgress?: (done: number) => void; signal?: AbortSignal };
+export type Copying = { onProgress?: (done: number) => void; signal?: AbortSignal; fresh?: boolean };
 
 // A copy of `file` in the script's assets/ folder, under a free name; its Files line. A file already there that is
 // the same (AS-4: same bytes, or the same picture with other metadata) is used instead, and nothing is copied. With `onProgress`, the file is
@@ -150,7 +150,9 @@ export type Copying = { onProgress?: (done: number) => void; signal?: AbortSigna
 // and the half-written file is taken away.
 export async function addAsset(dir: FileSystemDirectoryHandle, file: File, copying: Copying = {}): Promise<string> {
   const assets = await subdir(dir, 'assets', true);
-  const same = await findSame(assets, file);
+  // `fresh` (PL-1b, what a plugin made): always a new file, even when one there looks the same (the same picture with
+  // its metadata taken out is the point of some tools).
+  const same = copying.fresh ? null : await findSame(assets, file);
   if (same) return `assets/${same}`;
   const name = await freeName(file.name, (name) => exists(assets, name));
   if (copying.onProgress || copying.signal) await writeInPieces(assets, name, file, copying);

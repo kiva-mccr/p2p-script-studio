@@ -404,3 +404,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   file box; a blob link clicked, a data link sent a click as FileSaver.js does, a link in the page). Not seen: a real
   published app (one that reads the drop from `dataTransfer.items`, wants a real pointer place, or saves through the
   save picker won't work), a photo of tens of MB, Edge on Windows.
+  A plugin can offer a file with a program's ending (`.exe`, `.lnk`, `.html`): the whole name shows before Save and
+  the site never runs it, but it would sit in the shared folder. The row number on the offer is the one at hand-over
+  (rows added above since aren't counted; the file still lands on the right row).

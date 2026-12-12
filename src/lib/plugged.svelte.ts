@@ -37,7 +37,7 @@ export class Plugged {
   /** Set by the Editor: shows an opened plugin (its tab is in Write), and keeps a file a plugin made as a new file,
    * on a row or just in the script's folder ('' for no row). Never over a file that is there. */
   shower: (id: string) => void = () => {};
-  keeper: (row: string, file: File, from: string) => Promise<boolean> = async () => false;
+  keeper: (row: string, file: File, from: string) => Promise<string> = async () => ''; // its Files line, '' when not kept
 
   constructor(readonly root: FileSystemDirectoryHandle) {
     this.#key = `plugins:${root.name}`;

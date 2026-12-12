@@ -158,7 +158,7 @@
   const plugs = new Plugged(untrack(() => folder));
   const openPlugin = (id: string) => plugs.open(id) === 'tab' && (switchMode('write'), side.show('plugins'));
   plugs.shower = openPlugin;
-  plugs.keeper = (row, made, from) => keepFile(row, made, from);
+  plugs.keeper = (row, made, from) => keepFile(row, made, from, true);
   $effect(() => {
     plugging.at = plugs;
     return () => (plugging.at = null);
@@ -429,26 +429,28 @@
       notice = `${item.name} isn't here yet. If it was just added, the shared folder may still be syncing.`;
       return false;
     }
-    return keepFile(row, new File([file], item.name, { type: file.type }), from);
+    return !!(await keepFile(row, new File([file], item.name, { type: file.type }), from));
   }
 
   // A file made elsewhere (a comment's, RV-12; one a plugin made, PL-1b) kept as a new file in the script's folder
   // (`addAsset` never writes over one there) and, with a row, added under that row's files and saved as any edit.
-  async function keepFile(row: string, made: File, from: string): Promise<boolean> {
+  // Returns its Files line, or '' when nothing was kept. `fresh`: never an older file that is the same in its place.
+  // A row that has gone since (deleted, undone) keeps the file on no row, and says so.
+  async function keepFile(row: string, made: File, from: string, fresh = false): Promise<string> {
     const block = script?.blocks.find((b) => b.type === 'row' && b.id === row);
-    if (!dir || (row && block?.type !== 'row')) return false;
-    if (locked) return void (notice = LOCKED), false;
+    if (!dir) return '';
+    if (locked) return void (notice = LOCKED), '';
     try {
-      const line = await addAsset(dir, made);
+      const line = await addAsset(dir, made, { fresh });
       if (block?.type === 'row') {
         block.files = withLine(block.files, line);
         came = { row, line, from };
         changed();
       } else notice = `Saved as ${line} in the script's folder. It is in Assets, with the files no row uses.`;
-      return true;
+      return line;
     } catch (e) {
       notice = problem("The file couldn't be copied into the script's folder.", 'copying a file into the script', e);
-      return false;
+      return '';
     }
   }
 

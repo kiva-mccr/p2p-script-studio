@@ -15,9 +15,11 @@
   let frame = $state<HTMLIFrameElement>();
   const name = $derived(plugged.of(id)?.name ?? id);
 
+  // Read as its own value: agreeing to or removing another plugin must not start this one again.
+  const agreedMark = $derived(plugged.of(id)?.mark);
   $effect(() => {
     let gone = false;
-    const mark = plugged.of(id)?.mark;
+    const mark = agreedMark;
     at = 'reading';
     if (__SEALED__) return;
     loadPlugin(plugged.root, id).then((got) => {
@@ -50,22 +52,33 @@
   // What a plugin posts is not trusted: only a name and a Blob of a size the folder can take are kept, and only the
   // newest, so a plugin can't pile up offers.
   const MADE_LIMIT = 500 * 1024 * 1024;
-  let made = $state.raw<File | null>(null);
+  // The offer keeps the row it was made for: a file handed from another row meanwhile doesn't move it there.
+  let made = $state.raw<{ file: File; row: string; n: number } | null>(null);
   let saving = $state(false);
-  let saved = $state('');
+  let saved = $state<{ line: string; n: number } | null>(null);
+  // Save can't be pressed for a moment after an offer shows or changes: the offer pushes the app down the page, and
+  // a click meant for the app (or one a plugin timed its offer for) must not land on Save.
+  let settled = $state(false);
+  let settle: ReturnType<typeof setTimeout> | undefined;
   function caught(d: unknown) {
     const { name, blob } = (d ?? {}) as { name?: unknown; blob?: unknown };
-    if (typeof name !== 'string' || !(blob instanceof Blob) || !blob.size || blob.size > MADE_LIMIT) return;
-    made = new File([blob], (name.split(/[\\/]/).pop() ?? '').replace(/^\.+/, '').trim().slice(0, 120) || 'download', { type: blob.type });
-    saved = '';
+    if (saving || typeof name !== 'string' || !(blob instanceof Blob) || !blob.size || blob.size > MADE_LIMIT) return;
+    // The last part of its name only, with nothing that hides what it is (control and direction marks).
+    const clean = (name.split(/[\\/]/).pop() ?? '').replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/^\.+/, '').trim().slice(0, 120);
+    made = { file: new File([blob], clean || 'download', { type: blob.type }), row: hand?.row ?? '', n: hand?.n ?? 0 };
+    saved = null;
+    settled = false;
+    clearTimeout(settle);
+    settle = setTimeout(() => (settled = true), 500);
   }
+  $effect(() => () => clearTimeout(settle));
   async function save() {
-    if (!made || saving) return;
+    if (!made || saving || !settled) return;
     saving = true;
-    const file = made;
-    const ok = await plugged.keeper(hand?.row ?? '', file, name).catch(() => false);
+    const { file, row, n } = made;
+    const line = await plugged.keeper(row, file, name).catch(() => '');
     saving = false;
-    if (ok) ((saved = file.name), made === file && (made = null));
+    if (line) ((saved = { line: line.replace(/^assets\//, ''), n: row ? n : 0 }), (made = null));
   }
 </script>
 
@@ -95,12 +108,12 @@
     {/if}
     {#if made}
       <Notice kind="note" row --notice-margin="8px 12px">
-        <p>It made <b data-hide>{made.name}</b>.</p>
-        <button class="dark small" class:busy={saving} disabled={saving} onclick={save}>{#if saving}<Spin /> Saving…{:else}Save as a new file{hand ? ` on row ${hand.n}` : ''}{/if}</button>
+        <p>It made <b data-hide>{made.file.name}</b>.</p>
+        <button class="dark small" class:busy={saving} disabled={saving || !settled} onclick={save}>{#if saving}<Spin /> Saving…{:else}Save as a new file{made.row ? ` on row ${made.n}` : ''}{/if}</button>
         <button class="link small" onclick={() => (made = null)}>Discard</button>
       </Notice>
     {:else if saved}
-      <Notice kind="done" --notice-margin="8px 12px">Saved <b data-hide>{saved}</b> as a new file{hand ? ` on row ${hand.n}` : ''}.</Notice>
+      <Notice kind="done" --notice-margin="8px 12px">Saved as a new file, <b data-hide>{saved.line}</b>{saved.n ? `, on row ${saved.n}` : ''}.</Notice>
     {/if}
     <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} data-hide></iframe>
   {/if}

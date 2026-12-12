@@ -83,16 +83,20 @@
   }
   // The app's own Download (PL-1b): the box allows no download, so a link with `download` to a file made here (a
   // blob: or data: address) is handed to the site instead, which offers "Save as a new file". Nothing else leaves.
-  var blobs = Object.create(null), address = URL.createObjectURL;
+  var blobs = Object.create(null), address = URL.createObjectURL, forget = URL.revokeObjectURL;
   URL.createObjectURL = function (blob) {
     var made = address.call(URL, blob);
     if (blob instanceof Blob) blobs[made] = blob;
     return made;
   };
+  URL.revokeObjectURL = function (made) { delete blobs[made]; return forget.call(URL, made); };
   function fromData(href) {
     try {
       var comma = href.indexOf(','), head = href.slice(5, comma), body = href.slice(comma + 1), type = head.replace(/;base64$/i, '') || 'text/plain';
-      if (!/;base64$/i.test(head)) return new Blob([decodeURIComponent(body)], { type: type });
+      if (!/;base64$/i.test(head)) {
+        try { body = decodeURIComponent(body); } catch (err) { /* a bare % in it: kept as written */ }
+        return new Blob([body], { type: type });
+      }
       var bin = atob(body), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
       return new Blob([bytes], { type: type });
@@ -106,16 +110,19 @@
     return true;
   }
   // The three ways apps press their link: link.click(), a click event sent to a link not in the page, a real click.
+  // Each is looked at after the app's own click handlers ran (some set the link's address only then), and at once,
+  // before the app takes the address back.
   var press = HTMLAnchorElement.prototype.click;
-  HTMLAnchorElement.prototype.click = function () { if (!caught(this)) press.call(this); };
+  HTMLAnchorElement.prototype.click = function () { press.call(this); if (!this.isConnected) caught(this); };
   HTMLAnchorElement.prototype.dispatchEvent = function (event) {
-    if (event && event.type === 'click' && !this.isConnected && caught(this)) return true;
-    return EventTarget.prototype.dispatchEvent.call(this, event);
+    var went = EventTarget.prototype.dispatchEvent.call(this, event);
+    if (event && event.type === 'click' && !this.isConnected) caught(this);
+    return went;
   };
   addEventListener('click', function (e) {
     var link = e.target && e.target.closest && e.target.closest('a[download]');
     if (link && caught(link)) e.preventDefault();
-  }, true);
+  });
   parent.postMessage({ ready: true }, '*');
 })();
 </script>
