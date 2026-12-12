@@ -56,8 +56,10 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   covered row's own picture then, and made it ready as the next shot, so the running clip's layer went and came back
   late (Kiva, 2026-12-10; read in the speed sensors as a "preview: cut" ~20 ms before "play: row gap").
 - AS-12: `same place <path>` (one part per picture) puts a picture in the place of the one before it in Files
-  (`placesOf`, over every picture and then less the ones left out, `rowPlaces`: a place whose first picture is left out
-  keeps the rest, which never join the place before); a path first in the row, or not in it, shares nothing and is kept as typed. A row's block carries
+  (`placesOf`, `rowPlaces`); a path first in the row, or not in it, shares nothing and is kept as typed.
+  KP-14: places are counted over the shown pictures only, so a picture named in `same` joins the shown one before it,
+  past any left out. (Counting every picture first left the panel's + dead across a left-out picture, and a move then
+  dropped that link.) A left-out picture keeps its own mark and takes it up again when shown. A row's block carries
   `places` (each place's turns, `placeShots`) when it is a collage; `shots` and `picks` stay every picture, as before.
   A collage is two places or more: every picture linked into one place is a sequence (cuts, a clip running on and
   all). Cuts go to the one place with turns (`cutPlace`); with two such places each shares the time equally. Anything

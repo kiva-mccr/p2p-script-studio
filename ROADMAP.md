@@ -3200,9 +3200,12 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   (screens/SharedFiles.svelte `add`, FilesCell `addShared`, WikiPage). Keep the window open on a partial add.
   Done 2026-12-12 (Kiva's Go): `onAdd` only adds and the window closes itself once every file is in; a partial add
   keeps it open on the failed file and the rest, ticked, with the message (shared.spec).
-- [ ] **KP-14** A sequence inside a collage (AS-12): a left-out picture between two pictures breaks `same place`.
+- [x] **KP-14** A sequence inside a collage (AS-12): a left-out picture between two pictures breaks `same place`.
   `placesOf` (lib/timeline.ts) counts left-out pictures, the panel's + links only shown ones, so the + seems dead and
   moving a picture can quietly unlink two (timeline, preview and exports).
+  Done 2026-12-12 (Kiva's Go): `placesOf` counts places over the shown pictures only, so a marked picture joins the
+  shown one before it, past a left-out one; the panel's `sameAfter` keeps a left-out picture's own mark. Format
+  unchanged; timeline, preview and exports all read `placesOf` (timeline.test, collage.test, timeline.spec).
 - [x] **KP-15** History's timeline (HI-6): a dot reached with Tab or Find can stay out of view when zoomed in or in a
   narrow window; `overflow: clip` stopped the browser scrolling to it and nothing pans to it instead (HistoryTree,
   lib/panzoom.svelte.ts). Done (2026-12-12): a dot or name reached with the keyboard glides into the middle of

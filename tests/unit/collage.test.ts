@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { collageBoxes, movePicture, orderPictures, sharing, swapPlaces } from '../../src/lib/collage';
+import { collageBoxes, movePicture, orderPictures, sameAfter, sharing, swapPlaces } from '../../src/lib/collage';
+import { placesOf } from '../../src/lib/timeline';
 
 describe('collage layout and order', () => {
   it('puts four pictures in a 2×2 grid in reading order, wide or upright', () => {
@@ -32,5 +33,22 @@ describe('collage layout and order', () => {
     expect(movePicture(places, 'leaf', 'd')).toEqual([['a'], ['b', 'c', 'd'], ['leaf']]);
     expect(movePicture(places, 'a', 'a')).toBe(places);
     expect(sharing(places)).toEqual(['b', 'c']);
+  });
+
+  it('KP-14: a picture left out between two: the line links over it, and a move keeps every link and its own mark', () => {
+    // Files leaf, x, a, b, c; x is left out and keeps its own mark; a joins leaf over it, c joins b.
+    const files = ['leaf', 'x', 'a', 'b', 'c'], shown = ['leaf', 'a', 'b', 'c'], same = ['x', 'a', 'c'];
+    const places = placesOf(files, same, shown);
+    expect(places).toEqual([['leaf', 'a'], ['b', 'c']]);
+    // b moved to where leaf is: the places keep their sizes, nothing is quietly unlinked, x's mark stays.
+    const moved = movePicture(places, 'b', 'leaf');
+    expect(moved).toEqual([['b', 'leaf'], ['a', 'c']]);
+    expect(sameAfter(same, moved)).toEqual(['x', 'leaf', 'c']);
+    // Read back from the new Files order and marks, the places are the ones the panel showed.
+    const order = ['b', 'x', 'leaf', 'a', 'c'];
+    expect(placesOf(order, sameAfter(same, moved), shown.slice().sort((p, q) => order.indexOf(p) - order.indexOf(q)))).toEqual(moved);
+    // Two places swapped: the same.
+    const swapped = swapPlaces(places, 0, 1);
+    expect(sameAfter(same, swapped)).toEqual(['x', 'c', 'a']);
   });
 });

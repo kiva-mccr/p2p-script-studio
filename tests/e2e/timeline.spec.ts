@@ -482,6 +482,31 @@ test('a collage: linked pictures share a place and take turns there; the line re
   await expect(spots).toHaveCount(3);
 });
 
+// KP-14: a picture left out between two. The line shows only the shown ones; its + links them over the left-out one,
+// and moving a picture keeps every link.
+test('a collage with a picture left out between two: + links its neighbours, and a move unlinks nothing', async ({ page, studio }) => {
+  const four = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/b.svg\n- assets/music-bed.mp3\n\nTimeline: collage, without assets/sun.svg\n');
+  await studio.open({ ...files, 'Episode 03/script.md': four, 'Episode 03/assets/a.svg': svg('#3f8f4a'), 'Episode 03/assets/b.svg': svg('#7a3fa8') });
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const spots = t.getByRole('group', { name: 'Arrange the collage' }).locator('[data-spot]');
+  await expect(spots).toHaveCount(3);
+  const line = t.getByRole('group', { name: 'Pictures that share a place' });
+  await expect(line.getByRole('button', { name: /^Picture 2: a\.svg/ })).toBeVisible();
+  // + between 1 and 2 (the left-out sun sits between them in Files): they share a place.
+  await line.getByRole('button', { name: 'Play picture 2 after picture 1, in the same place' }).click();
+  await saved(page).toContain('Timeline: collage, without assets/sun.svg, same place assets/a.svg\n');
+  await expect(spots).toHaveCount(2);
+  await expect(spots.first()).toHaveAccessibleName(/^Place 1: icons-ingredients\.svg, then a\.svg\./);
+  // ← moves picture 3 before picture 2: the places keep their sizes, so b now shares the first place; sun stays put.
+  await line.getByRole('button', { name: /^Picture 3: b\.svg/ }).focus();
+  await page.keyboard.press('ArrowLeft');
+  await saved(page).toContain('- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/b.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage, without assets/sun.svg, same place assets/b.svg\n');
+  await expect(spots).toHaveCount(2);
+  await expect(spots.first()).toHaveAccessibleName(/^Place 1: icons-ingredients\.svg, then b\.svg\./);
+  await expect(line.getByRole('button', { name: 'Pictures 1 and 2 share a place: give each its own' })).toBeVisible();
+});
+
 // AS-12: at a cut inside one place, the pictures of the other places come again in the new shot. A video among them
 // must carry on from its moment (made ready there ahead of the cut), never start again; an edited one too (its cut
 // starts 1 s into the file).

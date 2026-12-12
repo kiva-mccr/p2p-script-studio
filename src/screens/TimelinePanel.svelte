@@ -10,7 +10,7 @@
   import AfterEditor from './AfterEditor.svelte';
   import CollageArrange from './CollageArrange.svelte';
   import PlaceLine from './PlaceLine.svelte';
-  import { movePicture, orderPictures, sharing, swapPlaces } from '../lib/collage';
+  import { movePicture, orderPictures, sameAfter, swapPlaces } from '../lib/collage';
 
   // The panel under the timeline's tracks (SB-1) for the block picked: a row's pictures, Sequence or Collage, its cuts
   // on a word, a clip longer than the row, + Hold or + Placeholder; or a hold's or placeholder's seconds and words.
@@ -73,8 +73,7 @@
   // line, as one change. A picture left out keeps its own mark.
   function setPlaces(row: Row, places: string[][], was: string[][]) {
     if (places === was) return; // put down where it was: nothing to save
-    const shown = new Set(places.flat());
-    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => (c.same = [...c.same.filter((p) => !shown.has(p)), ...sharing(places)])));
+    onFiles(row.id, orderPictures(row.files, places.flat()), changeChoices(row, (c) => (c.same = sameAfter(c.same, places))));
   }
   const link = (row: Row, path: string) => onTimeline(row.id, changeChoices(row, (c) => (c.same = c.same.includes(path) ? c.same.filter((p) => p !== path) : [...c.same, path])));
   const setCollage = (row: Row, on: boolean) => onTimeline(row.id, changeChoices(row, (c) => (c.collage = on)));

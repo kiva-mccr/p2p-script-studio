@@ -42,3 +42,9 @@ export function movePicture(places: string[][], path: string, to: string): strin
 }
 // The pictures that share the place of the one before them: what the Timeline line keeps (`same place …`).
 export const sharing = (places: string[][]) => places.flatMap((p) => p.slice(1));
+// The Timeline line's `same` once the panel changed the (shown) places: a left-out picture keeps its own mark as it
+// was (KP-14), every shown one is marked by where it now is.
+export function sameAfter(same: string[], places: string[][]): string[] {
+  const shown = new Set(places.flat());
+  return [...same.filter((p) => !shown.has(p)), ...sharing(places)];
+}
