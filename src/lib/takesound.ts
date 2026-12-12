@@ -8,6 +8,7 @@ import { sample } from './sense';
 
 const WATCH = 10; // ms between looks at the crop's end and the ride while it plays
 const STALL = 500; // ms a playing take's time may stand still before it is started again (PB-19)
+const RESTART = 2000; // ms a restart's waking of the page's audio, then its play(), may each take before it is given up on (CR-12)
 
 let players: HTMLMediaElement[] = [];
 let context: AudioContext | null = null; // one for the page: a gain over 1 and the ride need Web Audio
@@ -64,10 +65,18 @@ function load(media: HTMLMediaElement, url: string): Promise<void> {
   });
 }
 
+// `going`, or a failure once `ms` have passed without it settling.
+function within<T>(going: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, fail) => (timer = setTimeout(() => fail(new Error(`not settled in ${ms} ms`)), ms)));
+  return Promise.race([going, late]).finally(() => clearTimeout(timer));
+}
+
 export class Sound {
   onended: (() => void) | null = null;
   onrestart: (() => void) | null = null; // started again after standing still (PB-19)
   onfailed: (() => void) | null = null; // couldn't be started again (CR-12): the rest of the row passes in silence
+  onstopped: (() => void) | null = null; // the browser paused it itself (PB-27: headphones disconnected): the script pauses
   duration = 0; // seconds of the take it plays (at 1×)
   #media: HTMLMediaElement;
   #url: string;
@@ -81,6 +90,7 @@ export class Sound {
   #watch: ReturnType<typeof setInterval> | undefined;
   #stood = { at: -1, since: 0 }; // where the playing element last moved to, and when (performance.now)
   #moving: { started: Promise<void>; done: () => void } | null = null; // PB-15: `play` waits on it until the element's time moves
+  #restarting = false; // PB-19's own pause is on its way: its `pause` event isn't the browser's
 
   private constructor(media: HTMLMediaElement, file: File, take: Take) {
     const { from, gain, ride } = span(take);
@@ -114,6 +124,8 @@ export class Sound {
     sound.#level.gain.value = sound.#gain * rideAt(sound.#ride, sound.#from);
     media.addEventListener('ended', sound.#end);
     media.addEventListener('error', sound.#end); // the file went while it played (deleted, recorded again)
+    media.addEventListener('pause', sound.#paused);
+    media.addEventListener('play', sound.#unasked);
     if (cue && sound.#mine) {
       const sought = new Promise((done) => media.addEventListener('seeked', done, { once: true }));
       media.currentTime = sound.#from;
@@ -146,10 +158,13 @@ export class Sound {
     }
     return this.#go(media);
   }
-  async #go(media: HTMLMediaElement, wait = true) {
-    await context?.resume();
+  async #go(media: HTMLMediaElement, wait = true, limit = 0) {
+    // A restart's limit runs for each wait on its own, so a slow device switch waking the page's audio (PB-19)
+    // doesn't eat into the play()'s time.
+    const settled = <T>(p: Promise<T>) => (limit ? within(p, limit) : p);
+    await settled(context?.resume() ?? Promise.resolve());
     if (!this.#wanted || !this.#mine) return;
-    await media.play();
+    await settled(media.play());
     if (!this.#wanted || !this.#mine) return;
     clearInterval(this.#watch);
     this.#stood = { at: media.currentTime, since: performance.now() };
@@ -197,14 +212,36 @@ export class Sound {
     if (!this.#mine || !this.#wanted) return;
     sample('play: stall', Math.round(stood), {}, 0);
     clearInterval(this.#watch);
+    this.#restarting = true;
     this.#media.pause();
-    // Refused (CR-12): the look is stopped, so nothing would start it again and the row (and `play`'s wait) would hang:
-    // the player is told instead, and the rest of the row passes in silence, as a take that can't be played at all.
-    this.#go(this.#media).then(() => this.#wanted && this.onrestart?.(), () => {
-      this.#moved();
-      if (this.#mine && this.#wanted) this.onfailed?.();
+    // Refused, or not settled within `RESTART` (CR-12): the look is stopped, so nothing would start it again and the
+    // row (and `play`'s wait) would hang: the player is told instead, and the rest of the row passes in silence, as a
+    // take that can't be played at all. Paused here (which ends a play() still on its way), so one that plays late
+    // can't sound with nothing watching it.
+    this.#go(this.#media, true, RESTART).then(() => this.#wanted && this.onrestart?.(), () => {
+      const failed = this.#mine && this.#wanted;
+      this.pause();
+      if (failed) this.onfailed?.();
     });
   }
+
+  // PB-27: the element paused while the take should play, by no pause of ours: the browser stopped it (on Kiva's work
+  // PC, Bluetooth earbuds disconnecting). It is let go as a pause, and the player told, so the script pauses with it.
+  // Its own end fires `pause` too, with `ended` set.
+  #paused = () => {
+    const media = this.#media;
+    if (this.#restarting) return void (this.#restarting = false); // that was ours: a later one is the browser's again
+    if (!this.#mine || !this.#wanted || media.ended || !media.paused) return;
+    sample('play: stopped', Math.round(this.time * 1000), {}, 0);
+    this.pause();
+    this.onstopped?.();
+  };
+
+  // The browser starting the element when the player didn't ask (Chrome's media keys or toolbar, earbuds tapped or back
+  // after PB-27's stop): it would sound with nothing watching its crop or the clock, so it is paused again. Play is ours.
+  #unasked = () => {
+    if (this.#mine && !this.#wanted) this.#media.pause();
+  };
 
   #end = () => {
     this.#moved();
@@ -217,11 +254,14 @@ export class Sound {
     this.onended = null;
     this.onrestart = null;
     this.onfailed = null;
+    this.onstopped = null;
     clearInterval(this.#watch);
     this.#wanted = false;
     this.#moved();
     this.#media.removeEventListener('ended', this.#end);
     this.#media.removeEventListener('error', this.#end);
+    this.#media.removeEventListener('pause', this.#paused);
+    this.#media.removeEventListener('play', this.#unasked);
     if (live === this) live = null;
     if (this.#mine) {
       owners.delete(this.#media);

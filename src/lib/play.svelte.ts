@@ -47,6 +47,10 @@ export class Player {
   #anchor: { wall: number; at: number } | null = null; // sensor: where the take was when it last started playing, and when
   #steady = -1; // PB-15: the step whose take plays, its next one read once it has played `STEADY`
 
+  // The browser paused the take itself (PB-27: headphones or speakers disconnected): the script has paused with it, and
+  // the screen says why (the Editor's notice).
+  onstopped: () => void = () => {};
+
   // What to play, made fresh at each start (the Editor's script, takes and speaking speed): null when nothing can.
   source: () => { dir: FileSystemDirectoryHandle; steps: Step[]; takes: Record<string, Take> } | null = () => null;
 
@@ -104,7 +108,9 @@ export class Player {
     this.#anchor = null;
     if (this.on) {
       claim(this);
-      this.#sound?.play(this.elapsed).then(() => this.#heard(), () => this.#silent()); // part way in, if it was paused before it began
+      // Part way in, if it was paused before it began. A play() cut short by a pause (yours, or the browser's: PB-27)
+      // keeps the take for the next Play; only one refused while it should play lets the row pass in silence.
+      this.#sound?.play(this.elapsed).then(() => this.#heard(), () => this.on && this.#silent());
     } else this.#sound?.pause();
   }
 
@@ -213,15 +219,18 @@ export class Player {
   }
 
   async #take(i: number, step: Step, turn: number, offset: number) {
+    let held: Sound | null = null; // the take, once opened: a play() cut short by a pause keeps it (PB-27)
     try {
       const ready = this.#readied(i, offset);
       const sound = ready ? await ready : await Sound.open(await takeFile(this.#dir!, step.id), this.#takes[step.id] ?? { by: '', at: 0, seconds: step.seconds, text: '' }, playback.rate);
       if (!sound) throw new Error('take not ready');
       if (turn !== this.#turn) return sound.close();
+      held = sound;
       sound.rate = playback.rate;
       sound.onended = () => turn === this.#turn && this.#next(i);
       sound.onrestart = () => turn === this.#turn && this.#heard(); // PB-19: drift counts from its new start
       sound.onfailed = () => turn === this.#turn && this.#silent(); // CR-12: the rest of the row in silence
+      sound.onstopped = () => turn === this.#turn && this.#stopped(sound);
       this.#sound = sound;
       this.#loading = false;
       if (this.on) await sound.play(offset);
@@ -231,8 +240,9 @@ export class Player {
       if (this.on) this.#steady = i;
       else this.#readyNext(i);
     } catch {
-      // A take that isn't there (still syncing) or can't be played: its length passes in silence.
-      if (turn === this.#turn) this.#silent();
+      // A take that isn't there (still syncing) or can't be played: its length passes in silence. One whose play()
+      // was cut short by a pause (PB-27: the browser's) is kept for Play.
+      if (turn === this.#turn && (this.on || !held || this.#sound !== held)) this.#silent();
     }
   }
 
@@ -263,6 +273,15 @@ export class Player {
     this.#gap?.();
     this.#gap = null;
     this.#anchor = this.#sound && sensors.isOn ? { wall: performance.now(), at: this.#sound.time } : null;
+  }
+
+  // PB-27: paused where the sound stopped, as Pause would; Play carries on from there.
+  #stopped(sound: Sound) {
+    if (!this.on) return;
+    this.elapsed = sound.time;
+    this.on = false;
+    this.#anchor = null;
+    this.onstopped();
   }
 
   #silent() {

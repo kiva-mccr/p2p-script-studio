@@ -218,6 +218,12 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await page.goto('./#for-it');
   await expect(page.getByRole('heading', { name: 'Where the data goes' })).toBeVisible();
   await check(page, 'For IT');
+  // A new version went live (KP-11): the old build's files are gone and the tab comes back.
+  await page.route(/\/assets\//, (r) => r.fulfill({ status: 404, body: '' }));
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.getByRole('status', { name: 'New version' })).toBeVisible();
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await check(page, 'A new version is live');
 
   expect(problems).toEqual([]);
 });

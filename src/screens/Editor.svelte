@@ -196,10 +196,14 @@
     get busy() { return prompting || crediting || !!exporting || !!printing; } });
   const { voice, player, play } = playing;
   voice.onLate = () => (notice = 'The take that was kept on this page is saved in the script’s folder now.');
+  // PB-27: the browser paused the take itself (headphones or speakers disconnected): the script paused with it, and
+  // the notice says why until OK or Play. One line to move when notices get their own place (AR-8).
+  const STOPPED = 'Paused: the sound stopped, most likely because your headphones or speakers were disconnected. Press Play to carry on.';
+  player.onstopped = () => (notice = STOPPED);
   const canPlay = $derived(playing.can);
   // Playing lets go of the comment being read in Write (#186): its row's highlight and the playing row's lit together.
   $effect(() => {
-    if (player.on) untrack(() => (talking = ''));
+    if (player.on) untrack(() => ((talking = ''), notice === STOPPED && (notice = '')));
   });
   let finding = $state(false); // the find and replace bar in Write (AP-32)
 

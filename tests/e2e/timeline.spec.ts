@@ -1035,8 +1035,11 @@ test('the drawer folding or opening during a playhead drag ends the drag there (
   // Open: the ruler pressed at row 4 and held, then the drawer folds.
   await tour(true);
   await expect(bar).toHaveAttribute('aria-expanded', 'true');
-  const ruler = (await t.locator('.ruler').boundingBox())!, block = (await t.getByRole('button', { name: /^Row 4 · / }).boundingBox())!;
-  await page.mouse.move(block.x + block.width / 2, ruler.y + ruler.height / 2);
+  // Pressed once the drawer has slid open and the zoom fitted: hover waits for the ruler to stand still, in view.
+  const rulerEl = t.locator('.ruler');
+  await rulerEl.hover();
+  const ruler = (await rulerEl.boundingBox())!, block = (await t.getByRole('button', { name: /^Row 4 · / }).boundingBox())!;
+  await rulerEl.hover({ position: { x: block.x + block.width / 2 - ruler.x, y: ruler.height / 2 } });
   await page.mouse.down();
   await expect(t.locator('.grip.held')).toHaveCount(1);
   await tour(false);
