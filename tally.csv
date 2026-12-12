@@ -86,3 +86,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,9eb1d43,707,382,35555,6237,804,95,"KP-13: Reuse a file stays open when one of several ticked files can't be copied, the rest still ticked"
 2026-12-12,8dbf879,702,382,35558,6240,805,95,"UI-2: land the standard (tokens become roles, Inter from the site)"
 2026-12-12,f1c814e,708,382,35564,6241,805,95,"KP-14: a collage's places are counted over the shown pictures, so + links over a left-out one"
+2026-12-12,e730cfd,709,382,35646,6263,808,95,"PL-1b: a row's file opens in a plugin; its download comes back as Save as a new file"
