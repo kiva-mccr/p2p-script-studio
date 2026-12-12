@@ -1,4 +1,5 @@
 import { expect, test, type Locator, type Page } from './base';
+import { EXAMPLE } from './folder';
 
 // The side panels as tabs that dock left or right (DK-1): drag a tab or use its menu, each side folds, grows to the
 // middle, and the tabs keep their order.
@@ -103,6 +104,33 @@ test('a carried tab takes on the state of the side it lands on: folded stays fol
   // Put down on its own folded side, a folded tab stays folded.
   await carry(page, page.locator('aside.edge.left').getByRole('button', { name: 'Open planning' }), 200);
   await expect(panel(page, 'left')).toHaveCount(0);
+});
+
+test('a reply being typed in Comments is still there after the tab moves sides, by drag and by the menu, or folds', async ({ page, studio }) => {
+  const row = EXAMPLE.match(/<!-- id: (\w+) -->/)![1];
+  const note = { v: 1, id: 'ana00001', kind: 'comment', who: 'Ana', when: '2026-11-10T09:00:00Z', row, field: 'on_screen', quote: 'sunlit leaf', text: 'Could we shoot a real leaf?' };
+  await studio.openExample({ 'Episode 03/.studio/comments/20261110T090000Z_ana00001.json': JSON.stringify(note) });
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  const card = page.locator('article[data-id="ana00001"]');
+  await card.getByRole('button', { name: 'Reply' }).click();
+  await card.getByLabel('Reply').fill('Half a thought');
+
+  await carry(page, tabs(page, 'right').filter({ hasText: 'Comments' }), 150);
+  await expect(page.getByRole('complementary', { name: 'Comments' })).toHaveClass(/left/);
+  await expect(card.getByLabel('Reply')).toHaveText('Half a thought');
+  await card.getByLabel('Reply').fill('Half a thought, and more');
+  await tabs(page, 'left').first().click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Move to the right side' }).click();
+  await expect(card.getByLabel('Reply')).toHaveText('Half a thought, and more');
+  await page.getByRole('button', { name: 'Close comments' }).click();
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  await expect(card.getByLabel('Reply')).toHaveText('Half a thought, and more');
+
+  // Cancelled, nothing is kept: the next Reply starts as it always did.
+  await card.getByRole('button', { name: 'Cancel' }).click();
+  await page.getByRole('button', { name: 'Close comments' }).click();
+  await page.getByRole('button', { name: /^Open comments/ }).click();
+  await expect(card.getByLabel('Reply')).toHaveCount(0);
 });
 
 test('each side grows to the middle over the script; one on each side meet there', async ({ page, studio }) => {

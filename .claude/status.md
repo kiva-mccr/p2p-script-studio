@@ -62,7 +62,7 @@ line; finished steps themselves go in ROADMAP.md.
   example starts uncovered and naming the script, 2026-12-10) is done. BX-5 (each clip inside one shot, a scene-cut guard in
   media.ts, 2026-12-10) is done. BX-8 (no clip stands still before its row ends) is done. BX-6 (Get and Start over show progress and never open it; Open breathes; the
   closed Start over that seemed dead, 2026-12-10) is done.
-  DK-1 (Planning, Comments and Wiki as tabs that dock left or right, lib/docks.svelte.md, 2026-12-11) is done, and DK-2 (a moved tab folds or opens with the side it lands on).
+  DK-1 (Planning, Comments and Wiki as tabs that dock left or right, lib/docks.svelte.md, 2026-12-11) is done, DK-2 (a moved tab folds or opens with the side it lands on) and DK-3 (a half-typed reply survives the move, lib/typed.md).
   HI-6 (History's timeline moves like a map: drag, smooth wheel zoom, − + Fit; d3-zoom, lib/panzoom.svelte.md, 2026-12-11) is done.
   PB-26 (the big example's reversed snowplough stood still in its collage: long stretches handed over a part at a time,
   reversed clips opened two shots ahead, the element stepped back until the first frame, lib/backwards.md, 2026-12-11) is done.
