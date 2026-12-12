@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
   import { opens } from '../lib/opening.svelte';
@@ -6,7 +7,6 @@
   import HelpMenu from './HelpMenu.svelte';
   import ModelsOffer from './ModelsOffer.svelte';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import People from './People.svelte';
   import Settings from './Settings.svelte';
   import SharedFiles from './SharedFiles.svelte';
@@ -197,12 +197,12 @@
         <button class="link" type="button" onclick={() => { adding = false; addError = ''; }}>Cancel</button>
       </div>
       {#if from}<p class="from">From the <span data-hide>{from.title}</span> template</p>{/if}
-      {#if addError}<p class="error" role="alert">{addError}<CopyDetails message={addError} /></p>{/if}
+      {#if addError}<Notice details={addError}>{addError}</Notice>{/if}
     </form>
   {/if}
 
   {#if error}
-    <p class="error" role="alert">{error}<CopyDetails message={error} /></p>
+    <Notice details={error}>{error}</Notice>
   {:else if !scripts}
     <Loading text="Reading the scripts…" big />
   {:else if scripts && scripts.length === 0}

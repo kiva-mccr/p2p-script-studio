@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   // Subtitles (CC-1, EX-5; mock-up agreed 2026-12-02): Export's middle for the Subtitles format. Drop the finished video:
   // it is heard here (Whisper, lib/hear.ts), lined up with the script (lib/subtitles.ts) and cut into subtitles to
@@ -7,7 +8,6 @@
   // Export the file to save (`out`).
   import { dbName } from '../appname';
   import { problem } from '../lib/problems';
-  import CopyDetails from './CopyDetails.svelte';
   import { hearVideo, type Heard } from '../lib/hear';
   import { numbered, saidInTime, timedWords } from '../lib/exported';
   import type { Row, Script } from '../lib/script';
@@ -187,15 +187,15 @@
     <div class="bar" role="progressbar" aria-label="Hearing the video" aria-valuenow={Math.round(progress * 100)}><div style:width="{progress * 100}%"></div></div>
     <p class="caption">Hearing the video… {Math.round(progress * 100)}%. The first time on this computer the speech model downloads once (about 150 MB).</p>
   {:else if failed}
-    <p class="message" role="alert">{FAILED}<CopyDetails message={FAILED} /></p>
+    <Notice details={FAILED}>{FAILED}</Notice>
   {/if}
 {/if}
 <input type="file" accept="video/*,.mp4,.mov,.webm,.m4v,.mkv" hidden bind:this={picker} onchange={(e) => pick(e.currentTarget.files?.[0])} />
 
 {#if !fromVideo && !inTime}
-  <p class="message">Reading the takes…</p>
+  <Notice kind="note">Reading the takes…</Notice>
 {:else if !fromVideo && !shown.length}
-  <p class="message" role="alert">The script has no dialogue to make subtitles from yet.</p>
+  <Notice>The script has no dialogue to make subtitles from yet.</Notice>
 {:else if shown.length}
   {#if !fromVideo}<p class="caption">{shown.length} subtitles, timed like the timeline at the bottom of Write: from the takes, and by reading speed where a row has none.</p>{/if}
   <div class="strip" aria-hidden="true">

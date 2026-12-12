@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { onMount } from 'svelte';
   import { newId, readBackNotes, waiting, writeBackNote, type BackNote, type SentNote } from '../lib/backnotes';
   import { problem } from '../lib/problems';
@@ -69,7 +70,7 @@
   <TextField bind:value={text} oninput={() => (added = false)} lists label="Your note for the writer" placeholder="What should they fix first? (optional)" />
 </div>
 <p class="quiet help">Add my note leaves it here for the other reviewers; whoever sends it back sends them all. The writer sees them at the top of Comments in Write. Kept in History.</p>
-{#if error}<p class="error" role="alert">{error}</p>{/if}
+{#if error}<Notice>{error}</Notice>{/if}
 <div class="actions">
   {#if mine}<button class="link" aria-label="Delete my note" disabled={busy} onclick={() => keep(true)}>Delete</button>{/if}
   <button class="outline" disabled={busy || !text.trim() || added} onclick={() => keep()}>{added ? 'Note added ✓' : mine ? 'Save my note' : 'Add my note'}</button>
@@ -77,7 +78,6 @@
 </div>
 
 <style>
-  .error { font-size: var(--text-m); color: var(--danger); }
   p { margin: 0; }
   .lead { font-weight: 600; }
   .note { padding: 8px 10px; border-radius: var(--radius-l); background: var(--orange-03); font-size: var(--text-m); color: var(--grey-43); }

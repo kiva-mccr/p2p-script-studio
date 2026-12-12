@@ -3,6 +3,7 @@
 </script>
 
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { sizeText, type Attachment } from '../lib/comments';
   import { assetFile, isCopyOf } from '../lib/folder';
   import { openFile } from '../lib/openfile';
@@ -97,7 +98,7 @@
     {/if}
   {/each}
 </div>
-{#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+{#if problem}<Notice>{problem}</Notice>{/if}
 
 {#snippet using(item: Attachment)}
   {#if use && inRow[item.path]}
@@ -129,5 +130,4 @@
     border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-m); }
   .use:hover { border-color: var(--accent); color: var(--accent); }
   .in-row { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: var(--text-m); color: var(--green-09); }
-  .problem { margin: 0; font-size: var(--text-m); color: var(--muted); }
 </style>

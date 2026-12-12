@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { untrack } from 'svelte';
   import { cites, loadCites } from '../lib/sources.svelte';
@@ -113,7 +114,7 @@
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
       <input bind:value={query} placeholder="Search every page" aria-label="Search the wiki" />
     </label>
-    {#if failed}<p class="problem" role="alert">{failed}</p>{/if}
+    {#if failed}<Notice>{failed}</Notice>{/if}
     <h3>Pages</h3>
     {#if pages && !shownPages.length}<p class="help">{q ? `No page has "${query.trim()}".` : 'No pages yet: the style guide, how-tos, notes… anything the team shares.'}</p>{/if}
     <ul>
@@ -142,7 +143,7 @@
   {:else if view.kind === 'new-page'}
     <form class="new" onsubmit={makePage} novalidate>
       <label>Title of the new page<input bind:value={title} placeholder="Style guide" /></label>
-      {#if failed}<p class="problem" role="alert">{failed}</p>{/if}
+      {#if failed}<Notice>{failed}</Notice>{/if}
       <div class="adds"><button type="button" class="outline small" onclick={home}>Cancel</button><button class="primary small" type="submit">Make the page</button></div>
     </form>
   {:else if view.kind === 'new-source'}
@@ -177,5 +178,4 @@
   .new { display: flex; flex-direction: column; gap: 8px; }
   .new label { display: flex; flex-direction: column; gap: 4px; font-size: var(--text-m); color: var(--muted); }
   .new input { min-height: 40px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; color: var(--ink); }
-  .problem { margin: 0; color: var(--danger); font-size: var(--text-m); }
 </style>

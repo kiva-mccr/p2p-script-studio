@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   import { acts } from '../lib/acts';
   import type { Attachment, Field, Note, Thread } from '../lib/comments';
@@ -314,7 +315,7 @@
       {:else}
         <MarkdownBox bind:value={edit} oninput={() => (editMissing = '')} onescape={() => (editing = '')} label={name} lines={n.kind === 'reply' ? 2 : 3} autofocus />
       {/if}
-      {#if editMissing}<p class="missing" role="alert">{editMissing}</p>{/if}
+      {#if editMissing}<Notice small>{editMissing}</Notice>{/if}
     {/snippet}
     {#snippet buttons()}
       <button disabled={!!busy} class:busy={busy === 'save'} class="primary small" type="submit">{@render act('save', 'Save', 'Saving…')}</button>
@@ -365,7 +366,6 @@
   .inline { min-height: 28px; padding: 0 6px; font-size: var(--text-m); }
   .deleted { flex-direction: row; align-items: center; margin: 0; padding: 10px 16px; border-style: dashed; font-size: var(--text-m); color: var(--muted); }
   .small { min-height: 40px; padding: 0 16px; font-size: var(--text-l); }
-  .missing { margin: 0; font-size: var(--text-m); color: var(--danger); }
   .quiet { margin: 0; font-size: var(--text-m); color: var(--muted); }
   /* What a deleted row or replaced words said (RV-24, board 81). */
   .was { padding: 8px 10px; border-left: 3px solid var(--grey-26); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--white); font-size: var(--text-m); line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }

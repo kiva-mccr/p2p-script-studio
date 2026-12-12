@@ -523,7 +523,8 @@ Status: a first working version. What it does today:
   minutes.
   Where it does read many files (History, comments, takes, Save .zip's media), it reads eight at a time, so a slow
   drive keeps you waiting far less.
-- **When something goes wrong:** the message says so in plain words, with a small grey copy icon after it. The icon
+- **When something goes wrong:** the message says so in plain words, where it happened, with a small grey copy icon after it.
+  Every message has the same look: a box with a red edge for a problem, grey for a heads-up, green for a thing done. The icon
   copies the details for whoever is fixing it: what the website was doing, the browser's own error, the folder's name,
   the page, the live version, the browser and the time (plain text, ready to paste into Teams or an email). Hints
   such as "Give it a name first." have no icon.

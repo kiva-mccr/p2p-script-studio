@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import HelpMenu from './HelpMenu.svelte';
   import { SEALED_FACTS, SEALED_FILE, updateFileName, type SealedFacts } from '../lib/sealedfile';
@@ -71,7 +72,7 @@
     {#if withModels && models}<a class="primary" href={models.url}>Download the speech models</a>{/if}
     <span class="meta">Version: {versionLabel(version)}{facts ? ` · ${mb(facts.bytes)}` : ''}{withModels && models ? ` · models ${mb(models.bytes)}` : ''}</span>
   </div>
-  {#if missing}<p class="bad" role="status">The sealed file isn't on this site yet. Try again after the next update.</p>{/if}
+  {#if missing}<Notice>The sealed file isn't on this site yet. Try again after the next update.</Notice>{/if}
 
   <h2>Check that it's sealed</h2>
   <p class="lead small">For IT, or anyone who'd rather double check. Each check uses a standard tool.</p>
@@ -140,7 +141,6 @@
   .get { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
   .get .primary { min-height: 44px; padding: 0 20px; font-size: var(--text-l); text-decoration: none; color: var(--white); }
   .meta { font-size: var(--text-m); color: var(--muted); }
-  .bad { color: var(--danger); font-size: var(--text-l); }
   ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
   li { padding: 14px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
   h3 { margin: 0 0 4px; font-size: var(--text-l); font-weight: 500; }

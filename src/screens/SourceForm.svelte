@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   import type { Source } from '../lib/cite';
   import { saveSource } from '../lib/sources.svelte';
@@ -54,7 +55,7 @@
     {#if picture}<span data-hide>{picture.name || 'Pasted picture'}</span>{:else}Or an excerpt as a picture: pick one, or paste a screenshot{/if}
   </label>
   <label>Note (optional: a page, a timecode, why it's trusted)<input bind:value={s.note} /></label>
-  {#if problem}<p class="problem" role="alert">{problem}</p>{/if}
+  {#if problem}<Notice>{problem}</Notice>{/if}
   <div class="acts">
     <button type="button" class="link" onclick={onCancel}>Cancel</button>
     <button type="submit" class="save" disabled={saving}>Save and cite</button>
@@ -72,7 +73,6 @@
   .two.wide { grid-template-columns: 2fr 1fr; }
   .drop { flex-direction: row; align-items: center; padding: 8px 10px; border: 1px dashed var(--line-strong); border-radius: var(--radius-l); cursor: pointer; }
   .drop input { width: auto; max-width: 110px; padding: 0; border: 0; font-size: var(--text-s); }
-  .problem { margin: 0; color: var(--danger); font-size: var(--text-m); }
   .acts { display: flex; justify-content: flex-end; gap: 8px; }
   .link { min-height: 40px; padding: 0 12px; border: 0; background: none; color: var(--muted); font: inherit; }
   .save { min-height: 40px; padding: 0 16px; border: 0; border-radius: var(--radius-l); background: var(--accent); color: var(--white); font: inherit; font-weight: 500; }

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import type { Offer } from '../lib/undo.svelte';
   import UndoMessage from './UndoMessage.svelte';
   import CopyDetails from './CopyDetails.svelte';
@@ -10,23 +11,19 @@
 
 <div class="toasts">
   {#if undoShown}
-    <div class="banner quiet" aria-live="polite" data-undo>
+    <Notice kind="note" lifted row aria-live="polite" data-undo>
       <UndoMessage offer={undoShown} {onUndo} />
-    </div>
+    </Notice>
   {/if}
   {#if notice}
-    <div class="banner" role="alert">
+    <Notice lifted row>
       <p>{notice}<CopyDetails message={notice} /></p>
       <button class="link" onclick={() => (notice = '')}>OK</button>
-    </div>
+    </Notice>
   {/if}
 </div>
 
 <style>
   .toasts { position: fixed; z-index: 10; left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
     display: flex; flex-direction: column; gap: 8px; }
-  .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-radius: var(--radius-xl);
-    background: var(--orange-02); border: 1px solid var(--orange-10); box-shadow: var(--shadow-7); }
-  .banner.quiet { background: var(--ground); border-color: var(--line); }
-  .banner :global(p) { margin: 0; flex: 1 1 300px; font-size: var(--text-l); }
 </style>

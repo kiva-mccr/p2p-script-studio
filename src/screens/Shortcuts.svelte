@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   // Keyboard shortcuts in Settings (AP-44, board 65): every key the app knows, by where it works. The new ones can be
   // changed: click the key, press the new one (Esc to stop), and it is kept in this browser; Reset brings it back.
   import { comboOf, DEFAULTS, saveShortcuts, shortcuts, show, type Action } from '../lib/shortcuts.svelte';
@@ -90,7 +91,7 @@
         <kbd>{line.key}</kbd>
       {/if}
     </div>
-    {#if line.action && changing === line.action && message}<p class="message" role="status">{message}</p>{/if}
+    {#if line.action && changing === line.action && message}<Notice kind="note" --notice-margin="4px 0 0">{message}</Notice>{/if}
   {/each}
 {/each}
 <p class="hint help">Click a key to change it. No key switches between Write, Review and History: that step is always a click.</p>
@@ -105,5 +106,4 @@
   .key:hover { border-color: var(--accent); }
   .key.changing { border-color: var(--accent); background: var(--blue-07); color: var(--accent); }
   .reset { border: 0; background: none; padding: 4px; font-size: var(--text-s); color: var(--accent); cursor: pointer; }
-  .message { margin: 4px 0 0; font-size: var(--text-m); color: var(--orange-25); }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   // The Resolve / Premiere export's preview (EX-19, board 68; zoom, board 79): roughly how the editors' apps show the
   // timeline once opened (sections, a pin per marker, V1 and any stacked tracks, A1 with the takes, C1 with captions),
@@ -47,7 +48,7 @@
 
 <p class="caption"><span data-hide>{name}</span>{[`.zip`, frame && `${frame.width} × ${frame.height}`, fps && `${fps} fps`, clock(plan.total)].filter(Boolean).join(' · ')}</p>
 {#if !plan.total}
-  <p class="message" role="alert">The timeline is empty: write some dialogue or record a take first.</p>
+  <Notice>The timeline is empty: write some dialogue or record a take first.</Notice>
 {:else}
   <div class="box">
     <div class="top">
@@ -140,7 +141,7 @@
       <p class="help"><b>Resolve:</b> unzip, then File › Import › Timeline… and pick the .xml. Leave "Automatically import source clips" ticked.</p>
       <p class="help"><b>Premiere Pro:</b> unzip, then File › Import… and pick the .xml. If it asks where the media is, point to the media folder once.</p>
       {#each plan.links as l, i (i)}
-        <p class="warn">Row {l.row}'s link (<span data-hide>{l.label}</span>) isn't in the zip: it's named in row {l.row}'s marker.</p>
+        <Notice kind="note" --notice-margin="6px 0 0">Row {l.row}'s link (<span data-hide>{l.label}</span>) isn't in the zip: it's named in row {l.row}'s marker.</Notice>
       {/each}
     </div>
   </div>
@@ -193,5 +194,4 @@
   .run .more { padding-left: 2ch; }
   .run b { font-weight: inherit; color: var(--accent); }
   .box p { margin: 0 0 8px; }
-  .warn { color: var(--orange-21); }
 </style>
