@@ -440,6 +440,10 @@ Status: a first working version. What it does today:
   while it plays; Whole frame or Result picks what you see. Copy from another video takes the crop, speed, sound,
   direction or cut (tick which) from another edited video in the script. A slowed video in the exported file mixes its neighbouring frames, so it moves smoothly rather than in steps. Space plays, ← → step a frame, I and O set the cut. The video file is never changed; the edit is saved on its line in the
   script, and the tile, the timeline and the exports follow it. Reset brings back the whole video.
+- **Turn and crop a picture:** hover a photo in a row and click ✎ Edit: ↺ Left and ↻ Right turn a photo saved on its
+  side, and Crop keeps a rectangle of it or flattens a board or screen photographed at an angle, with the same
+  handles, magnifier and zoom as a video's. The photo itself is never changed; the edit is saved on its line, and the
+  tile and the timeline show it.
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
   voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times

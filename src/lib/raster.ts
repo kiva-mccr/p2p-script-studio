@@ -9,9 +9,13 @@ export type Raster = { image: ImageBitmap | HTMLCanvasElement; whole: boolean };
 /** A photo started early for a box: `made`, the size asked for (its longer side, px); `image`, the decoding. */
 export type Early = { made: number; image: Promise<Raster | null> };
 
+import type { ClipEdit } from './clipedit';
+import { picturePart } from './warp';
+
 // A picture's file fitted inside `w` × `h` px. A photo is decoded off the page and scaled down with the best filter
 // (never up: `whole` says it is all there); an SVG is drawn at that size, sharp at any. Null if it can't be read.
-export async function raster(url: string, path: string, w: number, h: number): Promise<Raster | null> {
+// `edit`: a picture's turn and crop (AS-6), drawn from the whole photo so the part kept is as sharp as it can be.
+export async function raster(url: string, path: string, w: number, h: number, edit?: ClipEdit | null): Promise<Raster | null> {
   try {
     if (/\.svg$/i.test(path)) {
       const img = new Image();
@@ -22,9 +26,14 @@ export async function raster(url: string, path: string, w: number, h: number): P
       canvas.width = Math.max(1, Math.round((img.naturalWidth || 300) * k));
       canvas.height = Math.max(1, Math.round((img.naturalHeight || 150) * k));
       canvas.getContext('2d')!.drawImage(img, 0, 0, canvas.width, canvas.height);
-      return { image: canvas, whole: false };
+      return { image: (edit && picturePart(canvas, canvas.width, canvas.height, edit, { width: w, height: h })) || canvas, whole: false };
     }
     const all = await createImageBitmap(await (await fetch(url)).blob());
+    const part = edit && picturePart(all, all.width, all.height, edit, { width: w, height: h });
+    if (part) {
+      all.close();
+      return { image: part, whole: false };
+    }
     const k = Math.min(1, w / all.width, h / all.height);
     if (k === 1) return { image: all, whole: true };
     const small = await createImageBitmap(all, { resizeWidth: Math.max(1, Math.round(all.width * k)), resizeHeight: Math.max(1, Math.round(all.height * k)), resizeQuality: 'high' });
@@ -36,8 +45,8 @@ export async function raster(url: string, path: string, w: number, h: number): P
 }
 
 /** The photo at `url` decoded for `el`'s box in screen pixels (rounded up to STEP). */
-export function rasterFor(el: HTMLElement, url: string, path: string): Early {
+export function rasterFor(el: HTMLElement, url: string, path: string, edit?: ClipEdit | null): Early {
   const dpr = devicePixelRatio || 1;
   const w = stepped(el.clientWidth * dpr), h = stepped(el.clientHeight * dpr);
-  return { made: Math.max(w, h), image: raster(url, path, w, h) };
+  return { made: Math.max(w, h), image: raster(url, path, w, h, edit) };
 }

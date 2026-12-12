@@ -5,6 +5,10 @@ a stage, a filmstrip with yellow ends for the cut (dragged, arrow keys, or times
 Flatten, with handles over the picture), Speed (the timeline's slider), Sound (On / Muted), Direction (Forward /
 Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Reset and Done.
 
+A picture's Edit window (AS-6, `picture`, Kiva's picks 2026-12-11, mock-up
+https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL): the same window with only Turn (↺ Left, ↻ Right) and Crop, Whole
+picture / Result, zoom and the magnifier; the size used in the file's pixels where the timeline's length was.
+
 - **Used by:** `screens/FilesCell.svelte`. **Tests:** `tests/e2e/clipedit.spec.ts`.
 
 ## Rules and pitfalls
@@ -54,3 +58,7 @@ Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Rese
   over the paused `<video>` (hidden while paused, when the element is sought to the playhead); the cut's end is kept
   warm so going round doesn't wait. Before that the element was sought a frame at a time: chunky sped up (Kiva,
   2026-12-10).
+- A picture is read whole from its file (`picture()`; the tile's preview is a small copy), decoded by an `<img>` so a
+  phone photo comes upright as its file says, and drawn as turned on the `still` canvas, at most 2400 px a side. The
+  crop's handles, Result's transform and the magnifier work on that canvas as on the video (its size is the turned
+  picture's). A turn turns the crop and the kept shapes with it (`turnCrop`). No keys but Esc: `raw` stays 0.

@@ -1775,7 +1775,13 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   draw a collage per stretch between turns, a video going on over a cut; "each on its own track" is a track per
   place with its pictures one after another.
 - [ ] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
-  Crop for pictures, e.g. a whiteboard photo flattened. Not started.
+  Crop for pictures, e.g. a whiteboard photo flattened. Mock-up https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL;
+  Kiva's picks (2026-12-11): the crop kept on the file's line (not a new file), and Turn left / right added. No new
+  library (cropperjs and svelte-easy-crop crop rectangles only; Chrome and Edge turn a phone photo upright
+  themselves, so exifr isn't needed).
+  - [x] **AS-6a** ✎ Edit on a picture's tile: Turn and Crop, kept on its line (`turned right, crop …`), drawn on the
+    tile and in the timeline's preview (lib/clipedit.md `sourceCrop`, lib/warp.md `picturePart`).
+  - [ ] **AS-6b** The exported video and Resolve / Premiere follow a picture's turn and crop.
   Risk: small; phone photos carry a rotation (EXIF) that the video crop window never had to handle.
 - [x] **AS-10** Name the files one by one (asked by the user, 2026-12-10: "a button in assets that takes you through
   assets one by one to give them names"). Built (Kiva's picks, mock-up https://claude.ai/artifact/UnhKLdNuTyLg9Zdjqw6BMq,

@@ -1,16 +1,27 @@
 <script lang="ts">
   import { type Preview } from '../lib/preview';
   import { clock } from '../lib/time';
-  import { badges, editedLength, type ClipEdit } from '../lib/clipedit';
+  import { badges, croppedSize, cropTransform, editedLength, sourceCrop, type ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';
 
   // One file's preview (AP-19, mock-up 41): a picture (also a TIFF, or a PDF's page 1 with its page count), a small
   // video that plays in place, a slim sound player, or the first lines of a text or Word file. onOpen opens the file;
   // onFail is called when the browser can't play a video or sound after all; a picture
   // that won't draw just hides.
-  // edit: a video's edit (AS-5), played as it says, with its badges and its edited length.
+  // edit: a video's edit (AS-5), played as it says, with its badges and its edited length; or a picture's turn and
+  // crop (AS-6), its small copy drawn through them.
   let { preview, name, onOpen, onFail, edit = null }: { preview: Preview; name: string; onOpen: () => void; onFail: () => void; edit?: ClipEdit | null } =
     $props();
+  const TALL = 120, WIDE = 320; // the most a picture's tile is shown at, px
+  let natural = $state({ width: 0, height: 0 });
+  const part = $derived(preview.kind === 'image' || preview.kind === 'tif' ? sourceCrop(edit) : undefined);
+  const framed = $derived.by(() => {
+    if (!part || !natural.width) return null;
+    const cut = croppedSize(part, natural.width, natural.height);
+    const k = Math.min(TALL / cut.height, WIDE / cut.width);
+    const width = Math.round(cut.width * k), height = Math.round(cut.height * k);
+    return { width, height, transform: cropTransform(part, natural.width, natural.height, width, height) };
+  });
   let paused = $state(false);
 
   let media = $state<HTMLMediaElement>();
@@ -31,7 +42,16 @@
   }
 </script>
 
-{#if preview.kind === 'image' || preview.kind === 'tif'}
+{#if part && (preview.kind === 'image' || preview.kind === 'tif')}
+  <button type="button" class="picture edited" aria-label="Open {name}" onclick={onOpen}
+    style:width={framed ? `${framed.width}px` : undefined} style:height={framed ? `${framed.height}px` : undefined}>
+    <img src={preview.url} alt="" style:width={framed ? `${natural.width}px` : undefined} style:height={framed ? `${natural.height}px` : undefined}
+      style:transform={framed?.transform} style:visibility={framed ? undefined : 'hidden'}
+      onload={(e) => { const i = e.currentTarget as HTMLImageElement; natural = { width: i.naturalWidth, height: i.naturalHeight }; }}
+      onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
+    <span class="badges">{#each badges(edit) as b (b)}<span>{b}</span>{/each}</span>
+  </button>
+{:else if preview.kind === 'image' || preview.kind === 'tif'}
   <button type="button" class="picture" aria-label="Open {name}" onclick={onOpen}>
     <img src={preview.url} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).parentElement!.hidden = true)} />
   </button>
@@ -94,6 +114,8 @@
   .picture { display: block; max-width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--grey-02); overflow: hidden; }
   .picture:hover, .lines:hover, .pdf:hover img { border-color: var(--accent); }
   .picture img { display: block; max-width: 100%; max-height: 120px; object-fit: contain; }
+  .picture.edited { position: relative; min-width: 60px; min-height: 60px; max-width: none; }
+  .picture.edited img { position: absolute; left: 0; top: 0; max-width: none; max-height: none; transform-origin: 0 0; }
   .pdf { display: flex; align-items: flex-end; gap: 8px; padding: 0; border: 0; background: none; color: var(--muted); font-size: var(--text-s); text-align: left; }
   .pdf img { display: block; height: 112px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); background: var(--white); box-shadow: var(--shadow-2); }
   .video { position: relative; max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius-m); overflow: hidden; background: var(--black); line-height: 0; }

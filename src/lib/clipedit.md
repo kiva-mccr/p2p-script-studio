@@ -23,3 +23,7 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
 - Plain TypeScript, no runes: e2e specs import `timeline.ts`, which imports this.
 - Copies of the app from before AS-5 read an edited line as a path with the brackets in it, so they show the file as
   missing until updated.
+- A picture's edit (AS-6) is a turn (`turn`, quarter turns right) and a crop, the crop placed on the picture as
+  turned. `sourceCrop` gives the crop on the file's own picture with the turn taken in (its corners moved round, a
+  flattened crop), so anything that already draws a crop draws a turn with it; `turnCrop` keeps a crop on the same part
+  of the picture when the window turns it. A turned crop's top left is another of the file's corners: compare as a set.

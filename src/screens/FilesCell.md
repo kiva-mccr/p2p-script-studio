@@ -82,3 +82,5 @@ preview's bottom on hover or focus (#209, AP-58).
   (capture phase) and sets `lift.slot`, the gap above the first file whose middle is below the pointer (the carried
   file and its stand-in, both `data-file-i` of the carried one, are skipped); a blue `.slot` line shows it, unless the
   gap is either side of the file itself. Write moves the line there. The line takes no room (negative margins).
+- ✎ Edit is on pictures too (AS-6, `editable`): not a GIF (it moves), a TIFF or a PDF. A picture's window gets
+  `picture`, which reads the whole file (`assetFile`); its right-click menu says "Edit picture".

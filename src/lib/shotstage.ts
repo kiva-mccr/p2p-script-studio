@@ -8,7 +8,7 @@
 
 import 'pixi.js/unsafe-eval'; // the page's policy allows no eval (lib/csp.ts): Pixi's shaders are set up without it
 import { Container, ImageSource, Matrix, Mesh, MeshGeometry, RenderTexture, Sprite, Texture, WebGLRenderer } from 'pixi.js';
-import { apply, corners, croppedSize, squareToQuad, type Crop } from './clipedit';
+import { apply, corners, croppedSize, squareToQuad, type ClipEdit, type Crop } from './clipedit';
 import { sample } from './sense';
 import { budget, pictures, tracer, type Show, type Tracer } from './pictures';
 import { raster, rasterFor, stepped, type Early } from './raster';
@@ -25,7 +25,7 @@ type Pic = {
   el: Element; layer: number; view: Sprite | Mesh; source: ImageSource;
   width: number; height: number; // the picture's own size (a video's after its crop), px
   video?: HTMLVideoElement | HTMLCanvasElement; crop?: Crop; speed?: number; fresh: boolean; stop?: () => void;
-  photo?: { url: string; path: string; made: number; whole: boolean; busy: boolean };
+  photo?: { url: string; path: string; made: number; whole: boolean; busy: boolean; edit?: ClipEdit | null };
 };
 type Layer = { box: Container; ground: Sprite; z: number; on: boolean; ahead: boolean; since: number };
 export type Shown = { id: number; z: number; on: boolean; ahead: boolean; due?: number }; // due: when it was asked for on screen (the picture sensors' cut)
@@ -33,8 +33,8 @@ export type Stage = {
   /** The layers now: `on` is on show (it fades in over the ones under it), `ahead` is made ready under the top one. */
   arrange(list: Shown[]): void;
   /** A photo in `el`'s box, decoded at the size shown (or already started, `early`). Resolves once it is there (false:
-   * it can't be read). */
-  photo(el: HTMLElement, layer: number, url: string, path: string, early?: Early): Promise<boolean>;
+   * it can't be read). `edit`: its turn and crop (AS-6), drawn into the decoded picture. */
+  photo(el: HTMLElement, layer: number, url: string, path: string, early?: Early, edit?: ClipEdit | null): Promise<boolean>;
   /** A video's frames in `el`'s box, as its element plays or is sought (or, played backwards, as its canvas is drawn
    * on: lib/backwards.ts); `crop` as its edit says, `speed` its edit's speed (for the picture sensors). */
   video(el: HTMLElement, layer: number, video: HTMLVideoElement | HTMLCanvasElement, crop?: Crop, speed?: number): void;
@@ -291,7 +291,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
     const want = Math.max(stepped(w), stepped(h));
     if (photo.busy || photo.whole || want <= photo.made) return;
     photo.busy = true;
-    void raster(photo.url, photo.path, stepped(w), stepped(h)).then((made) => {
+    void raster(photo.url, photo.path, stepped(w), stepped(h), photo.edit).then((made) => {
       photo.busy = false;
       if (!made) return;
       if (dead || pics.get(pic.el) !== pic) return made.image instanceof ImageBitmap ? made.image.close() : undefined;
@@ -376,13 +376,14 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       }
       ask();
     },
-    async photo(el, layer, url, path, early = rasterFor(el, url, path)) {
+    async photo(el, layer, url, path, early, edit) {
+      early ??= rasterFor(el, url, path, edit);
       const made = await early.image;
       if (!made) return false;
       if (dead || !el.isConnected) return made.image instanceof ImageBitmap ? (made.image.close(), false) : false;
       const source = new ImageSource({ resource: made.image });
       add({ el, layer, view: new Sprite(new Texture({ source })), source, width: made.image.width, height: made.image.height, fresh: false,
-        photo: { url, path, made: early.made, whole: made.whole, busy: false } });
+        photo: { url, path, made: early.made, whole: made.whole, busy: false, edit } });
       return true;
     },
     video(el, layer, video, crop, speed) {

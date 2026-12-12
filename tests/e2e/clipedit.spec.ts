@@ -1,5 +1,5 @@
 import { expect, test } from './base';
-import { colourAt, noWebCodecs, readFile, setUp, slowFrames, webm } from './folder';
+import { bmp, colourAt, noWebCodecs, readFile, setUp, slowFrames, webm } from './folder';
 
 // AS-5 (mock-up agreed by the user): ✎ Edit on a video's tile opens a window to cut it, change its speed, mute it,
 // play it backwards and crop it (a rectangle, or four corners flattened). The edit is written on the file's line in
@@ -523,4 +523,48 @@ test('a reversed clip is stepped back while its first frame is still being decod
     for (const run of w.held.splice(0)) run();
   });
   await expect(page.locator('.cut canvas.drawn')).toBeAttached({ timeout: 5000 });
+});
+
+// AS-6 (Kiva's picks, 2026-12-11): a picture's Edit window has only Turn and Crop; the turn and crop go on its line,
+// the tile shows them, and the timeline's preview draws the picture turned and cropped. The picture is green on its
+// left half and blue on its right (`bmp`).
+test('a picture is turned and cropped, kept on its line, shown on its tile and in the timeline', async ({ page }) => {
+  const pic = 'base64:' + bmp(64, 36).toString('base64');
+  const row = (n: number, edit: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/pic.bmp${edit}\n`;
+  const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)')}\n${row(3, ' (edit: turned right)')}\n${row(4, ' (edit: turned left, crop 0% 50% 100% 50%)')}`;
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/pic.bmp': pic });
+
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit pic.bmp' }).click();
+  const window = page.getByRole('dialog', { name: /Edit pic\.bmp/ });
+  await expect(window.getByRole('status')).toContainText('The whole picture: 64 × 36 px');
+  // Only Turn and Crop: no cut, speed, sound or direction.
+  await expect(window.getByRole('group', { name: 'Turn' })).toBeVisible();
+  for (const gone of ['Speed', 'Sound', 'Direction']) await expect(window.getByText(gone, { exact: true })).toHaveCount(0);
+  await expect(window.getByLabel('Cut from')).toHaveCount(0);
+
+  // A crop, then a turn: the crop turns with the picture, staying on the same part of it.
+  await window.getByRole('button', { name: 'Rectangle' }).click();
+  await expect(window.getByRole('status')).toContainText('Used as: 51 × 29 px');
+  await window.getByRole('button', { name: 'Turn right' }).click();
+  await expect(window.getByRole('status')).toContainText('Used as: 29 × 51 px');
+  await window.getByRole('button', { name: 'Result' }).click();
+  await expect.poll(() => window.getByLabel('pic.bmp, as edited').evaluate((c: HTMLCanvasElement) => c.style.transform)).toMatch(/^matrix3d/);
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 10000 }).toContain('- assets/pic.bmp (edit: turned right, crop 10% 10% 80% 80%)');
+  await expect(tile.locator('.badges')).toHaveText('turned rightcropped');
+
+  // The timeline's preview: row 1 as just edited and row 3 turned right (the green half on top), row 2 its right half
+  // (blue), row 4 turned left and its bottom half kept (turned left, the green left side is at the bottom).
+  const t = page.getByRole('region', { name: 'Timeline' });
+  const screen = t.locator('.preview .screen');
+  const at = (places: [number, number][]) => async () => (await colourAt(page, screen, places)).map(([r, g, b]) => (g > 130 && b < 110 ? 'green' : b > 150 && g < 110 ? 'blue' : `${r},${g},${b}`));
+  const across: [number, number][] = [[0.4, 0.5], [0.6, 0.5]], down: [number, number][] = [[0.5, 0.25], [0.5, 0.75]];
+  for (const [n, places, want] of [[1, down, ['green', 'blue']], [2, across, ['blue', 'blue']], [3, down, ['green', 'blue']], [4, across, ['green', 'green']]] as const) {
+    await t.getByRole('button', { name: new RegExp(`^Row ${n} · `) }).click();
+    await expect(t.getByRole('img', { name: `Preview: Row ${n}` })).toBeVisible();
+    await expect.poll(at([...places]), { timeout: 10000 }).toEqual(want);
+  }
 });
