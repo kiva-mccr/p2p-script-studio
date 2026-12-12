@@ -41,7 +41,9 @@ preview and gives a `Stage`: `arrange` (the layers now: which is on show, which 
   idea: "only use real size when rendering and the rest of the time just use enough size for the given preview"): a
   video's frame bigger than it is shown is drawn smaller on a 2D canvas first (`handed`: as wide as shown in screen
   pixels, in steps of 64; the browser's scaling, `medium`), and that canvas goes to the graphics card; a frame shown
-  at its own size or bigger goes whole, as before. Measured in the test browser, where the graphics card is the
+  at over three quarters of its own width goes whole, as before (`WORTH`: made smaller it would be scaled, then
+  handed over nearly as big), and a flattened one is sized for its longest edge (`stretch`), not the average its
+  shape goes by. Measured in the test browser, where the graphics card is the
   processor (as a PC with no hardware acceleration): a 4K frame whole took 89 ms (9 pictures a second), 21 ms this
   way (30); four 1080p clips 23 ms against 8. Leaving out the mipmaps alone saved nothing. A change of the shown size
   (the big preview, a resize) copies the frame again at the new size, paused too. The texture starts as the small

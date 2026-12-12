@@ -307,7 +307,7 @@ test("the timeline's preview draws a video whole, cropped and flattened", async 
 // PB-23 (Kiva's work PC: heavy shots at 7 to 8 pictures a second): a video bigger than the preview shows it was handed
 // to the graphics card whole on every frame. It goes there at the size shown now (in steps of 64 px), still cropped and
 // flattened as its edit says, and at a bigger size once the preview is made big.
-test("the timeline's preview hands a big video to the graphics card at the size it's shown", async ({ page }) => {
+test("the timeline's preview hands a big video to the graphics card at the size it's shown", async ({ page, studio }) => {
   const clip = await webm(page, 1500, true, 1280, 720);
   const row = (n: number, edit: string) => `## ${n} <!-- id: r${n} -->\nDialogue:\nLook at this one for a moment or two.\n\nFiles:\n- assets/clip.webm${edit}\n`;
   const script = `# Clip\n\n${row(1, '')}\n${row(2, ' (edit: crop 50% 0% 50% 100%)')}\n${row(3, ' (edit: flatten 0% 0% 50% 0% 50% 100% 0% 100%)')}`;
@@ -317,7 +317,7 @@ test("the timeline's preview hands a big video to the graphics card at the size 
     [w.whole, w.small] = [0, 0]; // a video element itself given to the graphics card; one made smaller first
     const smaller = CanvasRenderingContext2D.prototype.drawImage as (...a: unknown[]) => void;
     CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...a: unknown[]) {
-      if (a[0] instanceof HTMLVideoElement && this.canvas.width < a[0].videoWidth) w.small++;
+      if (a[0] instanceof HTMLVideoElement && this.canvas.width === 256 && !this.canvas.isConnected) w.small++; // the stage's own copy: 256 px wide, never in the page
       return smaller.apply(this, a);
     } as never;
     for (const name of ['texImage2D', 'texSubImage2D'] as const) {
@@ -328,7 +328,7 @@ test("the timeline's preview hands a big video to the graphics card at the size 
       } as never;
     }
   });
-  await setUp(page, '#/Clip', { 'Clip/script.md': script, 'Clip/assets/clip.webm': clip });
+  await studio.open({ 'Clip/script.md': script, 'Clip/assets/clip.webm': clip }, 'Clip');
   const t = page.getByRole('region', { name: 'Timeline' });
   const screen = t.locator('.preview .screen');
   const sides = async () => (await colourAt(page, screen, [[0.4, 0.6], [0.6, 0.6]])).map(([r, , b]) => (r > 150 && b < 80 ? 'red' : b > 150 && r < 80 ? 'blue' : 'other'));

@@ -51,9 +51,21 @@ const sizeOf = (v: HTMLVideoElement | HTMLCanvasElement) => (v instanceof HTMLCa
 // The size a video's frame goes to the graphics card at (PB-23): its own, or, shown smaller (`scale` under 1: screen
 // pixels to the frame's), as wide as it is shown, rounded up to SIZES. The picture is always as sharp as the screen can
 // show it. Only the preview: the export reads the files themselves (lib/video.ts), every frame at its real size.
+// A frame shown only a little smaller goes whole (`WORTH`): made smaller, it would be scaled and then handed over
+// nearly as big. A box with no size yet gets the smallest.
+const WORTH = 0.75;
 function handed(vw: number, vh: number, scale: number): [number, number] {
   const w = Math.ceil((vw * scale) / SIZES) * SIZES || SIZES;
-  return w < vw ? [w, Math.max(1, Math.round((w * vh) / vw))] : [vw, vh];
+  return w <= vw * WORTH ? [w, Math.max(1, Math.round((w * vh) / vw))] : [vw, vh];
+}
+// How much more of the frame a flattened picture's longest edge needs than its size says (croppedSize goes by the
+// average of two opposite edges): 1 for a rectangle.
+function stretch(crop: Crop | undefined): number {
+  if (!crop) return 1;
+  const [a, b, c, d] = corners(crop);
+  const len = (p: number[], q: number[]) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const most = (m: number, n: number) => (2 * Math.max(m, n)) / (m + n || 1);
+  return Math.max(1, most(len(a, b), len(d, c)), most(len(a, d), len(b, c)));
 }
 
 // A cropped picture's shape: a unit square of GRID × GRID squares, each corner looking up its place in the frame.
@@ -352,7 +364,7 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
       // PB-23: a frame bigger than it is shown is made smaller first (the browser's own scaling, on a 2D canvas), and
       // that goes to the graphics card. Whole, a 4K frame and its smaller copies were handed over on every frame:
       // 89 ms each where the graphics card is the processor (9 pictures a second; 21 ms this way), as on Kiva's work PC.
-      const [tw, th] = v && vw ? handed(vw, vh, k * dpr || 1) : [0, 0]; // a box with no size yet: whole, as before
+      const [tw, th] = v && vw ? (pic.small ? handed(vw, vh, k * dpr * stretch(pic.crop)) : [vw, vh]) : [0, 0];
       if (tw && (pic.source.pixelWidth !== tw || pic.source.pixelHeight !== th)) pic.fresh = true; // shown bigger or smaller: copied again at that size
       // A layer already gone (its shot cut away, its place-holder not yet taken) is never drawn again: no copy (AR-1c).
       if (v && pic.fresh && vw && layers.has(pic.layer) && (v instanceof HTMLCanvasElement || v.readyState >= 2)) {
@@ -362,7 +374,8 @@ export async function makeStage(host: HTMLElement): Promise<Stage | null> {
           const small = pic.small!;
           if (small.width !== tw || small.height !== th) [small.width, small.height] = [tw, th];
           pic.pen ??= small.getContext('2d', { alpha: false });
-          if (pic.pen) {
+          if (!pic.pen) pic.small = undefined; // no 2D canvas to be had: whole from now on, as before
+          else {
             pic.pen.imageSmoothingQuality = 'medium'; // set again: a canvas forgets it when its size changes
             pic.pen.drawImage(v, 0, 0, tw, th);
             from = small;
