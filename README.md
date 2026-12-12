@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 695, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 692, 2026-12-12). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -21,6 +21,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-12 · [PR 692](https://github.com/kiva-mccr/p2p-script-studio/pull/692): AS-6b: the exported video and Resolve / Premiere follow a picture's turn and crop
 - 2026-12-12 · [PR 695](https://github.com/kiva-mccr/p2p-script-studio/pull/695): KP-26: steady four flaky CI tests (one was a real recording bug)
 - 2026-12-12 · [PR 677](https://github.com/kiva-mccr/p2p-script-studio/pull/677): AR-7e: fetch the carrying library after the start
 - 2026-12-12 · [PR 697](https://github.com/kiva-mccr/p2p-script-studio/pull/697): PB-23 test: read the top layer's size, and go back to row 1 before the big preview (failed at random under load)
@@ -60,7 +61,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 650](https://github.com/kiva-mccr/p2p-script-studio/pull/650): DK-1: Planning, Comments and Wiki are tabs that dock on the left or the right
 - 2026-12-11 · [PR 649](https://github.com/kiva-mccr/p2p-script-studio/pull/649): HP-9: Meet the helpers, the tour's optional last part
 - 2026-12-11 · [PR 647](https://github.com/kiva-mccr/p2p-script-studio/pull/647): HP-8: a helper introduces itself the first time its sign shows
-- 2026-12-11 · [PR 646](https://github.com/kiva-mccr/p2p-script-studio/pull/646): HP-7: the first-open welcome, its return with Learning mode, and one switch for every helper
 
 ## The app's size
 
