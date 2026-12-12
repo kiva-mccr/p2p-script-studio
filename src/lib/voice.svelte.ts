@@ -293,6 +293,8 @@ export class VoiceOver {
     this.recording = '';
   }
 
+  #saves: Promise<void> = Promise.resolve(); // the stopped takes being measured and written, one after another
+
   // text: the row's dialogue now, kept with the take.
   async stop(dir: FileSystemDirectoryHandle, by: string, text: string) {
     const id = this.recording;
@@ -313,9 +315,15 @@ export class VoiceOver {
       const blob = await recording.stop();
       end();
       const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
-      const found = await study(blob);
-      if (found) Object.assign(take, found.measured, { wave: found.wave });
-      await this.#keep(dir, id, blob, take);
+      // One save after another, in the order they were stopped: a row recorded again meanwhile is written after the
+      // take before it, never under it.
+      const turn = this.#saves.then(async () => {
+        const found = await study(blob);
+        if (found) Object.assign(take, found.measured, { wave: found.wave });
+        await this.#keep(dir, id, blob, take);
+      });
+      this.#saves = turn.catch(() => {});
+      await turn;
     } finally {
       end();
       if (this.saving === saving) this.saving = null;

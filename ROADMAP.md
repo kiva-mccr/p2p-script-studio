@@ -3191,8 +3191,10 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   lost its recording when that save ended; fixed in lib/voice.svelte.ts, voice.spec "still saving"); newversion.spec
   counted a check rightly asked by PixiJS's lazy chunks failing under the test's deploy (reproduced 2 in 16 under
   load; only the entry goes now); feedback.spec's ring click and shortcuts.spec's Alt+J now wait for the picture and
-  the cursor. Left to watch: timeline.spec "a cut in a sequence keeps a decoded picture" and playguard's stand
-  ceiling, once each on main (2026-12-11).
+  the cursor. Saves of stopped takes now go one after another (found by the review; no test tells the order apart
+  yet). Left to watch: timeline.spec "a cut in a sequence keeps a decoded picture" and playguard's stand ceiling,
+  once each on main (2026-12-11), and timeline.spec's RL-3a drawer-during-drag test (`.foldbar .at` never showed,
+  PR 692's run, 2026-12-12).
 
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 

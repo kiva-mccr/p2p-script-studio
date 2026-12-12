@@ -71,3 +71,5 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
 - `stop` ends only its own recording and its own `saving`: the button turns back once the sound is in hand, and a
   row recorded while the take before is still measured and written kept recording only since this was guarded (its
   end once cleared the newer recording; play.spec's SB-22 test timed out on CI, `voice.spec.ts` "still saving").
+  The stopped takes are measured and written one after another (`#saves`), so a row recorded again before its last
+  take was written ends with the newer take, files and JSON alike. `saving` still holds one row: the newest stopped.

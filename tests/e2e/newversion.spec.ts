@@ -51,7 +51,7 @@ test('coming back with no deploy brings no notice, and the next minute\'s return
   page.on('request', (r) => r.method() === 'HEAD' && more++);
   // Only the entry file goes: a lazy part still being fetched (PixiJS's own chunks) failing would rightly ask, and did
   // under load (CI, one run in eight here).
-  await page.route(/\/assets\/index-/, (r) => r.fulfill({ status: 404, body: '' }));
+  await page.route(/\/assets\/index-[^/]*\.js/, (r) => r.fulfill({ status: 404, body: '' }));
   await comeBack(page);
   await page.waitForTimeout(500); // nothing is asked, so nothing can be waited on
   expect(more).toBe(0);

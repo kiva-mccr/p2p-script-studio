@@ -177,6 +177,7 @@ test('the keys show under the row with the cursor, take no room, follow a change
   await page.reload();
   // Opened, and the cursor in row 1 before the key: with no line of keys to wait on, Alt+J once came before row 1 had
   // the cursor and went nowhere (CI, twice).
+  await expect(dialogue(page, 1)).toBeVisible(); // the script is there (`main` isn't busy before it is)
   await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
   await dialogue(page, 1).click();
   await expect(dialogue(page, 1)).toBeFocused();
