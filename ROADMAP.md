@@ -3233,6 +3233,9 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     10 s. Nothing of ours runs in them; Chromium's trace shows painting and layering. Suspect: a hidden skim canvas on
     every video tile (276 canvases, each a layer of its own). Fix: the canvas only on the tile being skimmed; measured
     before and after with the same run.
+    Tried (Kiva's go, 2026-12-12) and not kept: with the canvas only on the tile being skimmed, the same run still had
+    62 freezes (6.2 s), frames 46 ms, slowed: the suspect was wrong. At full speed scrolling is smooth (frames 6-10 ms,
+    no freeze). Waits on Kiva: close it, or see first whether the work PC stutters.
   Seen too: the big example's ProRes .mov never gets a still (Chromium can't decode ProRes); its tile shows "MOV".
 - [ ] **HI-7** A miniplayer in History: see and hear a version beside it. Mock-up first. Fable.
 - [x] **TR-1** The tour, future-proof (2026-12-12; the user: "smart and adaptive to the features themselves rather than
