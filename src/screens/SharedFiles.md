@@ -23,6 +23,10 @@ listed, a file or link opens in a new tab, and a script's name opens that script
 - "Shift+click ticks a run" in the footer is the `pick-keys`
   helper (Settings › Helpers), shown only when adding (browsing, a click opens).
 
+- Keys (AS-16b): the arrows move across the tiles (lib/tabgrid.md, Tabster), Space or a tile's Look opens it big
+  (screens/LookBig.md), Enter is the tile's own click (a tick, or open when browsing), Ctrl+A ticks every file shown
+  after those already ticked. Space's keydown is stopped on the tile, else the button's click would tick it too.
+
 - A `Window` (screens/Window.md): Esc or × closes it, no browser dialogs.
 - Thumbnails (PF-21) are made only when a tile comes into view, through `makePreview` with the picture's `thumbKey`, so
   they are small copies kept in this browser, never the photo itself drawn small (that read every photo in full on
