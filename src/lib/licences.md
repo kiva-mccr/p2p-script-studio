@@ -10,10 +10,10 @@ is really bundled.
 ## Rules and pitfalls
 
 - Workers are bundled in builds of their own: `licencesWorker()` sits in `worker.plugins`, or their pieces
-  (wasm-media-encoders, transformers, onnxruntime) are missed. Workers are built before the page's bundle is written,
+  (@mediabunny/mp3-encoder, transformers, onnxruntime) are missed. Workers are built before the page's bundle is written,
   so `generateBundle` sees them all.
-- What the plugin can't see is in `BY_HAND`: LAME (inside wasm-media-encoders' .wasm, LGPL though the package says
-  MIT), libheif and libde265 (LGPL-3.0, inside heic-to's .wasm), the Inter font (CSS, not a module) and the speech models (on the files site). A new font, .wasm built from
+- What the plugin can't see is in `BY_HAND`: LAME (inside @mediabunny/mp3-encoder's .wasm, LGPL though the package says
+  MPL-2.0), libheif and libde265 (LGPL-3.0, inside heic-to's .wasm), the Inter font (CSS, not a module) and the speech models (on the files site). A new font, .wasm built from
   another project, or model goes there, with its licence text (`src/licences/` when no package holds it).
 - The build fails on a GPL or AGPL piece, or one with no licence (`allowed`): those would bind this MIT app's own code.
   A dual "MIT OR GPL" also fails, to be safe: add it by hand if it ever matters. A package with no licence field but an

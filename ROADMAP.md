@@ -3325,11 +3325,15 @@ they are: KaTeX beside MathLive (MathLive drawing every equation would load far 
 (nothing does the glide), the row window (CSS `content-visibility` would still make every row, only not draw it),
 and the big files (Editor.svelte 844 lines; splitting saves no lines).
 
-- [ ] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May
+- [x] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May
   2024) for Mediabunny's own (@mediabunny/mp3-encoder, MPL-2.0, same maker as mediabunny already in the site), which
   also writes the .wav, so lib/wav.ts's hand-made header goes; TIFF previews (utif, last release 2022, reads files
   from anyone) for `tiff` (image-js, MIT, typed, so its globals.d.ts stub goes). Small. About 60 lines less, one
   package fewer. Risk: low; checked by decoding the made files in tests. Opus.
+  Done 2026-12-13 for the .mp3 only: @mediabunny/mp3-encoder, the same speed and size; the voice-over's worker grew
+  185 → 590 KB (made only on export). Kept: lib/wav.ts (it streams the file a slice at a time, which Mediabunny's
+  whole-buffer WAV wouldn't, PF-6) and utif (`tiff` hands back raw samples, so the colour conversions would become
+  our own code: more lines, not fewer).
 - [ ] **SM-2** Word lining-up by jsdiff (`diff`, BSD-3, 2026): lib/timeline.ts `matchHeard` (cuts on a word, words
   lit as spoken) and lib/joining.ts `pieces` (History's Join) each build their own n × m table; `diffArrays` does it
   and is faster on a long video. lib/subtitles.ts keeps its own (it pairs misheard words, which jsdiff can't). Small.

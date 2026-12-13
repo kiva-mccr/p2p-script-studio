@@ -7,7 +7,7 @@
   import { download } from '../lib/download';
   import { numbered } from '../lib/exported';
   import type { ExportSession } from '../lib/exportsession.svelte';
-  import { KBPS } from '../lib/mp3';
+  import { KBPS } from '../lib/wav';
   import type { Script } from '../lib/script';
   import { RATE, VOICE_FAILED } from '../lib/voicejoin.svelte';
   import ExportFrame from './ExportFrame.svelte';

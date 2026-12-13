@@ -13,7 +13,7 @@ test('Licences: the ? menu opens the list, with the pieces the plugin found and 
   const list = page.locator('pre');
   await expect(list).toContainText('is open source under the MIT licence');
   await expect(list).toContainText('\nsvelte '); // from the page
-  await expect(list).toContainText('\nwasm-media-encoders '); // from a worker
+  await expect(list).toContainText('\n@mediabunny/mp3-encoder '); // from a worker
   await expect(list).toContainText('\nLAME MP3 encoder 3.100\nLicence: LGPL-2.0-or-later'); // by hand
   await page.getByRole('button', { name: '← Back' }).click();
   await expect(page.getByRole('heading', { name: 'Open your scripts folder' })).toBeVisible();

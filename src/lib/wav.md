@@ -2,9 +2,10 @@
 
 The voice-over as a WAV (EX-11): `wav` (one take, for Resolve / Premiere's zip) and `wavFile` (the takes joined, with
 an optional gap, made in the voice-over's worker, lib/voicefile.md). Split out of `lib/voiceexport.ts` so the worker
-imports nothing else.
+imports nothing else. It also holds `KBPS`, the .mp3's bit rate, so the page can show it without pulling in
+the encoder (lib/mp3.md).
 
-- **Used by:** `lib/voicefile.worker.ts` (`wavFile`), `lib/editmedia.ts` (`wav`). **Tests:** `tests/unit/voiceexport.test.ts`,
+- **Used by:** `lib/voicefile.worker.ts` (`wavFile`), `lib/editmedia.ts` (`wav`), `lib/mp3.ts` and `screens/ExportVoice.svelte` (`KBPS`). **Tests:** `tests/unit/voiceexport.test.ts`,
   `tests/e2e/voice.spec.ts`.
 
 ## Rules and pitfalls

@@ -1,6 +1,9 @@
 // The voice-over as a WAV (EX-11): 16-bit mono PCM, one take (`wav`) or the takes joined (`wavFile`, in the
 // voice-over's worker, lib/voicefile.md). Imports nothing, so the worker carries no more than it needs.
 
+// The .mp3's bit rate (lib/mp3.ts), here so the page can show it without pulling in the encoder.
+export const KBPS = 128;
+
 // Mono 16-bit PCM WAV.
 export function wav(samples: Float32Array, rate: number): Uint8Array<ArrayBuffer> {
   const bytes = new Uint8Array(44 + samples.length * 2);

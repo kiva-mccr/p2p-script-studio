@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { encodeMp3, KBPS } from '../../src/lib/mp3';
+import { encodeMp3 } from '../../src/lib/mp3';
+import { KBPS } from '../../src/lib/wav';
 
 const tone = (seconds: number, rate = 48000) => Float32Array.from({ length: seconds * rate }, (_, i) => 0.5 * Math.sin(i / 10));
 
