@@ -1,6 +1,6 @@
 # `src/screens/WheelPicture.svelte`
 
-The working picture of the `wheel-zoom` helper in Settings › Helpers (HP-5): a made-up timeline that a plain wheel
+The working picture of the `wheel-zoom` helper in Settings › Help and helpers (HP-5): a made-up timeline that a plain wheel
 really zooms and Shift+wheel scrolls. `on`: "Wheel zooms · Shift+wheel scrolls" beside − +; without, nothing says so.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.

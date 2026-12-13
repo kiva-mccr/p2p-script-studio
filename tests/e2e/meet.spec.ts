@@ -57,7 +57,7 @@ test('Meet the helpers in the example\'s bar: a card for every helper that is on
   // The last stop: Settings › Helpers, nothing lit. Every helper shown is met, so none introduces itself later.
   await expect(card(page)).toHaveCount(0);
   await expect(section(page, 'Helpers')).toHaveAttribute('aria-current', 'true');
-  await expect(settings(page).getByRole('heading', { name: 'Helpers' })).toBeInViewport();
+  await expect(settings(page).getByRole('heading', { name: 'Help and helpers' })).toBeInViewport();
   await expect(settings(page).locator('.check.lit')).toHaveCount(0);
   expect((await met(page)).sort()).toEqual(ON.map((step) => step.helper).sort());
   await settings(page).getByRole('button', { name: 'Done' }).click();

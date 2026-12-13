@@ -1,6 +1,6 @@
 # `src/lib/helpers.svelte.ts`
 
-Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with a switch in Settings › Helpers
+Helpers (AR-7, the user 2026-12-10): signs for people new to the app, each with a switch in Settings › Help and helpers
 (`screens/HelperSettings.svelte`) and on until switched off. `helpers.on(id)`, `helpers.set(id, on)`, and
 `applyHelpers` (run once in `main.ts`), which puts `no-<id>` on `<html>` for each helper switched off or faded.
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `grip` helper in Settings › Helpers (AR-7c, mock-up
+  // The working picture of the `grip` helper in Settings › Help and helpers (AR-7c, mock-up
   // https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): two made-up rows and a file to carry between them, with the
   // helper's signs (`on`) or without. Nothing here touches a script. See HelperSettings.md.
   import Lift from './Lift.svelte';

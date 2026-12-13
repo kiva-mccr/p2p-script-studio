@@ -1,6 +1,6 @@
 # `src/screens/DotsPicture.svelte`
 
-The working picture of the `dots` helper in Settings › Helpers (HP-1, mock-up
+The working picture of the `dots` helper in Settings › Help and helpers (HP-1, mock-up
 https://claude.ai/artifact/MhkcGstbeqCUbZvrvqb5Hq): a made-up row with a file in it, a timeline block and a comment,
 each with a real right-click menu of made-up actions, shown with the ⋯ (`on`) or without.
 

@@ -1,6 +1,7 @@
 # `src/screens/HelperSettings.svelte`
 
-Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): each helper (lib/helpers.svelte.md)
+Settings › Help and helpers (the section is still `settings-helpers`; named Helpers until ST-1). First Help text:
+Hide help text (AP-43, board 64, `lib/helptext.ts`; in General until ST-1). Then Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): each helper (lib/helpers.svelte.md)
 has a tick box and two pictures, Off and On, side by side (the user's pick A), the one in use outlined and tagged
 "in use". The pencils beside names you can edit are here, and so is the grip on files with its lit rows (AR-7c, its
 picture is `GripPicture.svelte`), the ⋯ on things that have a menu (HP-1, `DotsPicture.svelte`) and the keys under the row being typed in (HP-2,
@@ -9,11 +10,12 @@ picture is `GripPicture.svelte`), the ⋯ on things that have a menu (HP-1, `Dot
 "how it starts") and the wheel words by the timeline's − + (HP-5, `WheelPicture.svelte`, one over the other); the join signs
 in History (AR-7d) are `JoinPicture.svelte`; the two equation helpers are `HelperEquations.svelte` (EQ-1).
 
-- **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.
+- **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`, `tests/e2e/helptext.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
 
+- The line under Hide help text is never marked `help`, so it can be found again; the other hints are.
 - Opened from an intro's "Turn this helper off…" (HP-8, `settingsAsk.helper`, read once as Settings opens): that
   helper's switch is lit and scrolled into view, with a line on Learning mode under it, and Learning mode's own
   switch is lit too, saying what it does to the helpers left on. Switched off, the lit helper offers Undo in place.

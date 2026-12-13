@@ -48,12 +48,13 @@ test('Find a setting shows only the parts that hold the word, and says when none
   await settings.getByRole('searchbox', { name: 'Find a setting' }).fill('mirror');
   await expect(sections).toHaveText(['Teleprompter']);
   await expect(settings.getByRole('checkbox', { name: 'Mirror' })).toBeVisible();
-  await expect(settings.getByText('Speaking speed', { exact: true })).toBeHidden();
+  await expect(settings.getByLabel('Words a minute')).toBeHidden();
+  await expect(settings.locator('nav .group, .band')).toHaveCount(0); // a group's name would stand over nothing
 
   await settings.getByRole('searchbox').fill('hide help');
-  await expect(sections).toHaveText(['General']);
+  await expect(sections).toHaveText(['Help and helpers']);
   await expect(settings.getByText('Hide help text')).toBeVisible();
-  await expect(settings.getByText('Speaking speed', { exact: true })).toBeHidden(); // General's other part
+  await expect(settings.getByRole('checkbox', { name: /^Helpers o/ })).toBeHidden(); // the section's other part
 
   await settings.getByRole('searchbox').fill('zzz');
   await expect(settings.getByText('No setting has that word.')).toBeVisible();
@@ -61,5 +62,6 @@ test('Find a setting shows only the parts that hold the word, and says when none
 
   await settings.getByRole('searchbox').fill('');
   await expect(sections).toHaveCount(all);
-  await expect(settings.getByText('Speaking speed', { exact: true })).toBeVisible();
+  await expect(settings.getByLabel('Words a minute')).toBeVisible();
+  await expect(settings.locator('.band')).toHaveCount(4);
 });

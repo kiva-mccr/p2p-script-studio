@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `drop-cells` helper in Settings › Helpers (HP-3, mock-up
+  // The working picture of the `drop-cells` helper in Settings › Help and helpers (HP-3, mock-up
   // https://claude.ai/artifact/M5DjuuiRZKNx7BZwSnspCs): three made-up rows and a made-up file to drag onto one, with
   // every cell outlined and saying "Drop here" while it is dragged (`on`) or with only the cell under the pointer shown.
   // A real file dragged over Settings lights the On picture too; only its name is shown. Nothing touches a script.

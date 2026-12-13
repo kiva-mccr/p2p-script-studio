@@ -2391,6 +2391,17 @@ One at a time, each merged and checked live. A step with anything visible gets i
     review and assets choices are now kept in the folder on this computer with the rest (`SETTINGS`).
     `settingslist.spec.ts`, `choices.test.ts`.
   Risk: it touches every message and setting; settings saved by older copies of the app must keep working.
+- [x] **ST-1** Settings in an order that makes sense, in groups (asked by the user, 2026-12-13: "Settings page order
+  and categories need a rework"; mock-up https://claude.ai/artifact/AwW67WTkt4Udq91RwpvZyM). The user liked grouping
+  by where you would look, found "by the stage of the work" too complicated and no groups "throwing away guiding
+  info", and asked for a blind test because they know the settings too well: fresh readers saw only the group names
+  and said where they would look for 19 errands (the sheets are in the project files, settings-order/blind-test/).
+  Built as the winner, H (50 of 57 right first): You and This computer with no name over them; The tabs (Script
+  list, Side panels, Review, Assets); Play and record (Voice-over, Speaking speed, Teleprompter, Timeline); Print and
+  sources (Print, Citations: nobody looked for it beside You); Help (Help and helpers, Keyboard shortcuts, Big
+  example last). General is gone: Hide help text is in Help and helpers, Read time is Speaking speed. This computer
+  keeps its folder and Speed sensors; its video memory is Timeline. No library: one list in `screens/Settings.svelte`
+  (`GROUPS`). Every setting, saved key and section id is as it was. `settings.spec.ts`, `settingslist.spec.ts`.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
   `checkRounds`) and helpers in folder.ts: `checkRounds` (rounds of the check, counted as looks at the news folder),

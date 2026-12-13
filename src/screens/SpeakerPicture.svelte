@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `speaker-list` helper in Settings › Helpers (HP-5, mock-up
+  // The working picture of the `speaker-list` helper in Settings › Help and helpers (HP-5, mock-up
   // https://claude.ai/artifact/PERw4q16tqUZ22KbGf56jv): three made-up rows whose speaker opens the app's own list
   // (lib/speakerlist.md), and takes a first letter. `on`: a ▾ on each speaker and "Type a letter to pick" atop the
   // list. Nothing here touches a script. See HelperSettings.md.

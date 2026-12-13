@@ -22,7 +22,7 @@ listed, a click on a file shows it big (it opened a new tab before AS-17), and a
   Find reads a file's name and its rows' words (`words`, lib/shared.ts). A wiki file is in no chip's "Not in any row".
   The chips' row is `.kinds`: `.bar` is the skim's bar (absolute), and a row named so was drawn under the window.
 - "Shift+click ticks a run" in the footer is the `pick-keys`
-  helper (Settings › Helpers), shown only when adding (browsing, a click opens).
+  helper (Settings › Help and helpers), shown only when adding (browsing, a click opens).
 
 - Keys (AS-16b): the arrows move across the tiles (lib/tabgrid.md, Tabster), Space, a double-click or a tile's See it big icon (AS-17: Lucide's, with a tooltip, screens/IconButton.md; the word
   "Look" before) opens it big

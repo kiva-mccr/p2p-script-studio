@@ -45,6 +45,9 @@ test('Settings opens at the top, with Done still focused', async ({ page }) => {
 });
 
 // AP-76: Settings in sections, one long page with the sections' names as a list down the left.
+// The list's order (ST-1): what is yours, then a script's top bar from left to right, each group under its name.
+const SECTIONS = ['You', 'This computer', 'Script list', 'Side panels', 'Review', 'Assets', 'Voice-over', 'Speaking speed', 'Teleprompter', 'Timeline', 'Print', 'Citationsteam',
+  'Help and helpers', 'Keyboard shortcuts', 'Big example'];
 const lit = (page: Page) => page.getByRole('navigation', { name: 'Sections' }).locator('[aria-current]');
 const section = (page: Page, name: string) => page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name });
 
@@ -52,13 +55,14 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   await open(page, mics);
   await openSettings(page);
   await expect(page.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
-    ['You', 'General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example', 'Print', 'Teleprompter', 'Review', 'Side panels',
-      'Script list', 'Assets']);
+    SECTIONS);
   await expect(lit(page)).toHaveText('You');
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.locator('.foot')).toHaveText(/For the whole team to see, kept in the shared folder\./); // You is the team's (ME-1)
-  await section(page, 'General').click();
-  await expect(lit(page)).toHaveText('General');
+  await expect(page.getByRole('navigation', { name: 'Sections' }).locator('.group')).toHaveText(['The tabs', 'Play and record', 'Print and sources', 'Help']);
+  await expect(settings.locator('.band')).toHaveText(['The tabs', 'Play and record', 'Print and sources', 'Help']);
+  await section(page, 'This computer').click();
+  await expect(lit(page)).toHaveText('This computer');
   await expect(settings.getByText('Kept in this browser only.')).toBeVisible();
 
   // A click glides there and lights it; the foot says whose the section's settings are.
@@ -71,15 +75,15 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   // Scrolling through the page moves the light: to the end, then back to the top.
   const body = settings.locator('.body');
   await body.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-  await expect(lit(page)).toHaveText('Assets');
-  await expect(settings.getByRole('heading', { name: 'Assets', exact: true })).toBeInViewport();
+  await expect(lit(page)).toHaveText('Big example');
+  await expect(settings.getByRole('heading', { name: 'Big example', exact: true })).toBeInViewport();
   await body.evaluate((el) => el.scrollTo(0, 0));
   await expect(lit(page)).toHaveText('You');
 
   // The last section is too short to reach the top: a click still lights it.
-  await section(page, 'Assets').click();
-  await expect(lit(page)).toHaveText('Assets');
-  await expect(settings.getByRole('heading', { name: 'Assets', exact: true })).toBeInViewport();
+  await section(page, 'Big example').click();
+  await expect(lit(page)).toHaveText('Big example');
+  await expect(settings.getByRole('heading', { name: 'Big example', exact: true })).toBeInViewport();
   await section(page, 'Keyboard shortcuts').click();
   await expect(lit(page)).toHaveText('Keyboard shortcuts');
   await expect(settings.getByText('Rows, in Write')).toBeInViewport();
@@ -179,9 +183,8 @@ test('the gear on the script list opens Settings, with every section', async ({ 
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings).toBeVisible();
   await expect(settings.getByRole('navigation', { name: 'Sections' }).getByRole('button')).toHaveText(
-    ['You', 'General', 'Voice-over', 'Citationsteam', 'Keyboard shortcuts', 'Helpers', 'This computer', 'Big example', 'Print', 'Teleprompter', 'Review', 'Side panels',
-      'Script list', 'Assets']);
-  await expect(settings.getByLabel('Speaking speed')).toBeVisible();
+    SECTIONS);
+  await expect(settings.getByLabel('Words a minute')).toBeVisible();
   await settings.getByRole('button', { name: 'Done' }).click();
   await expect(settings).toHaveCount(0);
   await expect(page.locator('a.row')).toHaveCount(1);

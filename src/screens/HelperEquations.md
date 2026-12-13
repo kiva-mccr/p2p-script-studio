@@ -1,6 +1,6 @@
 # `src/screens/HelperEquations.svelte`
 
-Settings › Helpers, the two equation helpers (EQ-1): "Type equations visually" and "Start equations from a sample",
+Settings › Help and helpers, the two equation helpers (EQ-1): "Type equations visually" and "Start equations from a sample",
 each with its tick box and two working pictures, Off and On (the Helpers rule, `HelperSettings.md`). Each picture is a
 real Write cell (`TextField` with `equations`) on made-up words kept nowhere.
 

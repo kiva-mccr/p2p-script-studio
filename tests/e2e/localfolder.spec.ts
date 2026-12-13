@@ -24,9 +24,9 @@ async function openSettings(page: Page) {
   await page.getByRole('button', { name: 'Settings' }).click();
   const window = page.getByRole('dialog', { name: 'Settings' });
   // Past You (ME-1, the team's): the foot says where this browser's own settings are kept.
-  const general = window.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'General' });
-  await general.click();
-  await expect(general).toHaveAttribute('aria-current', 'true');
+  const computer = window.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'This computer' });
+  await computer.click();
+  await expect(computer).toHaveAttribute('aria-current', 'true');
   return window;
 }
 

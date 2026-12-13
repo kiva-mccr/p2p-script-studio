@@ -79,7 +79,7 @@ Status: a first working version. What it does today:
   shows, so a computer new to the folder shows its counts in seconds, while the script's files still match it.
 - **Writing:** each row is dialogue, what's on screen, and its images and files. Click to type; hover a row to move,
   add or delete it. A row can also be carried to its new place: drag the ⠿ grip beside its number, or hold the mouse
-  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). The grip is faint on every row and the ring says "Hold to move" (a helper: Settings › Helpers). + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
+  down on the row, anywhere outside its text boxes, until the ring is full, then move (Esc puts it back). The grip is faint on every row and the ring says "Hold to move" (a helper: Settings › Help and helpers). + Add under Images & files opens a small menu; Escape or a click outside closes it. Keys: Tab goes to the next box (Shift+Tab back), Ctrl+Down and Ctrl+Up go straight to the row
   below or above (same column, past section titles), Ctrl+Enter adds a row below and Ctrl+Shift+Enter one above,
   Alt+Up and Alt+Down move the row, Ctrl+Shift+Backspace deletes it (Undo at the bottom puts it back; it stays 5 seconds, or until you carry on typing or clicking; delete several and each Undo brings back the one before). Ctrl+Z undoes
   any change to the script, in order (typing, Replace all, moves, deletes, pastes, the timeline, takes, flags), and Ctrl+Y or
@@ -95,7 +95,7 @@ Status: a first working version. What it does today:
   file's grip dragged up or down in its row changes the order. It opens at once with this script's files, the other
   scripts fill in as they are read, and a picture's thumbnail is made only when it comes into view. A video shows its first frame and length; move the pointer across it to skim through it. Chips above the tiles show only Pictures, Videos, Sound, Documents, Links or files Not in any row, and Find looks in a file's name and the words of the rows using it, forgiving a typo ("thnder" finds thunder.wav). Voice-over takes recorded in the site are never listed. The arrow keys move across the tiles, Enter ticks one, Ctrl+A ticks all shown, and a double-click (or Space, or the small arrows icon on a tile) shows the file big over the page: the whole picture, a video or sound playing, a PDF's first page; ← and → or the arrows at its sides go through the files, and ×, Esc or a click beside it closes it. The big view only shows: ticking and adding stay in the window. The two icons beside the chips switch to a list with each file's kind, length, pixels and file size; click a heading to sort by it, again to reverse. Right-click a file to see it big, tick it or open it. A sound shows its waveform and length; rest the pointer on it to hear it from that point, move along to jump, and move off to stop. Files can also be dragged from Explorer onto a row's
   Images & files: every row shows a dashed outline and "Drop here" while you drag, and the one under the pointer turns solid
-  (Settings › Helpers switches the outlines and "Drop here" off; a drop works the same).
+  (Settings › Help and helpers switches the outlines and "Drop here" off; a drop works the same).
   A file in Images & files can be carried onto another row, which then uses the same file (no copy); carried out of
   the rows it comes off its row (a red bin shows before you let go, and Undo puts it back).
   A screen grab can be pasted straight in: click a row's Images & files and press Ctrl+V (saved as "pasted
@@ -115,7 +115,7 @@ Status: a first working version. What it does today:
   top of the window); Ctrl+B, I, U and K work too.
   Equations: while you type in a Dialogue or On screen box, ∑ Equation just above it adds one (from a sample: a fraction,
   a reaction, units…), and with the caret in an equation you edit it like a calculator, with a symbol keyboard, or,
-  with "Type equations visually" off in Settings › Helpers, type its code and see it drawn as you go. Chemistry
+  with "Type equations visually" off in Settings › Help and helpers, type its code and see it drawn as you go. Chemistry
   (`\ce{6CO2 + 6H2O -> C6H12O6 + 6O2}`) and units (`\pu{9.81 m/s^2}`) work everywhere; four colour dots colour a term;
   an equation that can't be read gets a red wavy line, and Review says why. The on-screen text over the timeline's
   preview and in the exported video draws equations the same way.
@@ -214,7 +214,7 @@ Status: a first working version. What it does today:
 - **The top bar** of a script stays at the top of the window as you scroll.
 - **Scroll bars** glide to where you drag them, as smoothly as the mouse wheel, on the page and in every panel that scrolls.
   Each tab keeps where you were: going to Review and back to Write lands where you left Write.
-- **Learning mode** (Settings › Helpers, on to begin with): each time the website opens it works out which helper signs
+- **Learning mode** (Settings › Help and helpers, on to begin with): each time the website opens it works out which helper signs
   you still need. A sign fades once you have used what it points at three times, and returns if you then leave that
   unused for about two months. A helper you switch off stays off, and Settings says which signs it has faded. Kept
   in this browser only.
@@ -224,13 +224,13 @@ Status: a first working version. What it does today:
 - **Meet the helpers**: every helper that is on, one card each, in the tour's own style: its sign ringed, what it
   means, and "Turn this helper off…" (Settings opens at that helper, and closing it returns to the card). It is a
   link on the last card of each tab's tour, a button on the welcome and a link in the example's bar, and it ends on
-  Settings › Helpers. A helper met there does not introduce itself again.
+  Settings › Help and helpers. A helper met there does not introduce itself again.
 - **The welcome**: the first time the website opens, a small card in the corner offers Take the tour, Meet the helpers and
   Turn helpers off; it blocks nothing and × closes it. With Learning mode on it returns after a long break (a week away when you
   are new, a month after a few weeks, never after months of use). Turn helpers off (also in the example's bar, and
-  the first switch in Settings › Helpers) hides every sign at once and keeps each helper's own setting.
+  the first switch in Settings › Help and helpers) hides every sign at once and keeps each helper's own setting.
 - **Export / Share** at the top right of a script shows the link and a preview of the Teams message, each with Copy, then Print, Fountain, Final Draft,
-  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections (General, Voice-over, Citations, Keyboard shortcuts, Helpers, This computer, Big example) with their names down the left: click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the website, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), the ⠿ grip on a file with the rows that light up while you carry one, and the signs for joining versions in History (the filled dot grows under the pointer, with a note, a line that follows it and the other dots glowing). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for spell-check). A small **⋯** shows in the corner of whichever of those the pointer is on (just past the end of a file's line) and opens the same menu; it is a helper, so it can be switched off in Settings › Helpers, and the right-click stays. While you type in a row, a grey line under it lists **the row's keys** (a new row, move, row to row, delete); that is a helper too. Settings > Hide
+  Voice-over, Resolve / Premiere, Video, Subtitles and Published video; **the ⋯ menu** holds Find and replace (in Write), Teleprompter, Credits and Settings. Settings is one page in sections with their names down the left, in groups by where you would look (You and This computer; The tabs; Play and record; Print and sources; Help): click one to go there, and the list shows where you are. **Helpers** are the small signs for people new to the website, each with a tick box and two working pictures, off and on: today the pencils beside names you can edit (a branch in History, a link in Images & files), the ⠿ grip on a file with the rows that light up while you carry one, and the signs for joining versions in History (the filled dot grows under the pointer, with a note, a line that follows it and the other dots glowing). A double-click on such a name always edits it, pencil or not, and so does F2 while it has the keyboard; a single click still does its job a moment later. **Right-click** a row, a file, a timeline block or a comment for a small menu of what it can do, with the keys beside the actions that have one; Shift+right-click gives the browser's own menu, and text boxes always keep it (for spell-check). A small **⋯** shows in the corner of whichever of those the pointer is on (just past the end of a file's line) and opens the same menu; it is a helper, so it can be switched off in Settings › Help and helpers, and the right-click stays. While you type in a row, a grey line under it lists **the row's keys** (a new row, move, row to row, delete); that is a helper too. Settings > Hide
   help text (off to start, kept in this browser) takes away the grey lines that explain how things work, for people
   who know the website.
 - **Credits and contacts:** ⋯ › Credits lists who worked on the script, each with a short blurb on what they did on
@@ -255,7 +255,7 @@ Status: a first working version. What it does today:
 - **Speakers:** a script can have more than one voice. In ⋯ › Credits, give someone a short name under "Speaks as"
   ("Ana"); Write then names the speaker in small capitals above the dialogue where they start (never the narrator, and
   no one in a script with one voice); the name shows on any row on hover, and a click opens the speakers as a list (Narrator first);
-  with the speaker selected, typing a first letter picks that speaker straight away. A helper that starts off (Settings › Helpers) adds a ▾
+  with the speaker selected, typing a first letter picks that speaker straight away. A helper that starts off (Settings › Help and helpers) adds a ▾
   after the name and "Type a letter to pick" atop the list.
   Rows with no speaker are the narrator's. Review and Print show the name over the dialogue, Fountain and Final Draft
   put each row under its speaker, and their settings list each speaker's rows and read time.
@@ -520,7 +520,7 @@ Status: a first working version. What it does today:
   Timeline sets how much memory they may use (1500 MB to start, 0 for none: past it they play from the folder). Drag the playhead's red dot, or press anywhere on the ruler, to jump: it pauses while you hold it,
   the tracks scroll when you reach their edge, and it plays from where you let go (← and → on the dot jump 5 s). While
   playing, the tracks keep the playhead in view, unless you've just scrolled them yourself. A long timeline opens zoomed in, as far as it takes for its rows to be read and no further out than its first 12 rows; − and + zoom, and so does the mouse wheel over the tracks, one step at a time and
-  round the pointer (Shift+wheel scrolls them sideways; a wheel already scrolling the page carries on past the timeline); small grey words beside − + say so (a helper: Settings › Helpers). View holds what's set
+  round the pointer (Shift+wheel scrolls them sideways; a wheel already scrolling the page carries on past the timeline); small grey words beside − + say so (a helper: Settings › Help and helpers). View holds what's set
   once in a while (Speed, Text, Wide / Upright) in a small panel; closed, it names anything not at its usual setting
   ("View · 1.50× · Upright"). Wide / Upright sets the video's
   shape for everyone (kept in the script): the preview turns upright and collages stack their pictures one above the

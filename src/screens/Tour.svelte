@@ -100,7 +100,7 @@
     meet.asked = true;
   }
 
-  // The helpers part ends where every switch is: Settings › Helpers, none lit.
+  // The helpers part ends where every switch is: Settings › Help and helpers, none lit.
   function toSettings() {
     finish();
     settingsAsk.helper = 'all';
