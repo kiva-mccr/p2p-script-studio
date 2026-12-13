@@ -106,3 +106,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-13,8052a5f,730,400,36889,6483,842,99,"Recording: a double Stop no longer sticks on saving; a deleted take stays deleted (KP-27)"
 2026-12-13,d5ee124,729,402,36972,6514,845,99,"AS-16a: kind chips and a Find that forgives typos in the asset browser"
 2026-12-13,a1c1263,731,404,37109,6545,848,99,"AS-16b: Space looks at a file big, and the arrow keys move across the tiles"
+2026-12-13,8e4b6d9,733,406,37341,6606,853,99,"AS-16c: List view with sortable details, right-click menu, Rename in Assets"
