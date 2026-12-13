@@ -5,7 +5,7 @@ step is ticked in ROADMAP.md (search by its ID), not listed here. Rewritten shor
 history is in git (`git log -- .claude/status.md`).
 
 ## Now
-- Filed bugs (the user's go, 2026-12-13): NV-1 (typing lost just before the new version's Reload), then KP-30 (one
+- Filed bugs (the user's go, 2026-12-13): NV-1 is done (Reload saves from the moment the script shows); then KP-30 (one
   `readVersion` that mends repeated row ids), KP-27 (a double Stop leaves recording stuck), then KP-24, KP-28, KP-16.
   Each in ROADMAP.md "Known problems"; at most two building at once.
 

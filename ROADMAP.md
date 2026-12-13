@@ -3168,9 +3168,10 @@ What was never seen working for real, bugs found but not fixed, and open risks, 
 one line per step, stays in docs/known-gaps.md; these are its groups plus problems found elsewhere. Open steps above
 each carry a one-line "Risk:".
 
-- [ ] **NV-1** (found 2026-12-13): typing just before the new-version notice's Reload can be lost: in
-  `newversion.spec`'s first test, under load, script.md lacks the typed words after the reload in 2 runs of 6, on main
-  too, and polling doesn't bring them. Not yet looked into; it made UI-4's CI fail once (re-run passed).
+- [x] **NV-1** (found 2026-12-13, fixed 2026-12-13): typing just before the new-version notice's Reload could be lost.
+  The Reload's save was only set up once comments, takes and counts were read (`Session.start`), but the script can be
+  typed in as soon as it shows; under load Reload then saved nothing. The save is now set up as the script opens
+  (lib/session.svelte.md). `newversion.spec` Reload test: 3 failures in 8 under load before, 0 in 110 after.
 - [ ] **KP-1** Windows and Edge: nearly every step was seen only in test Chromium on Linux. Not seen on the work PC:
   Edge's spell check and IME in the live Markdown boxes (LM-1 to LM-3), the sealed app's Save and Open windows
   (SE-10, SE-13), picture-in-picture (PB-4), printing (EX-15, EX-18), right-click and Shift+right-click (AR-7b), the
@@ -3298,6 +3299,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   words. Held by: plugins are open source, added by a person who saw the licence and source, and pinned by
   fingerprint; the app never claims a plugin can't send anything out (lib/sandbox.md). Look again when browsers gain
   a way to block it.
+- [ ] **KP-32** A script left while it still opens keeps its clock (found 2026-12-13 by NV-1's review, not built):
+  Editor.svelte's `onMount` calls `session.start()` after its reads without checking the screen is gone, so on a slow
+  drive the left script keeps writing "… is editing" every 60 s and checking every 5 s until the tab closes. Fix:
+  `start()` does nothing once `close()` ran, with a unit test.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

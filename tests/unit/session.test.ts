@@ -2,10 +2,13 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
 import { filesRead, readText } from '../../src/lib/read';
+import { saved } from '../../src/lib/leaving';
 import { Session, type Parts } from '../../src/lib/session.svelte';
 
 // An open script's life (lib/session.svelte.ts), against a folder in memory with the clock in the test's hands.
 const SCRIPT = '---\ntitle: T\n---\n';
+
+const sessions: Session[] = []; // closed after each test, so `saved()` never reaches another test's session
 
 async function opened() {
   const root = await memFolder('Shared');
@@ -22,6 +25,7 @@ async function opened() {
     busy: () => false,
   };
   const session = new Session(root, () => 'Sam', () => {}, () => {});
+  sessions.push(session);
   const found = await session.open(['Episode'], parts);
   // When this person's "… is editing" file last said they were here.
   const editing = async (): Promise<string> => {
@@ -48,6 +52,7 @@ describe('Session', () => {
     vi.stubGlobal('window', { addEventListener: () => {}, removeEventListener: () => {} });
   });
   afterEach(() => {
+    for (const s of sessions.splice(0)) s.close('Sam');
     vi.useRealTimers();
     vi.unstubAllGlobals();
   });
@@ -57,6 +62,7 @@ describe('Session', () => {
     expect(found).toBe(true);
     expect(session.file.script).not.toBeNull();
     const none = new Session(await memFolder('Empty'), () => 'Sam', () => {}, () => {});
+    sessions.push(none);
     expect(await none.open(['Nothing'], {} as Parts)).toBe(false);
   });
 
@@ -79,6 +85,51 @@ describe('Session', () => {
     const ticks = calls.counts;
     await vi.advanceTimersByTimeAsync(120_000);
     expect(calls.counts).toBe(ticks); // closed: the clock has stopped
+  });
+
+  // NV-1: the script can be typed in as soon as it is open, while comments, takes and counts are still read (`start`
+  // comes after them). "New version" Reload's `saved()` must already save that typing.
+  it('typing before the clock starts is saved by saved() (Reload to a new version)', async () => {
+    const { session } = await opened();
+    session.file.script!.intro = 'Typed just before the reload.';
+    session.file.edited();
+    expect(session.file.status).toBe('waiting');
+    await saved();
+    expect(session.file.status).toBe('saved');
+    expect(session.file.shared).toContain('Typed just before the reload.');
+  });
+
+  it('a Reload while the script still opens waits for the opening, then saves', async () => {
+    const root = await memFolder('Shared');
+    const dir = await root.getDirectoryHandle('Episode', { create: true });
+    const w = await (await dir.getFileHandle('script.md', { create: true })).createWritable();
+    await w.write(SCRIPT);
+    await w.close();
+    const session = new Session(root, () => 'Sam', () => {}, () => {});
+    sessions.push(session);
+    const opening = session.open(['Episode'], {} as Parts);
+    const leave = vi.spyOn(session.file, 'leave');
+    let done = false;
+    const saving = saved().then(() => (done = true));
+    expect(leave).not.toHaveBeenCalled();
+    await opening;
+    await saving;
+    expect([done, leave.mock.calls.length]).toEqual([true, 1]);
+  });
+
+  it('a script closed while it still opens leaves no saver behind', async () => {
+    const root = await memFolder('Shared');
+    const dir = await root.getDirectoryHandle('Episode', { create: true });
+    const w = await (await dir.getFileHandle('script.md', { create: true })).createWritable();
+    await w.write(SCRIPT);
+    await w.close();
+    const session = new Session(root, () => 'Sam', () => {}, () => {});
+    const opening = session.open(['Episode'], {} as Parts);
+    session.close('Sam');
+    expect(await opening).toBe(true);
+    const leave = vi.spyOn(session.file, 'leave');
+    await saved();
+    expect(leave).not.toHaveBeenCalled();
   });
 
   it('a hidden tab is not checked; shown again, it is checked at once', async () => {
