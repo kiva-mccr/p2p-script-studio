@@ -1139,6 +1139,7 @@ and suggestions, keeps every version, and exports them for production.
   windows in the code, Settings and Shared files, are pinned to the screen with a gap at the top, so which one the
   user saw (or a menu or panel inside the page) is to be confirmed first. Bug fix, no mock-up needed.
   Risk: which window the user saw is unknown, so a fix could land on the wrong one: confirm with the user first.
+  The user doesn't remember which (2026-12-13): open until it is seen again.
 - [x] **AP-37** When others were last here (asked by the user; reframed for the network drive as "last seen", board
   62, agreed 2026-11-14 with all six choices): no new files. The "… is editing" file Sam writes every 30 s stays when
   Sam leaves, as one last file marked `left` (older ones removed; written once). The top bar says "Sam is editing" as
@@ -2852,7 +2853,7 @@ stays as it is. Blend mock-up: https://claude.ai/artifact/QmxhMW9VZxVqFg4XqjMgNt
     computer (no GPU here).
     WebGPU is used only by the speech models, which already ask for "high-performance"; Chrome on Windows has long
     ignored that and used the GPU Windows gives the browser (Windows' Graphics settings can set it).
-  - [x] **PB-7** (found fixing flaky tests, 2026-12-10; Kiva's go the same day, plan 2 of the easy wins) The video
+  - [x] **PB-7b** (was a second PB-7, renamed 2026-12-13, KP-29; found fixing flaky tests, 2026-12-10; Kiva's go the same day, plan 2 of the easy wins) The video
     Edit window's filmstrip (`drawStills`, lib/clipmedia.ts) and a video's frame in exports and collages (`picture`,
     lib/editmedia.ts) drew right after `seeked`: on a busy page the frame may not be there yet. They now wait for it
     as the row's still does (`onFrame`, `frameThere` in lib/preview.ts). Tested with frames made 300 ms late
@@ -3237,11 +3238,13 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   the fix is one line. Done 2026-12-11: MIT, the user's pick.
 - [x] **KP-18** The Guardrails are out of date: "No sidebars" (the docked panels, DK-1, are side panels now) and "the
   team's OneDrive folder" (a mapped network drive now), also in Decisions. New wording for the user to agree.
-- [ ] **KP-19** Notes that no longer match the code: screens/Editor.md names five things gone (`lookForRow`,
+- [x] **KP-19** Notes that no longer match the code: screens/Editor.md names five things gone (`lookForRow`,
   `officialNumber`, `sideOpen`, `sideTab`, `openThreads`), lib/followrow.md names `playKeys`; screens/SortBlock.svelte
-  and lib/speech.worker.ts have no note; lib/sandbox.md sits away from public/sandbox.html.
-- [ ] **KP-20** .claude/status.md is one bullet of about 110 lines, mostly "X is done" that ROADMAP.md already holds.
-  Rewrite it as about 15 lines: Now, Next, Waiting on the user.
+  and lib/speech.worker.ts have no note; lib/sandbox.md sits away from public/sandbox.html. Done (2026-12-13): the notes name today's code; SortBlock.svelte and speech.worker.ts were
+  already covered by the headings of screens/Lift.md and lib/listen.md; lib/sandbox.md stays in lib/ (public/ ships
+  every file) and says so.
+- [x] **KP-20** .claude/status.md is one bullet of about 110 lines, mostly "X is done" that ROADMAP.md already holds.
+  Rewrite it as about 15 lines: Now, Next, Waiting on the user. Done (2026-12-13): about 25 lines, Now, Next, Waiting on the user, Standing notes.
 - [x] **KP-21** Small: a suggestion's "Why" in the Comments panel shows an equation as raw TeX (`renderMath` isn't
   called there since LM-2). Done (2026-12-12): the Why draws its equations (`use:math`, now one action in lib/format.ts
   instead of four copies).
@@ -3280,9 +3283,9 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   oldest skim past `KEEP` and closes its pictures, but SharedFiles.svelte keeps its own map of skims while the window
   is open and draws the closed ones. Fix: ask `skimOf` each time instead of keeping a second map. Smaller: a skim
   whose first still came back empty (a broken worker) is kept and never asked for again.
-- [ ] **KP-29** Small, text: ROADMAP.md has two ticked **PB-7**s (the export's collage videos, and the filmstrip
+- [x] **KP-29** Small, text: ROADMAP.md has two ticked **PB-7**s (the export's collage videos, and the filmstrip
   waiting for `seeked`); the user picks a new ID for the second. screens/List.md says "Last edited by" isn't shown,
-  but List.svelte shows it (one more for KP-19).
+  but List.svelte shows it (one more for KP-19). Done (2026-12-13): the second is PB-7b (the user's pick), notes and code comments follow; List.md fixed.
 - [ ] **KP-30** Small, found by KP-23 (seen in an e2e test): a version holding one row id twice still gets the wrong
   summary in History ("Edited rows 1 and 2" when only row 1 changed), because the summary and the other readers of
   old versions (lib/history.ts, changes.ts, visit.ts, comealong.ts, merge.ts, autoresolve.ts, started.ts, History's

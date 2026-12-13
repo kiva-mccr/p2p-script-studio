@@ -4,6 +4,8 @@ The locked box. Plugins run here too (PL-1a, `screens/PluginBox.svelte`, lib/plu
 here, framed by `screens/WikiFile.svelte` with `sandbox="allow-scripts"`. The app posts the file's HTML once the frame
 says it's ready; its inline script puts it in place, runs its scripts and posts its height back.
 
+- **Where:** this note stays in lib/, not beside the page: everything in public/ is copied to the live site as it
+  is (KP-19, 2026-12-13).
 - **Tests:** `tests/e2e/wiki.spec.ts` (a calculator runs, can't reach the app), `tests/e2e/plugins.spec.ts` (a plugin does, with the storage stand-in), `tests/unit/csp.test.ts` (the policy).
 
 ## Rules and pitfalls

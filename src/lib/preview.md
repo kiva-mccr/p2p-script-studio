@@ -28,7 +28,7 @@ TIFF (UTIF) or of a PDF's page 1 (pdf.js) with its page count; the first 3 lines
   still then waits for the next frame shown (`onFrame`, `requestVideoFrameCallback`) and is taken again. Waiting
   for a frame every time hung instead: the sought frame had often been shown before `seeked`, and none came after.
 - `onFrame` and `frameThere` are shared: the filmstrip (lib/clipmedia.ts) and a video's frame in exports
-  (lib/editmedia.ts `picture`) wait the same way (PB-7, tested with `slowFrames` in tests/e2e/folder.ts).
+  (lib/editmedia.ts `picture`) wait the same way (PB-7b, tested with `slowFrames` in tests/e2e/folder.ts).
 - PB-9: a video's still (and its length) is kept with a `key` as a picture's small copy is, and `warmThumbs` makes
   them too: each took 1.4 to 1.9 s on Kiva's computer, every time the timeline opened. `url` is still the file's own.
 - PF-21: given a `key` (`thumbKey`: script folder name and path), a picture's or TIFF's small copy is kept in this
