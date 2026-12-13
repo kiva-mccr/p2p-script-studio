@@ -26,7 +26,9 @@
   import type { Script } from '../lib/script';
   import Loading from './Loading.svelte';
   import NameFiles from './NameFiles.svelte';
-  import { toName } from '../lib/naming';
+  import { newName, renameAsset, toName } from '../lib/naming';
+  import { problem } from '../lib/problems';
+  import { acts } from '../lib/acts';
   import KindChips from './KindChips.svelte';
   import { findIn, fits, type Chip } from '../lib/browse';
 
@@ -122,6 +124,50 @@
     }
   }
 
+  // Rename (AS-16c, Kiva 2026-12-13: "rename … for sure"; here in the Assets tab): F2 or the right-click menu turns a
+  // file's name into a box; Enter (or leaving it) renames the file in assets/ and on every row, one Undo step (AS-10's
+  // renameAsset); Esc leaves it. Only a file of this script's own assets/ that is there, and not while locked.
+  // `renaming` is the place being renamed, not the file: by row, a file in two rows has two places, and two boxes
+  // fought for the keyboard (the fresh-eyes review). `at` is the row by row, 0 in the by-need list.
+  let renaming = $state<string | null>(null);
+  const placeId = (a: Asset, at: number) => `${at}:${a.target}`;
+  let typed = $state('');
+  const canRename = (a: Asset) => !lock.on && a.kind === 'path' && /^assets\/[^/]+$/.test(a.target) && !missing.has(a.target);
+  function startRename(a: Asset, at: number) {
+    if (!canRename(a)) return;
+    typed = a.target.slice(7);
+    renaming = placeId(a, at);
+  }
+  async function rename(a: Asset, at: number) {
+    if (renaming !== placeId(a, at)) return;
+    renaming = null;
+    if (!canRename(a)) return; // locked, or the file gone, while the box was open
+    const old = a.target.slice(7), wanted = newName(old, typed);
+    if (!wanted) return;
+    try {
+      const done = await renameAsset(dir, () => script, a.target, wanted, onApart);
+      onUndo({ name: done.path.slice(7), what: ' is the new name, in assets/ and its rows.', back: done.back, again: done.again });
+    } catch (e) {
+      onNotice(problem(`${old} couldn't be renamed. If the shared folder is busy, wait a moment and try again.`, 'renaming a file', e));
+    }
+  }
+  // The name box, its stem chosen so typing replaces the name and keeps the extension.
+  const pickStem = (box: HTMLInputElement) => {
+    box.focus();
+    const dot = box.value.lastIndexOf('.');
+    box.setSelectionRange(0, dot > 0 ? dot : box.value.length);
+  };
+  function nameKey(e: KeyboardEvent, a: Asset, at: number) {
+    if (e.key === 'Enter') (e.preventDefault(), void rename(a, at));
+    else if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), (renaming = null));
+  }
+  const fileActs = (a: Asset, at = 0) => () => [
+    a.kind !== 'words' && { name: a.kind === 'link' ? 'Open the link' : 'Open', run: () => void open(a) },
+    canRename(a) && { name: 'Rename', key: 'F2', run: () => startRename(a, at) },
+    '-' as const,
+    ...a.rows.map((n) => ({ name: `Go to row ${n}`, run: () => onJump(n) })),
+  ];
+
   function order() {
     choices.set('assets-order', byRow ? '' : 'row');
   }
@@ -142,9 +188,17 @@
   }
 </script>
 
+{#snippet opener(asset: Asset, at: number)}
+  {#if renaming === placeId(asset, at)}
+    <input class="rename" aria-label="New name for {asset.target.slice(7)}" bind:value={typed} {@attach pickStem} onkeydown={(e) => nameKey(e, asset, at)} onblur={() => rename(asset, at)} data-hide />
+  {:else}
+    <button class="open" onclick={() => open(asset)} onkeydown={(e) => e.key === 'F2' && (e.preventDefault(), startRename(asset, at))}><span data-hide>{asset.label}</span></button>
+  {/if}
+{/snippet}
+
 {#snippet item(asset: Asset, kind: 'lost' | 'find' | 'here')}
   {@const t = thumb(asset)}
-  <li class={kind}>
+  <li class={kind} {@attach acts(fileActs(asset))}>
     <span class="thumb" aria-hidden="true">
       {#if t}<img src={t} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />
       {:else if asset.kind === 'link'}↗{/if}
@@ -153,7 +207,7 @@
       {#if kind === 'find'}
         <span data-hide>{bare(asset.label)}</span>
       {:else}
-        <button class="open" onclick={() => open(asset)}><span data-hide>{asset.label}</span></button>
+        {@render opener(asset, 0)}
         <span class="where" data-hide>{asset.kind === 'link' ? asset.target.replace(/^https?:\/\//, '') : asset.target}</span>
       {/if}
     </span>
@@ -201,9 +255,9 @@
                 {#if asset.kind === 'words'}
                   <li class="find">To find: <span data-hide>{bare(asset.label)}</span>{#if asset.who.length}{' · '}<span data-hide>{asset.who.join(', ')}</span>{/if}</li>
                 {:else if asset.kind === 'path' && missing.has(asset.target)}
-                  <li class="lost"><button class="open" onclick={() => open(asset)}><span data-hide>{asset.label}</span></button> · missing</li>
+                  <li class="lost" {@attach acts(fileActs(asset, row.n))}><button class="open" onclick={() => open(asset)}><span data-hide>{asset.label}</span></button> · missing</li>
                 {:else}
-                  <li><button class="open" onclick={() => open(asset)}><span data-hide>{asset.label}</span></button>{asset.kind === 'link' ? ' ↗' : ''}</li>
+                  <li {@attach acts(fileActs(asset, row.n))}>{@render opener(asset, row.n)}{asset.kind === 'link' ? ' ↗' : ''}</li>
                 {/if}
               {/each}
             </ul>
@@ -267,6 +321,8 @@
   .open { align-self: flex-start; max-width: 100%; padding: 0; border: 0; background: none; color: var(--ink); font-size: var(--text-l);
     font-weight: 500; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .open:hover { text-decoration: underline; }
+  .rename { align-self: flex-start; width: min(100%, 320px); min-height: 32px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--accent);
+    border-radius: var(--radius-m); font: inherit; font-size: var(--text-l); color: var(--ink); }
   .where { font-size: var(--text-s); color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rows { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; }
   .jump { min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--radius-m); background: none; color: var(--accent); font-size: var(--text-m); white-space: nowrap; }

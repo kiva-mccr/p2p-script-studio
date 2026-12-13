@@ -15,6 +15,13 @@ the "Name files one by one" button (`NameFiles.svelte`, AS-10), shown only when 
   row or section with nothing kept is left out); the counts at the top stay whole. Matched by `assetKey`, since
   `assetRows` and `assetList` are separate calls with objects of their own.
 
+- Rename (AS-16c): F2 on a file's name or its right-click menu (`fileActs`, which also opens it and goes to its rows)
+  turns the name into a box, its stem chosen; Enter or leaving the box renames through AS-10's `renameAsset`, one
+  Undo step; Esc leaves it (and is stopped there, so nothing else takes it). The box belongs to a place (`placeId`: the row, by
+  row), not the file: a file in two rows showed two boxes that took the keyboard from each other and closed both.
+  Locked while the box was open: nothing is renamed. Only a file there in this script's own
+  `assets/`, never while locked; a name that only changes case or is empty does nothing (`newName`).
+
 - Giving a shot to someone changes the Files line in every row that has it and calls `onChange`, so it saves, merges
   and gets History and Ctrl+Z like any edit. `script` is bound for that, as in Credits.
 

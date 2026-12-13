@@ -1825,9 +1825,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     closes only the look; arrow keys move across the tiles by Tabster's Mover (lib/tabgrid.ts; roving-tabindex was
     checked and left: a fixed column count, an unreachable last row, a debug log in its published file); Ctrl+A ticks
     every file shown.
-  - [ ] **AS-16c** Grid / List; List shows kind, length, pixels, file size and rows, its headings sort on a click and
-    reverse on a second (TanStack Table); right-click menu (Look, Tick, Open, Show rows, Rename, Edit); Rename any file
-    in this script, every row using it rewritten (AS-10's way).
+  - [x] **AS-16c** Grid / List in Reuse a file; List (screens/FileList.svelte, TanStack Table) shows kind, length,
+    pixels, file size and the rows, read from each file's start only (lib/fileinfo.ts: image-size for pictures,
+    Mediabunny for video and sound); its headings sort on a click and reverse on a second. Right-click a file: Look,
+    Tick, Open. Rename in the Assets tab (Kiva's card, Claude's pick: there only), F2 or right-click, every row
+    rewritten, one Undo (AS-10's `renameAsset`).
   - [ ] **AS-16d** Sound tiles: a waveform, hover to hear and scrub (wavesurfer.js and its Hover plugin).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.

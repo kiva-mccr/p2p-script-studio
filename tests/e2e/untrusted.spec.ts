@@ -96,6 +96,22 @@ test('A hostile script.md shows as text in Write, Review, History, Share, Print,
   await expect(page.getByText('[click](javascript:window.pwned=1)', { exact: true }).first()).toBeVisible(); // words, not a link
   expect(await planted(page), 'Write').toEqual([]);
 
+  // AS-16c: Reuse a file's List view and the Assets tab's Rename box.
+  await page.getByLabel('Dialogue, row 1').hover();
+  await page.getByRole('button', { name: '+ Add', exact: true }).first().click();
+  await page.getByRole('button', { name: 'Reuse a file…' }).click();
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click();
+  await expect(page.locator('tbody .file').first()).toBeVisible();
+  // The row's + Add stays open behind the window, with the app's own <form> for a link or a note.
+  expect((await planted(page)).filter((p) => p !== '<form>'), 'Reuse a file, List').toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  await page.getByRole('region', { name: 'Assets' }).getByRole('button', { name: 'evil.svg' }).press('F2');
+  await expect(page.getByLabel('New name for evil.svg')).toBeFocused();
+  expect(await planted(page), 'Assets, Rename').toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: /^Write/ }).click();
+
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await expect(page.getByLabel('How it looks in Teams')).toContainText('Sneaky <img src=x');
   expect(await planted(page), 'Share').toEqual([]);
