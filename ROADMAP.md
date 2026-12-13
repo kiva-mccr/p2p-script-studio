@@ -3296,6 +3296,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   words. Held by: plugins are open source, added by a person who saw the licence and source, and pinned by
   fingerprint; the app never claims a plugin can't send anything out (lib/sandbox.md). Look again when browsers gain
   a way to block it.
+- [ ] **KP-32** A script left while it still opens keeps its clock (found 2026-12-13 by NV-1's review, not built):
+  Editor.svelte's `onMount` calls `session.start()` after its reads without checking the screen is gone, so on a slow
+  drive the left script keeps writing "… is editing" every 60 s and checking every 5 s until the tab closes. Fix:
+  `start()` does nothing once `close()` ran, with a unit test.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

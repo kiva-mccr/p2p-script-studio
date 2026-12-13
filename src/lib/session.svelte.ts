@@ -61,11 +61,12 @@ export class Session {
   // `branch`: the branch to work in (HI-4c), '' for script.md.
   async open(path: string[], parts: Parts, branch = ''): Promise<boolean> {
     this.#parts = parts;
+    const opened = this.#news.look().then(() => this.file.open(path, branch));
     // Reload to a new version saves first (KP-11), from the moment the script shows: it can be typed in while the
     // opening still finishes and comments, takes and counts are read (NV-1: registered in `start`, that typing was lost).
-    this.#unsave = saver(async () => void (this.file.script && (await this.file.leave())));
-    await this.#news.look();
-    return this.file.open(path, branch);
+    // It waits for the opening to finish first: before that, who else is editing isn't read and anyone would keep.
+    this.#unsave = saver(async () => void ((await opened.catch(() => false)) && (await this.file.leave())));
+    return opened;
   }
 
   // Once everything is read: the clock starts, and touches are listened for. `takes` were just read.

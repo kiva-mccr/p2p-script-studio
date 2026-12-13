@@ -44,4 +44,5 @@ up to date is handed over by the Editor as `parts` (takes, comments, missing fil
   the folder worked in (`file.work`), not the script's.
 - Reload to a new version (KP-11) saves through `saver()` (lib/leaving.ts), registered at the start of `open`, not in
   `start`: the script shows and takes typing before comments, takes and counts are read, and under load Reload saved
-  nothing in that gap (NV-1). It does nothing until the script is read (`file.script`).
+  nothing in that gap (NV-1). It first waits for `file.open` to finish: mid-open, the editors aren't read yet, so
+  every computer would think itself the keeper and write script.md.
