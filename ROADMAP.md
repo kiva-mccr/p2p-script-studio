@@ -3317,6 +3317,36 @@ were left out.
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.
 
+### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
+
+Read in the code and measured, nothing run in a browser. Already tight: jscpd finds 0.14% copied lines in src/, knip
+finds no dead code or unused packages. File kinds in ~7 lists are FT-1's, so left out here. Checked and kept as
+they are: KaTeX beside MathLive (MathLive drawing every equation would load far more), the gliding scroll bars
+(nothing does the glide), the row window (CSS `content-visibility` would still make every row, only not draw it),
+and the big files (Editor.svelte 844 lines; splitting saves no lines).
+
+- [ ] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May
+  2024) for Mediabunny's own (@mediabunny/mp3-encoder, MPL-2.0, same maker as mediabunny already in the site), which
+  also writes the .wav, so lib/wav.ts's hand-made header goes; TIFF previews (utif, last release 2022, reads files
+  from anyone) for `tiff` (image-js, MIT, typed, so its globals.d.ts stub goes). Small. About 60 lines less, one
+  package fewer. Risk: low; checked by decoding the made files in tests. Opus.
+- [ ] **SM-2** Word lining-up by jsdiff (`diff`, BSD-3, 2026): lib/timeline.ts `matchHeard` (cuts on a word, words
+  lit as spoken) and lib/joining.ts `pieces` (History's Join) each build their own n × m table; `diffArrays` does it
+  and is faster on a long video. lib/subtitles.ts keeps its own (it pairs misheard words, which jsdiff can't). Small.
+  About 25 lines less. Risk: low to medium, a tie may pick another equal word; the unit tests hold the picks. Opus.
+- [ ] **SM-3** Wiki pages drawn by a Markdown library: lib/wikitext.ts `pageChunks` is a hand-made Markdown reader
+  (about 70 lines, its own HTML escape) with no nested lists or tables. `marked` (MIT, updated 2026-12) with raw HTML
+  off and two small extensions (`[[Page]]` links, file embeds). Gains nested lists and tables for free. Medium.
+  About 60 lines less. Risk: medium, strangers' text becomes HTML; untrusted.spec.ts and wikitext.test.ts must
+  pass unchanged. Opus.
+- [ ] **SM-4** One "size as text": eight screens write file sizes their own way (some 1,000,000 bytes a MB, some
+  1,048,576; "MB" or "GB" by hand). One `size()` beside `clock` in lib/time.ts, by the browser's own
+  Intl.NumberFormat. Small. About 15 lines less; a few sizes read slightly differently (all one way). Risk: low. Opus.
+- [ ] **SM-5** Write's Comments tab and Review's comments share about 35 copied lines (jscpd): one shared part.
+  Small. About 30 lines less. Risk: low; proved with pixel-exact screenshots before and after. Opus.
+- [ ] **SM-6** ROADMAP.md is 368 kB: 348 ticked steps, 43 open. Ticked phases move to docs/roadmap-done.md (IDs kept,
+  searchable), Decisions and everything open stay here. Small, text only. Every session reads less. Risk: low. Opus.
+
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
@@ -3410,6 +3440,13 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   - "Vignette", a professional photo editor (https://claude.ai/artifact/MezD4eCtthL58aUxjAnKsa): the user wants it
     as one of the HTML plugins for a future image editor. It carries its own libraries (flashraw, MIT, a WebAssembly
     camera-RAW reader), so its licences and size need checking first.
+    Tested first (the user's pick, 2026-12-13, from a mock-up of ten ideas: https://claude.ai/artifact/JTr4w8F5jToT6ZKGVt6y9H):
+    photos only, run unchanged from plugins/ with a small adapter for its Save (docs/plugins.md, "A Claude artifact
+    as a plugin"); works locally and on the live site in test Chromium. Kept in the user's folder, not this repo (no
+    licence stated on the page). Later, if wanted: camera RAW (its WebAssembly reader folded into the page; the box
+    blocks workers, so decoding would run on the page).
+  - Other first-test ideas from that mock-up, unranked: Chart maker (Chart.js), Voice clean-up (RNNoise), Screenshot
+    marker (TOAST UI Image Editor), Key terms (compromise), Grammar check (Harper), Plain words, Diagram maker (Mermaid).
   - "Icons in motion" (https://claude.ai/artifact/H8GjxJhv51i8it2wRyBKMv): animated icons drawn on a grid; "could be
     cool to use", perhaps for the app's own icons or as on-screen graphics in scripts.
   - A third artifact (https://claude.ai/artifact/VYTNG7sxfM26e9qhHxCCxF): written outside the user's organization,
@@ -3446,18 +3483,19 @@ Settings › You; older work follows a new name; the picture is centred, and can
   The chosen file is read once into memory and never again; what it is comes from what is inside (file-type), not
   its name; an iPhone's HEIC converts by itself (heic-to, fetched only then); the file chooser offers only picture
   kinds that can be dealt with; a failure says why (couldn't be opened, couldn't be converted, not a picture).
-- [x] **FT-1** Pictures that sort themselves out in every upload (2026-12-13; the user: "this sort of image
+- [ ] **FT-1** (idea, unranked; the user asked how file types are handled, 2026-12-13): the site tells a file's
+  kind for previews by the end of its name, in about seven lists (lib/preview.ts `KINDS`, Attached, Print, timeline,
+  video, editxml, editmedia), and pasted pictures by the browser's reported type, so a JPEG saved as `.jfif` gets no
+  preview. One shared list, with file-type (in the site since ME-1c) looking inside where the name is missing or wrong.
+- [x] **FT-2** Pictures that sort themselves out in every upload (2026-12-13; the user: "this sort of image
   conversion should apply to not just profile pictures but also ones uploaded as script content", "use the original
   assets when possible, but when not possible things need to be universal and simple"; LGPL is fine, GPL isn't). One
-  shared helper (lib/usable.md): a file on its way into the folder is looked at by what is inside it (file-type); one
-  the browser shows is kept exactly as it is; an iPhone's HEIC or HEIF is saved as a JPEG of the same name
-  (heic-to), and Images and Files says so in a note. Used by Images and Files (choose, drop, paste), the timeline's
-  Add pictures, a comment's files, a source's picture and your own picture. Left alone: files already in the folder,
-  copies between scripts, videos and sound.
-- [ ] **FT-2** (idea, unranked; the user asked how file types are handled, 2026-12-13): the site still tells a
-  file's kind for previews by the end of its name, in about seven lists (lib/preview.ts `KINDS`, Attached, Print,
-  timeline, video, editxml, editmedia), so a JPEG saved as `.jfif` gets no preview. One shared list, with file-type
-  (in the site since ME-1c) looking inside where the name is missing or wrong.
+  shared helper (lib/usable.md): a person's file on its way into the folder is looked at by what is inside it
+  (file-type); one the browser shows is kept exactly as it is; an iPhone's HEIC or HEIF is saved as a JPEG of the
+  same name (heic-to), one at a time, and a note says so (or that it couldn't be converted). Used by Images and
+  Files (choose, drop, paste), the timeline's Add pictures, a wiki page's files, a comment's files (when the comment
+  is saved), a source's picture and your own picture. Left alone: files already in the folder, copies between
+  scripts (Reuse a file, Use in script), videos and sound.
 - [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
   the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
 

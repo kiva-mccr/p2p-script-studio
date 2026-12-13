@@ -15,6 +15,6 @@ picture), `findCite`, and `citeKit` (what a field needs to draw and add citation
 - The picker loads again each time it opens, so a source someone else added shows without reopening the script.
 - `citeKit` takes the citation order as one string: Write and Review derive it from the script, so typing that
   doesn't change the order keeps the same kit and no other cell redraws (PF-5's concern).
-- `saveSource` takes the picture through `usable` (FT-1, lib/usable.md): a HEIC is kept as a JPEG.
+- `saveSource` takes the picture through `usable` (FT-2, lib/usable.md): a HEIC is kept as a JPEG.
 - `pictureUrl` only opens a plain file name in `wiki/sources/` (no `/`, no leading dot).
 - `saveSettings` writes citations.json in turn (`inTurn`, lib/inturn.md): Settings changes the mark and the style one after the other, and two writes at once could leave the older (seen once on GitHub's runner, 2026-12-09).

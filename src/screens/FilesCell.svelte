@@ -20,7 +20,7 @@
   import EditClip from './EditClip.svelte';
   import { readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
   import { addAsset, assetFile } from '../lib/folder';
-  import { converted, usable } from '../lib/usable';
+  import { usable } from '../lib/usable';
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
   import { thumbKey } from '../lib/thumbs';
@@ -249,7 +249,7 @@
   function picked() {
     const chosen = Array.from(picker.files ?? []);
     picker.value = '';
-    void addFiles(chosen);
+    addFiles(chosen);
   }
 
   // Files dropped from Explorer (#262): while files are over the page every cell has a dashed outline
@@ -269,7 +269,7 @@
     if (locked || !carriesFiles(e)) return;
     e.preventDefault();
     helpers.used('drop-cells');
-    void addFiles(Array.from(e.dataTransfer!.files));
+    addFiles(Array.from(e.dataTransfer!.files));
   }
 
   // A file of this row can be carried (AR-7c, Lift.md): to another row, which then uses it too (Write adds the same
@@ -318,7 +318,7 @@
     const pictures = Array.from(e.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
     if (!pictures.length || locked) return;
     e.preventDefault();
-    void addFiles(pictures.map((file) => new File([file], pastedName(file, new Date()), { type: file.type })));
+    addFiles(pictures.map((file) => new File([file], pastedName(file, new Date()), { type: file.type })));
   }
 
   // Files being copied into the script's folder: each shows a tile at once (with its still or picture, made from the
@@ -329,32 +329,41 @@
   let line = Promise.resolve(); // one copy at a time, in the order chosen
   const copyOf = (id: number) => copies.find((c) => c.id === id);
 
-  // Each is taken as every browser shows it (lib/usable.md): itself, or a JPEG for a phone's HEIC, said in a note.
-  async function addFiles(picked: File[]) {
-    if (!picked.length) return;
+  function addFiles(chosen: File[]) {
+    if (!chosen.length) return;
     adding = false;
-    const chosen = await Promise.all(picked.map(usable));
-    const said = picked.map((file, i) => converted(file, chosen[i])).filter(Boolean);
-    if (said.length) onNotice(said.join(' '));
     for (const file of chosen) {
       const id = ++copyId;
       copies.push({ id, file, done: 0, stop: new AbortController() });
-      if (previewKind(file.name))
-        void makePreview(file).then((preview) => {
-          const copy = copyOf(id);
-          if (copy) copy.preview = preview;
-          else revokePreview(preview);
-        });
+      if (previewKind(file.name)) preview(id, file);
       line = line.then(() => copyIn(id));
     }
   }
 
+  // A copy's tile gets its picture, made from the picked file.
+  function preview(id: number, file: File) {
+    void makePreview(file).then((preview) => {
+      const copy = copyOf(id);
+      if (copy) copy.preview = preview;
+      else revokePreview(preview);
+    });
+  }
+
+  // Each file is first taken as every browser shows it (lib/usable.md): itself, or a JPEG for a phone's HEIC, said
+  // in a note. One at a time, in this line: a batch of phone photos converted at once would take all the memory.
   async function copyIn(id: number) {
     const copy = copyOf(id);
     if (!copy) return; // stopped while it waited
     try {
-      const path = await addAsset(dir, copy.file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
-      if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, copy.file.size);
+      const { file, said } = await usable(copy.file);
+      if (said) onNotice(said);
+      if (copy.stop.signal.aborted) return;
+      if (file !== copy.file) {
+        copy.file = file;
+        preview(id, file);
+      }
+      const path = await addAsset(dir, file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
+      if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, file.size);
       copies = copies.filter((c) => c.id !== id);
       onChange(withLine(files, path));
     } catch (e) {

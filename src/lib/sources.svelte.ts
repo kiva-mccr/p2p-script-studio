@@ -105,7 +105,7 @@ const saving = inTurn();
 
 // Saves a source: a new one (no key) gets one from its title. `picture`: a new excerpt picture, saved beside it.
 export async function saveSource(root: FileSystemDirectoryHandle, source: Source, picked?: File): Promise<Source> {
-  const picture = picked && (await usable(picked)); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
+  const picture = picked && (await usable(picked)).file; // itself, or a JPEG for a phone's HEIC (lib/usable.md)
   const dir = (await folder(root, [WIKI, SOURCES], true))!;
   const saved = { ...source, key: source.key || keyFor(source.title, new Set(cites.sources.map((s) => s.key))) };
   if (picture) {

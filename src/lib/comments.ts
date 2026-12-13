@@ -291,7 +291,7 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
   const taken = new Set<string>();
   const saved: Attachment[] = [];
   for (const picked of files) {
-    const file = await usable(picked); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
+    const { file } = await usable(picked); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
     const name = await freeName(file.name, (name) => taken.has(name.toLowerCase()));
     taken.add(name.toLowerCase());
     await writeFile(folder, name, file);

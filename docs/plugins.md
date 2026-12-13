@@ -97,6 +97,16 @@ One self-contained .html file. The locked box loads nothing, so an app that fetc
 .js or .css files, fonts or a server won't work until it is bundled into a single file. `localStorage` and
 `sessionStorage` are stand-ins that forget everything when the plugin closes.
 
+## A Claude artifact as a plugin
+
+An app made as a Claude artifact can run here unchanged when it is one .html file (its pictures inside it). Two
+things differ from the artifact viewer: Google Fonts don't load (system fonts are used), and its Claude features and
+Save (`window.claude`'s "downloads") are missing. Many such apps turn those off by themselves and fall back to
+showing the result for a right-click, which the box can't catch. A small adapter gives Save back by handing the app a
+stand-in whose `save({ filename, data })` makes an ordinary download, which the site catches as "Save as a new file".
+Where the app keeps its "downloads" is the app's own: the first one tried (a photo editor, PL-2, 2026-12-13) exposed
+it as `window.__app.S.downloads`, so its adapter is a dozen lines and sends nothing else.
+
 ## Adding, and what is agreed
 
 Everyone who opens the folder sees the same plugins; each person adds the ones they want, once per browser. Adding

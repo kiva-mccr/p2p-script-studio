@@ -25,7 +25,7 @@ rows (AP-9) are kept here too (`flag`, `unflag`; `flags()` says which rows are f
 - Edit, delete and undelete (RV-7) count only when `who` is the author's. `threads()` returns copies with the
   newest text and `edited` (the time of the last edit); deleted ones are left out unless `withDeleted` (Review's
   Undo). `edited` and `deleted` are worked out, never written to a file.
-- A comment's files pass `usable` as they are saved (FT-1, lib/usable.md): a HEIC is kept as a JPEG.
+- A comment's files pass `usable` as they are saved (FT-2, lib/usable.md): a HEIC is kept as a JPEG.
 - Files on comments (RV-11): `addNote(dir, entry, now, attach)` copies the new files into
   `.studio/files/<note id>/` before writing the note, so a note never names a file that isn't there, and appends
   them to `entry.files`. Two with the same name in one note become "image.png" and "image 2.png" (pasted screenshots

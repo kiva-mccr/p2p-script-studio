@@ -1,4 +1,4 @@
-// Files as every browser shows them (FT-1; the user, 2026-12-13: "use the original assets when possible, but when
+// Files as every browser shows them (FT-2; the user, 2026-12-13: "use the original assets when possible, but when
 // not possible things need to be universal and simple"). A file that comes into the folder is looked at by what is
 // inside it (file-type), never by its name. One the browser shows stays exactly as it is; an iPhone's HEIC or HEIF,
 // which no desktop browser opens, becomes a JPEG (heic-to). Both libraries are fetched only when first needed.
@@ -23,18 +23,17 @@ export async function shown(picture: Blob): Promise<Blob> {
 }
 
 /** A file on its way into the folder: itself, untouched, or for a HEIC a JPEG of the same name ("IMG_0042.jpg").
- * Never throws: a file that can't be read or converted goes in as it is. */
-export async function usable(file: File): Promise<File> {
+ * `said`: words for the page when it was converted, or couldn't be; '' for a file kept as it is. Never throws: a
+ * file that can't be read or converted goes in as it is. */
+export async function usable(picked: File): Promise<{ file: File; said: string }> {
   try {
-    const as = await shown(file);
-    if (as === file) return file;
-    const name = /\.jpe?g$/i.test(file.name) ? file.name : `${file.name.replace(/\.hei[cf]$/i, '')}.jpg`;
-    return new File([as], name, { type: 'image/jpeg', lastModified: file.lastModified });
+    const as = await shown(picked);
+    if (as === picked) return { file: picked, said: '' };
+    const name = /\.jpe?g$/i.test(picked.name) ? picked.name : `${picked.name.replace(/\.hei[cf]$/i, '')}.jpg`;
+    const file = new File([as], name, { type: 'image/jpeg', lastModified: picked.lastModified });
+    return { file, said: `${picked.name} is a HEIC photo, which browsers can't show, so it was saved as a JPEG (${name}).` };
   } catch {
-    return file;
+    // Only a HEIC gets this far and fails (the converter couldn't be fetched, or the photo is damaged).
+    return { file: picked, said: `${picked.name} is a HEIC photo, which browsers can't show, and it couldn't be converted just now, so it was added as it is. Check the connection and add it again.` };
   }
 }
-
-/** Words for the page when `usable` changed a file, or '' when it is the original. */
-export const converted = (from: File, to: File): string =>
-  from === to ? '' : `${from.name} is a HEIC photo, which browsers can't show, so it was saved as a JPEG (${to.name}).`;

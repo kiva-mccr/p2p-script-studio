@@ -15,7 +15,7 @@ reads the chosen file once into a smaller upright copy in memory; `portrait(copy
   A file handed over by a phone or a syncing folder can stop answering after its first read, and a 50-megapixel
   photo decoded a second time beside the placing view's `<img>` is heavy. Placing and cutting use the copy
   (1,600 px at most, already upright, so EXIF can't disagree between the view and the cut).
-- What the file is, and the conversion of an iPhone's HEIC, are `shown`'s (lib/usable.md, FT-1): the same helper
+- What the file is, and the conversion of an iPhone's HEIC, are `shown`'s (lib/usable.md, FT-2): the same helper
   every file that comes into the folder goes through.
 - `Unread` says why no picture came: `gone` (the bytes couldn't be read), `heic` (couldn't be converted), `not`.
   The screen puts each in words.
