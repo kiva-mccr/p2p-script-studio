@@ -23,6 +23,10 @@ site. No other site at all: the speech models are served from it too (SE-5, `lib
   come from the app's own files.
 - dnd-kit (AR-7c) adds its drag styles in a `<style>` tag. The policy was not loosened for it: the same rules are
   served from `src/lift.css` and the library adds nothing (screens/Lift.md).
+- wavesurfer.js (AS-16d) draws in a shadow root with one fixed `<style>`, and its renderer has no other way to style
+  it: `style-src` allows exactly that text by its hash (`WAVESURFER_STYLE`). Updating wavesurfer changes the hash;
+  csp.test.ts works it out from node_modules and fails until `WAVESURFER_STYLE` is the new one. The sealed file's
+  own policy (lib/sealed.ts) allows the same hash.
 - `connect-src data:`: the example's small files are built in as data: URLs and read with `fetch`.
 - Hugging Face was allowed for the models until SE-5 (2026-11-19); the deploy now puts pinned copies beside the site.
 - Links to other sites (GitHub, a file's link) are navigations the user clicks, which the policy doesn't cover.

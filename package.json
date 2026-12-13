@@ -71,7 +71,8 @@
     "svelte-easy-crop": "5.0.1",
     "tabster": "8.9.0",
     "tinykeys": "4.0.1",
-    "utif": "^3.1.0"
+    "utif": "^3.1.0",
+    "wavesurfer.js": "8.1.2"
   },
   "overrides": {
     "sharp": "^0.35.5",

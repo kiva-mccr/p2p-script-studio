@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { FILES_SITE } from '../../src/lib/filesite';
-import { csp, cspTags, policy, POLICY } from '../../src/lib/csp';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { csp, cspTags, policy, POLICY, WAVESURFER_STYLE } from '../../src/lib/csp';
 
 describe('the Content Security Policy (SE-1)', () => {
   it('starts from nothing and lets scripts come only from this site', () => {
@@ -41,5 +43,15 @@ describe('sandbox.html (AP-69)', () => {
   it('loads no file: framed with no origin, the site\'s Cross-Origin-Resource-Policy would refuse it', async () => {
     const { readFileSync } = await import('node:fs');
     expect(readFileSync('public/sandbox.html', 'utf8')).not.toMatch(/\s(src|href)=/);
+  });
+
+  it('allows wavesurfer.js\'s one <style> by its hash, worked out from the installed package (AS-16d)', () => {
+    const js = readFileSync('node_modules/wavesurfer.js/dist/wavesurfer.esm.js', 'utf8');
+    const from = js.indexOf('}>', js.indexOf('<style${')) + 2;
+    const raw = js.slice(from, js.indexOf('</style>', from));
+    expect(raw).not.toContain('${'); // fixed text: a hash can name it
+    const text = new Function(`return \`${raw}\``)() as string; // the template's escapes, as the browser gets them
+    expect(WAVESURFER_STYLE).toBe(`'sha256-${createHash('sha256').update(text).digest('base64')}'`);
+    expect(POLICY['style-src']).toEqual(["'self'", WAVESURFER_STYLE]);
   });
 });

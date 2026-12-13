@@ -22,6 +22,7 @@
   import KindChips from './KindChips.svelte';
   import LookBig from './LookBig.svelte';
   import { tabGrid } from '../lib/tabgrid';
+  import SoundWave from './SoundWave.svelte';
   import FileList, { type Line } from './FileList.svelte';
   import { factsOf, type Facts } from '../lib/fileinfo';
   import { eachAtOnce } from '../lib/atonce';
@@ -352,7 +353,7 @@
     {#if groups?.length}<div class="kinds"><KindChips items={everyFile.map(({ g, f }) => kinded(g, f))} bind:value={chip} unused />
       <span class="views" role="group" aria-label="View">{#each [['grid', 'Grid'], ['list', 'List']] as const as [v, name] (v)}<button aria-pressed={view === v} onclick={() => (view = v)}>{name}</button>{/each}</span></div>{/if}
     <!-- svelte-ignore a11y_no_static_element_interactions (Ctrl+A ticks every file shown; the tiles are the buttons) -->
-    <div {@attach glide} {@attach tabGrid} bind:this={body} class="body" onkeydown={bodyKey}>
+    <div {@attach glide} {@attach tabGrid} bind:this={body} class="body" data-dots="off" onkeydown={bodyKey}>
       {#if !groups}
         <p class="empty">{failed || 'Looking through the scripts…'}<CopyDetails message={failed} /></p>
       {:else if !groups.length && !looking}
@@ -373,6 +374,7 @@
               {@const src = thumb(g, f)}
               {@const key = `${g.folder}/${f.target}`}
               {@const seconds = lengths[key]}
+              {@const sound = f.kind === 'path' && previewKind(f.name) === 'audio'}
               {@const place = onAdd ? placeOf(g, f) : -1}
               <div class="cell" {@attach acts(fileActs({ group: g, file: f }))}>
               <button {@attach seen(g, f)} class="tile" class:on={place >= 0} aria-pressed={onAdd ? place >= 0 : undefined}
@@ -380,9 +382,11 @@
                 onkeydown={(e) => tileKey(e, g, f)}>
                 {#if onAdd}<span class="tick" aria-hidden="true">{place >= 0 ? place + 1 : ''}</span>{/if}
                 <!-- svelte-ignore a11y_no_static_element_interactions (skimming is a look, the tile itself is the button) -->
-                <span class="pic" onpointermove={seconds ? (e) => skim(g, f, e) : undefined} onpointerleave={() => skimming?.key === key && (skimming = null)}>
-                  {#if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(f)}{/if}
-                  {#if seconds}
+                <span class="pic" onpointermove={seconds && !sound ? (e) => skim(g, f, e) : undefined} onpointerleave={() => skimming?.key === key && (skimming = null)}>
+                  {#if sound}<SoundWave read={() => folderOf(g).then((d) => assetFile(d, f.target))} onLength={(s) => (lengths = { ...lengths, [key]: s })} />
+                  {:else if src}<img {src} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />{:else}{kindOf(f)}{/if}
+                  {#if seconds && sound}<span class="length">{clock(seconds)}</span>
+                  {:else if seconds}
                     <canvas class="skim" class:on={skimming?.key === key && skimming.drawn} aria-hidden="true"></canvas>
                     {#if skimming?.key === key}<span class="bar" style:width="{skimming.at * 100}%"></span>{/if}
                     <span class="length">{clock(seconds)}</span>
@@ -460,7 +464,7 @@
   .skim { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
   .skim.on { visibility: visible; }
   .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
-  .length { position: absolute; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: var(--radius-s); background: var(--badge);
+  .length { position: absolute; z-index: 1; right: 4px; bottom: 4px; pointer-events: none; padding: 1px 5px; border-radius: var(--radius-s); background: var(--badge);
     font-size: var(--text-xs); font-weight: 600; color: var(--ground); font-variant-numeric: tabular-nums; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .uses { font-size: var(--text-s); color: var(--muted); }
