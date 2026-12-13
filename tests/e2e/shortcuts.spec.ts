@@ -20,8 +20,8 @@ async function open(page: Page, files: [string, string][] = []) {
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
 }
 
-// Reloaded, the script shows before opening is done: folding in the change files saved earlier then draws every row
-// again, and a click on a row in between loses its cursor. Opening is done once the comments are read (aria-busy).
+// Reloaded, the script shows before opening is done (comments, takes): waits until it is, once the comments are read
+// (aria-busy). Rows a fold didn't change keep their boxes since KP-24.
 async function reopen(page: Page) {
   await page.reload();
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();

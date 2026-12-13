@@ -3284,7 +3284,8 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
 - [x] **KP-23** Small: History's Join panel lists rows keyed by id without `giveIds` (lib/joining.ts), so a recorded
   version holding one row id twice (saved before KP-22) would draw nothing there. Found by KP-22's review. Done
   (2026-12-12): History mends repeated ids in the versions it joins (History.svelte), on load only; a row with no id is left as it is.
-- [ ] **KP-24** Small: opening a script shows it, then folds in the change files saved since (`#sync` in
+- [x] **KP-24** Done 2026-12-13: a fold keeps every block that didn't change as it was (`keepSame`, lib/script.md),
+  so the box clicked or typed in keeps its cursor; only a row someone else changed is drawn again. Was: Small: opening a script shows it, then folds in the change files saved since (`#sync` in
   lib/saving.svelte.ts), and the fold makes every block anew, so Write draws every row again: a click in a row in that
   moment (about half a second) loses its cursor, and so does any fold while someone types. Found by AR-7e's CI
   (shortcuts.spec now waits for opening to finish).
@@ -3304,7 +3305,8 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
 
 Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; nothing here was run in a browser):
 
-- [ ] **KP-28** Reuse a file: after skimming more than 24 different videos in one sitting, going back to one of the
+- [x] **KP-28** Done 2026-12-13: the window asks `skimOf` at each move, and a skim with no first still is dropped
+  to be tried again (lib/skims.md). Was: Reuse a file: after skimming more than 24 different videos in one sitting, going back to one of the
   first shows only its plain still, and the console logs an InvalidStateError. `skimOf` (lib/skims.ts) drops the
   oldest skim past `KEEP` and closes its pictures, but SharedFiles.svelte keeps its own map of skims while the window
   is open and draws the closed ones. Fix: ask `skimOf` each time instead of keeping a second map. Smaller: a skim

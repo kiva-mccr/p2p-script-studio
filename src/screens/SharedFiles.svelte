@@ -157,7 +157,9 @@
       made.forEach((url) => URL.revokeObjectURL(url));
       made.clear();
       asked.clear();
-      skims.clear(); // the stills themselves stay kept (lib/skims.ts); only this window's drawing of them stops
+      files.clear(); // the stills themselves stay kept (lib/skims.ts); only this window's drawing of them stops
+      lastSkim.clear();
+      heard.clear();
       closed = true;
       unhear.forEach((stop) => stop());
       unhear.length = 0;
@@ -199,7 +201,11 @@
   // the still again. Without WebCodecs it only shows the still.
   const SKIM = 10;
   let lengths = $state<Record<string, number>>({});
-  const skims = new Map<string, Promise<Skim | null>>();
+  // This window's look-up of each video's file, and the skim it last drew. The skim itself is asked of `skimOf` at each
+  // move (KP-28): one kept here outlived its stills once 24 newer videos were skimmed, and drew closed pictures.
+  const files = new Map<string, Promise<File | null>>();
+  const lastSkim = new Map<string, Skim>();
+  const heard = new Set<Skim>(); // the skims this window hears `changed` from
   const unhear: (() => void)[] = [];
   let closed = false;
   let skimming = $state<{ key: string; at: number; drawn: boolean } | null>(null);
@@ -221,21 +227,23 @@
       canvas.getContext('2d')?.drawImage(still, (canvas.width - w) / 2, (canvas.height - h) / 2, w, h);
       skimming.drawn = true;
     };
-    let got = skims.get(key);
-    if (!got) {
-      const width = Math.min(480, Math.round(box.width * devicePixelRatio)), first = Math.min(SKIM - 1, Math.floor(at * SKIM));
-      got = folderOf(g).then((d) => assetFile(d, f.target)).then((file) => {
-        if (!file || closed) return null;
-        const s = skimOf(`${key}:${file.size}:${file.lastModified}`, file, seconds, SKIM, width, first);
+    if (lastSkim.get(key)?.failed) return; // no stills from this video: the still alone, until the window opens again
+    let file = files.get(key);
+    if (!file) files.set(key, (file = folderOf(g).then((d) => assetFile(d, f.target)).catch(() => null)));
+    const width = Math.min(480, Math.round(box.width * devicePixelRatio)), first = Math.min(SKIM - 1, Math.floor(at * SKIM));
+    void file.then((file) => {
+      if (!file || closed) return;
+      const s = skimOf(`${key}:${file.size}:${file.lastModified}`, file, seconds, SKIM, width, first);
+      lastSkim.set(key, s);
+      if (!heard.has(s)) {
         // Each still as it comes is drawn if the pointer is still on this video, until the window closes.
+        heard.add(s);
         const redraw = () => draw(s);
         s.changed.add(redraw);
         unhear.push(() => s.changed.delete(redraw));
-        return s;
-      }).catch(() => null);
-      skims.set(key, got);
-    }
-    void got.then((s) => s && draw(s));
+      }
+      draw(s);
+    });
   }
 
   // A file as the chips see it: the wiki's files are in no row, but not "Not in any row" either (no row could use them).

@@ -45,6 +45,9 @@ listed, a file or link opens in a new tab, and a script's name opens that script
   cropped to fill, with a bar for where it is. Without WebCodecs `stillsAt` gives null and only the still shows.
   AS-14b: the stills are lib/skims.ts's, kept while the app is open (the moment under the pointer asked first, the
   nearest come shown meanwhile); the window never closes them, it only stops drawing them.
+  It asks `skimOf` at every move and keeps only the file look-up (KP-28): a skim of its own outlived its stills once
+  24 newer videos were skimmed (they're closed when dropped), and drew nothing over the plain still. A skim that
+  `failed` (no worker) isn't asked for again until the window opens again.
 - A file that can't be copied (still syncing, removed) says so in the footer; the window stays open.
 - A file or link of this script itself is added as the same line, never copied (no "Copied from"). Its list is read
   from script.md as saved, so a link added in the last few seconds may not be in it yet; its assets/ files always are.

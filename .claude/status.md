@@ -7,7 +7,8 @@ history is in git (`git log -- .claude/status.md`).
 ## Now
 - Filed bugs (the user's go, 2026-12-13): NV-1 is done (Reload saves from the moment the script shows); KP-30 is
   done (one `parseVersion` that mends repeated row ids); KP-27 is done (a double Stop or Esc after Stop no longer
-  sticks on saving; a deleted take stays deleted); then KP-24, KP-28, KP-16.
+  sticks on saving; a deleted take stays deleted); KP-24 is done (a fold keeps the rows it didn't change, and the cursor); KP-28 is done (skims made again after
+  24 newer); then KP-16.
   Each in ROADMAP.md "Known problems"; at most two building at once.
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and
