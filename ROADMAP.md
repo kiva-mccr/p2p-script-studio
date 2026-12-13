@@ -3287,11 +3287,12 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 - [x] **KP-29** Small, text: ROADMAP.md has two ticked **PB-7**s (the export's collage videos, and the filmstrip
   waiting for `seeked`); the user picks a new ID for the second. screens/List.md says "Last edited by" isn't shown,
   but List.svelte shows it (one more for KP-19). Done (2026-12-13): the second is PB-7b (the user's pick), notes and code comments follow; List.md fixed.
-- [ ] **KP-30** Small, found by KP-23 (seen in an e2e test): a version holding one row id twice still gets the wrong
+- [x] **KP-30** Done 2026-12-13: `parseVersion` (lib/script.ts) parses and mends repeated ids; History, Review,
+  changes, merge, visit, comealong, autoresolve, started and steps all read old texts through it. Was: Small, found by KP-23 (seen in an e2e test): a version holding one row id twice still gets the wrong
   summary in History ("Edited rows 1 and 2" when only row 1 changed), because the summary and the other readers of
   old versions (lib/history.ts, changes.ts, visit.ts, comealong.ts, merge.ts, autoresolve.ts, started.ts, History's
   `rowNumbers`, Review's "since review") parse without `giveIds`. The first save of such a file (Write's or a join's)
-  carries the mended ids, so its own summary is off too. Fix: one `readVersion` that parses and mends repeated ids
+  carries the mended ids, so its own summary is off too. Fix: one `parseVersion` (named so) that parses and mends repeated ids
   (`giveIds(script, true)`), used by all of them.
 - [ ] **KP-31** The locked box can't switch off WebRTC (found 2026-12-12, PL-1a; seen in test Chromium): no policy
   directive covers it, so HTML run in sandbox.html (a wiki calculator, a plugin) could send what it is handed to a

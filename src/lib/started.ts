@@ -2,7 +2,7 @@
 // can show them under a cell you have changed. Someone else's change moves that row's words along, so only your own
 // changes show; rows you add have none.
 import { SvelteMap } from 'svelte/reactivity';
-import { parseScript, rows, type Row, type Script } from './script';
+import { parseVersion, rows, type Row, type Script } from './script';
 
 export type Words = { dialogue: string; onScreen: string };
 
@@ -21,8 +21,8 @@ export class Started {
   // that is the row's "before" now; a row they added starts with their words.
   follow(before: string, after: string) {
     if (before === after) return;
-    const old = new Map(rows(parseScript(before)).map((row) => [row.id, row]));
-    for (const row of rows(parseScript(after))) {
+    const old = new Map(rows(parseVersion(before)).map((row) => [row.id, row]));
+    for (const row of rows(parseVersion(after))) {
       if (!row.id) continue;
       const was = old.get(row.id);
       const kept = this.rows.get(row.id);

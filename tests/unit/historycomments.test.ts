@@ -3,6 +3,7 @@ import example from '../../docs/example/Episode 03 - How Photosynthesis Works/sc
 import { threads, type Note } from '../../src/lib/comments';
 import type { Version } from '../../src/lib/history';
 import { placeComments, stateParts } from '../../src/lib/historycomments';
+import { parseVersion, rows } from '../../src/lib/script';
 
 const version = (id: string, parent: string, when: string, text: string): Version => ({
   v: 1, id, parents: parent ? [parent] : [], who: 'Sam', when: `2026-11-09T${when}Z`, kind: 'edit', note: '', sha256: '', text,
@@ -35,6 +36,18 @@ describe('placeComments', () => {
     expect(placed.get('two')!.open.map((t) => t.comment.id)).toEqual(['o']);
     expect(placed.get('one')!.open.map((t) => t.comment.id)).toEqual(['e']); // older than every version
     expect(placed.get('one')!.changed.size).toBe(0);
+  });
+
+  it('tells a row copied with its id apart from the first, as every reader of a version does (KP-30)', () => {
+    const twice = example.replace('<!-- id: p8x2m -->', '<!-- id: k3f9a -->');
+    const copy = rows(parseVersion(twice))[1].id;
+    const placed = placeComments([version('a', '', '10:00:00', twice), version('b', 'a', '11:00:00', twice.replace('Slow push-in on a sunlit leaf.', 'Wide shot.'))], threads([
+      note('l', 'comment', '10:30:00', { row: 'k3f9a', field: 'on_screen', text: 'Leaf?' }),
+      note('d', 'comment', '10:31:00', { row: 'k3f9a', field: 'dialogue', text: 'Words?' }),
+      note('c', 'comment', '10:32:00', { row: copy, field: 'dialogue', text: 'Copy?' }),
+    ]));
+    expect([...placed.get('b')!.changed.keys()]).toEqual(['k3f9a:on_screen']);
+    expect(placed.get('a')!.open.map((t) => t.comment.id).sort()).toEqual(['c', 'd']);
   });
 
   it('counts a removed row as a change to each of its cells', () => {

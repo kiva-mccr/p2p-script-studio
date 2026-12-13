@@ -4,7 +4,7 @@
 import { sensed } from './sense';
 import { merge, type Merged } from './merge';
 import { sameParts } from './fields';
-import { parseScript, rowData, rowFrom, writeScript, type Block, type Row, type RowData, type Script } from './script';
+import { parseVersion, rowData, rowFrom, writeScript, type Block, type Row, type RowData, type Script } from './script';
 
 export type Delta = {
   front?: [string | null, string | null];
@@ -15,8 +15,8 @@ export type Delta = {
 
 // What changed from `before` to `after`, or null if nothing did.
 function diffNow(beforeText: string, afterText: string): Delta | null {
-  const before = parseScript(beforeText);
-  const after = parseScript(afterText);
+  const before = parseVersion(beforeText);
+  const after = parseVersion(afterText);
   const [b, a] = [byId(before), byId(after)];
   const delta: Delta = { rows: {} };
   for (const id of new Set([...b.keys(), ...a.keys()])) {
@@ -34,7 +34,7 @@ export const diff = sensed('diff', diffNow, (before, after) => ({ chars: before.
 // Folds someone's change into `mine` (which may have changes of its own): the same row-by-row combination as two
 // saves at once (`lib/merge.ts`), so a field both changed is a clash to pick, and anything else is taken.
 function foldNow(delta: Delta, mineText: string): Merged {
-  const mine = parseScript(mineText);
+  const mine = parseVersion(mineText);
   return merge(writeScript(side(delta, mine, 0)), mineText, writeScript(side(delta, mine, 1)));
 }
 export const fold = sensed('fold', foldNow, (_, mine) => ({ chars: mine.length }));

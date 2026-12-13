@@ -1,7 +1,7 @@
 # `src/lib/wiki.ts`
 
 The wiki's files (AP-69, docs/wiki.md): pages (`listPages`, `readPage`, `writePage`, `badTitle`), major versions
-(`saveVersion`, `listVersions`, `readVersion`, `versionName`), the files pages show (`listAssets`, `wikiFile`,
+(`saveVersion`, `listVersions`, `parseVersion`, `versionName`), the files pages show (`listAssets`, `wikiFile`,
 `addWikiFile`) and every citation in the folder's scripts (`allCitations`, `citeTarget`, `pageOf`). Sources and
 citations.json are `lib/sources.svelte.ts` (AP-8).
 

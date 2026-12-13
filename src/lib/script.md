@@ -30,6 +30,10 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
   must agree on it, or a change file saved on one adds the row again on the other.
 - `giveIds(script, true)` mends only repeated ids and leaves a missing one empty (KP-23): History reads versions
   one by one, and a missing id's new one is random, so the same row would get a different id in each version.
+- Every reader of a saved version, a change file's sides or text from the folder reads it with `parseVersion` (KP-30),
+  never bare `parseScript`: a version holding a row id twice otherwise matches the copy with the first row, so
+  History said "Edited rows 1 and 2" when only row 1 changed, and merges and folds paired the wrong rows. Only
+  Write's own load (`giveIds` in full, lib/saving) and front-matter-only reads parse bare. History's comments key rows without parsing them: `mendIds`.
 - A line inside a field that starts with a label or `#` is written with a backslash in front, or it would read
   back as a label or a heading.
 - `Timeline:` is a label like the others, so a field line starting with it is escaped. Change files written before

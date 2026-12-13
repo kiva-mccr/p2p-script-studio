@@ -2,7 +2,7 @@
 // opened the script on this computer, each with who changed it last and when. Worked out from History.
 
 import { sinceReview, type Version } from './history';
-import { parseScript, type Row, type Script } from './script';
+import { parseVersion, type Row, type Script } from './script';
 
 type By = { who: string; when: string };
 export type Visit = {
@@ -31,12 +31,12 @@ export function sinceVisit(versions: Version[], current: Script, since: string, 
     if (v.when <= since || v.kind === 'merge') continue;
     const parent = byId.get(v.parents[0]);
     if (!parent) continue;
-    const step = sinceReview(parseScript(parent.text), parseScript(v.text));
+    const step = sinceReview(parseVersion(parent.text), parseVersion(v.text));
     const by = { who: v.who, when: v.when };
     for (const id of step.changed.keys()) last.set(id, by);
     for (const { row } of step.removed) last.set(row.id, by);
   }
-  const all = sinceReview(parseScript(base.text), current);
+  const all = sinceReview(parseVersion(base.text), current);
   const others = (id: string) => {
     const by = last.get(id);
     return by && by.who !== me ? by : null;

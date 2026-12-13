@@ -29,7 +29,7 @@
   import { QuoteMarks, quotesOf } from '../lib/quotemarks';
   import { reviewRows } from '../lib/rowwindow.svelte';
   const { heightOf, isFar, near, rowsAre } = reviewRows;
-  import { parseScript, type Row, type Script } from '../lib/script';
+  import { parseVersion, type Row, type Script } from '../lib/script';
   import { speakers } from '../lib/people';
   import { tintOf, whoShown } from '../lib/whoshown';
   import { choices } from '../lib/choices.svelte';
@@ -208,7 +208,7 @@
     growing = true;
     tick().then(() => (growing = false));
   });
-  const since = $derived(reviewedAt ? sinceReview(parseScript(reviewedAt.text), script) : null);
+  const since = $derived(reviewedAt ? sinceReview(parseVersion(reviewedAt.text), script) : null);
   // With no review round to compare with, the rows others changed since your last look are marked the same way.
   const marks = $derived(since ? (marking ? since : null) : visit);
   const edits = $derived(since ? showEdits : !!visit?.edits);

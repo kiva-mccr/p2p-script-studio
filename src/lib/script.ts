@@ -176,22 +176,35 @@ export function rows(script: Script): Row[] {
 // `repeatsOnly` leaves a row with no id as it is: a new id is random, so versions read one by one (History's Join)
 // would each give the same row a different one.
 export const giveIds = sensed('giveIds', (script: Script, repeatsOnly = false): Script => {
-  const used = new Set(rows(script).map((row) => row.id).filter(Boolean));
-  const seen = new Map<string, number>();
-  for (const row of rows(script)) {
-    if (!row.id) {
-      if (!repeatsOnly) used.add((row.id = newId(used)));
-      continue;
-    }
-    if (seen.has(row.id)) {
-      const copy = seen.get(row.id)! + 1;
-      seen.set(row.id, copy);
-      used.add((row.id = copyId(row.id, copy, used)));
-    }
-    seen.set(row.id, seen.get(row.id) ?? 0);
-  }
+  const list = rows(script);
+  mendIds(list.map((row) => row.id), repeatsOnly).forEach((id, i) => (list[i].id = id));
   return script;
 }, (script) => ({ blocks: script.blocks.length }));
+
+// The rows' ids in order, as `giveIds` mends them: for a reader that keeps rows by id without parsing them whole
+// (lib/historycomments.ts), so it pairs rows the way every other reader does (KP-30).
+export function mendIds(ids: string[], repeatsOnly = true): string[] {
+  const used = new Set(ids.filter(Boolean));
+  const seen = new Map<string, number>();
+  return ids.map((id) => {
+    if (!id) {
+      if (!repeatsOnly) used.add((id = newId(used)));
+      return id;
+    }
+    if (seen.has(id)) {
+      const copy = seen.get(id)! + 1;
+      seen.set(id, copy);
+      used.add((id = copyId(id, copy, used)));
+    }
+    seen.set(id, seen.get(id) ?? 0);
+    return id;
+  });
+}
+
+// A saved version of a script, read for comparing (KP-30): parsed and its repeated row ids mended as Write mends
+// them when it opens the file, so a version holding a row twice matches rows by id like the page does. A row with no
+// id keeps none (`giveIds(script, true)`). Every reader of an old version, or of text from the folder, uses this.
+export const parseVersion = (text: string): Script => giveIds(parseScript(text), true);
 
 // Five letters and digits from a repeated id and its copy number (FNV-1a), the next try when that one is taken.
 function copyId(id: string, copy: number, used: Set<string>): string {

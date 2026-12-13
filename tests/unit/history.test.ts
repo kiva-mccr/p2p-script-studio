@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
 import { backNote, changes, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
-import { parseScript } from '../../src/lib/script';
+import { giveIds, parseScript, parseVersion, rows, writeScript } from '../../src/lib/script';
 
 const edit = (from: string, to: string) => example.replace(from, to);
 const version = (text: string, extra: Partial<Version> = {}): Version => ({
@@ -195,5 +195,30 @@ describe('holdEnds (RV-19)', () => {
     // An approval's version (#240) is not one: holds come back at the next send, as before.
     expect(holdEnds([v('1', 'edit', ''), v('2', 'review', 'Sent for review'), v('3', 'review', 'Sent back to writer'),
       v('4', 'official', 'v2'), v('5', 'review', 'Approved', 'ap')])).toEqual(['2026-11-09T14:02:00Z', '2026-11-09T14:04:00Z']);
+  });
+});
+
+describe('a version holding a row id twice (KP-30)', () => {
+  // Row 2 carries row 1's id, as a row copied by hand would.
+  const twice = example.replace('<!-- id: p8x2m -->', '<!-- id: k3f9a -->');
+  const editRow1 = (text: string) => text.replace('Slow push-in on a sunlit leaf.', 'Wide shot.');
+
+  it('names only the row that changed', () => {
+    expect(summary(version(editRow1(twice), { id: 'kp30b' }), version(twice, { id: 'kp30a' }))).toBe('Edited row 1');
+    expect(touched(twice, editRow1(twice)).numbers).toEqual([1]);
+    expect(changes(twice, editRow1(twice)).map((c) => c.where)).toEqual(changes(example, editRow1(example)).map((c) => c.where));
+  });
+
+  it('matches the first save, which carries the ids Write mended, row for row', () => {
+    const saved = writeScript(giveIds(parseScript(editRow1(twice))));
+    expect(summary(version(saved, { id: 'kp30d' }), version(twice, { id: 'kp30c' }))).toBe('Edited row 1');
+    expect(touched(twice, saved).numbers).toEqual([1]);
+  });
+
+  it('is read the same every time, and a row with no id keeps none', () => {
+    const ids = (text: string) => rows(parseVersion(text)).map((r) => r.id);
+    expect(ids(twice)).toEqual(ids(twice));
+    expect(new Set(ids(twice)).size).toBe(ids(twice).length);
+    expect(ids(example.replace(' <!-- id: p8x2m -->', ''))[1]).toBe('');
   });
 });

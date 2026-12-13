@@ -4,7 +4,7 @@
 
 import { fieldText, type Field, type Thread } from './comments';
 import type { Version } from './history';
-import { parseScript, rows } from './script';
+import { mendIds, parseScript, rows } from './script';
 import { rowSpan } from './rowspan';
 
 // A version's comments: `changed` under the cell they led to (key `row:field`), `open` the rest.
@@ -64,21 +64,23 @@ function changedCells(v: Version, before: Version | undefined): Set<string> {
   return keys;
 }
 
-// Each row's lines after its heading, by id (the last of two with one id, as a parse would keep). Kept for the last
-// text asked for, as each version is compared with the next.
+// Each row's lines after its heading, by id, repeated ids mended as `parseVersion` mends them (KP-30; a stretch from
+// rowSpan never holds a repeat). Kept for the last text asked for, as each version is compared with the next.
 const HEADING = /^##? (?!#).*$/gm;
 const ID = /<!--\s*id:\s*([a-z0-9]+)\s*-->/;
 function rowBodies(source: string): Map<string, string> {
   if (bodiesMemo?.text === source) return bodiesMemo.bodies;
   const text = source.includes('\r') ? source.replace(/\r\n?/g, '\n') : source;
-  const bodies = new Map<string, string>();
+  const found: [string, string][] = [];
   let id: string | null = null, at = 0;
   for (const h of text.matchAll(HEADING)) {
-    if (id !== null) bodies.set(id, text.slice(at, h.index));
+    if (id !== null) found.push([id, text.slice(at, h.index)]);
     id = h[0][1] === '#' ? (h[0].match(ID)?.[1] ?? '') : null;
     at = h.index! + h[0].length;
   }
-  if (id !== null) bodies.set(id, text.slice(at));
+  if (id !== null) found.push([id, text.slice(at)]);
+  const ids = mendIds(found.map(([id]) => id));
+  const bodies = new Map(found.map(([, body], i) => [ids[i], body]));
   bodiesMemo = { text: source, bodies };
   return bodies;
 }
