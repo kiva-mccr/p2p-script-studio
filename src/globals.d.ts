@@ -13,3 +13,9 @@ declare module 'utif' {
   };
   export default UTIF;
 }
+
+// The licences list (LI-1, lib/licences.ts): its text inside the sealed file; null on the website, which reads licences.txt.
+declare module 'virtual:licences' {
+  const text: string | null;
+  export default text;
+}

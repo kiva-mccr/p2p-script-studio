@@ -37,6 +37,7 @@
       {#if !example.open}<button role="menuitem" onclick={() => ((open = false), example.asked++)}>See the example</button>{/if}
       {#if __SEALED__}
         <a role="menuitem" href="#for-it" onclick={() => (open = false)}>For IT</a>
+        <a role="menuitem" href="#licences" onclick={() => (open = false)}>Licences</a>
         <button role="menuitem" onclick={() => ((open = false), update.asked++)}>Update…</button>
         <hr />
         <span class="version" title={versionTip(version)}>Version: {versionLabel(version)} · sealed</span>
@@ -47,6 +48,7 @@
         </a>
         <a role="menuitem" href="#download-sealed" onclick={() => (open = false)}>Download sealed</a>
         <a role="menuitem" href="#for-it" onclick={() => (open = false)}>For IT</a>
+        <a role="menuitem" href="#licences" onclick={() => (open = false)}>Licences</a>
         <hr />
         <a role="menuitem" class="version" href={version ? `${REPO}/pull/${version.pr}` : REPO} title={versionTip(version)} target="_blank" rel="noopener"
           onclick={() => (open = false)}>Version: {versionLabel(version)} ↗</a>

@@ -23,6 +23,7 @@
   import DownloadSealed from './screens/DownloadSealed.svelte';
   import { UPDATE_HASH } from './lib/sealedfile';
   import ForIT from './screens/ForIT.svelte';
+  import Licences from './screens/Licences.svelte';
   import SealedLinks from './screens/SealedLinks.svelte';
   import SealedUpdate from './screens/SealedUpdate.svelte';
   import SealedUpdated from './screens/SealedUpdated.svelte';
@@ -43,11 +44,13 @@
   let updating = $state(false); // Update… (SE-13), from the sealed app's ? menu
   $effect(() => void (update.asked && (updating = true)));
   let forIt = $state(false); // the For IT page (SE-8), from the ? menu, on the website and in the sealed app
+  let licencesOpen = $state(false); // the licences list (LI-1), from the ? menu, on both too
   function onHash() {
     forUpdate = location.hash === UPDATE_HASH;
     downloading = !__SEALED__ && (location.hash === DOWNLOAD || forUpdate);
     forIt = location.hash === '#for-it';
-    route = downloading || forIt ? [] : parseRoute(location.hash);
+    licencesOpen = location.hash === '#licences';
+    route = downloading || forIt || licencesOpen ? [] : parseRoute(location.hash);
     review = opensReview(location.hash);
     // The mark is dropped from the address once read, so a reload after moving to Write stays there.
     if (review) history.replaceState(null, '', location.pathname + location.search + routeHash(route));
@@ -303,6 +306,8 @@
   <DownloadSealed {forUpdate} onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if forIt}
   <ForIT onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
+{:else if licencesOpen}
+  <Licences onBack={() => (history.length > 1 ? history.back() : (location.hash = ''))} />
 {:else if example}
   <div class="example" bind:offsetHeight={exampleBar.height}>
     <p><b>{example.big ? 'Big example.' : 'Example script.'}</b> Try anything: your changes stay in this browser and are never shared.</p>
@@ -349,7 +354,7 @@
 <!-- The speaker list (AR-7d), on the same library: until it is there, a click on a row's speaker steps to the next. -->
 {#await import('./screens/SpeakerList.svelte') then list}<list.default />{:catch}<!-- not fetched: a click steps -->{/await}
 <!-- The first-open welcome and the Undo bar of Turn helpers off (HP-7). -->
-{#if !downloading && !forIt}<Welcome onTour={takeTour} onMeet={meetHelpers} />{/if}
+{#if !downloading && !forIt && !licencesOpen}<Welcome onTour={takeTour} onMeet={meetHelpers} />{/if}
 <!-- A helper's first-time intro (HP-8): the first time its sign shows. -->
 <Intro />
 <!-- Feedback mode (AP-48), started from the ? menu in the top bar (HelpMenu, SB-5), with GitHub and the version. -->

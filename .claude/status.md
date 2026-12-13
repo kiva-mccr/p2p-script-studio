@@ -18,6 +18,8 @@ line; finished steps themselves go in ROADMAP.md.
   KP-14 is done (2026-12-12): a collage's places are counted over the shown pictures; + links over a left-out one.
   The README is short (2026-12-12, Kiva's layout A): a looping picture from scripts/readmedemo.ts on top; the long
   list is docs/features.md, the developer notes docs/developers.md. It says website, never app (readme.test.ts).
+- LI-1 is done (2026-12-13): ? › Licences, made at build time by rollup-plugin-license (lib/licences.md); the build fails
+  on GPL, AGPL or unlicensed pieces. A new font, .wasm from another project or model goes in its BY_HAND list.
 - PL-1 (HTML plugins, docs/plugins.md, lib/plugins.md): PL-1a is done (2026-12-12): the `plugins/` folder, plugin.json,
   ⋯ › Plugins, a plugin running in the locked box as a tab or a window, agreed once per browser by fingerprint.
   PL-1b is done (2026-12-12): a row's file › Open in …, the app's download caught as Save as a new file. PL-1c
