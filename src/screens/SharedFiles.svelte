@@ -412,7 +412,7 @@
         {#if failed && groups}{failed}<CopyDetails message={failed} />
         {:else if !onAdd}Click a file to see it big, or a script's name to open the script.
         {:else if picked.length}{saying()}{#if picked.length > 1}<button class="clear" onclick={() => (picked = [])}>Clear</button>{/if}
-        {:else}Pick one or more files.<span class="help"> Double-click shows one big.</span>{/if}{#if onAdd && helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
+        {:else}Pick one or more files.{' '}<span class="help">Double-click shows one big.</span>{/if}{#if onAdd && helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
       </span>
       {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${wiki ? 'the page' : `row ${row}`}` : wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
     </div>
