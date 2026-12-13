@@ -222,7 +222,7 @@ test('Send for review makes the next official version, r1, r2 …, and none when
   await expect(versions(page).getByText('Sent for review (still w1)')).toBeVisible();
 });
 
-test('a change shows the comments that led to it, and a version the ones nothing changed yet (RV-6)', async ({ page }) => {
+test('a change shows the comments that led to it, and a version the ones nothing changed yet (RV-6, UI-6)', async ({ page }) => {
   const absorb = example.replace('chloroplasts catch the light', 'chloroplasts absorb the light');
   const fade = absorb.replace('slide in one at a time', 'fade in one at a time');
   const COMMENTS = 'Episode 03/.studio/comments';
@@ -254,9 +254,16 @@ test('a change shows the comments that led to it, and a version the ones nothing
   // The newest: Ana's accepted suggestion under the change it made, and her open comment at the bottom.
   const changes = page.getByRole('region', { name: 'Changes' });
   await expect(changes.locator('.change')).toHaveCount(1);
-  await expect(changes.locator('.change .where')).toHaveText('Row 2 · On screen · Ana’s suggestion, accepted by Jo');
-  await expect(changes.getByRole('group', { name: 'Suggestion by Ana' })).toContainText('Accepted by Jo');
+  await expect(changes.locator('.change .where')).toHaveText('Row 2 · On screen');
+  // UI-6: only the changed words are marked, in one line, and the suggestion is one line under it.
+  await expect(changes.locator('.change del')).toHaveText('slide');
+  await expect(changes.locator('.change ins')).toHaveText('fade');
+  await expect(changes.locator('.change .old')).toHaveCount(0);
+  await expect(changes.getByRole('group', { name: 'Suggestion by Ana' })).toContainText('Ana’s suggestion, accepted by Jo');
+  // The comments nothing changed for yet are one link, opened on a click.
   const rest = page.getByRole('region', { name: 'Comments with no change yet' });
+  await expect(rest).toHaveCount(0);
+  await changes.getByRole('button', { name: '1 comment not acted on yet' }).click();
   await expect(rest.getByRole('group')).toHaveCount(1);
   await expect(rest).toContainText('Ana commented · row 1, On screen');
   await expect(rest).toContainText('Open');
@@ -264,13 +271,13 @@ test('a change shows the comments that led to it, and a version the ones nothing
   // The one before: the comment that led to the change, its reply folded away; resolved, so no Open in Review.
   await versions(page).nth(1).click();
   const comment = changes.getByRole('group', { name: 'Comment by Ana' });
-  await expect(comment).toContainText('Resolved by Jo');
+  await expect(comment).toContainText('Ana commented, resolved by Jo');
   await expect(comment).toContainText('“Absorb” is more accurate.');
   await expect(comment).not.toContainText('Changed, thanks.');
   await comment.getByRole('button', { name: '1 reply' }).click();
   await expect(comment).toContainText('Changed, thanks.');
   await expect(comment.getByRole('button', { name: 'Open in Review' })).toHaveCount(0);
-  await expect(page.getByRole('region', { name: 'Comments with no change yet' })).toHaveCount(0);
+  await expect(changes.getByRole('button', { name: /not acted on yet/ })).toHaveCount(0);
 
   // Open in Review goes to that comment's card.
   await versions(page).nth(0).click();

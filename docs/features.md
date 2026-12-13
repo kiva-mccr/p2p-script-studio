@@ -155,7 +155,8 @@ Status: a first working version. What it does today:
   where the pointer is, and − + Fit to step or see it all again. Zoomed in, the dots spread apart and labels that had
   no room show.
 - **History:** Write · History at the top of a script. Every few minutes of editing is kept as a version: who, when
-  and what changed, word for word. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the website (say, in Notepad) are noted.
+  and what changed, word for word: only the changed words are marked in the line, struck in red and new in green,
+  and a line mostly rewritten shows before and after. Restore any version (Undo at the bottom goes back to what you had). Changes made outside the website (say, in Notepad) are noted.
   At the top, a timeline draws the newest versions: saves as dots on the working line (saves on the same rows share
   a dot; a new dot starts when another row is first changed), official versions as pills
   on the main line, a save made at the same time as another on a line of its own until it is merged. Click one to see what it changed.
@@ -191,8 +192,9 @@ Status: a first working version. What it does today:
   saves between them folded away until you open them. Send for review also makes one (r1, r2 …), named "Sent for
   review", unless nothing has changed since the newest (then it stays, say, r2, and no copy is made), and Approve
   makes one too (ap1, ap2 …). Each letter counts on its own; versions made before this keep their v1, v2 …. Comments
-  show in History too: under the change they led to, so it is clear why a line changed, or at the bottom of the
-  version they were made on if nothing has changed for them yet (with "Open in Review" while still open).
+  show in History too: one line under the change they led to, so it is clear why a line changed; those nothing has
+  changed for yet are one link at the bottom ("1 comment not acted on yet"), which opens them, with "Open in Review"
+  while still open. A status change is one quiet line under the changes.
   A long History lists the newest 50 first; "Show 50 older" loads more, and after that older ones load as you
   scroll. Each History file is read once and remembered by the browser, so big histories stay quick: opening a script
   again opens only History files it hasn't seen (comments too), and only the versions on screen are looked at for comments.

@@ -10,6 +10,7 @@ import { toFdx } from '../../src/lib/fdx';
 import { layout } from '../../src/lib/timeline';
 import { EDIT, plan, toXml } from '../../src/lib/editxml';
 import { entry, readSource, STYLES } from '../../src/lib/cite';
+import { wordChanges } from '../../src/lib/wordchanges';
 
 // SE-3: anything in a script file is untrusted. These try to sneak a script, a javascript: link or an onerror
 // attribute through every place script text becomes HTML or another document (OWASP ASVS V5, output encoding).
@@ -38,7 +39,7 @@ const ATTACKS = [
 function safe(html: string): void {
   const tags = [...html.matchAll(/<([a-z]+)([^>]*)>/gi)];
   for (const [tag, name, attrs] of tags) {
-    expect(['strong', 'em', 'u', 's', 'a', 'span'], tag).toContain(name.toLowerCase());
+    expect(['strong', 'em', 'u', 's', 'a', 'span', 'del', 'ins'], tag).toContain(name.toLowerCase());
     expect(attrs.replace(/="[^"]*"/g, '=""'), tag).not.toMatch(/\son[a-z]+=/i); // only what's outside the quotes counts
     if (name === 'a') expect(attrs, tag).toMatch(/^ href="https?:\/\/[^"]*" target="_blank" rel="noopener"$/);
     if (name === 'span') expect(attrs, tag).toMatch(/^ class="math" data-tex="[^"]*"$/);
@@ -50,6 +51,8 @@ describe('formatting (toHtml)', () => {
     it(`keeps ${attack} as text`, () => {
       safe(toHtml(attack));
       safe(toHtml(showLists(`- [ ] ${attack}\n- ${attack}`)));
+      safe(wordChanges(`One ${attack} two three four`, `One ${attack} two three five`) ?? ''); // History's word marks (UI-6)
+      safe(wordChanges('One two three four five six', `One two three four five ${attack}`) ?? '');
     });
   }
   it('makes only http(s) links', () => {

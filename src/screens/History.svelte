@@ -18,6 +18,7 @@
   import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, versionNames, type Version } from '../lib/history';
   import { threads, type Note, type Thread } from '../lib/comments';
   import { math, toHtml } from '../lib/format';
+  import { wordChanges } from '../lib/wordchanges';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
   import { parseVersion, rows, writeScript } from '../lib/script';
   import { at } from '../lib/when';
@@ -371,8 +372,9 @@
   }
   // A Files change's lines (HI previews, Kiva's pick 2026-12-10: only the files put in or taken out get one).
   const files = (text: string) => shownFiles(['(empty)', '(new file)'].includes(text) ? [] : text.split('\n'));
-  // An accepted suggestion says so in its change's header.
-  const accepted = (list: Thread[] | undefined) => list?.find((t) => t.decision === 'accepted');
+  // A status change is one quiet line under the changes (UI-6): it is the app's, not the script's words.
+  const statusChange = $derived(selectedChanges.find((c) => c.where === 'Status'));
+  let restOpen = $state(false); // the comments nothing changed for yet, shown on a click (UI-6)
   // A change's words, unless it is the app's own: a status, or what stands for nothing.
   const theScripts = (change: { where: string }, text: string) => change.where !== 'Status' && !['(empty)', '(none)', '(new file)'].includes(text);
 </script>
@@ -521,10 +523,37 @@
           {#if inRest && !t.resolved && !t.held}<button class="link" onclick={() => onOpen(t.comment.id)}>Open in Review</button>{/if}
         </div>
       {/snippet}
+      <!-- A comment under the change it led to (UI-6): one line, the change itself shows the words. -->
+      {#snippet brief(t: Thread)}
+        {@const suggestion = t.comment.kind === 'suggestion'}
+        {@const said = suggestion ? t.comment.text : t.comment.text || t.comment.quote}
+        {@const outcome = t.decision || t.resolved || t.held ? stateParts(t) : null}
+        <div class="comment brief" role="group" aria-label="{suggestion ? 'Suggestion' : 'Comment'} by {t.comment.who}">
+          <p><PersonDot name={t.comment.who} size="s" /> <strong data-hide>{t.comment.who}</strong>{suggestion ? '’s suggestion' : ' commented'}{#if outcome}, {outcome.what.toLowerCase()}{#if outcome.by}{' by '}<span data-hide>{outcome.by}</span>{/if}{/if}{#if said}: <span data-hide>{said}</span>{/if}
+            {#if t.replies.length}
+              {@const shown = !!repliesOpen[t.comment.id]}
+              {' · '}<button class="link replies" aria-expanded={shown} onclick={() => (repliesOpen[t.comment.id] = !shown)}>{shown ? 'Hide ' : ''}{t.replies.length === 1 ? '1 reply' : `${t.replies.length} replies`}</button>
+            {/if}
+          </p>
+          {#if repliesOpen[t.comment.id]}
+            {#each t.replies as r (r.id)}
+              <div class="reply">
+                <div class="who"><span><PersonDot name={r.who} size="s" /> <strong data-hide>{r.who}</strong> · {at(Date.parse(r.when))}{r.edited ? ' · edited' : ''}</span></div>
+                {#if r.text}<p class="text" data-hide>{r.text}</p>{/if}
+                {#if r.files?.length}<Attached {dir} files={r.files} />{/if}
+              </div>
+            {/each}
+          {/if}
+        </div>
+      {/snippet}
       {#each selectedChanges as change, i (i)}
+        {#if change !== statusChange}
+        {@const marked = change.field === 'dialogue' || change.field === 'on_screen' ? wordChanges(change.old, change.new) : null}
         <div class="change" data-tour="changes">
-          <div class="where">{change.where}{#if accepted(why.under.get(i))}{@const t = accepted(why.under.get(i))!}{' · '}<span data-hide>{t.comment.who}</span>’s suggestion, accepted{#if t.by}{' by '}<span data-hide>{t.by}</span>{/if}{/if}</div>
+          <div class="where">{change.where}</div>
           <div class="body">
+            {#if marked}<p class="marked" data-hide use:math={marked}>{@html marked}</p>
+            {:else}
             {#if change.old}<p class="old"><span class="sign" aria-label="Removed">−</span><span class="struck" data-hide={theScripts(change, change.old) || undefined} use:math={change.old}>{@html toHtml(change.old)}</span></p>{/if}
             {#if change.field === 'files' && filesNotIn(files(change.old), files(change.new)).length}
               <div class="moved"><FilePreviews {dir} files={filesNotIn(files(change.old), files(change.new))} gone /></div>
@@ -533,19 +562,32 @@
             {#if change.field === 'files' && filesNotIn(files(change.new), files(change.old)).length}
               <div class="moved"><FilePreviews {dir} files={filesNotIn(files(change.new), files(change.old))} /></div>
             {/if}
+            {/if}
           </div>
           {#if why.under.get(i)?.length}
-            <div class="why">{#each why.under.get(i)! as t (t.comment.id)}{@render thread(t, false)}{/each}</div>
+            <div class="why">{#each why.under.get(i)! as t (t.comment.id)}{@render brief(t)}{/each}</div>
           {/if}
         </div>
+        {/if}
       {:else}
         <p class="meta">Nothing in the rows changed.</p>
       {/each}
-      {#if why.rest.length}
-        <section class="rest" aria-label="Comments with no change yet">
-          <h3>Comments on this version, nothing changed for them yet</h3>
-          {#each why.rest as t (t.comment.id)}<div class="card">{@render thread(t, true)}</div>{/each}
-        </section>
+      {#if statusChange || why.rest.length}
+        <div class="foot">
+          {#if statusChange}
+            <p class="status" data-tour={selectedChanges.length === 1 ? 'changes' : undefined}>Status <del>{statusChange.old}</del> <ins>{statusChange.new}</ins></p>
+          {/if}
+          {#if why.rest.length}
+            <button class="link" aria-expanded={restOpen} onclick={() => (restOpen = !restOpen)}>
+              {why.rest.length === 1 ? '1 comment' : `${why.rest.length} comments`} not acted on yet
+            </button>
+          {/if}
+        </div>
+        {#if restOpen && why.rest.length}
+          <section class="rest" aria-label="Comments with no change yet">
+            {#each why.rest as t (t.comment.id)}<div class="card">{@render thread(t, true)}</div>{/each}
+          </section>
+        {/if}
       {/if}
     </section>
     {/if}
@@ -602,9 +644,10 @@
   .detail { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .top h2 { font-size: var(--text-4xl); }
-  .change { border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
-  .where { padding: 10px 16px; font-size: var(--text-m); color: var(--muted); background: var(--surface); border-bottom: 1px solid var(--line); }
-  .body { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+  /* UI-6: changes as a list, no boxes; the changed words marked inside one line. */
+  .change { padding-top: 12px; border-top: 1px solid var(--line); }
+  .where { margin-bottom: 4px; font-size: var(--text-s); font-weight: 600; color: var(--muted); }
+  .body { display: flex; flex-direction: column; gap: 6px; }
   .body p { margin: 0; font-size: var(--text-l); line-height: 1.55; white-space: pre-wrap; }
   .old { color: var(--removed); }
   .struck { text-decoration: line-through; }
@@ -612,9 +655,20 @@
   .moved { padding-left: 18px; }
   .moved :global(.previews) { margin-bottom: 0; }
   .sign { display: inline-block; width: 18px; font-weight: 600; }
-  .why { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-top: 1px dashed var(--line); }
-  .rest { display: flex; flex-direction: column; gap: 12px; margin-top: 8px; }
-  .rest h3 { margin: 0; font-size: var(--text-l); font-weight: 600; }
+  .marked :global(del), .status del { padding: 0 2px; border-radius: var(--radius-s); color: var(--removed);
+    background: color-mix(in srgb, var(--removed) 10%, transparent); }
+  .marked :global(ins), .status ins { padding: 0 2px; border-radius: var(--radius-s); color: var(--added); background: var(--added-bg);
+    text-decoration: none; }
+  .why { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+  .brief p { margin: 0; font-size: var(--text-m); line-height: 1.5; color: var(--muted); overflow-wrap: anywhere; }
+  .brief strong { color: var(--ink); font-weight: 600; }
+  .brief .link { min-height: 32px; padding: 0 4px; color: var(--accent); font-size: var(--text-m); }
+  .brief .reply { margin: 4px 0 0 8px; }
+  .foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px;
+    border-top: 1px solid var(--line); }
+  .status { margin: 0; font-size: var(--text-m); color: var(--muted); }
+  .foot .link { min-height: 32px; padding: 0 4px; color: var(--accent); font-size: var(--text-m); }
+  .rest { display: flex; flex-direction: column; gap: 12px; }
   .card { padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
   .comment { display: flex; flex-direction: column; gap: 6px; }
   .comment .who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 8px; font-size: var(--text-m); color: var(--muted); }
