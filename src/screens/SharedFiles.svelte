@@ -456,7 +456,7 @@
   .skim { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
   .skim.on { visibility: visible; }
   .bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--accent); }
-  .length { position: absolute; z-index: 1; right: 4px; bottom: 4px; padding: 1px 5px; border-radius: var(--radius-s); background: var(--badge);
+  .length { position: absolute; z-index: 1; right: 4px; bottom: 4px; pointer-events: none; padding: 1px 5px; border-radius: var(--radius-s); background: var(--badge);
     font-size: var(--text-xs); font-weight: 600; color: var(--ground); font-variant-numeric: tabular-nums; }
   .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
   .uses { font-size: var(--text-s); color: var(--muted); }

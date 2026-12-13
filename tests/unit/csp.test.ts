@@ -50,7 +50,7 @@ describe('sandbox.html (AP-69)', () => {
     const from = js.indexOf('}>', js.indexOf('<style${')) + 2;
     const raw = js.slice(from, js.indexOf('</style>', from));
     expect(raw).not.toContain('${'); // fixed text: a hash can name it
-    const text = raw.replace(/\\n/g, '\n'); // the template's \n escapes, as the browser gets them
+    const text = new Function(`return \`${raw}\``)() as string; // the template's escapes, as the browser gets them
     expect(WAVESURFER_STYLE).toBe(`'sha256-${createHash('sha256').update(text).digest('base64')}'`);
     expect(POLICY['style-src']).toEqual(["'self'", WAVESURFER_STYLE]);
   });

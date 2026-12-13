@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
+import { WAVESURFER_STYLE } from './csp';
 import { policyOf, SEALED_FACTS, SEALED_STAMP, type SealedFacts } from './sealedfile';
 
 export { SEALED_FILE } from './sealedfile';
@@ -24,7 +25,7 @@ export function sealedPolicy(script: string, style: string): string {
   const p: Record<string, string[]> = {
     'default-src': ["'none'"],
     'script-src': [sha256(script), "'wasm-unsafe-eval'"], // the speech models run as WebAssembly
-    'style-src': [sha256(style)],
+    'style-src': [sha256(style), WAVESURFER_STYLE], // and wavesurfer.js's own <style>, as on the website (lib/csp.md)
     'style-src-attr': ["'unsafe-inline'"], // style="…" from Svelte and KaTeX, as on the website
     'img-src': ['blob:', 'data:'],
     'media-src': ['blob:', 'data:'],

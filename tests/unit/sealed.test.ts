@@ -9,6 +9,7 @@ describe('the sealed file', () => {
     expect(unsealed(policy)).toEqual([]);
     expect(policy).toMatch(/script-src 'sha256-[A-Za-z0-9+/=]+' 'wasm-unsafe-eval'/);
     expect(policy).toContain("connect-src blob: data:");
+    expect(policy).toMatch(/style-src 'sha256-[A-Za-z0-9+/=]+' 'sha256-x\/Kmd/); // its stylesheet, and wavesurfer's (AS-16d)
     expect(policy).not.toMatch(/https?:|'self'|\*/);
   });
 
