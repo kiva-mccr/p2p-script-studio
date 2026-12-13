@@ -96,3 +96,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-13,d6c4640,718,395,36527,6425,832,98,"FT-1: pictures that sort themselves out in every upload"
 2026-12-13,636f559,719,395,36535,6424,832,98,"SM-1: the voice-over's .mp3 by Mediabunny's own MP3 encoder (wasm-media-encoders had no release since 2024)"
 2026-12-13,4b8ed6d,720,395,36531,6423,832,98,"SM-2: word lining-up by jsdiff (History's Join and the heard words)"
+2026-12-13,7c26cde,722,395,36536,6419,832,98,"SM-4: one way to write a size, in lib/time.ts, on every screen"
