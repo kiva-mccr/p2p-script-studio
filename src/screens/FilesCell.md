@@ -13,6 +13,8 @@ preview's bottom on hover or focus (#209, AP-58).
 
 ## Rules and pitfalls
 
+- Added files (chosen, dropped, pasted) pass `usable` first (FT-1, lib/usable.md), so the tile shows the picture a
+  HEIC becomes, and a note says it was saved as a JPEG. `addFiles` is async for that: its callers `void` it.
 - The add menu closes on Escape from any of its controls (the form's own keydown, stopped there so it doesn't also
   stop playback) and on a pointerdown outside it (#263), but not while "Reuse a file…" is open: that box's
   clicks are outside the form, and its Escape closes only it. Escape puts focus back on + Add. Clicks in Feedback's panel

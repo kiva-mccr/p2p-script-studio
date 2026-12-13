@@ -237,6 +237,9 @@ Status: a first working version. What it does today:
   The script list's People button shows everyone, how to reach them and the scripts that credit them; someone no
   script credits can be removed there. Print, Fountain, Final Draft and Copy for Teams carry the names and blurbs,
   never the contact details; a Credits switch in the export settings leaves them out.
+- **Phone photos:** a photo added anywhere (Images and Files, the timeline, a comment, a source, your own picture)
+  is kept exactly as it is whenever the browser can show it. An iPhone's HEIC photo, which browsers can't show, is
+  saved as a JPEG of the same name, and a note says so.
 - **Your name, picture and colour:** Settings › You (⋯ › Settings, or the script list's cog) has your name, your
   picture and your colour: eight set colours, or Any colour for a picker. Choose a picture… centres a photo for you;
   Place it… shows the whole photo with thirds lines to drag and zoom (the wheel works). A photo straight from a phone works, an iPhone's HEIC

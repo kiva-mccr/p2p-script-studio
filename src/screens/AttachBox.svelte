@@ -3,6 +3,7 @@
   import type { Snippet } from 'svelte';
   import { sizeText, tooBig, type Attachment } from '../lib/comments';
   import { assetFile } from '../lib/folder';
+  import { usable } from '../lib/usable';
   import { IMAGE } from './Attached.svelte';
 
   // Files on a comment or reply being written or edited (RV-11, mock-up 25): Attach file, or drop files on the box,
@@ -47,9 +48,11 @@
     };
   });
 
-  function add(list: File[]) {
+  // Each is taken as every browser shows it (lib/usable.md): itself, or a JPEG for a phone's HEIC.
+  async function add(picked: File[]) {
     problem = '';
     const ok: File[] = [];
+    const list = await Promise.all(picked.map(usable));
     for (const file of list) {
       const why = tooBig(file);
       if (why) problem = why;
@@ -59,7 +62,7 @@
   }
 
   function picked() {
-    add(Array.from(picker.files ?? []));
+    void add(Array.from(picker.files ?? []));
     picker.value = '';
   }
 
@@ -67,7 +70,7 @@
     const list = Array.from(e.dataTransfer?.files ?? []);
     if (!list.length) return;
     e.preventDefault();
-    add(list);
+    void add(list);
   }
 
   // Only files are taken from a paste; text pastes into the box as usual.
@@ -75,7 +78,7 @@
     const list = Array.from(e.clipboardData?.files ?? []);
     if (!list.length) return;
     e.preventDefault();
-    add(list);
+    void add(list);
   }
 </script>
 

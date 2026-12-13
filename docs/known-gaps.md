@@ -415,6 +415,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   suggestions are files in `.studio/comments/` written without a click, in its name; rejecting them is by hand, one
   at a time. Leaving the Plugins tab for Comments ends the app (it starts again on coming back).
   An adapter runs before an app's module or deferred scripts: never tried with a real bundled app.
+- Phone photos in every upload (FT-1): seen only with a made-up HEIC in test Chromium. Unseen: a real iPhone HEIC
+  (a large one, a Live Photo, one with depth data), a HEIC dragged in from Windows Explorer or pasted, Edge, and how
+  long a 48-megapixel HEIC takes to convert. A HEIC already in a script's folder from before stays one.
 - Your picture (ME-1b): seen only with a made-up picture in test Chromium. The user's phone .jpg "loaded but wouldn't save" (2026-12-13); it was
   not reproduced here (photos up to 108 megapixels read fine in test Chromium), so the fix (read once, by what is
   inside) waits on the user trying that photo again. Unseen: a real phone photo (its EXIF turn), a real iPhone HEIC

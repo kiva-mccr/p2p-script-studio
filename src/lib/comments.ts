@@ -19,6 +19,7 @@ import { asNow } from './renamed';
 import { subdir, subpath } from './dirs';
 import { shelf } from './records';
 import { randomId, writeFile } from './files';
+import { usable } from './usable';
 
 export type Field = 'dialogue' | 'on_screen' | 'files';
 // An attached file (RV-11): `path` is inside the script's folder, `.studio/files/<note id>/<name>`.
@@ -289,7 +290,8 @@ async function saveFiles(dir: FileSystemDirectoryHandle, id: string, files: File
   const folder = await subpath(studio, ['files', id], true);
   const taken = new Set<string>();
   const saved: Attachment[] = [];
-  for (const file of files) {
+  for (const picked of files) {
+    const file = await usable(picked); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
     const name = await freeName(file.name, (name) => taken.has(name.toLowerCase()));
     taken.add(name.toLowerCase());
     await writeFile(folder, name, file);

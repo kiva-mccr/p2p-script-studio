@@ -3446,10 +3446,18 @@ Settings › You; older work follows a new name; the picture is centred, and can
   The chosen file is read once into memory and never again; what it is comes from what is inside (file-type), not
   its name; an iPhone's HEIC converts by itself (heic-to, fetched only then); the file chooser offers only picture
   kinds that can be dealt with; a failure says why (couldn't be opened, couldn't be converted, not a picture).
-- [ ] **FT-1** (idea, unranked; the user asked how file types are handled, 2026-12-13): today the site tells a
-  file's kind by the end of its name, in about seven lists (lib/preview.ts `KINDS`, Attached, Print, timeline, video,
-  editxml, editmedia), and pasted pictures by the browser's reported type. One shared helper, using file-type (now in
-  the site for ME-1c) to look inside the file where the name is missing or wrong (`.jfif`, a HEIC named `.jpg`).
+- [x] **FT-1** Pictures that sort themselves out in every upload (2026-12-13; the user: "this sort of image
+  conversion should apply to not just profile pictures but also ones uploaded as script content", "use the original
+  assets when possible, but when not possible things need to be universal and simple"; LGPL is fine, GPL isn't). One
+  shared helper (lib/usable.md): a file on its way into the folder is looked at by what is inside it (file-type); one
+  the browser shows is kept exactly as it is; an iPhone's HEIC or HEIF is saved as a JPEG of the same name
+  (heic-to), and Images and Files says so in a note. Used by Images and Files (choose, drop, paste), the timeline's
+  Add pictures, a comment's files, a source's picture and your own picture. Left alone: files already in the folder,
+  copies between scripts, videos and sound.
+- [ ] **FT-2** (idea, unranked; the user asked how file types are handled, 2026-12-13): the site still tells a
+  file's kind for previews by the end of its name, in about seven lists (lib/preview.ts `KINDS`, Attached, Print,
+  timeline, video, editxml, editmedia), so a JPEG saved as `.jfif` gets no preview. One shared list, with file-type
+  (in the site since ME-1c) looking inside where the name is missing or wrong.
 - [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
   the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
 

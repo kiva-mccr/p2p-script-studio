@@ -20,6 +20,7 @@
   import EditClip from './EditClip.svelte';
   import { readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
   import { addAsset, assetFile } from '../lib/folder';
+  import { converted, usable } from '../lib/usable';
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
   import { thumbKey } from '../lib/thumbs';
@@ -248,7 +249,7 @@
   function picked() {
     const chosen = Array.from(picker.files ?? []);
     picker.value = '';
-    addFiles(chosen);
+    void addFiles(chosen);
   }
 
   // Files dropped from Explorer (#262): while files are over the page every cell has a dashed outline
@@ -268,7 +269,7 @@
     if (locked || !carriesFiles(e)) return;
     e.preventDefault();
     helpers.used('drop-cells');
-    addFiles(Array.from(e.dataTransfer!.files));
+    void addFiles(Array.from(e.dataTransfer!.files));
   }
 
   // A file of this row can be carried (AR-7c, Lift.md): to another row, which then uses it too (Write adds the same
@@ -317,7 +318,7 @@
     const pictures = Array.from(e.clipboardData?.files ?? []).filter((file) => file.type.startsWith('image/'));
     if (!pictures.length || locked) return;
     e.preventDefault();
-    addFiles(pictures.map((file) => new File([file], pastedName(file, new Date()), { type: file.type })));
+    void addFiles(pictures.map((file) => new File([file], pastedName(file, new Date()), { type: file.type })));
   }
 
   // Files being copied into the script's folder: each shows a tile at once (with its still or picture, made from the
@@ -328,9 +329,13 @@
   let line = Promise.resolve(); // one copy at a time, in the order chosen
   const copyOf = (id: number) => copies.find((c) => c.id === id);
 
-  function addFiles(chosen: File[]) {
-    if (!chosen.length) return;
+  // Each is taken as every browser shows it (lib/usable.md): itself, or a JPEG for a phone's HEIC, said in a note.
+  async function addFiles(picked: File[]) {
+    if (!picked.length) return;
     adding = false;
+    const chosen = await Promise.all(picked.map(usable));
+    const said = picked.map((file, i) => converted(file, chosen[i])).filter(Boolean);
+    if (said.length) onNotice(said.join(' '));
     for (const file of chosen) {
       const id = ++copyId;
       copies.push({ id, file, done: 0, stop: new AbortController() });
