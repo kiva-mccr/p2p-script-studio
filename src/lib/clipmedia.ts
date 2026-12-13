@@ -33,7 +33,7 @@ export async function drawStills(url: string, seconds: number, count: number, ca
     const c = canvas(i);
     if (!c || !v.videoWidth) continue;
     // Drawn from a bitmap taken once the sought frame is really there: drawImage(v) right after `seeked` could draw
-    // a blank on a busy page (PB-7, as the row's still in lib/preview.ts).
+    // a blank on a busy page (PB-7b, as the row's still in lib/preview.ts).
     const frame = await onFrame(v, () => createImageBitmap(v)).catch(() => null);
     if (!frame) continue;
     c.getContext('2d')?.drawImage(frame, 0, 0, c.width, c.height);
