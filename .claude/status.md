@@ -11,6 +11,7 @@ history is in git (`git log -- .claude/status.md`).
   sticks on saving; a deleted take stays deleted); KP-24 is done (a fold keeps the rows it didn't change, and the cursor); KP-28 is done (skims made again after
   24 newer); KP-16 is done (tests for the shared folder's clean-up, the export's missing files and saving sources;
   a source no longer writes over a teammate's of the same title).
+  KP-33 is done (the timeline stays on the bottom edge of a short script with a side panel open).
   Each in ROADMAP.md "Known problems"; at most two building at once.
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and
