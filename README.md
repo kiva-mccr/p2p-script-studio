@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 725, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 727, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 727](https://github.com/kiva-mccr/p2p-script-studio/pull/727): Keep typing safe before the new-version Reload (NV-1)
 - 2026-12-13 · [PR 725](https://github.com/kiva-mccr/p2p-script-studio/pull/725): KP-19, KP-20, KP-29: notes match the code, status.md short, the second PB-7 is PB-7b (text only)
 - 2026-12-13 · [PR 723](https://github.com/kiva-mccr/p2p-script-studio/pull/723): UI-5: ⋯ is round like ? beside it
 - 2026-12-13 · [PR 721](https://github.com/kiva-mccr/p2p-script-studio/pull/721): UI-4: the speaker joins the dialogue
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 682](https://github.com/kiva-mccr/p2p-script-studio/pull/682): KP-22: a row id twice no longer blanks Write; the big example's branch copies are written whole
 - 2026-12-12 · [PR 678](https://github.com/kiva-mccr/p2p-script-studio/pull/678): PB-27: pause with a notice when the headphones disconnect
 - 2026-12-12 · [PR 679](https://github.com/kiva-mccr/p2p-script-studio/pull/679): KP-11a: a tab left open across a deploy offers a reload to the new version
-- 2026-12-12 · [PR 676](https://github.com/kiva-mccr/p2p-script-studio/pull/676): BX-11: the big example's clips have a key frame every second
 
 ## The app's size
 
