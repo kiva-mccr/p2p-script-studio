@@ -642,6 +642,28 @@ test('with two rows, the drawer still sits on the window\'s bottom edge, folded 
   await expect.poll(bottom).toBe(height);
 });
 
+// Kiva's report (2026-12-13, the second time): with Comments open as the script opened, the panel, as tall as the
+// window, made the page look full, and the drawer sat right under the rows of a short or empty script.
+for (const [name, text] of [['an empty script', '# Empty\n'], ['two rows', '# Short\n\n## 1 <!-- id: s1 -->\nDialogue:\nOne two three.\n\n## 2 <!-- id: s2 -->\nDialogue:\nFour five six.\n']]) {
+  test(`${name} with a side panel open from the start: the drawer still sits on the window's bottom edge, in Write and Review`, async ({ page }) => {
+    await page.addInitScript(() => { localStorage.removeItem('timeline-open'); localStorage.setItem('planning-open', '1'); localStorage.setItem('side-tab', 'comments'); });
+    await page.setViewportSize({ width: 1900, height: 900 });
+    await setUp(page, '#/Short', { 'Short/script.md': text });
+    const t = timeline(page);
+    const bottom = async () => { const b = (await t.boundingBox())!; return Math.round(b.y + b.height); };
+    await expect(page.getByRole('complementary', { name: 'Comments' })).toBeVisible();
+    await expect.poll(bottom).toBe(900);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight)).toBe(true);
+    await t.getByRole('button', { name: /^Timeline/ }).click();
+    await expect.poll(bottom).toBe(900);
+    await page.getByRole('button', { name: /^Review/ }).click();
+    await expect.poll(bottom).toBe(900);
+    await page.getByRole('button', { name: /^Write/ }).click();
+    await expect.poll(bottom).toBe(900);
+    expect(await page.evaluate(() => document.documentElement.scrollHeight <= document.documentElement.clientHeight)).toBe(true);
+  });
+}
+
 test('folded, a push past the bottom unfolds it and scrolling up folds it; opened by hand, it stays (SB-5)', async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem('timeline-open')); // after beforeEach's: folded
   await setUp(page, '#/Episode%2003', files);

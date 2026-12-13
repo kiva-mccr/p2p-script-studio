@@ -3333,6 +3333,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   Editor.svelte's `onMount` calls `session.start()` after its reads without checking the screen is gone, so on a slow
   drive the left script keeps writing "… is editing" every 60 s and checking every 5 s until the tab closes. Fix:
   `start()` does nothing once `close()` ran, with a unit test.
+- [x] **KP-33** Done 2026-12-13 (the user's report, the second time): the timeline's drawer sat under the rows of a
+  short or empty script when a side panel (Comments, Planning, Wiki) was open as the script opened. The panel, as tall
+  as the window, made the page look full to `pinDown` (lib/pindown.ts), which now measures the drawer's own column.
+  Tests: timeline.spec "with a side panel open from the start" (empty and two rows, Write and Review).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
