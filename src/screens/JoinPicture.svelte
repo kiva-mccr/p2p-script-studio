@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `join` helper in Settings › Helpers (AR-7d, mock-up
+  // The working picture of the `join` helper in Settings › Help and helpers (AR-7d, mock-up
   // https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): four made-up versions on a line, the filled one (the base) to
   // carry onto another, with the helper's signs (`on`) or without. The filled dot lands where it is dropped, so it can
   // go back and forth. Nothing here touches a script. See HelperSettings.md and HistoryTree.md.

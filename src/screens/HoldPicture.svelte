@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `row-hold` helper in Settings › Helpers (HP-4, mock-up
+  // The working picture of the `row-hold` helper in Settings › Help and helpers (HP-4, mock-up
   // https://claude.ai/artifact/4iJTszApWDexpKMZbfUqjM): three made-up rows to move, by the grip or by a held press.
   // `on`: the grip is faint on every row and the ring says "Hold to move". Nothing here touches a script.
   import Lift from './Lift.svelte';

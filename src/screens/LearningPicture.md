@@ -1,6 +1,6 @@
 # `src/screens/LearningPicture.svelte`
 
-The working picture of Learning mode in Settings › Helpers (HP-6): a made-up row with a real right-click menu and its
+The working picture of Learning mode in Settings › Help and helpers (HP-6): a made-up row with a real right-click menu and its
 ⋯, and a count of the times the menu was used. `on`: the ⋯ fades at the third use; without, it stays.
 
 - **Used by:** `screens/HelperSettings.svelte`. **Tests:** `tests/e2e/settings.spec.ts`.

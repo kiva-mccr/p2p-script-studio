@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `row-keys` helper in Settings › Helpers (HP-2, mock-up
+  // The working picture of the `row-keys` helper in Settings › Help and helpers (HP-2, mock-up
   // https://claude.ai/artifact/LfgNAAZNgrdxLf43ZBxMox): three made-up rows to type in, where the row keys really add,
   // move, go to and delete a row, with the grey line of keys under the row that has the cursor (`on`) or without.
   // Nothing here touches a script. See HelperSettings.md.

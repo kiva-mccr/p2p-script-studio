@@ -26,7 +26,7 @@ test('the speaking speed is set in Settings, shared with the teleprompter, and k
   await expect(page.locator('header .voice')).toHaveText('0:04/0:25');
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
-  const speed = page.getByLabel('Speaking speed');
+  const speed = page.getByLabel('Words a minute');
   await expect(speed).toHaveValue('150');
   await speed.fill('300');
   await speed.press('Tab');

@@ -1,6 +1,6 @@
 # `src/screens/HoldPicture.svelte`
 
-The working picture of the `row-hold` helper in Settings › Helpers (HP-4): three made-up rows that really move, by
+The working picture of the `row-hold` helper in Settings › Help and helpers (HP-4): three made-up rows that really move, by
 the grip or by a held press. `on`: the grip is faint on every row and the ring says "Hold to move"; without, the grip
 shows only under the pointer and the ring says nothing.
 

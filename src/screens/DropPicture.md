@@ -1,6 +1,6 @@
 # `src/screens/DropPicture.svelte`
 
-The working picture of the `drop-cells` helper in Settings › Helpers (HP-3): a made-up file to drag onto one of three
+The working picture of the `drop-cells` helper in Settings › Help and helpers (HP-3): a made-up file to drag onto one of three
 made-up rows. While it is dragged every cell is outlined and says "Drop here" (`on`), or only the cell under the
 pointer shows.
 

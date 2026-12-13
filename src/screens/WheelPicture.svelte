@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `wheel-zoom` helper in Settings › Helpers (HP-5, mock-up
+  // The working picture of the `wheel-zoom` helper in Settings › Help and helpers (HP-5, mock-up
   // https://claude.ai/artifact/51Q4JFPknsPeQhqwLem8Ph): a made-up timeline the wheel really zooms, with the
   // timeline's own brake (lib/wheelzoom.md), and Shift+wheel scrolls. `on`: the grey words beside − +. Nothing here
   // touches a script. See HelperSettings.md.

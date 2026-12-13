@@ -21,7 +21,7 @@ listed, a file or link opens in a new tab, and a script's name opens that script
   Find reads a file's name and its rows' words (`words`, lib/shared.ts). A wiki file is in no chip's "Not in any row".
   The chips' row is `.kinds`: `.bar` is the skim's bar (absolute), and a row named so was drawn under the window.
 - "Shift+click ticks a run" in the footer is the `pick-keys`
-  helper (Settings › Helpers), shown only when adding (browsing, a click opens).
+  helper (Settings › Help and helpers), shown only when adding (browsing, a click opens).
 
 - Keys (AS-16b): the arrows move across the tiles (lib/tabgrid.md, Tabster), Space or a tile's Look opens it big
   (screens/LookBig.md), Enter is the tile's own click (a tick, or open when browsing), Ctrl+A ticks every file shown

@@ -55,7 +55,7 @@ ending on "Your turn". → and ← step, Esc skips. The steps are what the scree
   lib/help.svelte.ts, taken here once this screen is there; from another tab it asks for Write first). One card per
   helper that is on (the cards declared for `'helpers'`, lib/tour.md), with the tour's own ring, dimming and keys, a pointer on the sign
   (Pointer.md), and each helper shown is `helpers.meet`: it does not introduce itself again (Intro.md). Finish opens
-  Settings › Helpers (`settingsAsk.helper = 'all'`: nothing lit); with every helper off there is no card at all.
+  Settings › Help and helpers (`settingsAsk.helper = 'all'`: nothing lit); with every helper off there is no card at all.
 - Signs not on screen at rest are brought up for their card only, and put away by `release()` on every way out: the
   ⋯ is held on the first row (`meet.dots`, ActMenu.md), the row's keys are shown by `tour-on` (app.css), "Drop here"
   lights the cells through `fileDrag.on`, the wheel's words unfold the drawer. Each helper's card starts from the top

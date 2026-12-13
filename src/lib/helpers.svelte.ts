@@ -80,7 +80,7 @@ class Helpers {
     keep(WELCOMED, 'yes');
   }
 
-  /** As switched in Settings › Helpers. */
+  /** As switched in Settings › Help and helpers. */
   switched(id: Helper): boolean {
     return STARTS_OFF.includes(id) ? this.switchedOn.includes(id) : !this.off.includes(id);
   }

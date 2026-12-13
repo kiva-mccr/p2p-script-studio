@@ -90,7 +90,7 @@
   // The base's ring can be dragged onto another dot: a ring follows the pointer, and the dot under it is the one
   // that would be the base.
   let drag = $state<{ x: number; y: number; over: number } | null>(null);
-  // The join helper (AR-7d, the user's pick 9C, Settings › Helpers): the base grows under the pointer, with a hand and
+  // The join helper (AR-7d, the user's pick 9C, Settings › Help and helpers): the base grows under the pointer, with a hand and
   // a note; carried, a line follows from it and the other dots glow. Off, the drag works the same with none of them.
   const signs = $derived(helpers.on('join'));
   let box = $state<HTMLElement>();

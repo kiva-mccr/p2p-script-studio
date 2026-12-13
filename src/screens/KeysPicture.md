@@ -1,6 +1,6 @@
 # `src/screens/KeysPicture.svelte`
 
-The working picture of the `row-keys` helper in Settings › Helpers (HP-2): three made-up rows to type in. The row
+The working picture of the `row-keys` helper in Settings › Help and helpers (HP-2): three made-up rows to type in. The row
 keys really work in it (a new row, move, row to row, delete), with the grey line of keys (RowKeys.md) under the row
 that has the cursor (`on`) or without.
 

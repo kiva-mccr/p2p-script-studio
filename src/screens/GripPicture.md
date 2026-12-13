@@ -1,6 +1,6 @@
 # `src/screens/GripPicture.svelte`
 
-The working picture of the `grip` helper in Settings › Helpers (AR-7c): two made-up rows and one file to carry
+The working picture of the `grip` helper in Settings › Help and helpers (AR-7c): two made-up rows and one file to carry
 between them, with the helper's signs (`on`: the grip, the lit row, "Drop to use it here too") or without. The user's
 standing rule (2026-12-10): every helper is tried in a working picture, Off beside On.
 

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of the `dots` helper in Settings › Helpers (HP-1, mock-up
+  // The working picture of the `dots` helper in Settings › Help and helpers (HP-1, mock-up
   // https://claude.ai/artifact/MhkcGstbeqCUbZvrvqb5Hq): a made-up row, file, timeline block and comment, each with a
   // real right-click menu, and the ⋯ on them (`on`) or not. Nothing here touches a script. See HelperSettings.md.
   import { acts } from '../lib/acts';

@@ -1,10 +1,11 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
-  // Settings › Helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): the signs for people new to
+  // Settings › Help and helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): the signs for people new to
   // the app, each with a switch and two working pictures of what it adds, Off and On (the user's standing rule,
   // 2026-12-10). The pictures are for trying: their names are made up and kept nowhere. A double-click on a picture,
   // anywhere but on a name, switches the helper to it.
   import { settingsAsk } from '../lib/help.svelte';
+  import { helpHidden, hideHelp } from '../lib/helptext';
   import { helpers, type Helper } from '../lib/helpers.svelte';
   import DotsPicture from './DotsPicture.svelte';
   import DropPicture from './DropPicture.svelte';
@@ -25,6 +26,8 @@
     if (lit) document.querySelector(`#settings-helpers [data-helper="${lit}"]`)?.scrollIntoView({ block: 'center' });
     else if (settingsAsk.helper) document.getElementById('settings-helpers')?.scrollIntoView();
   });
+
+  let hidingHelp = $state(helpHidden()); // Hide help text (AP-43), here since ST-1
 
   type Key = 'link' | 'branch';
   const START: Record<Key, string> = { link: 'River notes', branch: 'Shorter cut' };
@@ -73,6 +76,10 @@
   </span>
 {/snippet}
 
+<h4>Help text</h4>
+<label class="check"><input type="checkbox" checked={hidingHelp} onchange={(e) => hideHelp((hidingHelp = e.currentTarget.checked))} />
+  <span>Hide help text<small>The grey lines that explain how things work. For people who know the app.</small></span></label>
+<h4>Helpers</h4>
 <p class="hint help">Signs for people new to the app. Switch off the ones you no longer need: everything they point at keeps working.</p>
 <label class="check all"><input type="checkbox" checked={helpers.all} onchange={(e) => helpers.setAll(e.currentTarget.checked)} />
   <span>Helpers {helpers.all ? 'on' : 'off'}<small>One switch for every sign below. Off, each keeps its own tick for when you switch back on.</small></span></label>

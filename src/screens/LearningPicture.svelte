@@ -1,5 +1,5 @@
 <script lang="ts">
-  // The working picture of Learning mode in Settings › Helpers (HP-6, mock-up
+  // The working picture of Learning mode in Settings › Help and helpers (HP-6, mock-up
   // https://claude.ai/artifact/XFjWtZgDVsENXSiC67uNfm): a made-up row with a real right-click menu and its ⋯. `on`:
   // the ⋯ fades once the menu has been used three times; without, it stays. Here it fades at once, to be seen; in
   // the app a sign goes the next time the app opens. Nothing here is counted or kept. See HelperSettings.md.

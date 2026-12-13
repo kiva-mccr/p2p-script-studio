@@ -3,17 +3,18 @@
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
   // Settings (AU-3), in sections (AP-76): a window in the page, opened from ⋯. The sections are one long page, each in
-  // its own file, with their names as a list down the left: the list lights the section in view, and a click glides
-  // to it. A choice takes effect at once. voiceWpm: the script's takes' speed together (0 with no takes).
+  // its own file, with their names as a list down the left, in groups (ST-1): the list lights the section in view,
+  // and a click glides to it. A choice takes effect at once. voiceWpm: the script's takes' speed together (0 with no takes).
   import { local } from '../lib/localfolder.svelte';
   import { settingsAsk } from '../lib/help.svelte';
   import BigSettings from './BigSettings.svelte';
   import CiteSettings from './CiteSettings.svelte';
   import ComputerSettings from './ComputerSettings.svelte';
-  import GeneralSettings from './GeneralSettings.svelte';
-  import HelperSettings from './HelperSettings.svelte';
+    import HelperSettings from './HelperSettings.svelte';
   import ScreenChoices, { SCREENS } from './ScreenChoices.svelte';
   import Shortcuts from './Shortcuts.svelte';
+  import SpeedSettings from './SpeedSettings.svelte';
+  import TimelineSettings from './TimelineSettings.svelte';
   import VoiceSettings from './VoiceSettings.svelte';
   import YouSettings from './YouSettings.svelte';
   import Notice from './Notice.svelte';
@@ -23,9 +24,20 @@
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
   opens('window: Settings');
 
-  const NAMES = { you: 'You', general: 'General', voice: 'Voice-over', citations: 'Citations', shortcuts: 'Keyboard shortcuts', helpers: 'Helpers', computer: 'This computer', big: 'Big example', ...SCREENS };
+  const NAMES = { you: 'You', computer: 'This computer', voice: 'Voice-over', speed: 'Speaking speed', timeline: 'Timeline', citations: 'Citations', helpers: 'Help and helpers', shortcuts: 'Keyboard shortcuts', big: 'Big example', ...SCREENS };
   type Id = keyof typeof NAMES;
-  const every = $derived((Object.keys(NAMES) as Id[]).filter((id) => (id !== 'citations' && id !== 'you') || root));
+  // The list's order, in groups by where a person looks (ST-1, the user's pick after a blind test): what is theirs,
+  // then a script's top bar from left to right. The first group has no name.
+  const GROUPS: [name: string, ids: Id[]][] = [
+    ['', ['you', 'computer']],
+    ['The tabs', ['list', 'sides', 'review', 'assets']],
+    ['Play and record', ['voice', 'speed', 'prompter', 'timeline']],
+    ['Print and sources', ['print', 'citations']],
+    ['Help', ['helpers', 'shortcuts', 'big']],
+  ];
+  const every = $derived(GROUPS.flatMap(([, ids]) => ids).filter((id) => (id !== 'citations' && id !== 'you') || root));
+  // Each group's name, on the first of its sections that shows.
+  const heads = $derived(new Map(GROUPS.flatMap(([name, ids]) => { const first = ids.find((id) => every.includes(id)); return name && first ? [[first, name] as const] : []; })));
   // Find a setting (AR-8b): the sections, and inside one the parts under each small heading, that hold the words.
   let sought = $state('');
   let found = $state<Id[] | null>(null); // null: nothing sought, every section shows
@@ -53,13 +65,14 @@
     found = words ? hits : null;
     if (words) body!.scrollTop = 0;
   });
-  let at = $state<Id>(settingsAsk.helper ? 'helpers' : untrack(() => root) ? 'you' : 'general');
+  let at = $state<Id>(settingsAsk.helper ? 'helpers' : untrack(() => every[0]));
   let body = $state<HTMLDivElement>();
   let done = $state<HTMLButtonElement>();
   let gliding = false; // on the way to a clicked section: the list keeps showing it, not the ones passed
 
   $effect(() => done?.focus({ preventScroll: true })); // without preventScroll the page behind scrolled to Done
 
+  const UNDER = 72; // a section's heading stops this far down, clear of Find a setting, which stays at the top
   const part = (id: Id) => body!.querySelector<HTMLElement>(`#settings-${id}`)!;
 
   // The section in view: the last one whose heading has reached the top; at the very end, the last one (it may be
@@ -67,12 +80,12 @@
   function place(): Id {
     const box = body!;
     if (box.scrollTop + box.clientHeight >= box.scrollHeight - 1) return ids[ids.length - 1];
-    return ids.findLast((id) => part(id).offsetTop <= box.scrollTop + 40) ?? ids[0];
+    return ids.findLast((id) => part(id).offsetTop <= box.scrollTop + UNDER + 8) ?? ids[0];
   }
 
   function go(id: Id) {
     const box = body!;
-    const top = Math.min(part(id).offsetTop, box.scrollHeight - box.clientHeight);
+    const top = Math.max(0, Math.min(part(id).offsetTop - UNDER, box.scrollHeight - box.clientHeight));
     at = id;
     if (Math.abs(top - box.scrollTop) < 1) return;
     gliding = true;
@@ -87,6 +100,7 @@
     <div class="mid">
       <nav {@attach glide} aria-label="Sections">
         {#each ids as id (id)}
+          {#if !found && heads.has(id)}<span class="group">{heads.get(id)}</span>{/if}
           <button aria-current={at === id ? 'true' : undefined} onclick={() => go(id)}>{NAMES[id]}{#if id === 'citations'}<small>team</small>{/if}</button>
         {/each}
       </nav>
@@ -94,10 +108,12 @@
         <input class="find" type="search" placeholder="Find a setting" aria-label="Find a setting" bind:value={sought} />
         {#if found && !found.length}<Notice kind="note">No setting has that word.</Notice>{/if}
         {#each every as id (id)}
-          <section id="settings-{id}">
+          {#if !found && heads.has(id)}<p class="band">{heads.get(id)}</p>{/if}
+          <section id="settings-{id}" class:led={!found && heads.has(id)}>
             <h3>{NAMES[id]}</h3>
             {#if id === 'you'}<YouSettings />
-            {:else if id === 'general'}<GeneralSettings {voiceWpm} />
+            {:else if id === 'speed'}<SpeedSettings {voiceWpm} />
+            {:else if id === 'timeline'}<TimelineSettings />
             {:else if id === 'voice'}<VoiceSettings />
             {:else if id === 'citations'}<CiteSettings root={root!} />
             {:else if id === 'shortcuts'}<Shortcuts />
@@ -124,10 +140,16 @@
     background: none; color: var(--ink); font-size: var(--text-l); text-align: left; white-space: nowrap; }
   nav button:hover { background: var(--surface-sunken); }
   nav button[aria-current] { background: var(--accent-tint); color: var(--accent); font-weight: 500; }
+  /* A group's name, over its sections in the list and in the page (ST-1). */
+  .group, .band { font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .group { display: block; margin: 14px 12px 4px; }
+  .band { margin: 30px 0 14px; padding-bottom: 6px; border-bottom: 1px solid var(--line-strong); }
+  section.led { margin-top: 0; padding-top: 0; border-top: 0; }
   nav small { margin-left: auto; font-size: var(--text-xs); font-weight: 400; color: var(--muted); }
   .body { position: relative; flex: 1; min-width: 0; padding: 20px; overflow: auto; }
-  .find { position: sticky; top: 0; z-index: 1; background: var(--ground); width: 100%; min-height: 40px; box-sizing: border-box; margin: 0 0 20px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); font: inherit; font-size: var(--text-l); }
+  .find { position: sticky; top: 0; z-index: 1; background: var(--ground); box-shadow: 0 -26px 0 var(--ground); width: 100%; min-height: 40px; box-sizing: border-box; margin: 0 0 20px; padding: 0 12px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); font: inherit; font-size: var(--text-l); }
   .body :global(.unsought) { display: none !important; }
+  section { scroll-margin-top: 72px; }
   section ~ section { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); }
   .body:has(.find:not(:placeholder-shown)) section { margin-top: 0; padding-top: 0; border-top: 0; margin-bottom: 24px; }
   h3 { margin: 0 0 14px; font-size: var(--text-2xl); font-weight: 600; }
@@ -141,7 +163,7 @@
     .mid { display: block; height: auto; }
     nav { width: auto; display: flex; gap: 4px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--tray); overflow-x: auto; scrollbar-width: none; }
     nav button { width: auto; min-height: 36px; }
-    nav small { display: none; }
+    nav small, .group { display: none; }
     .body { height: min(440px, 100vh - 300px); min-height: 200px; }
   }
 </style>

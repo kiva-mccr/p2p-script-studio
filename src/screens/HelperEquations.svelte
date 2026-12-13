@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Settings › Helpers, the two equation helpers (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1):
+  // Settings › Help and helpers, the two equation helpers (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1):
   // "Type equations visually" and "Start equations from a sample", each with a switch and two working pictures, Off
   // and On (the Helpers rule, screens/HelperSettings.md). Each picture is a real Write cell with made-up words kept
   // nowhere; a picture typed in goes back to its start a moment after it is left. A double-click on a picture's
