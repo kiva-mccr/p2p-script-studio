@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 726, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 730, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 730](https://github.com/kiva-mccr/p2p-script-studio/pull/730): Recording: a double Stop no longer sticks on saving; a deleted take stays deleted (KP-27)
 - 2026-12-13 · [PR 726](https://github.com/kiva-mccr/p2p-script-studio/pull/726): History reads old versions with repeated row ids mended (KP-30)
 - 2026-12-13 · [PR 728](https://github.com/kiva-mccr/p2p-script-studio/pull/728): WK-1: a wiki calculator's picture into the files
 - 2026-12-13 · [PR 727](https://github.com/kiva-mccr/p2p-script-studio/pull/727): Keep typing safe before the new-version Reload (NV-1)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 688](https://github.com/kiva-mccr/p2p-script-studio/pull/688): AR-8a: one look for messages, where they happen (Notice)
 - 2026-12-12 · [PR 685](https://github.com/kiva-mccr/p2p-script-studio/pull/685): TR-1: the tour is made of the cards each screen declares
 - 2026-12-12 · [PR 686](https://github.com/kiva-mccr/p2p-script-studio/pull/686): DK-3: a reply being typed in Comments survives moving the tab to the other side
-- 2026-12-12 · [PR 682](https://github.com/kiva-mccr/p2p-script-studio/pull/682): KP-22: a row id twice no longer blanks Write; the big example's branch copies are written whole
 
 ## The app's size
 

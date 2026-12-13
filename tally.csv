@@ -103,3 +103,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-13,90596e1,727,396,36547,6423,833,98,"Keep typing safe before the new-version Reload (NV-1)"
 2026-12-13,6720210,728,400,36841,6468,841,99,"WK-1: a wiki calculator's picture into the files"
 2026-12-13,ac8df88,726,400,36849,6474,841,99,"History reads old versions with repeated row ids mended (KP-30)"
+2026-12-13,8052a5f,730,400,36889,6483,842,99,"Recording: a double Stop no longer sticks on saving; a deleted take stays deleted (KP-27)"
