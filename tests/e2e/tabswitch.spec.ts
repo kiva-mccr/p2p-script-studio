@@ -16,7 +16,11 @@ test('Write is kept while another tab is shown, and comes back as it was', async
     (row as unknown as { kept: boolean }).kept = true;
     return row.dataset.row!;
   });
-  const y = await page.evaluate(() => scrollY);
+  // Where the row sits in the window, not the scroll position: a row above can still settle its height after this
+  // (12 px seen on CI, PR 715), and Write rightly keeps the row in place rather than the number; tops are fractions
+  // of a pixel, so within one.
+  const topOf = () => page.locator(`[data-row="${marked}"]`).evaluate((el) => el.getBoundingClientRect().top);
+  const top = await topOf();
   for (const tab of [/^Review/, 'History', 'Assets']) {
     await page.getByRole('button', { name: tab, exact: typeof tab === 'string' }).click();
     // Write's rows are out of the page: no second "Dialogue, row 1", no keys acting on Write.
@@ -24,7 +28,7 @@ test('Write is kept while another tab is shown, and comes back as it was', async
     await page.getByRole('button', { name: 'Write', exact: true }).click();
     await expect(page.locator(`[data-row="${marked}"]`)).toBeVisible();
     expect(await page.locator(`[data-row="${marked}"]`).evaluate((el) => (el as unknown as { kept?: boolean }).kept)).toBe(true);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(y);
+    await expect.poll(async () => Math.abs((await topOf()) - top)).toBeLessThanOrEqual(1);
   }
 });
 
