@@ -160,14 +160,30 @@
     <a href="#/" class="back" aria-label="Back to {folder}" title="Back to {folder}">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
     </a>
-    <span class="title" title={title} data-hide>{title}</span>
-    <!-- The branch worked in, when it isn't script.md (HI-4c): picked on History's timeline. -->
-    {#if branch}<span class="branch" title="The branch you are working in. History's timeline changes it."><span data-hide>{branch}</span></span>{/if}
-    <!-- Beside the title, where Word and Google Docs put it (AP-16, the user's pick): it is about the script, not an action. -->
-    {#if ready}<span class="status" class:bad role="status" data-tour="saved" title={status === 'failed' ? problem : undefined}>{shownStatus}</span>{#if status === 'failed'}<CopyDetails message={SAVE_FAILED} />{/if}{/if}
-    <!-- The length follows Saved as one grey line (mock-up 30, A), and steps aside for a red message. -->
-    {#if ready && voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far / the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText}</span>{/if}
-    {#if ready && !bad}<CopiesLine />{/if}
+    <!-- The name, and under it one grey line of what is true of the script: its state, Saved and its length (UI-3,
+         board C of the top bar mock-up, Kiva's pick 2026-12-12; the state was a green pill on the right). -->
+    <div class="named">
+      <div class="line">
+        <span class="title" title={title} data-hide>{title}</span>
+        <!-- The branch worked in, when it isn't script.md (HI-4c): picked on History's timeline. -->
+        {#if branch}<span class="branch" title="The branch you are working in. History's timeline changes it."><span data-hide>{branch}</span></span>{/if}
+      </div>
+      {#if ready}
+        <div class="sub">
+          <!-- Another branch is the one in review (HI-4d): the state names it, whichever branch is open here. -->
+          {#if elsewhere && reviewed}<span class="state" title="One branch is reviewed at a time. Review takes you to it."><span class="dot review"></span><span>In review{#if reviewed.version}{' · '}{reviewed.version}{/if}{' · '}<span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></span>
+          {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span class="dot" class:review={reviewStatus !== 'approved'} class:approved={reviewStatus === 'approved'}></span><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
+          {:else if reviewStatus === 'published'}<span class="state" title={stateAge?.title}><span class="dot published"></span><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
+          <!-- Another branch is the published one (YT-1c): named here; that branch is locked, this one is not. -->
+          {#if outThere}<span class="state" title="The video was made from that branch, which is locked. This one can be edited."><span class="dot published"></span><span>Published{outThere.on ? ` · ${outThere.on}` : ''}{' · '}<span data-hide={outThere.named ? '' : undefined}>{outThere.name}</span></span></span>{/if}
+          <!-- Saved, where Word and Google Docs put it (AP-16, the user's pick): it is about the script, not an action. -->
+          <span class="status" class:bad role="status" data-tour="saved" title={status === 'failed' ? problem : undefined}>{shownStatus}</span>{#if status === 'failed'}<CopyDetails message={SAVE_FAILED} />{/if}
+          <!-- The length follows Saved (mock-up 30, A), and steps aside for a red message. -->
+          {#if voiceText && !bad}<span class="voice" title={voiceText.includes('/') ? 'Voice-over recorded so far / the whole script (takes, plus read time for the rest)' : 'Read time of the whole script'}>{voiceText}</span>{/if}
+          {#if !bad}<CopiesLine />{/if}
+        </div>
+      {/if}
+    </div>
     <!-- The browser took back its OK to edit the folder: only a click can ask again (mock-up 18, option A). -->
     {#if ready && status === 'locked'}<button class="allow" onclick={onAllow}>Allow editing</button>{/if}
   </nav>
@@ -240,12 +256,6 @@
           {/if}
         </span>
       {/if}
-      <!-- Another branch is the one in review (HI-4d): the pill names it, whichever branch is open here. -->
-      {#if elsewhere && reviewed}<span class="state" title="One branch is reviewed at a time. Review takes you to it."><span>In review{#if reviewed.version}{' · '}{reviewed.version}{/if}{' · '}<span data-hide={reviewed.branch ? '' : undefined}>{reviewed.name}</span></span></span>
-      {:else if reviewStatus === 'approved' || (reviewStatus === 'in review' && mode !== 'review')}<span class="state" title={stateAge?.title}><span>{reviewStatus === 'approved' ? 'Approved' : 'In review'}</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>
-      {:else if reviewStatus === 'published'}<span class="state published" title={stateAge?.title}><span>Published</span>{#if stateAge}<span class="age">{stateAge.age}</span>{/if}</span>{/if}
-      <!-- Another branch is the published one (YT-1c): the pill names it; that branch is locked, this one is not. -->
-      {#if outThere}<span class="state published" title="The video was made from that branch, which is locked. This one can be edited."><span>Published{outThere.on ? ` · ${outThere.on}` : ''}{' · '}<span data-hide={outThere.named ? '' : undefined}>{outThere.name}</span></span></span>{/if}
       {#if play}
         <button data-tour-piece class="outline play" class:started={play.time} onclick={onPlay}
           aria-label={!play.time ? 'Play the script' : play.on ? 'Pause the script' : 'Carry on playing the script'}>
@@ -319,7 +329,12 @@
     border-radius: var(--radius-l); color: var(--muted); }
   .back:hover { background: var(--tray); color: var(--accent); }
   .branch { flex: none; max-width: 160px; padding: 1px 9px; border: 1px solid var(--line-strong); border-radius: var(--pill); font-size: var(--text-s); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .title { font-size: var(--text-l); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .named { display: flex; flex-direction: column; min-width: 0; }
+  .line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .title { font-size: var(--text-l); font-weight: 600; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* One grey line under the name (UI-3): what is true of the script, each fact after a middle dot. */
+  .sub { display: flex; align-items: center; min-width: 0; font-size: var(--text-s); line-height: 1.3; color: var(--muted); white-space: nowrap; overflow: hidden; }
+  .sub > :global(* + *)::before { content: ' · '; white-space: pre; color: var(--muted); }
   /* The title side and the buttons side grow alike, so the tabs sit in the middle of the window (#188, the user's
      pick); a side with more in it than its half pushes them over; it wraps whole onto a line of its own (fit-content) before its buttons wrap. */
   .right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px; flex: 1 1 260px; min-width: fit-content; margin-left: auto; }
@@ -332,18 +347,19 @@
     background: var(--accent); color: var(--white); font-size: var(--text-s); text-align: center; }
   .checking { --spin: var(--accent); margin-left: 6px; color: var(--muted); }
   .count.bad { background: var(--danger); }
-  .state { padding: 4px 10px; border-radius: var(--pill); background: var(--added-bg); color: var(--added); font-size: var(--text-m); font-weight: 500; white-space: nowrap; }
+  .state { display: inline-flex; align-items: center; white-space: nowrap; }
+  .state .dot { margin-right: 6px; }
+  .dot { flex: none; display: inline-block; width: 7px; height: 7px; border-radius: var(--round); background: var(--faint); }
+  .dot.review { background: var(--status-review); }
+  .dot.approved { background: var(--status-approved); }
+  .dot.published { background: var(--accent); }
   /* How long (#230): "· 2 days", the "· " drawn here so the text is just the time. It goes first when the bar is narrow. */
   .outline:disabled { opacity: 0.4; cursor: default; border-color: var(--line-strong); }
-  .state.published { background: color-mix(in srgb, var(--accent) 9%, var(--ground)); color: var(--accent-dark); }
   .age { font-weight: 400; }
   .age::before { content: ' · '; white-space: pre; }
   @media (max-width: 1180px) { .age { display: none; } }
   /* The speed's badge on Play (AU-15) takes about the age's room, so the age goes sooner while it shows. */
-  @media (max-width: 1360px) { .right:has(.rate) .age { display: none; } }
-  .status, .voice { flex: none; font-size: var(--text-m); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .status { margin-left: 6px; }
-  .voice::before { content: '· '; } /* drawn, so the length's text stays just the time */
+  .status, .voice { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; } /* the dot before each is drawn, so the text stays just the words */
   .status.bad { color: var(--danger); }
   .allow { flex: none; min-height: 36px; margin-left: 4px; padding: 0 14px; border: 0; border-radius: var(--radius-l); background: var(--ink); color: var(--white); font-size: var(--text-m); font-weight: 500; white-space: nowrap; }
   .play { display: inline-flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
