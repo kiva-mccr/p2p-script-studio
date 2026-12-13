@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 729, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 731, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 731](https://github.com/kiva-mccr/p2p-script-studio/pull/731): AS-16b: Space looks at a file big, and the arrow keys move across the tiles
 - 2026-12-13 · [PR 729](https://github.com/kiva-mccr/p2p-script-studio/pull/729): AS-16a: kind chips and a Find that forgives typos in the asset browser
 - 2026-12-13 · [PR 730](https://github.com/kiva-mccr/p2p-script-studio/pull/730): Recording: a double Stop no longer sticks on saving; a deleted take stays deleted (KP-27)
 - 2026-12-13 · [PR 726](https://github.com/kiva-mccr/p2p-script-studio/pull/726): History reads old versions with repeated row ids mended (KP-30)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 681](https://github.com/kiva-mccr/p2p-script-studio/pull/681): AS-6a: turn and crop a picture in Images and Files
 - 2026-12-12 · [PR 687](https://github.com/kiva-mccr/p2p-script-studio/pull/687): PB-24: a clip that waited for its file catches up with its row; "video: waiting" sensor
 - 2026-12-12 · [PR 688](https://github.com/kiva-mccr/p2p-script-studio/pull/688): AR-8a: one look for messages, where they happen (Notice)
-- 2026-12-12 · [PR 685](https://github.com/kiva-mccr/p2p-script-studio/pull/685): TR-1: the tour is made of the cards each screen declares
 
 ## The app's size
 
