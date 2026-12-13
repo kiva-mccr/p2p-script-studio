@@ -537,3 +537,34 @@ test('in a sorted List, Ctrl+A numbers the ticks in the order the lines show', a
   await page.keyboard.press('Control+a');
   await expect(box.locator('tbody .tick')).toHaveText(['1', '2', '3', '4', '5']);
 });
+
+// KP-28: the window kept its own copy of each skim, so once more videos were skimmed than are kept (24; 1 here) the
+// first one's stills were closed and skimming it again drew nothing over its plain still.
+test('skimming back to a video whose stills were dropped for newer ones makes them again (KP-28)', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('skims-keep', '1'));
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+  const [rain, snow] = [await webm(page, 2000), await webm(page, 2000)];
+  const box = await openBrowser(page, { 'Water Cycle/assets/rain.webm': rain, 'Water Cycle/assets/snow.webm': snow });
+  const pic = (name: RegExp) => box.getByRole('region', { name: 'The Water Cycle' }).getByRole('button', { name }).locator('.pic');
+  const skim = async (name: RegExp) => {
+    await expect(pic(name).locator('.length')).toBeVisible();
+    const b = (await pic(name).boundingBox())!;
+    await pic(name).hover({ position: { x: b.width * 0.5, y: b.height / 2 } });
+    await expect(pic(name).locator('.skim')).toBeVisible();
+    await pic(name).hover({ position: { x: b.width * 0.9, y: b.height / 2 } });
+  };
+  await skim(/rain\.webm/);
+  await skim(/snow\.webm/); // rain's stills are dropped and closed
+  await page.mouse.move(0, 0);
+  await expect(pic(/rain\.webm/).locator('.skim')).toBeHidden();
+  await skim(/rain\.webm/);
+  // Its skim draws a picture again: before, the closed stills drew nothing over the plain still.
+  const drawn = () => pic(/rain\.webm/).locator('canvas.skim').evaluate((c: HTMLCanvasElement) => {
+    const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height).data;
+    return d.some((v, i) => i % 4 === 3 && v > 0);
+  });
+  await expect.poll(drawn).toBe(true);
+  expect(errors.filter((e) => /InvalidState|detached/i.test(e))).toEqual([]);
+});
