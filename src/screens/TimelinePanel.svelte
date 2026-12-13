@@ -2,6 +2,7 @@
   import type { Snippet } from 'svelte';
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
+  import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
   import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, picks, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
@@ -97,7 +98,11 @@
     if (picker) picker.value = '';
     try {
       let files = row.files;
-      for (const file of chosen) files = withLine(files, markTimelineOnly(await addAsset(dir, file)));
+      for (const picked of chosen) {
+        const { file, said } = await usable(picked); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
+        if (said) onNotice(said);
+        files = withLine(files, markTimelineOnly(await addAsset(dir, file)));
+      }
       if (files !== row.files) onFiles(row.id, files);
     } catch (e) {
       onNotice(problem("The picture couldn't be copied into the script's folder.", 'adding a picture to the timeline', e));

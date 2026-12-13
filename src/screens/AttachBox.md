@@ -9,6 +9,8 @@ buttons (`actions`), and adds the list of attached files with ×, Attach file, a
 
 ## Rules and pitfalls
 
+- A phone's HEIC is converted when the comment is saved (`saveFiles`, lib/comments.ts), not here: converting on
+  attach raced with Add comment (found in review). Until then its chip shows the name without a picture.
 - A paste takes only files; pasted text goes into the box as usual. Drag-over is accepted only when it carries files.
 - Files over 50 MB are refused with the message in the box (`tooBig`), never a browser dialog.
 - Previews are blob URLs (new files directly, kept ones read from the folder), revoked when the list changes.

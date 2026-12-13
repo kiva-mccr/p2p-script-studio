@@ -31,3 +31,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   it to the screens through `asNow(record, 'who')`. A new kind of record with a person's name in it does the same in
   its list function (`once` for names deeper in it); what is cached or packed is the record as read from the file. A
   new file written about an old record (a branch closed, a note ticked) may carry today's names: it is today's.
+- A person's file on its way into the folder goes through `usable` (FT-2, lib/usable.md; the user, 2026-12-13: "use
+  the original assets when possible, but when not possible things need to be universal and simple"): the original,
+  untouched, when the browser shows it; a JPEG for a HEIC. A new place that writes a chosen, dropped or pasted file
+  calls it, one file at a time; never a converter of its own, never a change to a file browsers show, and never
+  inside a function that also copies files already in the folder (`addAsset`, `addWikiFile`).

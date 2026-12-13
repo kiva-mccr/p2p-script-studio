@@ -13,6 +13,9 @@ preview's bottom on hover or focus (#209, AP-58).
 
 ## Rules and pitfalls
 
+- Added files (chosen, dropped, pasted) pass `usable` in `copyIn` (lib/usable.md): one at a time in the copy line,
+  with the tile and its × already showing (a batch of phone photos converted at once would take all the memory;
+  found in review). A HEIC's tile gets its picture once converted, and a note says it was saved as a JPEG.
 - The add menu closes on Escape from any of its controls (the form's own keydown, stopped there so it doesn't also
   stop playback) and on a pointerdown outside it (#263), but not while "Reuse a file…" is open: that box's
   clicks are outside the form, and its Escape closes only it. Escape puts focus back on + Add. Clicks in Feedback's panel

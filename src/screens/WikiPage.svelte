@@ -5,6 +5,7 @@
   import { combinePlans } from '../lib/planning';
   import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
   import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
+  import { usable } from '../lib/usable';
   import { math } from '../lib/format';
   import { routeHash } from '../lib/route';
   import { ago, at } from '../lib/when';
@@ -155,7 +156,7 @@
     const input = e.currentTarget as HTMLInputElement;
     for (const f of input.files ?? []) {
       try {
-        insertFile(await addWikiFile(root, f));
+        insertFile(await addWikiFile(root, (await usable(f)).file)); // itself, or a JPEG for a phone's HEIC (lib/usable.md)
       } catch (err) {
         failed = problem("That file couldn't be added. If the shared folder is still syncing, try again in a moment.", 'adding a wiki file', err);
       }

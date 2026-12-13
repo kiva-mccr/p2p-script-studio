@@ -20,6 +20,7 @@
   import EditClip from './EditClip.svelte';
   import { readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
   import { addAsset, assetFile } from '../lib/folder';
+  import { usable } from '../lib/usable';
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
   import { thumbKey } from '../lib/thumbs';
@@ -334,22 +335,35 @@
     for (const file of chosen) {
       const id = ++copyId;
       copies.push({ id, file, done: 0, stop: new AbortController() });
-      if (previewKind(file.name))
-        void makePreview(file).then((preview) => {
-          const copy = copyOf(id);
-          if (copy) copy.preview = preview;
-          else revokePreview(preview);
-        });
+      if (previewKind(file.name)) preview(id, file);
       line = line.then(() => copyIn(id));
     }
   }
 
+  // A copy's tile gets its picture, made from the picked file.
+  function preview(id: number, file: File) {
+    void makePreview(file).then((preview) => {
+      const copy = copyOf(id);
+      if (copy) copy.preview = preview;
+      else revokePreview(preview);
+    });
+  }
+
+  // Each file is first taken as every browser shows it (lib/usable.md): itself, or a JPEG for a phone's HEIC, said
+  // in a note. One at a time, in this line: a batch of phone photos converted at once would take all the memory.
   async function copyIn(id: number) {
     const copy = copyOf(id);
     if (!copy) return; // stopped while it waited
     try {
-      const path = await addAsset(dir, copy.file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
-      if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, copy.file.size);
+      const { file, said } = await usable(copy.file);
+      if (said) onNotice(said);
+      if (copy.stop.signal.aborted) return;
+      if (file !== copy.file) {
+        copy.file = file;
+        preview(id, file);
+      }
+      const path = await addAsset(dir, file, { signal: copy.stop.signal, onProgress: (done) => (copy.done = done) });
+      if (copy.preview !== undefined && !made.has(path)) keep(path, copy.preview, file.size);
       copies = copies.filter((c) => c.id !== id);
       onChange(withLine(files, path));
     } catch (e) {

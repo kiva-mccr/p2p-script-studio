@@ -2,6 +2,8 @@
 // as a data: address in their file among the folder's people (lib/people.ts). The photo itself never leaves the
 // computer it was chosen on.
 
+import { shown } from './usable';
+
 /** The part of the photo to keep, in the photo's own pixels. */
 export type Area = { x: number; y: number; width: number; height: number };
 const SIDE = 128; // the largest dot is 56 px, on a screen with two pixels to the point
@@ -23,19 +25,14 @@ export class Unread extends Error {
 const LONGEST = 1600; // the working copy's longer side: plenty to place a 128 px square from
 
 // The photo as the browser draws it, turned the way the camera held it. Its bytes are read once; what it is comes
-// from what is inside (file-type), never its name: phones and the tools that copy from them name things freely. An
-// iPhone's HEIC, which no desktop browser opens, is converted first (heic-to). Both libraries are fetched here, on
-// the first photo, and stay out of the site's first file.
+// from what is inside, never its name, and an iPhone's HEIC is converted first (lib/usable.ts, as for every file
+// that comes into the folder).
 async function drawn(photo: Blob): Promise<{ picture: CanvasImageSource; width: number; height: number; done: () => void }> {
   const bytes = await photo.arrayBuffer().catch(() => null); // a phone's or a syncing folder's file can refuse
   if (!bytes) throw new Unread('gone');
-  const kind = await import('file-type').then(({ fileTypeFromBuffer }) => fileTypeFromBuffer(bytes)).catch(() => undefined);
-  let file = new Blob([bytes], kind ? { type: kind.mime } : {});
-  if (kind && /^image\/hei[cf]/.test(kind.mime)) {
-    file = await import('heic-to/csp').then(({ heicTo }) => heicTo({ blob: file, type: 'image/jpeg', quality: 0.92 })).catch(() => {
-      throw new Unread('heic');
-    });
-  }
+  const file = await shown(new Blob([bytes])).catch(() => {
+    throw new Unread('heic');
+  });
   try {
     const bitmap = await createImageBitmap(file);
     return { picture: bitmap, width: bitmap.width, height: bitmap.height, done: () => bitmap.close() };

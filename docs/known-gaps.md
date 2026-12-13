@@ -415,6 +415,9 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   suggestions are files in `.studio/comments/` written without a click, in its name; rejecting them is by hand, one
   at a time. Leaving the Plugins tab for Comments ends the app (it starts again on coming back).
   An adapter runs before an app's module or deferred scripts: never tried with a real bundled app.
+- Phone photos in every upload (FT-2): seen only with a made-up HEIC in test Chromium. Unseen: a real iPhone HEIC
+  (a large one, a Live Photo, one with depth data), a HEIC dragged in from Windows Explorer or pasted, Edge, and how
+  long a 48-megapixel HEIC takes to convert. A HEIC already in a script's folder from before stays one.
 - The first real plugin (PL-2, 2026-12-13): a 4.5 MB photo editor made as a Claude artifact, unchanged, with a
   12-line adapter for its Save. Seen in test Chromium, locally and on the live site: a row's JPG handed in, edited
   (WebGL2), its export caught and saved as a new file on the row. Not seen: Edge or Chrome on Windows, the network

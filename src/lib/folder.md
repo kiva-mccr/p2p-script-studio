@@ -13,6 +13,8 @@ and the files in its `assets/`.
 
 - `listScripts` reads the folders eight at a time (PF-21, `eachAtOnce`); the list is sorted after, so the order is as before.
 
+- `addAsset` writes the file it is given: it also copies files already in the folder (Reuse a file, Use in
+  script), which stay as they are. A person's own file is taken through `usable` by its screen first (lib/usable.md).
 - `addAsset` copies nothing when assets/ already has the same file (AS-4, `lib/samefile.ts`): it returns that file's
   line, which the row may already have, so callers add it with `withLine` (lib/script.ts), never `[...files, line]`.
 - `readScript` and `writeScriptFile` try again quietly for about 5.5 s (`patiently`, `lib/files.ts`) before throwing.
