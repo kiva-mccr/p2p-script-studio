@@ -99,3 +99,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-13,7c26cde,722,395,36536,6419,832,98,"SM-4: one way to write a size, in lib/time.ts, on every screen"
 2026-12-13,19fae64,721,396,36547,6421,833,98,"UI-4: the speaker joins the dialogue"
 2026-12-13,4a4b2c5,723,396,36547,6421,833,98,"UI-5: ⋯ is round like ? beside it"
+2026-12-13,2e8afe1,725,396,36547,6421,833,98,"KP-19, KP-20, KP-29: notes match the code, status.md short, the second PB-7 is PB-7b (text only)"
