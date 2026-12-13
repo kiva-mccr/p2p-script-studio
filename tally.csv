@@ -90,3 +90,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,8bad91d,710,384,35832,6300,813,96,"PL-1c: a plugin's adapter and Penpal messages (read the words, suggest changes)"
 2026-12-12,be9b46d,711,390,36178,6365,823,97,"ME-1a: your name and colour in Settings › You; older work follows a new name"
 2026-12-12,1d8f826,712,392,36313,6391,826,97,"ME-1b: your picture in Settings › You, centred by itself, placed with the whole photo and thirds lines"
+2026-12-13,b9df279,713,392,36326,6391,826,97,"UI-3: the top bar's state joins the title in one grey line"
