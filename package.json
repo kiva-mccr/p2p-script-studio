@@ -50,6 +50,8 @@
     "d3-transition": "3.0.2",
     "d3-zoom": "3.0.1",
     "fflate": "0.8.4",
+    "file-type": "22.3.0",
+    "heic-to": "1.6.7",
     "idb-keyval": "6.3.0",
     "katex": "^0.19.1",
     "mathlive": "0.111.4",
