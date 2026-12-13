@@ -16,7 +16,7 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
-- The versions Join Lines reads have repeated ids mended (`readVersion`, lib/script.md) as they are parsed, base included: an
+- The versions Join Lines reads have repeated ids mended (`parseVersion`, lib/script.md) as they are parsed, base included: an
   old version can hold one row id twice (saved before KP-22), and the Join panel's rows are keyed by id (KP-23).
 
 - A Files change shows previews (`FilePreviews`, Kiva 2026-12-10) only of the files put in (under the + lines) or

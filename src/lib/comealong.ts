@@ -3,11 +3,11 @@
 import { listBranches, WORKING } from './branches';
 import { addNote, fieldText, flagNotes, listNotes, notesIn, threads, type Field, type Note } from './comments';
 import { listVersions, type Version } from './history';
-import { readVersion, rows, type Row } from './script';
+import { parseVersion, rows, type Row } from './script';
 
 const FIELDS: Field[] = ['dialogue', 'on_screen', 'files'];
 type Follow = { about: string; branch: string; from: string };
-const byId = (text: string) => new Map<string, Row>(rows(readVersion(text)).map((row) => [row.id, row]));
+const byId = (text: string) => new Map<string, Row>(rows(parseVersion(text)).map((row) => [row.id, row]));
 
 /** The comments that come along with a join into `into`: for each cell the join changed (`before` to `after`) to
  * what a version of another branch (`sources`) has there, the open comments and suggestions that branch shows on

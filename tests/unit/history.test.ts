@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
 import { backNote, changes, describe as say, heads, holdEnds, nextName, officialName, seriesOf, versionNames, reviewEnd, reviewNote, sameScript, sendVersion, sinceReview, summary, touched, type Version } from '../../src/lib/history';
-import { giveIds, parseScript, readVersion, rows, writeScript } from '../../src/lib/script';
+import { giveIds, parseScript, parseVersion, rows, writeScript } from '../../src/lib/script';
 
 const edit = (from: string, to: string) => example.replace(from, to);
 const version = (text: string, extra: Partial<Version> = {}): Version => ({
@@ -216,7 +216,7 @@ describe('a version holding a row id twice (KP-30)', () => {
   });
 
   it('is read the same every time, and a row with no id keeps none', () => {
-    const ids = (text: string) => rows(readVersion(text)).map((r) => r.id);
+    const ids = (text: string) => rows(parseVersion(text)).map((r) => r.id);
     expect(ids(twice)).toEqual(ids(twice));
     expect(new Set(ids(twice)).size).toBe(ids(twice).length);
     expect(ids(example.replace(' <!-- id: p8x2m -->', ''))[1]).toBe('');

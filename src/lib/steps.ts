@@ -6,7 +6,7 @@
 import { sensed } from './sense';
 import { diff, fold } from './changes';
 import { fieldText, ROW_PARTS, sameParts, setFieldText } from './fields';
-import { readVersion, rowFrom, type Block, type Row, type Script } from './script';
+import { parseVersion, rowFrom, type Block, type Row, type Script } from './script';
 
 type Step = { before: string; after: string };
 // A change outside the script's text (a take, a flag, UX-15): how to take it back and do it again. `row`: its row's id.
@@ -142,7 +142,7 @@ function turn(from: string, to: string, now: string): string | null {
 function settleNow(script: Script, nowText: string, text: string): Place | null {
   const delta = diff(nowText, text);
   if (!delta) return null;
-  const target = readVersion(text);
+  const target = parseVersion(text);
   if (delta.front) script.front = delta.front[1];
   if (delta.intro) script.intro = delta.intro[1];
   const rowsNow = new Map(script.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : [])));
@@ -168,7 +168,7 @@ function settleNow(script: Script, nowText: string, text: string): Place | null 
     });
   }
   // The cursor: the first block, in reading order, that changed.
-  const before = readVersion(nowText);
+  const before = parseVersion(nowText);
   const old = new Map(before.blocks.flatMap((b) => (b.type === 'row' ? [[b.id, b] as const] : [])));
   target.blocks.some((block, i) => {
     if (block.type === 'section') {

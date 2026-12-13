@@ -19,7 +19,7 @@
   import { threads, type Note, type Thread } from '../lib/comments';
   import { math, toHtml } from '../lib/format';
   import { cellKey, placeComments, stateParts } from '../lib/historycomments';
-  import { readVersion, rows, writeScript } from '../lib/script';
+  import { parseVersion, rows, writeScript } from '../lib/script';
   import { at } from '../lib/when';
   import Attached from './Attached.svelte';
   import FilePreviews from './FilePreviews.svelte';
@@ -204,7 +204,7 @@
 
   // What the lit versions offer for each cell of the base's rows, and what has been taken.
   const sources = $derived(lit.map((i) => versions![i]));
-  const joinRows = $derived(others.length ? offers(sources.map((v) => readVersion(v.text))) : []);
+  const joinRows = $derived(others.length ? offers(sources.map((v) => parseVersion(v.text))) : []);
   const takes = $derived(taken(joinRows, picks, sources.map((v) => v.id)));
   const short = (i: number) => names.get(versions![i].id) ?? title(i);
   function take(row: string, cell: string, offer: Offer | null) {
@@ -235,7 +235,7 @@
   // A Join with nothing to join says so and the button shakes.
   let nothing = $state('');
   const say = (why: string) => ((nothing = why), void setTimeout(() => (nothing = ''), knob('join-notice', 3200)));
-  const joinText = () => writeScript(joined(readVersion(versions![picked].text), takes));
+  const joinText = () => writeScript(joined(parseVersion(versions![picked].text), takes));
   const joining = () => ({ text: joinText(), from: others.map((i) => versions![i].id), close: closing ? closable : [] });
   // Join Lines first plays the join on the timeline (HistoryTree: about 0.75 s, none with less motion), then makes it.
   let landing = $state(false);
@@ -363,7 +363,7 @@
     for (const list of under.values()) list.sort(byTime);
     return { under, rest: rest.sort(byTime) };
   });
-  const rowNumbers = $derived(new Map(selected ? rows(readVersion(selected.text)).map((r, i) => [r.id, i + 1]) : []));
+  const rowNumbers = $derived(new Map(selected ? rows(parseVersion(selected.text)).map((r, i) => [r.id, i + 1]) : []));
   const FIELD = { dialogue: 'Dialogue', on_screen: 'On screen', files: 'Images & files' };
   function cell(t: Thread): string {
     const n = rowNumbers.get(t.comment.row ?? '');

@@ -38,6 +38,14 @@ describe('standing rules', () => {
     expect(stage.sort()).toEqual(['src/screens/PreviewShot.svelte', 'src/screens/Timeline.svelte']);
   });
 
+  it('an old version is read through parseVersion, which mends repeated row ids (KP-30, rules/script-format.md)', () => {
+    // Bare parseScript only in the parser, Write's own load (full giveIds), and reads of the front matter or assets.
+    expect(using(/\bparseScript\(/).sort()).toEqual([
+      'src/lib/folder.ts', 'src/lib/historycomments.ts', 'src/lib/saving.svelte.ts', 'src/lib/script.ts',
+      'src/lib/scriptlist.svelte.ts', 'src/lib/shared.ts', 'src/lib/wiki.ts',
+    ]);
+  });
+
   it('an export never walks the script itself: rows and their numbers come from lib/exported.ts', () => {
     const exports = code.filter((f) => /\/(Export\w*\.svelte|Print\.svelte|Subtitles\.svelte|(fountain|fdx|editxml|videotext|voiceexport|voicejoin\.svelte|exportsession\.svelte)\.ts)$/.test(f));
     expect(exports.length).toBeGreaterThan(12);

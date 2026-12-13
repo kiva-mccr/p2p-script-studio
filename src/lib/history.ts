@@ -2,7 +2,7 @@
 // changed. Also what changed between two versions, in words.
 
 import { COMPARED, fieldText, ROW_FIELDS, type Compared } from './fields';
-import { frontValue, readVersion, type Row, type Script } from './script';
+import { frontValue, parseVersion, type Row, type Script } from './script';
 import { keepVersions, nameKey, recallVersions, remembered } from './versioncache';
 import { named as nowNamed1, once } from './renamed';
 import { announce } from './news';
@@ -393,8 +393,8 @@ export function summary(version: Version, before: Version | undefined): string {
   const kept = described.get(key);
   if (kept && kept.was === before.text && kept.now === version.text) return kept.words;
   const span = rowSpan(before.text, version.text);
-  const [was, now, above] = span ? [readVersion(span.before), readVersion(span.after), span.rows] : [readVersion(before.text), readVersion(version.text), 0];
-  const words = styleWords(styled(was, now, above)) || (span && sentence(rowParts(was, now, above))) || describe(span ? readVersion(before.text) : was, span ? readVersion(version.text) : now);
+  const [was, now, above] = span ? [parseVersion(span.before), parseVersion(span.after), span.rows] : [parseVersion(before.text), parseVersion(version.text), 0];
+  const words = styleWords(styled(was, now, above)) || (span && sentence(rowParts(was, now, above))) || describe(span ? parseVersion(before.text) : was, span ? parseVersion(version.text) : now);
   described.set(key, { was: before.text, now: version.text, words });
   return words;
 }
@@ -443,7 +443,7 @@ function sentence(parts: string[]): string {
 // `style`: the save only changed how the video looks (HI-5, lib/styled.ts), which the timeline draws as a tick.
 export function touched(beforeText: string, afterText: string): { numbers: number[]; ids: string[]; style: boolean } {
   const span = rowSpan(beforeText, afterText);
-  const [before, after, above] = span ? [readVersion(span.before), readVersion(span.after), span.rows] : [readVersion(beforeText), readVersion(afterText), 0];
+  const [before, after, above] = span ? [parseVersion(span.before), parseVersion(span.after), span.rows] : [parseVersion(beforeText), parseVersion(afterText), 0];
   const { edited, added } = compareRows(before, after, above);
   const numbers = [...edited, ...added].sort((a, b) => a - b);
   const all = numbered(after);
@@ -452,9 +452,9 @@ export function touched(beforeText: string, afterText: string): { numbers: numbe
 
 // Each changed field, old and new, for the History screen.
 export function changes(beforeText: string | undefined, afterText: string): Change[] {
-  const after = readVersion(afterText);
+  const after = parseVersion(afterText);
   if (beforeText === undefined) return [{ where: 'Script', old: '(new file)', new: frontValue(after.front, 'title') || '' }];
-  const before = readVersion(beforeText);
+  const before = parseVersion(beforeText);
   const list: Change[] = [];
   // The video's settings too (HI-5): a save that only changed one would otherwise show no change at all.
   for (const [key, where] of [['title', 'Title'], ['status', 'Status'], ['shape', 'Shape'], ['preview text', 'Text over the preview']]) {

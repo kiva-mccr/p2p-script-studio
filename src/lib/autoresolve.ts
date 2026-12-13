@@ -5,7 +5,7 @@
 
 import { plain } from './format';
 import { fieldText, type Field, type Note, type Thread } from './comments';
-import { readVersion, rows, type Row } from './script';
+import { parseVersion, rows, type Row } from './script';
 
 export type Entry = Omit<Note, 'v' | 'id' | 'when'>;
 const FIELDS: Field[] = ['dialogue', 'on_screen', 'files'];
@@ -13,8 +13,8 @@ const FIELDS: Field[] = ['dialogue', 'on_screen', 'files'];
 // The notes `who` writes for a save from `beforeText` to `afterText`. `flat` turns a cell's text into what the page
 // shows (`plain`, which needs the page; tests pass their own).
 export function autoResolve(list: Thread[], beforeText: string, afterText: string, who: string, flat = plain): Entry[] {
-  const before = rows(readVersion(beforeText));
-  const after = new Map(rows(readVersion(afterText)).map((row) => [row.id, row]));
+  const before = rows(parseVersion(beforeText));
+  const after = new Map(rows(parseVersion(afterText)).map((row) => [row.id, row]));
   const was = new Map(before.map((row, i) => [row.id, { row, i }]));
   const entries: Entry[] = [];
   for (const t of list) {
