@@ -75,3 +75,10 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   take was written ends with the newer take, files and JSON alike. `saving` still holds one row: the newest stopped.
   It is told by a count, never `this.saving === obj`: a `$state` field reads back as a proxy, so that was never true
   and `saving` stayed set (spoken.spec's caption never lit).
+- KP-27: a recorder hears one `onstop`, so a recording is stopped once. A second `stop` on the same recording (a
+  double click) returns the first one's promise, and Esc (`cancel`) after Stop does nothing: Stop came first. Before,
+  the second stop took the `onstop`, the first never settled, and after Esc `saving` stayed set and the take was lost.
+  Write also makes one Undo per recording (told by `started`).
+- KP-27: `remove` and `putBack` first `#settle` the row: a stopped take not yet written for it is dropped (`#gone`, a
+  count per row taken when Stop is pressed), one being written is waited for, a kept one forgotten. Before, a take
+  deleted or undone while the new one was saving came back when that save landed.

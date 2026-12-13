@@ -6,8 +6,8 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Now
 - Filed bugs (the user's go, 2026-12-13): NV-1 is done (Reload saves from the moment the script shows); KP-30 is
-  done (one `parseVersion` that mends repeated row ids); then KP-27 (a double Stop leaves recording stuck), KP-24,
-  KP-28, KP-16.
+  done (one `parseVersion` that mends repeated row ids); KP-27 is done (a double Stop or Esc after Stop no longer
+  sticks on saving; a deleted take stays deleted); then KP-24, KP-28, KP-16.
   Each in ROADMAP.md "Known problems"; at most two building at once.
 
 ## Next
