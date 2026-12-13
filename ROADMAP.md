@@ -3167,7 +3167,7 @@ What was never seen working for real, bugs found but not fixed, and open risks, 
 one line per step, stays in docs/known-gaps.md; these are its groups plus problems found elsewhere. Open steps above
 each carry a one-line "Risk:".
 
-- **NV-1 (found 2026-12-13, unranked):** typing just before the new-version notice's Reload can be lost: in
+- [ ] **NV-1** (found 2026-12-13): typing just before the new-version notice's Reload can be lost: in
   `newversion.spec`'s first test, under load, script.md lacks the typed words after the reload in 2 runs of 6, on main
   too, and polling doesn't bring them. Not yet looked into; it made UI-4's CI fail once (re-run passed).
 - [ ] **KP-1** Windows and Edge: nearly every step was seen only in test Chromium on Linux. Not seen on the work PC:
@@ -3194,12 +3194,13 @@ each carry a one-line "Risk:".
   repo's Publish itself, and so does a new big-example release; the deploy's `ready` waits up to 40 minutes for a new
   pin. Needs the app repo's secret `FILES_PUBLISH_TOKEN` (fine-grained, Actions: write on the files repo, renew by
   2027-12); without it, a warning and the hourly schedule as before (src/lib/filesite.md).
-- [ ] **KP-9** Headphones unplugged while playing (idea, 2026-12-11): when the sound device goes away mid-play, pause
+- [x] **KP-9** Headphones unplugged while playing (idea, 2026-12-11): when the sound device goes away mid-play, pause
   and say so in a small message instead of carrying on through the speakers. PB-19 already restarts a take after a
-  device switch; a real switch was never seen. Mock-up first.
-- [ ] **KP-10** Older bugs found by reviews, not yet fixed: RL-3a (done 2026-12-11), CR-12's leftover (the
-  read-ahead on pause, PB-15; the restart whose `play()` never settles is fixed, 2026-12-11), PB-24 (the 4K clip
-  standing still, seen once), AP-36 (a pop-up opening away from where the viewer is looking).
+  device switch; a real switch was never seen. Mock-up first. Done 2026-12-11 as PB-27 (PR 678); a real unplug on
+  the home PC is still to be seen (docs/known-gaps.md).
+- [ ] **KP-10** Older bugs found by reviews, not yet fixed: CR-12's leftover (the read-ahead on pause, PB-15) and
+  AP-36 (a pop-up opening away from where the viewer is looking; which window is to be confirmed with the user).
+  Done since: RL-3a (2026-12-11), CR-12's restart whose `play()` never settles (PR 672), PB-24 (PRs 687, 699).
 - [ ] **KP-11** Time: learning mode's fading over weeks and a two-month gap (HP-6), a tab left open across a real
   deploy (CR-12), the remembered folder after Chrome takes access back (AP-25): only made up in tests.
   - [x] **KP-11a** A tab left open across a deploy (2026-12-11): a test swaps the site under an open tab (the old build's
