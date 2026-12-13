@@ -90,3 +90,22 @@ test('a shot still to find is given to people from the folder or by name, saved 
   await page.getByRole('button', { name: 'Order: by what needs doing' }).click();
   await expect(page.locator('.by-row li.find')).toHaveText('To find: Park b-roll of a deep breath (to film) · Lee');
 });
+
+// AS-16a (Kiva's picks, 2026-12-13): the kind chips and Find narrow the list; the counts at the top stay whole.
+test('the kind chips and Find narrow the Assets list, by name or by the words of the rows using a file', async ({ page }) => {
+  const assets = await openAssets(page);
+  const chips = assets.getByRole('group', { name: 'Kind' });
+  await expect(chips.getByRole('button')).toHaveText(['All12', 'Pictures4', 'Videos1', 'Sound1', 'Documents4', 'Links1']);
+  await chips.getByRole('button', { name: /^Sound/ }).click();
+  await expect(assets.locator('h2')).toHaveText(['In the folder or linked']);
+  await expect(assets.locator('li .open')).toHaveText(['music-bed.mp3']);
+  await expect(assets.locator('.sum')).toHaveText('12 in 5 rows · 2 missing · 1 to find');
+  await chips.getByRole('button', { name: /^All/ }).click();
+  await assets.getByLabel('Find').fill('factry'); // row 1: "… running a tiny factory."
+  await expect(assets.locator('li .open')).toHaveText(['leaf-closeup.jpg', 'leaf-push-in.mp4']);
+  await assets.getByRole('button', { name: /^Order/ }).click();
+  await expect(assets.locator('.by-row .jump')).toHaveText(['Row 1']);
+  await expect(assets.locator('.by-row li')).toHaveText(['leaf-closeup.jpg', 'leaf-push-in.mp4']);
+  await assets.getByLabel('Find').fill('zebra');
+  await expect(assets).toContainText('Nothing matches "zebra".');
+});

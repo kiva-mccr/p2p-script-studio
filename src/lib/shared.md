@@ -10,6 +10,7 @@ copying a file into this script's `assets/` first.
 
 - Reuse copies, never points at the other script's file: a script stays whole when the other is renamed or deleted
   (the user's choice on board 29). The copy goes through `addAsset`, so a name already there gets " 2".
+- Each file carries `words`, the words of the rows using it (`excerpt`), for Find (AS-16a).
 - "To find" notes are left out; a script with no files is left out; one that can't be read is skipped quietly.
 - Only the top of `assets/` is listed (no subfolders), and only scripts at the top of the picked folder, as `listScripts`.
 - This script is skipped by its folder name, compared case-blind.

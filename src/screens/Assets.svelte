@@ -27,6 +27,8 @@
   import Loading from './Loading.svelte';
   import NameFiles from './NameFiles.svelte';
   import { toName } from '../lib/naming';
+  import KindChips from './KindChips.svelte';
+  import { findIn, fits, type Chip } from '../lib/browse';
 
   // The Assets tab (EX-6, mock-up 12). `missing`: the paths not in the folder, worked out by the Editor so the tab's
   // count and this list always agree; `checked` is false till it has looked once (AP-75: no "missing" can show yet).
@@ -56,12 +58,25 @@
   const byRow = $derived(choices.get('assets-order') === 'row');
   const rows = $derived(assetRows(script));
   const all = $derived(assetList(script));
-  const lost = $derived(all.filter((a) => a.kind === 'path' && missing.has(a.target)));
-  const toFind = $derived(all.filter((a) => a.kind === 'words'));
-  const here = $derived(all.filter((a) => a.kind === 'link' || (a.kind === 'path' && !missing.has(a.target))));
   const used = $derived(rows.filter((r) => r.assets.length).length);
   // The words of the first row a file is used in (#212, board 82), shown beside it under "In the folder or linked".
   const words = $derived(new Map(rows.map((r) => [r.n, r.excerpt])));
+  // AS-16a (Kiva's picks, 2026-12-13): the kind chips and Find (typos forgiven, lib/browse.ts) narrow the list, by a
+  // file's name, its link or note, and the words of the rows using it. `all` and the counts at the top stay whole.
+  let query = $state('');
+  let chip = $state<Chip>('all');
+  const kinded = (a: Asset) => ({ kind: a.kind, name: a.kind === 'path' ? a.target : a.label });
+  const hay = (a: Asset) => `${a.label} ${a.kind === 'words' ? '' : a.target} ${a.rows.map((n) => words.get(n) ?? '').join(' ')}`;
+  const kept = $derived(new Set(findIn(all.filter((a) => fits(chip, kinded(a))), query, hay).map(assetKey)));
+  const narrowed = $derived(kept.size < all.length);
+  const shown = $derived(all.filter((a) => kept.has(assetKey(a))));
+  // By row, narrowed: only the rows with something kept, each with only what is kept.
+  const listed = $derived(narrowed ? rows.map((r) => ({ ...r, assets: r.assets.filter((a) => kept.has(assetKey(a))) })).filter((r) => r.assets.length) : rows);
+  const lostAll = $derived(all.filter((a) => a.kind === 'path' && missing.has(a.target)).length);
+  const findAll = $derived(all.filter((a) => a.kind === 'words').length);
+  const lost = $derived(shown.filter((a) => a.kind === 'path' && missing.has(a.target)));
+  const toFind = $derived(shown.filter((a) => a.kind === 'words'));
+  const here = $derived(shown.filter((a) => a.kind === 'link' || (a.kind === 'path' && !missing.has(a.target))));
   // Files with a camera's name (AS-10): the button counts them and isn't shown when there are none. The window takes
   // the list as it is when opened.
   const unnamed = $derived(checked ? toName(script, missing) : []);
@@ -156,7 +171,7 @@
   <div class="top">
     <h1>Assets</h1>
     <p class="sum">
-      {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lost.length}{' · '}<span class="bad">{lost.length} missing</span>{/if}{#if toFind.length}{` · ${toFind.length} to find`}{/if}{#if !checked && all.length}<Loading text="Checking for missing files…" inline />{/if}
+      {all.length} in {used} {used === 1 ? 'row' : 'rows'}{#if lostAll}{' · '}<span class="bad">{lostAll} missing</span>{/if}{#if findAll}{` · ${findAll} to find`}{/if}{#if !checked && all.length}<Loading text="Checking for missing files…" inline />{/if}
     </p>
     {#if unnamed.length}
       {#if !lock.on}<button class="primary name-files" onclick={() => (naming = unnamed.map((a) => ({ path: a.target, rows: a.rows })))}>Name files one by one · {unnamed.length}</button>{/if}
@@ -164,12 +179,20 @@
     <button class="outline" data-tour="assets-order" onclick={order}>Order: {byRow ? 'by row' : 'by what needs doing'}</button>
   </div>
 
+  {#if all.length}
+    <div class="narrow">
+      <label class="find">Find <input bind:value={query} placeholder="name or words in its rows" /></label>
+      <KindChips items={all.map(kinded)} bind:value={chip} />
+    </div>
+  {/if}
   {#if !all.length}
     <p class="empty">No files, links or notes in the Files column yet.<span class="help"> Add them in Write.</span></p>
+  {:else if !shown.length}
+    <p class="empty">{query.trim() ? 'Nothing matches ' : 'Nothing here.'}{#if query.trim()}"<span data-hide>{query.trim()}</span>".{/if}</p>
   {:else if byRow}
     <div class="box" data-tour="assets-list">
-      {#each rows as row, i (row.n)}
-        {#if row.section && row.section !== rows[i - 1]?.section}<h2 data-hide>{row.section}</h2>{/if}
+      {#each listed as row, i (row.n)}
+        {#if row.section && row.section !== listed[i - 1]?.section}<h2 data-hide>{row.section}</h2>{/if}
         {#if row.assets.length}
           <div class="by-row">
             <button class="jump" data-tour="assets-jump" onclick={() => onJump(row.n)}>Row {row.n}</button>
@@ -217,6 +240,10 @@
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 12px; }
   h1 { margin: 0; font-size: var(--text-4xl); font-weight: 600; }
   .sum { flex: 1 1 200px; margin: 0; font-size: var(--text-m); color: var(--muted); }
+  .narrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 12px; }
+  .find { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); color: var(--muted); }
+  .find input { width: 230px; min-height: 32px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong);
+    border-radius: var(--radius-m); font: inherit; font-size: var(--text-m); color: var(--ink); }
   .bad, .lost .open, li.lost { color: var(--danger); }
   .outline, .name-files { min-height: 40px; padding: 0 12px; font-size: var(--text-m); }
   .box { border: 1px solid var(--line); border-radius: var(--radius-xl); overflow: hidden; }
