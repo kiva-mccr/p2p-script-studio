@@ -1107,7 +1107,9 @@ test('the drawer folding or opening during a playhead drag ends the drag there (
   // Folded: a drag along the strip, then the drawer opens under it.
   await tour(false);
   await expect(bar).toHaveAttribute('aria-expanded', 'false');
-  const reach = t.locator('.foldbar .reach'), r = (await reach.boundingBox())!, y = r.y + r.height / 2;
+  const reach = t.locator('.foldbar .reach');
+  await reach.hover(); // waits for the strip to stop sliding as the drawer folds; measured mid-slide it missed ~1 in 20
+  const r = (await reach.boundingBox())!, y = r.y + r.height / 2;
   await page.mouse.move(r.x + r.width * 0.05, y);
   await page.mouse.down();
   await page.mouse.move(r.x + r.width * 0.6, y, { steps: 6 });
