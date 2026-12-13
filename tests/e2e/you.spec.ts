@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from './base';
 import { EXAMPLE, readFile, readJsonFiles, setUp } from './folder';
 
@@ -244,4 +245,54 @@ test('People: someone with a picture shows it and is not offered for removal; a 
   await box.getByLabel('Email', { exact: true }).fill('lee@example.org');
   await box.locator('.contact').getByRole('button', { name: 'Done' }).click();
   await expect.poll(async () => (await readJsonFiles(page, PEOPLE)).filter((p) => p.name === 'Lee').map((p) => [p.email, p.picture]).sort()).toEqual([['', dot], ['lee@example.org', dot]]);
+});
+
+// A phone's photo (the user, 2026-12-13: a .jpg "loaded but wouldn't save"): whatever the file is called, however big.
+test('a picture from a phone: read once into memory, by what is inside and not by its name', async ({ page, studio }) => {
+  await studio.openExample(mine);
+  const settings = await openYou(page);
+  const file = settings.getByLabel('A photo of you');
+  const newest = async () => (await readJsonFiles(page, PEOPLE)).sort((a, b) => a.when.localeCompare(b.when)).at(-1);
+  // The chooser offers only what can be dealt with, not "every picture".
+  expect(await file.getAttribute('accept')).toBe('.jpg,.jpeg,.jfif,.png,.webp,.gif,.bmp,.avif,.heic,.heif');
+
+  // A big JPEG, named as phones and Windows name them, with no type given.
+  const jpeg = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 4000;
+    canvas.height = 3000;
+    const pen = canvas.getContext('2d')!;
+    ['#ff0000', '#00ff00', '#0000ff'].forEach((colour, i) => ((pen.fillStyle = colour), pen.fillRect(i * 1334, 0, 1334, 3000)));
+    return canvas.toDataURL('image/jpeg', 0.9).split(',')[1];
+  });
+  for (const name of ['IMG_20261212_184502.JPG', 'download.jfif', 'no ending']) {
+    await file.setInputFiles({ name, mimeType: '', buffer: Buffer.from(jpeg, 'base64') });
+    await expect.poll(async () => typeof (await newest())?.picture, { message: name }).toBe('string');
+    expect(await middleOf(page, (await newest())!.picture as string), name).toEqual({ side: [128, 128], colour: 'green' });
+    await expect(settings.getByRole('alert')).toHaveCount(0);
+    await settings.getByRole('button', { name: 'Remove' }).click();
+    await expect.poll(async () => (await newest())?.picture).toBeUndefined();
+  }
+
+  // Placing works from the copy in memory (1,600 px at most), never from the file again.
+  await file.setInputFiles({ name: 'me.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(jpeg, 'base64') });
+  await settings.getByRole('button', { name: 'Place it…' }).click();
+  const stage = settings.getByLabel('Your photo: drag to move it, scroll to zoom');
+  await expect(stage.locator('.svelte-easy-crop-area')).toBeVisible();
+  expect(await stage.locator('img').evaluate((img: HTMLImageElement) => [img.src.slice(0, 5), img.naturalWidth, img.naturalHeight])).toEqual(['blob:', 1600, 1200]);
+  await settings.getByRole('button', { name: 'Keep it like this' }).click();
+  await expect(stage).toHaveCount(0);
+
+  // An iPhone's HEIC converts by itself, even under a .jpg name (a made-up picture: red, green, blue).
+  const before = (await newest())!.picture;
+  await file.setInputFiles({ name: 'IMG_0042.jpg', mimeType: 'image/jpeg', buffer: readFileSync(new URL('./fixtures/made-up.heic', import.meta.url)) });
+  await expect.poll(async () => (await newest())!.picture, { timeout: 20_000 }).not.toBe(before);
+  expect(await middleOf(page, (await newest())!.picture as string)).toEqual({ side: [128, 128], colour: 'green' });
+  await expect(settings.getByRole('alert')).toHaveCount(0);
+
+  // A HEIC that can't be converted (cut short) is said in words, and the picture before stays.
+  const kept = (await newest())!.picture;
+  await file.setInputFiles({ name: 'IMG_0043.HEIC', mimeType: '', buffer: Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic'), Buffer.alloc(64)]) });
+  await expect(settings.getByRole('alert')).toContainText("HEIC photo (an iPhone's own format) couldn't be converted");
+  expect((await newest())!.picture).toBe(kept);
 });
