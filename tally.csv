@@ -92,3 +92,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-12,1d8f826,712,392,36313,6391,826,97,"ME-1b: your picture in Settings › You, centred by itself, placed with the whole photo and thirds lines"
 2026-12-13,b9df279,713,392,36326,6391,826,97,"UI-3: the top bar's state joins the title in one grey line"
 2026-12-13,ce75be1,714,392,36380,6403,828,97,"ME-1c: a phone's photo sorts itself out"
+2026-12-13,18f2158,715,394,36485,6424,830,98,"LI-1: ? › Licences lists every open-source piece the app ships"

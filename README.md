@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 714, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 715, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 715](https://github.com/kiva-mccr/p2p-script-studio/pull/715): LI-1: ? › Licences lists every open-source piece the app ships
 - 2026-12-13 · [PR 714](https://github.com/kiva-mccr/p2p-script-studio/pull/714): ME-1c: a phone's photo sorts itself out
 - 2026-12-13 · [PR 713](https://github.com/kiva-mccr/p2p-script-studio/pull/713): UI-3: the top bar's state joins the title in one grey line
 - 2026-12-12 · [PR 712](https://github.com/kiva-mccr/p2p-script-studio/pull/712): ME-1b: your picture in Settings › You, centred by itself, placed with the whole photo and thirds lines
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 671](https://github.com/kiva-mccr/p2p-script-studio/pull/671): One token layer for colours, type sizes, corners and shadows, nothing visible changed (UI-1)
 - 2026-12-11 · [PR 670](https://github.com/kiva-mccr/p2p-script-studio/pull/670): PB-26: the big example's reversed snowplough plays in its row
 - 2026-12-11 · [PR 667](https://github.com/kiva-mccr/p2p-script-studio/pull/667): KP-8: every deploy starts the files site's Publish, and waits for a new pin
-- 2026-12-11 · [PR 663](https://github.com/kiva-mccr/p2p-script-studio/pull/663): AS-13: video previews in Reuse a file (still, length, hover to skim)
 
 ## The app's size
 
