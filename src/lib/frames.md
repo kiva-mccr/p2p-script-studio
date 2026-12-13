@@ -14,7 +14,7 @@ already use.
 ## Rules and pitfalls
 
 - Before it, each of the three sought a hidden `<video>` and waited for `seeked`, which on a busy page came before the
-  frame (PB-7's `onFrame` / `frameThere`, and flaky e2e runs). A decoded frame is there when the promise ends.
+  frame (PB-7b's `onFrame` / `frameThere`, and flaky e2e runs). A decoded frame is there when the promise ends.
 - null when WebCodecs can't decode the file (or it can't be read, or mediabunny's chunk can't be loaded: a tab left
   open across a deploy asks for a chunk the site no longer has, CR-12, so the import is inside the `try`): the caller then seeks a `<video>` as before, the
   one fallback. Tests reach it with `noWebCodecs` (tests/e2e/folder.ts), which takes `VideoDecoder` away.

@@ -1,6 +1,6 @@
 // A video's frames as pictures (RL-1): the row's still, the Edit window's filmstrip and the export's video pictures, all
 // decoded by Mediabunny's `CanvasSink` (already the export's and reversed clips' decoder) instead of seeking a hidden
-// <video> and waiting for `seeked`, which on a busy page came before the frame (PB-7). null when WebCodecs can't
+// <video> and waiting for `seeked`, which on a busy page came before the frame (PB-7b). null when WebCodecs can't
 // decode the file: the caller then seeks a <video> as before.
 
 import { watched } from './newversion';

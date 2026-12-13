@@ -60,8 +60,8 @@ bottom (`Toasts.svelte`).
   switch (`showRow`, `showLoose`, `jump`) calls `places.stop()` first, or the held place would pull the page back.
 - A card in the Comments panel brings its row into view only when it isn't already (UX-6, `showRow` uses `bring`).
 - While playing and not following (UX-12), "↓ Back to row N" (↑ when the row is above) sits under the top bar, clear of
-  the timeline drawer and the messages; it shows only while the playing row is out of view (`lookForRow` on scroll
-  and on every new row). A hold or placeholder step counts as its row.
+  the timeline drawer and the messages; it shows only while the playing row is out of view (`playing.look()` on scroll
+  and on every new row, lib/playing.svelte.ts). A hold or placeholder step counts as its row.
 - Ctrl+Z in Write (`step`, lib/steps.md): text steps come back as a place for the cursor; takes and flags as an act,
   run here. `flag` pushes an act for every flag set, cleared or changed; `offer` pushes one for a toast with `again`.
 - Deleting happens in Write, but the Undo bar, its 5 s timer and the carry-on listeners (capture phase) are here (`lib/undo.svelte.ts`, UX-1), so it stays up
@@ -70,7 +70,7 @@ bottom (`Toasts.svelte`).
   Several deletes in a row are undone one by one from the bar (`lib/deletes.ts`, each marked with its Ctrl+Z step).
 - `Print.svelte` is mounted here, at the top level, never inside another element (its print CSS needs that).
 - Print saves what is waiting first. Its choices come from `Export.svelte`. It shows "r3" only while the newest version is
-  official and script.md still matches it (`officialNumber`, through `version()`); otherwise "Draft".
+  official and script.md still matches it (`file.version()`); otherwise "Draft".
 - Copy for Teams (`shareNow`, EX-10) saves what is waiting, then gives `lib/share.ts` the shared link (`?review`, RV-10), the version, the newest History
   entry's person and time (none for "Outside the app"), open comments and rows with a take.
 - Exports (`openExport`, EX-9) save what is waiting, use the same `version()`, and show `Export.svelte` in place of
@@ -94,7 +94,7 @@ bottom (`Toasts.svelte`).
 - The planning panel (`Planning.svelte`, AP-24) sits beside `main` in a flex row (`.page`), on Write and Review only;
   it reads and saves plan.md itself, apart from the script's saving and History.
 - `review` (a shared link, RV-10) only sets the first tab; nothing is left to save at that point, so no `leave()`.
-- Comments in Write (RV-13): the side panel's open and tab (`sideOpen`, `sideTab`) and the card being read
+- Comments in Write (RV-13): the side panels' sides, open and tabs (`side`, a `Docks`, DK-1) and the card being read
   (`talking`) live here, so a bubble in Write can open the panel at a card. `readReview` also runs in Write: the
   send back (`back`, from `backNote`) while the status is draft. It opens the panel on Comments once per send back
   (`seen-back` in this browser), and never for your own.
@@ -107,7 +107,7 @@ bottom (`Toasts.svelte`).
   `bind:script`, then `changed()`, so credits save like any edit. Print gets the credits only when the export's
   Credits switch is on.
 - On hold (RV-19): `ends` (sends for review and official versions) is read with the review state (`readReview`) and
-  passed to Review and Comments; `openThreads` (bubbles, tab counts) leaves held ones out, Approve's check lists them.
+  passed to Review and Comments; `noted.open` (bubbles, tab counts, lib/notes.svelte.md) leaves held ones out, Approve's check lists them.
 - `main` has no bottom padding when it holds the timeline (#187): the drawer is the page's end, and padding under it
   left it resting 64 px above the window's bottom when scrolled to the end.
 - Starting Play clears `talking` (#186): the read comment's row and the playing row were lit at once. Only the start

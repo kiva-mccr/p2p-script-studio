@@ -12,7 +12,7 @@ and `drawLoupe` (the magnifier while a crop corner is placed).
   strip's size (`stillsAt`, lib/frames.md), so a 4K clip's stills don't freeze the page.
   Only when WebCodecs can't decode it does it seek a second, hidden, muted copy of the file (so the stage's playhead
   never moves; emptied after).
-- PB-7 (that fallback): each still is drawn from a bitmap taken once the sought frame is really there (`onFrame`, lib/preview.ts):
+- PB-7b (that fallback): each still is drawn from a bitmap taken once the sought frame is really there (`onFrame`, lib/preview.ts):
   drawn right after `seeked`, a busy page could leave a blank. Tested by clipedit.spec with `slowFrames`.
 - `drawLoupe` is called from an `$effect`: what it reads (the crop's corners, the size, the picture's width) is what
   redraws it.
