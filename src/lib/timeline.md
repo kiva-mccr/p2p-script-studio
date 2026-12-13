@@ -40,7 +40,8 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   Resolve / Premiere export (EX-19), so the playhead and the exported timeline never drift.
 - Word timings (SB-8): heard in the take when it has been (`heardWords`, from the take's `words`, through
   `rowLength`'s `words`), else estimated (`estimateWords`: by letters, over the row's length). `heardWords` matches
-  the dialogue's words to the heard ones in order (longest common run), takes off the crop's `from`, keeps times in
+  the dialogue's words to the heard ones in order (longest common run, `matchHeard`, by jsdiff's `diffArrays` since SM-2: same picks, a fraction of the memory
+  of the n × m table it replaced; a word with no letters or digits matches nothing), takes off the crop's `from`, keeps times in
   order and inside the take, and spreads unheard words (numbers said as words, mishearings) by letters between the
   heard ones. Null when no word matches, and the estimate is used.
 - Wide is the default and is never written: `withShape(…, 'wide')` removes the line (a front matter left empty is

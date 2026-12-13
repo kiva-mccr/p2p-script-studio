@@ -2,6 +2,7 @@
 // blocks in time. The line holds only what differs from the default: a sequence of every image in the row's Files,
 // sharing the row's time equally, with nothing after it.
 
+import { diffArrays } from 'diff';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
 import { editedLength } from './clipedit';
@@ -180,16 +181,13 @@ export function heardWords(dialogue: string, heard: Heard, from: number, seconds
 export function matchHeard(said: string[], heard: Heard): (number | null)[] {
   const a = said.map(plain);
   const b = heard.map((h) => plain(h[0]));
-  const n = a.length, m = b.length;
-  const match: (number | null)[] = Array(n).fill(null);
-  if (!n || !m) return match;
-  const lcs = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
-  for (let i = n - 1; i >= 0; i--)
-    for (let j = m - 1; j >= 0; j--) lcs[i][j] = a[i] && a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
-  for (let i = 0, j = 0; i < n && j < m; ) {
-    if (a[i] && a[i] === b[j]) match[i++] = j++;
-    else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++;
-    else j++;
+  const match: (number | null)[] = Array(a.length).fill(null);
+  let [i, j] = [0, 0];
+  // jsdiff (SM-2); a word with no letters or digits matches nothing.
+  for (const run of diffArrays(a, b, { comparator: (x, y) => !!x && x === y })) {
+    if (run.added) j += run.count;
+    else if (run.removed) i += run.count;
+    else for (let k = 0; k < run.count; k++) match[i++] = j++;
   }
   return match;
 }

@@ -21,6 +21,7 @@ which dots are lit (`toggleLit`, `moveBase`), what each lit version offers for e
   only while one of those versions is lit and still offers those words, and comes back when its dot is lit again.
   The same words from another dot are not that pick.
 - `joined` copies the base; it never changes the script it was given.
-- `pieces` is our own 15 lines (the longest run both keep): a diff library would be many times the code for this
-  one use (weighed 2026-12-09). It splits on spaces, or on lines for a Files cell, and shows plain words: formatting
+- `pieces` is jsdiff's `diffArrays` (the `diff` package, BSD-3; SM-2, 2026-12-13, the user's pick: it replaced our
+  own n × m table, and `matchHeard` in lib/timeline.ts shares it). jsdiff gives a dropped run before the added one;
+  `pieces` swaps them so the added words come first, as before. It splits on spaces, or on lines for a Files cell, and shows plain words: formatting
   marks are not drawn in a cell to take.

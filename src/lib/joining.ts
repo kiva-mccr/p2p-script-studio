@@ -1,6 +1,7 @@
 // Joining lines (HI-4b): which dots are lit, what each lit version offers for every cell of the base's rows, and
 // the script a join makes. Plain functions; nothing here reads or writes a file.
 
+import { diffArrays } from 'diff';
 import { fieldText, ROW_FIELDS, setFieldText } from './fields';
 import { rows, type Script } from './script';
 
@@ -47,16 +48,14 @@ export function offers(scripts: Script[]): JoinRow[] {
 // How an offered text differs from the base's, piece by piece: words for a text cell, lines for a Files cell.
 export type Piece = { text: string; is: 'same' | 'added' | 'dropped' };
 export function pieces(base: string, other: string, by: ' ' | '\n' = ' '): Piece[] {
-  const [x, y] = [base.split(by), other.split(by)];
-  // The longest run of words both keep, worked back from the end.
-  const keep = Array.from({ length: x.length + 1 }, () => new Array<number>(y.length + 1).fill(0));
-  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) keep[i][j] = x[i] === y[j] ? keep[i + 1][j + 1] + 1 : Math.max(keep[i + 1][j], keep[i][j + 1]);
   const out: Piece[] = [];
-  const push = (word: string, is: Piece['is']) => (out.at(-1)?.is === is ? (out.at(-1)!.text += by + word) : out.push({ text: word, is }));
-  for (let i = 0, j = 0; i < x.length || j < y.length; ) {
-    if (i < x.length && j < y.length && x[i] === y[j]) push(x[i++], 'same'), j++;
-    else if (j < y.length && (i === x.length || keep[i][j + 1] >= keep[i + 1][j])) push(y[j++], 'added');
-    else push(x[i++], 'dropped');
+  const push = (words: string[], is: Piece['is']) => (out.at(-1)?.is === is ? (out.at(-1)!.text += by + words.join(by)) : out.push({ text: words.join(by), is }));
+  // jsdiff (SM-2) gives a dropped run before the added one that takes its place; the panel shows the added first.
+  const runs = diffArrays(base.split(by), other.split(by));
+  for (let k = 0; k < runs.length; k++) {
+    const [run, next] = [runs[k], runs[k + 1]];
+    if (run.removed && next?.added) push(next.value, 'added'), push(run.value, 'dropped'), k++;
+    else push(run.value, run.added ? 'added' : run.removed ? 'dropped' : 'same');
   }
   return out;
 }
