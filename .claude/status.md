@@ -12,6 +12,7 @@ line; finished steps themselves go in ROADMAP.md.
   KP-26 is done (2026-12-12): four CI flakes steadied; one was a real bug (recording while a take saved).
   PB-24a is done (2026-12-12): a clip in a collage without turns that waited for its file catches up too.
   KP-23 is done (2026-12-12): History's Join panel gives ids to the versions it reads; KP-30 is the rest of History.
+  KP-30 is done (2026-12-13): every reader of an old version uses `readVersion`, which mends repeated row ids.
   KP-21 is done (2026-12-12): a suggestion's Why draws its equations.
   KP-15 is done (2026-12-12): History's timeline glides to a dot reached with the keyboard, the zoom kept.
   KP-13 is done (2026-12-12): Reuse a file stays open on a partial add, the failed files still ticked.

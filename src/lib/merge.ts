@@ -5,7 +5,7 @@
 import { sensed } from './sense';
 import { COMPARED, fieldText as text, setFieldText as set, type Compared } from './fields';
 import { shapeOf, withShape } from './timeline';
-import { frontList, frontValue, parseScript, setFrontValue, writeScript, type Block, type Row, type Script } from './script';
+import { frontList, frontValue, readVersion, setFrontValue, writeScript, type Block, type Row, type Script } from './script';
 import { mergeCredits, readCredits, writeCredits } from './people';
 
 export type Side = 'mine' | 'theirs';
@@ -22,9 +22,9 @@ type Field = Compared;
 const FIELDS = COMPARED;
 
 function mergeNow(baseText: string, mineText: string, theirsText: string): Merged {
-  const base = parseScript(baseText);
-  const mine = parseScript(mineText);
-  const theirs = parseScript(theirsText);
+  const base = readVersion(baseText);
+  const mine = readVersion(mineText);
+  const theirs = readVersion(theirsText);
   const baseRows = byId(base);
   const mineRows = byId(mine);
   const theirRows = byId(theirs);

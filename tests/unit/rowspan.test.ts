@@ -6,7 +6,7 @@ import { styled } from '../../src/lib/styled';
 import { describe as say, summary, touched, type Version } from '../../src/lib/history';
 import { placeComments } from '../../src/lib/historycomments';
 import { COMPARED, fieldText } from '../../src/lib/fields';
-import { parseScript, rows, type Row } from '../../src/lib/script';
+import { readVersion, rows, type Row } from '../../src/lib/script';
 import { threads, type Note } from '../../src/lib/comments';
 import { laterBy, variant } from './variants';
 import base from '../fixtures/every-feature.md?raw';
@@ -18,8 +18,8 @@ const same = (a: Row, b: Row) => a.id === b.id && COMPARED.every(([f]) => fieldT
 function holds(a: string, b: string) {
   const span = rowSpan(a, b);
   if (!span) return;
-  const all = [rows(parseScript(a)), rows(parseScript(b))];
-  const mid = [rows(parseScript(span.before)), rows(parseScript(span.after))];
+  const all = [rows(readVersion(a)), rows(readVersion(b))];
+  const mid = [rows(readVersion(span.before)), rows(readVersion(span.after))];
   for (const k of [0, 1]) {
     const whole = all[k], part = mid[k];
     for (let i = 0; i < part.length; i++) expect(same(whole[span.rows + i], part[i]), `stretch row ${i}`).toBe(true);
@@ -32,11 +32,11 @@ function holds(a: string, b: string) {
 
 // touched as it was before AR-2: both scripts read whole.
 function touchedWhole(a: string, b: string) {
-  const was = new Map(rows(parseScript(a)).map((r) => [r.id, r]));
-  const now = rows(parseScript(b));
+  const was = new Map(rows(readVersion(a)).map((r) => [r.id, r]));
+  const now = rows(readVersion(b));
   const numbers = now.flatMap((r, i) => (!was.has(r.id) || COMPARED.some(([f]) => fieldText(was.get(r.id)!, f) !== fieldText(r, f)) ? [i + 1] : []));
   // `style` (HI-5) is read from the stretch too: held to the whole scripts here.
-  return { numbers, ids: numbers.map((n) => now[n - 1].id), style: styled(parseScript(a), parseScript(b)) !== null };
+  return { numbers, ids: numbers.map((n) => now[n - 1].id), style: styled(readVersion(a), readVersion(b)) !== null };
 }
 
 let count = 0;
@@ -46,10 +46,10 @@ function agrees(a: string, b: string) {
   holds(a, b);
   const [va, vb] = [version(a), version(b)];
   // A save that only styled (HI-5) has a title of its own: there the stretch must say what the whole scripts say.
-  const style = styled(parseScript(a), parseScript(b));
+  const style = styled(readVersion(a), readVersion(b));
   const span = rowSpan(a, b);
-  if (style && span) expect(styled(parseScript(span.before), parseScript(span.after), span.rows)).toEqual(style);
-  if (!style) expect(summary(vb, va)).toBe(say(parseScript(a), parseScript(b)));
+  if (style && span) expect(styled(readVersion(span.before), readVersion(span.after), span.rows)).toEqual(style);
+  if (!style) expect(summary(vb, va)).toBe(say(readVersion(a), readVersion(b)));
   expect(touched(a, b)).toEqual(touchedWhole(a, b));
 }
 

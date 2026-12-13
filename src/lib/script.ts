@@ -193,6 +193,11 @@ export const giveIds = sensed('giveIds', (script: Script, repeatsOnly = false): 
   return script;
 }, (script) => ({ blocks: script.blocks.length }));
 
+// A saved version of a script, read for comparing (KP-30): parsed and its repeated row ids mended as Write mends
+// them when it opens the file, so a version holding a row twice matches rows by id like the page does. A row with no
+// id keeps none (`giveIds(script, true)`). Every reader of an old version, or of text from the folder, uses this.
+export const readVersion = (text: string): Script => giveIds(parseScript(text), true);
+
 // Five letters and digits from a repeated id and its copy number (FNV-1a), the next try when that one is taken.
 function copyId(id: string, copy: number, used: Set<string>): string {
   for (let k = 0; ; k++) {

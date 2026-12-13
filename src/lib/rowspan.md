@@ -13,8 +13,8 @@ two, and reading all 300 rows of 2,000 versions made History open slowly and lis
 
 - `null` means read both whole: a `\r` in either text, front matter or lines above the first heading that differ,
   front matter that never ends, or a row with no id or the same id as another row. A whole read matches rows by id
-  across the script, so a doubled id far from the stretch can still read as a change there; giving up keeps the
-  answers the same as before.
+  across the script (with repeated ids mended, `readVersion`, KP-30), so a doubled id far from the stretch can still
+  change which rows match; giving up keeps the answers the same as a whole read.
 - The stretch starts at the last heading before the line the texts first differ on (never that line itself: its
   first characters may read as a heading in one text only) and ends before the first heading whose whole line is in
   the common end, without the newline before it, so it splits into the same lines as the whole text does.
