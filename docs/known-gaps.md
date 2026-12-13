@@ -415,6 +415,11 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   suggestions are files in `.studio/comments/` written without a click, in its name; rejecting them is by hand, one
   at a time. Leaving the Plugins tab for Comments ends the app (it starts again on coming back).
   An adapter runs before an app's module or deferred scripts: never tried with a real bundled app.
+- The first real plugin (PL-2, 2026-12-13): a 4.5 MB photo editor made as a Claude artifact, unchanged, with a
+  12-line adapter for its Save. Seen in test Chromium, locally and on the live site: a row's JPG handed in, edited
+  (WebGL2), its export caught and saved as a new file on the row. Not seen: Edge or Chrome on Windows, the network
+  drive, a photo of tens of MB, camera RAW (without its WebAssembly reader, which the box can't load as files, it
+  shows only the camera's preview JPEG).
 - Your picture (ME-1b): seen only with a made-up picture in test Chromium. The user's phone .jpg "loaded but wouldn't save" (2026-12-13); it was
   not reproduced here (photos up to 108 megapixels read fine in test Chromium), so the fix (read once, by what is
   inside) waits on the user trying that photo again. Unseen: a real phone photo (its EXIF turn), a real iPhone HEIC

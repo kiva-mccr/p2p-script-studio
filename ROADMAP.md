@@ -3410,6 +3410,13 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
   - "Vignette", a professional photo editor (https://claude.ai/artifact/MezD4eCtthL58aUxjAnKsa): the user wants it
     as one of the HTML plugins for a future image editor. It carries its own libraries (flashraw, MIT, a WebAssembly
     camera-RAW reader), so its licences and size need checking first.
+    Tested first (the user's pick, 2026-12-13, from a mock-up of ten ideas: https://claude.ai/artifact/JTr4w8F5jToT6ZKGVt6y9H):
+    photos only, run unchanged from plugins/ with a small adapter for its Save (docs/plugins.md, "A Claude artifact
+    as a plugin"); works locally and on the live site in test Chromium. Kept in the user's folder, not this repo (no
+    licence stated on the page). Later, if wanted: camera RAW (its WebAssembly reader folded into the page; the box
+    blocks workers, so decoding would run on the page).
+  - Other first-test ideas from that mock-up, unranked: Chart maker (Chart.js), Voice clean-up (RNNoise), Screenshot
+    marker (TOAST UI Image Editor), Key terms (compromise), Grammar check (Harper), Plain words, Diagram maker (Mermaid).
   - "Icons in motion" (https://claude.ai/artifact/H8GjxJhv51i8it2wRyBKMv): animated icons drawn on a grid; "could be
     cool to use", perhaps for the app's own icons or as on-screen graphics in scripts.
   - A third artifact (https://claude.ai/artifact/VYTNG7sxfM26e9qhHxCCxF): written outside the user's organization,
