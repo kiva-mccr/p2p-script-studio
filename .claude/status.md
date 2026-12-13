@@ -30,6 +30,8 @@ line; finished steps themselves go in ROADMAP.md.
   svelte-easy-crop (screens/PlacePicture.md). ME-1c (2026-12-13): a phone's photo is read once, told by what is inside
   (file-type) and HEIC converted (heic-to). ME-1 is complete; FT-1 (one file-kind helper site-wide) and
   ME-2 (comments in a person's colour) are unranked ideas.
+- SM-1 to SM-6 (2026-12-13): a ranked list of ways to simplify the code without losing anything, in ROADMAP.md
+  "Simpler code"; nothing built, waiting on the user's pick.
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost
   pointer on a copy over the page (screens/TourDemo.md, lib/tourdemo.md); select, hold, drag and wheel so far.

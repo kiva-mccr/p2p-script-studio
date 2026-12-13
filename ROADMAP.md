@@ -3317,6 +3317,36 @@ were left out.
   delete head branches"): 366 merged branches were left on 2026-12-12, and threads can't delete them. Small, the
   user's click.
 
+### Simpler code (survey, 2026-12-13; the user: "any opportunities to simplify the existing codebase without sacrificing functionality?"; ranked, nothing built)
+
+Read in the code and measured, nothing run in a browser. Already tight: jscpd finds 0.14% copied lines in src/, knip
+finds no dead code or unused packages. File kinds in ~7 lists are FT-1's, so left out here. Checked and kept as
+they are: KaTeX beside MathLive (MathLive drawing every equation would load far more), the gliding scroll bars
+(nothing does the glide), the row window (CSS `content-visibility` would still make every row, only not draw it),
+and the big files (Editor.svelte 844 lines; splitting saves no lines).
+
+- [ ] **SM-1** Two stale libraries swapped for kept ones. The .mp3 encoder (wasm-media-encoders, last release May
+  2024) for Mediabunny's own (@mediabunny/mp3-encoder, MPL-2.0, same maker as mediabunny already in the site), which
+  also writes the .wav, so lib/wav.ts's hand-made header goes; TIFF previews (utif, last release 2022, reads files
+  from anyone) for `tiff` (image-js, MIT, typed, so its globals.d.ts stub goes). Small. About 60 lines less, one
+  package fewer. Risk: low; checked by decoding the made files in tests. Opus.
+- [ ] **SM-2** Word lining-up by jsdiff (`diff`, BSD-3, 2026): lib/timeline.ts `matchHeard` (cuts on a word, words
+  lit as spoken) and lib/joining.ts `pieces` (History's Join) each build their own n × m table; `diffArrays` does it
+  and is faster on a long video. lib/subtitles.ts keeps its own (it pairs misheard words, which jsdiff can't). Small.
+  About 25 lines less. Risk: low to medium, a tie may pick another equal word; the unit tests hold the picks. Opus.
+- [ ] **SM-3** Wiki pages drawn by a Markdown library: lib/wikitext.ts `pageChunks` is a hand-made Markdown reader
+  (about 70 lines, its own HTML escape) with no nested lists or tables. `marked` (MIT, updated 2026-12) with raw HTML
+  off and two small extensions (`[[Page]]` links, file embeds). Gains nested lists and tables for free. Medium.
+  About 60 lines less. Risk: medium, strangers' text becomes HTML; untrusted.spec.ts and wikitext.test.ts must
+  pass unchanged. Opus.
+- [ ] **SM-4** One "size as text": eight screens write file sizes their own way (some 1,000,000 bytes a MB, some
+  1,048,576; "MB" or "GB" by hand). One `size()` beside `clock` in lib/time.ts, by the browser's own
+  Intl.NumberFormat. Small. About 15 lines less; a few sizes read slightly differently (all one way). Risk: low. Opus.
+- [ ] **SM-5** Write's Comments tab and Review's comments share about 35 copied lines (jscpd): one shared part.
+  Small. About 30 lines less. Risk: low; proved with pixel-exact screenshots before and after. Opus.
+- [ ] **SM-6** ROADMAP.md is 368 kB: 348 ticked steps, 43 open. Ticked phases move to docs/roadmap-done.md (IDs kept,
+  searchable), Decisions and everything open stay here. Small, text only. Every session reads less. Risk: low. Opus.
+
 ### Queued for the user's Go (2026-12-11 evening; plans in the project files, queue-work/plans-2026-12-11.md)
 
 New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-7e, PB-23, PB-24, KP-11, AR-8, AS-6).
