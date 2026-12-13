@@ -14,7 +14,7 @@ tile last on.
 - Fetched the first time a grid is shown (about 16 KB gzipped), made once for the page. Tabster starts its key
   listener on a 0 ms timer after `createTabster`, so the attribute is set only after that timer: a test that pressed
   → the moment the window showed beat it.
-- A focusable that is not a stop (the tile's Look button) says so with `data-tabster='{"focusable":{"excludeFromMover":true}}'`.
+- A focusable that is not a stop (the tile's See it big icon) says so with `data-tabster='{"focusable":{"excludeFromMover":true}}'`.
 - Not roving-tabindex (checked first): a fixed column count, a last row it can't reach, and a debug `console.log`
   left in its published file.
 - Tabster's listeners are on the window, outside lib/keys.ts; it only moves the focus, never acts on a key of ours.

@@ -13,7 +13,8 @@ history is in git (`git log -- .claude/status.md`).
   Each in ROADMAP.md "Known problems"; at most two building at once.
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and
-  AS-16d (sound waveforms, hover to hear) are done: AS-16 is finished.
+  AS-16d (sound waveforms, hover to hear) are done: AS-16 is finished. AS-17 (clearer controls, the user's picks: a
+  double-click shows a file big, Lucide icons with tooltips, the big view only views, the Assets tab shows big) is done.
 
 ## Next
 - Simpler code: SM-1, SM-2 and SM-4 are done, SM-5 was looked at and left; SM-3 and SM-6 wait to be ranked.

@@ -4,9 +4,10 @@ Reuse a file (AS-1, board 29; #262, board 81): a window in the page, opened from
 This script's own files and links first ("In this script", each with the rows using it), then every other script's
 files and links as tiles, grouped by script, newest edited first; Find narrows by name; a click ticks a file (numbered
 in the order picked) and a second click unticks it, Ctrl+click does the same and Shift+click ticks every file shown from
-the last one clicked (Kiva, 2026-12-11); "Add 3 to row N" adds them in that order, and a double-click adds just that one.
+the last one clicked (Kiva, 2026-12-11); "Add 3 to row N" adds them in that order. A double-click shows the file big
+(AS-17, Kiva's pick B, 2026-12-13: it added just that one before) and leaves the ticks as they were.
 Without `onAdd` it only browses ("Files in every script", from the script list's Files, AS-1b): every script is
-listed, a file or link opens in a new tab, and a script's name opens that script.
+listed, a click on a file shows it big (it opened a new tab before AS-17), and a script's name opens that script.
 
 - **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
 - **Tour:** none.
@@ -23,15 +24,18 @@ listed, a file or link opens in a new tab, and a script's name opens that script
 - "Shift+click ticks a run" in the footer is the `pick-keys`
   helper (Settings › Helpers), shown only when adding (browsing, a click opens).
 
-- Keys (AS-16b): the arrows move across the tiles (lib/tabgrid.md, Tabster), Space or a tile's Look opens it big
-  (screens/LookBig.md), Enter is the tile's own click (a tick, or open when browsing), Ctrl+A ticks every file shown
+- Keys (AS-16b): the arrows move across the tiles (lib/tabgrid.md, Tabster), Space, a double-click or a tile's See it big icon (AS-17: Lucide's, with a tooltip, screens/IconButton.md; the word
+  "Look" before) opens it big
+  (screens/LookBig.md), Enter is the tile's own click (a tick, or the big view when browsing), Ctrl+A ticks every file shown
   after those already ticked. Space's keydown is stopped on the tile, else the button's click would tick it too.
 
-- List (AS-16c, screens/FileList.md): Grid / List beside the chips; the list's facts (lib/fileinfo.md) are read only
-  while it is shown, four files at a time, each once per opening. A file's right-click menu (`fileActs`: Look, Tick,
+- List (AS-16c, screens/FileList.md): Grid / List beside the chips, two icons with tooltips since AS-17 (their names are still Grid and List); the list's facts (lib/fileinfo.md) are read only
+  while it is shown, four files at a time, each once per opening. A file's right-click menu (`fileActs`: See it big, Tick,
   Open) is on the grid's `.cell` and the list's line. No ⋯ helper here (`data-dots="off"`): it sat on the tick's ring, and on
-  a line's file size; a tile's Look and the right-click do its job. In the list, Shift+click's run, Ctrl+A's numbering and ← → in the look follow the lines as sorted (`inOrder`).
+  a line's file size; a tile's See it big icon and the right-click do its job. In the list, Shift+click's run, Ctrl+A's numbering and ← → in the look follow the lines as sorted (`inOrder`).
 
+- A double-click is two clicks first: the tile is ticked and unticked again before the big view opens, so the ticks
+  end as they were. Never tick on a timer to tell the two apart: a single click would feel slow.
 - A `Window` (screens/Window.md): Esc or × closes it, no browser dialogs.
 - Thumbnails (PF-21) are made only when a tile comes into view, through `makePreview` with the picture's `thumbKey`, so
   they are small copies kept in this browser, never the photo itself drawn small (that read every photo in full on

@@ -1832,6 +1832,13 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     rewritten, one Undo (AS-10's `renameAsset`).
   - [x] **AS-16d** Sound tiles: a waveform, hover to hear and scrub (screens/SoundWave.svelte: wavesurfer.js 8.1.2,
     BSD-3, and its Hover plugin, playing through MediaPlayer; its one `<style>` allowed by hash in the policy).
+  - [x] **AS-17** Clearer controls (Kiva, 2026-12-13: "I don't like the 'Look' button for assets, I feel like the
+    controls need to be more intuitive"; mock-up https://claude.ai/artifact/UeyNW1pL1jxPbmq8Pax9go). Kiva's picks: B,
+    a click picks and a double-click shows it big (a double-click added one file before); the Assets tab and Files
+    show a file big on a click (a new browser tab before); Lucide icons with tooltips (`@lucide/svelte` 1.91.0, ISC;
+    tooltips by Bits UI, already in: screens/IconButton.svelte) for See it big (the word "Look" before), Grid / List
+    and the big view's arrows, × and open in a new tab; and "view should just view": the big view has no Tick or Add.
+    Not taken: Tabler and Phosphor icons (as good, Lucide is the most used), our own drawn icons (more of our code).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

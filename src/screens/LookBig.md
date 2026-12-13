@@ -1,22 +1,29 @@
 # `src/screens/LookBig.svelte`
 
-A file looked at big in the asset browser (AS-16b, Kiva's picks 2026-12-13, mock-up
-https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S): Space on a tile or its Look button lays it over the Reuse a file
-window: the whole picture, a video or sound that plays with sound (the one player, screens/MediaPlayer.md), a PDF's
-page 1, or the first lines of a text or Word file; anything else shows its kind. ← and → go to the file before or
-after, Enter ticks (when adding), Space or Esc closes, and Open in a new tab opens it as a click does when browsing.
+A file shown big in the asset browser (AS-16b, AS-17; Kiva's picks 2026-12-13, mock-ups
+https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S and https://claude.ai/artifact/UeyNW1pL1jxPbmq8Pax9go): a
+double-click on a file in Reuse a file, Space on it or its See it big icon, or a click on a file in the Assets tab or
+in Files, lays it over the page: the whole picture, a video or sound that plays with sound (the one player,
+screens/MediaPlayer.md), a PDF's page 1, or the first lines of a text or Word file; anything else shows its kind.
+← and → (or the arrows at the sides) go to the file before or after; ×, Space, Esc or a press beside the file closes
+it; the ↗ icon opens the file itself in a new tab.
 
-- **Used by:** `screens/SharedFiles.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
+- **Used by:** `screens/SharedFiles.svelte`, `Assets.svelte`. **Tests:** `tests/e2e/shared.spec.ts`, `assets.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
 
+- It only views (Kiva, 2026-12-13: "view should just view, not add to row or anything"): no Tick, no Add, and Enter
+  does nothing here. Ticking and adding stay on the tiles and the window's own button.
+- Its buttons are icons with tooltips (screens/IconButton.md); an arrow is not drawn when there is no file that way
+  (`canStep`).
 - Our own previews made big (Kiva picked them over GLightbox, which shows only pictures and video): `makePreview`
   with no kept-copy key, so a picture is the photo itself, not its small copy. Made again for each file; revoked
-  when another is shown or the look closes.
-- The look takes the focus itself, not a button, so Enter ticks and Space closes; on the player's own controls,
-  Space and the arrows are the player's.
-- Esc goes through the window (`escape` returns false while a look is open), so it closes only the look, and the
-  focus goes back to the tile looked at last.
-- It covers the whole page (`position: fixed`), not only the window, which can be short when it holds few files.
+  when another is shown or the view closes.
+- The view takes the focus itself, not a button, so Space closes and the arrows flip; on the player's own controls,
+  Space and the arrows are the player's, and on one of its buttons Space presses that button.
+- Esc is its own layer of lib/keys.ts, the newest, so it closes only the view: never the window under it (Reuse a
+  file) or anything on the screen under it (the Assets tab). The caller puts the focus back (the tile, the name).
+- It covers the whole page (`position: fixed`, over the header), not only the window, which can be short when it
+  holds few files.
 - The name and the file's words are the person's: `data-hide`.

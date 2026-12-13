@@ -1,14 +1,22 @@
 <script lang="ts">
-  // A file looked at big in the asset browser (AS-16b, Kiva's picks 2026-12-13: Space opens it big, in our own
-  // previews, not a lightbox library): over the page, the whole picture, a video or sound that plays with sound, a
-  // PDF's page 1 or the first lines of a text or Word file; ← and → go to the file before or after.
+  // A file shown big in the asset browser (AS-16b, AS-17; Kiva's picks 2026-12-13: our own previews, not a lightbox
+  // library, and "view should just view": nothing here ticks or adds). Over the page: the whole picture, a video or
+  // sound that plays with sound, a PDF's page 1 or the first lines of a text or Word file; ← and → go to the file
+  // before or after, × Space Esc or a press beside it closes.
+  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import ExternalLink from '@lucide/svelte/icons/external-link';
+  import X from '@lucide/svelte/icons/x';
+  import { keys } from '../lib/keys';
   import { kindName, makePreview, revokePreview, type Preview } from '../lib/preview';
+  import IconButton from './IconButton.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
 
-  // `read`: the file itself, or null for a link or one that can't be read. `about`: the line under it.
-  let { name, about, read, ticked, canTick, onTick, onOpen, onStep, onClose }: {
-    name: string; about: string; read: () => Promise<File | null>; ticked: boolean; canTick: boolean;
-    onTick: () => void; onOpen: () => void; onStep: (by: number) => void; onClose: () => void;
+  // `read`: the file itself, or null for a link or one that can't be read. `about`: the words after its name.
+  // `canStep`: whether there is a file before (-1) or after (1).
+  let { name, about, read, canStep, onOpen, onStep, onClose }: {
+    name: string; about: string; read: () => Promise<File | null>; canStep: (by: number) => boolean;
+    onOpen: () => void; onStep: (by: number) => void; onClose: () => void;
   } = $props();
 
   let preview = $state<Preview | null | 'none'>(null); // null: still being made; 'none': nothing to show
@@ -23,20 +31,27 @@
     });
     return () => ((gone = true), revokePreview(made));
   });
-  $effect(() => box?.focus()); // the look itself, so Enter ticks and Space closes
+  $effect(() => box?.focus()); // the view itself, so Space closes and the arrows flip
+  // Esc closes only this (lib/keys.md: the newest layer hears it first), never the window or the screen under it.
+  $effect(() => keys.on({ Escape: () => (onClose(), true) }));
 
   function key(e: KeyboardEvent) {
     if (e.target instanceof HTMLMediaElement && (e.key === ' ' || e.key.startsWith('Arrow'))) return; // the player's own keys
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') onStep(e.key === 'ArrowLeft' ? -1 : 1);
-    else if (e.key === ' ') onClose();
-    else if (e.key === 'Enter' && canTick && e.target === e.currentTarget) onTick();
+    else if (e.key === ' ' && !(e.target instanceof HTMLButtonElement)) onClose();
     else return;
     e.preventDefault();
   }
 </script>
 
-<!-- svelte-ignore a11y_no_noninteractive_element_interactions (its keys: ← → flip, Space closes) -->
-<div class="look" role="dialog" aria-label="Look at {name}" tabindex="-1" bind:this={box} onkeydown={key}>
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events (its keys: ← → flip, Space and Esc close; a press beside the file closes too) -->
+<div class="look" role="dialog" aria-label="{name} shown big" tabindex="-1" bind:this={box} onkeydown={key}
+  onclick={(e) => (e.target === e.currentTarget || (e.target as Element).classList.contains('big')) && onClose()}>
+  <p class="cap"><b data-hide>{name}</b>{about ? ` · ${about}` : ''}{#if preview && preview !== 'none' && preview.kind === 'pdf'}{` · page 1 of ${preview.pages}`}{/if}</p>
+  <IconButton class="look-btn ext" icon={ExternalLink} label="Open in a new tab" onclick={onOpen} />
+  <IconButton class="look-btn close" icon={X} label="Close" keyName="Esc" onclick={onClose} />
+  {#if canStep(-1)}<IconButton class="look-btn prev" icon={ChevronLeft} label="Previous" keyName="←" side="top" onclick={() => onStep(-1)} />{/if}
+  {#if canStep(1)}<IconButton class="look-btn next" icon={ChevronRight} label="Next" keyName="→" side="top" onclick={() => onStep(1)} />{/if}
   <div class="big">
     {#if preview === null}
       <span class="wait">Opening…</span>
@@ -54,20 +69,12 @@
       <div class="text" data-hide>{#each preview.lines as line, i (i)}<p>{line}</p>{/each}{#if preview.more}<p>…</p>{/if}</div>
     {/if}
   </div>
-  <p class="cap"><span data-hide>{name}</span> · {about}{#if preview && preview !== 'none' && preview.kind === 'pdf'}{` · page 1 of ${preview.pages}`}{/if}</p>
-  <div class="nav">
-    <button onclick={() => onStep(-1)}>← Previous</button>
-    {#if canTick}<button onclick={onTick}>{ticked ? 'Untick' : 'Tick'}</button>{/if}
-    <button onclick={onOpen}>Open in a new tab</button>
-    <button onclick={onClose}>Close · Space</button>
-    <button onclick={() => onStep(1)}>Next →</button>
-  </div>
 </div>
 
 <style>
-  .look { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 12px; padding: 20px; background: var(--ink-a90); color: var(--ground); outline: none; }
-  .big { display: flex; align-items: center; justify-content: center; width: 100%; height: min(60vh, 520px); min-height: 0; }
+  .look { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+    padding: 64px 68px 28px; background: var(--ink-a90); color: var(--ground); outline: none; }
+  .big { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; }
   .big img, .big :global(video) { max-width: 100%; max-height: 100%; border-radius: var(--radius-l); object-fit: contain; background: var(--ink); }
   .big .page { background: var(--white); }
   .big :global(audio) { width: min(520px, 100%); }
@@ -75,9 +82,13 @@
     font-size: var(--text-m); }
   .text p { margin: 0 0 6px; }
   .kind, .wait { font-size: var(--text-6xl); font-weight: 600; opacity: 0.8; }
-  .cap { margin: 0; font-size: var(--text-m); text-align: center; }
-  .nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-  .nav button { min-height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-m); background: var(--ink-2); color: var(--ground);
-    font: inherit; font-size: var(--text-m); cursor: pointer; }
-  .nav button:hover { background: var(--ink-a72); }
+  .cap { position: absolute; top: 22px; left: 24px; right: 128px; margin: 0; font-size: var(--text-l); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cap b { font-weight: 600; }
+  .look :global(.look-btn) { position: absolute; width: 40px; height: 40px; border: 0; border-radius: var(--round); background: var(--ink-2); color: var(--ground); }
+  .look :global(.look-btn:hover) { background: var(--ink-a72); }
+  .look :global(.close) { top: 12px; right: 16px; }
+  .look :global(.ext) { top: 12px; right: 64px; }
+  .look :global(.prev), .look :global(.next) { top: 50%; margin-top: -20px; }
+  .look :global(.prev) { left: 14px; }
+  .look :global(.next) { right: 14px; }
 </style>

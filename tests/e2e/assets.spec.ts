@@ -123,7 +123,7 @@ test('a file is renamed from the Assets tab with F2 or the right-click menu, in 
   await expect(box).toHaveCount(0);
   await leaf.click({ button: 'right' });
   const menu = page.getByRole('menu', { name: 'Actions' });
-  await expect(menu.getByRole('menuitem')).toHaveText(['Open', 'RenameF2', 'Go to row 1']);
+  await expect(menu.getByRole('menuitem')).toHaveText(['See it big', 'Open in a new tab', 'RenameF2', 'Go to row 1']);
   await menu.getByRole('menuitem', { name: /^Rename/ }).click();
   await page.keyboard.type('green leaf'); // the name chosen without its .jpg: typing keeps the extension
   await page.keyboard.press('Enter');
@@ -148,4 +148,37 @@ test('by row, a file in two rows is renamed from one of them', async ({ page }) 
   await page.keyboard.press('Enter');
   await expect(assets.getByRole('button', { name: 'green leaf.jpg' })).toHaveCount(2);
   await expect.poll(async () => (await readFile(page, 'Episode 03/script.md')).split('- assets/green leaf.jpg').length).toBe(3);
+});
+
+// AS-17 (Kiva's picks, 2026-12-13): a click on a file's picture or name shows it big in the tab, as in Reuse a file
+// (a new browser tab before); the arrows go through the files listed, Esc closes it and the name has the focus again.
+// A link still opens the link, and a missing file still says it isn't there.
+test('a click on a file\'s name or picture shows it big, with the files before and after, and Esc closes it', async ({ page }) => {
+  const assets = await openAssets(page);
+  const name = assets.getByRole('button', { name: 'icons-ingredients.svg' });
+  await name.click();
+  const big = page.getByRole('dialog', { name: 'icons-ingredients.svg shown big' });
+  await expect(big.locator('img')).toBeVisible();
+  await expect(big.locator('.cap')).toHaveText('icons-ingredients.svg · Row 2');
+  await page.keyboard.press('ArrowLeft');
+  await expect(page.getByRole('dialog', { name: 'leaf-push-in.mp4 shown big' })).toContainText('MP4'); // a made-up video: its kind
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('dialog', { name: 'music-bed.mp3 shown big' })).toBeVisible();
+  const popup = page.waitForEvent('popup');
+  await page.getByRole('button', { name: 'Open in a new tab' }).click();
+  expect((await popup).url()).toMatch(/^blob:/);
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('dialog', { name: 'cell-micrograph.tif shown big' })).toBeVisible(); // past the link: a link isn't shown big
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('region', { name: 'Assets' })).toBeVisible(); // only the big view closed
+  await expect(name).toBeFocused();
+  await assets.locator('li.here button.thumb').click(); // the svg's picture
+  await expect(big).toBeVisible();
+  await big.getByRole('button', { name: 'Close' }).click();
+  await expect(big).toHaveCount(0);
+  await assets.getByRole('button', { name: 'glucose-model.png' }).click(); // missing
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.locator('body')).toContainText("assets/glucose-model.png isn't in the script's folder");
 });
