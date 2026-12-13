@@ -297,7 +297,7 @@
         {/if}
       </span>
       <span class="more" {@attach shut('more')} data-tour-piece>
-        <button class="outline dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}>⋯</button>
+        <button class="round dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}>⋯</button>
         {#if menu === 'more'}
           <div class="menu">
             {#if mode === 'write'}<button onclick={() => ((menu = ''), onFind())}>Find and replace</button>{/if}
@@ -369,7 +369,8 @@
   .rate { padding: 1px 6px; border-radius: var(--radius-xl); background: var(--accent); color: var(--white); font-size: var(--text-s); font-weight: 600; }
   .play.started { border-color: var(--accent); background: var(--accent-tint); color: var(--accent); }
   .more { position: relative; }
-  .dots { min-width: 44px; padding: 0 12px; font-size: var(--text-4xl); line-height: 1; }
+  /* ⋯ is round like ? beside it (UI-5, Kiva's pick 2026-12-13): the two icon buttons share a shape, the words keep theirs. */
+  .dots { font-size: var(--text-4xl); line-height: 1; }
   .menu { position: absolute; z-index: 6; top: calc(100% + 6px); right: 0; display: flex; flex-direction: column; align-items: stretch;
     min-width: 220px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--ground);
     box-shadow: var(--pop-shadow); font-size: var(--text-l); }

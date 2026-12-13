@@ -27,7 +27,7 @@ button { font: inherit; cursor: pointer; }
   font-size: var(--text-l); font-weight: 500;
 }
 .outline:hover { border-color: var(--accent); }
-/* The round icon button at the right of a top bar: ? (HelpMenu) and the list's Settings gear. */
+/* The round icon button at the right of a top bar: ⋯ and ? (Header, HelpMenu) and the list's Settings gear. */
 .round {
   display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0;
   border: 1px solid var(--line-strong); border-radius: var(--round); background: var(--ground); color: var(--ink-2);
