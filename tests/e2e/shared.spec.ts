@@ -242,10 +242,33 @@ test('a link is added as the same link, and Find narrows by name', async ({ page
   await expect.poll(() => readFile(page, 'Trailer/script.md')).toContain('- [Rain sound](https://example.com/rain.mp3)');
 });
 
+// AS-16a (Kiva's picks, 2026-12-13): kind chips with counts, and a Find that forgives typos and reads the rows' words.
+test('the kind chips narrow the files, and Find forgives a typo and finds a file by its rows\' words', async ({ page }) => {
+  const box = await openBrowser(page, {
+    'Water Cycle/assets/thunder.wav': 'wav',
+    'Water Cycle/voice/aaaaa-1.webm': 'a take', // a recorded voice-over take: never in the browser (Kiva, 2026-12-13)
+    'Rivers/script.md': `---\ntitle: Rivers\n---\n\n## 1 <!-- id: bbbbb -->\nDialogue:\nThe snowplough clears the road.\n\nOn screen:\n\nFiles:\n- assets/road.jpg\n`,
+    'Rivers/assets/road.jpg': 'jpg',
+  });
+  const chips = box.getByRole('group', { name: 'Kind' });
+  await expect(chips.getByRole('button')).toHaveText(['All6', 'Pictures3', 'Videos1', 'Sound1', 'Links1', 'Not in any row2']);
+  await chips.getByRole('button', { name: /^Sound/ }).click();
+  await expect(box.locator('.tile .name')).toHaveText(['thunder.wav']);
+  await chips.getByRole('button', { name: /^Not in any row/ }).click();
+  await expect(box.locator('.tile .name')).toHaveText(['cloud.mp4', 'thunder.wav']);
+  await chips.getByRole('button', { name: /^All/ }).click();
+  await box.getByLabel('Find').fill('thnder');
+  await expect(box.locator('.tile .name')).toHaveText(['thunder.wav']);
+  await box.getByLabel('Find').fill('snowplow');
+  await expect(box.locator('.tile .name')).toHaveText(['road.jpg']); // its row says "snowplough"
+  await chips.getByRole('button', { name: /^Videos/ }).click();
+  await expect(box).toContainText('Nothing in videos matches "snowplow".');
+});
+
 test('Find with no match says so, and Esc closes the window', async ({ page }) => {
   const box = await openBrowser(page);
   await box.getByLabel('Find').fill('zebra');
-  await expect(box).toContainText('No file has "zebra" in its name.');
+  await expect(box).toContainText('Nothing matches "zebra".');
   await page.keyboard.press('Escape');
   await expect(box).toHaveCount(0);
 });
@@ -256,6 +279,7 @@ test('Files on the script list shows every script\'s files, opens a file, and a 
   const box = page.getByRole('dialog', { name: 'Files in every script' });
   await expect(box.locator('h3')).toHaveText(['The Water Cycle · Approved', 'Trailer · Draft']);
   await expect(box.getByRole('button', { name: /Add to row/ })).toHaveCount(0);
+  await expect(box.locator('.foot')).not.toContainText('Shift+click'); // a click opens here: nothing to tick
   const popup = page.waitForEvent('popup');
   await box.getByRole('button', { name: /cloud\.mp4/ }).click();
   expect((await popup).url()).toMatch(/^blob:/);

@@ -11,6 +11,10 @@ the "Name files one by one" button (`NameFiles.svelte`, AS-10), shown only when 
 
 ## Rules and pitfalls
 
+- Find and the kind chips (AS-16a, screens/KindChips.md, lib/browse.md) narrow every list (by need and by row, where a
+  row or section with nothing kept is left out); the counts at the top stay whole. Matched by `assetKey`, since
+  `assetRows` and `assetList` are separate calls with objects of their own.
+
 - Giving a shot to someone changes the Files line in every row that has it and calls `onChange`, so it saves, merges
   and gets History and Ctrl+Z like any edit. `script` is bound for that, as in Credits.
 

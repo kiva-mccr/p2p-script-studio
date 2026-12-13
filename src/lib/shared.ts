@@ -1,6 +1,6 @@
 // The shared asset browser (AS-1, mock-up 29): the files and links of every other script in the folder, to reuse.
 // A file is copied into this script's assets/; a link is added as the same link.
-import { assetList } from './assets';
+import { assetList, assetRows } from './assets';
 import { addAsset, assetFile, listScripts, readScript } from './folder';
 import { parseScript } from './script';
 import { subdir } from './dirs';
@@ -8,8 +8,9 @@ import { listAssets } from './wiki';
 import { eachAtOnce } from './atonce';
 import { listing } from './read';
 
-// line: a link's line as its script has it, so it is added the same. rows: the rows that use it.
-export type SharedFile = { kind: 'path' | 'link'; name: string; target: string; line: string; uses: number; rows: number[] };
+// line: a link's line as its script has it, so it is added the same. rows: the rows that use it. words: those rows'
+// words (`excerpt`), for Find (AS-16a).
+export type SharedFile = { kind: 'path' | 'link'; name: string; target: string; line: string; uses: number; rows: number[]; words: string };
 // here: this script itself, listed first by "Reuse a file…" (#262). wiki: the wiki's own files (AP-69), first of all.
 export type SharedScript = { folder: string; title: string; status: string; files: SharedFile[]; here?: boolean; wiki?: boolean };
 
@@ -17,7 +18,7 @@ export type SharedScript = { folder: string; title: string; status: string; file
 export async function wikiGroup(root: FileSystemDirectoryHandle): Promise<SharedScript | null> {
   const names = await listAssets(root);
   if (!names.length) return null;
-  const files = names.map((name): SharedFile => ({ kind: 'path', name, target: `assets/${name}`, line: `assets/${name}`, uses: 0, rows: [] }));
+  const files = names.map((name): SharedFile => ({ kind: 'path', name, target: `assets/${name}`, line: `assets/${name}`, uses: 0, rows: [], words: '' }));
   return { folder: 'wiki', title: 'Wiki', status: '', files, wiki: true };
 }
 
@@ -44,15 +45,18 @@ export async function sharedFiles(root: FileSystemDirectoryHandle, except: strin
 
 // One script's files: those in its assets/ folder by name, then the links its rows use, each with the rows using it.
 export async function scriptFiles(dir: FileSystemDirectoryHandle): Promise<SharedFile[]> {
-  const used = assetList(parseScript(await readScript(dir)));
+  const script = parseScript(await readScript(dir));
+  const used = assetList(script);
   const rows = (kind: string, target: string) => used.find((a) => a.kind === kind && a.target === target)?.rows ?? [];
+  const said = new Map(assetRows(script).map((r) => [r.n, r.excerpt]));
+  const words = (r: number[]) => r.map((n) => said.get(n) ?? '').join(' ');
   const files: SharedFile[] = [];
   for (const name of await assetNames(dir)) {
     const target = `assets/${name}`;
     const r = rows('path', target);
-    files.push({ kind: 'path', name, target, line: target, uses: r.length, rows: r });
+    files.push({ kind: 'path', name, target, line: target, uses: r.length, rows: r, words: words(r) });
   }
-  for (const a of used) if (a.kind === 'link') files.push({ kind: 'link', name: a.label, target: a.target, line: a.line.trim(), uses: a.rows.length, rows: a.rows });
+  for (const a of used) if (a.kind === 'link') files.push({ kind: 'link', name: a.label, target: a.target, line: a.line.trim(), uses: a.rows.length, rows: a.rows, words: words(a.rows) });
   return files;
 }
 

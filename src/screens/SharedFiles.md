@@ -17,8 +17,11 @@ listed, a file or link opens in a new tab, and a script's name opens that script
   is). They are copied one after another; if one fails, the ones before it are already added and the rest stay ticked.
 - `onAdd` only adds: the window closes itself (`onClose`) once every file is in. A caller that closed it in `onAdd`
   hid the "couldn't be copied" message and the still-ticked files after a partial add (KP-13).
-- Find narrows what is shown but keeps what is ticked. "Shift+click ticks a run" in the footer is the `pick-keys`
-  helper (Settings › Helpers).
+- The kind chips and Find (AS-16a, screens/KindChips.md, lib/browse.md) narrow what is shown but keep what is ticked;
+  Find reads a file's name and its rows' words (`words`, lib/shared.ts). A wiki file is in no chip's "Not in any row".
+  The chips' row is `.kinds`: `.bar` is the skim's bar (absolute), and a row named so was drawn under the window.
+- "Shift+click ticks a run" in the footer is the `pick-keys`
+  helper (Settings › Helpers), shown only when adding (browsing, a click opens).
 
 - A `Window` (screens/Window.md): Esc or × closes it, no browser dialogs.
 - Thumbnails (PF-21) are made only when a tile comes into view, through `makePreview` with the picture's `thumbKey`, so

@@ -5,8 +5,8 @@
   import { problem } from '../lib/problems';
   import CopyDetails from './CopyDetails.svelte';
   // Reuse a file (AS-1, mock-up 29; #262, board 81): a window in the page, opened from a row's + Add. Lists this
-  // script's own files first, then the files and links of every other script, newest edited first; Find narrows by
-  // name; one or more are ticked (numbered in the order picked) and added to the row in that order.
+  // script's own files first, then the files and links of every other script, newest edited first; kind chips and Find
+  // (AS-16a: typos forgiven, the rows' words too) narrow it; one or more are ticked (numbered in the order picked) and added to the row in that order.
   // Without onAdd it only browses (the script list's Files, AS-1b): every script, a file opens, a script's name opens it.
   import { IMAGE } from './Attached.svelte';
   import { assetFile } from '../lib/folder';
@@ -19,6 +19,8 @@
   import { clock } from '../lib/time';
   import { thumbKey } from '../lib/thumbs';
   import Spin from './Spin.svelte';
+  import KindChips from './KindChips.svelte';
+  import { CHIPS, findIn, fits, type Chip, type Kinded } from '../lib/browse';
   import { helpers } from '../lib/helpers.svelte';
   import Window from './Window.svelte';
 
@@ -33,6 +35,7 @@
   let groups = $state<SharedScript[] | null>(null);
   let failed = $state(''); // what went wrong, shown in place of the list or at the foot
   let query = $state('');
+  let chip = $state<Chip>('all'); // the kind chip picked (AS-16a)
   // The files ticked, in the order picked (the order they go into the row); a click ticks or unticks one.
   type Pick = { group: SharedScript; file: SharedFile };
   let picked = $state<Pick[]>([]);
@@ -166,11 +169,15 @@
     void got.then((s) => s && draw(s));
   }
 
+  // A file as the chips see it: the wiki's files are in no row, but not "Not in any row" either (no row could use them).
+  const kinded = (g: SharedScript, f: SharedFile): Kinded => ({ kind: f.kind, name: f.name, uses: g.wiki ? undefined : f.uses });
+  const everyFile = $derived((groups ?? []).flatMap((g) => g.files.map((f) => ({ g, f }))));
+  // AS-16a: the chip, then Find (lib/browse.ts: typos forgiven), over a file's name and the words of the rows using it.
   const shown = $derived.by(() => {
-    const q = query.trim().toLowerCase();
-    return (groups ?? []).map((g) => ({ ...g, files: g.files.filter((f) => !q || f.name.toLowerCase().includes(q)) }))
-      .filter((g) => g.files.length);
+    const kept = new Set(findIn(everyFile.filter(({ g, f }) => fits(chip, kinded(g, f))), query, ({ f }) => `${f.name} ${f.words}`).map(({ f }) => f));
+    return (groups ?? []).map((g) => ({ ...g, files: g.files.filter((f) => kept.has(f)) })).filter((g) => g.files.length);
   });
+  const chipName = $derived(CHIPS.find(([c]) => c === chip)?.[1].toLowerCase() ?? '');
   const count = $derived((groups ?? []).reduce((n, g) => n + g.files.length, 0));
 
   // This script's folder is the one open (it may be the example's, not under root).
@@ -256,15 +263,16 @@
   {#snippet top()}
       <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>
       <span class="sum">{#if groups && !looking}{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}{/if}</span>
-      <label class="find">Find <input bind:this={find} bind:value={query} placeholder="file name" /></label>
+      <label class="find">Find <input bind:this={find} bind:value={query} placeholder="name or words in its rows" /></label>
   {/snippet}
+    {#if groups?.length}<div class="kinds"><KindChips items={everyFile.map(({ g, f }) => kinded(g, f))} bind:value={chip} unused /></div>{/if}
     <div {@attach glide} class="body">
       {#if !groups}
         <p class="empty">{failed || 'Looking through the scripts…'}<CopyDetails message={failed} /></p>
       {:else if !groups.length && !looking}
         <p class="empty">No script has files yet.</p>
       {:else if !shown.length && !looking}
-        <p class="empty">No file has "{query.trim()}" in its name.</p>
+        <p class="empty">{#if query.trim()}Nothing{chip === 'all' ? '' : ` in ${chipName}`} matches "<span data-hide>{query.trim()}</span>".{:else}Nothing in {chipName}.{/if}</p>
       {/if}
       {#each shown as g (g.folder)}
         <section aria-label={g.title}>
@@ -301,7 +309,7 @@
         {#if failed && groups}{failed}<CopyDetails message={failed} />
         {:else if !onAdd}Click a file to open it, or a script's name to open the script.
         {:else if picked.length}{saying()}{#if picked.length > 1}<button class="clear" onclick={() => (picked = [])}>Clear</button>{/if}
-        {:else}Pick one or more files.{/if}{#if helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
+        {:else}Pick one or more files.{/if}{#if onAdd && helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
       </span>
       {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${wiki ? 'the page' : `row ${row}`}` : wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
     </div>
@@ -314,7 +322,8 @@
 <style>
   .sum { flex: 1; font-size: var(--text-m); color: var(--muted); }
   .find { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); color: var(--muted); }
-  .find input { width: 180px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
+  .kinds { padding: 10px 20px; border-bottom: 1px solid var(--tray); }
+  .find input { width: 230px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
     font: inherit; font-size: var(--text-m); color: var(--ink); }
   .body { max-height: 60vh; overflow: auto; padding: 4px 20px 16px; }
   .more { display: flex; align-items: center; gap: 8px; }

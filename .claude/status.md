@@ -9,6 +9,8 @@ history is in git (`git log -- .claude/status.md`).
   done (one `parseVersion` that mends repeated row ids); KP-27 is done (a double Stop or Esc after Stop no longer
   sticks on saving; a deleted take stays deleted); then KP-24, KP-28, KP-16.
   Each in ROADMAP.md "Known problems"; at most two building at once.
+- AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
+  chips, forgiving Find) is done; AS-16b, c, d next, in that order.
 
 ## Next
 - Simpler code: SM-1, SM-2 and SM-4 are done, SM-5 was looked at and left; SM-3 and SM-6 wait to be ranked.
