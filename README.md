@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 733, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 732, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 732](https://github.com/kiva-mccr/p2p-script-studio/pull/732): A fold keeps the rows it didn't change, so a click while opening keeps its cursor (KP-24)
 - 2026-12-13 · [PR 733](https://github.com/kiva-mccr/p2p-script-studio/pull/733): AS-16c: List view with sortable details, right-click menu, Rename in Assets
 - 2026-12-13 · [PR 731](https://github.com/kiva-mccr/p2p-script-studio/pull/731): AS-16b: Space looks at a file big, and the arrow keys move across the tiles
 - 2026-12-13 · [PR 729](https://github.com/kiva-mccr/p2p-script-studio/pull/729): AS-16a: kind chips and a Find that forgives typos in the asset browser
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 690](https://github.com/kiva-mccr/p2p-script-studio/pull/690): PB-23: a video bigger than the preview shows it goes to the graphics card at the size shown
 - 2026-12-12 · [PR 689](https://github.com/kiva-mccr/p2p-script-studio/pull/689): README: short pitch with a looping picture of the big example
 - 2026-12-12 · [PR 681](https://github.com/kiva-mccr/p2p-script-studio/pull/681): AS-6a: turn and crop a picture in Images and Files
-- 2026-12-12 · [PR 687](https://github.com/kiva-mccr/p2p-script-studio/pull/687): PB-24: a clip that waited for its file catches up with its row; "video: waiting" sensor
 
 ## The app's size
 
