@@ -3334,10 +3334,11 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
   185 → 590 KB (made only on export). Kept: lib/wav.ts (it streams the file a slice at a time, which Mediabunny's
   whole-buffer WAV wouldn't, PF-6) and utif (`tiff` hands back raw samples, so the colour conversions would become
   our own code: more lines, not fewer).
-- [ ] **SM-2** Word lining-up by jsdiff (`diff`, BSD-3, 2026): lib/timeline.ts `matchHeard` (cuts on a word, words
+- [x] **SM-2** Word lining-up by jsdiff (`diff`, BSD-3, 2026): lib/timeline.ts `matchHeard` (cuts on a word, words
   lit as spoken) and lib/joining.ts `pieces` (History's Join) each build their own n × m table; `diffArrays` does it
   and is faster on a long video. lib/subtitles.ts keeps its own (it pairs misheard words, which jsdiff can't). Small.
   About 25 lines less. Risk: low to medium, a tie may pick another equal word; the unit tests hold the picks. Opus.
+  Done 2026-12-13: the same picks on 4,000 words (3,230 matched either way), 171 ms against 195, and no 29 MB table.
 - [ ] **SM-3** Wiki pages drawn by a Markdown library: lib/wikitext.ts `pageChunks` is a hand-made Markdown reader
   (about 70 lines, its own HTML escape) with no nested lists or tables. `marked` (MIT, updated 2026-12) with raw HTML
   off and two small extensions (`[[Page]]` links, file embeds). Gains nested lists and tables for free. Medium.

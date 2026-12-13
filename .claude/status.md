@@ -39,7 +39,8 @@ line; finished steps themselves go in ROADMAP.md.
   ME-2 (comments in a person's colour) are unranked ideas.
 - SM-1 to SM-6 (2026-12-13): a ranked list of ways to simplify the code without losing anything, in ROADMAP.md
   "Simpler code". The user's pick (2026-12-13): SM-1, SM-2, SM-4, SM-5, one PR each. SM-1 is done (the .mp3
-  by @mediabunny/mp3-encoder; wav.ts and utif kept, see the roadmap).
+  by @mediabunny/mp3-encoder; wav.ts and utif kept, see the roadmap). SM-2 is done (History's Join and the heard words line up by
+  jsdiff).
 >>>>>>> origin/main
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost
