@@ -291,6 +291,49 @@ test('the keyboard moves across the tiles, Space looks at a file big, and Ctrl+A
   await expect(box.locator('.tile.on .tick')).toHaveText(['2', '3', '1', '4']); // the one ticked first stays first
 });
 
+// AS-16c (Kiva's picks, 2026-12-13): List shows every file's details as columns, read from the files; a heading
+// sorts by it, a second click reverses; clicking a line ticks as a tile does; a right-click menu on a file.
+test('List view shows each file\'s kind, length, pixels and size, sorts by a heading, and ticks a line', async ({ page }) => {
+  const clip = await webm(page, 2000);
+  const box = await openBrowser(page, { 'Water Cycle/assets/rain.webm': clip, 'Water Cycle/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64') });
+  await box.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click();
+  const names = box.locator('tbody .file');
+  await expect(names).toHaveText(['leaf.svg', 'cloud.mp4', 'leaf.svg', 'photo.bmp', 'rain.webm', 'Rain sound']); // the grid's order
+  const line = (name: string) => box.locator('tbody tr', { has: page.locator('.file', { hasText: name }) });
+  await expect(line('photo.bmp')).toContainText('300 × 200');
+  await expect(line('photo.bmp')).toContainText('BMP');
+  await expect(line('rain.webm')).toContainText('64 × 36');
+  await expect(line('rain.webm').locator('td').nth(2)).toHaveText(/^0:0[12]$/);
+  await expect(line('Rain sound')).toContainText('Link');
+  await expect(line('Rain sound')).toContainText('The Water Cycle · In 1 row');
+  const pixels = box.getByRole('button', { name: 'Pixels' });
+  await pixels.click();
+  await expect(box.locator('th.pixels')).toHaveAttribute('aria-sort', 'ascending');
+  await expect(names).toHaveText(['leaf.svg', 'rain.webm', 'photo.bmp', 'leaf.svg', 'cloud.mp4', 'Rain sound']); // none last
+  await pixels.click();
+  await expect(box.locator('th.pixels')).toHaveAttribute('aria-sort', 'descending');
+  await expect(names.first()).toHaveText('photo.bmp');
+  await line('rain.webm').locator('.tile').click();
+  await expect(line('rain.webm')).toHaveClass(/on/);
+  await expect(box.getByRole('button', { name: 'Add to row 1' })).toBeEnabled();
+  await box.getByRole('group', { name: 'View' }).getByRole('button', { name: 'Grid' }).click();
+  await expect(box.locator('.tile.on .name')).toHaveText(['rain.webm']); // the tick kept
+});
+
+test('a file\'s right-click menu looks at it big, ticks it and opens it', async ({ page }) => {
+  const box = await openBrowser(page);
+  const tile = box.getByRole('region', { name: 'The Water Cycle' }).getByRole('button', { name: /leaf\.svg/ });
+  await tile.click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: 'Actions' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['LookSpace', 'Tick', 'Open']);
+  await menu.getByRole('menuitem', { name: 'Tick' }).click();
+  await expect(tile).toHaveAttribute('aria-pressed', 'true');
+  await tile.click({ button: 'right' });
+  await expect(menu.getByRole('menuitem', { name: 'Untick' })).toBeVisible();
+  await menu.getByRole('menuitem', { name: /^Look/ }).click();
+  await expect(box.getByRole('dialog', { name: 'Look at leaf.svg' })).toBeVisible();
+});
+
 test('Find with no match says so, and Esc closes the window', async ({ page }) => {
   const box = await openBrowser(page);
   await box.getByLabel('Find').fill('zebra');

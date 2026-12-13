@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { readFile, setUp, writeFile } from './folder';
+import { listFiles, readFile, setUp, writeFile } from './folder';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="#4a4"/></svg>';
@@ -108,4 +108,29 @@ test('the kind chips and Find narrow the Assets list, by name or by the words of
   await expect(assets.locator('.by-row li')).toHaveText(['leaf-closeup.jpg', 'leaf-push-in.mp4']);
   await assets.getByLabel('Find').fill('zebra');
   await expect(assets).toContainText('Nothing matches "zebra".');
+});
+
+// AS-16c (Kiva 2026-12-13: "rename … for sure"): F2 or the right-click menu renames a file in assets/ and on every
+// row that names it, as one Undo; Esc leaves the name as it was.
+test('a file is renamed from the Assets tab with F2 or the right-click menu, in assets/ and its rows, and Undo takes it back', async ({ page }) => {
+  const assets = await openAssets(page);
+  const leaf = assets.locator('li.here').filter({ hasText: 'leaf-closeup.jpg' });
+  await leaf.getByRole('button', { name: 'leaf-closeup.jpg' }).focus();
+  await page.keyboard.press('F2');
+  const box = assets.getByLabel('New name for leaf-closeup.jpg');
+  await expect(box).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(box).toHaveCount(0);
+  await leaf.click({ button: 'right' });
+  const menu = page.getByRole('menu', { name: 'Actions' });
+  await expect(menu.getByRole('menuitem')).toHaveText(['Open', 'RenameF2', 'Go to row 1']);
+  await menu.getByRole('menuitem', { name: /^Rename/ }).click();
+  await page.keyboard.type('green leaf'); // the name chosen without its .jpg: typing keeps the extension
+  await page.keyboard.press('Enter');
+  await expect(assets.locator('li.here .open').first()).toHaveText('green leaf.jpg');
+  await expect.poll(() => readFile(page, 'Episode 03/script.md')).toContain('- assets/green leaf.jpg');
+  await expect.poll(() => listFiles(page, 'Episode 03/assets')).toContain('green leaf.jpg');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => listFiles(page, 'Episode 03/assets')).toContain('leaf-closeup.jpg');
+  await expect.poll(() => readFile(page, 'Episode 03/script.md')).toContain('- assets/leaf-closeup.jpg');
 });

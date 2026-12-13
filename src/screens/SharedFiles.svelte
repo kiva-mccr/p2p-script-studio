@@ -22,6 +22,11 @@
   import KindChips from './KindChips.svelte';
   import LookBig from './LookBig.svelte';
   import { tabGrid } from '../lib/tabgrid';
+  import FileList, { type Line } from './FileList.svelte';
+  import { factsOf, type Facts } from '../lib/fileinfo';
+  import { eachAtOnce } from '../lib/atonce';
+  import { acts } from '../lib/acts';
+  import { kindName } from '../lib/preview';
   import { CHIPS, findIn, fits, type Chip, type Kinded } from '../lib/browse';
   import { helpers } from '../lib/helpers.svelte';
   import Window from './Window.svelte';
@@ -68,16 +73,21 @@
   // files shown; arrows move across the tiles (lib/tabgrid.ts); Enter ticks (the tile's own click); Ctrl+A ticks all.
   let look = $state<Pick | null>(null);
   let body = $state<HTMLElement>();
+  // The list's lines as shown (sorted by a heading, AS-16c), else the grid's order.
+  const listRows = () => [...(body?.querySelectorAll<HTMLElement>('tbody tr') ?? [])];
   function step(by: number) {
     if (!look) return;
-    const at = flat.findIndex((p) => same(p, look!.group, look!.file));
-    const next = flat[at + by];
+    const order = view === 'list' ? listRows().flatMap((tr) => byKey.get(tr.dataset.key ?? '') ?? []) : flat;
+    const at = order.findIndex((p) => same(p, look!.group, look!.file));
+    const next = order[at + by];
     if (next) look = next;
   }
   function unlook() {
     const was = look;
     look = null;
-    if (was) body?.querySelectorAll<HTMLElement>('.tile')[flat.findIndex((p) => same(p, was.group, was.file))]?.focus();
+    if (!was) return;
+    if (view === 'list') return void listRows().find((tr) => tr.dataset.key === keyOf(was))?.querySelector<HTMLElement>('.tile')?.focus();
+    body?.querySelectorAll<HTMLElement>('.tile')[flat.findIndex((p) => same(p, was.group, was.file))]?.focus();
   }
   function tileKey(e: KeyboardEvent, g: SharedScript, f: SharedFile) {
     if (e.key !== ' ' || e.repeat) return;
@@ -89,6 +99,30 @@
     e.preventDefault();
     picked = [...picked, ...flat.filter((p) => placeOf(p.group, p.file) < 0)];
   }
+  // AS-16c (Kiva's picks, 2026-12-13): a List view beside the grid, each file's details as columns (FileList.svelte),
+  // read from the files only while the list is shown; and a right-click menu on a file (lib/acts.ts).
+  let view = $state<'grid' | 'list'>('grid');
+  let facts = $state<Record<string, Facts>>({});
+  const factsAsked = new Set<string>();
+  $effect(() => {
+    if (view !== 'list') return;
+    const todo = flat.filter((p) => p.file.kind === 'path' && !factsAsked.has(keyOf(p)));
+    todo.forEach((p) => factsAsked.add(keyOf(p)));
+    void eachAtOnce(todo, async (p) => {
+      const file = await folderOf(p.group).then((d) => assetFile(d, p.file.target)).catch(() => null);
+      const got = file && (await factsOf(file, p.file.name));
+      if (got && !closed) facts = { ...facts, [keyOf(p)]: got };
+    }, 4);
+  });
+  const keyOf = (p: Pick) => `${p.group.folder}\n${p.file.kind}\n${p.file.target}`;
+  function fileActs(p: Pick) {
+    return () => [
+      { name: 'Look', key: 'Space', run: () => (look = p) },
+      !!onAdd && { name: placeOf(p.group, p.file) >= 0 ? 'Untick' : 'Tick', run: () => tick(p.group, p.file) },
+      { name: p.file.kind === 'link' ? 'Open the link' : 'Open', run: () => void open(p.group, p.file) },
+    ];
+  }
+  const withKey = (k: string, run: (p: Pick) => void) => { const p = byKey.get(k); if (p) run(p); };
   let adding = $state(false);
   let previews = $state<Record<string, string>>({});
   let find = $state<HTMLInputElement>();
@@ -209,6 +243,13 @@
     return (groups ?? []).map((g) => ({ ...g, files: g.files.filter((f) => kept.has(f)) })).filter((g) => g.files.length);
   });
   const flat = $derived(shown.flatMap((g) => g.files.map((f) => ({ group: g, file: f })))); // in the order shown
+  const byKey = $derived(new Map(flat.map((p) => [keyOf(p), p])));
+  const lines = $derived(flat.map((p): Line => {
+    const k = keyOf(p), place = onAdd ? placeOf(p.group, p.file) + 1 : -1;
+    const seconds = lengths[`${p.group.folder}/${p.file.target}`];
+    const got = facts[k] ?? (seconds ? { bytes: 0, seconds } : undefined);
+    return { key: k, name: p.file.name, uses: `${p.group.title} · ${usesOf(p.group, p.file)}`, kind: p.file.kind === 'link' ? 'Link' : kindName(p.file.name), facts: got, place };
+  }));
   const chipName = $derived(CHIPS.find(([c]) => c === chip)?.[1].toLowerCase() ?? '');
   const count = $derived((groups ?? []).reduce((n, g) => n + g.files.length, 0));
 
@@ -297,7 +338,8 @@
       <span class="sum">{#if groups && !looking}{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}{/if}</span>
       <label class="find">Find <input bind:this={find} bind:value={query} placeholder="name or words in its rows" /></label>
   {/snippet}
-    {#if groups?.length}<div class="kinds"><KindChips items={everyFile.map(({ g, f }) => kinded(g, f))} bind:value={chip} unused /></div>{/if}
+    {#if groups?.length}<div class="kinds"><KindChips items={everyFile.map(({ g, f }) => kinded(g, f))} bind:value={chip} unused />
+      <span class="views" role="group" aria-label="View">{#each [['grid', 'Grid'], ['list', 'List']] as const as [v, name] (v)}<button aria-pressed={view === v} onclick={() => (view = v)}>{name}</button>{/each}</span></div>{/if}
     <!-- svelte-ignore a11y_no_static_element_interactions (Ctrl+A ticks every file shown; the tiles are the buttons) -->
     <div {@attach glide} {@attach tabGrid} bind:this={body} class="body" onkeydown={bodyKey}>
       {#if !groups}
@@ -307,7 +349,12 @@
       {:else if !shown.length && !looking}
         <p class="empty">{#if query.trim()}Nothing{chip === 'all' ? '' : ` in ${chipName}`} matches "<span data-hide>{query.trim()}</span>".{:else}Nothing in {chipName}.{/if}</p>
       {/if}
-      {#each shown as g (g.folder)}
+      {#if view === 'list' && shown.length}
+        <FileList {lines} onClick={(k, e) => withKey(k, (p) => (onAdd ? toggle(p.group, p.file, e) : open(p.group, p.file)))}
+          onDouble={(k) => withKey(k, (p) => onAdd && add(p))} onKey={(k, e) => withKey(k, (p) => tileKey(e, p.group, p.file))}
+          actsOf={(k) => { const p = byKey.get(k); return acts(p ? fileActs(p) : () => []); }} />
+      {/if}
+      {#each view === 'grid' ? shown : [] as g (g.folder)}
         <section aria-label={g.title}>
           <h3>{#if onAdd || g.wiki}{@render title(g)}{:else}<a href={routeHash([g.folder])} onclick={onClose}>{@render title(g)}</a>{/if}{#if !g.here && !g.wiki}{' '}<span>· {g.status === 'in review' ? 'In review' : g.status[0].toUpperCase() + g.status.slice(1)}</span>{/if}</h3>
           <div class="grid">
@@ -316,7 +363,7 @@
               {@const key = `${g.folder}/${f.target}`}
               {@const seconds = lengths[key]}
               {@const place = onAdd ? placeOf(g, f) : -1}
-              <div class="cell">
+              <div class="cell" {@attach acts(fileActs({ group: g, file: f }))}>
               <button {@attach seen(g, f)} class="tile" class:on={place >= 0} aria-pressed={onAdd ? place >= 0 : undefined}
                 onclick={(e) => (onAdd ? toggle(g, f, e) : open(g, f))} ondblclick={() => onAdd && add({ group: g, file: f })}
                 onkeydown={(e) => tileKey(e, g, f)}>
@@ -365,7 +412,11 @@
 <style>
   .sum { flex: 1; font-size: var(--text-m); color: var(--muted); }
   .find { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); color: var(--muted); }
-  .kinds { padding: 10px 20px; border-bottom: 1px solid var(--tray); }
+  .kinds { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--tray); }
+  .kinds > :global(:first-child) { flex: 1; }
+  .views { display: flex; border: 1px solid var(--line-strong); border-radius: var(--radius-m); overflow: hidden; }
+  .views button { padding: 4px 12px; border: 0; background: none; font: inherit; font-size: var(--text-s); color: var(--muted); cursor: pointer; }
+  .views button[aria-pressed='true'] { background: var(--tray); color: var(--ink); font-weight: 600; }
   .find input { width: 230px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
     font: inherit; font-size: var(--text-m); color: var(--ink); }
   .body { max-height: 60vh; overflow: auto; padding: 4px 20px 16px; }

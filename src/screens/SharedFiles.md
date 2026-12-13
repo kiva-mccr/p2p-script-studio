@@ -27,6 +27,10 @@ listed, a file or link opens in a new tab, and a script's name opens that script
   (screens/LookBig.md), Enter is the tile's own click (a tick, or open when browsing), Ctrl+A ticks every file shown
   after those already ticked. Space's keydown is stopped on the tile, else the button's click would tick it too.
 
+- List (AS-16c, screens/FileList.md): Grid / List beside the chips; the list's facts (lib/fileinfo.md) are read only
+  while it is shown, four files at a time, each once per opening. A file's right-click menu (`fileActs`: Look, Tick,
+  Open) is on the grid's `.cell` and the list's line. In the list, ← → in the look follow the lines as sorted.
+
 - A `Window` (screens/Window.md): Esc or × closes it, no browser dialogs.
 - Thumbnails (PF-21) are made only when a tile comes into view, through `makePreview` with the picture's `thumbKey`, so
   they are small copies kept in this browser, never the photo itself drawn small (that read every photo in full on
