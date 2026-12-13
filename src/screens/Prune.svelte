@@ -9,7 +9,7 @@
   import { listVersions } from '../lib/history';
   import { openFile } from '../lib/openfile';
   import { makePreview, previewKind, revokePreview, type Preview } from '../lib/preview';
-  import { sizeText } from '../lib/comments';
+  import { sizeText } from '../lib/time';
   import { lastUsed, moveBack, moveOut, removedFiles, unusedFiles, usedNames, type Unused } from '../lib/prune';
   import { problem } from '../lib/problems';
   import type { Offer } from '../lib/undo.svelte';

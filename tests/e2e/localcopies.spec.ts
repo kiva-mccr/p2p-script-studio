@@ -78,7 +78,7 @@ test('Settings › This computer shows what the copies take, and Clear removes t
   await openScript(page, 'One');
   await expect.poll(async () => Object.keys(await kept(page)).length).toBe(1);
   const window = await openSettings(page);
-  await expect(window.getByText('0 MB of')).toBeVisible();
+  await expect(window.getByText(/^\d+ KB of$/)).toBeVisible();
   await expect(window.getByLabel('Copies of scripts you open')).toHaveValue('10');
   await window.getByRole('button', { name: 'Clear' }).click();
   await expect.poll(() => kept(page)).toEqual({});

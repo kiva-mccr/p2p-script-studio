@@ -1,5 +1,13 @@
 // Times and bytes as text, one of each (CR-8 part 4). Small enough that a library would add more than it removes.
 
+// A size as people say it, the one way everywhere (SM-4): 180 KB, 2.4 MB, 1.8 GB (1,024 bytes a KB); nothing is 0 KB.
+export function sizeText(bytes: number): string {
+  if (bytes < 1024 * 1024) return `${bytes > 0 ? Math.max(1, Math.round(bytes / 1024)) : 0} KB`;
+  const mb = bytes / (1024 * 1024);
+  if (mb < 1024) return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
+  return `${(mb / 1024).toFixed(1)} GB`;
+}
+
 // Two digits: 7 → "07".
 export const two = (n: number): string => String(n).padStart(2, '0');
 

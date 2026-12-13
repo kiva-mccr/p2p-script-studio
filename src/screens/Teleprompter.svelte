@@ -14,7 +14,7 @@
   import { listen, type ListenError, type Listening } from '../lib/listen';
   import { chosenMic } from '../lib/mic';
   import { countWords, setSpeed, speaking } from '../lib/readtime.svelte';
-  import { clock } from '../lib/time';
+  import { clock, sizeText } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import type { Script } from '../lib/script';
 
@@ -257,7 +257,6 @@
     }
   }
 
-  const mb = (bytes: number) => Math.round(bytes / 1e6);
 
   // Its keys are on top of the script's (lib/keys.ts): Space here never plays the script underneath.
   const took = (event: KeyboardEvent, act: () => void) => (act(), event.preventDefault(), true);
@@ -290,7 +289,7 @@
       {#if micNote}<p class="mic">{micNote}</p>{/if}
       {#if voiceError}{voiceError}<CopyDetails message={voiceError} />
       {:else if got.total}
-        Getting speech recognition ready: {mb(got.loaded)} of {mb(got.total)} MB. Only the first time; it stays on this computer.
+        Getting speech recognition ready: {sizeText(got.loaded)} of {sizeText(got.total)}. Only the first time; it stays on this computer.
         <progress max={got.total} value={got.loaded}></progress>
       {:else if voice === 'loading'}Getting speech recognition ready…{/if}
     </Notice></div>

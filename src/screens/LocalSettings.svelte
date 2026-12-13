@@ -5,6 +5,7 @@
   import { SETTINGS_FILE } from '../lib/localsettings';
   import { problem } from '../lib/problems';
   import LocalWhy from './LocalWhy.svelte';
+  import { sizeText } from '../lib/time';
   import { clearCopies, copies, LIMIT_GB, LIMIT_MAX, measure, setLimit } from '../lib/localcopies.svelte';
 
   // team: the team's folder, which this one can't be (or be inside).
@@ -13,7 +14,6 @@
 
   $effect(() => void (local.ok && measure()));
   // 380 MB, 2.3 GB: what the copies take.
-  const size = (bytes: number) => (bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${Math.round(bytes / 1024 ** 2)} MB`);
 
   async function choose() {
     error = '';
@@ -40,7 +40,7 @@
     <p class="hint">Kept there: your settings and shortcuts ({SETTINGS_FILE}), and copies of the pictures, videos and takes of scripts you open. Nothing in it is shared with the team.</p>
     <label for="copies-limit">Copies of scripts you open</label>
     <div class="row">
-      <span class="took" role="status">{copies.bytes < 0 ? 'Counting…' : size(copies.bytes)} of</span>
+      <span class="took" role="status">{copies.bytes < 0 ? 'Counting…' : sizeText(copies.bytes)} of</span>
       <input id="copies-limit" type="number" min="0" max={LIMIT_MAX} step="1" value={copies.limitGb}
         onchange={(e) => { setLimit(Number(e.currentTarget.value)); e.currentTarget.value = String(copies.limitGb); }} />
       <span class="took">GB</span>

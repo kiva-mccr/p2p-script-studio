@@ -87,7 +87,7 @@ test('Follow my voice: downloads once with progress, then the marker follows the
   await fakeVoice(page);
   const prompter = await openPrompter(page);
   await prompter.getByLabel('Follow my voice').check();
-  await expect(prompter.getByRole('status').filter({ hasText: 'Getting speech recognition ready' })).toContainText('30 of 75 MB');
+  await expect(prompter.getByRole('status').filter({ hasText: 'Getting speech recognition ready' })).toContainText('29 MB of 72 MB');
   await page.evaluate(() => (window as unknown as { fake: Fake }).fake.ready!());
   await expect(prompter.getByText('Listening: it follows as you speak')).toBeVisible();
   await expect(prompter.getByRole('button', { name: 'Start' })).toHaveCount(0); // the voice sets the pace

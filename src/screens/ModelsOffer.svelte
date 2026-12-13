@@ -11,10 +11,11 @@
   import lock from '../lib/models.lock.json';
   import { MODELS_ZIP, type ModelsLock } from '../lib/modelfiles';
   import { addModels, markModelsOffered, shouldOfferModels } from '../lib/sealedmodels';
+  import { sizeText } from '../lib/time';
 
   let progress = $state('');
   let problem = $state('');
-  const mb = Math.round(Object.values(lock as ModelsLock).flatMap((m) => Object.values(m.files)).reduce((n, f) => n + f.bytes, 0) / 1e6);
+  const size = sizeText(Object.values(lock as ModelsLock).flatMap((m) => Object.values(m.files)).reduce((n, f) => n + f.bytes, 0));
 
   onMount(async () => {
     if (step !== 'unknown') return;
@@ -46,7 +47,7 @@
     {:else}
       <b>Add the speech models?</b>
       <p class="line">Follow my voice and cuts timed from your takes need the speech models file you downloaded with the
-        app ({MODELS_ZIP}, about {mb} MB).</p>
+        app ({MODELS_ZIP}, about {size}).</p>
       <div class="buttons">
         <label class="primary small file">Import the models file…<input type="file" accept=".zip" onchange={add} /></label>
         <button class="outline small" onclick={() => (step = 'hidden')}>Not now</button>

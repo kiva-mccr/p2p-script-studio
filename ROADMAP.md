@@ -3344,11 +3344,17 @@ and the big files (Editor.svelte 844 lines; splitting saves no lines).
   off and two small extensions (`[[Page]]` links, file embeds). Gains nested lists and tables for free. Medium.
   About 60 lines less. Risk: medium, strangers' text becomes HTML; untrusted.spec.ts and wikitext.test.ts must
   pass unchanged. Opus.
-- [ ] **SM-4** One "size as text": eight screens write file sizes their own way (some 1,000,000 bytes a MB, some
+- [x] **SM-4** One "size as text": eight screens write file sizes their own way (some 1,000,000 bytes a MB, some
   1,048,576; "MB" or "GB" by hand). One `size()` beside `clock` in lib/time.ts, by the browser's own
   Intl.NumberFormat. Small. About 15 lines less; a few sizes read slightly differently (all one way). Risk: low. Opus.
+  Done 2026-12-13: there was one already (`sizeText`, in lib/comments.ts), so it moved to lib/time.ts and seven
+  screens' own ways went; no Intl needed. Sizes now all count 1,024 (the speech models read 315 MB, not 330), and
+  nothing reads "0 MB" for a few KB.
 - [ ] **SM-5** Write's Comments tab and Review's comments share about 35 copied lines (jscpd): one shared part.
   Small. About 30 lines less. Risk: low; proved with pixel-exact screenshots before and after. Opus.
+  Looked at 2026-12-13 and left: the copied lines are the On hold and Resolved folds, styled differently in each
+  (help text in two sizes, the button placed differently), so one shared part needs a new file, its note and a way
+  to pass the styles in: about as many lines as it saves. Not worth it.
 - [ ] **SM-6** ROADMAP.md is 368 kB: 348 ticked steps, 43 open. Ticked phases move to docs/roadmap-done.md (IDs kept,
   searchable), Decisions and everything open stay here. Small, text only. Every session reads less. Risk: low. Opus.
 
