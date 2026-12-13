@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 719, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 720, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 720](https://github.com/kiva-mccr/p2p-script-studio/pull/720): SM-2: word lining-up by jsdiff (History's Join and the heard words)
 - 2026-12-13 · [PR 719](https://github.com/kiva-mccr/p2p-script-studio/pull/719): SM-1: the voice-over's .mp3 by Mediabunny's own MP3 encoder (wasm-media-encoders had no release since 2024)
 - 2026-12-13 · [PR 718](https://github.com/kiva-mccr/p2p-script-studio/pull/718): FT-1: pictures that sort themselves out in every upload
 - 2026-12-13 · [PR 715](https://github.com/kiva-mccr/p2p-script-studio/pull/715): LI-1: ? › Licences lists every open-source piece the app ships
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-11 · [PR 675](https://github.com/kiva-mccr/p2p-script-studio/pull/675): RL-3a test: press the ruler once it stands still in view (raced the drawer's slide on the live site)
 - 2026-12-11 · [PR 674](https://github.com/kiva-mccr/p2p-script-studio/pull/674): KP-17, KP-18: licence is MIT; Guardrails match today's site
 - 2026-12-11 · [PR 673](https://github.com/kiva-mccr/p2p-script-studio/pull/673): RL-3a: the drawer folding mid-drag no longer leaves the playhead held
-- 2026-12-11 · [PR 671](https://github.com/kiva-mccr/p2p-script-studio/pull/671): One token layer for colours, type sizes, corners and shadows, nothing visible changed (UI-1)
 
 ## The app's size
 
