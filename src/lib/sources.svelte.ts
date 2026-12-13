@@ -107,7 +107,10 @@ const saving = inTurn();
 export async function saveSource(root: FileSystemDirectoryHandle, source: Source, picked?: File): Promise<Source> {
   const picture = picked && (await usable(picked)).file; // itself, or a JPEG for a phone's HEIC (lib/usable.md)
   const dir = (await folder(root, [WIKI, SOURCES], true))!;
-  const saved = { ...source, key: source.key || keyFor(source.title, new Set(cites.sources.map((s) => s.key))) };
+  // A new key is never one already used, here or in the folder: a teammate's source saved since the wiki was read
+  // isn't in `cites` yet, and would be written over, its picture too (KP-16).
+  const used = async () => new Set([...cites.sources.map((s) => s.key), ...(await listing(dir)).map((e) => e.name.replace(/\.[^.]*$/, ''))]);
+  const saved = { ...source, key: source.key || keyFor(source.title, await used()) };
   if (picture) {
     const ext = (picture.name.match(/\.([a-z0-9]{1,5})$/i)?.[1] ?? picture.type.split('/')[1] ?? 'png').toLowerCase();
     saved.picture = `${saved.key}.${ext}`;

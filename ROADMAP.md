@@ -3255,7 +3255,9 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   lib/panzoom.svelte.ts). Done (2026-12-12): a dot or name reached with the keyboard glides into the middle of
   the view, the zoom kept, at once with less motion (`PanZoom.show`). The browser's own Find in page sends no event,
   so a match it finds in the timeline can still sit out of view.
-- [ ] **KP-16** Untested deletes in the shared folder: saving clears old change files in `.studio/changes/` (`#keep`
+- [x] **KP-16** Done 2026-12-13: tests for all three (handoff.spec, editexport.spec, sources.test). They found one
+  bug, fixed with the user's go: a new wiki source with the title of a teammate's source saved since the wiki was read
+  wrote over it; its key is now picked against the folder's files too. Was: Untested deletes in the shared folder: saving clears old change files in `.studio/changes/` (`#keep`
   in lib/saving.svelte.ts) with no test that it keeps the ones not yet read. A slip there loses a teammate's save
   without a sound. Also untested: an export with a missing clip ("Saved, but N files couldn't be read", lib/editmedia.ts)
   and a source saved twice keeping its file (lib/sources.svelte.ts).

@@ -10,8 +10,8 @@ for (const sub of ['assets', 'voice']) {
   for (const name of readdirSync(`${dir}/${sub}`)) files[`Episode 03/${sub}/${name}`] = 'base64:' + readFileSync(`${dir}/${sub}/${name}`).toString('base64');
 }
 
-async function openExport(page: Page) {
-  await setUp(page, '#/Episode%2003', files);
+async function openExport(page: Page, folder = files) {
+  await setUp(page, '#/Episode%2003', folder);
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
   await page.getByRole('button', { name: 'Export / Share' }).click();
   await page.getByRole('button', { name: 'Resolve / Premiere (.zip)' }).click();
@@ -220,3 +220,14 @@ for (const decoder of ['Mediabunny', 'a <video>'])
     if (decoder === 'Mediabunny') expect(seen.framesDrawn).toBe(0);
     else expect(seen.framesDrawn).toBeGreaterThan(0);
   });
+
+// KP-16: a file the script names that can't be read (removed, still syncing) is left out of the zip, and the page says
+// which, so the editor knows why that clip is offline. The rest is saved.
+test("a file that can't be read is left out of the zip, and the page names it (KP-16)", async ({ page }) => {
+  await openExport(page, Object.fromEntries(Object.entries(files).filter(([path]) => !path.endsWith('leaf-push-in.mp4'))));
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save .zip' }).click()]);
+  const zip = unzip(readFileSync(await download.path()));
+  expect(Object.keys(zip)).not.toContain('media/leaf-push-in.mp4');
+  expect(Object.keys(zip)).toContain('media/leaf-closeup.jpg');
+  await expect(page.getByText("Saved, but one file couldn't be read and is left out (the editor sees it offline): assets/leaf-push-in.mp4.")).toBeVisible();
+});
