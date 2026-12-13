@@ -8,6 +8,7 @@
   import { big } from '../lib/help.svelte';
   import { problem } from '../lib/problems';
   import { REPO } from '../lib/version';
+  import { sizeText } from '../lib/time';
 
   let ready = $state(bigReady());
   // Getting it, or getting it again for Start over: "X of Y MB" and the bar, the same for both.
@@ -19,7 +20,6 @@
   let undoTimer: ReturnType<typeof setTimeout> | undefined;
   let stop: AbortController | null = null;
   const UNDO_FOR = 10000; // as long as the example's own bar offers it (App.svelte)
-  const mb = (bytes: number) => Math.round(bytes / 1e6);
 
   async function get() {
     failed = '';
@@ -93,7 +93,7 @@
   </ol>
   <p class="hint help">It's a real folder, so your changes are saved into it. To start over, unzip it again.</p>
 {:else if getting}
-  <p class="status" aria-live="polite">{getting.what}{getting.total ? `: ${mb(getting.done)} of ${mb(getting.total)} MB` : '…'}</p>
+  <p class="status" aria-live="polite">{getting.what}{getting.total ? `: ${sizeText(getting.done)} of ${sizeText(getting.total)}` : '…'}</p>
   <progress max={getting.total || 1} value={getting.done}></progress>
   {#if getting.what === 'Getting the big example'}
     <p class="hint help">It's kept in this browser, so next time it opens at once. If it stops, it picks up where it left off.</p>

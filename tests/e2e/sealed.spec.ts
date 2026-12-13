@@ -38,7 +38,7 @@ test('Download sealed: the app and the speech models, with the models\' fingerpr
   await page.getByText('The app and the speech models').click();
   await expect(page.getByRole('link', { name: 'Download the app' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Download the speech models' })).toHaveAttribute('href', models.url);
-  await expect(page.getByText('models 330 MB')).toBeVisible();
+  await expect(page.getByText('models 315 MB')).toBeVisible();
   await expect(page.locator('code.hash').nth(1)).toHaveText(models.sha256);
   await expect(page.getByText('gh attestation verify speech-models.zip')).toBeVisible();
 });

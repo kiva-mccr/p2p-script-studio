@@ -3,7 +3,7 @@
   import { opens } from '../lib/opening.svelte';
   // Export > Voice-over (EX-11, #237): every row's take joined in one .mp3 or .wav. The takes and the file being made
   // are the session's (lib/exportsession.svelte.ts), so they are still there after a look at another format.
-  import { sizeText } from '../lib/comments';
+  import { sizeText } from '../lib/time';
   import { download } from '../lib/download';
   import { numbered } from '../lib/exported';
   import type { ExportSession } from '../lib/exportsession.svelte';

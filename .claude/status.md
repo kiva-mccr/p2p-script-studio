@@ -30,18 +30,13 @@ line; finished steps themselves go in ROADMAP.md.
   dot, and records shown under the name their writer has now (lib/renamed.md, lib/who.svelte.md); nothing is
   rewritten. ME-1b (2026-12-12): the picture, a small square in the person's file (lib/portrait.md), placed with
   svelte-easy-crop (screens/PlacePicture.md). ME-1c (2026-12-13): a phone's photo is read once, told by what is inside
-<<<<<<< HEAD
   (file-type) and HEIC converted (heic-to). ME-1 is complete. FT-2 (2026-12-13): a person's file on its way
   into the folder passes `usable` (lib/usable.md): the original when the browser shows it, a JPEG for a HEIC. FT-1
   (one list of file kinds for previews) and ME-2 (comments in a person's colour) are unranked ideas.
-=======
-  (file-type) and HEIC converted (heic-to). ME-1 is complete; FT-2 (one file-kind helper site-wide) and
-  ME-2 (comments in a person's colour) are unranked ideas.
 - SM-1 to SM-6 (2026-12-13): a ranked list of ways to simplify the code without losing anything, in ROADMAP.md
   "Simpler code". The user's pick (2026-12-13): SM-1, SM-2, SM-4, SM-5, one PR each. SM-1 is done (the .mp3
-  by @mediabunny/mp3-encoder; wav.ts and utif kept, see the roadmap). SM-2 is done (History's Join and the heard words line up by
-  jsdiff).
->>>>>>> origin/main
+  by @mediabunny/mp3-encoder; wav.ts and utif kept, see the roadmap). SM-2 is done (History's Join and the heard words line up
+  by jsdiff). SM-4 is done (every size is `sizeText`, lib/time.ts). SM-5 was looked at and left (see the roadmap).
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost
   pointer on a copy over the page (screens/TourDemo.md, lib/tourdemo.md); select, hold, drag and wheel so far.

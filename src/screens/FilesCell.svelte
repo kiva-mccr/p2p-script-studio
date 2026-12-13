@@ -24,7 +24,7 @@
   import { openFile } from '../lib/openfile';
   import { kindName, makePreview, previewKind, revokePreview, type Preview as Made } from '../lib/preview';
   import { thumbKey } from '../lib/thumbs';
-  import { sizeText } from '../lib/comments';
+  import { sizeText } from '../lib/time';
   import { readFileRef, timelineOnly, withLine } from '../lib/script';
   import { linkSite, namedLink, namedWords, setFileOption, shortLink } from '../lib/fileline';
   import { near } from '../lib/near';

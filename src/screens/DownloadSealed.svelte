@@ -5,6 +5,7 @@
   import { SEALED_FACTS, SEALED_FILE, updateFileName, type SealedFacts } from '../lib/sealedfile';
   import { REPO, versionLabel, type Version } from '../lib/version';
   import { MODELS_ZIP, type ModelsZip } from '../lib/modelfiles';
+  import { sizeText } from '../lib/time';
 
   // Download sealed (SE-10, board 89): the website's page for the sealed app, reached from the ? menu (#download-sealed).
   // What to download, and the standard checks IT can run to see that the file is sealed. The file's fingerprint, size and
@@ -31,7 +32,6 @@
     .then((m: ModelsZip) => (models = m))
     .catch(() => {});
 
-  const mb = (bytes: number) => `${Math.round(bytes / 1e6)} MB`;
 
   async function copy(what: 'hash' | 'models' | 'policy', text: string) {
     await navigator.clipboard.writeText(text).catch(() => {});
@@ -70,7 +70,7 @@
   <div class="get">
     <a class="primary" href="./{SEALED_FILE}" download={saveAs}>Download the app</a>
     {#if withModels && models}<a class="primary" href={models.url}>Download the speech models</a>{/if}
-    <span class="meta">Version: {versionLabel(version)}{facts ? ` · ${mb(facts.bytes)}` : ''}{withModels && models ? ` · models ${mb(models.bytes)}` : ''}</span>
+    <span class="meta">Version: {versionLabel(version)}{facts ? ` · ${sizeText(facts.bytes)}` : ''}{withModels && models ? ` · models ${sizeText(models.bytes)}` : ''}</span>
   </div>
   {#if missing}<Notice>The sealed file isn't on this site yet. Try again after the next update.</Notice>{/if}
 

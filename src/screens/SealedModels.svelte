@@ -4,6 +4,7 @@
   // Download sealed page is added once, checked file by file against the pinned SHA-256, and kept by the browser.
   import { addModels, forgetModels, keptModels, outdatedModels } from '../lib/sealedmodels';
   import { MODELS_ZIP } from '../lib/modelfiles';
+  import { sizeText } from '../lib/time';
 
   let status = $state<'none' | 'outdated' | 'added' | 'checking'>('none');
   let size = $state(0);
@@ -36,7 +37,7 @@
 
 <h4>Speech models</h4>
 {#if status === 'added'}
-  <p class="line">Added ({Math.round(size / 1e6)} MB). Follow my voice and cuts timed from the take work offline.
+  <p class="line">Added ({sizeText(size)}). Follow my voice and cuts timed from the take work offline.
     <button class="outline small" onclick={remove}>Remove</button></p>
 {:else if status === 'checking'}
   <p class="line" role="status">{progress || 'Reading the zip…'}</p>

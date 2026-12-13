@@ -4,7 +4,8 @@
 
 <script lang="ts">
   import Notice from './Notice.svelte';
-  import { sizeText, type Attachment } from '../lib/comments';
+  import { type Attachment } from '../lib/comments';
+  import { sizeText } from '../lib/time';
   import { assetFile, isCopyOf } from '../lib/folder';
   import { openFile } from '../lib/openfile';
   import { makePreview, revokePreview, type Preview as Made } from '../lib/preview';

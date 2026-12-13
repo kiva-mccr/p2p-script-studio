@@ -1,7 +1,8 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
   import type { Snippet } from 'svelte';
-  import { sizeText, tooBig, type Attachment } from '../lib/comments';
+  import { tooBig, type Attachment } from '../lib/comments';
+  import { sizeText } from '../lib/time';
   import { assetFile } from '../lib/folder';
   import { IMAGE } from './Attached.svelte';
 

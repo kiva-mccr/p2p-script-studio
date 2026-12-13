@@ -1,11 +1,13 @@
 # `src/lib/time.ts`
 
 Times and bytes as text, one of each (CR-8 part 4): `clock` ("1:42", "1:02:03" past an hour, "" with no time),
-`stamp` (a subtitle file's "00:01:02,345"), `two` (two digits) and `hex` (a digest's fingerprint).
+`stamp` (a subtitle file's "00:01:02,345"), `two` (two digits), `hex` (a digest's fingerprint) and `sizeText` ("176 KB", "2.3 MB", "1.8 GB": every size on
+every screen, 1,024 bytes a KB; SM-4 folded seven screens' own ways into it, some of which counted 1,000,000 bytes a MB).
 
 - **Used by:** every screen that shows a length (Write, Review, the list, the timeline, Export, the teleprompter,
   previews), `lib/share.ts`, `lib/subtitles.ts` and `lib/editxml.ts` (`stamp`), `lib/pasted.ts` (`two`),
-  `lib/history.ts`, `lib/sealedmodels.ts`, `lib/selfupdate.ts` (`hex`). **Tests:** `tests/unit/time.test.ts`.
+  `lib/history.ts`, `lib/sealedmodels.ts`, `lib/selfupdate.ts` (`hex`), `lib/comments.ts` and every screen that shows a size (`sizeText`). **Tests:**
+  `tests/unit/time.test.ts`, `tests/unit/comments.test.ts` (`sizeText`).
 
 ## Rules and pitfalls
 

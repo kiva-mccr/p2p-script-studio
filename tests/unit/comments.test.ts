@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { flags, sizeText, threads, tooBig, type Note } from '../../src/lib/comments';
+import { flags, threads, tooBig, type Note } from '../../src/lib/comments';
+import { sizeText } from '../../src/lib/time';
 
 const note = (id: string, kind: Note['kind'], when: string, extra: Partial<Note> = {}): Note => ({
   v: 1, id, kind, who: 'Ana', when: `2026-11-09T14:${when}Z`, ...extra,
@@ -120,8 +121,8 @@ describe('files on comments (RV-11)', () => {
   });
 
   it('sizes read as people say them, and files over 50 MB are refused with a message', () => {
-    expect([sizeText(300), sizeText(180000), sizeText(2400000), sizeText(60 * 1024 * 1024), sizeText(1.8 * 1024 ** 3)])
-      .toEqual(['1 KB', '176 KB', '2.3 MB', '60 MB', '1.8 GB']);
+    expect([sizeText(0), sizeText(300), sizeText(180000), sizeText(2400000), sizeText(60 * 1024 * 1024), sizeText(1.8 * 1024 ** 3)])
+      .toEqual(['0 KB', '1 KB', '176 KB', '2.3 MB', '60 MB', '1.8 GB']);
     const big = { name: 'pilot-cut.mov', size: 51 * 1024 * 1024 } as File;
     expect(tooBig(big)).toBe('pilot-cut.mov is too big to attach (51 MB; the limit is 50 MB). Put it somewhere shared and paste its link in the comment instead.');
     expect(tooBig({ name: 'ok.png', size: 50 * 1024 * 1024 } as File)).toBe('');

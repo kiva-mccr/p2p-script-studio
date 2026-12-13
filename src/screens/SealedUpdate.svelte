@@ -10,6 +10,7 @@
   import { loadFile, saveFile, askFile } from '../lib/remember';
   import { compare, fingerprint, markUpdated, ownFile, replaceSelf, stampLabel, stampOf, UPDATE_LINK, type Stamp } from '../lib/selfupdate';
   import Window from './Window.svelte';
+  import { sizeText } from '../lib/time';
 
   let { onClose }: { onClose: () => void } = $props();
   opens('window: Update sealed');
@@ -139,7 +140,7 @@
             {#if reading}
               <span role="status">Checking the file…</span>
             {:else if next}
-              <b><span data-hide>{next.name}</span> · {stampLabel(next.stamp)} · {(next.file.size / 1e6).toFixed(1)} MB</b>
+              <b><span data-hide>{next.name}</span> · {stampLabel(next.stamp)} · {sizeText(next.file.size)}</b>
               <span>✓ It's the sealed {APP_NAME}
                 {#if standing === 'newer'}✓ Newer than this one{:else if standing === 'same'}· The same version as this one{:else if standing === 'older'}· Older than this one: you can still use it to go back{:else}· Its version can't be compared with this one{/if}</span>
               <span class="fp">Fingerprint {next.fp.slice(0, 4)}…{next.fp.slice(-4)}: compare it with the Download page's.</span>

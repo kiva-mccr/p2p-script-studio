@@ -18,6 +18,7 @@ import { browserStore, nameKey } from './versioncache';
 import { asNow } from './renamed';
 import { subdir, subpath } from './dirs';
 import { shelf } from './records';
+import { sizeText } from './time';
 import { randomId, writeFile } from './files';
 import { usable } from './usable';
 
@@ -268,14 +269,6 @@ export function fieldText(row: Row, field: Field): string {
 export function quoteGone(comment: Note, rows: Row[]): boolean {
   const row = rows.find((r) => r.id === comment.row);
   return !!comment.quote && (!row || !plain(fieldText(row, comment.field ?? 'dialogue')).includes(comment.quote));
-}
-
-// A size as people say it: 180 KB, 2.4 MB, 1.8 GB.
-export function sizeText(bytes: number): string {
-  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-  const mb = bytes / (1024 * 1024);
-  if (mb < 1024) return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
-  return `${(mb / 1024).toFixed(1)} GB`;
 }
 
 // Why a file can't be attached, or '' if it can.
