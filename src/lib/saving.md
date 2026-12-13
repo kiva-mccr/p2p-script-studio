@@ -56,6 +56,9 @@ back, `onEntry` says a status change's entry was written. `script`, `dir`, `stat
   so a save never waits for a chapter; again at the next check while there's more, else every 10 minutes.
 - Back from away (PF-14, `back()`): `since` becomes now, so the person rejoins as the newest and a keeper who took
   over meanwhile stays keeper. A laptop that slept over 2 minutes comes back away too, so its first touch does the same.
+- `load` keeps the blocks that didn't change as the same objects (`keepSame`, KP-24): `#show` after a fold, on
+  opening too, otherwise made every row of Write anew and the box clicked or typed in lost its cursor. A row someone
+  else changed is still new, so its boxes are drawn again.
 - `#show` replaces the page's script, which clears the save timer (`load`); it calls `changed()` again when the page
   still has unsaved typing. Restoring the old timer id instead left saves stuck at "Editing…".
 - Saving waits up to 30 s from the first keystroke, not from the last: typing on doesn't put it off. Tests set

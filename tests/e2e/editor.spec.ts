@@ -1,6 +1,6 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
-import { listFiles, readFile, setUp, writeFile } from './folder';
+import { changeFile, listFiles, readFile, setUp, writeChange, writeFile } from './folder';
 
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
 const SCRIPT = 'Episode 03/script.md';
@@ -181,6 +181,35 @@ test('a change someone else saved shows up on its own', async ({ page }) => {
   await openExample(page);
   await writeFile(page, SCRIPT, example.replace('Slow push-in on a sunlit leaf.', 'Wide shot of a forest.'));
   await expect(page.getByLabel('On screen, row 1')).toHaveValue('Wide shot of a forest.', { timeout: 10000 });
+});
+
+// KP-24: folding in someone's change made every row anew, so the box being typed in (or clicked while opening
+// folded in the saves since) was replaced and lost its cursor. Rows the change didn't touch are kept as they are.
+test("someone's change to another row keeps the box you are in and its cursor (KP-24)", async ({ page }) => {
+  await openExample(page);
+  const box = page.getByLabel('Dialogue, row 1', { exact: true });
+  await box.click();
+  await box.evaluate((b: HTMLTextAreaElement) => b.setSelectionRange(5, 9));
+  const before = await box.elementHandle();
+  await writeChange(page, 'Episode 03', 'Ana', example, example.replace('Sun, water drop', 'Sun and water drop'));
+  await expect(page.getByLabel('On screen, row 2')).toHaveValue(/^Sun and water drop/, { timeout: 10000 });
+  // Row 1's dialogue box is the same box, still focused, with the same selection.
+  expect(await before!.evaluate((b) => b.isConnected && b === document.activeElement)).toBe(true);
+  expect(await box.evaluate((b: HTMLTextAreaElement) => [b.selectionStart, b.selectionEnd])).toEqual([5, 9]);
+  await page.keyboard.type('X');
+  await expect(box).toHaveValue('EveryXf you have ever seen is running a tiny factory.');
+});
+
+test('a row clicked while opening folds in earlier saves keeps its cursor (KP-24)', async ({ page }) => {
+  const [path, text] = changeFile('Episode 03', 'Ana', example, example.replace('Sun, water drop', 'Sun and water drop'));
+  await setUp(page, '#/Episode%2003', { [SCRIPT]: example, [path]: text });
+  const box = page.getByLabel('Dialogue, row 1', { exact: true });
+  await expect(box).toBeVisible();
+  const first = await box.elementHandle();
+  await box.click();
+  await expect(page.locator('main')).toHaveAttribute('aria-busy', 'false');
+  await expect(page.getByLabel('On screen, row 2')).toHaveValue(/^Sun and water drop/);
+  expect(await first!.evaluate((b) => b.isConnected && b === document.activeElement)).toBe(true);
 });
 
 test('a link to a script that is not there says so', async ({ page }) => {

@@ -201,6 +201,19 @@ export function mendIds(ids: string[], repeatsOnly = true): string[] {
   });
 }
 
+// `fresh` with each block that reads the same as one in `old` swapped for that one (KP-24): Write keys its rows by
+// the block itself, so a fold of someone's change, which parses the whole script again, made every row anew and the
+// box being typed in lost its cursor. A row is matched with its own id in it; same sections in order.
+export function keepSame(old: Block[] | undefined, fresh: Block[]): Block[] {
+  if (!old?.length) return fresh;
+  const kept = new Map<string, Block[]>();
+  for (const block of old) {
+    const key = JSON.stringify(block);
+    kept.set(key, [...(kept.get(key) ?? []), block]);
+  }
+  return fresh.map((block) => kept.get(JSON.stringify(block))?.shift() ?? block);
+}
+
 // A saved version of a script, read for comparing (KP-30): parsed and its repeated row ids mended as Write mends
 // them when it opens the file, so a version holding a row twice matches rows by id like the page does. A row with no
 // id keeps none (`giveIds(script, true)`). Every reader of an old version, or of text from the folder, uses this.

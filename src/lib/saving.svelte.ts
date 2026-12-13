@@ -6,7 +6,7 @@ import { sense } from './sense';
 import { askAccess, hasAccess } from './remember';
 import { branchFolder } from './branches';
 import { readScript, scriptAt, writeScriptFile } from './folder';
-import { frontValue, giveIds, parseScript, setFrontValue, withAuthor, writeScript, type Script } from './script';
+import { frontValue, giveIds, keepSame, parseScript, setFrontValue, withAuthor, writeScript, type Script } from './script';
 import { fileName, isEditing, readEditing, othersEditing, whoWasHere, writeEditing, writerOf, type Editing, type Seen } from './editing';
 import { addVersion, heads, listVersions, nextName, officialName, OUTSIDE, PUBLISHED, recentVersions, sendVersion, sha256, UNPUBLISHED, type Series, type Version } from './history';
 import { merge, type Merged, type Side } from './merge';
@@ -519,6 +519,8 @@ export class Saving {
   load(text: string) {
     // Ids are given now, not on save, so a row keeps the same id from its first save on.
     const parsed = giveIds(parseScript(text));
+    // Blocks that didn't change stay the same objects, so Write keeps their boxes and the cursor (KP-24).
+    parsed.blocks = keepSame(untrack(() => this.script?.blocks), parsed.blocks);
     clearTimeout(this.#timer);
     this.#timer = undefined;
     this.script = parsed;
