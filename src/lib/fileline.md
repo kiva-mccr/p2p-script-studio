@@ -32,3 +32,5 @@ off, the rest of the line untouched), `readFileLine` (all of it at once), `timel
   name become round ones, or the line would stop reading as a link. A new address that isn't http(s) is ignored.
   `linkSite` and `shortLink` are only how a link is shown, never written.
 - Plain TypeScript, no runes: e2e specs import `timeline.ts`, which imports `clipedit.ts`, which imports this.
+- `swapOnLine` (WK-1): only a line whose file is exactly `assets/<old>` changes, and only its file; its edit, credit
+  and timeline mark stay. Words or a link that mention the name are never touched.

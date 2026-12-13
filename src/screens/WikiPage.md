@@ -26,3 +26,6 @@ shown read-only with `lib/wikitext.ts`) and Bring this version back.
   Feedback's picture.
 - "wiki: page" (AR-10): each page from the click until its text is read and drawn (`shows`, as the page stays
   mounted from one page to the next).
+- WK-1: a `WikiFile` in the box is handed `swapped`, called after a calculator's new picture was swapped in on the
+  wiki's pages (maybe this one): the page is read again, or what is being typed is saved over it (combined).
+  Build a calculator… opens `CalcHelp` (the brief and the starter file).

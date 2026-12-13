@@ -268,7 +268,7 @@ export function withAuthor(script: Script, typed: string): Script {
 }
 
 // --- A row's Files lines: read and written in lib/fileline.ts (CR-1, part 2). ---
-export { markTimelineOnly, readFileRef, timelineOnly, withLine, type FileRef } from './fileline';
+export { markTimelineOnly, readFileRef, swapOnLine, timelineOnly, withLine, type FileRef } from './fileline';
 
 function listLines(value: string): string[] {
   return value

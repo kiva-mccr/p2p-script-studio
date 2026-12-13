@@ -38,7 +38,8 @@ says it's ready; its inline script puts it in place, runs its scripts and posts 
   link with `download` to a blob: made here (`URL.createObjectURL` is wrapped to remember them) or a data: address is
   posted to the site as `{ download: { name, blob } }`. A blob: address can't be fetched under the policy, hence the
   wrap. The app shares this page, so it can post the same messages itself: the site trusts none of them
-  (screens/PluginBox.md). A calculator's download is caught too and WikiFile ignores it.
+  (screens/PluginBox.md). A calculator's download is caught too, and WikiFile offers it the same way (WK-1,
+  screens/WikiMade.md).
 - Not caught: a save through `showSaveFilePicker` (not there without an origin), a new tab or a form.
 - `URL.revokeObjectURL` is wrapped too, so a remembered blob goes when the app takes its address back (an image tool
   making an address per edit otherwise kept every one).
@@ -49,3 +50,14 @@ says it's ready; its inline script puts it in place, runs its scripts and posts 
   `studio`, so nothing the box sends is trusted by the site.
 - The adapter runs after the app's ordinary scripts; a module or deferred script of the app runs later, so an adapter
   for such an app must wait for what it needs (docs/plugins.md, docs/known-gaps.md).
+- WK-1, Take a picture: the site posts `{ snap: true }` and the box answers `{ snapped: Blob | null }`, a PNG of its
+  page drawn by modern-screenshot (MIT, the library Feedback uses), which is built into the box's script with Penpal
+  (src/box/studio.ts, `studioSnap`). The library works out an element's usual styles in a blank frame of its own; a
+  page with no origin can't reach into any frame (it threw "Blocked a frame with origin null", seen 2026-12-13), so it
+  is handed a frame with no window (`sandbox`, the library's own working value, not among its typed options) and
+  copies every style instead: fine for a calculator's small page, slow on a page of thousands of parts. A library
+  update that stops reading `sandbox` brings the throw back: the e2e test "Take a picture" fails then.
+- The picture is what the box says it is: the calculator shares the page and can post `snapped` itself. WikiFile
+  reads one only while it is waiting for it, names it itself, and it is only an offer (lib/madefile.md).
+- Not in a picture: a video's frame, a WebGL canvas that doesn't keep its drawing, and anything the calculator shows
+  only on hover (docs/known-gaps.md).

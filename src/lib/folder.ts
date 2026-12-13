@@ -161,6 +161,25 @@ export async function addAsset(dir: FileSystemDirectoryHandle, file: File, copyi
   return `assets/${name}`;
 }
 
+/** The newest of `names` that is a file named `name` or a copy of it ("chart.png", "chart 2.png", "chart 3.png": the
+ * last, WK-1): the one Replace swaps out. '' when there is none. */
+export function newestCopy(name: string, names: Iterable<string>): string {
+  let newest = '';
+  for (const n of names) {
+    if (isCopyOf(`assets/${n}`, name) && (n.length > newest.length || (n.length === newest.length && n > newest))) newest = n;
+  }
+  return newest;
+}
+
+/** `newestCopy` among the script's own files. */
+export async function newestAsset(dir: FileSystemDirectoryHandle, name: string): Promise<string> {
+  try {
+    return newestCopy(name, (await listing(await subdir(dir, 'assets'))).map((e) => e.name));
+  } catch {
+    return ''; // no assets folder yet
+  }
+}
+
 const PIECE = 4 * 1024 * 1024;
 
 async function writeInPieces(folder: FileSystemDirectoryHandle, name: string, file: File, { onProgress, signal }: Copying) {

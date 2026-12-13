@@ -91,6 +91,46 @@ An `.html` file in `wiki/assets/`, one self-contained file (its own scripts and 
 with no origin of its own and a policy that reaches no address: it can't read the folder, the app's storage or page,
 or fetch anything, so a library from a CDN won't load. The downloaded (sealed) app doesn't run them.
 
+### A picture from a calculator
+
+A calculator's picture can go into the files two ways (WK-1):
+
+- its own Download button (a link with a `download` name to a blob: or data: address), which the site catches;
+- **Take a picture** on the calculator's caption, which photographs the calculator as it stands, so it works on one
+  with no button of its own ("reading-time.html" gives "reading-time.png").
+
+Either way the site only offers: "It made chart.png", with **Save to the script's files** (the open script's
+`assets/`, on no row) and **Save to the wiki's files** (`wiki/assets/`; the only choice when the wiki was opened from
+the script list). Nothing is written over. When that name is already there:
+
+- **Replace it** saves the picture under a new name ("chart 2.png") and points what showed the old one at it: the
+  open script's rows (the line's edit and credit kept), or every wiki page that shows it on a line of its own. The
+  old file stays where it is, so History and a page's major versions still show what they showed.
+- **Keep both** saves "chart 2.png" and changes nothing else.
+
+"Already there" means the newest copy ("chart 3.png" when 1 to 3 are there), so a second Replace swaps out the
+picture the first one put in.
+
+### Building one
+
+A page's **Build a calculator…** shows a brief to copy (for an assistant such as Claude, or a person) and gives a
+starter file, a blank calculator with one slider, one canvas and a working Download picture button. The brief:
+
+```text
+Build one self-contained .html file: a calculator or simulation for a P2P Script Studio wiki page.
+
+Rules
+- Everything in the one file: no CDN links, no fetch, no outside fonts, pictures or scripts. It runs in a locked box with no internet, no folder and no storage that lasts.
+- No alert, confirm, prompt, pop-up windows or forms that submit.
+- Fit any width from 320 to 900 px. The box grows to the page's height.
+- System fonts, #141414 on white, #2a5bd7 for the accent.
+- If it draws something, add a "Download picture" button. It makes a PNG and downloads it through a link with a download name and a blob: address. The site catches that and offers to save it.
+- Name the picture after what it shows, like "tide-heights.png".
+
+What to build
+[say what it should work out or show]
+```
+
 ## Lessons
 
 A comment card's bookmark ("Save as a lesson", WL-1) asks for the lesson in one line and writes a page in

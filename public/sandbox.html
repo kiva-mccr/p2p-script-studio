@@ -15,7 +15,7 @@
   var started = false;
   addEventListener('message', function (e) {
     if (e.source !== parent || !e.data) return;
-    if (started) { if (e.data.file instanceof File) give(e.data.file); return; }
+    if (started) { if (e.data.file instanceof File) give(e.data.file); else if (e.data.snap === true) snap(); return; }
     if (typeof e.data.html !== 'string') return;
     started = true;
     // A plugin's way to the site (PL-1c, src/box/studio.ts, put in above when the site is built): `studio.words()` and
@@ -76,6 +76,12 @@
     new ResizeObserver(tell).observe(document.documentElement);
     tell();
   });
+  // Take a picture (WK-1): the site asks, the page draws itself (src/box/studio.ts) and hands the PNG over; null
+  // when it couldn't, so the site can say so.
+  function snap() {
+    var done = function (blob) { parent.postMessage({ snapped: blob instanceof Blob ? blob : null }, '*'); };
+    try { window.studioSnap().then(done, function () { done(null); }); } catch (err) { done(null); }
+  }
   // A file handed in (PL-1b), as if the person had picked or dropped it: into the app's own file box when it has
   // one, else dropped in the middle of its page.
   function give(file) {

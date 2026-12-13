@@ -16,3 +16,5 @@ A wiki page's Markdown shown (AP-69): `pageChunks` (HTML pieces, and the files t
 - Headings drop one level (`#` becomes `h2`, `##` `h3`…), under the page title the Wiki shows;
   `withoutTitle` drops a first `# Title` that only repeats the page's name.
 - Citation tags in a page (`[@key]`) show nothing (no `cite` label is given).
+- `swapFile` (WK-1): a page's lines that show a file on their own (`![[old]]`, `![words](assets/old)`) show another;
+  the same two patterns the page draws files from, so a name inside a sentence is left alone.

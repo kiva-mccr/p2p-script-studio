@@ -134,3 +134,15 @@ export function withoutTitle(text: string, title: string): string {
   const m = /^\s*#\s+(.+?)\s*#*\s*(?:\n|$)/.exec(body);
   return m && m[1].trim().toLowerCase() === title.trim().toLowerCase() ? body.slice(m[0].length) : text;
 }
+
+/** The page with every line that shows the file `old` showing `next` instead (WK-1, Replace by swapping): only a
+ * line of its own, as the page shows files, written the way it was. */
+export function swapFile(text: string, old: string, next: string): string {
+  return text.split('\n').map((line) => {
+    const t = line.trim();
+    const embed = EMBED.exec(t);
+    if (embed) return embed[1].trim() === old ? line.replace(t, () => `![[${next}]]`) : line;
+    const picture = PICTURE.exec(t);
+    return picture?.[2] === old ? line.replace(t, () => t.slice(0, t.length - old.length - 1) + next + ')') : line;
+  }).join('\n');
+}

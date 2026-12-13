@@ -4,7 +4,7 @@
 
 import { listing, readFile } from './read';
 import { citedIn, keyFor } from './cite';
-import { titleOf } from './wikitext';
+import { swapFile, titleOf } from './wikitext';
 import { subdir, subpath } from './dirs';
 import { freeName, listScripts, readScript, safeName } from './folder';
 import { parseScript } from './script';
@@ -183,6 +183,19 @@ export async function addWikiFile(root: FileSystemDirectoryHandle, file: File): 
   const name = await freeName(file.name, (name) => taken.has(name.toLowerCase()));
   await writeFile(dir, name, file);
   return name;
+}
+
+/** Every page that shows the file `old` shows `next` instead (WK-1, Replace by swapping: the old file stays, so a
+ * major version still shows what it showed). How many pages changed. */
+export async function swapWikiFile(root: FileSystemDirectoryHandle, old: string, next: string): Promise<number> {
+  let changed = 0;
+  for (const page of await listPages(root)) {
+    const now = swapFile(page.text, old, next);
+    if (now === page.text) continue;
+    await writePage(root, page.path, now);
+    changed++;
+  }
+  return changed;
 }
 
 /** Makes the wiki folder if there is none, so a first page can be added. */

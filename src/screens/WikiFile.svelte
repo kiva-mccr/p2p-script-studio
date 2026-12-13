@@ -1,5 +1,8 @@
 <script lang="ts">
   import Notice from './Notice.svelte';
+  import Spin from './Spin.svelte';
+  import WikiMade from './WikiMade.svelte';
+  import { madeFile } from '../lib/madefile';
   import { IMAGE } from './Attached.svelte';
   import { RUNS } from '../lib/wikitext';
   import { wikiFile } from '../lib/wiki';
@@ -10,7 +13,7 @@
   // A file a wiki page shows (AP-69): a picture, or a calculator or simulation that runs in the locked box
   // (public/sandbox.html, framed with sandbox="allow-scripts": no folder, no storage, no network). Anything else is
   // its name, which opens it as Write does.
-  let { root, name, alt = '' }: { root: FileSystemDirectoryHandle; name: string; alt?: string } = $props();
+  let { root, name, alt = '', onSwapped }: { root: FileSystemDirectoryHandle; name: string; alt?: string; onSwapped?: () => void } = $props();
 
   const runs = $derived(RUNS.test(name));
   const picture = $derived(IMAGE.test(name));
@@ -40,7 +43,27 @@
     if (!frame || e.source !== frame.contentWindow || !e.data || typeof e.data !== 'object') return;
     if (e.data.ready && html) frame.contentWindow?.postMessage({ html }, '*');
     else if (typeof e.data.height === 'number') ((height = Math.max(60, Math.min(2000, e.data.height))), (sized = true));
+    else if ('download' in e.data) offer(madeFile(e.data.download?.name, e.data.download?.blob));
+    else if ('snapped' in e.data && taking) ((cantTake = !offer(madeFile(name.replace(RUNS, '') + '.png', e.data.snapped))), stopTaking());
   }
+
+  // What the calculator made (WK-1): its own Download, caught in the box, or the picture the box took of itself
+  // when Take a picture asked (the site can't see into the box). Not trusted and only an offer (lib/madefile.md):
+  // the newest alone, saved when the person says where (WikiMade).
+  let made = $state.raw<File | null>(null);
+  const offer = (file: File | null) => (file && (made = file), !!file);
+  let taking = $state(false);
+  let cantTake = $state(false);
+  let wait: ReturnType<typeof setTimeout> | undefined;
+  const stopTaking = () => (clearTimeout(wait), (taking = false));
+  function take() {
+    if (taking) return;
+    taking = true;
+    cantTake = false;
+    frame?.contentWindow?.postMessage({ snap: true }, '*');
+    wait = setTimeout(() => ((cantTake = true), stopTaking()), 10000); // a calculator stuck in its own work never answers
+  }
+  $effect(() => () => clearTimeout(wait));
 </script>
 
 <svelte:window onmessage={heard} />
@@ -52,11 +75,14 @@
     <figcaption>
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
       <span data-hide>{name}</span><span class="help"> · runs in a locked box: no folder, no internet</span>
+      {#if !__SEALED__}<button class="link small" disabled={!sized || taking} onclick={take}>{#if taking}<Spin /> Taking…{:else}Take a picture{/if}</button>{/if}
     </figcaption>
     {#if __SEALED__}
       <Notice kind="note" --notice-margin="8px 0">Calculators run on the website version of the app, not the downloaded one.</Notice>
     {:else}
       <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} style:height="{height}px" data-hide></iframe>
+      {#if cantTake}<Notice --notice-margin="8px 10px">The picture couldn't be taken. A calculator can also have a Download button of its own.</Notice>{/if}
+      {#if made}{#key made}<WikiMade {root} file={made} {onSwapped} onDiscard={() => (made = null)} />{/key}{/if}
     {/if}
   </figure>
 {:else if file && picture && url}
@@ -67,7 +93,8 @@
 
 <style>
   .runs { margin: 12px 0; border: 1px solid var(--line-strong); border-radius: var(--radius-xl); overflow: hidden; }
-  figcaption { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface-sunken); border-bottom: 1px solid var(--line);
+  figcaption button { margin-left: auto; white-space: nowrap; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 10px; background: var(--surface-sunken); border-bottom: 1px solid var(--line);
     font-size: var(--text-s); color: var(--muted); }
   iframe { display: block; width: 100%; border: 0; background: var(--white); }
   img { display: block; max-width: 100%; margin: 10px 0; border-radius: var(--radius-m); }

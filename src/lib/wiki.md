@@ -23,3 +23,5 @@ citations.json are `lib/sources.svelte.ts` (AP-8).
 - `allCitations` reads every script once (the wiki's list and a page's "Cited in" both use it); a script still
   syncing is skipped, never an error. Rows are numbered as Write numbers them (rows only, not section titles).
 - Kept free of `.svelte.ts` imports so the unit tests can load it (`WIKI` is repeated here).
+- `swapWikiFile` (WK-1, Replace by swapping) writes each page that shows the old file with the new name in its
+  place. The old file is never removed or written over: a major version (`.versions/`) still names it.

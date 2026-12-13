@@ -79,6 +79,9 @@
 
 <style>
   aside { position: sticky; top: var(--bar-h, 0px); flex: 0 0 auto; align-self: flex-start; }
+  /* A window opened from inside the panel (the wiki's Reuse a file…, Build a calculator…): a sticky box is a layer of
+     its own, so without this Write's sticky column heads (z-index 2) were drawn over the window's top. */
+  aside:has(:global(dialog)) { z-index: 20; }
   /* The left side comes before the script in the row, though it is drawn after it. */
   aside.left { order: -1; }
   .edge { display: flex; flex-direction: column; gap: 8px; padding-top: 72px; }

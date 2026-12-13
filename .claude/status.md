@@ -178,3 +178,6 @@ line; finished steps themselves go in ROADMAP.md.
   like ?) are done. NV-1 (typing lost at a new version's Reload, flaky in CI) is in ROADMAP.md's known problems.
 - AR-8 (2026-12-12, the user's go) is done: AR-8a (one look for messages, screens/Notice.md) and AR-8b (every
   remembered choice listed in Settings, with Find a setting: screens/ScreenChoices.md, lib/choices.svelte.md).
+- WK-1 (2026-12-13, Kiva's go): a wiki calculator's picture into the files (its own Download or Take a picture; the
+  script's files or the wiki's; Replace by swapping or Keep both; Build a calculator… with a brief and a starter
+  file) is done: screens/WikiMade.md, lib/madefile.md, lib/calcstarter.md. Python in the wiki was dropped by Kiva.

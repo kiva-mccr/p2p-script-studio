@@ -113,3 +113,11 @@ export function linkSite(link: string): string {
   }
 }
 export const shortLink = (link: string): string => link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+
+// WK-1: a Files line that shows assets/`old`, showing assets/`next` in its place with its options kept; null for any
+// other line.
+export function swapOnLine(line: string, old: string, next: string): string | null {
+  const ref = readFileRef(line.trim());
+  if (ref.kind !== 'path' || ref.target !== `assets/${old}`) return null;
+  return line.replace(ref.target, () => `assets/${next}`);
+}

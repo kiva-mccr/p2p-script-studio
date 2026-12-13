@@ -28,3 +28,6 @@ What a tab shows comes from `Planning.svelte` (`body`), which draws one of these
 - Moving a tab to the other side makes its content again (the Comments list, the wiki's page). A reply or edit
   being typed in a comment card comes back (DK-3, lib/typed.md); the plan is kept by Planning.svelte, which stays.
 - Four tabs (with Plugins, PL-1a) get narrower padding (`.many`), so the tabs and the two buttons still fit 380 px.
+- A window opened from inside the panel (the wiki's Reuse a file…, Build a calculator…, WK-1) lifts the whole panel
+  (`aside:has(dialog)`, z-index 20): the sticky `aside` is a layer of its own, and Write's sticky column heads were
+  drawn over the window's title (seen 2026-12-13).

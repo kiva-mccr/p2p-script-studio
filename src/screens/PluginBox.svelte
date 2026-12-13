@@ -3,6 +3,7 @@
   import Spin from './Spin.svelte';
   import { connect, WindowMessenger, type Connection } from 'penpal';
   import { loadPlugin, type Ask } from '../lib/plugins';
+  import { madeFile } from '../lib/madefile';
   import type { Plugged } from '../lib/plugged.svelte';
 
   // One plugin running (PL-1a, lib/plugins.md): someone else's HTML app, in the locked box (public/sandbox.html,
@@ -109,7 +110,6 @@
   // The app's own Download, caught in the box (PL-1b): nothing is saved until the person presses Save as a new file.
   // What a plugin posts is not trusted: only a name and a Blob of a size the folder can take are kept, and only the
   // newest, so a plugin can't pile up offers.
-  const MADE_LIMIT = 500 * 1024 * 1024;
   // The offer keeps the row it was made for: a file handed from another row meanwhile doesn't move it there.
   let made = $state.raw<{ file: File; row: string; n: number } | null>(null);
   let saving = $state(false);
@@ -120,10 +120,9 @@
   let settle: ReturnType<typeof setTimeout> | undefined;
   function caught(d: unknown) {
     const { name, blob } = (d ?? {}) as { name?: unknown; blob?: unknown };
-    if (saving || typeof name !== 'string' || !(blob instanceof Blob) || !blob.size || blob.size > MADE_LIMIT) return;
-    // The last part of its name only, with nothing that hides what it is (control and direction marks).
-    const clean = (name.split(/[\\/]/).pop() ?? '').replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/^\.+/, '').trim().slice(0, 120);
-    made = { file: new File([blob], clean || 'download', { type: blob.type }), row: hand?.row ?? '', n: hand?.n ?? 0 };
+    const file = saving ? null : madeFile(name, blob);
+    if (!file) return;
+    made = { file, row: hand?.row ?? '', n: hand?.n ?? 0 };
     saved = null;
     settled = false;
     clearTimeout(settle);
