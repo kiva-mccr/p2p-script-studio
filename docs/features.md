@@ -47,6 +47,9 @@ the OWASP ASVS level 1 map. Its contents stay on the left as you scroll. The sam
 [docs/for-it.md](for-it.md), the full ASVS map is [docs/asvs.md](asvs.md), and problems are reported
 privately as [SECURITY.md](../SECURITY.md) says.
 
+**Licences:** ? › Licences lists every open-source piece the app is built with and each one's licence, on the website
+and in the sealed file. The app itself is MIT.
+
 Status: a first working version. What it does today:
 
 - **First time:** type your name and choose your team's scripts folder ("Before you start" explains putting it on this

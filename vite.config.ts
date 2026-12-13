@@ -11,6 +11,7 @@ import { sealed, sealedWorker, SEALED_FILE } from './src/lib/sealed';
 import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { APP_NAME } from './src/appname';
+import { licences, licencesModule, licencesWorker } from './src/lib/licences';
 
 // The live version (AP-28): only the deploy build (LIVE_BUILD, set in deploy.yml) reads the merge commit.
 function liveVersion() {
@@ -34,7 +35,7 @@ export default defineConfig(({ mode }) => {
   if (mode === 'sealed') {
     return {
       base: './',
-      plugins: [titled(), sealed(`dist/${SEALED_FILE}`, stampText(version)), marks(), svelte()],
+      plugins: [titled(), sealed(`dist/${SEALED_FILE}`, stampText(version)), marks(), svelte(), licencesModule(true)],
       define,
       build: {
         outDir: 'node_modules/.sealed',
@@ -50,8 +51,9 @@ export default defineConfig(({ mode }) => {
   }
   return {
     base: './',
-    plugins: [titled(), marks(), svelte(), csp(), sri(), box()], // marks: each element names its .svelte file, for feedback (AP-48)
+    plugins: [titled(), marks(), svelte(), csp(), sri(), box(), ...licences(), licencesModule(false)], // marks: each element names its .svelte file, for feedback (AP-48)
     define,
+    worker: { plugins: () => [licencesWorker()] }, // the licences list (LI-1) sees what each worker bundles
     test: { include: ['tests/unit/**/*.test.ts'] },
   };
 });

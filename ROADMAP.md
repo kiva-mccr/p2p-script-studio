@@ -3490,6 +3490,14 @@ Settings › You; older work follows a new name; the picture is centred, and can
 - [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
   the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
 
+### Licences and credits (asked by the user, 2026-12-13: "what does LGPL do to the project… Do we include credit where needed?")
+- [x] **LI-1** A licences list (Kiva's Go on the card, 2026-12-13): the site and the sealed file had no licence
+  notices (the build strips the libraries' headers). rollup-plugin-license writes `licences.txt` at build time from
+  what the page and every worker really bundle, plus by hand LAME (LGPL, inside wasm-media-encoders' .wasm), the Inter
+  font (OFL) and the speech models; ? › Licences shows it on the website and in the sealed file (lib/licences.md). The
+  build fails on a GPL, AGPL or unlicensed piece. Copyleft shipping today: mediabunny (MPL-2.0), LAME (LGPL) and heic-to
+  (PR 714, LGPL-3.0, with libheif and libde265 inside, added by hand), each in a file of its own.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
