@@ -3459,6 +3459,20 @@ New IDs for picks that had none; the others keep theirs (KP-1, RL-3a, CR-12, AR-
     words it reads (KP-31). Every part of a suggestion is checked by the site; 30 at most per plugin while a script
     is open, none on a published script. Library: Penpal 8.0.1 (MIT), its box half built into sandbox.html
     (lib/boxbuild.ts), since the box loads no file. A wiki calculator gets no `studio`.
+- [x] **WK-1** A calculator's picture into the files (Kiva, 2026-12-13, mock-up agreed:
+  https://claude.ai/artifact/SbXgfTJD5xCQRXzMFpLeDZ; docs/wiki.md). It came out of asking whether the wiki could run
+  Python and whole LaTeX documents: Kiva dropped Python (Pyodide is 15 to 25 MB, needs a security review of the box
+  and can't run in the sealed app) and meant equations by LaTeX, which the equation helpers cover. Kiva's picks: the
+  person chooses each time, the script's files or the wiki's; a name already there offers Replace it (by swapping: a
+  new file, and the rows or pages that showed the old one show it instead; the old file stays, so History and major
+  versions are never wrong; chosen over writing over the file, which the folder's only-new-files rule forbids) or Keep
+  both; a Take a picture button on every calculator; a brief and a starter file to help people and assistants build
+  calculators. Built so: the box already caught a calculator's download (PL-1b) and the wiki ignored it; WikiFile now
+  offers it through the plugins' one check (`madeFile`, lib/madefile.md) and `WikiMade` saves it. Take a picture: the
+  site can't see into the box, so the box draws itself with modern-screenshot (MIT, the library Feedback uses, built
+  into sandbox.html beside Penpal) and hands the PNG over. Build a calculator… on a page opens the brief (Copy) and
+  Get the starter file (lib/calcstarter.md). Also fixed: a window opened from the wiki beside a script had its title
+  under Write's column heads (screens/SideDock.md). No new library.
 - [ ] **PL-2** (unranked side ideas, the user, 2026-12-11; not to build) Plugin candidates Kiva found, kept as
   links (private Claude artifacts, readable only by Kiva):
   - "Vignette", a professional photo editor (https://claude.ai/artifact/MezD4eCtthL58aUxjAnKsa): the user wants it

@@ -161,6 +161,31 @@ export async function addAsset(dir: FileSystemDirectoryHandle, file: File, copyi
   return `assets/${name}`;
 }
 
+/** The newest file named `name` among `names` (WK-1, what Replace swaps out): `name` itself, or the last of the
+ * copies made of it one after another ("chart 2.png", "chart 3.png": the unbroken run from 2, so "chart 2024.png", a
+ * file of its own, is never taken for a copy). '' when `name` isn't there. Case is ignored, as Windows does. */
+export function newestCopy(name: string, names: Iterable<string>): string {
+  const { stem, ext } = nameParts(name);
+  const there = new Map<string, string>();
+  for (const n of names) there.set(n.toLowerCase(), n);
+  let newest = there.get((stem + ext).toLowerCase()) ?? '';
+  for (let n = 2; newest; n++) {
+    const next = there.get(`${stem} ${n}${ext}`.toLowerCase());
+    if (!next) break;
+    newest = next;
+  }
+  return newest;
+}
+
+/** `newestCopy` among the script's own files. */
+export async function newestAsset(dir: FileSystemDirectoryHandle, name: string): Promise<string> {
+  try {
+    return newestCopy(name, (await listing(await subdir(dir, 'assets'))).map((e) => e.name));
+  } catch {
+    return ''; // no assets folder yet
+  }
+}
+
 const PIECE = 4 * 1024 * 1024;
 
 async function writeInPieces(folder: FileSystemDirectoryHandle, name: string, file: File, { onProgress, signal }: Copying) {

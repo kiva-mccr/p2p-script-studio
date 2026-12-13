@@ -17,11 +17,12 @@
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { takesSpeed } from '../lib/voice.svelte';
-  import { addAsset, assetFile } from '../lib/folder';
+  import { addAsset, assetFile, newestAsset } from '../lib/folder';
   import { warmThumbs } from '../lib/preview';
   import { share } from '../lib/share';
   import { shareLink } from '../lib/route';
   import { frontValue, rows, withLine } from '../lib/script';
+  import { renameInRows } from '../lib/naming';
   import { comeAlong } from '../lib/comealong';
   import { backNote, holdEnds, ofBranch, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
@@ -161,6 +162,8 @@
   const openPlugin = (id: string) => plugs.open(id) === 'tab' && (switchMode('write'), side.show('plugins'));
   plugs.shower = openPlugin;
   plugs.keeper = (row, made, from) => keepFile(row, made, from, true);
+  plugs.newest = async (name) => (dir ? newestAsset(dir, name) : '');
+  plugs.swapper = (old, made) => swapFile(old, made);
   // A plugin that asked for them (PL-1c) reads the words as they read on the page, and its suggestion is one more
   // in Comments, in its name: nothing of the script changes until a person accepts it there.
   const rowWords = () => sense('editor: rowWords', () => (script ? rows(script).map((r, i) => ({ id: r.id, n: i + 1, dialogue: plain(r.dialogue), onScreen: plain(r.onScreen) })) : []));
@@ -470,6 +473,26 @@
     } catch (e) {
       notice = problem("The file couldn't be copied into the script's folder.", 'copying a file into the script', e);
       return '';
+    }
+  }
+
+  // Replace by swapping (WK-1, a wiki calculator's picture made again): the new picture is kept as a new file and
+  // every row that showed `old` shows it instead, its edit, credit and place on the timeline kept. `old` stays in the folder, so History
+  // still shows what a version showed. Its Files line and those rows' numbers, or null when nothing was kept.
+  async function swapFile(old: string, made: File): Promise<{ line: string; rows: number[] } | null> {
+    if (!dir || !script) return null;
+    if (locked) return void (notice = LOCKED), null;
+    try {
+      const line = await addAsset(dir, made, { fresh: true });
+      // Files lines and Timeline lines both (a picture left out of the timeline stays left out): lib/naming.md.
+      const was = rows(script).map((row) => `${row.files.join('\n')}\n${row.timeline}`);
+      renameInRows(script, `assets/${old}`, line);
+      const shown = rows(script).flatMap((row, i) => (`${row.files.join('\n')}\n${row.timeline}` === was[i] ? [] : [i + 1]));
+      if (shown.length) changed();
+      return { line, rows: shown };
+    } catch (e) {
+      notice = problem("The file couldn't be copied into the script's folder.", 'copying a file into the script', e);
+      return null;
     }
   }
 

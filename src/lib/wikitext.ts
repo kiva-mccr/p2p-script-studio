@@ -134,3 +134,22 @@ export function withoutTitle(text: string, title: string): string {
   const m = /^\s*#\s+(.+?)\s*#*\s*(?:\n|$)/.exec(body);
   return m && m[1].trim().toLowerCase() === title.trim().toLowerCase() ? body.slice(m[0].length) : text;
 }
+
+/** The page with every line that shows the file `old` showing `next` instead (WK-1, Replace by swapping): only a
+ * line of its own outside front matter and code, as the page shows files. Written the way it was, unless the new
+ * name has a space (a copy's always has: "chart 2.png"), which `![words](assets/name)` can't hold: then `![[name]]`. */
+export function swapFile(text: string, old: string, next: string): string {
+  const lines = text.split('\n');
+  const body = lines.length - bodyOf(text).split('\n').length; // the front matter's lines, never a file
+  let code = false;
+  return lines.map((line, i) => {
+    const t = line.trim();
+    if (i < body) return line;
+    if (/^(```|~~~)/.test(t)) return (code = !code), line;
+    if (code) return line;
+    const shown = EMBED.exec(t)?.[1].trim() ?? PICTURE.exec(t)?.[2];
+    if (shown !== old) return line;
+    const picture = PICTURE.exec(t);
+    return line.replace(t, () => (picture && !/\s/.test(next) ? `![${picture[1]}](${t.includes('](assets/') ? 'assets/' : ''}${next})` : `![[${next}]]`));
+  }).join('\n');
+}

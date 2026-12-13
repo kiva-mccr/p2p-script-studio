@@ -18,8 +18,9 @@ One plugin running (PL-1a, lib/plugins.md): a line with its name and Remove, the
 - The sealed app has no sandbox.html: a note instead.
 - PL-1b, a file in: once the frame says `loaded`, the handed file (`plugged.hand`, for this plugin only) is posted to
   it, and again on a new hand-over or "Hand it over again". The app gets that one file's bytes and name, nothing else.
-- PL-1b, a file out: a `download` message is only ever an offer. `caught` keeps it only if it is a string name and a
-  Blob of 1 byte to 500 MB, keeps the newest alone, and takes the last part of the name (no path, no leading dots);
+- PL-1b, a file out: a `download` message is only ever an offer. `caught` keeps it only if `madeFile` takes it
+  (lib/madefile.md: a string name and a Blob of 1 byte to 500 MB, the last part of the name, no path, no leading
+  dots), keeps the newest alone;
   nothing is written until the person presses Save as a new file, which goes through the Editor's `keepFile`
   (`addAsset`: a new name, never over a file). Any other message a plugin posts does nothing.
 - From the fresh-eyes review (PL-1b): the offer keeps the row it was made for; a new offer is ignored while one is being

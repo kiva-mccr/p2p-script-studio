@@ -437,3 +437,10 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   writes under that person's name until they answer "Is that you?" (closing it asks again on the next load). A new
   name is refused when someone wrote under it in a script read this visit; someone who only wrote in a script not
   opened this visit, with no file among the people, is not seen, and taking their name would join the two.
+- A calculator's picture into the files (WK-1, 2026-12-13): seen only in test Chromium with made-up calculators and
+  the example's. Unseen: Take a picture in real Chrome and Edge on Windows (the box draws itself with
+  modern-screenshot, handed a frame with no window: lib/sandbox.md), and on a large calculator (every style of every
+  part is copied, so thousands of parts may take seconds). Not in a picture: a video's frame, a WebGL canvas that
+  doesn't keep its drawing, what shows only on hover. Replace on the real shared drive with two people in the same
+  script or page at once: the swap is an ordinary save, tried only on one computer. A calculator built by an
+  assistant from the brief: the brief was written from the box's rules, not yet tried on a real assistant's output.

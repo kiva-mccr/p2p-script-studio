@@ -22,3 +22,5 @@ site's Cross-Origin-Resource-Policy refuses a file to a frame with no origin), s
   this script too.
 - The built script is kept for each state of `src/box/studio.ts` (its modified time), so the dev server builds it
   once, not on every plugin opened.
+- WK-1: src/box/studio.ts also holds `studioSnap` (modern-screenshot's `domToBlob`), so the built script is about
+  31 KB (Penpal alone was 9 KB); `boxbuild.test.ts` holds it under 40 KB. The page is fetched once and cached.

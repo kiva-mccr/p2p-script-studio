@@ -16,6 +16,8 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Waiting on the user
 - The work-PC check list (KP-1, KP-12, PB-23's reading) and a real headphone unplug (PB-27) on the home PC.
+- WK-1 (a wiki calculator's picture into the files): Take a picture and Replace tried in real Chrome or Edge
+  (docs/known-gaps.md).
 - AP-36: which pop-up opened away from where they looked (they don't remember; open until seen again).
 - Unranked ideas: IM-1 to IM-6, FT-1, ME-2, PL-2, SM-3, SM-6.
 

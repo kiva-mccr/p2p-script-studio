@@ -26,7 +26,7 @@ const literals: string[] = [];
   if (ts.isStringLiteralLike(node)) literals.push(node.text);
   ts.forEachChild(node, strings);
 })(ts.createSourceFile('example.ts', exampleTs, ts.ScriptTarget.Latest));
-const files = [...readdirSync(`${DIR}/assets`), 'leaf-from-my-garden.jpg'];
+const files = [...readdirSync(`${DIR}/assets`), 'leaf-from-my-garden.jpg', 'reading-time.png']; // the last: the picture Take a picture names after the example's calculator (WK-1)
 const texts = files.filter((f) => f.endsWith('.txt')).map((f) => read(`${DIR}/assets/${f}`));
 // A file's name shows changed too: an .svg drawn as zoom-sketch.png, a video's leaf-push-in-last-frame.png.
 const stems = files.map((f) => f.replace(/\.[^.]+$/, ''));
@@ -115,6 +115,13 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await check(page, 'Write, wiki');
   await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: /^Style guide/ }).click();
   await check(page, 'Write, a wiki page');
+  // A picture the page's calculator made (WK-1): its name is the team's, the offer's words the app's.
+  await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: 'Take a picture' }).click();
+  await expect(page.getByRole('complementary', { name: 'Wiki' }).getByText('It made')).toBeVisible();
+  await check(page, 'Write, a calculator made a picture');
+  await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: 'Build a calculator…' }).click();
+  await check(page, 'Write, build a calculator', false);
+  await page.getByRole('dialog', { name: 'Build a calculator' }).getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: '‹ Wiki' }).click();
   await page.getByRole('complementary', { name: 'Wiki' }).getByRole('button', { name: /^How Leaves Make Food/ }).click();
   await check(page, 'Write, a wiki source');

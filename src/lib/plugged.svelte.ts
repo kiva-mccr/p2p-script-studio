@@ -38,6 +38,11 @@ export class Plugged {
    * on a row or just in the script's folder ('' for no row). Never over a file that is there. */
   shower: (id: string) => void = () => {};
   keeper: (row: string, file: File, from: string) => Promise<string> = async () => ''; // its Files line, '' when not kept
+  /** Set by the Editor (WK-1, a picture a wiki calculator made): the newest file of that name in the script's own
+   * files ('' when none), and a made file kept as a new one with every row that showed `old` showing it instead:
+   * its Files line and those rows' numbers, or null when it wasn't kept. */
+  newest: (name: string) => Promise<string> = async () => '';
+  swapper: (old: string, file: File) => Promise<{ line: string; rows: number[] } | null> = async () => null;
   /** Set by the Editor (PL-1c), for a plugin that asked and was agreed to: the open script's words, row by row, and a
    * change a plugin suggests, checked there and written as a suggestion in the plugin's name ('' when written, else
    * why not, which the plugin is told). */

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from './base';
 import { readFileSync } from 'node:fs';
 import { listFiles, readFile, setUp } from './folder';
+import { CALC_STARTER } from '../../src/lib/calcstarter';
 
 // The wiki (AP-69): pages, sources and calculators in the shared folder's wiki/, in Write's side panel and from the list.
 const example = readFileSync('docs/example/Episode 03 - How Photosynthesis Works/script.md', 'utf8');
@@ -157,6 +158,99 @@ test('a calculator runs in a locked box: its script works, the app is out of rea
   await expect(calc.locator('#parent')).toHaveText('parent locked');
   await expect(calc.locator('#parent')).toHaveAttribute('data-studio', 'undefined'); // a plugin's way to the site (PL-1c) is no calculator's
   await expect(calc.locator('#loaded')).toHaveText('loaded');
+});
+
+// WK-1: a calculator's own Download and the site's Take a picture are caught as an offer, saved where the person says.
+const CHART = `<!doctype html><html><body><canvas id="c" width="40" height="20"></canvas><button id="dl">Download picture</button>
+<script>
+  const c = document.getElementById('c'); c.getContext('2d').fillRect(0, 0, 40, 20);
+  document.getElementById('dl').addEventListener('click', () => c.toBlob((blob) => {
+    const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = '../chart.png'; link.click();
+  }));
+</script></body></html>`;
+const PNG = 'base64:iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
+const png = async (page: Page, path: string) => page.evaluate(async (path) => {
+  let dir = await (await navigator.storage.getDirectory()).getDirectoryHandle('Video Scripts');
+  const parts = path.split('/');
+  for (const part of parts.slice(0, -1)) dir = await dir.getDirectoryHandle(part);
+  const bytes = new Uint8Array(await (await (await dir.getFileHandle(parts.at(-1)!)).getFile()).arrayBuffer());
+  return { size: bytes.length, png: bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47 };
+}, path);
+
+test("a calculator's Download is offered to the script's files: Replace swaps it on the rows, Keep both adds a copy (WK-1)", async ({ page }) => {
+  const shows = cited.replace('- assets/leaf-closeup.jpg', '- assets/chart.png (edit: crop 0 0 50 50)').replace('- assets/leaf-push-in.mp4', '- assets/leaf-push-in.mp4\n\nTimeline: without assets/chart.png');
+  const wiki = await openWiki(page, { [SCRIPT]: shows, 'Episode 03/assets/chart.png': PNG, 'wiki/Charts.md': '# Charts\n\n![[chart.html]]\n', 'wiki/assets/chart.html': CHART });
+  await wiki.getByRole('button', { name: /^Charts/ }).click();
+  const calc = page.frameLocator('iframe[title="chart.html"]');
+  await calc.getByRole('button', { name: 'Download picture' }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'It made' })).toContainText('It made chart.png.'); // its name can't carry a path
+  expect(await listFiles(page, 'Episode 03/assets')).toEqual(['chart.png']); // nothing is saved until asked
+  await wiki.getByRole('button', { name: "Save to the script's files" }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'already' })).toContainText("chart.png is already in the script's files.");
+  await wiki.getByRole('button', { name: 'Replace it' }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'Saved as' })).toContainText("Saved as chart 2.png in the script's files. Row 1 now shows it. chart.png is kept.");
+  await expect.poll(async () => readFile(page, SCRIPT)).toContain('- assets/chart 2.png (edit: crop 0 0 50 50)'); // the line's edit stays
+  expect(await readFile(page, SCRIPT)).toContain('without assets/chart 2.png'); // and it stays left out of the timeline
+  expect((await png(page, 'Episode 03/assets/chart.png')).size).toBe(70); // the old file is as it was
+  expect((await png(page, 'Episode 03/assets/chart 2.png')).png).toBe(true);
+
+  // Again: the newest copy is the one there now, and Keep both swaps nothing.
+  await calc.getByRole('button', { name: 'Download picture' }).click();
+  await wiki.getByRole('button', { name: "Save to the script's files" }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'already' })).toContainText('chart 2.png is already');
+  await wiki.getByRole('button', { name: 'Keep both' }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'Saved as' })).toContainText("Saved as chart 3.png in the script's files, on no row.");
+  expect((await listFiles(page, 'Episode 03/assets')).sort()).toEqual(['chart 2.png', 'chart 3.png', 'chart.png']);
+  expect(await readFile(page, SCRIPT)).not.toContain('chart 3.png');
+});
+
+test("a calculator's Download saved to the wiki's files: Replace points the pages at the new picture (WK-1)", async ({ page }) => {
+  const wiki = await openWiki(page, { 'wiki/Charts.md': '# Charts\n\n![[chart.png]]\n\n![[chart.html]]\n', 'wiki/Other.md': '# Other\n\n![the chart](assets/chart.png)\n', 'wiki/assets/chart.html': CHART, 'wiki/assets/chart.png': PNG });
+  await wiki.getByRole('button', { name: /^Charts/ }).click();
+  await page.frameLocator('iframe[title="chart.html"]').getByRole('button', { name: 'Download picture' }).click();
+  await wiki.getByRole('button', { name: "Save to the wiki's files" }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'already' })).toContainText("chart.png is already in the wiki's files.");
+  await wiki.getByRole('button', { name: 'Replace it' }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'Saved as' })).toContainText("Saved as chart 2.png in the wiki's files. 2 pages now show it. chart.png is kept.");
+  await expect.poll(async () => readFile(page, 'wiki/Charts.md')).toBe('# Charts\n\n![[chart 2.png]]\n\n![[chart.html]]\n');
+  expect(await readFile(page, 'wiki/Other.md')).toBe('# Other\n\n![[chart 2.png]]\n'); // a name with a space only shows this way
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await wiki.getByRole('button', { name: /^Other/ }).click();
+  await expect(wiki.getByRole('img', { name: 'chart 2.png' })).toBeVisible(); // drawn, not left as text
+  expect((await png(page, 'wiki/assets/chart.png')).size).toBe(70); // kept, for the major versions that show it
+  await expect(wiki.getByRole('img', { name: 'chart 2.png' })).toBeVisible(); // the open page shows the new one
+});
+
+test('Take a picture photographs any calculator; from the script list it goes to the wiki (WK-1)', async ({ page }) => {
+  await setUp(page, '', { [SCRIPT]: cited, 'wiki/Reading time.md': '# Reading time\n\n![[calc.html]]\n', 'wiki/assets/calc.html': CALC });
+  await page.getByRole('button', { name: 'Wiki', exact: true }).click();
+  const win = page.getByRole('dialog', { name: 'Wiki' });
+  await win.getByRole('button', { name: /^Reading time/ }).click();
+  await expect(page.frameLocator('iframe[title="calc.html"]').locator('#out')).toHaveText('2.0 min');
+  await win.getByRole('button', { name: 'Take a picture' }).click();
+  await expect(win.getByRole('status').filter({ hasText: 'It made' })).toContainText('It made calc.png.');
+  await expect(win.getByRole('button', { name: "Save to the script's files" })).toHaveCount(0); // no script is open
+  await win.getByRole('button', { name: 'Save as a new file' }).click();
+  await expect(win.getByRole('status').filter({ hasText: 'Saved as' })).toContainText("Saved as calc.png in the wiki's files.");
+  const made = await png(page, 'wiki/assets/calc.png');
+  expect(made.png).toBe(true);
+  expect(made.size).toBeGreaterThan(500); // a drawn page, not an empty picture
+});
+
+test('Build a calculator gives the brief and a starter file whose Download picture works in the box (WK-1)', async ({ page }) => {
+  const wiki = await openWiki(page, { 'wiki/Starter.md': '# Starter\n\n![[starter.html]]\n', 'wiki/assets/starter.html': CALC_STARTER });
+  await wiki.getByRole('button', { name: /^Starter/ }).click();
+  await page.frameLocator('iframe[title="starter.html"]').getByRole('button', { name: 'Download picture' }).click();
+  await expect(wiki.getByRole('status').filter({ hasText: 'It made' })).toContainText('It made my-calculator.png.');
+  await wiki.getByRole('button', { name: 'Discard' }).click();
+  await expect(wiki.getByText('It made')).toHaveCount(0);
+
+  await wiki.getByRole('button', { name: 'Build a calculator…' }).click();
+  const help = page.getByRole('dialog', { name: 'Build a calculator' });
+  await expect(help.getByText('Build one self-contained .html file')).toBeVisible();
+  const [file] = await Promise.all([page.waitForEvent('download'), help.getByRole('button', { name: 'Get the starter file' }).click()]);
+  expect(file.suggestedFilename()).toBe('calculator-starter.html');
+  expect(readFileSync(await file.path(), 'utf8')).toBe(CALC_STARTER);
 });
 
 test('a citation card opens the wiki at its page', async ({ page }) => {

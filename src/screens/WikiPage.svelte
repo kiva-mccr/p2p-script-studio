@@ -3,7 +3,7 @@
   import { mount, onDestroy, untrack, unmount } from 'svelte';
   import type { EditorView } from '@codemirror/view';
   import { combinePlans } from '../lib/planning';
-  import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
+  import { pageChunks, swapFile, titleOf, withoutTitle } from '../lib/wikitext';
   import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
   import { usable } from '../lib/usable';
   import { math } from '../lib/format';
@@ -14,6 +14,7 @@
   import { shows } from '../lib/opening.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import MarkdownBox from './MarkdownBox.svelte';
+  import CalcHelp from './CalcHelp.svelte';
   import type { FileView } from '../lib/livemd';
 
   // One wiki page (AP-69, board B): shown with its pictures and calculators, its links to other pages, and where it is
@@ -35,6 +36,7 @@
   let old = $state<{ v: Version; text: string } | null>(null);
   let kept = $state('');
   let reusing = $state(false);
+  let building = $state(false);
   let box = $state<EditorView>();
   shows('wiki: page', () => text !== null); // each page from the click until it shows (AR-10)
 
@@ -72,7 +74,7 @@
   // A picture or calculator on a line of its own, drawn by WikiFile inside the box.
   const fileView: FileView = (name, alt) => {
     const dom = document.createElement('div');
-    const made = mount(WikiFile, { target: dom, props: { root, name, alt } });
+    const made = mount(WikiFile, { target: dom, props: { root, name, alt, page: path, onSwap: swapHere } });
     return { dom, destroy: () => void unmount(made) };
   };
 
@@ -87,6 +89,16 @@
   $effect(() => {
     if (edited) untrack(fresh);
   });
+
+  // A calculator's new picture swapped in (WK-1, Replace it): this page changes its own text and saves it through its
+  // one saver, as if typed; the other pages are written from the folder (`swapWikiFile`). Whether it showed the old one.
+  function swapHere(old: string, next: string): boolean {
+    const now = text === null ? null : swapFile(text, old, next);
+    if (now === null || now === text) return false;
+    text = now;
+    changed();
+    return true;
+  }
 
   function changed() {
     status = 'waiting';
@@ -169,6 +181,7 @@
   <div class="tools">
     <label class="outline small">+ Add a file<input type="file" hidden onchange={picked} /></label>
     <button class="outline small" onclick={() => (reusing = true)}>Reuse a file…</button>
+    <button class="outline small" onclick={() => (building = true)}>Build a calculator…</button>
     <button class="outline small" aria-pressed={showing === 'versions'} onclick={() => ((showing = showing === 'versions' ? 'page' : 'versions'), (old = null))}>Versions · {versions.length}</button>
   </div>
   <h2 data-hide>{title}</h2>
@@ -225,6 +238,8 @@
   <!-- Each goes right after the caret's line, so the last first keeps the order picked. -->
   <SharedFiles {root} wiki onAdd={(added) => [...added].reverse().forEach((a) => insertFile(a.line))} onClose={() => (reusing = false)} />
 {/if}
+
+{#if building}<CalcHelp onClose={() => (building = false)} />{/if}
 
 <style>
   .page { display: flex; flex-direction: column; gap: 8px; }

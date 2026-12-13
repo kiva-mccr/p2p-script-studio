@@ -23,3 +23,6 @@ shows it as its tab (`tab`, `shown`) or its window (`win`); `managing` is the Pl
 - PL-1c: `reader` and `suggester` are the Editor's (the open script's words; a checked suggestion written in the
   plugin's name). `suggestedBy`/`countSuggestion` count each plugin's suggestions while the script is open (own
   entries only, as `of`: a folder may be named `constructor`); the most is PluginBox's.
+- WK-1: `newest` and `swapper` are the Editor's too, for a picture a wiki calculator made (screens/WikiMade.md): the
+  wiki is far from the Editor and reaches the open script through `plugging.at`, as a row's file does. They hand a
+  plugin nothing. The swap is `renameInRows` (lib/naming.md): Files lines and Timeline lines both.

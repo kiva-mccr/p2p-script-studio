@@ -16,6 +16,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
   a test on any policy refusal; a feature that needs a new source adds the narrowest one in `lib/csp.ts`, with why.
 - The wiki's calculators run only in public/sandbox.html (AP-69, lib/sandbox.md), framed `sandbox="allow-scripts"`;
   its headers come from a second Cloudflare rule (`SANDBOX_HEADERS`). Never `allow-same-origin` on that frame.
+  What the box hands back (a download, a picture, WK-1) becomes a file only through `madeFile` (lib/madefile.md) and
+  is only ever an offer: saved when a person presses a button, under a new name, never over a file.
 - Plugins (PL-1, lib/plugins.md) run in the same box, only at the fingerprint agreed to. plugin.json is untrusted text
   (`readManifest` checks every field; shown as text only). The box can't switch off WebRTC (lib/sandbox.md): the app
   never says a plugin "can't send anything out", and whatever hands a plugin data says so where the person agrees.
