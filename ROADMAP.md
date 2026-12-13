@@ -3304,7 +3304,8 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
 
 Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; nothing here was run in a browser):
 
-- [ ] **KP-28** Reuse a file: after skimming more than 24 different videos in one sitting, going back to one of the
+- [x] **KP-28** Done 2026-12-13: the window asks `skimOf` at each move, and a skim with no first still is dropped
+  to be tried again (lib/skims.md). Was: Reuse a file: after skimming more than 24 different videos in one sitting, going back to one of the
   first shows only its plain still, and the console logs an InvalidStateError. `skimOf` (lib/skims.ts) drops the
   oldest skim past `KEEP` and closes its pictures, but SharedFiles.svelte keeps its own map of skims while the window
   is open and draws the closed ones. Fix: ask `skimOf` each time instead of keeping a second map. Smaller: a skim
