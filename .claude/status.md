@@ -20,7 +20,7 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Next
 - Simpler code: SM-1, SM-2 and SM-4 are done, SM-5 was looked at and left; SM-3 and SM-6 wait to be ranked.
-- UI style: UI-1 to UI-5 are done; the user fiddles with the design system artifact and each change lands in
+- UI style: UI-1 to UI-6 are done; the user fiddles with the design system artifact and each change lands in
   tokens.css (ROADMAP.md "A new UI style").
 
 ## Waiting on the user

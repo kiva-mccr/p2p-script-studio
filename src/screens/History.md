@@ -25,6 +25,12 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
   With less motion asked for it doesn't wait at all; a second press while it plays does nothing.
 
 - Old and new text show formatting, as Write does.
+- UI-6 (Kiva's pick of board C, https://claude.ai/artifact/5fGeoutZwMkZ7gu72T9aF3): the changes are a list, no boxes.
+  A Dialogue or On screen change shows one line with only the changed words marked (`wordChanges`, lib/wordchanges.md);
+  null from it means before and after, as before. A comment shows as one line under its change (`brief`), the full
+  card only at the bottom; those nothing changed for yet open from the "N comments not acted on yet" link (`restOpen`).
+  The Status change is one quiet line under the changes (`statusChange`), and carries the tour's `changes` mark when
+  it is the only change.
 - AR-2: `versions` is `$state.raw` (a deep proxy of 2,000 slowed every lookup): replace the list, never change a
   version in place. Lookups by id go through `placeOf` and `officialAt`, never `find` or `indexOf` on the list: each
   shown entry asks, and walking 2,000 for each made listing every older version take four minutes.
@@ -32,7 +38,7 @@ Otherwise it says why in a dark line beside it and shakes; it is never `disabled
 - YT-1: a published video is "p1 · Published", shown as an approval is, with its link under the entry and as a
   link (only through `webLink`) in the detail. "Unpublished" is no version but keeps its own line (`isUnpublish`),
   never folded into the small saves.
-- Comments (RV-6, board 48): placed by `lib/historycomments.ts`; a version shows those placed on every version since
+- Comments (RV-6, board 48; shown as UI-6 says above): placed by `lib/historycomments.ts`; a version shows those placed on every version since
   the one it is compared with, so an official one gathers its folded saves. One placed under a cell the picked
   version's changes don't show (changed back since) goes to the bottom list. Read-only; "Open in Review" calls
   `onOpen`, which Editor sends to Review's card. `notes` come from Editor, read again as History opens.

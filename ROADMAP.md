@@ -3204,6 +3204,13 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   both ... & ? round"): ⋯ is the same 36 px round button as ?, the word buttons keep their shape. Not wanted: the lighter comment cards;
   parked: the quieter edges (example banner, side rail) and the calmer row's tools on hover.
 
+- [x] **UI-6** History's version detail puts the wording first (Kiva's go, 2026-12-13: "I like C, looks good"; board C
+  of https://claude.ai/artifact/5fGeoutZwMkZ7gu72T9aF3, after: "its the writing history and how those comments are
+  responded to that matters"): no boxes; a Dialogue or On screen change marks only the changed words in one line
+  (the `diff` package, already used), a mostly rewritten line or one with a mark or an equation changed keeps before
+  and after; a comment is one line under the change it led to; the rest are one link that opens them; Status is one
+  quiet line. Not wanted (2026-12-13): the calmer timeline and the one-picture History (list as timeline).
+
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 
 What was never seen working for real, bugs found but not fixed, and open risks, for the user to rank. The full list,
@@ -3361,6 +3368,11 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
 Read in the code only, nothing run in a browser. Already rejected ideas (AP-44's Duplicate row, keys to switch screens)
 were left out.
 
+- [ ] **KP-33** (found 2026-12-13 while making History's mock-ups): a note under a version in History's list shows
+  its formatting marks as typed (`**row 3**`) instead of bold; Write and the detail draw them (`toHtml`). Small.
+- [ ] **KP-34** (found 2026-12-13 in UI-6's load run): history.spec's PF-11 test once didn't see "Showing the newest 50
+  of 121 versions." within 5 s (1 run in 174, 8 workers on 2 cores; 12 of 12 alone under load passed). Not looked
+  into; UI-6 doesn't touch the listing.
 - [ ] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
   zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
   Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e
