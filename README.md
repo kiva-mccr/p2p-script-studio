@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 737, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 738, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 738](https://github.com/kiva-mccr/p2p-script-studio/pull/738): Settings in groups by where a person looks (ST-1)
 - 2026-12-13 · [PR 737](https://github.com/kiva-mccr/p2p-script-studio/pull/737): AS-17: clearer asset browser controls (double-click shows big, icons with tooltips)
 - 2026-12-13 · [PR 736](https://github.com/kiva-mccr/p2p-script-studio/pull/736): Tests for the shared folder's clean-up, an export's missing file and saving sources; a new source no longer writes over a teammate's (KP-16)
 - 2026-12-13 · [PR 734](https://github.com/kiva-mccr/p2p-script-studio/pull/734): AS-16d: sound tiles show their waveform; resting the pointer plays from there
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 695](https://github.com/kiva-mccr/p2p-script-studio/pull/695): KP-26: steady four flaky CI tests (one was a real recording bug)
 - 2026-12-12 · [PR 677](https://github.com/kiva-mccr/p2p-script-studio/pull/677): AR-7e: fetch the carrying library after the start
 - 2026-12-12 · [PR 697](https://github.com/kiva-mccr/p2p-script-studio/pull/697): PB-23 test: read the top layer's size, and go back to row 1 before the big preview (failed at random under load)
-- 2026-12-12 · [PR 693](https://github.com/kiva-mccr/p2p-script-studio/pull/693): AR-8b: Settings lists every remembered choice, with Find a setting
 
 ## The app's size
 
