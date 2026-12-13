@@ -34,6 +34,9 @@ ending ` (timeline)` is a file only for the timeline (`timelineOnly`), and `read
   never bare `parseScript`: a version holding a row id twice otherwise matches the copy with the first row, so
   History said "Edited rows 1 and 2" when only row 1 changed, and merges and folds paired the wrong rows. Only
   Write's own load (`giveIds` in full, lib/saving) and front-matter-only reads parse bare. History's comments key rows without parsing them: `mendIds`.
+- `keepSame(old, fresh)` (KP-24) puts back each block of the old script that reads the same (JSON, the row's id in
+  it) in place of its new copy. Write keys rows by the block object itself (sections have no id), so without it every
+  fold of someone's change made every row anew, and a box being typed in or clicked lost its cursor.
 - A line inside a field that starts with a label or `#` is written with a backslash in front, or it would read
   back as a label or a heading.
 - `Timeline:` is a label like the others, so a field line starting with it is escaped. Change files written before

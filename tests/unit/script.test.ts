@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  emptyRow, frontList, frontValue, giveIds, paragraphs, parseScript, readFileRef, rows, setFrontValue, withAuthor, writeScript,
+  emptyRow, frontList, frontValue, giveIds, keepSame, paragraphs, parseScript, readFileRef, rows, setFrontValue, withAuthor, writeScript,
 } from '../../src/lib/script';
 
 import example from '../../docs/example/Episode 03 - How Photosynthesis Works/script.md?raw';
@@ -88,6 +88,23 @@ describe('paragraphs (AP-13)', () => {
   it('gives one paragraph for one line, and none for blank text', () => {
     expect(paragraphs('Just one line.')).toEqual(['Just one line.']);
     expect(paragraphs(' \n\n ')).toEqual([]);
+  });
+});
+
+describe('keepSame (KP-24)', () => {
+  it('keeps the blocks that read the same, and takes the changed ones new', () => {
+    const old = giveIds(parseScript(example)).blocks;
+    const fresh = giveIds(parseScript(example.replace('Sun, water drop', 'Sun and water drop'))).blocks;
+    const kept = keepSame(old, fresh);
+    expect(kept).toHaveLength(fresh.length);
+    const changed = kept.findIndex((b) => JSON.stringify(b).includes('Sun and'));
+    kept.forEach((b, i) => expect(b).toBe(i === changed ? fresh[i] : old[i]));
+  });
+  it('keeps a moved row and same sections in order; nothing old to keep takes the new ones', () => {
+    const old = parseScript('# A\n\n## 1 <!-- id: aaaaa -->\nDialogue:\nOne\n\n# A\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nTwo\n').blocks;
+    const fresh = parseScript('# A\n\n## 1 <!-- id: bbbbb -->\nDialogue:\nTwo\n\n# A\n\n## 2 <!-- id: aaaaa -->\nDialogue:\nOne\n').blocks;
+    expect(keepSame(old, fresh)).toEqual([old[0], old[3], old[2], old[1]]);
+    expect(keepSame(undefined, fresh)).toBe(fresh);
   });
 });
 
