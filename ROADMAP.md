@@ -3430,6 +3430,15 @@ Settings › You; older work follows a new name; the picture is centred, and can
   the letter's place in the dot, ringed by the colour. Feedback's Cover hides it (every picture is covered). Place
   it… is there while the photo is in hand (this visit); later, choose the photo again. A file the browser can't read
   (a phone's HEIC) is said in words. Unseen: a real phone photo, the shared drive (docs/known-gaps.md).
+- [x] **ME-1c** A phone's photo (2026-12-13; the user: a .jpg "loaded but wouldn't save", "I'd like it to just
+  resolve itself, and when uploading only display what it can deal with", "I imagine there is a library for that").
+  The chosen file is read once into memory and never again; what it is comes from what is inside (file-type), not
+  its name; an iPhone's HEIC converts by itself (heic-to, fetched only then); the file chooser offers only picture
+  kinds that can be dealt with; a failure says why (couldn't be opened, couldn't be converted, not a picture).
+- [ ] **FT-1** (idea, unranked; the user asked how file types are handled, 2026-12-13): today the site tells a
+  file's kind by the end of its name, in about seven lists (lib/preview.ts `KINDS`, Attached, Print, timeline, video,
+  editxml, editmedia), and pasted pictures by the browser's reported type. One shared helper, using file-type (now in
+  the site for ME-1c) to look inside the file where the name is missing or wrong (`.jfif`, a HEIC named `.jpg`).
 - [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
   the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
 
