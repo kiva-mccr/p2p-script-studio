@@ -3157,8 +3157,8 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   above the dialogue, small capitals with their dot, where a named speaker starts and on a section's first row
   (lib/whoshown.ts); nothing for the narrator, and no one in a script with one voice (Kiva: "when there is only one
   speaker it should not display"). In Write the name shows on any row on hover and opens the list as before.
-- [ ] **UI-5** ⋯ and ? look alike (Kiva, 2026-12-12: "3 dots and the ? have different styles"): keep both, one shape.
-  Options on the top bar canvas (end-of-bar boards); waits on Kiva's pick. Not wanted: the lighter comment cards;
+- [x] **UI-5** ⋯ and ? look alike (Kiva, 2026-12-12: "3 dots and the ? have different styles"; 2026-12-13: "make
+  both ... & ? round"): ⋯ is the same 36 px round button as ?, the word buttons keep their shape. Not wanted: the lighter comment cards;
   parked: the quieter edges (example banner, side rail) and the calmer row's tools on hover.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
@@ -3167,6 +3167,9 @@ What was never seen working for real, bugs found but not fixed, and open risks, 
 one line per step, stays in docs/known-gaps.md; these are its groups plus problems found elsewhere. Open steps above
 each carry a one-line "Risk:".
 
+- **NV-1 (found 2026-12-13, unranked):** typing just before the new-version notice's Reload can be lost: in
+  `newversion.spec`'s first test, under load, script.md lacks the typed words after the reload in 2 runs of 6, on main
+  too, and polling doesn't bring them. Not yet looked into; it made UI-4's CI fail once (re-run passed).
 - [ ] **KP-1** Windows and Edge: nearly every step was seen only in test Chromium on Linux. Not seen on the work PC:
   Edge's spell check and IME in the live Markdown boxes (LM-1 to LM-3), the sealed app's Save and Open windows
   (SE-10, SE-13), picture-in-picture (PB-4), printing (EX-15, EX-18), right-click and Shift+right-click (AR-7b), the
