@@ -1810,7 +1810,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   still and length (the still kept in the browser as a picture's copy is, PB-9), and the pointer across it skims
   through ten stills made in a worker the first time (lib/frames.ts `stillsAt`, as the Edit window's filmstrip), with
   a thin bar for where it is. No new library: Mediabunny already decodes them.
-- [ ] **AS-16** The asset browser up to modern editors (Kiva, 2026-12-13: "make sure it has all the features someone
+- [x] **AS-16** The asset browser up to modern editors (Kiva, 2026-12-13: "make sure it has all the features someone
   would expect from a modern editor"). Mock-up https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S; Kiva's picks: all
   four steps, one PR each; no tile sizes (Grid / List only); no Sort menu, List's headings sort; no details pane, the
   details are List's columns and Space opens a file big in our own previews (not GLightbox); Find forgives typos
@@ -1830,7 +1830,8 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     Mediabunny for video and sound); its headings sort on a click and reverse on a second. Right-click a file: Look,
     Tick, Open. Rename in the Assets tab (Kiva's card, Claude's pick: there only), F2 or right-click, every row
     rewritten, one Undo (AS-10's `renameAsset`).
-  - [ ] **AS-16d** Sound tiles: a waveform, hover to hear and scrub (wavesurfer.js and its Hover plugin).
+  - [x] **AS-16d** Sound tiles: a waveform, hover to hear and scrub (screens/SoundWave.svelte: wavesurfer.js 8.1.2,
+    BSD-3, and its Hover plugin, playing through MediaPlayer; its one `<style>` allowed by hash in the policy).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

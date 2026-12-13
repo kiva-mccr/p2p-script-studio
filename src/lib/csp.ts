@@ -6,11 +6,16 @@
 import type { Plugin } from 'vite';
 import { FILES_SITE } from './filesite.ts';
 
+/** The hash of wavesurfer.js's own <style> (8.1.2). */
+export const WAVESURFER_STYLE = "'sha256-x/KmdM/SGREoWmRNaCGscEMcg0v66RABBc4c26fxqKA='";
+
 /** Each directive and what it allows. Anything not named falls back to default-src: nothing. */
 export const POLICY: Record<string, string[]> = {
   'default-src': ["'none'"],
   'script-src': ["'self'", "'wasm-unsafe-eval'"], // the speech models run as WebAssembly
-  'style-src': ["'self'"],
+  // wavesurfer.js (AS-16d, sound tiles) puts one fixed <style> in its shadow root: allowed by its hash only, never
+  // 'unsafe-inline'. csp.test.ts works the hash out again from the installed package, so an update that changes it fails.
+  'style-src': ["'self'", WAVESURFER_STYLE],
   'style-src-attr': ["'unsafe-inline'"], // style="…" from Svelte and KaTeX; never a <style> tag or a stylesheet
   'img-src': ["'self'", 'blob:', 'data:'], // pictures from the script's folder are blob: URLs
   'media-src': ["'self'", 'blob:'], // takes and video clips from the folder

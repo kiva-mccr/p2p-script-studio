@@ -537,3 +537,25 @@ test('in a sorted List, Ctrl+A numbers the ticks in the order the lines show', a
   await page.keyboard.press('Control+a');
   await expect(box.locator('tbody .tick')).toHaveText(['1', '2', '3', '4', '5']);
 });
+
+// AS-16d (Kiva 2026-12-13: "sound waveforms for sure"): a sound's tile shows its waveform (wavesurfer.js) and length;
+// the pointer resting on it plays from there through the one player, and leaving stops it.
+test('a sound shows its waveform and length, plays while the pointer rests on it, and stops when it leaves', async ({ page }) => {
+  const rate = 8000, n = rate * 2, buf = Buffer.alloc(44 + n * 2); // 2 s: quiet, then a tone
+  buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16);
+  buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(rate, 24); buf.writeUInt32LE(rate * 2, 28);
+  buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40);
+  for (let i = 0; i < n; i++) buf.writeInt16LE(i > rate ? Math.round(12000 * Math.sin(i / 3)) : 0, 44 + i * 2);
+  const box = await openBrowser(page, { 'Water Cycle/assets/thunder.wav': 'base64:' + buf.toString('base64') });
+  const pic = box.getByRole('button', { name: /thunder\.wav/ }).locator('.pic');
+  await expect(pic.locator('.wave.drawn')).toHaveCount(1);
+  await expect(pic.locator('.length')).toHaveText('0:02');
+  expect(await pic.locator('.wave').evaluate((el) => el.querySelector('div')?.shadowRoot?.querySelectorAll('canvas').length ?? 0)).toBeGreaterThan(0);
+  const playing = () => pic.locator('audio').evaluate((a: HTMLAudioElement) => !a.paused);
+  const b = (await pic.boundingBox())!;
+  await page.mouse.move(b.x + b.width * 0.6, b.y + b.height / 2);
+  await expect.poll(playing).toBe(true);
+  expect(await pic.locator('audio').evaluate((a: HTMLAudioElement) => a.currentTime)).toBeGreaterThan(1); // from the pointer, not the start
+  await page.mouse.move(0, 0);
+  await expect.poll(playing).toBe(false);
+});
