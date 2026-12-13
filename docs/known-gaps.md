@@ -35,6 +35,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   theirs on a script with many takes, and the bigger take notes (about 4 kB for 30 s) over the drive, are unseen.
 - Voice-over takes (AU-1) and the joined WAV (EX-11) with a real microphone and real OneDrive: tests fake the
   recording (a WAV); decoding Chrome's real webm takes was never seen here.
+- A double click on Stop, and Esc just after Stop (KP-27), with a real microphone: only a fake recorder that hears
+  one stop (as MediaRecorder does) was clicked, in test Chromium.
 - A sound file as a take (AU-10): only made-up WAVs and an ffmpeg .mp3 tone were picked in test Chromium; a real
   .m4a (test Chromium has no AAC) and real narration files picked in Windows are unseen.
 - The voice-over .mp3 (EX-29) in real players and editors (Windows Media Player, Resolve, Premiere): only test

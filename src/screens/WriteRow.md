@@ -85,3 +85,5 @@ flag's note.
   held press anywhere outside the text boxes and buttons lifts it too (2C). No grip in a locked script.
 - The keys under the row being typed in (HP-2, RowKeys.md) are the row's last grid cell, a box of no height from the
   dialogue column on: the line lies in the row's bottom padding. Left out while the script is locked.
+- KP-27: the mic button drops a double click's second click (`e.detail < 2`): with a real microphone the take
+  stops at once, the button turns into Record, and the second click started a new recording.

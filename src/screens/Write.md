@@ -89,3 +89,5 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
   lib/carry.md), so the rows make room and the numbers follow; `onChange` is called when it is put down, and Esc takes
   it back to where it started. A file put down (`putDown`) is added to the row under it or, outside the rows, taken
   off its own with Undo. The logic is lib/carry.ts; Write only wires it. ↑ ↓ and Alt+↑ / Alt+↓ are unchanged.
+- KP-27: `stopTake` acts once per recording (a second Stop click does nothing), calls `voice.willStop()` before
+  reading the old take for Undo, and makes no Undo when `stop` says the take was dropped (lib/voice.md).

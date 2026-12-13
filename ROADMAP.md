@@ -3273,7 +3273,8 @@ Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; noth
   yet). Left to watch: timeline.spec "a cut in a sequence keeps a decoded picture" and playguard's stand ceiling,
   once each on main (2026-12-11), and timeline.spec's RL-3a drawer-during-drag test (`.foldbar .at` never showed,
   PR 692's run, 2026-12-12).
-- [ ] **KP-27** Small, found by KP-26's review (not seen happen): a double click on Stop, or Esc during the cue while a
+- [x] **KP-27** Done 2026-12-13: a second Stop waits for the first, Esc after Stop keeps the take, and a delete
+  or Undo drops a take still saving for that row (lib/voice.md). Was: Small, found by KP-26's review (not seen happen): a double click on Stop, or Esc during the cue while a
   stop is waiting, sets the recorder's `onstop` twice in `record()` (lib/voice.svelte.ts), so the first stop never
   settles and `saving` stays set; and a take deleted or undone while its save still runs comes back when it lands.
 

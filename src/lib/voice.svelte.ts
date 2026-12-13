@@ -282,6 +282,7 @@ export class VoiceOver {
   // Esc while the ring fills: the new take is thrown away and the old one kept.
   async cancel() {
     const take = this.#take;
+    if (take && (this.#asked === take || this.#stopping?.recording === take)) return; // Stop came first: kept (KP-27)
     this.#take = null;
     this.#end();
     await take?.stop().catch(() => {});
@@ -295,12 +296,32 @@ export class VoiceOver {
 
   #stops = 0; // takes stopped so far, so only the newest clears `saving`
   #saves: Promise<void> = Promise.resolve(); // the stopped takes being measured and written, one after another
+  #stopping: { recording: Recording; done: Promise<boolean> } | null = null; // a stop waiting for its recording's sound
+  #gone = new Map<string, number>(); // by row: takes deleted or put back, so a save started before one is dropped
+  #asked: Recording | null = null; // the recording Stop was clicked on, before Write calls `stop` (it holds the old take first)
 
-  // text: the row's dialogue now, kept with the take.
-  async stop(dir: FileSystemDirectoryHandle, by: string, text: string) {
+  // Stop was clicked: from now on Esc keeps this recording (KP-27), even before `stop` is called.
+  willStop() {
+    this.#asked = this.#take;
+  }
+
+  // text: the row's dialogue now, kept with the take. A second Stop on the same recording (a double click) waits for
+  // the first instead of stopping it again: the recorder hears one `onstop`, and a second one left the first stop
+  // waiting for ever (KP-27).
+  // Resolves false when no take was written: nothing was recording, or it was deleted or put back meanwhile.
+  stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<boolean> {
+    const recording = this.#take;
+    if (recording && this.#stopping?.recording === recording) return this.#stopping.done;
+    const done = this.#stop(dir, by, text);
+    if (recording) this.#stopping = { recording, done };
+    return done;
+  }
+
+  async #stop(dir: FileSystemDirectoryHandle, by: string, text: string): Promise<boolean> {
     const id = this.recording;
     const recording = this.#take;
-    if (!id || !recording) return;
+    if (!id || !recording) return false;
+    const gone = this.#gone.get(id) ?? 0;
     const now = Date.now();
     const seconds = Math.max(0.1, (now - this.started) / 1000);
     // The timeline keeps the row at the length it was recorded for (from the cue) until the take is in.
@@ -317,18 +338,26 @@ export class VoiceOver {
     try {
       const blob = await recording.stop();
       end();
+      if (this.#stopping?.recording === recording) this.#stopping = null;
       const take: Take = { by, at: Date.now(), seconds: Math.round(seconds * 10) / 10, text };
       // One save after another, in the order they were stopped: a row recorded again meanwhile is written after the
       // take before it, never under it.
+      // A take deleted or put back (Undo) before its save is written is dropped, never written over it (KP-27).
+      const dropped = () => (this.#gone.get(id) ?? 0) !== gone;
       const turn = this.#saves.then(async () => {
+        if (dropped()) return false;
         const found = await study(blob);
         if (found) Object.assign(take, found.measured, { wave: found.wave });
+        if (dropped()) return false;
         await this.#keep(dir, id, blob, take);
+        return true;
       });
-      this.#saves = turn.catch(() => {});
-      await turn;
+      this.#saves = turn.then(() => {}, () => {});
+      return await turn;
     } finally {
       end();
+      if (this.#stopping?.recording === recording) this.#stopping = null;
+      if (this.#asked === recording) this.#asked = null;
       if (this.#stops === mine) this.saving = null;
     }
   }
@@ -346,7 +375,10 @@ export class VoiceOver {
     const take: Take = { by, at: Date.now(), seconds: Math.round((samples.length / MEASURE_RATE) * 10) / 10, text, file: file.name };
     const found = studied(samples);
     Object.assign(take, found.measured, { wave: found.wave });
-    await this.#keep(dir, id, file, take);
+    // After any recording still being written (KP-27): the file picked last is the row's take.
+    const turn = this.#saves.then(() => this.#keep(dir, id, file, take));
+    this.#saves = turn.catch(() => {});
+    await turn;
   }
 
   // Writes a new take's sound and note, and tells the others. Each file is tried again for a few seconds (a shared
@@ -380,8 +412,12 @@ export class VoiceOver {
   }
 
   #trying = false;
-  async #again() {
-    if (this.#trying) return;
+  #tried: Promise<void> = Promise.resolve(); // the retry running now, for `#settle`
+  #again() {
+    if (this.#trying) return this.#tried;
+    return (this.#tried = this.#retryKept());
+  }
+  async #retryKept() {
     this.#trying = true;
     try {
       for (const [id, kept] of [...this.#kept]) {
@@ -469,6 +505,7 @@ export class VoiceOver {
 
   // Writes a held take back as it was (Undo).
   async putBack(dir: FileSystemDirectoryHandle, id: string, held: Held) {
+    await this.#settle(id);
     const voice = await subdir(dir, FOLDER, true);
     await writeFile(voice, `row-${id}.webm`, held.sound);
     await writeFile(voice, `row-${id}.json`, JSON.stringify(held.take));
@@ -477,12 +514,22 @@ export class VoiceOver {
   }
 
   async remove(dir: FileSystemDirectoryHandle, id: string) {
-    this.#forget(id);
+    await this.#settle(id);
     const voice = await subdir(dir, FOLDER);
     for (const name of [`row-${id}.webm`, `row-${id}.json`]) await voice.removeEntry(name).catch(() => {});
     await announce(dir, 'take');
     const { [id]: _, ...rest } = this.takes;
     this.takes = rest;
+  }
+
+  // Before a row's take is deleted or put back: a stopped take not yet written for it is dropped, one being written
+  // is waited for (then deleted or written over), and one kept for later is forgotten (KP-27).
+  async #settle(id: string) {
+    this.#gone.set(id, (this.#gone.get(id) ?? 0) + 1);
+    this.#forget(id);
+    await this.#saves;
+    await this.#tried;
+    this.#forget(id); // a save that failed meanwhile kept the take for later: dropped too
   }
 }
 

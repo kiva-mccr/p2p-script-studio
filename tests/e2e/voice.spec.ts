@@ -89,6 +89,98 @@ test('a take recorded while the one before is still saving keeps recording', asy
   await expect(page.getByRole('button', { name: 'Record row 3 again' })).toBeVisible();
 });
 
+// A real recorder hears one `onstop`: a second stop replaces the first's, which then never settles (KP-27). The fake
+// is made to do the same, its sound coming a moment after the click.
+async function oneStop(page: Page) {
+  await page.evaluate(() => {
+    type Rec = { stop: () => Promise<Blob> };
+    const w = window as unknown as { studioRecord: (...a: unknown[]) => Promise<Rec> };
+    const real = w.studioRecord;
+    w.studioRecord = async (...a) => {
+      const rec = await real(...a);
+      let done: (b: Blob) => void = () => {};
+      return { ...rec, stop: () => new Promise<Blob>((r) => ((done = r), setTimeout(() => void rec.stop().then((b) => done(b)), 300))) };
+    };
+  });
+}
+
+test('a double click on Stop saves the take once, and the row is free again (KP-27)', async ({ page }) => {
+  await openExample(page);
+  await oneStop(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).dblclick();
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  // One Undo for the one take: a second would have been made by the second click.
+  await page.keyboard.press('Control+z');
+  await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Record row 3', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 3' }).click();
+  await expect(page.getByRole('button', { name: 'Record row 3 again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible(); // undone, not back
+});
+
+test('Esc during the cue after Stop keeps the take: Stop came first (KP-27)', async ({ page }) => {
+  await openExample(page);
+  await oneStop(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await page.keyboard.press('Escape'); // the ring's second isn't over: Esc would throw the take away
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  expect(JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'))).toMatchObject({ by: 'Sam' });
+});
+
+test('Esc after Stop keeps a new take while the old one is read for Undo (KP-27)', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.locator('.take')).toHaveCount(1);
+  const first = await readFile(page, 'Episode 03/voice/row-k3f9a.json');
+  // The old take is read slowly, as from a busy shared drive: Stop waits on it before it stops the recording.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      return read.call(this).then((data) => new Promise((done) => setTimeout(() => done(data), 300)));
+    };
+  });
+  await page.getByRole('button', { name: 'Record row 1 again' }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.toasts')).toContainText('New take for row 1 saved.');
+  await expect.poll(() => readFile(page, 'Episode 03/voice/row-k3f9a.json')).not.toBe(first);
+});
+
+test('a quick double click on Stop does not start recording again (KP-27)', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).dblclick(); // the fake's sound comes at once: the second click lands on Record
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop recording row 1' })).toHaveCount(0);
+});
+
+test('a take deleted while the new one is still saving stays deleted (KP-27)', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.locator('.take')).toHaveCount(1);
+  await page.evaluate(() => {
+    const real = FileSystemFileHandle.prototype.createWritable;
+    FileSystemFileHandle.prototype.createWritable = async function (this: FileSystemFileHandle, ...args: Parameters<typeof real>) {
+      const w = window as unknown as { letIn?: boolean };
+      while (this.name.startsWith('row-k3f9a') && !w.letIn) await new Promise((r) => setTimeout(r, 20));
+      return real.apply(this, args);
+    };
+  });
+  await page.getByRole('button', { name: 'Record row 1 again' }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await page.getByRole('button', { name: 'Delete the take of row 1' }).click(); // the old take, the new one held up
+  await page.evaluate(() => ((window as unknown as { letIn: boolean }).letIn = true));
+  await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).toBeVisible();
+  await expect(page.locator('header .voice')).toHaveText('0:25'); // only the read time, with no take
+  await page.waitForTimeout(500); // nothing comes back late: the held-up save had half a second to land
+  await expect(page.locator('.take')).toHaveCount(0);
+  await expect(readFile(page, 'Episode 03/voice/row-k3f9a.json')).rejects.toThrow();
+});
+
 test('a take clicked twice while it loads plays once (the second click pauses, AU-13), and its bar only moves forward (#265)', async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
