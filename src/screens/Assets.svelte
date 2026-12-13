@@ -3,7 +3,7 @@
 
   // This part's own cards in the guided tour (TR-1, lib/tour.md): the tour is made of what the screens declare.
   tourStep('assets', 10, { target: 'assets-list', title: 'Everything the video needs', text: 'Every file, link and "still to find" note in the script, grouped by what needs doing.' });
-  tourStep('assets', 20, { target: 'assets-jump', title: 'Go to the row', text: 'A row number takes you to that row in Write. A name opens the file or link.' });
+  tourStep('assets', 20, { target: 'assets-jump', title: 'Go to the row', text: 'A row number takes you to that row in Write. A name shows the file big, or opens the link.' });
   tourStep('assets', 30, { target: 'assets-order', title: 'Two ways to list', text: 'By what needs doing, or row by row under the section names.' });
 </script>
 
@@ -30,6 +30,7 @@
   import { problem } from '../lib/problems';
   import { acts } from '../lib/acts';
   import KindChips from './KindChips.svelte';
+  import LookBig from './LookBig.svelte';
   import { findIn, fits, type Chip } from '../lib/browse';
 
   // The Assets tab (EX-6, mock-up 12). `missing`: the paths not in the folder, worked out by the Editor so the tab's
@@ -161,8 +162,26 @@
     if (e.key === 'Enter') (e.preventDefault(), void rename(a, at));
     else if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), (renaming = null));
   }
+  // AS-17 (Kiva's picks, 2026-12-13): a click on a file's picture or name shows it big here (screens/LookBig.md), as
+  // in Reuse a file, where it opened a new browser tab before; ← and → go through the files as listed. A link still
+  // opens the link, and a missing file still says so.
+  let look = $state<Asset | null>(null);
+  let lookFrom: HTMLElement | null = null; // what was clicked: the focus goes back to it
+  const canLook = (a: Asset) => a.kind === 'path' && !missing.has(a.target);
+  const lookable = $derived([...new Map((byRow ? listed.flatMap((r) => r.assets) : here).filter(canLook).map((a) => [a.target, a])).values()]);
+  const lookAt = (by: number) => lookable[lookable.findIndex((a) => a.target === look?.target) + by];
+  function show(a: Asset, from?: EventTarget | null) {
+    if (!canLook(a)) return void open(a);
+    lookFrom = from instanceof HTMLElement ? from : null;
+    look = a;
+  }
+  function unlook() {
+    look = null;
+    lookFrom?.focus();
+  }
   const fileActs = (a: Asset, at = 0) => () => [
-    a.kind !== 'words' && { name: a.kind === 'link' ? 'Open the link' : 'Open', run: () => void open(a) },
+    canLook(a) && { name: 'See it big', run: () => show(a) },
+    a.kind !== 'words' && { name: a.kind === 'link' ? 'Open the link' : 'Open in a new tab', run: () => void open(a) },
     canRename(a) && { name: 'Rename', key: 'F2', run: () => startRename(a, at) },
     '-' as const,
     ...a.rows.map((n) => ({ name: `Go to row ${n}`, run: () => onJump(n) })),
@@ -192,17 +211,19 @@
   {#if renaming === placeId(asset, at)}
     <input class="rename" aria-label="New name for {asset.target.slice(7)}" bind:value={typed} {@attach pickStem} onkeydown={(e) => nameKey(e, asset, at)} onblur={() => rename(asset, at)} data-hide />
   {:else}
-    <button class="open" onclick={() => open(asset)} onkeydown={(e) => e.key === 'F2' && (e.preventDefault(), startRename(asset, at))}><span data-hide>{asset.label}</span></button>
+    <button class="open" onclick={(e) => show(asset, e.currentTarget)} onkeydown={(e) => e.key === 'F2' && (e.preventDefault(), startRename(asset, at))}><span data-hide>{asset.label}</span></button>
   {/if}
 {/snippet}
 
 {#snippet item(asset: Asset, kind: 'lost' | 'find' | 'here')}
   {@const t = thumb(asset)}
   <li class={kind} {@attach acts(fileActs(asset))}>
-    <span class="thumb" aria-hidden="true">
-      {#if t}<img src={t} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} />
-      {:else if asset.kind === 'link'}↗{/if}
-    </span>
+    {#if t && canLook(asset)}
+      <!-- the name beside it does the same for the keyboard and a screen reader -->
+      <button class="thumb" tabindex="-1" aria-hidden="true" onclick={(e) => show(asset, e.currentTarget)}><img src={t} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} /></button>
+    {:else}
+      <span class="thumb" aria-hidden="true">{#if asset.kind === 'link'}↗{/if}</span>
+    {/if}
     <span class="name">
       {#if kind === 'find'}
         <span data-hide>{bare(asset.label)}</span>
@@ -281,9 +302,15 @@
       {/if}
     </div>
   {/if}
-  <p class="hint help">A row number goes to that row in Write. Links are listed but not checked online.</p>
+  <p class="hint help">A row number goes to that row in Write; a file's name shows it big. Links are listed but not checked online.</p>
   <Prune {script} {dir} {onUndo} {onNotice} />
 </section>
+
+{#if look}
+  {@const file = look}
+  <LookBig name={file.target.replace(/^assets\//, '')} about={`${file.rows.length === 1 ? 'Row' : 'Rows'} ${file.rows.join(', ')}`} read={() => assetFile(dir, file.target)}
+    canStep={(by) => !!lookAt(by)} onOpen={() => open(file)} onStep={(by) => (look = lookAt(by) ?? look)} onClose={unlook} />
+{/if}
 
 {#if naming}
   <NameFiles script={() => script} {dir} files={naming} {words} {onApart} {onUndo} {onNotice} onClose={() => (naming = null)} />
@@ -308,6 +335,7 @@
   .find-head { background: var(--flag-tint); color: var(--warn-ink); }
   ul { margin: 0; padding: 0; list-style: none; }
   .box > ul > li { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--tray); }
+  button.thumb { padding: 0; border: 0; cursor: zoom-in; }
   .thumb { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 32px;
     border-radius: var(--radius-s); background: var(--tray); overflow: hidden; color: var(--accent); font-size: var(--text-m); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; }

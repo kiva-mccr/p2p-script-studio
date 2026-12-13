@@ -2,7 +2,7 @@
 
 The Assets tab (EX-6, board 12): every file, link and "still to find" note in the script, grouped by what needs
 doing (missing, still to find, in the folder or linked) or by row under the section names. A row number goes to
-that row in Write; a name opens the file or link. Each item still to find or film can be given to people
+that row in Write; a file's name or picture shows it big (AS-17), a link's name opens the link. Each item still to find or film can be given to people
 (`Finders.svelte`, AS-2, #211). Below the list, files no row uses (`Prune.svelte`, AS-3). Files with a camera's name are named one by one from
 the "Name files one by one" button (`NameFiles.svelte`, AS-10), shown only when there are some.
 
@@ -15,7 +15,13 @@ the "Name files one by one" button (`NameFiles.svelte`, AS-10), shown only when 
   row or section with nothing kept is left out); the counts at the top stay whole. Matched by `assetKey`, since
   `assetRows` and `assetList` are separate calls with objects of their own.
 
-- Rename (AS-16c): F2 on a file's name or its right-click menu (`fileActs`, which also opens it and goes to its rows)
+- See it big (AS-17, Kiva's pick 2026-12-13, screens/LookBig.md): a click on the name or the picture of a file that
+  is in the folder; ← → go through the files as listed (`lookable`: by need or by row, each file once, links and
+  missing files left out). A link still opens the link and a missing file still says it isn't there (`open`). The
+  picture is a button only for the pointer (`aria-hidden`, not in the Tab order): the name does the same. The
+  right-click menu has both See it big and Open in a new tab.
+
+- Rename (AS-16c): F2 on a file's name or its right-click menu (`fileActs`, which also shows it big, opens it and goes to its rows)
   turns the name into a box, its stem chosen; Enter or leaving the box renames through AS-10's `renameAsset`, one
   Undo step; Esc leaves it (and is stopped there, so nothing else takes it). The box belongs to a place (`placeId`: the row, by
   row), not the file: a file in two rows showed two boxes that took the keyboard from each other and closed both.

@@ -21,6 +21,10 @@
   import Spin from './Spin.svelte';
   import KindChips from './KindChips.svelte';
   import LookBig from './LookBig.svelte';
+  import IconButton from './IconButton.svelte';
+  import Maximize2 from '@lucide/svelte/icons/maximize-2';
+  import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+  import List from '@lucide/svelte/icons/list';
   import { tabGrid } from '../lib/tabgrid';
   import SoundWave from './SoundWave.svelte';
   import FileList, { type Line } from './FileList.svelte';
@@ -121,7 +125,7 @@
   const keyOf = (p: Pick) => `${p.group.folder}\n${p.file.kind}\n${p.file.target}`;
   function fileActs(p: Pick) {
     return () => [
-      { name: 'Look', key: 'Space', run: () => (look = p) },
+      { name: 'See it big', key: 'Space', run: () => (look = p) },
       !!onAdd && { name: placeOf(p.group, p.file) >= 0 ? 'Untick' : 'Tick', run: () => tick(p.group, p.file) },
       { name: p.file.kind === 'link' ? 'Open the link' : 'Open', run: () => void open(p.group, p.file) },
     ];
@@ -344,14 +348,14 @@
   }
 </script>
 
-<Window labelledby="shared-title" width={860} escape={() => (look ? (unlook(), false) : true)} {onClose}>
+<Window labelledby="shared-title" width={860} {onClose}>
   {#snippet top()}
       <h2 id="shared-title">{onAdd ? 'Reuse a file' : 'Files in every script and the wiki'}</h2>
       <span class="sum">{#if groups && !looking}{count} {count === 1 ? 'file' : 'files'} in {groups.length} {groups.length === 1 ? 'script' : 'scripts'}{/if}</span>
       <label class="find">Find <input bind:this={find} bind:value={query} placeholder="name or words in its rows" /></label>
   {/snippet}
     {#if groups?.length}<div class="kinds"><KindChips items={everyFile.map(({ g, f }) => kinded(g, f))} bind:value={chip} unused />
-      <span class="views" role="group" aria-label="View">{#each [['grid', 'Grid'], ['list', 'List']] as const as [v, name] (v)}<button aria-pressed={view === v} onclick={() => (view = v)}>{name}</button>{/each}</span></div>{/if}
+      <span class="views" role="group" aria-label="View">{#each [['grid', 'Grid', LayoutGrid], ['list', 'List', List]] as const as [v, name, icon] (v)}<IconButton {icon} label={name} aria-pressed={view === v} onclick={() => (view = v)} />{/each}</span></div>{/if}
     <!-- svelte-ignore a11y_no_static_element_interactions (Ctrl+A ticks every file shown; the tiles are the buttons) -->
     <div {@attach glide} {@attach tabGrid} bind:this={body} class="body" data-dots="off" onkeydown={bodyKey}>
       {#if !groups}
@@ -362,8 +366,8 @@
         <p class="empty">{#if query.trim()}Nothing{chip === 'all' ? '' : ` in ${chipName}`} matches "<span data-hide>{query.trim()}</span>".{:else}Nothing in {chipName}.{/if}</p>
       {/if}
       {#if view === 'list' && shown.length}
-        <FileList {lines} onClick={(k, e) => withKey(k, (p) => (onAdd ? toggle(p.group, p.file, e) : open(p.group, p.file)))}
-          onDouble={(k) => withKey(k, (p) => onAdd && add(p))} onKey={(k, e) => withKey(k, (p) => tileKey(e, p.group, p.file))}
+        <FileList {lines} onClick={(k, e) => withKey(k, (p) => (onAdd ? toggle(p.group, p.file, e) : (look = p)))}
+          onDouble={(k) => withKey(k, (p) => (look = p))} onKey={(k, e) => withKey(k, (p) => tileKey(e, p.group, p.file))}
           actsOf={(k) => { const p = byKey.get(k); return acts(p ? fileActs(p) : () => []); }} />
       {/if}
       {#each view === 'grid' ? shown : [] as g (g.folder)}
@@ -378,7 +382,7 @@
               {@const place = onAdd ? placeOf(g, f) : -1}
               <div class="cell" {@attach acts(fileActs({ group: g, file: f }))}>
               <button {@attach seen(g, f)} class="tile" class:on={place >= 0} aria-pressed={onAdd ? place >= 0 : undefined}
-                onclick={(e) => (onAdd ? toggle(g, f, e) : open(g, f))} ondblclick={() => onAdd && add({ group: g, file: f })}
+                onclick={(e) => (onAdd ? toggle(g, f, e) : (look = { group: g, file: f }))} ondblclick={() => (look = { group: g, file: f })}
                 onkeydown={(e) => tileKey(e, g, f)}>
                 {#if onAdd}<span class="tick" aria-hidden="true">{place >= 0 ? place + 1 : ''}</span>{/if}
                 <!-- svelte-ignore a11y_no_static_element_interactions (skimming is a look, the tile itself is the button) -->
@@ -395,7 +399,7 @@
                 <span class="name" title={f.name} data-hide>{f.name}</span>
                 <span class="uses">{usesOf(g, f)}</span>
               </button>
-              <button class="look" tabindex="-1" data-tabster={'{"focusable":{"excludeFromMover":true}}'} onclick={() => (look = { group: g, file: f })}>Look</button>
+              {#if onAdd}<IconButton class="see" icon={Maximize2} label="See it big" keyName="Space" tabindex={-1} data-tabster={'{"focusable":{"excludeFromMover":true}}'} onclick={() => (look = { group: g, file: f })} />{/if}
               </div>
             {/each}
           </div>
@@ -406,9 +410,9 @@
     <div class="foot">
       <span>
         {#if failed && groups}{failed}<CopyDetails message={failed} />
-        {:else if !onAdd}Click a file to open it, or a script's name to open the script.
+        {:else if !onAdd}Click a file to see it big, or a script's name to open the script.
         {:else if picked.length}{saying()}{#if picked.length > 1}<button class="clear" onclick={() => (picked = [])}>Clear</button>{/if}
-        {:else}Pick one or more files.{/if}{#if onAdd && helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
+        {:else}Pick one or more files.{' '}<span class="help">Double-click shows one big.</span>{/if}{#if onAdd && helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
       </span>
       {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${wiki ? 'the page' : `row ${row}`}` : wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
     </div>
@@ -416,7 +420,7 @@
       {@const { group: lg, file: lf } = look}
       <LookBig name={lf.name} about={[usesOf(lg, lf), lengths[`${lg.folder}/${lf.target}`] ? clock(lengths[`${lg.folder}/${lf.target}`]) : ''].filter(Boolean).join(' · ')}
         read={() => (lf.kind === 'link' ? Promise.resolve(null) : folderOf(lg).then((d) => assetFile(d, lf.target)))}
-        ticked={placeOf(lg, lf) >= 0} canTick={!!onAdd} onTick={() => tick(lg, lf)} onOpen={() => open(lg, lf)} onStep={step} onClose={unlook} />
+        canStep={(by) => !!inOrder()[inOrder().findIndex((p) => same(p, lg, lf)) + by]} onOpen={() => open(lg, lf)} onStep={step} onClose={unlook} />
     {/if}
 </Window>
 
@@ -430,8 +434,8 @@
   .kinds { display: flex; align-items: center; gap: 12px; padding: 10px 20px; border-bottom: 1px solid var(--tray); }
   .kinds > :global(:first-child) { flex: 1; }
   .views { display: flex; border: 1px solid var(--line-strong); border-radius: var(--radius-m); overflow: hidden; }
-  .views button { padding: 4px 12px; border: 0; background: none; font: inherit; font-size: var(--text-s); color: var(--muted); cursor: pointer; }
-  .views button[aria-pressed='true'] { background: var(--tray); color: var(--ink); font-weight: 600; }
+  .views :global(button) { min-width: 36px; min-height: 30px; border: 0; background: none; color: var(--muted); }
+  .views :global(button[aria-pressed='true']) { background: var(--tray); color: var(--ink); }
   .find input { width: 230px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
     font: inherit; font-size: var(--text-m); color: var(--ink); }
   .body { max-height: 60vh; overflow: auto; padding: 4px 20px 16px; }
@@ -447,10 +451,10 @@
   .tile:hover { border-color: var(--line-strong); }
   .cell { position: relative; display: flex; min-width: 0; }
   .cell .tile { flex: 1; }
-  /* Look (AS-16b): over the picture's top left, shown on the pointer or the keyboard's tile. */
-  .look { position: absolute; top: 12px; left: 12px; z-index: 1; padding: 2px 8px; border: 0; border-radius: var(--radius-s);
-    background: var(--badge); color: var(--ground); font-size: var(--text-s); opacity: 0; cursor: pointer; }
-  .cell:hover .look, .cell:focus-within .look { opacity: 1; }
+  /* See it big (AS-16b, an icon since AS-17): over the picture's top left, shown on the pointer or the keyboard's tile. */
+  .cell :global(.see) { position: absolute; top: 12px; left: 12px; z-index: 1; width: 28px; height: 28px; border: 0; border-radius: var(--radius-m);
+    background: var(--badge); color: var(--ground); opacity: 0; }
+  .cell:hover :global(.see), .cell:focus-within :global(.see) { opacity: 1; }
   .tile.on { border: 2px solid var(--accent); padding: 7px; background: var(--accent-tint); }
   /* The tick (the user's pick A, 2026-12-11): an empty ring on every tile, filled and numbered once picked. */
   .tick { position: absolute; top: 12px; right: 12px; z-index: 1; display: flex; align-items: center; justify-content: center;
