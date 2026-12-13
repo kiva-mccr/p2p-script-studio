@@ -177,6 +177,7 @@ line; finished steps themselves go in ROADMAP.md.
 - A new UI style (2026-12-11): UI-1 (one token layer) and UI-2 (the standard, 2026-12-12) are done. The reference is
   the design system "P2P Script Studio" (https://claude.ai/artifact/2uY4N9QarQZBZE4acQjfoD): the user's next step
   is fiddling with the look there, then landing each change in tokens.css. UI-3 (the state in a grey line under the name, board C) is done;
-  UI-4 (speaker joins the dialogue) and UI-5 (⋯ and ? in one shape) wait on Kiva (ROADMAP.md).
+  UI-4 (speaker joins the dialogue) is done;
+  UI-5 (⋯ and ? in one shape) waits on Kiva (ROADMAP.md).
 - AR-8 (2026-12-12, the user's go) is done: AR-8a (one look for messages, screens/Notice.md) and AR-8b (every
   remembered choice listed in Settings, with Find a setting: screens/ScreenChoices.md, lib/choices.svelte.md).

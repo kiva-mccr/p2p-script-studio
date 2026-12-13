@@ -1,8 +1,8 @@
 import { expect, test } from './base';
 import { readFile, setUp } from './folder';
 
-// A speaker per row (#221, board 88): a short name in Credits makes someone a speaker; Write then shows a Speaker
-// column whose button opens the cast as a list (AR-7d); the row's Speaker: line is saved, and the exports put rows
+// A speaker per row (#221, board 88): a short name in Credits makes someone a speaker; Write then names them above
+// the dialogue where they start (UI-4), a button that opens the cast as a list (AR-7d); the row's Speaker: line is saved, and the exports put rows
 // under their speaker.
 const rows = '## 1 <!-- id: aaaaa -->\nDialogue:\nWhere does rain come from?\n\nOn screen:\n\nFiles:\n\n'
   + '## 2 <!-- id: bbbbb -->\nDialogue:\nFrom the sea, mostly.\n\nOn screen:\n\nFiles:\n';
@@ -10,10 +10,10 @@ const FILES = {
   'Rain/script.md': `---\ntitle: Rain\ncredits: [{"id":"jo000001","name":"Jo Park","role":"Host"}]\n---\n\n${rows}`,
 };
 
-test('a short name in Credits adds a Speaker column; a row is said by them, saved, renamed with them, and exported under them', async ({ page }) => {
+test('a short name in Credits adds a speaker above the dialogue; a row is said by them, saved, renamed with them, and exported under them', async ({ page }) => {
   await setUp(page, '#/Rain', FILES);
   await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
-  // An older script with no speakers: no column, every row the narrator's.
+  // An older script with no speakers: no speaker button, every row the narrator's.
   await expect(page.getByRole('button', { name: /^Speaker, row/ })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'More' }).click();
@@ -55,22 +55,17 @@ test('a short name in Credits adds a Speaker column; a row is said by them, save
   await expect(first).toHaveAccessibleName('Speaker, row 1: Jojo. Click to change');
   await expect.poll(() => readFile(page, 'Rain/script.md')).toContain('Speaker: Jojo\n');
 
-  // Folded (#361, board 95 B), a row keeps only its speaker's dot, no outline and no name; the name shows on hover and
-  // a click still opens the list. A narrator row is empty.
-  await page.getByRole('button', { name: 'Fold Speaker away' }).click();
-  await expect(first).toHaveAttribute('title', 'Jojo');
-  await expect(first).toHaveText('J');
-  await expect(first.locator('[data-hide]')).toHaveText('J'); // Feedback's Cover hides the initial
-  await expect(first).toHaveCSS('border-top-width', '0px');
-  expect((await first.boundingBox())!.width).toBeLessThanOrEqual(28);
-  await expect(page.getByRole('button', { name: /^Speaker, row 2:/ })).toHaveCount(0);
-  await first.click();
-  await list.getByRole('menuitemradio', { name: 'Narrator' }).click();
-  await expect(page.getByRole('button', { name: /^Speaker, row 1:/ })).toHaveCount(0);
-  await page.keyboard.press('Control+z');
-  await expect(first).toHaveAccessibleName('Speaker, row 1: Jojo. Click to change');
-  await page.getByRole('button', { name: 'Show Speaker' }).click();
-  await expect(first).toContainText('Jojo');
+  // UI-4: no Speaker column; the name sits above the dialogue where the speaker changes. Row 2, the narrator's, keeps
+  // its button out of sight in the row's top padding until the mouse is on the row.
+  await expect(page.getByRole('button', { name: 'Fold Speaker away' })).toHaveCount(0);
+  await expect(first).toHaveClass(/named/);
+  await expect(first.locator('[data-hide]')).toHaveText('Jojo'); // Feedback's Cover hides the name
+  const second = page.getByRole('button', { name: /^Speaker, row 2:/ });
+  await expect(second).not.toHaveClass(/named/);
+  await expect(second).toHaveCSS('opacity', '0');
+  await page.getByLabel('Dialogue, row 2').hover();
+  await expect(second).toHaveCSS('opacity', '1');
+  await expect(second).toHaveAccessibleName('Speaker, row 2: Narrator. Click to change');
 
   // Fountain: each row under its speaker, the rest under the narrator; the card counts each one's rows and time.
   await page.getByRole('button', { name: 'Export / Share' }).click();
@@ -138,7 +133,7 @@ test('the speaker helper starts off; on, a ▾ on the speaker and "Type a letter
   await setUp(page, '#/Rain', withJo);
   const first = page.getByRole('button', { name: /^Speaker, row 1:/ });
   const list = page.getByRole('menu', { name: 'Who says this row' });
-  await expect(first).toHaveText('NNarrator');
+  await expect(first).toHaveText('Narrator');
   await first.click();
   await expect(list.getByRole('menuitemradio')).toHaveCount(2);
   await expect(list).not.toContainText('Type a letter to pick');
@@ -146,7 +141,7 @@ test('the speaker helper starts off; on, a ▾ on the speaker and "Type a letter
 
   await page.evaluate(() => localStorage.setItem('helpers-on', 'speaker-list'));
   await page.reload();
-  await expect(first).toHaveText('NNarrator▾');
+  await expect(first).toHaveText('Narrator▾');
   await expect(first).toHaveAccessibleName('Speaker, row 1: Narrator. Click to change');
   await first.click();
   await expect(list.locator('.act-head')).toHaveText('Type a letter to pick');
@@ -154,5 +149,5 @@ test('the speaker helper starts off; on, a ▾ on the speaker and "Type a letter
   await page.keyboard.press('Escape');
   await expect(first).toBeFocused();
   await page.keyboard.press('j');
-  await expect(first).toHaveText('JJo▾');
+  await expect(first).toHaveText('Jo▾');
 });

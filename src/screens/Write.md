@@ -74,8 +74,10 @@ deleting, keys, the flag bar, find, quotes marked, removed rows, the word count 
 - Find's matches in a section title (#190) are a see-through copy of the title behind its box (`.title-marks`), with
   the matched words tinted; the copy must keep the box's font and padding or the tint drifts off the letters. A title
   longer than its box and scrolled sideways while typing can drift; Find's marks are for reading, not typing.
-- The Speaker column (#221) shows once the credits have a short name ("Speaks as") or a row still names someone, so
-  scripts with one voice look as before. It sits between the mic and Dialogue.
+- Who says each row (#221): since UI-4 (Kiva's go, 2026-12-13) there is no Speaker column. Each row gets its speaker
+  button above the dialogue once the credits have a short name ("Speaks as") or a row still names someone (`cast`),
+  and `named` (lib/whoshown.ts) says where it shows: where a named speaker starts, never for the narrator, and nowhere
+  in a script with one voice.
 - Citations (AP-8): the kit for its fields (`citeKit`) is derived from the citation order as a string, so typing
   doesn't redraw every cell. A "Needs a source" flag clears itself once its row cites something (an effect that
   calls `onFlag(row, null)` once per row).

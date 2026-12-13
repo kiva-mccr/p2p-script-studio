@@ -36,7 +36,7 @@
   {#each LINES as line, i (line)}
     <div class="line"><span class="n">{i + 1}</span><span>
       <button class="chip" aria-label="Speaker, row {i + 1}: {shown(who[i])}. Click to change" aria-haspopup="menu" onclick={(e) => choose(e, i)} onkeydown={(e) => key(e, i)}>
-        <span class="initial" aria-hidden="true" style:background={TINTS[CAST.indexOf(who[i])]}>{shown(who[i])[0]}</span>{shown(who[i])}{#if on}<span class="opens" aria-hidden="true">▾</span>{/if}
+        <span class="tint" aria-hidden="true" style:background={TINTS[CAST.indexOf(who[i])]}></span>{shown(who[i])}{#if on}<span class="opens" aria-hidden="true">▾</span>{/if}
       </button><br />{line}</span></div>
   {/each}
 </div>
@@ -49,10 +49,11 @@
   .line { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 6px; padding: 8px; font-size: var(--text-l); line-height: 1.5; }
   .line:not(:first-child) { border-top: 1px solid var(--line); }
   .n { font-size: var(--text-s); line-height: 28px; color: var(--muted); text-align: right; }
-  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; margin-bottom: 2px; padding: 0 10px 0 4px; border: 1px solid var(--line); border-radius: var(--pill);
-    background: var(--ground); color: var(--ink); font-size: var(--text-m); }
-  .chip:hover { border-color: var(--line-strong); }
-  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--round); color: var(--ground); font-size: var(--text-xs); font-weight: 600; }
-  .opens { margin-left: -1px; font-size: var(--text-xs); color: var(--muted); }
+  /* As Write names a speaker above the dialogue (UI-4): a small uppercase name with the speaker's dot. */
+  .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; padding: 0; border: 0; background: none; color: var(--muted);
+    font-size: var(--text-s); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; }
+  .chip:hover { color: var(--accent); }
+  .tint { flex: none; width: 7px; height: 7px; border-radius: var(--round); }
+  .opens { font-size: var(--text-xs); }
   .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); }
 </style>

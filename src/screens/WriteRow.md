@@ -69,11 +69,11 @@ flag's note.
 - `lit` (SB-1): the row's block is picked on the storyboard timeline; tinted like the row being played.
 - The bubble of the row whose comment is chosen (`talking`) unselects it when clicked again (`onTalk('')`, issue #235);
   it is `aria-pressed` while chosen. A click on a quote still scrolls back to the chosen card (RV-17).
-- The Speaker button (#221, board 88) shows only when `cast` is given (Write's: the script has a speaker). A click goes
-  round '' (Narrator) then `cast`, an own Ctrl+Z step (`onChange(true)`); a name the credits no longer have shows grey.
-  The flag's note starts at grid column 4 with it (`--notes-from`), 3 without.
-- Folded (#361, board 95 B), the Speaker column keeps a row's coloured initial only, no outline: the same button (same
-  name, a click to the next speaker), the name in its title. A narrator row is empty. The initial keeps `data-hide`.
+- The Speaker button (#221, board 88) is there only when `cast` is given (Write's: the script has a speaker). Since UI-4
+  it sits at the top of the dialogue cell: a small uppercase name with the speaker's dot, as Review names them. Where
+  `named` it is in the flow; elsewhere it waits unseen in the row's top padding (absolute, opacity 0) and shows on
+  hover or with the keyboard, so rows never move. A click opens the list, an own Ctrl+Z step (`onChange(true)`); a
+  name the credits no longer have shows grey (`tintOf`, lib/whoshown.ts). The name keeps `data-hide`.
 - Until the takes are read once (`voice.read`), a line with dialogue says "Reading the take…" (AP-75); the mic still
   works meanwhile.
 - Published (YT-1c): with `lock.on` the row tools, § and the mic cell are not drawn, the speaker's button is off,

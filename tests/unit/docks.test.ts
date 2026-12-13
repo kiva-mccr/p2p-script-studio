@@ -92,11 +92,11 @@ test('squeezed, columns fold for now in order, never the last one open, and noth
   folds.squeeze(700);
   expect([[...folds.folded], folds.least]).toEqual([['files'], 620]);
   folds.squeeze(472);
-  expect([[...folds.folded], folds.least]).toEqual([['files', 'screen', 'speaker'], 400]);
+  expect([[...folds.folded], folds.least]).toEqual([['files', 'screen'], 400]);
   expect(folds.shut).toBe(2);
   // Opened by hand it stays open while squeezed, and the table asks for its room again.
   folds.open('screen');
-  expect([[...folds.folded], folds.least]).toEqual([['files', 'speaker'], 620]);
+  expect([[...folds.folded], folds.least]).toEqual([['files'], 620]);
   expect(kept.get('write-folded')).toBeUndefined();
   // Room again: all open, and the next squeeze starts afresh.
   folds.squeeze(null);
@@ -109,6 +109,6 @@ test('squeezed, columns fold for now in order, never the last one open, and noth
   folds.toggle('dialogue');
   folds.toggle('screen');
   folds.squeeze(472);
-  expect([...folds.folded].sort()).toEqual(['dialogue', 'screen', 'speaker']);
+  expect([...folds.folded].sort()).toEqual(['dialogue', 'screen']); // no Speaker column since UI-4
   expect(kept.get('write-folded')).toBe('dialogue,screen');
 });

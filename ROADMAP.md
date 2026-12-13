@@ -3152,10 +3152,11 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   https://claude.ai/artifact/Gsmd3BcAquLswLMnt3pWCR): under the script's name, one grey line reads "● In review ·
   4 weeks · Saved · 0:23/0:28"; the green pill on the right is gone, and every button stays. Kiva on board B: "too
   much essentially gone, so much less info and functionality": minimal, never at the cost of what people use.
-- [ ] **UI-4** Speaker joins the dialogue (Kiva liked board B of the row mock-up,
-  https://claude.ai/artifact/7eirSxBfyS9Xy7oKSZ38tC): Write loses its Speaker column; the name sits small above the
-  dialogue where the speaker changes. Waits on Kiva's go; proposed: only on a change and each section's first row,
-  nothing for the narrator, Review's uppercase label with the speaker's dot, click the name to change it.
+- [x] **UI-4** Speaker joins the dialogue (Kiva's go, 2026-12-13; board B of the row mock-up,
+  https://claude.ai/artifact/7eirSxBfyS9Xy7oKSZ38tC): Write has no Speaker column. Write and Review name the speaker
+  above the dialogue, small capitals with their dot, where a named speaker starts and on a section's first row
+  (lib/whoshown.ts); nothing for the narrator, and no one in a script with one voice (Kiva: "when there is only one
+  speaker it should not display"). In Write the name shows on any row on hover and opens the list as before.
 - [ ] **UI-5** ⋯ and ? look alike (Kiva, 2026-12-12: "3 dots and the ? have different styles"): keep both, one shape.
   Options on the top bar canvas (end-of-bar boards); waits on Kiva's pick. Not wanted: the lighter comment cards;
   parked: the quieter edges (example banner, side rail) and the calmer row's tools on hover.

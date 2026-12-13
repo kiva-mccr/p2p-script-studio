@@ -6,9 +6,6 @@
   tourStep('write', 20, { target: 'take', title: 'Record the voice-over', text: 'The microphone records a take of this line. This example has takes already: Play in the top bar plays the whole script with them.' });
   tourStep('helpers', 40, { helper: 'row-hold', sign: '[data-row] .grip', demo: 'hold', title: 'Hold a row to move it', text: 'Press and hold a row until the ring fills, then move it. The faint grip drags it at once.' });
   tourStep('helpers', 70, { helper: 'speaker-list', sign: '.speaker .opens', title: 'Pick the speaker from a list', text: 'The ▾ on a row\'s speaker opens a list of who can say it. Click it, or select the speaker and type a first letter.' });
-
-  // Each speaker's dot, by their place in the credits; told apart by lightness as well as hue.
-  const TINTS = [1, 2, 3, 4, 5, 6].map((n) => `var(--speaker-${n})`); // tokens.css
 </script>
 
 <script lang="ts">
@@ -41,11 +38,12 @@
   import { helpers } from '../lib/helpers.svelte';
   import { acts } from '../lib/acts';
   import { byLetter, speakerList } from '../lib/speakerlist.svelte';
+  import { tintOf } from '../lib/whoshown';
 
   // One row of Write (mock-up 3): its number and tools, mic, the three columns, and its flag's note.
   // block: the row, edited in place (onChange). i: its index in the script's blocks (data-block); n: its number.
-  // columns: the grid's columns; folded: the columns folded away (AP-17). cast: the script's speakers when the Speaker
-  // column shows (#221), else null. stepped: the flag stepped to (AP-9).
+  // columns: the grid's columns; folded: the columns folded away (AP-17). cast: the script's speakers once there is one
+  // (#221), else null; named: the speaker is named above the dialogue here (UI-4, lib/whoshown.ts). stepped: the flag stepped to (AP-9).
   // flagAt, flagCount: where its flag is among them ("2 of 4"); onStepFlag: its ‹ › (#256), Write's.
   // said: its open comments (RV-13); talking: its card is being read. visit: RV-15's marks. came: RV-12's file.
   // start: its words when the script was opened (AP-38); onPutBack puts a cell's back (Write's, for the Undo bar).
@@ -53,9 +51,9 @@
   // onMic: the mic (Write stops a take on another row first). onSoundFile: a sound file picked as the take (#228).
   // onPaste: two or more paragraphs pasted into Dialogue (AP-13).
   // place: makes the row a thing that can be carried to another place (AR-7c, Lift.md); carried: it is, now.
-  let { block = $bindable(), i, n, columns, cite, folded, cast = null, dir, root, folderName, voice, player, canPlay, lit = false, place, carried = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
+  let { block = $bindable(), i, n, columns, cite, folded, cast = null, named = false, dir, root, folderName, voice, player, canPlay, lit = false, place, carried = false, flag, flagAt, flagCount, onStepFlag, stepped, said, talking, visit, came, start,
     onChange, onPutBack, onUndo, onNotice, onPlayFrom, onFlag, onTalk, onMove, onInsert, onRemove, onToSection, onToggleFlag, onMic, onSoundFile, onPaste }: {
-    block: Row; i: number; n: number | undefined; columns: string; cite: CiteKit; folded: Set<string>; cast?: string[] | null; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle;
+    block: Row; i: number; n: number | undefined; columns: string; cite: CiteKit; folded: Set<string>; cast?: string[] | null; named?: boolean; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle;
     folderName: string; voice: VoiceOver; player: Player; canPlay: boolean; lit?: boolean; place?: (node: HTMLElement) => void | (() => void); carried?: boolean; flag: Flag | undefined; flagAt: number; flagCount: number;
     onStepFlag: (by: number) => void; stepped: boolean;
     said: Thread[]; talking: boolean; visit: Marks | null; came: { row: string; line: string; from: string } | null;
@@ -89,8 +87,7 @@
   const who = $derived(block.speaker || 'Narrator');
   // The equation helpers (EQ-1, Settings › Helpers).
   const equations = $derived({ visual: helpers.on('visual-equations'), samples: helpers.on('equation-samples') });
-  const tintOf = (name: string) => (!name ? 'var(--speaker-none)' : cast?.includes(name) ? TINTS[cast.indexOf(name) % TINTS.length] : 'var(--speaker-gone)');
-  const tint = $derived(tintOf(block.speaker));
+  const tint = $derived(tintOf(block.speaker, cast));
   const round = $derived(['', ...(cast ?? [])]);
   function setSpeaker(name: string) {
     if (name === block.speaker) return;
@@ -99,7 +96,7 @@
   }
   function chooseSpeaker(e: MouseEvent) {
     const chip = e.currentTarget as HTMLElement;
-    if (!speakerList.open({ chip, names: round, tints: round.map(tintOf), current: block.speaker, pick: setSpeaker }))
+    if (!speakerList.open({ chip, names: round, tints: round.map((name) => tintOf(name, cast)), current: block.speaker, pick: setSpeaker }))
       setSpeaker(round[(round.indexOf(block.speaker) + 1) % round.length]);
   }
   function speakerKey(e: KeyboardEvent) {
@@ -185,7 +182,7 @@
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 <div class="row grid" onclick={pickLine} style:grid-template-columns={columns} class:here class:lit class:carried class:stepped={flag && stepped} class:talking
-  class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={cast ? 4 : 3}
+  class:visited={by} class:visit-on={by && visit?.on === block.id} style:--down="{(said.length ? 34 : 0) + (by ? 58 : 0)}px" style:--notes-from={3}
   {@attach near} {@attach acts(rowActs)} {@attach place} data-row={block.id} data-block={i} data-visit={by ? block.id : undefined} data-tour="row">
   <div class="num">
     <!-- AR-7c (the user's pick 3B): it drags the row at once; a held press elsewhere on the row lifts it too. Faint on every row and
@@ -252,22 +249,17 @@
     {/if}
     {/if}
   </div>
-  {#if cast}
-    {#if folded.has('speaker')}
-      <!-- #361 (board 95, B): folded, only the speaker's dot, no outline; a click still opens the list, the name on hover. -->
-      <span class="dot">{#if block.speaker}<button class="speaker folded" title={who} aria-label="Speaker, row {n}: {who}. Click to change" aria-haspopup="menu" disabled={lock.on} onclick={chooseSpeaker} onkeydown={speakerKey}
-        class:gone={!cast.includes(block.speaker)}><span class="initial" aria-hidden="true" style:background={tint} data-hide>{who[0].toUpperCase()}</span></button>{/if}</span>
-    {:else}
-      <div>
-        <button class="speaker" title="Who says this row: click to pick, or type a first letter" aria-label="Speaker, row {n}: {who}. Click to change" aria-haspopup="menu" disabled={lock.on} onclick={chooseSpeaker} onkeydown={speakerKey}
-          class:narrator={!block.speaker} class:gone={block.speaker && !cast.includes(block.speaker)}>
-          <span class="initial" aria-hidden="true" style:background={tint} data-hide={block.speaker ? true : undefined}>{who[0].toUpperCase()}</span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>{#if helpers.on('speaker-list')}<span class="opens" aria-hidden="true">▾</span>{/if}
-        </button>
-      </div>
-    {/if}
-  {/if}
   {#if folded.has('dialogue')}{@render dot(block.dialogue !== '', 'Dialogue')}{:else}
-  <div>
+  <div class="said">
+    <!-- Who says the row (UI-4, Kiva's go 2026-12-13): named above the dialogue where the speaker changes (`named`), as
+         Review does; elsewhere the same button waits unseen in the row's top padding, there on hover or with the keyboard. -->
+    {#if cast}
+      <button class="speaker" class:named class:narrator={!block.speaker} class:gone={block.speaker && !cast.includes(block.speaker)}
+        title="Who says this row: click to pick, or type a first letter" aria-label="Speaker, row {n}: {who}. Click to change" aria-haspopup="menu"
+        disabled={lock.on} onclick={chooseSpeaker} onkeydown={speakerKey}>
+        <span class="tint" aria-hidden="true" style:background={tint}></span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>{#if helpers.on('speaker-list')}<span class="opens" aria-hidden="true">▾</span>{/if}
+      </button>
+    {/if}
     {#if block.note}<p class="note" data-hide>{block.note}</p>{/if}
     {#if visit?.edits && was && was.dialogue !== block.dialogue}{@render before(was.dialogue, 'Dialogue', n)}{/if}
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
@@ -328,7 +320,7 @@
     </div>
   {/if}
   <!-- HP-2: the keys of the row being typed in, in the space the row already has under its words (no row moves). -->
-  {#if !lock.on}<div class="keys" style:grid-column="{cast ? 4 : 3} / -1"><RowKeys /></div>{/if}
+  {#if !lock.on}<div class="keys" style:grid-column="3 / -1"><RowKeys /></div>{/if}
 </div>
 
 <!-- A folded column's cell: a grey dot when the row has something in that column, so nothing is hidden silently. -->
@@ -457,17 +449,18 @@
   .old { flex: 1 0 100%; margin: 2px 0 0 -8px; padding: 6px 8px; border-radius: var(--radius-m); background: var(--surface-sunken); color: var(--muted);
     font-size: var(--text-l); line-height: 1.55; white-space: pre-wrap; }
   .old.big { font-size: var(--text-3xl); }
-  /* Who says the row (#221): a round button, the speaker's initial in a dot; grey for the narrator. */
-  .speaker { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 28px; margin-top: -2px; padding: 0 10px 0 4px;
-    border: 1px solid var(--line); border-radius: var(--pill); background: var(--white); color: var(--ink); font-size: var(--text-m); }
-  .speaker:hover { border-color: var(--line-strong); }
-  .speaker.narrator, .speaker.gone { color: var(--muted); }
-  .initial { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: var(--round);
-    color: var(--white); font-size: var(--text-xs); font-weight: 600; }
-  .speaker.folded { min-height: 28px; margin: -2px 0 0; padding: 0 4px; border: 0; background: none; }
-  .speaker.folded:hover .initial { box-shadow: 0 0 0 2px var(--white), 0 0 0 3px var(--line-strong); }
+  /* Who says the row (#221; UI-4): a small uppercase name with the speaker's dot above the dialogue, like Review's. */
+  .said { position: relative; }
+  .speaker { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 18px; margin: 0 0 4px; padding: 0;
+    border: 0; border-radius: var(--radius-s); background: none; color: var(--muted); font-size: var(--text-s); font-weight: 600;
+    letter-spacing: 0.04em; text-transform: uppercase; }
+  .speaker:hover:not(:disabled) { color: var(--accent); }
+  /* Not named here: in the row's top padding, seen on hover or with the keyboard, so rows never move. */
+  .speaker:not(.named) { position: absolute; top: -19px; left: 0; margin: 0; opacity: 0; }
+  .row:hover .speaker:not(.named), .speaker:not(.named):focus-visible { opacity: 1; }
+  .tint { flex: none; width: 7px; height: 7px; border-radius: var(--round); }
   .speaker .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .speaker .opens { flex: none; margin-left: -1px; font-size: var(--text-xs); color: var(--muted); }
+  .speaker .opens { flex: none; font-size: var(--text-xs); }
   .flag-note { grid-column: var(--notes-from) / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px;
     padding: 2px 4px 2px 12px; border-radius: var(--radius-l); background: var(--flag-tint); color: var(--flag); font-size: var(--text-m); }
   .flag-note label { display: flex; flex: 1 1 280px; align-items: center; gap: 8px; min-width: 0; }
