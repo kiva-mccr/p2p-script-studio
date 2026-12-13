@@ -42,3 +42,6 @@ up to date is handed over by the Editor as `parts` (takes, comments, missing fil
   file go through `closing()` (`lib/leaving.ts`), so the example's Start over and Undo wait for them.
 - `open(path, parts, branch)` opens the script in a branch (HI-4c); `close` writes the last "… is editing" file in
   the folder worked in (`file.work`), not the script's.
+- Reload to a new version (KP-11) saves through `saver()` (lib/leaving.ts), registered at the start of `open`, not in
+  `start`: the script shows and takes typing before comments, takes and counts are read, and under load Reload saved
+  nothing in that gap (NV-1). It does nothing until the script is read (`file.script`).

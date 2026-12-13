@@ -175,6 +175,6 @@ line; finished steps themselves go in ROADMAP.md.
   the design system "P2P Script Studio" (https://claude.ai/artifact/2uY4N9QarQZBZE4acQjfoD): the user's next step
   is fiddling with the look there, then landing each change in tokens.css. UI-3 (the state in a grey line under the name, board C) is done;
   UI-4 (speaker joins the dialogue) and UI-5 (⋯ round
-  like ?) are done. NV-1 (typing lost at a new version's Reload, flaky in CI) is in ROADMAP.md's known problems.
+  like ?) are done. NV-1 (typing lost at a new version's Reload, flaky in CI) is done (2026-12-13): Reload saves from the moment the script shows.
 - AR-8 (2026-12-12, the user's go) is done: AR-8a (one look for messages, screens/Notice.md) and AR-8b (every
   remembered choice listed in Settings, with Find a setting: screens/ScreenChoices.md, lib/choices.svelte.md).

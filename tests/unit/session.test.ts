@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
 import { filesRead, readText } from '../../src/lib/read';
+import { saved } from '../../src/lib/leaving';
 import { Session, type Parts } from '../../src/lib/session.svelte';
 
 // An open script's life (lib/session.svelte.ts), against a folder in memory with the clock in the test's hands.
@@ -79,6 +80,34 @@ describe('Session', () => {
     const ticks = calls.counts;
     await vi.advanceTimersByTimeAsync(120_000);
     expect(calls.counts).toBe(ticks); // closed: the clock has stopped
+  });
+
+  // NV-1: the script can be typed in as soon as it is open, while comments, takes and counts are still read (`start`
+  // comes after them). "New version" Reload's `saved()` must already save that typing.
+  it('typing before the clock starts is saved by saved() (Reload to a new version)', async () => {
+    const { session } = await opened();
+    session.file.script!.intro = 'Typed just before the reload.';
+    session.file.edited();
+    expect(session.file.status).toBe('waiting');
+    await saved();
+    expect(session.file.status).toBe('saved');
+    expect(session.file.shared).toContain('Typed just before the reload.');
+    session.close('Sam');
+  });
+
+  it('a script closed while it still opens leaves no saver behind', async () => {
+    const root = await memFolder('Shared');
+    const dir = await root.getDirectoryHandle('Episode', { create: true });
+    const w = await (await dir.getFileHandle('script.md', { create: true })).createWritable();
+    await w.write(SCRIPT);
+    await w.close();
+    const session = new Session(root, () => 'Sam', () => {}, () => {});
+    const opening = session.open(['Episode'], {} as Parts);
+    session.close('Sam');
+    expect(await opening).toBe(true);
+    const leave = vi.spyOn(session.file, 'leave');
+    await saved();
+    expect(leave).not.toHaveBeenCalled();
   });
 
   it('a hidden tab is not checked; shown again, it is checked at once', async () => {

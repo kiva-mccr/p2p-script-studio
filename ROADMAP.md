@@ -3167,9 +3167,10 @@ What was never seen working for real, bugs found but not fixed, and open risks, 
 one line per step, stays in docs/known-gaps.md; these are its groups plus problems found elsewhere. Open steps above
 each carry a one-line "Risk:".
 
-- [ ] **NV-1** (found 2026-12-13): typing just before the new-version notice's Reload can be lost: in
-  `newversion.spec`'s first test, under load, script.md lacks the typed words after the reload in 2 runs of 6, on main
-  too, and polling doesn't bring them. Not yet looked into; it made UI-4's CI fail once (re-run passed).
+- [x] **NV-1** (found 2026-12-13, fixed 2026-12-13): typing just before the new-version notice's Reload could be lost.
+  The Reload's save was only set up once comments, takes and counts were read (`Session.start`), but the script can be
+  typed in as soon as it shows; under load Reload then saved nothing. The save is now set up as the script opens
+  (lib/session.svelte.md). `newversion.spec` Reload test: 3 failures in 8 under load before, 0 in 110 after.
 - [ ] **KP-1** Windows and Edge: nearly every step was seen only in test Chromium on Linux. Not seen on the work PC:
   Edge's spell check and IME in the live Markdown boxes (LM-1 to LM-3), the sealed app's Save and Open windows
   (SE-10, SE-13), picture-in-picture (PB-4), printing (EX-15, EX-18), right-click and Shift+right-click (AR-7b), the
