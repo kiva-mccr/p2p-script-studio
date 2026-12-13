@@ -1814,14 +1814,17 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   would expect from a modern editor"). Mock-up https://claude.ai/artifact/AFXYLLyV5izy86qxVaK93S; Kiva's picks: all
   four steps, one PR each; no tile sizes (Grid / List only); no Sort menu, List's headings sort; no details pane, the
   details are List's columns and Space opens a file big in our own previews (not GLightbox); Find forgives typos
-  (uFuzzy). Libraries: uFuzzy, TanStack Table, wavesurfer.js, roving-tabindex, bits-ui (in). Not taken: SVAR File
+  (uFuzzy). Libraries: uFuzzy, TanStack Table, wavesurfer.js, Tabster (for the arrow keys), bits-ui (in). Not taken: SVAR File
   Manager (a folder-tree explorer with its own look), PhotoSwipe (no release since 2024), exifr (none since 2022).
   - [x] **AS-16a** Kind chips (All, Pictures, Videos, Sound, Documents, Links, Not in any row; one with none left out)
     and Find over a file's name and its rows' words, typos forgiven (lib/browse.ts, uFuzzy 1.0.19), in Reuse a file
     and the Assets tab. Recorded takes are never listed (they are in `voice/`; Kiva: "sounds should only be the
     manually uploaded ones"). Also: browse-only Files no longer says "Shift+click ticks a run".
-  - [ ] **AS-16b** Space or Look opens a file big in our own previews (videos and sound play), arrows flip; arrow keys
-    move across the tiles (roving-tabindex), Enter ticks, Ctrl+A ticks all shown.
+  - [x] **AS-16b** Space or Look opens a file big in our own previews (screens/LookBig.svelte: the photo itself, a
+    video or sound in the one player, a PDF's page 1, a text's first lines), ← → go through the files, Enter ticks, Esc
+    closes only the look; arrow keys move across the tiles by Tabster's Mover (lib/tabgrid.ts; roving-tabindex was
+    checked and left: a fixed column count, an unreachable last row, a debug log in its published file); Ctrl+A ticks
+    every file shown.
   - [ ] **AS-16c** Grid / List; List shows kind, length, pixels, file size and rows, its headings sort on a click and
     reverse on a second (TanStack Table); right-click menu (Look, Tick, Open, Show rows, Rename, Edit); Rename any file
     in this script, every row using it rewritten (AS-10's way).

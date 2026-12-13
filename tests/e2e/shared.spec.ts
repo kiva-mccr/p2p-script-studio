@@ -265,6 +265,32 @@ test('the kind chips narrow the files, and Find forgives a typo and finds a file
   await expect(box).toContainText('Nothing in videos matches "snowplow".');
 });
 
+// AS-16b (Kiva's picks, 2026-12-13): arrows move across the tiles (Tabster), Space opens a file big in our own
+// previews, ← → go through the files, Enter ticks, Esc closes only the look; Ctrl+A ticks every file shown.
+test('the keyboard moves across the tiles, Space looks at a file big, and Ctrl+A ticks every file shown', async ({ page }) => {
+  const box = await openBrowser(page);
+  const tiles = box.locator('.tile');
+  await expect(box.locator('.body[data-tabster]')).toHaveCount(1); // Tabster fetched and on the grid
+  await tiles.first().focus(); // this script's leaf.svg
+  await page.keyboard.press('ArrowRight');
+  await expect(tiles.nth(1)).toBeFocused(); // on to The Water Cycle's cloud.mp4
+  await page.keyboard.press('Space');
+  await expect(box.getByRole('dialog', { name: 'Look at cloud.mp4' })).toContainText('MP4'); // a made-up video: its kind
+  await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'false'); // Space looks, never ticks
+  await page.keyboard.press('ArrowRight');
+  await expect(box.getByRole('dialog', { name: 'Look at leaf.svg' }).locator('img')).toBeVisible(); // the whole picture
+  await page.keyboard.press('Enter');
+  await expect(box.getByRole('button', { name: 'Untick' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(box.getByRole('dialog', { name: /Look at/ })).toHaveCount(0);
+  await expect(box).toBeVisible(); // Esc closed only the look
+  await expect(tiles.nth(2)).toBeFocused();
+  await expect(tiles.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Control+a');
+  await expect(box.getByRole('button', { name: 'Add 4 to row 1' })).toBeVisible();
+  await expect(box.locator('.tile.on .tick')).toHaveText(['2', '3', '1', '4']); // the one ticked first stays first
+});
+
 test('Find with no match says so, and Esc closes the window', async ({ page }) => {
   const box = await openBrowser(page);
   await box.getByLabel('Find').fill('zebra');

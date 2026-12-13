@@ -10,7 +10,7 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   while `playing` and is put at `at`.
 
 - **Used by:** `screens/Preview.svelte` (a file's video, edited or not, and its sound), `PreviewShot.svelte` (the
-  timeline's preview), `VideoPreview.svelte`, `VoicePreview.svelte` and `Subtitles.svelte` (Export), `Editor.svelte` (the takes' player).
+  timeline's preview), `LookBig.svelte` (a file looked at big, AS-16b), `VideoPreview.svelte`, `VoicePreview.svelte` and `Subtitles.svelte` (Export), `Editor.svelte` (the takes' player).
   **Tests:** `tests/unit/oneplayer.test.ts` (no other screen draws a `<video>` or `<audio>`), `tests/e2e/previews.spec.ts`,
   `clipedit.spec.ts`, `catchup.spec.ts`, `timeline.spec.ts`, `video.spec.ts`, `voice.spec.ts`, `subtitles.spec.ts`.
 - **Tour:** none.
