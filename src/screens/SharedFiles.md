@@ -29,7 +29,7 @@ listed, a file or link opens in a new tab, and a script's name opens that script
 
 - List (AS-16c, screens/FileList.md): Grid / List beside the chips; the list's facts (lib/fileinfo.md) are read only
   while it is shown, four files at a time, each once per opening. A file's right-click menu (`fileActs`: Look, Tick,
-  Open) is on the grid's `.cell` and the list's line. In the list, ← → in the look follow the lines as sorted.
+  Open) is on the grid's `.cell` and the list's line. In the list, Shift+click's run, Ctrl+A's numbering and ← → in the look follow the lines as sorted (`inOrder`).
 
 - A `Window` (screens/Window.md): Esc or × closes it, no browser dialogs.
 - Thumbnails (PF-21) are made only when a tile comes into view, through `makePreview` with the picture's `thumbKey`, so

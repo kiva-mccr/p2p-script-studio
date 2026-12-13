@@ -144,6 +144,8 @@ test('Cover hides the script and names on every screen, and none of the app\'s o
   await expect(page.getByRole('dialog')).toBeVisible();
   await readsDone(page); // the files it offers are listed
   await check(page, 'Write, reuse a file', false);
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click();
+  await check(page, 'Write, reuse a file, list', false);
   await page.keyboard.press('Escape');
   await page.getByLabel('Dialogue, row 1').click();
   await page.getByLabel('Dialogue, row 1').evaluate((el: HTMLTextAreaElement) => (el.setSelectionRange(0, 5), el.dispatchEvent(new Event('select'))));

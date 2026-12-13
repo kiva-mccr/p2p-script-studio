@@ -526,3 +526,14 @@ test('a skim asks for the moment under the pointer first, and keeps its stills f
   await skimAt(0.25);
   expect(await asks()).toHaveLength(2);
 });
+
+test('in a sorted List, Ctrl+A numbers the ticks in the order the lines show', async ({ page }) => {
+  const box = await openBrowser(page, { 'Water Cycle/assets/photo.bmp': 'base64:' + bmp(300, 200).toString('base64') });
+  await box.getByRole('group', { name: 'View' }).getByRole('button', { name: 'List' }).click();
+  await expect(box.locator('tbody tr').filter({ hasText: 'photo.bmp' })).toContainText('300 × 200');
+  await box.getByRole('button', { name: 'Name' }).click();
+  await expect(box.locator('tbody .file')).toHaveText(['cloud.mp4', 'leaf.svg', 'leaf.svg', 'photo.bmp', 'Rain sound']);
+  await box.locator('tbody .tile').first().focus();
+  await page.keyboard.press('Control+a');
+  await expect(box.locator('tbody .tick')).toHaveText(['1', '2', '3', '4', '5']);
+});

@@ -127,17 +127,21 @@
   // Rename (AS-16c, Kiva 2026-12-13: "rename … for sure"; here in the Assets tab): F2 or the right-click menu turns a
   // file's name into a box; Enter (or leaving it) renames the file in assets/ and on every row, one Undo step (AS-10's
   // renameAsset); Esc leaves it. Only a file of this script's own assets/ that is there, and not while locked.
+  // `renaming` is the place being renamed, not the file: by row, a file in two rows has two places, and two boxes
+  // fought for the keyboard (the fresh-eyes review). `at` is the row by row, 0 in the by-need list.
   let renaming = $state<string | null>(null);
+  const placeId = (a: Asset, at: number) => `${at}:${a.target}`;
   let typed = $state('');
   const canRename = (a: Asset) => !lock.on && a.kind === 'path' && /^assets\/[^/]+$/.test(a.target) && !missing.has(a.target);
-  function startRename(a: Asset) {
+  function startRename(a: Asset, at: number) {
     if (!canRename(a)) return;
     typed = a.target.slice(7);
-    renaming = a.target;
+    renaming = placeId(a, at);
   }
-  async function rename(a: Asset) {
-    if (renaming !== a.target) return;
+  async function rename(a: Asset, at: number) {
+    if (renaming !== placeId(a, at)) return;
     renaming = null;
+    if (!canRename(a)) return; // locked, or the file gone, while the box was open
     const old = a.target.slice(7), wanted = newName(old, typed);
     if (!wanted) return;
     try {
@@ -153,13 +157,13 @@
     const dot = box.value.lastIndexOf('.');
     box.setSelectionRange(0, dot > 0 ? dot : box.value.length);
   };
-  function nameKey(e: KeyboardEvent, a: Asset) {
-    if (e.key === 'Enter') (e.preventDefault(), void rename(a));
+  function nameKey(e: KeyboardEvent, a: Asset, at: number) {
+    if (e.key === 'Enter') (e.preventDefault(), void rename(a, at));
     else if (e.key === 'Escape') (e.preventDefault(), e.stopPropagation(), (renaming = null));
   }
-  const fileActs = (a: Asset) => () => [
+  const fileActs = (a: Asset, at = 0) => () => [
     a.kind !== 'words' && { name: a.kind === 'link' ? 'Open the link' : 'Open', run: () => void open(a) },
-    canRename(a) && { name: 'Rename', key: 'F2', run: () => startRename(a) },
+    canRename(a) && { name: 'Rename', key: 'F2', run: () => startRename(a, at) },
     '-' as const,
     ...a.rows.map((n) => ({ name: `Go to row ${n}`, run: () => onJump(n) })),
   ];
@@ -184,11 +188,11 @@
   }
 </script>
 
-{#snippet opener(asset: Asset)}
-  {#if renaming === asset.target}
-    <input class="rename" aria-label="New name for {asset.target.slice(7)}" bind:value={typed} {@attach pickStem} onkeydown={(e) => nameKey(e, asset)} onblur={() => rename(asset)} data-hide />
+{#snippet opener(asset: Asset, at: number)}
+  {#if renaming === placeId(asset, at)}
+    <input class="rename" aria-label="New name for {asset.target.slice(7)}" bind:value={typed} {@attach pickStem} onkeydown={(e) => nameKey(e, asset, at)} onblur={() => rename(asset, at)} data-hide />
   {:else}
-    <button class="open" onclick={() => open(asset)} onkeydown={(e) => e.key === 'F2' && (e.preventDefault(), startRename(asset))}><span data-hide>{asset.label}</span></button>
+    <button class="open" onclick={() => open(asset)} onkeydown={(e) => e.key === 'F2' && (e.preventDefault(), startRename(asset, at))}><span data-hide>{asset.label}</span></button>
   {/if}
 {/snippet}
 
@@ -203,7 +207,7 @@
       {#if kind === 'find'}
         <span data-hide>{bare(asset.label)}</span>
       {:else}
-        {@render opener(asset)}
+        {@render opener(asset, 0)}
         <span class="where" data-hide>{asset.kind === 'link' ? asset.target.replace(/^https?:\/\//, '') : asset.target}</span>
       {/if}
     </span>
@@ -251,9 +255,9 @@
                 {#if asset.kind === 'words'}
                   <li class="find">To find: <span data-hide>{bare(asset.label)}</span>{#if asset.who.length}{' · '}<span data-hide>{asset.who.join(', ')}</span>{/if}</li>
                 {:else if asset.kind === 'path' && missing.has(asset.target)}
-                  <li class="lost"><button class="open" onclick={() => open(asset)}><span data-hide>{asset.label}</span></button> · missing</li>
+                  <li class="lost" {@attach acts(fileActs(asset, row.n))}><button class="open" onclick={() => open(asset)}><span data-hide>{asset.label}</span></button> · missing</li>
                 {:else}
-                  <li {@attach acts(fileActs(asset))}>{@render opener(asset)}{asset.kind === 'link' ? ' ↗' : ''}</li>
+                  <li {@attach acts(fileActs(asset, row.n))}>{@render opener(asset, row.n)}{asset.kind === 'link' ? ' ↗' : ''}</li>
                 {/if}
               {/each}
             </ul>

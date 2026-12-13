@@ -134,3 +134,18 @@ test('a file is renamed from the Assets tab with F2 or the right-click menu, in 
   await expect.poll(() => listFiles(page, 'Episode 03/assets')).toContain('leaf-closeup.jpg');
   await expect.poll(() => readFile(page, 'Episode 03/script.md')).toContain('- assets/leaf-closeup.jpg');
 });
+
+test('by row, a file in two rows is renamed from one of them', async ({ page }) => {
+  const twice = example.replace('- assets/park-shot-list.txt', '- assets/park-shot-list.txt\n- assets/leaf-closeup.jpg');
+  await setUp(page, '#/Episode%2003', { ...FILES, 'Episode 03/script.md': twice });
+  await page.getByRole('button', { name: /^Assets/ }).click();
+  const assets = page.getByRole('region', { name: 'Assets' });
+  await assets.getByRole('button', { name: /^Order/ }).click();
+  await expect(assets.getByRole('button', { name: 'leaf-closeup.jpg' })).toHaveCount(2);
+  await assets.getByRole('button', { name: 'leaf-closeup.jpg' }).last().press('F2');
+  await expect(assets.getByLabel('New name for leaf-closeup.jpg')).toHaveCount(1); // one box, where F2 was pressed
+  await page.keyboard.type('green leaf');
+  await page.keyboard.press('Enter');
+  await expect(assets.getByRole('button', { name: 'green leaf.jpg' })).toHaveCount(2);
+  await expect.poll(async () => (await readFile(page, 'Episode 03/script.md')).split('- assets/green leaf.jpg').length).toBe(3);
+});

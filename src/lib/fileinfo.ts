@@ -48,7 +48,8 @@ async function mediaFacts(file: File): Promise<{ width?: number; height?: number
   const { Input, BlobSource, ALL_FORMATS } = await import('mediabunny');
   const input = new Input({ source: new BlobSource(file), formats: ALL_FORMATS });
   try {
-    const seconds = await input.computeDuration();
+    // The container's own length first: computeDuration reads an MP3 or a WebM without cues to its end.
+    const seconds = (await input.getDurationFromMetadata()) ?? (await input.computeDuration());
     const video = await input.getPrimaryVideoTrack();
     return video ? { seconds, width: video.displayWidth, height: video.displayHeight } : { seconds };
   } finally {

@@ -1,7 +1,8 @@
 <script lang="ts" module>
   import type { Facts } from '../lib/fileinfo';
   /** One file as the List view shows it. `place`: its tick's number from 1, 0 unticked, -1 when nothing can be ticked. */
-  export type Line = { key: string; name: string; uses: string; kind: string; facts?: Facts; place: number };
+  /** `from`: the script it is in, `own` when that is the app's words ("In this script", "Wiki"), not a script's title. */
+  export type Line = { key: string; name: string; from: string; own: boolean; uses: string; kind: string; facts?: Partial<Facts>; place: number };
 </script>
 
 <script lang="ts">
@@ -59,13 +60,13 @@
         <td class="name">
           <button class="tile" aria-pressed={l.place >= 0 ? l.place > 0 : undefined} onclick={(e) => onClick(l.key, e)} ondblclick={() => onDouble(l.key)} onkeydown={(e) => onKey(l.key, e)}>
             {#if l.place >= 0}<span class="tick" aria-hidden="true">{l.place || ''}</span>{/if}
-            <span class="words"><span class="file" title={l.name} data-hide>{l.name}</span><span class="uses" data-hide>{l.uses}</span></span>
+            <span class="words"><span class="file" title={l.name} data-hide>{l.name}</span><span class="uses">{#if l.own}{l.from}{:else}<span data-hide>{l.from}</span>{/if} · {l.uses}</span></span>
           </button>
         </td>
         <td>{l.kind}</td>
         <td class="n">{f?.seconds ? clock(f.seconds) : ''}</td>
         <td class="n">{f?.width && f.height ? `${f.width} × ${f.height}` : ''}</td>
-        <td class="n">{f ? bytesText(f.bytes) : ''}</td>
+        <td class="n">{f?.bytes !== undefined ? bytesText(f.bytes) : ''}</td>
       </tr>
     {/each}
   </tbody>

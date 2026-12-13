@@ -53,7 +53,7 @@
   let anchor: Pick | null = null;
   function toggle(g: SharedScript, f: SharedFile, e: MouseEvent) {
     if (e.ctrlKey || e.metaKey || e.shiftKey) helpers.used('pick-keys');
-    const all = shown.flatMap((sg) => sg.files.map((sf) => ({ group: sg, file: sf })));
+    const all = inOrder();
     const from = anchor ? all.findIndex((p) => same(p, anchor!.group, anchor!.file)) : -1;
     const to = all.findIndex((p) => same(p, g, f));
     anchor = { group: g, file: f };
@@ -75,9 +75,11 @@
   let body = $state<HTMLElement>();
   // The list's lines as shown (sorted by a heading, AS-16c), else the grid's order.
   const listRows = () => [...(body?.querySelectorAll<HTMLElement>('tbody tr') ?? [])];
+  // The files as the person sees them: Shift+click's run, Ctrl+A's numbering and ← → in the look all follow it.
+  const inOrder = (): Pick[] => (view === 'list' ? listRows().flatMap((tr) => byKey.get(tr.dataset.key ?? '') ?? []) : flat);
   function step(by: number) {
     if (!look) return;
-    const order = view === 'list' ? listRows().flatMap((tr) => byKey.get(tr.dataset.key ?? '') ?? []) : flat;
+    const order = inOrder();
     const at = order.findIndex((p) => same(p, look!.group, look!.file));
     const next = order[at + by];
     if (next) look = next;
@@ -97,7 +99,7 @@
   function bodyKey(e: KeyboardEvent) {
     if (!onAdd || !(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'a' || e.target instanceof HTMLInputElement) return;
     e.preventDefault();
-    picked = [...picked, ...flat.filter((p) => placeOf(p.group, p.file) < 0)];
+    picked = [...picked, ...inOrder().filter((p) => placeOf(p.group, p.file) < 0)];
   }
   // AS-16c (Kiva's picks, 2026-12-13): a List view beside the grid, each file's details as columns (FileList.svelte),
   // read from the files only while the list is shown; and a right-click menu on a file (lib/acts.ts).
@@ -109,6 +111,7 @@
     const todo = flat.filter((p) => p.file.kind === 'path' && !factsAsked.has(keyOf(p)));
     todo.forEach((p) => factsAsked.add(keyOf(p)));
     void eachAtOnce(todo, async (p) => {
+      if (closed) return;
       const file = await folderOf(p.group).then((d) => assetFile(d, p.file.target)).catch(() => null);
       const got = file && (await factsOf(file, p.file.name));
       if (got && !closed) facts = { ...facts, [keyOf(p)]: got };
@@ -247,8 +250,8 @@
   const lines = $derived(flat.map((p): Line => {
     const k = keyOf(p), place = onAdd ? placeOf(p.group, p.file) + 1 : -1;
     const seconds = lengths[`${p.group.folder}/${p.file.target}`];
-    const got = facts[k] ?? (seconds ? { bytes: 0, seconds } : undefined);
-    return { key: k, name: p.file.name, uses: `${p.group.title} · ${usesOf(p.group, p.file)}`, kind: p.file.kind === 'link' ? 'Link' : kindName(p.file.name), facts: got, place };
+    const got = facts[k] ?? (seconds ? { seconds } : undefined); // the grid's length till the file is read, no size
+    return { key: k, name: p.file.name, from: p.group.title, own: !!(p.group.here || p.group.wiki), uses: usesOf(p.group, p.file), kind: p.file.kind === 'link' ? 'Link' : kindName(p.file.name), facts: got, place };
   }));
   const chipName = $derived(CHIPS.find(([c]) => c === chip)?.[1].toLowerCase() ?? '');
   const count = $derived((groups ?? []).reduce((n, g) => n + g.files.length, 0));
