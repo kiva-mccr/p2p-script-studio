@@ -110,3 +110,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-13,89c3a8a,732,406,37351,6609,853,99,"A fold keeps the rows it didn't change, so a click while opening keeps its cursor (KP-24)"
 2026-12-13,7c16a68,735,406,37366,6609,854,99,"Reuse a file asks for a video's skim each time, so the first ones draw again after 24 newer (KP-28)"
 2026-12-13,536695f,734,407,37490,6635,856,99,"AS-16d: sound tiles show their waveform; resting the pointer plays from there"
+2026-12-13,062dff0,736,407,37491,6637,856,99,"Tests for the shared folder's clean-up, an export's missing file and saving sources; a new source no longer writes over a teammate's (KP-16)"
