@@ -120,7 +120,7 @@ export async function picture(file: File, path: string, lastFrame: boolean, edit
     v.onerror = () => fail(new Error('video'));
     v.currentTime = moment(edit, length, lastFrame) ?? (lastFrame ? Math.max(0, v.duration - 0.05) : 0.01);
   });
-  if (v.videoWidth) await frameThere(v); // PB-7: drawn right after `seeked`, a busy page could give a blank
+  if (v.videoWidth) await frameThere(v); // PB-7b: drawn right after `seeked`, a busy page could give a blank
   if (!edit?.crop) return v;
   const canvas = cropped(v, v.videoWidth, v.videoHeight, edit.crop, most);
   free(v);
