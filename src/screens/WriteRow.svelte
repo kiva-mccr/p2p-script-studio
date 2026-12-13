@@ -227,7 +227,7 @@
   <div class="mic-cell">
     {#if !lock.on}
     <button data-tour="take" title={block.speaker ? `${block.speaker} reads this row` : undefined} class="mic" class:has={take} class:on={recording && !voice.cue} class:cue={recording && voice.cue} disabled={!block.id}
-      onclick={onMic} aria-label={recording ? `Stop recording row ${n}` : take ? `Record row ${n} again` : `Record row ${n}`}>
+      onclick={(e) => e.detail < 2 && onMic()} aria-label={recording ? `Stop recording row ${n}` : take ? `Record row ${n} again` : `Record row ${n}`}>
       {#if recording && voice.cue}
         <svg class="ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" /></svg>{@render micIcon()}
       {:else if recording}■{:else}{@render micIcon()}{/if}

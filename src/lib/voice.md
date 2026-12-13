@@ -78,7 +78,11 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
 - KP-27: a recorder hears one `onstop`, so a recording is stopped once. A second `stop` on the same recording (a
   double click) returns the first one's promise, and Esc (`cancel`) after Stop does nothing: Stop came first. Before,
   the second stop took the `onstop`, the first never settled, and after Esc `saving` stayed set and the take was lost.
-  Write also makes one Undo per recording (told by `started`).
+  Write calls `willStop` the moment Stop is clicked (it reads the old take for Undo before calling `stop`), so an Esc
+  during that read keeps the take too. Write also makes one Undo per recording (told by `started`).
 - KP-27: `remove` and `putBack` first `#settle` the row: a stopped take not yet written for it is dropped (`#gone`, a
   count per row taken when Stop is pressed), one being written is waited for, a kept one forgotten. Before, a take
-  deleted or undone while the new one was saving came back when that save landed.
+  deleted or undone while the new one was saving came back when that save landed. It waits for the retry of kept
+  takes too, and forgets the row's kept take again after (a save that failed meanwhile). `stop` resolves false when
+  its take was dropped, and Write then makes no Undo. It waits for every row's saves, not just its own: simple, and
+  a save is a second or so. `useFile` waits its turn behind the stopped takes, so the file picked last is the take.

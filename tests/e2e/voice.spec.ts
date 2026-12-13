@@ -129,6 +129,34 @@ test('Esc during the cue after Stop keeps the take: Stop came first (KP-27)', as
   expect(JSON.parse(await readFile(page, 'Episode 03/voice/row-k3f9a.json'))).toMatchObject({ by: 'Sam' });
 });
 
+test('Esc after Stop keeps a new take while the old one is read for Undo (KP-27)', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await expect(page.locator('.take')).toHaveCount(1);
+  const first = await readFile(page, 'Episode 03/voice/row-k3f9a.json');
+  // The old take is read slowly, as from a busy shared drive: Stop waits on it before it stops the recording.
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      return read.call(this).then((data) => new Promise((done) => setTimeout(() => done(data), 300)));
+    };
+  });
+  await page.getByRole('button', { name: 'Record row 1 again' }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.toasts')).toContainText('New take for row 1 saved.');
+  await expect.poll(() => readFile(page, 'Episode 03/voice/row-k3f9a.json')).not.toBe(first);
+});
+
+test('a quick double click on Stop does not start recording again (KP-27)', async ({ page }) => {
+  await openExample(page);
+  await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
+  await page.getByRole('button', { name: 'Stop recording row 1' }).dblclick(); // the fake's sound comes at once: the second click lands on Record
+  await expect(page.getByRole('button', { name: 'Record row 1 again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Stop recording row 1' })).toHaveCount(0);
+});
+
 test('a take deleted while the new one is still saving stays deleted (KP-27)', async ({ page }) => {
   await openExample(page);
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();

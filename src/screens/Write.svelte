@@ -142,19 +142,21 @@
 
   // A take recorded again replaces the old one when it stops; Undo writes the old one back (UX-2, board 72). Ctrl+Z
   // undoes a first take too (UX-15): it is deleted, and Ctrl+Y writes it back.
-  // A double click on Stop: the first click makes the take and its Undo; the second, on the same recording (told by
-  // when it started), does nothing (KP-27).
+  // A double click on Stop (KP-27): the first click makes the take and its Undo; the second, on the same recording
+  // (told by when it started), does nothing; WriteRow drops a double click's second click anyway. A take deleted or
+  // put back while it was saving makes no Undo.
   let stopped = 0;
   async function stopTake(id: string) {
     if (stopped === voice.started) return;
     stopped = voice.started;
+    voice.willStop();
     await newTake(id, () => voice.stop(dir, name, lineOf(id)));
   }
 
   // A take made by `make` (recorded, or a sound file), with the same Undo as above.
-  async function newTake(id: string, make: () => Promise<void>) {
+  async function newTake(id: string, make: () => Promise<unknown>) {
     const held = await voice.hold(dir, id);
-    await make();
+    if ((await make()) === false) return;
     const n = numbers.get(script.blocks.find((b) => b.type === 'row' && b.id === id)!);
     const made = voice.takes[id] && (await voice.hold(dir, id));
     if (!made) return;
