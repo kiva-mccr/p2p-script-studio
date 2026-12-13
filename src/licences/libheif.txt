@@ -1,0 +1,7 @@
+Inside heic-to, which turns a phone's HEIC photo into a JPEG: libheif (https://github.com/strukturag/libheif) and the
+HEVC decoder libde265 (https://github.com/strukturag/libde265), both by struktur AG, compiled to WebAssembly by
+heic-to (its README has the build steps). They run only in heic-to's own file, loaded when a HEIC photo is picked, so
+they can be swapped for another build.
+
+Both are under the GNU Lesser General Public License, version 3 (LGPL-3.0): its text is under heic-to in this list.
+The LGPL adds to the GNU General Public License, version 3: https://www.gnu.org/licenses/gpl-3.0.txt

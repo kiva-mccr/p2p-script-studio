@@ -25,6 +25,7 @@ const sourceOf = (d: Dependency) => (typeof d.repository === 'string' ? d.reposi
 // What the plugin can't see. Root-relative paths, read at build time.
 const BY_HAND: (Omit<Piece, 'text'> & { file: string })[] = [
   { name: 'LAME MP3 encoder', version: '3.100', licence: 'LGPL-2.0-or-later', source: 'https://sourceforge.net/projects/lame/files/lame/3.100/', file: 'src/licences/lame.txt' },
+  { name: 'libheif and libde265 (inside heic-to)', version: '', licence: 'LGPL-3.0', source: 'https://github.com/strukturag/libheif', file: 'src/licences/libheif.txt' },
   { name: 'Inter, the font (@fontsource-variable/inter)', version: '5.3.0', licence: 'OFL-1.1', source: 'https://github.com/rsms/inter', file: 'node_modules/@fontsource-variable/inter/LICENSE' },
   { name: 'Whisper base (speech model, onnx-community/whisper-base_timestamped, from OpenAI\'s whisper-base)', version: '', licence: 'Apache-2.0', source: 'https://huggingface.co/openai/whisper-base', file: 'node_modules/@huggingface/transformers/LICENSE' },
   { name: 'Moonshine base (speech model, onnx-community/moonshine-base-ONNX, from Useful Sensors)', version: '', licence: 'MIT', source: 'https://huggingface.co/UsefulSensors/moonshine-base', file: 'src/licences/moonshine.txt' },

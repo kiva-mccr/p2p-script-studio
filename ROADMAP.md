@@ -3458,8 +3458,8 @@ Settings › You; older work follows a new name; the picture is centred, and can
   notices (the build strips the libraries' headers). rollup-plugin-license writes `licences.txt` at build time from
   what the page and every worker really bundle, plus by hand LAME (LGPL, inside wasm-media-encoders' .wasm), the Inter
   font (OFL) and the speech models; ? › Licences shows it on the website and in the sealed file (lib/licences.md). The
-  build fails on a GPL, AGPL or unlicensed piece. Copyleft shipping today: mediabunny (MPL-2.0) and LAME (LGPL); heic-to
-  (PR 714's option B) would be LGPL-3.0 and joins the list on its own when bundled.
+  build fails on a GPL, AGPL or unlicensed piece. Copyleft shipping today: mediabunny (MPL-2.0), LAME (LGPL) and heic-to
+  (PR 714, LGPL-3.0, with libheif and libde265 inside, added by hand), each in a file of its own.
 
 ## Last (the user's order: these wait until everything above is done)
 
