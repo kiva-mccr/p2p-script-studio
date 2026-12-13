@@ -24,6 +24,7 @@
   import type { Player } from '../lib/play.svelte';
   import { Folds } from '../lib/folds.svelte';
   import { speakers } from '../lib/people';
+  import { whoShown } from '../lib/whoshown';
   import { chosenMic } from '../lib/mic';
   import { NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
@@ -87,11 +88,13 @@
   const folds = new Folds('write-folded');
   // room: the width left for the table with a side panel open on each side (DK-1), when columns fold for now to fit.
   $effect(() => folds.squeeze(room));
-  // Who says each row (#221, board 88): the script's speakers are its credits with a short name; the column shows once
-  // there is one (or a row still names someone), and a row's button goes round them, the narrator first.
+  // Who says each row (#221, board 88): the script's speakers are its credits with a short name, and a row's button goes
+  // round them, the narrator first. Since UI-4 the button sits above the dialogue, named only where the speaker changes
+  // (lib/whoshown.ts); there is no Speaker column. `hasCast`: once there is a speaker, or a row still names someone.
   const cast = $derived(speakers(script.front));
-  const speakerColumn = $derived(cast.length > 0 || script.blocks.some((b) => b.type === 'row' && b.speaker));
-  const columns = $derived(folds.grid('40px 28px', [1.25, 1, 0.8], speakerColumn));
+  const hasCast = $derived(cast.length > 0 || script.blocks.some((b) => b.type === 'row' && b.speaker));
+  const named = $derived(whoShown(script.blocks));
+  const columns = $derived(folds.grid('40px 28px', [1.25, 1, 0.8]));
 
   // Find and replace (AP-32, board 44): Ctrl+F opens the bar; with it open, Ctrl+F from elsewhere comes back to it,
   // and from inside it gives the browser's own find.
@@ -583,7 +586,7 @@
 <div class="table" bind:this={table} onkeydown={tableKeys} style:--find-h="{finding ? findHeight : 0}px" style:min-width="{folds.least}px">
   <div class="head grid" style:grid-template-columns={columns}>
     <span>#</span><span></span>
-    <FoldHeads {folds} speaker={speakerColumn} />
+    <FoldHeads {folds} />
   </div>
   {@render removedRows('')}
   {#each script.blocks as block, i (block)}
@@ -610,7 +613,7 @@
       <div class="far-row" data-row={block.id} data-block={i} style:height="{heightOf(block.id)}px" {@attach near} {@attach place}></div>
       {@render removedRows(block.id)}
     {:else}
-      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} {place} {carried} cite={kit} folded={folds.folded} cast={speakerColumn ? cast : null} {dir} {root} {folderName} {voice} {player} {canPlay}
+      <WriteRow bind:block={() => block, (b) => (script.blocks[i] = b)} {i} n={numbers.get(block)} {columns} {place} {carried} cite={kit} folded={folds.folded} cast={hasCast ? cast : null} named={named.has(block)} {dir} {root} {folderName} {voice} {player} {canPlay}
         lit={chosen === block.id && !player.on} flag={flagged.get(block.id)} flagAt={flagIds.indexOf(block.id) + 1} flagCount={flagIds.length}
         onStepFlag={(by) => stepFrom(block.id, by)} stepped={current === block.id} said={talkByRow.get(block.id) ?? []} talking={talkRow === block.id} {visit}
         came={came?.row === block.id ? came : null} start={started.get(block.id)} onPutBack={(field) => putBack(block, field)} {onChange} {onUndo} {onNotice} {onPlayFrom} {onFlag} {onTalk}

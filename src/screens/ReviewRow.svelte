@@ -28,10 +28,11 @@
 
   // One row of Review (mock-up 4): its number (▶ while the script can play), RV-4's and RV-15's marks, Comment, the
   // three columns to read (or a dot for a folded one), the take to listen to, and the flag's note.
-  let { dir, block, n, grid, shut, kit, was, by, stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
+  let { dir, block, n, named = null, grid, shut, kit, was, by, stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
     dir: FileSystemDirectoryHandle; // the script's folder: the files' previews are read from it
     block: Row;
     n: number;
+    named?: string | null; // the speaker's dot colour where the row names its speaker (UI-4, lib/whoshown.ts), else null
     grid: string; // the grid's columns, as the heading has them
     shut: Folds; // the columns folded away (RV-23)
     kit: CiteKit; // citations' marks (AP-8)
@@ -96,9 +97,9 @@
         data-hide onmouseup={(e) => onSelect(field, e.currentTarget)} onclick={onQuote} onmousemove={onHover}>{@html toHtml(text(block, field), kit.label)}</p>
     {/snippet}
     {#snippet content()}
-      <!-- Who says the row (#221), above its dialogue; none is the narrator. The files' previews above their names, as
+      <!-- Who says the row (#221), above its dialogue where the speaker changes (UI-4, lib/whoshown.ts), with their dot. The files' previews above their names, as
            big as in Write (Kiva, 2026-12-10); timeline-only files keep just their name, as Write folds them away. -->
-      {#if field === 'dialogue' && block.speaker}<div><p class="who" data-hide>{block.speaker}</p>{@render shown()}</div>
+      {#if field === 'dialogue' && named}<div><p class="who"><span class="tint" aria-hidden="true" style:background={named}></span><span data-hide>{block.speaker}</span></p>{@render shown()}</div>
       {:else if field === 'files'}<div><FilePreviews {dir} files={asShown(block).files.filter((f) => !f.timeline)} />{@render shown()}</div>
       {:else}{@render shown()}{/if}
     {/snippet}
@@ -178,7 +179,8 @@
   .cell { margin: 0; line-height: 1.55; white-space: pre-wrap; }
   .cell:global(.quoted) { cursor: pointer; } /* over a comment's words: a click goes to its card (RV-29) */
   .dialogue { font-size: var(--text-3xl); }
-  .who { margin: 0 0 2px; font-size: var(--text-s); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+  .tint { flex: none; width: 7px; height: 7px; border-radius: var(--round); }
+  .who { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; font-size: var(--text-s); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .on_screen { font-size: var(--text-l); color: var(--ink-2); }
   .files { font-size: var(--text-m); color: var(--ink-2); }
   .cell :global(a) { color: var(--accent); }

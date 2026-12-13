@@ -253,12 +253,12 @@ Status: a first working version. What it does today:
   name, "Is that you?" asks once: one press takes the new name (or, for a second person with the same name, a
   different one is typed).
 - **Speakers:** a script can have more than one voice. In ⋯ › Credits, give someone a short name under "Speaks as"
-  ("Ana"); Write then shows a Speaker column, and a click on a row's speaker opens them as a list (Narrator first);
+  ("Ana"); Write then names the speaker in small capitals above the dialogue where they start (never the narrator, and
+  no one in a script with one voice); the name shows on any row on hover, and a click opens the speakers as a list (Narrator first);
   with the speaker selected, typing a first letter picks that speaker straight away. A helper that starts off (Settings › Helpers) adds a ▾
   after the name and "Type a letter to pick" atop the list.
   Rows with no speaker are the narrator's. Review and Print show the name over the dialogue, Fountain and Final Draft
-  put each row under its speaker, and their settings list each speaker's rows and read time. The Speaker column folds
-  away like the others, keeping each row's coloured initial (a click still changes it, hover shows the name).
+  put each row under its speaker, and their settings list each speaker's rows and read time.
 - **Export screen:** each export opens a screen in place of the script, with the formats on the left, a preview of
   the result in the middle (it follows the settings as you change them) and the settings on the right, with Print…
   or Save. Settings are remembered on this computer. Back to the script (or Esc) returns.

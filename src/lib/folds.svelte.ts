@@ -3,8 +3,9 @@
 import { keep, recall } from './remember';
 
 export type Column = 'dialogue' | 'screen' | 'files';
-// Write's Speaker column (#221) folds too, but isn't one of the three: it may be folded with all of them open or not.
-type Key = Column | 'speaker';
+// Write's Speaker column (#221) is gone (UI-4): the speaker is named above the dialogue (lib/whoshown.ts). A stored
+// "speaker" from before is dropped on reading.
+type Key = Column;
 export const COLUMNS: { key: Column; name: string }[] = [
   { key: 'dialogue', name: 'Dialogue' },
   { key: 'screen', name: 'On screen' },
@@ -16,7 +17,6 @@ export const COLUMNS: { key: Column; name: string }[] = [
 const SQUEEZE: { key: Key; under: number }[] = [
   { key: 'files', under: 860 },
   { key: 'screen', under: 620 },
-  { key: 'speaker', under: 500 },
 ];
 
 export class Folds {
@@ -27,7 +27,7 @@ export class Folds {
   folded = $derived(new Set<Key>([...this.own, ...this.squeezed]));
 
   constructor(private key: string) {
-    const stored = new Set(recall(key).split(',').filter((c): c is Key => c === 'speaker' || COLUMNS.some((col) => col.key === c)));
+    const stored = new Set(recall(key).split(',').filter((c): c is Key => COLUMNS.some((col) => col.key === c)));
     // Never all three: the last one open has no fold button, and a stored "all folded" opens Dialogue again.
     if (COLUMNS.every((c) => stored.has(c.key))) stored.delete('dialogue');
     this.own = stored;
@@ -59,7 +59,7 @@ export class Folds {
     for (const { key, under } of SQUEEZE) {
       if (room === null || room >= under) break;
       const left = COLUMNS.filter((c) => !this.own.has(c.key) && !tight.includes(c.key) && c.key !== key).length;
-      if (left || key === 'speaker') tight.push(key);
+      if (left) tight.push(key);
     }
     if (tight.join() !== this.tight.join()) this.tight = tight;
     if (!tight.length && this.through.length) this.through = [];
@@ -70,10 +70,8 @@ export class Folds {
     return this.squeezed.includes('screen') ? 400 : this.squeezed.includes('files') ? 620 : 860;
   }
 
-  // The grid's columns: `lead` (the number and so on), Write's Speaker column when shown (#221), then each column at its
-  // share, or a 28px strip when folded.
-  grid(lead: string, fr: [number, number, number], speaker = false): string {
-    const who = speaker ? (this.folded.has('speaker') ? ' 28px' : ' 120px') : '';
-    return `${lead}${who} ${COLUMNS.map((c, i) => (this.folded.has(c.key) ? '28px' : `minmax(0, ${fr[i]}fr)`)).join(' ')}`;
+  // The grid's columns: `lead` (the number and so on), then each column at its share, or a 28px strip when folded.
+  grid(lead: string, fr: [number, number, number]): string {
+    return `${lead} ${COLUMNS.map((c, i) => (this.folded.has(c.key) ? '28px' : `minmax(0, ${fr[i]}fr)`)).join(' ')}`;
   }
 }

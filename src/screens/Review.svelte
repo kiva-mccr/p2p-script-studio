@@ -30,6 +30,8 @@
   import { reviewRows } from '../lib/rowwindow.svelte';
   const { heightOf, isFar, near, rowsAre } = reviewRows;
   import { parseScript, type Row, type Script } from '../lib/script';
+  import { speakers } from '../lib/people';
+  import { tintOf, whoShown } from '../lib/whoshown';
   import { choices } from '../lib/choices.svelte';
   import { Folds, type Column } from '../lib/folds.svelte';
   import { sectionWords, speaking } from '../lib/readtime.svelte';
@@ -138,6 +140,9 @@
   // Open comments, for marking their quotes (the list itself is ReviewComments').
   const open = $derived(threads(notes, true, ends).filter((t) => !t.deleted && !t.resolved && !t.held));
   const rowList = $derived(script.blocks.filter((b): b is Row => b.type === 'row'));
+  // Who says each row (UI-4): named where the speaker changes, as Write does (lib/whoshown.ts), with their dot.
+  const cast = $derived(speakers(script.front));
+  const named = $derived(whoShown(script.blocks));
   // The word being said lit while the script plays (AU-14, lib/spoken.ts), as in Write.
   const spoken = new SpokenMark(() => player, () => voice.takes, (id) => rowList.find((r) => r.id === id)?.dialogue ?? '',
     (id) => table?.querySelector<HTMLElement>(`[data-row="${id}"][data-field="dialogue"]`) ?? null);
@@ -358,7 +363,7 @@
         {#if isFar(block.id)}
           <div class="far-row" data-row={block.id} data-play={block.id} data-visit={by ? block.id : undefined} style:height="{heightOf(block.id)}px" {@attach near}></div>
         {:else}
-          <ReviewRow {dir} {block} n={numbers.get(block.id) ?? 0} {grid} {shut} {kit} {was} {by} stepped={!!by && visit?.on === block.id} {edits} flag={flagged.get(block.id)} {voice} {player} {canPlay}
+          <ReviewRow {dir} {block} n={numbers.get(block.id) ?? 0} named={named.has(block) ? tintOf(block.speaker, cast) : null} {grid} {shut} {kit} {was} {by} stepped={!!by && visit?.on === block.id} {edits} flag={flagged.get(block.id)} {voice} {player} {canPlay}
             active={activeRow === block.id} growing={() => growing} onPick={(e) => pickLine(e, block.id)} onPlay={() => play(block.id)} {onPlayFrom} onSeen={() => visit?.onSeen(block.id)}
             onComment={() => start({ row: block.id, field: 'dialogue', quote: '' })} onSelect={(field, cell) => selecting(block.id, field, cell)} onQuote={goToQuote} onHover={hover} onShown={shown} />
         {/if}

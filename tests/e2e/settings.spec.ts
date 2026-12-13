@@ -537,25 +537,25 @@ test('Helpers: the speaker pictures pick from the list or by a letter, with the 
 
   // Off: no ▾, no first line; the list and a letter work.
   const offChip = off.getByRole('button', { name: /^Speaker, row 1:/ });
-  await expect(offChip).toHaveText('MMira');
+  await expect(offChip).toHaveText('Mira');
   await offChip.click();
   await expect(list.getByRole('menuitemradio')).toHaveCount(4);
   await expect(list.locator('.act-head')).toHaveCount(0);
   await list.getByRole('menuitemradio', { name: 'Bea' }).click();
-  await expect(offChip).toHaveText('BBea');
+  await expect(offChip).toHaveText('Bea');
   await expect(off).toContainText('Row 1 is now read by Bea.');
   await page.keyboard.press('n');
-  await expect(offChip).toHaveText('NNarrator');
+  await expect(offChip).toHaveText('Narrator');
 
   // On: the ▾ and the first line, whatever the switch says.
   const onChip = on.getByRole('button', { name: /^Speaker, row 2:/ });
-  await expect(onChip).toHaveText('TTomas▾');
+  await expect(onChip).toHaveText('Tomas▾');
   await onChip.click();
   await expect(list.locator('.act-head')).toHaveText('Type a letter to pick');
   await page.keyboard.press('Escape');
   await expect(settings).toBeVisible(); // Esc closed only the list
   await page.keyboard.press('m');
-  await expect(onChip).toHaveText('MMira▾');
+  await expect(onChip).toHaveText('Mira▾');
 
   // A double-click on the On picture's ground switches the helper on, and it is kept as switched on.
   await on.locator('.tag').dblclick();
