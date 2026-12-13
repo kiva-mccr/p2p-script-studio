@@ -58,6 +58,9 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   It covers the top of `main`, so a test must not click there to leave a text field (`play.spec.ts` blurs instead).
   Its z-index (7) is over the timeline drawer (4) and its preview: in a short window the preview reached the bar and
   took the click meant for Pause.
+- UI-3 (2026-12-12, board C of the top bar mock-up, Kiva's pick): under the name, one grey line (`.sub`) holds what is
+  true of the script: its state with a coloured dot (`.state`, once a green pill on the right), Saved and the length.
+  Each fact after the first gets its " · " from CSS. Everything else in the bar stayed where it was.
 - "In review" (outside Review) and "Approved" say where the script stands, and for how long ("· 2 days", #230,
   `stateAge` from `lib/statusage.ts`; who and when on hover). The label is its own span, so tests' exact "In review"
   still finds it; `.age`'s "· " is CSS. The age hides under 1180 px (a media query: a container query on the bar
@@ -88,8 +91,7 @@ Copy for Teams, EX-10) above Export (Print…, Fountain, Final Draft, Voice-over
   Presence is short. Anything new in the bar must keep Review at 1280 on one line (`review.spec`'s one-line test).
 - The tabs sit in the middle of the window (#188): `.crumbs` and `.right` have the same flex (1 1 260px), so they
   share the room either side. Change one and change the other, or the tabs drift off centre.
-- Play's speed badge (AU-15) shows `playback.shown`, which waits while the timeline's slider is held. While it shows,
-  the review state's age goes below 1360 px wide, or the bar would wrap at 1280.
+- Play's speed badge (AU-15) shows `playback.shown`, which waits while the timeline's slider is held.
 - Spinners (AP-75): on Assets until `filesChecked`, on Review or History while `going` (saving first). They carry no
   label, so the tabs keep their names; the title says why.
 - The branch worked in (HI-4c) shows as a small pill after the title, only when it isn't script.md; its name is in

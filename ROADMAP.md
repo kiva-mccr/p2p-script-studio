@@ -3148,6 +3148,17 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   Kept apart on purpose: the edit preview's two greens (added-line), the fold button's hover. Every screen's picture
   changes by under 2% of its pixels. rules.test.ts holds tokens.css to roles. Left: the timeline's peach mark is now
   amber (flag-line) and the recording block danger red, to look at when fiddling.
+- [x] **UI-3** The top bar's state joins the title (2026-12-12, Kiva's pick of board C,
+  https://claude.ai/artifact/Gsmd3BcAquLswLMnt3pWCR): under the script's name, one grey line reads "● In review ·
+  4 weeks · Saved · 0:23/0:28"; the green pill on the right is gone, and every button stays. Kiva on board B: "too
+  much essentially gone, so much less info and functionality": minimal, never at the cost of what people use.
+- [ ] **UI-4** Speaker joins the dialogue (Kiva liked board B of the row mock-up,
+  https://claude.ai/artifact/7eirSxBfyS9Xy7oKSZ38tC): Write loses its Speaker column; the name sits small above the
+  dialogue where the speaker changes. Waits on Kiva's go; proposed: only on a change and each section's first row,
+  nothing for the narrator, Review's uppercase label with the speaker's dot, click the name to change it.
+- [ ] **UI-5** ⋯ and ? look alike (Kiva, 2026-12-12: "3 dots and the ? have different styles"): keep both, one shape.
+  Options on the top bar canvas (end-of-bar boards); waits on Kiva's pick. Not wanted: the lighter comment cards;
+  parked: the quieter edges (example banner, side rail) and the calmer row's tools on hover.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 
@@ -3437,6 +3448,15 @@ Settings › You; older work follows a new name; the picture is centred, and can
   the letter's place in the dot, ringed by the colour. Feedback's Cover hides it (every picture is covered). Place
   it… is there while the photo is in hand (this visit); later, choose the photo again. A file the browser can't read
   (a phone's HEIC) is said in words. Unseen: a real phone photo, the shared drive (docs/known-gaps.md).
+- [x] **ME-1c** A phone's photo (2026-12-13; the user: a .jpg "loaded but wouldn't save", "I'd like it to just
+  resolve itself, and when uploading only display what it can deal with", "I imagine there is a library for that").
+  The chosen file is read once into memory and never again; what it is comes from what is inside (file-type), not
+  its name; an iPhone's HEIC converts by itself (heic-to, fetched only then); the file chooser offers only picture
+  kinds that can be dealt with; a failure says why (couldn't be opened, couldn't be converted, not a picture).
+- [ ] **FT-1** (idea, unranked; the user asked how file types are handled, 2026-12-13): today the site tells a
+  file's kind by the end of its name, in about seven lists (lib/preview.ts `KINDS`, Attached, Print, timeline, video,
+  editxml, editmedia), and pasted pictures by the browser's reported type. One shared helper, using file-type (now in
+  the site for ME-1c) to look inside the file where the name is missing or wrong (`.jfif`, a HEIC named `.jpg`).
 - [ ] **ME-2** (idea, unranked, not asked): a person's comments marked in the script in their colour, in place of
   the one yellow. It would change a signal colour (tokens.css), so it needs its own mock-up.
 

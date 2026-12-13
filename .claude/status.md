@@ -27,7 +27,9 @@ line; finished steps themselves go in ROADMAP.md.
 - ME-1 (your name, picture and colour, the user 2026-12-12): ME-1a is done (2026-12-12): Settings › You, a person's
   dot, and records shown under the name their writer has now (lib/renamed.md, lib/who.svelte.md); nothing is
   rewritten. ME-1b (2026-12-12): the picture, a small square in the person's file (lib/portrait.md), placed with
-  svelte-easy-crop (screens/PlacePicture.md). ME-1 is complete; ME-2 (comments in a person's colour) is an unranked idea.
+  svelte-easy-crop (screens/PlacePicture.md). ME-1c (2026-12-13): a phone's photo is read once, told by what is inside
+  (file-type) and HEIC converted (heic-to). ME-1 is complete; FT-1 (one file-kind helper site-wide) and
+  ME-2 (comments in a person's colour) are unranked ideas.
 - TR-1 (2026-12-12): the tour is made of the cards each screen declares (`tourStep`, lib/tour.md); a new screen's note
   needs a "- **Tour:**" line (`tour.test.ts`). TR-2 (2026-12-12): a card with `demo:` shows its gesture, a ghost
   pointer on a copy over the page (screens/TourDemo.md, lib/tourdemo.md); select, hold, drag and wheel so far.
@@ -164,6 +166,7 @@ line; finished steps themselves go in ROADMAP.md.
   Helpers pass (Kiva's go on all ten mock-ups, 2026-12-11; HP-1 to HP-9 in ROADMAP.md, one PR each, in that order): HP-1 (the ⋯ on things that have a menu, screens/ActMenu.md) and HP-2 (keys under the row being typed in, screens/RowKeys.md) and HP-3 ("Drop here" on every row while a file is dragged, the `drop-cells` helper, screens/FilesCell.md) and HP-4 ("Hold to move" beside the ring and a faint grip on every row, the `row-hold` helper, screens/Lift.md) and HP-5 (the `speaker-list` helper, the first that starts off: `helpers-on`; and the `wheel-zoom` helper's words by the timeline's − +) are done. HP-6 (Learning mode: a sign fades after 3 uses, lib/learning.md) and HP-7 (the first-open welcome and its return, the one switch for every helper: screens/Welcome.md) are done. HP-8 (a helper's first-time intro: screens/Intro.md, lib/intros.md) is done. HP-9 (Meet the helpers, the tour's optional last part, also on the welcome and in the example's bar: screens/Tour.md, lib/tour.md `MEET`) is done: the helpers pass is complete.
 - A new UI style (2026-12-11): UI-1 (one token layer) and UI-2 (the standard, 2026-12-12) are done. The reference is
   the design system "P2P Script Studio" (https://claude.ai/artifact/2uY4N9QarQZBZE4acQjfoD): the user's next step
-  is fiddling with the look there, then landing each change in tokens.css.
+  is fiddling with the look there, then landing each change in tokens.css. UI-3 (the state in a grey line under the name, board C) is done;
+  UI-4 (speaker joins the dialogue) and UI-5 (⋯ and ? in one shape) wait on Kiva (ROADMAP.md).
 - AR-8 (2026-12-12, the user's go) is done: AR-8a (one look for messages, screens/Notice.md) and AR-8b (every
   remembered choice listed in Settings, with Find a setting: screens/ScreenChoices.md, lib/choices.svelte.md).

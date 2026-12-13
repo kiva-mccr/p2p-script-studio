@@ -239,8 +239,8 @@ Status: a first working version. What it does today:
   never the contact details; a Credits switch in the export settings leaves them out.
 - **Your name, picture and colour:** Settings › You (⋯ › Settings, or the script list's cog) has your name, your
   picture and your colour: eight set colours, or Any colour for a picker. Choose a picture… centres a photo for you;
-  Place it… shows the whole photo with thirds lines to drag and zoom (the wheel works). Only a small copy is kept, in
-  the team's folder. Everyone on the team sees them: your picture ringed by your colour, or your letter on it, sits
+  Place it… shows the whole photo with thirds lines to drag and zoom (the wheel works). A photo straight from a phone works, an iPhone's HEIC
+  included. Only a small copy is kept, in the team's folder. Everyone on the team sees them: your picture ringed by your colour, or your letter on it, sits
   beside your name on comments, in History, in People and in "Who has been here". Change your name and everything
   you wrote under the old one shows the new one and stays yours to edit; no old file is rewritten, and the page loads
   again to bring it in. A name someone else has, or had, can't be taken. On another computer that still has your old

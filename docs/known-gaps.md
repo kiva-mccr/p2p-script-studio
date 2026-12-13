@@ -420,9 +420,11 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   (WebGL2), its export caught and saved as a new file on the row. Not seen: Edge or Chrome on Windows, the network
   drive, a photo of tens of MB, camera RAW (without its WebAssembly reader, which the box can't load as files, it
   shows only the camera's preview JPEG).
-- Your picture (ME-1b): seen only with a made-up picture in test Chromium. Unseen: a real phone photo (its EXIF
-  turn in the placing view and in the kept square), a very large photo, HEIC (expected: "couldn't be read"), two
-  fingers on a touch screen, Edge, and a team of many pictures on the shared drive (each person's file grows by
+- Your picture (ME-1b): seen only with a made-up picture in test Chromium. The user's phone .jpg "loaded but wouldn't save" (2026-12-13); it was
+  not reproduced here (photos up to 108 megapixels read fine in test Chromium), so the fix (read once, by what is
+  inside) waits on the user trying that photo again. Unseen: a real phone photo (its EXIF turn), a real iPhone HEIC
+  (a made-up one converts in the test), a file chosen straight from a phone or a syncing folder, two fingers on a
+  touch screen, Edge, and a team of many pictures on the shared drive (each person's file grows by
   about 5 KB a change).
 - Your name and colour (ME-1a) on the real shared drive and a second computer: seen only in test Chromium with its
   stand-in folder. Unseen: a teammate's computer showing the new name and colour (it reads the people when the folder

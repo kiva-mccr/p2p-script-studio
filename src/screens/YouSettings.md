@@ -16,7 +16,9 @@ opens svelte-awesome-color-picker in the page (`ColourPicker.svelte`, fetched on
   kept once the hand lets go (pointer up, key up, or a typed value), so a drag writes one file, not hundreds.
 - A chosen photo is kept at once as its middle square (the user: "default centered but let people place it if they
   want"). Place it… shows only while that photo is in hand (this visit): only the small square is ever kept, so there
-  is nothing to place later. A file that isn't a readable picture is said in a `Notice`.
+  is nothing to place later. The file chooser offers only the kinds that can be dealt with (`OPENS`; the user,
+  2026-12-13: "when uploading only display what it can deal with"). Why a file gave no picture is said in a `Notice`
+  (`WHY`, by `Unread`'s reason).
 - The file box's value is emptied after each choice, so choosing the same photo again is heard.
 - A name that is refused (empty, or another person's) is said in a `Notice`; the form is `novalidate`.
 - Change name is off until the name differs. After it the App loads the page again, so the window closes by itself.
