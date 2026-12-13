@@ -37,5 +37,6 @@ and the files in its `assets/`.
   (16 KB; a longer front matter reads the whole file), never its rows or History. `frontOf` (lib/script.ts) reads a
   front matter only when its closing line is whole, since a slice can end mid-line.
 - `addAsset` with `fresh` (PL-1b, a file a plugin made) skips the same-file check: it is always written as a new file.
-- `newestCopy` / `newestAsset` (WK-1): the newest file that is a name or a numbered copy of it (`isCopyOf`), longest
-  name first then the greater ("chart 10.png" over "chart 9.png"): what Replace swaps out.
+- `newestCopy` / `newestAsset` (WK-1): what Replace swaps out: the name itself, or the last of its copies in an
+  unbroken run from " 2". Not `isCopyOf` (any number): "sales 2024.png" is a file of its own, not a copy of
+  "sales.png" (found by the fresh-eyes review). With the name itself gone there is nothing to replace.

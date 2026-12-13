@@ -186,16 +186,17 @@ export async function addWikiFile(root: FileSystemDirectoryHandle, file: File): 
 }
 
 /** Every page that shows the file `old` shows `next` instead (WK-1, Replace by swapping: the old file stays, so a
- * major version still shows what it showed). How many pages changed. */
-export async function swapWikiFile(root: FileSystemDirectoryHandle, old: string, next: string): Promise<number> {
+ * major version still shows what it showed). `except` is a page open in its own box, which changes its own text and
+ * saves it itself. How many pages changed, and how many couldn't be written (the rest still are). */
+export async function swapWikiFile(root: FileSystemDirectoryHandle, old: string, next: string, except = ''): Promise<{ changed: number; failed: number }> {
   let changed = 0;
+  let failed = 0;
   for (const page of await listPages(root)) {
     const now = swapFile(page.text, old, next);
-    if (now === page.text) continue;
-    await writePage(root, page.path, now);
-    changed++;
+    if (now === page.text || page.path === except) continue;
+    await writePage(root, page.path, now).then(() => changed++, () => failed++);
   }
-  return changed;
+  return { changed, failed };
 }
 
 /** Makes the wiki folder if there is none, so a first page can be added. */

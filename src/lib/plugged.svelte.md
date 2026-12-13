@@ -25,4 +25,4 @@ shows it as its tab (`tab`, `shown`) or its window (`win`); `managing` is the Pl
   entries only, as `of`: a folder may be named `constructor`); the most is PluginBox's.
 - WK-1: `newest` and `swapper` are the Editor's too, for a picture a wiki calculator made (screens/WikiMade.md): the
   wiki is far from the Editor and reaches the open script through `plugging.at`, as a row's file does. They hand a
-  plugin nothing.
+  plugin nothing. The swap is `renameInRows` (lib/naming.md): Files lines and Timeline lines both.

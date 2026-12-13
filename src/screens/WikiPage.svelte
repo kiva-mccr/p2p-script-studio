@@ -3,7 +3,7 @@
   import { mount, onDestroy, untrack, unmount } from 'svelte';
   import type { EditorView } from '@codemirror/view';
   import { combinePlans } from '../lib/planning';
-  import { pageChunks, titleOf, withoutTitle } from '../lib/wikitext';
+  import { pageChunks, swapFile, titleOf, withoutTitle } from '../lib/wikitext';
   import { addWikiFile, listVersions, readPage, readVersion, saveVersion, writePage, type Citing, type Version } from '../lib/wiki';
   import { usable } from '../lib/usable';
   import { math } from '../lib/format';
@@ -74,7 +74,7 @@
   // A picture or calculator on a line of its own, drawn by WikiFile inside the box.
   const fileView: FileView = (name, alt) => {
     const dom = document.createElement('div');
-    const made = mount(WikiFile, { target: dom, props: { root, name, alt, onSwapped: swapped } });
+    const made = mount(WikiFile, { target: dom, props: { root, name, alt, page: path, onSwap: swapHere } });
     return { dom, destroy: () => void unmount(made) };
   };
 
@@ -90,12 +90,14 @@
     if (edited) untrack(fresh);
   });
 
-  // A calculator's new picture was swapped in on the wiki's pages (WK-1), maybe this one: what is typed here is
-  // saved over it (combined, as with anyone's save), or the page is read again.
-  async function swapped() {
-    if (status === 'saved') await fresh();
-    else await save();
-    onSaved();
+  // A calculator's new picture swapped in (WK-1, Replace it): this page changes its own text and saves it through its
+  // one saver, as if typed; the other pages are written from the folder (`swapWikiFile`). Whether it showed the old one.
+  function swapHere(old: string, next: string): boolean {
+    const now = text === null ? null : swapFile(text, old, next);
+    if (now === null || now === text) return false;
+    text = now;
+    changed();
+    return true;
   }
 
   function changed() {

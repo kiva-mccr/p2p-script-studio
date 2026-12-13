@@ -3,7 +3,7 @@
 Help for building a wiki calculator (WK-1): `CALC_BRIEF`, the rules as words to paste into an assistant or hand to a
 person, and `CALC_STARTER`, a blank calculator that follows them (a slider, a canvas, Download picture).
 
-- **Used by:** `screens/CalcHelp.svelte`. **Tests:** `tests/unit/calcstarter.test.ts` (the starter keeps the brief's
+- **Used by:** `screens/CalcHelp.svelte`. **Tests:** `tests/unit/madefile.test.ts` (the starter keeps the brief's
   rules), `tests/e2e/wiki.spec.ts` (the starter runs in the box and its Download is caught).
 
 ## Rules and pitfalls

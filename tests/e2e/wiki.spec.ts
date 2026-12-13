@@ -178,7 +178,7 @@ const png = async (page: Page, path: string) => page.evaluate(async (path) => {
 }, path);
 
 test("a calculator's Download is offered to the script's files: Replace swaps it on the rows, Keep both adds a copy (WK-1)", async ({ page }) => {
-  const shows = cited.replace('- assets/leaf-closeup.jpg', '- assets/chart.png (edit: crop 0 0 50 50)');
+  const shows = cited.replace('- assets/leaf-closeup.jpg', '- assets/chart.png (edit: crop 0 0 50 50)').replace('- assets/leaf-push-in.mp4', '- assets/leaf-push-in.mp4\n\nTimeline: without assets/chart.png');
   const wiki = await openWiki(page, { [SCRIPT]: shows, 'Episode 03/assets/chart.png': PNG, 'wiki/Charts.md': '# Charts\n\n![[chart.html]]\n', 'wiki/assets/chart.html': CHART });
   await wiki.getByRole('button', { name: /^Charts/ }).click();
   const calc = page.frameLocator('iframe[title="chart.html"]');
@@ -190,6 +190,7 @@ test("a calculator's Download is offered to the script's files: Replace swaps it
   await wiki.getByRole('button', { name: 'Replace it' }).click();
   await expect(wiki.getByRole('status').filter({ hasText: 'Saved as' })).toContainText("Saved as chart 2.png in the script's files. Row 1 now shows it. chart.png is kept.");
   await expect.poll(async () => readFile(page, SCRIPT)).toContain('- assets/chart 2.png (edit: crop 0 0 50 50)'); // the line's edit stays
+  expect(await readFile(page, SCRIPT)).toContain('without assets/chart 2.png'); // and it stays left out of the timeline
   expect((await png(page, 'Episode 03/assets/chart.png')).size).toBe(70); // the old file is as it was
   expect((await png(page, 'Episode 03/assets/chart 2.png')).png).toBe(true);
 
@@ -212,7 +213,10 @@ test("a calculator's Download saved to the wiki's files: Replace points the page
   await wiki.getByRole('button', { name: 'Replace it' }).click();
   await expect(wiki.getByRole('status').filter({ hasText: 'Saved as' })).toContainText("Saved as chart 2.png in the wiki's files. 2 pages now show it. chart.png is kept.");
   await expect.poll(async () => readFile(page, 'wiki/Charts.md')).toBe('# Charts\n\n![[chart 2.png]]\n\n![[chart.html]]\n');
-  expect(await readFile(page, 'wiki/Other.md')).toBe('# Other\n\n![the chart](assets/chart 2.png)\n');
+  expect(await readFile(page, 'wiki/Other.md')).toBe('# Other\n\n![[chart 2.png]]\n'); // a name with a space only shows this way
+  await wiki.getByRole('button', { name: '‹ Wiki' }).click();
+  await wiki.getByRole('button', { name: /^Other/ }).click();
+  await expect(wiki.getByRole('img', { name: 'chart 2.png' })).toBeVisible(); // drawn, not left as text
   expect((await png(page, 'wiki/assets/chart.png')).size).toBe(70); // kept, for the major versions that show it
   await expect(wiki.getByRole('img', { name: 'chart 2.png' })).toBeVisible(); // the open page shows the new one
 });

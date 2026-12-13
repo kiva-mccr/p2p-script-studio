@@ -17,4 +17,6 @@ A wiki page's Markdown shown (AP-69): `pageChunks` (HTML pieces, and the files t
   `withoutTitle` drops a first `# Title` that only repeats the page's name.
 - Citation tags in a page (`[@key]`) show nothing (no `cite` label is given).
 - `swapFile` (WK-1): a page's lines that show a file on their own (`![[old]]`, `![words](assets/old)`) show another;
-  the same two patterns the page draws files from, so a name inside a sentence is left alone.
+  the same two patterns the page draws files from, so a name inside a sentence, front matter or code is left alone.
+  A new name with a space is written `![[name]]`: `PICTURE` takes no space, and the line would show as text (found
+  by the fresh-eyes review; the words in `![words]` are lost then).

@@ -13,7 +13,7 @@
   // A file a wiki page shows (AP-69): a picture, or a calculator or simulation that runs in the locked box
   // (public/sandbox.html, framed with sandbox="allow-scripts": no folder, no storage, no network). Anything else is
   // its name, which opens it as Write does.
-  let { root, name, alt = '', onSwapped }: { root: FileSystemDirectoryHandle; name: string; alt?: string; onSwapped?: () => void } = $props();
+  let { root, name, alt = '', page = '', onSwap }: { root: FileSystemDirectoryHandle; name: string; alt?: string; page?: string; onSwap?: (old: string, next: string) => boolean } = $props();
 
   const runs = $derived(RUNS.test(name));
   const picture = $derived(IMAGE.test(name));
@@ -51,7 +51,9 @@
   // when Take a picture asked (the site can't see into the box). Not trusted and only an offer (lib/madefile.md):
   // the newest alone, saved when the person says where (WikiMade).
   let made = $state.raw<File | null>(null);
-  const offer = (file: File | null) => (file && (made = file), !!file);
+  // Not while one is being saved: a new offer would take the place of the one whose result is about to show.
+  let saving = $state(false);
+  const offer = (file: File | null) => (file && !saving && (made = file), !!file);
   let taking = $state(false);
   let cantTake = $state(false);
   let wait: ReturnType<typeof setTimeout> | undefined;
@@ -75,14 +77,14 @@
     <figcaption>
       <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
       <span data-hide>{name}</span><span class="help"> · runs in a locked box: no folder, no internet</span>
-      {#if !__SEALED__}<button class="link small" disabled={!sized || taking} onclick={take}>{#if taking}<Spin /> Taking…{:else}Take a picture{/if}</button>{/if}
+      {#if !__SEALED__}<button class="link small" disabled={!sized || taking || saving} onclick={take}>{#if taking}<Spin /> Taking…{:else}Take a picture{/if}</button>{/if}
     </figcaption>
     {#if __SEALED__}
       <Notice kind="note" --notice-margin="8px 0">Calculators run on the website version of the app, not the downloaded one.</Notice>
     {:else}
       <iframe bind:this={frame} src="./sandbox.html" sandbox="allow-scripts" title={name} style:height="{height}px" data-hide></iframe>
       {#if cantTake}<Notice --notice-margin="8px 10px">The picture couldn't be taken. A calculator can also have a Download button of its own.</Notice>{/if}
-      {#if made}{#key made}<WikiMade {root} file={made} {onSwapped} onDiscard={() => (made = null)} />{/key}{/if}
+      {#if made}{#key made}<WikiMade {root} file={made} {page} {onSwap} bind:busy={saving} onDiscard={() => (made = null)} />{/key}{/if}
     {/if}
   </figure>
 {:else if file && picture && url}
