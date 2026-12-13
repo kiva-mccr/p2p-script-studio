@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 722, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 721, 2026-12-13). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-13 · [PR 721](https://github.com/kiva-mccr/p2p-script-studio/pull/721): UI-4: the speaker joins the dialogue
 - 2026-12-13 · [PR 722](https://github.com/kiva-mccr/p2p-script-studio/pull/722): SM-4: one way to write a size, in lib/time.ts, on every screen
 - 2026-12-13 · [PR 720](https://github.com/kiva-mccr/p2p-script-studio/pull/720): SM-2: word lining-up by jsdiff (History's Join and the heard words)
 - 2026-12-13 · [PR 719](https://github.com/kiva-mccr/p2p-script-studio/pull/719): SM-1: the voice-over's .mp3 by Mediabunny's own MP3 encoder (wasm-media-encoders had no release since 2024)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 676](https://github.com/kiva-mccr/p2p-script-studio/pull/676): BX-11: the big example's clips have a key frame every second
 - 2026-12-11 · [PR 672](https://github.com/kiva-mccr/p2p-script-studio/pull/672): CR-12: a stalled take's restart that never settles is given up on after 2 s
 - 2026-12-11 · [PR 675](https://github.com/kiva-mccr/p2p-script-studio/pull/675): RL-3a test: press the ruler once it stands still in view (raced the drawer's slide on the live site)
-- 2026-12-11 · [PR 674](https://github.com/kiva-mccr/p2p-script-studio/pull/674): KP-17, KP-18: licence is MIT; Guardrails match today's site
 
 ## The app's size
 
