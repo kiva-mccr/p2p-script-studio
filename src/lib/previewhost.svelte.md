@@ -9,6 +9,9 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
 
 ## Rules and pitfalls
 
+- What a block shows at a moment and each picture's edit are lib/onscreen.ts (`shotOf`, `editsOf`), shared so the
+  video export's test can hold its plan to the same.
+
 - A clip fitted to its row (AS-20) gets its turn from its row's block in `describe` (`inSlot`), so the key changes
   with the row's length too.
 

@@ -1,0 +1,17 @@
+# `src/lib/onscreen.ts`
+
+What the timeline shows at a moment (out of lib/previewhost.svelte.ts, 2026-12-14): `shotOf(stage, block, t)` gives
+the picture(s), card and tag, and how far into each video it is (`at`, or `ats` for a collage whose pictures take
+turns); `editsOf` gives each picture's edit as shown, a clip fitted to its row (AS-20) handed its turn.
+
+- **Used by:** `lib/previewhost.svelte.ts` (the timeline's preview). **Tests:** `tests/unit/onscreen.test.ts` holds
+  the video export's plan (lib/editxml.ts `plan`) to it: every quarter second the same pictures, each video at the
+  same moment of its file, with the same edit.
+
+## Rules and pitfalls
+
+- The export's plan is the timeline's promise: a change here that the plan doesn't follow (or the other way round)
+  fails onscreen.test.ts. Kiva saw the MP4 differ from the timeline (2026-12-14): a collage's videos had lost their
+  edits, and a clip whose start an earlier row's clip covered started from its first frame.
+- A row covered by an earlier row's clip (SB-20) shows its own pictures from where they would be had they played under
+  it, not from their start: the preview's `at` counts from the shot's start.

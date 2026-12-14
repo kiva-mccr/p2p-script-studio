@@ -6,7 +6,7 @@ import { editOf, shown } from './shown';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
 import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
-import type { Lane, Shot, TimeBlock } from './timeline';
+import { turnOf, type Lane, type Shot, type TimeBlock } from './timeline';
 import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
 import { escapeHtml } from './escape';
@@ -49,9 +49,11 @@ export type Source =
   | { kind: 'last'; path: string; edit?: ClipEdit } // a video's last frame (as edited, AS-5), for a hold after it
   | { kind: 'take'; id: string }; // a row's voice-over take, as WAV
 
-export type Item = { name: string; start: number; seconds: number; edit?: ClipEdit; box?: Box; into?: number[] }; // one clip on a track: a media file's name, in seconds; a video's edit (AS-5);
+export type Item = { name: string; start: number; seconds: number; edit?: ClipEdit; box?: Box; into?: number[]; clips?: (ClipEdit | null)[] }; // one clip on a track: a media file's name, in seconds; a video's edit (AS-5);
 // box: a collage's picture on its own track, scaled and moved to its place in the frame (lib/collage.ts);
-// into (AS-12): a collage picture's seconds already played, each, when this stretch of its row starts (its videos go on from there)
+// into: a video's seconds already played when the item starts (its own turn began earlier: a collage's stretch, AS-12,
+// or a row whose start an earlier row's clip covered, SB-20), each, for a collage's pictures; clips: a one-picture
+// collage's videos' edits (AS-5, AS-20), each, as the timeline's preview plays them (lib/onscreen.ts `editsOf`)
 type Marker = { start: number; name: string; comment: string };
 type Caption = { start: number; seconds: number; text: string };
 type Link = { row: number; label: string; target: string };
@@ -77,7 +79,8 @@ const flatNote = (e: ClipEdit) =>
 
 // AS-12: a collage's row cut where any place's picture changes: each stretch with the picture on screen in every
 // place and how far into its turn it is (`into`). Seconds are from the row's start; `from` (SB-20) is where a video
-// running on from the row before stops covering it: the pictures start there, as without turns.
+// running on from the row before stops covering it: the pictures show from there, at the moment the timeline's
+// preview shows them (each from its turn's start, as if it had played under the clip).
 const CLOSE = 1 / 50; // under a frame at any rate the exports offer
 export function stretches(places: Shot[][], from: number, seconds: number): { start: number; seconds: number; paths: string[]; into: number[] }[] {
   // Cuts closer than a frame are one (two places' equal shares can differ in the last digit, or a word fall just by
@@ -87,7 +90,7 @@ export function stretches(places: Shot[][], from: number, seconds: number): { st
   cuts.push(seconds);
   return cuts.slice(0, -1).map((start, k) => {
     const now = places.map((turns) => turns.findLast((s) => s.start < start + CLOSE) ?? turns[0]);
-    return { start, seconds: cuts[k + 1] - start, paths: now.map((s) => s.path), into: now.map((s) => Math.max(0, start - Math.max(s.start, from))) };
+    return { start, seconds: cuts[k + 1] - start, paths: now.map((s) => s.path), into: now.map((s) => Math.max(0, start - s.start)) };
   });
 }
 
@@ -120,6 +123,8 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
   const picture = (path: string, isVideo: boolean, edit?: ClipEdit | null): string =>
     !isVideo && edit && (edit.turn || edit.crop) ? file(base(path).replace(/(\.[^.]+)?$/, '-edited.png'), { kind: 'png', path, edit })
       : SVG.test(path) ? file(base(path).replace(SVG, '.png'), { kind: 'png', path }) : file(base(path), { kind: 'copy', path, video: isVideo });
+  // A video's edit, fitted to its turn (AS-20) as the timeline's preview has it (lib/onscreen.ts `editsOf`).
+  const clipEdit = (row: Row, b: TimeBlock, path: string) => (/\.(mp4|webm|mov|m4v)$/i.test(path) ? inSlot(editOf(row, path), turnOf(b, path)) : null);
   // A picture's own turn and crop (AS-6); a video's edit is the clip's (`item.edit`).
   const pictureEdit = (row: Row, path: string) => (/\.(mp4|webm|mov|m4v)$/i.test(path) ? null : editOf(row, path));
   const cardOf = (text: string, row: Row | undefined): Source => {
@@ -151,7 +156,9 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
           const edits = s.paths.map((path) => pictureEdit(row, path));
           const source: Source = edits.some(Boolean) ? { kind: 'collage', paths: s.paths, edits } : { kind: 'collage', paths: s.paths };
           const item: Item = { name: file(`row-${n}-collage${parts.length > 1 ? `-${k + 1}` : ''}.png`, source), start: b.start + s.start, seconds: s.seconds };
-          if (s.into.some((x) => x > 0.001)) item.into = s.into;
+          if (s.into.some((x, i) => x > 0.001 && isVideo(s.paths[i]))) item.into = s.into; // only a video goes on
+          const clips = s.paths.map((path) => clipEdit(row, b, path));
+          if (clips.some(Boolean)) item.clips = clips;
           return put(0, item);
         }).slice(-1);
       } else if (b.collage) {
@@ -160,15 +167,22 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const boxes = collageBoxes(b.places.length, frame.height > frame.width);
         last = b.places.flatMap((turns, i) => turns.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
-          return end - at > 0.001 ? [put(i, { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at, box: boxes[i] })] : [];
+          if (end - at <= 0.001) return [];
+          const item: Item = { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at, box: boxes[i] };
+          const edit = clipEdit(row, b, s.path);
+          if (edit) item.edit = edit;
+          if (isVideo(s.path) && at - s.start > 0.001) item.into = [at - s.start];
+          return [put(i, item)];
         }).slice(-1));
       } else {
         const shots = b.shots.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
           if (end - at <= 0.001) return [];
-          const edit = isVideo(s.path) ? inSlot(editOf(row, s.path), s.seconds) : null; // a fitted clip's turn (AS-20)
+          const edit = clipEdit(row, b, s.path);
           const item: Item = { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at };
           if (edit) item.edit = edit;
+          // Its start covered by an earlier row's clip (SB-20): it shows from the moment the timeline's preview does.
+          if (isVideo(s.path) && at - s.start > 0.001) item.into = [at - s.start];
           if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
           return [put(0, item)];
         });
@@ -250,11 +264,16 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     let end = f(item.start + item.seconds);
     const about = info[item.name] ?? {};
     const edit = kind === 'video' && moving ? item.edit : undefined;
-    if (moving && about.seconds) end = Math.min(end, start + f(editedLength(edit ?? null, about.seconds))); // a video or take shorter than its turn ends early
+    // A video already partly played when its item starts (`into`: SB-20's covered start, a collage's stretch) has that
+    // much less left.
+    const into = kind === 'video' && moving ? (item.into?.[0] ?? 0) : 0;
+    if (moving && about.seconds) end = Math.min(end, start + f(Math.max(0, editedLength(edit ?? null, about.seconds) - into))); // a video or take shorter than its turn ends early
     const length = end - start;
     // AS-5: the cut's start is the clip's in point; at a speed, the clip uses that many more (or fewer) of the file's frames.
-    const inAt = edit ? f(Math.min(edit.from ?? 0, about.seconds ?? Infinity)) : 0;
+    // Played forwards, a clip already `into` its cut starts that far on; backwards, its end comes that much sooner (the
+    // shorter length above), so it still starts from the cut's end less what has played.
     const speed = edit ? speedOf(edit, about.seconds) : 1;
+    const inAt = (edit ? f(Math.min(edit.from ?? 0, about.seconds ?? Infinity)) : 0) + (edit?.reversed ? 0 : Math.round(f(into) * speed));
     const outAt = inAt + Math.round(length * speed);
     const duration = moving && about.seconds ? f(about.seconds) : (longest.get(item.name) ?? length);
     // Pictures bigger or smaller than the frame are scaled to fit it (Basic Motion), as the timeline shows them.

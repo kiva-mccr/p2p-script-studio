@@ -466,3 +466,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Play and the export's timing in tests only, never opened in real Resolve or Premiere; the drag edge was tried with a
   simulated mouse, not a real one on Windows. Copies of the app from before SB-30 ignore `lasts` and `silent rows`
   until they Reload. The Scripts list's length for a script doesn't count hand-set lengths or the silent-row default.
+- The MP4 matching the timeline (KP-37, 2026-12-14): checked by a unit test against the preview's own function and a
+  test-Chromium MP4 read back; not watched side by side in Edge on Windows with Kiva's scripts. A clip Edge can't
+  decode is still drawn still (named on the page). The Resolve / Premiere zip's in-point for a covered clip was
+  checked in the XML only.

@@ -3446,6 +3446,14 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   its width. Now each take gets one 2 px bar every 3 px on screen at any length or zoom (`evenBars`, lib/waveform.ts),
   the spacing of Reuse a file's waveforms; the user's pick A (bars, not a filled shape). Tests: waveform.test.ts,
   takesound.spec "spaced the same on screen".
+- [x] **KP-37** Done 2026-12-14 (the user's report: "what I see exporting and on the timeline are very different"):
+  the MP4 played a collage's videos uncut (their cut, speed, backwards, crop and `fit row` were dropped), and a clip
+  whose start an earlier row's clip covered started from its first frame where the timeline shows it partway in. The
+  export used the right version of the script all along. What the timeline shows is now one function
+  (lib/onscreen.ts) and a test holds the export's plan to it every quarter second; the Resolve / Premiere zip's
+  covered clips start partway in too. Tests: onscreen.test.ts, video.spec "a collage's video plays its edit".
+- [ ] **KP-38** (seen 2026-12-14, not built) The video's "Rows with no take: Left out" also leaves out silent rows
+  and rows given a length by hand (SB-30), and its other choice still reads "Silent, for their read time".
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
