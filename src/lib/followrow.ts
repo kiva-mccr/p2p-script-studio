@@ -5,6 +5,7 @@ import { floor } from './floor';
 import { reveal } from './reveal';
 import type { Player } from './play.svelte';
 import { keys } from './keys';
+import { pageHeld } from './held';
 
 // Brings a row into view, only when it isn't all in view between the top bar and the timeline's drawer (SB-4).
 export function bring(el: Element) {
@@ -19,7 +20,7 @@ const KEYS = new Set(['PageUp', 'PageDown', 'Home', 'End', 'ArrowUp', 'ArrowDown
 // Stops the following when you scroll the page; returns the clean-up.
 export function watchScroll(player: Player): () => void {
   const stop = () => {
-    if (player.started) player.following = false;
+    if (player.started && !pageHeld()) player.following = false;
   };
   const key = (e: KeyboardEvent) => {
     const typing = (e.target as HTMLElement).closest?.('input, textarea, select, [contenteditable], button');

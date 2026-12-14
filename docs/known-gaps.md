@@ -475,3 +475,5 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   only on a small test webm in test Chromium. How smooth a real 4K camera file looks stepped at 40× on the work PC,
   how long the MP4 export takes decoding every frame of a long cut at 100×+, and Resolve / Premiere's Time Remap past
   400% are unseen.
+- The page held still behind windows (PW-1, 2026-12-14): seen only with test Chromium's wheel. A real mouse wheel and
+  a touchpad's two-finger scroll in Edge on Windows, over Reuse a file's list and the dimmed page, are unseen.

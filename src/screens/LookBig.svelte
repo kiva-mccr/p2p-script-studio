@@ -45,7 +45,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events (its keys: ← → flip, Space and Esc close; a press beside the file closes too) -->
-<div class="look" role="dialog" aria-label="{name} shown big" tabindex="-1" bind:this={box} onkeydown={key}
+<div class="look" role="dialog" aria-modal="true" aria-label="{name} shown big" tabindex="-1" bind:this={box} onkeydown={key}
   onclick={(e) => (e.target === e.currentTarget || (e.target as Element).classList.contains('big')) && onClose()}>
   <p class="cap"><b data-hide>{name}</b>{about ? ` · ${about}` : ''}{#if preview && preview !== 'none' && preview.kind === 'pdf'}{` · page 1 of ${preview.pages}`}{/if}</p>
   <IconButton class="look-btn ext" icon={ExternalLink} label="Open in a new tab" onclick={onOpen} />

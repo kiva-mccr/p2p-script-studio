@@ -72,13 +72,10 @@
   let lastSet = 0; // the scroll position this view set itself; anything else was the person scrolling
 
   onMount(() => {
-    // The page behind keeps its own scroll bar otherwise, which moves nothing you can see (found by the user).
-    document.documentElement.style.overflow = 'hidden';
     root.focus();
     root.requestFullscreen?.().catch(() => {});
   });
   onDestroy(() => {
-    document.documentElement.style.overflow = '';
     cancelAnimationFrame(frame);
     listening?.stop();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});

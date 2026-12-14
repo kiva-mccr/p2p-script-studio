@@ -55,14 +55,14 @@ test('Start scrolls at the speed, Space pauses, keys change the speed, Esc leave
 test('scrolling by hand moves where it goes on from', async ({ page }) => {
   const prompter = await openPrompter(page);
   // Only the teleprompter scrolls: the page behind has no scroll bar of its own while it is open.
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('hidden');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('hidden'); // app.css, PW-1
   await expect(page.locator('.prompter .scroller')).toHaveCSS('scrollbar-width', 'thin');
   const before = await prompter.locator('.left').textContent();
   await page.locator('.prompter .scroller').evaluate((el) => (el.scrollTop = 400));
   await expect(prompter.locator('.left')).not.toHaveText(before!);
   await prompter.getByRole('button', { name: 'Exit' }).click();
   await expect(prompter).toHaveCount(0);
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe('');
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe('visible');
 });
 
 // Follow my voice (EX-8): the microphone and the speech model are stood in for by window.studioListen (lib/listen.ts).

@@ -8,6 +8,8 @@ Split out of `Timeline.svelte` (CU-1), which decides what a push does (unfold, o
 
 ## Rules and pitfalls
 
+- Nothing counts while a window is open (`pageHeld`, lib/held.md, PW-1): the page behind can't move, and a wheel past
+  the end of a window's list used to unfold the drawer behind it.
 - Only a push that started once the page had been at the bottom a moment (200 ms) counts; reaching the bottom alone
   never does, so the page's height changing as the drawer opens can't make it flicker. Wheel events are passive, so
   the one that scrolls to the bottom can arrive after that scroll; a flick's momentum is the same push.

@@ -11,6 +11,8 @@ closes with ×, Esc or a press on the dimmed page around it. The window gives it
 
 ## Rules and pitfalls
 
+- The page behind stands still while a window is open (PW-1, Kiva's pick 2026-12-14): app.css and lib/held.md; only
+  the window's own lists scroll.
 - The `<dialog>` is opened with `open`, not `showModal()`: a modal dialog sits in the browser's top layer and makes
   the rest of the page inert, and Feedback (its panel and outline live outside the window) must draw over a window
   and be used while one is open. So the backdrop, Esc and the press outside are this file's, as before.

@@ -5,6 +5,7 @@
 // can arrive after that scroll; and a flick's momentum keeps sending them, which counts as the same push).
 // Returns the function that stops listening.
 import { keys } from './keys';
+import { pageHeld } from './held';
 
 const PAUSE = 200; // ms: a gap longer than this between wheels, keys or touches starts a new push
 const DOWN = new Set(['PageDown', 'End', 'ArrowDown', ' ']);
@@ -17,6 +18,7 @@ export function watchPushes(push: (down: boolean, pastBottom: boolean, target: E
   let fromBottom = false; // this push started with the page already at the bottom for a moment
   let touchY = 0;
   const scrolled = (down: boolean, target: EventTarget | null) => {
+    if (pageHeld()) return; // a window is open: the page behind it doesn't move (PW-1)
     const now = performance.now();
     if (now - lastPush > PAUSE) fromBottom = bottomSince > 0 && now - bottomSince > PAUSE;
     lastPush = now;
