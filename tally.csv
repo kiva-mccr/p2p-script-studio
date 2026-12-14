@@ -132,3 +132,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,7551deb,765,426,39515,7029,906,101,"SP-1b: our spell check in Planning, comments and the wiki"
 2026-12-14,2a91749,766,426,39611,7049,909,101,"AS-22c: inset quick fixes: snapping, delay, wait for a run-on, Edit…"
 2026-12-14,9d675d7,767,427,39614,7050,909,101,"PW-1: the page stays still behind an open window"
+2026-12-14,ff23aa3,770,430,39692,7066,912,101,"KP-44: ""Loading videos"" shows only after half a second, so View no longer jumps at cuts"
