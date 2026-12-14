@@ -638,6 +638,7 @@
   .chip .file-grip { padding: 0 0 0 6px; margin-right: -4px; }
   .shot .file-grip { position: absolute; top: 4px; left: 4px; z-index: 2; padding: 3px 2px; border-radius: var(--radius-s); background: color-mix(in srgb, var(--ground) 90%, transparent); }
   .chip:hover .file-grip, .shot:hover .file-grip { opacity: 1; }
+  .file-grip :global(svg) { margin-inline: -4px; pointer-events: none; } /* as narrow as the ⠿ it replaced (UI-7) */
   .chip { display: inline-flex; align-items: center; max-width: 100%; border-radius: var(--radius-m); background: var(--surface-sunken); font-size: var(--text-m); }
   .chip > a, .open, .words { padding: 6px 4px 6px 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink); }
   .chip > a { text-decoration: underline; text-decoration-color: var(--line-strong); }

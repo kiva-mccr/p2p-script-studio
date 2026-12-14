@@ -552,13 +552,13 @@ test('Helpers: the speaker pictures pick from the list or by a letter, with the 
 
   // On: the ▾ and the first line, whatever the switch says.
   const onChip = on.getByRole('button', { name: /^Speaker, row 2:/ });
-  await expect(onChip).toHaveText('Tomas▾');
+  await expect(onChip).toHaveText('Tomas');
   await onChip.click();
   await expect(list.locator('.act-head')).toHaveText('Type a letter to pick');
   await page.keyboard.press('Escape');
   await expect(settings).toBeVisible(); // Esc closed only the list
   await page.keyboard.press('m');
-  await expect(onChip).toHaveText('Mira▾');
+  await expect(onChip).toHaveText('Mira');
 
   // A double-click on the On picture's ground switches the helper on, and it is kept as switched on.
   await on.locator('.tag').dblclick();

@@ -382,6 +382,8 @@
   .from.paused .n { display: none; }
   .row.here .from { color: var(--accent); }
   .grip { position: absolute; top: 2px; left: -13px; padding: 2px 1px; border-radius: var(--radius-s); color: var(--muted); font-size: var(--text-l); line-height: 1; cursor: grab; opacity: 0.3; touch-action: none; user-select: none; }
+  /* Lucide's grip is a square: as narrow as the ⠿ it replaced, so it never covers the number's Play (UI-7). */
+  .grip :global(svg) { margin-inline: -4px; pointer-events: none; }
   .row:hover .grip { opacity: 1; }
   /* Faint on every row is the `row-hold` helper (HP-4): off, the grip shows only on the row under the pointer. */
   :global(:root.no-row-hold) .row:not(:hover) .grip { opacity: 0; }

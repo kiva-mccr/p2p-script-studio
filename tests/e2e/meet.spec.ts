@@ -161,7 +161,7 @@ test.describe('on the first open', () => {
   test('Meet the helpers on the welcome opens the example at its script and plays the helpers part, not the tour', async ({ page }) => {
     await page.goto('./');
     const welcome = page.getByRole('region', { name: 'Welcome' });
-    await expect(welcome.getByRole('button')).toHaveText(['×', 'Take the tour', 'Meet the helpers', 'Turn helpers off']);
+    await expect(welcome.getByRole('button')).toHaveText(['', 'Take the tour', 'Meet the helpers', 'Turn helpers off']);
     await welcome.getByRole('button', { name: 'Meet the helpers' }).click();
     await expect(card(page)).toContainText(`Helpers · 1 of ${ON.length}`);
     await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();
