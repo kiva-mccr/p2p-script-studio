@@ -18,6 +18,7 @@
   import LearningPicture from './LearningPicture.svelte';
   import SpeakerPicture from './SpeakerPicture.svelte';
   import WheelPicture from './WheelPicture.svelte';
+  import RowLengthPicture from './RowLengthPicture.svelte';
   import HelperEquations from './HelperEquations.svelte';
 
   // Opened from a helper's intro (HP-8, "Turn this helper off…"): that helper is lit and in view, with Learning mode
@@ -194,6 +195,18 @@
     <div class="pic" class:cur role="group" aria-label="Wheel words {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'wheel-zoom', !!pic)}>
       <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
       <WheelPicture on={!!pic} />
+    </div>
+  {/each}
+</div>
+<label class="check" class:lit={lit === 'row-length'} data-helper="row-length"><input type="checkbox" checked={helpers.switched('row-length')} disabled={!helpers.all} onchange={(e) => helpers.set('row-length', e.currentTarget.checked)} />
+  <span>A pencil on the timeline's voice-over boxes<small>A click on a row's box under the pictures changes how long the row lasts. This shows a pencil in place of its length while the pointer is over it.</small>{@render known('row-length')}</span></label>
+<div class="pics">
+  {#each [0, 1] as pic (pic)}
+    {@const cur = helpers.switched('row-length') === !!pic}
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="pic" class:cur role="group" aria-label="Row length pencil {pic ? 'on' : 'off'}: try it" ondblclick={(e) => pick(e, 'row-length', !!pic)}>
+      <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
+      <RowLengthPicture on={!!pic} />
     </div>
   {/each}
 </div>

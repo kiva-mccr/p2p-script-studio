@@ -12,8 +12,9 @@ import { keep, recall } from './remember';
 // files are dragged over the page; speaker-list (HP-5): a ▾ on a row's speaker and "Type a letter to pick" atop its
 // list; wheel-zoom (HP-5): "Wheel zooms · Shift+wheel scrolls" beside the timeline's − +; learning (HP-6): Learning
 // mode, which fades the sign of a helper whose gesture is known (lib/learning.md); pick-keys (2026-12-11):
-// "Shift+click ticks a run" in Reuse a file's footer.
-const HELPERS = ['learning', 'pencils', 'grip', 'dots', 'row-keys', 'row-hold', 'drop-cells', 'speaker-list', 'wheel-zoom', 'visual-equations', 'join', 'pick-keys'] as const;
+// "Shift+click ticks a run" in Reuse a file's footer; row-length (SB-30): a pencil on a voice-lane box under the pointer,
+// in the length's place, as that box changes the row's length.
+const HELPERS = ['learning', 'pencils', 'grip', 'dots', 'row-keys', 'row-hold', 'drop-cells', 'speaker-list', 'wheel-zoom', 'visual-equations', 'join', 'pick-keys', 'row-length'] as const;
 export type Helper = (typeof HELPERS)[number];
 // The helpers that start off (HP-5, the user's pick): off until switched on, so for these the ones switched on are kept.
 const STARTS_OFF: readonly Helper[] = ['speaker-list'];

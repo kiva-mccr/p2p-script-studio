@@ -462,3 +462,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Fit the row (AS-20, 2026-12-14): a fitted clip's Time Remap was checked in the export's XML only, never opened in
   real Resolve or Premiere; the speed following a real re-recorded take was tested with stand-in lengths. Copies of the
   app from before AS-20 don't know `fit row`: they play the clip at 1× and drop it when its edit is next saved.
+- Row lengths set by hand (SB-30, 2026-12-14): an overridden take (cut short, or with silence after it) was checked in
+  Play and the export's timing in tests only, never opened in real Resolve or Premiere; the drag edge was tried with a
+  simulated mouse, not a real one on Windows. Copies of the app from before SB-30 ignore `lasts` and `silent rows`
+  until they Reload. The Scripts list's length for a script doesn't count hand-set lengths or the silent-row default.

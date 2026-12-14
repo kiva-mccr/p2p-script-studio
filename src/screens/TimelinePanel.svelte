@@ -8,10 +8,11 @@
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, pictureFiles, picks, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import { clipSeconds } from '../lib/cliplength.svelte';
-  import { countWords } from '../lib/readtime.svelte';
-  import type { VoiceOver } from '../lib/voice.svelte';
+  import { countWords, speaking } from '../lib/readtime.svelte';
+  import { autoLength, lastsOf, silent, type VoiceOver } from '../lib/voice.svelte';
   import AfterEditor from './AfterEditor.svelte';
   import CollageArrange from './CollageArrange.svelte';
   import PlaceLine from './PlaceLine.svelte';
@@ -22,13 +23,19 @@
   // Every choice goes into the row's Timeline line (onTimeline) or its Files (onFiles), as in Timeline.svelte.
   // picture: TimelineTracks' small picture of a file (a still, a stand-in), drawn with its styles. upright: the video's shape,
   // for the collage's arrange box.
-  let { block, byId, numbers, dir, voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onPlayFrom, onNotice }: {
+  let { block, byId, numbers, dir, voice, canPlay, picture, upright = false, selected = $bindable(), onTimeline, onFiles, onRemoveAfter, onStill, onPlayFrom, onNotice }: {
     block: TimeBlock; byId: Map<string, Row>; numbers: Map<string, number>; dir: FileSystemDirectoryHandle; voice: VoiceOver; canPlay: boolean;
     picture: Snippet<[string]>; upright?: boolean; selected: string; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
-    onRemoveAfter: (id: string) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onRemoveAfter: (id: string) => void; onStill: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
 
   const selRow = $derived(block.kind === 'row' ? byId.get(block.id) : undefined);
+  // SB-30: a length set by hand on the voice lane (RowLength.svelte): what it overrides, and the way back.
+  const lasts = $derived(selRow ? lastsOf(selRow) : null);
+  const kind = $derived(!selRow ? 'silent' : voice.takes[selRow.id] ? 'take' : countWords(selRow.dialogue) ? 'read' : 'silent');
+  const auto = $derived(selRow ? autoLength(voice.takes, speaking.wpm)(selRow).seconds : 0);
+  const warning = $derived(paceWarning(kind, auto, lasts));
+  const unset = () => selRow && onTimeline(selRow.id, changeChoices(selRow, (c) => (c.lasts = null)));
   const selAfter = $derived(block.kind !== 'row' ? readChoices(byId.get(block.after)?.timeline ?? '').after : null);
 
   // Where a row's cut times come from (SB-8): heard in its take, or estimated from the line.
@@ -123,7 +130,14 @@
   <div class="panel">
     <div class="line">
       <strong>Row {numbers.get(selRow.id)} · {secs(block.seconds)}</strong>
-      <span class="muted">{block.take ? 'from its take' : countWords(selRow.dialogue) ? 'read time (no take yet)' : countWords(selRow.onScreen) ? 'On screen words’ reading time (no dialogue)' : 'a picture’s time (no dialogue)'}</span>
+      {#if lasts}
+        <span class="muted">set by you</span>
+        {#if warning}<span class="warning"><Icon of={IcWarn} size={12} /> {warning}</span>{/if}
+        <button class="link back" onclick={unset}>Back to {kind === 'take' ? 'its take' : kind === 'read' ? 'its read time' : secs(auto)}</button>
+        {#if kind === 'silent' && Math.abs(lasts - silent.seconds) >= 0.05}<button class="link back" onclick={() => onStill(lasts!)}>Use {secs(lasts)} for every silent row</button>{/if}
+      {:else}
+        <span class="muted">{block.take ? 'from its take' : countWords(selRow.dialogue) ? 'read time (no take yet)' : countWords(selRow.onScreen) ? 'On screen words’ reading time (no dialogue)' : silent.seconds !== 3 ? 'every silent row’s length' : 'a picture’s time (no dialogue)'}</span>
+      {/if}
     </div>
     <div class="line">
       {#each files as f (f.path)}
@@ -203,6 +217,8 @@
   .panel { margin-top: 14px; padding: 12px 14px; border-radius: var(--radius-xl); background: var(--surface-sunken); display: flex; flex-direction: column; gap: 10px; }
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: var(--text-m); }
   .muted { color: var(--muted); }
+  .warning { display: inline-flex; align-items: center; gap: 4px; padding: 1px 8px; border: 1px solid var(--flag-line); border-radius: var(--pill); background: var(--flag-tint); color: var(--flag); font-size: var(--text-s); }
+  .back { font-size: var(--text-s); }
   .grow { flex: 1; }
   .pick { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 6px; border: 1px solid var(--accent); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-m); }
   .pick.off { border-color: var(--line-strong); opacity: 0.65; }

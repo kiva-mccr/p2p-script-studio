@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseScript, readFileRef, rows, timelineOnly, markTimelineOnly, writeScript, type Row } from '../../src/lib/script';
-import { changeChoices, clipBars, clipEnds, coveredAt, cutPlace, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, layout, picks, pictureFiles, placeShots, placeholderLength, placesOf, readChoices, shots, writeChoices } from '../../src/lib/timeline';
+import { changeChoices, clipBars, clipEnds, coveredAt, cutPlace, cutPositions, cutTimes, cutWords, dialogueWords, estimateWords, fitZoom, heardWords, pace, paceWarning, stillOf, withStill, layout, picks, pictureFiles, placeShots, placeholderLength, placesOf, readChoices, shots, writeChoices } from '../../src/lib/timeline';
 
 const source = `# Intro
 
@@ -66,7 +66,7 @@ describe('the Timeline line in script.md', () => {
 describe('readChoices and writeChoices', () => {
   it('reads every part', () => {
     expect(readChoices('collage, without assets/old.png, cuts at "water" "carbon", then placeholder 3 s "A, b"')).toEqual({
-      collage: true, without: ['assets/old.png'], same: [], cuts: ['water', 'carbon'], after: { kind: 'placeholder', seconds: 3, label: 'A, b' }, clip: 'stops', rest: [],
+      collage: true, without: ['assets/old.png'], same: [], cuts: ['water', 'carbon'], after: { kind: 'placeholder', seconds: 3, label: 'A, b' }, clip: 'stops', lasts: null, rest: [],
     });
     expect(readChoices('').after).toBeNull();
     expect(readChoices('then hold 1.5s').after).toEqual({ kind: 'hold', seconds: 1.5 });
@@ -80,7 +80,7 @@ describe('readChoices and writeChoices', () => {
 
   it('writes only what differs from the default', () => {
     expect(writeChoices(readChoices('sequence'))).toBe('');
-    expect(writeChoices({ collage: false, without: [], same: [], cuts: ['say "hi"'], after: { kind: 'hold', seconds: 2.25 }, clip: 'stops', rest: [] })).toBe('cuts at "say ”hi”", then hold 2.3 s');
+    expect(writeChoices({ collage: false, without: [], same: [], cuts: ['say "hi"'], after: { kind: 'hold', seconds: 2.25 }, clip: 'stops', lasts: null, rest: [] })).toBe('cuts at "say ”hi”", then hold 2.3 s');
   });
 
   it('changes one choice of a row', () => {
@@ -230,6 +230,44 @@ describe('placeholderLength (SB-22)', () => {
     expect(placeholderLength(r(twenty), none)).toBe(6);
     expect(placeholderLength(r(twenty, ['assets/a.png']), none)).toBe(6);
     expect(placeholderLength(r('Title', ['assets/clip.mp4']), () => 10)).toBe(10);
+  });
+});
+
+describe('a row length set by hand (SB-30)', () => {
+  const r = (timeline: string, onScreen = ''): Row => ({ type: 'row', id: 'r', speaker: '', dialogue: '', onScreen, files: ['assets/a.png'], timeline, note: '', more: '' });
+  it('reads and writes `lasts N s` with the other choices', () => {
+    expect(readChoices('clip waits, lasts 4.5 s').lasts).toBe(4.5);
+    expect(readChoices('lasts 4s').lasts).toBe(4);
+    expect(readChoices('lasts 0 s').lasts).toBeNull();
+    expect(writeChoices({ ...readChoices('collage'), lasts: 3.25 })).toBe('collage, lasts 3.3 s');
+    expect(writeChoices(readChoices('lasts 4 s, slow zoom'))).toBe('lasts 4 s, slow zoom');
+  });
+  it('keeps the script default for silent rows in the front matter', () => {
+    expect(stillOf(null)).toBe(3);
+    expect(stillOf('silent rows: 4.5 s')).toBe(4.5);
+    expect(stillOf('silent rows: nonsense')).toBe(3);
+    expect(withStill(null, 5)).toBe('silent rows: 5 s');
+    expect(withStill('title: A\nsilent rows: 5 s', 3)).toBe('title: A');
+    expect(withStill('silent rows: 5 s', 3)).toBeNull();
+  });
+  it('gives silent rows the script default, words read at least that long', () => {
+    expect(placeholderLength(r(''), () => undefined, 5)).toBe(5);
+    expect(placeholderLength(r('Title'), () => undefined, 5)).toBe(5);
+  });
+  it('rounds and bounds a length', () => {
+    expect(pace(3.26)).toBe(3.3);
+    expect(pace(3.26, 0.5)).toBe(3.5);
+    expect(pace(0)).toBe(0.5);
+    expect(pace(10000)).toBe(600);
+  });
+  it('warns only when a take or read time is overridden', () => {
+    expect(paceWarning('silent', 3, 5)).toBe('');
+    expect(paceWarning('take', 4, null)).toBe('');
+    expect(paceWarning('take', 4, 4)).toBe('');
+    expect(paceWarning('take', 4, 9)).toBe('5 s of silence after the take');
+    expect(paceWarning('take', 4, 3)).toBe('Cuts the last 1 s of the take');
+    expect(paceWarning('read', 2, 4)).toBe('2 s longer than the read time');
+    expect(paceWarning('read', 2, 1)).toBe('1 s shorter than the read time');
   });
 });
 

@@ -69,3 +69,6 @@ timeline's ruler) all go through it. `only` is the row a take's ▶ plays on its
 - `smooth` (PB-1): `now`, with a silent step's clock read to the moment rather than at the last tick; the timeline
   reads it every frame while playing. A silent step whose end falls before the next tick is looked at again then
   (`#due`), so the next row starts on time, not up to 100 ms late.
+- SB-30: a row's length set by hand (`lasts`) can differ from its take. Shorter: `#tick` ends the step at its length
+  and the rest of the take goes unheard. Longer: when the take ends, `#rest` drops the sound and the step carries on
+  as a silent row until its length. A take as long as its step still ends when its sound does, as before.

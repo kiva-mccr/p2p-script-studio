@@ -5,6 +5,7 @@ authors: [Kiva, Sam, Ana]
 credits: [{"id":"p1","name":"Ana Lima","role":"Science reviewer","as":"Ana"},{"id":"p2","name":"Sam Okafor","role":"Narrator"}]
 shape: upright
 preview text: dialogue, on screen
+silent rows: 4 s
 a key the app does not know: kept as typed
 ---
 
@@ -54,7 +55,7 @@ Files:
 - assets/river.webm (edit: from 1:02.25, 0.5×, flatten 10% 5% 90% 8% 95% 92% 4% 88%) [@river-film] (timeline)
 - assets/short.mov (edit: to 0:08)
 
-Timeline: clip waits
+Timeline: clip waits, lasts 4.5 s
 
 # Inside the leaf
 

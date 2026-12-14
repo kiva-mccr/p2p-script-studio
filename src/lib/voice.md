@@ -88,3 +88,7 @@ id as state, with start, stop, current, remove and load), `readTakes` (a folder'
   takes too, and forgets the row's kept take again after (a save that failed meanwhile). `stop` resolves false when
   its take was dropped, and Write then makes no Undo. It waits for every row's saves, not just its own: simple, and
   a save is a second or so. `useFile` waits its turn behind the stopped takes, so the file picked last is the take.
+- SB-30: `rowLength` is `autoLength` (the take, read time or silent length) with the row's `lasts` over it
+  (`lastsOf`, kept with the row); everything that times a row goes through `rowLength`, so a length set by hand
+  reaches the timeline, Play and the exports at once. The silent length comes from `silent.seconds`, the open
+  script's `silent rows`, set by lib/playing.svelte.ts from its front matter.

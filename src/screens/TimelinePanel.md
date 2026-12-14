@@ -32,3 +32,7 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
   numbers are the pictures' numbers in the row (`first`), and the room for cuts is that place's. With two such places
   there is no line (whose cuts would they be?). A collage's places change through `setPlaces`: Files and the Timeline
   line in one `onFiles(id, files, line)`, so it is one change to undo.
+- SB-30: a row with a length set by hand says "set by you" in its top line, with the warning when it overrides a take
+  or a read time (`paceWarning`), "Back to …" (takes `lasts` off), and on a silent row "Use 4 s for every silent
+  row" (`onStill`: the script's `silent rows`; Write puts silent rows set to that same length back to it). The top
+  line stays one line: nothing new takes room in the panel (Kiva: the timeline is tall enough).

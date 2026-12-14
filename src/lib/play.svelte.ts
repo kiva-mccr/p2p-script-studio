@@ -227,7 +227,8 @@ export class Player {
       if (turn !== this.#turn) return sound.close();
       held = sound;
       sound.rate = playback.rate;
-      sound.onended = () => turn === this.#turn && this.#next(i);
+      // SB-30: a row set longer than its take holds in silence after it, for the rest of its length.
+      sound.onended = () => turn === this.#turn && (step.seconds - Math.max(this.elapsed, sound.time) > 0.05 ? this.#rest(sound) : this.#next(i));
       sound.onrestart = () => turn === this.#turn && this.#heard(); // PB-19: drift counts from its new start
       sound.onfailed = () => turn === this.#turn && this.#silent(); // CR-12: the rest of the row in silence
       sound.onstopped = () => turn === this.#turn && this.#stopped(sound);
@@ -284,6 +285,13 @@ export class Player {
     this.onstopped();
   }
 
+  // The take has ended before its row (SB-30): the row carries on in silence from where the take ended.
+  #rest(sound: Sound) {
+    this.elapsed = Math.max(this.elapsed, sound.time);
+    this.#drop();
+    this.#last = performance.now();
+  }
+
   #silent() {
     this.#loading = false;
     this.#drop();
@@ -305,6 +313,8 @@ export class Player {
     if (!step || !this.on) return;
     if (this.#sound) {
       this.elapsed = this.#sound.time;
+      // SB-30: a row set shorter than its take ends at its length, the rest of the take unheard.
+      if (step.seconds < this.#sound.duration - 0.05 && this.elapsed >= step.seconds) return void this.#next(this.i);
       if (this.#anchor) this.#drift(this.#anchor);
       if (this.#steady === this.i && (this.elapsed >= STEADY || this.#sound.duration - this.elapsed < LEAD)) {
         this.#steady = -1;

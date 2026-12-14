@@ -5,7 +5,7 @@ the playhead's line and dot, the voice-over, the strip under them with ◀ ▶ (
 preview beside them (the Timeline's `docked` snippet) and the picked block's panel (`TimelinePanel.svelte`).
 
 - **Used by:** `screens/Timeline.svelte`, only while the drawer is open. **Tests:** `tests/e2e/timeline.spec.ts`,
-  `hold.spec.ts`, `clipedit.spec.ts`; `screens.spec.ts` (`write-timeline`).
+  `hold.spec.ts`, `clipedit.spec.ts`, `rowlength.spec.ts`; `screens.spec.ts` (`write-timeline`).
 - **Tour:** none.
 
 ## Rules and pitfalls
@@ -50,3 +50,9 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   and Remove for a hold or a placeholder. A click on a block is unchanged (the user's pick 7A).
 - A row an earlier row's clip runs on over (`covered`) shows its number where its own picture starts (SB-29), not at
   its left edge under the tail, which reads as part of the clip. Covered wholly, the number stays under the tail.
+- SB-30: each row's box in the voice lane is a button (not in Review, nor while recording) that opens
+  `RowLength.svelte` over it; a click on the pictures only picks the row, and closes it. A take keeps its waveform at
+  its own length: a row set longer shows a dotted amber line for the silence after it, shorter cuts it at the row's
+  end, both with a small warning. A box with no take reads "no words · 3 s" or "no take · read time 4 s", or only
+  the length where the words don't all fit (`fits`, measured from a ResizeObserver; never a cut-off "no word…").
+  The `row-length` helper (`penned`) puts a pencil in the length's place under the pointer.

@@ -54,11 +54,12 @@
   // readOnly (Review): no choices; a click on a block comments on its row (onComment), a hold or placeholder on the
   // row before it. onShape sets the video's shape (SB-3), wide or upright, for the preview, its collages and the export.
   // onCaption sets the text over the preview (SB-23): in Write and Review, kept in the script for everyone.
+  // onStill sets the script's length for every silent row (SB-30, `silent rows` in its front matter).
   let { script, dir, voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
-    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onPlayFrom, onNotice }: {
+    onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
     script: Script; dir: FileSystemDirectoryHandle; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[], line?: string) => void; onRemoveAfter?: (id: string) => void;
-    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
+    onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
   opens('panel: Timeline');
 
@@ -147,8 +148,11 @@
     return () => cancelAnimationFrame(frame);
   });
   const live = $derived(voice.recording || voice.saving?.id || '');
+  // SB-30: a row's length being dragged on the voice lane, shown as it moves and written to the row on letting go.
+  let pacing = $state<{ id: string; seconds: number } | null>(null);
   const lengths = $derived.by(() => {
-    const base = rowLength(voice.takes, speaking.wpm), id = live;
+    const base = rowLength(voice.takes, speaking.wpm), id = live, drag = pacing;
+    if (drag && !id) return (row: Row) => (row.id === drag.id ? { ...base(row), seconds: drag.seconds } : base(row));
     if (!id) return base;
     // Counted from the cue to read (■), not the click: the ring's second before it is cropped off anyway.
     const seconds = voice.recording ? Math.max(0.1, (recNow - voice.started - CUE) / 1000) : voice.saving!.seconds;
@@ -300,7 +304,7 @@
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
       <TimelineTracks {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {voice} {player} {canPlay} {upright} {head} {scroll}
-        docked={dockedPreview} bind:selected {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onPlayFrom} {onNotice} />
+        docked={dockedPreview} bind:selected bind:pacing {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>
   {/if}

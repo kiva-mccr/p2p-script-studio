@@ -39,8 +39,13 @@ The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`sha
   earlier clip doesn't start its own. A clip still running when the script ends plays out as a wait at the end. A video
   whose length isn't known (not read yet, or one the browser can't decode) stops at the row's end, as before SB-20.
   Every caller of `layout` passes `clipSeconds`, or the timeline, Play and the exports would disagree.
+- SB-30 (the user's design, 2026-12-14): a row's length set by hand is `lasts 4 s` in its line (`readChoices`'s
+  `lasts`, written before the parts it doesn't understand); it wins over the take, read time or silent length
+  (lib/voice.md, `rowLength`). The script's silent row length is `silent rows: 4 s` in the front matter (`stillOf`,
+  `withStill`; 3 s, `STILL`, is the default and never written). `paceWarning` words what a length set by hand does
+  to a take or a read time; `pace` snaps a length (half seconds for a drag, tenths typed, 0.5 s to 600 s).
 - A row with no take and no dialogue (SB-22) lasts `placeholderLength`: On screen words read at `READ_WPM` (200, at
-  least `STILL`, 3 s), a picture 3 s, a video (a sequence's last picture) its own length once read (3 s until then);
+  least the silent length, `STILL` 3 s unless set), a picture the silent length, a video (a sequence's last picture) its own length once read (3 s until then);
   the longest. A row with nothing to show (no words, no picture shown) is 0 s and left out, as before. It comes
   through `rowLength`, so the video export's "leave out rows with no take" still drops these rows. Subtitles skip them.
 - Lengths come from one place, `rowLength` (`lib/voice.svelte.ts`), shared by the timeline, Play the script and the

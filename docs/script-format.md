@@ -54,6 +54,7 @@ The block between the `---` lines at the very top.
 | `credits` | Who worked on it and what they did (AP-31), and the short name each speaker's rows go under (#221) | one line of JSON: `[{"id": "…", "name": "Ana Lima", "role": "Science reviewer", "as": "Ana"}]`; `as` only for someone who speaks |
 | `template` | A template to start new scripts from (AP-15) | `true`, or left out |
 | `shape` | The video's shape on the storyboard timeline and in the video export (SB-3) | `upright` (9:16), or left out for wide (16:9) |
+| `silent rows` | How long a row with no voice-over and no dialogue lasts: a picture's time, and the least for On screen words read (SB-30) | `4 s`, or left out for 3 s |
 | `preview text` | Text over the timeline's preview while playing, the same for everyone (SB-23) | `dialogue`, `on screen`, `dialogue, on screen` (both, SB-26), or left out for none |
 
 All are optional; a missing title falls back to the folder's name, a missing status means `draft`. Other keys
@@ -165,6 +166,7 @@ by commas:
 | `clip runs` | the row's last picture is a video longer than the row: it runs on under the next row while the voice-over carries on, and the next row's pictures start when it ends (SB-20). By default (never written) it stops at the row's end (SB-29; before that, running on was the default) |
 | `clip waits` | that video makes the row wait for it, in silence, until it ends |
 | `clip stops` | the default, written by older versions of the app: read, never written |
+| `lasts 4 s` | the row's length, set by hand on the timeline (SB-30), over its take, read time or silent length: a take longer is cut at the row's end, a shorter one has silence after it. Without it the row's length is worked out |
 | `then hold 2 s` | after the row, the last picture stays on screen, in silence |
 | `then placeholder 3 s "Drone shot"` | after the row, a placeholder of that length, with what goes there |
 
