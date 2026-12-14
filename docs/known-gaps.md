@@ -470,3 +470,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   test-Chromium MP4 read back; not watched side by side in Edge on Windows with Kiva's scripts. A clip Edge can't
   decode is still drawn still (named on the page). The Resolve / Premiere zip's in-point for a covered clip was
   checked in the XML only.
+- Deleting a version or an empty branch (HI-9, 2026-12-14): checked in test Chromium on a pretend folder. Not seen on
+  the Windows network drive, where removing a version file another computer has open may be refused (the page then
+  says it couldn't be deleted), nor with a second person watching History while it goes.

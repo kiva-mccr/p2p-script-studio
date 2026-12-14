@@ -20,7 +20,7 @@
   import { problem } from '../lib/problems';
   import { onMount } from 'svelte';
   import { webLink } from '../lib/published';
-  import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, versionNames, type Version } from '../lib/history';
+  import { changes, holdEnds, isOfficial, isSend, isUnpublish, listVersions, nextName, officialName, outForReview, OUTSIDE, seriesOf, summary, unchanged, versionNames, type Version } from '../lib/history';
   import { threads, type Note, type Thread } from '../lib/comments';
   import { math, toHtml } from '../lib/format';
   import { wordChanges } from '../lib/wordchanges';
@@ -49,6 +49,7 @@
     onJoin,
     onPublish,
     onOpen,
+    onDelete,
   }: {
     dir: FileSystemDirectoryHandle;
     notes: Note[];
@@ -62,6 +63,7 @@
     onJoin: (join: { text: string; from: string[]; close: Branch[] } & ({ onto: string } | { fresh: string; base: Version })) => void;
     onPublish: (name: string) => Promise<Version | null>;
     onOpen: (id: string) => void; // a still-open comment, in Review
+    onDelete: (version: Version) => void; // a version with nothing in it of its own (HI-9); a split takes its branch along
   } = $props();
   opens('tab: History', () => !!versions);
 
@@ -138,6 +140,14 @@
     } });
   }
   const inBranch = (v: Version) => (v.branch ?? '') === branch;
+  // What can be deleted (HI-9): a version with nothing of its own, nothing built on it, and not a status change; a
+  // branch that holds only its split, from the bin on its name. Not while the script is locked (published).
+  const deletable = (v: Version) => !lock.on && !!versions && unchanged(versions, v, [...named.values()].map((b) => b.from));
+  const emptyLines = $derived(new Set((versions ?? []).filter((v) => v.kind === 'split' && v.branch && named.has(v.branch) && deletable(v)).map((v) => v.branch!)));
+  const deleteLine = (id: string) => {
+    const split = versions?.find((v) => v.kind === 'split' && v.branch === id);
+    if (split) onDelete(split);
+  };
   const mineAt = $derived(Math.max((versions ?? []).findIndex(inBranch), 0));
 
   const names = $derived(versionNames([...(versions ?? [])].reverse())); // official versions' names (#240)
@@ -433,7 +443,7 @@
       <label class="closing"><input type="checkbox" bind:checked={closing} /><span>Close the {closable.length === 1 ? 'branch' : 'branches'} I took from ({#each closable as b, i (b.id)}{i ? ', ' : ''}<span data-hide>{b.name}</span>{/each})<span class="help">: {closable.length === 1 ? 'its line ends' : 'their lines end'} at this join.</span></span></label>
     {/if}
   {/snippet}
-  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} onRename={rename} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
+  <HistoryTree {versions} {lit} joining={onto !== null} {landing} apart={fresh ? branchName(branchTyped) || 'New branch' : undefined} {named} {branch} {reviewing} current={mineAt} {onGo} onRename={rename} removable={emptyLines} onRemove={deleteLine} {title} {bar} onLight={(i) => light(toggleLit(lit, i))} onBase={(i) => light(moveBase(lit, i))} />
   <div class="history">
     <div class="versions">
       <div class="nav-top">
@@ -487,9 +497,14 @@
       {/if}
       <div class="top">
         <h2>{#if names.get(selected.id)}{names.get(selected.id)} · {@render note(selected)}{:else}{title(picked)}{/if}</h2>
-        {#if picked !== mineAt && !lock.on}
-          <button class="outline" onclick={() => onRestore(selected)}>Restore this version</button>
-        {/if}
+        <span class="acts">
+          {#if deletable(selected)}
+            <button class="outline bad" onclick={() => onDelete(selected)}>{selected.kind === 'split' ? 'Delete this branch' : 'Delete this version'}</button>
+          {/if}
+          {#if picked !== mineAt && !lock.on}
+            <button class="outline" onclick={() => onRestore(selected)}>Restore this version</button>
+          {/if}
+        </span>
       </div>
       <p class="meta">
         {selected.kind === 'official' ? 'Published by ' : ''}<span data-hide>{selected.who}</span>{` · `}{at(Date.parse(selected.when))}{before(picked)
@@ -649,6 +664,8 @@
   .detail { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
   .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
   .top h2 { font-size: var(--text-4xl); }
+  .top .acts { display: flex; gap: 8px; }
+  .bad { color: var(--danger); }
   /* UI-6: changes as a list, no boxes; the changed words marked inside one line. */
   .change { padding-top: 12px; border-top: 1px solid var(--line); }
   .where { margin-bottom: 4px; font-size: var(--text-s); font-weight: 600; color: var(--muted); }

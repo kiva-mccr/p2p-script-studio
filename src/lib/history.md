@@ -74,5 +74,9 @@ A script's history: one JSON file per version in `.studio/versions/`, and older 
 - YT-1: a published video is an official version of its own series, `p` ("p1 · Published"), with the `link` as
   pasted and `was`, the status Unpublish puts back. "Unpublished" (`isUnpublish`) is a plain review entry. Neither
   brings comments on hold back (`holdEnds`).
+- HI-9: `unchanged` says whether a version may be deleted (its text is its first parent's, a split always; no send,
+  approval, published video, start or outside entry; no version lists it as a parent and no branch starts from it,
+  `from`). `takeVersion` removes its single file (null when it is packed into a chapter or gone) and forgets it in
+  this visit's memory; `putVersionBack` (Undo) writes the same name again. Both leave a news note.
 - The lists the screens are handed (`listVersions`, `recentVersions`, `sinceSend`, `lastEditor`) give each version
   under the name its author has now (ME-1, lib/renamed.md); packing reads them as written.

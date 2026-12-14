@@ -32,6 +32,7 @@ history is in git (`git log -- .claude/status.md`).
 - AS-18 (quick-add missing assets, the user's picks 2026-12-14: Add on a note still to find, named after the note;
   Find it… on a missing file) is done. AS-19 (use the add menu's style elsewhere) waits to be ranked.
   AS-20 is done (Speed / Length / Fit the row for a clip in its Edit window, the user's pick B, 2026-12-14).
+- HI-9 is done (delete a version or branch with nothing of its own yet, with Undo; the user's ask 2026-12-14).
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
 
 ## Next
