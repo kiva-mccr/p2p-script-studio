@@ -251,15 +251,19 @@
 
   const title = $derived(script ? frontValue(script.front, 'title') || path.at(-1) : path.at(-1));
 
+  let gone = false; // the screen was left, maybe while still opening (KP-32)
   onMount(async () => {
     const opened = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
     try {
       const parts = { takes: voice, notes: noted, files: checkFiles, counts: readCounts, busy: () => playing.sounding || prompting };
       const wanted = chosenBranch(folder.name, path);
-      if (!(await session.open(path, parts, wanted))) return void (missing = true);
+      const found = await session.open(path, parts, wanted);
+      if (gone) return; // left while it opened (KP-32): its props may be gone too
+      if (!found) return void (missing = true);
       if (file.branch !== wanted) chooseBranch(folder.name, path, ''); // a branch that is gone: script.md from now on
       if (file.branch && file.dir) {
         const mine = (await listBranches(file.dir).catch(() => [])).find((b) => b.id === file.branch);
+        if (gone) return;
         // A branch closed meanwhile (its lines were joined into another): back to script.md.
         if (mine?.closed) return void (chooseBranch(folder.name, path, ''), onBranch());
         branchNamed = mine?.name ?? 'Branch';
@@ -276,6 +280,7 @@
       await reading;
       await readCounts();
       await takes;
+      if (gone) return; // left meanwhile: no clock, no waiting join (KP-32)
       if (d) void voice.levelAll(d); // takes from before AU-11 even out too
       session.start();
       const waiting = landed(file.branch); // a join made from another branch lands here, now that this one is open
@@ -292,6 +297,7 @@
 
   const warming = new AbortController(); // this script's small picture copies, made after it opens (PF-21)
   onDestroy(() => {
+    gone = true;
     warming.abort();
     forgetVideos();
     lookAt(mode);

@@ -136,16 +136,19 @@ export class Session {
   }
 
   // Leaving the script: the clock stops, what is waiting is saved and put in History, then "Sam was here" for the
-  // others (AP-37). `who` and the folder are read now: leaving the example takes the Editor's props away before
-  // `leave()` is done. The writing goes on after the screen is gone (`closing`, lib/leaving.ts). Left while still
-  // opening, it waits for the opening first, whose own "… is editing" file would otherwise come after "left" (KP-32).
+  // others (AP-37). `who` is read now: leaving the example takes the Editor's props away before `leave()` is done
+  // (the folder worked in is the saver's own, `file.work`). The writing goes on after the screen is gone (`closing`,
+  // lib/leaving.ts). Left while still opening, it waits for the opening first, whose own "… is editing" file would
+  // otherwise come after "left" (KP-32); meanwhile a Reload to a new version waits for that saving too.
   close(who: string): void {
     this.#closed = true;
     clearInterval(this.#clock);
     this.#unlisten();
     this.#unsave();
     const file = this.file;
-    closing(this.#opened.catch(() => false).then(() => file.leave()).finally(() => file.here(true, who, file.work)));
+    const leaving = this.#opened.catch(() => false).then(() => file.leave());
+    const unsave = saver(() => leaving);
+    closing(leaving.finally(() => (unsave(), file.here(true, who, file.work))));
   }
 
   // The tab is closing: saves what is waiting. Only a failed save or a lost OK, which would lose work, asks the

@@ -154,6 +154,21 @@ describe('Session', () => {
     expect(entries.some((e) => isEditing(e))).toBe(false);
   });
 
+  it('a Reload just after leaving a script that still opens waits for its saving (KP-32)', async () => {
+    const root = await memFolder('Shared');
+    const dir = await root.getDirectoryHandle('Episode', { create: true });
+    const w = await (await dir.getFileHandle('script.md', { create: true })).createWritable();
+    await w.write(SCRIPT);
+    await w.close();
+    const session = new Session(root, () => 'Sam', () => {}, () => {});
+    void session.open(['Episode'], {} as Parts);
+    const leave = vi.spyOn(session.file, 'leave');
+    session.close('Sam');
+    await saved();
+    expect(leave).toHaveBeenCalledTimes(1);
+    await closed();
+  });
+
   it('a hidden tab is not checked; shown again, it is checked at once', async () => {
     const { session, calls, news } = await opened();
     await news();
@@ -171,6 +186,17 @@ describe('Editor.svelte', () => {
   const editor = readFileSync('src/screens/Editor.svelte', 'utf8');
   it.each(['setInterval(', 'new News(', 'new Away(', 'new Saving('])('leaves %s to the session', (word) => {
     expect(editor.includes(word), `Editor.svelte uses ${word} itself`).toBe(false);
+  });
+
+  // KP-32: the opening's reads go on after the screen is left; each step after a wait checks `gone` first, so a
+  // left script starts no clock and runs no waiting join or branch switch for a screen already gone.
+  it('stops its opening once the screen is gone', () => {
+    const mount = editor.slice(editor.indexOf('onMount(async'), editor.indexOf('session.start()'));
+    expect(editor).toMatch(/onDestroy\(\(\) => \{\s*gone = true;/);
+    for (const wait of ['await session.open(', 'await listBranches(', 'await takes;']) {
+      const after = mount.slice(mount.indexOf(wait));
+      expect(mount.includes(wait) && /^[^\n]*\n\s*(const found = .*\n\s*)?if \(gone\) return/.test(after), `no gone check after ${wait}`).toBe(true);
+    }
   });
 
   it('leaving twice with nothing changed reads nothing the second time (TS-2)', async () => {
