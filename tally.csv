@@ -122,3 +122,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,29f2cc6,744,410,37736,6694,864,99,"RV-34: Review's pictures carry their names on hover, as in Write"
 2026-12-14,bd51bb6,747,413,37989,6749,870,99,"AS-18: quick-add missing assets from the Assets tab"
 2026-12-14,255b82f,748,413,37992,6749,871,99,"SB-29: run-on joined to its clip; long clips stop by default"
+2026-12-14,bc4fe07,751,413,38086,6768,874,99,"AS-20: speed a clip to a length, or fit it to its row"
