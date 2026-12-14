@@ -19,3 +19,6 @@ from tokens.css wherever it was opened (Kiva's pick 2026-12-14, mock-up https://
   its first node to its last, which would run on through `<body>`. Give it a wrapper of its own
   (`<div class="at-top">`, `display: contents`); the attachment takes the box off the page when it goes.
 - A test that looked for the big view inside its window looks for it on the page now (shared.spec.ts).
+- Moving a box blurs what has the focus in it and sets its lists back to their tops, and the effects of what it holds
+  have already run (Name the files focuses its box; Settings scrolls to a helper): `toBody` puts both back. Drawing
+  the inside only once moved (`{#if placed}`) was tried and broke Settings, whose first effect reads its sections.
