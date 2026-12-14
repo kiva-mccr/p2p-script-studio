@@ -3501,8 +3501,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   row 5 (the same file, cropped) light. Erissi's edge://gpu (2026-12-14): everything hardware accelerated (WebGL,
   canvas, video decode; H.264 up to 4096 px, so the 4K clip decodes on the card), 24 cores, 31 GB. So the guess "no
   hardware acceleration" is out. Edge runs on the Intel built-in graphics (Arrow Lake), not the NVIDIA RTX PRO 3000
-  beside it, and that Intel chip drives four screens (the laptop's at 120 Hz, three 1080p). Next, before any build:
-  a reading with Edge set to the NVIDIA card (Windows Settings > Display > Graphics > Edge > High performance), one
+  beside it, and that Intel chip drives four screens (the laptop's at 120 Hz, three 1080p). The user (2026-12-14): "We
+  can't expect everyone to do this" (switching Edge to the NVIDIA card): the app must run well on built-in graphics,
+  and a page can't pick the card itself on Windows (WebGL's `powerPreference` isn't honoured there). Since this Intel
+  chip decodes 4K on its own, the slow part is likely our hand-over to the card. Next, before any build: a reading
   with the picture sensor off (its own cost), and whether PR 690's 2D-canvas copy costs more than it saves there.
 - [ ] **KP-42** (Kiva's work-PC reading, 2026-12-14, not built) Row 1 after Play on Erissi: the first take stalled
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
