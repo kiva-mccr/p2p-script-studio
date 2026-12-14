@@ -791,8 +791,9 @@ test('a take is drawn from the waveform kept in its JSON, never decoded for it (
   });
   const take = timeline(page).getByRole('img', { name: /^Take, / });
   await expect(take).toBeVisible();
-  // The crop takes the quiet ends off: 64 steps of the 80 draw as 64 bars.
-  await expect.poll(async () => ((await take.locator('path').getAttribute('d')) ?? '').split('M').length - 1).toBe(64);
+  // Drawn though the sound can't be decoded: one bar every 3 px of its width (KP-36; the crop is in waveform.test.ts).
+  const bars = async () => ((await take.locator('path').getAttribute('d')) ?? '').split('M').length - 1;
+  await expect.poll(async () => (await bars()) > 0 && (await bars()) === Math.floor((await take.boundingBox())!.width / 3)).toBe(true);
 });
 
 // #226 (board 85): with the drawer open, the preview sits in it, right of the tracks.

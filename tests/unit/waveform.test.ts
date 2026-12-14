@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { keptPeaks, peaksOf, wavePath } from '../../src/lib/waveform';
+import { BAR_EVERY, evenBars, keptPeaks, peaksOf, wavePath } from '../../src/lib/waveform';
 import { waveOf } from '../../src/lib/cleanup.svelte';
 import { cleaned } from '../../src/lib/voiceexport';
 
@@ -41,5 +41,28 @@ describe('waveform', () => {
 
   it('a kept waveform whole is as loud as its loudest step', () => {
     expect(keptPeaks({ by: '', at: 0, seconds: 1, text: '', wave: [0, 500, 250] }, 200, { crop: true, level: true, noise: true })).toEqual([0, 1, 0.5]);
+  });
+
+  // Kiva 2026-12-14: a short take's 200 bars melted into a solid shape, a long take's thinned to lines.
+  it('spaces the bars the same on screen whatever the take length or zoom', () => {
+    const short = Array.from({ length: 80 }, (_, i) => (i % 7) / 6), long = Array.from({ length: 2400 }, (_, i) => (i % 9) / 8);
+    for (const peaks of [short, long]) {
+      for (const px of [30, 90, 600, 3000]) {
+        const bars = evenBars(peaks, px);
+        expect(bars).toHaveLength(Math.floor(px / BAR_EVERY));
+        expect(Math.max(...bars)).toBe(1);
+      }
+    }
+    expect(evenBars(short, 2)).toEqual([]);
+    expect(evenBars([], 300)).toEqual([]);
+  });
+
+  it('keeps the loudest of each part when narrow, and repeats a peak when zoomed far in', () => {
+    expect(evenBars([0.2, 1, 0.5, 0.1, 0, 0.4], 9).map((p) => +p.toFixed(3))).toEqual([1, 0.5, 0.4]);
+    expect(evenBars([1, 0.5], 12)).toEqual([1, 1, 0.5, 0.5]);
+  });
+
+  it('a kept waveform at full detail is one bar per step', () => {
+    expect(keptPeaks({ by: '', at: 0, seconds: 1, text: '', wave: [0, 500, 250, 1000] }, Number.MAX_SAFE_INTEGER, { crop: true, level: true, noise: true })).toHaveLength(4);
   });
 });
