@@ -14,7 +14,7 @@ Supply chain (SE-2, docs/security.md): Actions are pinned to commit hashes (a te
 monthly, CodeQL (GitHub's Default setup) and OpenSSF Scorecard (Actions) scan the repo, and Tests fails on `npm audit --omit=dev`.
 
 Sensors (`src/lib/sense.ts`): timers built into the website's functions and actions, off until turned on, for that page only (a reload turns them off), in
-Settings > Speed sensors (Download saves the readings as a .csv) or in the browser's console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
+Settings > Help and debugging > Speed sensors (Download saves the readings as a .csv) or in the browser's console with `sensors.on()`. `console.table(sensors.summary())` lists what ran and how long it took, and
 `copy(sensors.csv())` copies every reading with its conditions as a table. Readings hold names and numbers, never a
 script's words. Every screen, tab, panel and window records how long it took to show, every file read and folder
 listing is timed, and scrolling, dragging and any frame that freezes the page over 50 ms are recorded too. A second

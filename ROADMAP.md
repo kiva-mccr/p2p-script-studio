@@ -2474,6 +2474,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
   example last). General is gone: Hide help text is in Help and helpers, Read time is Speaking speed. This computer
   keeps its folder and Speed sensors; its video memory is Timeline. No library: one list in `screens/Settings.svelte`
   (`GROUPS`). Every setting, saved key and section id is as it was. `settings.spec.ts`, `settingslist.spec.ts`.
+- [x] **ST-2** Speed sensors under Help (asked by the user, 2026-12-14: "Could the sensors go under help/debug").
+  Speed sensors left This computer for a section of their own in Help, which the user named "Help and debugging":
+  Help and helpers, Keyboard shortcuts, Speed sensors, Big example (still last). Nothing moved in what is saved (the
+  sensors save nothing). No library. `settings.spec.ts`, `sensors.spec.ts`.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
   `checkRounds`) and helpers in folder.ts: `checkRounds` (rounds of the check, counted as looks at the news folder),

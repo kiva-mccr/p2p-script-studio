@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Settings > Speed sensors (CR-7; the user: "Yes" to a switch with a Download, 2026-12-08): turns the sensors
+  // Settings > Help and debugging > Speed sensors (CR-7, its own section since ST-2; the user: "Yes" to a switch with a Download, 2026-12-08): turns the sensors
   // built into the code on in this browser (lib/sense.ts) and saves what they recorded as a table.
   import { sensors } from '../lib/sense';
   import { pictures } from '../lib/pictures';
@@ -42,7 +42,6 @@
   }
 </script>
 
-<h4>Speed sensors</h4>
 <label class="check"><input type="checkbox" checked={on} onchange={(e) => turn(e.currentTarget.checked)} />
   <span>Record how long things take<small class="help">For finding what is slow on this computer. Records what the app did and for how long, never the script's words or a file's name. Turns off again when the page is reloaded.</small></span></label>
 <label class="check"><input type="checkbox" checked={watching} onchange={(e) => watch(e.currentTarget.checked)} />

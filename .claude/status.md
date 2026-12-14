@@ -6,6 +6,7 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Now
 - ST-1 (Settings in groups by where a person looks, the user's go 2026-12-13) is done.
+- ST-2 is done: Speed sensors are their own section in Help, now named Help and debugging (the user's ask, 2026-12-14).
 - Filed bugs (the user's go, 2026-12-13): NV-1 is done (Reload saves from the moment the script shows); KP-30 is
   done (one `parseVersion` that mends repeated row ids); KP-27 is done (a double Stop or Esc after Stop no longer
   sticks on saving; a deleted take stays deleted); KP-24 is done (a fold keeps the rows it didn't change, and the cursor); KP-28 is done (skims made again after
