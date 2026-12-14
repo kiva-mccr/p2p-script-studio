@@ -18,6 +18,7 @@
   import type { Carrier } from '../lib/lift.svelte';
   import { acts } from '../lib/acts';
   import type { Docks, Side, SideTab } from '../lib/docks.svelte';
+  import { docked } from '../lib/docked.svelte';
   import Spin from './Spin.svelte';
 
   // count: the open comments (null while they are still being read: a spinner, AP-75). tour: the tour's ring goes
@@ -57,7 +58,7 @@
 {#snippet word(tab: SideTab)}{#if tab === 'comments'}Comments · {#if count === null}<Spin after={500} />{:else}{count}{/if}{:else}{NAME[tab]}{/if}{/snippet}
 
 {#if showing && docks.open[side]}
-  <aside class="panel {side}" class:wide data-tour={tour ? 'side' : null} aria-label={NAME[showing]} bind:this={panel} style:height={height ? `${height}px` : null}>
+  <aside class="panel {side}" class:wide {@attach docked.track(side)} data-tour={tour ? 'side' : null} aria-label={NAME[showing]} bind:this={panel} style:height={height ? `${height}px` : null}>
     <div class="top">
       <div class="tabs" class:many={tabs.length > 3} role="group" aria-label="Panel">
         {#each tabs as tab (tab)}
@@ -72,7 +73,7 @@
     {@render body(showing)}
   </aside>
 {:else if showing}
-  <aside class="edge {side}" data-tour={tour ? 'side' : null}>
+  <aside class="edge {side}" {@attach docked.track(side)} data-tour={tour ? 'side' : null}>
     {#each tabs as tab (tab)}
       <button class="tab" class:talk={tab === 'comments'} data-dots="off" aria-label={tab === 'comments' ? (count === null ? 'Open comments, still reading them' : `Open comments, ${count} open`) : OPEN[tab]} title={OPEN[tab]}
         onclick={() => docks.show(tab)} {@attach carry(tab)} {@attach moves(tab)}>
@@ -84,9 +85,6 @@
 
 <style>
   aside { position: sticky; top: var(--bar-h, 0px); flex: 0 0 auto; align-self: flex-start; }
-  /* A window opened from inside the panel (the wiki's Reuse a file…, Build a calculator…): a sticky box is a layer of
-     its own, so without this Write's sticky column heads (z-index 2) were drawn over the window's top. */
-  aside:has(:global(dialog)) { z-index: 20; }
   /* The left side comes before the script in the row, though it is drawn after it. */
   aside.left { order: -1; }
   .edge { display: flex; flex-direction: column; gap: 8px; padding-top: 72px; }
@@ -103,7 +101,7 @@
   .panel.left { border-left: 0; border-right: 1px solid var(--line); }
   /* Grown, it reaches the middle of the window from its 380 px place and lies over the script, which can't get any
      narrower: one grown on each side meet in the middle. */
-  .panel.wide { width: 50%; z-index: 5; /* over the timeline's drawer (4) too */ --to: -8px; box-shadow: var(--to) 0 24px var(--black-a08); }
+  .panel.wide { width: 50%; z-index: var(--z-panel); /* over the timeline's drawer (4) too */ --to: -8px; box-shadow: var(--to) 0 24px var(--black-a08); }
   .panel.right.wide { margin-left: calc(380px - 50%); }
   .panel.left.wide { --to: 8px; margin-right: calc(380px - 50%); }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 8px 8px 8px 12px; border-bottom: 1px solid var(--tray); }

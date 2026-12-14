@@ -376,7 +376,7 @@
   .example { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 24px; background: var(--accent-tint);
     font-size: var(--text-l); }
   /* It stays at the top of the window (issue #203), over the script's top bar (z 7), which sticks under it. */
-  .example { position: sticky; top: 0; z-index: 8; }
+  .example { position: sticky; top: 0; z-index: var(--z-example); }
   /* html's scroll-padding-top counts the bar's own place as hidden: as in Header, each thing in it counts as drawn
      lower, so focusing Take the tour doesn't scroll the page. */
   .example :global(*) { scroll-margin: calc(-1 * var(--bar-h, var(--example-h, 0px))) 0 var(--bar-h, var(--example-h, 0px)); }
@@ -384,7 +384,7 @@
   .example b { color: var(--ink); font-weight: 600; }
   .example .start { color: var(--accent-dark); font-weight: 500; }
   .example .outline { min-height: 36px; border-color: var(--accent-line); }
-  .undo { position: fixed; z-index: 10; left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
+  .undo { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
     box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px;
     border-radius: var(--radius-xl); background: var(--ground); border: 1px solid var(--line); box-shadow: var(--pop-shadow); }
   .undo p { margin: 0; flex: 1 1 300px; font-size: var(--text-l); }

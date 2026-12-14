@@ -343,7 +343,7 @@
   .split { position: relative; display: inline-flex; }
   .split > .small:first-child { border-radius: var(--radius-l) 0 0 var(--radius-l); padding-right: 16px; }
   .split .more { width: 40px; padding: 0; border-left: 1px solid var(--accent); border-radius: 0 var(--radius-l) var(--radius-l) 0; display: inline-flex; align-items: center; justify-content: center; }
-  .menu { position: absolute; right: 0; top: 50px; z-index: 20; width: 260px; padding: 6px; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--pop-shadow); }
+  .menu { position: absolute; right: 0; top: 50px; z-index: var(--z-pop); width: 260px; padding: 6px; box-sizing: border-box; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--pop-shadow); }
   .menu p { margin: 0; padding: 8px 10px 4px; font-size: var(--text-s); color: var(--muted); }
   .menu button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-m); background: none; text-align: left; font: inherit; font-size: var(--text-l); color: var(--ink); cursor: pointer; }
   .menu button:hover { background: var(--surface-sunken); }

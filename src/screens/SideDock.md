@@ -4,7 +4,7 @@ One side of the script (DK-1, lib/docks.svelte.md): open, a 380 px panel with it
 those docked on this side), ⤢ to grow it to the middle and ‹ or › to fold it; folded, its tabs on the window's edge.
 What a tab shows comes from `Planning.svelte` (`body`), which draws one of these for each side.
 
-- **Used by:** `Planning.svelte`. **Tests:** `tests/e2e/docks.spec.ts`, and every test of the panel
+- **Used by:** `Planning.svelte`. **Tests:** `tests/e2e/docks.spec.ts`, `tests/e2e/layers.spec.ts`, and every test of the panel
   (`planning.spec.ts`, `comments.spec.ts`, `wiki.spec.ts`).
 - **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
@@ -28,6 +28,8 @@ What a tab shows comes from `Planning.svelte` (`body`), which draws one of these
 - Moving a tab to the other side makes its content again (the Comments list, the wiki's page). A reply or edit
   being typed in a comment card comes back (DK-3, lib/typed.md); the plan is kept by Planning.svelte, which stays.
 - Four tabs (with Plugins, PL-1a) get narrower padding (`.many`), so the tabs and the two buttons still fit 380 px.
-- A window opened from inside the panel (the wiki's Reuse a file…, Build a calculator…, WK-1) lifts the whole panel
-  (`aside:has(dialog)`, z-index 20): the sticky `aside` is a layer of its own, and Write's sticky column heads were
-  drawn over the window's title (seen 2026-12-13).
+- A window opened from inside the panel (the wiki's Reuse a file…, Build a calculator…, WK-1) is drawn at the page's
+  top level (lib/tobody.md, LY-1), so the panel no longer lifts itself for it (`aside:has(dialog)` is gone): the
+  sticky `aside` is a layer of its own, and Write's sticky column heads were drawn over the window's title (2026-12-13).
+- Each side's box (open panel or folded tabs) is measured by `docked.track(side)` (lib/docked.svelte.md), so the big
+  preview keeps clear of it (LY-1).

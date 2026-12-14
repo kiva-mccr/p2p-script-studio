@@ -17,7 +17,7 @@
 {/if}
 
 <style>
-  .newversion { position: fixed; z-index: 55; left: 50%; top: 12px; transform: translateX(-50%); max-width: calc(100% - 32px);
+  .newversion { position: fixed; z-index: var(--z-banner); left: 50%; top: 12px; transform: translateX(-50%); max-width: calc(100% - 32px);
     box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 16px;
     border-radius: var(--radius-xl); background: var(--ground); border: 1px solid var(--line); box-shadow: var(--pop-shadow); }
   .newversion p { margin: 0; font-size: var(--text-l); color: var(--ink); }

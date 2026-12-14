@@ -423,7 +423,7 @@
 {/if}
 
 <style>
-  .tour { position: fixed; inset: 0; z-index: 30; }
+  .tour { position: fixed; inset: 0; z-index: var(--z-tour); }
   .block { position: absolute; inset: 0; }
   .hole { position: absolute; border-radius: var(--radius-xl); box-shadow: 0 0 0 3px var(--accent), 0 0 0 9999px var(--ink-a55);
     pointer-events: none; }

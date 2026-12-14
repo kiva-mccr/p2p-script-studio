@@ -32,6 +32,8 @@ history is in git (`git log -- .claude/status.md`).
   SP-1a is done (our own spell check, Harper, in Write's boxes: click an underlined word for fixes, Ignore, Add to
   the script's words; the user's picks 2026-12-14). SP-1b is done (the same in Planning, comments and the wiki).
   Each in ROADMAP.md "Known problems"; at most two building at once.
+- LY-1 is done (one order for what floats, the user's picks 2026-12-14: every window and the big view drawn at the
+  page's top level, so Reuse a file from the inset track covers the big preview; the big preview keeps clear of side panels).
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and
   AS-16d (sound waveforms, hover to hear) are done: AS-16 is finished. AS-17 (clearer controls, the user's picks: a

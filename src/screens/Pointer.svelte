@@ -19,7 +19,7 @@
 {/if}
 
 <style>
-  .pointer { position: fixed; z-index: 9; width: 20px; height: 20px; pointer-events: none; }
+  .pointer { position: fixed; z-index: var(--z-helper); width: 20px; height: 20px; pointer-events: none; }
   .pointer path { fill: var(--ink); stroke: var(--ground); stroke-width: 1.2; }
   .pointer::after { content: ''; position: absolute; left: -9px; top: -9px; width: 22px; height: 22px; box-sizing: border-box; border: 2px solid var(--accent); border-radius: var(--round);
     opacity: 0; animation: tap 0.5s ease-out 0.9s 2; }

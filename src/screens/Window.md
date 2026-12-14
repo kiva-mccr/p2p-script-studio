@@ -13,6 +13,10 @@ closes with ×, Esc or a press on the dimmed page around it. The window gives it
 
 - The page behind stands still while a window is open (PW-1, Kiva's pick 2026-12-14): app.css and lib/held.md; only
   the window's own lists scroll.
+- It is drawn at the page's top level (`{@attach toBody}`, lib/tobody.md, LY-1, Kiva's pick 2026-12-14), inside a
+  `display: contents` wrapper that stays where it was opened: opened in the timeline's drawer it sat in the drawer's
+  layer, under the big preview and the top bar. Its layer is `--z-window` (tokens.css). A parent's styles don't reach
+  it there, and its events don't pass through the parents it was opened in.
 - The `<dialog>` is opened with `open`, not `showModal()`: a modal dialog sits in the browser's top layer and makes
   the rest of the page inert, and Feedback (its panel and outline live outside the window) must draw over a window
   and be used while one is open. So the backdrop, Esc and the press outside are this file's, as before.

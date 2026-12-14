@@ -477,3 +477,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   400% are unseen.
 - The page held still behind windows (PW-1, 2026-12-14): seen only with test Chromium's wheel. A real mouse wheel and
   a touchpad's two-finger scroll in Edge on Windows, over Reuse a file's list and the dimmed page, are unseen.
+- Which window sits on top (LY-1, 2026-12-14): windows and the big view drawn at the page's top level, and the big
+  preview kept clear of side panels, seen only in test Chromium at 1280 × 800. Unseen in real Edge on the work PC, on a
+  very narrow window with both sides open (the preview's room can shrink to its smallest), and with the Feedback
+  panel open over a window.

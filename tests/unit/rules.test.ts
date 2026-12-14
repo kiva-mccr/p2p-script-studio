@@ -129,6 +129,16 @@ describe('standing rules', () => {
     expect(found, 'Use a token from src/tokens.css (add one there for a value that is new)').toEqual([]);
   });
 
+  // One order for what floats (Kiva's pick 2026-12-14): a layer over a screen's own few is a --z- token in tokens.css.
+  it('a z-index of 7 or more is a layer from tokens.css (var(--z-…)), never a number by hand', () => {
+    const own = [...styles, ...['src/app.css', 'src/menu.css', 'src/tip.css', 'src/lift.css'].map((f) => [f, readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')] as const)];
+    const found = own.flatMap(([f, s]) => (s.match(/z-index:\s*(?:[7-9]|[1-9]\d+)\b/g) ?? []).map((v) => `${f}: ${v}`));
+    expect(found, 'Use a layer from src/tokens.css (--z-…), in its place in the order').toEqual([]);
+    const order = [...readFileSync('src/tokens.css', 'utf8').matchAll(/--z-[\w-]+:\s*(\d+)/g)].map((m) => Number(m[1]));
+    expect(order.length).toBeGreaterThan(10);
+    expect(order, 'tokens.css lists the layers bottom to top').toEqual([...order].sort((a, b) => a - b));
+  });
+
   // UI-2: tokens.css holds roles, not shades: no family of near twins comes back, and no text under 11px.
   it('tokens.css holds roles, not shades (UI-2, the design system "P2P Script Studio")', () => {
     const tokens = readFileSync('src/tokens.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

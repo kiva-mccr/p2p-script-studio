@@ -8,6 +8,7 @@
   import ExternalLink from '@lucide/svelte/icons/external-link';
   import X from '@lucide/svelte/icons/x';
   import { keys } from '../lib/keys';
+  import { toBody } from '../lib/tobody';
   import { kindName, makePreview, revokePreview, type Preview } from '../lib/preview';
   import IconButton from './IconButton.svelte';
   import MediaPlayer from './MediaPlayer.svelte';
@@ -44,8 +45,10 @@
   }
 </script>
 
+<!-- At the page's top level, over its window (lib/tobody.md). -->
+<div class="at-top">
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events (its keys: ← → flip, Space and Esc close; a press beside the file closes too) -->
-<div class="look" role="dialog" aria-modal="true" aria-label="{name} shown big" tabindex="-1" bind:this={box} onkeydown={key}
+<div class="look" role="dialog" aria-modal="true" aria-label="{name} shown big" tabindex="-1" bind:this={box} {@attach toBody} onkeydown={key}
   onclick={(e) => (e.target === e.currentTarget || (e.target as Element).classList.contains('big')) && onClose()}>
   <p class="cap"><b data-hide>{name}</b>{about ? ` · ${about}` : ''}{#if preview && preview !== 'none' && preview.kind === 'pdf'}{` · page 1 of ${preview.pages}`}{/if}</p>
   <IconButton class="look-btn ext" icon={ExternalLink} label="Open in a new tab" onclick={onOpen} />
@@ -70,9 +73,11 @@
     {/if}
   </div>
 </div>
+</div>
 
 <style>
-  .look { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  .at-top { display: contents; }
+  .look { position: fixed; inset: 0; z-index: var(--z-look); display: flex; align-items: center; justify-content: center;
     padding: 64px 68px 28px; background: var(--ink-a90); color: var(--ground); outline: none; }
   .big { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; }
   .big img, .big :global(video) { max-width: 100%; max-height: 100%; border-radius: var(--radius-l); object-fit: contain; background: var(--ink); }
