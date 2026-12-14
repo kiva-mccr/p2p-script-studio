@@ -306,6 +306,41 @@ export async function addVersion(
   return version;
 }
 
+// A version with nothing in it of its own (HI-9, the user's words 2026-12-14: "if nothing differs from base and isn't
+// a status change"): its text is the version it was made from's (a split differs only by its forced draft status),
+// it isn't a send, an approval, a published video or a start, and nothing is built on it yet (no version made from
+// it, no branch split from it: `from`, the branch records' starting versions), and it isn't a join. Such a version
+// can be deleted.
+export function unchanged(versions: Version[], v: Version, from: string[]): boolean {
+  // A join (`merge`) may have closed the branches it took from: it stays, as its Undo is the one that opens them.
+  if (v.kind === 'review' || v.kind === 'restart' || v.kind === 'outside' || v.kind === 'merge' || v.official || v.parents.length !== 1) return false;
+  const base = versions.find((p) => p.id === v.parents[0]);
+  if (!base || (v.kind !== 'split' && base.sha256 !== v.sha256)) return false;
+  return !from.includes(v.id) && !versions.some((o) => o.parents.includes(v.id));
+}
+
+// A deleted version (HI-9): its file is removed, the one file in versions/ ever removed, and only while nothing is
+// built on it. Kept here for Undo, which writes it back under the same name, as it was.
+export type Taken = { name: string; version: Version };
+
+/** Removes a version's file: null when it isn't a single file any more (gone, or packed into a chapter). */
+export async function takeVersion(dir: FileSystemDirectoryHandle, id: string): Promise<Taken | null> {
+  const name = (await versions.names(dir)).find((n) => n.endsWith(`_${id}.json`));
+  const version = name ? await versions.read(dir, name) : null;
+  const at = await versions.folder(dir);
+  if (!name || !version || !at) return null;
+  await at.removeEntry(name);
+  remembered(dir).delete(name);
+  await announce(dir, 'version');
+  return { name, version };
+}
+
+/** Undo of `takeVersion`: the file written again, as it was. */
+export async function putVersionBack(dir: FileSystemDirectoryHandle, taken: Taken): Promise<void> {
+  await versions.write(dir, taken.name, taken.version);
+  await announce(dir, 'version');
+}
+
 // The newest version's author, without reading every version (for the list).
 export async function lastEditor(dir: FileSystemDirectoryHandle): Promise<string> {
   const names = await versions.names(dir);

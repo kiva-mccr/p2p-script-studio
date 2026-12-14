@@ -536,6 +536,14 @@ and suggestions, keeps every version, and exports them for production.
     label under a lit dot sits below its yellow ring (Kiva: "the Row label is occluding the yellow dot highlight").
     Also fixes zoomed-in labels running into each other. Not picked: labels only on hover (A), one line under the
     box (C). No library fits (labella moves labels with leader lines and is stale): `roomFor` in lib/tree.ts.
+  - [x] **HI-9** Delete a version or branch you just made, built 2026-12-14 (Kiva: "I want to be able to delete a node
+    I just made, like when I start a branch", "for any node or branch which has no changes yet", "essentially if
+    nothing differs from base and isn't a status change"; mock-up https://claude.ai/artifact/Kz5X1LitEGe8mmgYbqhjEg):
+    a branch holding only its Split off dot has a bin beside its pencil; any version whose text is the one it was made
+    from's, that isn't a send, approval, published video or start, and that nothing is built on yet, has Delete this
+    version beside Restore. Undo brings it back. A branch deleted while you are in it takes you to the line it came
+    from. Not picked: deleting a newest save that changed something (Restore already undoes one). No library: our own
+    folder format (a `removed` branch record; the version's file removed, written back by Undo).
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
