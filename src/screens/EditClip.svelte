@@ -11,11 +11,11 @@
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
   import { drawLoupe, drawStills } from '../lib/clipmedia';
-  import { mediaLength, mediaRate } from '../lib/media';
+  import { mediaLength, mediaRate, playable } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
   import { backwards, paint, type Backwards } from '../lib/backwards';
   import {
-    NO_EDIT, PARTS, SPEEDS, corners, croppedSize, cropTransform, badges, cutLength, editedLength, inSlot, readTime, sizeName, snapRect, speedFor, speedOf, timeText, turnCrop, turned,
+    NO_EDIT, PARTS, SPEEDS, corners, roundSpeed, croppedSize, cropTransform, badges, cutLength, editedLength, inSlot, readTime, sizeName, snapRect, speedFor, speedOf, timeText, turnCrop, turned,
     type ClipEdit, type Crop, type Point,
   } from '../lib/clipedit';
   import Speed from './Speed.svelte';
@@ -255,6 +255,15 @@
       const c = opened?.frame(t);
       if (c && canvas) ((drawn = true), paint(canvas, c));
       else if (opened === null && !v.seeking) v.currentTime = t;
+    } else if (!playable(speed)) {
+      // Faster or slower than the element plays (past 16×, under 1/16×): paused, and put where the clock is, a seek at
+      // a time (each waits for the last), round and round the cut.
+      drawn = false;
+      if (!v.paused) ((back = true), v.pause(), (back = false));
+      let t = scrub + dt * speed;
+      if (t > to || t < from - 0.05) t = from + (t > to ? (t - from) % Math.max(MIN, to - from) : 0);
+      scrub = t;
+      if (!v.seeking && Math.abs(t - v.currentTime) >= FRAME) v.currentTime = t; // a seek only once the frame moves on
     } else {
       drawn = false;
       v.playbackRate = mediaRate(speed);
@@ -266,7 +275,8 @@
     loop = requestAnimationFrame(tick);
   }
   // Another player starting (one sound at a time, AU-13) pauses this one: stop as if Pause was pressed.
-  const paused = () => playing && !back && !edit.reversed && !stage?.ended && pause();
+  // Stepped (past what an element plays) it is paused by its own tick too: the event comes after `back` is put back.
+  const paused = () => playing && !back && !edit.reversed && playable(speed) && !stage?.ended && pause();
   onDestroy(() => cancelAnimationFrame(loop));
   function stepFrame(d: 1 | -1) {
     if (playing || !raw) return;
@@ -488,7 +498,7 @@
   function speedBy(how: 'speed' | 'length' | 'fit') {
     typing = how === 'length';
     if (how === 'fit') return void (edit.fit = true);
-    if (edit.fit && raw) edit.speed = Math.round(speed * 100) / 100;
+    if (edit.fit && raw) edit.speed = roundSpeed(speed);
     delete edit.fit;
   }
   const playsAs = $derived(inSlot(edit, fit?.seconds));
@@ -500,11 +510,13 @@
     const want = readTime(text.replace(/\s*s$/, ''));
     const cut = cutLength(edit, raw);
     if (want === null || want <= 0 || !cut) return onNotice('Type a length in seconds, such as 8 or 8.5.');
-    edit.speed = Math.round(speedFor(cut, want) * 100) / 100;
-    if (Math.abs(cut / want - edit.speed) > 0.01) onNotice(`This cut plays in ${secs(cut / SPEEDS.max)} to ${secs(cut / SPEEDS.min)}: it's set to the nearest.`);
+    const speed = speedFor(cut, want);
+    edit.speed = roundSpeed(speed);
+    if (Math.abs(cut / want - speed) > 1e-9) onNotice(`This cut plays in ${short(cut / SPEEDS.max)} to ${secs(cut / SPEEDS.min)}: it's set to the nearest.`);
   }
   // Always one decimal, in even-width digits: the lines never change width or rewrap as the cut is dragged.
   const secs = (n: number) => `${n.toFixed(1)} s`;
+  const short = (n: number) => (n < 0.05 ? `${Number(n.toPrecision(1))} s` : secs(n)); // the shortest, at 1000×: never "0.0 s"
 
   function reset() {
     if (playing) pause();
@@ -708,16 +720,16 @@
             <button aria-pressed={by === 'fit'} class:on={by === 'fit'} disabled={!fit && by !== 'fit'} title={fit ? undefined : 'The row has no length to fit to yet.'} onclick={() => speedBy('fit')}>Fit the row</button>
           </span>
           {#if by === 'speed'}
-            <Speed rate={edit.speed} onRate={(r) => (edit.speed = r)} label="Clip speed" named={false} {onNotice} />
+            <Speed rate={edit.speed} onRate={(r) => (edit.speed = r)} label="Clip speed" named={false} min={SPEEDS.min} max={SPEEDS.max} {onNotice} />
           {:else if by === 'length'}
             <label class="playin">Play in
               <input class="num" aria-label="Play in, seconds" value={raw ? length.toFixed(1) : ''} disabled={!raw}
                 onchange={(e) => (typeLength(e.currentTarget.value), (e.currentTarget.value = length.toFixed(1)))} onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /> s
-              <span class="help num">· {Math.round(speed * 100) / 100}×</span></label>
+              <span class="help num">· {roundSpeed(speed)}×</span></label>
             <span class="help">Works out the speed once; the row changing doesn’t move it.</span>
           {:else if fit}
             <span class="num fitted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
-              Plays in <b>{secs(fit.seconds)}</b>, {fit.what}{raw ? ` · ${Math.round(speed * 100) / 100}×` : ''}</span>
+              Plays in <b>{secs(fit.seconds)}</b>, {fit.what}{raw ? ` · ${roundSpeed(speed)}×` : ''}</span>
             {#if missed > 0.05}<Notice small>Too long to fit: {SPEEDS.max}× is the most. It plays at {SPEEDS.max}×, and the row’s Clip choice on the timeline (stops, waits or runs on) decides what happens to its last {secs(missed)}.</Notice>
             {:else if missed < -0.05}<Notice small>Too short to fill: {SPEEDS.min}× is the slowest. It holds its last frame for the other {secs(-missed)}.</Notice>{/if}
             <span class="help">Record the take again or change the words, and the speed follows.</span>

@@ -15,9 +15,13 @@ picture / Result, zoom and the magnifier; the size used in the file's pixels whe
 ## Rules and pitfalls
 
 - Speed by (AS-20, Kiva's pick B, mock-up https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ): Length works out a plain
-  speed from the cut and the seconds typed, kept to 0.25×–4× with a notice when it can't; Fit the row sets `edit.fit`
-  and plays at `speedOf(inSlot(edit, fit.seconds), raw)`, everywhere in the window (Play, the length). Past 4× or
-  under 0.25× a note says what covers the rest (the row's clip choice, or its last frame). Disabled with no `fit`.
+  speed from the cut and the seconds typed, kept to the guards (`SPEEDS`, 0.05×–1000×) with a notice when it can't; Fit the row sets `edit.fit`
+  and plays at `speedOf(inSlot(edit, fit.seconds), raw)`, everywhere in the window (Play, the length). Past the guards a
+  note says what covers the rest (the row's clip choice, or its last frame). Disabled with no `fit`.
+
+- Uncapped (Kiva, 2026-12-14): past what an element plays (lib/media.ts `playable`, 1/16× to 16×), Play pauses the
+  stage and seeks it to where the clock is, one seek at a time, round the cut, a seek only once the frame moves on; `playbackRate` would throw or clamp. Its own pause comes as
+  an event after `back` is reset, so `paused` ignores it while stepped (it stopped Play, fresh-eyes review).
 
 - Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the

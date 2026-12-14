@@ -21,7 +21,7 @@ drawn by screens/ClipEnd.svelte. One under an earlier row's clip running on is l
 A clip fitted to its row (AS-20, lib/clipedit.md): `editedClip`, `clipBars` and `clipEnds` take the clip's turn
 (`slot`, its shot's seconds) so its speed can be worked out; `turnOf` reads a picture's turn from a laid-out block,
 `turnsIn` from a row and its length (Write's Edit window, before any layout). The turn is the shot as laid out, so a
-clip run on past 4× is handed its longer shot and still plays at 4×. A video shown twice in one row is handed its
+clip fitted past the guards (`SPEEDS.max`, 1000×) is handed its longer shot and still plays at the most. A video shown twice in one row is handed its
 first turn by `turnOf` / `turnsIn` (the exports use each shot's own); rare, left so.
 
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).

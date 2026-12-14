@@ -2,9 +2,9 @@
   import { placeOf, playback, rateText, readRate, release, setRate, STOPS, stopAt } from '../lib/speed.svelte';
 
   // Playback speed (AU-15, mock-up agreed by the user): a slider with a stop at each of STOPS, and the value, which a
-  // double-click turns into a box to type any speed from 0.25 to 4. onNotice says why a typed speed wasn't taken.
+  // double-click turns into a box to type any speed from `min` to `max` (0.25 to 4, unless a clip's own). onNotice says why a typed speed wasn't taken.
   // rate and onRate (AS-5): a speed of its own, such as one video's edit, instead of the script's playback speed.
-  let { onNotice, rate, onRate, label = 'Playback speed', named = true }: { onNotice: (message: string) => void; rate?: number; onRate?: (rate: number) => void; label?: string; named?: boolean } = $props();
+  let { onNotice, rate, onRate, label = 'Playback speed', named = true, min, max }: { onNotice: (message: string) => void; rate?: number; onRate?: (rate: number) => void; label?: string; named?: boolean; min?: number; max?: number } = $props();
   const current = $derived(rate ?? playback.rate);
   const change = (r: number, holding = false) => (onRate ? onRate(r) : setRate(r, holding));
 
@@ -28,7 +28,7 @@
     if (!editing) return;
     editing = false;
     if (!keepIt) return;
-    const got = readRate(input.value);
+    const got = readRate(input.value, min, max);
     if (typeof got === 'number') change(got);
     else onNotice(got);
   }
@@ -51,7 +51,7 @@
     </span>
   </label>
   {#if editing}
-    <input class="value" aria-label={label} value={current.toFixed(2)} use:focus onkeydown={keys} onblur={(e) => done(e.currentTarget, true)} />
+    <input class="value" aria-label={label} value={rateText(current).slice(0, -1)} use:focus onkeydown={keys} onblur={(e) => done(e.currentTarget, true)} />
   {:else}
     <button class="value" class:off={current !== 1} title="Double-click to type a speed" aria-label="{label} {rateText(current)}, double-click to type one"
       ondblclick={() => (editing = true)}>{rateText(current)}</button>
@@ -69,5 +69,7 @@
   .value { box-sizing: border-box; width: 60px; height: 30px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white);
     font: inherit; font-size: var(--text-l); font-weight: 600; font-variant-numeric: tabular-nums; text-align: left; color: var(--muted); cursor: text; }
   .value.off { color: var(--accent); }
+  /* A clip's speed past 99.99× (Kiva: "uncap the speed") widens the value rather than spill out of it. */
+  button.value { width: auto; min-width: 60px; }
   input.value { border-color: var(--accent); color: var(--ink); }
 </style>

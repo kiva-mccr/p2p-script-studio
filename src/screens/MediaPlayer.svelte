@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { mediaLength, mediaRate } from '../lib/media';
+  import { mediaLength, mediaRate, playable } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
   import { opening, sample, sense } from '../lib/sense';
   import { croppedSize, cropTransform, editedLength, sourceTime, speedOf, type ClipEdit } from '../lib/clipedit';
@@ -249,6 +249,7 @@
       for (const n of ends) v.removeEventListener(n, over);
     };
   });
+  const SEEK_STEP = 1 / 30; // stepped (past what an element plays): seconds of the file between two seeks
   function run(v: HTMLVideoElement, whole: number, go: boolean, e: ClipEdit | null, r: number) {
     stop();
     const total = editedLength(e, whole);
@@ -277,6 +278,25 @@
       return;
     }
     if (into() >= total - 0.02) v.currentTime = sourceTime(e, whole, 0);
+    // Faster or slower than an element plays (a clip past 16× or under 1/16×, uncapped 2026-12-14): it stays paused and
+    // is put where the clock says, one seek at a time (each waits for the last), from where it stands. Its clock is
+    // never behind its row's (`at`, as `catchUp`), and a seek waits until the frame wanted has moved on (a seek decodes
+    // from the key frame: slowed, or held, every tick would ask for the same frame again).
+    if (!playable(speedOf(e, whole) * r)) {
+      v.pause();
+      const from = into(), t0 = performance.now();
+      let asked = v.currentTime;
+      const tick = () => {
+        const due = at !== undefined && Number.isFinite(at) ? at : 0;
+        const t = Math.max(from + ((performance.now() - t0) / 1000) * r, due);
+        if (t >= total) return ((v.currentTime = sourceTime(e, whole, total)), onEnded());
+        const want = sourceTime(e, whole, t);
+        if (!v.seeking && Math.abs(want - asked) >= SEEK_STEP) v.currentTime = asked = want;
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     v.playbackRate = mediaRate(speedOf(e, whole) * r);
     void untrack(() => sense('video: start', () => v.play())).catch(() => {});
     const tick = () => {

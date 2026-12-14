@@ -12,17 +12,19 @@ const KEY = 'play-speed';
 const start = readRate(recall(KEY));
 export const playback = $state({ rate: typeof start === 'number' ? start : 1, shown: typeof start === 'number' ? start : 1 });
 
-// A typed speed: a number from 0.25 to 4, with or without the ×, kept to two places. Else why not, to show.
-export function readRate(text: string): number | string {
+// A typed speed: a number from `min` to `max` (the script's 0.25 to 4 unless told: a clip's are wider), with or without
+// the ×, kept to two places (two figures under 0.1). Else why not, to show.
+export function readRate(text: string, min = MIN, max = MAX): number | string {
   const clean = text.replace(/[×x\s]/gi, '');
   const n = Number(clean);
   if (!clean || !Number.isFinite(n)) return 'Type a speed as a number, like 1.5.';
-  if (n < MIN || n > MAX) return `Speeds go from ${rateText(MIN)} to ${rateText(MAX)}.`;
-  return Math.round(n * 100) / 100;
+  if (n < min || n > max) return `Speeds go from ${rateText(min)} to ${rateText(max)}.`;
+  return n < 0.1 ? Number(n.toPrecision(2)) : Math.round(n * 100) / 100;
 }
 
 // Always two places (1.00×, 1.25×), so the value never changes width (the user's pick A).
-export const rateText = (rate: number) => `${rate.toFixed(2)}×`;
+// Under 0.1× (a clip's, uncapped), two figures, as it is written (0.067×), so typing it back changes nothing.
+export const rateText = (rate: number) => `${rate < 0.1 ? Number(rate.toPrecision(2)) : rate.toFixed(2)}×`;
 
 // Set the speed; `held` (the slider still held) leaves the badge as it was until `release`.
 export function setRate(rate: number, held = false): void {
@@ -39,7 +41,8 @@ export function release(): void {
 // between them), and the stop nearest a place on it.
 export function placeOf(rate: number): number {
   const i = STOPS.findIndex((s) => s >= rate);
-  if (i <= 0) return 0;
+  if (i < 0) return STOPS.length - 1; // faster than the last stop (a clip's typed speed): at the end
+  if (i === 0) return 0;
   return i - 1 + (rate - STOPS[i - 1]) / (STOPS[i] - STOPS[i - 1]);
 }
 

@@ -476,7 +476,7 @@ Status: a first working version. What it does today:
 - **Edit a video:** hover a video in a row and click ✎ Edit to cut it (drag the yellow ends or type the times; drag the yellow box itself, or ← → on it, to slide the cut along the video at the same length), change
   its speed (by the slider; by Length, typing how many seconds it should play in; or Fit the row, which plays the cut in
   its row's voice-over, or read time with no take, or its turn in a sequence, and follows when the take or the words
-  change, between 0.25× and 4×), mute it, play it backwards (smoothly, even sped up), or crop it: a rectangle, or Flatten, which straightens a board or screen
+  change, at any speed from 0.05× to 1000×), mute it, play it backwards (smoothly, even sped up), or crop it: a rectangle, or Flatten, which straightens a board or screen
   filmed at an angle from its four corners. While placing a corner a magnifier shows it close up, − and +
   zoom the picture, and a rectangle snaps to halves, thirds and quarters, with guide lines while you drag (hold Alt to
   drag freely, Shift to keep the video's shape). ▶ plays it in place, round and round the cut, and every control works

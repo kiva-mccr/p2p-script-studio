@@ -247,6 +247,67 @@ test('round 2: plays in place, round the cut, with every control live; keys; no 
   await expect.poll(now).toBeCloseTo(began, 1);
 });
 
+// Uncapped (Kiva, 2026-12-14: "uncap the speed"; was 0.25× to 4×): a clip's speed is typed past 4×, and played past
+// what an element plays (16×, or under 1/16×) it is paused and put where its clock is, a seek at a time, in the Edit
+// window and on the timeline.
+test('a clip plays past the old 0.25×–4× limit, stepped where an element cannot play it', async ({ page }) => {
+  const clip = await webm(page, 3000);
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Clip', {
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0.05×)')
+      .replace('Look at this.', 'Look at this leaf, close up, as the light comes through it from behind, and wait a while longer before the next one.'),
+    'Clip/assets/clip.webm': clip,
+  });
+  // The timeline: at 0.05× the element stays paused and is stepped on (a second plays about 0.05 s of the file).
+  const shown = page.locator('.cut video');
+  await expect(shown).toBeAttached({ timeout: 10000 });
+  await page.getByRole('button', { name: 'Play the script' }).click();
+  await expect.poll(() => shown.evaluate((v: HTMLVideoElement) => v.currentTime), { timeout: 10000 }).toBeGreaterThan(0.02);
+  const [t, paused] = await shown.evaluate((v: HTMLVideoElement) => [v.currentTime, v.paused] as const);
+  expect(paused).toBe(true);
+  expect(t).toBeLessThan(0.5);
+  await page.getByRole('button', { name: 'Pause the script' }).click();
+
+  // The Edit window: 40× is typed and kept, and plays in place stepped (paused, moving on).
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  await tile.locator('.shot').hover();
+  await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  await expect(window.getByText(/ of \d\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  // Length past the old limits: 0.5 s for the 3 s clip is about 6×, and 11 s about 0.27×, with no "nearest" notice.
+  const by = window.getByRole('group', { name: 'Speed by' });
+  for (const [seconds, speed] of [['0.5', /clip\.webm \(edit: (5\.\d+|6)×\)/], ['11', /clip\.webm \(edit: 0\.2\d+×\)/]] as const) {
+    await by.getByRole('button', { name: 'Length' }).click();
+    await window.getByLabel('Play in, seconds').fill(seconds);
+    await window.getByLabel('Play in, seconds').press('Enter');
+    await expect(window.getByRole('status')).toContainText(seconds === '11' ? /On the timeline: 1[01]\.\d s/ : 'On the timeline: 0.5 s'); // 0.27×, to two places
+    await expect(page.getByText(/set to the nearest/)).toHaveCount(0);
+    await by.getByRole('button', { name: 'Speed', exact: true }).click();
+    await window.getByRole('button', { name: 'Done' }).click();
+    await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toMatch(speed);
+    await tile.locator('.shot').hover();
+    await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+    await expect(window.getByText(/ of \d\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  }
+  await window.getByRole('button', { name: /^Clip speed 0\.2/ }).dblclick();
+  await window.getByRole('textbox', { name: 'Clip speed' }).fill('40');
+  await window.getByRole('textbox', { name: 'Clip speed' }).press('Enter');
+  await expect(window.getByRole('button', { name: /^Clip speed 40\.00×/ })).toBeVisible();
+  const video = window.locator('.frame video');
+  await video.evaluate((v: HTMLVideoElement) => {
+    const times = new Set<number>();
+    v.addEventListener('seeked', () => times.add(Math.round(v.currentTime * 100)));
+    (globalThis as unknown as { seen: Set<number> }).seen = times;
+  });
+  await window.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(() => page.evaluate(() => (globalThis as unknown as { seen: Set<number> }).seen.size), { timeout: 8000 }).toBeGreaterThan(3);
+  expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  await window.getByRole('button', { name: 'Pause' }).click();
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('- assets/clip.webm (edit: 40×)\n');
+  await expect(tile.locator('.badges')).toContainText('40×');
+});
+
 test('the whole cut slides along the video, its length kept, by dragging the box or with the arrows', async ({ page }) => {
   // Kiva, 2026-12-08 (mock-up agreed, pick A): grab the yellow box anywhere; a click that doesn't move stays a click.
   const clip = await webm(page, 3000);

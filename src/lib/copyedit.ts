@@ -1,7 +1,7 @@
 // Copy edits from another video (AS-7, mock-up agreed by the user, 2026-12-08): the Edit window lists the script's
 // other edited videos and copies the parts ticked (crop, speed, sound, direction, cut) onto this one.
 import { getContext, setContext } from 'svelte';
-import { badges, readEdit, timeText, type ClipEdit } from './clipedit';
+import { badges, readEdit, roundSpeed, timeText, type ClipEdit } from './clipedit';
 import { readFileRef } from './script';
 import { isVideo } from './timeline';
 
@@ -29,7 +29,7 @@ export function partsOf(e: ClipEdit): { part: Part; label: string; value: string
   const out: { part: Part; label: string; value: string; ticked: boolean }[] = [];
   if (e.crop) out.push({ part: 'crop', label: 'Crop', value: e.crop.kind === 'flat' ? 'flattened' : 'rectangle', ticked: true });
   if (e.fit) out.push({ part: 'speed', label: 'Speed', value: 'fits its row', ticked: true });
-  else if (e.speed !== 1) out.push({ part: 'speed', label: 'Speed', value: `${Math.round(e.speed * 100) / 100}×`, ticked: true });
+  else if (e.speed !== 1) out.push({ part: 'speed', label: 'Speed', value: `${roundSpeed(e.speed)}×`, ticked: true });
   if (e.muted) out.push({ part: 'sound', label: 'Sound', value: 'muted', ticked: true });
   if (e.reversed) out.push({ part: 'direction', label: 'Direction', value: 'reversed', ticked: true });
   if (e.from !== undefined || e.to !== undefined)
