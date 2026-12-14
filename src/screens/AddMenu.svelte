@@ -10,7 +10,8 @@
   import '../menu.css';
 
   export type Way = { name: string; icon: Component; run: () => void };
-  let { label, icon: Icon, head, ways, what }: { label: string; icon: Component; head: string; ways: Way[]; what: string } = $props();
+  // `small`: a lower button, for a tight place (the timeline's inset track, AS-22).
+  let { label, icon: Icon, head, ways, what, small = false }: { label: string; icon: Component; head: string; ways: Way[]; what: string; small?: boolean } = $props();
   let open = $state(false);
 
   // The way runs once the menu has gone, so a box it opens (a link's) or the file picker takes the focus itself.
@@ -27,7 +28,7 @@
 </script>
 
 <DropdownMenu.Root bind:open>
-  <DropdownMenu.Trigger class="add-button" aria-label="{label} {what}"><Icon aria-hidden="true" size={16} />{label}</DropdownMenu.Trigger>
+  <DropdownMenu.Trigger class="add-button{small ? ' small' : ''}" aria-label="{label} {what}"><Icon aria-hidden="true" size={small ? 12 : 16} />{label}</DropdownMenu.Trigger>
   <DropdownMenu.Portal>
     <DropdownMenu.Content class="act-menu add-menu" side="bottom" align="end" sideOffset={4} collisionPadding={8} aria-label={label}>
       <p class="act-head" data-hide>{head}</p>
@@ -42,5 +43,6 @@
   :global(.add-button) { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid var(--accent);
     border-radius: var(--radius-m); background: var(--ground); color: var(--accent); font-size: var(--text-m); font-weight: 600; white-space: nowrap; }
   :global(.add-button:hover), :global(.add-button[data-state='open']) { background: var(--accent-tint); }
+  :global(.add-button.small) { min-height: 22px; gap: 3px; padding: 0 6px; font-size: var(--text-xs); }
   .way { display: inline-flex; align-items: center; gap: 10px; }
 </style>

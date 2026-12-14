@@ -4,7 +4,7 @@ An outlined accent button with its icon that opens a small menu: a grey line say
 its icon (AS-18). Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more elsewhere": it is its own
 part so other places can use it (an idea on ROADMAP.md, not built).
 
-- **Used by:** `screens/QuickAdd.svelte`. **Tests:** `tests/e2e/quickadd.spec.ts`.
+- **Used by:** `screens/QuickAdd.svelte`, `screens/InsetLane.svelte` (`small`). **Tests:** `tests/e2e/quickadd.spec.ts`, `tests/e2e/inset.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
