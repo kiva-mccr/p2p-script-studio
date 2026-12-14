@@ -66,7 +66,8 @@ export function saidInTime(script: Script, blocks: TimeBlock[], length: (row: Ro
   return blocks.flatMap((block) => {
     if (block.kind !== 'row') return [];
     const { row, n } = byId.get(block.id)!;
-    const words = length(row).words ?? estimateWords(row.dialogue, block.seconds);
+    // A take cut short by a length set by hand (SB-30) loses the words after the cut: they are never heard.
+    const words = (length(row).words ?? estimateWords(row.dialogue, block.seconds)).filter((w) => w.start < block.seconds);
     return words.length ? [{ row, n, block, words }] : [];
   });
 }

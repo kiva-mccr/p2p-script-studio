@@ -9,7 +9,7 @@
   import { lift, moved, slotTo } from '../lib/lift.svelte';
   import { keys } from '../lib/keys';
   import { shows } from '../lib/opening.svelte';
-  import { sense } from '../lib/sense';
+  import { sense, sensed } from '../lib/sense';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
   import { problem } from '../lib/problems';
@@ -32,7 +32,7 @@
   import { speakers } from '../lib/people';
   import { whoShown } from '../lib/whoshown';
   import { chosenMic } from '../lib/mic';
-  import { lastsOf, NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
+  import { autoLength, lastsOf, NotSound, TakeKept, type VoiceOver } from '../lib/voice.svelte';
   import Find from './Find.svelte';
   import { titlePieces, type TitleMark } from '../lib/find';
   import FlagIcon from './FlagIcon.svelte';
@@ -539,14 +539,17 @@
     onChange();
   }
   // SB-30: the script's length for every silent row; rows set to that same length by hand go back to it.
-  function setStill(seconds: number) {
+  // SB-30: "Use 4 s for every silent row". A row's own length is dropped only where the new default gives it the same
+  // length (a silent row of pictures), never on a row a video or On screen words make longer.
+  const setStill = sensed('write: setStill', (seconds: number) => {
     if (lock.on) return;
     script.front = withStill(script.front, seconds);
+    const auto = autoLength(voice.takes, speaking.wpm, undefined, seconds);
     for (const row of rows(script)) {
-      if (lastsOf(row) === seconds && !voice.takes[row.id] && !rowWords(row)) row.timeline = changeChoices(row, (c) => (c.lasts = null));
+      if (lastsOf(row) === seconds && !voice.takes[row.id] && !rowWords(row) && Math.abs(auto(row).seconds - seconds) < 0.05) row.timeline = changeChoices(row, (c) => (c.lasts = null));
     }
     onChange();
-  }
+  });
   function setCaption(caption: Caption) {
     if (lock.on) return;
     script.front = withCaption(script.front, caption);

@@ -167,9 +167,11 @@
   const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
   // more once the recording outgrows it, the tracks then widening by as much.
+  // A row's length being dragged (SB-30, `pacing`) holds the scale the same way, so its edge stays under the pointer.
   let idle = 0;
-  const span = $derived.by(() => (live ? Math.max(total, idle) : (idle = total)));
-  const widen = $derived(live && idle ? span / idle : 1);
+  const held = $derived(!!live || !!pacing);
+  const span = $derived.by(() => (held ? Math.max(total, idle) : (idle = total)));
+  const widen = $derived(held && idle ? span / idle : 1);
   const pct = (seconds: number) => (span ? (seconds / span) * 100 : 0);
 
   // The pictures, as blob URLs from the script's folder, made while the timeline is open and freed after. Like the

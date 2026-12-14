@@ -1,23 +1,28 @@
 // Play the script (AU-2, mock-up 14): the rows in order, each for as long as its take, with the take's sound. A row
 // with no take waits in silence for its read time, so the timing stays true (the user's choice over skipping it).
-import type { Script } from './script';
+import { rows, type Script } from './script';
 import { claim } from './onesound';
 import { layout } from './timeline';
 import { clipSeconds } from './cliplength.svelte';
 import { Sound } from './takesound';
-import { rowLength, takeFile, type Take } from './voice.svelte';
+import { lastsOf, rowLength, takeFile, type Take } from './voice.svelte';
 import { playback } from './speed.svelte';
 import { opening, sample, sense, sensors } from './sense';
 
 // One turn: a row (its id), or a hold or placeholder after one (SB-1: "hold:<id>", "placeholder:<id>", always
-// silent); how long it lasts, whether it has a take to hear, and when it starts (seconds from the top).
-export type Step = { id: string; seconds: number; take: boolean; start: number };
+// silent); how long it lasts, whether it has a take to hear, and when it starts (seconds from the top). `set`: its
+// length was set by hand (SB-30), so its take is cut at the step's end or followed by silence; any other take plays
+// to its own end, whatever the rounding of its length.
+export type Step = { id: string; seconds: number; take: boolean; start: number; set?: true };
 
 // What plays, in order: the storyboard timeline's blocks (lib/timeline.ts layout), so the two always agree. A row
 // with no take lasts its dialogue's read time at `speed` words a minute; a row with no take and no dialogue lasts a
 // placeholder length (SB-22, `placeholderLength`), and one with nothing to show is skipped. No gap between rows.
 export function plan(script: Script, takes: Record<string, Take>, speed: number): Step[] {
-  return layout(script, rowLength(takes, speed), clipSeconds).blocks.map((b) => ({ id: b.id, seconds: b.seconds, take: b.kind === 'row' && b.take, start: b.start }));
+  const set = new Set(rows(script).filter((row) => lastsOf(row)).map((row) => row.id));
+  return layout(script, rowLength(takes, speed), clipSeconds).blocks.map((b) => ({
+    id: b.id, seconds: b.seconds, take: b.kind === 'row' && b.take, start: b.start, ...(b.kind === 'row' && set.has(b.id) ? { set: true as const } : {}),
+  }));
 }
 
 const TICK = 100; // ms between looks at how far it has played
@@ -228,7 +233,7 @@ export class Player {
       held = sound;
       sound.rate = playback.rate;
       // SB-30: a row set longer than its take holds in silence after it, for the rest of its length.
-      sound.onended = () => turn === this.#turn && (step.seconds - Math.max(this.elapsed, sound.time) > 0.05 ? this.#rest(sound) : this.#next(i));
+      sound.onended = () => turn === this.#turn && (step.set && step.seconds - Math.max(this.elapsed, sound.time) > 0.05 ? this.#rest(sound) : this.#next(i));
       sound.onrestart = () => turn === this.#turn && this.#heard(); // PB-19: drift counts from its new start
       sound.onfailed = () => turn === this.#turn && this.#silent(); // CR-12: the rest of the row in silence
       sound.onstopped = () => turn === this.#turn && this.#stopped(sound);
@@ -314,7 +319,7 @@ export class Player {
     if (this.#sound) {
       this.elapsed = this.#sound.time;
       // SB-30: a row set shorter than its take ends at its length, the rest of the take unheard.
-      if (step.seconds < this.#sound.duration - 0.05 && this.elapsed >= step.seconds) return void this.#next(this.i);
+      if (step.set && step.seconds < this.#sound.duration - 0.05 && this.elapsed >= step.seconds) return void this.#next(this.i);
       if (this.#anchor) this.#drift(this.#anchor);
       if (this.#steady === this.i && (this.elapsed >= STEADY || this.#sound.duration - this.elapsed < LEAD)) {
         this.#steady = -1;

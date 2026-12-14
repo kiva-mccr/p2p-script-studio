@@ -41,6 +41,16 @@ describe('plan with the storyboard timeline (SB-1)', () => {
   });
 });
 
+describe('plan with a length set by hand (SB-30)', () => {
+  it('marks a row set by hand, so its take is cut or followed by silence; other rows keep their take\'s own end', () => {
+    const s: Script = { front: null, intro: '', blocks: [{ ...row('a', 'one two three'), timeline: 'lasts 6 s' }, row('b', 'one two three four five')] };
+    expect(plan(s, { a: take(4), b: take(2) }, 150)).toEqual([
+      { id: 'a', seconds: 6, take: true, start: 0, set: true },
+      { id: 'b', seconds: 2, take: true, start: 6 },
+    ]);
+  });
+});
+
 describe('Player.seek (#207: the timeline\'s playhead dropped somewhere)', () => {
   const steps = [{ id: 'a', seconds: 4, take: false, start: 0 }, { id: 'b', seconds: 2, take: false, start: 4 }, { id: 'c', seconds: 3, take: false, start: 6 }];
   it('jumps part way into the step at that time, keeping playing or paused (AU-13)', async () => {

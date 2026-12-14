@@ -4,7 +4,7 @@
   import Icon from './Icon.svelte';
   import { keys } from '../lib/keys';
   import { outside } from '../lib/outside';
-  import { pace, secs } from '../lib/timeline';
+  import { LEAST, MOST, pace, secs } from '../lib/timeline';
 
   // SB-30 (the user's design, 2026-12-14): a row's length set by hand, opened by a click on its box in the timeline's
   // voice lane. − and + step half seconds, the number double-clicked takes a typed length, the blue edge at the row's
@@ -19,7 +19,7 @@
 
   const WIDTH = 104; // the control's own width, px
   let typing = $state<string | null>(null);
-  let drag: { x: number; from: number } | null = null;
+  let drag: { x: number; from: number; per: number } | null = null;
   let dragged = $state<number | null>(null);
   let edge = $state<HTMLElement>();
   const now = $derived(dragged ?? seconds);
@@ -27,25 +27,26 @@
 
   $effect(() => keys.on({ Escape: () => (onClose(), true) }));
 
-  const down = () => onSet(Math.max(0.5, Math.ceil(now * 2) / 2 - 0.5));
-  const up = () => onSet(Math.floor(now * 2) / 2 + 0.5);
+  const down = () => onSet(Math.max(LEAST, Math.ceil(now * 2) / 2 - 0.5));
+  const up = () => onSet(Math.min(MOST, Math.floor(now * 2) / 2 + 0.5));
 
   function grab(e: PointerEvent) {
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
-    drag = { x: e.clientX, from: seconds };
+    drag = { x: e.clientX, from: seconds, per: pxPer }; // the scale at the grab: the Timeline holds it while dragging
   }
   function move(e: PointerEvent) {
-    if (!drag || !pxPer) return;
-    dragged = pace(drag.from + (e.clientX - drag.x) / pxPer, 0.5);
+    if (!drag || !drag.per) return;
+    dragged = pace(drag.from + (e.clientX - drag.x) / drag.per, 0.5);
     onPreview(dragged);
   }
-  function drop() {
+  function drop(e: PointerEvent) {
     if (!drag) return;
+    const cancelled = e.type === 'pointercancel';
     drag = null;
     const to = dragged;
     dragged = null;
     onPreview(null);
-    if (to !== null && to !== seconds) onSet(to);
+    if (!cancelled && to !== null && to !== seconds) onSet(to);
   }
   function nudge(e: KeyboardEvent) {
     if (e.key === 'ArrowLeft') (e.preventDefault(), down());

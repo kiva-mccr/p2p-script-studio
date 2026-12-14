@@ -8,7 +8,7 @@
   import { addAsset } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { markTimelineOnly, withLine, type Row } from '../lib/script';
-  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, type After, type Clip, type TimeBlock } from '../lib/timeline';
+  import { changeChoices, cutPlace, cutPositions, cutWords, dialogueWords, editedClip, heardWords, isVideo, overrun, paceWarning, pictureFiles, picks, readChoices, rowPlaces, secs, STILL, type After, type Clip, type TimeBlock } from '../lib/timeline';
   import IcWarn from '@lucide/svelte/icons/triangle-alert';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import { countWords, speaking } from '../lib/readtime.svelte';
@@ -136,7 +136,7 @@
         <button class="link back" onclick={unset}>Back to {kind === 'take' ? 'its take' : kind === 'read' ? 'its read time' : secs(auto)}</button>
         {#if kind === 'silent' && Math.abs(lasts - silent.seconds) >= 0.05}<button class="link back" onclick={() => onStill(lasts!)}>Use {secs(lasts)} for every silent row</button>{/if}
       {:else}
-        <span class="muted">{block.take ? 'from its take' : countWords(selRow.dialogue) ? 'read time (no take yet)' : countWords(selRow.onScreen) ? 'On screen words’ reading time (no dialogue)' : silent.seconds !== 3 ? 'every silent row’s length' : 'a picture’s time (no dialogue)'}</span>
+        <span class="muted">{block.take ? 'from its take' : countWords(selRow.dialogue) ? 'read time (no take yet)' : countWords(selRow.onScreen) ? 'On screen words’ reading time (no dialogue)' : silent.seconds !== STILL && Math.abs(block.seconds - silent.seconds) < 0.05 ? 'every silent row’s length' : 'a picture’s time (no dialogue)'}</span>
       {/if}
     </div>
     <div class="line">
