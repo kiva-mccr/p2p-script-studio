@@ -31,6 +31,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Fountain and Final Draft files opened in a real screenplay program: only the text and the XML were checked.
 - Even out the loudness (AU-11) with a real voice and mic: the LUFS measure and the ride were only tuned on made-up
   tones; that auto gain off cures the user's fade, and the live level's zones (-30 / -6 dBFS) on a real mic, are unseen.
+- Review's names over their pictures (RV-34) use CSS anchor positioning (Chrome and Edge 125 and later): seen only in
+  test Chromium, not yet in the user's own Edge on Windows.
 - Sound tiles in Reuse a file (AS-16d) on the real network drive and real Chrome/Edge: only made-up WAVs in test
   Chromium; how long a long music bed takes to draw, and hearing it on the pointer, were never tried for real.
 - Kept waveforms (AR-5c) on real takes and the shared drive: only made-up tones were drawn; how quickly older takes get

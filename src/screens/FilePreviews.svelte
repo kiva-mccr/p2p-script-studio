@@ -11,7 +11,16 @@
   // Read-only previews of a row's files, as Write shows them (120 px, AP-19), for Review's Images & files column and
   // History's changes (Kiva's picks, 2026-12-10). Only files in the folder with a preview show; the names stay as
   // text beside it (Review's cell can still be quoted). gone: files taken out, drawn grey.
-  let { dir, files, gone = false }: { dir: FileSystemDirectoryHandle; files: ShownFile[]; gone?: boolean } = $props();
+  // Review (2026-12-14) lays each name over its own picture: `anchor` names a picture's box for CSS anchor positioning,
+  // `pictured` is the files shown as a picture (with whether it is a video), `onPoint` the one under the mouse.
+  let { dir, files, gone = false, anchor, pictured = $bindable([]), onPoint }: {
+    dir: FileSystemDirectoryHandle;
+    files: ShownFile[];
+    gone?: boolean;
+    anchor?: (path: string) => string;
+    pictured?: { path: string; video: boolean }[];
+    onPoint?: (path: string | null) => void;
+  } = $props();
 
   const refs = $derived(files.filter((f) => f.ref.kind === 'path'));
   let shown = $state(false);
@@ -41,6 +50,13 @@
     made.clear();
   });
 
+  $effect(() => {
+    pictured = refs.flatMap(({ ref }) => {
+      const preview = previews[ref.target];
+      return preview && preview.kind !== 'audio' ? [{ path: ref.target, video: preview.kind === 'video' }] : [];
+    });
+  });
+
   const some = $derived(refs.some(({ ref }) => previews[ref.target] && previews[ref.target]!.kind !== 'audio'));
 
   async function open(path: string, name: string) {
@@ -54,14 +70,20 @@
   {#each refs as { ref, edit } (ref.target)}
     {@const preview = previews[ref.target]}
     {#if preview && preview.kind !== 'audio'}
-      <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? edit : null} onOpen={() => open(ref.target, ref.label)}
-        onFail={() => (previews = { ...previews, [ref.target]: null })} />
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <div class="tile" class:named={!!anchor} style:anchor-name={anchor?.(ref.target)} onpointerenter={() => onPoint?.(ref.target)} onpointerleave={() => onPoint?.(null)}>
+        <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? edit : null} onOpen={() => open(ref.target, ref.label)}
+          onFail={() => (previews = { ...previews, [ref.target]: null })} />
+      </div>
     {/if}
   {/each}
 </div>
 
 <style>
   .previews { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tile { display: flex; max-width: 100%; }
+  /* With its name over it (Review), wide and tall enough for the name, as in Write: a tiny picture sits in the middle. */
+  .named { align-items: center; justify-content: center; min-width: 120px; min-height: 48px; }
   .some { margin-bottom: 8px; }
   .gone { opacity: 0.45; filter: grayscale(1); }
 </style>

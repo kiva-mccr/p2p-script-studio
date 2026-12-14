@@ -28,7 +28,7 @@
 
   // One row of Review (mock-up 4): its number (▶ while the script can play), RV-4's and RV-15's marks, Comment, the
   // three columns to read (or a dot for a folded one), the take to listen to, and the flag's note.
-  let { dir, block, n, named = null, grid, shut, kit, was, by, stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
+  let { dir, block, n, named = null, grid, shut, kit, was, by, quoted = [], stepped, edits, active, flag, voice, player, canPlay, growing, onPick, onPlay, onPlayFrom, onSeen, onComment, onSelect, onQuote, onHover, onShown }: {
     dir: FileSystemDirectoryHandle; // the script's folder: the files' previews are read from it
     block: Row;
     n: number;
@@ -38,6 +38,7 @@
     kit: CiteKit; // citations' marks (AP-8)
     was: Row | null | undefined; // changed since the last review or look: the row as it was (null: new); undefined: not changed
     by?: { who: string; when: string }; // who changed it last (RV-15), with ✓ Seen
+    quoted?: string[]; // the words open comments quote in its Images & files: a picture's name they quote stays shown
     stepped: boolean; // the changed row the bar's ‹ › stepped to
     edits: boolean; // Show the edits
     active: boolean; // the card being read is on this row
@@ -63,9 +64,14 @@
   const here = $derived(player.row === block.id);
   const sounding = $derived(here && player.on);
 
+  // The files shown as pictures, the one under the mouse, and the CSS anchor that lays a name over its picture.
+  let pictured = $state<{ path: string; video: boolean }[]>([]);
+  let pointed = $state<string | null>(null);
+  const anchor = (path: string) => `--pic-${block.id.replace(/[^\w-]/g, '_')}-${asShown(block).files.findIndex((f) => f.ref.target === path)}`;
+
   let row = $state<HTMLElement>();
   $effect(() => {
-    void [FIELDS.map(([field]) => text(block, field)), was, edits, shut.folded, kit]; // each draws the cells again
+    void [FIELDS.map(([field]) => text(block, field)), was, edits, shut.folded, kit, pictured]; // each draws the cells again
     tick().then(() => row && renderMath(row)).then(onShown);
   });
 </script>
@@ -93,14 +99,30 @@
   {#each FIELDS as [field, name] (field)}
     {#snippet cell()}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-      <p class="cell {field}" aria-label="{name}, row {n}" data-row={block.id} data-field={field}
-        data-hide onmouseup={(e) => onSelect(field, e.currentTarget)} onclick={onQuote} onmousemove={onHover}>{@html toHtml(text(block, field), kit.label)}</p>
+      <!-- The cell's own first node is its text (tests and quotes read it): the files' names are a second branch. -->
+      {#if field === 'files'}
+        <p class="cell files" aria-label="{name}, row {n}" data-row={block.id} data-field={field}
+          data-hide onmouseup={(e) => onSelect(field, e.currentTarget)} onclick={onQuote} onmousemove={onHover}>{@render names()}</p>
+      {:else}
+        <p class="cell {field}" aria-label="{name}, row {n}" data-row={block.id} data-field={field}
+          data-hide onmouseup={(e) => onSelect(field, e.currentTarget)} onclick={onQuote} onmousemove={onHover}>{@html toHtml(text(block, field), kit.label)}</p>
+      {/if}
+    {/snippet}
+    {#snippet names()}
+      <!-- One name a line, as the cell's text always was (quotes are found in it). A file shown as a picture has its name
+           laid over that picture (CSS anchor positioning), shown while the mouse is on it or a comment quotes it, as
+           Write does (Kiva, 2026-12-14); any other file is a chip. -->
+      {#each asShown(block).files as f, i (i)}
+        {@const pic = f.timeline || f.ref.kind !== 'path' ? undefined : pictured.find((p) => p.path === f.ref.target)}
+        {#if i}{'\n'}{/if}{#if pic}<span class="over" class:video={pic.video} class:shows={pointed === pic.path || quoted.some((q) => f.ref.label.includes(q) || q.includes(f.ref.label))}
+          style:position-anchor={anchor(pic.path)}><span>{@html toHtml(f.ref.label, kit.label)}</span></span>{:else}<span class="chip" class:words={f.ref.kind === 'words'}>{@html toHtml(f.ref.label, kit.label)}</span>{/if}
+      {/each}
     {/snippet}
     {#snippet content()}
       <!-- Who says the row (#221), above its dialogue where the speaker changes (UI-4, lib/whoshown.ts), with their dot. The files' previews above their names, as
            big as in Write (Kiva, 2026-12-10); timeline-only files keep just their name, as Write folds them away. -->
       {#if field === 'dialogue' && named}<div><p class="who"><span class="tint" aria-hidden="true" style:background={named}></span><span data-hide>{block.speaker}</span></p>{@render shown()}</div>
-      {:else if field === 'files'}<div><FilePreviews {dir} files={asShown(block).files.filter((f) => !f.timeline)} />{@render shown()}</div>
+      {:else if field === 'files'}<div class="file-col"><FilePreviews {dir} files={asShown(block).files.filter((f) => !f.timeline)} {anchor} bind:pictured onPoint={(path) => (pointed = path)} />{@render shown()}</div>
       {:else}{@render shown()}{/if}
     {/snippet}
     {#snippet shown()}
@@ -183,6 +205,22 @@
   .who { display: flex; align-items: center; gap: 6px; margin: 0 0 2px; font-size: var(--text-s); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
   .on_screen { font-size: var(--text-l); color: var(--ink-2); }
   .files { font-size: var(--text-m); color: var(--ink-2); }
+  /* Images & files (Kiva, 2026-12-14): pictures without a list of names under them. A picture's name is laid over its
+     bottom (a video's over its top, clear of its controls) as in Write, and shown on hover; only the words take the
+     mouse, so it can be selected to comment on while the rest of the picture still opens it. Other files are chips. */
+  .file-col { position: relative; }
+  .cell.files { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; white-space: normal; }
+  .chip { max-width: 100%; padding: 3px 8px; border-radius: var(--radius-m); background: var(--surface-sunken); color: var(--ink); overflow-wrap: anywhere; }
+  .chip.words { color: var(--muted); font-style: italic; }
+  .over { position: absolute; left: anchor(left); right: anchor(right); bottom: anchor(bottom); display: flex; padding: 18px 8px 4px;
+    border-radius: 0 0 var(--radius-m) var(--radius-m); background: linear-gradient(transparent, var(--black-a65)); color: var(--white);
+    font-size: var(--text-s); line-height: 1.3; opacity: 0; transition: opacity 0.15s; pointer-events: none; }
+  .over.video { top: anchor(top); bottom: auto; padding: 4px 8px 18px; border-radius: var(--radius-m) var(--radius-m) 0 0;
+    background: linear-gradient(var(--black-a65), transparent); }
+  .over > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .over.shows, .over:has(> span:hover) { opacity: 1; }
+  .over.shows > span, .over:has(> span:hover) > span { pointer-events: auto; }
+  @media (prefers-reduced-motion: reduce) { .over { transition: none; } }
   .cell :global(a) { color: var(--accent); }
   .cell :global(s) { color: var(--faint); }
 </style>

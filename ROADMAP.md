@@ -1221,6 +1221,12 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-34** No loose list of file names under Review's pictures (the user, 2026-12-14: "all the file names
+  visible on the review tab feels weird"; mock-up https://claude.ai/artifact/S1trR8XR8k1aDCUa54jjbx, the user's pick
+  A, "Like Write"). A picture's name lies over its bottom (a video's over its top) and shows only under the mouse, as
+  in Write; its words can still be selected to comment on, and a name an open comment quotes stays shown. Files with
+  no picture (a link, a sound, a document with none, words still to find) are chips. Laid out with CSS anchor
+  positioning, so the names stay in the cell's text for quotes. Built 2026-12-14.
 - [x] **RV-33** Media previews in Review and History (the user, 2026-12-10: "I don't see media previews in review,
   or history"; never built, not a regression. Mock-up agreed: https://claude.ai/artifact/6yzerV1QrSQcoaTFnJ55bK).
   Review's Images & files column shows Write's previews (120 px, the user's pick of two sizes) above the file names,
