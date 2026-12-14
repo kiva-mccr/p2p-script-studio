@@ -3140,10 +3140,23 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   longer covers the row (the script scrolls up until the equation sits above it). ∑ Equation puts in an empty
   equation straight away: "Start equations from a sample" and its pop-up went (the user's pick; MathLive's ☰ menu has
   Insert). Settles EQ-1's two helpers down to one.
-- [ ] **EQ-4** No spelling or grammar squiggles on the `$…$` code in a Dialogue or On screen box while it is typed in
-  (the user, 2026-12-14). A text box is checked whole or not at all, so it needs a box that can skip parts (a richer
-  editor such as CodeMirror, already used for the wiki), or the trade-off the user turned down: no checking in rows
-  holding an equation. Unranked.
+- [x] **EQ-4** No spelling or grammar squiggles on the `$…$` code in a Dialogue or On screen box while it is typed in
+  (the user, 2026-12-14). Done by SP-1a: our own spell check never looks at an equation's code.
+
+### Our own spell check (asked by the user, 2026-12-14: Edge's squiggles in our boxes couldn't be clicked, "I would rather use ours"; mock-up https://claude.ai/artifact/74PbNpdVP8Kv4vyXxaBN2F)
+
+The app had no spell check of its own: every squiggle was the browser's. The user's picks (2026-12-14): spelling
+only for now; added words go in the script's shared word list; Go.
+
+- [x] **SP-1a** Write's Dialogue and On screen boxes (and Send back's note): Harper (Automattic, Apache-2.0, on this
+  computer, offline; about 8 MB downloaded once) underlines misspelled words while a box is typed in; a click on one
+  opens a card with up to three fixes, Ignore (this tab) and Add to the script's words (`.studio/words/`). The
+  browser's own check is off in those boxes once ours runs. Equation code, citations and link addresses are never
+  underlined (EQ-4). Settings › This computer › Spelling: British (default), American, Australian or Canadian.
+  Library check: Harper (picked: maintained, offline, suggestions, dialects), nspell + Hunspell dictionaries (last
+  release 2022), typo-js (dictionary only, slow suggestions), LanguageTool (needs a server).
+- [ ] **SP-1b** The same in the wiki, Planning and comment boxes (CodeMirror, lib/livemd.ts).
+- [?] **SP-2** Grammar too (Harper's other rules), as a Settings switch. The user picked spelling only for now.
 
 ### Helpers pass (the user, 2026-12-11: 29 objects gone through in a table, https://claude.ai/artifact/C8R9WH421bBs52HV5BzKN8; ten ticked, each tried in its own working mock-up and agreed before building)
 

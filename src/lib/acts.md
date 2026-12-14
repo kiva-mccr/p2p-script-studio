@@ -16,7 +16,7 @@ thing and its list wherever the pointer is on it, text boxes included: the ⋯ h
   the button can't then drift apart. A key shown is read from `shortcuts.key(...)`, so a changed key shows changed.
 - The list is made when the menu opens (a function), so it says what the thing can do now ("Clear the flag" on a
   flagged row). Leave an action out with `cond && { … }`; `tidy` drops it and any line left dangling.
-- A text box keeps the browser's menu (spell-check, paste): `actsAt` gives null inside `input`, `textarea`, `select`
+- A text box keeps the browser's menu (copy, paste): `actsAt` gives null inside `input`, `textarea`, `select`
   and `[contenteditable]`. Shift+right-click gives the browser's menu anywhere (ActMenu).
 - The walk up stops at a window (`dialog`, `role="dialog"`): the clip editor is drawn inside its file's tile, and
   a right-click in it showed the file's menu, Remove and all (the fresh-eyes review, 2026-12-11).
