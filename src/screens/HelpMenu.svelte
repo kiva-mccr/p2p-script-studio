@@ -62,7 +62,8 @@
 <style>
   .help-menu { position: relative; flex: none; }
   .q { font-size: var(--text-l); font-weight: 600; }
-  .dim .q:not(:hover, [aria-expanded='true']) { border-color: var(--line); color: var(--muted); }
+  /* `dim` once greyed the ? until hovered; Kiva, 2026-12-14: the same ink as the ⋯ beside it (UI-7). */
+  .dim .q:not(:hover, [aria-expanded='true']) { border-color: var(--line); }
   .dark .q { border-color: var(--muted); background: none; color: var(--faint); }
   .dark .q:hover, .dark .q[aria-expanded='true'] { border-color: var(--faint); color: var(--tray); }
   .dark .list { top: auto; bottom: calc(100% + 8px); }

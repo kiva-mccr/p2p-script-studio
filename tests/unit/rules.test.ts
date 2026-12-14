@@ -154,7 +154,7 @@ describe('standing rules', () => {
       'src/screens/MicRing.svelte': 'how much of the script is recorded',
       'src/screens/WriteRow.svelte': 'the ring that fills while a row records',
       'src/screens/EditClip.svelte': 'the crop drawn over the picture',
-      'src/screens/BroomIcon.svelte': "Kiva's own broom (AS-3), at Lucide's line weight until Kiva says otherwise",
+      'src/screens/BroomIcon.svelte': "Kiva's own broom (AS-3), at Lucide's line weight (2.5) until Kiva says otherwise",
     };
     const found = code.filter((f) => f.startsWith('src/screens/') && f.endsWith('.svelte')).flatMap((f) =>
       [...bare(text.get(f)!).matchAll(/<svg\b[^>]*viewBox="0 0 (\d+)/g)]

@@ -28,6 +28,7 @@
   import TimelineStrip from './TimelineStrip.svelte';
   import { wheelZoom } from '../lib/wheelzoom';
   import { helpers } from '../lib/helpers.svelte';
+  import { evenBars, wavePath } from '../lib/waveform';
 
   // The open drawer's tracks and lanes (RL-3, out of Timeline.svelte): the ruler, the sections, the blocks with their
   // pictures, the playhead, the voice-over, the strip under them with ◀ ▶, the docked preview beside them (`docked`,
@@ -36,7 +37,7 @@
   let { laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
     selected = $bindable(), pacing = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice }: {
     laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
-    fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, string>; dir: FileSystemDirectoryHandle;
+    fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
     selected: string; pacing: { id: string; seconds: number } | null; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
@@ -67,6 +68,8 @@
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
+  // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
+  let voWidth = $state<Record<string, number>>({});
 
   // SB-30: a row's length set by hand, from its box in the voice lane (RowLength.svelte). `auto`: what each row would
   // last without it, and from what (its take, its read time, or the script's silent length).
@@ -207,11 +210,11 @@
                 {@const auto = row ? autoOf(row).seconds : b.seconds}
                 {@const warn = row ? paceWarning(kind, auto, lastsOf(row)) : ''}
                 {#if readOnly || b.id === voice.recording}
-                  <span class="vo" class:said={b.take} class:rec={b.id === voice.recording} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%">
+                  <span class="vo" class:said={b.take} class:rec={b.id === voice.recording} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%" bind:clientWidth={voWidth[b.id]}>
                     {@render said(b, kind, auto, warn)}
                   </span>
                 {:else}
-                  <button class="vo" class:said={b.take} class:open={paced === b.id} data-row-length={b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%"
+                  <button class="vo" class:said={b.take} class:open={paced === b.id} data-row-length={b.id} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%" bind:clientWidth={voWidth[b.id]}
                     aria-label="Row {numbers.get(b.id)} lasts {secs(b.seconds)}{warn ? `: ${warn}` : ''}. Change its length" onclick={() => openPace(b.id)}>
                     {@render said(b, kind, auto, warn)}
                   </button>
@@ -258,7 +261,8 @@
     <span class="recording" role="img" aria-label="Recording, {secs(b.seconds)}"></span>
   {:else if b.take}
     {#if waves[b.id]}
-      <span class="wave" style:width="{Math.min(100, (auto / b.seconds) * 100)}%"><svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(auto)}"><path d={waves[b.id]} /></svg></span>
+      {@const part = b.seconds ? auto / b.seconds : 1}
+      <span class="wave" style:width="{part * 100}%"><svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(auto)}"><path d={wavePath(evenBars(waves[b.id], (voWidth[b.id] ?? 0) * part))} /></svg></span>
     {/if}
     {#if auto < b.seconds - 0.05}<span class="hush" aria-hidden="true"></span>{/if}
     {#if warn}<span class="warn" title={warn}><Icon of={IcWarn} size={12} /></span>{/if}

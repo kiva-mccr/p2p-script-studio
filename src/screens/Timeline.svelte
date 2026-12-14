@@ -31,7 +31,7 @@
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
-  import { waveform, wavePath } from '../lib/waveform';
+  import { waveform } from '../lib/waveform';
   import TimelinePreview from './TimelinePreview.svelte';
   import TimelineStrip from './TimelineStrip.svelte';
   import TimelineTracks from './TimelineTracks.svelte';
@@ -237,7 +237,8 @@
   // Waveforms of the takes, by row id, made once each, and only for the takes in view or a view's width either side
   // (AR-5): every take was read and decoded on every visit. Asked for once the view has kept still for a moment: on
   // opening it is measured before the zoom fits (when everything looks in view), and a scroll passes many takes by.
-  let waves = $state<Record<string, string>>({});
+  let waves = $state<Record<string, number[]>>({});
+  const same = (a: number[] | undefined, b: number[]) => a?.length === b.length && a.every((p, i) => p === b[i]);
   $effect(() => {
     if (hidden || !shown || !span || !scroll.viewKnown) return;
     const view = scroll.view, from = ((view.left - view.width) / 100) * span, to = ((view.left + 2 * view.width) / 100) * span;
@@ -246,7 +247,7 @@
     const ask = setTimeout(() => {
       for (const b of near) {
         waveform(dir, b.id, takes[b.id]).then((peaks) => {
-          if (peaks && waves[b.id] !== wavePath(peaks)) waves = { ...waves, [b.id]: wavePath(peaks) };
+          if (peaks && !same(waves[b.id], peaks)) waves = { ...waves, [b.id]: peaks };
         });
       }
     }, 150);

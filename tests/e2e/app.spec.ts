@@ -29,10 +29,11 @@ test('the ? in the top bar has GitHub and the version; nothing sits in the corne
   await expect(menu).toHaveCount(0);
 });
 
-test('the ? is on every screen: dimmer in a script, on Export and in the Teleprompter (issue #219)', async ({ page }) => {
+test('the ? is on every screen: in the ⋯\'s ink in a script (UI-7b), on Export and in the Teleprompter (issue #219)', async ({ page }) => {
   await setUp(page, '#/Episode%2003', { 'Episode 03/script.md': example });
   const q = page.getByRole('button', { name: 'Help and version' });
-  await expect(q).toHaveCSS('color', 'rgb(95, 95, 95)'); // a touch dimmer than on the list
+  const more = page.getByRole('button', { name: 'More', exact: true });
+  await expect(q).toHaveCSS('color', await more.evaluate((e) => getComputedStyle(e).color)); // Kiva, 2026-12-14: not dimmer
   await q.hover();
   await expect(q).toHaveCSS('color', 'rgb(42, 91, 215)');
 

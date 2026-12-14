@@ -3285,7 +3285,9 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   App.svelte; about 40 hand-drawn icons on five grids and eight weights, and about 60 typed characters (× − + ▶ ↓ ⠿ ✓ ▾
   ⋯ ‹ › ? ❚❚ ● ↗ ↻ ⤢), are gone. Kept as drawn: pictures that aren't icons (pointers, the record and mic rings, the crop,
   GitHub's mark), Kiva's own broom (AS-3) and the credit's solid quotes (Kiva's pick), both settled; rules.test.ts
-  fails a new hand-drawn icon or typed character.
+  fails a new hand-drawn icon or typed character. Then (UI-7b, 2026-12-14, "the new question mark isn't bold enough … my
+  feeling for most of the icons"): line weight 2.5 for all, Kiva's pick of four drawn on the real screens, and the help ?
+  in the same ink as the ⋯ beside it.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 
@@ -3439,6 +3441,11 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   short or empty script when a side panel (Comments, Planning, Wiki) was open as the script opened. The panel, as tall
   as the window, made the page look full to `pinDown` (lib/pindown.ts), which now measures the drawer's own column.
   Tests: timeline.spec "with a side panel open from the start" (empty and two rows, Write and Review).
+- [x] **KP-36** Done 2026-12-14 (the user's report): the timeline's voice waveforms looked two ways, a short take's
+  as a solid shape and a long take's as thin separate lines, at many sizes. Every take was drawn as 200 bars whatever
+  its width. Now each take gets one 2 px bar every 3 px on screen at any length or zoom (`evenBars`, lib/waveform.ts),
+  the spacing of Reuse a file's waveforms; the user's pick A (bars, not a filled shape). Tests: waveform.test.ts,
+  takesound.spec "spaced the same on screen".
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

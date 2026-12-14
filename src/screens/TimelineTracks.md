@@ -53,6 +53,9 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
 - SB-30: each row's box in the voice lane is a button (not in Review, nor while recording) that opens
   `RowLength.svelte` over it; a click on the pictures only picks the row, and closes it. A take keeps its waveform at
   its own length: a row set longer shows a dotted amber line for the silence after it, shorter cuts it at the row's
-  end, both with a small warning. A box with no take reads "no words · 3 s" or "no take · read time 4 s", or only
+  end, both with a small warning; a take cut short draws its waveform at its full length,
+  clipped by the box, so the cut part is out of sight rather than squeezed. A box with no take reads "no words · 3 s" or "no take · read time 4 s", or only
   the length where the words don't all fit (`fits`, measured from a ResizeObserver; never a cut-off "no word…").
   The `row-length` helper (`penned`) puts a pencil in the length's place under the pointer.
+- KP-36: a take's waveform is drawn from its width on screen (`voWidth`, `bind:clientWidth` on `.vo`) through
+  `evenBars`, so every take's bars are spaced alike at any zoom; `waves` holds peaks, not paths.

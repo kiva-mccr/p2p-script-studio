@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Component } from 'svelte';
 
-  // Every icon in the app (UI-7): a Lucide icon at one line weight, filled when it shows something on.
+  // Every icon in the app (UI-7): a Lucide icon at the one line weight App.svelte sets, filled when it shows something on.
   let {
     of,
     size = '1em',
@@ -20,9 +20,9 @@
 </script>
 
 {#if label}
-  <Of {size} strokeWidth={1.75} fill={on ? 'currentColor' : 'none'} class="icon {extra}" role="img" aria-label={label} />
+  <Of {size} fill={on ? 'currentColor' : 'none'} class="icon {extra}" role="img" aria-label={label} />
 {:else}
-  <Of {size} strokeWidth={1.75} fill={on ? 'currentColor' : 'none'} class="icon {extra}" aria-hidden="true" />
+  <Of {size} fill={on ? 'currentColor' : 'none'} class="icon {extra}" aria-hidden="true" />
 {/if}
 
 <style>
