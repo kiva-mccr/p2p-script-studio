@@ -119,3 +119,19 @@ describe('moving an inset clip (AS-21)', () => {
     expect(dropInset(rows(script)[1], 0)).toEqual({ id: 'bbbbb', files: ['assets/sun.jpg'], line: '' });
   });
 });
+
+describe('the inset fixes from the fresh-eyes review (AS-21)', () => {
+  it('quotes a path with a comma, and reads it back whole', () => {
+    const line = writeChoices({ ...readChoices(''), insets: [{ path: 'assets/Clip 1, final.mp4', from: 2, for: null, corner: 'top left', size: 'medium' }] });
+    expect(line).toBe('inset "assets/Clip 1, final.mp4" from 2 s top left');
+    expect(readChoices(`collage, ${line}`).insets[0].path).toBe('assets/Clip 1, final.mp4');
+    expect(readChoices(`${line}, then hold 1 s`).after).toEqual({ kind: 'hold', seconds: 1 });
+  });
+
+  it("won't take a file a row already shows as a picture, so dropping it can't take the row's line", () => {
+    const laid = layout(script, len, clip);
+    const byId = new Map(rows(script).map((r) => [r.id, r]));
+    const sun = { path: 'assets/sun.jpg', from: 0, for: null, corner: 'bottom right' as const, size: 'medium' as const, id: '', n: -1 };
+    expect(placeInset(laid.blocks, byId, sun, 5, 'assets/sun.jpg')).toEqual([]);
+  });
+});

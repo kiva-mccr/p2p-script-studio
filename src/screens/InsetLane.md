@@ -16,3 +16,4 @@ drag its right end to trim it; on a picked bar ← → move it a tenth of a seco
   key, which the tracks pick again (it goes last in its new row).
 - The lane is shown in Review only when the script has inset clips, and there it only shows them.
 - A drag under 4 px is a click (pick or unpick); the move or trim is written once, on letting go, snapped to a tenth.
+- A move is never snapped here: `placeInset` rounds it to a tenth from its row's start (snapping both ways could land back where it was). The tracks keep it before the script's end: a clip starting past it would show for no time and leave no bar.

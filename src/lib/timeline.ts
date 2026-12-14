@@ -53,9 +53,11 @@ export type Corner = 'top left' | 'top right' | 'bottom left' | 'bottom right';
 export type InsetSize = 'small' | 'medium' | 'large';
 export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize };
 export const CORNERS: Corner[] = ['top left', 'top right', 'bottom left', 'bottom right'];
-const INSET = new RegExp(`^inset (.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?$`, 'i');
+const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?$`, 'i');
 export function writeInset(i: Inset): string {
-  return [`inset ${i.path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, i.corner !== 'bottom right' && i.corner, i.size !== 'medium' && i.size]
+  // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
+  const path = /[,"]/.test(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
+  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, i.corner !== 'bottom right' && i.corner, i.size !== 'medium' && i.size]
     .filter(Boolean).join(' ');
 }
 
@@ -69,7 +71,7 @@ export function readChoices(line: string): Choices {
     else if ((m = part.match(/^cuts? at ((?:"[^"]+"\s*)+)$/i))) choices.cuts.push(...[...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1]));
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
-    else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim(), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
+    else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
       corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize });
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
@@ -613,6 +615,8 @@ export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: In
   if (!to) return [];
   const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size };
   const from = clip.n >= 0 ? byId.get(clip.id) : undefined;
+  // A file the row already shows as a picture stays its picture (its Files line is the row's own, not the inset's).
+  if (to.id !== from?.id && picks(to).includes(clip.path)) return [];
   if (from && from.id === to.id) return [{ id: to.id, files: to.files, line: changeInset(to, clip.n, inset) }];
   const own = line ?? (from && from.files.find((_, k) => fileIs(from.files, k, clip.path)));
   if (!own) return [];

@@ -84,15 +84,18 @@
   $effect(() => { if (insetPicked) selected = ''; });
   const apply = (changes: InsetChange[]) => changes.forEach((x) => onFiles(x.id, x.files, x.line));
   const insetRow = (c: InsetClip) => byId.get(c.id);
+  // Never past the script's end, where it would show for no time and leave no bar to pick.
+  const ending = $derived(laid.blocks.reduce((t, b) => Math.max(t, b.start + b.seconds), 0));
   function moveInset(c: InsetClip, start: number) {
-    const changes = placeInset(laid.blocks, byId, c, start);
+    const changes = placeInset(laid.blocks, byId, c, Math.min(start, Math.max(0, ending - 0.5)));
+    if (!changes.length) return onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
     const to = changes.at(-1);
     if (to && to.id !== c.id) insetPicked = `${to.id}/${readChoices(to.line).insets.length - 1}`; // it goes last in its new row
   }
   function trimInset(c: InsetClip, seconds: number) {
     const row = insetRow(c);
-    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds }));
+    if (row) onTimeline(c.id, changeInset(row, c.n, { ...c, for: seconds || null })); // 0: back to its own length
   }
   function setInset(c: InsetClip, change: Partial<InsetClip>) {
     const row = insetRow(c);
@@ -111,7 +114,9 @@
       if (said) onNotice(said);
       const line = markTimelineOnly(await addAsset(dir, file));
       const path = shownFiles([line])[0].ref.target;
-      apply(placeInset(laid.blocks, byId, { path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: '', n: -1 }, head.now ? head.headTime : 0, line));
+      const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: '', n: -1 }, head.now ? head.headTime : 0, line);
+      if (!changes.length) onNotice('That row already shows this file as one of its pictures.');
+      apply(changes);
     } catch (e) {
       onNotice(problem("The file couldn't be copied into the script's folder.", 'adding a clip to the inset track', e));
     }
@@ -279,7 +284,7 @@
             {/if}
           </div>
           {#if !readOnly || insets.length}
-            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} />
+            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onShow={(c) => onShow?.(c.id)} />
           {/if}
         </div>
       </div>

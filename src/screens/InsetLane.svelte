@@ -9,10 +9,10 @@
   // it (its panel is InsetPanel.svelte), drag to move it (it goes to the row under it), drag its right end to trim it.
   // Keys on a picked clip: ← → move it a tenth of a second, Shift+← → trim it, Delete takes it off.
   // `picked`: the picked clip's key (`<row id>/<n>`). Read only (Review): only the bars.
-  let { insets, pct, pxPer, small, readOnly, picked = $bindable(), onMove, onTrim, onDrop, onAdd }: {
+  let { insets, pct, pxPer, small, readOnly, picked = $bindable(), onMove, onTrim, onDrop, onAdd, onShow }: {
     insets: InsetClip[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string;
     onMove: (clip: InsetClip, start: number) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
-    onAdd: (file: File) => void;
+    onAdd: (file: File) => void; onShow: (clip: InsetClip) => void;
   } = $props();
 
   const keyOf = (c: InsetClip) => `${c.id}/${c.n}`;
@@ -38,7 +38,7 @@
     picked = keyOf(c);
     const by = pxPer ? h.dx / pxPer : 0;
     if (h.end) onTrim(c, Math.max(STEP, snap(c.seconds + by)));
-    else onMove(c, Math.max(0, snap(c.start + by)));
+    else onMove(c, Math.max(0, c.start + by)); // its row rounds it to a tenth from the row's start (lib/timeline.ts `placeInset`)
   }
   function key(e: KeyboardEvent, c: InsetClip) {
     if (readOnly) return;
@@ -46,7 +46,7 @@
     if (by) {
       e.preventDefault();
       if (e.shiftKey) onTrim(c, Math.max(STEP, snap(c.seconds + by)));
-      else onMove(c, Math.max(0, snap(c.start + by)));
+      else onMove(c, Math.max(0, c.start + by));
     } else if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
       onDrop(c);
@@ -66,7 +66,7 @@
   <span class="name">Inset
     {#if !readOnly}
       <button class="add" title="Add a picture or clip to the inset track, where the playhead is" onclick={() => chooser?.click()}><Icon of={IcPlus} size={12} /> Add</button>
-      <input type="file" accept="image/*,video/*" hidden bind:this={chooser} onchange={chosen} />
+      <input type="file" accept="image/*,.mp4,.webm,.mov,.m4v" hidden bind:this={chooser} onchange={chosen} />
     {/if}
   </span>
   {#each insets as c (keyOf(c))}
@@ -75,7 +75,12 @@
       style:left="{pct(c.start + shift(c))}%" style:width="{pct(Math.max(STEP, c.seconds + grow(c)))}%"
       aria-label="Inset {name}, {secs(c.start)} in, for {secs(c.seconds)}{readOnly ? '' : ': drag to move, its end to trim'}" aria-pressed={picked === keyOf(c)}
       onpointerdown={(e) => press(e, c, false)} onpointermove={drag} onpointerup={() => letGo(c)} onpointercancel={() => (held = null)} onkeydown={(e) => key(e, c)}
-      {@attach acts(() => [!readOnly && { name: 'Remove from the inset track', run: () => { onDrop(c); picked = ''; }, danger: true }])}>
+      {@attach acts(() => [
+        { name: 'Show its row', run: () => onShow(c) },
+        !readOnly && !!c.for && { name: 'Back to its own length', run: () => onTrim(c, 0) },
+        '-' as const,
+        !readOnly && { name: 'Remove from the inset track', run: () => { onDrop(c); picked = ''; }, danger: true },
+      ])}>
       {#if small[c.path]}<img src={small[c.path]} alt="" />{/if}
       <span class="label"><span data-hide>{name}</span> <small>{secs(c.seconds + grow(c))}</small></span>
       {#if !readOnly}

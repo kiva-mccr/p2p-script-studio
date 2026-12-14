@@ -87,3 +87,16 @@ test('the playing preview shows the inset in its corner (AS-21)', async ({ page 
   expect(b.y - screen.y).toBeLessThan(screen.height * 0.1);
   expect(b.width / screen.width).toBeCloseTo(0.24, 1);
 });
+
+test('an inset dragged far past the end stays on the track, near the end (AS-21)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
+  const at = (await clip.boundingBox())!;
+  await page.mouse.move(at.x + 10, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 3000, at.y + at.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await script(page).toMatch(/## 2 [\s\S]*Timeline: inset assets\/face\.svg from [\d.]+ s/);
+  await expect(t.getByRole('button', { name: /^Inset face\.svg/ })).toBeVisible();
+});

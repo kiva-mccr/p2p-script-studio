@@ -33,6 +33,14 @@ export class PreviewHost {
     const { now, into, insets, byId } = this.#at;
     return now && insets.length ? insetAt(insets, byId, now.start + into) : null;
   });
+  // The inset video on show and the next to start after the playhead, as one key: not a new list every frame.
+  #insetSoon = $derived.by(() => {
+    const { now, into, insets } = this.#at;
+    const t = now ? now.start + into : 0;
+    const on = this.inset?.clip.path;
+    const next = insets.find((c) => c.start > t && c.video)?.path;
+    return [on, next].filter((p): p is string => !!p && isVideo(p)).join('\n');
+  });
   // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
   #showingKey = $derived(this.#describe(this.onScreen));
   readonly showing = $derived(this.#unpack(this.#showingKey));
@@ -80,10 +88,9 @@ export class PreviewHost {
     if (!looked) return '';
     const from = Math.max(0, now ? blocks.indexOf(now) : 0);
     const next = blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
-    // AS-21: the inset on show, and the next one to start, are copied ahead too.
-    const t = now ? now.start : 0, inset = this.inset?.clip.path;
-    const soonInset = this.#at.insets.find((c) => c.start > t)?.path;
-    return [...new Set([...this.showing.paths, ...(inset ? [inset] : []), ...next.slice(0, 1), ...(soonInset ? [soonInset] : []), ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
+    // AS-21: the inset videos on show and next after the playhead are copied ahead too.
+    const insets = this.#insetSoon ? this.#insetSoon.split('\n') : [];
+    return [...new Set([...this.showing.paths, ...insets, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
   });
   // The reversed clips coming next: the rest of this row's sequence and the next two rows' (the snowplough, 2026-12-11): opened early, so their
   // decoding starts a shot sooner than the next shot's own (lib/backwards.ts `early`). Each with where it starts:

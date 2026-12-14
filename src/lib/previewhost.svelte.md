@@ -36,3 +36,4 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
   plain shot does (PB-24a): without it, a clip in one that waited for its file was never put back (catchup.spec).
   A hold after such a collage gives `ats` too (each place's last picture, since its own turn began).
 - AS-21: `inset` is the inset clip of the moment (`insetAt`, from the playhead's block start plus `into`); its video, and the next inset's, are copied ahead with the shots'.
+- AS-21 review: the inset videos to copy ahead are one key (`#insetSoon`: the one on show and the next video after the playhead), so the list is not made again every frame.

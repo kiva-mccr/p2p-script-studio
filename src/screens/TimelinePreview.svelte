@@ -105,9 +105,10 @@
   {/if}
   <div class="screen">
     <PreviewShot {paths} {edits} {urls} {upright} {at} {ats} {next} playing={on} />
+    {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     {#if inset && urls[inset.clip.path]}
       {@const b = insetBox(inset.clip.corner, inset.clip.size)}
-      <!-- AS-21: one player per clip (keyed by its row and place in the row's line), following the script's clock. -->
+      <!-- AS-21: after the card (a placeholder's or a row's words), so it shows over it as in the video. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
       <div class="inset" data-inset={inset.clip.path} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
         {#key `${inset.clip.id}/${inset.clip.n}/${inset.clip.path}`}
           {#if isVideo(inset.clip.path)}
@@ -118,7 +119,6 @@
         {/key}
       </div>
     {/if}
-    {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->

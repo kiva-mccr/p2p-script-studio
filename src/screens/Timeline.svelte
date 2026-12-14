@@ -165,7 +165,7 @@
   const order = $derived(rows(script).map((r) => r.id).join(' '));
   const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
   // AS-21: the inset track's clips, laid out from their rows (read through the script, which a typed change replaces).
-  const insets = $derived(insetsOf(laid.blocks, new Map(rows(script).map((r) => [r.id, r])), clipSeconds, total));
+  const insets = $derived(sense('timeline: insets', () => insetsOf(laid.blocks, new Map(rows(script).map((r) => [r.id, r])), clipSeconds, total)));
   const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
   // more once the recording outgrows it, the tracks then widening by as much.
