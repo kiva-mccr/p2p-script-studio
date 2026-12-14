@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcRotateCw from '@lucide/svelte/icons/rotate-cw';
   import { shows } from '../lib/opening.svelte';
   import { tick, untrack } from 'svelte';
   import { prefersReducedMotion } from 'svelte/motion';
@@ -406,7 +408,7 @@
     {/if}
     <div class="card" class:glide role="dialog" aria-label="Tour" bind:this={cardEl} style:left="{card.x}px" style:top="{card.y}px">
       <p class="count">{end ? `${TABS[playing]} tour` : `${meeting ? 'Helpers' : TABS[playing]} · ${at + 1} of ${steps.length}`}
-        {#if acting && !prefersReducedMotion.current}<button class="again" onclick={() => demoEl?.again()} title="Show it again">↻ Again</button>{/if}</p>
+        {#if acting && !prefersReducedMotion.current}<button class="again" onclick={() => demoEl?.again()} title="Show it again"><Icon of={IcRotateCw} /> Again</button>{/if}</p>
       <h2>{end ? 'Your turn' : steps[at].title}</h2>
       <p class="text">{end ? YOUR_TURN[playing] : steps[at].text}</p>
       <div class="buttons">

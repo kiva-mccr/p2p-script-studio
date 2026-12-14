@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { fileOf } from '../lib/read';
@@ -123,7 +125,7 @@
       <p class="this">This is {stampLabel(now)}. The sealed app can't go online, so it can't see whether there's a newer one: the link shows you.</p>
 
       <section class="step" class:done={copied}>
-        <span class="n">{copied ? '✓' : '1'}</span>
+        <span class="n">{#if copied}<Icon of={IcCheck} />{:else}1{/if}</span>
         <div>
           <p><b>Copy the link</b> and paste it into a Chrome or Edge tab. Its page shows the newest version; press Download the app there.</p>
           <div class="row"><code>{UPDATE_LINK}</code><button class="outline small" onclick={copy}>Copy</button></div>
@@ -132,7 +134,7 @@
       </section>
 
       <section class="step" class:done={next}>
-        <span class="n">{next ? '✓' : '2'}</span>
+        <span class="n">{#if next}<Icon of={IcCheck} />{:else}2{/if}</span>
         <div>
           <p><b>Drop the new file here</b>, or choose it in Downloads.</p>
           <div class="drop" class:over class:ok={next} role="region" aria-label="The new version"
@@ -141,8 +143,8 @@
               <span role="status">Checking the file…</span>
             {:else if next}
               <b><span data-hide>{next.name}</span> · {stampLabel(next.stamp)} · {sizeText(next.file.size)}</b>
-              <span>✓ It's the sealed {APP_NAME}
-                {#if standing === 'newer'}✓ Newer than this one{:else if standing === 'same'}· The same version as this one{:else if standing === 'older'}· Older than this one: you can still use it to go back{:else}· Its version can't be compared with this one{/if}</span>
+              <span><Icon of={IcCheck} /> It's the sealed {APP_NAME}
+                {#if standing === 'newer'}<Icon of={IcCheck} /> Newer than this one{:else if standing === 'same'}· The same version as this one{:else if standing === 'older'}· Older than this one: you can still use it to go back{:else}· Its version can't be compared with this one{/if}</span>
               <span class="fp">Fingerprint {next.fp.slice(0, 4)}…{next.fp.slice(-4)}: compare it with the Download page's.</span>
             {:else}
               <span class="muted">Drop the downloaded {APP_SLUG}-sealed-….html here</span>

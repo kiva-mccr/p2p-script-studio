@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
+  import IcInfo from '@lucide/svelte/icons/info';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   // Export › Published video (YT-1, the mock-up https://claude.ai/artifact/3hk5U9Nvq1PeymSyvmzU7N): the video's title,
@@ -95,7 +98,7 @@
   {#snippet preview()}
     <div class="middle">
       <div class="notice" role="note">
-        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 11v5" /><path d="M12 7.5v.5" /></svg>
+        <Icon of={IcInfo} size={24} />
         <div>
           <strong>Nothing here is uploaded for you</strong>
           <span>The app never signs in to a video site or reads from one. You upload the files there yourself, copy the title and description across, then paste the video's link back here.</span>
@@ -123,7 +126,7 @@
     <div class="saved" role="status">
       {#if page.state === 'failed'}<span class="bad">{VIDEO_UNSAVED}<CopyDetails message={VIDEO_UNSAVED} /></span>
       {:else if page.state === 'saving'}<span class="saving"><Spin /> Saving…</span>
-      {:else if page.state === 'saved'}<span class="ok"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>Saved</span><span class="quiet">for everyone, as you type</span>
+      {:else if page.state === 'saved'}<span class="ok"><Icon of={IcCheck} size={16} />Saved</span><span class="quiet">for everyone, as you type</span>
       {:else}<span class="saving"><Spin after={300} /> Reading…</span>{/if}
     </div>
     <div class="field">
@@ -206,7 +209,7 @@
   .notice, .shown { width: 100%; max-width: 560px; box-sizing: border-box; }
   .notice { display: flex; gap: 14px; padding: 16px 18px; border: 1px solid color-mix(in srgb, var(--flag-mark) 35%, transparent); border-radius: var(--radius-2xl);
     background: color-mix(in srgb, var(--flag-mark) 8%, var(--ground)); color: var(--flag); }
-  .notice svg { flex: none; margin-top: 2px; }
+  .notice :global(svg) { flex: none; margin-top: 2px; }
   .notice div { display: flex; flex-direction: column; gap: 4px; }
   .notice strong { font-size: var(--text-4xl); font-weight: 600; line-height: 1.3; }
   .notice span { font-size: var(--text-l); line-height: 1.5; }

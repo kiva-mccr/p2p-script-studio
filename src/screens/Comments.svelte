@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcChevronDown from '@lucide/svelte/icons/chevron-down';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import { opens } from '../lib/opening.svelte';
   import { onDestroy, tick, untrack } from 'svelte';
   import { Linger } from '../lib/linger.svelte';
@@ -182,7 +185,7 @@
   {/each}
   {#if held.length}
     <button class="link" aria-expanded={showHeld} onclick={() => (showHeld = !showHeld)}>
-      {showHeld ? '▾' : '▸'} On hold · {held.length}
+      <Icon of={showHeld ? IcChevronDown : IcChevronRight} /> On hold · {held.length}
     </button>
     {#if showHeld}
       <div class="group" in:grow>
@@ -200,7 +203,7 @@
   {/if}
   {#if resolved.length}
     <button class="link" aria-expanded={showResolved} onclick={() => (showResolved = !showResolved)}>
-      {showResolved ? '▾' : '▸'} Resolved · {resolved.length}
+      <Icon of={showResolved ? IcChevronDown : IcChevronRight} /> Resolved · {resolved.length}
     </button>
     {#if showResolved}
       <div class="group" in:grow>

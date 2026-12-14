@@ -1,4 +1,8 @@
 <script lang="ts">
+  import IcPlay from '@lucide/svelte/icons/play';
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
+  import IcCircle from '@lucide/svelte/icons/circle';
   import type { Snippet } from 'svelte';
   import { problem } from '../lib/problems';
   import { addAsset } from '../lib/folder';
@@ -125,7 +129,7 @@
       {#each files as f (f.path)}
         {@const on = !c.without.includes(f.path)}
         <button class="pick" class:off={!on} aria-pressed={on} onclick={() => toggle(selRow, f.path)}>
-          <span class="mini">{@render picture(f.path)}</span><span>{on ? '✓' : '○'} <span data-hide>{f.path.split('/').at(-1)}</span></span>{#if f.timelineOnly}<span class="muted"> · timeline only</span>{/if}
+          <span class="mini">{@render picture(f.path)}</span><span><Icon of={on ? IcCheck : IcCircle} /> <span data-hide>{f.path.split('/').at(-1)}</span></span>{#if f.timelineOnly}<span class="muted"> · timeline only</span>{/if}
         </button>
       {/each}
       <button class="add" onclick={() => picker?.click()}>+ Add a picture</button>
@@ -137,7 +141,7 @@
           <button aria-pressed={c.collage} class:on={c.collage} onclick={() => setCollage(selRow, true)}>Collage</button>
         </span>
       {/if}
-      {#if canPlay}<button class="play" onclick={() => onPlayFrom(selRow.id)}>▶ Play from here</button>{/if}
+      {#if canPlay}<button class="play" onclick={() => onPlayFrom(selRow.id)}><Icon of={IcPlay} on /> Play from here</button>{/if}
     </div>
     {#if block.picks.length > 1 && c.collage}
       <div class="line">

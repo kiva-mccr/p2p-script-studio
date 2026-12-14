@@ -7,6 +7,11 @@
 </script>
 
 <script lang="ts">
+  import IcMaximize2 from '@lucide/svelte/icons/maximize-2';
+  import IcMinimize2 from '@lucide/svelte/icons/minimize-2';
+  import Icon from './Icon.svelte';
+  import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   // One side of the script (DK-1, SideDock.md): the panel with its tabs when open, or the tabs on the window's edge
   // when folded. A tab can be carried to the other side (Lift, in Planning.svelte) or sent there from its menu.
   import type { Snippet } from 'svelte';
@@ -60,8 +65,8 @@
         {/each}
       </div>
       <span class="right">
-        <button class="close" aria-label={WIDE[showing][wide ? 1 : 0]} title={wide ? 'Narrow' : 'Open wide'} aria-pressed={wide} onclick={() => docks.grow(side)}>{wide ? '⤡' : '⤢'}</button>
-        <button class="close" aria-label="Close {showing}" title="Close" onclick={() => docks.fold(side)}>{side === 'left' ? '‹' : '›'}</button>
+        <button class="close" aria-label={WIDE[showing][wide ? 1 : 0]} title={wide ? 'Narrow' : 'Open wide'} aria-pressed={wide} onclick={() => docks.grow(side)}><Icon of={wide ? IcMinimize2 : IcMaximize2} /></button>
+        <button class="close" aria-label="Close {showing}" title="Close" onclick={() => docks.fold(side)}><Icon of={side === 'left' ? IcChevronLeft : IcChevronRight} /></button>
       </span>
     </div>
     {@render body(showing)}
@@ -71,7 +76,7 @@
     {#each tabs as tab (tab)}
       <button class="tab" class:talk={tab === 'comments'} data-dots="off" aria-label={tab === 'comments' ? (count === null ? 'Open comments, still reading them' : `Open comments, ${count} open`) : OPEN[tab]} title={OPEN[tab]}
         onclick={() => docks.show(tab)} {@attach carry(tab)} {@attach moves(tab)}>
-        <span aria-hidden="true">{side === 'left' ? '›' : '‹'}</span><span class="word">{@render word(tab)}</span>
+        <Icon of={side === 'left' ? IcChevronRight : IcChevronLeft} /><span class="word">{@render word(tab)}</span>
       </button>
     {/each}
   </aside>

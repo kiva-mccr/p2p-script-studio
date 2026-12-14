@@ -1,4 +1,7 @@
 <script lang="ts">
+  import IcChevronDown from '@lucide/svelte/icons/chevron-down';
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
   // Settings › Voice-over (AU-3; the mic list AU-5, board 33; the clean-up of takes AU-4), and in the sealed app
   // Speech models (SE-5, `SealedModels.svelte`).
   import { cleaning, setCleaning } from '../lib/cleanup.svelte';
@@ -66,8 +69,7 @@
     aria-controls="mics" aria-activedescendant={listOpen ? `mic-${active}` : undefined}
     onclick={() => (listOpen ? close() : open())} onkeydown={onKey}>
     <span class="name">{rows[picked]?.name}</span> <span class="tag">{rows[picked]?.tag}</span>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-      stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+    <Icon of={IcChevronDown} size={14} />
   </button>
   {#if listOpen}
     <ul id="mics" class="list" role="listbox" aria-label="Microphone">
@@ -75,7 +77,7 @@
         <!-- svelte-ignore a11y_click_events_have_key_events (the keys are on the field, as in a browser's drop-down) -->
         <li id="mic-{i}" role="option" aria-selected={i === picked} class:active={i === active}
           onpointerenter={() => (active = i)} onpointerdown={(e) => e.preventDefault()} onclick={() => pick(row)}>
-          <span class="tick" aria-hidden="true">{i === picked ? '✓' : ''}</span><span class="name">{row.name}</span> <span class="tag">{row.tag}</span>
+          <span class="tick">{#if i === picked}<Icon of={IcCheck} />{/if}</span><span class="name">{row.name}</span> <span class="tag">{row.tag}</span>
         </li>
       {/each}
     </ul>
@@ -104,7 +106,7 @@
   .field { width: 100%; min-height: 44px; padding: 0 12px; display: flex; align-items: center; gap: 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-l); background: var(--white); color: var(--ink); font: inherit; font-size: var(--text-l); text-align: left; }
   .field[aria-expanded='true'] { border-color: var(--accent); }
-  .field svg { flex: none; color: var(--muted); }
+  .field :global(svg) { flex: none; color: var(--muted); }
   .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tag { flex: none; font-size: var(--text-m); color: var(--muted); }
   .list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 1; margin: 0; padding: 6px; list-style: none;

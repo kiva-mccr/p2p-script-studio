@@ -144,6 +144,28 @@ describe('standing rules', () => {
     expect(readFileSync('public/sandbox.html', 'utf8')).not.toContain('allow-same-origin');
   });
 
+  // UI-7 (Kiva's pick, 2026-12-14): every icon is Lucide's, through Icon.svelte or Lucide's own component.
+  it('no hand-drawn icon: a small <svg> in a screen is a picture named here, never an icon (screens/Icon.md)', () => {
+    const pictures: Record<string, string> = {
+      'src/screens/HelpMenu.svelte': "GitHub's own mark",
+      'src/screens/Feedback.svelte': "the pointer in Feedback's demo",
+      'src/screens/Pointer.svelte': 'the pointer the tour moves',
+      'src/screens/TourDemo.svelte': 'the pointer the tour moves',
+      'src/screens/MicRing.svelte': 'how much of the script is recorded',
+      'src/screens/WriteRow.svelte': 'the ring that fills while a row records',
+      'src/screens/EditClip.svelte': 'the crop drawn over the picture',
+      'src/screens/BroomIcon.svelte': "Kiva's own broom (AS-3), at Lucide's line weight until Kiva says otherwise",
+    };
+    const found = code.filter((f) => f.startsWith('src/screens/') && f.endsWith('.svelte')).flatMap((f) =>
+      [...bare(text.get(f)!).matchAll(/<svg\b[^>]*viewBox="0 0 (\d+)/g)]
+        .filter((m) => Number(m[1]) <= 32 && !pictures[f])
+        .map((m) => `${f}: ${m[0]}`));
+    expect(found, 'Use <Icon of={…} /> with a Lucide icon (screens/Icon.md), or name the picture above').toEqual([]);
+  });
+  it('no typed character stands in for an icon on a button or a mark (screens/Icon.md)', () => {
+    const glyph = /<(?:button|span)\b[^>]*>\s*(?:[×✕−+↑↓‹›▾▸▶✓⠿⋯?]|\{[^}]*'[×✕−↑↓‹›▾▸▶✓⠿⋯]'[^}]*\})\s*<\/(?:button|span)>/;
+    expect(code.filter((f) => f.startsWith('src/screens/')).filter((f) => glyph.test(bare(text.get(f)!)))).toEqual([]);
+  });
   it('the carrying library is imported only by lib/carrylib.ts, so the start never holds it (screens.md, AR-7e)', () => {
     expect(using(/import\s+(?!type\b)[^;]*from\s+'@dnd-kit\//, ['src/lib/carrylib.ts'])).toEqual([]);
   });

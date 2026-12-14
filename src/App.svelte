@@ -3,6 +3,7 @@
   import { knob } from './lib/knobs';
   import { setFolderName } from './lib/problems';
   import { onMount } from 'svelte';
+  import { setLucideProps } from '@lucide/svelte/context';
   import { opensReview, parseRoute, routeHash } from './lib/route';
   import { hasAccess, loadFolder, loadName, saveFolder, saveName } from './lib/remember';
   import Editor from './screens/Editor.svelte';
@@ -32,7 +33,10 @@
   import { openBig, removeBig, startOverBig } from './lib/bigexample';
   import { who } from './lib/who.svelte';
   import { nowNamed } from './lib/renamed';
+
   import WhoAreYou from './screens/WhoAreYou.svelte';
+  // Every Lucide icon, ours or a library's, at one line weight (UI-7, screens/Icon.md).
+  setLucideProps({ strokeWidth: 1.75 });
 
 
   let route = $state<string[]>([]);

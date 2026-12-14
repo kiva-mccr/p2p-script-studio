@@ -1,4 +1,10 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcArrowDown from '@lucide/svelte/icons/arrow-down';
+  import IcArrowUp from '@lucide/svelte/icons/arrow-up';
+  import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
+  import IcX from '@lucide/svelte/icons/x';
   import { helpers } from '../lib/helpers.svelte';
   import { lift, moved, slotTo } from '../lib/lift.svelte';
   import { keys } from '../lib/keys';
@@ -582,8 +588,8 @@
     <span role="group" aria-label="Flags">
       <FlagIcon />
       <span class="count">{at < 0 ? '' : `${at + 1} of `}{flagIds.length} flagged</span>
-      <button aria-label="Previous flag" title="Previous flag" onclick={() => step(-1)}>‹</button>
-      <button aria-label="Next flag" title="Next flag" onclick={() => step(1)}>›</button>
+      <button aria-label="Previous flag" title="Previous flag" onclick={() => step(-1)}><Icon of={IcChevronLeft} /></button>
+      <button aria-label="Next flag" title="Next flag" onclick={() => step(1)}><Icon of={IcChevronRight} /></button>
     </span>
   </div>
 {/if}
@@ -609,10 +615,10 @@
         {#if words.get(block)}<span class="time" title="{words.get(block)} words at {speaking.wpm} words a minute">{clock((words.get(block)! / speaking.wpm) * 60)}</span>{/if}
         {#if !lock.on}
         <span class="tools">
-          <button aria-label="Move section up" title={shortcuts.title('Move up', 'moveUp')} onclick={() => move(i, -1)}>↑</button>
-          <button aria-label="Move section down" title={shortcuts.title('Move down', 'moveDown')} onclick={() => move(i, 1)}>↓</button>
+          <button aria-label="Move section up" title={shortcuts.title('Move up', 'moveUp')} onclick={() => move(i, -1)}><Icon of={IcArrowUp} /></button>
+          <button aria-label="Move section down" title={shortcuts.title('Move down', 'moveDown')} onclick={() => move(i, 1)}><Icon of={IcArrowDown} /></button>
           <button aria-label="Turn section into a row" title="Turn into a row" onclick={() => toRow(i)}>¶</button>
-          <button aria-label="Delete section" title={shortcuts.title('Delete', 'deleteRow')} onclick={() => remove(i)}>×</button>
+          <button aria-label="Delete section" title={shortcuts.title('Delete', 'deleteRow')} onclick={() => remove(i)}><Icon of={IcX} /></button>
         </span>
         {/if}
       </div>

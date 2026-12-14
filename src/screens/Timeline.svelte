@@ -8,6 +8,11 @@
 </script>
 
 <script lang="ts">
+  import IcChevronUp from '@lucide/svelte/icons/chevron-up';
+  import IcImage from '@lucide/svelte/icons/image';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import Icon from './Icon.svelte';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import { opens } from '../lib/opening.svelte';
   import { sense, sensors } from '../lib/sense';
   import { glide } from '../lib/glide';
@@ -261,7 +266,7 @@
   <div class="top">
     <!-- The whole bar folds and unfolds the drawer; folded, a thin strip of the blocks (and the playhead) shows. -->
     <button class="foldbar" aria-expanded={!hidden} onclick={barClick} onkeydown={head.barKey}>
-      <svg class="chev" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" /></svg>
+      <Icon of={IcChevronUp} size={16} class="chev" />
       <span class="title">Timeline</span>
       {#if total}<span class="sum" title={readOnly ? 'Click a block to comment on its row' : 'From the takes, read time where there is none'}>{clock(total)}</span>{/if}
       {#if hidden && total}
@@ -272,13 +277,13 @@
     </button>
     {#if head.now && !previewOn}
       <!-- Blue text with a small picture, like Fold (#333, board 92). -->
-      <button class="show" onclick={() => showPreview(true)}><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /></svg>Show preview</button>
+      <button class="show" onclick={() => showPreview(true)}><Icon of={IcImage} size={14} />Show preview</button>
     {/if}
     {#if !hidden && total}
       {#if helpers.on('wheel-zoom')}<span class="wheel-words help">Wheel zooms · Shift+wheel scrolls</span>{/if}
       <span class="zoom" role="group" aria-label="Zoom">
-        <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}>−</button>
-        <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}>+</button>
+        <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}><Icon of={IcMinus} /></button>
+        <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MAX} onclick={() => zoomBy(2)}><Icon of={IcPlus} /></button>
       </span>
       <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
     {/if}
@@ -321,8 +326,8 @@
   .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */
-  .chev { flex: none; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); }
-  .folded .chev { transform: none; }
+  .foldbar :global(.chev) { color: var(--accent); transform: rotate(180deg); }
+  .folded :global(.chev) { transform: none; }
   .title { font-size: var(--text-l); font-weight: 600; }
   .top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 2px 0; }
   .timeline:not(.folded) .top { margin-bottom: 6px; }
@@ -334,7 +339,6 @@
   .zoom button { width: 32px; height: 32px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--white); font-size: var(--text-l); }
   .zoom button:disabled { opacity: 0.4; }
   .show { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
-  .show svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .fold { flex: none; min-height: 44px; padding: 0 4px; border: 0; background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; }
   .empty { margin: 0; font-size: var(--text-m); color: var(--muted); }
   .keeping { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: var(--text-s); white-space: nowrap; }

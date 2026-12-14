@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcX from '@lucide/svelte/icons/x';
   import { glide } from '../lib/glide';
   // Who finds or films a missing shot (#211, board 88): the people on one "to find" note in Assets, each with × to
   // take them off, and + Who to add someone from the folder's people (Credits) or by a name typed in.
@@ -43,7 +45,7 @@
 
 <span class="finders">
   {#each who as name (name)}
-    <span class="person"><span data-hide>{name}</span><button aria-label={`Take ${name} off ${what}`} onclick={() => onSet(who.filter((w) => w !== name))}>×</button></span>
+    <span class="person"><span data-hide>{name}</span><button aria-label={`Take ${name} off ${what}`} onclick={() => onSet(who.filter((w) => w !== name))}><Icon of={IcX} /></button></span>
   {/each}
   {#if !open}<button class="add" onclick={start}>+ Who</button>{/if}
 </span>

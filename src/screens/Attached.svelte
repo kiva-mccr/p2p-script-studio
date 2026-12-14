@@ -3,6 +3,10 @@
 </script>
 
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
+  import IcFile from '@lucide/svelte/icons/file';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import Notice from './Notice.svelte';
   import { type Attachment } from '../lib/comments';
   import { sizeText } from '../lib/time';
@@ -91,7 +95,7 @@
     {:else}
       <div class="previewed">
         <button type="button" class="chip" title="Open {item.name}" onclick={() => open(item)}>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L13 5v9.5H4z"></path><path d="M9.5 1.5V5H13"></path></svg>
+          <Icon of={IcFile} size={14} />
           <span class="name" data-hide>{item.name}</span><span class="size">{sizeText(item.size)}</span>
         </button>
         {@render using(item)}
@@ -104,12 +108,12 @@
 {#snippet using(item: Attachment)}
   {#if use && inRow[item.path]}
     <span class="in-row">
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7"></path></svg>
+      <Icon of={IcCheck} size={14} />
       In row {use.row}
     </span>
   {:else if use}
     <button type="button" class="use" aria-label="Use in script: {item.name}" disabled={copying === item.path} onclick={() => add(item)}>
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10"></path></svg>
+      <Icon of={IcPlus} size={14} />
       Use in script
     </button>
   {/if}
@@ -125,7 +129,7 @@
   .chip { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 32px; padding: 0 10px;
     border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--white); color: var(--ink); font-size: var(--text-m); }
   .chip:hover { border-color: var(--line-strong); }
-  .chip svg, .size { flex: none; color: var(--muted); }
+  .chip :global(svg), .size { flex: none; color: var(--muted); }
   .name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .use { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid var(--line-strong);
     border-radius: var(--radius-l); background: var(--white); color: var(--ink); font-size: var(--text-m); }

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcX from '@lucide/svelte/icons/x';
   // The first-open welcome (HP-7, mock-up https://claude.ai/artifact/UoNmEWwQrZPFUYrLCei2vy): a small card in the
   // bottom right corner the very first time the app opens, and, with Learning mode on, again after a long break
   // (lib/learning.md). It never blocks: the page under it works, and × closes it. Also the Undo bar after Turn helpers
@@ -10,7 +12,7 @@
 
 {#if helpers.welcome}
   <section class="welcome" aria-label="Welcome">
-    <button class="x" aria-label="Close" title="Close" onclick={() => helpers.welcomed()}>×</button>
+    <button class="x" aria-label="Close" title="Close" onclick={() => helpers.welcomed()}><Icon of={IcX} /></button>
     <strong>{helpers.welcome === 'back' ? 'Welcome back' : 'Welcome to Script Studio'}</strong>
     <p>{helpers.welcome === 'back'
       ? 'It has been a while. The small grey signs are back to show what you can do.'

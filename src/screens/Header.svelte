@@ -12,6 +12,9 @@
 </script>
 
 <script lang="ts">
+  import IcFolder from '@lucide/svelte/icons/folder';
+  import Icon from './Icon.svelte';
+  import IcEllipsis from '@lucide/svelte/icons/ellipsis';
   import Notice from './Notice.svelte';
   import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
@@ -158,7 +161,7 @@
   <nav class="crumbs" class:locked={ready && status === 'locked'} aria-label="Breadcrumb">
     <!-- A folder icon back to the list (mock-up 30, the user's pick): it leaves room for the length beside Saved. -->
     <a href="#/" class="back" aria-label="Back to {folder}" title="Back to {folder}">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg>
+      <Icon of={IcFolder} size={20} />
     </a>
     <!-- The name, and under it one grey line of what is true of the script: its state, Saved and its length (UI-3,
          board C of the top bar mock-up, Kiva's pick 2026-12-12; the state was a green pill on the right). -->
@@ -297,7 +300,7 @@
         {/if}
       </span>
       <span class="more" {@attach shut('more')} data-tour-piece>
-        <button class="round dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}>⋯</button>
+        <button class="round dots" aria-label="More" title="More" aria-expanded={menu === 'more'} onclick={() => (menu = menu === 'more' ? '' : 'more')}><Icon of={IcEllipsis} /></button>
         {#if menu === 'more'}
           <div class="menu">
             {#if mode === 'write'}<button onclick={() => ((menu = ''), onFind())}>Find and replace</button>{/if}

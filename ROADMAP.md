@@ -3257,6 +3257,13 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   (the `diff` package, already used), a mostly rewritten line or one with a mark or an equation changed keeps before
   and after; a comment is one line under the change it led to; the rest are one link that opens them; Status is one
   quiet line. Not wanted (2026-12-13): the calmer timeline and the one-picture History (list as timeline).
+- [x] **UI-7** One icon style (Kiva, 2026-12-14: "Icons don't feel unified"; picks on cards: Lucide, typed characters
+  swapped too, filled when on; go: "go ahead worst case we revert"; mock-up https://claude.ai/artifact/JdxP529yw7u3EMFGRgzGia):
+  every icon is Lucide's (`@lucide/svelte`, already in) through `screens/Icon.svelte`, at one line weight set once in
+  App.svelte; about 40 hand-drawn icons on five grids and eight weights, and about 60 typed characters (× − + ▶ ↓ ⠿ ✓ ▾
+  ⋯ ‹ › ? ❚❚ ● ↗ ↻ ⤢), are gone. Kept as drawn: pictures that aren't icons (pointers, the record and mic rings, the crop,
+  GitHub's mark), Kiva's own broom (AS-3) and the credit's solid quotes (Kiva's pick), both settled; rules.test.ts
+  fails a new hand-drawn icon or typed character.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcX from '@lucide/svelte/icons/x';
   import type { Snippet } from 'svelte';
   import type { HTMLAttributes } from 'svelte/elements';
   import { glide } from '../lib/glide';
@@ -25,7 +27,7 @@
   <div {...box} class="window {box.class ?? ''}" style:max-width="{width}px" tabindex="-1">
     <div class="top">
       {@render top()}
-      <button class="close" aria-label="Close" bind:this={closeRef} disabled={!canClose} onclick={onClose}>×</button>
+      <button class="close" aria-label="Close" bind:this={closeRef} disabled={!canClose} onclick={onClose}><Icon of={IcX} /></button>
     </div>
     {@render children()}
   </div>

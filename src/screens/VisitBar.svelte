@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import { names, type Visit } from '../lib/visit';
   import { sinceDay } from '../lib/when';
 
@@ -21,9 +24,9 @@
   <span class="what"><b>{head}</b> by {people}{#if count && removed}{' · '}{removed} {removed === 1 ? 'row' : 'rows'} removed{/if}</span>
   {#if count}
     <span class="steps">
-      <button aria-label="Previous change" title="Previous change" onclick={() => onStep(-1)}>‹</button>
+      <button aria-label="Previous change" title="Previous change" onclick={() => onStep(-1)}><Icon of={IcChevronLeft} /></button>
       <span class="at">{at < 0 ? '' : `${at + 1} of ${count}`}</span>
-      <button aria-label="Next change" title="Next change" onclick={() => onStep(1)}>›</button>
+      <button aria-label="Next change" title="Next change" onclick={() => onStep(1)}><Icon of={IcChevronRight} /></button>
     </span>
     <label class="tick"><input type="checkbox" bind:checked={edits} /> Show the edits</label>
   {/if}

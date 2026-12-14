@@ -1,4 +1,10 @@
 <script lang="ts">
+  import IcPause from '@lucide/svelte/icons/pause';
+  import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
+  import IcImageOff from '@lucide/svelte/icons/image-off';
+  import Icon from './Icon.svelte';
+  import IcPlay from '@lucide/svelte/icons/play';
   import type { Snippet } from 'svelte';
   import { acts } from '../lib/acts';
   import { clipSeconds } from '../lib/cliplength.svelte';
@@ -123,7 +129,7 @@
                 {#if b.kind === 'row'}
                   {#if !b.picks.length}
                     {@const words = plain(row?.onScreen ?? '').trim()}
-                    <span class="card">{#if words}<span data-hide>{words}</span>{:else}<svg class="none" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /><path class="halo" d="M4 3l17 18" /><path d="M4 3l17 18" /></svg>{/if}</span>
+                    <span class="card">{#if words}<span data-hide>{words}</span>{:else}<Icon of={IcImageOff} class="none" />{/if}</span>
                   {:else if b.collage}
                     <!-- A place whose pictures take turns (AS-12) shows its first. -->
                     <span class="collage" class:grid={b.places.length === 4}>
@@ -142,7 +148,7 @@
                 {:else if b.kind === 'hold' && b.clip}
                   <span class="hold-in clip">{#if small[b.clip]}<img src={small[b.clip]} alt="" />{/if}</span>
                 {:else if b.kind === 'hold'}
-                  <span class="hold-in">❚❚ Hold<small>{secs(b.seconds)}</small></span>
+                  <span class="hold-in"><Icon of={IcPause} on /> Hold<small>{secs(b.seconds)}</small></span>
                 {:else}
                   <span class="ph-in">Placeholder · {secs(b.seconds)}<small data-hide>{b.label}</small></span>
                 {/if}
@@ -181,9 +187,9 @@
       </div>
       <!-- The tracks' scroll bar is the strip (#336, board 92), with ◀ ▶ at its ends. -->
       <div class="slider">
-        <button class="step" aria-label="Scroll left" title="Scroll left" disabled={scroll.view.left <= 0.1} onclick={() => scroll.step(-0.5)}><svg aria-hidden="true" viewBox="0 0 10 10"><path d="M7 1.5L3 5l4 3.5z" /></svg></button>
+        <button class="step" aria-label="Scroll left" title="Scroll left" disabled={scroll.view.left <= 0.1} onclick={() => scroll.step(-0.5)}><Icon of={IcChevronLeft} size={12} /></button>
         <TimelineStrip open blocks={laid.blocks} lanes={laid.lanes} {pct} {selected} playing={player.on} {head} {scroll} {numbers} {tracksId} />
-        <button class="step" aria-label="Scroll right" title="Scroll right" disabled={scroll.view.left + scroll.view.width >= 99.9} onclick={() => scroll.step(0.5)}><svg aria-hidden="true" viewBox="0 0 10 10"><path d="M3 1.5L7 5l-4 3.5z" /></svg></button>
+        <button class="step" aria-label="Scroll right" title="Scroll right" disabled={scroll.view.left + scroll.view.width >= 99.9} onclick={() => scroll.step(0.5)}><Icon of={IcChevronRight} size={12} /></button>
       </div>
       </div>
       {@render docked()}
@@ -202,9 +208,9 @@
 
 {#snippet picture(path: string)}
   {#if isVideo(path) && small[path]}
-    <span class="still"><img src={small[path]} alt="" /><span class="badge" aria-hidden="true">▶</span>{@render copying(path)}</span>
+    <span class="still"><img src={small[path]} alt="" /><span class="badge"><Icon of={IcPlay} on /></span>{@render copying(path)}</span>
   {:else if isVideo(path)}
-    <span class="vid" aria-hidden="true"><span>▶ <span data-hide>{path.split('/').at(-1)}</span></span>{@render copying(path)}</span>
+    <span class="vid" aria-hidden="true"><span><Icon of={IcPlay} on /> <span data-hide>{path.split('/').at(-1)}</span></span>{@render copying(path)}</span>
   {:else if small[path]}
     <img src={small[path]} alt="" />
   {:else}
@@ -215,7 +221,6 @@
 <style>
   .slider { display: flex; align-items: center; gap: 6px; margin: 8px 0 4px; }
   .step { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); color: var(--ink-2); }
-  .step svg { width: 10px; height: 10px; fill: currentColor; }
   .step:disabled { opacity: 0.4; }
   .head { position: absolute; top: 7px; bottom: 0; width: 2px; margin-left: -1px; background: var(--flag-mark); pointer-events: none; z-index: 2; }
   /* The playhead's dot (#207): in the ruler's top band, above its times; the button round it is far bigger than the
@@ -255,8 +260,7 @@
   .gap { display: block; background: var(--line); min-width: 20px; }
   .card { align-items: center; justify-content: center; padding: 8px; background: var(--surface-sunken); color: var(--muted); font-size: var(--text-xs); line-height: 1.35; text-align: center; }
   /* #264: a row with no picture and no On screen words: a picture with a line through it, centred. */
-  .card .none { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-  .card .none .halo { stroke: var(--surface-sunken); stroke-width: 4; }
+  .card :global(.none) { width: 22px; height: 22px; flex: none; }
   .hold-in, .ph-in { flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; font-size: var(--text-xs); font-weight: 500; color: var(--ink-2); text-align: center; }
   .hold-in { background: repeating-linear-gradient(135deg, var(--surface-sunken) 0 6px, var(--line) 6px 12px); }
   /* SB-21: the row waiting for its clip is the video's tile carried on: its still, faded and hatched. */

@@ -386,7 +386,7 @@ for (const demo of DEMOS) {
     // The card is clear of where the gesture played.
     const [c, kept] = [(await card(page).boundingBox())!, (await shown.locator('.keep').boundingBox())!];
     expect(c.x + c.width <= kept.x || c.x >= kept.x + kept.width || c.y + c.height <= kept.y || c.y >= kept.y + kept.height, 'the card is over the demo').toBe(true);
-    await card(page).getByRole('button', { name: '↻ Again' }).click();
+    await card(page).getByRole('button', { name: 'Again' }).click();
     await expect(shown).toHaveAttribute('data-done', 'false');
     await expect(shown.locator('.ghost')).toBeVisible();
     await expect(shown).toHaveAttribute('data-done', 'true');
@@ -409,7 +409,7 @@ test.describe('with reduced motion', () => {
       await expect(shown).toHaveAttribute('data-done', 'true');
       for (const part of END[demo]) await expect(shown.locator(part)).toBeVisible();
       await expect(shown.locator('.ghost')).toHaveCount(0);
-      await expect(card(page).getByRole('button', { name: '↻ Again' })).toHaveCount(0);
+      await expect(card(page).getByRole('button', { name: 'Again' })).toHaveCount(0);
       expect(await shown.evaluate((el) => el.getAnimations({ subtree: true }).length), 'something in the demo is moving').toBe(0);
       await still(page); // the page has stopped moving under the tour (pictures coming in): the still follows its part
       const was = await shown.locator(END[demo].at(-1)!).boundingBox();

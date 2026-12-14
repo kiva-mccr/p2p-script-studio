@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcLock from '@lucide/svelte/icons/lock';
   import Notice from './Notice.svelte';
   import Spin from './Spin.svelte';
   import { connect, WindowMessenger, type Connection } from 'penpal';
@@ -143,7 +145,7 @@
 
 <section class="plugin" aria-label={name}>
   <header>
-    <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+    <Icon of={IcLock} size={13} />
     <b data-hide>{name}</b><span class="help">plugin · runs in a locked box</span>
     <button class="link small" onclick={() => plugged.remove(id)}>Remove</button>
   </header>

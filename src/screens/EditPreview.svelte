@@ -1,4 +1,8 @@
 <script lang="ts">
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import Icon from './Icon.svelte';
+  import IcArrowDown from '@lucide/svelte/icons/arrow-down';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   // The Resolve / Premiere export's preview (EX-19, board 68; zoom, board 79): roughly how the editors' apps show the
@@ -54,8 +58,8 @@
     <div class="top">
       <p class="small">Roughly how Resolve and Premiere show the timeline once it's opened</p>
       <span class="zoom" role="group" aria-label="Zoom">
-        <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => (zoom = Math.max(1, zoom / 2))}>−</button>
-        <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= 16} onclick={() => (zoom = Math.min(16, zoom * 2))}>+</button>
+        <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => (zoom = Math.max(1, zoom / 2))}><Icon of={IcMinus} /></button>
+        <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= 16} onclick={() => (zoom = Math.min(16, zoom * 2))}><Icon of={IcPlus} /></button>
         <span class="times">{zoom}×</span>
       </span>
     </div>
@@ -127,7 +131,7 @@
                   {#each run as [file, source] (file)}<span class="line">{@render fileName(file)} <span>{from(source)}</span></span>{/each}
                 {:else}
                   <span class="line">{@render fileName(first)}</span>
-                  <span class="line more">↓ <b>{run.length} files</b></span>
+                  <span class="line more"><Icon of={IcArrowDown} /> <b>{run.length} files</b></span>
                   <span class="line">{@render fileName(run.at(-1)![0])} <span>{from(run[0][1], true)}</span></span>
                 {/if}
               </button>

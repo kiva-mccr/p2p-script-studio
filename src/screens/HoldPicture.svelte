@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
   // The working picture of the `row-hold` helper in Settings › Help and helpers (HP-4, mock-up
   // https://claude.ai/artifact/4iJTszApWDexpKMZbfUqjM): three made-up rows to move, by the grip or by a held press.
   // `on`: the grip is faint on every row and the ring says "Hold to move". Nothing here touches a script.
@@ -20,7 +22,7 @@
       {#each rows as row, i (row)}
         <SortBlock id={row} index={i}>
           {#snippet children(place, carried)}
-            <div class="line thing" class:carried {@attach place}><span class="grip" title="Drag to move the row" aria-hidden="true">⠿</span><span class="n">{i + 1}</span><span>{row}</span></div>
+            <div class="line thing" class:carried {@attach place}><span class="grip" title="Drag to move the row"><Icon of={IcGripVertical} /></span><span class="n">{i + 1}</span><span>{row}</span></div>
           {/snippet}
         </SortBlock>
       {/each}

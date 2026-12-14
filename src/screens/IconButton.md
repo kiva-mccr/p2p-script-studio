@@ -2,7 +2,7 @@
 
 A button that is an icon with a tooltip (AS-17, Kiva's pick 2026-12-13, mock-up
 https://claude.ai/artifact/UeyNW1pL1jxPbmq8Pax9go): the icon is one of Lucide's (`@lucide/svelte`, ISC, imported one
-by one: `@lucide/svelte/icons/x`), the tooltip is Bits UI's `Tooltip` (MIT, already in for the menus). `label` is
+by one: `@lucide/svelte/icons/x`; its line weight, 1.75, is set once for the app in App.svelte, UI-7), the tooltip is Bits UI's `Tooltip` (MIT, already in for the menus). `label` is
 the button's name (its `aria-label`) and the tooltip's words; `keyName` adds its key ("See it big · Space").
 
 - **Used by:** `screens/SharedFiles.svelte`, `LookBig.svelte`, `PlaceLine.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.

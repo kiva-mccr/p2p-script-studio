@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
   import Notice from './Notice.svelte';
   import { onMount } from 'svelte';
   import { newId, readBackNotes, waiting, writeBackNote, type BackNote, type SentNote } from '../lib/backnotes';
@@ -73,7 +75,7 @@
 {#if error}<Notice>{error}</Notice>{/if}
 <div class="actions">
   {#if mine}<button class="link" aria-label="Delete my note" disabled={busy} onclick={() => keep(true)}>Delete</button>{/if}
-  <button class="outline" disabled={busy || !text.trim() || added} onclick={() => keep()}>{added ? 'Note added ✓' : mine ? 'Save my note' : 'Add my note'}</button>
+  <button class="outline" disabled={busy || !text.trim() || added} onclick={() => keep()}>{#if added}Note added <Icon of={IcCheck} />{:else}{mine ? 'Save my note' : 'Add my note'}{/if}</button>
   <button class="dark" disabled={busy} onclick={send}>Send back to writer</button>
 </div>
 

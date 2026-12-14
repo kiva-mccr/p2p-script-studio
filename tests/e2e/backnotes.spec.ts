@@ -54,7 +54,7 @@ test('Add my note leaves it for the others without sending; it can be changed, t
   await expect(box).toBeFocused();
   await box.fill('Row 2 is long.');
   await region.getByRole('button', { name: 'Add my note' }).click();
-  await expect(region.getByRole('button', { name: 'Note added ✓' })).toBeDisabled();
+  await expect(region.getByRole('button', { name: 'Note added' })).toBeDisabled();
   await expect.poll(async () => (await readJsonFiles(page, NOTES)).map((n) => [n.by, n.text])).toEqual([['Sam', 'Row 2 is long.']]);
   expect(await readFile(page, SCRIPT)).toContain('status: in review');
 
@@ -65,7 +65,7 @@ test('Add my note leaves it for the others without sending; it can be changed, t
   await expect(region.getByLabel('Your note for the writer')).toHaveValue('Row 2 is long.');
   await region.getByLabel('Your note for the writer').fill('Row 2 is too long.');
   await region.getByRole('button', { name: 'Save my note' }).click();
-  await expect(region.getByRole('button', { name: 'Note added ✓' })).toBeVisible();
+  await expect(region.getByRole('button', { name: 'Note added' })).toBeVisible();
   await region.getByRole('button', { name: 'Delete my note' }).click();
   await expect(region.getByLabel('Your note for the writer')).toHaveValue('');
   await expect.poll(async () => (await readJsonFiles(page, NOTES)).length).toBe(3);

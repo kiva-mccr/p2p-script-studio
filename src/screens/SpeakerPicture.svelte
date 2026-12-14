@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcChevronDown from '@lucide/svelte/icons/chevron-down';
   // The working picture of the `speaker-list` helper in Settings › Help and helpers (HP-5, mock-up
   // https://claude.ai/artifact/PERw4q16tqUZ22KbGf56jv): three made-up rows whose speaker opens the app's own list
   // (lib/speakerlist.md), and takes a first letter. `on`: a ▾ on each speaker and "Type a letter to pick" atop the
@@ -36,7 +38,7 @@
   {#each LINES as line, i (line)}
     <div class="line"><span class="n">{i + 1}</span><span>
       <button class="chip" aria-label="Speaker, row {i + 1}: {shown(who[i])}. Click to change" aria-haspopup="menu" onclick={(e) => choose(e, i)} onkeydown={(e) => key(e, i)}>
-        <span class="tint" aria-hidden="true" style:background={TINTS[CAST.indexOf(who[i])]}></span>{shown(who[i])}{#if on}<span class="opens" aria-hidden="true">▾</span>{/if}
+        <span class="tint" aria-hidden="true" style:background={TINTS[CAST.indexOf(who[i])]}></span>{shown(who[i])}{#if on}<span class="opens"><Icon of={IcChevronDown} /></span>{/if}
       </button><br />{line}</span></div>
   {/each}
 </div>

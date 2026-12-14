@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
   import type { Caption } from '../lib/caption';
   import { lock } from '../lib/lock.svelte';
 
@@ -11,7 +13,7 @@
 <span class="segs" role="group" aria-label="Text on the preview" title="Text over the preview, the same for everyone in the script: the dialogue as subtitles, the on-screen text at the top">
   <span class="lab">Text</span>
   {#each choices as [key, label] (key)}
-    <button disabled={lock.on} aria-pressed={caption[key]} class:on={caption[key]} onclick={() => onCaption({ ...caption, [key]: !caption[key] })}><span class="tick" aria-hidden="true">✓</span>{label}</button>
+    <button disabled={lock.on} aria-pressed={caption[key]} class:on={caption[key]} onclick={() => onCaption({ ...caption, [key]: !caption[key] })}><span class="tick"><Icon of={IcCheck} /></span>{label}</button>
   {/each}
 </span>
 

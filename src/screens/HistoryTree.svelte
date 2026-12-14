@@ -1,4 +1,8 @@
 <script lang="ts">
+  import IcPencil from '@lucide/svelte/icons/pencil';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import Icon from './Icon.svelte';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import { click, double } from '../lib/clicks';
   import { at as clock } from '../lib/when';
   import { seriesOf, touched, type Version } from '../lib/history';
@@ -208,7 +212,7 @@
               onkeydown={renamable ? (e) => e.key === 'F2' && (renaming = branch.go!) : undefined}
               ondblclick={renamable ? () => (renaming = branch.go!) : undefined}>{branch.name}</span>
           {/if}{#if renamable && renaming !== branch.go}<button class="pen pencil" aria-label="Rename {branch.name}" title="Rename" onclick={() => (renaming = branch.go!)}>
-              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg></button>{/if}{#if who}{' · '}<span
+              <Icon of={IcPencil} size={12} /></button>{/if}{#if who}{' · '}<span
               data-hide={who === branch.who && branch.id !== MAIN ? '' : undefined}>{who}</span>{/if}{#if sent}{' · '}in review{/if}
         </span>
       {/each}
@@ -277,8 +281,8 @@
     <!-- Under the box, clear of the drawing (a name or "committed" at the top right would sit under it). -->
     <span class="zoom" role="group" aria-label="Zoom the timeline">
       <span class="help">Drag to move · wheel zooms</span>
-      <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => pan.by(1 / 2)}>−</button>
-      <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MOST} onclick={() => pan.by(2)}>+</button>
+      <button aria-label="Zoom out" title="Zoom out" disabled={zoom <= 1} onclick={() => pan.by(1 / 2)}><Icon of={IcMinus} /></button>
+      <button aria-label="Zoom in" title="Zoom in" disabled={zoom >= ZOOM_MOST} onclick={() => pan.by(2)}><Icon of={IcPlus} /></button>
       <button title="Show it all" disabled={pan.fitted} onclick={() => pan.fit()}>Fit</button>
     </span>
   </div>

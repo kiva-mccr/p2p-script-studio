@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcX from '@lucide/svelte/icons/x';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { glide } from '../lib/glide';
@@ -173,7 +175,7 @@
               <button class="outline small" aria-expanded={editing === credit.id}
                 onclick={() => (editing = editing === credit.id ? '' : credit.id)}>Contact details</button>
             {/if}
-            <button class="remove" aria-label="Remove {credit.name}" title="Remove from the credits" onclick={() => remove(credit.id)}>×</button>
+            <button class="remove" aria-label="Remove {credit.name}" title="Remove from the credits" onclick={() => remove(credit.id)}><Icon of={IcX} /></button>
           </div>
         </div>
         {#if editing === credit.id && person}

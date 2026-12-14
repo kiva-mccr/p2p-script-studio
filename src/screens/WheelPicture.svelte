@@ -1,4 +1,7 @@
 <script lang="ts">
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import Icon from './Icon.svelte';
+  import IcPlus from '@lucide/svelte/icons/plus';
   // The working picture of the `wheel-zoom` helper in Settings › Help and helpers (HP-5, mock-up
   // https://claude.ai/artifact/51Q4JFPknsPeQhqwLem8Ph): a made-up timeline the wheel really zooms, with the
   // timeline's own brake (lib/wheelzoom.md), and Shift+wheel scrolls. `on`: the grey words beside − +. Nothing here
@@ -25,8 +28,8 @@
   <div class="top"><strong>Timeline</strong><span class="sum">0:39</span>
     <span class="words">{#if on}Wheel zooms · Shift+wheel scrolls{/if}</span>
     <span class="zoom" role="group" aria-label="Zoom">
-      <button aria-label="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}>−</button>
-      <button aria-label="Zoom in" disabled={zoom >= MAX} onclick={() => zoomBy(2)}>+</button>
+      <button aria-label="Zoom out" disabled={zoom <= 1} onclick={() => zoomBy(1 / 2)}><Icon of={IcMinus} /></button>
+      <button aria-label="Zoom in" disabled={zoom >= MAX} onclick={() => zoomBy(2)}><Icon of={IcPlus} /></button>
     </span>
   </div>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->

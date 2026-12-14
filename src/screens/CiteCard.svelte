@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
   import { type Source, type WikiPage } from '../lib/cite';
   import { pictureUrl } from '../lib/sources.svelte';
   import { openInWiki, wikiNav } from '../lib/wikinav.svelte';
@@ -38,7 +40,7 @@
     {#if page.start}<p class="start" data-hide>{page.start}</p>{/if}
   {/if}
   <div class="acts">
-    {#if link}<a href={link} target="_blank" rel="noopener">Open link ↗</a>{/if}
+    {#if link}<a href={link} target="_blank" rel="noopener">Open link <Icon of={IcArrowUpRight} /></a>{/if}
     {#if found && wikiNav.here}<button onmousedown={(e) => e.preventDefault()} onclick={() => openInWiki(key)}>Open in the wiki</button>{/if}
     {#if onChange}<button onmousedown={(e) => e.preventDefault()} onclick={onChange}>Change source</button>{/if}
     {#if onRemove}<button class="remove" onmousedown={(e) => e.preventDefault()} onclick={onRemove}>Remove citation</button>{/if}

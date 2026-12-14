@@ -9,6 +9,10 @@
 </script>
 
 <script lang="ts">
+  import IcPencil from '@lucide/svelte/icons/pencil';
+  import Icon from './Icon.svelte';
+  import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
+  import IcX from '@lucide/svelte/icons/x';
   import Notice from './Notice.svelte';
   import { onDestroy, untrack } from 'svelte';
   import { citedIn, type CiteKit } from '../lib/cite';
@@ -429,10 +433,10 @@
 {/snippet}
 <!-- The `grip` helper (AR-7c, the user's pick 8C): a sign that the file can be carried. It drags at once. -->
 {#snippet grip()}
-  {#if hands && !locked}<span class="grip file-grip" title="Drag up or down to change the order, or to another row to use it there too" aria-hidden="true">⠿</span>{/if}
+  {#if hands && !locked}<span class="grip file-grip" title="Drag up or down to change the order, or to another row to use it there too" ><Icon of={IcGripVertical} /></span>{/if}
 {/snippet}
 {#snippet remove(label: string, i: number)}
-  {#if !locked}<button class="remove" aria-label="Remove {label}" onclick={() => removeAt(i, label)}>×</button>{/if}
+  {#if !locked}<button class="remove" aria-label="Remove {label}" onclick={() => removeAt(i, label)}><Icon of={IcX} /></button>{/if}
 {/snippet}
 
 <!-- tabindex: a click on the cell gives it the focus, so Ctrl+V lands here (#304). -->
@@ -456,7 +460,7 @@
         <span class="over">
           {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || (wide[ref.target] ?? 0) >= SMALL)}
             <button class="edit" aria-label="Edit {ref.label}" title={preview.kind === 'video' ? 'Cut, speed, sound, direction and crop' : 'Turn and crop'} onclick={() => (editing = i)}>
-              <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg>Edit</button>
+              <Icon of={IcPencil} size={12} />Edit</button>
           {/if}
           {@render credit(ref.label, i)}
           <span class="name" title={ref.target} data-hide>{ref.label}</span>
@@ -508,7 +512,7 @@
           onclick={(e) => openLink(e, ref.target)} ondblclick={(e) => double(e, () => renameIf(i))} onkeydown={(e) => e.key === 'F2' && renameIf(i)}><span data-hide>{named ? ref.label : shortLink(ref.target)}</span></a>
         {#if named}<span class="site">· <span data-hide>{linkSite(ref.target)}</span></span>{/if}
         {#if !locked}<button class="remove rename pencil" aria-label="Rename {ref.label}" title="Rename the link" onclick={() => rename(i)}>
-          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+          <Icon of={IcPencil} size={13} />
         </button>{/if}
       {:else if ref.kind === 'path'}
         <button class="open" title={ref.target} onclick={() => openAsset(ref.target)}><span data-hide>{ref.label}</span>{#if sizes[ref.target] !== undefined && (previews[ref.target] === null || !previewKind(ref.target))}<span class="kind">{` · ${kindName(ref.target)}, ${sizeText(sizes[ref.target])}`}</span>{/if}</button>
@@ -518,7 +522,7 @@
         <span class="words" tabindex={locked ? undefined : 0}
           ondblclick={() => !locked && (helpers.used('pencils'), rename(i))} onkeydown={(e) => e.key === 'F2' && renameIf(i)}><span data-hide>{ref.label}</span></span>
         {#if !locked}<button class="remove rename pencil" aria-label="Edit {ref.label}" title="Edit the placeholder" onclick={() => rename(i)}>
-          <svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9" /><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+          <Icon of={IcPencil} size={13} />
         </button>{/if}
       {/if}
       {@render credit(ref.label, i)}
@@ -563,7 +567,7 @@
         <span class="bar"><i style="width: {copy.file.size ? (100 * copy.done) / copy.file.size : 0}%"></i></span>
         <span class="say"><span data-hide>{copy.file.name}</span> · {copy.done ? `Copying · ${sizeText(copy.done)} of ${sizeText(copy.file.size)}` : 'Copying…'}</span>
       {/if}
-      <button class="remove" aria-label="{copy.error ? 'Remove' : 'Stop copying'} {copy.file.name}" onclick={() => stopCopy(copy.id)}>×</button>
+      <button class="remove" aria-label="{copy.error ? 'Remove' : 'Stop copying'} {copy.file.name}" onclick={() => stopCopy(copy.id)}><Icon of={IcX} /></button>
     </span>
   {/each}
 

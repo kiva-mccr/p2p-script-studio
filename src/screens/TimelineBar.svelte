@@ -6,6 +6,9 @@
 </script>
 
 <script lang="ts">
+  import IcPause from '@lucide/svelte/icons/pause';
+  import Icon from './Icon.svelte';
+  import IcX from '@lucide/svelte/icons/x';
   import AfterEditor from './AfterEditor.svelte';
   import type { After } from '../lib/timeline';
 
@@ -22,11 +25,11 @@
 <div class="bar" data-tour="timeline-bar" class:ph={after.kind === 'placeholder'} class:open class:lit data-after={n}>
   <div class="line">
     <button class="main" disabled={locked} aria-expanded={open} aria-label="{name} after row {n}, {after.seconds} seconds" onclick={onToggle}>
-      <span class="name">{after.kind === 'hold' ? '❚❚ Hold' : 'Placeholder'}</span>
+      <span class="name">{#if after.kind === 'hold'}<Icon of={IcPause} on /> Hold{:else}Placeholder{/if}</span>
       <span class="what">{#if after.kind === 'hold'}The last picture stays on screen, in silence{:else if after.label}<span data-hide>{after.label}</span>{:else}Still to find{/if}</span>
       <span class="len">{after.seconds} s</span>
     </button>
-    {#if !locked}<button class="x" aria-label="Remove this {name.toLowerCase()}" title="Remove" onclick={onRemove}>✕</button>{/if}
+    {#if !locked}<button class="x" aria-label="Remove this {name.toLowerCase()}" title="Remove" onclick={onRemove}><Icon of={IcX} /></button>{/if}
   </div>
   {#if open && !locked}<div class="edit"><AfterEditor {after} {n} {onSet} /></div>{/if}
 </div>

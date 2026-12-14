@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { glide as glideBar } from '../lib/glide';
@@ -299,9 +302,9 @@
     {#if !voice}
       <button class="play" onclick={toggle}><PlayIcon pause={playing} /> {playing ? 'Pause' : 'Start'}</button>
       <span class="group" role="group" aria-label="Speed">
-        <button aria-label="Slower" onclick={() => faster(-10)}>−</button>
+        <button aria-label="Slower" onclick={() => faster(-10)}><Icon of={IcMinus} /></button>
         <span><b>{speed}</b> words a minute</span>
-        <button aria-label="Faster" onclick={() => faster(10)}>+</button>
+        <button aria-label="Faster" onclick={() => faster(10)}><Icon of={IcPlus} /></button>
       </span>
     {/if}
     <span class="group" role="group" aria-label="Text size">

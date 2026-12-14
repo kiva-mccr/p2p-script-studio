@@ -9,6 +9,21 @@
 </script>
 
 <script lang="ts">
+  import IcSquare from '@lucide/svelte/icons/square';
+  import IcCircle from '@lucide/svelte/icons/circle';
+  import IcFileVolume from '@lucide/svelte/icons/file-volume';
+  import IcMessageSquare from '@lucide/svelte/icons/message-square';
+  import IcMic from '@lucide/svelte/icons/mic';
+  import Icon from './Icon.svelte';
+  import IcArrowDown from '@lucide/svelte/icons/arrow-down';
+  import IcArrowUp from '@lucide/svelte/icons/arrow-up';
+  import IcCheck from '@lucide/svelte/icons/check';
+  import IcChevronDown from '@lucide/svelte/icons/chevron-down';
+  import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
+  import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
+  import IcPlus from '@lucide/svelte/icons/plus';
+  import IcX from '@lucide/svelte/icons/x';
   import { writeRows } from '../lib/rowwindow.svelte';
   const { near } = writeRows;
   import { problem } from '../lib/problems';
@@ -187,7 +202,7 @@
   <div class="num">
     <!-- AR-7c (the user's pick 3B): it drags the row at once; a held press elsewhere on the row lifts it too. Faint on every row and
       full on hover (the `row-hold` helper, HP-4); with the helper off, seen on hover only. -->
-    {#if !lock.on}<span class="grip" title="Drag to move the row" aria-hidden="true">⠿</span>{/if}
+    {#if !lock.on}<span class="grip" title="Drag to move the row"><Icon of={IcGripVertical} /></span>{/if}
     {#if canPlay}
       {#if here && player.on}
         <button class="from" aria-label="Pause at row {n}" title="Pause" onclick={() => player.toggle()}><PlayIcon pause /></button>
@@ -203,19 +218,19 @@
       {@const kinds = said.every((t) => t.comment.kind === 'suggestion') ? 'suggestion' : said.some((t) => t.comment.kind === 'suggestion') ? 'comment or suggestion' : 'comment'}
       <button class="bubble" aria-label="{said.length} open {kinds}{said.length === 1 ? '' : 's'} on row {n}" title={talking ? 'Unselect the comment' : 'Open in Comments'}
         aria-pressed={talking} onclick={() => onTalk(talking ? '' : said[0].comment.id)}>
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z" /></svg>{said.length}
+        <Icon of={IcMessageSquare} size={12} />{said.length}
       </button>
     {/if}
     {#if by}
       <span class="mark" title="{by.who} · {when(Date.parse(by.when))}"><b>{was ? 'Changed' : 'New'}</b><span data-hide>{by.who}</span></span>
-      <button class="seen" aria-label="Seen, row {n}" title="Seen: clear this mark" onclick={() => visit?.onSeen(block.id)}>✓</button>
+      <button class="seen" aria-label="Seen, row {n}" title="Seen: clear this mark" onclick={() => visit?.onSeen(block.id)}><Icon of={IcCheck} /></button>
     {/if}
     {#if !lock.on}
     <span class="tools" data-tour="row-tools">
-      <button aria-label="Move row {n} up" title={shortcuts.title('Move up', 'moveUp')} onclick={() => onMove(-1)}>↑</button>
-      <button aria-label="Move row {n} down" title={shortcuts.title('Move down', 'moveDown')} onclick={() => onMove(1)}>↓</button>
-      <button aria-label="Add a row below row {n}" title={shortcuts.title('Add a row below', 'addBelow')} onclick={onInsert}>+</button>
-      <button aria-label="Delete row {n}" title={shortcuts.title('Delete', 'deleteRow')} onclick={onRemove}>×</button>
+      <button aria-label="Move row {n} up" title={shortcuts.title('Move up', 'moveUp')} onclick={() => onMove(-1)}><Icon of={IcArrowUp} /></button>
+      <button aria-label="Move row {n} down" title={shortcuts.title('Move down', 'moveDown')} onclick={() => onMove(1)}><Icon of={IcArrowDown} /></button>
+      <button aria-label="Add a row below row {n}" title={shortcuts.title('Add a row below', 'addBelow')} onclick={onInsert}><Icon of={IcPlus} /></button>
+      <button aria-label="Delete row {n}" title={shortcuts.title('Delete', 'deleteRow')} onclick={onRemove}><Icon of={IcX} /></button>
     </span>
     {/if}
     <button class="flag" data-tour-with="row-tools" class:on={flag} disabled={!block.id} onclick={onToggleFlag}
@@ -236,8 +251,7 @@
       <!-- #228 (board 85): a sound file as the take, under the mic, seen on hover like the row tools. -->
       <button class="use-file" disabled={!block.id} aria-label="Use a sound file for row {n}" title="Use a sound file"
         onclick={() => picker?.click()}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-          stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6" /><path d="M10 17v-5l4-1v5" /></svg>
+        <Icon of={IcFileVolume} size={14} />
       </button>
       <input bind:this={picker} type="file" hidden accept=".wav,.mp3,.m4a,.webm,audio/*" aria-label="Sound file for row {n}"
         onchange={(e) => {
@@ -257,7 +271,7 @@
       <button class="speaker" class:named class:narrator={!block.speaker} class:gone={block.speaker && !cast.includes(block.speaker)}
         title="Who says this row: click to pick, or type a first letter" aria-label="Speaker, row {n}: {who}. Click to change" aria-haspopup="menu"
         disabled={lock.on} onclick={chooseSpeaker} onkeydown={speakerKey}>
-        <span class="tint" aria-hidden="true" style:background={tint}></span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>{#if helpers.on('speaker-list')}<span class="opens" aria-hidden="true">▾</span>{/if}
+        <span class="tint" aria-hidden="true" style:background={tint}></span><span class="name" data-hide={block.speaker ? true : undefined}>{who}</span>{#if helpers.on('speaker-list')}<span class="opens"><Icon of={IcChevronDown} /></span>{/if}
       </button>
     {/if}
     {#if block.note}<p class="note" data-hide>{block.note}</p>{/if}
@@ -268,7 +282,7 @@
     {@render started('dialogue', 'Dialogue')}
     {#if recording}
       {#if voice.cue}<p class="take" role="status">Getting ready…</p>
-      {:else}<p class="take rec"><span role="status">● Recording {block.speaker ? `${block.speaker}, ` : ''}{clock((now - voice.started) / 1000)} · ■ stops</span>
+      {:else}<p class="take rec"><span role="status"><Icon of={IcCircle} on /> Recording {block.speaker ? `${block.speaker}, ` : ''}{clock((now - voice.started) / 1000)} · <Icon of={IcSquare} on size={10} /> stops</span>
         <LevelMeter level={() => voice.level()} /></p>{/if}
     {:else if take}
       <Take {take} dialogue={block.dialogue} n={n ?? 0} {sounding} note={timingNote(take, block.id, voice)} at={here ? player.at : 0}
@@ -311,9 +325,9 @@
       <span class="by" data-hide>{flag.who}</span>
       {#if flagCount > 1}
         <span class="steps" role="group" aria-label="Flag {flagAt} of {flagCount}">
-          <button data-step="-1" aria-label="Previous flag" title="Previous flag" onclick={() => onStepFlag(-1)}>‹</button>
+          <button data-step="-1" aria-label="Previous flag" title="Previous flag" onclick={() => onStepFlag(-1)}><Icon of={IcChevronLeft} /></button>
           <span>{flagAt} of {flagCount}</span>
-          <button data-step="1" aria-label="Next flag" title="Next flag" onclick={() => onStepFlag(1)}>›</button>
+          <button data-step="1" aria-label="Next flag" title="Next flag" onclick={() => onStepFlag(1)}><Icon of={IcChevronRight} /></button>
         </span>
       {/if}
       <button class="clear" onclick={() => onFlag(block.id, null)}>Clear</button>
@@ -339,7 +353,7 @@
   {#if !lock.on && start?.[field].trim() && start[field] !== block[field]}
     <div class="start">
       <button class="open" aria-expanded={opened[field]} aria-label="Before you started: row {n} {name}" onclick={() => (opened[field] = !opened[field])}>
-        {opened[field] ? '▾' : '▸'} Before you started
+        <Icon of={opened[field] ? IcChevronDown : IcChevronRight} /> Before you started
       </button>
       {#if opened[field]}
         <button class="back" aria-label="Put back row {n} {name}" onclick={() => onPutBack(field)}>Put it back</button>
@@ -351,11 +365,7 @@
 
 {#snippet micIcon()}
   <!-- The user's mic, drawn as a shape so it takes the text's colour: a capsule in a cradle on a stand. -->
-  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-    <rect x="8" y="2" width="8" height="13" rx="4" fill="currentColor" />
-    <path d="M5 11a7 7 0 0 0 14 0" fill="none" stroke="currentColor" stroke-width="2" />
-    <path d="M12 18v4" stroke="currentColor" stroke-width="2" />
-  </svg>
+  <Icon of={IcMic} size={15} />
 {/snippet}
 
 <style>

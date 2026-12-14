@@ -1,4 +1,7 @@
 <script lang="ts">
+  import IcArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+  import Icon from './Icon.svelte';
+  import IcLock from '@lucide/svelte/icons/lock';
   import Notice from './Notice.svelte';
   import Spin from './Spin.svelte';
   import WikiMade from './WikiMade.svelte';
@@ -75,7 +78,7 @@
 {:else if file && runs}
   <figure class="runs">
     <figcaption>
-      <svg aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+      <Icon of={IcLock} size={13} />
       <span data-hide>{name}</span><span class="help"> · runs in a locked box: no folder, no internet</span>
       {#if !__SEALED__}<button class="link small" disabled={!sized || taking || saving} onclick={take}>{#if taking}<Spin /> Taking…{:else}Take a picture{/if}</button>{/if}
     </figcaption>
@@ -90,7 +93,7 @@
 {:else if file && picture && url}
   <img src={url} alt={alt || name} data-hide />
 {:else if file}
-  <button class="named" onclick={() => file && openFile(file, name)}><span data-hide>{name}</span> ↗</button>
+  <button class="named" onclick={() => file && openFile(file, name)}><span data-hide>{name}</span> <Icon of={IcArrowUpRight} /></button>
 {/if}
 
 <style>

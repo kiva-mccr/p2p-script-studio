@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
   // The working picture of the `grip` helper in Settings › Help and helpers (AR-7c, mock-up
   // https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): two made-up rows and a file to carry between them, with the
   // helper's signs (`on`) or without. Nothing here touches a script. See HelperSettings.md.
@@ -57,7 +59,7 @@
         <div class="cell" class:target={on && from !== null && from !== n && !used} class:taking={on && over === n && from !== n} {@attach cell(carrier, n)}>
           <span class="small">Row {n + 1}</span>
           {#if used}
-            <span class="tile" {@attach tile(carrier, n)}>{#if on}<span class="grip" aria-hidden="true">⠿</span>{/if}<span class="shot" aria-hidden="true"></span>clip</span>
+            <span class="tile" {@attach tile(carrier, n)}>{#if on}<span class="grip"><Icon of={IcGripVertical} /></span>{/if}<span class="shot" aria-hidden="true"></span>clip</span>
           {/if}
           <span class="hint">Drop to use it here too</span>
         </div>

@@ -1,4 +1,8 @@
 <script lang="ts">
+  import IcFile from '@lucide/svelte/icons/file';
+  import IcPaperclip from '@lucide/svelte/icons/paperclip';
+  import Icon from './Icon.svelte';
+  import IcX from '@lucide/svelte/icons/x';
   import Notice from './Notice.svelte';
   import type { Snippet } from 'svelte';
   import { tooBig, type Attachment } from '../lib/comments';
@@ -97,7 +101,7 @@
   <div class="actions">
     {@render actions()}
     <button type="button" class="outline attach-button" onclick={() => picker.click()}>
-      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M13 7.5l-5.2 5.2a3 3 0 0 1-4.3-4.3l5.6-5.6a2 2 0 0 1 2.9 2.9L6.4 11.3a1 1 0 0 1-1.4-1.4l4.9-4.9"></path></svg>
+      <Icon of={IcPaperclip} size={16} />
       Attach file
     </button>
     <input type="file" multiple hidden bind:this={picker} onchange={picked} />
@@ -110,10 +114,10 @@
     {#if previews.get(item)}
       <img src={previews.get(item)} alt="" />
     {:else}
-      <span class="icon" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M4 1.5h5.5L13 5v9.5H4z"></path><path d="M9.5 1.5V5H13"></path></svg></span>
+      <span class="icon" aria-hidden="true"><Icon of={IcFile} size={18} /></span>
     {/if}
     <span class="name"><span data-hide>{item.name}</span><span class="size">{sizeText(size)}</span></span>
-    <button type="button" class="remove" aria-label="Remove {item.name}" onclick={remove}>×</button>
+    <button type="button" class="remove" aria-label="Remove {item.name}" onclick={remove}><Icon of={IcX} /></button>
   </li>
 {/snippet}
 

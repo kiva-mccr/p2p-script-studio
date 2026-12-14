@@ -1,4 +1,8 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcArrowDown from '@lucide/svelte/icons/arrow-down';
+  import IcArrowUp from '@lucide/svelte/icons/arrow-up';
+  import IcX from '@lucide/svelte/icons/x';
   import { opens } from '../lib/opening.svelte';
   import { floor } from '../lib/floor';
   import { reveal } from '../lib/reveal';
@@ -160,8 +164,8 @@
 <div class="find" role="search" aria-label="Find and replace">
   <label>Find <input bind:this={box} bind:value={query} oninput={search} onkeydown={(e) => keys(e, () => step(e.shiftKey ? -1 : 1))} aria-label="Find" /></label>
   <span class="count" class:none={count === 'No matches'} role="status">{count}</span>
-  <button class="icon" aria-label="Previous match" title="Previous (Shift+Enter)" disabled={!spots.length} onclick={() => step(-1)}>↑</button>
-  <button class="icon" aria-label="Next match" title="Next (Enter)" disabled={!spots.length} onclick={() => step(1)}>↓</button>
+  <button class="icon" aria-label="Previous match" title="Previous (Shift+Enter)" disabled={!spots.length} onclick={() => step(-1)}><Icon of={IcArrowUp} /></button>
+  <button class="icon" aria-label="Next match" title="Next (Enter)" disabled={!spots.length} onclick={() => step(1)}><Icon of={IcArrowDown} /></button>
   <button class="toggle" aria-pressed={matchCase} onclick={() => ((matchCase = !matchCase), search())}>Match case</button>
   <button class="toggle" aria-pressed={wholeWords} onclick={() => ((wholeWords = !wholeWords), search())}>Whole words</button>
   <span class="split"></span>
@@ -170,7 +174,7 @@
   <button disabled={!spots.length} onclick={replace}>Replace</button>
   <button disabled={!spots.length} onclick={all}>Replace all</button>
   {/if}
-  <button class="icon close" aria-label="Close find" title="Close (Esc)" onclick={onClose}>×</button>
+  <button class="icon close" aria-label="Close find" title="Close (Esc)" onclick={onClose}><Icon of={IcX} /></button>
 </div>
 
 <style>

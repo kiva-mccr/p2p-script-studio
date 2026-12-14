@@ -326,7 +326,7 @@ test('the timeline turns upright: its preview, the script and the video follow',
 
   // Playing, the preview is upright and a collage stacks its pictures.
   await page.getByRole('region', { name: 'Timeline' }).locator('.blk.row').nth(1).click();
-  await page.getByRole('button', { name: '▶ Play from here' }).click();
+  await page.getByRole('button', { name: 'Play from here' }).click();
   const box = await page.locator('.preview .screen').boundingBox();
   expect(box!.height).toBeGreaterThan(box!.width);
   await page.keyboard.press('Escape');
