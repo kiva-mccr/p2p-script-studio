@@ -3458,6 +3458,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   covered clips start partway in too. Tests: onscreen.test.ts, video.spec "a collage's video plays its edit".
 - [ ] **KP-38** (seen 2026-12-14, not built) The video's "Rows with no take: Left out" also leaves out silent rows
   and rows given a length by hand (SB-30), and its other choice still reads "Silent, for their read time".
+- [ ] **KP-39** (seen 2026-12-14, not built) The `speed` check (not required) fails at tests/speed/session.spec.ts:103
+  "the session at 4× slower": an element is not found in time. It failed on the main build in the same run as well as
+  the branch (PR 756, a text-only change), so main has it, not one PR. Likely a wait in the test too short under the
+  4× CPU slowdown; find the root cause, no retries (rules/tests.md).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
