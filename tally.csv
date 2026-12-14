@@ -116,3 +116,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-13,9ee01c4,740,410,37632,6662,861,99,"History's version detail puts the wording first (UI-6)"
 2026-12-14,59de58b,741,410,37632,6662,861,99,"Keep the space in Welcome back's Open <folder> button"
 2026-12-14,c614353,742,410,37644,6665,861,99,"Fix KP-32: stop showing you as editing a script left while it opened"
+2026-12-14,6340916,743,410,37688,6678,862,99,"HI-8: History's timeline labels only the dots with room, the rest on hover; lit labels clear the ring"

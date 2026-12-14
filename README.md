@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 742, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 743, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-14 · [PR 743](https://github.com/kiva-mccr/p2p-script-studio/pull/743): HI-8: History's timeline labels only the dots with room, the rest on hover; lit labels clear the ring
 - 2026-12-14 · [PR 742](https://github.com/kiva-mccr/p2p-script-studio/pull/742): Fix KP-32: stop showing you as editing a script left while it opened
 - 2026-12-14 · [PR 741](https://github.com/kiva-mccr/p2p-script-studio/pull/741): Keep the space in Welcome back's Open \<folder\> button
 - 2026-12-13 · [PR 740](https://github.com/kiva-mccr/p2p-script-studio/pull/740): History's version detail puts the wording first (UI-6)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 703](https://github.com/kiva-mccr/p2p-script-studio/pull/703): KP-23: History's Join panel works on versions holding a row id twice
 - 2026-12-12 · [PR 701](https://github.com/kiva-mccr/p2p-script-studio/pull/701): TR-2: tour cards act their gesture out with a ghost pointer on a copy
 - 2026-12-12 · [PR 699](https://github.com/kiva-mccr/p2p-script-studio/pull/699): PB-24a: a clip in a collage without turns that waited for its file catches up
-- 2026-12-12 · [PR 692](https://github.com/kiva-mccr/p2p-script-studio/pull/692): AS-6b: the exported video and Resolve / Premiere follow a picture's turn and crop
 
 ## The app's size
 
