@@ -55,9 +55,10 @@
   // row before it. onShape sets the video's shape (SB-3), wide or upright, for the preview, its collages and the export.
   // onCaption sets the text over the preview (SB-23): in Write and Review, kept in the script for everyone.
   // onStill sets the script's length for every silent row (SB-30, `silent rows` in its front matter).
-  let { script, dir, voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
+  // root and here: the shared folder and this script's folder, for Reuse a file on the inset track (Write only).
+  let { script, dir, root, here = '', voice, player, canPlay, selected = $bindable(), readOnly = false, onTimeline = () => {}, onFiles = () => {},
     onRemoveAfter = () => {}, onShow, onComment, onShape = () => {}, onCaption = () => {}, onStill = () => {}, onPlayFrom, onNotice }: {
-    script: Script; dir: FileSystemDirectoryHandle; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
+    script: Script; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here?: string; voice: VoiceOver; player: Player; canPlay: boolean; selected: string; readOnly?: boolean;
     onTimeline?: (id: string, line: string) => void; onFiles?: (id: string, files: string[], line?: string) => void; onRemoveAfter?: (id: string) => void;
     onShow?: (id: string) => void; onComment?: (row: string) => void; onShape?: (shape: Shape) => void; onCaption?: (caption: Caption) => void; onStill?: (seconds: number) => void; onPlayFrom: (id: string) => void; onNotice: (message: string) => void;
   } = $props();
@@ -308,7 +309,7 @@
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
-      <TimelineTracks {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {voice} {player} {canPlay} {upright} {head} {scroll}
+      <TimelineTracks {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {root} {here} {voice} {player} {canPlay} {upright} {head} {scroll}
         docked={dockedPreview} bind:selected bind:pacing {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>

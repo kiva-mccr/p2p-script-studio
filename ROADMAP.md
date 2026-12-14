@@ -1923,6 +1923,8 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     Timeline line. It plays muted in a box over the timeline's preview, in the MP4, and on a track of its own above
     the others in the Resolve / Premiere zip (`insetBox`, lib/collage.ts). No library: the preview's own player, the
     export's own drawing and the XML's stacked tracks already did each part.
+    - [x] **AS-22b** Reuse a file for an inset (Kiva, 2026-12-14: "The inset needs to be able to reuse from the asset
+      browser"): the inset track's Add is the Add dropdown, Choose a file… or Reuse a file… (one file).
   - [ ] **AS-23** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
     later"). Inset sound, a second inset track and other box looks (round, shadow) are not asked for.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

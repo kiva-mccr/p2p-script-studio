@@ -1,6 +1,8 @@
 <script lang="ts">
+  import FileUp from '@lucide/svelte/icons/upload';
+  import FolderOpen from '@lucide/svelte/icons/folder-open';
   import IcPlus from '@lucide/svelte/icons/plus';
-  import Icon from './Icon.svelte';
+  import AddMenu from './AddMenu.svelte';
   import { acts } from '../lib/acts';
   import { secs, type InsetClip } from '../lib/timeline';
 
@@ -9,10 +11,10 @@
   // it (its panel is InsetPanel.svelte), drag to move it (it goes to the row under it), drag its right end to trim it.
   // Keys on a picked clip: ← → move it a tenth of a second, Shift+← → trim it, Delete takes it off.
   // `picked`: the picked clip's key (`<row id>/<n>`). Read only (Review): only the bars.
-  let { insets, pct, pxPer, small, readOnly, picked = $bindable(), onMove, onTrim, onDrop, onAdd, onShow }: {
+  let { insets, pct, pxPer, small, readOnly, picked = $bindable(), onMove, onTrim, onDrop, onAdd, onReuse, onShow }: {
     insets: InsetClip[]; pct: (seconds: number) => number; pxPer: number; small: Record<string, string>; readOnly: boolean; picked: string;
     onMove: (clip: InsetClip, start: number) => void; onTrim: (clip: InsetClip, seconds: number) => void; onDrop: (clip: InsetClip) => void;
-    onAdd: (file: File) => void; onShow: (clip: InsetClip) => void;
+    onAdd: (file: File) => void; onReuse: () => void; onShow: (clip: InsetClip) => void;
   } = $props();
 
   const keyOf = (c: InsetClip) => `${c.id}/${c.n}`;
@@ -65,7 +67,11 @@
 <div class="lane inset" role="group" aria-label="Inset track">
   <span class="name">Inset
     {#if !readOnly}
-      <button class="add" title="Add a picture or clip to the inset track, where the playhead is" onclick={() => chooser?.click()}><Icon of={IcPlus} size={12} /> Add</button>
+      <!-- Kiva (2026-12-14): an inset can reuse a file from the asset browser too, not only a new one. -->
+      <span class="add"><AddMenu small label="Add" icon={IcPlus} what="to the inset track" head="Put a clip on the inset track, at the playhead" ways={[
+        { name: 'Choose a file…', icon: FileUp, run: () => chooser?.click() },
+        { name: 'Reuse a file…', icon: FolderOpen, run: onReuse },
+      ]} /></span>
       <input type="file" accept="image/*,.mp4,.webm,.mov,.m4v" hidden bind:this={chooser} onchange={chosen} />
     {/if}
   </span>
@@ -95,7 +101,7 @@
   /* Under the voice-over, as tall as a section's lane; a dashed well so an empty track still reads as a place to drop. */
   .inset { position: relative; height: 34px; margin-top: 4px; border: 1px dashed var(--line-strong); border-radius: var(--radius-m); box-sizing: border-box; }
   .name { position: sticky; left: 0; z-index: 1; display: inline-flex; align-items: center; gap: 6px; height: 100%; padding: 0 6px; font-size: var(--text-xs); color: var(--muted); pointer-events: none; }
-  .add { pointer-events: auto; display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-s); background: var(--white); font-size: var(--text-xs); color: var(--ink-2); }
+  .add { pointer-events: auto; display: inline-flex; }
   .clip { position: absolute; top: 2px; bottom: 2px; display: flex; align-items: center; gap: 6px; padding: 0 10px 0 2px; box-sizing: border-box; border: 1.5px solid var(--ground); border-radius: var(--radius-m); background: var(--accent-tint); box-shadow: inset 0 0 0 1px var(--accent-line); color: var(--accent-dark); font-size: var(--text-xs); font-weight: 600; white-space: nowrap; overflow: hidden; text-align: left; cursor: grab; touch-action: none; }
   .clip.on { box-shadow: inset 0 0 0 2px var(--accent); }
   .clip.held { cursor: grabbing; opacity: 0.85; }

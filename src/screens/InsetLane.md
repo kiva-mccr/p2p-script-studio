@@ -1,8 +1,9 @@
 # `src/screens/InsetLane.svelte`
 
 The inset track (AS-22, Kiva 2026-12-14, mock-up "Inset track of clips", option A): a lane under the voice-over in the
-open drawer, with a bar for each inset clip from where it starts for as long as it shows, and "+ Add" (a picture or
-clip placed where the playhead is). Click a bar to pick it (its panel is `InsetPanel.svelte`), drag it to move it,
+open drawer, with a bar for each inset clip from where it starts for as long as it shows, and Add (a picture or
+clip placed where the playhead is: Choose a file… or Reuse a file…, `AddMenu` small; Kiva 2026-12-14 asked for
+Reuse a file). Click a bar to pick it (its panel is `InsetPanel.svelte`), drag it to move it,
 drag its right end to trim it; on a picked bar ← → move it a tenth of a second, Shift+← → trim it, Delete takes it off.
 
 - Its right-click menu (lib/acts.md) has Remove, the same call as Delete.

@@ -484,7 +484,7 @@ Status: a first working version. What it does today:
   is never changed; the edit is saved on its line, and the tile, the timeline, the video export and the Resolve /
   Premiere zip (as `name-edited.png`) show it.
 - **Inset track:** under the timeline's voice-over, a track of clips that play in a small box over the picture
-  (picture-in-picture), each from where you put it for its own length, across rows. + Add puts a picture or clip at the
+  (picture-in-picture), each from where you put it for its own length, across rows. Add puts a new picture or clip, or reuses one (Reuse a file), at the
   playhead; drag one to move it, its end to trim it; click it to pick a corner and a size (S, M, L). It plays without
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
