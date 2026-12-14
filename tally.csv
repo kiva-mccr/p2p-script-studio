@@ -119,3 +119,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,6340916,743,410,37688,6678,862,99,"HI-8: History's timeline labels only the dots with room, the rest on hover; lit labels clear the ring"
 2026-12-14,7fa3832,745,410,37687,6682,863,99,"Fix EQ-3: MathLive's ☰ menu closes on Esc, ☰ again and a click in the equation; its keyboard no longer covers the row; ∑ Equation adds an empty one (samples gone)"
 2026-12-14,33d347d,746,410,37689,6682,863,99,"The collage line's join button is one quiet chain, held square (AS-12b)"
+2026-12-14,29f2cc6,744,410,37736,6694,864,99,"RV-34: Review's pictures carry their names on hover, as in Write"
