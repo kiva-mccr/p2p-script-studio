@@ -8,8 +8,8 @@ how far the copy being made has got, and which are in memory. The cap is `videoM
 (`setVideoMemory`, localStorage `video-memory-mb`, 1500 to start, 0 for none).
 
 - **Used by:** `screens/Editor.svelte` (`keepVideos` when the list of videos changes, `forgetVideos` on leaving),
-  `screens/Timeline.svelte` (the preview's URLs and the status), `screens/TimelineTracks.svelte` (the bars), `lib/previewhost.svelte.ts` (`want`), `screens/Settings.svelte` (the cap).
-  **Tests:** `tests/e2e/videokeep.spec.ts`.
+  `screens/Timeline.svelte` (the preview's URLs and the status), `screens/TimelineTracks.svelte` (the bars), `lib/previewhost.svelte.ts` (`want`), `screens/Settings.svelte` (the cap). Uses `lib/patience.ts` for `kept.slow`.
+  **Tests:** `tests/e2e/videokeep.spec.ts`, `tests/unit/patience.test.ts`.
 
 ## Rules and pitfalls
 
@@ -24,3 +24,7 @@ how far the copy being made has got, and which are in memory. The cap is `videoM
   can't be revoked while a `<video>` may hold it, so its memory would not come back.
 - The Timeline wants the video on show and the next ones in the script (3 in all), and nothing while it is folded
   with no preview on show. `kept.total` counts those copied and those about to be, for "Loading videos … n of m".
+- The bar's "Loading videos…" shows from `kept.slow`, never from `kept.loading` (KP-44, Kiva's pick A, 2026-12-14): a
+  copy from this computer takes about 13 ms, and showing it straight flashed the status in beside View at every cut,
+  so View, zoom and Fold jumped left and back. `slow` comes on after 0.5 s of copying and stays at least 1 s
+  (lib/patience.ts); its "n of m" is held to m while it stays. The clip's own bar (TimelineTracks) still follows `loading`.

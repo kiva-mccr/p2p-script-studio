@@ -301,8 +301,8 @@
       </span>
       <TimelineView {canPlay} {caption} {onCaption} shape={readOnly ? undefined : upright ? 'upright' : 'wide'} {onShape} {onNotice} />
     {/if}
-    {#if !hidden && Object.keys(kept.loading).length}
-      <span class="keeping" role="status"><Spin />Loading videos for smooth playing, {kept.inMemory.length + 1} of {kept.total}</span>
+    {#if !hidden && kept.slow}
+      <span class="keeping" role="status"><Spin />Loading videos for smooth playing, {Math.min(kept.inMemory.length + 1, kept.total)} of {kept.total}</span>
     {/if}
     <!-- Fold sits at the far right, after zoom and View (#238, board 80); the bar still folds too. -->
     <button class="fold" aria-expanded={!hidden} onclick={() => fold(!hidden)}>{hidden ? 'Unfold' : 'Fold'}</button>

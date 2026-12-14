@@ -6,6 +6,7 @@
 // plays from the drive as before.
 import { assetFile } from './folder';
 import { keep, recall } from './remember';
+import { patience } from './patience';
 
 const KEY = 'video-memory-mb';
 export const MEMORY_MB = 1500; // to start with: fits most scripts on a work laptop
@@ -36,9 +37,17 @@ export function setVideoMemory(mb: number): void {
 // urls: every video's URL by path, kept the whole time the script is open (never revoked before `forgetVideos`, so a
 // <video> never holds a dead link): the file on the drive at first, its copy in memory once made. loading: how far
 // the copy being made has got (0 to 1), by path. inMemory: the paths copied. total: those copied and those about to be.
-export const kept = $state<{ urls: Record<string, string>; loading: Record<string, number>; inMemory: string[]; total: number }>({
-  urls: {}, loading: {}, inMemory: [], total: 0,
+// slow: a copy has gone on over half a second, so the timeline bar says so, and stays a second (KP-44: a quick copy
+// flashed the status in for a frame at each cut and View jumped).
+export const kept = $state<{ urls: Record<string, string>; loading: Record<string, number>; inMemory: string[]; total: number; slow: boolean }>({
+  urls: {}, loading: {}, inMemory: [], total: 0, slow: false,
 });
+const slow = patience(500, 1000, (on) => (kept.slow = on));
+
+function loading(next: Record<string, number>) {
+  kept.loading = next;
+  slow.busy(Object.keys(next).length > 0);
+}
 
 type Entry = { stamp: string; url: string; bytes: number; memory: boolean };
 let forDir: FileSystemDirectoryHandle | null = null;
@@ -106,7 +115,7 @@ async function copyNext(dir: FileSystemDirectoryHandle) {
       const copy = await copyIn(dir, path, entry, mine);
       if (mine !== round) return;
       copying = '';
-      kept.loading = Object.fromEntries(Object.entries(kept.loading).filter(([p]) => p !== path));
+      loading(Object.fromEntries(Object.entries(kept.loading).filter(([p]) => p !== path)));
       if (copy && entries.get(path) === entry) {
         stale.push(entry.url);
         entries.set(path, { ...entry, url: URL.createObjectURL(copy), memory: true });
@@ -126,7 +135,7 @@ async function copyIn(dir: FileSystemDirectoryHandle, path: string, entry: Entry
     const reader = file.stream().getReader();
     const parts: Uint8Array[] = [];
     let got = 0, shown = 0;
-    kept.loading = { ...kept.loading, [path]: 0 };
+    loading({ ...kept.loading, [path]: 0 });
     for (;;) {
       const { done, value } = await reader.read();
       if (mine !== round) return (reader.cancel().catch(() => {}), null);
@@ -134,7 +143,7 @@ async function copyIn(dir: FileSystemDirectoryHandle, path: string, entry: Entry
       parts.push(value);
       got += value.byteLength;
       const part = file.size ? got / file.size : 1;
-      if (part - shown >= 0.02) (shown = part), (kept.loading = { ...kept.loading, [path]: part });
+      if (part - shown >= 0.02) (shown = part), loading({ ...kept.loading, [path]: part });
     }
     return new Blob(parts as BlobPart[], { type: file.type });
   } catch {
@@ -164,6 +173,7 @@ export function forgetVideos(): void {
   forDir = null;
   kept.urls = {};
   kept.loading = {};
+  slow.stop();
   kept.inMemory = [];
   kept.total = 0;
 }
