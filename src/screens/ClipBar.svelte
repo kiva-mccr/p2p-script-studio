@@ -47,8 +47,8 @@
 {/snippet}
 
 {#if bar.under > 0}
-  <!-- SB-29: the tail starts a few pixels back on the clip's own tile, so no seam splits them, and one outline holds both. -->
-  <span class="tail" style:left="calc({pct(bar.row)}% - 6px)" style:width="calc({pct(bar.under)}% + 6px)" aria-hidden="true">{#if still}<img src={still} alt="" />{/if}</span>
+  <!-- SB-29: the tail starts a few pixels back on the clip's own tile (never before the clip), so no seam splits them, and one outline holds both. -->
+  <span class="tail" style:left="max(calc({pct(bar.from)}% + 1px), calc({pct(bar.row)}% - 6px))" style:right="{100 - pct(bar.row + bar.under)}%" aria-hidden="true">{#if still}<img src={still} alt="" />{/if}</span>
   <span class="whole" class:on style:left="calc({pct(bar.from)}% + 1px)" style:width="calc({pct(bar.end - bar.from)}% - 2px)" aria-hidden="true"></span>
 {/if}
 {#if bar.how === 'stops'}<span class="cut" style:left="{pct(bar.row)}%" aria-hidden="true"></span>{/if}

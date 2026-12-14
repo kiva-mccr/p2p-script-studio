@@ -740,8 +740,9 @@ and suggestions, keeps every version, and exports them for production.
   piece): the hatched tail runs full height from the clip's own tile with no seam, one outline round both, and the
   covered row's number sits where its own picture starts. Default: stop at the row's end (the user's pick over waits
   and keeping run-on); `clip runs` is now written, `clip stops` is read and no longer written. Scripts that never
-  chose now stop; the made-up example's row 1 gets `clip runs`. The big example (files repo) still needs `clip runs`
-  on the rows that ran on (row 10 under row 11). No library (CSS only).
+  chose now stop; the made-up example's row 1 gets `clip runs`. The big example's row 10 (scripts/bigexample) gets
+  `clip runs` too, so it still runs under row 11; row 12 keeps `clip stops` as the older written form. No library
+  (CSS only).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

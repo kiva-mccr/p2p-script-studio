@@ -448,3 +448,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   doesn't keep its drawing, what shows only on hover. Replace on the real shared drive with two people in the same
   script or page at once: the swap is an ordinary save, tried only on one computer. A calculator built by an
   assistant from the brief: the brief was written from the box's rules, not yet tried on a real assistant's output.
+- SB-29 (a long clip stops by default): a copy of the app still open from before the change reads a row with no clip
+  choice as running on, so for a teammate who hasn't reloaded, "Stop at the row's end" saved by the new app shows as
+  running on until they Reload. Older History versions that relied on running on now play and export as cuts. Only
+  reasoned about; not seen on two computers.

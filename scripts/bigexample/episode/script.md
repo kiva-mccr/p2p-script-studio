@@ -124,6 +124,8 @@ Looking out through one of the Cupola's windows, straightened.
 Files:
 - assets/cupola-windows.mp4 (edit: to 0:06.5, flatten 66% 15% 78% 25% 77% 54% 63% 47%)
 
+Timeline: clip runs
+
 # Precipitation
 
 ## 11 <!-- id: wc11k -->

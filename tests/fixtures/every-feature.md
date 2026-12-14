@@ -114,4 +114,4 @@ Files:
 - assets/credits.png
 - assets/logo.svg (timeline)
 
-Timeline: a part the app does not understand, cuts at "narrator"
+Timeline: a part the app does not understand, cuts at "narrator", clip stops
