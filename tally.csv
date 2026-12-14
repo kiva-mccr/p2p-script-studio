@@ -124,3 +124,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,255b82f,748,413,37992,6749,871,99,"SB-29: run-on joined to its clip; long clips stop by default"
 2026-12-14,bc4fe07,751,413,38086,6768,874,99,"AS-20: speed a clip to a length, or fit it to its row"
 2026-12-14,fa48590,752,414,38294,6768,875,99,"Icons a little bolder: line weight 2.5, help ? in the ⋯'s ink (UI-7b)"
+2026-12-14,d51f86e,753,414,38308,6772,876,99,"KP-36: timeline waveforms all look alike (evenly spaced bars)"
