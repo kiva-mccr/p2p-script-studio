@@ -36,6 +36,9 @@ chosen, your own (#217) included, or null while a Custom box isn't one.
   second by tests/unit/onscreen.test.ts: a collage's videos carry their edits (`clips`), a video whose start an
   earlier row's clip covered shows from where the preview has it (`into`), and an edit fitted to its row gets its turn
   (`turnOf`), as in the preview. Kiva saw the MP4 differ from the timeline on both (2026-12-14).
+- In the XML a covered clip's `<in>` is how far it has played (backwards: its `<out>` is the cut's end less that), and
+  `<out>` is always `<in>` plus its length at its speed. One that ended under the clip before is left out (a gap; the
+  MP4 holds its last frame there), never an empty clip.
 - SB-20: a clip running on is one item as long as the video; what it covers starts after it (a row's pictures, a
   hold's last frame, a placeholder's card), and a row wholly covered adds nothing. A wait (`clip` on a hold) lengthens
   the video's item. The takes, captions and markers keep their rows' times.

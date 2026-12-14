@@ -171,6 +171,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
           const item: Item = { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at, box: boxes[i] };
           const edit = clipEdit(row, b, s.path);
           if (edit) item.edit = edit;
+          if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
           if (isVideo(s.path) && at - s.start > 0.001) item.into = [at - s.start];
           return [put(i, item)];
         }).slice(-1));
@@ -269,12 +270,18 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     const into = kind === 'video' && moving ? (item.into?.[0] ?? 0) : 0;
     if (moving && about.seconds) end = Math.min(end, start + f(Math.max(0, editedLength(edit ?? null, about.seconds) - into))); // a video or take shorter than its turn ends early
     const length = end - start;
+    // A video wholly played before its item starts (a covered row's clip shorter than the cover) holds its last frame
+    // in the MP4 and the preview; here it is left out, a gap, rather than an empty clip.
+    if (into > 0 && length <= 0) return '';
     // AS-5: the cut's start is the clip's in point; at a speed, the clip uses that many more (or fewer) of the file's frames.
-    // Played forwards, a clip already `into` its cut starts that far on; backwards, its end comes that much sooner (the
-    // shorter length above), so it still starts from the cut's end less what has played.
+    // Played forwards, a clip already `into` its cut starts that far on; backwards (played from its out point down), its
+    // out point comes that much before the cut's end.
     const speed = edit ? speedOf(edit, about.seconds) : 1;
-    const inAt = (edit ? f(Math.min(edit.from ?? 0, about.seconds ?? Infinity)) : 0) + (edit?.reversed ? 0 : Math.round(f(into) * speed));
-    const outAt = inAt + Math.round(length * speed);
+    const cutIn = edit ? f(Math.min(edit.from ?? 0, about.seconds ?? Infinity)) : 0;
+    const cutOut = edit?.to !== undefined || about.seconds ? f(Math.min(edit?.to ?? Infinity, about.seconds ?? Infinity)) : null;
+    const back = !!edit?.reversed && into > 0 && cutOut !== null;
+    const inAt = back ? Math.max(cutIn, cutOut! - Math.round(f(into) * speed) - Math.round(length * speed)) : cutIn + (edit?.reversed ? 0 : Math.round(f(into) * speed));
+    const outAt = back ? cutOut! - Math.round(f(into) * speed) : inAt + Math.round(length * speed);
     const duration = moving && about.seconds ? f(about.seconds) : (longest.get(item.name) ?? length);
     // Pictures bigger or smaller than the frame are scaled to fit it (Basic Motion), as the timeline shows them.
     // A collage's picture on its own track is fitted into its box instead, and its centre moved there (Center is a
@@ -299,7 +306,7 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
       ? `<filter><effect><name>Crop</name><effectid>crop</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>${param('left', pct(l), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('right', pct(1 - r), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('top', pct(t), '<valuemin>0</valuemin><valuemax>100</valuemax>')}${param('bottom', pct(1 - b), '<valuemin>0</valuemin><valuemax>100</valuemax>')}</effect></filter>`
       : '';
     const track = kind === 'audio' ? '<sourcetrack><mediatype>audio</mediatype><trackindex>1</trackindex></sourcetrack>' : '';
-    return `<clipitem id="clipitem-${++clipId}"><name>${escapeHtml(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>${inAt}</in><out>${edit ? outAt : length}</out>${still}${fileXml(item.name, kind)}${track}${motion}${crop}${remap}</clipitem>`;
+    return `<clipitem id="clipitem-${++clipId}"><name>${escapeHtml(item.name)}</name><enabled>TRUE</enabled><duration>${duration}</duration>${rate}<start>${start}</start><end>${end}</end><in>${inAt}</in><out>${outAt}</out>${still}${fileXml(item.name, kind)}${track}${motion}${crop}${remap}</clipitem>`;
   };
 
   const tracks = p.video.map((items) => `<track>${items.map((i) => clipXml(i, 'video')).join('')}</track>`).join('');

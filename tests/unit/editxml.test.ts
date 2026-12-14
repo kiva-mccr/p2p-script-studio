@@ -287,3 +287,31 @@ describe('stretches (AS-12)', () => {
     ]);
   });
 });
+
+// KP-37: a clip whose start an earlier row's clip covers starts in the zip where the timeline shows it, partway in.
+describe('a covered clip in Resolve / Premiere (KP-37)', () => {
+  const covered = (files: string) => parseScript(`## 1 <!-- id: aaaaa -->\nDialogue:\nA drone rises.\n\nFiles:\n- assets/drone.mp4\n\nTimeline: clip runs\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nThe river.\n\nFiles:\n${files}\n`);
+  const lengths = (row: Row) => ({ seconds: row.id === 'aaaaa' ? 2 : 6, take: false });
+  const clips = (path: string) => (path.endsWith('drone.mp4') ? 5 : 20);
+  const clipItem = (xml: string, name: string) => {
+    const m = xml.match(new RegExp(`<clipitem[^>]*><name>${name}</name>.*?<start>(\\d+)</start><end>(\\d+)</end><in>(\\d+)</in><out>(\\d+)</out>`));
+    return m ? m.slice(1).map(Number) : null;
+  };
+  const info = { 'drone.mp4': { width: 1920, height: 1080, seconds: 5 }, 'river.mp4': { width: 1920, height: 1080, seconds: 20 } };
+  it('with no edit, its in point is how far it has played (3 s under the drone), its out as far on as it is long', () => {
+    const s = covered('- assets/river.mp4');
+    const p = plan(s, layout(s, lengths, clips), EDIT);
+    expect(p.video[0].find((i) => i.name === 'river.mp4')).toMatchObject({ start: 5, seconds: 3, into: [3] });
+    expect(clipItem(toXml(p, 'x', EDIT, info), 'river.mp4')).toEqual([150, 240, 90, 180]);
+  });
+  it('backwards, from the cut\'s end less what has played', () => {
+    const s = covered('- assets/river.mp4 (edit: 0:00 to 0:10, reversed)');
+    const p = plan(s, layout(s, lengths, clips), EDIT);
+    expect(clipItem(toXml(p, 'x', EDIT, info), 'river.mp4')).toEqual([150, 240, 120, 210]); // plays 7 s down to 4 s
+  });
+  it('left out when it ended under the clip before, never an empty clip', () => {
+    const s = covered('- assets/river.mp4 (edit: 0:00 to 0:02)');
+    const p = plan(s, layout(s, lengths, clips), EDIT);
+    expect(clipItem(toXml(p, 'x', EDIT, info), 'river.mp4')).toBeNull();
+  });
+});
