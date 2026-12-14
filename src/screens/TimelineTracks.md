@@ -48,3 +48,5 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   the ClipBars; both read the clip's edited length through `clipOf`.
 - A block's right-click menu is `blockActs` (AR-7b, lib/acts.md): Play from here, Show its row, in Review Comment on this row,
   and Remove for a hold or a placeholder. A click on a block is unchanged (the user's pick 7A).
+- A row an earlier row's clip runs on over (`covered`) shows its number where its own picture starts (SB-29), not at
+  its left edge under the tail, which reads as part of the clip. Covered wholly, the number stays under the tail.

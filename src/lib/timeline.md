@@ -11,8 +11,9 @@ rows a long script opens with).
 
 A clip longer than its row (SB-20): `layout` takes each video's length (`clip`, from lib/cliplength.svelte.ts). A row's
 last picture that is a video outlasting the row runs on (its shot is longer than the row, and the blocks it covers carry
-`covered`), or the row waits for it (a hold with `clip`, id `wait:<row id>`), or stops (`clip waits` / `clip stops` in
-the line; runs on is the default and never written). `overrun` is by how much. `clipBars` (SB-21) says how each such
+`covered`), or the row waits for it (a hold with `clip`, id `wait:<row id>`), or stops (`clip runs` / `clip waits` in
+the line; stopping is the default and never written, SB-29: before it running on was, so an older copy of the app
+reads a row with no clip choice as running on, docs/known-gaps.md). `overrun` is by how much. `clipBars` (SB-21) says how each such
 clip is drawn on its own tile (screens/ClipBar.svelte), from `layout`'s blocks.
 `clipEnds` (SB-27) lists the opposite: each video in a row (not a collage) shorter than its turn, where it ends,
 drawn by screens/ClipEnd.svelte. One under an earlier row's clip running on is left out: its picture doesn't show.

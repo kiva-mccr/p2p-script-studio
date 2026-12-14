@@ -23,8 +23,8 @@ export function withShape(front: string | null, shape: Shape): string | null {
 }
 
 export type After = { kind: 'hold'; seconds: number } | { kind: 'placeholder'; seconds: number; label: string };
-// SB-20: a video that is the row's last picture and outlasts the row runs on under the next row (the default, never
-// written), makes the row wait for it (a hold in silence until it ends), or stops at the row's end.
+// SB-20: a video that is the row's last picture and outlasts the row stops at the row's end (the default, never written,
+// SB-29), runs on under the next row, or makes the row wait for it (a hold in silence until it ends).
 export type Clip = 'runs' | 'waits' | 'stops';
 type Choices = {
   collage: boolean; // all the pictures at once, side by side (else one after another)
@@ -41,14 +41,14 @@ const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
 
 export function readChoices(line: string): Choices {
-  const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'runs', rest: [] };
+  const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', rest: [] };
   for (const part of split(line)) {
     let m: RegExpMatchArray | null;
     if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
     else if ((m = part.match(/^without (.+)$/i))) choices.without.push(m[1].trim());
     else if ((m = part.match(/^same place (.+)$/i))) choices.same.push(m[1].trim());
     else if ((m = part.match(/^cuts? at ((?:"[^"]+"\s*)+)$/i))) choices.cuts.push(...[...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1]));
-    else if ((m = part.match(/^clip (waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
+    else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -62,7 +62,7 @@ export function writeChoices(c: Choices): string {
   for (const path of c.without) parts.push(`without ${path}`);
   for (const path of c.same) parts.push(`same place ${path}`);
   if (c.cuts.length) parts.push(`cuts at ${c.cuts.map((w) => `"${unquote(w)}"`).join(' ')}`);
-  if (c.clip !== 'runs') parts.push(`clip ${c.clip}`);
+  if (c.clip !== 'stops') parts.push(`clip ${c.clip}`);
   parts.push(...c.rest);
   if (c.after?.kind === 'hold') parts.push(`then hold ${round(c.after.seconds)} s`);
   if (c.after?.kind === 'placeholder') {

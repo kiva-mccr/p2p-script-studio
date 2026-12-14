@@ -272,7 +272,9 @@ test('the keyboard moves across the tiles, Space looks at a file big, and Ctrl+A
   const box = await openBrowser(page);
   const tiles = box.locator('.tile');
   await expect(box.locator('.body[data-tabster]')).toHaveCount(1); // Tabster fetched and on the grid
+  await expect(tiles).toHaveCount(4); // the other scripts' files come in as they are read: → before they came went nowhere (3 runs in 12)
   await tiles.first().focus(); // this script's leaf.svg
+  await expect(tiles.first()).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(tiles.nth(1)).toBeFocused(); // on to The Water Cycle's cloud.mp4
   await page.keyboard.press('Space');

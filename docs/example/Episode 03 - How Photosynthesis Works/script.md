@@ -17,6 +17,8 @@ Files:
 - assets/leaf-closeup.jpg
 - assets/leaf-push-in.mp4
 
+Timeline: clip runs
+
 ## 2 <!-- id: p8x2m -->
 Dialogue:
 It needs three simple ingredients: sunlight, water, and carbon dioxide.

@@ -235,8 +235,9 @@ class DOMParserLike {
 
 describe('a clip longer than its row (SB-20)', () => {
   const clip = (path: string) => (path === 'assets/push-in.mp4' ? 5 : undefined);
-  it('runs on under what follows: one longer clip, the hold under it, the collage after it', () => {
-    const p = plan(script, layout(script, (row: Row) => lengths[row.id], clip), EDIT);
+  it('runs on under what follows, when asked: one longer clip, the hold under it, the collage after it', () => {
+    const runs = parseScript(source.replace('Timeline: then hold 2 s', 'Timeline: clip runs, then hold 2 s'));
+    const p = plan(runs, layout(runs, (row: Row) => lengths[row.id], clip), EDIT);
     expect(p.total).toBe(16);
     expect(p.video[0]).toEqual([
       { name: 'leaf.jpg', start: 0, seconds: 2 },

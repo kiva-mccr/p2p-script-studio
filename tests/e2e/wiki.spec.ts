@@ -178,7 +178,7 @@ const png = async (page: Page, path: string) => page.evaluate(async (path) => {
 }, path);
 
 test("a calculator's Download is offered to the script's files: Replace swaps it on the rows, Keep both adds a copy (WK-1)", async ({ page }) => {
-  const shows = cited.replace('- assets/leaf-closeup.jpg', '- assets/chart.png (edit: crop 0 0 50 50)').replace('- assets/leaf-push-in.mp4', '- assets/leaf-push-in.mp4\n\nTimeline: without assets/chart.png');
+  const shows = cited.replace('- assets/leaf-closeup.jpg', '- assets/chart.png (edit: crop 0 0 50 50)').replace('Timeline: clip runs', 'Timeline: without assets/chart.png, clip runs');
   const wiki = await openWiki(page, { [SCRIPT]: shows, 'Episode 03/assets/chart.png': PNG, 'wiki/Charts.md': '# Charts\n\n![[chart.html]]\n', 'wiki/assets/chart.html': CHART });
   await wiki.getByRole('button', { name: /^Charts/ }).click();
   const calc = page.frameLocator('iframe[title="chart.html"]');

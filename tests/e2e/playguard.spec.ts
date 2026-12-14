@@ -7,6 +7,7 @@ import { bmp } from './folder';
 // a cut clip, so the script coming back to it after the last row is PB-21's black. PB-18's stand (250 to 320 ms at
 // every cut when it was found) no longer comes back in the test browser with its fix undone: pictures.spec holds it.
 // On a machine far too busy, some stands go unread (the guard is then looser, never flaky).
+// Rows 1 and 4 run on (SB-29 made stopping the default): the guard plays the same shots as when its ceilings were set.
 const SCRIPT = `# Guard
 
 ## 1 <!-- id: a -->
@@ -15,6 +16,8 @@ A leaf, cut.
 
 Files:
 - assets/a.webm (edit: 0:00.5 to 0:02)
+
+Timeline: clip runs
 
 ## 2 <!-- id: b -->
 Dialogue:
@@ -36,6 +39,8 @@ A leaf, backwards.
 
 Files:
 - assets/c.webm (edit: reversed)
+
+Timeline: clip runs
 
 ## 5 <!-- id: e -->
 Dialogue:

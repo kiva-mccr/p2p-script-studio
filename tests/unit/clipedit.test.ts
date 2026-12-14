@@ -185,7 +185,7 @@ describe('a picture turned and cropped (AS-6)', () => {
 });
 
 describe('the edit on the timeline and in the exports (AS-5)', () => {
-  const script = parseScript(source);
+  const script = parseScript(source.replace('80% 80%)\n', '80% 80%)\n\nTimeline: clip runs\n'));
   const rowsById = new Map(script.blocks.filter((b): b is Row => b.type === 'row').map((r) => [r.id, r]));
   const len = () => ({ seconds: 2, take: true });
   const clip = (path: string) => (path === 'assets/drone.mp4' ? 20 : undefined);

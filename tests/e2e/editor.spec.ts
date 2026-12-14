@@ -352,7 +352,7 @@ test('a row turns into a section where it is, and a section back into a row, wit
   await expect(page.getByLabel('Dialogue, row 2')).toHaveValue(/Inside each cell/);
   await saved(page);
   let text = await readFile(page, SCRIPT);
-  expect(text).toContain('- assets/leaf-push-in.mp4\n\n# Part two: making sugar\n\n# Inside the leaf\n');
+  expect(text).toContain('- assets/leaf-push-in.mp4\n\nTimeline: clip runs\n\n# Part two: making sugar\n\n# Inside the leaf\n');
   expect(text).not.toContain('p8x2m');
   await page.getByRole('button', { name: 'Undo' }).click();
   await saved(page);

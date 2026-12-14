@@ -4,8 +4,8 @@
 
   // A row's clip longer than the row, drawn on the video's own tile (SB-21, the user's mock-up): its ▶ grows into a
   // see-through dark bar to where the clip ends, finished by a white box with an icon and a word for what it does.
-  // Running on, a faded, hatched tail of the video lies over the start of what follows; stopping, a red dashed cut at
-  // the row's end. A click on the bar opens the three choices there (also in the row's panel). Read only: no menu.
+  // Running on, a faded, hatched tail of the video lies over the start of what follows, joined to the tile in one
+  // outline (SB-29); stopping, a red dashed cut at the row's end. A click on the bar opens the three choices there (also in the row's panel). Read only: no menu.
   let { bar, pct, still, on, number, readOnly, onChoose }: {
     bar: ClipBar; pct: (seconds: number) => number; still: string | undefined; on: boolean; number: number | undefined;
     readOnly: boolean; onChoose: (clip: Clip) => void;
@@ -47,7 +47,9 @@
 {/snippet}
 
 {#if bar.under > 0}
-  <span class="tail" class:on style:left="{pct(bar.row)}%" style:width="{pct(bar.under)}%" aria-hidden="true">{#if still}<img src={still} alt="" />{/if}</span>
+  <!-- SB-29: the tail starts a few pixels back on the clip's own tile (never before the clip), so no seam splits them, and one outline holds both. -->
+  <span class="tail" style:left="max(calc({pct(bar.from)}% + 1px), calc({pct(bar.row)}% - 6px))" style:right="{100 - pct(bar.row + bar.under)}%" aria-hidden="true">{#if still}<img src={still} alt="" />{/if}</span>
+  <span class="whole" class:on style:left="calc({pct(bar.from)}% + 1px)" style:width="calc({pct(bar.end - bar.from)}% - 2px)" aria-hidden="true"></span>
 {/if}
 {#if bar.how === 'stops'}<span class="cut" style:left="{pct(bar.row)}%" aria-hidden="true"></span>{/if}
 {#if readOnly}
@@ -82,10 +84,11 @@
   .end { margin-left: auto; display: flex; align-items: center; gap: 4px; height: 16px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--faint); border-radius: var(--radius-s); background: var(--white); color: var(--ink); font-size: var(--text-xs); line-height: 1; white-space: nowrap; min-width: 0; overflow: hidden; }
   .words { overflow: hidden; text-overflow: ellipsis; } /* a short tile keeps the icon, the words go first */
   svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
-  .tail { position: absolute; top: 6px; bottom: 6px; overflow: hidden; border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--ink-2); z-index: 2; pointer-events: none; }
+  .tail { position: absolute; top: 1.5px; bottom: 1.5px; overflow: hidden; border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--ink-2); z-index: 2; pointer-events: none; }
   .tail img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); display: block; }
   .tail::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
-  .tail.on { box-shadow: 0 0 0 2px var(--accent); }
+  .whole { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border: 2px solid var(--ink-2); border-radius: var(--radius-m); z-index: 3; pointer-events: none; }
+  .whole.on { border-color: var(--accent); }
   .cut { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--danger); z-index: 3; pointer-events: none; }
   .menu { position: fixed; z-index: 30; width: 260px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line, var(--line-strong)); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--pop-shadow); font-size: var(--text-m); }
   .menu p { margin: 2px 8px 4px; color: var(--muted); font-size: var(--text-s); }
