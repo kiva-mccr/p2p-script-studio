@@ -65,7 +65,10 @@ test('when the browser asks again, one click reopens the folder', async ({ page 
   });
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Welcome back, Sam' })).toBeVisible();
-  await page.getByRole('button', { name: 'Open Video Scripts' }).click();
+  const reopen = page.getByRole('button', { name: 'Open Video Scripts' });
+  // As drawn, not just as read aloud: the button is a flex box, where a space between its text and a tag vanished.
+  expect(await reopen.evaluate((b) => (b as HTMLElement).innerText)).toBe('Open Video Scripts');
+  await reopen.click();
   await expect(page.getByRole('button', { name: 'Change folder' })).toBeVisible();
 });
 
