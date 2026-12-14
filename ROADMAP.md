@@ -1923,6 +1923,8 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     Timeline line. It plays muted in a box over the timeline's preview, in the MP4, and on a track of its own above
     the others in the Resolve / Premiere zip (`insetBox`, lib/collage.ts). No library: the preview's own player, the
     export's own drawing and the XML's stacked tracks already did each part.
+    - [x] **AS-22b** Reuse a file for an inset (Kiva, 2026-12-14: "The inset needs to be able to reuse from the asset
+      browser"): the inset track's Add is the Add dropdown, Choose a file… or Reuse a file… (one file).
   - [ ] **AS-23** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
     later"). Inset sound, a second inset track and other box looks (round, shadow) are not asked for.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
@@ -2486,6 +2488,10 @@ One at a time, each merged and checked live. A step with anything visible gets i
   example last). General is gone: Hide help text is in Help and helpers, Read time is Speaking speed. This computer
   keeps its folder and Speed sensors; its video memory is Timeline. No library: one list in `screens/Settings.svelte`
   (`GROUPS`). Every setting, saved key and section id is as it was. `settings.spec.ts`, `settingslist.spec.ts`.
+- [x] **ST-2** Speed sensors under Help (asked by the user, 2026-12-14: "Could the sensors go under help/debug").
+  Speed sensors left This computer for a section of their own in Help, which the user named "Help and debugging":
+  Help and helpers, Keyboard shortcuts, Speed sensors, Big example (still last). Nothing moved in what is saved (the
+  sensors save nothing). No library. `settings.spec.ts`, `sensors.spec.ts`.
 - [x] **AR-9** Shared test helpers (approved for the overnight queue, 2026-12-11; no library: Playwright's own
   `test.extend`). A `studio` fixture in tests/e2e/base.ts (`open`, `openExample`, `settled`, `readsDone`,
   `checkRounds`) and helpers in folder.ts: `checkRounds` (rounds of the check, counted as looks at the news folder),
@@ -3128,10 +3134,25 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   longer covers the row (the script scrolls up until the equation sits above it). ∑ Equation puts in an empty
   equation straight away: "Start equations from a sample" and its pop-up went (the user's pick; MathLive's ☰ menu has
   Insert). Settles EQ-1's two helpers down to one.
-- [ ] **EQ-4** No spelling or grammar squiggles on the `$…$` code in a Dialogue or On screen box while it is typed in
-  (the user, 2026-12-14). A text box is checked whole or not at all, so it needs a box that can skip parts (a richer
-  editor such as CodeMirror, already used for the wiki), or the trade-off the user turned down: no checking in rows
-  holding an equation. Unranked.
+- [x] **EQ-4** No spelling or grammar squiggles on the `$…$` code in a Dialogue or On screen box while it is typed in
+  (the user, 2026-12-14). Done by SP-1a: our own spell check never looks at an equation's code.
+
+### Our own spell check (asked by the user, 2026-12-14: Edge's squiggles in our boxes couldn't be clicked, "I would rather use ours"; mock-up https://claude.ai/artifact/74PbNpdVP8Kv4vyXxaBN2F)
+
+The app had no spell check of its own: every squiggle was the browser's. The user's picks (2026-12-14): spelling
+only for now; added words go in the script's shared word list; Go.
+
+- [x] **SP-1a** Write's Dialogue and On screen boxes (and Send back's note): Harper (Automattic, Apache-2.0, on this
+  computer, offline; about 8 MB downloaded once) underlines misspelled words while a box is typed in; a click on one
+  opens a card with up to three fixes, Ignore (this tab) and Add to the script's words (`.studio/words/`). The
+  browser's own check is off in those boxes once ours runs. Equation code, citations and link addresses are never
+  underlined (EQ-4). Settings › This computer › Spelling: British (default), American, Australian or Canadian.
+  Library check: Harper (picked: maintained, offline, suggestions, dialects), nspell + Hunspell dictionaries (last
+  release 2022), typo-js (dictionary only, slow suggestions), LanguageTool (needs a server).
+- [x] **SP-1b** The same in the Markdown boxes (CodeMirror, lib/livemd.ts): Planning, a comment, a reply and the
+  wiki. `[[Page]]` links, code, file lines and front matter are never underlined. A wiki page is the whole team's, so
+  its card has Ignore but not Add to the script's words.
+- [?] **SP-2** Grammar too (Harper's other rules), as a Settings switch. The user picked spelling only for now.
 
 ### Helpers pass (the user, 2026-12-11: 29 objects gone through in a table, https://claude.ai/artifact/C8R9WH421bBs52HV5BzKN8; ten ticked, each tried in its own working mock-up and agreed before building)
 
@@ -3510,6 +3531,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
   back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
   nothing for 1 s, and it stood 350 ms once.
+- [ ] **KP-43** (seen 2026-12-14 on PR 760's CI, not built) tests/e2e/voice.spec.ts:107, a double click on Stop (KP-27),
+  fails about 3 runs in 20 on main under load (`--repeat-each=20 --workers=8`): "Record row 1 again" shows before
+  Write's `newTake` has read the take back (`voice.hold`) and registered its Undo, so a quick Ctrl+Z finds nothing to
+  undo. The same gap is real for a person pressing Ctrl+Z at once. Find the root cause, no retries (rules/tests.md).
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

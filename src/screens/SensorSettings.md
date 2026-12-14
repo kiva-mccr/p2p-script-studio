@@ -1,9 +1,9 @@
 # `src/screens/SensorSettings.svelte`
 
-Settings > Speed sensors (CR-7): a switch that turns the sensors built into the code on (`lib/sense.ts`), the count of
+Settings > Help and debugging > Speed sensors (CR-7; its own section since ST-2, it was in This computer): a switch that turns the sensors built into the code on (`lib/sense.ts`), the count of
 readings so far, Download (the table as `speed-sensors-<date>.csv`, through the browser's downloads) and Clear.
 
-- **Used by:** `screens/ComputerSettings.svelte`. **Tests:** `tests/e2e/sensors.spec.ts`.
+- **Used by:** `screens/Settings.svelte`. **Tests:** `tests/e2e/sensors.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls

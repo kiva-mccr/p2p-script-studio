@@ -56,6 +56,10 @@ test('Settings > Speed sensors: the switch records for this page only, and Downl
   };
   await openSettings();
   const sw = page.getByRole('checkbox', { name: /Record how long things take/ });
+  // Their own section in Help and debugging (ST-2), no longer in This computer.
+  await page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name: 'Speed sensors' }).click();
+  await expect(page.locator('#settings-sensors').getByRole('checkbox', { name: /Record how long things take/ })).toBeVisible();
+  await expect(page.locator('#settings-computer').getByRole('checkbox')).toHaveCount(0);
   await expect(sw).not.toBeChecked();
   await expect(page.getByRole('button', { name: 'Download' })).toHaveCount(0);
   await sw.check();

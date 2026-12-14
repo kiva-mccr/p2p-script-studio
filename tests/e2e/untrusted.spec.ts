@@ -190,3 +190,18 @@ test('A hostile wiki page shows as text in its live box, its marks and equations
   await expect(box.locator('.md-math').first()).toBeVisible();
   expect(await planted(page)).toEqual([]);
 });
+
+test('A hostile word stays text in the spell check\'s underlines and its card (SP-1)', async ({ page }) => {
+  await setUp(page, '#/Sneaky', { 'Sneaky/script.md': SCRIPT });
+  const box = page.getByLabel('Dialogue, row 2');
+  await box.click();
+  await box.fill(`Zxqvb<img src=x onerror="window.pwned=1">qwzz and ${IMG}`);
+  const miss = page.locator('.squiggles .miss').first();
+  await expect(miss).toBeVisible({ timeout: 20_000 });
+  const at = (await miss.boundingBox())!;
+  const field = (await box.boundingBox())!;
+  await box.click({ position: { x: at.x - field.x + 4, y: at.y - field.y + at.height / 2 } });
+  await expect(page.getByRole('menu')).toBeVisible();
+  expect(await page.locator('.squiggles img, [role="menu"] img').count()).toBe(0);
+  expect(await planted(page)).toEqual([]);
+});

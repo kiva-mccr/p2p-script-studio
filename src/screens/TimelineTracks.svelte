@@ -31,6 +31,7 @@
   import RowLength from './RowLength.svelte';
   import ClipBar from './ClipBar.svelte';
   import ClipEnd from './ClipEnd.svelte';
+  import SharedFiles from './SharedFiles.svelte';
   import TimelinePanel from './TimelinePanel.svelte';
   import TimelineStrip from './TimelineStrip.svelte';
   import { wheelZoom } from '../lib/wheelzoom';
@@ -41,10 +42,10 @@
   // pictures, the playhead, the voice-over, the strip under them with ◀ ▶, the docked preview beside them (`docked`,
   // the Timeline's) and the picked block's panel. The Timeline keeps what must outlive folding (zoom, the scroll, the
   // pictures and waveforms) and passes it in. `fit` sets the zoom the first time the tracks show (issue #243); the wheel zooms through `zoomBy` (lib/wheelzoom.md).
-  let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
+  let { insets, laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, root, here, voice, player, canPlay, upright, head, scroll, docked,
     selected = $bindable(), pacing = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onStill, onPlayFrom, onNotice }: {
     insets: InsetClip[]; laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
-    fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle;
+    fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle; root?: FileSystemDirectoryHandle; here: string;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
     selected: string; pacing: { id: string; seconds: number } | null; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onStill: (seconds: number) => void;
@@ -112,15 +113,22 @@
     try {
       const { file, said } = await usable(picked);
       if (said) onNotice(said);
-      const line = markTimelineOnly(await addAsset(dir, file));
-      const path = shownFiles([line])[0].ref.target;
-      const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: '', n: -1 }, head.now ? head.headTime : 0, line);
-      if (!changes.length) onNotice('That row already shows this file as one of its pictures.');
-      apply(changes);
+      putInset(await addAsset(dir, file));
     } catch (e) {
       onNotice(problem("The file couldn't be copied into the script's folder.", 'adding a clip to the inset track', e));
     }
   }
+  // A Files line (a new file, or one from Reuse a file: Kiva, 2026-12-14) put on the inset track at the playhead.
+  function putInset(added: string) {
+    const line = markTimelineOnly(added);
+    const path = shownFiles([line])[0].ref.target;
+    const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: '', n: -1 }, head.now ? head.headTime : 0, line);
+    if (!changes.length) onNotice('That row already shows this file as one of its pictures.');
+    apply(changes);
+  }
+  // Reuse a file (SharedFiles, `one`: a single file, never a link): this script's files as they are, another's copied in.
+  let reusing = $state(false);
+  const reusedInset = (added: { line: string }[]) => added[0] && putInset(added[0].line);
   // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
   let voWidth = $state<Record<string, number>>({});
 
@@ -284,7 +292,8 @@
             {/if}
           </div>
           {#if !readOnly || insets.length}
-            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onShow={(c) => onShow?.(c.id)} />
+            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} />
+            {#if reusing && root}<SharedFiles {root} {here} {dir} where="the inset track" one onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>
       </div>

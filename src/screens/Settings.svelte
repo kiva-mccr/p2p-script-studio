@@ -12,6 +12,7 @@
   import ComputerSettings from './ComputerSettings.svelte';
     import HelperSettings from './HelperSettings.svelte';
   import ScreenChoices, { SCREENS } from './ScreenChoices.svelte';
+  import SensorSettings from './SensorSettings.svelte';
   import Shortcuts from './Shortcuts.svelte';
   import SpeedSettings from './SpeedSettings.svelte';
   import TimelineSettings from './TimelineSettings.svelte';
@@ -24,7 +25,7 @@
   let { voiceWpm = 0, root, onClose }: { voiceWpm?: number; root?: FileSystemDirectoryHandle; onClose: () => void } = $props();
   opens('window: Settings');
 
-  const NAMES = { you: 'You', computer: 'This computer', voice: 'Voice-over', speed: 'Speaking speed', timeline: 'Timeline', citations: 'Citations', helpers: 'Help and helpers', shortcuts: 'Keyboard shortcuts', big: 'Big example', ...SCREENS };
+  const NAMES = { you: 'You', computer: 'This computer', voice: 'Voice-over', speed: 'Speaking speed', timeline: 'Timeline', citations: 'Citations', helpers: 'Help and helpers', shortcuts: 'Keyboard shortcuts', sensors: 'Speed sensors', big: 'Big example', ...SCREENS };
   type Id = keyof typeof NAMES;
   // The list's order, in groups by where a person looks (ST-1, the user's pick after a blind test): what is theirs,
   // then a script's top bar from left to right. The first group has no name.
@@ -33,7 +34,7 @@
     ['The tabs', ['list', 'sides', 'review', 'assets']],
     ['Play and record', ['voice', 'speed', 'prompter', 'timeline']],
     ['Print and sources', ['print', 'citations']],
-    ['Help', ['helpers', 'shortcuts', 'big']],
+    ['Help and debugging', ['helpers', 'shortcuts', 'sensors', 'big']], // sensors moved from This computer (ST-2)
   ];
   const every = $derived(GROUPS.flatMap(([, ids]) => ids).filter((id) => (id !== 'citations' && id !== 'you') || root));
   // Each group's name, on the first of its sections that shows.
@@ -119,6 +120,7 @@
             {:else if id === 'shortcuts'}<Shortcuts />
             {:else if id === 'helpers'}<HelperSettings />
             {:else if id === 'computer'}<ComputerSettings team={root} />
+            {:else if id === 'sensors'}<SensorSettings />
             {:else if id === 'big'}<BigSettings />
             {:else}<ScreenChoices of={id} />{/if}
           </section>

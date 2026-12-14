@@ -47,7 +47,7 @@ test('Settings opens at the top, with Done still focused', async ({ page }) => {
 // AP-76: Settings in sections, one long page with the sections' names as a list down the left.
 // The list's order (ST-1): what is yours, then a script's top bar from left to right, each group under its name.
 const SECTIONS = ['You', 'This computer', 'Script list', 'Side panels', 'Review', 'Assets', 'Voice-over', 'Speaking speed', 'Teleprompter', 'Timeline', 'Print', 'Citationsteam',
-  'Help and helpers', 'Keyboard shortcuts', 'Big example'];
+  'Help and helpers', 'Keyboard shortcuts', 'Speed sensors', 'Big example'];
 const lit = (page: Page) => page.getByRole('navigation', { name: 'Sections' }).locator('[aria-current]');
 const section = (page: Page, name: string) => page.getByRole('navigation', { name: 'Sections' }).getByRole('button', { name });
 
@@ -59,8 +59,8 @@ test('Settings lists its sections, glides to the one clicked and lights the one 
   await expect(lit(page)).toHaveText('You');
   const settings = page.getByRole('dialog', { name: 'Settings' });
   await expect(settings.locator('.foot')).toHaveText(/For the whole team to see, kept in the shared folder\./); // You is the team's (ME-1)
-  await expect(page.getByRole('navigation', { name: 'Sections' }).locator('.group')).toHaveText(['The tabs', 'Play and record', 'Print and sources', 'Help']);
-  await expect(settings.locator('.band')).toHaveText(['The tabs', 'Play and record', 'Print and sources', 'Help']);
+  await expect(page.getByRole('navigation', { name: 'Sections' }).locator('.group')).toHaveText(['The tabs', 'Play and record', 'Print and sources', 'Help and debugging']);
+  await expect(settings.locator('.band')).toHaveText(['The tabs', 'Play and record', 'Print and sources', 'Help and debugging']);
   await section(page, 'This computer').click();
   await expect(lit(page)).toHaveText('This computer');
   await expect(settings.getByText('Kept in this browser only.')).toBeVisible();
