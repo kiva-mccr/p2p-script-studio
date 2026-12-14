@@ -126,3 +126,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,fa48590,752,414,38294,6768,875,99,"Icons a little bolder: line weight 2.5, help ? in the ⋯'s ink (UI-7b)"
 2026-12-14,d51f86e,753,414,38308,6772,876,99,"KP-36: timeline waveforms all look alike (evenly spaced bars)"
 2026-12-14,3fc28d4,754,416,38581,6826,883,100,"SB-30: set a row's length by hand; a script default for silent rows"
+2026-12-14,ce1da44,758,419,39078,6941,896,101,"AS-22: an inset track of clips (picture-in-picture)"
