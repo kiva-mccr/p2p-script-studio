@@ -213,7 +213,7 @@ export function between(t: number, a: number, b: number): number {
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
 // `shots`: a collage's videos' frames now, in its pictures' places.
 // `pics`: the title's equations drawn (`titlePictures`), the rest as plain text.
-// `inset` (AS-21): the inset clip of the moment, drawn in its box over the picture, under the text.
+// `inset` (AS-22): the inset clip of the moment, drawn in its box over the picture, under the text.
 function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, pics: Pics, shots?: (CanvasImageSource | null)[], inset?: Inset | null) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
@@ -229,7 +229,7 @@ function paint(g: CanvasRenderingContext2D, width: number, height: number, look:
   if (text?.lines.length) drawSub(g, text.lines, width, height);
 }
 
-// AS-21: an inset clip in its box (lib/collage.ts `insetBox`): black behind it, the picture fitted inside, a thin white
+// AS-22: an inset clip in its box (lib/collage.ts `insetBox`): black behind it, the picture fitted inside, a thin white
 // edge, as the timeline's preview draws it. A file that can't be read is its grey card with its name.
 type Inset = { look: Ready | null; shot: CanvasImageSource | null; box: Box };
 function drawInset(g: CanvasRenderingContext2D, width: number, height: number, { look, shot, box }: Inset) {
@@ -550,7 +550,7 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
     }
   };
   const letGo = () => (done(look), (look = null));
-  // AS-21: the inset track's clip of the moment, read and played as the picture track's are.
+  // AS-22: the inset track's clip of the moment, read and played as the picture track's are.
   const insets = p.insets ?? [];
   let overNow = -1;
   let over: Ready | null = null;

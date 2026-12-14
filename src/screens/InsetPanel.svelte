@@ -3,7 +3,7 @@
   import Icon from './Icon.svelte';
   import { CORNERS, secs, type Corner, type InsetClip, type InsetSize } from '../lib/timeline';
 
-  // AS-21: the picked inset clip's panel, under the tracks where a block's panel shows (Kiva's picks, 2026-12-14: one
+  // AS-22: the picked inset clip's panel, under the tracks where a block's panel shows (Kiva's picks, 2026-12-14: one
   // of four corners and small, medium or large now; dragging it anywhere later). Its cut, speed and crop are its Files
   // line's, in its row's Edit window: "Show its row" goes there.
   let { clip, number, onSet, onFree, onShow, onDrop }: {

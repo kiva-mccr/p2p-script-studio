@@ -67,7 +67,7 @@ export type Plan = {
   captions: Caption[];
   media: Map<string, Source>; // by file name in the media folder
   links: Link[]; // files given as links: not in the zip, named in their row's marker
-  insets: Item[]; // AS-21: the inset track's clips, each with its `box`; also the top track of `video`, for the XML
+  insets: Item[]; // AS-22: the inset track's clips, each with its `box`; also the top track of `video`, for the XML
 };
 
 const SVG = /\.svg$/i;
@@ -97,7 +97,7 @@ export function stretches(places: Shot[][], from: number, seconds: number): { st
 
 // What goes where. `laid` is the timeline's `layout` of the script (the same timings as under the script). With
 // `toFind` (the video, #227), a placeholder's card and a row's with no pictures list what that row still has to find.
-// `clip` (AS-21): a video's own length, for an inset clip that lasts its length (lib/cliplength.svelte.ts).
+// `clip` (AS-22): a video's own length, for an inset clip that lasts its length (lib/cliplength.svelte.ts).
 export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[]; total: number }, how: EditHow, toFind?: (row: Row) => string[],
   clip: (path: string) => number | undefined = () => undefined): Plan {
   const byId = numberedById(script);
@@ -229,7 +229,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
       if (seconds > 0.001) last = [put(0, { name: file(`card-placeholder-${n}.png`, cardOf(b.label.trim() || 'Placeholder', byId.get(b.after)?.row)), start, seconds })];
     }
   }
-  // AS-21: the inset track on top of every other, each clip scaled into its corner as a stacked collage's picture is.
+  // AS-22: the inset track on top of every other, each clip scaled into its corner as a stacked collage's picture is.
   const rowsById = new Map([...byId].map(([id, x]) => [id, x.row]));
   // Two overlapping: the later one is on show (as the preview, lib/onscreen.ts `insetAt`), and the earlier comes back
   // after it as far in as it has played; so the track is cut at every start and end, each stretch its clip of the moment.

@@ -36,4 +36,4 @@ placeholder, its seconds and words (`AfterEditor.svelte`) and ✕ Remove. Split 
   or a read time (`paceWarning`), "Back to …" (takes `lasts` off), and on a silent row "Use 4 s for every silent
   row" (`onStill`: the script's `silent rows`; Write puts silent rows set to that same length back to it). The top
   line stays one line: nothing new takes room in the panel (Kiva: the timeline is tall enough).
-- AS-21: a row's inset clips are the inset track's, so the panel's picture list leaves them out.
+- AS-22: a row's inset clips are the inset track's, so the panel's picture list leaves them out.

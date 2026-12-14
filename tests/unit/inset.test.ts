@@ -1,4 +1,4 @@
-// AS-21: the inset track (Kiva, 2026-12-14: "inset essentially another timeline worth of clips"): its part in a row's
+// AS-22: the inset track (Kiva, 2026-12-14: "inset essentially another timeline worth of clips"): its part in a row's
 // Timeline line, its clips laid out across rows, its box, and the export showing what the preview shows.
 import { describe, expect, it } from 'vitest';
 import { insetBox } from '../../src/lib/collage';
@@ -31,7 +31,7 @@ Timeline: inset assets/face.png from 1 s for 2 s
 const clip = (path: string) => (isVideo(path) ? 6 : undefined);
 const len = () => ({ seconds: 4, take: true });
 
-describe('the inset track (AS-21)', () => {
+describe('the inset track (AS-22)', () => {
   it('reads and writes its part, defaults unwritten, a path with spaces kept', () => {
     const c = readChoices('collage, inset assets/my clip.mp4 from 2 s for 3.5 s top right large, inset assets/b.png');
     expect(c.insets).toEqual([
@@ -94,7 +94,7 @@ describe('the inset track (AS-21)', () => {
   });
 });
 
-describe('moving an inset clip (AS-21)', () => {
+describe('moving an inset clip (AS-22)', () => {
   const laid = layout(script, len, clip);
   const byId = new Map(rows(script).map((r) => [r.id, r]));
   const all = insetsOf(laid.blocks, byId, clip, laid.total);
@@ -120,7 +120,7 @@ describe('moving an inset clip (AS-21)', () => {
   });
 });
 
-describe('the inset fixes from the fresh-eyes review (AS-21)', () => {
+describe('the inset fixes from the fresh-eyes review (AS-22)', () => {
   it('quotes a path with a comma, and reads it back whole', () => {
     const line = writeChoices({ ...readChoices(''), insets: [{ path: 'assets/Clip 1, final.mp4', from: 2, for: null, corner: 'top left', size: 'medium' }] });
     expect(line).toBe('inset "assets/Clip 1, final.mp4" from 2 s top left');

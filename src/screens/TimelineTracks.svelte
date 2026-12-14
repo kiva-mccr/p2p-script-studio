@@ -76,7 +76,7 @@
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
 
-  // AS-21: the inset track. A picked clip (`<row id>/<n>`) shows its panel in place of a block's; each change is its
+  // AS-22: the inset track. A picked clip (`<row id>/<n>`) shows its panel in place of a block's; each change is its
   // row's Files and Timeline line together (two rows when a clip moves to another).
   let insetPicked = $state('');
   const pickedInset = $derived(insets.find((c) => `${c.id}/${c.n}` === insetPicked));

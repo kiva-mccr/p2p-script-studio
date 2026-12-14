@@ -61,7 +61,7 @@ export function editsOf({ blocks, byId }: Stage, shot: OnScreen): (ClipEdit | nu
   return shot.paths.map((p) => (row ? inSlot(editOf(row, p), b && turnOf(b, p)) : null));
 }
 
-// AS-21: the inset clip on show at `t` seconds from the script's start (the latest started, where two overlap), how
+// AS-22: the inset clip on show at `t` seconds from the script's start (the latest started, where two overlap), how
 // far into it the playhead is (`at`), and its edit (a clip fitted to its own length, AS-20). The export's plan puts
 // the same on its inset track (lib/editxml.ts), held so by onscreen.test.ts.
 export type InsetNow = { clip: InsetClip; at: number; edit: ClipEdit | null };

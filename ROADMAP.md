@@ -1901,7 +1901,11 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     (a length typed once only), C (a length box with a lock).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
-  - [x] **AS-21** An inset track of clips (Kiva, 2026-12-14: "I need a feature to inset essentially another timeline
+  - [ ] **AS-21** (idea, unranked; Kiva, 2026-12-14: "add a find a loop feature"): in a video's Edit window, find
+    the in and out points where the clip loops without a visible jump (the last frame matches the first), so a short
+    clip can repeat smoothly to fill its row. Our reading of the ask, to confirm with Kiva before any mock-up.
+    Not built.
+  - [x] **AS-22** An inset track of clips (Kiva, 2026-12-14: "I need a feature to inset essentially another timeline
     worth of clips"; mock-up https://claude.ai/artifact/3HsmZJ5VJM88NjRZhgXMPT). Kiva's picks: A, its own track (not B,
     an inset per row, nor C, another script as the inset); four corners and S / M / L now, free drag later; sound off.
     Built so: a lane "Inset" under the voice-over; each clip starts where it is put and runs its own length across
@@ -1911,7 +1915,7 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     Timeline line. It plays muted in a box over the timeline's preview, in the MP4, and on a track of its own above
     the others in the Resolve / Premiere zip (`insetBox`, lib/collage.ts). No library: the preview's own player, the
     export's own drawing and the XML's stacked tracks already did each part.
-  - [ ] **AS-22** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
+  - [ ] **AS-23** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
     later"). Inset sound, a second inset track and other box looks (round, shadow) are not asked for.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
@@ -3466,7 +3470,11 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   covered clips start partway in too. Tests: onscreen.test.ts, video.spec "a collage's video plays its edit".
 - [ ] **KP-38** (seen 2026-12-14, not built) The video's "Rows with no take: Left out" also leaves out silent rows
   and rows given a length by hand (SB-30), and its other choice still reads "Silent, for their read time".
-- [ ] **KP-39** (seen 2026-12-14 while building AS-21, not built) The timeline strip's ◀ ▶ can stay on after a block's
+- [ ] **KP-39** (seen 2026-12-14, not built) The `speed` check (not required) fails at tests/speed/session.spec.ts:103
+  "the session at 4× slower": an element is not found in time. It failed on the main build in the same run as well as
+  the branch (PR 756, a text-only change), so main has it, not one PR. Likely a wait in the test too short under the
+  4× CPU slowdown; find the root cause, no retries (rules/tests.md).
+- [ ] **KP-40** (seen 2026-12-14 while building AS-22, not built) The timeline strip's ◀ ▶ can stay on after a block's
   hover text has gone: the text reaches past the tracks' end for a moment, the strip takes that width, and nothing makes
   it measure again until a scroll or a resize (lib/timelinescroll.svelte.ts). Seen only in timeline.spec's strip test,
   with the pointer resting on row 3; the test now keeps the pointer off.

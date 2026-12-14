@@ -11,7 +11,7 @@ export function collageBoxes(count: number, upright: boolean): Box[] {
   return Array.from({ length: count }, (_, i) => (upright ? { x: 0, y: i * each, w: 1, h: each } : { x: i * each, y: 0, w: each, h: 1 }));
 }
 
-// AS-21: an inset clip's box, in the frame's own shape (so the same fraction across and down): small, medium or
+// AS-22: an inset clip's box, in the frame's own shape (so the same fraction across and down): small, medium or
 // large (a quarter, a third, near half the frame's width), `INSET_EDGE` in from its corner. The preview, the MP4 and
 // Resolve / Premiere all place it by this.
 const INSET_WIDTH: Record<InsetSize, number> = { small: 0.24, medium: 0.34, large: 0.44 };

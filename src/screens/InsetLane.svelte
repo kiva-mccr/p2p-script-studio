@@ -4,7 +4,7 @@
   import { acts } from '../lib/acts';
   import { secs, type InsetClip } from '../lib/timeline';
 
-  // AS-21 (Kiva, 2026-12-14, mock-up "Inset track of clips", option A): the inset track under the voice-over, its clips
+  // AS-22 (Kiva, 2026-12-14, mock-up "Inset track of clips", option A): the inset track under the voice-over, its clips
   // played in a small box over the picture. A clip is a bar from where it starts for as long as it shows; click to pick
   // it (its panel is InsetPanel.svelte), drag to move it (it goes to the row under it), drag its right end to trim it.
   // Keys on a picked clip: ← → move it a tenth of a second, Shift+← → trim it, Delete takes it off.

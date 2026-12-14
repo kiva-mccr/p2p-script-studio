@@ -470,7 +470,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   test-Chromium MP4 read back; not watched side by side in Edge on Windows with Kiva's scripts. A clip Edge can't
   decode is still drawn still (named on the page). The Resolve / Premiere zip's in-point for a covered clip was
   checked in the XML only.
-- The inset track (AS-21): its video track in the Resolve / Premiere XML (scaled and moved into its corner, as a stacked
+- The inset track (AS-22): its video track in the Resolve / Premiere XML (scaled and moved into its corner, as a stacked
   collage's picture) was never opened in either app. An older copy of the app reads an inset clip's file as one more
   picture in its row's sequence (it keeps the `inset` part as typed). The preview shows an inset picture without its
   turn or crop (the video and the zip draw them). Seen only in test Chromium, not yet with real clips on the work PC.

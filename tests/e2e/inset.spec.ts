@@ -1,7 +1,7 @@
 import { expect, test, type Page } from './base';
 import { readFile, setUp } from './folder';
 
-// AS-21: the inset track (Kiva, 2026-12-14, option A): clips in a small box over the picture, timed across rows.
+// AS-22: the inset track (Kiva, 2026-12-14, option A): clips in a small box over the picture, timed across rows.
 const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;
 const text = `# Inset
 
@@ -29,7 +29,7 @@ test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('tim
 const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
 const script = (page: Page) => expect.poll(() => readFile(page, 'Inset/script.md'), { timeout: 15000 });
 
-test('an inset clip shows on its track and over the preview; the panel moves it to a corner and sizes it (AS-21)', async ({ page }) => {
+test('an inset clip shows on its track and over the preview; the panel moves it to a corner and sizes it (AS-22)', async ({ page }) => {
   await setUp(page, '#/Inset', files);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg, 1 s in, for 4 s/ });
@@ -50,7 +50,7 @@ test('an inset clip shows on its track and over the preview; the panel moves it 
   await script(page).toContain('inset assets/face.svg from 0.9 s for 4 s large');
 });
 
-test('dragging an inset clip past its row moves it, its file line with it; Delete takes it off (AS-21)', async ({ page }) => {
+test('dragging an inset clip past its row moves it, its file line with it; Delete takes it off (AS-22)', async ({ page }) => {
   await setUp(page, '#/Inset', files);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
@@ -71,7 +71,7 @@ test('dragging an inset clip past its row moves it, its file line with it; Delet
   await script(page).not.toContain('face.svg');
 });
 
-test('the playing preview shows the inset in its corner (AS-21)', async ({ page }) => {
+test('the playing preview shows the inset in its corner (AS-22)', async ({ page }) => {
   await setUp(page, '#/Inset', files);
   const t = timeline(page);
   // The playhead dragged to 2 s, inside the clip's 1 s to 5 s.
@@ -88,7 +88,7 @@ test('the playing preview shows the inset in its corner (AS-21)', async ({ page 
   expect(b.width / screen.width).toBeCloseTo(0.24, 1);
 });
 
-test('an inset dragged far past the end stays on the track, near the end (AS-21)', async ({ page }) => {
+test('an inset dragged far past the end stays on the track, near the end (AS-22)', async ({ page }) => {
   await setUp(page, '#/Inset', files);
   const t = timeline(page);
   const clip = t.getByRole('button', { name: /^Inset face\.svg/ });

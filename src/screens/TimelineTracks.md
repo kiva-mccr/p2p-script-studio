@@ -59,4 +59,4 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   The `row-length` helper (`penned`) puts a pencil in the length's place under the pointer.
 - KP-36: a take's waveform is drawn from its width on screen (`voWidth`, `bind:clientWidth` on `.vo`) through
   `evenBars`, so every take's bars are spaced alike at any zoom; `waves` holds peaks, not paths.
-- AS-21: the inset lane (`InsetLane.svelte`) sits under the voice lane, in Review only when there are inset clips. A picked inset (`insetPicked`) and a picked block (`selected`) clear each other; the inset's panel (`InsetPanel.svelte`) shows in the block panel's place. Every inset change goes through `onFiles(id, files, line)`, one call per row it touches.
+- AS-22: the inset lane (`InsetLane.svelte`) sits under the voice lane, in Review only when there are inset clips. A picked inset (`insetPicked`) and a picked block (`selected`) clear each other; the inset's panel (`InsetPanel.svelte`) shows in the block panel's place. Every inset change goes through `onFiles(id, files, line)`, one call per row it touches.

@@ -28,7 +28,7 @@ export class PreviewHost {
     const { now, into } = this.#at;
     return now ? this.#shotOf(now, into) : { paths: [], card: '', tag: '' };
   });
-  // AS-21: the inset clip of the moment (lib/onscreen.ts `insetAt`), and how far into it the playhead is.
+  // AS-22: the inset clip of the moment (lib/onscreen.ts `insetAt`), and how far into it the playhead is.
   readonly inset = $derived.by(() => {
     const { now, into, insets, byId } = this.#at;
     return now && insets.length ? insetAt(insets, byId, now.start + into) : null;
@@ -88,7 +88,7 @@ export class PreviewHost {
     if (!looked) return '';
     const from = Math.max(0, now ? blocks.indexOf(now) : 0);
     const next = blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
-    // AS-21: the inset videos on show and next after the playhead are copied ahead too.
+    // AS-22: the inset videos on show and next after the playhead are copied ahead too.
     const insets = this.#insetSoon ? this.#insetSoon.split('\n') : [];
     return [...new Set([...this.showing.paths, ...insets, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
   });

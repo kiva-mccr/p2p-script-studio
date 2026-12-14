@@ -34,7 +34,7 @@ type Choices = {
   after: After | null; // a hold or placeholder after the row
   clip: Clip; // what a last picture that is a video longer than the row does (SB-20)
   lasts: number | null; // SB-30: the row's length set by hand, over its take, read time or silent length
-  insets: Inset[]; // AS-21: clips on the inset track that start in this row
+  insets: Inset[]; // AS-22: clips on the inset track that start in this row
   rest: string[]; // parts the app doesn't understand, kept as typed
 };
 
@@ -43,7 +43,7 @@ const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
 const LASTS = new RegExp(`^lasts ${SECONDS}$`, 'i');
 
-// AS-21 (Kiva, 2026-12-14: "inset essentially another timeline worth of clips"): a clip on the inset track, a small
+// AS-22 (Kiva, 2026-12-14: "inset essentially another timeline worth of clips"): a clip on the inset track, a small
 // box over the main picture. It is kept on the row where it starts: its file is one of the row's Files lines (marked
 // for the timeline, its edit there as any clip's), and one `inset` part in the row's Timeline line says when and
 // where: `inset assets/a.mp4 from 1.5 s for 6 s top left small`. `from` is seconds after the row's start (0, the
@@ -123,7 +123,7 @@ export function editedClip(row: Row, path: string, clip: (path: string) => numbe
   return raw === undefined ? undefined : editedLength(inSlot(editOf(row, path), slot), raw);
 }
 
-// The pictures a row shows on the timeline: its pictures less the ones left out, and less its inset clips (AS-21),
+// The pictures a row shows on the timeline: its pictures less the ones left out, and less its inset clips (AS-22),
 // which play on the inset track instead.
 export function picks(row: Row): string[] {
   const c = readChoices(row.timeline);
@@ -579,7 +579,7 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
   return ends;
 }
 
-// AS-21: the inset track laid out: each inset clip from its row's start plus its `from`, for its `for` (or a video's
+// AS-22: the inset track laid out: each inset clip from its row's start plus its `from`, for its `for` (or a video's
 // edited length, a picture `STILL`), ended at the script's end. A row left out (no length) shows none. In start order;
 // where two overlap, the later one is on show (`insetAt`, lib/onscreen.ts). `n`: its place in its row's line.
 export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean };
@@ -603,7 +603,7 @@ export function changeInset(row: Row, n: number, to: Inset | null): string {
   return changeChoices(row, (c) => (c.insets = to ? c.insets.map((x, k) => (k === n ? to : x)) : c.insets.filter((_, k) => k !== n)));
 }
 
-// AS-21: an inset clip moved to start at `start` (seconds from the script's start), or added there (`n` -1, `line` its
+// AS-22: an inset clip moved to start at `start` (seconds from the script's start), or added there (`n` -1, `line` its
 // Files line): it belongs to the row whose block is under that moment (a hold or placeholder's, the row before it;
 // before every row, the first). Each row it changes, with its Files and Timeline line: one, or two when it moves rows
 // (its Files line goes with it, edit and all).
@@ -629,7 +629,7 @@ export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: In
   return out;
 }
 
-// AS-21: a row with one of its inset clips taken off: its part, and its Files line unless another inset there uses it.
+// AS-22: a row with one of its inset clips taken off: its part, and its Files line unless another inset there uses it.
 export function dropInset(row: Row, n: number): InsetChange {
   const c = readChoices(row.timeline), path = c.insets[n]?.path;
   const kept = c.insets.some((x, k) => k !== n && x.path === path);
