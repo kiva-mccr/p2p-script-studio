@@ -46,16 +46,6 @@ export function drawTex(katex: Katex, tex: string, spot: HTMLElement) {
   }
 }
 
-// Ready-made equations to start from (the user's pick, "Start equations from a sample").
-export const SAMPLES: { name: string; tex: string }[] = [
-  { name: 'Fraction', tex: '\\frac{a}{b}' },
-  { name: 'Power', tex: 'x^{2}' },
-  { name: 'Square root', tex: '\\sqrt{x}' },
-  { name: 'Greek', tex: '\\Delta T' },
-  { name: 'Reaction', tex: '\\ce{A + B -> C}' },
-  { name: 'Units', tex: '\\pu{9.81 m/s^2}' },
-];
-
 // The colours a term can take (the app's own: its blue and the timeline's branch colours), saved as \textcolor.
 export const COLOURS: { name: string; hex: string }[] = [
   { name: 'Blue', hex: '#2a5bd7' },

@@ -12,15 +12,13 @@ async function clickOn(page: Page, at: ReturnType<Page['locator']>) {
 }
 const helpersOff = (page: Page, off: string) => page.addInitScript((off) => localStorage.setItem('helpers-off', off), off);
 
-test('both helpers on: ∑ Equation offers samples, MathLive edits one, and script.md keeps plain $…$', async ({ page, studio }) => {
+test('visually: ∑ Equation puts in an empty one with no pop-up, MathLive edits it, and script.md keeps plain $…$', async ({ page, studio }) => {
   await studio.openExample();
   await cell(page).click();
   await page.keyboard.press('End');
   await page.getByRole('button', { name: '∑ Equation' }).click();
-  const menu = page.getByRole('menu');
-  await expect(menu.getByRole('menuitem')).toHaveText(['Fraction', 'Power', 'Square root', 'Greek', 'Reaction', 'Units']);
-  await menu.getByRole('menuitem', { name: 'Reaction' }).click();
-  await expect(cell(page)).toHaveValue('Every leaf you have ever seen is running a tiny factory. $\\ce{A + B -> C}$');
+  await expect(page.getByRole('menu')).toHaveCount(0); // EQ-3: no samples pop-up
+  await expect(cell(page)).toHaveValue('Every leaf you have ever seen is running a tiny factory. $ $');
   const field = page.locator('math-field');
   await expect(field).toBeFocused(); // the visual field takes the focus
   await field.evaluate((f: HTMLElement & { value: string }) => {
@@ -43,8 +41,8 @@ test('both helpers on: ∑ Equation offers samples, MathLive edits one, and scri
   await expect(cell(page)).toHaveValue(/\$\\textcolor\{#2a5bd7\}\{\\ce\{6CO2 \+ 6H2O ?-> ?C6H12O6 \+ 6O2\}\}\$$/);
 });
 
-test('both helpers off: code with a live preview, MathLive never loaded, ∑ Equation adds an empty one', async ({ page, studio }) => {
-  await helpersOff(page, 'visual-equations equation-samples');
+test('helper off: code with a live preview, MathLive never loaded, ∑ Equation adds an empty one', async ({ page, studio }) => {
+  await helpersOff(page, 'visual-equations');
   await studio.openExample();
   await cell(page).click();
   await page.keyboard.press('End');
@@ -88,14 +86,14 @@ test('a broken equation gets a red wavy line in Write and Review says why', asyn
   expect(await shown.evaluate((el) => getComputedStyle(el, '::after').content)).toBe('" (a brace is missing)"');
 });
 
-test('Settings › Helpers: both equation helpers switch, and their pictures work', async ({ page, studio }) => {
+test('Settings › Helpers: the equation helper switches, and its pictures work', async ({ page, studio }) => {
   await studio.openExample();
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('button', { name: 'Settings' }).click();
   const settings = page.getByRole('dialog', { name: 'Settings' });
   const visual = settings.getByRole('checkbox', { name: /Type equations visually/ });
   await expect(visual).toBeChecked();
-  await expect(settings.getByRole('checkbox', { name: /Start equations from a sample/ })).toBeChecked();
+  await expect(settings.getByRole('checkbox', { name: /Start equations from a sample/ })).toHaveCount(0); // went in EQ-3
 
   // The Off picture: a click on its equation shows the preview, not MathLive.
   const off = settings.getByRole('group', { name: 'Type equations visually off: try it' });
@@ -113,14 +111,6 @@ test('Settings › Helpers: both equation helpers switch, and their pictures wor
   await expect(visual).not.toBeChecked();
   await on.locator('.tag').dblclick();
   await expect(visual).toBeChecked();
-
-  // The samples' On picture: ∑ Equation offers the samples, in the picture.
-  const samples = settings.getByRole('group', { name: 'Start equations from a sample on: try it' });
-  await samples.getByRole('textbox').click();
-  await page.keyboard.press('Control+End'); // the sample goes at the cursor: put it after the words
-  await samples.getByRole('button', { name: '∑ Equation' }).click();
-  await samples.getByRole('menuitem', { name: 'Fraction' }).click();
-  await expect(samples.getByLabel('Start equations from a sample, on: a sample cell')).toHaveValue(/\$\\frac\{a\}\{b\}\$$/);
 });
 
 test('visually: a colour from the box, Ctrl+Z stays in the field, ∑ Equation never types over selected words', async ({ page, studio }) => {
@@ -145,8 +135,7 @@ test('visually: a colour from the box, Ctrl+Z stays in the field, ∑ Equation n
     el.dispatchEvent(new Event('select'));
   });
   await page.getByRole('button', { name: '∑ Equation' }).click();
-  await page.getByRole('menuitem', { name: 'Power' }).click();
-  await expect(cell(page)).toHaveValue(/^Every \$x\^\{2\}\$ leaf/);
+  await expect(cell(page)).toHaveValue(/^Every \$ \$ leaf/);
 });
 
 test("an equation's code from a script never runs or links in MathLive's field (SE-3)", async ({ page, studio }) => {
@@ -161,4 +150,60 @@ test("an equation's code from a script never runs or links in MathLive's field (
   const inside = await field.evaluate((f) => f.shadowRoot?.innerHTML ?? '');
   expect(inside).not.toMatch(/javascript:|onerror=|<img|<a /);
   expect(await page.evaluate(() => (window as unknown as { pwned?: number }).pwned)).toBeUndefined();
+});
+
+// EQ-3: MathLive's ☰ menu closes like the app's other menus, and its keyboard never covers the equation.
+const menuItem = (page: Page) => page.locator('math-field').getByRole('menuitem').first();
+async function openMenu(page: Page) {
+  await page.locator('math-field [part=menu-toggle]').click();
+  await expect(menuItem(page)).toBeVisible();
+}
+test("MathLive's ☰ menu closes on Esc, a second tap on ☰ and a click in the equation, which stays open", async ({ page, studio }) => {
+  await studio.openExample();
+  await cell(page).click();
+  await page.keyboard.press('End');
+  await page.getByRole('button', { name: '∑ Equation' }).click();
+  const field = page.locator('math-field');
+  await expect(field).toBeFocused();
+
+  await openMenu(page);
+  await page.keyboard.press('Escape');
+  await expect(menuItem(page)).toBeHidden();
+  await expect(field).toBeFocused(); // Esc closed the menu only, not the equation
+
+  await openMenu(page);
+  await page.locator('math-field [part=menu-toggle]').click();
+  await expect(menuItem(page)).toBeHidden();
+
+  await openMenu(page);
+  const box = (await field.boundingBox())!;
+  await page.mouse.click(box.x + 20, box.y + box.height / 2);
+  await expect(menuItem(page)).toBeHidden();
+  await expect(field).toBeVisible();
+
+  await openMenu(page);
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape'); // a second Esc leaves the equation, as before
+  await expect(field).toHaveCount(0);
+  await expect(cell(page)).toBeFocused();
+});
+
+test("MathLive's keyboard on the last row: the script scrolls up until the equation is above it", async ({ page, studio }) => {
+  await studio.openExample();
+  const last = page.getByLabel(/^Dialogue, row \d+$/).last();
+  await last.click();
+  await page.keyboard.press('End');
+  await page.getByRole('button', { name: '∑ Equation' }).click();
+  const field = page.locator('math-field');
+  await expect(field).toBeFocused();
+  await page.locator('math-field [part=virtual-keyboard-toggle]').click();
+  const plate = page.locator('.MLK__plate');
+  await expect(plate).toBeVisible();
+  await expect(async () => {
+    const keys = (await plate.boundingBox())!;
+    const at = (await field.boundingBox())!;
+    expect(keys.height).toBeGreaterThan(100);
+    expect(at.y + at.height).toBeLessThanOrEqual(page.viewportSize()!.height - keys.height);
+    expect(at.y).toBeGreaterThanOrEqual(0);
+  }).toPass();
 });

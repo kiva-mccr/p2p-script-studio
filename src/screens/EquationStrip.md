@@ -2,8 +2,8 @@
 
 The strip under a Write cell while it is typed in (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1).
 With the caret in an equation: MathLive's field ("Type equations visually" on, `MathField.svelte`) or a live preview
-of its code (off), and four colour dots (colour a term). Elsewhere: ∑ Equation, a menu of samples ("Start equations
-from a sample" on) or an empty equation (off).
+of its code (off), and four colour dots (colour a term). Elsewhere: ∑ Equation, an empty equation (its samples
+menu went on 2026-12-14, the user's pick: MathLive's ☰ menu has Insert).
 
 - **Used by:** `TextField.svelte` (when given `equations`). **Tests:** `tests/e2e/equations.spec.ts`.
 - **Tour:** none.

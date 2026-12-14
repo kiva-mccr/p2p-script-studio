@@ -3046,6 +3046,15 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   draws each as a picture (KaTeX drawn to a canvas by modern-screenshot, both already in the app; lib/texpicture.md).
   plainTex stays the fallback: before KaTeX loads, for an equation it can't read, or if the picture fails. No new
   library (MathJax's SVG output was the other choice: a second renderer that would look unlike Review).
+- [x] **EQ-3** The equation box (the user's report, 2026-12-14): MathLive's ☰ menu closes on Esc (staying in the
+  equation), a second tap on ☰ and a click in the equation, not only a click well away from it; its symbol keyboard no
+  longer covers the row (the script scrolls up until the equation sits above it). ∑ Equation puts in an empty
+  equation straight away: "Start equations from a sample" and its pop-up went (the user's pick; MathLive's ☰ menu has
+  Insert). Settles EQ-1's two helpers down to one.
+- [ ] **EQ-4** No spelling or grammar squiggles on the `$…$` code in a Dialogue or On screen box while it is typed in
+  (the user, 2026-12-14). A text box is checked whole or not at all, so it needs a box that can skip parts (a richer
+  editor such as CodeMirror, already used for the wiki), or the trade-off the user turned down: no checking in rows
+  holding an equation. Unranked.
 
 ### Helpers pass (the user, 2026-12-11: 29 objects gone through in a table, https://claude.ai/artifact/C8R9WH421bBs52HV5BzKN8; ten ticked, each tried in its own working mock-up and agreed before building)
 
