@@ -20,8 +20,13 @@ columns to read (or a dot for a folded one), the take to listen to, and the flag
   again; a new thing that does must be added to it, or its quotes go unmarked.
 - `in:grow` only while `growing()` (Only changed rows turned off): a row drawn as it comes near the screen must not
   grow in, or scrolling would push the page about.
-- The files' previews (`FilePreviews`, Kiva 2026-12-10) sit above the Images & files cell, outside it: the cell's
-  text and its quotes are as before.
+- The files' previews (`FilePreviews`, Kiva 2026-12-10) sit above the Images & files cell, outside it. The cell
+  keeps every file's name, one a line, so quotes are found as before (RV-34, Kiva 2026-12-14): a picture's name is
+  laid over that picture with CSS anchor positioning (`anchor`, the `.file-col` box holds both) and shown on hover,
+  or always while an open comment quotes it (`quoted`, from Review); any other file is a chip. Only the name's
+  words take the mouse, so the rest of the picture still opens it.
+- The files cell is its own `<p>` branch: the other cells' first node must stay their text (tests and selections
+  start from `firstChild`), and an `{#if}` inside the `<p>` would put an empty node first.
 - `text` is the cell-text function (`fieldText as text`): never name a snippet `text`.
 - Who says the row (UI-4): `named` is the speaker's dot colour where the row names its speaker (Review's
   `whoShown`, the same rows Write names), else null; the narrator is never named, nor anyone in a script with one voice.

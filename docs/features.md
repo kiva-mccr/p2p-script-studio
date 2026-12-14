@@ -105,7 +105,8 @@ Status: a first working version. What it does today:
   in place, a slim player for sound, or the first lines of a Word, text, Markdown or CSV file. Other kinds
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
   fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Review
-  shows the same previews above the file names, and History shows them for the files a version put in or took out
+  shows the same previews, each with its name over it on hover as in Write (a name can still be selected to comment
+  on, and one a comment quotes stays shown), and the files with no preview as chips; and History shows them for the files a version put in or took out
   (taken out in grey). Previews are small copies
   (a video shows a still until you press ▶), made as their rows come near the screen; until then a grey box holds
   the place, so long scripts with big photos scroll smoothly. A picture's small copy, or a video's still, is kept in this browser (about
