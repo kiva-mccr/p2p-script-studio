@@ -24,7 +24,9 @@ history is in git (`git log -- .claude/status.md`).
   starts partway in; the user's report 2026-12-14). KP-38 (Left out drops silent rows) waits to be ranked.
   RV-34 is done (Review's pictures carry their names on hover, as in Write, the user's pick 2026-12-14).
   EQ-3 is done (the user's report, 2026-12-14): MathLive's ☰ menu closes on Esc, ☰ again or a click in the
-  equation; its keyboard no longer covers the row; ∑ Equation adds an empty one (samples gone). EQ-4 waits to be ranked.
+  equation; its keyboard no longer covers the row; ∑ Equation adds an empty one (samples gone). EQ-4 is done by SP-1a.
+  SP-1a is done (our own spell check, Harper, in Write's boxes: click an underlined word for fixes, Ignore, Add to
+  the script's words; the user's picks 2026-12-14). SP-1b (the same in the wiki, Planning and comment boxes) is next.
   Each in ROADMAP.md "Known problems"; at most two building at once.
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and

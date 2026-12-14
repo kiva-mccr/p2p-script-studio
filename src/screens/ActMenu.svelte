@@ -9,7 +9,7 @@
   import Icon from './Icon.svelte';
   import IcEllipsis from '@lucide/svelte/icons/ellipsis';
   // The right-click menu (AR-7b, the user's pick 1C): the actions of the thing under the pointer and their keys, from
-  // its own list (lib/acts.md). Shift+right-click gives the browser's menu, and so does a text box (spell-check).
+  // its own list (lib/acts.md). Shift+right-click gives the browser's menu, and so does a text box (Copy and Paste).
   // Drawn by Bits UI's DropdownMenu (MIT; the user's pick): arrow keys, a first letter, Esc, and it stays on screen.
   // One for the whole app, in App.svelte.
   import { DropdownMenu } from 'bits-ui';

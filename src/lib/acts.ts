@@ -35,7 +35,7 @@ export function thingAt(target: EventTarget | null): { el: Element; list: (Act |
   return null;
 }
 
-/** The actions a right-click on `target` shows; null in a text box (the browser's menu, with its spell-check,
+/** The actions a right-click on `target` shows; null in a text box (the browser's menu, with its Copy and Paste,
  * stays), or where nothing has a list. */
 export function actsAt(target: EventTarget | null): (Act | '-')[] | null {
   if (!(target instanceof Element) || target.closest('input, textarea, select, [contenteditable]')) return null;

@@ -17,6 +17,7 @@ Episode 03 - How Photosynthesis Works/
     files/      files attached to comments, one folder per comment or reply
     summary/    what the script list shows, for computers new to the folder (PF-12)
     notes/      the reviewers' notes for the writer, and the writer's ticks on them (#248)
+    words/      the script's own words for the spell check, one file per word added (SP-1)
 ```
 
 The picked folder itself has a `.studio/` too, for what every script shares (AP-31):
@@ -105,6 +106,17 @@ A change, a delete (`"removed": true`) or a tick in Write is a new file with the
 wrote the note, `who` this file, `made` is when the note was first added. The notes made since the newest "Sent for
 review" go with the send back, copied into its History entry (`notes`, below); the sender's own note is its `message`,
 and ticks on it use the send back's id.
+
+## words/: the script's own words (SP-1)
+
+The spell check's Add to the script's words: `words/20261214T190000123Z_k2m9qa7x.json` (time, a random id):
+
+```json
+{ "v": 1, "word": "Zorbleton", "who": "Sam", "when": "2026-12-14T19:00:00.123Z" }
+```
+
+Every word in the folder is the script's, for everyone who opens it; the same word added twice is one word. Nothing
+takes a word out yet (deleting its file does).
 
 ## changes/: saving (FX-2)
 

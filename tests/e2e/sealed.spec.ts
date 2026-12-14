@@ -142,3 +142,12 @@ test('the sealed app doesn\'t offer the speech models when they are already adde
   await page.waitForTimeout(500); // a window: the card would have shown
   await expect(page.getByRole('region', { name: 'Speech models' })).toHaveCount(0);
 });
+
+test('the sealed app has our spell check, Harper inside the file (SP-1)', async ({ page }) => {
+  await page.goto(`./${SEALED_FILE}`);
+  await page.getByRole('button', { name: 'Open the example' }).click();
+  await page.getByText('How Photosynthesis Works').click();
+  await page.getByLabel('Dialogue, row 1').fill('Plants use sunlite.');
+  await expect(page.locator('.squiggles .miss', { hasText: 'sunlite' })).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByLabel('Dialogue, row 1')).toHaveAttribute('spellcheck', 'false');
+});
