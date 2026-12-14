@@ -1,13 +1,17 @@
 <script lang="ts">
   import IcX from '@lucide/svelte/icons/x';
+  import IcPencil from '@lucide/svelte/icons/pencil';
   import Icon from './Icon.svelte';
   import { CORNERS, secs, type Corner, type InsetClip, type InsetSize } from '../lib/timeline';
 
   // AS-22: the picked inset clip's panel, under the tracks where a block's panel shows (Kiva's picks, 2026-12-14: one
   // of four corners and small, medium or large now; dragging it anywhere later). Its cut, speed and crop are its Files
   // line's, in its row's Edit window: "Show its row" goes there.
-  let { clip, number, onSet, onFree, onShow, onDrop }: {
-    clip: InsetClip; number: number; onSet: (corner: Corner, size: InsetSize) => void; onFree: () => void; onShow: () => void; onDrop: () => void;
+  // Kiva (2026-12-14): Edit… opens the clip's own Edit window; its delay (`from`) is typed here, and by default it
+  // waits for a clip running on under its row (the toggle sets `over`).
+  let { clip, number, onSet, onFree, onEdit, onDelay, onOver, onShow, onDrop }: {
+    clip: InsetClip; number: number; onSet: (corner: Corner, size: InsetSize) => void; onFree: () => void; onEdit: () => void;
+    onDelay: (from: number) => void; onOver: (over: boolean) => void; onShow: () => void; onDrop: () => void;
   } = $props();
   const SIZES: [InsetSize, string][] = [['small', 'S'], ['medium', 'M'], ['large', 'L']];
 </script>
@@ -15,11 +19,16 @@
 <div class="panel">
   <div class="line">
     <strong>Inset <span data-hide>{clip.path.split('/').at(-1)}</span> · {secs(clip.seconds)}</strong>
-    <span class="muted">from row {number}{clip.from ? `, ${secs(clip.from)} in` : ''}</span>
+    <span class="muted">from row {number}, starts</span>
+    <input class="delay" type="number" min="0" step="0.1" aria-label="Delay in seconds" value={clip.from}
+      onchange={(e) => { const v = Number(e.currentTarget.value); if (Number.isFinite(v) && v >= 0) onDelay(Math.round(v * 10) / 10); }} />
+    <span class="muted">s after</span>
+    <label class="muted wait"><input type="checkbox" checked={!clip.over} onchange={(e) => onOver(!e.currentTarget.checked)} /> a clip running on ends</label>
     {#if clip.for}<button class="link small-text" onclick={onFree}>Back to its own length</button>{/if}
     <span class="grow"></span>
+    <button class="plain" onclick={onEdit}><Icon of={IcPencil} size={14} /> Edit…</button>
     <button class="plain" onclick={onShow}>Show its row</button>
-    <button class="plain" onclick={onDrop}><Icon of={IcX} size={14} /> Remove</button>
+    <button class="plain" title="Remove from the inset track" aria-label="Remove" onclick={onDrop}><Icon of={IcX} size={14} /></button>
   </div>
   <div class="line">
     <span class="segs" role="group" aria-label="Corner">
@@ -46,5 +55,7 @@
   .segs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-m); font-weight: 500; }
   .segs button.on { background: var(--white); box-shadow: var(--shadow-1); }
   .plain { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-l); background: var(--white); font-size: var(--text-m); font-weight: 500; }
+  .delay { width: 64px; min-height: 32px; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); font: inherit; }
+  .wait { display: inline-flex; align-items: center; gap: 4px; }
   .help { flex-basis: 100%; font-size: var(--text-s); color: var(--muted); }
 </style>

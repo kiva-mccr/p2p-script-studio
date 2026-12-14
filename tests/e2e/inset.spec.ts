@@ -120,3 +120,29 @@ test('Add on the inset track chooses a new file or reuses one from another scrip
   await (await chooser).setFiles({ name: 'star.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg('#ffcc00')) });
   await script(page).toContain('inset assets/star.svg');
 });
+
+test('an inset snaps to a row start; its panel sets a delay, the wait for a run-on, and opens Edit (Kiva, 2026-12-14)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
+  const row2 = (await t.getByRole('button', { name: /^Row 2 · / }).boundingBox())!;
+  const at = (await clip.boundingBox())!;
+  // Its start let go 5 px short of row 2's start: it lands on it exactly (no `from`).
+  await page.mouse.move(at.x + 10, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(row2.x - 5 + 10, at.y + at.height / 2, { steps: 6 });
+  await expect(t.locator('[data-snapped]')).toBeVisible();
+  await page.mouse.up();
+  await script(page).toMatch(/## 2 [\s\S]*Timeline: inset assets\/face\.svg for 4 s top left small/);
+  // The panel: a delay typed, then the tick box off (`over run-on`).
+  const delay = t.getByRole('spinbutton', { name: 'Delay in seconds' });
+  await delay.fill('2');
+  await delay.press('Enter');
+  await script(page).toContain('inset assets/face.svg from 2 s for 4 s top left small');
+  await t.getByRole('checkbox', { name: /a clip running on ends/ }).uncheck();
+  await script(page).toContain('inset assets/face.svg from 2 s for 4 s top left small over run-on');
+  await t.getByRole('button', { name: 'Edit…' }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

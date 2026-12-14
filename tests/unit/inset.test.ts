@@ -5,7 +5,8 @@ import { insetBox } from '../../src/lib/collage';
 import { EDIT, plan } from '../../src/lib/editxml';
 import { insetAt } from '../../src/lib/onscreen';
 import { parseScript, rows } from '../../src/lib/script';
-import { changeInset, dropInset, insetsOf, isVideo, layout, picks, placeInset, readChoices, writeChoices } from '../../src/lib/timeline';
+import { changeInset, dropInset, insetEdit, insetsOf, isVideo, layout, picks, placeInset, readChoices, snapTo, withInsetEdit, writeChoices } from '../../src/lib/timeline';
+import { NO_EDIT } from '../../src/lib/clipedit';
 import { itemAt } from '../../src/lib/video';
 
 const script = parseScript(`## 1 <!-- id: aaaaa -->
@@ -133,5 +134,58 @@ describe('the inset fixes from the fresh-eyes review (AS-22)', () => {
     const byId = new Map(rows(script).map((r) => [r.id, r]));
     const sun = { path: 'assets/sun.jpg', from: 0, for: null, corner: 'bottom right' as const, size: 'medium' as const, id: '', n: -1 };
     expect(placeInset(laid.blocks, byId, sun, 5, 'assets/sun.jpg')).toEqual([]);
+  });
+});
+
+// Kiva, 2026-12-14 (quick fixes before Wednesday's rework): an inset waits for a clip running on under its row, unless
+// `over run-on`; snapping; Edit… writes the clip's own Files line.
+describe('the inset quick fixes', () => {
+  const runOn = parseScript(`## 1 <!-- id: aaaaa -->
+Dialogue:
+One two three.
+
+Files:
+- assets/long.mp4
+
+Timeline: clip runs
+
+## 2 <!-- id: bbbbb -->
+Dialogue:
+Four five six seven eight nine ten eleven twelve thirteen.
+
+Files:
+- assets/sun.jpg
+- assets/face.png (timeline)
+
+Timeline: inset assets/face.png from 1 s for 2 s
+`);
+  const long = (path: string) => (path.endsWith('long.mp4') ? 10 : undefined);
+  it('waits for a clip running on under its row, unless over run-on', () => {
+    const laid = layout(runOn, len, long);
+    const b2 = laid.blocks.find((b) => b.id === 'bbbbb')!;
+    const covered = b2.covered?.seconds ?? 0;
+    expect(covered).toBeGreaterThan(0);
+    const byId = new Map(rows(runOn).map((r) => [r.id, r]));
+    expect(insetsOf(laid.blocks, byId, long, laid.total)[0].start).toBeCloseTo(b2.start + covered + 1);
+    const row2 = byId.get('bbbbb')!;
+    const over = { ...row2, timeline: 'inset assets/face.png from 1 s for 2 s over run-on' };
+    expect(readChoices(over.timeline).insets[0].over).toBe(true);
+    expect(writeChoices(readChoices(over.timeline))).toBe('inset assets/face.png from 1 s for 2 s over run-on');
+    expect(insetsOf(laid.blocks, new Map([...byId, ['bbbbb', over]]), long, laid.total)[0].start).toBeCloseTo(b2.start + 1);
+    // Placed by time, `from` counts from where the run-on ends.
+    const moved = placeInset(laid.blocks, byId, { ...readChoices(row2.timeline).insets[0], id: 'bbbbb', n: 0 }, b2.start + covered + 2.5);
+    expect(moved.at(-1)!.line).toBe('inset assets/face.png from 2.5 s for 2 s');
+  });
+  it('snaps to the nearest point within reach', () => {
+    expect(snapTo(4.1, [0, 4, 4.3], 0.2)).toBe(4);
+    expect(snapTo(4.25, [0, 4, 4.3], 0.2)).toBe(4.3);
+    expect(snapTo(5, [0, 4], 0.2)).toBeNull();
+  });
+  it('reads and writes the edit on the inset file’s own line', () => {
+    const row = rows(script)[0];
+    expect(insetEdit(row, 'assets/my presenter.mp4')).toBeNull();
+    const files = withInsetEdit(row, 'assets/my presenter.mp4', { ...NO_EDIT, speed: 2 });
+    expect(files[0]).toBe(row.files[0]);
+    expect(files[1]).toMatch(/^assets\/my presenter\.mp4 \(edit: .*2×\) \(timeline\)$/);
   });
 });

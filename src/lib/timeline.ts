@@ -5,7 +5,7 @@
 import { diffArrays } from 'diff';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
-import { editedLength, inSlot } from './clipedit';
+import { editedLength, inSlot, readEdit, withEdit, type ClipEdit } from './clipedit';
 import { editOf, plain as unmarked, shown, shownFiles } from './shown';
 import { frontValue, setFrontValue, withLine, type Row, type Script } from './script';
 
@@ -51,13 +51,16 @@ const LASTS = new RegExp(`^lasts ${SECONDS}$`, 'i');
 // and size (bottom right and medium are the defaults, unwritten). It may last past its row, over the rows after it.
 export type Corner = 'top left' | 'top right' | 'bottom left' | 'bottom right';
 export type InsetSize = 'small' | 'medium' | 'large';
-export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize };
+// `over` (Kiva, 2026-12-14): by default an inset waits for a clip running on under its row from the row before
+// (SB-20), as the row's own pictures do, and `from` counts from where that clip ends; `over run-on` starts it from the
+// row's own start, over the running clip.
+export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize; over?: boolean };
 export const CORNERS: Corner[] = ['top left', 'top right', 'bottom left', 'bottom right'];
-const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?$`, 'i');
+const INSET = new RegExp(`^inset ("[^"]+"|.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?( over run-on)?$`, 'i');
 export function writeInset(i: Inset): string {
   // A path with a comma (common in Windows names) is quoted: the line's parts are split on commas outside quotes.
   const path = /[,"]/.test(i.path) ? `"${i.path.replace(/"/g, '”')}"` : i.path;
-  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, i.corner !== 'bottom right' && i.corner, i.size !== 'medium' && i.size]
+  return [`inset ${path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, i.corner !== 'bottom right' && i.corner, i.size !== 'medium' && i.size, i.over && 'over run-on']
     .filter(Boolean).join(' ');
 }
 
@@ -72,7 +75,7 @@ export function readChoices(line: string): Choices {
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
     else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim().replace(/^"(.*)"$/, '$1'), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
-      corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize });
+      corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize, ...(m[6] ? { over: true } : {}) });
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -583,13 +586,15 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
 // edited length, a picture `STILL`), ended at the script's end. A row left out (no length) shows none. In start order;
 // where two overlap, the later one is on show (`insetAt`, lib/onscreen.ts). `n`: its place in its row's line.
 export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean };
+// How long an inset waits after its row starts: the run-on covering the row (unless `over`).
+const waitFor = (b: TimeBlock, i: { over?: boolean }) => (i.over ? 0 : Math.min(b.covered?.seconds ?? 0, b.seconds));
 export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
   const out: InsetClip[] = [];
   for (const b of blocks) {
     const row = b.kind === 'row' ? byId.get(b.id) : undefined;
     if (!row) continue;
     readChoices(row.timeline).insets.forEach((i, n) => {
-      const start = b.start + i.from, video = isVideo(i.path);
+      const start = b.start + waitFor(b, i) + i.from, video = isVideo(i.path);
       const own = i.for ?? (video ? editedClip(row, i.path, clip) ?? STILL : STILL);
       const seconds = Math.min(own, total - start);
       if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video });
@@ -613,7 +618,7 @@ export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: In
   const at = rowsIn.findLast((b) => b.start <= start + 1e-6) ?? rowsIn[0];
   const to = at && byId.get(at.id);
   if (!to) return [];
-  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size };
+  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start - waitFor(at, clip)) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size, ...(clip.over ? { over: true } : {}) };
   const from = clip.n >= 0 ? byId.get(clip.id) : undefined;
   // A file the row already shows as a picture stays its picture (its Files line is the row's own, not the inset's).
   if (to.id !== from?.id && picks(to).includes(clip.path)) return [];
@@ -634,6 +639,21 @@ export function dropInset(row: Row, n: number): InsetChange {
   const c = readChoices(row.timeline), path = c.insets[n]?.path;
   const kept = c.insets.some((x, k) => k !== n && x.path === path);
   return { id: row.id, files: kept || !path ? row.files : row.files.filter((_, k) => !fileIs(row.files, k, path)), line: changeInset(row, n, null) };
+}
+// An inset clip's edit (cut, speed, crop: its Files line's, Kiva 2026-12-14 "Edit…" on the inset panel): read, and
+// the row's Files with it changed. The line is found by path; none (a hand-edited script): null, and the files as they were.
+export const insetEdit = (row: Row, path: string): ClipEdit | null => {
+  const k = row.files.findIndex((_, i) => fileIs(row.files, i, path));
+  return k < 0 ? null : readEdit(row.files[k]);
+};
+export const withInsetEdit = (row: Row, path: string, edit: ClipEdit): string[] =>
+  row.files.map((l, i) => (fileIs(row.files, i, path) ? withEdit(l, edit) : l));
+
+// Snapping (Kiva's pick A, 2026-12-14): the nearest of `points` within `near` seconds of `t`, or null.
+export function snapTo(t: number, points: number[], near: number): number | null {
+  let best: number | null = null;
+  for (const p of points) if (Math.abs(p - t) <= near && (best === null || Math.abs(p - t) < Math.abs(best - t))) best = p;
+  return best;
 }
 // Whether the `k`th of a row's Files lines is the file at `path` (read through lib/shown.ts, the one door).
 const fileIs = (files: string[], k: number, path: string) => { const r = shownFiles(files)[k]?.ref; return r?.kind === 'path' && r.target === path; };
