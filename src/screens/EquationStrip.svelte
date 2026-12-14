@@ -1,15 +1,14 @@
 <script lang="ts">
-  import { COLOURS, SAMPLES, drawTex, loadKatex } from '../lib/equations';
-  import { outside } from '../lib/outside';
+  import { COLOURS, drawTex, loadKatex } from '../lib/equations';
   import MathField from './MathField.svelte';
 
   // Under a Write cell while it is typed in (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1). The
   // caret in an equation: MathLive's field to edit it ("Type equations visually" on), or a live preview of its code
-  // (off); either way, colours for a term. Elsewhere: ∑ Equation, which offers samples ("Start equations from a
-  // sample" on) or puts in an empty one (off).
-  let { tex, visual, samples, focusField, onTex, onInsert, onColour, onLeave }: {
+  // (off); either way, colours for a term. Elsewhere: ∑ Equation, which puts in an empty one (the samples menu it
+  // offered went, the user's pick 2026-12-14: MathLive's own ☰ menu has Insert).
+  let { tex, visual, focusField, onTex, onInsert, onColour, onLeave }: {
     tex: string | null; // the code of the equation the caret is in, or null
-    visual: boolean; samples: boolean;
+    visual: boolean;
     focusField: boolean; // the MathLive field takes the focus once ready (a click on an equation, a new one)
     onTex: (tex: string) => void; // the field changed the equation
     onInsert: (tex: string) => void; // a new equation where the caret is ('' for an empty one)
@@ -17,7 +16,6 @@
     onLeave: () => void; // back to the words after the equation
   } = $props();
 
-  let menu = $state(false);
   let field = $state<MathField>();
 
   function preview(node: HTMLElement, code: string) {
@@ -26,10 +24,6 @@
     return { update: draw };
   }
 
-  function add() {
-    if (samples) menu = !menu;
-    else onInsert('');
-  }
   function paint(hex: string) {
     if (visual) field?.paint(hex);
     else onColour(hex);
@@ -52,18 +46,7 @@
       {/each}
     </div>
   {:else}
-    <span class="add" {@attach outside(() => (menu = false))}>
-      <button class="btn" aria-haspopup={samples ? 'menu' : undefined} aria-expanded={samples ? menu : undefined} onmousedown={keep} onclick={add}>∑ Equation</button>
-      {#if menu}
-        <span class="menu" role="menu">
-          {#each SAMPLES as s (s.name)}
-            <button role="menuitem" onmousedown={keep} onclick={() => ((menu = false), onInsert(s.tex))}
-              onkeydown={(e) => e.key === 'Escape' && (e.stopPropagation(), (menu = false))}>
-              <span class="m" aria-hidden="true" use:preview={s.tex}></span>{s.name}</button>
-          {/each}
-        </span>
-      {/if}
-    </span>
+    <button class="btn" onmousedown={keep} onclick={() => onInsert('')}>∑ Equation</button>
   {/if}
 </div>
 
@@ -78,13 +61,6 @@
   .colours { display: flex; align-items: center; gap: 6px; }
   .dot { width: 22px; height: 22px; padding: 0; border: 2px solid var(--ground); border-radius: var(--round); box-shadow: 0 0 0 1px var(--line-strong); }
   .dot:hover { box-shadow: 0 0 0 2px var(--ink); }
-  .add { position: relative; }
   .btn { min-height: 32px; padding: 0 10px; border: 1px solid var(--line); border-radius: var(--radius-l); background: none; color: var(--ink); font-size: var(--text-m); }
   .btn:hover { color: var(--accent); }
-  .menu { position: absolute; top: 38px; left: 0; z-index: 5; display: grid; grid-template-columns: 1fr 1fr; gap: 2px; width: 300px; padding: 6px;
-    border: 1px solid var(--line-strong); border-radius: var(--radius-xl); background: var(--ground); box-shadow: var(--pop-shadow); }
-  .menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: var(--radius-m);
-    background: none; color: var(--ink); font-size: var(--text-m); text-align: left; }
-  .menu button:hover, .menu button:focus-visible { background: color-mix(in srgb, var(--accent) 10%, transparent); }
-  .m { font-size: var(--text-l); }
 </style>

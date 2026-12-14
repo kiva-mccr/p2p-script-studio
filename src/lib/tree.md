@@ -49,7 +49,10 @@ versions' `parents` as they are today.
 - `z` (History's zoom over how much dots grow) moves nothing: it only lets squeezed dots and their labels show as
   they would with that much room.
 - A long history squeezes its older part (`old`, `tight`) once an even step would be under 26 px; the newest 12
-  keep 36 px each. `tiny` and `quiet` tell the screen to draw a small dot and leave the label off there.
+  keep 36 px each. `tiny` tells the screen to draw a small dot there.
+- `roomFor` (HI-8) picks the labels shown: one shows only where it keeps clear of those already kept on its line;
+  lit, official and this person's newest dots claim room first, then the newest back. The screen passes widths and
+  places in the drawing's units (a label is drawn at `s`, so its width there is its width on screen times `s`).
 - Lines are returned in drawing order: plain ones, the white edges of bridges, then the lines that hop. A new kind
   of line that hops goes in `over`.
 - `preview` adds what a join would make as one more node (`ghost`), drawn in dashes by the same code as every real

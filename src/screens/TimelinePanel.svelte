@@ -144,7 +144,7 @@
         {#if places.length > 1}<CollageArrange {places} {upright} {picture} onSwap={(a, b) => setPlaces(selRow, swapPlaces(places, a, b), places)} />{/if}
         <span class="share">
           <PlaceLine {places} {picture} onLink={(path) => link(selRow, path)} onMove={(path, to) => setPlaces(selRow, movePicture(places, path, to), places)} />
-          <span class="help">Click + between two pictures: the second plays after the first, in the same place. Drag a picture along the line to change the order{places.length > 1 ? ', or one place onto another in the box to swap them' : ''}. The order is the row’s Files order, so Write follows it too.</span>
+          <span class="help">Click the chain between two pictures: the second plays after the first, in the same place. Drag a picture along the line to change the order{places.length > 1 ? ', or one place onto another in the box to swap them' : ''}. The order is the row’s Files order, so Write follows it too.</span>
         </span>
       </div>
     {/if}
