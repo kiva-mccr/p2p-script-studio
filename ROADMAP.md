@@ -3466,6 +3466,10 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   covered clips start partway in too. Tests: onscreen.test.ts, video.spec "a collage's video plays its edit".
 - [ ] **KP-38** (seen 2026-12-14, not built) The video's "Rows with no take: Left out" also leaves out silent rows
   and rows given a length by hand (SB-30), and its other choice still reads "Silent, for their read time".
+- [ ] **KP-39** (seen 2026-12-14 while building AS-21, not built) The timeline strip's ◀ ▶ can stay on after a block's
+  hover text has gone: the text reaches past the tracks' end for a moment, the strip takes that width, and nothing makes
+  it measure again until a scroll or a resize (lib/timelinescroll.svelte.ts). Seen only in timeline.spec's strip test,
+  with the pointer resting on row 3; the test now keeps the pointer off.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 

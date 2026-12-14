@@ -138,6 +138,9 @@ test('scrolled sideways, a section keeps its name pinned left until its end (#33
 test('open, the strip under the tracks scrolls them and the script, with arrows at its ends (#336)', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 640 });
   await setUp(page, '#/Episode%2003', files);
+  // The pointer kept off the tracks: since AS-21's lane made the drawer taller, where setUp left it is over row 3, whose
+  // hover text reached past the tracks' end for a moment, and the strip's arrows kept that width (KP-39).
+  await page.mouse.move(0, 0);
   const t = timeline(page);
   const strip = t.getByRole('scrollbar', { name: 'Scroll the timeline' });
   const scroll = t.locator('.scroll');
