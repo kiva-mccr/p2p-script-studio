@@ -35,8 +35,8 @@
     // Read only (YT-1c, a published script): the words can be selected and their quotes clicked, nothing typed.
     locked?: boolean;
     // The equation helpers (EQ-1): a strip under the box while it is typed in, MathLive's field or a live preview for
-    // the equation the caret is in, else ∑ Equation (samples or an empty one). Write's Dialogue and On screen.
-    equations?: { visual: boolean; samples: boolean };
+    // the equation the caret is in, else ∑ Equation (an empty one). Write's Dialogue and On screen.
+    equations?: { visual: boolean };
     // The app's own made-up words (a Settings picture), left uncovered by Feedback's Cover; otherwise `data-hide`.
     own?: boolean;
   } = $props();
@@ -303,7 +303,7 @@
       under the cell (Before you started, a flag's note). -->
     <div class="pop {spot ? 'under' : 'over'}" onfocusin={() => ((inStrip = true), (grab = false))}
       onfocusout={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && (inStrip = false)}>
-      <EquationStrip tex={spot ? value.slice(spot.start, spot.end) : null} visual={equations!.visual} samples={equations!.samples} focusField={grab}
+      <EquationStrip tex={spot ? value.slice(spot.start, spot.end) : null} visual={equations!.visual} focusField={grab}
         onTex={setTex} onInsert={addEquation} onColour={paint} onLeave={leave} />
     </div>
   {/if}

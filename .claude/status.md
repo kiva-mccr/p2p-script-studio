@@ -14,6 +14,8 @@ history is in git (`git log -- .claude/status.md`).
   The Welcome back button's missing space ("OpenVideo Scripts") is fixed (the user's ask, 2026-12-14).
   KP-32 is done (a script left while it still opens no longer says you are editing it).
   KP-33 is done (the timeline stays on the bottom edge of a short script with a side panel open).
+  EQ-3 is done (the user's report, 2026-12-14): MathLive's ☰ menu closes on Esc, ☰ again or a click in the
+  equation; its keyboard no longer covers the row; ∑ Equation adds an empty one (samples gone). EQ-4 waits to be ranked.
   Each in ROADMAP.md "Known problems"; at most two building at once.
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and

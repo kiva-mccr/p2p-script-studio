@@ -3,7 +3,7 @@
 Equations beyond drawing them (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1): `loadKatex` (KaTeX,
 its stylesheet and mhchem's `\ce` and `\pu`, loaded once), `drawTex` (draws one, or marks a broken one), `reason` (why
 KaTeX can't read one, in plain words), `noDollars` (a `$` from MathLive made `\char36`, so it can't end the
-equation in script.md), `SAMPLES` (∑ Equation's menu) and `COLOURS`/`colour` (colour a term, as `\textcolor`).
+equation in script.md), and `COLOURS`/`colour` (colour a term, as `\textcolor`).
 
 - **Used by:** `lib/format.ts` (`renderMath`, so Write, Review, History, Print, the wiki and notes all get chemistry),
   `lib/texpicture.ts` (`loadKatex`),
