@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blank, missAt } from '../../src/lib/spell';
+import { blank } from '../../src/lib/spell';
 import { addWord, readWords } from '../../src/lib/words';
 import { memFolder } from '../../src/lib/memfolder';
 
@@ -13,13 +13,6 @@ describe('the spell check (SP-1)', () => {
     expect(out.indexOf('here')).toBe(text.indexOf('here')); // a link's words are still checked
     expect(out.indexOf('leaf')).toBe(text.indexOf('leaf'));
     expect(out.split('\n')).toHaveLength(2); // lines stay lines
-  });
-
-  it('finds the misspelled word the caret is in or touches', () => {
-    const misses = [{ start: 4, end: 9, word: 'sunle', fixes: [] }];
-    expect(missAt(misses, 4)?.word).toBe('sunle');
-    expect(missAt(misses, 9)?.word).toBe('sunle');
-    expect(missAt(misses, 10)).toBeNull();
   });
 
   it("keeps the script's own words in .studio/words/, once each", async () => {

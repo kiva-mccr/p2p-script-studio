@@ -8,6 +8,8 @@ export type Miss = { start: number; end: number; word: string; fixes: string[] }
 export type Picked = { fix: string } | 'ignore' | 'add' | null;
 /** What the worker is asked: `words` are the script's own words (lib/words.ts), `dialect` the setting. */
 export type Ask = { id: number; text: string; words: string[]; dialect: string };
+/** What it answers: null misses when this text couldn't be checked; `broken` when Harper can't run here at all. */
+export type Answer = { id: number; misses: Miss[] | null; broken?: true };
 
 export const DIALECTS = [
   ['british', 'British'],
@@ -31,9 +33,4 @@ export function blank(text: string): string {
   for (const q of equationSpans(text)) wipe(q.start - 1, q.end + 1); // with its dollars
   for (const re of NOT_WORDS) for (const m of text.matchAll(re)) wipe(m.index, m.index + m[0].length);
   return out.join('');
-}
-
-/** The miss the caret is in or touches (`at`, a place in the text), if any. */
-export function missAt(misses: Miss[], at: number): Miss | null {
-  return misses.find((m) => at >= m.start && at <= m.end) ?? null;
 }

@@ -97,3 +97,24 @@ test('Settings › This computer › Spelling: British by default, American on a
   await expect(page.locator('.squiggles .miss', { hasText: 'colour' })).toBeVisible({ timeout: 20_000 });
   expect(await page.evaluate(() => localStorage.getItem('spelling'))).toBe('american');
 });
+
+test('a double-click still selects the word; a click elsewhere only closes the card, as the right-click menu does', async ({ page, studio }) => {
+  await studio.openExample();
+  const box = page.getByLabel(BOX);
+  await box.click();
+  await typeIn(page, 'A leaf makes oxigen.', 'oxigen');
+  const at = (await page.locator('.squiggles .miss', { hasText: 'oxigen' }).boundingBox())!;
+  const field = (await box.boundingBox())!;
+  await box.dblclick({ position: { x: at.x - field.x + at.width / 2, y: at.y - field.y + at.height / 2 } });
+  await page.waitForTimeout(500); // a window where time is tested: the card waits out a double-click (250 ms)
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  expect(await box.evaluate((el: HTMLTextAreaElement) => el.value.slice(el.selectionStart, el.selectionEnd))).toBe('oxigen');
+  await box.click({ position: { x: 4, y: 4 } });
+  await clickWord(page, 'oxigen');
+  await expect(page.getByRole('menu', { name: 'Spelling of oxigen' })).toBeVisible();
+  await page.getByLabel('On screen, row 1').click({ force: true }); // the card holds the page's pointer, as Bits UI's menus do
+  await expect(page.getByRole('menu')).toHaveCount(0);
+  await expect(box).toHaveValue('A leaf makes oxigen.');
+  await page.getByLabel('On screen, row 1').click();
+  await expect(page.getByLabel('On screen, row 1')).toBeFocused();
+});

@@ -48,8 +48,11 @@ With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the 
   takes no clicks) and puts the caret in that equation.
 - Spell check (SP-1, lib/spell.md): checked 250 ms after typing stops, only while the box is typed in, and drawn as a
   see-through copy of the box's raw text over it (`.squiggles`, the same font and wrapping) with the misspelled
-  words underlined. A click (not the one that first puts the caret in, `wasFocused`) on an underlined word opens
-  `SpellMenu.svelte`; while it is open the field keeps its typing look (`fixing`). A fix goes in through `put`, only
-  if the word is still where it was. `spellcheck="false"` only once ours has answered (`spell.ready`).
+  words underlined. A click on an underlined word as drawn (hit-tested on `.miss`, not the caret: a click past the
+  end of a line would put the caret at the word's end), not the one that first puts the caret in (`wasFocused`),
+  opens `SpellMenu.svelte` after 250 ms, so a double-click still just selects the word. That click goes no further
+  (WriteRow's quote click). While the card is open the field keeps its typing look (`fixing`); after it the focus
+  comes back to the box (a click elsewhere only closes the card: Bits UI holds the page's pointer while it is open). A fix goes in through `put`, only if the word
+  is still where it was. `spellcheck="false"` only once ours has answered (`spell.ready`).
 - A new equation from ∑ Equation goes after any selected words (never over them), gets a space before it when stuck
   to a word, and is its own Ctrl+Z step (`apart`). What MathLive gives back goes through `noDollars`.

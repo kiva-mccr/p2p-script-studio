@@ -8,8 +8,9 @@
   import EquationStrip from './EquationStrip.svelte';
   import { colour, noDollars } from '../lib/equations';
   import { spell } from '../lib/spell.svelte';
-  import { missAt, type Miss, type Picked } from '../lib/spell';
+  import type { Miss, Picked } from '../lib/spell';
   import SpellMenu from './SpellMenu.svelte';
+  import Notice from './Notice.svelte';
 
   // A Write cell (mock-up 8): while typing you see the marks (**bold**); elsewhere they show as formatting. Selecting
   // text shows a toolbar; Ctrl+B, I, U and K work too.
@@ -255,7 +256,7 @@
     if (equations.visual) grab = true;
   }
 
-  // Our spell check (SP-1, lib/spell.svelte.md): the words are checked a moment after typing stops, while the box is
+  // Our spell check (SP-1, lib/spell.md): the words are checked a moment after typing stops, while the box is
   // typed in, and drawn under a copy of its text (`.squiggles`). A click on an underlined word in a box already typed
   // in opens SpellMenu under it. The browser's own check is off once ours has answered (`spell.ready`).
   let misses = $state<Miss[]>([]);
@@ -281,24 +282,42 @@
     out.push({ text: value.slice(at) + '\n', miss: false }); // a last empty line still takes its height
     return out;
   });
+  // The click must land on an underlined word as drawn (not the empty space past a line that ends with one), in a box
+  // that already had the keyboard. The card waits out a double-click, which selects the word as ever.
+  let squiggles = $state<HTMLElement>();
+  let opening: ReturnType<typeof setTimeout> | undefined;
   function clicked(e: MouseEvent) {
-    if (!box || locked || e.button !== 0 || e.detail !== 1 || box.selectionStart !== box.selectionEnd || !wasFocused) return;
-    const miss = missAt(shownMisses, box.selectionStart);
+    clearTimeout(opening);
+    if (!box || !squiggles || locked || e.button !== 0 || e.detail !== 1 || box.selectionStart !== box.selectionEnd || !wasFocused) return;
+    const hit = [...squiggles.querySelectorAll('.miss')].findIndex((el) =>
+      [...el.getClientRects()].some((r) => e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom));
+    const miss = shownMisses[hit];
     if (!miss) return;
+    e.stopPropagation(); // not also a click on a reviewer's quote (WriteRow's `clickQuote`)
     const spot = caretAt(box, miss.start);
     const rect = box.getBoundingClientRect();
-    fixing = { miss, at: { x: rect.left + spot.left, y: rect.top + spot.top + spot.height } };
+    const at = { x: rect.left + spot.left, y: rect.top + spot.top + spot.height };
+    opening = setTimeout(() => focused && (fixing = { miss, at }), DOUBLE_CLICK);
   }
+  const DOUBLE_CLICK = 250;
   let wasFocused = false; // the box had the keyboard before this click: the first click only puts the caret in
+  let unsaved = $state(''); // a word Add couldn't write to the shared folder
   function fixed(picked: Picked) {
     const miss = fixing!.miss;
     fixing = null;
-    box?.focus();
-    if (!box || !picked) return;
+    // Back to the box after a pick or Esc; a click elsewhere keeps the focus where it went.
+    const now = document.activeElement;
+    if (!box || (!picked && now && now !== document.body && !now.closest('.spell-menu'))) return;
+    box.focus();
+    if (!picked) return;
     if (picked === 'ignore' || picked === 'add') {
-      misses = misses.filter((m) => m.word.toLowerCase() !== miss.word.toLowerCase());
-      if (picked === 'ignore') spell.ignore(miss.word);
-      else void spell.add(miss.word);
+      const others = (m: Miss) => m.word.toLowerCase() !== miss.word.toLowerCase();
+      misses = misses.filter(others);
+      if (picked === 'ignore') return spell.ignore(miss.word);
+      unsaved = '';
+      void spell.add(miss.word).then((kept) => {
+        if (!kept) unsaved = miss.word;
+      });
       return;
     }
     if (value.slice(miss.start, miss.end) !== miss.word) return; // the text moved on under the card
@@ -363,13 +382,14 @@
   {/if}
   <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste}
     onmousedown={(e) => ((wasFocused = focused), mousedown(e))} onclick={clicked} spellcheck={spell.ready ? 'false' : undefined}
-    onfocus={() => ((focused = true), look())} onblur={() => ((focused = false), (selecting = false))}
+    onfocus={() => ((focused = true), look())} onblur={() => ((focused = false), (selecting = false), (unsaved = ''))}
     onmouseup={look} onkeyup={look} onselect={look}></textarea>
   <div class="shown" aria-hidden="true" data-hide={own ? undefined : ''} use:math={html}>{@html html}</div>
   {#if (focused || fixing) && shownMisses.length}
-    <div class="squiggles" aria-hidden="true" data-hide={own ? undefined : ''}>{#each pieces as piece, i (i)}{#if piece.miss}<span class="miss">{piece.text}</span>{:else}{piece.text}{/if}{/each}</div>
+    <div class="squiggles" aria-hidden="true" bind:this={squiggles} data-hide={own ? undefined : ''}>{#each pieces as piece, i (i)}{#if piece.miss}<span class="miss">{piece.text}</span>{:else}{piece.text}{/if}{/each}</div>
   {/if}
   {#if fixing}<SpellMenu miss={fixing.miss} at={fixing.at} canAdd={spell.canAdd} onDone={fixed} />{/if}
+  {#if unsaved}<div class="pop under"><Notice>“<span data-hide>{unsaved}</span>” couldn't be added to the script's words: the shared folder couldn't be written. It is underlined again; try once the folder is back.</Notice></div>{/if}
 </div>
 
 <style>

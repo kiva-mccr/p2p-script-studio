@@ -2,7 +2,7 @@
 // (spell.worker.ts) checks the words of a field being typed in; the field underlines what it finds and a click on an
 // underlined word offers fixes (screens/SpellMenu.svelte). Until the worker has answered once, and if it ever
 // fails, the browser's own spell check stays on (`ready`), so a field is never left with none.
-import { blank, SPELLING, type Ask, type Miss } from './spell';
+import { blank, SPELLING, type Answer, type Ask, type Miss } from './spell';
 import { readWords, addWord } from './words';
 import { recall } from './remember';
 import { watched } from './newversion';
@@ -14,8 +14,9 @@ const waiting = new Map<number, (misses: Miss[] | null) => void>();
 
 function start(): Worker {
   const w = watched(new Worker(new URL('./spell.worker.ts', import.meta.url), { type: 'module' }));
-  w.onmessage = (e: MessageEvent<{ id: number; misses: Miss[] | null }>) => {
-    spell.ready = e.data.misses !== null;
+  w.onmessage = (e: MessageEvent<Answer>) => {
+    if (e.data.broken) spell.ready = false;
+    else if (e.data.misses) spell.ready = true;
     waiting.get(e.data.id)?.(e.data.misses);
     waiting.delete(e.data.id);
   };
@@ -50,11 +51,18 @@ class Spell {
     return !!this.#dir;
   }
 
-  async add(word: string): Promise<void> {
+  /** Adds `word` to the open script's words; false when the shared folder couldn't be written (it is taken back). */
+  async add(word: string): Promise<boolean> {
     const dir = this.#dir;
-    if (!dir) return;
+    if (!dir) return false;
     this.words = [...this.words, word];
-    await addWord(dir, word, who.me);
+    try {
+      await addWord(dir, word, who.me);
+      return true;
+    } catch {
+      this.words = this.words.filter((w) => w !== word);
+      return false;
+    }
   }
 
   ignore(word: string): void {
