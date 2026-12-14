@@ -131,3 +131,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,e7b5b1a,760,425,39397,6999,903,101,"SP-1a: our own clickable spell check in Write (Harper)"
 2026-12-14,7551deb,765,426,39515,7029,906,101,"SP-1b: our spell check in Planning, comments and the wiki"
 2026-12-14,2a91749,766,426,39611,7049,909,101,"AS-22c: inset quick fixes: snapping, delay, wait for a run-on, Edit…"
+2026-12-14,9d675d7,767,427,39614,7050,909,101,"PW-1: the page stays still behind an open window"
