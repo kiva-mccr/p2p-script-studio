@@ -3421,6 +3421,12 @@ were left out.
 - [ ] **KP-34** (found 2026-12-13 in UI-6's load run): history.spec's PF-11 test once didn't see "Showing the newest 50
   of 121 versions." within 5 s (1 run in 174, 8 workers on 2 cores; 12 of 12 alone under load passed). Not looked
   into; UI-6 doesn't touch the listing.
+- [ ] **KP-35** (the user's report, 2026-12-14, after switching a long clip's Run on / Waits / Stop): the timeline's
+  tracks were scrolled past their end (blank space after the last row) with the strip's box not at the end, and a
+  grey sideways bar showed at the bottom of the drawer; a refresh fixed it. Not reproduced (22 rows, long clip on row
+  19, every switch, speed edits, preview on and off, 1850 px). Lead: that bar is glide's (lib/glide.ts) on `.body`,
+  redrawn only when the box or its direct children resize, so a deeper width change can leave it stale. The user
+  chose to watch, not fix. If it comes back, note what was done just before. Small once seen.
 - [ ] **IM-1** A faster start: load the script screen and its rare windows only when opened. The start file is 413 kB
   zipped (1.2 MB); App.svelte loads the Editor up front, and Editor.svelte loads History (with d3-zoom, 70 kB),
   Export, Print, Teleprompter, Tour, Wiki, Review and Planning before any is opened. The same way as AR-7e
