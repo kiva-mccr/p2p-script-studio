@@ -419,7 +419,7 @@ test("a picture's turn and crop are drawn in the video", async ({ page }) => {
 
 test('a clip slowed to 0.5× mixes neighbouring frames instead of showing each twice (PB-8)', async ({ page }) => {
   test.setTimeout(90_000);
-  const own = '# Slow\n\n## 1 <!-- id: s1 -->\nDialogue:\nA few words.\n\nFiles:\n- assets/leaf-push-in.mp4 (edit: 0:00 to 0:02, 0.5×)\n';
+  const own = '# Slow\n\n## 1 <!-- id: s1 -->\nDialogue:\nA few words.\n\nFiles:\n- assets/leaf-push-in.mp4 (edit: 0:00 to 0:02, 0.5×)\n\nTimeline: clip runs\n'; // SB-29: plays its whole 4 s
   await setUp(page, '#/Slow', { 'Slow/script.md': own, 'Slow/assets/leaf-push-in.mp4': files['Episode 03/assets/leaf-push-in.mp4'] });
   await expect(page.getByLabel('Dialogue, row 1', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Export / Share' }).click();

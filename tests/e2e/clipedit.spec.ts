@@ -410,7 +410,7 @@ test('the video export plays an edited clip flattened, backwards and at its spee
   test.setTimeout(90_000);
   const clip = await webm(page, 3000);
   await setUp(page, '#/Clip', {
-    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:00.5 to 0:02.5, 0.5×, reversed, flatten 10% 10% 90% 5% 95% 95% 5% 90%)'),
+    'Clip/script.md': SCRIPT.replace('assets/clip.webm', 'assets/clip.webm (edit: 0:00.5 to 0:02.5, 0.5×, reversed, flatten 10% 10% 90% 5% 95% 95% 5% 90%)') + '\nTimeline: clip runs\n', // SB-29: its whole 4 s
     'Clip/assets/clip.webm': clip,
   });
   await page.getByRole('button', { name: 'Export / Share' }).click();
