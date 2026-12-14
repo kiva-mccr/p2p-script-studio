@@ -3273,7 +3273,9 @@ since 2024). Write's cells keep their own field (they already show marks only wh
   App.svelte; about 40 hand-drawn icons on five grids and eight weights, and about 60 typed characters (× − + ▶ ↓ ⠿ ✓ ▾
   ⋯ ‹ › ? ❚❚ ● ↗ ↻ ⤢), are gone. Kept as drawn: pictures that aren't icons (pointers, the record and mic rings, the crop,
   GitHub's mark), Kiva's own broom (AS-3) and the credit's solid quotes (Kiva's pick), both settled; rules.test.ts
-  fails a new hand-drawn icon or typed character.
+  fails a new hand-drawn icon or typed character. Then (UI-7b, 2026-12-14, "the new question mark isn't bold enough … my
+  feeling for most of the icons"): line weight 2.5 for all, Kiva's pick of four drawn on the real screens, and the help ?
+  in the same ink as the ⋯ beside it.
 
 ### Known problems (asked by the user, 2026-12-11: "let's add more problems to the roadmap in general"; unranked)
 

@@ -35,8 +35,8 @@
   import { nowNamed } from './lib/renamed';
 
   import WhoAreYou from './screens/WhoAreYou.svelte';
-  // Every Lucide icon, ours or a library's, at one line weight (UI-7, screens/Icon.md).
-  setLucideProps({ strokeWidth: 1.75 });
+  // Every Lucide icon, ours or a library's, at one line weight (UI-7; 2.5, Kiva's pick of four, 2026-12-14; screens/Icon.md).
+  setLucideProps({ strokeWidth: 2.5 });
 
 
   let route = $state<string[]>([]);

@@ -10,7 +10,8 @@ time as `import IcFlag from '@lucide/svelte/icons/flag'`, so only the icons used
 - **Tour:** none.
 
 ## Rules and pitfalls
-- One line weight for all: `strokeWidth` 1.75 on the 24 grid. Never a second weight, never a hand-drawn `<svg>` icon
+- One line weight for all: `strokeWidth` 2.5 on the 24 grid (Kiva's pick of four drawn on the real screens,
+  2026-12-14: 1.75 felt too thin), set once by `setLucideProps` in App.svelte, never by a screen. Never a second weight, never a hand-drawn `<svg>` icon
   or a typed character (× − + ▶ ↓ ⠿ ✓ ▾ ⋯ ‹ ›) standing in for one: `rules.test.ts` fails both. Pictures that are
   not icons (History's timeline, a waveform, the Settings pictures) are drawn as before.
 - Import each icon from `@lucide/svelte/icons/<name>` with an `Ic` name (`IcX`, `IcPlay`): the package's index
