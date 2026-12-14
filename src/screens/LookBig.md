@@ -25,5 +25,6 @@ it; the ↗ icon opens the file itself in a new tab.
 - Esc is its own layer of lib/keys.ts, the newest, so it closes only the view: never the window under it (Reuse a
   file) or anything on the screen under it (the Assets tab). The caller puts the focus back (the tile, the name).
 - It covers the whole page (`position: fixed`, over the header), not only the window, which can be short when it
-  holds few files.
+  holds few files. It is drawn at the page's top level (`{@attach toBody}`, lib/tobody.md, LY-1) in `--z-look`, one
+  over the windows, so it is not inside its window in the page: tests find it on the page.
 - The name and the file's words are the person's: `data-hide`.

@@ -396,7 +396,7 @@
 {/snippet}
 
 <style>
-  .cite-card { position: fixed; z-index: 20; }
+  .cite-card { position: fixed; z-index: var(--z-pop); }
   .sent { display: flex; gap: 12px; align-items: flex-start; margin: 0 0 20px; padding: 14px 16px; border: 1px solid var(--accent-tint-strong);
     border-radius: var(--radius-xl); background: var(--accent-tint); }
   .sent > div { flex: 1; min-width: 0; }

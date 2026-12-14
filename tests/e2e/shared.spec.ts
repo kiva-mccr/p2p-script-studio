@@ -278,15 +278,15 @@ test('the keyboard moves across the tiles, Space looks at a file big, and Ctrl+A
   await page.keyboard.press('ArrowRight');
   await expect(tiles.nth(1)).toBeFocused(); // on to The Water Cycle's cloud.mp4
   await page.keyboard.press('Space');
-  await expect(box.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toContainText('MP4'); // a made-up video: its kind
+  await expect(page.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toContainText('MP4'); // a made-up video: its kind
   await expect(tiles.nth(1)).toHaveAttribute('aria-pressed', 'false'); // Space looks, never ticks
   await page.keyboard.press('ArrowRight');
-  const big = box.getByRole('dialog', { name: 'leaf.svg shown big' });
+  const big = page.getByRole('dialog', { name: 'leaf.svg shown big' });
   await expect(big.locator('img')).toBeVisible(); // the whole picture
   await expect(big.getByRole('button')).toHaveText(['', '', '', '']); // open in a new tab, close, previous, next: icons, and nothing that ticks or adds
   await page.keyboard.press('Enter');
   await page.keyboard.press('Escape');
-  await expect(box.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
   await expect(box).toBeVisible(); // Esc closed only the look
   await expect(tiles.nth(2)).toBeFocused();
   await expect(tiles.nth(2)).toHaveAttribute('aria-pressed', 'false'); // Enter in the big view ticked nothing
@@ -304,20 +304,20 @@ test('a double-click shows a file big and ticks nothing; the icons have tooltips
   const tiles = box.locator('.tile');
   await tiles.nth(3).click(); // Rain sound, ticked
   await tiles.nth(2).dblclick(); // The Water Cycle's leaf.svg
-  const big = box.getByRole('dialog', { name: 'leaf.svg shown big' });
+  const big = page.getByRole('dialog', { name: 'leaf.svg shown big' });
   await expect(big.locator('img')).toBeVisible();
   await expect(big.locator('.cap')).toHaveText('leaf.svg · In 1 row');
   await expect(big.getByRole('button', { name: /Tick|Add/ })).toHaveCount(0);
   await big.getByRole('button', { name: 'Previous' }).click();
-  await expect(box.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toBeVisible();
-  await box.getByRole('button', { name: 'Previous' }).click();
-  await expect(box.getByRole('dialog', { name: 'leaf.svg shown big' })).toBeVisible(); // this script's, the first
-  await expect(box.getByRole('button', { name: 'Previous' })).toHaveCount(0); // nothing before it
-  await box.getByRole('button', { name: 'Next' }).hover();
+  await expect(page.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toBeVisible();
+  await page.getByRole('dialog', { name: /shown big/ }).getByRole('button', { name: 'Previous' }).click();
+  await expect(page.getByRole('dialog', { name: 'leaf.svg shown big' })).toBeVisible(); // this script's, the first
+  await expect(page.getByRole('dialog', { name: /shown big/ }).getByRole('button', { name: 'Previous' })).toHaveCount(0); // nothing before it
+  await page.getByRole('dialog', { name: /shown big/ }).getByRole('button', { name: 'Next' }).hover();
   await expect(page.locator('.tip')).toHaveText('Next · →');
-  await expect(box.getByRole('button', { name: 'Open in a new tab' })).toBeVisible(); // pressed in the Files test below
-  await box.getByRole('dialog', { name: /shown big/ }).click({ position: { x: 5, y: 300 } }); // beside the file
-  await expect(box.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: /shown big/ }).getByRole('button', { name: 'Open in a new tab' })).toBeVisible(); // pressed in the Files test below
+  await page.getByRole('dialog', { name: /shown big/ }).click({ position: { x: 5, y: 300 } }); // beside the file
+  await expect(page.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
   await expect(box.locator('.tile.on .name')).toHaveText(['Rain sound']); // the double-click ticked nothing
   // The tile's own icon, on the pointer.
   await tiles.nth(1).hover();
@@ -325,9 +325,9 @@ test('a double-click shows a file big and ticks nothing; the icons have tooltips
   await see.hover();
   await expect(page.locator('.tip')).toHaveText('See it big · Space');
   await see.click();
-  await expect(box.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toBeVisible();
-  await box.getByRole('dialog', { name: /shown big/ }).getByRole('button', { name: 'Close' }).click();
-  await expect(box.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toBeVisible();
+  await page.getByRole('dialog', { name: /shown big/ }).getByRole('button', { name: 'Close' }).click();
+  await expect(page.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
   await expect(box.locator('.tile.on .name')).toHaveText(['Rain sound']);
   await expect(box.getByText('Look', { exact: true })).toHaveCount(0);
 });
@@ -372,7 +372,7 @@ test('a file\'s right-click menu looks at it big, ticks it and opens it', async 
   await tile.click({ button: 'right' });
   await expect(menu.getByRole('menuitem', { name: 'Untick' })).toBeVisible();
   await menu.getByRole('menuitem', { name: /^See it big/ }).click();
-  await expect(box.getByRole('dialog', { name: 'leaf.svg shown big' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'leaf.svg shown big' })).toBeVisible();
 });
 
 test('Find with no match says so, and Esc closes the window', async ({ page }) => {
@@ -391,12 +391,12 @@ test('Files on the script list shows every script\'s files, shows a file big, an
   await expect(box.getByRole('button', { name: /Add to row/ })).toHaveCount(0);
   await expect(box.locator('.foot')).not.toContainText('Shift+click'); // nothing to tick here
   await box.getByRole('button', { name: /cloud\.mp4/ }).click(); // AS-17: a click shows it big, where it opened a new tab before
-  await expect(box.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toBeVisible();
+  await expect(page.getByRole('dialog', { name: 'cloud.mp4 shown big' })).toBeVisible();
   const popup = page.waitForEvent('popup');
-  await box.getByRole('button', { name: 'Open in a new tab' }).click();
+  await page.getByRole('dialog', { name: /shown big/ }).getByRole('button', { name: 'Open in a new tab' }).click();
   expect((await popup).url()).toMatch(/^blob:/);
   await page.keyboard.press('Escape');
-  await expect(box.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: /shown big/ })).toHaveCount(0);
   await box.getByRole('link', { name: 'Trailer' }).click();
   await expect(box).toHaveCount(0);
   await expect(page.getByLabel('Dialogue, row 1')).toHaveValue('Hello.');

@@ -475,3 +475,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   only on a small test webm in test Chromium. How smooth a real 4K camera file looks stepped at 40× on the work PC,
   how long the MP4 export takes decoding every frame of a long cut at 100×+, and Resolve / Premiere's Time Remap past
   400% are unseen.
+- Which window sits on top (LY-1, 2026-12-14): windows and the big view drawn at the page's top level, and the big
+  preview kept clear of side panels, seen only in test Chromium at 1280 × 800. Unseen in real Edge on the work PC, on a
+  very narrow window with both sides open (the preview's room can shrink to its smallest), and with the Feedback
+  panel open over a window.

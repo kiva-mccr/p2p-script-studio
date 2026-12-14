@@ -322,7 +322,7 @@
 </div>
 
 <style>
-  .prompter { position: fixed; inset: 0; z-index: 50; background: var(--ink); color: var(--surface-sunken); outline: none; }
+  .prompter { position: fixed; inset: 0; z-index: var(--z-prompter); background: var(--ink); color: var(--surface-sunken); outline: none; }
   .scroller { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ink-2) transparent; }
   /* The first line starts at the marker; the last can scroll up to it. */
   .text { max-width: 900px; margin: 0 auto; padding: 33vh 32px 70vh; font-weight: 500; line-height: 1.45; }

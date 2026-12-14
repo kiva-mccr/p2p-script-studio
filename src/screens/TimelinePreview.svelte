@@ -4,6 +4,7 @@
   import Icon from './Icon.svelte';
   import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
   import IcX from '@lucide/svelte/icons/x';
+  import { docked as sides } from '../lib/docked.svelte';
   import { fitBox, readBox, startBox, type Box } from '../lib/floatbox';
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
@@ -51,7 +52,8 @@
   const kept = $derived.by(() => (void stamp, readBox(recall(key))));
   const room = $derived.by(() => {
     const barH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bar-h')) || 0;
-    return { left: GAP, top: barH + GAP, right: vw - GAP, bottom: vh - drawer - GAP };
+    // Clear of the side docks too (Kiva's pick 2026-12-14): an open panel, or its folded tabs (lib/docked.svelte.md).
+    return { left: sides.left + GAP, top: barH + GAP, right: vw - sides.right - GAP, bottom: vh - drawer - GAP };
   });
   let live = $state<Box | null>(null); // while it's being moved or resized
   const box = $derived(fitBox(live ?? kept ?? startBox({ ...room, right: Math.min(room.right, end() - 16) }, ratio, BAR, upright ? 405 : 720), room, ratio, BAR));
@@ -145,7 +147,7 @@
   .docked { flex: none; align-self: flex-start; width: 220px; }
   .docked.upright { width: 140px; }
   /* Big: floating over the script, where it was left (left, top and width set from the kept box). */
-  .big { position: fixed; z-index: 30; box-shadow: var(--window-shadow); }
+  .big { position: fixed; z-index: var(--z-preview); box-shadow: var(--window-shadow); }
   .upright .screen { aspect-ratio: 9 / 16; }
   .screen { position: relative; aspect-ratio: 16 / 9; display: flex; container-type: inline-size; }
   .pcard { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; color: var(--line-strong); font-size: var(--text-m); text-align: center; background: var(--ink); }

@@ -24,6 +24,6 @@
 </div>
 
 <style>
-  .toasts { position: fixed; z-index: 10; left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
+  .toasts { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(720px, calc(100% - 32px));
     display: flex; flex-direction: column; gap: 8px; }
 </style>

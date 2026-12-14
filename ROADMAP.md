@@ -3800,6 +3800,15 @@ Settings › You; older work follows a new name; the picture is centred, and can
   build fails on a GPL, AGPL or unlicensed piece. Copyleft shipping today: mediabunny (MPL-2.0), LAME (LGPL) and heic-to
   (PR 714, LGPL-3.0, with libheif and libde265 inside, added by hand), each in a file of its own.
 
+### Which window sits on top (asked by the user, 2026-12-14: "work on the ordering of the preview and the asset browser and stuff"; mock-up https://claude.ai/artifact/GHh4JfBRtTTJZfckzim8HS)
+- [x] **LY-1** One order for what floats (Kiva's picks 2026-12-14: a window covers the big preview; the big preview
+  keeps clear of open side panels; Go on the card). Reuse a file opened from the inset track's Add sat inside the
+  timeline drawer's layer, under the big preview and the top bar, and so did its big view. Every window and the big
+  view are now drawn at the page's top level (`{@attach toBody}`, lib/tobody.md; bits-ui's Portal was tried first and
+  broke focus and bound elements, as it mounts the window apart). The layers are one list in tokens.css (`--z-…`,
+  bottom to top), and rules.test.ts fails a z-index of 7 or more written by hand. The big preview's room leaves out
+  the side docks, open, wide or folded to tabs (lib/docked.svelte.md).
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every

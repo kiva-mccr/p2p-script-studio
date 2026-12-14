@@ -67,7 +67,7 @@
   .dark .q { border-color: var(--muted); background: none; color: var(--faint); }
   .dark .q:hover, .dark .q[aria-expanded='true'] { border-color: var(--faint); color: var(--tray); }
   .dark .list { top: auto; bottom: calc(100% + 8px); }
-  .list { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: 220px; padding: 6px; box-sizing: border-box; border: 1px solid var(--line);
+  .list { position: absolute; z-index: var(--z-pop); top: calc(100% + 8px); right: 0; width: 220px; padding: 6px; box-sizing: border-box; border: 1px solid var(--line);
     border-radius: var(--radius-xl); background: var(--white); box-shadow: var(--pop-shadow); display: flex; flex-direction: column; }
   .list button, .list a { display: flex; align-items: center; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-m); background: none;
     font: inherit; font-size: var(--text-l); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; gap: 8px; }

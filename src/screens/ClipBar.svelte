@@ -91,7 +91,7 @@
   .whole { position: absolute; top: 1px; bottom: 1px; box-sizing: border-box; border: 2px solid var(--ink-2); border-radius: var(--radius-m); z-index: 3; pointer-events: none; }
   .whole.on { border-color: var(--accent); }
   .cut { position: absolute; top: -3px; bottom: -3px; width: 0; margin-left: -1px; border-left: 2px dashed var(--danger); z-index: 3; pointer-events: none; }
-  .menu { position: fixed; z-index: 30; width: 260px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line, var(--line-strong)); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--pop-shadow); font-size: var(--text-m); }
+  .menu { position: fixed; z-index: var(--z-menu); width: 260px; box-sizing: border-box; padding: 6px; border: 1px solid var(--line, var(--line-strong)); border-radius: var(--radius-l); background: var(--white); box-shadow: var(--pop-shadow); font-size: var(--text-m); }
   .menu p { margin: 2px 8px 4px; color: var(--muted); font-size: var(--text-s); }
   .menu button { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 8px; border: 0; border-radius: var(--radius-m); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
   .menu button:hover, .menu button:focus-visible { background: var(--accent-tint); outline: none; }

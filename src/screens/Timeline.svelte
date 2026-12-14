@@ -332,7 +332,7 @@
      that row is never hidden behind it. Open, at most about half the screen: the rest scrolls inside .body (not the
      section, which would clip the preview above it). A page shorter than the window adds --pin above it (lib/pindown.ts),
      or it would sit right under the last row. */
-  .timeline { position: sticky; bottom: 0; z-index: 4; margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--ground); box-shadow: var(--drawer-shadow); }
+  .timeline { position: sticky; bottom: 0; z-index: var(--z-drawer); margin-top: calc(32px + var(--pin, 0px)); padding: 0 16px; border: 1px solid var(--line); border-bottom: 0; border-radius: var(--radius-2xl) var(--radius-2xl) 0 0; background: var(--ground); box-shadow: var(--drawer-shadow); }
   .body { max-height: calc(50vh - 48px); overflow-y: auto; padding-bottom: 16px; }
   .foldbar { flex: 1 1 320px; display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
   /* Open, its controls (Speed, Wide / Upright, Text, zoom) need the room for Fold to stay on the line at 1280 px (SB-23). */

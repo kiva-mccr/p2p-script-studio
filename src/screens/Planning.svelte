@@ -206,7 +206,7 @@
   .tool:hover { background: color-mix(in srgb, var(--accent) 8%, transparent); color: var(--accent); }
   .foot { margin: 0; padding: 10px 20px 14px; border-top: 1px solid var(--tray); font-size: var(--text-s); color: var(--muted); }
   /* Where a carried tab can be put down: each half of the window, shown as a dashed box the panel's size at its edge. */
-  .half { position: fixed; z-index: 7; top: var(--bar-h, 0px); bottom: 0; width: 50%; visibility: hidden; pointer-events: none; }
+  .half { position: fixed; z-index: var(--z-bar); top: var(--bar-h, 0px); bottom: 0; width: 50%; visibility: hidden; pointer-events: none; }
   .half.left { left: 0; }
   .half.right { right: 0; }
   .half.carried { visibility: visible; }

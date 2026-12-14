@@ -56,7 +56,7 @@
 {/if}
 
 <style>
-  .updated { position: fixed; top: 64px; left: 50%; z-index: 19; transform: translateX(-50%); width: min(560px, calc(100% - 32px));
+  .updated { position: fixed; top: 64px; left: 50%; z-index: var(--z-update); transform: translateX(-50%); width: min(560px, calc(100% - 32px));
     box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--added); border-radius: var(--radius-xl); background: var(--added-bg);
     box-shadow: var(--pop-shadow); font-size: var(--text-l); line-height: 1.5; }
   .updated p { margin: 0 0 8px; color: var(--ink); }

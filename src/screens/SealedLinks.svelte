@@ -25,5 +25,5 @@
 {#if note}<div class="note"><Notice kind="note" lifted>{note}</Notice></div>{/if}
 
 <style>
-  .note { position: fixed; z-index: 30; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); }
+  .note { position: fixed; z-index: var(--z-tour); left: 50%; bottom: 24px; transform: translateX(-50%); width: min(640px, calc(100% - 32px)); }
 </style>

@@ -31,7 +31,7 @@
 
 <style>
   /* Over the page and the timeline's drawer, under the windows and menus. */
-  .welcome { position: fixed; z-index: 9; right: 16px; bottom: calc(16px + var(--drawer, 0px)); width: 270px; max-width: calc(100% - 32px); box-sizing: border-box;
+  .welcome { position: fixed; z-index: var(--z-helper); right: 16px; bottom: calc(16px + var(--drawer, 0px)); width: 270px; max-width: calc(100% - 32px); box-sizing: border-box;
     display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-2xl); background: var(--ground);
     box-shadow: var(--lift-shadow); font-size: var(--text-l); }
   .welcome strong { font-size: var(--text-2xl); font-weight: 600; }
@@ -40,7 +40,7 @@
   .x:hover { color: var(--ink); }
   .link { align-self: center; min-height: 0; padding: 2px; border: 0; background: none; color: var(--accent-dark); font-size: var(--text-m); }
   .link:hover { text-decoration: underline; }
-  .undo { position: fixed; z-index: 10; left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(560px, calc(100% - 32px));
+  .undo { position: fixed; z-index: var(--z-toast); left: 50%; bottom: calc(24px + var(--drawer, 0px)); transform: translateX(-50%); width: min(560px, calc(100% - 32px));
     box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px;
     border-radius: var(--radius-xl); background: var(--ground); border: 1px solid var(--line); box-shadow: var(--lift-shadow); }
   .undo p { margin: 0; flex: 1 1 240px; font-size: var(--text-l); }

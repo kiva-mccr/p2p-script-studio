@@ -89,4 +89,26 @@
   --drawer-shadow: 0 -8px 28px rgb(0 0 0 / 0.12); /* the timeline's drawer, the one upward shadow */
   --lift-shadow: 0 8px 24px rgb(0 0 0 / 0.18); /* under a thing being carried (AR-7c) */
   --window-shadow: 0 16px 48px rgb(0 0 0 / 0.18); /* a window over the dimmed page, the tour's card, the big preview */
+
+  /* Layers (z-index), bottom to top (Kiva's pick 2026-12-14): what floats sits in this one order. A screen writes
+     var(--z-…) for any layer over its own few (rules.test.ts fails a z-index of 7 or more by hand). Windows and the
+     big view are drawn at the page's top level (screens/Window.md), so wherever they are opened they cover the
+     drawer, its big preview and the top bar. The big preview keeps clear of open side panels (lib/docked). */
+  --z-drawer: 4; /* the timeline's drawer; inside it, its big preview (--z-preview) and clip menus */
+  --z-panel: 5; /* a side panel opened wide, over the drawer */
+  --z-bar: 7; /* the top bar; Planning's drop halves */
+  --z-example: 8; /* the example's bar */
+  --z-helper: 9; /* the welcome card, helper intros, the pointer */
+  --z-toast: 10; /* toasts and Undo */
+  --z-update: 19; /* "updated" notice */
+  --z-pop: 20; /* a header or list menu, a citation card */
+  --z-window: 20; /* every window (screens/Window.svelte) */
+  --z-look: 21; /* a file shown big, over its window */
+  --z-act: 25; /* the ⋯ beside a hovered thing */
+  --z-preview: 30; /* the big preview, inside the drawer's layer */
+  --z-tour: 30; /* the guided tour; a sealed-links notice */
+  --z-prompter: 50; /* the teleprompter */
+  --z-banner: 55; /* "a new version" banner */
+  --z-feedback: 60; /* Feedback's strip (its ring one under, panel and pointer over) */
+  --z-menu: 1000; /* menus and tooltips, over everything */
 }

@@ -1,7 +1,7 @@
 /* Bits UI's menus (AR-7b, AR-7d): the right-click menu (screens/ActMenu.svelte) and the speaker list
    (screens/SpeakerList.svelte). Drawn at the end of <body>, outside any screen's own styles, so they are here,
    imported by both and loaded with them, after the page is up. */
-.act-menu { z-index: 1000; min-width: 200px; max-width: 320px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--ground);
+.act-menu { z-index: var(--z-menu); min-width: 200px; max-width: 320px; padding: 6px; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--ground);
   box-shadow: var(--pop-shadow); font-size: var(--text-l); color: var(--ink); outline: 0; }
 .act-menu .act { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 36px; box-sizing: border-box; padding: 0 10px; border-radius: var(--radius-m); cursor: default; user-select: none; outline: 0; }
 .act-menu .act[data-highlighted] { background: var(--tray); }

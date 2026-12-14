@@ -27,7 +27,9 @@ foot; `title`, the on-screen text, at the top; either or both). Its own file so 
 - The corner follows whichever way the pointer went further (across, or down in the picture's shape):
   `Math.max(dx, dy / ratio)` only ever grew it.
 - The room is the window less 12 px at each side, the top bar (`--bar-h`) and the drawer (`drawer`): never over
-  the timeline, never under the top bar.
+  the timeline, never under the top bar. It leaves out the side docks too (LY-1, Kiva's pick 2026-12-14: open, wide
+  or folded to tabs, lib/docked.svelte.md), so a panel opening moves the preview beside it. Big, its layer is
+  `--z-preview`, inside the drawer's: every window covers it.
 - The time never wraps (it ellipsizes): a wrapped bar made the small upright preview taller and ran it under the top
   bar in a short window.
 - ▶ / ❚❚ (`.pp`, AU-13) sits after the time, not at the bar's left: the big preview's bar is grabbed there to move it.

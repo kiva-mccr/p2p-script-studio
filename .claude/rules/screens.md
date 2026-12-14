@@ -12,6 +12,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 
 - A box over the dimmed page is a `<Window>` (CR-8, screens/Window.md): never its own backdrop, ×, or Esc handling;
   `onewindow.test.ts` holds it.
+- What floats sits in one order (LY-1, Kiva's pick 2026-12-14): a z-index of 7 or more is a `--z-…` layer from
+  tokens.css, listed bottom to top (`rules.test.ts` holds it). A window and a file shown big are drawn at the page's
+  top level (lib/tobody.md), so a bigger number is never the fix for a box caught under another layer.
 - Small helpers are written once (CR-8 part 4): lengths with `clock` and subtitle times with `stamp` (lib/time.ts), HTML
   escaping with `escapeHtml` (lib/escape.ts; never the browser's old `escape()`), a menu's click-outside with
   `{@attach outside(...)}` (lib/outside.ts).
