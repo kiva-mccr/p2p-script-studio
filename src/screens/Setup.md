@@ -23,3 +23,6 @@ to one line, remembered by the browser (`lib/example.ts`).
 - Closing the picker is not an error (no message).
 - The first line doesn't name OneDrive (AP-20): a team may sync another way. Only "Before you start" is about OneDrive.
 - The example is not offered on "Welcome back" (a real folder is already picked) nor in other browsers.
+- Welcome back's "Open <folder>" keeps its words in one inner `<span>`: `.primary` is a flex box, and in a flex box
+  the space between "Open" and the folder name's tag was dropped ("OpenVideo Scripts"). setup.spec.ts checks the
+  drawn text (`innerText`), since the name read aloud kept the space.
