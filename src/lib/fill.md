@@ -12,7 +12,7 @@ gets.
 - A note is matched by `assetKey` (its words, ignoring case and its people), as Assets lists it once: a note given to
   Ana in one row and Sam in another is filled in both.
 - A note marked " (timeline)" passes the mark on to what fills it (`markTimelineOnly`); a line the row already has is
-  not added twice; a second copy of the note in one row goes.
+  not added twice, nor one given twice (AS-4 hands back the same file for a duplicate); a second copy of the note in one row goes.
 - `unfill` swaps by the row's id and the exact lines put in, against the rows as they are now (others' saves stay); a
   row deleted since is left, and one that already has its note back is left.
 - `noteName` takes the note's words through `noteWords` (lib/finders.ts) and `safeName`, at most 80 characters, with

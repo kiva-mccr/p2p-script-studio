@@ -41,6 +41,11 @@ describe('fillNote and unfill', () => {
     unfill(script, filled);
     expect(rows(script)).toEqual([['assets/new.jpg', 'assets/a.jpg', 'Drone shot (to find: Ana)', 'assets/b.jpg'], ['Other shot (to find)']]);
   });
+  it('one file handed back twice (AS-4: a duplicate of a file already there) goes in once', () => {
+    const script = parseScript('# A\n\n## 1 <!-- id: a1 -->\nFiles:\n- Map (to find)\n');
+    fillNote(script, key('Map (to find)'), ['assets/Map.png', 'assets/Map.png']);
+    expect(rows(script)).toEqual([['assets/Map.png']]);
+  });
   it('a second copy of the note in one row goes', () => {
     const script = parseScript('# A\n\n## 1 <!-- id: a1 -->\nFiles:\n- Map (to find)\n- assets/x.png\n- map (to find)\n');
     fillNote(script, key('Map (to find)'), ['assets/Map.png']);

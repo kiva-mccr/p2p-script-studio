@@ -200,14 +200,16 @@
   $effect(() => {
     if (!fileDrag.on) dropAt = null;
   });
+  // Not through a window drawn in the item (Reuse a file): a drop there isn't for the item behind it.
+  const inWindow = (e: DragEvent) => e.target instanceof Element && !!e.target.closest('dialog');
   function dragOver(e: DragEvent, a: Asset) {
-    if (!canFill(a) || !carriesFiles(e)) return;
+    if (!canFill(a) || !carriesFiles(e) || inWindow(e)) return;
     e.preventDefault();
     e.dataTransfer!.dropEffect = 'copy';
     dropAt = assetKey(a);
   }
   function dropOn(e: DragEvent, a: Asset) {
-    if (!canFill(a) || !carriesFiles(e)) return;
+    if (!canFill(a) || !carriesFiles(e) || inWindow(e)) return;
     e.preventDefault();
     dropAt = null;
     void fillers[assetKey(a)]?.add(Array.from(e.dataTransfer!.files));

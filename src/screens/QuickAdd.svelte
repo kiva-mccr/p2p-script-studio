@@ -18,6 +18,7 @@
   import type { Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
   import { usable } from '../lib/usable';
+  import { readFileRef } from '../lib/script';
   import AddMenu from './AddMenu.svelte';
   import SharedFiles from './SharedFiles.svelte';
 
@@ -41,28 +42,34 @@
 
   // Chosen or dropped files, copied in one after another (lib/usable.md first: a HEIC becomes a JPEG). A missing file
   // takes only the first.
+  // One fails: the ones copied before it still fill the note (as Reuse a file does, KP-13), and it is named.
   export async function add(files: File[]) {
-    if (!files.length || copying !== null) return;
+    if (!files.length) return;
+    if (copying !== null) return onNotice(`Still copying into ${where}: add more once it is done.`);
     const list = note ? files : files.slice(0, 1);
-    const total = list.reduce((n, f) => n + f.size, 0) || 1;
+    const total = list.reduce((n, f) => n + f.size, 0) || 1; // the picked sizes: a HEIC's JPEG is near enough
     let before = 0;
     copying = 0;
+    const paths: string[] = [];
+    let at = list[0];
     try {
-      const paths: string[] = [];
       for (const picked of list) {
+        at = picked;
         const { file, said } = await usable(picked);
         if (said) onNotice(said);
         const name = note ? noteName(asset.label, file.name) : foundName(asset.target.slice(7), file.name);
-        paths.push(await addAsset(dir, file, { name, onProgress: (done) => (copying = Math.min(100, Math.round((100 * (before + done)) / total))) }));
+        const share = picked.size / (file.size || 1);
+        paths.push(await addAsset(dir, file, { name, onProgress: (done) => (copying = Math.min(100, Math.round((100 * (before + done * share)) / total))) }));
         before += picked.size;
       }
-      if (note) fill(paths);
-      else found(paths[0]);
     } catch (e) {
-      onNotice(problem("Couldn't copy it into the script's folder. If the shared folder is busy, wait a moment and try again.", 'quick-adding a file in Assets', e));
+      onNotice(problem(`${at.name} couldn't be copied into the script's folder. If the shared folder is busy, wait a moment and try again.`, 'quick-adding a file in Assets', e));
     } finally {
       copying = null;
     }
+    if (!paths.length) return;
+    if (note) fill(paths);
+    else found(paths[0]);
   }
 
   // The note becomes these lines in every row that has it; Undo puts the note back (the copied files stay in
@@ -70,6 +77,7 @@
   function fill(lines: string[]) {
     const key = assetKey(asset), words = what, rows = where;
     let filled = fillNote(script(), key, lines);
+    if (!filled.length) return onNotice(`"${words}" isn't in the script any more: the file is in assets/, in no row.`);
     onApart();
     const name = lines.length === 1 ? lines[0].replace(/^assets\//, '') : `${lines.length} files`;
     onUndo({
@@ -97,10 +105,12 @@
   function reused(added: { line: string }[]) {
     if (!added.length) return;
     if (note) fill(added.map((a) => a.line));
-    else found(added[0].line);
+    else found(readFileRef(added[0].line.trim()).target); // `one`: a single file, never a link
   }
 
+  // Also the box's blur, which comes after Enter or Esc has taken the box away: then it does nothing.
   function linked() {
+    if (!linking) return;
     const url = typed.trim();
     linking = false;
     if (!url) return;
@@ -130,7 +140,7 @@
   <AddMenu label="Find it…" icon={Search} {what} head="Copy a file in as {asset.label}" {ways} />
 {/if}
 <input type="file" multiple={note} hidden bind:this={picker} onchange={() => { const files = Array.from(picker?.files ?? []); if (picker) picker.value = ''; void add(files); }} />
-{#if browsing}<SharedFiles {root} {here} {dir} {where} onAdd={reused} onClose={() => (browsing = false)} />{/if}
+{#if browsing}<SharedFiles {root} {here} {dir} {where} one={!note} onAdd={reused} onClose={() => (browsing = false)} />{/if}
 
 <style>
   .copying { font-size: var(--text-m); color: var(--muted); white-space: nowrap; }

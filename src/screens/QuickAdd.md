@@ -22,5 +22,11 @@ drawn by `AddMenu`. Files dropped on the item come through `add`.
 - The item leaves the list once filled, and this part with it: everything it offers (`fill`, `found`) runs before
   that, and Undo's closures read the script through `script()`, never the item.
 - Reuse a file opens inside the item: if only some of the ticked files copy, the note is filled with those and the
-  window goes with the item (its "couldn't be copied" message too).
+  window goes with the item (its "couldn't be copied" message too). A drop on that window is not the item's
+  (Assets' `inWindow`). For a missing file it takes one file and no link (`one`).
+- Choose or drop several and one fails: the ones copied before it still fill the note, and the notice names it. A
+  choose or drop while a copy runs says so and adds nothing. A note gone meanwhile (a teammate filled it) offers no
+  Undo: the notice says the file is in assets/, in no row.
+- Paste a link's box runs `linked` on Enter and on blur; Enter and Esc take the box away first, and the blur that
+  follows does nothing (`if (!linking)`): it filled the note a second time, or filled it on Esc (fresh-eyes review).
 - Locked (a published script, `lock.on`): Assets draws no QuickAdd and takes no drop.

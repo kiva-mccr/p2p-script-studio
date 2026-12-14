@@ -38,13 +38,19 @@ test('Add on a note still to find copies the file in under the note\'s name and 
   await expect.poll(() => readFile(page, 'Episode 03/script.md')).toContain(`- ${NOTE}\n- assets/park-shot-list.txt`);
 });
 
-test('Paste a link fills a note with the link; anything but http(s) is refused', async ({ page }) => {
+test('Paste a link fills a note with the link, once; Esc leaves it, anything but http(s) is refused, Undo takes it back', async ({ page }) => {
   const assets = await openAssets(page);
   const note = assets.locator('li.find');
   await note.getByRole('button', { name: /^Add/ }).click();
   await page.getByRole('menuitem', { name: 'Paste a link' }).click();
   const box = note.getByLabel(`Link for ${NOTE}`);
   await expect(box).toBeFocused();
+  await box.fill('https://example.org/not-this');
+  await box.press('Escape');
+  await expect(box).toHaveCount(0);
+  await expect(note).toContainText(NOTE);
+  await note.getByRole('button', { name: /^Add/ }).click();
+  await page.getByRole('menuitem', { name: 'Paste a link' }).click();
   await box.fill('javascript:alert(1)');
   await box.press('Enter');
   await expect(page.getByText('A link starts with http:// or https://.')).toBeVisible();
@@ -53,6 +59,9 @@ test('Paste a link fills a note with the link; anything but http(s) is refused',
   await note.getByLabel(`Link for ${NOTE}`).fill('https://example.org/breath.mp4');
   await page.keyboard.press('Enter');
   await expect.poll(() => readFile(page, 'Episode 03/script.md')).toContain('- https://example.org/breath.mp4\n- assets/park-shot-list.txt');
+  expect(await readFile(page, 'Episode 03/script.md')).not.toContain('not-this');
+  await page.getByRole('button', { name: 'Undo' }).click();
+  await expect.poll(() => readFile(page, 'Episode 03/script.md')).toContain(`- ${NOTE}\n- assets/park-shot-list.txt`);
 });
 
 test('Find it… on a missing file copies a file in under its name, so no row changes', async ({ page }) => {

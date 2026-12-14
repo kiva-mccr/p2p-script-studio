@@ -28,8 +28,8 @@ const sameRef = (a: string, b: string) => {
 };
 
 // Every row's note with this key (lib/assets.ts: its words, ignoring case and people) becomes `lines`, where the note
-// was, in the order given. A note marked " (timeline)" passes the mark on; a line the row already has isn't added
-// twice; a second copy of the note in one row goes.
+// was, in the order given. A note marked " (timeline)" passes the mark on; a line the row already has (or that comes
+// twice in `lines`) isn't added twice; a second copy of the note in one row goes.
 export function fillNote(script: Script, key: string, lines: string[]): Filled {
   const done: Filled = [];
   for (const block of script.blocks) {
@@ -38,7 +38,9 @@ export function fillNote(script: Script, key: string, lines: string[]): Filled {
     if (at < 0) continue;
     const note = block.files[at];
     const others = block.files.filter((line) => !isNote(line, key));
-    const put = lines.map((line) => (timelineOnly(note) ? markTimelineOnly(line) : line)).filter((line) => !others.some((o) => sameRef(o, line)));
+    const put: string[] = [];
+    for (const line of lines.map((l) => (timelineOnly(note) ? markTimelineOnly(l) : l)))
+      if (![...others, ...put].some((o) => sameRef(o, line))) put.push(line); // AS-4 can hand back one file twice
     const before = block.files.slice(0, at).filter((line) => !isNote(line, key));
     block.files = [...before, ...put, ...others.slice(before.length)];
     done.push({ id: block.id, note, put });
