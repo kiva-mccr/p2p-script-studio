@@ -448,3 +448,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   doesn't keep its drawing, what shows only on hover. Replace on the real shared drive with two people in the same
   script or page at once: the swap is an ordinary save, tried only on one computer. A calculator built by an
   assistant from the brief: the brief was written from the box's rules, not yet tried on a real assistant's output.
+- Quick-add in Assets (AS-18, 2026-12-14): a real drag from Explorer onto a note or a missing file, and the real file picker,
+  in Chrome or Edge on Windows, were only simulated (tests hand the files over); a big video copied over the real
+  shared drive was not timed.

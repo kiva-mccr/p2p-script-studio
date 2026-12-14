@@ -20,6 +20,12 @@ export function bare(line: string): string {
   return line.replace(TIMELINE, '').replace(MARK, (_, verb: string) => ` (to ${verb})`).trim();
 }
 
+// The note's words alone, without its "(to find)" or "(to film)" mark and people: what the shot is (AS-18 names a
+// file after it).
+export function noteWords(line: string): string {
+  return line.replace(TIMELINE, '').replace(MARK, '').trim();
+}
+
 // The note with these people on it (none: plain "(to find)"). A note written without "(to find)" gains it; one
 // marked "(to film)" stays so.
 export function withFinders(line: string, names: string[]): string {

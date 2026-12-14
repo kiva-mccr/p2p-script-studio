@@ -32,13 +32,15 @@
   import KindChips from './KindChips.svelte';
   import LookBig from './LookBig.svelte';
   import { findIn, fits, type Chip } from '../lib/browse';
+  import QuickAdd from './QuickAdd.svelte';
+  import { fileDrag } from '../lib/filedrag.svelte';
 
   // The Assets tab (EX-6, mock-up 12). `missing`: the paths not in the folder, worked out by the Editor so the tab's
   // count and this list always agree; `checked` is false till it has looked once (AP-75: no "missing" can show yet).
   // onJump: go to a row in Write. Giving a missing shot to people (#211) changes the script's Files lines and calls
   // onChange, so it saves, merges and gets History like any edit.
-  let { script = $bindable(), dir, root, missing, checked = true, onJump, onNotice, onChange, onApart, onUndo }: {
-    script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; missing: Set<string>; checked?: boolean; onJump: (row: number) => void;
+  let { script = $bindable(), dir, root, folderName = '', missing, checked = true, onFiles = () => {}, onJump, onNotice, onChange, onApart, onUndo }: {
+    script: Script; dir: FileSystemDirectoryHandle; root: FileSystemDirectoryHandle; folderName?: string; missing: Set<string>; checked?: boolean; onFiles?: () => void; onJump: (row: number) => void;
     onNotice: (message: string) => void; onChange: () => void; onApart: () => void; onUndo: (offer: Offer) => void;
   } = $props();
   opens('tab: Assets', () => checked);
@@ -180,12 +182,45 @@
     lookFrom?.focus();
   }
   const fileActs = (a: Asset, at = 0) => () => [
+    ...(at ? [] : fillActs(a)),
     canLook(a) && { name: 'See it big', run: () => show(a) },
     a.kind !== 'words' && { name: a.kind === 'link' ? 'Open the link' : 'Open in a new tab', run: () => void open(a) },
     canRename(a) && { name: 'Rename', key: 'F2', run: () => startRename(a, at) },
     '-' as const,
     ...a.rows.map((n) => ({ name: `Go to row ${n}`, run: () => onJump(n) })),
   ];
+
+  // Quick-add (AS-18, Kiva's pick A, 2026-12-14; screens/QuickAdd.md): a note still to find gets Add, a missing file
+  // of this script's own assets/ Find it… (not while locked). Files dropped on the item are copied in as Choose a
+  // file… does; while files are carried over one it is outlined and says where they go.
+  const canFill = (a: Asset) => !lock.on && (a.kind === 'words' || (a.kind === 'path' && /^assets\/[^/]+$/.test(a.target) && missing.has(a.target)));
+  const fillers: Record<string, QuickAdd> = {}; // read when a menu opens or a drop lands, so not reactive
+  let dropAt = $state<string | null>(null);
+  const carriesFiles = (e: DragEvent) => !!e.dataTransfer?.types.includes('Files');
+  $effect(() => {
+    if (!fileDrag.on) dropAt = null;
+  });
+  function dragOver(e: DragEvent, a: Asset) {
+    if (!canFill(a) || !carriesFiles(e)) return;
+    e.preventDefault();
+    e.dataTransfer!.dropEffect = 'copy';
+    dropAt = assetKey(a);
+  }
+  function dropOn(e: DragEvent, a: Asset) {
+    if (!canFill(a) || !carriesFiles(e)) return;
+    e.preventDefault();
+    dropAt = null;
+    void fillers[assetKey(a)]?.add(Array.from(e.dataTransfer!.files));
+  }
+  const fillActs = (a: Asset) => {
+    const filler = canFill(a) && fillers[assetKey(a)];
+    return filler ? [
+      { name: a.kind === 'words' ? 'Add a file…' : 'Find it…', run: () => filler.choose() },
+      { name: 'Reuse a file…', run: () => filler.reuse() },
+      a.kind === 'words' && { name: 'Paste a link', run: () => filler.link() },
+      '-' as const,
+    ] : [];
+  };
 
   function order() {
     choices.set('assets-order', byRow ? '' : 'row');
@@ -217,7 +252,9 @@
 
 {#snippet item(asset: Asset, kind: 'lost' | 'find' | 'here')}
   {@const t = thumb(asset)}
-  <li class={kind} {@attach acts(fileActs(asset))}>
+  {@const key = assetKey(asset)}
+  <li class={kind} class:drop-over={dropAt === key} {@attach acts(fileActs(asset))} ondragover={(e) => dragOver(e, asset)} ondrop={(e) => dropOn(e, asset)}
+    ondragleave={(e) => dropAt === key && !(e.currentTarget as Element).contains(e.relatedTarget as Node | null) && (dropAt = null)}>
     {#if t && canLook(asset)}
       <!-- the name beside it does the same for the keyboard and a screen reader -->
       <button class="thumb" tabindex="-1" aria-hidden="true" onclick={(e) => show(asset, e.currentTarget)}><img src={t} alt="" onerror={(e) => ((e.currentTarget as HTMLElement).hidden = true)} /></button>
@@ -236,6 +273,8 @@
       <span class="excerpt" title={words.get(asset.rows[0])} data-hide>{words.get(asset.rows[0])}</span>
     {/if}
     {#if kind === 'find'}<Finders who={asset.who} what={bare(asset.label)} people={folderPeople} onSet={(names) => assign(asset, names)} />{/if}
+    {#if canFill(asset)}<QuickAdd bind:this={fillers[key]} {asset} script={() => script} {dir} {root} here={folderName} {onFiles} {onApart} {onUndo} {onNotice} />{/if}
+    {#if dropAt === key}<span class="drop-sign">Drop to fill {asset.rows.length === 1 ? 'row' : 'rows'} {asset.rows.join(', ')}</span>{/if}
     <span class="rows">
       {#each asset.rows as n (n)}<button class="jump" data-tour="assets-jump" onclick={() => onJump(n)}>Row {n}</button>{/each}
     </span>
@@ -341,6 +380,9 @@
   .thumb img { width: 100%; height: 100%; object-fit: cover; }
   .lost .thumb { border: 1px dashed var(--danger); box-sizing: border-box; }
   .find .thumb { background: var(--flag-tint); }
+  li.drop-over { background: var(--accent-tint); box-shadow: inset 0 0 0 2px var(--accent); }
+  .box > ul > li { position: relative; }
+  .drop-sign { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); pointer-events: none; padding: 4px 10px; border-radius: var(--radius-m); background: var(--accent); color: var(--white); font-size: var(--text-m); font-weight: 600; white-space: nowrap; }
   .name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
   .here .name { flex: 0 1 auto; max-width: 40%; }
   .here .rows { margin-left: auto; }
