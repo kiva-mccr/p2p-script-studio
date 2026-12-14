@@ -130,3 +130,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,cb36e0e,761,419,39077,6941,896,101,"ST-2: Speed sensors move to Help, renamed Help and debugging"
 2026-12-14,e7b5b1a,760,425,39397,6999,903,101,"SP-1a: our own clickable spell check in Write (Harper)"
 2026-12-14,7551deb,765,426,39515,7029,906,101,"SP-1b: our spell check in Planning, comments and the wiki"
+2026-12-14,2a91749,766,426,39611,7049,909,101,"AS-22c: inset quick fixes: snapping, delay, wait for a run-on, Edit…"
