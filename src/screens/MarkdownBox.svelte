@@ -2,12 +2,18 @@
   import { onDestroy, onMount, untrack } from 'svelte';
   import type { EditorView } from '@codemirror/view';
   import type { FileView, LiveOptions } from '../lib/livemd';
+  import type { Miss, Picked } from '../lib/spell';
+  import { spell } from '../lib/spell.svelte';
+  import SpellMenu from './SpellMenu.svelte';
+  import Notice from './Notice.svelte';
 
   // Live Markdown in one box (LM-1, lib/livemd.ts): formatted as it is typed, the marks showing only on the caret's
   // lines. `value` is the text, kept both ways: typing changes it, and a new value from outside (someone else's save)
   // goes into the box. CodeMirror is fetched the first time a box shows (about 90 KB gzipped), not with the app.
-  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, lines = 0, box = $bindable() }: {
+  let { value = $bindable(''), label, placeholder, readonly = false, file, onPage, title, oninput, onfocus, onescape, autofocus = false, lines = 0, box = $bindable(), scriptWords = true }: {
     value?: string; label: string; placeholder?: string; readonly?: boolean; file?: FileView;
+    /** The spell check's card offers Add to the script's words (SP-1b); not in the wiki, which is the whole team's. */
+    scriptWords?: boolean;
     onPage?: LiveOptions['onPage']; title?: string; oninput?: () => void; onfocus?: () => void; onescape?: () => void; autofocus?: boolean;
     /** At least this many lines tall, as a textarea's rows (a comment's box). */
     lines?: number;
@@ -28,6 +34,7 @@
       onPage: (p, h) => onPage?.(p, h),
       onEscape: onescape ? () => onescape?.() : undefined,
       onFocus: () => onfocus?.(),
+      onMiss: (miss, at, fix) => ((unsaved = ''), (fixing = { miss, at, fix })),
       onChange: (t) => {
         value = t;
         oninput?.();
@@ -37,6 +44,21 @@
     if (autofocus) view.dispatch({ selection: { anchor: view.state.doc.length } }), view.focus();
   });
   onDestroy(() => ((gone = true), view?.destroy()));
+
+  // Our spell check (SP-1b, lib/spellbox.ts): the card for a clicked word, as in Write's boxes (screens/TextField.md).
+  let fixing = $state<{ miss: Miss; at: { x: number; y: number }; fix: (word: string) => void } | null>(null);
+  let unsaved = $state(''); // a word Add couldn't write to the shared folder
+  async function fixed(picked: Picked) {
+    const { miss, fix } = fixing!;
+    fixing = null;
+    if (!view || !lib) return;
+    view.focus();
+    if (!picked) return;
+    if (picked !== 'ignore' && picked !== 'add') return fix(picked.fix);
+    (await import('../lib/spellbox')).forget(view, miss.word);
+    if (picked === 'ignore') return spell.ignore(miss.word);
+    if (!(await spell.add(miss.word))) unsaved = miss.word;
+  }
 
   // A renamed page: its new first line hides as the old one did.
   let titleNow = untrack(() => title ?? '');
@@ -51,7 +73,9 @@
   });
 </script>
 
-<div class="md" bind:this={host} style:--lines={lines || null}></div>
+<div class="md" bind:this={host} style:--lines={lines || null} onfocusout={() => (unsaved = '')}></div>
+{#if fixing}<SpellMenu miss={fixing.miss} at={fixing.at} canAdd={scriptWords && spell.canAdd} onDone={fixed} />{/if}
+{#if unsaved}<Notice>“<span data-hide>{unsaved}</span>” couldn't be added to the script's words: the shared folder couldn't be written. It is underlined again once you type; try once the folder is back.</Notice>{/if}
 
 <style>
   /* Its full height from the start, before CodeMirror is fetched, so nothing grows a moment after it shows. */

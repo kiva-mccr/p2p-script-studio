@@ -37,6 +37,7 @@ list buttons, Ctrl+B).
   (`img[alt=…]`), never the first `img`.
 - A file widget's element knows what to unmount (`drawnFiles`): CodeMirror keeps an element when a new widget equals
   the old one, and calls `destroy` on the newer one.
+- Our spell check (SP-1b, lib/spellbox.md) comes in with `onMiss`; without it (read only) the browser's own stays.
 - Block decorations can't come from a view plugin: the hidden title line is a `StateField` (`titleLine`).
 - Lines carry `data-hide` (Feedback's cover); a drawn file's box is `data-drawn` instead, so the app's own words in it
   show (lib/feedback.ts).

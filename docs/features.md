@@ -120,9 +120,9 @@ Status: a first working version. What it does today:
   (`\ce{6CO2 + 6H2O -> C6H12O6 + 6O2}`) and units (`\pu{9.81 m/s^2}`) work everywhere; four colour dots colour a term;
   an equation that can't be read gets a red wavy line, and Review says why. The on-screen text over the timeline's
   preview and in the exported video draws equations the same way.
-  **Spell check:** while you type in a Dialogue or On screen box, misspelled words get a red wavy line, and a click on
+  **Spell check:** while you type in a Dialogue or On screen box, Planning, a comment or a wiki page, misspelled words get a red wavy line, and a click on
   one offers up to three fixes, Ignore, and Add to the script's words (kept in the script's folder, so nobody who
-  opens it sees that word underlined again). It is our own (Harper), checked on this computer and never sent anywhere;
+  opens it sees that word underlined again; not offered in the wiki, which is the whole team's). It is our own (Harper), checked on this computer and never sent anywhere;
   equation code, citations and link addresses are left alone. Settings › This computer › Spelling picks British,
   American, Australian or Canadian English.
   Once you change a Dialogue or On screen box, a small "▸ Before you started" under it shows the words as they were

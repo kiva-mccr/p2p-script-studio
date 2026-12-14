@@ -3149,7 +3149,9 @@ only for now; added words go in the script's shared word list; Go.
   underlined (EQ-4). Settings › This computer › Spelling: British (default), American, Australian or Canadian.
   Library check: Harper (picked: maintained, offline, suggestions, dialects), nspell + Hunspell dictionaries (last
   release 2022), typo-js (dictionary only, slow suggestions), LanguageTool (needs a server).
-- [ ] **SP-1b** The same in the wiki, Planning and comment boxes (CodeMirror, lib/livemd.ts).
+- [x] **SP-1b** The same in the Markdown boxes (CodeMirror, lib/livemd.ts): Planning, a comment, a reply and the
+  wiki. `[[Page]]` links, code, file lines and front matter are never underlined. A wiki page is the whole team's, so
+  its card has Ignore but not Add to the script's words.
 - [?] **SP-2** Grammar too (Harper's other rules), as a Settings switch. The user picked spelling only for now.
 
 ### Helpers pass (the user, 2026-12-11: 29 objects gone through in a table, https://claude.ai/artifact/C8R9WH421bBs52HV5BzKN8; ten ticked, each tried in its own working mock-up and agreed before building)

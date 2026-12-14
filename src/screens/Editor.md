@@ -15,6 +15,8 @@ bottom (`Toasts.svelte`).
 
 ## Rules and pitfalls
 
+- The spell check's words (SP-1, lib/words.ts) are read here, for every tab of the open script (`spell.open`), not in
+  Write: comments and Planning use them too.
 - HI-9 `deleteVersion`: saves what waits (`file.leave`), reads History and the branches fresh and refuses ("it stays")
   when something was built on the version meanwhile or, for a split, the working copy has typing or someone else in
   it. A branch open here is handed over (`leaveRemoved`) and the script opens on the line it came from, on History,

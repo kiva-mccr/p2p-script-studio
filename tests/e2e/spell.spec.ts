@@ -1,7 +1,8 @@
 import { expect, test, type Page } from './base';
 import { readJsonFiles } from './folder';
+import { lines } from './livebox';
 
-// Our own spell check (SP-1): Harper, for real, in its worker. A misspelled word is underlined while the box is typed
+// Our own spell check (SP-1a, SP-1b): Harper, for real, in its worker. A misspelled word is underlined while the box is typed
 // in, and a click on it (the box already typed in) opens the card with fixes, Ignore and Add to the script's words.
 
 const BOX = 'Dialogue, row 1';
@@ -117,4 +118,53 @@ test('a double-click still selects the word; a click elsewhere only closes the c
   await expect(box).toHaveValue('A leaf makes oxigen.');
   await page.getByLabel('On screen, row 1').click();
   await expect(page.getByLabel('On screen, row 1')).toBeFocused();
+});
+
+// SP-1b: the Markdown boxes (CodeMirror): Planning, comments and the wiki.
+async function clickMiss(page: Page, word: string) {
+  const miss = page.locator('.cm-miss', { hasText: word });
+  await expect(miss).toBeVisible({ timeout: 20_000 });
+  await miss.click();
+}
+
+test('Planning notes: ours underlines, a click fixes the word, Edge\'s own is off', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Open planning' }).click();
+  const notes = page.getByLabel('Planning notes');
+  await notes.fill('Learning goals: say how oxigen is made.');
+  await clickMiss(page, 'oxigen');
+  await expect(notes).toHaveAttribute('spellcheck', 'false');
+  await page.getByRole('menu', { name: 'Spelling of oxigen' }).getByRole('menuitem', { name: 'oxygen' }).click();
+  await expect.poll(() => lines(notes)).toContain('say how oxygen is made.');
+  await expect(notes).toBeFocused();
+  await expect(page.locator('.cm-miss')).toHaveCount(0);
+});
+
+test('a comment\'s box: Add to the script\'s words, and code or a page link is never underlined', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Review', exact: true }).click();
+  await page.getByRole('button', { name: 'Comment on row 1' }).click();
+  const box = page.getByLabel('Comment', { exact: true });
+  await box.fill('Ask Zorbleton; see `qwzzk` and [[Stlye qrst]] here.');
+  await clickMiss(page, 'Zorbleton');
+  await expect(page.locator('.cm-miss')).toHaveText(['Zorbleton']);
+  await page.getByRole('menuitem', { name: "Add to the script's words" }).click();
+  await expect(page.locator('.cm-miss')).toHaveCount(0);
+  await expect.poll(async () => (await readJsonFiles(page, 'Episode 03/.studio/words')).map((w) => w.word)).toEqual(['Zorbleton']);
+});
+
+test('a wiki page is the whole team\'s: its card has no Add to the script\'s words', async ({ page, studio }) => {
+  await studio.openExample();
+  await page.getByRole('button', { name: 'Open the wiki' }).click();
+  const wiki = page.getByRole('complementary', { name: 'Wiki' });
+  await wiki.getByRole('button', { name: '+ New page' }).click();
+  await wiki.getByLabel('Title of the new page').fill('Spelling test');
+  await wiki.getByRole('button', { name: 'Make the page' }).click();
+  await wiki.getByLabel('The page').fill('# Spelling test\n\nFind a qiuet room.\n');
+  await clickMiss(page, 'qiuet');
+  const card = page.getByRole('menu', { name: 'Spelling of qiuet' });
+  await expect(card.getByRole('menuitem', { name: 'Ignore' })).toBeVisible();
+  await expect(card.getByRole('menuitem', { name: "Add to the script's words" })).toHaveCount(0);
+  await card.getByRole('menuitem', { name: 'Ignore' }).click();
+  await expect(page.locator('.cm-miss')).toHaveCount(0);
 });

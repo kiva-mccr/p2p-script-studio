@@ -12,6 +12,7 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { continueList, equationSpans, renumber, toggle, unlist, type Mark } from './format';
 import { plain } from './shown';
 import { drawTex, loadKatex } from './equations';
+import { spellChecked, type OnMiss } from './spellbox';
 
 const LINK = /\[\[([^\]\n|#]+)(?:#([^\]\n|]+))?(?:\|([^\]\n]+))?\]\]/g;
 const EMBED = /^\s*!\[\[([^\]\n/\\]+)\]\]\s*$/; // as lib/wikitext.ts: a file name only, never a path
@@ -35,6 +36,8 @@ export type LiveOptions = {
   onChange: (text: string) => void;
   onFocus?: () => void;
   onEscape?: () => void;
+  /** Our spell check (SP-1b, lib/spellbox.ts): a click on an underlined word. Without it the browser's own check. */
+  onMiss?: OnMiss;
 };
 
 // The lines any caret or selection is on, while the box has the focus: there the marks show.
@@ -428,7 +431,8 @@ export function liveBox(parent: HTMLElement, text: string, o: LiveOptions): Edit
         EditorView.lineWrapping,
         EditorState.readOnly.of(!!o.readonly),
         EditorView.editable.of(!o.readonly),
-        EditorView.contentAttributes.of({ 'aria-label': o.label, 'aria-multiline': 'true', role: 'textbox', spellcheck: 'true' }),
+        EditorView.contentAttributes.of({ 'aria-label': o.label, 'aria-multiline': 'true', role: 'textbox', ...(o.onMiss ? {} : { spellcheck: 'true' }) }),
+        o.onMiss && !o.readonly ? spellChecked(o.onMiss) : [],
         o.placeholder ? placeholderText(o.placeholder) : [],
         titled.of(o.title ? titleLine(o.title) : []),
         counted,

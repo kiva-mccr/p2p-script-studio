@@ -10,11 +10,14 @@ are `lib/words.ts`; Ignore lasts for this tab.
 - `spell.svelte.ts`: `spell`, the one worker, the open script's words, Ignore, and `ready`.
 - `spell.worker.ts`: Harper's `LocalLinter` with the slim binary, made again when the dialect changes. One ask at a
   time, in order (`queue`): asks that come while Harper is being made wait for it, never make a second one.
-- **Used by:** `screens/TextField.svelte`, `screens/Write.svelte` (`open`), `screens/SpellSettings.svelte`.
+- **Used by:** `screens/TextField.svelte`, `lib/spellbox.ts` and `screens/MarkdownBox.svelte` (the Markdown boxes, SP-1b),
+  `screens/Editor.svelte` (`open`, for every tab of the open script), `screens/SpellSettings.svelte`.
   **Tests:** `tests/unit/spell.test.ts`, `tests/e2e/spell.spec.ts` (Harper for real), `tests/e2e/sealed.spec.ts`.
 
 ## Rules and pitfalls
 
+- `blankMarkdown` (a Markdown box) also blanks `[[Page]]` links, inline and fenced code, a picture's or file's line and
+  front matter.
 - `blank` turns what isn't words into spaces letter for letter (equations with their dollars, found as `toHtml` finds
   them; citation tags; a link's address; `<u>` tags; bare web addresses), so every word keeps its place and an
   equation's code is never underlined (EQ-4).

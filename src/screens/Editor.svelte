@@ -79,6 +79,7 @@
   import { Places } from '../lib/tabplace';
   import { lock, LOCKED } from '../lib/lock.svelte';
   import { publishedOn, readVideo, saveVideo, type Video } from '../lib/published';
+  import { spell } from '../lib/spell.svelte';
 
   // review: opened from a shared link, so it starts on the Review tab (RV-10). tour: in the example only, the guided
   // tour (AP-34), a count that goes up when Take the tour is clicked.
@@ -94,6 +95,11 @@
   const session = new Session(untrack(() => folder), () => name, (message) => (notice = message), () => (readReview(), readCounts())); // a new status entry: Review's notes, the counts and the pill's age (#230)
   const file = session.file;
   const dir = $derived(file.dir);
+  // The spell check's words are this script's own (SP-1, lib/words.ts), in every tab of it.
+  $effect(() => {
+    void spell.open(dir ?? null);
+    return () => void spell.open(null);
+  });
   const script = $derived(file.script);
   const status = $derived(file.status);
   const clash = $derived(file.clash);
