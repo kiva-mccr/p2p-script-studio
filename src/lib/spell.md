@@ -1,0 +1,28 @@
+# `src/lib/spell.svelte.ts`, `src/lib/spell.ts` and `src/lib/spell.worker.ts`
+
+Our own spell check (SP-1; Kiva, 2026-12-14: Edge's squiggles in our boxes couldn't be clicked, "I would rather use
+ours"). Harper (Automattic, Apache-2.0, `harper.js`) checks a field's words in a worker, on this computer, offline;
+the field underlines what it finds and a click on an underlined word opens `screens/SpellMenu.svelte`. Spelling only
+(Kiva's pick); British unless Settings › This computer › Spelling says otherwise (`SPELLING`). The script's own words
+are `lib/words.ts`; Ignore lasts for this tab.
+
+- `spell.ts`: plain parts, the worker's ask and answer (`Ask`, `Miss`), `blank` and `missAt`.
+- `spell.svelte.ts`: `spell`, the one worker, the open script's words, Ignore, and `ready`.
+- `spell.worker.ts`: Harper's `LocalLinter` with the slim binary, made again when the dialect changes.
+- **Used by:** `screens/TextField.svelte`, `screens/Write.svelte` (`open`), `screens/SpellSettings.svelte`.
+  **Tests:** `tests/unit/spell.test.ts`, `tests/e2e/spell.spec.ts` (Harper for real), `tests/e2e/sealed.spec.ts`.
+
+## Rules and pitfalls
+
+- `blank` turns what isn't words into spaces letter for letter (equations with their dollars, found as `toHtml` finds
+  them; citation tags; a link's address; `<u>` tags; bare web addresses), so every word keeps its place and an
+  equation's code is never underlined (EQ-4).
+- Harper's spans count as JavaScript does (UTF-16; checked with an emoji before the word). The worker still drops a
+  word whose span doesn't hold it, so a wrong count shows no mark rather than a wrong one.
+- `dedup: false`, then only the `Spelling` kind: with dedup on, "teh" at a sentence's start is a capital letter
+  problem and its misspelling is dropped.
+- The browser's own spell check stays on until ours first answers, and comes back if the worker fails (`ready`): a
+  field is never left with none.
+- The wasm is 20 MB (about 8 MB downloaded), fetched the first time a field is typed in and then cached by the
+  browser. In the sealed file it is inside the page (the file went from about 36 MB to about 72 MB).
+- Tests can stand in for Harper with `window.studioSpell` (none does today: the e2e tests use the real one).

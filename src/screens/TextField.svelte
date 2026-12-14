@@ -7,6 +7,9 @@
   import CiteCard from './CiteCard.svelte';
   import EquationStrip from './EquationStrip.svelte';
   import { colour, noDollars } from '../lib/equations';
+  import { spell } from '../lib/spell.svelte';
+  import { missAt, type Miss, type Picked } from '../lib/spell';
+  import SpellMenu from './SpellMenu.svelte';
 
   // A Write cell (mock-up 8): while typing you see the marks (**bold**); elsewhere they show as formatting. Selecting
   // text shows a toolbar; Ctrl+B, I, U and K work too.
@@ -252,6 +255,57 @@
     if (equations.visual) grab = true;
   }
 
+  // Our spell check (SP-1, lib/spell.svelte.md): the words are checked a moment after typing stops, while the box is
+  // typed in, and drawn under a copy of its text (`.squiggles`). A click on an underlined word in a box already typed
+  // in opens SpellMenu under it. The browser's own check is off once ours has answered (`spell.ready`).
+  let misses = $state<Miss[]>([]);
+  let fixing = $state<{ miss: Miss; at: { x: number; y: number } } | null>(null);
+  const shownMisses = $derived(misses.filter((m) => value.slice(m.start, m.end) === m.word));
+  $effect(() => {
+    if (!focused || locked) return;
+    const text = value;
+    void spell.words, void spell.ignored; // checked again when a word is added or ignored
+    const timer = setTimeout(async () => {
+      const found = await spell.check(text);
+      if (text === value) misses = found ?? [];
+    }, 250);
+    return () => clearTimeout(timer);
+  });
+  const pieces = $derived.by(() => {
+    const out: { text: string; miss: boolean }[] = [];
+    let at = 0;
+    for (const m of shownMisses) {
+      out.push({ text: value.slice(at, m.start), miss: false }, { text: m.word, miss: true });
+      at = m.end;
+    }
+    out.push({ text: value.slice(at) + '\n', miss: false }); // a last empty line still takes its height
+    return out;
+  });
+  function clicked(e: MouseEvent) {
+    if (!box || locked || e.button !== 0 || e.detail !== 1 || box.selectionStart !== box.selectionEnd || !wasFocused) return;
+    const miss = missAt(shownMisses, box.selectionStart);
+    if (!miss) return;
+    const spot = caretAt(box, miss.start);
+    const rect = box.getBoundingClientRect();
+    fixing = { miss, at: { x: rect.left + spot.left, y: rect.top + spot.top + spot.height } };
+  }
+  let wasFocused = false; // the box had the keyboard before this click: the first click only puts the caret in
+  function fixed(picked: Picked) {
+    const miss = fixing!.miss;
+    fixing = null;
+    box?.focus();
+    if (!box || !picked) return;
+    if (picked === 'ignore' || picked === 'add') {
+      misses = misses.filter((m) => m.word.toLowerCase() !== miss.word.toLowerCase());
+      if (picked === 'ignore') spell.ignore(miss.word);
+      else void spell.add(miss.word);
+      return;
+    }
+    if (value.slice(miss.start, miss.end) !== miss.word) return; // the text moved on under the card
+    put(value.slice(0, miss.start) + picked.fix + value.slice(miss.end), miss.start + picked.fix.length);
+    misses = misses.filter((m) => m !== miss);
+  }
+
   function keydown(e: KeyboardEvent) {
     if (locked) return;
     const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
@@ -277,7 +331,7 @@
     {/each}
   </div>
 {/if}
-<div class="field" class:focused class:empty={!value}>
+<div class="field" class:focused={focused || !!fixing} class:empty={!value}>
   {#if focused && selecting && !locked}
     <div class="toolbar" role="toolbar" aria-label="Formatting" bind:this={toolbar} style:left="{at.x}px" style:top="{at.y}px"
       {@attach () => place()}>
@@ -307,21 +361,29 @@
         onTex={setTex} onInsert={addEquation} onColour={paint} onLeave={leave} />
     </div>
   {/if}
-  <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste} onmousedown={mousedown}
+  <textarea bind:this={box} bind:value aria-label={label} {placeholder} readonly={locked} oninput={input} onkeydown={keydown} onpaste={paste}
+    onmousedown={(e) => ((wasFocused = focused), mousedown(e))} onclick={clicked} spellcheck={spell.ready ? 'false' : undefined}
     onfocus={() => ((focused = true), look())} onblur={() => ((focused = false), (selecting = false))}
     onmouseup={look} onkeyup={look} onselect={look}></textarea>
   <div class="shown" aria-hidden="true" data-hide={own ? undefined : ''} use:math={html}>{@html html}</div>
+  {#if (focused || fixing) && shownMisses.length}
+    <div class="squiggles" aria-hidden="true" data-hide={own ? undefined : ''}>{#each pieces as piece, i (i)}{#if piece.miss}<span class="miss">{piece.text}</span>{:else}{piece.text}{/if}{/each}</div>
+  {/if}
+  {#if fixing}<SpellMenu miss={fixing.miss} at={fixing.at} canAdd={spell.canAdd} onDone={fixed} />{/if}
 </div>
 
 <style>
   .field { position: relative; display: grid; }
-  textarea, .shown { grid-area: 1 / 1; min-width: 0; }
+  textarea, .shown, .squiggles { grid-area: 1 / 1; min-width: 0; }
   textarea { width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; resize: none; field-sizing: content; min-height: 1.55em;
     font: inherit; line-height: 1.55; color: inherit; background: none; }
   textarea:focus { outline: none; background: var(--accent-tint); box-shadow: 0 0 0 6px var(--accent-tint); border-radius: var(--radius-s); }
   /* Not being typed in: the formatted text shows, over a see-through text box that still takes the click. */
   .shown { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; pointer-events: none; }
   .field:not(.focused):not(.empty) textarea { opacity: 0; }
+  /* Our spell check's marks (SP-1): the box's text again, unseen, with the misspelled words underlined, over the box. */
+  .squiggles { white-space: pre-wrap; overflow-wrap: break-word; line-height: 1.55; pointer-events: none; color: transparent; user-select: none; }
+  .miss { text-decoration: underline wavy var(--danger); text-decoration-skip-ink: none; text-underline-offset: 3px; }
   .focused .shown, .empty .shown { visibility: hidden; }
   .shown :global(a) { color: var(--accent); }
   .shown :global(s) { color: var(--faint); }

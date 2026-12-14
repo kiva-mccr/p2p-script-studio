@@ -11,8 +11,8 @@ Backspace just after a mark takes it off, and numbered lists renumber after ever
 With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the box while it is typed in
 (`EquationStrip.svelte`): the equation the caret is in, in MathLive's field or as a live preview, or ∑ Equation.
 
-- **Used by:** `WriteRow.svelte`, `Planning.svelte`, `HelperEquations.svelte`. Uses `lib/caret.ts`. **Tests:** `tests/e2e/format.spec.ts`, `tests/e2e/editor.spec.ts`,
-  `tests/e2e/lists.spec.ts`.
+- **Used by:** `WriteRow.svelte`, `Planning.svelte`, `HelperEquations.svelte`. Uses `lib/caret.ts`, `lib/spell.svelte.ts`, `screens/SpellMenu.svelte`. **Tests:** `tests/e2e/format.spec.ts`, `tests/e2e/editor.spec.ts`,
+  `tests/e2e/lists.spec.ts`, `tests/e2e/spell.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
@@ -46,5 +46,10 @@ With `equations` (Write's Dialogue and On screen, EQ-1) a strip shows under the 
   after every input) and kept while the strip has the focus: MathLive's field writes the text box whole, which loses
   the box's own caret. A click on a drawn equation, the box not yet focused, is caught on `mousedown` (the drawn text
   takes no clicks) and puts the caret in that equation.
+- Spell check (SP-1, lib/spell.md): checked 250 ms after typing stops, only while the box is typed in, and drawn as a
+  see-through copy of the box's raw text over it (`.squiggles`, the same font and wrapping) with the misspelled
+  words underlined. A click (not the one that first puts the caret in, `wasFocused`) on an underlined word opens
+  `SpellMenu.svelte`; while it is open the field keeps its typing look (`fixing`). A fix goes in through `put`, only
+  if the word is still where it was. `spellcheck="false"` only once ours has answered (`spell.ready`).
 - A new equation from ∑ Equation goes after any selected words (never over them), gets a space before it when stuck
   to a word, and is its own Ctrl+Z step (`apart`). What MathLive gives back goes through `noDollars`.

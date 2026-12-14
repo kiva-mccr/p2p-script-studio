@@ -11,6 +11,7 @@ import { writeEditing } from '../../src/lib/editing';
 import { writeBackNote } from '../../src/lib/backnotes';
 import { removePerson, savePerson } from '../../src/lib/people';
 import { writeSummary } from '../../src/lib/summary';
+import { addWord } from '../../src/lib/words';
 
 // Every kind of file the app writes in `.studio/` (docs/studio-folder.md), written with a fixed clock and fixed random
 // ids, and compared byte for byte with the folder as the app wrote it before the record store (CR-8, the plan agreed
@@ -74,7 +75,9 @@ describe('the .studio folder, byte for byte', () => {
     vi.setSystemTime(tick());
     await writeSummary(dir, { print: 'p', head: { title: 'A', status: 'draft', edited: 1, who: 'Sam' } as never, counts: { missing: 0, flagged: 0, takeSeconds: 0, words: 1, dirs: [] }, forAll: { by: {}, anyone: { review: false, replies: 0, back: false } } as never, who: 'Sam' });
     vi.setSystemTime(tick());
-    await splitOff(dir, 'Shorter cut', 'Sam', v1, new Date(clock)); // last, so the files before it keep their ids (HI-4c)
+    await splitOff(dir, 'Shorter cut', 'Sam', v1, new Date(clock)); // so the files before it keep their ids (HI-4c)
+    vi.setSystemTime(tick());
+    await addWord(dir, 'Zorbleton', 'Sam', new Date(clock)); // after, for the same reason (SP-1)
 
     const now = { ...(await files(root)) };
     if (process.env.UPDATE_GOLDEN) writeFileSync(GOLDEN, JSON.stringify(now, null, 2) + '\n');
