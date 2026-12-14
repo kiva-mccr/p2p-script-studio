@@ -35,7 +35,7 @@ describe('styled (HI-5)', () => {
 
   it('says a row\'s timeline changed: its line, or a file added only for it', () => {
     expect(title(example, example.replace(VIDEO, `${VIDEO}\n- assets/icon-water.png (timeline)`))).toBe('Changed the timeline of row 1');
-    const line = example.replace(`${VIDEO}\n`, `${VIDEO}\n\nTimeline: anything a copy wrote\n`);
+    const line = example.replace('Timeline: clip runs', 'Timeline: clip runs, anything a copy wrote');
     expect(parseScript(line).blocks.some((b) => b.type === 'row' && b.timeline)).toBe(true);
     expect(title(example, line)).toBe('Changed the timeline of row 1');
     expect(title(example, line.replace(VIDEO, `${VIDEO} (edit: muted)`))).toBe('Styled row 1');

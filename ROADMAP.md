@@ -734,6 +734,14 @@ and suggestions, keeps every version, and exports them for production.
   follows row by row and the preview shows above the bar; a plain click still opens the drawer; a label over the
   strip says the time and row under the pointer; ← → on the bar step a block. The user picked "playhead and the
   script" over the script alone. No library (four checked, none fit). Done 2026-12-10.
+- [x] **SB-29** A clip's run-on reads as its own, and a long clip stops by default (asked by the user, 2026-12-14:
+  "this lil gap ... makes it more difficult to understand that the overtop thing is linked with the clip", and "can
+  we make under next not default"). Mock-up https://claude.ai/artifact/Hh3k1Tr4PGEG6ja9Caou5n, the user picked A (one
+  piece): the hatched tail runs full height from the clip's own tile with no seam, one outline round both, and the
+  covered row's number sits where its own picture starts. Default: stop at the row's end (the user's pick over waits
+  and keeping run-on); `clip runs` is now written, `clip stops` is read and no longer written. Scripts that never
+  chose now stop; the made-up example's row 1 gets `clip runs`. The big example (files repo) still needs `clip runs`
+  on the rows that ran on (row 10 under row 11). No library (CSS only).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.

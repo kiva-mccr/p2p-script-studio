@@ -97,7 +97,7 @@ Text on screen, with no dialogue.
 Files:
 - assets/long-take.mp4
 
-Timeline: clip stops, then placeholder 4 s "Title card"
+Timeline: clip runs, then placeholder 4 s "Title card"
 
 # Wrap-up
 

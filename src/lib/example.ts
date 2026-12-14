@@ -91,7 +91,7 @@ export async function startOver(): Promise<{ folder: FileSystemDirectoryHandle; 
 // sent for review, which many tests read; the example opens on this one. Dialogue is unchanged, so no take is Outdated.
 export function samsVersion(text: string): string {
   const edits: [string, string][] = [
-    ['- assets/leaf-push-in.mp4\n', '- assets/leaf-push-in.mp4\n- A real leaf in sunlight (to film: Jordan)\n\nTimeline: cuts at "running"\n'],
+    ['- assets/leaf-push-in.mp4\n\nTimeline: clip runs\n', '- assets/leaf-push-in.mp4\n- A real leaf in sunlight (to film: Jordan)\n\nTimeline: cuts at "running", clip runs\n'],
     ['- assets/music-bed.mp3\n', '- assets/music-bed.mp3\n\nTimeline: then hold 2 s\n'],
     ['Animated zoom: leaf to cell to chloroplast.', 'Slow animated zoom: leaf to cell to chloroplast, a few seconds on *each*.'],
     ['- assets/cell-micrograph.tif\n', '- assets/cell-micrograph.tif [@plant-cell-atlas]\n- assets/zoom-sketch.svg (timeline)\n'],

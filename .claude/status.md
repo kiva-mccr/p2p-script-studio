@@ -14,6 +14,7 @@ history is in git (`git log -- .claude/status.md`).
   The Welcome back button's missing space ("OpenVideo Scripts") is fixed (the user's ask, 2026-12-14).
   KP-32 is done (a script left while it still opens no longer says you are editing it).
   KP-33 is done (the timeline stays on the bottom edge of a short script with a side panel open).
+  SB-29 is done (a clip's run-on joined to its tile in one outline; a long clip stops at its row's end by default).
   Each in ROADMAP.md "Known problems"; at most two building at once.
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and

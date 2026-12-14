@@ -84,7 +84,7 @@ describe('every feature of the format, held to what the app read before the rebu
       'who finds a shot': lines.some((l) => l.finders.length > 0), 'a credit, an edit and (timeline) on one line': lines.some((l) => l.edit && l.credit.length && l['timeline only']),
       'a collage': rows.some((c) => c.collage), 'a picture left out': rows.some((c) => c.without.length > 0), 'a picture sharing a place': rows.some((c) => c.same.length > 0), 'cuts on words': rows.some((c) => c.cuts.length > 0),
       'a hold': rows.some((c) => c.after?.kind === 'hold'), 'a placeholder': rows.some((c) => c.after?.kind === 'placeholder'), 'clip waits': rows.some((c) => c.clip === 'waits'),
-      'clip stops': rows.some((c) => c.clip === 'stops'), 'a timeline part the app does not understand': rows.some((c) => c.rest.length > 0),
+      'clip stops': rows.some((c) => c.clip === 'stops'), 'clip runs': rows.some((c) => c.clip === 'runs'), 'a timeline part the app does not understand': rows.some((c) => c.rest.length > 0),
       'a note above everything': !!read.intro, 'a section with a note': read.blocks.some((b) => b.type === 'section' && b.note), 'a row with a note': read.blocks.some((b) => b.type === 'row' && b.note),
       'a speaker': read.blocks.some((b) => b.speaker), 'an empty row': read.blocks.some((b) => b.type === 'row' && !b.dialogue && !b.note),
       'a line that looks like a label': read.blocks.some((b) => b.dialogue?.includes('\nDialogue: a line')), 'several paragraphs': read.blocks.some((b) => b.dialogue?.includes('\n\n')),

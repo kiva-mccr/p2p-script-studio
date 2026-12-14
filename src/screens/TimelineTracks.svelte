@@ -136,7 +136,8 @@
                       {/each}
                     </span>
                   {/if}
-                  <span class="n">{numbers.get(b.id)}</span>
+                  <!-- SB-29: under an earlier row's clip running on, the number sits where this row's own picture starts. -->
+                  <span class="n" style:left={b.covered && b.covered.seconds < b.seconds ? `calc(${(b.covered.seconds / b.seconds) * 100}% + 4px)` : null}>{numbers.get(b.id)}</span>
                   {#if b.picks.length > 1}<span class="mode">{b.collage ? `Collage${b.places.length < b.picks.length ? ` · ${b.picks.length}` : ''}` : `Sequence · ${b.picks.length}`}</span>{/if}
                 {:else if b.kind === 'hold' && b.clip}
                   <span class="hold-in clip">{#if small[b.clip]}<img src={small[b.clip]} alt="" />{/if}</span>

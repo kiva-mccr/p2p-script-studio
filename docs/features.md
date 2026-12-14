@@ -501,11 +501,12 @@ Status: a first working version. What it does today:
   or press an arrow key, to swap them; the order is the row's Files order), or add a picture just for the timeline (Files shows those
   minimised, "+1 for the timeline"). A Hold (the last picture stays, in silence) or a Placeholder (a shot still to
   come, with its length) can follow any row; it shows as a bar between the rows too: click it to change it, ✕ to
-  remove it (with Undo). A video longer than its row (the row's last picture) runs on under the next row while the
-  voice-over carries on, and the next row's pictures start when it ends. It shows on the video's own tile: its ▶ grows
-  into a bar to where the clip ends, over a faded tail of the video, finished by a white box saying what it does
-  ("under next", "waits" or "cut", with its length). Click the bar (or use the row's panel) to choose: "The row waits
-  for it" holds the row in silence until the clip ends (the tile grows), and "Stop at the row's end" cuts it there. A video shorter than its turn is marked where it ends: a dashed line and "ends · 1.5 s early", with the rest of its turn hatched, where its last frame holds. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
+  remove it (with Undo). A video longer than its row (the row's last picture) stops at the row's end, marked by a red
+  dashed cut. It shows on the video's own tile: its ▶ grows into a bar finished by a white box saying what it does
+  ("cut", "under next" or "waits", with its length). Click the bar (or use the row's panel) to choose: "Run on under
+  the next row" lets it play on while the voice-over carries on, the next row's pictures starting when it ends, drawn
+  as a faded tail of the video joined to its own tile in one outline; "The row waits for it" holds the row in silence
+  until the clip ends (the tile grows). A video shorter than its turn is marked where it ends: a dashed line and "ends · 1.5 s early", with the rest of its turn hatched, where its last frame holds. Play, the preview and both exports keep the same timing. In a sequence, click a word of the dialogue to start the next picture just before it (cut on a word): a blue line
   with the picture's number marks the cut, and with every cut used a click
   moves the nearest one. With a take, the cuts fall where the words are really said: a speech model (Whisper, in the
   browser, about 150 MB downloaded once per computer) hears each take once, in Write, right after it is recorded (and any

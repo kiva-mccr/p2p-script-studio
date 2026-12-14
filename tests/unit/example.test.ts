@@ -8,7 +8,7 @@ describe('samsVersion', () => {
   it('adds the timeline lines in the script format, leaving the dialogue as recorded', () => {
     const text = samsVersion(sent);
     expect(writeScript(parseScript(text))).toBe(text);
-    expect(text).toContain('Timeline: cuts at "running"');
+    expect(text).toContain('Timeline: cuts at "running", clip runs');
     expect(text).toContain('Timeline: then hold 2 s');
     expect(text).toContain('- assets/zoom-sketch.svg (timeline)');
     expect(text).toContain('Timeline: then placeholder 3 s "Time-lapse of a seedling growing"');

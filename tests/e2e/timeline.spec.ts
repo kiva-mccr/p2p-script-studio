@@ -1301,30 +1301,47 @@ test('in Review the timeline is read only, and a click on a block comments on it
   expect(await readJsonFiles(page, 'Episode 03/.studio/comments')).toMatchObject([{ kind: 'comment', row: 'p8x2m', on: 'timeline', quote: '' }]);
 });
 
-test('a clip longer than its row runs on under the next row, or the row waits, or it stops (SB-20, SB-21)', async ({ page }) => {
+test('a clip longer than its row stops at its end, or runs on under the next row, or the row waits (SB-20, SB-21, SB-29)', async ({ page }) => {
   const clip = await webm(page, 3000);
   const two = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf, close up, with the light coming through it from behind.\n\nFiles:\n- assets/leaf.svg\n';
   await setUp(page, '#/Clip', { 'Clip/script.md': two, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
   const t = timeline(page);
   const file = () => expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 });
-  // SB-21: by default it runs on under row 2, drawn on row 1's own tile: its bar runs past the tile over a faded tail.
+  // SB-29 (Kiva, 2026-12-14): by default it stops at the row's end, a red cut, with no tail.
   const bar = t.getByRole('button', { name: /^Row 1’s clip: / });
-  await expect(bar).toHaveAccessibleName(/^Row 1’s clip: under next, [\d.]+ s past the row$/);
-  await expect(bar).toContainText(/under next · [\d.]+ s/);
-  await expect(t.locator('.tail')).toHaveCount(1);
-  const [row1, row2, box] = [await t.getByRole('button', { name: /^Row 1 · / }).boundingBox(), await t.getByRole('button', { name: /^Row 2 · / }).boundingBox(), await bar.boundingBox()];
-  expect(box!.x).toBeLessThan(row1!.x + 10); // it starts on row 1's tile…
-  expect(box!.x + box!.width).toBeGreaterThan(row2!.x + 5); // …and ends over row 2's start
+  await expect(bar).toHaveAccessibleName(/^Row 1’s clip: cut, [\d.]+ s past the row$/);
+  await expect(bar).toContainText(/cut · [\d.]+ s/);
+  await expect(t.locator('.blocks .cut')).toHaveCount(1);
+  await expect(t.locator('.tail')).toHaveCount(0);
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   const choice = t.getByRole('group', { name: 'The clip is longer than the row' });
   await expect(choice).toContainText(/clip\.webm is [\d.]+ s longer than this row/);
-  await expect(choice.getByRole('button', { name: 'Run on under the next row' })).toHaveAttribute('aria-pressed', 'true');
-  // A click on the bar offers the three choices there. The row waits: its tile carries on, in silence; no tail.
+  await expect(choice.getByRole('button', { name: 'Stop at the row’s end' })).toHaveAttribute('aria-pressed', 'true');
+  // A click on the bar offers the three choices there. Run on: written, and drawn on row 1's own tile, its bar
+  // running past the tile over a faded tail joined to the tile (SB-29: no seam, one outline round both), and row 2's
+  // number moves to where its own picture starts.
   await bar.click();
   const menu = page.getByRole('menu', { name: 'Row 1’s clip' });
-  await expect(menu.getByRole('menuitemradio', { name: 'Run on under the next row' })).toHaveAttribute('aria-checked', 'true');
-  await menu.getByRole('menuitemradio', { name: 'The row waits for it' }).click();
+  await expect(menu.getByRole('menuitemradio', { name: 'Stop at the row’s end' })).toHaveAttribute('aria-checked', 'true');
+  await menu.getByRole('menuitemradio', { name: 'Run on under the next row' }).click();
   await expect(menu).toHaveCount(0);
+  await file().toContain('Timeline: clip runs');
+  await expect(bar).toHaveAccessibleName(/^Row 1’s clip: under next, [\d.]+ s past the row$/);
+  await expect(t.locator('.tail')).toHaveCount(1);
+  await expect(t.locator('.blocks .cut')).toHaveCount(0);
+  const tile1 = t.getByRole('button', { name: /^Row 1 · / });
+  const tile2 = t.getByRole('button', { name: /^Row 2 · / });
+  const [row1, row2, box, tail, whole, n2] = await Promise.all([tile1, tile2, bar, t.locator('.tail'), t.locator('.whole'), tile2.locator('.n')].map((l) => l.boundingBox()));
+  expect(box!.x).toBeLessThan(row1!.x + 10); // the bar starts on row 1's tile…
+  expect(box!.x + box!.width).toBeGreaterThan(row2!.x + 5); // …and ends over row 2's start
+  expect(tail!.x).toBeLessThan(row1!.x + row1!.width - 3); // the tail reaches back over the seam onto row 1's tile
+  expect(tail!.height).toBeGreaterThan(row1!.height - 4); // full height, like the tile
+  expect(whole!.x).toBeLessThan(row1!.x + 3); // one outline from the clip's start…
+  expect(Math.abs(whole!.x + whole!.width - (tail!.x + tail!.width))).toBeLessThan(3); // …to the tail's end
+  expect(n2!.x).toBeGreaterThan(tail!.x + tail!.width - 1); // row 2's number where its own picture starts
+  // The row waits: its tile carries on, in silence; no tail.
+  await bar.click();
+  await menu.getByRole('menuitemradio', { name: 'The row waits for it' }).click();
   await file().toContain('Timeline: clip waits');
   await expect(bar).toHaveAccessibleName(/^Row 1’s clip: waits, /);
   await expect(t.getByRole('button', { name: /^Row 1 waits · its clip plays on/ })).toBeVisible();
@@ -1335,20 +1352,15 @@ test('a clip longer than its row runs on under the next row, or the row waits, o
   await expect(t.locator('.panel strong')).toHaveText(/^Row 2 · /);
   await t.getByRole('button', { name: /^Row 1 waits/ }).click();
   await expect(t.locator('.panel strong')).toHaveText(/^Row 1 · /);
-  // Escape closes the menu without a change; Stop at the row's end, from the panel, shows a cut.
+  // Escape closes the menu without a change; back to the default from the panel: no line at all, a cut.
   await bar.click();
   await page.keyboard.press('Escape');
   await expect(menu).toHaveCount(0);
   await choice.getByRole('button', { name: 'Stop at the row’s end' }).click();
-  await file().toContain('Timeline: clip stops');
+  await file().not.toContain('Timeline:');
   await expect(t.getByRole('button', { name: /^Row 1 waits/ })).toHaveCount(0);
   await expect(bar).toContainText(/cut · [\d.]+ s/);
-  await expect(t.locator('.cut')).toHaveCount(1);
-  // Back to the default from the bar: no line at all.
-  await bar.click();
-  await menu.getByRole('menuitemradio', { name: 'Run on under the next row' }).click();
-  await file().not.toContain('Timeline:');
-  await expect(t.locator('.tail')).toHaveCount(1);
+  await expect(t.locator('.blocks .cut')).toHaveCount(1);
 });
 
 // Kiva (2026-12-10): a clip that ends before its row's line is marked where it ends: a line, a box, the held part.
@@ -1443,7 +1455,7 @@ test("playing: a video the browser can't decode isn't asked to play on every fra
 // back. Its own picture must never show, nor be made ready as the next shot.
 test('a row wholly covered by the clip running on never flashes its own picture', async ({ page }) => {
   const clip = await webm(page, 3000);
-  const three = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook.\n\nFiles:\n- assets/clip.webm\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf.\n\nFiles:\n- assets/leaf.svg\n\n## 3 <!-- id: c -->\nDialogue:\nThe end of it all, read slowly and with care.\n';
+  const three = '# Clip\n\n## 1 <!-- id: a -->\nDialogue:\nLook.\n\nFiles:\n- assets/clip.webm\n\nTimeline: clip runs\n\n## 2 <!-- id: b -->\nDialogue:\nA leaf.\n\nFiles:\n- assets/leaf.svg\n\n## 3 <!-- id: c -->\nDialogue:\nThe end of it all, read slowly and with care.\n';
   await setUp(page, '#/Clip', { 'Clip/script.md': three, 'Clip/assets/clip.webm': clip, 'Clip/assets/leaf.svg': svg('#2f7d32') });
   const t = timeline(page);
   await expect(t.getByRole('button', { name: /^Row 1’s clip: under next/ })).toBeVisible();

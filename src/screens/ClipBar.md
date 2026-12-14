@@ -23,3 +23,7 @@ panel (`TimelinePanel.svelte`) keeps them too.
 - A short tile keeps the box's icon; its words are cut first (ellipsis).
 - In Review (read only) the bar is a picture, with no menu; a click goes through to the block (a comment).
 - No script text in it (only the app's words and a length), so nothing for Feedback's Cover.
+- SB-29 (Kiva, 2026-12-14, option A of https://claude.ai/artifact/Hh3k1Tr4PGEG6ja9Caou5n): the tail runs full height
+  and starts 6 px back on the clip's own tile, so the 3 px seam between tiles never splits it from its clip, and
+  `.whole` draws one outline round the clip's part of the tile and the tail (accent when the row is picked). The row
+  under it shows its number where its own picture starts (`TimelineTracks.svelte`).
