@@ -265,7 +265,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   Kiva saw; read in Edge on the work PC too (2026-12-14). Still unseen: whether faint movement in real footage is
   missed at 16 × 9 cells (PB-22).
 - PB-23 (a video handed to the graphics card at the size shown): 4 times faster in the test browser, whose graphics
-  card is the processor. Read on the work PC (Erissi, 2026-12-14): no better there (KP-41). Never read on a PC with a
+  card is the processor. Read on the work PC (Erissi, 2026-12-14, hardware accelerated on its Intel graphics): no
+  better there (KP-41). Never read on a PC with a
   real graphics card (there it should cost nothing: the smaller copy is made on the card).
 - PB-17d (readings on a budget): the work PC's reading (Erissi, 2026-12-14) puts a reading at 9 to 40 ms on heavy
   shots (0.4 to 3 ms on light ones), so there the budget reads only about 8 drawings a second on heavy rows: the

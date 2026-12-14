@@ -3498,8 +3498,12 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   (1080p at 4x) waited 16 times with 33 to 47 s of file loaded: the decoder can't keep up. Caution: on heavy rows a
   picture reading costs 9 to 40 ms, so the budget (PB-17d) reads only about 8 drawings a second and the true pace may
   be higher than read; the freezes and the card's lag are the sound part. Odd: row 4 (surf, 720p, uncropped) is heavy,
-  row 5 (the same file, cropped) light. Next, before any build: Kiva's edge://gpu on Erissi ("WebGL: Hardware
-  accelerated"?), and whether PR 690's 2D-canvas copy now costs the page more than it saves there.
+  row 5 (the same file, cropped) light. Erissi's edge://gpu (2026-12-14): everything hardware accelerated (WebGL,
+  canvas, video decode; H.264 up to 4096 px, so the 4K clip decodes on the card), 24 cores, 31 GB. So the guess "no
+  hardware acceleration" is out. Edge runs on the Intel built-in graphics (Arrow Lake), not the NVIDIA RTX PRO 3000
+  beside it, and that Intel chip drives four screens (the laptop's at 120 Hz, three 1080p). Next, before any build:
+  a reading with Edge set to the NVIDIA card (Windows Settings > Display > Graphics > Edge > High performance), one
+  with the picture sensor off (its own cost), and whether PR 690's 2D-canvas copy costs more than it saves there.
 - [ ] **KP-42** (Kiva's work-PC reading, 2026-12-14, not built) Row 1 after Play on Erissi: the first take stalled
   0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
   back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
