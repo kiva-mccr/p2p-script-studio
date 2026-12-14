@@ -3361,6 +3361,11 @@ each carry a one-line "Risk:".
     checks the site, and "A new version of the studio is live" offers Reload, which saves first (lib/newversion.md).
 - [ ] **KP-12** Speed on the work PC: PB-23 (heavy shots at 10 to 12 frames a second) and the sensor's cost (PB-17d)
   wait on a reading there; CI's ceilings (RL-2) come from a runner with no graphics card.
+  Read 2026-12-14 (Kiva, Erissi, Edge, the whole big example with both sensors): seen working there: row 11's
+  reversed snowplough moved all row (PB-26), row 18's reversed coast never froze (it did 1.7 s on 2026-12-12), no
+  black after row 19 (PB-21), every stand after a cut 2 to 49 ms (PB-18, PB-25), clips put back on their row's time
+  (PB-24; every wait had 4 to 47 s of file loaded, so the card or decoder, not the drive). Not fixed: PB-23 (KP-41),
+  and row 1's start (KP-42).
 
 Found by a code audit (2026-12-11, PRs 648 to 665 read against their notes; nothing here was run in a browser):
 
@@ -3486,6 +3491,19 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   hover text has gone: the text reaches past the tracks' end for a moment, the strip takes that width, and nothing makes
   it measure again until a scroll or a resize (lib/timelinescroll.svelte.ts). Seen only in timeline.spec's strip test,
   with the pointer resting on row 3; the test now keeps the pointer off.
+- [ ] **KP-41** (Kiva's work-PC reading, 2026-12-14, not built) PB-23 is not fixed on Erissi. Heavy rows (1 to 4, 9 to
+  13, 18, 19 and the hold after it) still read 7 to 8 new pictures a second against 25 to 30 on light rows (5 to 8,
+  15 to 17); the graphics card is still 80 to 155 ms behind each drawing (10 to 17 ms on light rows); the page froze
+  81 times adding to 6.7 s over the 96 s (28 and 3.1 s on 2026-12-11), row 18's collage a third of its 6.5 s. Row 12
+  (1080p at 4x) waited 16 times with 33 to 47 s of file loaded: the decoder can't keep up. Caution: on heavy rows a
+  picture reading costs 9 to 40 ms, so the budget (PB-17d) reads only about 8 drawings a second and the true pace may
+  be higher than read; the freezes and the card's lag are the sound part. Odd: row 4 (surf, 720p, uncropped) is heavy,
+  row 5 (the same file, cropped) light. Next, before any build: Kiva's edge://gpu on Erissi ("WebGL: Hardware
+  accelerated"?), and whether PR 690's 2D-canvas copy now costs the page more than it saves there.
+- [ ] **KP-42** (Kiva's work-PC reading, 2026-12-14, not built) Row 1 after Play on Erissi: the first take stalled
+  0.5 s and ran 0.4 s behind the clock all row ("play: drift" -398 ms; every later row 0 to 14 ms), so PB-15 came
+  back there; the 4K clip started 2.3 s behind its row and was put back ("video: resync" 2267 ms), its cut changed
+  nothing for 1 s, and it stood 350 ms once.
 
 ### Improvement ideas (overnight survey, 2026-12-12; the user: "check for any opportunities to better the UX/UI, functionality, speed"; unranked, nothing built)
 
