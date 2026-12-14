@@ -14,7 +14,7 @@ preview's bottom on hover or focus (#209, AP-58).
 ## Rules and pitfalls
 
 - `fitTo` (AS-20, from WriteRow): a clip's turn in the row and what decides it. The tile plays a fitted clip in it,
-  and the Edit window shows it; null where the row's length comes from its clips (no take, no dialogue).
+  and the Edit window shows it (lib/voice.svelte.ts `fitTurns`; Review's FilePreviews takes the same).
 
 - Added files (chosen, dropped, pasted) pass `usable` in `copyIn` (lib/usable.md): one at a time in the copy line,
   with the tile and its × already showing (a batch of phone photos converted at once would take all the memory;

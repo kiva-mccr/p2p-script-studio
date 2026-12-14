@@ -20,8 +20,7 @@
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
   // hands the edit to the row, which writes it on the file's line (one Ctrl+Z takes it back).
   // `picture` (AS-6, Kiva's picks, 2026-12-11): a picture instead, read whole from its file: only Turn and Crop.
-  // `fit` (AS-20): the clip's turn in its row, in seconds, and what decides it; null where the row's length comes from
-  // its clips (no take, no dialogue), so it can't be fitted.
+  // `fit` (AS-20): the clip's turn in its row, in seconds, and what decides it; null while the row has no length.
   let { name, path, url, row, start, onDone, onNotice, picture, fit = null }: {
     name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
     picture?: () => Promise<File | null>; fit?: { seconds: number; what: string } | null;
@@ -479,10 +478,12 @@
   // typed once, kept as a plain speed; or Fit the row, kept as `fit row` and worked out from the row wherever it plays.
   let typing = $state(false);
   const by = $derived(edit.fit ? 'fit' : typing ? 'length' : 'speed');
+  // Leaving Fit the row keeps the speed it had worked out, so the clip plays on as it did.
   function speedBy(how: 'speed' | 'length' | 'fit') {
     typing = how === 'length';
-    if (how === 'fit') edit.fit = true;
-    else delete edit.fit;
+    if (how === 'fit') return void (edit.fit = true);
+    if (edit.fit && raw) edit.speed = Math.round(speed * 100) / 100;
+    delete edit.fit;
   }
   const playsAs = $derived(inSlot(edit, fit?.seconds));
   const speed = $derived(speedOf(playsAs, raw));
@@ -698,24 +699,24 @@
           <span class="segs" role="group" aria-label="Speed by">
             <button aria-pressed={by === 'speed'} class:on={by === 'speed'} onclick={() => speedBy('speed')}>Speed</button>
             <button aria-pressed={by === 'length'} class:on={by === 'length'} onclick={() => speedBy('length')}>Length</button>
-            <button aria-pressed={by === 'fit'} class:on={by === 'fit'} disabled={!fit && by !== 'fit'} title={fit ? undefined : 'The row needs a voice-over or dialogue to fit to.'} onclick={() => speedBy('fit')}>Fit the row</button>
+            <button aria-pressed={by === 'fit'} class:on={by === 'fit'} disabled={!fit && by !== 'fit'} title={fit ? undefined : 'The row has no length to fit to yet.'} onclick={() => speedBy('fit')}>Fit the row</button>
           </span>
           {#if by === 'speed'}
             <Speed rate={edit.speed} onRate={(r) => (edit.speed = r)} label="Clip speed" named={false} {onNotice} />
           {:else if by === 'length'}
             <label class="playin">Play in
               <input class="num" aria-label="Play in, seconds" value={raw ? length.toFixed(1) : ''} disabled={!raw}
-                onchange={(e) => typeLength(e.currentTarget.value)} onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /> s
+                onchange={(e) => (typeLength(e.currentTarget.value), (e.currentTarget.value = length.toFixed(1)))} onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /> s
               <span class="help num">· {Math.round(speed * 100) / 100}×</span></label>
             <span class="help">Works out the speed once; the row changing doesn’t move it.</span>
           {:else if fit}
             <span class="num fitted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
               Plays in <b>{secs(fit.seconds)}</b>, {fit.what}{raw ? ` · ${Math.round(speed * 100) / 100}×` : ''}</span>
-            {#if missed > 0.05}<Notice small>Too long to fit: {SPEEDS.max}× is the most. It plays at {SPEEDS.max}× and the row’s run-on choice covers the other {secs(missed)}.</Notice>
+            {#if missed > 0.05}<Notice small>Too long to fit: {SPEEDS.max}× is the most. It plays at {SPEEDS.max}×, and the row’s Clip choice on the timeline (stops, waits or runs on) decides what happens to its last {secs(missed)}.</Notice>
             {:else if missed < -0.05}<Notice small>Too short to fill: {SPEEDS.min}× is the slowest. It holds its last frame for the other {secs(-missed)}.</Notice>{/if}
             <span class="help">Record the take again or change the words, and the speed follows.</span>
           {:else}
-            <span class="help">Fitted to its row, but the row has no voice-over or dialogue to fit to: it plays at {edit.speed}×.</span>
+            <span class="help">Fitted to its row, but the row has no length yet: it plays at {edit.speed}×.</span>
           {/if}
         </div>
         <div class="part">

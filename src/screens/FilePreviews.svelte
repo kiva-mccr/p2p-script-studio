@@ -5,6 +5,7 @@
   import { openFile } from '../lib/openfile';
   import { makePreview, revokePreview, type Preview as Made } from '../lib/preview';
   import type { ShownFile } from '../lib/shown';
+  import { inSlot } from '../lib/clipedit';
   import { thumbKey } from '../lib/thumbs';
   import Preview from './Preview.svelte';
 
@@ -13,13 +14,14 @@
   // text beside it (Review's cell can still be quoted). gone: files taken out, drawn grey.
   // Review (2026-12-14) lays each name over its own picture: `anchor` names a picture's box for CSS anchor positioning,
   // `pictured` is the files shown as a picture (with whether it is a video), `onPoint` the one under the mouse.
-  let { dir, files, gone = false, anchor, pictured = $bindable([]), onPoint }: {
+  let { dir, files, gone = false, anchor, pictured = $bindable([]), onPoint, fitTo = () => null }: {
     dir: FileSystemDirectoryHandle;
     files: ShownFile[];
     gone?: boolean;
     anchor?: (path: string) => string;
     pictured?: { path: string; video: boolean }[];
     onPoint?: (path: string | null) => void;
+    fitTo?: (path: string) => { seconds: number } | null; // a clip's turn in its row, for one fitted to it (AS-20)
   } = $props();
 
   const refs = $derived(files.filter((f) => f.ref.kind === 'path'));
@@ -72,7 +74,7 @@
     {#if preview && preview.kind !== 'audio'}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="tile" class:named={!!anchor} style:anchor-name={anchor?.(ref.target)} onpointerenter={() => onPoint?.(ref.target)} onpointerleave={() => onPoint?.(null)}>
-        <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? edit : null} onOpen={() => open(ref.target, ref.label)}
+        <Preview {preview} name={ref.label} edit={preview.kind === 'video' ? inSlot(edit, fitTo(ref.target)?.seconds) : null} onOpen={() => open(ref.target, ref.label)}
           onFail={() => (previews = { ...previews, [ref.target]: null })} />
       </div>
     {/if}

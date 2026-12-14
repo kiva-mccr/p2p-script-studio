@@ -22,9 +22,8 @@
   import { at as when } from '../lib/when';
   import type { Flag, Thread } from '../lib/comments';
   import type { Player } from '../lib/play.svelte';
-  import { rowLength, type VoiceOver } from '../lib/voice.svelte';
+  import { fitTurns, type VoiceOver } from '../lib/voice.svelte';
   import { speaking } from '../lib/readtime.svelte';
-  import { picks, turnsIn } from '../lib/timeline';
   import type { Offer } from '../lib/undo.svelte';
   import FilesCell from './FilesCell.svelte';
   import FlagIcon from './FlagIcon.svelte';
@@ -68,18 +67,7 @@
   } = $props();
 
   const take = $derived(voice.takes[block.id]);
-  // A clip fitted to its row (AS-20): each picture's turn in the row, as the timeline lays it out, and what decides
-  // it. None where the row's length comes from its clips (no take, no dialogue).
-  const fitTo = $derived.by(() => {
-    const long = rowLength(voice.takes, speaking.wpm)(block);
-    const turns = turnsIn(block, long);
-    const from = take ? 'its row’s voice-over' : block.dialogue.trim() ? 'its row’s read time' : '';
-    const what = picks(block).length > 1 ? `its turn in the row (${from.replace('its row’s ', '')})` : from;
-    return (path: string) => {
-      const seconds = turns.get(path);
-      return from && seconds ? { seconds, what } : null;
-    };
-  });
+  const fitTo = $derived(fitTurns(voice.takes, speaking.wpm, block)); // a clip fitted to its row (AS-20)
 
   // What the row can do (AR-7b, lib/acts.md): its right-click menu, each the same call as its button.
   const rowActs = () => [

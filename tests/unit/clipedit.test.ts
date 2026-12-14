@@ -239,6 +239,8 @@ describe('a clip fitted to its row (AS-20)', () => {
     expect(speedOf(inSlot(e, 1), 20)).toBe(4); // too long to fit: as fast as a clip goes
     expect(speedOf(inSlot(e, 64), 20)).toBe(0.25); // too short to fill: as slow as a clip goes
     expect(speedOf(e, 20)).toBe(1); // no turn known: the speed written
+    expect(speedOf(inSlot(e, 4), undefined)).toBe(2); // the file's length unknown: a cut with both ends needs none
+    expect(speedOf(inSlot({ ...NO_EDIT, fit: true }, 4), undefined)).toBe(1); // an open end does
     expect(speedOf(inSlot({ ...NO_EDIT, speed: 2 }, 4), 20)).toBe(2); // not fitted: its own speed
     expect(sourceTime(inSlot(e, 4), 20, 1)).toBe(4);
   });

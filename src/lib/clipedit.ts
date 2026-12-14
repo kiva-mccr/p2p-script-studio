@@ -33,11 +33,13 @@ export function speedFor(cut: number, seconds: number): number {
   return Math.min(SPEEDS.max, Math.max(SPEEDS.min, cut / seconds));
 }
 
-// The speed the clip plays at: a fitted one's worked out from its turn (AS-20), else the one written.
+// The speed the clip plays at: a fitted one's worked out from its turn (AS-20), else the one written. The file's
+// length (`raw`) is needed only for a cut with an open end.
 export function speedOf(e: ClipEdit | null, raw: number | undefined): number {
   if (!e) return 1;
-  if (!e.fit || !e.slot || !raw || !Number.isFinite(raw)) return e.speed;
-  const cut = cutLength(e, raw);
+  if (!e.fit || !e.slot) return e.speed;
+  const known = raw !== undefined && Number.isFinite(raw) && raw > 0;
+  const cut = known ? cutLength(e, raw) : e.from !== undefined && e.to !== undefined ? e.to - e.from : 0;
   return cut > 0 ? speedFor(cut, e.slot) : e.speed;
 }
 

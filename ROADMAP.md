@@ -1883,8 +1883,9 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     window; fitting slows a short clip down too; past 4× it plays at 4× and the row's clip choice covers the rest.
     Built so: Length works out a plain speed from the seconds typed; Fit the row writes `fit row` and plays the cut
     in its row's voice-over, else read time, or its turn in a sequence or collage, worked out wherever it plays (tile,
-    timeline, preview, video export, Resolve / Premiere's Time Remap) so it follows a new take or new words. Greyed for
-    a row with no take and no dialogue (its length comes from the clip). No library: one division. Not taken: A
+    timeline, preview, video export, Resolve / Premiere's Time Remap) so it follows a new take or new words; Review's
+    tiles too. A row with no take and no dialogue fits to its placeholder length, as the timeline lays it out. No
+    library: one division. Not taken: A
     (a length typed once only), C (a length box with a lock).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
