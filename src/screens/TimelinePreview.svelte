@@ -12,14 +12,20 @@
   import type { Part, Shown } from '../lib/caption';
   import { texImage } from '../lib/texpicture';
   import type { ClipEdit } from '../lib/clipedit';
+  import type { InsetNow } from '../lib/onscreen';
+  import { insetBox } from '../lib/collage';
+  import { isVideo } from '../lib/timeline';
+  import { playback } from '../lib/speed.svelte';
+  import MediaPlayer from './MediaPlayer.svelte';
 
   // The storyboard timeline's preview while playing (#226, board 85). Three places: docked in the open drawer, right
   // of the tracks; above the folded drawer's right end; or big (⤢), floating over the script, moved by its bar and
   // resized by its corner, where it was left kept in this browser (one box for wide, one for upright).
   let {
-    paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
+    inset = null, paths, edits = {}, at, ats, next = null, urls, card, placeholder, tag, said = null, title = null, time, total, on, onPlay, upright, docked, drawer, end, big = $bindable(), onClose,
   }: {
     paths: string[]; urls: Record<string, string>;
+    inset?: InsetNow | null; // AS-22: the inset clip of the moment, in its box over the picture, muted
     edits?: Record<string, ClipEdit | null>; // each video's edit (AS-5)
     at?: number; // seconds into the shot, for a video: it shows that moment and plays only while `on` (SB-25)
     ats?: number[]; // each picture's own seconds, in a collage whose pictures take turns (AS-12)
@@ -100,6 +106,19 @@
   <div class="screen">
     <PreviewShot {paths} {edits} {urls} {upright} {at} {ats} {next} playing={on} />
     {#if card}<span class="pcard" class:ph={placeholder} data-hide>{card}</span>{/if}
+    {#if inset && urls[inset.clip.path]}
+      {@const b = insetBox(inset.clip.corner, inset.clip.size)}
+      <!-- AS-22: after the card (a placeholder's or a row's words), so it shows over it as in the video. One player per clip (keyed by its row and place in the row's line), following the script's clock. -->
+      <div class="inset" data-inset={inset.clip.path} style:left="{b.x * 100}%" style:top="{b.y * 100}%" style:width="{b.w * 100}%" style:height="{b.h * 100}%">
+        {#key `${inset.clip.id}/${inset.clip.n}/${inset.clip.path}`}
+          {#if isVideo(inset.clip.path)}
+            <MediaPlayer url={urls[inset.clip.path]} edit={inset.edit} follow={!inset.edit} at={inset.at} start={inset.edit ? inset.at : undefined} playing={on} rate={playback.rate} muted />
+          {:else}
+            <img src={urls[inset.clip.path]} alt="" />
+          {/if}
+        {/key}
+      </div>
+    {/if}
     <span class="tag">{tag}</span>
     <!-- SB-23 / SB-26: the row's words, the on-screen text at the top and the dialogue at the foot. Script words, so
          covered by Feedback (data-hide). -->
@@ -131,6 +150,9 @@
   .screen { position: relative; aspect-ratio: 16 / 9; display: flex; container-type: inline-size; }
   .pcard { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; padding: 12px; color: var(--line-strong); font-size: var(--text-m); text-align: center; background: var(--ink); }
   .pcard.ph { background: repeating-linear-gradient(135deg, var(--ink-2) 0 10px, var(--ink-2) 10px 20px); }
+  /* AS-22: the inset box, over the picture and under the tag and words; the picture fits inside it on black. */
+  .inset { position: absolute; box-sizing: border-box; border: 2px solid var(--white); background: var(--black); overflow: hidden; display: flex; pointer-events: none; }
+  .inset :global(video), .inset img { width: 100%; height: 100%; object-fit: contain; }
   .tag { position: absolute; left: 8px; top: 8px; padding: 2px 6px; border-radius: var(--radius-s); background: var(--black-a60); color: var(--white); font-size: var(--text-xs); }
   /* SB-23: the caption, in the picture's lower part; at most three lines. Before the word being said is white, it is
      yellow, after it grey; with no heard times every word is white (all "said"). */

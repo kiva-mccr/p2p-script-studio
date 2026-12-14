@@ -14,6 +14,7 @@ import { sourceTime, speedOf, type ClipEdit } from './clipedit';
 import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
+import type { Box } from './collage';
 import { textAt, type TextNow, type Tone, type VideoText } from './videotext';
 import { partsText, type Part } from './caption';
 import { plainTex } from './plaintex';
@@ -212,7 +213,8 @@ export function between(t: number, a: number, b: number): number {
 // Draws one frame: the clip's picture fitted on black (a card on grey), then the text (EX-30).
 // `shots`: a collage's videos' frames now, in its pictures' places.
 // `pics`: the title's equations drawn (`titlePictures`), the rest as plain text.
-function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, pics: Pics, shots?: (CanvasImageSource | null)[]) {
+// `inset` (AS-22): the inset clip of the moment, drawn in its box over the picture, under the text.
+function paint(g: CanvasRenderingContext2D, width: number, height: number, look: Ready | null, shot: CanvasImageSource | null, text: TextNow | null, pics: Pics, shots?: (CanvasImageSource | null)[], inset?: Inset | null) {
   g.fillStyle = look?.kind === 'card' ? '#e9e9e9' : '#000000';
   g.fillRect(0, 0, width, height);
   if (look?.kind === 'card') card(g, look.text, width, height, look.find);
@@ -222,8 +224,30 @@ function paint(g: CanvasRenderingContext2D, width: number, height: number, look:
     else if (pics[0]) fit(g, pics[0], 0, 0, width, height);
   }
   else if (shot) fit(g, shot as Drawable, 0, 0, width, height);
+  if (inset) drawInset(g, width, height, inset);
   if (text?.title.length) drawTitle(g, text.title, pics, width, height);
   if (text?.lines.length) drawSub(g, text.lines, width, height);
+}
+
+// AS-22: an inset clip in its box (lib/collage.ts `insetBox`): black behind it, the picture fitted inside, a thin white
+// edge, as the timeline's preview draws it. A file that can't be read is its grey card with its name.
+type Inset = { look: Ready | null; shot: CanvasImageSource | null; box: Box };
+function drawInset(g: CanvasRenderingContext2D, width: number, height: number, { look, shot, box }: Inset) {
+  if (!look) return;
+  const [x, y, w, h] = [box.x * width, box.y * height, box.w * width, box.h * height].map(Math.round);
+  g.fillStyle = look.kind === 'card' ? '#e9e9e9' : '#000000';
+  g.fillRect(x, y, w, h);
+  const pic = look.kind === 'pics' ? look.pics[0] : look.kind === 'video' ? (shot as Drawable | null) : null;
+  if (pic) fit(g, pic, x, y, w, h);
+  else if (look.kind === 'card') {
+    g.save();
+    g.translate(x, y);
+    card(g, look.text, w, h);
+    g.restore();
+  }
+  g.lineWidth = Math.max(2, Math.round(Math.min(width, height) / 270));
+  g.strokeStyle = '#ffffff';
+  g.strokeRect(x, y, w, h);
 }
 
 const TONES: Record<Tone, string> = { said: '#ffffff', lit: '#ffd166', later: '#9a9a9a' }; // as the timeline's preview
@@ -361,10 +385,13 @@ export async function frame(dir: FileSystemDirectoryHandle, p: Plan, t: number, 
   const items = p.video[0] ?? [];
   const i = itemAt(items, t);
   const look = i >= 0 ? await ready(dir, p.media.get(items[i].name)!, items[i], false, { missing: new Set(), stills: new Set() }) : null;
+  const ins = p.insets ?? [];
+  const j = itemAt(ins, t);
+  const over = j >= 0 ? await ready(dir, p.media.get(ins[j].name)!, ins[j], false, { missing: new Set(), stills: new Set() }) : null;
   const pics = await titlePictures(text, canvas.width, canvas.height);
   const g = canvas.getContext('2d')!;
-  if (latest.get(canvas) === call) paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t), pics);
-  if (look?.kind === 'pics') look.pics.forEach((pic) => pic && free(pic));
+  if (latest.get(canvas) === call) paint(g, canvas.width, canvas.height, look, null, text && textAt(text, t), pics, undefined, over && { look: over, shot: null, box: ins[j].box! });
+  for (const l of [look, over]) if (l?.kind === 'pics') l.pics.forEach((pic) => pic && free(pic));
 }
 
 // The voice-over (and, if asked, the videos' own sound, quieter) on one mono track as long as the video.
@@ -515,14 +542,19 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
   const frames = Math.max(1, Math.round(p.total * fps));
   let current = -1;
   let look: Ready | null = null;
-  const letGo = () => {
-    if (look?.kind === 'video') look.done();
-    if (look?.kind === 'pics') {
-      look.pics.forEach((pic) => pic && free(pic));
-      look.videos?.forEach((v) => v?.done());
+  const done = (l: Ready | null) => {
+    if (l?.kind === 'video') l.done();
+    if (l?.kind === 'pics') {
+      l.pics.forEach((pic) => pic && free(pic));
+      l.videos?.forEach((v) => v?.done());
     }
-    look = null;
   };
+  const letGo = () => (done(look), (look = null));
+  // AS-22: the inset track's clip of the moment, read and played as the picture track's are.
+  const insets = p.insets ?? [];
+  let overNow = -1;
+  let over: Ready | null = null;
+  const letGoOver = () => (done(over), (over = null));
   let sent = 0; // seconds of sound given to the encoder, kept about a second ahead of the picture
   let breath = performance.now();
   try {
@@ -541,7 +573,14 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
       const local = i >= 0 ? t - items[i].start : 0;
       const shot = look?.kind === 'video' ? await look.next(local) : null;
       const shots = look?.kind === 'pics' && look.videos ? await Promise.all(look.videos.map((v) => v?.next(local) ?? null)) : undefined;
-      paint(g, width, height, look, shot, text && textAt(text, t), pics, shots);
+      const j = itemAt(insets, t);
+      if (j !== overNow) {
+        letGoOver();
+        overNow = j;
+        if (j >= 0) over = await ready(dir, p.media.get(insets[j].name)!, insets[j], true, trouble, fps, { width, height });
+      }
+      const overShot = over?.kind === 'video' ? await over.next(t - insets[j].start) : null;
+      paint(g, width, height, look, shot, text && textAt(text, t), pics, shots, over && { look: over, shot: overShot, box: insets[j].box! });
       await picture.add(t, 1 / fps);
       while (sent < Math.min(p.total, t + 1)) {
         const from = Math.round(sent * RATE);
@@ -556,9 +595,11 @@ async function makeVideoNow(dir: FileSystemDirectoryHandle, p: Plan, how: VideoH
       if (performance.now() - breath > BREATH) breath = await breathe();
     }
     letGo();
+    letGoOver();
     await output.finalize();
   } catch (e) {
     letGo();
+    letGoOver();
     if (output.state !== 'canceled' && output.state !== 'finalized') await output.cancel().catch(() => {});
     throw e;
   }

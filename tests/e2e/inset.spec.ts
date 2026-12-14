@@ -1,0 +1,102 @@
+import { expect, test, type Page } from './base';
+import { readFile, setUp } from './folder';
+
+// AS-22: the inset track (Kiva, 2026-12-14, option A): clips in a small box over the picture, timed across rows.
+const svg = (fill: string) => `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="90"><rect width="160" height="90" fill="${fill}"/></svg>`;
+const text = `# Inset
+
+## 1 <!-- id: r1 -->
+Dialogue:
+One two three four five six seven eight nine ten eleven twelve.
+
+Files:
+- assets/sun.svg
+- assets/face.svg (timeline)
+
+Timeline: inset assets/face.svg from 1 s for 4 s top left small
+
+## 2 <!-- id: r2 -->
+Dialogue:
+Thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one.
+
+Files:
+- assets/sea.svg
+`;
+const files = { 'Inset/script.md': text, 'Inset/assets/sun.svg': svg('#b5651d'), 'Inset/assets/face.svg': svg('#2a5bd7'), 'Inset/assets/sea.svg': svg('#1e6b45') };
+
+test.beforeEach(({ page }) => page.addInitScript(() => localStorage.getItem('timeline-open') ?? localStorage.setItem('timeline-open', '1')));
+
+const timeline = (page: Page) => page.getByRole('region', { name: 'Timeline' });
+const script = (page: Page) => expect.poll(() => readFile(page, 'Inset/script.md'), { timeout: 15000 });
+
+test('an inset clip shows on its track and over the preview; the panel moves it to a corner and sizes it (AS-22)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const clip = t.getByRole('button', { name: /^Inset face\.svg, 1 s in, for 4 s/ });
+  await expect(clip).toBeVisible();
+  // It is the track's, not one of row 1's pictures: row 1 is one picture, no sequence.
+  await expect(t.getByText('Sequence · 2')).toHaveCount(0);
+  await clip.click();
+  await t.getByRole('group', { name: 'Corner' }).getByRole('button', { name: 'Bottom right' }).click();
+  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s small');
+  await t.getByRole('group', { name: 'Size' }).getByRole('button', { name: 'L' }).click();
+  await script(page).toContain('Timeline: inset assets/face.svg from 1 s for 4 s large');
+  // The preview shows it in its box while the playhead is over it, and not before.
+  await t.getByRole('button', { name: /^Row 1 · / }).click();
+  await expect(page.locator('.screen [data-inset]')).toHaveCount(0);
+  await clip.click();
+  await clip.focus();
+  await page.keyboard.press('ArrowLeft');
+  await script(page).toContain('inset assets/face.svg from 0.9 s for 4 s large');
+});
+
+test('dragging an inset clip past its row moves it, its file line with it; Delete takes it off (AS-22)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
+  const row1 = (await t.getByRole('button', { name: /^Row 1 · / }).boundingBox())!;
+  const at = (await clip.boundingBox())!;
+  await page.mouse.move(at.x + 10, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 10 + row1.width, at.y + at.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await script(page).toMatch(/## 2 [\s\S]*- assets\/face\.svg \(timeline\)[\s\S]*Timeline: inset assets\/face\.svg from [\d.]+ s for 4 s top left small/);
+  expect(await readFile(page, 'Inset/script.md')).not.toMatch(/## 1 [\s\S]*face\.svg[\s\S]*## 2/);
+  // It stays picked in its new row.
+  const moved = t.getByRole('button', { name: /^Inset face\.svg/ });
+  await expect(moved).toHaveAttribute('aria-pressed', 'true');
+  await expect(t.getByRole('group', { name: 'Corner' })).toBeVisible();
+  await moved.focus();
+  await page.keyboard.press('Delete');
+  await script(page).not.toContain('face.svg');
+});
+
+test('the playing preview shows the inset in its corner (AS-22)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  // The playhead dragged to 2 s, inside the clip's 1 s to 5 s.
+  const ruler = t.locator('.ruler');
+  const box = (await ruler.boundingBox())!;
+  const total = 21 * 60 / 160; // two rows read at the default pace: only roughly, so aim well inside the clip
+  await page.mouse.click(box.x + (2.5 / total) * box.width, box.y + box.height / 2);
+  const inset = page.locator('.screen [data-inset="assets/face.svg"]');
+  await expect(inset).toBeVisible();
+  const screen = (await page.locator('.screen:has([data-inset])').boundingBox())!;
+  const b = (await inset.boundingBox())!;
+  expect(b.x - screen.x).toBeLessThan(screen.width * 0.1);
+  expect(b.y - screen.y).toBeLessThan(screen.height * 0.1);
+  expect(b.width / screen.width).toBeCloseTo(0.24, 1);
+});
+
+test('an inset dragged far past the end stays on the track, near the end (AS-22)', async ({ page }) => {
+  await setUp(page, '#/Inset', files);
+  const t = timeline(page);
+  const clip = t.getByRole('button', { name: /^Inset face\.svg/ });
+  const at = (await clip.boundingBox())!;
+  await page.mouse.move(at.x + 10, at.y + at.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(at.x + 3000, at.y + at.height / 2, { steps: 6 });
+  await page.mouse.up();
+  await script(page).toMatch(/## 2 [\s\S]*Timeline: inset assets\/face\.svg from [\d.]+ s/);
+  await expect(t.getByRole('button', { name: /^Inset face\.svg/ })).toBeVisible();
+});

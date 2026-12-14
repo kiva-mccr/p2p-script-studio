@@ -473,3 +473,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Deleting a version or an empty branch (HI-9, 2026-12-14): checked in test Chromium on a pretend folder. Not seen on
   the Windows network drive, where removing a version file another computer has open may be refused (the page then
   says it couldn't be deleted), nor with a second person watching History while it goes.
+- The inset track (AS-22): its video track in the Resolve / Premiere XML (scaled and moved into its corner, as a stacked
+  collage's picture) was never opened in either app. An older copy of the app reads an inset clip's file as one more
+  picture in its row's sequence (it keeps the `inset` part as typed). The preview shows an inset picture without its
+  turn or crop (the video and the zip draw them). Seen only in test Chromium, not yet with real clips on the work PC.
