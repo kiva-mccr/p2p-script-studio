@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
-import { arrivedOnReview, arriveOnReview, branchFolder, branchName, closeBranch, land, landed, listBranches, renameBranch, reviewed, splitOff } from '../../src/lib/branches';
-import { addVersion, listVersions, outForReview } from '../../src/lib/history';
-import { readScript } from '../../src/lib/folder';
+import { arrivedOnReview, arriveOnReview, branchFolder, branchName, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty } from '../../src/lib/branches';
+import { addVersion, listVersions, outForReview, putVersionBack, takeVersion, unchanged } from '../../src/lib/history';
+import { readScript, writeScriptFile } from '../../src/lib/folder';
+import { writeChange } from '../../src/lib/changefiles';
 
 describe('branches (HI-4c)', () => {
   it('Split Off makes a working copy, a first version and a record', async () => {
@@ -101,5 +102,68 @@ describe('branches (HI-4c)', () => {
     expect(closed.renamed).toBeUndefined(); // a close isn't a rename
     expect(await renameBranch(dir, closed, 'Reopened?', 'Ana', at(5))).toBeNull();
     expect((await listBranches(dir))[0].closed).toBeDefined();
+  });
+});
+
+describe('deleting what has nothing of its own (HI-9)', () => {
+  const at = (minute: number) => new Date(`2026-12-14T10:${String(minute).padStart(2, '0')}:00Z`);
+
+  it('only a version with no change of its own, nothing built on it and no status change can go', async () => {
+    const dir = await memFolder('Episode 03');
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'one' }, at(1));
+    const edit = await addVersion(dir, { parents: [first.id], who: 'Sam', kind: 'edit', text: 'two' }, at(2));
+    const w1 = await addVersion(dir, { parents: [edit.id], who: 'Sam', kind: 'official', note: 'Named', series: 'w', text: 'two' }, at(3));
+    const sent = await addVersion(dir, { parents: [w1.id], who: 'Sam', kind: 'review', note: 'Sent for review', official: true, series: 'r', text: 'two' }, at(4));
+    let all = await listVersions(dir);
+    expect(unchanged(all, edit, [])).toBe(false); // changed something
+    expect(unchanged(all, sent, [])).toBe(false); // a status change
+    expect(unchanged(all, w1, [])).toBe(false); // the send is built on it
+    expect(unchanged(all, first, [])).toBe(false); // a start
+    const w2 = await addVersion(dir, { parents: [sent.id], who: 'Sam', kind: 'restore', note: 'Restored', text: 'two' }, at(5));
+    all = await listVersions(dir);
+    expect(unchanged(all, w2, [])).toBe(true);
+    expect(unchanged(all, w2, [w2.id])).toBe(false); // a branch starts from it
+    // A split is its base with the status put back to draft: still nothing of its own.
+    const branch = await splitOff(dir, 'Oops', 'Sam', { ...edit, text: '---\nstatus: in review\n---\ntwo' }, at(6));
+    all = await listVersions(dir);
+    expect(unchanged(all, all.find((v) => v.branch === branch.id)!, [])).toBe(true);
+  });
+
+  it("a deleted version's file goes and Undo writes it back as it was; a deleted branch is left out of the list", async () => {
+    const dir = await memFolder('Episode 03');
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'one' }, at(1));
+    const branch = await splitOff(dir, 'Oops', 'Sam', first, at(2));
+    const split = (await listVersions(dir)).find((v) => v.kind === 'split')!;
+    expect(await stillEmpty(dir, branch, split, 'Sam')).toBe(true);
+    await removeBranch(dir, branch, true, at(3));
+    const taken = (await takeVersion(dir, split.id))!;
+    expect(await listBranches(dir)).toEqual([]);
+    expect((await listVersions(dir)).map((v) => v.id)).toEqual([first.id]);
+    expect(await takeVersion(dir, split.id)).toBeNull();
+    await putVersionBack(dir, taken);
+    await removeBranch(dir, branch, false, at(4));
+    expect((await listVersions(dir)).map((v) => v.id)).toEqual([first.id, split.id]);
+    expect(await listBranches(dir)).toEqual([branch]);
+  });
+
+  it('a branch with typing in its working copy, or someone else in it, is not empty', async () => {
+    const dir = await memFolder('Episode 03');
+    const first = await addVersion(dir, { parents: [], who: 'Sam', kind: 'restart', text: 'one' }, at(1));
+    const branch = await splitOff(dir, 'Oops', 'Sam', first, at(2));
+    const split = (await listVersions(dir)).find((v) => v.kind === 'split')!;
+    const copy = (await branchFolder(dir, branch.id))!;
+    await writeChange(copy, 'Sam', { rows: {} });
+    expect(await stillEmpty(dir, branch, split, 'Sam')).toBe(false);
+    const other = await splitOff(dir, 'Other', 'Sam', first, at(3));
+    await writeScriptFile((await branchFolder(dir, other.id))!, 'typed');
+    expect(await stillEmpty(dir, other, (await listVersions(dir)).find((v) => v.branch === other.id)!, 'Sam')).toBe(false);
+  });
+
+  it('a branch deleted while open is handed to the next opening once', () => {
+    expect(removedLeft()).toBeNull();
+    const branch = { v: 1 as const, id: 'k3f9a1b2', name: 'Oops', who: 'Sam', when: '', from: 'a' };
+    leaveRemoved({ branch, split: { name: 'n.json', version: {} as never } });
+    expect(removedLeft()?.branch).toBe(branch);
+    expect(removedLeft()).toBeNull();
   });
 });

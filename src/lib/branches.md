@@ -37,6 +37,12 @@ moved; Split Off asks for a name; a click on a line's name on History's timeline
 - `land` / `landed`: a join into another branch (or a new one) is made by the Editor after the script has opened in
   that branch, so there is one way to join (`file.join`), in the working copy it belongs to. It is kept for the next
   opening only, in this tab; a reload in between drops it, and nothing was written yet.
+- HI-9: `removeBranch(dir, branch, removed)` writes the next record with `removed` (or without it, for Undo);
+  `listBranches` leaves deleted branches out, so the Editor sends whoever had one chosen back to script.md. The
+  Editor writes the record before taking the split version away, and Undo puts the version back before the record,
+  so a listed branch always has its first version. `stillEmpty` reads the working copy fresh: script.md is still
+  the split's text, no change file waits, nobody else has it open. `leaveRemoved` / `removedLeft` hand a branch
+  deleted while open to the next opening (History, with Undo), as `land` does.
 - HI-4d: a branch starts as a draft: `splitOff` writes `status: draft` into the working copy and its `split`
   version when the version it starts from was in review or approved (only the front matter's line; a row saying
   "status:" is left alone). Without that a new branch thought it was in review with no send of its own.

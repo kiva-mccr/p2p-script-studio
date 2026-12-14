@@ -27,9 +27,9 @@
   import { frontValue, rows, withLine } from '../lib/script';
   import { renameInRows } from '../lib/naming';
   import { comeAlong } from '../lib/comealong';
-  import { backNote, holdEnds, ofBranch, OUTSIDE, recentVersions, reviewEnd, reviewNote, type Version } from '../lib/history';
+  import { backNote, holdEnds, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
-  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, listBranches, renameBranch, reviewed, splitOff, WORKING, type Branch, type Reviewed } from '../lib/branches';
+  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -112,7 +112,9 @@
   $effect(() => undo.listen());
   let printing = $state<(PrintChoices & { version: string }) | null>(null); // the print version, while printing (EX-1)
   let exporting = $state<{ to: Format; version: string } | null>(null); // the export screen (EX-9), in place of the script
-  let mode = $state<'write' | 'review' | 'history' | 'assets'>(arrivedOnReview() || untrack(() => review) ? 'review' : 'write');
+  // A branch deleted while it was open (HI-9): this opening is on the line it came from, on History, with Undo.
+  const removed = removedLeft();
+  let mode = $state<'write' | 'review' | 'history' | 'assets'>(arrivedOnReview() || untrack(() => review) ? 'review' : removed ? 'history' : 'write');
   // What every sensor's reading says about the moment (lib/sense.md): numbers and names, never the script's words.
   $effect(() => sensors.conditions(() => untrack(() => ({ blocks: script?.blocks.length ?? 0, tab: mode }))));
   // Each tab keeps where you were in it (UX-3, lib/tabplace.md). A jump to a row (a card, a missing file, Find)
@@ -265,10 +267,12 @@
       if (!found) return void (missing = true);
       if (file.branch !== wanted) chooseBranch(folder.name, path, ''); // a branch that is gone: script.md from now on
       if (file.branch && file.dir) {
-        const mine = (await listBranches(file.dir).catch(() => [])).find((b) => b.id === file.branch);
+        const branches = await listBranches(file.dir).catch(() => null);
         if (gone) return;
-        // A branch closed meanwhile (its lines were joined into another): back to script.md.
-        if (mine?.closed) return void (chooseBranch(folder.name, path, ''), onBranch());
+        const listed = branches !== null;
+        const mine = branches?.find((b) => b.id === file.branch);
+        // A branch closed meanwhile (its lines were joined into another), or deleted (HI-9): back to script.md.
+        if (mine?.closed || (!mine && listed)) return void (chooseBranch(folder.name, path, ''), onBranch());
         branchNamed = mine?.name ?? 'Branch';
       }
       const key = visitKey(folder.name, path);
@@ -286,6 +290,7 @@
       if (gone) return; // left meanwhile: no clock, no waiting join (KP-32)
       if (d) void voice.levelAll(d); // takes from before AU-11 even out too
       session.start();
+      if (removed && d) offerBack(d, removed);
       const waiting = landed(file.branch); // a join made from another branch lands here, now that this one is open
       if (waiting) void joinHere(waiting.text, waiting.from, waiting.close);
       if (d && file.script) {
@@ -373,6 +378,47 @@
     } catch (e) {
       notice = problem("The branch couldn't be made. If the shared folder is busy, wait a moment and try again.", 'splitting off a branch', e);
     }
+  }
+
+  // Deleting a version with nothing in it of its own (HI-9): read fresh first, so one something was built on
+  // meanwhile stays. A split deletes its branch (its record first, so it is never listed without its first version);
+  // deleted while open here, the script opens on the line it came from. History is drawn again (`historyAt`).
+  let historyAt = $state(0);
+  const STAYS = 'Something has been saved on it since, so it stays.';
+  async function deleteVersion(v: Version) {
+    if (!dir) return;
+    const d = dir;
+    try {
+      await file.leave();
+      const [versions, branches] = await Promise.all([listVersions(d), listBranches(d)]);
+      const now = versions.find((x) => x.id === v.id);
+      const line = now?.kind === 'split' ? branches.find((b) => b.id === now.branch) : undefined;
+      if (!now || !unchanged(versions, now, branches.map((b) => b.from)) || (now.kind === 'split' && (!line || !(await stillEmpty(d, line, now, name))))) return void (notice = STAYS);
+      if (line) await removeBranch(d, line, true);
+      const split = await takeVersion(d, now.id).catch(async (e) => {
+        if (line) await removeBranch(d, line, false).catch(() => {});
+        throw e;
+      });
+      if (!split) return void (notice = STAYS);
+      if (line && line.id === file.branch) {
+        leaveRemoved({ branch: line, split });
+        return void (await goInto(versions.find((x) => x.id === line.from)?.branch ?? ''));
+      }
+      historyAt++;
+      offerBack(d, line ? { branch: line, split } : { split });
+    } catch (e) {
+      notice = problem("That couldn't be deleted. If the shared folder is busy, wait a moment and try again.", 'deleting a version', e);
+    }
+  }
+  // Undo: the version's file back, then its branch's record; a branch is gone into again.
+  function offerBack(d: FileSystemDirectoryHandle, gone: Removed | Pick<Removed, 'split'>) {
+    const line = 'branch' in gone ? gone.branch : undefined;
+    undo.offer({ ...(line ? { name: line.name, what: ' deleted. Undo brings it back.' } : { what: 'Version deleted. Undo brings it back.' }), back: async () => {
+      await putVersionBack(d, gone.split);
+      if (!line) return void historyAt++;
+      await removeBranch(d, line, false);
+      await goInto(line.id);
+    } });
   }
 
   // Renaming a branch from History's timeline: read fresh first, so a branch closed meanwhile isn't opened again.
@@ -813,7 +859,9 @@
   {:else if script && dir && mode === 'assets'}
     <Assets bind:script={() => script!, (s) => (file.script = s)} {dir} root={folder} folderName={path[0]} missing={lostFiles} onFiles={checkFiles} checked={filesChecked} onJump={jump} onNotice={(m) => (notice = m)} onChange={changed} onApart={() => file.apart()} onUndo={offer} />
   {:else if script && dir && mode === 'history'}
-    <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} />
+    {#key historyAt}
+      <History {dir} {notes} branch={file.branch} onGo={goInto} onSplit={splitFrom} onRename={renameLine} onRestore={restore} onJoin={join} onPublish={(official) => file.publish(official)} onOpen={openComment} onDelete={deleteVersion} />
+    {/key}
   {:else if script && dir}
     {#if locked}
       <div class="locked" role="note">
