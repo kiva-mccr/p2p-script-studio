@@ -24,6 +24,8 @@ are `lib/words.ts`; Ignore lasts for this tab.
   problem and its misspelling is dropped.
 - The browser's own spell check stays on until ours first answers, and comes back if Harper can't be made (`broken`)
   or the worker dies (`ready`): a field is never left with none. A text that fails to check only gets no marks.
+- The worker answers only asks: the sealed app hands every new worker the speech runtime (lib/sealedruntime.ts), and
+  that message, read as an ask, once switched ours off for good (seen on CI, PR 760).
 - The worker sorts the misses and drops any that overlap: the field draws them one after another.
 - Add writes the word's file; if the shared folder can't be written, the word is taken back (underlined again) and
   the field says so in a `Notice`.

@@ -54,6 +54,10 @@ async function answer(ask: Ask): Promise<Answer> {
 
 // One ask at a time, in order: an ask that comes while Harper is still being made waits for it, never makes another.
 let queue = Promise.resolve();
+// Only asks: in the sealed app the page hands every worker it starts the speech runtime (lib/sealedruntime.ts), which
+// read as an ask once broke the check for good.
 onmessage = (event: MessageEvent<Ask>) => {
-  queue = queue.then(async () => postMessage(await answer(event.data)));
+  const ask = event.data;
+  if (typeof ask?.id !== 'number' || typeof ask.text !== 'string' || !Array.isArray(ask.words)) return;
+  queue = queue.then(async () => postMessage(await answer(ask)));
 };
