@@ -3507,7 +3507,7 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   hover text has gone: the text reaches past the tracks' end for a moment, the strip takes that width, and nothing makes
   it measure again until a scroll or a resize (lib/timelinescroll.svelte.ts). Seen only in timeline.spec's strip test,
   with the pointer resting on row 3; the test now keeps the pointer off.
-- [ ] **KP-41** (seen 2026-12-14 on PR 760's CI, not built) tests/e2e/voice.spec.ts:107, a double click on Stop (KP-27),
+- [ ] **KP-43** (seen 2026-12-14 on PR 760's CI, not built) tests/e2e/voice.spec.ts:107, a double click on Stop (KP-27),
   fails about 3 runs in 20 on main under load (`--repeat-each=20 --workers=8`): "Record row 1 again" shows before
   Write's `newTake` has read the take back (`voice.hold`) and registered its Undo, so a quick Ctrl+Z finds nothing to
   undo. The same gap is real for a person pressing Ctrl+Z at once. Find the root cause, no retries (rules/tests.md).
