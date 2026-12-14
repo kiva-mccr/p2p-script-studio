@@ -296,3 +296,25 @@ test("a take made ready ahead doesn't wait for its time to move: the row gap sta
   await expect.poll(async () => (await gaps()).length, { timeout: 10000 }).toBeGreaterThanOrEqual(1);
   expect((await gaps())[0].ms).toBeLessThan(200); // not the 300 ms the take stood
 });
+
+// Kiva 2026-12-14: a short take's waveform was a solid shape and a long one's thin lines (200 bars a take, whatever
+// its width). Now every take gets one bar every 3 px on screen (lib/waveform.ts evenBars), at any zoom.
+test('every take\'s waveform has its bars spaced the same on screen, at any zoom', async ({ page }) => {
+  const files: Record<string, string> = { 'Takes/script.md': script(3) };
+  [1, 4, 12].forEach((seconds, i) => {
+    const wave = Array.from({ length: seconds * 40 }, (_, s) => Math.round(500 + 400 * Math.sin(s / 5)));
+    files[`Takes/voice/row-${id(i + 1)}.webm`] = wav(0.2);
+    files[`Takes/voice/row-${id(i + 1)}.json`] = JSON.stringify({ by: 'Alex', at: 1700000000000 + i, seconds, text: `Line ${i + 1} of the script.`, words: [], wave });
+  });
+  await page.addInitScript(() => localStorage.setItem('timeline-open', '1'));
+  await setUp(page, '#/Takes', files);
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  const waves = timeline.getByRole('img', { name: /^Take, / });
+  await expect(waves).toHaveCount(3);
+  // Pixels per bar, for each take: its width over the bars in its path.
+  const spacing = () => waves.evaluateAll((svgs) => svgs.map((svg) => svg.getBoundingClientRect().width / (svg.querySelector('path')?.getAttribute('d')?.match(/M/g)?.length ?? 1)));
+  await expect.poll(async () => (await spacing()).every((px) => px >= 3 && px < 3.5)).toBe(true);
+  await timeline.getByRole('button', { name: 'Zoom in' }).click();
+  await timeline.getByRole('button', { name: 'Zoom in' }).click();
+  await expect.poll(async () => (await spacing()).every((px) => px >= 3 && px < 3.5)).toBe(true);
+});

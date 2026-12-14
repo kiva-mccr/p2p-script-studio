@@ -50,3 +50,5 @@ preview beside them (the Timeline's `docked` snippet) and the picked block's pan
   and Remove for a hold or a placeholder. A click on a block is unchanged (the user's pick 7A).
 - A row an earlier row's clip runs on over (`covered`) shows its number where its own picture starts (SB-29), not at
   its left edge under the tail, which reads as part of the clip. Covered wholly, the number stays under the tail.
+- KP-36: a take's waveform is drawn from its width on screen (`voWidth`, `bind:clientWidth` on `.vo`) through
+  `evenBars`, so every take's bars are spaced alike at any zoom; `waves` holds peaks, not paths.

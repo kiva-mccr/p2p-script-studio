@@ -25,6 +25,7 @@
   import TimelineStrip from './TimelineStrip.svelte';
   import { wheelZoom } from '../lib/wheelzoom';
   import { helpers } from '../lib/helpers.svelte';
+  import { evenBars, wavePath } from '../lib/waveform';
 
   // The open drawer's tracks and lanes (RL-3, out of Timeline.svelte): the ruler, the sections, the blocks with their
   // pictures, the playhead, the voice-over, the strip under them with ◀ ▶, the docked preview beside them (`docked`,
@@ -33,7 +34,7 @@
   let { laid, byId, numbers, span, widen, zoom, zoomBy, fit, small, waves, dir, voice, player, canPlay, upright, head, scroll, docked,
     selected = $bindable(), readOnly, onTimeline, onFiles, onRemoveAfter, onShow, onComment, onPlayFrom, onNotice }: {
     laid: { blocks: TimeBlock[]; lanes: Lane[] }; byId: Map<string, Row>; numbers: Map<string, number>; span: number; widen: number; zoom: number; zoomBy: (f: number) => boolean;
-    fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, string>; dir: FileSystemDirectoryHandle;
+    fit: (node: HTMLElement) => { destroy: () => void } | void; small: Record<string, string>; waves: Record<string, number[]>; dir: FileSystemDirectoryHandle;
     voice: VoiceOver; player: Player; canPlay: boolean; upright: boolean; head: Playhead; scroll: TracksScroll; docked: Snippet;
     selected: string; readOnly: boolean; onTimeline: (id: string, line: string) => void; onFiles: (id: string, files: string[], line?: string) => void;
     onRemoveAfter: (id: string) => void; onShow?: (id: string) => void; onComment?: (row: string) => void; onPlayFrom: (id: string) => void;
@@ -64,6 +65,8 @@
   const setClip = (id: string, clip: Clip) => { const row = byId.get(id); if (row) onTimeline(id, changeChoices(row, (c) => (c.clip = clip))); };
 
   const block = $derived(laid.blocks.find((b) => b.id === selected));
+  // Each take's width on screen, so its waveform gets one bar every few pixels at any zoom (lib/waveform.ts evenBars).
+  let voWidth = $state<Record<string, number>>({});
 
   let tipFor = $state(''); // the block hovered or focused, whose dialogue shows above it
   let tipEnd = $state(false); // the block is near the timeline's right edge: its text lines up with the block's right (UX-8)
@@ -169,11 +172,11 @@
           <div class="lane voice">
             {#each laid.blocks as b (b.id)}
               {#if b.kind === 'row'}
-                <span class="vo" class:said={b.take} class:rec={b.id === voice.recording} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%">
+                <span class="vo" class:said={b.take} class:rec={b.id === voice.recording} style:left="{pct(b.start)}%" style:width="{pct(b.seconds)}%" bind:clientWidth={voWidth[b.id]}>
                   {#if b.id === voice.recording}
                     <span class="recording" role="img" aria-label="Recording, {secs(b.seconds)}"></span>
                   {:else if b.take && waves[b.id]}
-                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(b.seconds)}"><path d={waves[b.id]} /></svg>
+                    <svg viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Take, {secs(b.seconds)}"><path d={wavePath(evenBars(waves[b.id], voWidth[b.id] ?? 0))} /></svg>
                   {:else if !b.take && !countWords(byId.get(b.id)?.dialogue ?? '')}
                     <span class="read">no words · {secs(b.seconds)}</span>
                   {:else if !b.take}

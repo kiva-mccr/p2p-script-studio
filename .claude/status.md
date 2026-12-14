@@ -15,6 +15,7 @@ history is in git (`git log -- .claude/status.md`).
   KP-32 is done (a script left while it still opens no longer says you are editing it).
   HI-8 is done (History's timeline labels only the dots with room, the rest on hover; the user's pick B, 2026-12-14).
   KP-33 is done (the timeline stays on the bottom edge of a short script with a side panel open).
+  KP-36 is done (every timeline waveform has its bars spaced alike on screen; the user's pick A, 2026-12-14).
   SB-29 is done (a clip's run-on joined to its tile in one outline; a long clip stops at its row's end by default).
   RV-34 is done (Review's pictures carry their names on hover, as in Write, the user's pick 2026-12-14).
   EQ-3 is done (the user's report, 2026-12-14): MathLive's ☰ menu closes on Esc, ☰ again or a click in the
