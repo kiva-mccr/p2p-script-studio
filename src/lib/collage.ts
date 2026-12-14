@@ -1,4 +1,5 @@
 import { readFileRef } from './script';
+import type { Corner, InsetSize } from './timeline';
 
 // Where each of a collage's pictures goes (Kiva, 2026-12-08): four make a 2×2 grid in reading order (top left, top
 // right, bottom left, bottom right), wide or upright; other counts sit side by side in a wide frame and one above the
@@ -8,6 +9,18 @@ export function collageBoxes(count: number, upright: boolean): Box[] {
   if (count === 4) return [0, 1, 2, 3].map((i) => ({ x: (i % 2) / 2, y: Math.floor(i / 2) / 2, w: 0.5, h: 0.5 }));
   const each = 1 / Math.max(count, 1);
   return Array.from({ length: count }, (_, i) => (upright ? { x: 0, y: i * each, w: 1, h: each } : { x: i * each, y: 0, w: each, h: 1 }));
+}
+
+// AS-21: an inset clip's box, in the frame's own shape (so the same fraction across and down): small, medium or
+// large (a quarter, a third, near half the frame's width), `INSET_EDGE` in from its corner. The preview, the MP4 and
+// Resolve / Premiere all place it by this.
+const INSET_WIDTH: Record<InsetSize, number> = { small: 0.24, medium: 0.34, large: 0.44 };
+const INSET_EDGE = 0.04;
+export function insetBox(corner: Corner, size: InsetSize): Box {
+  const w = INSET_WIDTH[size];
+  const x = corner.endsWith('left') ? INSET_EDGE : 1 - INSET_EDGE - w;
+  const y = corner.startsWith('top') ? INSET_EDGE : 1 - INSET_EDGE - w;
+  return { x, y, w, h: w };
 }
 
 // A row's Files with these pictures' lines in a new order (Kiva, 2026-12-08, choice A: the order is the Files order,

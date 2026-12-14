@@ -1,0 +1,121 @@
+// AS-21: the inset track (Kiva, 2026-12-14: "inset essentially another timeline worth of clips"): its part in a row's
+// Timeline line, its clips laid out across rows, its box, and the export showing what the preview shows.
+import { describe, expect, it } from 'vitest';
+import { insetBox } from '../../src/lib/collage';
+import { EDIT, plan } from '../../src/lib/editxml';
+import { insetAt } from '../../src/lib/onscreen';
+import { parseScript, rows } from '../../src/lib/script';
+import { changeInset, dropInset, insetsOf, isVideo, layout, picks, placeInset, readChoices, writeChoices } from '../../src/lib/timeline';
+import { itemAt } from '../../src/lib/video';
+
+const script = parseScript(`## 1 <!-- id: aaaaa -->
+Dialogue:
+One two three four five six seven eight nine ten.
+
+Files:
+- assets/leaf.jpg
+- assets/my presenter.mp4 (timeline)
+
+Timeline: inset assets/my presenter.mp4 from 1.5 s top left small
+
+## 2 <!-- id: bbbbb -->
+Dialogue:
+Eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty.
+
+Files:
+- assets/sun.jpg
+- assets/face.png (timeline)
+
+Timeline: inset assets/face.png from 1 s for 2 s
+`);
+const clip = (path: string) => (isVideo(path) ? 6 : undefined);
+const len = () => ({ seconds: 4, take: true });
+
+describe('the inset track (AS-21)', () => {
+  it('reads and writes its part, defaults unwritten, a path with spaces kept', () => {
+    const c = readChoices('collage, inset assets/my clip.mp4 from 2 s for 3.5 s top right large, inset assets/b.png');
+    expect(c.insets).toEqual([
+      { path: 'assets/my clip.mp4', from: 2, for: 3.5, corner: 'top right', size: 'large' },
+      { path: 'assets/b.png', from: 0, for: null, corner: 'bottom right', size: 'medium' },
+    ]);
+    expect(writeChoices(c)).toBe('collage, inset assets/my clip.mp4 from 2 s for 3.5 s top right large, inset assets/b.png');
+  });
+
+  it("keeps an inset clip out of its row's pictures", () => {
+    expect(picks(rows(script)[0])).toEqual(['assets/leaf.jpg']);
+    expect(picks(rows(script)[1])).toEqual(['assets/sun.jpg']);
+  });
+
+  it('lays the clips out from their rows, a video its own length, across the row cut', () => {
+    const laid = layout(script, len, clip);
+    const byId = new Map(rows(script).map((r) => [r.id, r]));
+    const all = insetsOf(laid.blocks, byId, clip, laid.total);
+    expect(all.map((c) => [c.path, c.start, c.seconds, c.corner, c.size])).toEqual([
+      ['assets/my presenter.mp4', 1.5, 6, 'top left', 'small'],
+      ['assets/face.png', 5, 2, 'bottom right', 'medium'],
+    ]);
+    // Where they overlap, the later one is on show; the earlier comes back after it, as far in as it has played.
+    expect(insetAt(all, byId, 5.5)?.clip.path).toBe('assets/face.png');
+    expect(insetAt(all, byId, 3)?.at).toBeCloseTo(1.5);
+    expect(insetAt(all, byId, 1)).toBeNull();
+  });
+
+  it('ends a clip at the script’s end', () => {
+    const laid = layout(script, len, () => 60);
+    const all = insetsOf(laid.blocks, new Map(rows(script).map((r) => [r.id, r])), () => 60, laid.total);
+    expect(all[0].start + all[0].seconds).toBeCloseTo(laid.total);
+  });
+
+  it('changes or removes one inset of a row', () => {
+    const row = rows(script)[0];
+    expect(changeInset(row, 0, { path: 'assets/my presenter.mp4', from: 2, for: null, corner: 'bottom left', size: 'large' })).toBe('inset assets/my presenter.mp4 from 2 s bottom left large');
+    expect(changeInset(row, 0, null)).toBe('');
+  });
+
+  it('puts its box in the corner, the same fraction across and down', () => {
+    expect(insetBox('bottom right', 'medium')).toEqual({ x: 1 - 0.04 - 0.34, y: 1 - 0.04 - 0.34, w: 0.34, h: 0.34 });
+    expect(insetBox('top left', 'small')).toEqual({ x: 0.04, y: 0.04, w: 0.24, h: 0.24 });
+  });
+
+  it('exports the inset track on top, showing what the preview shows every quarter second', () => {
+    const laid = layout(script, len, clip);
+    const byId = new Map(rows(script).map((r) => [r.id, r]));
+    const p = plan(script, laid, { ...EDIT, stacked: false, markers: false, captions: false }, undefined, clip);
+    expect(p.video.at(-1)).toBe(p.insets);
+    const all = insetsOf(laid.blocks, byId, clip, laid.total);
+    for (let t = 0.1; t < laid.total; t += 0.25) {
+      const now = insetAt(all, byId, t);
+      const i = itemAt(p.insets, t);
+      const source = i >= 0 ? p.media.get(p.insets[i].name) : undefined;
+      const seen = source && 'path' in source ? { path: source.path, at: Math.round(((p.insets[i].into?.[0] ?? 0) + t - p.insets[i].start) * 100) / 100 } : null;
+      expect([t, seen]).toEqual([t, now && { path: now.clip.path, at: Math.round(now.at * 100) / 100 }]);
+    }
+    expect(p.insets[0].box).toEqual(insetBox('top left', 'small'));
+  });
+});
+
+describe('moving an inset clip (AS-21)', () => {
+  const laid = layout(script, len, clip);
+  const byId = new Map(rows(script).map((r) => [r.id, r]));
+  const all = insetsOf(laid.blocks, byId, clip, laid.total);
+
+  it('stays in its row when it moves inside it', () => {
+    expect(placeInset(laid.blocks, byId, all[0], 2.04)).toEqual([{ id: 'aaaaa', files: rows(script)[0].files, line: 'inset assets/my presenter.mp4 from 2 s top left small' }]);
+  });
+
+  it('goes to the row under it, its Files line with it', () => {
+    const [from, to] = placeInset(laid.blocks, byId, all[0], 6.5);
+    expect(from).toEqual({ id: 'aaaaa', files: ['assets/leaf.jpg'], line: '' });
+    expect(to.id).toBe('bbbbb');
+    expect(to.files.at(-1)).toBe('assets/my presenter.mp4 (timeline)');
+    expect(to.line).toBe('inset assets/face.png from 1 s for 2 s, inset assets/my presenter.mp4 from 2.5 s top left small');
+  });
+
+  it('is added with its Files line, and dropped with it', () => {
+    const add = { path: 'assets/new.png', from: 0, for: null, corner: 'bottom right' as const, size: 'medium' as const, id: '', n: -1 };
+    expect(placeInset(laid.blocks, byId, add, 4, 'assets/new.png (timeline)')).toEqual([
+      { id: 'bbbbb', files: [...rows(script)[1].files, 'assets/new.png (timeline)'], line: 'inset assets/face.png from 1 s for 2 s, inset assets/new.png' },
+    ]);
+    expect(dropInset(rows(script)[1], 0)).toEqual({ id: 'bbbbb', files: ['assets/sun.jpg'], line: '' });
+  });
+});

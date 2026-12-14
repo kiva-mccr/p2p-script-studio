@@ -27,7 +27,7 @@
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
   import { rows, type Row, type Script } from '../lib/script';
-  import { fitZoom, layout, pictureFiles, shapeOf, ZOOM_MAX, type Shape, type TimeBlock } from '../lib/timeline';
+  import { fitZoom, insetsOf, layout, pictureFiles, shapeOf, ZOOM_MAX, type Shape, type TimeBlock } from '../lib/timeline';
   import { clipSeconds } from '../lib/cliplength.svelte';
   import type { Player } from '../lib/play.svelte';
   import { CUE, rowLength, type VoiceOver } from '../lib/voice.svelte';
@@ -164,6 +164,8 @@
   // that reads it work out its text and label again. The rows themselves stay the same objects while typing.
   const order = $derived(rows(script).map((r) => r.id).join(' '));
   const byId = $derived.by(() => (void order, untrack(() => sense('timeline: byId', () => new Map(rows(script).map((r) => [r.id, r]))))));
+  // AS-21: the inset track's clips, laid out from their rows (read through the script, which a typed change replaces).
+  const insets = $derived(insetsOf(laid.blocks, new Map(rows(script).map((r) => [r.id, r])), clipSeconds, total));
   const numbers = $derived.by(() => (void order, untrack(() => new Map(rows(script).map((r, i) => [r.id, i + 1])))));
   // The seconds the tracks' width stands for: the length before recording, kept while recording (see `lengths`), or
   // more once the recording outgrows it, the tracks then widening by as much.
@@ -220,7 +222,7 @@
   const head: Playhead = new Playhead(at, scroll);
   const host = new PreviewHost({ get blocks() { return laid.blocks; }, get byId() { return byId; }, get numbers() { return numbers; },
     get now() { return head.now; }, get into() { return head.into; }, get drag() { return head.drag; }, get voice() { return voice; },
-    get caption() { return caption; }, get looked() { return looked; } });
+    get caption() { return caption; }, get looked() { return looked; }, get insets() { return insets; } });
   // The reversed clips two shots ahead start decoding now (lib/backwards.ts `early`); all closed as the script goes.
   $effect(() => {
     const list = host.backSoon, u = playUrls;
@@ -306,7 +308,7 @@
     {#if !total}
       <p class="empty help">The timeline fills in as rows get dialogue or a take.</p>
     {:else}
-      <TimelineTracks {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {voice} {player} {canPlay} {upright} {head} {scroll}
+      <TimelineTracks {insets} {laid} {byId} {numbers} {span} {widen} {zoom} {zoomBy} {fit} {small} {waves} {dir} {voice} {player} {canPlay} {upright} {head} {scroll}
         docked={dockedPreview} bind:selected bind:pacing {readOnly} {onTimeline} {onFiles} {onRemoveAfter} {onShow} {onComment} {onStill} {onPlayFrom} {onNotice} />
     {/if}
   </div>
@@ -316,7 +318,7 @@
 <!-- The preview while playing (#226, board 85): docked in the open drawer, right of the tracks; folded, above the
      drawer's right end; big, floating where it was left. -->
 {#snippet preview(docked: boolean)}
-  <TimelinePreview paths={host.showing.paths} edits={host.showing.edits} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
+  <TimelinePreview inset={host.inset} paths={host.showing.paths} edits={host.showing.edits} at={host.onScreen.at} ats={host.onScreen.ats} next={host.upcoming} urls={playUrls} card={host.showing.card} placeholder={head.now?.kind === 'placeholder'} tag={host.showing.tag} said={host.words} title={host.title}
     time={head.headTime} total={player.started ? player.total : total} on={player.on} onPlay={() => player.playPause()} {upright} {docked} drawer={drawerH} end={() => section?.getBoundingClientRect().right ?? innerWidth} bind:big onClose={() => showPreview(false)} />
 {/snippet}
 

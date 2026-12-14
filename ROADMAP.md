@@ -1901,6 +1901,18 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     (a length typed once only), C (a length box with a lock).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
+  - [x] **AS-21** An inset track of clips (Kiva, 2026-12-14: "I need a feature to inset essentially another timeline
+    worth of clips"; mock-up https://claude.ai/artifact/3HsmZJ5VJM88NjRZhgXMPT). Kiva's picks: A, its own track (not B,
+    an inset per row, nor C, another script as the inset); four corners and S / M / L now, free drag later; sound off.
+    Built so: a lane "Inset" under the voice-over; each clip starts where it is put and runs its own length across
+    rows; drag to move (it goes to the row under it, its Files line with it), drag its end to trim, ← → and Delete;
+    + Add puts a picture or clip at the playhead. Kept on the row where it starts: its file a Files line marked for the
+    timeline (its cut, speed, crop there as any clip's) and `inset <path> from 1.5 s for 6 s top left small` in the
+    Timeline line. It plays muted in a box over the timeline's preview, in the MP4, and on a track of its own above
+    the others in the Resolve / Premiere zip (`insetBox`, lib/collage.ts). No library: the preview's own player, the
+    export's own drawing and the XML's stacked tracks already did each part.
+  - [ ] **AS-22** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
+    later"). Inset sound, a second inset track and other box looks (round, shadow) are not asked for.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".

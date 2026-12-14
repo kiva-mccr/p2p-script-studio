@@ -13,6 +13,7 @@
   import EditPreview from './EditPreview.svelte';
   import ExportFrame from './ExportFrame.svelte';
   import FrameChoices from './FrameChoices.svelte';
+  import { clipSeconds } from '../lib/cliplength.svelte';
 
   let { session, script, dir, title, name }: { session: ExportSession; script: Script; dir: FileSystemDirectoryHandle; title: string; name: string } = $props();
   opens('export: Resolve / Premiere', () => !!edited);
@@ -20,7 +21,7 @@
   session.needTakes();
 
   let how = $state(kept('export-edit', EDIT));
-  const edited = $derived(session.laid ? plan(script, session.laid, how) : null);
+  const edited = $derived(session.laid ? plan(script, session.laid, how, undefined, clipSeconds) : null);
   // Save stays greyed while a Custom box (#217) holds something that isn't a size or a rate.
   const ready = $derived(!!editFrame(how) && !!editFps(how));
   const making = $derived(session.edit.making);

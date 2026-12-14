@@ -6,8 +6,8 @@ import { diffArrays } from 'diff';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
 import { editedLength, inSlot } from './clipedit';
-import { editOf, plain as unmarked, shown } from './shown';
-import { frontValue, setFrontValue, type Row, type Script } from './script';
+import { editOf, plain as unmarked, shown, shownFiles } from './shown';
+import { frontValue, setFrontValue, withLine, type Row, type Script } from './script';
 
 // The video's shape (SB-3), kept with the script in its front matter: `shape: upright` (9:16), else wide (16:9).
 export type Shape = 'wide' | 'upright';
@@ -34,6 +34,7 @@ type Choices = {
   after: After | null; // a hold or placeholder after the row
   clip: Clip; // what a last picture that is a video longer than the row does (SB-20)
   lasts: number | null; // SB-30: the row's length set by hand, over its take, read time or silent length
+  insets: Inset[]; // AS-21: clips on the inset track that start in this row
   rest: string[]; // parts the app doesn't understand, kept as typed
 };
 
@@ -42,8 +43,24 @@ const HOLD = new RegExp(`^then hold ${SECONDS}$`, 'i');
 const PLACEHOLDER = new RegExp(`^then placeholder ${SECONDS}(?: "([^"]*)")?$`, 'i');
 const LASTS = new RegExp(`^lasts ${SECONDS}$`, 'i');
 
+// AS-21 (Kiva, 2026-12-14: "inset essentially another timeline worth of clips"): a clip on the inset track, a small
+// box over the main picture. It is kept on the row where it starts: its file is one of the row's Files lines (marked
+// for the timeline, its edit there as any clip's), and one `inset` part in the row's Timeline line says when and
+// where: `inset assets/a.mp4 from 1.5 s for 6 s top left small`. `from` is seconds after the row's start (0, the
+// default, unwritten), `for` how long it shows (null: a video's edited length, a picture `STILL`), and the corner
+// and size (bottom right and medium are the defaults, unwritten). It may last past its row, over the rows after it.
+export type Corner = 'top left' | 'top right' | 'bottom left' | 'bottom right';
+export type InsetSize = 'small' | 'medium' | 'large';
+export type Inset = { path: string; from: number; for: number | null; corner: Corner; size: InsetSize };
+export const CORNERS: Corner[] = ['top left', 'top right', 'bottom left', 'bottom right'];
+const INSET = new RegExp(`^inset (.+?)(?: from ${SECONDS})?(?: for ${SECONDS})?(?: (top left|top right|bottom left|bottom right))?(?: (small|medium|large))?$`, 'i');
+export function writeInset(i: Inset): string {
+  return [`inset ${i.path}`, i.from > 0.001 && `from ${round(i.from)} s`, i.for && `for ${round(i.for)} s`, i.corner !== 'bottom right' && i.corner, i.size !== 'medium' && i.size]
+    .filter(Boolean).join(' ');
+}
+
 export function readChoices(line: string): Choices {
-  const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', lasts: null, rest: [] };
+  const choices: Choices = { collage: false, without: [], same: [], cuts: [], after: null, clip: 'stops', lasts: null, insets: [], rest: [] };
   for (const part of split(line)) {
     let m: RegExpMatchArray | null;
     if (/^(sequence|collage)$/i.test(part)) choices.collage = part.toLowerCase() === 'collage';
@@ -52,6 +69,8 @@ export function readChoices(line: string): Choices {
     else if ((m = part.match(/^cuts? at ((?:"[^"]+"\s*)+)$/i))) choices.cuts.push(...[...m[1].matchAll(/"([^"]+)"/g)].map((w) => w[1]));
     else if ((m = part.match(/^clip (runs|waits|stops)$/i))) choices.clip = m[1].toLowerCase() as Clip;
     else if ((m = part.match(LASTS)) && Number(m[1]) > 0) choices.lasts = Number(m[1]);
+    else if ((m = part.match(INSET))) choices.insets.push({ path: m[1].trim(), from: Number(m[2] ?? 0), for: m[3] && Number(m[3]) > 0 ? Number(m[3]) : null,
+      corner: (m[4]?.toLowerCase() ?? 'bottom right') as Corner, size: (m[5]?.toLowerCase() ?? 'medium') as InsetSize });
     else if ((m = part.match(HOLD))) choices.after = { kind: 'hold', seconds: Number(m[1]) };
     else if ((m = part.match(PLACEHOLDER))) choices.after = { kind: 'placeholder', seconds: Number(m[1]), label: m[2] ?? '' };
     else choices.rest.push(part);
@@ -67,6 +86,7 @@ export function writeChoices(c: Choices): string {
   if (c.cuts.length) parts.push(`cuts at ${c.cuts.map((w) => `"${unquote(w)}"`).join(' ')}`);
   if (c.clip !== 'stops') parts.push(`clip ${c.clip}`);
   if (c.lasts) parts.push(`lasts ${round(c.lasts)} s`);
+  for (const i of c.insets) parts.push(writeInset(i));
   parts.push(...c.rest);
   if (c.after?.kind === 'hold') parts.push(`then hold ${round(c.after.seconds)} s`);
   if (c.after?.kind === 'placeholder') {
@@ -101,9 +121,11 @@ export function editedClip(row: Row, path: string, clip: (path: string) => numbe
   return raw === undefined ? undefined : editedLength(inSlot(editOf(row, path), slot), raw);
 }
 
-// The pictures a row shows on the timeline: its pictures less the ones left out.
+// The pictures a row shows on the timeline: its pictures less the ones left out, and less its inset clips (AS-21),
+// which play on the inset track instead.
 export function picks(row: Row): string[] {
-  const without = new Set(readChoices(row.timeline).without);
+  const c = readChoices(row.timeline);
+  const without = new Set([...c.without, ...c.insets.map((i) => i.path)]);
   return pictureFiles(row).map((p) => p.path).filter((p) => !without.has(p));
 }
 
@@ -554,3 +576,60 @@ export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, s
   }
   return ends;
 }
+
+// AS-21: the inset track laid out: each inset clip from its row's start plus its `from`, for its `for` (or a video's
+// edited length, a picture `STILL`), ended at the script's end. A row left out (no length) shows none. In start order;
+// where two overlap, the later one is on show (`insetAt`, lib/onscreen.ts). `n`: its place in its row's line.
+export type InsetClip = Inset & { id: string; n: number; start: number; seconds: number; video: boolean };
+export function insetsOf(blocks: TimeBlock[], byId: Map<string, Row>, clip: (path: string) => number | undefined, total = Infinity): InsetClip[] {
+  const out: InsetClip[] = [];
+  for (const b of blocks) {
+    const row = b.kind === 'row' ? byId.get(b.id) : undefined;
+    if (!row) continue;
+    readChoices(row.timeline).insets.forEach((i, n) => {
+      const start = b.start + i.from, video = isVideo(i.path);
+      const own = i.for ?? (video ? editedClip(row, i.path, clip) ?? STILL : STILL);
+      const seconds = Math.min(own, total - start);
+      if (seconds > 0.001) out.push({ ...i, id: row.id, n, start, seconds, video });
+    });
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
+
+// The script's insets as a row's Timeline line changes them: the `n`th of row `id`'s set to `to` (null removes it).
+export function changeInset(row: Row, n: number, to: Inset | null): string {
+  return changeChoices(row, (c) => (c.insets = to ? c.insets.map((x, k) => (k === n ? to : x)) : c.insets.filter((_, k) => k !== n)));
+}
+
+// AS-21: an inset clip moved to start at `start` (seconds from the script's start), or added there (`n` -1, `line` its
+// Files line): it belongs to the row whose block is under that moment (a hold or placeholder's, the row before it;
+// before every row, the first). Each row it changes, with its Files and Timeline line: one, or two when it moves rows
+// (its Files line goes with it, edit and all).
+export type InsetChange = { id: string; files: string[]; line: string };
+export function placeInset(blocks: TimeBlock[], byId: Map<string, Row>, clip: Inset & { id: string; n: number }, start: number, line?: string): InsetChange[] {
+  const rowsIn = blocks.filter((b) => b.kind === 'row');
+  const at = rowsIn.findLast((b) => b.start <= start + 1e-6) ?? rowsIn[0];
+  const to = at && byId.get(at.id);
+  if (!to) return [];
+  const inset: Inset = { path: clip.path, from: Math.max(0, Math.round((start - at.start) * 10) / 10), for: clip.for, corner: clip.corner, size: clip.size };
+  const from = clip.n >= 0 ? byId.get(clip.id) : undefined;
+  if (from && from.id === to.id) return [{ id: to.id, files: to.files, line: changeInset(to, clip.n, inset) }];
+  const own = line ?? (from && from.files.find((_, k) => fileIs(from.files, k, clip.path)));
+  if (!own) return [];
+  const out: InsetChange[] = [];
+  if (from) {
+    const others = readChoices(from.timeline).insets.filter((x, k) => k !== clip.n && x.path === clip.path).length;
+    out.push({ id: from.id, files: others ? from.files : from.files.filter((_, k) => !fileIs(from.files, k, clip.path)), line: changeInset(from, clip.n, null) });
+  }
+  out.push({ id: to.id, files: withLine(to.files, own), line: changeChoices(to, (c) => c.insets.push(inset)) });
+  return out;
+}
+
+// AS-21: a row with one of its inset clips taken off: its part, and its Files line unless another inset there uses it.
+export function dropInset(row: Row, n: number): InsetChange {
+  const c = readChoices(row.timeline), path = c.insets[n]?.path;
+  const kept = c.insets.some((x, k) => k !== n && x.path === path);
+  return { id: row.id, files: kept || !path ? row.files : row.files.filter((_, k) => !fileIs(row.files, k, path)), line: changeInset(row, n, null) };
+}
+// Whether the `k`th of a row's Files lines is the file at `path` (read through lib/shown.ts, the one door).
+const fileIs = (files: string[], k: number, path: string) => { const r = shownFiles(files)[k]?.ref; return r?.kind === 'path' && r.target === path; };

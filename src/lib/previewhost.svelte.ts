@@ -3,11 +3,11 @@
 import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
 import type { ClipEdit } from './clipedit';
-import { editsOf, shotOf, type OnScreen } from './onscreen';
+import { editsOf, insetAt, shotOf, type OnScreen } from './onscreen';
 import type { Row } from './script';
 import { editOf } from './shown';
 import { spokenTimes } from './spoken';
-import { coveredAt, isVideo, type TimeBlock } from './timeline';
+import { coveredAt, isVideo, type InsetClip, type TimeBlock } from './timeline';
 import { want } from './videokeep.svelte';
 import type { VoiceOver } from './voice.svelte';
 
@@ -16,7 +16,7 @@ import type { VoiceOver } from './voice.svelte';
 // looked at (no videos are copied before).
 type Stage = {
   blocks: TimeBlock[]; byId: Map<string, Row>; numbers: Map<string, number>; now: TimeBlock | undefined; into: number;
-  drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean;
+  drag: number | null; voice: VoiceOver; caption: Caption; looked: boolean; insets: InsetClip[];
 };
 
 const AHEAD = 3;
@@ -27,6 +27,11 @@ export class PreviewHost {
   readonly onScreen = $derived.by((): OnScreen => {
     const { now, into } = this.#at;
     return now ? this.#shotOf(now, into) : { paths: [], card: '', tag: '' };
+  });
+  // AS-21: the inset clip of the moment (lib/onscreen.ts `insetAt`), and how far into it the playhead is.
+  readonly inset = $derived.by(() => {
+    const { now, into, insets, byId } = this.#at;
+    return now && insets.length ? insetAt(insets, byId, now.start + into) : null;
   });
   // Only a change of what's shown (or of its edit) gives the preview new pictures, not every tick of the clock.
   #showingKey = $derived(this.#describe(this.onScreen));
@@ -75,7 +80,10 @@ export class PreviewHost {
     if (!looked) return '';
     const from = Math.max(0, now ? blocks.indexOf(now) : 0);
     const next = blocks.slice(from).flatMap((b) => (b.kind === 'row' ? b.picks : []));
-    return [...new Set([...this.showing.paths, ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
+    // AS-21: the inset on show, and the next one to start, are copied ahead too.
+    const t = now ? now.start : 0, inset = this.inset?.clip.path;
+    const soonInset = this.#at.insets.find((c) => c.start > t)?.path;
+    return [...new Set([...this.showing.paths, ...(inset ? [inset] : []), ...next.slice(0, 1), ...(soonInset ? [soonInset] : []), ...next].filter(isVideo))].slice(0, AHEAD).join('\n');
   });
   // The reversed clips coming next: the rest of this row's sequence and the next two rows' (the snowplough, 2026-12-11): opened early, so their
   // decoding starts a shot sooner than the next shot's own (lib/backwards.ts `early`). Each with where it starts:
