@@ -16,7 +16,11 @@ export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolea
 const TURNS: Record<Turn, string> = { 1: 'turned right', 2: 'turned upside down', 3: 'turned left' };
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
-export const SPEEDS = { min: 0.25, max: 4 };
+// A clip's speeds (Kiva, 2026-12-14: "uncap the speed"; was 0.25× to 4×): only guards, so a speed is never zero,
+// negative or absurd. Past what a browser plays (lib/media.ts `playable`), the players step the picture instead.
+export const SPEEDS = { min: 0.05, max: 1000 };
+// A speed as written: two places, or two figures under 0.1× (0.05×, 0.067×), so a slow one isn't rounded far off.
+export const roundSpeed = (s: number): number => (s < 0.1 ? Number(s.toPrecision(2)) : Math.round(s * 100) / 100);
 const FIT = 'fit row';
 
 export const isPlain = (e: ClipEdit): boolean =>
@@ -80,7 +84,7 @@ export function editText(e: ClipEdit): string {
   else if (e.from !== undefined) parts.push(`from ${timeText(e.from)}`);
   else if (e.to !== undefined) parts.push(`to ${timeText(e.to)}`);
   if (e.fit) parts.push(FIT);
-  else if (e.speed !== 1) parts.push(`${Math.round(e.speed * 100) / 100}×`);
+  else if (e.speed !== 1) parts.push(`${roundSpeed(e.speed)}×`);
   if (e.muted) parts.push('muted');
   if (e.reversed) parts.push('reversed');
   if (e.turn) parts.push(TURNS[e.turn]);
@@ -154,7 +158,7 @@ export function badges(e: ClipEdit | null): string[] {
   const out: string[] = [];
   if (e.from !== undefined || e.to !== undefined) out.push(`✂ ${timeText(e.from ?? 0)}–${e.to === undefined ? 'end' : timeText(e.to)}`);
   if (e.fit) out.push('fits row');
-  else if (e.speed !== 1) out.push(`${Math.round(e.speed * 100) / 100}×`);
+  else if (e.speed !== 1) out.push(`${roundSpeed(e.speed)}×`);
   if (e.muted) out.push('muted');
   if (e.reversed) out.push('reversed');
   if (e.turn) out.push(TURNS[e.turn]);

@@ -12,6 +12,10 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
 
 ## Rules and pitfalls
 
+- Speeds (Kiva, 2026-12-14: "uncap the speed", was 0.25×–4×): `SPEEDS` (0.05× to 1000×) are only guards, never 0 or
+  less; a line's speed past them is read as the nearest. Written by `roundSpeed`: two places, two figures under 0.1×.
+  The script's own playback speed (lib/speed.svelte.ts) stays 0.25× to 4×.
+
 - Fit the row (AS-20): `fit row` stands in place of a speed. Its speed depends on the clip's turn in the row, which
   only the timeline knows, so `slot` carries it in (`inSlot`, never written) and `speedOf(e, raw)` is the speed it
   plays at; nothing reads `e.speed` to play or time a clip. Without a turn (a tile before the row's length is known)

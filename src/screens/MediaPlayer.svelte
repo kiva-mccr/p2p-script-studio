@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { mediaLength, mediaRate } from '../lib/media';
+  import { mediaLength, mediaRate, playable } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
   import { opening, sample, sense } from '../lib/sense';
   import { croppedSize, cropTransform, editedLength, sourceTime, speedOf, type ClipEdit } from '../lib/clipedit';
@@ -277,6 +277,20 @@
       return;
     }
     if (into() >= total - 0.02) v.currentTime = sourceTime(e, whole, 0);
+    // Faster or slower than an element plays (a clip past 16× or under 1/16×, uncapped 2026-12-14): it stays paused and
+    // is put where the clock says, one seek at a time (each waits for the last), from where it stands.
+    if (!playable(speedOf(e, whole) * r)) {
+      v.pause();
+      const from = into(), t0 = performance.now();
+      const tick = () => {
+        const t = from + ((performance.now() - t0) / 1000) * r;
+        if (t >= total) return ((v.currentTime = sourceTime(e, whole, total)), onEnded());
+        if (!v.seeking) v.currentTime = sourceTime(e, whole, Math.max(t, Math.min(at ?? 0, total)));
+        frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+      return;
+    }
     v.playbackRate = mediaRate(speedOf(e, whole) * r);
     void untrack(() => sense('video: start', () => v.play())).catch(() => {});
     const tick = () => {

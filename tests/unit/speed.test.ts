@@ -17,6 +17,14 @@ describe('playback speed (AU-15)', () => {
     expect(readRate('fast')).toBe('Type a speed as a number, like 1.5.');
     expect(readRate('')).toBe('Type a speed as a number, like 1.5.');
   });
+  it("reads a clip's typed speed within its own, wider bounds (uncapped, 2026-12-14)", () => {
+    expect(readRate('40', 0.05, 1000)).toBe(40);
+    expect(readRate('0.0667', 0.05, 1000)).toBe(0.067);
+    expect(readRate('0.01', 0.05, 1000)).toBe('Speeds go from 0.05× to 1000.00×.');
+    expect(readRate('0', 0.05, 1000)).toBe('Speeds go from 0.05× to 1000.00×.');
+    expect(readRate('-2', 0.05, 1000)).toBe('Speeds go from 0.05× to 1000.00×.');
+    expect(placeOf(40)).toBe(8); // past the last stop: the thumb at the end, not the start
+  });
   it('puts the stops evenly on the slider, a typed speed between two', () => {
     expect([0.25, 1, 2, 4].map(placeOf)).toEqual([0, 3, 6, 8]);
     expect(placeOf(1.3)).toBeCloseTo(4.2);

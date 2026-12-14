@@ -13,4 +13,6 @@ Playback speed (AU-15): `playback.rate` (what plays now) and `playback.shown` (t
   come and go as the slider is dragged through 1× (the user's ask). Saving to localStorage (`play-speed`) waits too.
 - Always two places (1.00×): the user's pick, so the value and its × never move as the speed changes.
 - The stops are evenly spaced on the slider, not by value: `placeOf` puts a typed speed between its two stops.
+- `readRate(text, min, max)`: a clip's speed (EditClip) passes its own wider bounds; `placeOf` puts a speed past 4× at
+  the slider's end (it put it at the start).
 - 1× is stored as nothing, so a browser left at normal speed keeps no key.

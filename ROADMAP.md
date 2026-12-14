@@ -1907,6 +1907,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     tiles too. A row with no take and no dialogue fits to its placeholder length, as the timeline lays it out. No
     library: one division. Not taken: A
     (a length typed once only), C (a length box with a lock).
+  - [x] **AS-24** Uncap a clip's speed (Kiva, 2026-12-14: "Uncap the speed please"; was 0.25× to 4×, AS-20's "past
+    4× stays 4×" pick changed by it). Guards only: 0.05× to 1000× (never 0 or less), on the slider's typed value,
+    Length and Fit the row. Past what a browser element plays (1/16× to 16×) the timeline's preview, Preview and the
+    Edit window step the paused video by seeks on their clock (on time, choppier). The MP4 export decodes the frames
+    it needs at any speed; its sound is stretched (WSOLA) at any rate; Resolve / Premiere get the Time Remap speed
+    (their box takes up to 100000%). The script's playback speed stays 0.25× to 4×. No library: guards and a branch.
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
   - [ ] **AS-21** (idea, unranked; Kiva, 2026-12-14: "add a find a loop feature"): in a video's Edit window, find

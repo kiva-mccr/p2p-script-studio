@@ -20,7 +20,13 @@ describe('the edit on a Files line (AS-5)', () => {
   it('reads a cut with one end, a speed typed with x, and leaves out what it does not understand', () => {
     expect(readEdit('assets/a.mp4 (edit: from 1:02.5, 1.5x, sideways)')).toEqual({ ...NO_EDIT, from: 62.5, speed: 1.5 });
     expect(readEdit('assets/a.mp4 (edit: to 0:04)')).toEqual({ ...NO_EDIT, to: 4 });
-    expect(readEdit('assets/a.mp4 (edit: 9×)')!.speed).toBe(4);
+    expect(readEdit('assets/a.mp4 (edit: 9×)')!.speed).toBe(9); // uncapped (Kiva, 2026-12-14)
+    expect(readEdit('assets/a.mp4 (edit: 5000×)')!.speed).toBe(1000); // only guards: never absurd,
+    expect(readEdit('assets/a.mp4 (edit: 0.001×)')!.speed).toBe(0.05); // never near standing still,
+    expect(readEdit('assets/a.mp4 (edit: 0×)')!.speed).toBe(1); // never zero
+    expect(editText({ ...NO_EDIT, speed: 37.456 })).toBe('37.46×'); // two places,
+    expect(editText({ ...NO_EDIT, speed: 0.0667 })).toBe('0.067×'); // two figures under 0.1×
+    expect(badges({ ...NO_EDIT, speed: 250 })).toEqual(['250×']);
     expect(readEdit('assets/a.mp4')).toBeNull();
   });
 
@@ -232,12 +238,14 @@ describe('a clip fitted to its row (AS-20)', () => {
     expect(editText({ ...e, slot: 4 })).toBe('0:02 to 0:10, fit row'); // the turn is never written
   });
 
-  it('plays its cut in its turn, kept between 0.25× and 4×', () => {
+  it('plays its cut in its turn, faster than 4× or slower than 0.25× too (uncapped), within the guards', () => {
     const e: ClipEdit = { ...NO_EDIT, from: 2, to: 10, fit: true }; // an 8 s cut
     expect(speedOf(inSlot(e, 4), 20)).toBe(2);
     expect(editedLength(inSlot(e, 4), 20)).toBe(4);
-    expect(speedOf(inSlot(e, 1), 20)).toBe(4); // too long to fit: as fast as a clip goes
-    expect(speedOf(inSlot(e, 64), 20)).toBe(0.25); // too short to fill: as slow as a clip goes
+    expect(speedOf(inSlot(e, 1), 20)).toBe(8); // past the old 4×
+    expect(speedOf(inSlot(e, 64), 20)).toBe(0.125); // under the old 0.25×
+    expect(speedOf(inSlot(e, 0.001), 20)).toBe(1000); // too long to fit: as fast as a clip goes
+    expect(speedOf(inSlot(e, 1000), 20)).toBe(0.05); // too short to fill: as slow as a clip goes
     expect(speedOf(e, 20)).toBe(1); // no turn known: the speed written
     expect(speedOf(inSlot(e, 4), undefined)).toBe(2); // the file's length unknown: a cut with both ends needs none
     expect(speedOf(inSlot({ ...NO_EDIT, fit: true }, 4), undefined)).toBe(1); // an open end does
@@ -245,7 +253,7 @@ describe('a clip fitted to its row (AS-20)', () => {
     expect(sourceTime(inSlot(e, 4), 20, 1)).toBe(4);
   });
 
-  it('fills its row on the timeline, follows a new take, and runs on past 4× as the row says', () => {
+  it('fills its row on the timeline, follows a new take, and fits it past the old 4×', () => {
     const s = fitted();
     const at = (seconds: number, script = s) => layout(script, () => ({ seconds, take: true }), clip);
     expect(editedClip(rowOf(s), 'assets/drone.mp4', clip, 2)).toBe(2);
@@ -255,9 +263,9 @@ describe('a clip fitted to its row (AS-20)', () => {
     const six = at(6).blocks[0]; // a longer take: slowed to fill it
     expect(six.kind === 'row' && six.shots[0].seconds).toBe(6);
     const runs = parseScript(source.replace('2×, crop 10% 10% 80% 80%)\n', 'fit row)\n\nTimeline: clip runs\n'));
-    const one = at(1, runs).blocks[0]; // 8 s at 4× is 2 s: a second past a 1 s row, run on under the next
-    expect(one.kind === 'row' && one.shots[0].seconds).toBe(2);
-    expect(turnOf(one, 'assets/drone.mp4')).toBe(2);
+    const one = at(1, runs).blocks[0]; // 8 s at 8× is 1 s: fits the 1 s row (it ran on past it when 4× was the most)
+    expect(one.kind === 'row' && one.shots[0].seconds).toBe(1);
+    expect(turnOf(one, 'assets/drone.mp4')).toBe(1);
     expect(turnsIn(rowOf(s), { seconds: 3, take: true }).get('assets/drone.mp4')).toBe(3);
   });
 

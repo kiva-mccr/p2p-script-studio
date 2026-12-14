@@ -477,3 +477,7 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   collage's picture) was never opened in either app. An older copy of the app reads an inset clip's file as one more
   picture in its row's sequence (it keeps the `inset` part as typed). The preview shows an inset picture without its
   turn or crop (the video and the zip draw them). Seen only in test Chromium, not yet with real clips on the work PC.
+- Uncapped clip speed (AS-24, 2026-12-14): past 16× or under 1/16× the preview steps a paused video by seeks, seen
+  only on a small test webm in test Chromium. How smooth a real 4K camera file looks stepped at 40× on the work PC,
+  how long the MP4 export takes decoding every frame of a long cut at 100×+, and Resolve / Premiere's Time Remap past
+  400% are unseen.

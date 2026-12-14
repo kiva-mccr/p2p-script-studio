@@ -36,6 +36,9 @@ The one player (CR-8): every video or sound a screen plays from a file. Three wa
   there; the CSS crop below is what Preview and the tiles show.
 - Crops are a CSS `matrix3d` on the `<video>` drawn at the file's own size (transform-origin 0 0), inside a box of the
   cropped picture's shape: the GPU straightens it, nothing is drawn by script.
+- Past what an element plays (lib/media.ts `playable`: a clip over 16× or under 1/16×, uncapped 2026-12-14), as
+  edited it stays paused and is sought to where its clock is, a seek at a time, never behind the row's `at`; the
+  timeline's stage copies each sought frame (lib/shotstage.ts `seeked`). Choppier than playing, but on time.
 - Browsers can't play backwards: reversed, the element stays paused (always muted) and the file's frames, decoded
   ahead by lib/backwards.ts on the first play backwards, are drawn on a canvas over it as the clock runs (`onFrames`
   hands the canvas to the timeline's stage). Until the first frame is there, or where the file can't be decoded that
