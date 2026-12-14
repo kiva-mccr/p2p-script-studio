@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 744, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 747, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-14 · [PR 747](https://github.com/kiva-mccr/p2p-script-studio/pull/747): AS-18: quick-add missing assets from the Assets tab
 - 2026-12-14 · [PR 744](https://github.com/kiva-mccr/p2p-script-studio/pull/744): RV-34: Review's pictures carry their names on hover, as in Write
 - 2026-12-14 · [PR 746](https://github.com/kiva-mccr/p2p-script-studio/pull/746): The collage line's join button is one quiet chain, held square (AS-12b)
 - 2026-12-14 · [PR 745](https://github.com/kiva-mccr/p2p-script-studio/pull/745): Fix EQ-3: MathLive's ☰ menu closes on Esc, ☰ again and a click in the equation; its keyboard no longer covers the row; ∑ Equation adds an empty one (samples gone)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-12 · [PR 707](https://github.com/kiva-mccr/p2p-script-studio/pull/707): KP-13: Reuse a file stays open when one of several ticked files can't be copied, the rest still ticked
 - 2026-12-12 · [PR 706](https://github.com/kiva-mccr/p2p-script-studio/pull/706): KP-15: History's timeline glides to a dot reached with the keyboard, the zoom kept
 - 2026-12-12 · [PR 704](https://github.com/kiva-mccr/p2p-script-studio/pull/704): PL-1a: HTML plugins from plugins/ run in the locked box
-- 2026-12-12 · [PR 705](https://github.com/kiva-mccr/p2p-script-studio/pull/705): KP-21: a suggestion's Why draws its equations; one math action in lib/format.ts instead of four copies
 
 ## The app's size
 
