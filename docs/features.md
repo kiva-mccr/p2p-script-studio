@@ -494,7 +494,8 @@ Status: a first working version. What it does today:
   its sound, and shows in the preview, the video and the Resolve / Premiere zip (on a track of its own).
 - **Playback speed:** the timeline bar's View button opens a Speed slider that stops at 0.25×, 0.5×, 0.75×, 1×, 1.25×, 1.5×, 2×, 3×
   and 4×; double-click the value to type any speed from 0.25 to 4. Everything that plays follows it: takes (the
-  voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. The times
+  voice keeps its pitch), rows with no take, the lit words, the playhead and the preview's video clips. Away from 1×, a small
+  bubble beside the timeline's length says how long the script takes to watch at that speed ("0:13 at 2.00×"). The times
   shown stay the script's own. When it isn't 1×, the top bar's Play shows the speed too. Exports and the
   teleprompter don't change. This browser remembers it.
 - **Text on the preview:** View on the timeline's bar also has two Text switches, Dialogue and On screen, in Write and Review;

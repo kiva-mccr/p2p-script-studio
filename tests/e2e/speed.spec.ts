@@ -136,3 +136,28 @@ test('dragged with the mouse, the slider sits only on its stops, never jumping b
   expect(places.filter((p) => !Number.isInteger(p))).toEqual([]);
   expect(new Set(places).size).toBeGreaterThan(3); // it moved through several stops
 });
+
+// SB-31 (Kiva's pick A, mock-up https://claude.ai/artifact/D1xFmugzG1XtM9xbbAMBM8): away from 1×, a bubble beside the
+// timeline's length says how long the script takes to watch; it follows the slider, held too, and goes at 1×.
+test("away from 1× a bubble beside the timeline's length says how long it takes to watch", async ({ page }) => {
+  await setUp(page, '#/Episode%2003', files);
+  const sum = timeline(page).locator('.sum'), bubble = timeline(page).locator('.watch');
+  await expect(sum).toHaveText(/^\d+:\d\d$/);
+  await expect(bubble).toHaveCount(0);
+  // The length shown is rounded to the second, so the bubble may be off by up to half a second over the speed.
+  const secs = (text: string) => text.split(':').reduce((a, n) => a * 60 + Number(n), 0);
+  const at = (rate: number) => expect.poll(async () => {
+    const [time, x] = ((await bubble.textContent()) ?? '').split(' at ');
+    return x === `${rate.toFixed(2)}×` && Math.abs(secs(time) - secs((await sum.textContent())!) / rate) <= 0.5 / rate + 0.5;
+  }).toBe(true);
+  await openView(page);
+  await slideTo(page, 6); // 2×
+  await at(2);
+  await slideTo(page, 0, true); // 0.25×, still held: the bubble follows
+  await at(0.25);
+  await slideTo(page, 3); // back to 1×
+  await expect(bubble).toHaveCount(0);
+  await slideTo(page, 8); // 4×, kept after a reload, folded too
+  await page.reload();
+  await at(4);
+});

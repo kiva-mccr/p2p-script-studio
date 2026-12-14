@@ -770,6 +770,12 @@ and suggestions, keeps every version, and exports them for production.
   matter (`silent rows: 4 s`, the user's pick over a browser setting). Helper `row-length` (helper mock-up
   https://claude.ai/artifact/VSKfGPpZwV5PWF6vrYcJj8, the user's pick): a pencil takes the length's place under the
   pointer; a box too narrow for "no words · 3 s" shows only "3 s". No library (one number per row).
+- [x] **SB-31** How long the script takes to watch at the playback speed (asked by the user, 2026-12-14: "when you
+  change the timeline's playback speed the timeline total duration should show a lil bubble next to it"). Mock-up
+  https://claude.ai/artifact/D1xFmugzG1XtM9xbbAMBM8, the user's pick A (stays, over a bubble that pops and fades):
+  away from 1×, a small bubble beside the timeline bar's length says "0:13 at 2.00×", in the Add button's look with a
+  gauge icon, open or folded; it follows the slider and goes at 1×. The length, the ruler, Play's clock and the
+  export stay in the script's own time. No library (one division).
 - [x] **AP-64** The tour's Feedback step lights the outlined row (issue #328, board 92 agreed by the user): the row with
   the orange outline is lit instead of dimmed, and the tour's card always sits on top of the outline, below or above
   the row, clear of Feedback's strip. Done 2026-11-19.
