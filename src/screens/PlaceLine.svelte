@@ -1,10 +1,14 @@
 <script lang="ts">
   // A collage's pictures as a numbered line with a link between neighbours (AS-12, Kiva's pick A on the mock-up
-  // https://claude.ai/artifact/Lf5eQmQPAMzJHcQxeWjFFj): a click on + makes the second picture play after the first in
-  // the same place; a click on the chain gives each its own place again. A picture carried onto another moves there,
-  // which is the order they play in. See PlaceLine.md.
+  // https://claude.ai/artifact/Lf5eQmQPAMzJHcQxeWjFFj): the chain between two is open or closed (Kiva's pick B,
+  // 2026-12-14, https://claude.ai/artifact/EV5iatAkXchdV5q5zAzzX1). A click on an open one makes the second picture
+  // play after the first in the same place; on a closed one, gives each its own place again. A picture carried onto
+  // another moves there, which is the order they play in. See PlaceLine.md.
   import type { Snippet } from 'svelte';
+  import Link from '@lucide/svelte/icons/link';
+  import LinkBroken from '@lucide/svelte/icons/link-broken';
   import type { Carrier } from '../lib/lift.svelte';
+  import IconButton from './IconButton.svelte';
   import Lift from './Lift.svelte';
 
   // places: the collage's places, each with its pictures' paths. onLink: this picture joins, or leaves, the place of
@@ -50,11 +54,8 @@
         </button>
         {#if i < line.length - 1}
           {@const on = line[i + 1].joined}
-          <button class="link" class:on aria-pressed={on} onclick={() => onLink(line[i + 1].path)}
-            title={on ? `Give pictures ${i + 1} and ${i + 2} each their own place` : `Play picture ${i + 2} after picture ${i + 1}, in the same place`}
-            aria-label={on ? `Pictures ${i + 1} and ${i + 2} share a place: give each its own` : `Play picture ${i + 2} after picture ${i + 1}, in the same place`}>
-            {#if on}<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>{:else}+{/if}
-          </button>
+          <IconButton class={on ? 'chain on' : 'chain'} icon={on ? Link : LinkBroken} side="top" aria-pressed={on} onclick={() => onLink(line[i + 1].path)}
+            label={on ? `Pictures ${i + 1} and ${i + 2} share a place: give each its own` : `Play picture ${i + 2} after picture ${i + 1}, in the same place`} />
         {/if}
       {/each}
     </span>
@@ -65,18 +66,23 @@
   .places { display: inline-flex; align-items: center; flex-wrap: wrap; row-gap: 6px; }
   .chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 9px 3px 3px; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground);
     font: inherit; font-size: var(--text-m); color: var(--ink); cursor: grab; touch-action: none; }
-  .chip.joins, .chip.joined { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 8%, var(--ground)); }
+  .chip.joins, .chip.joined { border-color: var(--accent-line); background: var(--accent-tint); }
   .chip.joins { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .chip.joined { border-top-left-radius: 0; border-bottom-left-radius: 0; }
   .chip.over { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .chip:focus-visible, .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip:focus-visible, .places :global(.chain:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
   .pic { display: flex; width: 34px; height: 24px; overflow: hidden; border-radius: var(--radius-s); background: var(--line); pointer-events: none; }
   /* The picture comes from Timeline's snippet with its styles: only its size is set here. */
   .pic :global(img), .pic :global(.vid), .pic :global(.still), .pic :global(.gap) { width: 100%; height: 100%; object-fit: cover; max-width: none; margin: 0; }
   .pic :global(.still img) { width: 100%; }
   .pic :global(.vid) { font-size: 0; }
-  .link { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 4px; padding: 0; border: 1px dashed var(--line-strong); border-radius: var(--round);
-    background: var(--ground); font: inherit; font-size: var(--text-l); line-height: 1; color: var(--muted); cursor: pointer; }
-  .link:hover { border-color: var(--accent); color: var(--accent); }
-  .link.on { align-self: stretch; height: auto; margin: 0; border: 1px solid var(--accent); border-radius: 0; background: var(--accent); color: var(--ground); }
+  /* The chain is IconButton's button (its base look is tip.css), so it is styled through :global. Its box is held
+     square: never the class `link`, whose min-height in app.css made the old round button an ellipse. */
+  .places :global(.chain) { flex: none; box-sizing: border-box; width: 28px; min-width: 28px; height: 28px; min-height: 28px; margin: 0 2px; border: 0; border-radius: var(--radius-m);
+    background: none; color: var(--faint); }
+  .places :global(.chain:hover) { background: var(--tray); color: var(--ink); }
+  /* Closed, it fills the gap between the two chips it joins, as tall as they are. */
+  .places :global(.chain.on) { align-self: stretch; height: auto; margin: 0; border: 1px solid var(--accent-line); border-left: 0; border-right: 0; border-radius: 0;
+    background: var(--accent-tint-strong); color: var(--accent-dark); }
+  .places :global(.chain.on:hover) { background: var(--accent-line); color: var(--accent-dark); }
 </style>

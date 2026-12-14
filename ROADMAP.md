@@ -1775,6 +1775,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   (both exports go through one plan, lib/editxml.ts `stretches`): the video and Resolve / Premiere's "one picture"
   draw a collage per stretch between turns, a video going on over a cut; "each on its own track" is a track per
   place with its pictures one after another.
+- [x] **AS-12b** The line's join button, redrawn (Kiva, 2026-12-14: "the collage sequence thing design of the buttons
+  isn't great": icons too small, the round highlight an ellipse; pick B "one quiet chain" on
+  https://claude.ai/artifact/EV5iatAkXchdV5q5zAzzX1). One chain between two pictures, open (grey) or closed (on the
+  accent tint, joining the two chips), in place of the dashed + and the solid blue block: `IconButton` with Lucide's
+  `link` and `link-broken` and a tooltip. The ellipse was app.css's `.link` min-height on a class of the same name;
+  the button is now 28 × 28 with an 18 px icon and `timeline.spec.ts` measures it. Nothing else changes.
 - [x] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Mock-up https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL;
   Kiva's picks (2026-12-11): the crop kept on the file's line (not a new file), and Turn left / right added. No new
