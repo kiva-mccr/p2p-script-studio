@@ -63,8 +63,9 @@ describe('standing rules', () => {
     // Feedback's picking holds the page's right-clicks back while it is on; it shows no menu.
     expect(using(/contextmenu/i, ['src/screens/ActMenu.svelte', 'src/screens/Feedback.svelte'])).toEqual([]);
     // The speaker list (AR-7d) is the one other Bits UI menu: it picks a value, it lists no actions.
-    // IconButton (AS-17) takes only Bits UI's Tooltip: no menu.
-    expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte', 'src/screens/IconButton.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
+    // IconButton (AS-17) takes only Bits UI's Tooltip: no menu. AddMenu (AS-18) is a button's menu of ways to add,
+    // which the thing's own list (acts) also holds.
+    expect(using(/from 'bits-ui'/, ['src/screens/ActMenu.svelte', 'src/screens/SpeakerList.svelte', 'src/screens/IconButton.svelte', 'src/screens/AddMenu.svelte']), 'a menu of its own: give the thing a list (acts) instead').toEqual([]);
   });
 
   it('no browser dialogs: messages and checks are shown in the page', () => {

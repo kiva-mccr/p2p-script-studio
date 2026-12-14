@@ -534,6 +534,10 @@ Status: a first working version. What it does today:
   Each shot still to find or film can be given to one or more people: + Who picks from the folder's people (Credits)
   or takes a name typed in, × takes someone off. Saved in the script's Files line (`(to find: Ana, Sam)`), so it
   saves, merges and shows in History like any edit.
+  Quick-add: Add on a shot still to find chooses a file, reuses one from any script, or takes a link, and puts it in
+  every row that has the note, in its place; a chosen file is named after the note ("Drone shot of a river.mp4").
+  Find it… on a missing file copies a file in under the missing name, so the rows stay as they are. A file dropped
+  on either does the same. Undo or Ctrl+Z takes it back.
   Beside each file in the folder or linked, the start of its row's words (its dialogue, or its On screen words), so
   you can tell what it is for. The tab and the script list show how many files are missing. A row number goes to that row.
   At the bottom, "Not used in any row" lists the files in the script's assets/ that no row names, all ticked, with

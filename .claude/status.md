@@ -23,6 +23,8 @@ history is in git (`git log -- .claude/status.md`).
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and
   AS-16d (sound waveforms, hover to hear) are done: AS-16 is finished. AS-17 (clearer controls, the user's picks: a
   double-click shows a file big, Lucide icons with tooltips, the big view only views, the Assets tab shows big) is done.
+- AS-18 (quick-add missing assets, the user's picks 2026-12-14: Add on a note still to find, named after the note;
+  Find it… on a missing file) is done. AS-19 (use the add menu's style elsewhere) waits to be ranked.
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
 
 ## Next
@@ -35,7 +37,7 @@ history is in git (`git log -- .claude/status.md`).
 - WK-1 (a wiki calculator's picture into the files): Take a picture and Replace tried in real Chrome or Edge
   (docs/known-gaps.md).
 - AP-36: which pop-up opened away from where they looked (they don't remember; open until seen again).
-- Unranked ideas: IM-1 to IM-6, FT-1, ME-2, PL-2, SM-3, SM-6.
+- Unranked ideas: IM-1 to IM-6, FT-1, ME-2, PL-2, SM-3, SM-6, AS-19.
 
 ## Standing notes
 - New problems go in ROADMAP.md "Known problems" (KP-*), not only docs/known-gaps.md.

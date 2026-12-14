@@ -58,7 +58,7 @@ describe('the one door', () => {
   });
 
   // Files lines are read in lib/fileline.ts, lib/clipedit.ts and lib/shown.ts. The others below change Files lines
-  // (collage order, Assets' finders, FilesCell, edited copies, a rename) or search their raw text (Find); a new file here fails.
+  // (collage order, Assets' finders, FilesCell, edited copies, a rename, quick-add's fill) or search their raw text (Find); a new file here fails.
   it('reads Files lines only through lib/shown.ts, apart from the editors listed', () => {
     // A call, or the function handed on (`files.map(readFileRef)`).
     expect(uses(/(?<![.\w])(readFileRef|readFileLine|timelineOnly|editIn)(?=[()])/)).toEqual([
@@ -66,6 +66,7 @@ describe('the one door', () => {
       'src/lib/collage.ts',
       'src/lib/copyedit.ts',
       'src/lib/fileline.ts',
+      'src/lib/fill.ts',
       'src/lib/find.ts',
       'src/lib/finders.ts',
       'src/lib/naming.ts',

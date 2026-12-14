@@ -6,10 +6,18 @@ that row in Write; a file's name or picture shows it big (AS-17), a link's name 
 (`Finders.svelte`, AS-2, #211). Below the list, files no row uses (`Prune.svelte`, AS-3). Files with a camera's name are named one by one from
 the "Name files one by one" button (`NameFiles.svelte`, AS-10), shown only when there are some.
 
+Quick-add (AS-18): a note still to find gets Add and a missing file Find it… (`QuickAdd.svelte`), and a file
+dropped on either fills it.
+
 - **Used by:** `screens/Editor.svelte`. **Tests:** `tests/e2e/assets.spec.ts`.
 - **Tour:** its own cards, declared at the top of the file (lib/tour.md).
 
 ## Rules and pitfalls
+
+- Quick-add (AS-18, screens/QuickAdd.md) is only in the by-need list, on notes and on missing files directly in this
+  script's assets/, never while locked (`canFill`). A drop on the item goes to its `QuickAdd` (`fillers`, by
+  `assetKey`, read when the drop lands: not reactive), which stays drawn under the "Drop to fill" sign so it can take
+  it. The fill ways are also at the top of the item's right-click list.
 
 - Find and the kind chips (AS-16a, screens/KindChips.md, lib/browse.md) narrow every list (by need and by row, where a
   row or section with nothing kept is left out); the counts at the top stay whole. Matched by `assetKey`, since

@@ -58,7 +58,8 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - A thing's actions are listed once (AR-7b, lib/acts.md): `{@attach acts(() => [...])}` on its element, each action
   the same call as its button, and the one right-click menu (screens/ActMenu.md) shows them. A new button on a row,
   a file, a timeline block or a comment card goes in its list too; a new kind of thing gets a list, never a menu of
-  its own.
+  its own. The one kind of button menu allowed is `AddMenu` (AS-18, Kiva's pick 2026-12-14: the ways to add
+  a file, which the thing's list holds too; screens/AddMenu.md).
 - A thing that can be carried goes inside `Lift` (AR-7c, screens/Lift.md): a list item in a `SortBlock`, anything
   else as the library's `Draggable` with a `type`, made from the `Carrier` Lift hands over (`carrier.lib.Draggable`,
   null until the library is fetched: AR-7e); `@dnd-kit/*` is imported only in lib/carrylib.ts (types aside). Never a second drag of our own, the browser's `draggable`, or a

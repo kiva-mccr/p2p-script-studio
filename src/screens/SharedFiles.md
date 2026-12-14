@@ -9,11 +9,14 @@ the last one clicked (Kiva, 2026-12-11); "Add 3 to row N" adds them in that orde
 Without `onAdd` it only browses ("Files in every script", from the script list's Files, AS-1b): every script is
 listed, a click on a file shows it big (it opened a new tab before AS-17), and a script's name opens that script.
 
-- **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
+- **Used by:** `screens/FilesCell.svelte`, `screens/List.svelte`, `screens/QuickAdd.svelte`. **Tests:** `tests/e2e/shared.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls
 
+- `where` (AS-18): what the Add button says the files go to, in place of "row N" (Assets: "rows 3, 7"). `one`
+  (AS-18, a missing file found again): one file at most, never a link; a tick takes the place of the last, and only the
+  first file of a Shift+click run or Ctrl+A is added.
 - `onAdd` gets every file added, in the order picked, each with the script it was copied from ('' when used as it
   is). They are copied one after another; if one fails, the ones before it are already added and the rest stay ticked.
 - `onAdd` only adds: the window closes itself (`onClose`) once every file is in. A caller that closed it in `onAdd`

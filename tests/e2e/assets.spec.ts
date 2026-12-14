@@ -101,12 +101,12 @@ test('the kind chips and Find narrow the Assets list, by name or by the words of
   await expect(assets.locator('li .open')).toHaveText(['music-bed.mp3']);
   await expect(assets.locator('.sum')).toHaveText('12 in 5 rows · 2 missing · 1 to find');
   await chips.getByRole('button', { name: /^All/ }).click();
-  await assets.getByLabel('Find').fill('factry'); // row 1: "… running a tiny factory."
+  await assets.getByRole('textbox', { name: 'Find' }).fill('factry'); // row 1: "… running a tiny factory."
   await expect(assets.locator('li .open')).toHaveText(['leaf-closeup.jpg', 'leaf-push-in.mp4']);
   await assets.getByRole('button', { name: /^Order/ }).click();
   await expect(assets.locator('.by-row .jump')).toHaveText(['Row 1']);
   await expect(assets.locator('.by-row li')).toHaveText(['leaf-closeup.jpg', 'leaf-push-in.mp4']);
-  await assets.getByLabel('Find').fill('zebra');
+  await assets.getByRole('textbox', { name: 'Find' }).fill('zebra');
   await expect(assets).toContainText('Nothing matches "zebra".');
 });
 
@@ -178,7 +178,7 @@ test('a click on a file\'s name or picture shows it big, with the files before a
   await expect(big).toBeVisible();
   await big.getByRole('button', { name: 'Close' }).click();
   await expect(big).toHaveCount(0);
-  await assets.getByRole('button', { name: 'glucose-model.png' }).click(); // missing
+  await assets.getByRole('button', { name: 'glucose-model.png', exact: true }).click(); // missing
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.locator('body')).toContainText("assets/glucose-model.png isn't in the script's folder");
 });
