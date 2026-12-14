@@ -274,7 +274,22 @@ test('a clip plays past the old 0.25×–4× limit, stepped where an element can
   await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
   const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
   await expect(window.getByText(/ of \d\.\d s ·/)).toBeVisible({ timeout: 10000 });
-  await window.getByRole('button', { name: /^Clip speed 0\.05/ }).dblclick();
+  // Length past the old limits: 0.5 s for the 3 s clip is about 6×, and 11 s about 0.27×, with no "nearest" notice.
+  const by = window.getByRole('group', { name: 'Speed by' });
+  for (const [seconds, speed] of [['0.5', /clip\.webm \(edit: (5\.\d+|6)×\)/], ['11', /clip\.webm \(edit: 0\.2\d+×\)/]] as const) {
+    await by.getByRole('button', { name: 'Length' }).click();
+    await window.getByLabel('Play in, seconds').fill(seconds);
+    await window.getByLabel('Play in, seconds').press('Enter');
+    await expect(window.getByRole('status')).toContainText(seconds === '11' ? /On the timeline: 1[01]\.\d s/ : 'On the timeline: 0.5 s'); // 0.27×, to two places
+    await expect(page.getByText(/set to the nearest/)).toHaveCount(0);
+    await by.getByRole('button', { name: 'Speed', exact: true }).click();
+    await window.getByRole('button', { name: 'Done' }).click();
+    await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toMatch(speed);
+    await tile.locator('.shot').hover();
+    await tile.getByRole('button', { name: 'Edit clip.webm' }).click();
+    await expect(window.getByText(/ of \d\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  }
+  await window.getByRole('button', { name: /^Clip speed 0\.2/ }).dblclick();
   await window.getByRole('textbox', { name: 'Clip speed' }).fill('40');
   await window.getByRole('textbox', { name: 'Clip speed' }).press('Enter');
   await expect(window.getByRole('button', { name: /^Clip speed 40\.00×/ })).toBeVisible();

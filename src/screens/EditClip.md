@@ -20,7 +20,8 @@ picture / Result, zoom and the magnifier; the size used in the file's pixels whe
   note says what covers the rest (the row's clip choice, or its last frame). Disabled with no `fit`.
 
 - Uncapped (Kiva, 2026-12-14): past what an element plays (lib/media.ts `playable`, 1/16× to 16×), Play pauses the
-  stage and seeks it to where the clock is, one seek at a time, round the cut; `playbackRate` would throw or clamp.
+  stage and seeks it to where the clock is, one seek at a time, round the cut, a seek only once the frame moves on; `playbackRate` would throw or clamp. Its own pause comes as
+  an event after `back` is reset, so `paused` ignores it while stepped (it stopped Play, fresh-eyes review).
 
 - Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the

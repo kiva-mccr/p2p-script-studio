@@ -51,7 +51,7 @@
     </span>
   </label>
   {#if editing}
-    <input class="value" aria-label={label} value={current.toFixed(2)} use:focus onkeydown={keys} onblur={(e) => done(e.currentTarget, true)} />
+    <input class="value" aria-label={label} value={rateText(current).slice(0, -1)} use:focus onkeydown={keys} onblur={(e) => done(e.currentTarget, true)} />
   {:else}
     <button class="value" class:off={current !== 1} title="Double-click to type a speed" aria-label="{label} {rateText(current)}, double-click to type one"
       ondblclick={() => (editing = true)}>{rateText(current)}</button>

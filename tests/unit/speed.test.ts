@@ -23,7 +23,8 @@ describe('playback speed (AU-15)', () => {
     expect(readRate('0.01', 0.05, 1000)).toBe('Speeds go from 0.05× to 1000.00×.');
     expect(readRate('0', 0.05, 1000)).toBe('Speeds go from 0.05× to 1000.00×.');
     expect(readRate('-2', 0.05, 1000)).toBe('Speeds go from 0.05× to 1000.00×.');
-    expect(placeOf(40)).toBe(8); // past the last stop: the thumb at the end, not the start
+    expect(placeOf(40)).toBe(8);
+    expect([0.067, 0.05, 40].map(rateText)).toEqual(['0.067×', '0.05×', '40.00×']); // as written, so typed back unchanged // past the last stop: the thumb at the end, not the start
   });
   it('puts the stops evenly on the slider, a typed speed between two', () => {
     expect([0.25, 1, 2, 4].map(placeOf)).toEqual([0, 3, 6, 8]);

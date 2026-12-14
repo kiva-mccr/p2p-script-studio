@@ -263,7 +263,7 @@
       let t = scrub + dt * speed;
       if (t > to || t < from - 0.05) t = from + (t > to ? (t - from) % Math.max(MIN, to - from) : 0);
       scrub = t;
-      if (!v.seeking) v.currentTime = t;
+      if (!v.seeking && Math.abs(t - v.currentTime) >= FRAME) v.currentTime = t; // a seek only once the frame moves on
     } else {
       drawn = false;
       v.playbackRate = mediaRate(speed);
@@ -275,7 +275,8 @@
     loop = requestAnimationFrame(tick);
   }
   // Another player starting (one sound at a time, AU-13) pauses this one: stop as if Pause was pressed.
-  const paused = () => playing && !back && !edit.reversed && !stage?.ended && pause();
+  // Stepped (past what an element plays) it is paused by its own tick too: the event comes after `back` is put back.
+  const paused = () => playing && !back && !edit.reversed && playable(speed) && !stage?.ended && pause();
   onDestroy(() => cancelAnimationFrame(loop));
   function stepFrame(d: 1 | -1) {
     if (playing || !raw) return;
@@ -509,11 +510,13 @@
     const want = readTime(text.replace(/\s*s$/, ''));
     const cut = cutLength(edit, raw);
     if (want === null || want <= 0 || !cut) return onNotice('Type a length in seconds, such as 8 or 8.5.');
-    edit.speed = roundSpeed(speedFor(cut, want));
-    if (Math.abs(cut / want - edit.speed) > 0.01 * edit.speed) onNotice(`This cut plays in ${secs(cut / SPEEDS.max)} to ${secs(cut / SPEEDS.min)}: it's set to the nearest.`);
+    const speed = speedFor(cut, want);
+    edit.speed = roundSpeed(speed);
+    if (Math.abs(cut / want - speed) > 1e-9) onNotice(`This cut plays in ${short(cut / SPEEDS.max)} to ${secs(cut / SPEEDS.min)}: it's set to the nearest.`);
   }
   // Always one decimal, in even-width digits: the lines never change width or rewrap as the cut is dragged.
   const secs = (n: number) => `${n.toFixed(1)} s`;
+  const short = (n: number) => (n < 0.05 ? `${Number(n.toPrecision(1))} s` : secs(n)); // the shortest, at 1000×: never "0.0 s"
 
   function reset() {
     if (playing) pause();

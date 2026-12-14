@@ -23,7 +23,8 @@ export function readRate(text: string, min = MIN, max = MAX): number | string {
 }
 
 // Always two places (1.00×, 1.25×), so the value never changes width (the user's pick A).
-export const rateText = (rate: number) => `${rate.toFixed(2)}×`;
+// Under 0.1× (a clip's, uncapped), two figures, as it is written (0.067×), so typing it back changes nothing.
+export const rateText = (rate: number) => `${rate < 0.1 ? Number(rate.toPrecision(2)) : rate.toFixed(2)}×`;
 
 // Set the speed; `held` (the slider still held) leaves the badge as it was until `release`.
 export function setRate(rate: number, held = false): void {
