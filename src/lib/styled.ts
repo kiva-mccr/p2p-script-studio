@@ -35,7 +35,8 @@ function samePart(a: Crop = WHOLE, b: Crop = WHOLE): boolean {
 function edits(a: ClipEdit, b: ClipEdit): string[] {
   const said: string[] = [];
   if (a.from !== b.from || a.to !== b.to) said.push('Cut');
-  if (a.speed !== b.speed) said.push(b.speed > a.speed ? 'Sped up' : 'Slowed down');
+  if (!!a.fit !== !!b.fit) said.push(b.fit ? 'Fitted to its row' : 'Unfitted');
+  else if (!b.fit && a.speed !== b.speed) said.push(b.speed > a.speed ? 'Sped up' : 'Slowed down');
   if (a.muted !== b.muted) said.push(b.muted ? 'Muted' : 'Unmuted');
   if (a.reversed !== b.reversed) said.push('Reversed');
   if ((a.turn ?? 0) !== (b.turn ?? 0)) said.push('Turned');

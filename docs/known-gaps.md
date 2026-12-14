@@ -459,3 +459,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Quick-add in Assets (AS-18, 2026-12-14): a real drag from Explorer onto a note or a missing file, and the real file picker,
   in Chrome or Edge on Windows, were only simulated (tests hand the files over); a big video copied over the real
   shared drive was not timed.
+- Fit the row (AS-20, 2026-12-14): a fitted clip's Time Remap was checked in the export's XML only, never opened in
+  real Resolve or Premiere; the speed following a real re-recorded take was tested with stand-in lengths. Copies of the
+  app from before AS-20 don't know `fit row`: they play the clip at 1× and drop it when its edit is next saved.

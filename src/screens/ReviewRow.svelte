@@ -19,7 +19,8 @@
   import type { CiteKit } from '../lib/cite';
   import { timingNote } from '../lib/spoken';
   import { clock } from '../lib/time';
-  import type { VoiceOver } from '../lib/voice.svelte';
+  import { fitTurns, type VoiceOver } from '../lib/voice.svelte';
+  import { speaking } from '../lib/readtime.svelte';
   import { at } from '../lib/when';
   import FilePreviews from './FilePreviews.svelte';
   import FlagIcon from './FlagIcon.svelte';
@@ -61,6 +62,7 @@
   const FIELDS: [Field, string][] = [['dialogue', 'Dialogue'], ['on_screen', 'On screen'], ['files', 'Images & files']];
   const column = (field: Field): Column => (field === 'on_screen' ? 'screen' : field);
   const take = $derived(voice.takes[block.id]);
+  const fitTo = $derived(fitTurns(voice.takes, speaking.wpm, block)); // a clip fitted to its row (AS-20)
   const here = $derived(player.row === block.id);
   const sounding = $derived(here && player.on);
 
@@ -122,7 +124,7 @@
       <!-- Who says the row (#221), above its dialogue where the speaker changes (UI-4, lib/whoshown.ts), with their dot. The files' previews above their names, as
            big as in Write (Kiva, 2026-12-10); timeline-only files keep just their name, as Write folds them away. -->
       {#if field === 'dialogue' && named}<div><p class="who"><span class="tint" aria-hidden="true" style:background={named}></span><span data-hide>{block.speaker}</span></p>{@render shown()}</div>
-      {:else if field === 'files'}<div class="file-col"><FilePreviews {dir} files={asShown(block).files.filter((f) => !f.timeline)} {anchor} bind:pictured onPoint={(path) => (pointed = path)} />{@render shown()}</div>
+      {:else if field === 'files'}<div class="file-col"><FilePreviews {dir} files={asShown(block).files.filter((f) => !f.timeline)} {anchor} {fitTo} bind:pictured onPoint={(path) => (pointed = path)} />{@render shown()}</div>
       {:else}{@render shown()}{/if}
     {/snippet}
     {#snippet shown()}

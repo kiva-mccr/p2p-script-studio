@@ -5,7 +5,7 @@
 import { editOf, shown } from './shown';
 import { numberedById } from './exported';
 import type { Row, Script } from './script';
-import { corners, editedLength, type ClipEdit } from './clipedit';
+import { corners, editedLength, inSlot, speedOf, type ClipEdit } from './clipedit';
 import type { Lane, Shot, TimeBlock } from './timeline';
 import { collageBoxes, type Box } from './collage';
 import { OWN, frameRate, readFps, readSide, type Own } from './framing';
@@ -166,7 +166,7 @@ export function plan(script: Script, laid: { blocks: TimeBlock[]; lanes: Lane[];
         const shots = b.shots.flatMap((s) => {
           const at = Math.max(s.start, from), end = s.start + s.seconds;
           if (end - at <= 0.001) return [];
-          const edit = isVideo(s.path) ? editOf(row, s.path) : null;
+          const edit = isVideo(s.path) ? inSlot(editOf(row, s.path), s.seconds) : null; // a fitted clip's turn (AS-20)
           const item: Item = { name: picture(s.path, isVideo(s.path), pictureEdit(row, s.path)), start: b.start + at, seconds: end - at };
           if (edit) item.edit = edit;
           if (edit?.crop?.kind === 'flat') markers.push({ start: item.start, name: `Row ${n} · flatten ${base(s.path)}`, comment: flatNote(edit) });
@@ -254,7 +254,8 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
     const length = end - start;
     // AS-5: the cut's start is the clip's in point; at a speed, the clip uses that many more (or fewer) of the file's frames.
     const inAt = edit ? f(Math.min(edit.from ?? 0, about.seconds ?? Infinity)) : 0;
-    const outAt = inAt + Math.round(length * (edit?.speed ?? 1));
+    const speed = edit ? speedOf(edit, about.seconds) : 1;
+    const outAt = inAt + Math.round(length * speed);
     const duration = moving && about.seconds ? f(about.seconds) : (longest.get(item.name) ?? length);
     // Pictures bigger or smaller than the frame are scaled to fit it (Basic Motion), as the timeline shows them.
     // A collage's picture on its own track is fitted into its box instead, and its centre moved there (Center is a
@@ -268,8 +269,8 @@ export function toXml(p: Plan, title: string, how: EditHow, info: Record<string,
       : '';
     const still = kind === 'video' && !moving ? '<stillframe>TRUE</stillframe>' : '';
     const param = (id: string, value: string, range = '') => `<parameter><parameterid>${id}</parameterid><name>${id}</name>${range}<value>${value}</value></parameter>`;
-    const remap = edit && (edit.speed !== 1 || edit.reversed)
-      ? `<filter><effect><name>Time Remap</name><effectid>timeremap</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>${param('variablespeed', '0', '<valuemin>0</valuemin><valuemax>1</valuemax>')}${param('speed', String(round(edit.speed * 100)), '<valuemin>-100000</valuemin><valuemax>100000</valuemax>')}${param('reverse', edit.reversed ? 'TRUE' : 'FALSE')}${param('frameblending', 'FALSE')}</effect></filter>`
+    const remap = edit && (speed !== 1 || edit.reversed)
+      ? `<filter><effect><name>Time Remap</name><effectid>timeremap</effectid><effectcategory>motion</effectcategory><effecttype>motion</effecttype><mediatype>video</mediatype>${param('variablespeed', '0', '<valuemin>0</valuemin><valuemax>1</valuemax>')}${param('speed', String(round(speed * 100)), '<valuemin>-100000</valuemin><valuemax>100000</valuemax>')}${param('reverse', edit.reversed ? 'TRUE' : 'FALSE')}${param('frameblending', 'FALSE')}</effect></filter>`
       : '';
     const box = edit?.crop ? corners(edit.crop) : null;
     const [l, t] = box ? [Math.min(...box.map((p) => p[0])), Math.min(...box.map((p) => p[1]))] : [0, 0];

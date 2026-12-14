@@ -2,7 +2,7 @@
 
 The Edit window of a video (AS-5, mock-up agreed by the user): opened by ✎ Edit on its tile. The whole file paused in
 a stage, a filmstrip with yellow ends for the cut (dragged, arrow keys, or times typed), Crop (None / Rectangle /
-Flatten, with handles over the picture), Speed (the timeline's slider), Sound (On / Muted), Direction (Forward /
+Flatten, with handles over the picture), Speed (Speed / Length / Fit the row, AS-20: the timeline's slider, a length typed once, or the row's own length), Sound (On / Muted), Direction (Forward /
 Reverse), the edited length, ▶ to play it in place, Whole frame / Result, Reset and Done.
 
 A picture's Edit window (AS-6, `picture`, Kiva's picks 2026-12-11, mock-up
@@ -13,6 +13,11 @@ picture / Result, zoom and the magnifier; the size used in the file's pixels whe
 - **Tour:** none.
 
 ## Rules and pitfalls
+
+- Speed by (AS-20, Kiva's pick B, mock-up https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ): Length works out a plain
+  speed from the cut and the seconds typed, kept to 0.25×–4× with a notice when it can't; Fit the row sets `edit.fit`
+  and plays at `speedOf(inSlot(edit, fit.seconds), raw)`, everywhere in the window (Play, the length). Past 4× or
+  under 0.25× a note says what covers the rest (the row's clip choice, or its last frame). Disabled with no `fit`.
 
 - Drawn by `Window` (CR-8, screens/Window.md): the backdrop, title bar, × and closing are there.
 - Done, ×, Esc or a click outside all hand the edit back (no Cancel, as in the mock-up); the row writes it on the

@@ -10,14 +10,43 @@ export type Crop =
   | { kind: 'flat'; corners: [Point, Point, Point, Point] }; // top left, top right, bottom right, bottom left
 // A picture's turn (AS-6): quarter turns to the right. A crop is placed on the picture as turned.
 export type Turn = 1 | 2 | 3;
-export type ClipEdit = { from?: number; to?: number; speed: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn };
+// `fit` (AS-20): the speed fits the clip to its turn on the timeline (`fit row` on the line); `slot` is that turn's
+// seconds, handed in by whoever knows it (`inSlot`), never written. `speedOf` gives the speed it plays at.
+export type ClipEdit = { from?: number; to?: number; speed: number; fit?: boolean; slot?: number; muted: boolean; reversed: boolean; crop?: Crop; turn?: Turn };
 const TURNS: Record<Turn, string> = { 1: 'turned right', 2: 'turned upside down', 3: 'turned left' };
 
 export const NO_EDIT: ClipEdit = { speed: 1, muted: false, reversed: false };
-const SPEEDS = { min: 0.25, max: 4 };
+export const SPEEDS = { min: 0.25, max: 4 };
+const FIT = 'fit row';
 
 export const isPlain = (e: ClipEdit): boolean =>
-  e.from === undefined && e.to === undefined && e.speed === 1 && !e.muted && !e.reversed && !e.crop && !e.turn;
+  e.from === undefined && e.to === undefined && e.speed === 1 && !e.fit && !e.muted && !e.reversed && !e.crop && !e.turn;
+
+// The cut's length in the file (`raw` seconds long).
+export function cutLength(e: ClipEdit | null, raw: number): number {
+  return Math.max(0, Math.min(e?.to ?? raw, raw) - Math.min(e?.from ?? 0, raw));
+}
+
+// The speed that plays the cut in `seconds`, kept to the speeds a clip can have (AS-20: past them it plays at the
+// nearest, and the row's run-on rule or its last frame covers the rest).
+export function speedFor(cut: number, seconds: number): number {
+  return Math.min(SPEEDS.max, Math.max(SPEEDS.min, cut / seconds));
+}
+
+// The speed the clip plays at: a fitted one's worked out from its turn (AS-20), else the one written. The file's
+// length (`raw`) is needed only for a cut with an open end.
+export function speedOf(e: ClipEdit | null, raw: number | undefined): number {
+  if (!e) return 1;
+  if (!e.fit || !e.slot) return e.speed;
+  const known = raw !== undefined && Number.isFinite(raw) && raw > 0;
+  const cut = known ? cutLength(e, raw) : e.from !== undefined && e.to !== undefined ? e.to - e.from : 0;
+  return cut > 0 ? speedFor(cut, e.slot) : e.speed;
+}
+
+// The edit with its turn's seconds, when it fits the clip to them (AS-20); any other is handed back as it is.
+export function inSlot<T extends ClipEdit | null | undefined>(e: T, seconds: number | undefined): T {
+  return e?.fit && seconds && seconds > 0 ? { ...e, slot: seconds } : e;
+}
 
 // "0:03", "1:02.5", "12.5" (seconds) → seconds; null if it isn't a time.
 export function readTime(text: string): number | null {
@@ -50,7 +79,8 @@ export function editText(e: ClipEdit): string {
   if (e.from !== undefined && e.to !== undefined) parts.push(`${timeText(e.from)} to ${timeText(e.to)}`);
   else if (e.from !== undefined) parts.push(`from ${timeText(e.from)}`);
   else if (e.to !== undefined) parts.push(`to ${timeText(e.to)}`);
-  if (e.speed !== 1) parts.push(`${Math.round(e.speed * 100) / 100}×`);
+  if (e.fit) parts.push(FIT);
+  else if (e.speed !== 1) parts.push(`${Math.round(e.speed * 100) / 100}×`);
   if (e.muted) parts.push('muted');
   if (e.reversed) parts.push('reversed');
   if (e.turn) parts.push(TURNS[e.turn]);
@@ -73,6 +103,7 @@ export function readEdit(line: string): ClipEdit | null {
     } else if ((g = part.match(/^from (\S+)$/))) e.from = readTime(g[1]) ?? undefined;
     else if ((g = part.match(/^to (\S+)$/))) e.to = readTime(g[1]) ?? undefined;
     else if ((g = part.match(/^(\d+(?:\.\d+)?)\s*[×x]$/i))) e.speed = Math.min(SPEEDS.max, Math.max(SPEEDS.min, Number(g[1]) || 1));
+    else if (part === FIT) e.fit = true;
     else if (part === 'muted') e.muted = true;
     else if (part === 'reversed') e.reversed = true;
     else if (Object.values(TURNS).includes(part)) e.turn = Number(Object.entries(TURNS).find(([, t]) => t === part)![0]) as Turn;
@@ -98,10 +129,7 @@ export function withEdit(line: string, e: ClipEdit | null): string {
 
 // How long the edited clip plays, from the file's own length.
 export function editedLength(e: ClipEdit | null, raw: number): number {
-  if (!e) return raw;
-  const from = Math.min(e.from ?? 0, raw);
-  const to = Math.min(e.to ?? raw, raw);
-  return Math.max(0, to - from) / e.speed;
+  return e ? cutLength(e, raw) / speedOf(e, raw) : raw;
 }
 
 // The time in the file shown `t` seconds into the edited clip (at 1×): forwards from the cut's start, or
@@ -110,7 +138,7 @@ export function sourceTime(e: ClipEdit | null, raw: number, t: number): number {
   if (!e) return Math.min(Math.max(0, t), raw);
   const from = Math.min(e.from ?? 0, raw);
   const to = Math.min(e.to ?? raw, raw);
-  const at = Math.min(Math.max(0, t * e.speed), to - from);
+  const at = Math.min(Math.max(0, t * speedOf(e, raw)), to - from);
   return e.reversed ? to - at : from + at;
 }
 
@@ -125,7 +153,8 @@ export function badges(e: ClipEdit | null): string[] {
   if (!e) return [];
   const out: string[] = [];
   if (e.from !== undefined || e.to !== undefined) out.push(`✂ ${timeText(e.from ?? 0)}–${e.to === undefined ? 'end' : timeText(e.to)}`);
-  if (e.speed !== 1) out.push(`${Math.round(e.speed * 100) / 100}×`);
+  if (e.fit) out.push('fits row');
+  else if (e.speed !== 1) out.push(`${Math.round(e.speed * 100) / 100}×`);
   if (e.muted) out.push('muted');
   if (e.reversed) out.push('reversed');
   if (e.turn) out.push(TURNS[e.turn]);

@@ -95,7 +95,7 @@ On screen:
 Text on screen, with no dialogue.
 
 Files:
-- assets/long-take.mp4
+- assets/long-take.mp4 (edit: fit row)
 
 Timeline: clip runs, then placeholder 4 s "Title card"
 

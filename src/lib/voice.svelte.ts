@@ -9,7 +9,7 @@ import { decoder } from './voiceexport';
 import { announce } from './news';
 import { eachAtOnce } from './atonce';
 import { subdir } from './dirs';
-import { heardWords, placeholderLength, type Heard, type Words } from './timeline';
+import { heardWords, picks, placeholderLength, turnsIn, type Heard, type Words } from './timeline';
 import { perRow } from './rowmemo';
 import { clipSeconds } from './cliplength.svelte';
 import type { Row } from './script';
@@ -126,6 +126,18 @@ export function rowLength(takes: Record<string, Take>, wpm: number, clip: (path:
     const length = timed(row, take, from, seconds, wpm);
     // No take and no dialogue: a placeholder length (SB-22), in silence.
     return !take && !length.seconds ? { seconds: placeholderLength(row, clip), take: false } : length;
+  };
+}
+
+// A clip fitted to its row (AS-20), for a row's tiles and Edit window: each picture's turn in the row as the timeline
+// lays it out (`turnsIn`), and what decides it. A row with no take and no dialogue is as long as its placeholder.
+export function fitTurns(takes: Record<string, Take>, wpm: number, row: Row): (path: string) => { seconds: number; what: string } | null {
+  const turns = turnsIn(row, rowLength(takes, wpm)(row));
+  const from = takes[row.id] ? 'voice-over' : rowWords(row) ? 'read time' : 'length (no voice-over or dialogue)';
+  const what = picks(row).length > 1 ? `its turn in the row (by its ${from})` : `its row’s ${from}`;
+  return (path) => {
+    const seconds = turns.get(path);
+    return seconds ? { seconds, what } : null;
   };
 }
 

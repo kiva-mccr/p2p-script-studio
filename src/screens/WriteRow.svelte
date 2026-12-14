@@ -22,7 +22,8 @@
   import { at as when } from '../lib/when';
   import type { Flag, Thread } from '../lib/comments';
   import type { Player } from '../lib/play.svelte';
-  import type { VoiceOver } from '../lib/voice.svelte';
+  import { fitTurns, type VoiceOver } from '../lib/voice.svelte';
+  import { speaking } from '../lib/readtime.svelte';
   import type { Offer } from '../lib/undo.svelte';
   import FilesCell from './FilesCell.svelte';
   import FlagIcon from './FlagIcon.svelte';
@@ -66,6 +67,7 @@
   } = $props();
 
   const take = $derived(voice.takes[block.id]);
+  const fitTo = $derived(fitTurns(voice.takes, speaking.wpm, block)); // a clip fitted to its row (AS-20)
 
   // What the row can do (AR-7b, lib/acts.md): its right-click menu, each the same call as its button.
   const rowActs = () => [
@@ -294,7 +296,7 @@
     </div>
   {/if}
   {#if folded.has('files')}{@render dot(block.files.length > 0, 'Images & files')}{:else}
-    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} id={block.id} {onNotice} {came} locked={lock.on}
+    <FilesCell {cite} files={block.files} {dir} {root} here={folderName} row={n ?? 0} id={block.id} {onNotice} {came} locked={lock.on} {fitTo}
       onChange={(files) => { if (lock.on) return; block.files = files; onChange(); }}
       onRemoved={(label, before) => onUndo({ name: label, what: ` removed from row ${n}.`, back: () => { block.files = before; onChange(); } })} />
   {/if}

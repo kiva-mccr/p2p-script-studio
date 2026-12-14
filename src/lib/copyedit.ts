@@ -28,7 +28,8 @@ export function editedFiles(rows: { files: string[] }[]): Source[] {
 export function partsOf(e: ClipEdit): { part: Part; label: string; value: string; ticked: boolean }[] {
   const out: { part: Part; label: string; value: string; ticked: boolean }[] = [];
   if (e.crop) out.push({ part: 'crop', label: 'Crop', value: e.crop.kind === 'flat' ? 'flattened' : 'rectangle', ticked: true });
-  if (e.speed !== 1) out.push({ part: 'speed', label: 'Speed', value: `${Math.round(e.speed * 100) / 100}×`, ticked: true });
+  if (e.fit) out.push({ part: 'speed', label: 'Speed', value: 'fits its row', ticked: true });
+  else if (e.speed !== 1) out.push({ part: 'speed', label: 'Speed', value: `${Math.round(e.speed * 100) / 100}×`, ticked: true });
   if (e.muted) out.push({ part: 'sound', label: 'Sound', value: 'muted', ticked: true });
   if (e.reversed) out.push({ part: 'direction', label: 'Direction', value: 'reversed', ticked: true });
   if (e.from !== undefined || e.to !== undefined)
@@ -41,7 +42,7 @@ export function partsOf(e: ClipEdit): { part: Part; label: string; value: string
 export function copyParts(into: ClipEdit, from: ClipEdit, parts: Part[], raw = 0): ClipEdit {
   const e: ClipEdit = structuredClone(into);
   if (parts.includes('crop')) e.crop = from.crop && structuredClone(from.crop);
-  if (parts.includes('speed')) e.speed = from.speed;
+  if (parts.includes('speed')) [e.speed, e.fit] = [from.speed, from.fit];
   if (parts.includes('sound')) e.muted = from.muted;
   if (parts.includes('direction')) e.reversed = from.reversed;
   if (parts.includes('cut')) {

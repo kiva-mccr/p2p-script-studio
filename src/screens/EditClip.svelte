@@ -9,7 +9,8 @@
   import { claimMedia } from '../lib/onesound';
   import { backwards, paint, type Backwards } from '../lib/backwards';
   import {
-    NO_EDIT, PARTS, corners, croppedSize, cropTransform, badges, editedLength, readTime, sizeName, snapRect, timeText, turnCrop, turned, type ClipEdit, type Crop, type Point,
+    NO_EDIT, PARTS, SPEEDS, corners, croppedSize, cropTransform, badges, cutLength, editedLength, inSlot, readTime, sizeName, snapRect, speedFor, speedOf, timeText, turnCrop, turned,
+    type ClipEdit, type Crop, type Point,
   } from '../lib/clipedit';
   import Speed from './Speed.svelte';
   import { copiedText, copyParts, partsOf, sharedEdited, type Part } from '../lib/copyedit';
@@ -19,9 +20,10 @@
   // corners straightened out, as a document scanner does). The file is never changed: Done, ×, Esc or a click outside
   // hands the edit to the row, which writes it on the file's line (one Ctrl+Z takes it back).
   // `picture` (AS-6, Kiva's picks, 2026-12-11): a picture instead, read whole from its file: only Turn and Crop.
-  let { name, path, url, row, start, onDone, onNotice, picture }: {
+  // `fit` (AS-20): the clip's turn in its row, in seconds, and what decides it; null while the row has no length.
+  let { name, path, url, row, start, onDone, onNotice, picture, fit = null }: {
     name: string; path: string; url: string; row: number; start: ClipEdit | null; onDone: (edit: ClipEdit) => void; onNotice: (message: string) => void;
-    picture?: () => Promise<File | null>;
+    picture?: () => Promise<File | null>; fit?: { seconds: number; what: string } | null;
   } = $props();
   const isPicture = untrack(() => !!picture); // a window is for a video or a picture, never both
   opens(isPicture ? 'window: Edit picture' : 'window: Edit clip');
@@ -236,7 +238,6 @@
     if (!v || !playing) return;
     const dt = Math.min(0.1, (now - last) / 1000);
     last = now;
-    const speed = edit.speed ?? 1;
     v.muted = !!edit.muted || !!edit.reversed;
     if (edit.reversed) {
       if (!v.paused) ((back = true), v.pause(), (back = false));
@@ -473,13 +474,36 @@
     const c = croppedSize(edit.crop, size.width * k, size.height * k);
     return `${Math.round(c.width)} × ${Math.round(c.height)} px`;
   });
-  const length = $derived(editedLength(edit, raw));
+  // Speed by (AS-20, Kiva's pick B, mock-up https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ): the slider; a length
+  // typed once, kept as a plain speed; or Fit the row, kept as `fit row` and worked out from the row wherever it plays.
+  let typing = $state(false);
+  const by = $derived(edit.fit ? 'fit' : typing ? 'length' : 'speed');
+  // Leaving Fit the row keeps the speed it had worked out, so the clip plays on as it did.
+  function speedBy(how: 'speed' | 'length' | 'fit') {
+    typing = how === 'length';
+    if (how === 'fit') return void (edit.fit = true);
+    if (edit.fit && raw) edit.speed = Math.round(speed * 100) / 100;
+    delete edit.fit;
+  }
+  const playsAs = $derived(inSlot(edit, fit?.seconds));
+  const speed = $derived(speedOf(playsAs, raw));
+  const length = $derived(editedLength(playsAs, raw));
+  // How far a fitted clip misses its turn at the fastest or slowest speed: plus, it runs past; minus, it ends early.
+  const missed = $derived(edit.fit && fit && raw ? length - fit.seconds : 0);
+  function typeLength(text: string) {
+    const want = readTime(text.replace(/\s*s$/, ''));
+    const cut = cutLength(edit, raw);
+    if (want === null || want <= 0 || !cut) return onNotice('Type a length in seconds, such as 8 or 8.5.');
+    edit.speed = Math.round(speedFor(cut, want) * 100) / 100;
+    if (Math.abs(cut / want - edit.speed) > 0.01) onNotice(`This cut plays in ${secs(cut / SPEEDS.max)} to ${secs(cut / SPEEDS.min)}: it's set to the nearest.`);
+  }
   // Always one decimal, in even-width digits: the lines never change width or rewrap as the cut is dragged.
   const secs = (n: number) => `${n.toFixed(1)} s`;
 
   function reset() {
     if (playing) pause();
     edit = { ...NO_EDIT };
+    typing = false;
     kept.rect = kept.flat = undefined;
     scrub = 0;
   }
@@ -672,7 +696,28 @@
         {#if !isPicture}
         <div class="part">
           <b>Speed</b>
-          <Speed rate={edit.speed} onRate={(r) => (edit.speed = r)} label="Clip speed" named={false} {onNotice} />
+          <span class="segs" role="group" aria-label="Speed by">
+            <button aria-pressed={by === 'speed'} class:on={by === 'speed'} onclick={() => speedBy('speed')}>Speed</button>
+            <button aria-pressed={by === 'length'} class:on={by === 'length'} onclick={() => speedBy('length')}>Length</button>
+            <button aria-pressed={by === 'fit'} class:on={by === 'fit'} disabled={!fit && by !== 'fit'} title={fit ? undefined : 'The row has no length to fit to yet.'} onclick={() => speedBy('fit')}>Fit the row</button>
+          </span>
+          {#if by === 'speed'}
+            <Speed rate={edit.speed} onRate={(r) => (edit.speed = r)} label="Clip speed" named={false} {onNotice} />
+          {:else if by === 'length'}
+            <label class="playin">Play in
+              <input class="num" aria-label="Play in, seconds" value={raw ? length.toFixed(1) : ''} disabled={!raw}
+                onchange={(e) => (typeLength(e.currentTarget.value), (e.currentTarget.value = length.toFixed(1)))} onkeydown={(e) => e.key === 'Enter' && e.currentTarget.blur()} /> s
+              <span class="help num">· {Math.round(speed * 100) / 100}×</span></label>
+            <span class="help">Works out the speed once; the row changing doesn’t move it.</span>
+          {:else if fit}
+            <span class="num fitted"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+              Plays in <b>{secs(fit.seconds)}</b>, {fit.what}{raw ? ` · ${Math.round(speed * 100) / 100}×` : ''}</span>
+            {#if missed > 0.05}<Notice small>Too long to fit: {SPEEDS.max}× is the most. It plays at {SPEEDS.max}×, and the row’s Clip choice on the timeline (stops, waits or runs on) decides what happens to its last {secs(missed)}.</Notice>
+            {:else if missed < -0.05}<Notice small>Too short to fill: {SPEEDS.min}× is the slowest. It holds its last frame for the other {secs(-missed)}.</Notice>{/if}
+            <span class="help">Record the take again or change the words, and the speed follows.</span>
+          {:else}
+            <span class="help">Fitted to its row, but the row has no length yet: it plays at {edit.speed}×.</span>
+          {/if}
         </div>
         <div class="part">
           <b>Sound</b>
@@ -779,6 +824,11 @@
   .segs { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--radius-xl); background: var(--line); }
   .segs button { min-height: 28px; padding: 0 10px; border: 0; border-radius: var(--radius-l); background: none; font-size: var(--text-s); font-weight: 500; }
   .segs button.on { background: var(--white); box-shadow: var(--shadow-1); }
+  .segs button:disabled { opacity: 0.4; cursor: default; }
+  .playin { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); }
+  .playin input { width: 66px; min-height: 30px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-m);
+    font: inherit; color: var(--ink); }
+  .fitted { display: flex; align-items: center; gap: 6px; font-size: var(--text-m); }
   .sum { margin: auto 0 0; padding: 10px 12px; border-radius: var(--radius-l); background: var(--accent-tint); color: var(--accent-dark); line-height: 1.4; font-variant-numeric: tabular-nums; }
   .sum .whole { display: block; color: var(--muted); font-size: var(--text-s); }
   .num { font-variant-numeric: tabular-nums; }

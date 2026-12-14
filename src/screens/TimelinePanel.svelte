@@ -41,7 +41,7 @@
     const last = b.shots.at(-1);
     if (!last || b.collage || !isVideo(last.path)) return null;
     const row = byId.get(b.id);
-    const over = overrun({ ...last, seconds: 0 }, b.seconds, row ? editedClip(row, last.path, clipSeconds) : clipSeconds(last.path));
+    const over = overrun({ ...last, seconds: 0 }, b.seconds, row ? editedClip(row, last.path, clipSeconds, last.seconds) : clipSeconds(last.path));
     return over ? { path: last.path, over } : null;
   }
 

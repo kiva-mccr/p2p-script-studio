@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { apply, badges, corners, sourceCrop, turnCrop, turned, turnedSize, unturn, type Crop, type Point, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
+import { apply, badges, inSlot, speedOf, corners, sourceCrop, turnCrop, turned, turnedSize, unturn, type Crop, type Point, sizeName, snapRect, croppedSize, cropTransform, editIn, editedLength, editText, invert, isPlain, readEdit, readTime, sourceTime, squareToQuad, timeText, withEdit, NO_EDIT, type ClipEdit } from '../../src/lib/clipedit';
 import { flatten } from '../../src/lib/warp';
 import { parseScript, readFileRef, timelineOnly, type Row } from '../../src/lib/script';
-import { clipBars, editedClip, layout } from '../../src/lib/timeline';
+import { clipBars, editedClip, layout, turnOf, turnsIn } from '../../src/lib/timeline';
+import { copyParts, partsOf } from '../../src/lib/copyedit';
 import { EDIT, plan, toXml } from '../../src/lib/editxml';
 
 const full: ClipEdit = { from: 3, to: 12.5, speed: 2, muted: true, reversed: true, crop: { kind: 'rect', x: 0.15, y: 0.09, w: 0.72, h: 0.82 } };
@@ -214,6 +215,66 @@ describe('the edit on the timeline and in the exports (AS-5)', () => {
     const flat = parseScript(source.replace('crop 10% 10% 80% 80%', 'flatten 10% 10% 90% 5% 95% 95% 5% 90%'));
     const p = plan(flat, layout(flat, len, clip), EDIT);
     expect(p.markers.some((m) => m.name.includes('flatten drone.mp4') && m.comment.includes('90% 5%'))).toBe(true);
+  });
+});
+
+describe('a clip fitted to its row (AS-20)', () => {
+  const fitted = (more = '') => parseScript(source.replace('2×, crop 10% 10% 80% 80%', 'fit row') + more);
+  const rowOf = (s: ReturnType<typeof parseScript>) => s.blocks.find((b): b is Row => b.type === 'row')!;
+  const clip = (path: string) => (path === 'assets/drone.mp4' ? 20 : undefined);
+
+  it('is written `fit row` in place of a speed, read back, and badged', () => {
+    const e: ClipEdit = { ...NO_EDIT, from: 2, to: 10, speed: 3, fit: true };
+    expect(editText(e)).toBe('0:02 to 0:10, fit row');
+    expect(readEdit(withEdit('assets/a.mp4', e))).toEqual({ ...NO_EDIT, from: 2, to: 10, fit: true });
+    expect(isPlain({ ...NO_EDIT, fit: true })).toBe(false);
+    expect(badges(e)).toEqual(['✂ 0:02–0:10', 'fits row']);
+    expect(editText({ ...e, slot: 4 })).toBe('0:02 to 0:10, fit row'); // the turn is never written
+  });
+
+  it('plays its cut in its turn, kept between 0.25× and 4×', () => {
+    const e: ClipEdit = { ...NO_EDIT, from: 2, to: 10, fit: true }; // an 8 s cut
+    expect(speedOf(inSlot(e, 4), 20)).toBe(2);
+    expect(editedLength(inSlot(e, 4), 20)).toBe(4);
+    expect(speedOf(inSlot(e, 1), 20)).toBe(4); // too long to fit: as fast as a clip goes
+    expect(speedOf(inSlot(e, 64), 20)).toBe(0.25); // too short to fill: as slow as a clip goes
+    expect(speedOf(e, 20)).toBe(1); // no turn known: the speed written
+    expect(speedOf(inSlot(e, 4), undefined)).toBe(2); // the file's length unknown: a cut with both ends needs none
+    expect(speedOf(inSlot({ ...NO_EDIT, fit: true }, 4), undefined)).toBe(1); // an open end does
+    expect(speedOf(inSlot({ ...NO_EDIT, speed: 2 }, 4), 20)).toBe(2); // not fitted: its own speed
+    expect(sourceTime(inSlot(e, 4), 20, 1)).toBe(4);
+  });
+
+  it('fills its row on the timeline, follows a new take, and runs on past 4× as the row says', () => {
+    const s = fitted();
+    const at = (seconds: number, script = s) => layout(script, () => ({ seconds, take: true }), clip);
+    expect(editedClip(rowOf(s), 'assets/drone.mp4', clip, 2)).toBe(2);
+    const two = at(2).blocks[0];
+    expect(two.kind === 'row' && two.shots[0].seconds).toBe(2);
+    expect(two.seconds).toBe(2);
+    const six = at(6).blocks[0]; // a longer take: slowed to fill it
+    expect(six.kind === 'row' && six.shots[0].seconds).toBe(6);
+    const runs = parseScript(source.replace('2×, crop 10% 10% 80% 80%)\n', 'fit row)\n\nTimeline: clip runs\n'));
+    const one = at(1, runs).blocks[0]; // 8 s at 4× is 2 s: a second past a 1 s row, run on under the next
+    expect(one.kind === 'row' && one.shots[0].seconds).toBe(2);
+    expect(turnOf(one, 'assets/drone.mp4')).toBe(2);
+    expect(turnsIn(rowOf(s), { seconds: 3, take: true }).get('assets/drone.mp4')).toBe(3);
+  });
+
+  it('Resolve / Premiere get the speed worked out for its turn', () => {
+    const s = fitted();
+    const p = plan(s, layout(s, () => ({ seconds: 2, take: true }), clip), EDIT);
+    expect(p.video[0][0].edit).toMatchObject({ fit: true, slot: 2 });
+    const xml = toXml(p, 'Clip', EDIT, { 'drone.mp4': { width: 1920, height: 1080, seconds: 20 } });
+    expect(xml).toContain('<in>60</in><out>300</out>'); // 2 s on the timeline use the whole 8 s cut
+    expect(xml).toMatch(/<parameterid>speed<\/parameterid><name>speed<\/name><valuemin>-100000<\/valuemin><valuemax>100000<\/valuemax><value>400<\/value>/);
+  });
+
+  it('is copied to another video as its speed', () => {
+    const from: ClipEdit = { ...NO_EDIT, fit: true };
+    expect(partsOf(from)).toEqual([{ part: 'speed', label: 'Speed', value: 'fits its row', ticked: true }]);
+    expect(copyParts({ ...NO_EDIT, speed: 2 }, from, ['speed']).fit).toBe(true);
+    expect(copyParts({ ...NO_EDIT, fit: true }, { ...NO_EDIT, speed: 2 }, ['speed'])).toMatchObject({ speed: 2, fit: undefined });
   });
 });
 

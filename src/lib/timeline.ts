@@ -5,7 +5,7 @@
 import { diffArrays } from 'diff';
 import { sensed } from './sense';
 import { perRow } from './rowmemo';
-import { editedLength } from './clipedit';
+import { editedLength, inSlot } from './clipedit';
 import { editOf, plain as unmarked, shown } from './shown';
 import { frontValue, setFrontValue, type Row, type Script } from './script';
 
@@ -90,10 +90,11 @@ export function pictureFiles(row: Row): { path: string; timelineOnly: boolean; v
     .map(({ ref, timeline }) => ({ path: ref.target, timelineOnly: timeline, video: VIDEO.test(ref.target) }));
 }
 
-// A video's length as a row's Files line edits it (AS-5: the cut and the speed), from the file's own length.
-export function editedClip(row: Row, path: string, clip: (path: string) => number | undefined): number | undefined {
+// A video's length as a row's Files line edits it (AS-5: the cut and the speed), from the file's own length. `slot`:
+// its turn's seconds, for a clip fitted to them (AS-20).
+export function editedClip(row: Row, path: string, clip: (path: string) => number | undefined, slot?: number): number | undefined {
   const raw = clip(path);
-  return raw === undefined ? undefined : editedLength(editOf(row, path), raw);
+  return raw === undefined ? undefined : editedLength(inSlot(editOf(row, path), slot), raw);
 }
 
 // The pictures a row shows on the timeline: its pictures less the ones left out.
@@ -222,6 +223,15 @@ const placed = perRow(
 // One function, not one made per call: `placed` keeps a row's result only while it is asked with the same one.
 const estimated = (row: Row, seconds: number): Words | null => estimateWords(row.dialogue, seconds);
 
+// Each picture's turn in a row of this length, in seconds (its first, in a sequence or a collage's place): what a clip
+// fitted to its row plays in (AS-20). Before any run-on, as the layout hands a clip its turn.
+export function turnsIn(row: Row, long: Long): Map<string, number> {
+  const { collage, cut, places } = placed(row, long, estimated);
+  const out = new Map<string, number>();
+  for (const s of collage ? places.flat() : cut) if (!out.has(s.path)) out.set(s.path, s.seconds);
+  return out;
+}
+
 function layoutNow(
   script: Script,
   length: (row: Row) => { seconds: number; take: boolean; words?: Words | null },
@@ -252,7 +262,7 @@ function layoutNow(
       blocks.push(row);
       if (lane && !lane.first) lane.first = block.id;
       const last = row.shots.at(-1);
-      const over = last && !collage && isVideo(last.path) && c.clip !== 'stops' && (covered?.seconds ?? 0) < seconds ? overrun(last, seconds, editedClip(block, last.path, clip)) : 0;
+      const over = last && !collage && isVideo(last.path) && c.clip !== 'stops' && (covered?.seconds ?? 0) < seconds ? overrun(last, seconds, editedClip(block, last.path, clip, last.seconds)) : 0;
       t += seconds;
       if (over && c.clip === 'waits') {
         blocks.push({ kind: 'hold', id: `wait:${block.id}`, start: t, seconds: over, label: '', after: block.id, clip: last!.path });
@@ -458,13 +468,19 @@ export function fitZoom(seconds: number[], total: number, width: number, readabl
   return zoom;
 }
 
+// A picture's turn in a laid-out row, in seconds (its first): what a clip fitted to its row plays in (AS-20).
+export function turnOf(b: TimeBlock, path: string): number | undefined {
+  if (b.kind !== 'row') return undefined;
+  return (b.collage ? b.places.flat() : b.shots).find((s) => s.path === path)?.seconds;
+}
+
 // A row's clip that is longer than the row, as the timeline draws it (SB-21): a bar from the video's ▶ to where it
 // ends, on the video's own tile. `how` is what's drawn: runs on under what follows, the row waits (also a clip still
 // running at the script's end), or it stops at the row's end. `from` is the bar's start, `end` its end, `row` the
 // row's end, `over` the seconds past it, `under` those drawn over the blocks after it (the faded tail); `choice` is
 // the row's own Clip, for the menu's tick.
 export type ClipBar = { id: string; path: string; how: Clip; choice: Clip; from: number; row: number; end: number; over: number; under: number };
-export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, clip: (path: string, id: string) => number | undefined): ClipBar[] {
+export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, clip: (path: string, id: string, slot: number) => number | undefined): ClipBar[] {
   const bars: ClipBar[] = [];
   for (const b of blocks) {
     if (b.kind !== 'row' || b.collage) continue;
@@ -478,9 +494,9 @@ export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, 
     let how: Clip, end: number;
     if (wait) [how, end] = ['waits', wait.start + wait.seconds];
     else if (ranOn > 0.001) [how, end] = ['runs', row + ranOn];
-    else if (choice === 'stops' && overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path, b.id))) [how, end] = ['stops', row];
+    else if (choice === 'stops' && overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path, b.id, last.seconds))) [how, end] = ['stops', row];
     else continue;
-    const over = how === 'stops' ? overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path, b.id)) : wait ? wait.seconds + Math.max(0, ranOn) : ranOn;
+    const over = how === 'stops' ? overrun({ ...last, seconds: 0 }, b.seconds, clip(last.path, b.id, last.seconds)) : wait ? wait.seconds + Math.max(0, ranOn) : ranOn;
     bars.push({ id: b.id, path: last.path, how, choice, from, row, end, over, under: Math.max(0, ranOn) });
   }
   return bars;
@@ -491,13 +507,13 @@ export function clipBars(blocks: TimeBlock[], timeline: (id: string) => string, 
 // the seconds between. Never in a collage (one tile for all its pictures), never for a length not known, never under
 // an earlier row's clip running on (its own picture doesn't show there).
 export type ClipEnd = { id: string; path: string; from: number; at: number; end: number; early: number };
-export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string) => number | undefined): ClipEnd[] {
+export function clipEnds(blocks: TimeBlock[], clip: (path: string, id: string, slot: number) => number | undefined): ClipEnd[] {
   const ends: ClipEnd[] = [];
   for (const b of blocks) {
     if (b.kind !== 'row' || b.collage) continue;
     for (const s of b.shots) {
       if (!isVideo(s.path)) continue;
-      const length = clip(s.path, b.id);
+      const length = clip(s.path, b.id, s.seconds);
       if (!length || !Number.isFinite(length)) continue;
       const early = s.seconds - length;
       if (early <= 0.05 || s.start + length <= (b.covered?.seconds ?? 0)) continue;

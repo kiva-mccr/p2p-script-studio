@@ -50,7 +50,7 @@
 
   // SB-21: each row's clip longer than the row, drawn as a bar on the video's own tile.
   // A clip's length as the row uses it: its edited length (AS-5).
-  const clipOf = (path: string, id: string) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds) : clipSeconds(path); };
+  const clipOf = (path: string, id: string, slot: number) => { const row = byId.get(id); return row ? editedClip(row, path, clipSeconds, slot) : clipSeconds(path); };
   const bars = $derived(sense('timeline: bars', () => clipBars(laid.blocks, (id) => byId.get(id)?.timeline ?? '', clipOf)));
   const barred = $derived(new Set(bars.map((b) => b.id)));
   // Kiva (2026-12-10): each video that ends before its turn, marked where it ends (ClipEnd.svelte).

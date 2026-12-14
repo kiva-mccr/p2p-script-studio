@@ -2,7 +2,7 @@
   import { untrack } from 'svelte';
   import { isVideo } from '../lib/timeline';
   import { playback } from '../lib/speed.svelte';
-  import type { ClipEdit } from '../lib/clipedit';
+  import { speedOf, type ClipEdit } from '../lib/clipedit';
   import MediaPlayer from './MediaPlayer.svelte';
   import { kind, sample } from '../lib/sense';
   import type { Stage } from '../lib/shotstage';
@@ -160,7 +160,7 @@
   function seen(id: number, path: string, video: HTMLMediaElement | HTMLCanvasElement) {
     const slot = video.closest<HTMLElement>('.cut');
     const edit = layers.find((l) => l.id === id)?.edits[path];
-    void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement | HTMLCanvasElement, edit?.crop, edit?.speed ?? 1));
+    void staged.then((s) => s && slot?.isConnected && s.video(slot, id, video as HTMLVideoElement | HTMLCanvasElement, edit?.crop, speedOf(edit ?? null, video instanceof HTMLMediaElement ? video.duration : undefined)));
   }
 
   // A video is ready when the player says so (its first frame is there; an edited one has sought to its cut's
