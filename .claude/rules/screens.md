@@ -46,6 +46,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - "The script as it is" in History is the newest version of the branch worked in (`mineAt`, HI-4c), never `versions[0]`:
   another branch may have saved since. A branch's name is the person's words: `data-hide`. A join is made only by
   `joinHere` in the Editor, in the branch it lands in; into another branch it waits (`land`) until that one is open.
+- app.css's button classes (`primary`, `link`, `outline`, `round`, `dark`, `small`) carry a min-height and padding: a
+  screen's own class of the same name inherits them (AS-12b: a 28 px round `.link` came out an ellipse). A new small
+  button gets a name of its own, or is an `IconButton`, with `flex: none` and both sizes set.
 - Colours, type sizes, corners and shadows come from `src/tokens.css` (AR-12, UI-1): a screen writes `var(--…)`,
   never a value, and a tint of one is `color-mix(in srgb, var(--accent) 22%, transparent)`. Reuse the token whose
   value you need; add one to tokens.css only for a value that is new. `rules.test.ts` fails a value written by hand.

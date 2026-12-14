@@ -529,6 +529,13 @@ and suggestions, keeps every version, and exports them for production.
     dots and text grow a little, twice their size at the most (Kiva's "alil of A alil of B", then 2×). Clicks, the
     base's drag and renaming work as before. Not picked: the video timeline's stepped zoom (take 1), dots and text
     kept their size, everything magnified like a map. Library: d3-zoom (lib/panzoom.svelte.md).
+  - [x] **HI-8** Fewer labels on History's timeline, built 2026-12-14 (Kiva: "every single point have a piece of text
+    below it feels crowded", "especially when zoomed out"; mock-up https://claude.ai/artifact/5AJpZAUuugK3Uj6KPNqHeK):
+    a dot's rows show only where the label has clear room on its line, the base, lit, official and newest dots first,
+    then the newest back; zoom in and more appear; the rest show while the pointer or keyboard is on their dot. The
+    label under a lit dot sits below its yellow ring (Kiva: "the Row label is occluding the yellow dot highlight").
+    Also fixes zoomed-in labels running into each other. Not picked: labels only on hover (A), one line under the
+    box (C). No library fits (labella moves labels with leader lines and is stale): `roomFor` in lib/tree.ts.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a
@@ -1781,6 +1788,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   (both exports go through one plan, lib/editxml.ts `stretches`): the video and Resolve / Premiere's "one picture"
   draw a collage per stretch between turns, a video going on over a cut; "each on its own track" is a track per
   place with its pictures one after another.
+- [x] **AS-12b** The line's join button, redrawn (Kiva, 2026-12-14: "the collage sequence thing design of the buttons
+  isn't great": icons too small, the round highlight an ellipse; pick B "one quiet chain" on
+  https://claude.ai/artifact/EV5iatAkXchdV5q5zAzzX1). One chain between two pictures, open (grey) or closed (on the
+  accent tint, joining the two chips), in place of the dashed + and the solid blue block: `IconButton` with Lucide's
+  `link` and `link-broken` and a tooltip. The ellipse was app.css's `.link` min-height on a class of the same name;
+  the button is now 28 × 28 with an 18 px icon and `timeline.spec.ts` measures it. Nothing else changes.
 - [x] **AS-6** Crop photos too (the user, 2026-12-07: "We will talk about photos later"): the same window with only
   Crop for pictures, e.g. a whiteboard photo flattened. Mock-up https://claude.ai/artifact/DPtnG32s5Ky499JzRNbMmL;
   Kiva's picks (2026-12-11): the crop kept on the file's line (not a new file), and Turn left / right added. No new
@@ -3045,6 +3058,15 @@ overnight according to your recommendations"); no library fits (Svelte has no ke
   draws each as a picture (KaTeX drawn to a canvas by modern-screenshot, both already in the app; lib/texpicture.md).
   plainTex stays the fallback: before KaTeX loads, for an equation it can't read, or if the picture fails. No new
   library (MathJax's SVG output was the other choice: a second renderer that would look unlike Review).
+- [x] **EQ-3** The equation box (the user's report, 2026-12-14): MathLive's ☰ menu closes on Esc (staying in the
+  equation), a second tap on ☰ and a click in the equation, not only a click well away from it; its symbol keyboard no
+  longer covers the row (the script scrolls up until the equation sits above it). ∑ Equation puts in an empty
+  equation straight away: "Start equations from a sample" and its pop-up went (the user's pick; MathLive's ☰ menu has
+  Insert). Settles EQ-1's two helpers down to one.
+- [ ] **EQ-4** No spelling or grammar squiggles on the `$…$` code in a Dialogue or On screen box while it is typed in
+  (the user, 2026-12-14). A text box is checked whole or not at all, so it needs a box that can skip parts (a richer
+  editor such as CodeMirror, already used for the wiki), or the trade-off the user turned down: no checking in rows
+  holding an equation. Unranked.
 
 ### Helpers pass (the user, 2026-12-11: 29 objects gone through in a table, https://claude.ai/artifact/C8R9WH421bBs52HV5BzKN8; ten ticked, each tried in its own working mock-up and agreed before building)
 

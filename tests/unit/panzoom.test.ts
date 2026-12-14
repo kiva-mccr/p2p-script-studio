@@ -23,7 +23,7 @@ describe('History timeline zoom (lib/panzoom.svelte.ts)', () => {
 });
 
 describe('layout with room to spare (z)', () => {
-  // 70 saves in a row: the older ones are squeezed into the left, with no labels.
+  // 70 saves in a row: the older ones are squeezed into the left, drawn small.
   const versions = Array.from({ length: 70 }, (_, i) => ({ id: `v${i}`, parents: i ? [`v${i - 1}`] : [], kind: 'edit', who: 'Jo', when: '', text: '' }));
   const t = tree(versions as never, new Map(), '');
 
@@ -32,8 +32,8 @@ describe('layout with room to spare (z)', () => {
     const roomy = layout(t, 1000, 0, 8);
     expect(roomy.dots.map((d) => [d.x, d.y])).toEqual(plain.dots.map((d) => [d.x, d.y]));
     expect(roomy.width).toBe(plain.width);
-    expect(plain.dots.some((d) => d.quiet)).toBe(true);
-    expect(roomy.dots.some((d) => d.quiet)).toBe(false);
+    expect(plain.dots.some((d) => d.tiny)).toBe(true);
+    expect(roomy.dots.some((d) => d.tiny)).toBe(false);
     expect(layout(t, 1000, 0, 1)).toEqual(plain);
   });
 });

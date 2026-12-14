@@ -329,6 +329,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Equation helpers (EQ-1, 2026-12-11): seen only in the test browser. Not seen: MathLive's symbol keyboard and its
   menu in Edge on Windows, typing in its field with a real keyboard (the tests set its value), and how the strip under
   a cell sits over the row below on a small laptop screen.
+- The equation box (EQ-3, 2026-12-14): seen only in the test browser. Not seen: the ☰ menu closing on a real touch
+  tap, and the script scrolling up above MathLive's keyboard in Edge on Windows (on a touch screen it opens by itself).
 - Right-click menus (AR-7b, 2026-12-11): seen only in the test browser. Not seen: Shift+right-click giving the
   browser's menu in real Chrome and Edge on Windows (a test can only see that the page left the click alone), and
   the keyboard's menu key.

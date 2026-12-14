@@ -46,6 +46,12 @@ on the newest save, the join is previewed in dashes. What is said and offered ab
   those drawn (`cut`). `saves[k]` is the versions dot k stands for: a click picks the newest, and the dot is lit
   when any of them is picked. Only plain edits (`kind: 'edit'`) fold; a send, a restore or an outside change is
   its own dot.
+- HI-8 (option B of the mock-up, agreed 2026-12-14): only the labels with room show (`roomFor`, lib/tree.ts): widths are
+  measured on a canvas in the tokens' font and times `s`, so they are in the drawing's units; the base, the preview's
+  dot, lit dots, "committed" and pills claim room first. A label without room shows while its dot has the pointer or
+  focus (`peek`, `.label.peek`). An official version's "from …" counts in its dot's width. A label under a lit dot
+  sits below the yellow ring (`below`: 24 px under the base, 18 under a lit dot, more for a pill), and its
+  `transform-origin` is the same distance up, so it stays on its dot at every zoom.
 - A dot's label is the rows its first save changed against the save it was made from (`touched`, lib/history.ts),
   which reads only the rows the two texts differ in (AR-2, lib/rowspan.md).
 - Dots carry `data-dot` (their place): tests find dots by it, since the bar's buttons are in the same region, and a
