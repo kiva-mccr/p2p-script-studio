@@ -36,8 +36,8 @@ up to date is handed over by the Editor as `parts` (takes, comments, missing fil
 - Away (PF-14, `lib/away.ts`): after 2 minutes with no mouse, key or scroll (and nothing playing), the check and the
   heartbeat do nothing; the first touch, or coming back to the tab, rejoins (`file.back()`) and checks at once.
 - "… is editing": `file` writes yours on opening and every 60 s (the clock, PF-18); leaving, `close` writes a last
-  one marked `left` (`file.here(true, who, dir)`, AP-37), with the name and folder read as the Editor closes (leaving
-  the example takes its props away first, which threw). Closing the tab tries the same from `unload`, best
+  one marked `left` (`file.here(true, who, dir)`, AP-37), with the name read as the Editor closes (leaving
+  the example takes its props away first, which threw); the folder is the saver's own `file.work`. Closing the tab tries the same from `unload`, best
   effort: if the tab is gone first, the others see "last seen" instead of "was here". The closing `leave()` and that
   file go through `closing()` (`lib/leaving.ts`), so the example's Start over and Undo wait for them.
 - `open(path, parts, branch)` opens the script in a branch (HI-4c); `close` writes the last "… is editing" file in
@@ -46,3 +46,9 @@ up to date is handed over by the Editor as `parts` (takes, comments, missing fil
   `start`: the script shows and takes typing before comments, takes and counts are read, and under load Reload saved
   nothing in that gap (NV-1). It first waits for `file.open` to finish: mid-open, the editors aren't read yet, so
   every computer would think itself the keeper and write script.md.
+- Left while still opening (KP-32): the Editor's reads go on after its screen is gone and then call `start`, which
+  does nothing once `close` ran (the left script kept writing "… is editing" every 60 s). `close` also waits for
+  the opening before its `left` file: the opening writes one of its own, which, coming after, said "editing". Till
+  that saving is done it stays a `saver()`, so a Reload to a new version still waits for it. Start over and Undo
+  (`closed()`) wait for the opening too, rather than saving beside it. The Editor itself stops its `onMount` reads
+  once gone (`gone`), so nothing (a waiting join, a closed branch) runs for a screen already left.

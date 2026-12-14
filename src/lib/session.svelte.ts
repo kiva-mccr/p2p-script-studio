@@ -46,6 +46,8 @@ export class Session {
   #takesAt = 0; // when voice/ was last listed
   #takesDue = false; // a round looked inside since then: voice/ is listed once EVERY.takes has passed
   #hereAt = 0; // when the "… is editing" file was last due
+  #opened: Promise<boolean> = Promise.resolve(false); // the opening, which `close` waits for
+  #closed = false; // left, maybe while still opening (KP-32): the clock never starts then
 
   // name: this person, asked each time. notice: a message for the page. onEntry: a new status entry was written.
   constructor(folder: FileSystemDirectoryHandle, name: () => string, notice: (message: string) => void, onEntry: () => void) {
@@ -61,7 +63,7 @@ export class Session {
   // `branch`: the branch to work in (HI-4c), '' for script.md.
   async open(path: string[], parts: Parts, branch = ''): Promise<boolean> {
     this.#parts = parts;
-    const opened = this.#news.look().then(() => this.file.open(path, branch));
+    const opened = (this.#opened = this.#news.look().then(() => this.file.open(path, branch)));
     // Reload to a new version saves first (KP-11), from the moment the script shows: it can be typed in while the
     // opening still finishes and comments, takes and counts are read (NV-1: registered in `start`, that typing was lost).
     // It waits for the opening to finish first: before that, who else is editing isn't read and anyone would keep.
@@ -69,8 +71,10 @@ export class Session {
     return opened;
   }
 
-  // Once everything is read: the clock starts, and touches are listened for. `takes` were just read.
+  // Once everything is read: the clock starts, and touches are listened for. `takes` were just read. Not once
+  // closed: a script left while it still opened kept saying "… is editing" every 60 s (KP-32).
   start(): void {
+    if (this.#closed) return;
     this.#takesAt = this.#hereAt = Date.now();
     this.#clock = setInterval(this.#tick, EVERY.tick);
     this.#unlisten = this.#away.listen();
@@ -132,14 +136,19 @@ export class Session {
   }
 
   // Leaving the script: the clock stops, what is waiting is saved and put in History, then "Sam was here" for the
-  // others (AP-37). `who` and the folder are read now: leaving the example takes the Editor's props away before
-  // `leave()` is done. The writing goes on after the screen is gone (`closing`, lib/leaving.ts).
+  // others (AP-37). `who` is read now: leaving the example takes the Editor's props away before `leave()` is done
+  // (the folder worked in is the saver's own, `file.work`). The writing goes on after the screen is gone (`closing`,
+  // lib/leaving.ts). Left while still opening, it waits for the opening first, whose own "… is editing" file would
+  // otherwise come after "left" (KP-32); meanwhile a Reload to a new version waits for that saving too.
   close(who: string): void {
+    this.#closed = true;
     clearInterval(this.#clock);
     this.#unlisten();
     this.#unsave();
-    const dir = this.file.work;
-    closing(this.file.leave().finally(() => this.file.here(true, who, dir)));
+    const file = this.file;
+    const leaving = this.#opened.catch(() => false).then(() => file.leave());
+    const unsave = saver(() => leaving);
+    closing(leaving.finally(() => (unsave(), file.here(true, who, file.work))));
   }
 
   // The tab is closing: saves what is waiting. Only a failed save or a lost OK, which would lose work, asks the

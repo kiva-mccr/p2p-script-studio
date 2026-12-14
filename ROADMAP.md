@@ -3354,10 +3354,11 @@ Found by a code audit (2026-12-12, PRs 666 to 697 read against their notes; noth
   words. Held by: plugins are open source, added by a person who saw the licence and source, and pinned by
   fingerprint; the app never claims a plugin can't send anything out (lib/sandbox.md). Look again when browsers gain
   a way to block it.
-- [ ] **KP-32** A script left while it still opens keeps its clock (found 2026-12-13 by NV-1's review, not built):
-  Editor.svelte's `onMount` calls `session.start()` after its reads without checking the screen is gone, so on a slow
-  drive the left script keeps writing "… is editing" every 60 s and checking every 5 s until the tab closes. Fix:
-  `start()` does nothing once `close()` ran, with a unit test.
+- [x] **KP-32** Done 2026-12-14 (found 2026-12-13 by NV-1's review): a script left while it still opened kept its
+  clock. Editor.svelte's `onMount` called `session.start()` after its reads without checking the screen was gone, so
+  on a slow drive the left script kept writing "… is editing" every 60 s; the opening's own file also came after the
+  one marked `left`. `start()` now does nothing once `close()` ran, and `close()` waits for the opening first
+  (session.test.ts).
 - [x] **KP-33** Done 2026-12-13 (the user's report, the second time): the timeline's drawer sat under the rows of a
   short or empty script when a side panel (Comments, Planning, Wiki) was open as the script opened. The panel, as tall
   as the window, made the page look full to `pinDown` (lib/pindown.ts), which now measures the drawer's own column.
