@@ -40,6 +40,6 @@ voice (EX-8, `lib/listen.ts`, `lib/follow.ts`): the marker follows the words hea
   marks say the voice is now (EX-12, `voiceAt` and `move` in `lib/follow.ts`), never faster than the
   words a minute set (EX-13). A far place is followed only when
   the next hearing agrees (`jump`). A hand scroll clears the marks, so it waits there for the voice.
-- The page behind loses its scroll bar while the teleprompter is open (`overflow: hidden` on the html element, put
-  back on close): it used to show one that moved nothing (found by the user). The teleprompter's own is thin. A failed start unticks the box by hand: the
+- The page behind loses its scroll bar while the teleprompter is open (app.css holds the page still while any window with
+  `aria-modal` is open, PW-1, lib/held.md): it used to show one that moved nothing (found by the user). The teleprompter's own is thin. A failed start unticks the box by hand: the
   click ticked it while `voice` stayed ''.

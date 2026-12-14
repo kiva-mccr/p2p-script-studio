@@ -3800,6 +3800,15 @@ Settings › You; older work follows a new name; the picture is centred, and can
   build fails on a GPL, AGPL or unlicensed piece. Copyleft shipping today: mediabunny (MPL-2.0), LAME (LGPL) and heic-to
   (PR 714, LGPL-3.0, with libheif and libde265 inside, added by hand), each in a file of its own.
 
+### Scrolling in pop-up windows (asked by the user, 2026-12-14: "We need to work on scroll logic when in other windows like the asset browser")
+
+- [x] **PW-1** The page stays still behind a window (Kiva's pick and Go on the cards, 2026-12-14): a wheel past the
+  end of a window's list (Reuse a file), or over the dimmed page, title or footer, scrolled the script behind, and that
+  unfolded the timeline's drawer behind the window. Now `html:has(dialog[open], [role="dialog"][aria-modal="true"])`
+  holds the page (app.css, lib/held.md) and the drawer's push and Play's following ignore scrolls while a window is
+  open. No library: the scroll-lock ones (body-scroll-lock, tua-body-scroll-lock) work around iPhone Safari; Chrome
+  and Edge do it with CSS. See it big and the teleprompter are held the same way.
+
 ## Last (the user's order: these wait until everything above is done)
 
 - [x] **AS-1** A shared asset browser between scripts (asked by the user): browse and reuse the files of every
