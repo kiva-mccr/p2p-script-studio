@@ -8,7 +8,7 @@ so Esc closes only the window on top. Combos are read by tinykeys (MIT, `parseKe
 
 - **Used by:** `screens/Window.svelte`, `Editor.svelte`, `Write.svelte`, `Comments.svelte`, `ReviewComments.svelte`,
   `Review.svelte`, `Export.svelte`, `Teleprompter.svelte`, `Tour.svelte`, `EditClip.svelte`, `Feedback.svelte`,
-  `Header.svelte`, `HelpMenu.svelte`, `Presence.svelte`, `List.svelte`, `TimelineView.svelte`; `lib/undo.svelte.ts`,
+  `Header.svelte`, `HelpMenu.svelte`, `MathField.svelte`, `Presence.svelte`, `List.svelte`, `TimelineView.svelte`; `lib/undo.svelte.ts`,
   `followrow.ts`, `drawerpush.ts`, `glide.ts`, `localfolder.svelte.ts`. **Tests:** `tests/unit/keys.test.ts`,
   `tests/unit/rules.test.ts` (no key listener of its own on the window or the document), and the key specs.
 

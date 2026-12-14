@@ -482,6 +482,32 @@ test('a collage: linked pictures share a place and take turns there; the line re
   await expect(spots).toHaveCount(3);
 });
 
+// Kiva, 2026-12-14: the old round + came out an ellipse (the shared class `link` gave it a min-height) and its icon was
+// small. The chain's box is measured: square when open, also under the pointer; as tall as the chips it joins when
+// closed; its icon 18 px either way.
+test('a collage: the chain between two pictures is a square button with a full-size icon, open or closed', async ({ page, studio }) => {
+  const three = example.replace('- assets/icons-ingredients.svg\n- assets/music-bed.mp3\n', '- assets/icons-ingredients.svg\n- assets/sun.svg\n- assets/a.svg\n- assets/music-bed.mp3\n\nTimeline: collage\n');
+  await studio.open({ ...files, 'Episode 03/script.md': three, 'Episode 03/assets/a.svg': svg('#3f8f4a') });
+  const t = timeline(page);
+  await t.getByRole('button', { name: /^Row 2 · / }).click();
+  const line = t.getByRole('group', { name: 'Pictures that share a place' });
+  const size = async (of: import('@playwright/test').Locator) => { const b = (await of.boundingBox())!; return [Math.round(b.width), Math.round(b.height)]; };
+  const open = line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' });
+  expect(await size(open)).toEqual([28, 28]);
+  expect(await size(open.locator('svg'))).toEqual([18, 18]);
+  await open.hover();
+  await expect(page.locator('.tip', { hasText: 'Play picture 3 after picture 2, in the same place' })).toBeVisible();
+  expect(await size(open)).toEqual([28, 28]);
+  await open.click();
+  const closed = line.getByRole('button', { name: 'Pictures 2 and 3 share a place: give each its own' });
+  await expect(closed).toHaveAttribute('aria-pressed', 'true');
+  const chip = await size(line.getByRole('button', { name: /^Picture 2: / }));
+  expect(await size(closed)).toEqual([28, chip[1]]);
+  expect(await size(closed.locator('svg'))).toEqual([18, 18]);
+  // The other chain stays open and square beside the closed one.
+  expect(await size(line.getByRole('button', { name: 'Play picture 2 after picture 1, in the same place' }))).toEqual([28, 28]);
+});
+
 // KP-14: a picture left out between two. The line shows only the shown ones; its + links them over the left-out one,
 // and moving a picture keeps every link.
 test('a collage with a picture left out between two: + links its neighbours, and a move unlinks nothing', async ({ page, studio }) => {

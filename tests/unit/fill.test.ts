@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { assetKey } from '../../src/lib/assets';
-import { fillNote, foundName, noteName, unfill } from '../../src/lib/fill';
+import { fillNote, foundName, noteName, pathOf, unfill } from '../../src/lib/fill';
 import { noteWords } from '../../src/lib/finders';
 import { parseScript, readFileRef, type Row } from '../../src/lib/script';
 
@@ -54,6 +54,9 @@ describe('fillNote and unfill', () => {
 });
 
 describe('foundName', () => {
+  it('pathOf is the file a line names, without its options', () => {
+    expect(pathOf('assets/a.mp4 (timeline) ')).toBe('assets/a.mp4');
+  });
   it('keeps the missing name for the same kind of file, else its stem with the new extension', () => {
     expect(foundName('lighthouse.jpg', 'IMG_1.JPG')).toBe('lighthouse.jpg');
     expect(foundName('lighthouse.jpg', 'IMG_1.png')).toBe('lighthouse.png');

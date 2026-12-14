@@ -86,7 +86,7 @@
   // in the credits shows grey. Until the list has loaded, a click steps to the next speaker, as it did before.
   const who = $derived(block.speaker || 'Narrator');
   // The equation helpers (EQ-1, Settings › Help and helpers).
-  const equations = $derived({ visual: helpers.on('visual-equations'), samples: helpers.on('equation-samples') });
+  const equations = $derived({ visual: helpers.on('visual-equations') });
   const tint = $derived(tintOf(block.speaker, cast));
   const round = $derived(['', ...(cast ?? [])]);
   function setSpeaker(name: string) {

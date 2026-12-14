@@ -129,8 +129,28 @@ export function rowsLabel(numbers: number[], short = false): string {
   return (short ? '' : numbers.length > 1 ? 'Rows ' : 'Row ') + numbers.join(', ');
 }
 
+// Which dots show their label (HI-8, option B of the mock-up, 2026-12-14): a label shows only where it keeps `gap`
+// clear on each side of every label already kept on its line (the same `y`). The dots in `first` (lit, official,
+// this person's newest) claim their room first, then the rest from the newest back. A width of 0 has no label.
+// Widths, places and the gap are in one unit (the drawing's); the rest show on hover.
+export function roomFor(dots: { x: number; y: number }[], widths: number[], first: number[], gap: number): Set<number> {
+  const kept = new Map<number, [number, number][]>();
+  const shown = new Set<number>();
+  const rest = dots.map((_, k) => dots.length - 1 - k);
+  for (const k of [...first, ...rest]) {
+    if (shown.has(k) || !(widths[k] > 0) || !dots[k]) continue;
+    const { x, y } = dots[k];
+    const span: [number, number] = [x - widths[k] / 2 - gap, x + widths[k] / 2 + gap];
+    const line = kept.get(y) ?? [];
+    if (line.some(([a, b]) => span[0] < b && span[1] > a)) continue;
+    kept.set(y, [...line, span]);
+    shown.add(k);
+  }
+  return shown;
+}
+
 type Line = { d: string; color: string; casing: boolean; wide: boolean; dash: boolean };
-type Dot = { x: number; y: number; half: number; tiny: boolean; quiet: boolean; small: boolean };
+type Dot = { x: number; y: number; half: number; tiny: boolean; small: boolean };
 type Name = { x: number; y: number; branch: Branch };
 export type Layout = { width: number; height: number; lines: Line[]; dots: Dot[]; names: Name[]; short: boolean };
 
@@ -278,7 +298,6 @@ export function layout(t: Tree, wide: number, room = 0, z = 1): Layout {
     y: L(lanes[i]),
     half: x.small ? Math.min(9, Math.max(2, Math.round(((at[i] < old ? roomy : step * z) * TICK) / 2))) : at[i] < old && roomy < 44 ? Math.max(4, Math.floor(roomy / 2)) : 22,
     tiny: at[i] < old && roomy < 16,
-    quiet: at[i] < old && roomy < 22,
     small: !!x.small,
   }));
   const names = branches.map((b) => {

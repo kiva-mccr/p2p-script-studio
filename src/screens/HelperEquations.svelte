@@ -1,7 +1,6 @@
 <script lang="ts">
-  // Settings › Help and helpers, the two equation helpers (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1):
-  // "Type equations visually" and "Start equations from a sample", each with a switch and two working pictures, Off
-  // and On (the Helpers rule, screens/HelperSettings.md). Each picture is a real Write cell with made-up words kept
+  // Settings › Help and helpers, the equation helper (EQ-1, mock-up https://claude.ai/artifact/Uh9UfwNrtLYA17e6Nes6C1):
+  // "Type equations visually", with a switch and two working pictures, Off and On (the Helpers rule, screens/HelperSettings.md). Each picture is a real Write cell with made-up words kept
   // nowhere; a picture typed in goes back to its start a moment after it is left. A double-click on a picture's
   // ground, outside its cell, switches the helper to it.
   import { helpers, type Helper } from '../lib/helpers.svelte';
@@ -9,24 +8,15 @@
 
   const START: Record<string, string> = {
     'visual-equations': 'Speed is distance over time: $v = \\frac{d}{t}$. Water: $\\ce{2H2 + O2 -> 2H2O}$.',
-    'equation-samples': 'Plants make sugar from light. ',
   };
   const HELP: { id: Helper; title: string; say: string; pics: [string, string] }[] = [
     { id: 'visual-equations', title: 'Type equations visually',
       say: 'On: you edit an equation like a calculator, with a symbol keyboard. Off: you type its code and see a live preview under it.',
       pics: ['Code, previewed. Click an equation.', 'Edit like a calculator. Click an equation.'] },
-    { id: 'equation-samples', title: 'Start equations from a sample',
-      say: '∑ Equation offers ready-made ones to edit, such as a fraction, a reaction or units. Off: it adds an empty one.',
-      pics: ['Click the words, then ∑ Equation: an empty one.', 'Click the words, then ∑ Equation: pick a sample.'] },
   ];
   let texts = $state(HELP.map((h) => [START[h.id], START[h.id]]));
   const timers: Record<string, ReturnType<typeof setTimeout>> = {};
 
-  // Each picture shows its own helper off or on, and the other helper as it is set.
-  const kit = (id: Helper, on: boolean) => ({
-    visual: id === 'visual-equations' ? on : helpers.switched('visual-equations'),
-    samples: id === 'equation-samples' ? on : helpers.switched('equation-samples'),
-  });
   function left(i: number, pic: number, e: FocusEvent) {
     if ((e.currentTarget as Element).contains(e.relatedTarget as Node)) return;
     clearTimeout(timers[`${i}${pic}`]);
@@ -48,7 +38,7 @@
         onfocusin={() => clearTimeout(timers[`${i}${pic}`])} onfocusout={(e) => left(i, pic, e)}>
         <span class="tag">{pic ? 'On' : 'Off'}{cur ? ' · in use' : ''}</span>
         <div class="cell"><TextField bind:value={texts[i][pic]} label="{h.title}, {pic ? 'on' : 'off'}: a sample cell" placeholder="Type here"
-          oninput={() => {}} equations={kit(h.id, !!pic)} own={texts[i][pic] === START[h.id]} /></div>
+          oninput={() => {}} equations={{ visual: !!pic }} own={texts[i][pic] === START[h.id]} /></div>
         <span class="say help">{h.pics[pic]}</span>
       </div>
     {/each}
@@ -71,7 +61,6 @@
   .cell :global(.pop.under), .cell :global(.pop.over) { position: static; margin-top: 8px; }
   .cell :global(.strip) { box-shadow: none; }
   .cell :global(math-field) { min-width: 0; }
-  .cell :global(.menu) { position: static; width: auto; margin-top: 6px; box-shadow: none; }
   .say { margin-top: auto; font-size: var(--text-s); color: var(--muted); user-select: none; }
   @media (max-width: 640px) { .pics { grid-template-columns: 1fr; margin-left: 0; } }
 </style>

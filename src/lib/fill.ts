@@ -61,6 +61,9 @@ export function unfill(script: Script, filled: Filled): void {
   }
 }
 
+// The file a reused line names (its options left off): what a missing file's rows are pointed at.
+export const pathOf = (line: string): string => readFileRef(line.trim()).target;
+
 // A missing file found again (Kiva's pick: missing files too): the name its copy gets in assets/. The missing name
 // when the chosen file is the same kind (its extension, ignoring case), so no row changes; else the missing name's
 // stem with the chosen file's extension (a .png picked for a missing .jpg is never stored as a .jpg).

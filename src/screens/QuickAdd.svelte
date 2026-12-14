@@ -10,7 +10,7 @@
   import Plus from '@lucide/svelte/icons/plus';
   import Search from '@lucide/svelte/icons/search';
   import { assetKey, type Asset } from '../lib/assets';
-  import { fillNote, foundName, noteName, unfill } from '../lib/fill';
+  import { fillNote, foundName, noteName, pathOf, unfill } from '../lib/fill';
   import { bare } from '../lib/finders';
   import { addAsset } from '../lib/folder';
   import { renameInRows } from '../lib/naming';
@@ -18,7 +18,6 @@
   import type { Script } from '../lib/script';
   import type { Offer } from '../lib/undo.svelte';
   import { usable } from '../lib/usable';
-  import { readFileRef } from '../lib/script';
   import AddMenu from './AddMenu.svelte';
   import SharedFiles from './SharedFiles.svelte';
 
@@ -105,7 +104,7 @@
   function reused(added: { line: string }[]) {
     if (!added.length) return;
     if (note) fill(added.map((a) => a.line));
-    else found(readFileRef(added[0].line.trim()).target); // `one`: a single file, never a link
+    else found(pathOf(added[0].line)); // `one`: a single file, never a link
   }
 
   // Also the box's blur, which comes after Enter or Esc has taken the box away: then it does nothing.

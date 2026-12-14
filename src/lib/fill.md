@@ -3,7 +3,7 @@
 Quick-add (AS-18, Kiva's picks 2026-12-14): what filling a note still to find, or finding a missing file, does to
 the script's rows. `noteName` names a file after the note it fills, `fillNote` puts lines in place of a note in every
 row that has it (and says what it changed), `unfill` takes that back, `foundName` is the name a missing file's copy
-gets.
+gets, and `pathOf` the file a reused line names.
 
 - **Used by:** `screens/QuickAdd.svelte`. **Tests:** `tests/unit/fill.test.ts`, `tests/e2e/quickadd.spec.ts`.
 
