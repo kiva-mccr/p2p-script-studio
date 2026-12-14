@@ -121,3 +121,4 @@ date,commit,pr,files,lines,functions,tokens_k,sensors,title
 2026-12-14,33d347d,746,410,37689,6682,863,99,"The collage line's join button is one quiet chain, held square (AS-12b)"
 2026-12-14,29f2cc6,744,410,37736,6694,864,99,"RV-34: Review's pictures carry their names on hover, as in Write"
 2026-12-14,bd51bb6,747,413,37989,6749,870,99,"AS-18: quick-add missing assets from the Assets tab"
+2026-12-14,255b82f,748,413,37992,6749,871,99,"SB-29: run-on joined to its clip; long clips stop by default"
