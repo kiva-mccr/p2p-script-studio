@@ -1,4 +1,10 @@
 <script lang="ts">
+  import IcCornerDownRight from '@lucide/svelte/icons/corner-down-right';
+  import IcHourglass from '@lucide/svelte/icons/hourglass';
+  import IcScissors from '@lucide/svelte/icons/scissors';
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
+  import IcPlay from '@lucide/svelte/icons/play';
   import { secs, type Clip, type ClipBar } from '../lib/timeline';
   import { outside } from '../lib/outside';
 
@@ -39,11 +45,7 @@
 <svelte:window onresize={() => (open = false)} />
 
 {#snippet icon(how: Clip)}
-  <svg viewBox="0 0 14 14" aria-hidden="true">
-    {#if how === 'runs'}<path d="M2 2v4a3 3 0 0 0 3 3h7M9.5 6.5L12 9l-2.5 2.5" />
-    {:else if how === 'waits'}<path d="M3.5 1.5h7M3.5 12.5h7M4.5 1.5c0 3 5 3.5 5 5.5s-5 2.5-5 5.5M9.5 1.5c0 3-5 3.5-5 5.5s5 2.5 5 5.5" />
-    {:else}<circle cx="3.5" cy="3.5" r="2" /><circle cx="3.5" cy="10.5" r="2" /><path d="M5.2 4.6L12.5 10.5M5.2 9.4L12.5 3.5" />{/if}
-  </svg>
+  <Icon of={how === 'runs' ? IcCornerDownRight : how === 'waits' ? IcHourglass : IcScissors} size={12} />
 {/snippet}
 
 {#if bar.under > 0}
@@ -54,12 +56,12 @@
 {#if bar.how === 'stops'}<span class="cut" style:left="{pct(bar.row)}%" aria-hidden="true"></span>{/if}
 {#if readOnly}
   <span class="clipbar" role="img" aria-label={label} style:left="calc({pct(bar.from)}% + 4px)" style:width="calc({pct(bar.end - bar.from)}% - 8px)">
-    <span class="play">▶</span><span class="end">{@render icon(bar.how)}<span class="words">{word} · {secs(bar.over)}</span></span>
+    <span class="play"><Icon of={IcPlay} on /></span><span class="end">{@render icon(bar.how)}<span class="words">{word} · {secs(bar.over)}</span></span>
   </span>
 {:else}
   <button class="clipbar" bind:this={button} aria-label={label} aria-haspopup="menu" aria-expanded={open} title="What the rest of the clip does"
     style:left="calc({pct(bar.from)}% + 4px)" style:width="calc({pct(bar.end - bar.from)}% - 8px)" onclick={toggle}>
-    <span class="play">▶</span><span class="end">{@render icon(bar.how)}<span class="words">{word} · {secs(bar.over)}</span></span>
+    <span class="play"><Icon of={IcPlay} on /></span><span class="end">{@render icon(bar.how)}<span class="words">{word} · {secs(bar.over)}</span></span>
   </button>
 {/if}
 {#if open}
@@ -69,7 +71,7 @@
     <p>Row {number}’s clip is {secs(bar.over)} longer than its voice-over</p>
     {#each ['runs', 'waits', 'stops'] as const as clip (clip)}
       <button role="menuitemradio" aria-checked={bar.choice === clip} onclick={() => choose(clip)}>
-        <span class="tick">{bar.choice === clip ? '✓' : ''}</span>{@render icon(clip)}{NAME[clip]}
+        <span class="tick">{#if bar.choice === clip}<Icon of={IcCheck} />{/if}</span>{@render icon(clip)}{NAME[clip]}
       </button>
     {/each}
   </div>
@@ -83,7 +85,6 @@
   .play { flex: none; width: 16px; text-align: center; font-size: var(--text-xs); line-height: 16px; }
   .end { margin-left: auto; display: flex; align-items: center; gap: 4px; height: 16px; box-sizing: border-box; padding: 0 6px; border: 1px solid var(--faint); border-radius: var(--radius-s); background: var(--white); color: var(--ink); font-size: var(--text-xs); line-height: 1; white-space: nowrap; min-width: 0; overflow: hidden; }
   .words { overflow: hidden; text-overflow: ellipsis; } /* a short tile keeps the icon, the words go first */
-  svg { flex: none; width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
   .tail { position: absolute; top: 1.5px; bottom: 1.5px; overflow: hidden; border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--ink-2); z-index: 2; pointer-events: none; }
   .tail img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); display: block; }
   .tail::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }

@@ -1,4 +1,7 @@
 <script lang="ts">
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import Icon from './Icon.svelte';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import type { After } from '../lib/timeline';
 
   // A hold or placeholder after a row (SB-1): its seconds, and a placeholder's words. Shown under its bar in the
@@ -21,9 +24,9 @@
     <span class="help">The last picture stays on screen, in silence, for</span>
   {/if}
   <span class="seconds">
-    <button aria-label="Shorter" title="Shorter" onclick={() => seconds(-STEP)} disabled={after.seconds <= MIN}>−</button>
+    <button aria-label="Shorter" title="Shorter" onclick={() => seconds(-STEP)} disabled={after.seconds <= MIN}><Icon of={IcMinus} /></button>
     <span class="value" aria-label="Seconds">{after.seconds} s</span>
-    <button aria-label="Longer" title="Longer" onclick={() => seconds(STEP)}>+</button>
+    <button aria-label="Longer" title="Longer" onclick={() => seconds(STEP)}><Icon of={IcPlus} /></button>
   </span>
 </div>
 

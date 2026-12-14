@@ -85,7 +85,7 @@ test('the offer folds to one line, and stays folded on the next visit', async ({
   await expect(page.getByRole('button', { name: 'Open the example' })).toHaveCount(0);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Open the example' })).toHaveCount(0);
-  await page.getByRole('button', { name: '▸ Try it with an example' }).click();
+  await page.getByRole('button', { name: 'Try it with an example' }).click();
   await expect(page.getByRole('button', { name: 'Open the example' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Open the example' })).toBeVisible();
@@ -198,8 +198,8 @@ test('several people show wherever several can be: notes for the writer, a missi
   // Two people on the park shot, one on the real leaf.
   await page.getByRole('button', { name: /^Assets/ }).click();
   const finds = page.getByRole('region', { name: 'Assets' }).locator('li.find');
-  await expect(finds.filter({ hasText: 'Park b-roll' }).locator('.person')).toHaveText(['Jordan×', 'Leo×']);
-  await expect(finds.filter({ hasText: 'A real leaf' }).locator('.person')).toHaveText(['Jordan×']);
+  await expect(finds.filter({ hasText: 'Park b-roll' }).locator('.person')).toHaveText(['Jordan', 'Leo']);
+  await expect(finds.filter({ hasText: 'A real leaf' }).locator('.person')).toHaveText(['Jordan']);
 });
 
 test('the example shows the wiki, citations on a picture and a page, a flag to source, a reason, and a file no row uses', async ({ page }) => {

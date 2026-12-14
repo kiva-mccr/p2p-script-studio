@@ -1,4 +1,9 @@
 <script lang="ts">
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
+  import IcFileText from '@lucide/svelte/icons/file-text';
+  import IcFolder from '@lucide/svelte/icons/folder';
+  import Icon from './Icon.svelte';
+  import IcMinus from '@lucide/svelte/icons/minus';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { APP_NAME } from '../appname';
@@ -89,10 +94,7 @@
 {#if __SEALED__}<ModelsOffer />{/if}
 <main>
   <div class="box">
-    <svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-    </svg>
+    <Icon of={IcFolder} size={40} />
 
     {#if !supported}
       <h1>Open this in Chrome or Edge</h1>
@@ -123,19 +125,16 @@
         </ul>
       </details>
       {#if folded}
-        <button class="unfold" onclick={() => fold(false)}>▸ Try it with an example</button>
+        <button class="unfold" onclick={() => fold(false)}><Icon of={IcChevronRight} /> Try it with an example</button>
       {:else}
         <section class="example" aria-label="Try it with an example">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14 3v4a1 1 0 0 0 1 1h4"></path><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"></path><path d="M9 13h6M9 17h4"></path>
-          </svg>
+          <Icon of={IcFileText} size={22} />
           <div>
             <h2>New here? Try it with an example</h2>
             <p>Click around a made-up script about photosynthesis before you pick your team's folder. Your changes stay in this browser and are never shared.</p>
             <button class="outline" onclick={tryExample}>Open the example</button>
           </div>
-          <button class="fold" aria-label="Minimize" title="Minimize" onclick={() => fold(true)}>–</button>
+          <button class="fold" aria-label="Minimize" title="Minimize" onclick={() => fold(true)}><Icon of={IcMinus} /></button>
         </section>
       {/if}
     {/if}
@@ -161,7 +160,7 @@
   ul { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
   .example { width: 100%; box-sizing: border-box; display: flex; gap: 14px; align-items: flex-start; text-align: left;
     padding: 16px 8px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius-xl); }
-  .example svg { flex: none; margin-top: 2px; color: var(--muted); }
+  .example :global(svg) { flex: none; margin-top: 2px; color: var(--muted); }
   .example div { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
   .example h2 { margin: 0; font-size: var(--text-l); font-weight: 600; }
   .example p { margin: 0 0 4px; font-size: var(--text-l); line-height: 1.5; color: var(--muted); }

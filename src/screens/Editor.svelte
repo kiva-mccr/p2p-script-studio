@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcArrowDown from '@lucide/svelte/icons/arrow-down';
+  import IcArrowUp from '@lucide/svelte/icons/arrow-up';
   import { asking } from '../lib/lessons.svelte';
   import LessonSave from './LessonSave.svelte';
   import { opens } from '../lib/opening.svelte';
@@ -769,7 +772,7 @@
 
 {#if player.started && !player.following && playing.away && playing.number}
   <!-- Under the top bar, clear of the timeline drawer and the messages at the bottom (UX-12, board 74). -->
-  <button class="back-to-row" onclick={playing.back}>{playing.away === 'up' ? '↑' : '↓'} Back to row {playing.number}</button>
+  <button class="back-to-row" onclick={playing.back}><Icon of={playing.away === 'up' ? IcArrowUp : IcArrowDown} /> Back to row {playing.number}</button>
 {/if}
 <Toasts undoShown={undo.shown} onUndo={undoNow} bind:notice />
 

@@ -1,4 +1,9 @@
 <script lang="ts">
+  import IcMaximize2 from '@lucide/svelte/icons/maximize-2';
+  import IcMinimize2 from '@lucide/svelte/icons/minimize-2';
+  import Icon from './Icon.svelte';
+  import IcGripVertical from '@lucide/svelte/icons/grip-vertical';
+  import IcX from '@lucide/svelte/icons/x';
   import { fitBox, readBox, startBox, type Box } from '../lib/floatbox';
   import { clock } from '../lib/time';
   import { keep, recall } from '../lib/remember';
@@ -79,8 +84,8 @@
 {#snippet buttons()}
   <span class="time">{clock(time)} / {clock(total)}</span>
   <button class="pp" aria-label={on ? 'Pause' : 'Play'} title={on ? 'Pause' : 'Play'} onclick={onPlay}><PlayIcon pause={on} /></button>
-  <button aria-label={big ? 'Make the preview small' : 'Make the preview big'} title={big ? 'Make the preview small' : 'Make the preview big'} onclick={() => (big = !big)}>{big ? '⤡' : '⤢'}</button>
-  <button aria-label="Close the preview" title="Close the preview" onclick={onClose}>✕</button>
+  <button aria-label={big ? 'Make the preview small' : 'Make the preview big'} title={big ? 'Make the preview small' : 'Make the preview big'} onclick={() => (big = !big)}><Icon of={big ? IcMinimize2 : IcMaximize2} /></button>
+  <button aria-label="Close the preview" title="Close the preview" onclick={onClose}><Icon of={IcX} /></button>
 {/snippet}
 
 <div class="preview" class:big class:docked class:upright role="img" aria-label="Preview: {tag}"
@@ -88,7 +93,7 @@
   {#if big}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pbar move" onpointerdown={(e) => press(e, false)} onpointermove={drag} onpointerup={letGo} onpointercancel={letGo}>
-      <button class="grip" aria-label="Move the preview" title="Drag to move (or use the arrow keys)" onkeydown={(e) => nudge(e, false)}>⠿</button>
+      <button class="grip" aria-label="Move the preview" title="Drag to move (or use the arrow keys)" onkeydown={(e) => nudge(e, false)}><Icon of={IcGripVertical} /></button>
       {@render buttons()}
     </div>
   {/if}

@@ -30,7 +30,7 @@ test('Meet the helpers in the example\'s bar: a card for every helper that is on
     await expect(card(page)).toContainText(`Helpers · ${i + 1} of ${ON.length}`);
     await expect(card(page).getByRole('heading', { name: step.title })).toBeVisible();
     await expect(card(page)).toContainText(step.text);
-    await expect(card(page).getByRole('button')).toHaveText([...(step.demo ? ['↻ Again'] : []), 'Turn this helper off…', ...(i ? ['Back'] : []), i === ON.length - 1 ? 'Finish' : 'Next']);
+    await expect(card(page).getByRole('button')).toHaveText([...(step.demo ? ['Again'] : []), 'Turn this helper off…', ...(i ? ['Back'] : []), i === ON.length - 1 ? 'Finish' : 'Next']);
     // The sign itself is on screen, clear of the top bar and the column heads, and the ring is round it.
     const sign = page.locator(step.sign ?? `[data-tour="${step.target}"]`).first();
     await expect(sign).toHaveClass(/tour-on/);
@@ -161,7 +161,7 @@ test.describe('on the first open', () => {
   test('Meet the helpers on the welcome opens the example at its script and plays the helpers part, not the tour', async ({ page }) => {
     await page.goto('./');
     const welcome = page.getByRole('region', { name: 'Welcome' });
-    await expect(welcome.getByRole('button')).toHaveText(['×', 'Take the tour', 'Meet the helpers', 'Turn helpers off']);
+    await expect(welcome.getByRole('button')).toHaveText(['', 'Take the tour', 'Meet the helpers', 'Turn helpers off']);
     await welcome.getByRole('button', { name: 'Meet the helpers' }).click();
     await expect(card(page)).toContainText(`Helpers · 1 of ${ON.length}`);
     await expect(page.getByLabel('Dialogue, row 1')).toBeVisible();

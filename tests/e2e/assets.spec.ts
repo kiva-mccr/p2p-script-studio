@@ -81,11 +81,11 @@ test('a shot still to find is given to people from the folder or by name, saved 
   await shot.getByRole('button', { name: '+ Who' }).click();
   await shot.getByLabel('Who finds or films it').fill('Lee');
   await shot.getByRole('button', { name: 'Add "Lee"' }).click();
-  await expect(shot.locator('.person')).toHaveText(['Jo×', 'Lee×']);
+  await expect(shot.locator('.person')).toHaveText(['Jo', 'Lee']);
   await expect.poll(() => readFile(page, 'Episode 03/script.md'), { timeout: 10000 }).toContain('- Park b-roll of a deep breath (to film: Jo, Lee)\n');
 
   await shot.getByRole('button', { name: 'Take Jo off Park b-roll of a deep breath (to film)' }).click();
-  await expect(shot.locator('.person')).toHaveText(['Lee×']);
+  await expect(shot.locator('.person')).toHaveText(['Lee']);
   await expect.poll(() => readFile(page, 'Episode 03/script.md'), { timeout: 10000 }).toContain('- Park b-roll of a deep breath (to film: Lee)\n');
   await page.getByRole('button', { name: 'Order: by what needs doing' }).click();
   await expect(page.locator('.by-row li.find')).toHaveText('To find: Park b-roll of a deep breath (to film) · Lee');

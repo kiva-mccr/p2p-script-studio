@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcMonitor from '@lucide/svelte/icons/monitor';
   // Opens the published video (YT-1, icon C, Kiva's pick): a monitor on a stand showing a play mark, in a dark
   // rounded square in the thumbnail's top corner. No words on it and no site named; the link opens in a new tab.
   // `link` has been through `webLink` (http(s) only). The list places it (`.watch`).
@@ -6,7 +8,7 @@
 </script>
 
 <a class="watch" class:big href={link} target="_blank" rel="noopener" title="Watch the video" aria-label="Watch the video">
-  <svg aria-hidden="true" width={big ? 18 : 13} height={big ? 18 : 13} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="2" /><path d="M8 20.5h8" /><path d="M10.2 7.8l4.6 2.5-4.6 2.5z" fill="currentColor" /></svg>
+  <Icon of={IcMonitor} size={big ? 18 : 13} />
 </a>
 
 <style>

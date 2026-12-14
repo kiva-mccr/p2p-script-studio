@@ -397,7 +397,7 @@ test('pictures: collage, leave one out', async ({ page }) => {
   await t.getByRole('button', { name: 'Collage' }).click();
   await expect(t.getByRole('button', { name: /^Row 2 · / }).getByText('Collage')).toBeVisible();
   await saved(page).toContain('Timeline: collage\n');
-  await t.getByRole('button', { name: /^✓ icons-ingredients\.svg/ }).click();
+  await t.getByRole('button', { name: /^icons-ingredients\.svg/ }).click();
   await saved(page).toContain('Timeline: collage, without assets/icons-ingredients.svg\n');
 });
 
@@ -534,7 +534,7 @@ test('a collage with a picture left out between two: + links its neighbours, and
   await line.getByRole('button', { name: 'Pictures 1 and 2 share a place: give each its own' }).click();
   await line.getByRole('button', { name: 'Play picture 3 after picture 2, in the same place' }).click();
   await saved(page).toContain('Timeline: collage, without assets/sun.svg, same place assets/a.svg\n');
-  await t.getByRole('button', { name: /^✓ b\.svg/ }).click();
+  await t.getByRole('button', { name: /^b\.svg/ }).click();
   await saved(page).toContain('Timeline: collage, without assets/sun.svg, without assets/b.svg\n');
   await expect(spots).toHaveCount(2);
 });
@@ -767,7 +767,7 @@ test('playing from a picked block lights only the playing row (#335)', async ({ 
   await t.getByRole('button', { name: /^Row 1 · / }).click();
   await expect(page.locator('.row.lit')).toHaveCount(1);
   await expect(t.locator('.blk.on')).toHaveCount(1);
-  await t.getByRole('button', { name: '▶ Play from here' }).click();
+  await t.getByRole('button', { name: 'Play from here' }).click();
   await expect(page.getByRole('button', { name: 'Pause the script' })).toBeVisible();
   await expect(page.locator('.row.here')).toHaveCount(1);
   await expect(page.locator('.row.lit')).toHaveCount(0);

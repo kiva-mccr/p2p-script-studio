@@ -73,6 +73,9 @@ look at the files can hold it (`tests/unit/rules.test.ts`).
 - No browser dialogs (confirm, alert, validation bubbles): messages and checks are shown in the page, in a `Notice`
   (AR-8, screens/Notice.md): a problem, a wait or heads-up (`note`), or a thing done, where it happens. Never a
   message style of a screen's own or a `role="alert"` written by hand (`rules.test.ts`).
+- Every icon is Lucide's (UI-7, screens/Icon.md): `<Icon of={IcName} />`, or `IconButton` for an icon-only button,
+  at the one line weight App.svelte sets. Never a hand-drawn `<svg>` icon or a typed character (× − ▶ ✓ ⋯ …) in its
+  place; a picture that is not an icon is named in `rules.test.ts`.
 - A new grey line that explains how a feature works gets `class="help"`, so Hide help text (AP-43) hides it
   (`src/lib/helptext.md`).
 - Never read a size (offsetHeight, getBoundingClientRect, clientWidth) while a screen is being made: in an action or

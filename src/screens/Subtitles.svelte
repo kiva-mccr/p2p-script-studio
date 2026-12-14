@@ -1,4 +1,8 @@
 <script lang="ts">
+  import IcSquarePlay from '@lucide/svelte/icons/square-play';
+  import Icon from './Icon.svelte';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
   // Subtitles (CC-1, EX-5; mock-up agreed 2026-12-02): Export's middle for the Subtitles format. Drop the finished video:
@@ -170,7 +174,7 @@
   <div class="drop" class:over role="region" aria-label="Drop the finished video"
     ondragover={(e) => (e.preventDefault(), (over = true))} ondragleave={() => (over = false)}
     ondrop={(e) => (e.preventDefault(), (over = false), pick(e.dataTransfer?.files[0]))}>
-    <svg width="48" height="48" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m10 9 5 3-5 3z" /></svg>
+    <Icon of={IcSquarePlay} size={48} />
     <p class="big">Drop the finished video here</p>
     <p>or <button class="outline" onclick={() => picker?.click()}>Choose a video…</button></p>
     <p class="help">.mp4, .mov or .webm, as exported from Resolve or Premiere. It's heard on this computer and never uploaded; the script's dialogue is used to spell what's heard.</p>
@@ -219,9 +223,9 @@
           <span class="n">{i + 1}</span>
           <span class="times">
             <span class="at">{#if fromVideo}<button class="time" onclick={() => play(i)} aria-label="Play subtitle {i + 1}">{exact(s.cue.start)}</button>{:else}<span class="time">{exact(s.cue.start)}</span>{/if}
-              {#if fromVideo}<span class="nudge"><button aria-label="Start earlier" onclick={() => nudge(s.cue, false, -0.1)}>−</button><button aria-label="Start later" onclick={() => nudge(s.cue, false, 0.1)}>+</button></span>{/if}</span>
+              {#if fromVideo}<span class="nudge"><button aria-label="Start earlier" onclick={() => nudge(s.cue, false, -0.1)}><Icon of={IcMinus} /></button><button aria-label="Start later" onclick={() => nudge(s.cue, false, 0.1)}><Icon of={IcPlus} /></button></span>{/if}</span>
             <span class="at"><span class="time">{exact(s.cue.end)}</span>
-              {#if fromVideo}<span class="nudge"><button aria-label="End earlier" onclick={() => nudge(s.cue, true, -0.1)}>−</button><button aria-label="End later" onclick={() => nudge(s.cue, true, 0.1)}>+</button></span>{/if}</span>
+              {#if fromVideo}<span class="nudge"><button aria-label="End earlier" onclick={() => nudge(s.cue, true, -0.1)}><Icon of={IcMinus} /></button><button aria-label="End later" onclick={() => nudge(s.cue, true, 0.1)}><Icon of={IcPlus} /></button></span>{/if}</span>
           </span>
           <div class="body">
             {#if editing === i}
@@ -266,7 +270,7 @@
 <style>
   .drop { display: grid; justify-items: center; gap: 6px; padding: 48px 24px; border: 2px dashed var(--line-strong); border-radius: var(--radius-2xl); text-align: center; }
   .drop.over { border-color: var(--accent); background: var(--accent-tint); }
-  .drop svg { fill: none; stroke: currentColor; stroke-width: 1.5; color: var(--muted); }
+  .drop :global(svg) { color: var(--muted); }
   .drop p { margin: 0; }
   .drop .big { font-size: var(--text-4xl); font-weight: 600; }
   .drop .help { max-width: 52ch; font-size: var(--text-m); color: var(--muted); }

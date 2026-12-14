@@ -6,6 +6,8 @@
 </script>
 
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcEllipsis from '@lucide/svelte/icons/ellipsis';
   // The right-click menu (AR-7b, the user's pick 1C): the actions of the thing under the pointer and their keys, from
   // its own list (lib/acts.md). Shift+right-click gives the browser's menu, and so does a text box (spell-check).
   // Drawn by Bits UI's DropdownMenu (MIT; the user's pick): arrow keys, a first letter, Esc, and it stays on screen.
@@ -129,7 +131,7 @@
 
 <!-- Not in the Tab order: the keyboard has the menu key. The press is held back so the box being typed in keeps the cursor. -->
 {#if dots}<button class="act-dots" style:left="{dots.x}px" style:top="{dots.y}px" tabindex="-1" aria-label="Menu" title="Menu (or right-click)"
-    onpointerdown={(e) => e.preventDefault()} onclick={fromDots}>⋯</button>{/if}
+    onpointerdown={(e) => e.preventDefault()} onclick={fromDots}><Icon of={IcEllipsis} /></button>{/if}
 
 <DropdownMenu.Root bind:open>
   <DropdownMenu.Portal>

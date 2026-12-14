@@ -192,10 +192,10 @@ test('scrolling yourself while it plays stops the page following; Back to row go
   await page.mouse.wheel(0, -5000); // you scroll back to the top
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
   await page.getByRole('button', { name: 'Carry on playing the script' }).click();
-  await expect(page.getByRole('button', { name: '↓ Back to row 3' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to row 3' })).toBeVisible();
   await page.getByRole('button', { name: 'Pause the script' }).click();
   expect(await page.evaluate(() => scrollY)).toBe(0); // the page stayed where you are
-  await page.getByRole('button', { name: '↓ Back to row 3' }).click();
+  await page.getByRole('button', { name: 'Back to row 3' }).click();
   await expect(playing(page).getByLabel('Dialogue, row 3')).toBeInViewport();
   await expect(page.getByRole('button', { name: /Back to row/ })).toHaveCount(0);
 });

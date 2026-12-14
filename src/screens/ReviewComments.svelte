@@ -6,6 +6,9 @@
 </script>
 
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcChevronDown from '@lucide/svelte/icons/chevron-down';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import Notice from './Notice.svelte';
   import { keys } from '../lib/keys';
   import { glide } from '../lib/glide';
@@ -335,7 +338,7 @@
 
   {#if held.length}
     <button class="link" aria-expanded={showHeld} onclick={() => (showHeld = !showHeld)}>
-      {showHeld ? '▾' : '▸'} On hold · {held.length}
+      <Icon of={showHeld ? IcChevronDown : IcChevronRight} /> On hold · {held.length}
     </button>
     {#if showHeld}
       <div class="group" in:grow>
@@ -347,7 +350,7 @@
 
   {#if resolved.length}
     <button class="link" aria-expanded={showResolved} onclick={() => (showResolved = !showResolved)}>
-      {showResolved ? '▾' : '▸'} Resolved · {resolved.length}
+      <Icon of={showResolved ? IcChevronDown : IcChevronRight} /> Resolved · {resolved.length}
     </button>
     {#if showResolved}
       <div class="group" in:grow><p class="quiet help">Newest resolved first.</p>{#each resolved as t (t.comment.id)}<div class="slot" data-card={t.comment.id} {@attach cards.near} out:slideAway>{@render card(t)}</div>{/each}</div>

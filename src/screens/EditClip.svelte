@@ -1,4 +1,10 @@
 <script lang="ts">
+  import IcCopy from '@lucide/svelte/icons/copy';
+  import IcPause from '@lucide/svelte/icons/pause';
+  import IcPlay from '@lucide/svelte/icons/play';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import Icon from './Icon.svelte';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { onDestroy, onMount, untrack } from 'svelte';
@@ -539,7 +545,7 @@
       <h2 id="edit-title">Edit <span data-hide>{name}</span> <span class="row">· row {row}</span></h2>
       {#if others.length}
         <button class="link copy" aria-expanded={copying} onclick={openCopy}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1" /></svg>
+          <Icon of={IcCopy} size={14} />
           Copy from another video</button>
       {/if}
       <button class="link" onclick={reset}>{isPicture ? 'Reset to the whole picture' : 'Reset to the whole video'}</button>
@@ -575,9 +581,9 @@
           <span class="help">{showing === 'whole' ? 'The crop drawn on the whole picture.' : 'The picture as it will be used.'}</span>
           {#if ready}
             <span class="zoom" role="group" aria-label="Zoom" title="Zoom the picture (Ctrl + wheel), to place the crop closely">
-              <button aria-label="Zoom out" disabled={zoom <= 1 || showing === 'result'} onclick={() => step(-1)}>−</button>
+              <button aria-label="Zoom out" disabled={zoom <= 1 || showing === 'result'} onclick={() => step(-1)}><Icon of={IcMinus} /></button>
               <span class="pct" aria-live="polite">{Math.round(zz * 100)}%</span>
-              <button aria-label="Zoom in" disabled={zoom >= 4 || showing === 'result'} onclick={() => step(1)}>+</button>
+              <button aria-label="Zoom in" disabled={zoom >= 4 || showing === 'result'} onclick={() => step(1)}><Icon of={IcPlus} /></button>
             </span>
           {/if}
         </div>
@@ -642,8 +648,8 @@
         {#if !isPicture}
         <div class="filmline">
           <button class="play" aria-label={playing ? 'Pause' : 'Play'} onclick={play} disabled={!raw}>
-            {#if playing}<svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="2" width="3.5" height="10" fill="#fff" /><rect x="8.5" y="2" width="3.5" height="10" fill="#fff" /></svg>
-            {:else}<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2L13 8L4 14Z" fill="#fff" /></svg>{/if}
+            {#if playing}<Icon of={IcPause} size={12} on class="on-dark" />
+            {:else}<Icon of={IcPlay} size={12} on class="on-dark" />{/if}
           </button>
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
           <div class="film" bind:this={film} onclick={look}>

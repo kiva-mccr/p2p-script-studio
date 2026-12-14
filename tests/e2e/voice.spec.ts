@@ -27,7 +27,7 @@ test('record a take for a row, see its length and words a minute, and play it ba
   await openExample(page);
   await expect(page.getByRole('button', { name: 'Record row 1', exact: true })).not.toHaveAttribute('title'); // no hover text over the line
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
-  await expect(page.getByRole('status').filter({ hasText: 'Recording' })).toContainText('● Recording 0:0');
+  await expect(page.getByRole('status').filter({ hasText: 'Recording' })).toContainText('Recording 0:0');
   await expect(page.getByRole('button', { name: 'Stop recording row 1' })).not.toHaveAttribute('title');
   await page.getByRole('button', { name: 'Stop recording row 1' }).click();
   await expect(page.getByRole('button', { name: 'Play row 1' })).toContainText(/0:0\d/);

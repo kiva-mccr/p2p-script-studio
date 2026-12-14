@@ -83,7 +83,7 @@ test('Update…: copy the link, choose the download, put it in place, reload, re
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(UPDATE_LINK);
 
   await update.getByRole('button', { name: 'Choose…' }).click();
-  await expect(update.getByText("✓ It's the sealed P2P Script Studio")).toBeVisible();
+  await expect(update.getByText("It's the sealed P2P Script Studio")).toBeVisible();
   await expect(update.getByText(/Its version can't be compared/)).toBeVisible(); // a dev build against a dev build
   await expect(update.getByText(/Fingerprint [0-9A-F]{4}…[0-9A-F]{4}/)).toBeVisible();
 
@@ -125,7 +125,7 @@ test('Update… refuses a file that is not the sealed app, and a place that is n
   await expect(update.getByRole('alert')).toHaveText(/notes.txt isn't the sealed P2P Script Studio/);
   await expect(update.getByRole('button', { name: 'Put it in place of this one…' })).toBeDisabled();
   await drop('p2p-script-studio-sealed.html', NEW);
-  await expect(update.getByText("✓ It's the sealed P2P Script Studio")).toBeVisible();
+  await expect(update.getByText("It's the sealed P2P Script Studio")).toBeVisible();
 
   const placeAt = async (path: string, problem: RegExp) => {
     await page.evaluate((path) => sessionStorage.setItem('test-save-as', path), path);

@@ -9,6 +9,11 @@
 </script>
 
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcChevronDown from '@lucide/svelte/icons/chevron-down';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import Notice from './Notice.svelte';
   import { lock } from '../lib/lock.svelte';
   import { opens } from '../lib/opening.svelte';
@@ -442,7 +447,7 @@
           {:else}
             <div class="group">
               <button class="fold" aria-expanded={!!open[item.first]} onclick={() => (open[item.first] = !open[item.first])}>
-                <span aria-hidden="true">{open[item.first] ? '▾' : '▸'}</span> {item.label}
+                <Icon of={open[item.first] ? IcChevronDown : IcChevronRight} /> {item.label}
               </button>
               {#if open[item.first]}
                 {#each item.list as i (versions[i].id)}{@render entry(i)}{/each}
@@ -554,11 +559,11 @@
           <div class="body">
             {#if marked}<p class="marked" data-hide use:math={marked}>{@html marked}</p>
             {:else}
-            {#if change.old}<p class="old"><span class="sign" aria-label="Removed">−</span><span class="struck" data-hide={theScripts(change, change.old) || undefined} use:math={change.old}>{@html toHtml(change.old)}</span></p>{/if}
+            {#if change.old}<p class="old"><span class="sign"><Icon of={IcMinus} label="Removed" /></span><span class="struck" data-hide={theScripts(change, change.old) || undefined} use:math={change.old}>{@html toHtml(change.old)}</span></p>{/if}
             {#if change.field === 'files' && filesNotIn(files(change.old), files(change.new)).length}
               <div class="moved"><FilePreviews {dir} files={filesNotIn(files(change.old), files(change.new))} gone /></div>
             {/if}
-            {#if change.new}<p class="new"><span class="sign" aria-label="Added">+</span><span data-hide={theScripts(change, change.new) || undefined} use:math={change.new}>{@html toHtml(change.new)}</span></p>{/if}
+            {#if change.new}<p class="new"><span class="sign"><Icon of={IcPlus} label="Added" /></span><span data-hide={theScripts(change, change.new) || undefined} use:math={change.new}>{@html toHtml(change.new)}</span></p>{/if}
             {#if change.field === 'files' && filesNotIn(files(change.new), files(change.old)).length}
               <div class="moved"><FilePreviews {dir} files={filesNotIn(files(change.new), files(change.old))} /></div>
             {/if}

@@ -1,4 +1,12 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcChevronDown from '@lucide/svelte/icons/chevron-down';
+  import IcEye from '@lucide/svelte/icons/eye';
+  import IcMessageCircle from '@lucide/svelte/icons/message-circle';
+  import IcPlus from '@lucide/svelte/icons/plus';
+  import IcSearch from '@lucide/svelte/icons/search';
+  import IcSettings from '@lucide/svelte/icons/settings';
+  import IcUndo2 from '@lucide/svelte/icons/undo-2';
   import Notice from './Notice.svelte';
   import { settingsAsk } from '../lib/help.svelte';
   import { keys } from '../lib/keys';
@@ -158,7 +166,7 @@
   <span class="split">
     <button class="primary small" onclick={() => start()}>New script</button>
     <button class="primary small more" aria-label="More ways to start" aria-expanded={menu} onclick={() => (menu = !menu)}>
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+      <Icon of={IcChevronDown} size={14} />
     </button>
     {#if menu}
       <div class="menu" role="menu">
@@ -170,13 +178,13 @@
           <hr />
         {/if}
         <button role="menuitem" class="add" onclick={() => start(null, true)}>
-          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>New template
+          <Icon of={IcPlus} size={14} />New template
         </button>
       </div>
     {/if}
   </span>
   <button class="round" aria-label="Settings" title="Settings" onclick={() => (tuning = true)}>
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+    <Icon of={IcSettings} size={18} />
   </button>
   <HelpMenu />
 </header>
@@ -259,7 +267,7 @@
           <!-- A published row (YT-1) is taller: the thumbnail, and the video's title and date under the script's name. -->
           <div class="line" class:out={isOut(script)}>
           <a class="row" href={routeHash(script.path)} data-name={script.path[0]} use:watch onclick={() => open(script)} {@attach resting(() => readAhead(folder, script.path))}>
-            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{script.title}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Your review</span>{/if}{#if me?.branch}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path><circle cx="12" cy="12" r="3"></circle></svg>Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6.2A8 8 0 1 1 21 12z"></path></svg>{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h11a5 5 0 0 1 0 10h-3"></path></svg>Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>{me.finds} to find</span>{/if}</span>
+            <span class="title-cell">{#if isOut(script)}<span class="thumb">{#if at?.video.thumbnail}<Thumbnail dir={at.dir} path={at.video.thumbnail} small />{/if}</span>{/if}<span class="names"><span class="title" data-hide>{script.title}</span>{#if at && (at.video.title || at.video.published)}<span class="video">{#if at.video.title}<span class="video-title" data-hide>{at.video.title}</span>{/if}{#if publishedOn(at.video.published)}<span class="video-date">{at.video.title ? ' · ' : ''}{publishedOn(at.video.published)}</span>{/if}</span>{/if}</span>{#if script.counts?.flagged}<span class="flagged"><FlagIcon size={12} />{script.counts.flagged} flagged</span>{/if}{#if script.counts?.missing}<span class="missing">{script.counts.missing} missing</span>{/if}{#if me?.review}<span class="mine"><Icon of={IcEye} size={12} />Your review</span>{/if}{#if me?.branch}<span class="mine"><Icon of={IcEye} size={12} />Your review{' · '}<span data-hide>{me.branch.name}</span></span>{/if}{#if me?.replies}<span class="mine"><Icon of={IcMessageCircle} size={12} />{me.replies === 1 ? '1 reply' : `${me.replies} replies`}</span>{/if}{#if me?.back}<span class="mine"><Icon of={IcUndo2} size={12} />Sent back to you</span>{/if}{#if me?.finds}<span class="mine"><Icon of={IcSearch} size={12} />{me.finds} to find</span>{/if}</span>
             {#if script.template}
               <span class="status"><span class="dot template" aria-hidden="true"></span>Template</span>
             {:else if isOut(script)}

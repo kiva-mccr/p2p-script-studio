@@ -32,7 +32,7 @@ test('a short name in Credits adds a speaker above the dialogue; a row is said b
   await expect(first).toHaveAccessibleName('Speaker, row 1: Narrator. Click to change');
   await first.click();
   const list = page.getByRole('menu', { name: 'Who says this row' });
-  await expect(list.getByRole('menuitemradio')).toHaveText(['NNarrator✓', 'JJo']); // each with its dot's initial
+  await expect(list.getByRole('menuitemradio')).toHaveText(['NNarrator', 'JJo']); // each with its dot's initial
   await expect(list.getByRole('menuitemradio', { name: 'Narrator' })).toHaveAttribute('aria-checked', 'true');
   await list.getByRole('menuitemradio', { name: 'Jo' }).click();
   await expect(list).toBeHidden();
@@ -104,7 +104,7 @@ test('the speaker list by keyboard, and a first letter picks without opening it'
 
   // Enter opens the list; the arrows move, Enter picks; Esc closes it and changes nothing.
   await page.keyboard.press('Enter');
-  await expect(list.getByRole('menuitemradio')).toHaveText(['NNarrator✓', 'JJo', 'MMaya', 'MMilo']);
+  await expect(list.getByRole('menuitemradio')).toHaveText(['NNarrator', 'JJo', 'MMaya', 'MMilo']);
   await expect(list.getByRole('menuitemradio', { name: 'Narrator' })).toBeFocused();
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
@@ -141,13 +141,13 @@ test('the speaker helper starts off; on, a ▾ on the speaker and "Type a letter
 
   await page.evaluate(() => localStorage.setItem('helpers-on', 'speaker-list'));
   await page.reload();
-  await expect(first).toHaveText('Narrator▾');
+  await expect(first).toHaveText('Narrator');
   await expect(first).toHaveAccessibleName('Speaker, row 1: Narrator. Click to change');
   await first.click();
   await expect(list.locator('.act-head')).toHaveText('Type a letter to pick');
-  await expect(list.getByRole('menuitemradio')).toHaveText(['NNarrator✓', 'JJo']);
+  await expect(list.getByRole('menuitemradio')).toHaveText(['NNarrator', 'JJo']);
   await page.keyboard.press('Escape');
   await expect(first).toBeFocused();
   await page.keyboard.press('j');
-  await expect(first).toHaveText('Jo▾');
+  await expect(first).toHaveText('Jo');
 });

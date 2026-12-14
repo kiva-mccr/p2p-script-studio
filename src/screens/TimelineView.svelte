@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcSlidersHorizontal from '@lucide/svelte/icons/sliders-horizontal';
   import { keys } from '../lib/keys';
   import type { Caption } from '../lib/caption';
   import { playback, rateText } from '../lib/speed.svelte';
@@ -33,7 +35,7 @@
 <span class="view" {@attach outside(() => (open = false))}>
   <button class="open" class:on={open} aria-expanded={open} aria-label="View{changed.length ? `: ${changed.join(', ')}` : ''}"
     title="Speed, text on the preview{shape ? ' and the video’s shape' : ''}" onclick={() => (open = !open)}>
-    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12" /><circle cx="16" cy="6" r="2" /><circle cx="10" cy="12" r="2" /><circle cx="18" cy="18" r="2" /></svg>
+    <Icon of={IcSlidersHorizontal} size={14} />
     View{#each changed as what (what)}<span class="dot">{' · '}</span><b>{what}</b>{/each}
   </button>
   {#if open}
@@ -55,7 +57,7 @@
   .view { position: relative; flex: none; }
   .open { display: inline-flex; align-items: center; gap: 0; min-height: 44px; padding: 0 6px; border: 0; border-radius: var(--radius-m); background: none; font-size: var(--text-m); color: var(--accent); cursor: pointer; white-space: nowrap; }
   .open.on { background: var(--accent-tint); font-weight: 600; }
-  .open svg { flex: none; margin-right: 5px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+  .open :global(svg) { flex: none; margin-right: 5px; }
   .dot { white-space: pre; }
   /* The drawer sits at the bottom of the window, so the panel opens upwards, over the script. */
   .panel { position: absolute; right: 0; bottom: calc(100% + 4px); z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 12px;

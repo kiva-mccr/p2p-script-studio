@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcPencil from '@lucide/svelte/icons/pencil';
   import Notice from './Notice.svelte';
   // Settings › Help and helpers (AR-7, mock-up https://claude.ai/artifact/6Y2RReU2NkQMrcwL9pF9i5): the signs for people new to
   // the app, each with a switch and two working pictures of what it adds, Off and On (the user's standing rule,
@@ -71,7 +73,7 @@
       <span class="sample" title="Double-click or F2 to rename" tabindex="0" data-hide={names[pic][key] === START[key] ? undefined : ''}
         ondblclick={() => (editing = { pic, key })} onkeydown={(e) => e.key === 'F2' && (editing = { pic, key })}>{names[pic][key]}</span>
       {#if pic}<button class="pen" aria-label="Rename {names[pic][key]}" title="Rename" onclick={() => (editing = { pic, key })}>
-          <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M11 2l3 3-8 8H3v-3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" /></svg></button>{/if}
+          <Icon of={IcPencil} size={12} /></button>{/if}
     {/if}
   </span>
 {/snippet}

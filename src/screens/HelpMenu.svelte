@@ -6,6 +6,8 @@
 </script>
 
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcQuestionMark from '@lucide/svelte/icons/question-mark';
   import { keys } from '../lib/keys';
   import { example, feedback, update } from '../lib/help.svelte';
   import { REPO, versionLabel, versionTip, type Version } from '../lib/version';
@@ -30,7 +32,7 @@
 
 
 <span class="help-menu {tone}" {@attach outside(() => (open = false))}>
-  <button class="q round" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-expanded={shown} onclick={() => (open = !open)}>?</button>
+  <button class="q round" data-tour="help" aria-label="Help and version" title="Feedback, GitHub and the version" aria-expanded={shown} onclick={() => (open = !open)}><Icon of={IcQuestionMark} size={16} /></button>
   {#if shown}
     <div class="list" role="menu" data-tour-with="help" aria-label="Help and version">
       <button role="menuitem" onclick={() => ((open = false), feedback.asked++)}>Feedback…</button>

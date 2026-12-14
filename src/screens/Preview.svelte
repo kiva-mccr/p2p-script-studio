@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcPause from '@lucide/svelte/icons/pause';
+  import IcPlay from '@lucide/svelte/icons/play';
   import { type Preview } from '../lib/preview';
   import { clock } from '../lib/time';
   import { badges, croppedSize, cropTransform, editedLength, sourceCrop, type ClipEdit } from '../lib/clipedit';
@@ -69,7 +72,7 @@
       <button type="button" class="play-over" aria-label="Pause {name}" onclick={() => (paused = true)}></button>
     {:else}
       <button type="button" class="play-over" aria-label="Play {name} here, as edited" onclick={() => ((started = true), (paused = false))}>
-        <span class="disc"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L13 8 L4 14 Z" fill="#fff"></path></svg></span>
+        <span class="disc"><Icon of={IcPlay} size={16} on class="on-dark" /></span>
       </button>
     {/if}
     <span class="badges">{#each badges(edit) as b (b)}<span>{b}</span>{/each}</span>
@@ -83,7 +86,7 @@
       <!-- The still from the start (AP-39): the player is only made when ▶ is pressed. -->
       <img src={preview.still} alt="" />
       <button type="button" class="play-over" aria-label="Play {name} here" onclick={() => (started = true)}>
-        <span class="disc"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L13 8 L4 14 Z" fill="#fff"></path></svg></span>
+        <span class="disc"><Icon of={IcPlay} size={16} on class="on-dark" /></span>
       </button>
       {#if Number.isFinite(preview.duration)}<span class="length">{clock(preview.duration)}</span>{/if}
     {/if}
@@ -94,9 +97,9 @@
     <button type="button" class="round" aria-label="{playing ? 'Pause' : 'Play'} {name}"
       onclick={() => (playing ? media?.pause() : play())}>
       {#if playing}
-        <svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><rect x="2" y="1" width="3.5" height="12" fill="#fff"></rect><rect x="8.5" y="1" width="3.5" height="12" fill="#fff"></rect></svg>
+        <Icon of={IcPause} size={12} on class="on-dark" />
       {:else}
-        <svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2 L13 8 L4 14 Z" fill="#fff"></path></svg>
+        <Icon of={IcPlay} size={12} on class="on-dark" />
       {/if}
     </button>
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->

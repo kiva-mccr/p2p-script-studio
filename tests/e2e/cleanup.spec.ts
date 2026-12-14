@@ -40,7 +40,7 @@ test('the mic records at once, a ring fills for a second, then ■ is the cue; t
   await page.getByRole('button', { name: 'Record row 1', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Getting ready…' })).toBeVisible();
   await expect(page.locator('.mic.cue .ring')).toBeVisible();
-  await expect(page.getByRole('status').filter({ hasText: '● Recording' })).toBeVisible({ timeout: 3000 });
+  await expect(page.getByRole('status').filter({ hasText: 'Recording' })).toBeVisible({ timeout: 3000 });
   await expect(page.locator('.mic.cue')).toHaveCount(0);
   await expect(page.locator('.mic.on')).toHaveText('■');
   await page.waitForTimeout(300); // a take this long

@@ -1,4 +1,9 @@
 <script lang="ts">
+  import IcRectangleHorizontal from '@lucide/svelte/icons/rectangle-horizontal';
+  import IcRectangleVertical from '@lucide/svelte/icons/rectangle-vertical';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import Icon from './Icon.svelte';
+  import IcPlus from '@lucide/svelte/icons/plus';
   import { opens } from '../lib/opening.svelte';
   // Export > Print / PDF (EX-1, EX-9): the page as it will print, and Print's choices. Print… hands them to the Editor,
   // which mounts the real Print.svelte at the top level (the print CSS needs it there).
@@ -74,9 +79,9 @@
       <legend>Page</legend>
       <div class="turns">
         <label><input type="radio" name="page" checked={!printing.landscape} onchange={() => (printing.landscape = false)} />
-          <svg width="14" height="18" viewBox="0 0 14 18" aria-hidden="true"><rect x="1" y="1" width="12" height="16" rx="1.5" /></svg> Portrait</label>
+          <Icon of={IcRectangleVertical} size={18} /> Portrait</label>
         <label><input type="radio" name="page" checked={printing.landscape} onchange={() => (printing.landscape = true)} />
-          <svg width="18" height="14" viewBox="0 0 18 14" aria-hidden="true"><rect x="1" y="1" width="16" height="12" rx="1.5" /></svg> Landscape</label>
+          <Icon of={IcRectangleHorizontal} size={18} /> Landscape</label>
       </div>
     </fieldset>
     <fieldset>
@@ -91,9 +96,9 @@
     <label><input type="checkbox" checked={printing.lines > 0} onchange={(e) => setLines(e.currentTarget.checked)} /> Notes lines on every page</label>
     {#if printing.lines}
       <div class="count">Lines
-        <button type="button" aria-label="Fewer lines" disabled={lineCount <= 2} onclick={() => setLines(true, lineCount - 1)}>−</button>
+        <button type="button" aria-label="Fewer lines" disabled={lineCount <= 2} onclick={() => setLines(true, lineCount - 1)}><Icon of={IcMinus} /></button>
         <span aria-live="polite">{lineCount}</span>
-        <button type="button" aria-label="More lines" disabled={lineCount >= 8} onclick={() => setLines(true, lineCount + 1)}>+</button>
+        <button type="button" aria-label="More lines" disabled={lineCount >= 8} onclick={() => setLines(true, lineCount + 1)}><Icon of={IcPlus} /></button>
       </div>
     {/if}
     {#if cited}
@@ -116,7 +121,6 @@
   .turns label { flex: 1; min-height: 44px; padding: 0 10px; border: 1.5px solid var(--line-strong); border-radius: var(--radius-l); cursor: pointer; }
   .turns label:has(input:checked) { border-color: var(--accent); background: var(--accent-tint); }
   .turns input { margin: 0; }
-  .turns svg { fill: none; stroke: currentColor; stroke-width: 1.5; }
   .count { display: flex; align-items: center; gap: 8px; min-height: 32px; padding-left: 26px; color: var(--muted); }
   .count button { width: 32px; height: 32px; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--radius-m); background: var(--ground); color: var(--ink); font-size: var(--text-2xl); }
   .count button:disabled { color: var(--line-strong); }

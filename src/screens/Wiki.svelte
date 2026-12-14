@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcSearch from '@lucide/svelte/icons/search';
   import Notice from './Notice.svelte';
   import { opens } from '../lib/opening.svelte';
   import { untrack } from 'svelte';
@@ -111,7 +113,7 @@
       {#if pages}<span class="sum">{`${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`}{sourcesRead ? ` · ${cites.sources.length} ${cites.sources.length === 1 ? 'source' : 'sources'}` : ''}</span>{:else}<Loading text="Reading the wiki…" />{/if}
     </div>
     <label class="find">
-      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
+      <Icon of={IcSearch} size={14} />
       <input bind:value={query} placeholder="Search every page" aria-label="Search the wiki" />
     </label>
     {#if failed}<Notice>{failed}</Notice>{/if}

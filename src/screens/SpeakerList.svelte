@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
   // The speaker list (AR-7d, the user's pick 5C, mock-up https://claude.ai/artifact/FhrfW7uojamXXDRND9j3pq): a row's
   // speaker opens the cast as a list under it. Bits UI's DropdownMenu, as the right-click menu (screens/ActMenu.md):
   // the arrow keys, a first letter, Enter, Esc, focus and staying on screen are the library's. One for the whole app,
@@ -41,7 +43,7 @@
           {#each ask.names as name, i (name)}
             <DropdownMenu.RadioItem class="act" value={name}>
               {#snippet children({ checked })}<span class="who"><span class="initial" aria-hidden="true" style:background={ask.tints[i]} data-hide={name ? true : undefined}>{shown(name)[0].toUpperCase()}</span><span
-                data-hide={name ? true : undefined}>{shown(name)}</span></span>{#if checked}<span class="tick" aria-hidden="true">✓</span>{/if}{/snippet}
+                data-hide={name ? true : undefined}>{shown(name)}</span></span>{#if checked}<span class="tick"><Icon of={IcCheck} /></span>{/if}{/snippet}
             </DropdownMenu.RadioItem>
           {/each}
         </DropdownMenu.RadioGroup>

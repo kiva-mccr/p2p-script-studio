@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import { COLUMNS, type Folds } from '../lib/folds.svelte';
 
   // The three column headings, each with its ‹ to fold it away, or the › of a folded one (AP-17, RV-23). Placed in the
@@ -8,11 +11,11 @@
 
 {#each COLUMNS as col (col.key)}
   {#if folds.has(col.key)}
-    <span><button class="unfold" aria-label="Show {col.name}" title="Show {col.name}" onclick={() => folds.toggle(col.key)}>›</button></span>
+    <span><button class="unfold" aria-label="Show {col.name}" title="Show {col.name}" onclick={() => folds.toggle(col.key)}><Icon of={IcChevronRight} /></button></span>
   {:else}
     <span class="heading">{col.name}
       {#if folds.shut < COLUMNS.length - 1}
-        <button class="fold" aria-label="Fold {col.name} away" title="Fold away" onclick={() => folds.toggle(col.key)}>‹</button>
+        <button class="fold" aria-label="Fold {col.name} away" title="Fold away" onclick={() => folds.toggle(col.key)}><Icon of={IcChevronLeft} /></button>
       {/if}
     </span>
   {/if}

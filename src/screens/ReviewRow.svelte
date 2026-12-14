@@ -6,6 +6,8 @@
 </script>
 
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcCheck from '@lucide/svelte/icons/check';
   import { tick } from 'svelte';
   import { fieldText as text, type Field, type Flag } from '../lib/comments';
   import type { Column, Folds } from '../lib/folds.svelte';
@@ -94,7 +96,7 @@
     {#if was !== undefined}<span class="tag" title={by ? `${by.who} · ${at(Date.parse(by.when))}` : undefined}>{was ? 'Changed' : 'New'}</span>{/if}
     {#if by}
       <span class="by-who" data-hide>{by.who}</span>
-      <button class="seen" aria-label="Seen, row {n}" title="Seen: clear this mark" onclick={onSeen}>✓</button>
+      <button class="seen" aria-label="Seen, row {n}" title="Seen: clear this mark" onclick={onSeen}><Icon of={IcCheck} /></button>
     {/if}
     <button class="add" aria-label="Comment on row {n}" title="Comment on this row" onclick={onComment}>Comment</button>
   </div>

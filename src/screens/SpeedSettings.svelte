@@ -1,4 +1,7 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcMinus from '@lucide/svelte/icons/minus';
+  import IcPlus from '@lucide/svelte/icons/plus';
   // Settings › Speaking speed (ST-1; General's Read time until then): the speed the read time is worked out at (AP-12).
   // voiceWpm: the script's takes' speed together, offered as the speed (0 with no takes).
   import { setSpeed, speaking } from '../lib/readtime.svelte';
@@ -8,10 +11,10 @@
 
 <label for="speed">Words a minute</label>
 <div class="speed">
-  <button class="step" aria-label="Slower" onclick={() => setSpeed(speaking.wpm - 10)}>−</button>
+  <button class="step" aria-label="Slower" onclick={() => setSpeed(speaking.wpm - 10)}><Icon of={IcMinus} /></button>
   <input id="speed" type="number" min="60" max="400" step="5" value={speaking.wpm}
     onchange={(e) => { setSpeed(Number(e.currentTarget.value)); e.currentTarget.value = String(speaking.wpm); }} />
-  <button class="step" aria-label="Faster" onclick={() => setSpeed(speaking.wpm + 10)}>+</button>
+  <button class="step" aria-label="Faster" onclick={() => setSpeed(speaking.wpm + 10)}><Icon of={IcPlus} /></button>
 </div>
 <p class="hint help">150 is a calm speaking speed. The teleprompter uses this speed too.</p>
 {#if voiceWpm && voiceWpm !== speaking.wpm}

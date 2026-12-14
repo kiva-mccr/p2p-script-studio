@@ -9,5 +9,7 @@ inspiration, not a copy of it.
 
 ## Rules and pitfalls
 
+- UI-7 left it hand-drawn (Kiva's pick is a settled decision) at Lucide's line weight, 1.75; the one icon not
+  Lucide's, held by `rules.test.ts`'s list of pictures.
 - Stroke only, in `currentColor`, so it follows the button's or toast's text. Keep the detail low: it must read at
   16 px (checked at 16, 18 and 24 px when drawn).

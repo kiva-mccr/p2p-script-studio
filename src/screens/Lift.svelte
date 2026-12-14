@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Icon from './Icon.svelte';
+  import IcTrash from '@lucide/svelte/icons/trash';
   // Lifting and carrying (AR-7c): everything inside can be picked up, by a grip at once or by a held press (a ring
   // fills, the user's pick 2C), and put down somewhere. The carrying is dnd-kit's; this file says when a press lifts,
   // draws the ring, and shows the red bin beside a file carried out of the rows. See Lift.md.
@@ -190,7 +192,7 @@
 {/if}
 {#if words}
   <span class="bin" popover="manual" {@attach top} style:left="{where.x}px" style:top="{where.y}px" role="status" aria-label={words}>
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M6 6l1 14h10l1-14" /><path d="M10 11v5M14 11v5" /></svg>
+    <Icon of={IcTrash} size={18} />
   </span>
 {/if}
 

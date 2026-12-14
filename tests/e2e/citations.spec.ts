@@ -58,7 +58,7 @@ test('select words, Cite, pick a source from the wiki: a tag in script.md, [1] i
   const card = page.getByRole('group', { name: 'Citation [1]' });
   await expect(card.getByText('How Leaves Make Food')).toBeVisible();
   await expect(card.getByText('“Each leaf is a factory floor.”')).toBeVisible();
-  await expect(card.getByRole('link', { name: 'Open link ↗' })).toHaveAttribute('href', 'https://example.com/leaves');
+  await expect(card.getByRole('link', { name: 'Open link' })).toHaveAttribute('href', 'https://example.com/leaves');
   await card.getByRole('button', { name: 'Remove citation' }).click();
   await expect(box).toHaveValue('Every leaf you have ever seen is running a tiny factory.');
 });

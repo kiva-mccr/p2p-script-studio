@@ -1,4 +1,7 @@
 <script lang="ts">
+  import IcBookmark from '@lucide/svelte/icons/bookmark';
+  import Icon from './Icon.svelte';
+  import IcChevronRight from '@lucide/svelte/icons/chevron-right';
   import PersonDot from './PersonDot.svelte';
   import Notice from './Notice.svelte';
   import { glide } from '../lib/glide';
@@ -208,7 +211,7 @@
     <p class="text">Replace “<span class="old" data-hide>{t.comment.quote}</span>” with “<span class="new" data-hide>{t.comment.replace}</span>”.</p>
     {#if t.comment.text}
       <button type="button" class="why" class:open={whyShown} aria-expanded={whyShown} onclick={() => (whyShown = !whyShown)}>
-        <span class="chev" aria-hidden="true">›</span><span class="why-text"><b>Why:</b> <span data-hide use:math={t.comment.text}>{@html toHtml(t.comment.text)}</span></span>
+        <span class="chev"><Icon of={IcChevronRight} /></span><span class="why-text"><b>Why:</b> <span data-hide use:math={t.comment.text}>{@html toHtml(t.comment.text)}</span></span>
       </button>
     {/if}
   {:else}
@@ -292,9 +295,7 @@
   {@const label = kit.saved ? (kit.open ? 'Saved as a lesson: open it' : 'Saved as a lesson in the wiki') : 'Save as a lesson'}
   <button class="bookmark" class:saved={!!kit.saved} aria-label={label} title={label} aria-expanded={kit.saved ? undefined : lessoning}
     aria-disabled={!!kit.saved && !kit.open} onclick={bookmark}>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill={kit.saved ? 'currentColor' : 'none'} fill-opacity="0.15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />{#if kit.saved}<path d="M12 7v6M9 10h6" />{/if}
-    </svg>
+    <Icon of={IcBookmark} size={16} on={!!kit.saved} />
   </button>
 {/snippet}
 
