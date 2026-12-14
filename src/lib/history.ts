@@ -309,9 +309,11 @@ export async function addVersion(
 // A version with nothing in it of its own (HI-9, the user's words 2026-12-14: "if nothing differs from base and isn't
 // a status change"): its text is the version it was made from's (a split differs only by its forced draft status),
 // it isn't a send, an approval, a published video or a start, and nothing is built on it yet (no version made from
-// it, no branch split from it: `from`, the branch records' starting versions). Such a version can be deleted.
+// it, no branch split from it: `from`, the branch records' starting versions), and it isn't a join. Such a version
+// can be deleted.
 export function unchanged(versions: Version[], v: Version, from: string[]): boolean {
-  if (v.kind === 'review' || v.kind === 'restart' || v.kind === 'outside' || v.official) return false;
+  // A join (`merge`) may have closed the branches it took from: it stays, as its Undo is the one that opens them.
+  if (v.kind === 'review' || v.kind === 'restart' || v.kind === 'outside' || v.kind === 'merge' || v.official || v.parents.length !== 1) return false;
   const base = versions.find((p) => p.id === v.parents[0]);
   if (!base || (v.kind !== 'split' && base.sha256 !== v.sha256)) return false;
   return !from.includes(v.id) && !versions.some((o) => o.parents.includes(v.id));

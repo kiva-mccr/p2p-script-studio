@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
-import { arrivedOnReview, arriveOnReview, branchFolder, branchName, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty } from '../../src/lib/branches';
+import { arrivedOnReview, arriveOnReview, branchFolder, branchName, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved } from '../../src/lib/branches';
 import { addVersion, listVersions, outForReview, putVersionBack, takeVersion, unchanged } from '../../src/lib/history';
 import { readScript, writeScriptFile } from '../../src/lib/folder';
 import { writeChange } from '../../src/lib/changefiles';
@@ -123,6 +123,9 @@ describe('deleting what has nothing of its own (HI-9)', () => {
     all = await listVersions(dir);
     expect(unchanged(all, w2, [])).toBe(true);
     expect(unchanged(all, w2, [w2.id])).toBe(false); // a branch starts from it
+    // A join that took nothing new may have closed branches: it stays.
+    const join = await addVersion(dir, { parents: [w2.id, first.id], who: 'Sam', kind: 'merge', note: 'Joined lines', text: 'two' }, at(5));
+    expect(unchanged(await listVersions(dir), join, [])).toBe(false);
     // A split is its base with the status put back to draft: still nothing of its own.
     const branch = await splitOff(dir, 'Oops', 'Sam', { ...edit, text: '---\nstatus: in review\n---\ntwo' }, at(6));
     all = await listVersions(dir);
@@ -138,12 +141,15 @@ describe('deleting what has nothing of its own (HI-9)', () => {
     await removeBranch(dir, branch, true, at(3));
     const taken = (await takeVersion(dir, split.id))!;
     expect(await listBranches(dir)).toEqual([]);
+    expect(await wasRemoved(dir, branch.id)).toBe(true);
+    expect(await wasRemoved(dir, 'nothere1')).toBe(false);
     expect((await listVersions(dir)).map((v) => v.id)).toEqual([first.id]);
     expect(await takeVersion(dir, split.id)).toBeNull();
     await putVersionBack(dir, taken);
     await removeBranch(dir, branch, false, at(4));
     expect((await listVersions(dir)).map((v) => v.id)).toEqual([first.id, split.id]);
     expect(await listBranches(dir)).toEqual([branch]);
+    expect(await wasRemoved(dir, branch.id)).toBe(false);
   });
 
   it('a branch with typing in its working copy, or someone else in it, is not empty', async () => {

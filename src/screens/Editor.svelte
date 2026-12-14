@@ -29,7 +29,7 @@
   import { comeAlong } from '../lib/comealong';
   import { backNote, holdEnds, listVersions, ofBranch, OUTSIDE, putVersionBack, recentVersions, reviewEnd, reviewNote, takeVersion, unchanged, type Version } from '../lib/history';
   import { Session } from '../lib/session.svelte';
-  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
+  import { arrivedOnReview, arriveOnReview, chooseBranch, chosenBranch, closeBranch, land, landed, leaveRemoved, listBranches, removeBranch, removedLeft, renameBranch, reviewed, splitOff, stillEmpty, wasRemoved, WORKING, type Branch, type Removed, type Reviewed } from '../lib/branches';
   import Assets from './Assets.svelte';
   import Comments from './Comments.svelte';
   import SendBack from './SendBack.svelte';
@@ -269,10 +269,12 @@
       if (file.branch && file.dir) {
         const branches = await listBranches(file.dir).catch(() => null);
         if (gone) return;
-        const listed = branches !== null;
         const mine = branches?.find((b) => b.id === file.branch);
         // A branch closed meanwhile (its lines were joined into another), or deleted (HI-9): back to script.md.
-        if (mine?.closed || (!mine && listed)) return void (chooseBranch(folder.name, path, ''), onBranch());
+        // One merely missing from the list (its record still syncing) is kept.
+        const deleted = !mine && branches !== null && (await wasRemoved(file.dir, file.branch).catch(() => false));
+        if (gone) return;
+        if (mine?.closed || deleted) return void (chooseBranch(folder.name, path, ''), onBranch());
         branchNamed = mine?.name ?? 'Branch';
       }
       const key = visitKey(folder.name, path);
@@ -290,7 +292,7 @@
       if (gone) return; // left meanwhile: no clock, no waiting join (KP-32)
       if (d) void voice.levelAll(d); // takes from before AU-11 even out too
       session.start();
-      if (removed && d) offerBack(d, removed);
+      if (removed && d) offerBack(d, removed, true);
       const waiting = landed(file.branch); // a join made from another branch lands here, now that this one is open
       if (waiting) void joinHere(waiting.text, waiting.from, waiting.close);
       if (d && file.script) {
@@ -395,29 +397,35 @@
       const line = now?.kind === 'split' ? branches.find((b) => b.id === now.branch) : undefined;
       if (!now || !unchanged(versions, now, branches.map((b) => b.from)) || (now.kind === 'split' && (!line || !(await stillEmpty(d, line, now, name))))) return void (notice = STAYS);
       if (line) await removeBranch(d, line, true);
+      const putBack = async () => void (line && (await removeBranch(d, line, false).catch(() => {})));
       const split = await takeVersion(d, now.id).catch(async (e) => {
-        if (line) await removeBranch(d, line, false).catch(() => {});
+        await putBack();
         throw e;
       });
-      if (!split) return void (notice = STAYS);
+      if (!split) return void (await putBack(), (notice = STAYS));
       if (line && line.id === file.branch) {
         leaveRemoved({ branch: line, split });
-        return void (await goInto(versions.find((x) => x.id === line.from)?.branch ?? ''));
+        // Back to the line it came from; one closed meanwhile is no place to work, so script.md.
+        const back = versions.find((x) => x.id === line.from)?.branch ?? '';
+        return void (await goInto(branches.some((b) => b.id === back && !b.closed) ? back : ''));
       }
       historyAt++;
-      offerBack(d, line ? { branch: line, split } : { split });
+      offerBack(d, line ? { branch: line, split } : { split }, false);
     } catch (e) {
       notice = problem("That couldn't be deleted. If the shared folder is busy, wait a moment and try again.", 'deleting a version', e);
     }
   }
-  // Undo: the version's file back, then its branch's record; a branch is gone into again.
-  function offerBack(d: FileSystemDirectoryHandle, gone: Removed | Pick<Removed, 'split'>) {
+  // Undo: the version's file back, then its branch's record; a branch that was open here is gone into again. A version
+  // someone saved after meanwhile (on the one it was made from) stays deleted: back, it would be a second newest.
+  function offerBack(d: FileSystemDirectoryHandle, gone: Removed | Pick<Removed, 'split'>, wasOpen: boolean) {
     const line = 'branch' in gone ? gone.branch : undefined;
+    const { version } = gone.split;
     undo.offer({ ...(line ? { name: line.name, what: ' deleted. Undo brings it back.' } : { what: 'Version deleted. Undo brings it back.' }), back: async () => {
+      if (!line && (await listVersions(d)).some((o) => o.parents.includes(version.parents[0]))) return void (notice = 'Someone has saved since, so it stays deleted.');
       await putVersionBack(d, gone.split);
-      if (!line) return void historyAt++;
-      await removeBranch(d, line, false);
-      await goInto(line.id);
+      if (line) await removeBranch(d, line, false);
+      if (line && wasOpen) await goInto(line.id);
+      else historyAt++;
     } });
   }
 

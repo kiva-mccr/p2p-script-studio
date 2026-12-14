@@ -72,9 +72,16 @@ export async function removeBranch(dir: FileSystemDirectoryHandle, branch: Branc
  * changes/, and nobody but `me` has it open. Read fresh, just before deleting it. */
 export async function stillEmpty(dir: FileSystemDirectoryHandle, branch: Branch, split: Version, me: string): Promise<boolean> {
   const copy = await branchFolder(dir, branch.id);
-  if (!copy) return true; // nothing there to lose
+  if (!copy) return false; // not here yet (still syncing): it may hold more than its split
   const [text, waiting, open] = await Promise.all([readScript(copy).catch(() => null), listChanges(copy), readEditing(copy)]);
-  return (text === null || text === split.text) && !waiting.length && !othersEditing(open, me).length;
+  return text === split.text && !waiting.length && !othersEditing(open, me).length;
+}
+
+/** The newest record about a branch says it was deleted (HI-9). False while it can't be read (still syncing). */
+export async function wasRemoved(dir: FileSystemDirectoryHandle, id: string): Promise<boolean> {
+  let newest: Branch | undefined;
+  for (const [, branch] of await records.readAll(dir)) if (branch.id === id) newest = branch;
+  return !!newest?.removed;
 }
 
 // A branch deleted while it was open here (HI-9): the script opens again on the line it came from, on History, with
