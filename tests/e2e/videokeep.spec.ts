@@ -78,3 +78,22 @@ test('with the timeline folded no video is copied; unfolding copies the first on
   await timeline(page).getByRole('button', { name: /^Timeline/ }).click();
   await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('3');
 });
+
+// KP-44 (Kiva's report and pick A, 2026-12-14): a copy from this computer takes a few ms, and "Loading videos…" flashed
+// in beside View for a frame at each cut, so View jumped left and back. Now it shows only after half a second.
+test('a quick copy never flashes "Loading videos" in, so View stays put (KP-44)', async ({ page }) => {
+  const clip = await webm(page, 600);
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { seen: string[] }).seen = seen;
+    new MutationObserver(() => {
+      if (document.querySelector('.keeping')) seen.push('keeping');
+    }).observe(document, { childList: true, subtree: true });
+  });
+  await setUp(page, '#/Episode%2003', fiveFiles(clip));
+  await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('3');
+  await timeline(page).getByRole('button', { name: /^Row 5 · / }).click();
+  await expect.poll(() => keptCount(page), { timeout: 15000 }).toBe('4');
+  const seen = await page.evaluate(() => (window as unknown as { seen: string[] }).seen);
+  expect(seen).not.toContain('keeping');
+});
