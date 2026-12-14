@@ -4,7 +4,7 @@
   let { size = 18 }: { size?: number } = $props();
 </script>
 
-<svg class="broom" aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+<svg class="broom" aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
   <path d="M21 3 15 9" />
   <path d="M13.2 7.6 16.4 10.8 14.2 13 11 9.8z" />
   <path d="M11 9.8 14.2 13 Q12.5 18.5 9.6 21.4 Q4.5 21 2.6 14.4 Q6 13 11 9.8z" />
