@@ -1230,6 +1230,12 @@ and suggestions, keeps every version, and exports them for production.
   a row's Images & files and press Ctrl+V; a screen grab is saved into the script's `assets` folder as "pasted
   2026-11-19 06-40.png" (local time) and added to the row, as Choose a file… does (Ctrl+Z takes it back). Only
   pictures are taken; text still pastes into the link box. A grey "or paste a picture (Ctrl+V)" beside + Add.
+- [x] **RV-34** No loose list of file names under Review's pictures (the user, 2026-12-14: "all the file names
+  visible on the review tab feels weird"; mock-up https://claude.ai/artifact/S1trR8XR8k1aDCUa54jjbx, the user's pick
+  A, "Like Write"). A picture's name lies over its bottom (a video's over its top) and shows only under the mouse, as
+  in Write; its words can still be selected to comment on, and a name an open comment quotes stays shown. Files with
+  no picture (a link, a sound, a document with none, words still to find) are chips. Laid out with CSS anchor
+  positioning, so the names stay in the cell's text for quotes. Built 2026-12-14.
 - [x] **RV-33** Media previews in Review and History (the user, 2026-12-10: "I don't see media previews in review,
   or history"; never built, not a regression. Mock-up agreed: https://claude.ai/artifact/6yzerV1QrSQcoaTFnJ55bK).
   Review's Images & files column shows Write's previews (120 px, the user's pick of two sizes) above the file names,
@@ -1861,6 +1867,16 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     tooltips by Bits UI, already in: screens/IconButton.svelte) for See it big (the word "Look" before), Grid / List
     and the big view's arrows, × and open in a new tab; and "view should just view": the big view has no Tick or Add.
     Not taken: Tabler and Phosphor icons (as good, Lucide is the most used), our own drawn icons (more of our code).
+  - [x] **AS-18** Quick-add missing assets (Kiva, 2026-12-14: "assets still to find or fill should have a quick add
+    feature to add them in"; mock-up https://claude.ai/artifact/6y7zEg1CAirZTadsYYsNfK). Kiva's picks: A, an Add button
+    on each note still to find in the Assets tab (Choose a file…, Reuse a file…, Paste a link; or drop a file on the
+    note), filling every row that has the note, one Undo; the file named after the note; missing files too (Find it…
+    copies a file in under the missing name, so no row changes). screens/QuickAdd.svelte, screens/AddMenu.svelte
+    (Bits UI's menu), lib/fill.ts. No new library: Uppy, FilePond and browser-fs-access are made for uploading to a
+    server. Not taken: B, a "Fill one by one" window; Add on the note's chip in Write.
+  - [ ] **AS-19** (idea, unranked; Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more
+    elsewhere"): use AddMenu (an outlined button with its icon, a menu with a grey line on top and an icon on each
+    way) in other places, such as a row's + Add in Write. Not built.
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

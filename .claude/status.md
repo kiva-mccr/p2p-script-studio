@@ -16,6 +16,7 @@ history is in git (`git log -- .claude/status.md`).
   HI-8 is done (History's timeline labels only the dots with room, the rest on hover; the user's pick B, 2026-12-14).
   KP-33 is done (the timeline stays on the bottom edge of a short script with a side panel open).
   SB-29 is done (a clip's run-on joined to its tile in one outline; a long clip stops at its row's end by default).
+  RV-34 is done (Review's pictures carry their names on hover, as in Write, the user's pick 2026-12-14).
   EQ-3 is done (the user's report, 2026-12-14): MathLive's ☰ menu closes on Esc, ☰ again or a click in the
   equation; its keyboard no longer covers the row; ∑ Equation adds an empty one (samples gone). EQ-4 waits to be ranked.
   Each in ROADMAP.md "Known problems"; at most two building at once.
@@ -23,6 +24,8 @@ history is in git (`git log -- .claude/status.md`).
   chips, forgiving Find), AS-16b (Space to look, arrow keys), AS-16c (List view, right-click, Rename in Assets) and
   AS-16d (sound waveforms, hover to hear) are done: AS-16 is finished. AS-17 (clearer controls, the user's picks: a
   double-click shows a file big, Lucide icons with tooltips, the big view only views, the Assets tab shows big) is done.
+- AS-18 (quick-add missing assets, the user's picks 2026-12-14: Add on a note still to find, named after the note;
+  Find it… on a missing file) is done. AS-19 (use the add menu's style elsewhere) waits to be ranked.
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
 
 ## Next
@@ -35,7 +38,7 @@ history is in git (`git log -- .claude/status.md`).
 - WK-1 (a wiki calculator's picture into the files): Take a picture and Replace tried in real Chrome or Edge
   (docs/known-gaps.md).
 - AP-36: which pop-up opened away from where they looked (they don't remember; open until seen again).
-- Unranked ideas: IM-1 to IM-6, FT-1, ME-2, PL-2, SM-3, SM-6.
+- Unranked ideas: IM-1 to IM-6, FT-1, ME-2, PL-2, SM-3, SM-6, AS-19.
 
 ## Standing notes
 - New problems go in ROADMAP.md "Known problems" (KP-*), not only docs/known-gaps.md.

@@ -38,11 +38,13 @@
 
   // The wiki's files come first (AP-69). `wiki`: adding to a wiki page, so a picked file goes into wiki/assets and
   // onAdd gets its name (links are left out: a page links with Markdown).
-  let { root, here = '', dir, row = 0, wiki = false, onAdd, onClose }: {
-    root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; wiki?: boolean;
+  let { root, here = '', dir, row = 0, where = '', one = false, wiki = false, onAdd, onClose }: {
+    root: FileSystemDirectoryHandle; here?: string; dir?: FileSystemDirectoryHandle; row?: number; where?: string; one?: boolean; wiki?: boolean;
     onAdd?: (added: { line: string; from: string }[]) => void; onClose: () => void;
   } = $props();
   opens('window: Shared files', () => !!groups);
+  // Where the files go, on the Add button: the page, a row, or `where` (AS-18: the rows a note in Assets is in).
+  const addTo = $derived(wiki ? 'the page' : where || `row ${row}`);
 
   let groups = $state<SharedScript[] | null>(null);
   let failed = $state(''); // what went wrong, shown in place of the list or at the foot
@@ -71,6 +73,8 @@
   }
   function tick(g: SharedScript, f: SharedFile) {
     const at = placeOf(g, f);
+    // `one` (AS-18, a missing file found again): a tick takes the place of the last, and a link can't be ticked.
+    if (one) return void (picked = at < 0 && f.kind !== 'link' ? [{ group: g, file: f }] : []);
     picked = at < 0 ? [...picked, { group: g, file: f }] : picked.filter((_, k) => k !== at);
   }
 
@@ -303,7 +307,7 @@
   // window closes. One fails (KP-13): the row gets only the ones copied, and the window stays open with the failed
   // one and the rest still ticked and the message shown (onAdd never closes it, so a partial add can't hide them).
   async function add(only?: Pick) {
-    const list = only ? [only] : picked;
+    const list = (only ? [only] : picked).filter((p) => !one || p.file.kind !== 'link').slice(0, one ? 1 : undefined);
     if (!list.length || adding || !onAdd || (!dir && !wiki)) return;
     adding = true;
     const done: { line: string; from: string }[] = [];
@@ -414,7 +418,7 @@
         {:else if picked.length}{saying()}{#if picked.length > 1}<button class="clear" onclick={() => (picked = [])}>Clear</button>{/if}
         {:else}Pick one or more files.{' '}<span class="help">Double-click shows one big.</span>{/if}{#if onAdd && helpers.on('pick-keys') && picked.length < 2}{' '}<span class="keys help">Shift+click ticks a run.</span>{/if}
       </span>
-      {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${wiki ? 'the page' : `row ${row}`}` : wiki ? 'Add to the page' : `Add to row ${row}`}</button>{/if}
+      {#if onAdd}<button class="dark" disabled={!picked.length || adding} onclick={() => add()}>{picked.length > 1 ? `Add ${picked.length} to ${addTo}` : `Add to ${addTo}`}</button>{/if}
     </div>
     {#if look}
       {@const { group: lg, file: lf } = look}

@@ -278,6 +278,36 @@ test('Review and History show the files\' previews too, History only for files p
   await expect(page.getByLabel('Images & files, row 1')).toContainText('sketch.bmp');
   await expect(files.getByRole('button', { name: 'Open sketch.bmp' })).toHaveCount(0);
 
+  // No list of names under the pictures (Kiva, 2026-12-14): a picture's name lies over it and shows only under the
+  // mouse, still in the cell's text to select; a file with no picture is a chip.
+  const cell = page.getByLabel('Images & files, row 1');
+  const name = cell.locator('.over').filter({ hasText: 'old.bmp' });
+  const opacity = () => name.evaluate((el) => getComputedStyle(el).opacity);
+  await expect.poll(opacity).toBe('0');
+  await expect(cell.locator('.chip')).toHaveText('sketch.bmp');
+  const shot = files.getByRole('button', { name: 'Open old.bmp' });
+  await shot.hover();
+  await expect.poll(opacity).toBe('1');
+  const [over, under] = [(await name.boundingBox())!, (await shot.locator('..').boundingBox())!]; // over its picture's box
+  expect(over.y + over.height).toBeCloseTo(under.y + under.height, 0);
+  expect(over.x).toBeGreaterThanOrEqual(under.x - 1);
+  await page.mouse.move(0, 0);
+  await expect.poll(opacity).toBe('0');
+  // Its words can be selected to comment on; once a comment quotes it, the name stays shown.
+  await shot.hover();
+  await expect.poll(opacity).toBe('1');
+  const words = (await name.locator('span').boundingBox())!;
+  await page.mouse.move(words.x + 1, words.y + words.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(words.x + words.width - 1, words.y + words.height / 2, { steps: 4 });
+  await page.mouse.up();
+  const form = page.getByRole('form', { name: 'New comment' });
+  await expect(form.locator('blockquote')).toHaveText('old.bmp');
+  await form.getByLabel('Comment', { exact: true }).fill('Is this the right shot?');
+  await form.getByRole('button', { name: 'Add comment' }).click();
+  await page.mouse.move(0, 0);
+  await expect.poll(opacity).toBe('1');
+
   // History: old.bmp taken out (grey), new.bmp put in; kept.bmp, there both times, gets no preview.
   await page.getByRole('link', { name: 'Video Scripts' }).click();
   await writeFile(page, 'Shots/script.md', shots(['kept.bmp', 'new.bmp', 'sketch.bmp (timeline)']), { outside: true });

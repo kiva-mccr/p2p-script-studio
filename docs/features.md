@@ -105,7 +105,8 @@ Status: a first working version. What it does today:
   in place, a slim player for sound, or the first lines of a Word, text, Markdown or CSV file. Other kinds
   (PowerPoint, zip…) show their kind and size. A file with a preview has no name below it: hovering the preview
   fades its name and × in over its bottom, so the row keeps its height. Click a preview or a name to open the file. Review
-  shows the same previews above the file names, and History shows them for the files a version put in or took out
+  shows the same previews, each with its name over it on hover as in Write (a name can still be selected to comment
+  on, and one a comment quotes stays shown), and the files with no preview as chips; and History shows them for the files a version put in or took out
   (taken out in grey). Previews are small copies
   (a video shows a still until you press ▶), made as their rows come near the screen; until then a grey box holds
   the place, so long scripts with big photos scroll smoothly. A picture's small copy, or a video's still, is kept in this browser (about
@@ -534,6 +535,10 @@ Status: a first working version. What it does today:
   Each shot still to find or film can be given to one or more people: + Who picks from the folder's people (Credits)
   or takes a name typed in, × takes someone off. Saved in the script's Files line (`(to find: Ana, Sam)`), so it
   saves, merges and shows in History like any edit.
+  Quick-add: Add on a shot still to find chooses a file, reuses one from any script, or takes a link, and puts it in
+  every row that has the note, in its place; a chosen file is named after the note ("Drone shot of a river.mp4").
+  Find it… on a missing file copies a file in under the missing name, so the rows stay as they are. A file dropped
+  on either does the same. Undo or Ctrl+Z takes it back.
   Beside each file in the folder or linked, the start of its row's words (its dialogue, or its On screen words), so
   you can tell what it is for. The tab and the script list show how many files are missing. A row number goes to that row.
   At the bottom, "Not used in any row" lists the files in the script's assets/ that no row names, all ticked, with

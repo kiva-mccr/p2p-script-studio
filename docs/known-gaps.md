@@ -31,6 +31,8 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
 - Fountain and Final Draft files opened in a real screenplay program: only the text and the XML were checked.
 - Even out the loudness (AU-11) with a real voice and mic: the LUFS measure and the ride were only tuned on made-up
   tones; that auto gain off cures the user's fade, and the live level's zones (-30 / -6 dBFS) on a real mic, are unseen.
+- Review's names over their pictures (RV-34) use CSS anchor positioning (Chrome and Edge 125 and later): seen only in
+  test Chromium, not yet in the user's own Edge on Windows.
 - Sound tiles in Reuse a file (AS-16d) on the real network drive and real Chrome/Edge: only made-up WAVs in test
   Chromium; how long a long music bed takes to draw, and hearing it on the pointer, were never tried for real.
 - Kept waveforms (AR-5c) on real takes and the shared drive: only made-up tones were drawn; how quickly older takes get
@@ -454,3 +456,6 @@ drive (SMB) rather than OneDrive: where a line says "real OneDrive", read "the r
   choice as running on, so for a teammate who hasn't reloaded, "Stop at the row's end" saved by the new app shows as
   running on until they Reload. Older History versions that relied on running on now play and export as cuts. Only
   reasoned about; not seen on two computers.
+- Quick-add in Assets (AS-18, 2026-12-14): a real drag from Explorer onto a note or a missing file, and the real file picker,
+  in Chrome or Edge on Windows, were only simulated (tests hand the files over); a big video copied over the real
+  shared drive was not timed.
