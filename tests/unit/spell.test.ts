@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { blank } from '../../src/lib/spell';
+import { blank, blankMarkdown } from '../../src/lib/spell';
 import { addWord, readWords } from '../../src/lib/words';
 import { memFolder } from '../../src/lib/memfolder';
 
@@ -13,6 +13,15 @@ describe('the spell check (SP-1)', () => {
     expect(out.indexOf('here')).toBe(text.indexOf('here')); // a link's words are still checked
     expect(out.indexOf('leaf')).toBe(text.indexOf('leaf'));
     expect(out.split('\n')).toHaveLength(2); // lines stay lines
+  });
+
+  it('in a Markdown box also blanks page links, code, a file line and front matter', () => {
+    const text = '---\ntags: qq\n---\nSee [[Stlye gide]] and `qwzzk`.\n```\nzzqx\n```\n![leaf](leaf-qq.jpg)\nreal wrods';
+    const out = blankMarkdown(text);
+    expect(out).toHaveLength(text.length);
+    expect(out).not.toMatch(/tags|Stlye|qwzzk|zzqx|leaf-qq/);
+    expect(out.indexOf('See')).toBe(text.indexOf('See'));
+    expect(out.indexOf('real wrods')).toBe(text.indexOf('real wrods'));
   });
 
   it("keeps the script's own words in .studio/words/, once each", async () => {

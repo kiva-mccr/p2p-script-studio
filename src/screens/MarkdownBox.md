@@ -10,6 +10,9 @@ differs, so the caret stays). `box` hands the CodeMirror view to the parent (the
 
 ## Rules and pitfalls
 
+- Our spell check (SP-1b, lib/spellbox.md): a click on an underlined word opens `SpellMenu.svelte` here; a fix goes in
+  through the box, Ignore and Add take the word's marks out at once (`forget`). `scriptWords` false (the wiki) leaves
+  Add out. A word Add couldn't write is said in a `Notice` under the box.
 - CodeMirror is fetched in `onMount` (a chunk of its own, about 90 KB gzipped), so the box is empty for a moment the
   first time; a parent that needs the view waits for `box`, never reads it right after the text is set.
 - `lines` sets its least height, as a textarea's rows; it has that height before CodeMirror comes, so nothing grows a

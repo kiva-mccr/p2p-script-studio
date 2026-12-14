@@ -48,7 +48,6 @@
   import { changeChoices, readChoices, shapeOf, withShape, withStill, type After, type Shape } from '../lib/timeline';
   import { withCaption, type Caption } from '../lib/caption';
   import { lock } from '../lib/lock.svelte';
-  import { spell } from '../lib/spell.svelte';
   import Lift from './Lift.svelte';
   import SortBlock from './SortBlock.svelte';
   import { Carry, takenOff, usedToo } from '../lib/carry';
@@ -95,11 +94,6 @@
   const folds = new Folds('write-folded');
   // room: the width left for the table with a side panel open on each side (DK-1), when columns fold for now to fit.
   $effect(() => folds.squeeze(room));
-  // The spell check's words are this script's own (SP-1, lib/words.ts).
-  $effect(() => {
-    void spell.open(dir);
-    return () => void spell.open(null);
-  });
   // Who says each row (#221, board 88): the script's speakers are its credits with a short name, and a row's button goes
   // round them, the narrator first. Since UI-4 the button sits above the dialogue, named only where the speaker changes
   // (lib/whoshown.ts); there is no Speaker column. `hasCast`: once there is a speaker, or a row still names someone.

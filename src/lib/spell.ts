@@ -34,3 +34,15 @@ export function blank(text: string): string {
   for (const re of NOT_WORDS) for (const m of text.matchAll(re)) wipe(m.index, m.index + m[0].length);
   return out.join('');
 }
+
+// In a Markdown box (the wiki, Planning, comments) also: `[[Page]]` links, inline and fenced code, a picture's or
+// file's line, and front matter, as lib/livemd.ts reads them.
+const NOT_WORDS_MD = [/\[\[[^\]\n]*\]\]/g, /`[^`\n]*`/g, /^```[^\n]*\n[\s\S]*?(^```|(?![\s\S]))/gm, /^\s*!\[[^\]\n]*\]\([^)\n]*\)\s*$/gm,
+  /^---\n[\s\S]*?\n---(?=\n|$)/g];
+
+/** `blank`, for a Markdown box. */
+export function blankMarkdown(text: string): string {
+  const out = blank(text).split('');
+  for (const re of NOT_WORDS_MD) for (const m of text.matchAll(re)) for (let i = m.index; i < m.index + m[0].length; i++) if (out[i] !== '\n') out[i] = ' ';
+  return out.join('');
+}

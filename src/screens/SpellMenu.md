@@ -3,7 +3,7 @@
 The card a click on an underlined word opens (SP-1, mock-up https://claude.ai/artifact/74PbNpdVP8Kv4vyXxaBN2F): a
 grey line with the word, up to three fixes, then Ignore and Add to the script's words (only with a script open).
 
-- **Used by:** `screens/TextField.svelte`. **Tests:** `tests/e2e/spell.spec.ts`.
+- **Used by:** `screens/TextField.svelte`, `screens/MarkdownBox.svelte`. **Tests:** `tests/e2e/spell.spec.ts`.
 - **Tour:** none.
 
 ## Rules and pitfalls

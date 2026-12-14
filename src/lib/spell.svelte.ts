@@ -2,7 +2,7 @@
 // (spell.worker.ts) checks the words of a field being typed in; the field underlines what it finds and a click on an
 // underlined word offers fixes (screens/SpellMenu.svelte). Until the worker has answered once, and if it ever
 // fails, the browser's own spell check stays on (`ready`), so a field is never left with none.
-import { blank, SPELLING, type Answer, type Ask, type Miss } from './spell';
+import { blank, blankMarkdown, SPELLING, type Answer, type Ask, type Miss } from './spell';
 import { readWords, addWord } from './words';
 import { recall } from './remember';
 import { watched } from './newversion';
@@ -37,7 +37,7 @@ class Spell {
   ignored = $state<string[]>([]);
   #dir: FileSystemDirectoryHandle | null = null;
 
-  /** The script now open in Write (null when none): its words are read. */
+  /** The script now open (null when none): its words are read. */
   async open(dir: FileSystemDirectoryHandle | null): Promise<void> {
     this.#dir = dir;
     this.words = [];
@@ -69,19 +69,20 @@ class Spell {
     this.ignored = [...this.ignored, word];
   }
 
-  /** The misspelled words in `text`, or null when the check can't run. Tests stand in for Harper with
-   * `window.studioSpell`. */
-  check(text: string): Promise<Miss[] | null> {
+  /** The misspelled words in `text` (`markdown`: a Markdown box's, lib/spellbox.ts), or null when the check can't
+   * run. Tests can stand in for Harper with `window.studioSpell`. */
+  check(text: string, markdown = false): Promise<Miss[] | null> {
+    const plain = (markdown ? blankMarkdown : blank)(text);
     const fake = (window as unknown as { studioSpell?: (text: string) => Miss[] }).studioSpell;
     const skip = new Set([...this.words, ...this.ignored].map((w) => w.toLowerCase()));
     const keep = (misses: Miss[] | null) => misses?.filter((m) => !skip.has(m.word.toLowerCase())) ?? null;
     if (fake) {
       this.ready = true;
-      return Promise.resolve(keep(fake(blank(text))));
+      return Promise.resolve(keep(fake(plain)));
     }
     if (this.ready === false) return Promise.resolve(null);
     worker ??= start();
-    const ask: Ask = { id: ++asked, text: blank(text), words: [...this.words], dialect: recall(SPELLING) || 'british' };
+    const ask: Ask = { id: ++asked, text: plain, words: [...this.words], dialect: recall(SPELLING) || 'british' };
     return new Promise((done) => {
       waiting.set(ask.id, (misses) => done(keep(misses)));
       worker!.postMessage(ask);

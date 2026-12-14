@@ -212,7 +212,7 @@
     <p class="help">Opening…</p>
   {:else}
     {#key path}
-      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={fresh} label="The page" {title} file={fileView} {onPage}
+      <MarkdownBox bind:value={text} bind:box oninput={changed} onfocus={fresh} label="The page" {title} file={fileView} {onPage} scriptWords={false}
         placeholder="This page is empty. Write here: # heading, **bold**, - list, [[Page]] links, ![[file]] on its own line." />
     {/key}
     <p class="help">Click any line to see and change its Markdown. [[Page]] links to a page; ![[file]] on its own line shows a picture or runs a calculator.</p>
