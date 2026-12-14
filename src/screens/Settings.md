@@ -8,8 +8,9 @@ https://claude.ai/artifact/AwW67WTkt4Udq91RwpvZyM, the user's pick H after a bli
 (`YouSettings.svelte`) and This computer (`ComputerSettings.svelte`); The tabs (Script list, Side panels, Review,
 Assets: `ScreenChoices.svelte`, AR-8b); Play and record (Voice-over, `VoiceSettings.svelte`; Speaking speed,
 `SpeedSettings.svelte`; Teleprompter; Timeline, `TimelineSettings.svelte`); Print and sources (Print; Citations,
-`CiteSettings.svelte`, the team's, marked "team"); Help (Help and helpers, `HelperSettings.svelte`, AR-7; Keyboard
-shortcuts, `Shortcuts.svelte`; Big example, `BigSettings.svelte`, BX-2). A group's name stands over its sections in
+`CiteSettings.svelte`, the team's, marked "team"); Help and debugging (Help and helpers, `HelperSettings.svelte`,
+AR-7; Keyboard shortcuts, `Shortcuts.svelte`; Speed sensors, `SensorSettings.svelte`, moved from This computer in
+ST-2, the user's ask and name; Big example, `BigSettings.svelte`, BX-2). A group's name stands over its sections in
 the list and in the page. A search box at the top of the page, Find a setting, shows only the sections, and inside one the parts under each small heading, that hold the words. A choice takes effect at once and is kept in this
 browser only, or also in the folder on this computer when one is picked; the foot says which, and says "For the
 whole team" while Citations is the section in view.
@@ -22,7 +23,7 @@ whole team" while Citations is the section in view.
 - Find a setting reads the page itself (each part's own words), so a new setting is found with no list to keep. It
   hides what doesn't match with the class `unsought`; every section stays drawn, so a choice half made is not lost.
   A part is what lies under one `<h4>`: give a setting its own `<h4>` when it should be found alone.
-- The list of sections scrolls when the window is short (fifteen names).
+- The list of sections scrolls when the window is short (sixteen names).
 - The order and the groups are `GROUPS` (ST-1), the user's pick from a blind test: fresh readers shown only the group
   names found 50 of 57 errands' group first. Nobody looked for Citations beside You, so it sits with Print; Helpers and
   Keyboard shortcuts stay together and Big example stays last (the user's words). Moving a section or naming a group

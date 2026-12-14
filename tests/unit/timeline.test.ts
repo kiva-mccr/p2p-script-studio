@@ -66,7 +66,7 @@ describe('the Timeline line in script.md', () => {
 describe('readChoices and writeChoices', () => {
   it('reads every part', () => {
     expect(readChoices('collage, without assets/old.png, cuts at "water" "carbon", then placeholder 3 s "A, b"')).toEqual({
-      collage: true, without: ['assets/old.png'], same: [], cuts: ['water', 'carbon'], after: { kind: 'placeholder', seconds: 3, label: 'A, b' }, clip: 'stops', lasts: null, rest: [],
+      collage: true, without: ['assets/old.png'], same: [], cuts: ['water', 'carbon'], after: { kind: 'placeholder', seconds: 3, label: 'A, b' }, clip: 'stops', lasts: null, insets: [], rest: [],
     });
     expect(readChoices('').after).toBeNull();
     expect(readChoices('then hold 1.5s').after).toEqual({ kind: 'hold', seconds: 1.5 });
@@ -80,7 +80,7 @@ describe('readChoices and writeChoices', () => {
 
   it('writes only what differs from the default', () => {
     expect(writeChoices(readChoices('sequence'))).toBe('');
-    expect(writeChoices({ collage: false, without: [], same: [], cuts: ['say "hi"'], after: { kind: 'hold', seconds: 2.25 }, clip: 'stops', lasts: null, rest: [] })).toBe('cuts at "say ”hi”", then hold 2.3 s');
+    expect(writeChoices({ collage: false, without: [], same: [], cuts: ['say "hi"'], after: { kind: 'hold', seconds: 2.25 }, clip: 'stops', lasts: null, insets: [], rest: [] })).toBe('cuts at "say ”hi”", then hold 2.3 s');
   });
 
   it('changes one choice of a row', () => {

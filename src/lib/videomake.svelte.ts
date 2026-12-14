@@ -41,7 +41,7 @@ export class VideoMake {
   });
   readonly planned = $derived.by(() => {
     const { script, how, missing } = this.#at();
-    return this.laid ? plan(script, this.laid, { ...EDIT, stacked: false, markers: false, captions: false }, how.find ? (row) => stillToFind(row, missing) : undefined) : null;
+    return this.laid ? plan(script, this.laid, { ...EDIT, stacked: false, markers: false, captions: false }, how.find ? (row) => stillToFind(row, missing) : undefined, clipSeconds) : null;
   });
   readonly words = $derived.by(() => {
     const { session, script, how, shows } = this.#at();

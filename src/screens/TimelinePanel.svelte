@@ -122,8 +122,9 @@
 </script>
 
 {#if selRow && block.kind === 'row'}
-  {@const files = pictureFiles(selRow)}
   {@const c = readChoices(selRow.timeline)}
+  <!-- AS-22: a clip on the inset track is the track's, not one of the row's pictures. -->
+  {@const files = pictureFiles(selRow).filter((f) => !c.insets.some((i) => i.path === f.path))}
   {@const long = longClip(block)}
   {@const places = c.collage ? rowPlaces(selRow, c, block.picks) : []}
   {@const turn = c.collage ? cutPlace(places) : block.picks}

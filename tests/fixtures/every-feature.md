@@ -97,8 +97,9 @@ Text on screen, with no dialogue.
 
 Files:
 - assets/long-take.mp4 (edit: fit row)
+- assets/presenter one.mp4 (edit: 0:02 to 0:20, 2×) (timeline)
 
-Timeline: clip runs, then placeholder 4 s "Title card"
+Timeline: clip runs, inset assets/presenter one.mp4 from 1.5 s for 6 s top left small, inset assets/credits.png, then placeholder 4 s "Title card"
 
 # Wrap-up
 

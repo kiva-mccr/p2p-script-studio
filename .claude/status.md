@@ -6,6 +6,7 @@ history is in git (`git log -- .claude/status.md`).
 
 ## Now
 - ST-1 (Settings in groups by where a person looks, the user's go 2026-12-13) is done.
+- ST-2 is done: Speed sensors are their own section in Help, now named Help and debugging (the user's ask, 2026-12-14).
 - Filed bugs (the user's go, 2026-12-13): NV-1 is done (Reload saves from the moment the script shows); KP-30 is
   done (one `parseVersion` that mends repeated row ids); KP-27 is done (a double Stop or Esc after Stop no longer
   sticks on saving; a deleted take stays deleted); KP-24 is done (a fold keeps the rows it didn't change, and the cursor); KP-28 is done (skims made again after
@@ -35,6 +36,8 @@ history is in git (`git log -- .claude/status.md`).
   Find it… on a missing file) is done. AS-19 (use the add menu's style elsewhere) waits to be ranked.
   AS-20 is done (Speed / Length / Fit the row for a clip in its Edit window, the user's pick B, 2026-12-14).
 - HI-9 is done (delete a version or branch with nothing of its own yet, with Undo; the user's ask 2026-12-14).
+- AS-22 is done (an inset track of clips, picture-in-picture, the user's picks 2026-12-14: its own track, four corners
+  and S / M / L, sound off). AS-23 (drag the box freely) waits to be ranked.
 - AS-12b is done (the collage line's join button is one chain, open or closed, held square; the user's pick, 2026-12-14).
 
 ## Next

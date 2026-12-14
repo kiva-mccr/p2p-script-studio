@@ -21,3 +21,4 @@ Files in a new order, which is how the panel reorders a collage. AS-12: a place 
   (`without`) stays.
 - The CSS layouts (PreviewShot's `.grid`, the timeline block's `.grid`) must match `collageBoxes`: a new count or shape
   changes both.
+- AS-22: `insetBox` is an inset clip's box (a quarter, a third or near half of the frame's width, 4 % in from its corner, the frame's own shape). The preview, the MP4 and the zip all place it by this.

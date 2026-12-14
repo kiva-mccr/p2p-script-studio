@@ -167,6 +167,7 @@ by commas:
 | `clip waits` | that video makes the row wait for it, in silence, until it ends |
 | `clip stops` | the default, written by older versions of the app: read, never written |
 | `lasts 4 s` | the row's length, set by hand on the timeline (SB-30), over its take, read time or silent length: a take longer is cut at the row's end, a shorter one has silence after it. Without it the row's length is worked out |
+| `inset assets/a.mp4 from 1.5 s for 6 s top left small` | AS-22: a clip on the inset track, played muted in a small box over the picture. It starts `from` seconds after this row starts (0 unwritten) and shows `for` seconds (unwritten: a video's edited length, a picture 3 s), across the rows after it if it lasts longer. Corner `top left`, `top right`, `bottom left` or `bottom right` (unwritten), size `small`, `large` or medium (unwritten). Its file is one of this row's Files lines (marked ` (timeline)`, its edit there), and is then not one of the row's pictures. One part per clip; where two overlap, the later one shows |
 | `then hold 2 s` | after the row, the last picture stays on screen, in silence |
 | `then placeholder 3 s "Drone shot"` | after the row, a placeholder of that length, with what goes there |
 

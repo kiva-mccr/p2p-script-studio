@@ -35,3 +35,5 @@ foot; `title`, the on-screen text, at the top; either or both). Its own file so 
   is dark on light at the top, under the tag, its equations as KaTeX's pictures (`texImage`, lib/texpicture.md, EQ-2; plain until made; its foot is a border, not padding, so a tall equation on a third line can't show in it; lib/previewhost.svelte.ts makes `title` again only when the words change, else KaTeX drew again every frame), at most two lines (one in a preview under 400 px wide), so it never meets
   the dialogue at the foot. The dialogue: at most three lines, its size
   from the picture's width (`cqw`, the screen is a size container), never under 11 px.
+- AS-22: the inset is a `MediaPlayer` (or an `<img>`) in a box over `PreviewShot`, outside the Pixi stage, keyed by its clip so each clip gets its own player; it follows the script's clock as a plain clip does (`follow`, `at`), muted. It sits before the tag and words in the page, so they stay on top.
+- AS-22 review: the inset comes after `.pcard` in the page, so a placeholder's or a row's words card never covers it (the video draws the inset over cards too).
