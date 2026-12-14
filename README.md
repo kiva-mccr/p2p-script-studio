@@ -1,6 +1,6 @@
 # Script Studio: steps, what shipped, and the numbers
 
-Written on every merge to main (newest: PR 760, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
+Written on every merge to main (newest: PR 765, 2026-12-14). The numbers are in [tally.csv](tally.csv) (the app's size) and [index.csv](index.csv) (the speed session).
 
 ## Steps
 
@@ -34,6 +34,7 @@ A step drops off once a merged PR names its ID.
 
 ## Merged
 
+- 2026-12-14 · [PR 765](https://github.com/kiva-mccr/p2p-script-studio/pull/765): SP-1b: our spell check in Planning, comments and the wiki
 - 2026-12-14 · [PR 760](https://github.com/kiva-mccr/p2p-script-studio/pull/760): SP-1a: our own clickable spell check in Write (Harper)
 - 2026-12-14 · [PR 761](https://github.com/kiva-mccr/p2p-script-studio/pull/761): ST-2: Speed sensors move to Help, renamed Help and debugging
 - 2026-12-14 · [PR 758](https://github.com/kiva-mccr/p2p-script-studio/pull/758): AS-22: an inset track of clips (picture-in-picture)
@@ -73,7 +74,6 @@ A step drops off once a merged PR names its ID.
 - 2026-12-13 · [PR 715](https://github.com/kiva-mccr/p2p-script-studio/pull/715): LI-1: ? › Licences lists every open-source piece the app ships
 - 2026-12-13 · [PR 714](https://github.com/kiva-mccr/p2p-script-studio/pull/714): ME-1c: a phone's photo sorts itself out
 - 2026-12-13 · [PR 713](https://github.com/kiva-mccr/p2p-script-studio/pull/713): UI-3: the top bar's state joins the title in one grey line
-- 2026-12-12 · [PR 712](https://github.com/kiva-mccr/p2p-script-studio/pull/712): ME-1b: your picture in Settings › You, centred by itself, placed with the whole photo and thirds lines
 
 ## The app's size
 
