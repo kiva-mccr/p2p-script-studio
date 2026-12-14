@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { memFolder } from '../../src/lib/memfolder';
 import { filesRead, readText } from '../../src/lib/read';
-import { saved } from '../../src/lib/leaving';
+import { closed, saved } from '../../src/lib/leaving';
+import { isEditing, readEditing } from '../../src/lib/editing';
 import { Session, type Parts } from '../../src/lib/session.svelte';
 
 // An open script's life (lib/session.svelte.ts), against a folder in memory with the clock in the test's hands.
@@ -130,6 +131,27 @@ describe('Session', () => {
     const leave = vi.spyOn(session.file, 'leave');
     await saved();
     expect(leave).not.toHaveBeenCalled();
+  });
+
+  // KP-32: left on a slow drive before the Editor's reads were done, the Editor still called `start`, and the left
+  // script kept writing "… is editing" every 60 s; the opening's own file also came after the one marked `left`.
+  it('a script closed while it still opens says it was left, and its clock never starts', async () => {
+    const root = await memFolder('Shared');
+    const dir = await root.getDirectoryHandle('Episode', { create: true });
+    const w = await (await dir.getFileHandle('script.md', { create: true })).createWritable();
+    await w.write(SCRIPT);
+    await w.close();
+    const session = new Session(root, () => 'Sam', () => {}, () => {});
+    const opening = session.open(['Episode'], {} as Parts);
+    session.close('Sam');
+    expect(await opening).toBe(true);
+    await closed();
+    session.start(); // the Editor's reads finish after it is gone
+    await vi.advanceTimersByTimeAsync(120_000);
+    await closed();
+    const entries = await readEditing(dir);
+    expect(entries.map((e) => [e.who, !!e.left])).toEqual([['Sam', true]]);
+    expect(entries.some((e) => isEditing(e))).toBe(false);
   });
 
   it('a hidden tab is not checked; shown again, it is checked at once', async () => {

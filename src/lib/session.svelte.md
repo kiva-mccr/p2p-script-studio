@@ -46,3 +46,6 @@ up to date is handed over by the Editor as `parts` (takes, comments, missing fil
   `start`: the script shows and takes typing before comments, takes and counts are read, and under load Reload saved
   nothing in that gap (NV-1). It first waits for `file.open` to finish: mid-open, the editors aren't read yet, so
   every computer would think itself the keeper and write script.md.
+- Left while still opening (KP-32): the Editor's reads go on after its screen is gone and then call `start`, which
+  does nothing once `close` ran (the left script kept writing "… is editing" every 60 s). `close` also waits for
+  the opening before its `left` file: the opening writes one of its own, which, coming after, said "editing".
