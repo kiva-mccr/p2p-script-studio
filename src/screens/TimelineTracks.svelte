@@ -264,6 +264,8 @@
   .hold-in.clip img { width: 100%; height: 100%; object-fit: cover; object-position: right; opacity: 0.55; filter: grayscale(0.3); }
   .hold-in.clip::after { content: ''; position: absolute; inset: 0; background: var(--clip-hatch); }
   .blk.barred .shot:last-child .badge { display: none; }
+  /* SB-29: a clip's tile keeps its number and Sequence label over its run-on's outline (ClipBar's .whole). */
+  .blk.barred .n, .blk.barred .mode { z-index: 4; }
   /* SB-20: a clip running on, a dark band along the foot of the blocks it covers; clicks go through to them. */
   .ph-in { border: 1px dashed var(--faint); background: var(--surface); }
   small { font-size: var(--text-xs); font-weight: 400; color: var(--muted); overflow: hidden; text-overflow: ellipsis; max-width: 100%; white-space: nowrap; }
