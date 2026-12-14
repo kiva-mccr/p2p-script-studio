@@ -1901,6 +1901,10 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     (a length typed once only), C (a length box with a lock).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
+  - [ ] **AS-21** (idea, unranked; Kiva, 2026-12-14: "add a find a loop feature"): in a video's Edit window, find
+    the in and out points where the clip loops without a visible jump (the last frame matches the first), so a short
+    clip can repeat smoothly to fill its row. Our reading of the ask, to confirm with Kiva before any mock-up.
+    Not built.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
   Undo (seen). The same × sits in "Outdated" on that line, where it only hides the label. Fix: Undo for a few
   seconds, as rows have (keep the file until it ends), and words instead of × for "the take still matches".
