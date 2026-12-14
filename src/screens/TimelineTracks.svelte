@@ -17,8 +17,10 @@
   import type { Row } from '../lib/script';
   import { sense } from '../lib/sense';
   import { clock } from '../lib/time';
-  import { changeChoices, changeInset, readChoices, clipBars, clipEnds, dropInset, editedClip, isVideo, paceWarning, placeInset, secs, type Clip, type InsetChange, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
-  import { addAsset } from '../lib/folder';
+  import { changeChoices, changeInset, readChoices, clipBars, clipEnds, dropInset, editedClip, insetEdit, isVideo, withInsetEdit, paceWarning, placeInset, secs, type Clip, type InsetChange, type InsetClip, type Lane, type Pacing, type TimeBlock } from '../lib/timeline';
+  import { addAsset, assetFile } from '../lib/folder';
+  import EditClip from './EditClip.svelte';
+  import type { ClipEdit } from '../lib/clipedit';
   import { problem } from '../lib/problems';
   import { usable } from '../lib/usable';
   import { markTimelineOnly } from '../lib/script';
@@ -125,6 +127,29 @@
     const changes = placeInset(laid.blocks, byId, { path, from: 0, for: null, corner: 'bottom right', size: 'medium', id: '', n: -1 }, head.now ? head.headTime : 0, line);
     if (!changes.length) onNotice('That row already shows this file as one of its pictures.');
     apply(changes);
+  }
+  // Snapping (Kiva's pick A, 2026-12-14): row starts, where a clip running on ends, the script's end and the playhead;
+  // InsetLane adds the other insets' starts and ends.
+  const snaps = $derived([
+    ...laid.blocks.flatMap((b) => (b.covered ? [b.start, b.start + b.covered.seconds] : [b.start])),
+    ending, ...(head.now ? [head.headTime] : []),
+  ]);
+  // Edit… on the inset panel (Kiva, 2026-12-14): the clip's own Edit window (cut, speed, crop), written on its Files line.
+  let editingInset = $state<{ clip: InsetClip; url: string } | null>(null);
+  async function editInset(c: InsetClip) {
+    let url = '';
+    if (c.video) {
+      const file = await assetFile(dir, c.path);
+      if (!file) return onNotice(`${c.path.split('/').at(-1)} isn't in the script's folder.`);
+      url = URL.createObjectURL(file);
+    }
+    editingInset = { clip: c, url };
+  }
+  function insetEdited(c: InsetClip, edit: ClipEdit) {
+    if (editingInset?.url) URL.revokeObjectURL(editingInset.url);
+    editingInset = null;
+    const row = insetRow(c);
+    if (row) onFiles(c.id, withInsetEdit(row, c.path, edit));
   }
   // Reuse a file (SharedFiles, `one`: a single file, never a link): this script's files as they are, another's copied in.
   let reusing = $state(false);
@@ -292,7 +317,7 @@
             {/if}
           </div>
           {#if !readOnly || insets.length}
-            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} />
+            <InsetLane {insets} {pct} {pxPer} {small} {readOnly} {snaps} bind:picked={insetPicked} onMove={moveInset} onTrim={trimInset} onDrop={dropIt} onAdd={addInset} onReuse={() => (reusing = !!root)} onShow={(c) => onShow?.(c.id)} />
             {#if reusing && root}<SharedFiles {root} {here} {dir} where="the inset track" one onAdd={reusedInset} onClose={() => (reusing = false)} />{/if}
           {/if}
         </div>
@@ -311,9 +336,18 @@
         <!-- In Review, only the tracks. Playing or not, the panel stays (SB-25). -->
       {:else if pickedInset}
         <InsetPanel clip={pickedInset} number={numbers.get(pickedInset.id) ?? 0} onSet={(corner, size) => setInset(pickedInset, { corner, size })}
-          onFree={() => setInset(pickedInset, { for: null })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} />
+          onFree={() => setInset(pickedInset, { for: null })} onEdit={() => editInset(pickedInset)}
+          onDelay={(from) => setInset(pickedInset, { from })} onOver={(over) => setInset(pickedInset, { over })} onShow={() => onShow?.(pickedInset.id)} onDrop={() => dropIt(pickedInset)} />
       {:else if block}
         <TimelinePanel {block} {byId} {numbers} {dir} {voice} {canPlay} {picture} {upright} bind:selected {onTimeline} {onFiles} {onRemoveAfter} {onStill} {onPlayFrom} {onNotice} />
+      {/if}
+      {#if editingInset}
+        {@const e = editingInset}
+        {@const row = insetRow(e.clip)}
+        {#if row}
+          <EditClip name={e.clip.path.split('/').at(-1) ?? ''} path={e.clip.path} url={e.url} picture={e.clip.video ? undefined : () => assetFile(dir, e.clip.path)} row={numbers.get(row.id) ?? 0}
+            start={insetEdit(row, e.clip.path)} onDone={(edit) => insetEdited(e.clip, edit)} {onNotice} />
+        {/if}
       {/if}
 
 <!-- PF-22: a thin bar along a video's foot while it is copied into memory. -->

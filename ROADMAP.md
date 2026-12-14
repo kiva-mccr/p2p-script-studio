@@ -1931,6 +1931,12 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
     export's own drawing and the XML's stacked tracks already did each part.
     - [x] **AS-22b** Reuse a file for an inset (Kiva, 2026-12-14: "The inset needs to be able to reuse from the asset
       browser"): the inset track's Add is the Add dropdown, Choose a file… or Reuse a file… (one file).
+    - [x] **AS-22c** Inset quick fixes before the rework (Kiva, 2026-12-14, mock-up
+      https://claude.ai/artifact/BHy2yHa9knCqD262s3chsj): snapping to row starts, run-on ends, the playhead and other
+      insets (Alt drags freely); a delay box; an inset waits for a clip running on under its row (`over run-on` when
+      unticked); Edit… on the inset panel.
+    - [ ] **AS-22d** (side idea, Kiva 2026-12-14: "save that for later if we ever add interview support") Inset clips
+      also snap to each spoken word of the voice-over. Not built.
   - [ ] **AS-23** Drag and resize the inset box freely on the preview (Kiva's pick 2026-12-14: "corners now, free drag
     later"). Inset sound, a second inset track and other box looks (round, shadow) are not asked for.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no
