@@ -529,6 +529,13 @@ and suggestions, keeps every version, and exports them for production.
     dots and text grow a little, twice their size at the most (Kiva's "alil of A alil of B", then 2×). Clicks, the
     base's drag and renaming work as before. Not picked: the video timeline's stepped zoom (take 1), dots and text
     kept their size, everything magnified like a map. Library: d3-zoom (lib/panzoom.svelte.md).
+  - [x] **HI-8** Fewer labels on History's timeline, built 2026-12-14 (Kiva: "every single point have a piece of text
+    below it feels crowded", "especially when zoomed out"; mock-up https://claude.ai/artifact/5AJpZAUuugK3Uj6KPNqHeK):
+    a dot's rows show only where the label has clear room on its line, the base, lit, official and newest dots first,
+    then the newest back; zoom in and more appear; the rest show while the pointer or keyboard is on their dot. The
+    label under a lit dot sits below its yellow ring (Kiva: "the Row label is occluding the yellow dot highlight").
+    Also fixes zoomed-in labels running into each other. Not picked: labels only on hover (A), one line under the
+    box (C). No library fits (labella moves labels with leader lines and is stale): `roomFor` in lib/tree.ts.
 - [x] **SB-1** Animatic / storyboard timeline: the rows' images laid out in order along a timeline, with timings.
   More from the user: a timeline view on the Write page, at the very bottom of the script while editing or
   reviewing, and locked to the bottom of the screen while the script plays (AU-2). Later it holds the photos of a

@@ -668,6 +668,38 @@ test('a long History draws its newest 40 dots and says so (HI-4a)', async ({ pag
   expect(await timeline.locator('.view').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 });
 
+// HI-8 (option B of the mock-up, Kiva 2026-12-14: "every single point have a piece of text below it feels crowded"):
+// a dot's label shows only where it has room, the rest while the pointer is on the dot; a lit dot's clears its ring.
+test('History\'s timeline labels only the dots with room, and shows the rest on hover', async ({ page }) => {
+  await setUp(page, '#/Episode%2003', historyFiles(Array.from({ length: 70 }, (_, i) => ({
+    id: `v${String(i).padStart(7, '0')}`, parents: i ? [`v${String(i - 1).padStart(7, '0')}`] : [], who: 'Jo',
+    text: example.replace('Slow push-in on a sunlit leaf.', `Shot ${Math.floor(i / 2)}.`).replace('They turn it into sugar', `They make sugar ${Math.ceil(i / 2)}`),
+  }))));
+  await page.getByRole('button', { name: 'History', exact: true }).click();
+  const timeline = page.getByRole('region', { name: 'Timeline' });
+  await expect(timeline.locator('[data-dot]')).toHaveCount(40);
+  const boxes = () => timeline.locator('.label').evaluateAll((els) => els.map((e) => e.firstElementChild!.getBoundingClientRect()).map((r) => [r.left, r.right, r.top]));
+  // Fewer labels than dots, and none touches another on its line.
+  const seen = await boxes();
+  expect(seen.length).toBeGreaterThan(3);
+  expect(seen.length).toBeLessThan(20);
+  const sorted = [...seen].sort((a, b) => a[0] - b[0]);
+  for (let i = 1; i < sorted.length; i++) if (sorted[i][2] === sorted[i - 1][2]) expect(sorted[i][0]).toBeGreaterThan(sorted[i - 1][1]);
+  // The newest dot (the base, ringed) keeps its label, below the ring.
+  const newest = timeline.locator('[data-dot="39"]');
+  const ring = await newest.locator('.mark').evaluate((m) => m.getBoundingClientRect().bottom + 9);
+  const under = timeline.locator('.label.lit');
+  await expect(under).toHaveCount(1);
+  expect((await under.locator('span').boundingBox())!.y).toBeGreaterThanOrEqual(ring);
+  // A dot without room shows its label while pointed at, and hides it again after.
+  const count = seen.length;
+  await timeline.locator('[data-dot="38"]').hover();
+  await expect(timeline.locator('.label.peek')).toHaveCount(1);
+  await expect(timeline.locator('.label')).toHaveCount(count + 1);
+  await page.mouse.move(0, 0);
+  await expect(timeline.locator('.label')).toHaveCount(count);
+});
+
 // Kiva, 2026-12-11: the timeline moves like a map. The wheel zooms smoothly round the pointer, a drag on its empty
 // space moves it any way, − + Fit glide; places spread by the zoom, dots and text grow only by its cube root.
 test('History\'s timeline zooms with the wheel, moves when dragged, and Fit puts it back', async ({ page }) => {
