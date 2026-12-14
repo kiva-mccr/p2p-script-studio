@@ -10,7 +10,7 @@ import { assetFile } from './folder';
 import { card, collage, fit, free, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
-import { NO_EDIT, sourceTime, speedOf, type ClipEdit } from './clipedit';
+import { sourceTime, speedOf, type ClipEdit } from './clipedit';
 import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
@@ -107,9 +107,11 @@ async function ready(dir: FileSystemDirectoryHandle, source: Source, item: Item,
     case 'card':
       return { kind: 'card', text: source.text, find: source.find };
     case 'collage': {
-      // Each video in it plays (uncut: a collage keeps no edit), from its start or, in a place whose pictures take
-      // turns (AS-12), from where it was when this stretch began (`into`); a still stands in until its first frame.
-      const on = (i: number): Item => ({ ...item, edit: item.into?.[i] ? { ...NO_EDIT, from: item.into[i] } : undefined });
+      // Each video in it plays with its edit (`clips`: cut, speed, backwards, crop, fitted to its turn), as the
+      // timeline's preview plays it, from its start or from where it was when this stretch began (`into`: a place
+      // whose pictures take turns, AS-12, or a start covered by an earlier row's clip); a still stands in until its
+      // first frame.
+      const on = (i: number): Item => ({ ...item, edit: item.clips?.[i] ?? undefined, into: [item.into?.[i] ?? 0] });
       const videos = await Promise.all(source.paths.map((path, i) => (playing && isVideo(path) ? play(path, on(i)) : null)));
       const pics = await Promise.all(source.paths.map((path, i) => (videos[i] ? null : one(path, false, source.edits?.[i] ?? undefined))));
       source.paths.forEach((path, i) => !pics[i] && !videos[i] && !trouble.stills.has(path) && trouble.missing.add(path));
@@ -158,7 +160,8 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
   const sink = new CanvasSink(track, { poolSize: 2 });
   const count = Math.ceil(item.seconds * fps);
   const edit = item.edit ?? null;
-  const at = (f: number) => Math.min(edit ? sourceTime(edit, end, f / fps) : f / fps, end);
+  const into = item.into?.[0] ?? 0; // already played when the item starts (lib/editxml.ts `into`)
+  const at = (f: number) => Math.min(edit ? sourceTime(edit, end, into + f / fps) : into + f / fps, end);
   const times = function* () {
     for (let f = 0; f < count; f++) {
       yield at(f);
@@ -391,7 +394,7 @@ async function mix(dir: FileSystemDirectoryHandle, p: Plan, sound: boolean): Pro
       if (source?.kind !== 'copy' || !source.video) continue;
       try {
         const file = await assetFile(dir, source.path);
-        if (file && !item.edit?.muted) put(edited(await decode(await file.arrayBuffer()), item.edit), item.start, item.seconds, 0.5);
+        if (file && !item.edit?.muted) put(edited(await decode(await file.arrayBuffer()), item.edit).subarray(Math.round((item.into?.[0] ?? 0) * RATE)), item.start, item.seconds, 0.5);
       } catch {
         // No sound in it, or one the browser can't read.
       }

@@ -106,7 +106,7 @@ describe('plan', () => {
     const p = turning('Timeline: collage, same place assets/clip.mp4')();
     expect(p.video[0].slice(3)).toEqual([
       { name: 'row-2-collage-1.png', start: 6, seconds: 2.5 },
-      { name: 'row-2-collage-2.png', start: 8.5, seconds: 2.5, into: [2.5, 0] },
+      { name: 'row-2-collage-2.png', start: 8.5, seconds: 2.5 }, // the clip starts with its turn: no `into`,
       { name: 'card-row-3.png', start: 11, seconds: 2 },
     ]);
     expect(p.media.get('row-2-collage-1.png')).toEqual({ kind: 'collage', paths: ['assets/icons.svg', 'assets/sketch.png'] });
@@ -123,7 +123,7 @@ describe('plan', () => {
   });
   it('holds the last stretch of such a collage, or the last picture of each place (AS-12)', () => {
     const one = turning('Timeline: collage, same place assets/clip.mp4, then hold 2 s')();
-    expect(one.video[0][4]).toEqual({ name: 'row-2-collage-2.png', start: 8.5, seconds: 4.5, into: [2.5, 0] });
+    expect(one.video[0][4]).toEqual({ name: 'row-2-collage-2.png', start: 8.5, seconds: 4.5 });
     const stacked = turning('Timeline: collage, same place assets/clip.mp4, then hold 2 s')({ stacked: true });
     expect(stacked.video[0][3]).toEqual({ name: 'icons.png', start: 6, seconds: 7, box: { x: 0, y: 0, w: 0.5, h: 1 } });
     expect(stacked.video[1][2]).toEqual({ name: 'clip-last-frame.png', start: 11, seconds: 2, box: { x: 0.5, y: 0, w: 0.5, h: 1 } });
@@ -274,9 +274,9 @@ describe('stretches (AS-12)', () => {
       { start: 4, seconds: 2, paths: ['b', 'e', 'f'], into: [1, 0, 4] },
     ]);
   });
-  it('starts where a video running on from the row before stops covering it, its pictures from their start (SB-20)', () => {
+  it('starts where a video running on from the row before stops covering it, its pictures as far in as the preview shows them (SB-20)', () => {
     const places = [[at('a', 0, 4)], [at('b', 0, 2), at('c', 2, 2)]];
-    expect(stretches(places, 2.5, 4)).toEqual([{ start: 2.5, seconds: 1.5, paths: ['a', 'c'], into: [0, 0] }]);
+    expect(stretches(places, 2.5, 4)).toEqual([{ start: 2.5, seconds: 1.5, paths: ['a', 'c'], into: [2.5, 0.5] }]);
   });
   it('takes cuts closer than a frame as one: never a stretch too short to show', () => {
     // Equal shares of 1.35 s: 0.675 and 0.6750000000000002; and a word's cut 10 ms after another place's.
@@ -285,5 +285,33 @@ describe('stretches (AS-12)', () => {
       { start: 0, seconds: 0.675, paths: ['a', 'c', 'e'], into: [0, 0, 0] },
       { start: 0.675, seconds: 0.675, paths: ['b', 'd', 'f'], into: [0, 0, 0] },
     ]);
+  });
+});
+
+// KP-37: a clip whose start an earlier row's clip covers starts in the zip where the timeline shows it, partway in.
+describe('a covered clip in Resolve / Premiere (KP-37)', () => {
+  const covered = (files: string) => parseScript(`## 1 <!-- id: aaaaa -->\nDialogue:\nA drone rises.\n\nFiles:\n- assets/drone.mp4\n\nTimeline: clip runs\n\n## 2 <!-- id: bbbbb -->\nDialogue:\nThe river.\n\nFiles:\n${files}\n`);
+  const lengths = (row: Row) => ({ seconds: row.id === 'aaaaa' ? 2 : 6, take: false });
+  const clips = (path: string) => (path.endsWith('drone.mp4') ? 5 : 20);
+  const clipItem = (xml: string, name: string) => {
+    const m = xml.match(new RegExp(`<clipitem[^>]*><name>${name}</name>.*?<start>(\\d+)</start><end>(\\d+)</end><in>(\\d+)</in><out>(\\d+)</out>`));
+    return m ? m.slice(1).map(Number) : null;
+  };
+  const info = { 'drone.mp4': { width: 1920, height: 1080, seconds: 5 }, 'river.mp4': { width: 1920, height: 1080, seconds: 20 } };
+  it('with no edit, its in point is how far it has played (3 s under the drone), its out as far on as it is long', () => {
+    const s = covered('- assets/river.mp4');
+    const p = plan(s, layout(s, lengths, clips), EDIT);
+    expect(p.video[0].find((i) => i.name === 'river.mp4')).toMatchObject({ start: 5, seconds: 3, into: [3] });
+    expect(clipItem(toXml(p, 'x', EDIT, info), 'river.mp4')).toEqual([150, 240, 90, 180]);
+  });
+  it('backwards, from the cut\'s end less what has played', () => {
+    const s = covered('- assets/river.mp4 (edit: 0:00 to 0:10, reversed)');
+    const p = plan(s, layout(s, lengths, clips), EDIT);
+    expect(clipItem(toXml(p, 'x', EDIT, info), 'river.mp4')).toEqual([150, 240, 120, 210]); // plays 7 s down to 4 s
+  });
+  it('left out when it ended under the clip before, never an empty clip', () => {
+    const s = covered('- assets/river.mp4 (edit: 0:00 to 0:02)');
+    const p = plan(s, layout(s, lengths, clips), EDIT);
+    expect(clipItem(toXml(p, 'x', EDIT, info), 'river.mp4')).toBeNull();
   });
 });
