@@ -88,6 +88,47 @@ test('a video is cut, sped up, muted, reversed and flattened, kept on its line, 
   await expect(tile.locator('.badges')).toHaveCount(0);
 });
 
+// AS-20 (Kiva's pick B): Speed by Speed, Length or Fit the row. A length typed once is kept as a plain speed; Fit the
+// row is kept as `fit row` and plays the cut in its row's read time here (no take). A row with no take and no
+// dialogue has nothing to fit to.
+test('a clip is sped up to a typed length, or fitted to its row', async ({ page }) => {
+  const clip = await webm(page, 3000);
+  await setUp(page, '#/Clip', { 'Clip/script.md': `${SCRIPT}\n## 2 <!-- id: b -->\nFiles:\n- assets/clip.webm\n`, 'Clip/assets/clip.webm': clip });
+  const tile = page.getByRole('group', { name: 'Images and files, row 1' });
+  const window = page.getByRole('dialog', { name: /Edit clip\.webm/ });
+  const open = async (row = tile) => {
+    await row.locator('.shot').hover();
+    await row.getByRole('button', { name: 'Edit clip.webm' }).click();
+    await expect(window.getByText(/ of [23]\.\d s ·/)).toBeVisible({ timeout: 10000 });
+  };
+
+  await open();
+  const by = window.getByRole('group', { name: 'Speed by' });
+  await by.getByRole('button', { name: 'Length' }).click();
+  await window.getByLabel('Play in, seconds').fill('1.5');
+  await window.getByLabel('Play in, seconds').press('Enter');
+  await expect(window.getByRole('status')).toContainText('On the timeline: 1.5 s');
+  // Fitted, it plays in the row's read time, at the speed that takes.
+  await by.getByRole('button', { name: 'Fit the row' }).click();
+  await expect(window.getByText(/Plays in \d\.\d s, its row’s read time · [\d.]+×/)).toBeVisible();
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toContain('- assets/clip.webm (edit: fit row)\n');
+  await expect(tile.locator('.badges')).toContainText('fits row');
+
+  // Opened again it is still fitted; Length keeps the speed it works out, as a plain one.
+  await open();
+  await expect(by.getByRole('button', { name: 'Fit the row' })).toHaveAttribute('aria-pressed', 'true');
+  await by.getByRole('button', { name: 'Length' }).click();
+  await window.getByLabel('Play in, seconds').fill('1.5');
+  await window.getByLabel('Play in, seconds').press('Enter');
+  await window.getByRole('button', { name: 'Done' }).click();
+  await expect.poll(() => readFile(page, 'Clip/script.md'), { timeout: 15000 }).toMatch(/- assets\/clip\.webm \(edit: (1\.9\d|2)×\)\n/); // the clip is just under 3 s
+
+  // A row with no take and no dialogue takes its length from its clip: nothing to fit to.
+  await open(page.getByRole('group', { name: 'Images and files, row 2' }));
+  await expect(by.getByRole('button', { name: 'Fit the row' })).toBeDisabled();
+});
+
 // RL-1: the filmstrip's stills are decoded by Mediabunny, never by seeking a hidden <video>; AR-4: in a worker, so a 4K
 // clip's stills don't freeze the page. PB-7: where WebCodecs can't decode, the <video> waits for each sought frame
 // instead of drawing a blank (slowFrames makes every frame of its hidden copy 300 ms late).

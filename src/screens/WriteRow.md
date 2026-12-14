@@ -10,6 +10,9 @@ flag's note.
 
 ## Rules and pitfalls
 
+- `fitTo` (AS-20): each picture's turn in the row (`turnsIn`, from the row's take or read time as the timeline has
+  it), handed to FilesCell for clips fitted to their row.
+
 - `{@attach near}` (lib/rowwindow.md) watches the row: in a long script, Write swaps it for an empty box once it is
   far from the screen (never while it holds the cursor or an open window).
 - Delete the take (UX-1) reads its sound first (`voice.hold`), deletes it, then offers Undo (`voice.putBack`), with

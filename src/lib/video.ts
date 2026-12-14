@@ -10,7 +10,7 @@ import { assetFile } from './folder';
 import { card, collage, fit, free, picture, type Drawable } from './editmedia';
 import { cleaned, decoder, readTake } from './voiceexport';
 import { subdir } from './dirs';
-import { NO_EDIT, sourceTime, type ClipEdit } from './clipedit';
+import { NO_EDIT, sourceTime, speedOf, type ClipEdit } from './clipedit';
 import { stretch } from './stretch';
 import { cropped } from './warp';
 import type { Shape } from './timeline';
@@ -148,7 +148,7 @@ async function playVideo(file: File, item: Item, fps: number, most: { width: num
     if (!track || !(await track.canDecode())) throw new Error('video');
     const end = Math.max(0, (await track.computeDuration()) - 0.001);
     // The file's frame length, when slowed: each moment asks for its frame and the one after.
-    const step = item.edit && item.edit.speed < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
+    const step = item.edit && speedOf(item.edit, end) < 1 ? 1 / ((await track.computePacketStats(60)).averagePacketRate || 30) : 0;
     return { track, end, step };
   };
   const { track, end, step } = await ready().catch((e) => {
@@ -407,7 +407,8 @@ function edited(samples: Float32Array, edit: ClipEdit | undefined): Float32Array
   if (edit.reversed) return new Float32Array(0);
   const raw = samples.length / RATE;
   const cut = samples.subarray(Math.round(Math.min(edit.from ?? 0, raw) * RATE), Math.round(Math.min(edit.to ?? raw, raw) * RATE));
-  return edit.speed === 1 ? cut : stretch([cut], RATE, edit.speed)[0];
+  const speed = speedOf(edit, raw);
+  return speed === 1 ? cut : stretch([cut], RATE, speed)[0];
 }
 
 type Codecs = { mp4: boolean; video: 'avc' | 'vp9' | 'vp8'; audio: 'aac' | 'opus' };

@@ -18,7 +18,7 @@
   import Preview from './Preview.svelte';
   import SharedFiles from './SharedFiles.svelte';
   import EditClip from './EditClip.svelte';
-  import { readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
+  import { inSlot, readEdit, withEdit, type ClipEdit } from '../lib/clipedit';
   import { addAsset, assetFile } from '../lib/folder';
   import { usable } from '../lib/usable';
   import { openFile } from '../lib/openfile';
@@ -52,6 +52,7 @@
     onNotice,
     cite,
     locked = false,
+    fitTo = () => null,
   }: {
     files: string[];
     came?: { line: string; from: string } | null;
@@ -65,6 +66,7 @@
     onNotice: (message: string) => void;
     cite?: CiteKit; // a picture's credit (AP-8): a citation after the file's line
     locked?: boolean; // a published script (YT-1c): files open and show their credit, none is added, edited or removed
+    fitTo?: (path: string) => { seconds: number; what: string } | null; // a clip's turn in the row, for one fitted to it (AS-20)
   } = $props();
 
   // Credits (AP-8): quotes beside a file's × (an X until credited, a check after) cite where it came from; a credited file shows "Credit [3]", which opens its card.
@@ -452,7 +454,7 @@
       {#if slotShown === i}<span class="slot" aria-hidden="true"></span>{/if}
       <span class="shot" data-file-i={i} {@attach carry(line, i)} {@attach acts(fileActs(i))}>
         {@render grip()}
-        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? readEdit(line) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
+        <Preview {preview} name={ref.label} edit={editable(preview, ref.target) ? inSlot(readEdit(line), fitTo(ref.target)?.seconds) : null} onWidth={(px) => (wide[ref.target] = px)} onOpen={() => openAsset(ref.target)} onFail={() => failed(ref.target)} />
         <span class="over">
           {#if editable(preview, ref.target) && !locked && (preview.kind === 'video' || (wide[ref.target] ?? 0) >= SMALL)}
             <button class="edit" aria-label="Edit {ref.label}" title={preview.kind === 'video' ? 'Cut, speed, sound, direction and crop' : 'Turn and crop'} onclick={() => (editing = i)}>
@@ -463,7 +465,7 @@
           {@render remove(ref.label, i)}
         </span>
         {#if editing === i && preview.kind === 'video'}
-          <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
+          <EditClip name={ref.label} path={ref.target} url={preview.url} {row} start={readEdit(line)} fit={fitTo(ref.target)} onDone={(edit) => edited(i, edit)} {onNotice} />
         {:else if editing === i && editable(preview, ref.target)}
           <EditClip name={ref.label} path={ref.target} url="" picture={() => assetFile(dir, ref.target)} {row} start={readEdit(line)} onDone={(edit) => edited(i, edit)} {onNotice} />
         {/if}

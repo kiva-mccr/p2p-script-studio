@@ -1877,6 +1877,15 @@ Fixes with no new look (UX-3, 5, 6, 8, 9) need no board.
   - [ ] **AS-19** (idea, unranked; Kiva, 2026-12-14: "I adore the add dropdown style, we should use it more
     elsewhere"): use AddMenu (an outlined button with its icon, a menu with a grey line on top and an icon on each
     way) in other places, such as a row's + Add in Write. Not built.
+  - [x] **AS-20** Speed a clip to a length, or fit it to its row (Kiva, 2026-12-14: "duration selection for speed up,
+    maybe even allowing locking the duration to the auto extracted based off audio or the read time"; mock-up
+    https://claude.ai/artifact/MtjGmuR7Cf2UpNauZnebYQ). Kiva's picks: B, Speed / Length / Fit the row in the Edit
+    window; fitting slows a short clip down too; past 4× it plays at 4× and the row's clip choice covers the rest.
+    Built so: Length works out a plain speed from the seconds typed; Fit the row writes `fit row` and plays the cut
+    in its row's voice-over, else read time, or its turn in a sequence or collage, worked out wherever it plays (tile,
+    timeline, preview, video export, Resolve / Premiere's Time Remap) so it follows a new take or new words. Greyed for
+    a row with no take and no dialogue (its length comes from the clip). No library: one division. Not taken: A
+    (a length typed once only), C (a length box with a lock).
   Ideas left out (unranked): tags / bins / favourites / a Recent group; dragging a tile straight onto a row (the window
   covers the page); dropping files into the browser without a row; a "same file in 3 scripts" badge.
 - [x] **UX-1** A voice-over take is gone in one click: the × beside it deletes the recording file at once, with no

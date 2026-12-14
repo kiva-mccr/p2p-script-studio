@@ -18,6 +18,11 @@ clip is drawn on its own tile (screens/ClipBar.svelte), from `layout`'s blocks.
 `clipEnds` (SB-27) lists the opposite: each video in a row (not a collage) shorter than its turn, where it ends,
 drawn by screens/ClipEnd.svelte. One under an earlier row's clip running on is left out: its picture doesn't show.
 
+A clip fitted to its row (AS-20, lib/clipedit.md): `editedClip`, `clipBars` and `clipEnds` take the clip's turn
+(`slot`, its shot's seconds) so its speed can be worked out; `turnOf` reads a picture's turn from a laid-out block,
+`turnsIn` from a row and its length (Write's Edit window, before any layout). The turn is the shot as laid out, so a
+clip run on past 4× is handed its longer shot and still plays at 4×.
+
 The video's shape (SB-3) is the front matter's `shape: upright`, else wide (`shapeOf`, `withShape`).
 
 - **Used by:** `screens/Timeline.svelte`, `screens/TimelineTracks.svelte`, `TimelineStrip.svelte`, `lib/playhead.svelte.ts`, `lib/timelinescroll.svelte.ts`, `lib/previewhost.svelte.ts`, `screens/TimelinePanel.svelte` (with `secs`, a length as "2.5 s"), `screens/Write.svelte`, `lib/exportsession.svelte.ts`, `screens/ExportVideo.svelte`, `lib/merge.ts` (shape). **Tests:** `tests/unit/timeline.test.ts`.

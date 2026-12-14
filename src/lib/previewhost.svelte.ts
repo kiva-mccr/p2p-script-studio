@@ -2,12 +2,12 @@
 // under it, the text over it, and the videos to copy ahead. See previewhost.svelte.md.
 import { untrack } from 'svelte';
 import { dialogueShown, onScreenShown, type Caption } from './caption';
-import type { ClipEdit } from './clipedit';
+import { inSlot, type ClipEdit } from './clipedit';
 import { plain } from './format';
 import type { Row } from './script';
 import { editOf } from './shown';
 import { spokenTimes } from './spoken';
-import { coveredAt, isVideo, type TimeBlock } from './timeline';
+import { coveredAt, isVideo, turnOf, type TimeBlock } from './timeline';
 import { want } from './videokeep.svelte';
 import type { VoiceOver } from './voice.svelte';
 
@@ -171,9 +171,11 @@ export class PreviewHost {
     return after ? { b: after, t: 0 } : null;
   }
   // A shot's pictures, card, tag and each file's edit (a video's, or a picture's turn and crop, AS-6): what makes it a new layer in the preview.
+  // A clip fitted to its turn (AS-20) is handed that turn's seconds, from its row's block.
   #describe(shot: OnScreen) {
     const row = shot.from ? this.#at.byId.get(shot.from) : undefined;
-    return JSON.stringify([shot.paths, shot.card, shot.tag, shot.paths.map((p) => (row ? editOf(row, p) : null))]);
+    const b = row ? this.#at.blocks.find((x) => x.kind === 'row' && x.id === row.id) : undefined;
+    return JSON.stringify([shot.paths, shot.card, shot.tag, shot.paths.map((p) => (row ? inSlot(editOf(row, p), b && turnOf(b, p)) : null))]);
   }
   #unpack(key: string) {
     const [paths, card, tag, edits] = JSON.parse(key) as [string[], string, string, (ClipEdit | null)[]];

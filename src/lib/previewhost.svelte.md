@@ -9,6 +9,9 @@ under it, PB-1), `words` and `title` (the text over it, SB-23), and the videos t
 
 ## Rules and pitfalls
 
+- A clip fitted to its row (AS-20) gets its turn from its row's block in `describe` (`inSlot`), so the key changes
+  with the row's length too.
+
 - Made while the Timeline is being set up: the `want` effect is the Timeline's, and runs while the script is open.
 - `showing` and `upcoming` go through a string key (`describe`), so the preview's layers change only at a cut, not
   on every frame of `into`.

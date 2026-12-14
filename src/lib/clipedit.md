@@ -12,6 +12,11 @@ crop 15% 9% 72% 82%)` (or `flatten x y x y x y x y`, corners from the top left, 
 
 ## Rules and pitfalls
 
+- Fit the row (AS-20): `fit row` stands in place of a speed. Its speed depends on the clip's turn in the row, which
+  only the timeline knows, so `slot` carries it in (`inSlot`, never written) and `speedOf(e, raw)` is the speed it
+  plays at; nothing reads `e.speed` to play or time a clip. Without a turn (a tile before the row's length is known)
+  it plays at `speed`, 1. A new place that plays or exports a clip hands in its turn, as `editxml` does from the shot.
+
 - The file itself is never changed: everything that shows, times or exports a video asks `editIn(row.files, path)`.
   A new place that plays or exports a row's video must too.
 - The part goes right after the file, before a credit (AP-8) and ` (timeline)` (SB-1); `readFileRef` strips it, so

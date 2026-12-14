@@ -3,7 +3,7 @@
   import { mediaLength, mediaRate } from '../lib/media';
   import { claimMedia } from '../lib/onesound';
   import { opening, sample, sense } from '../lib/sense';
-  import { croppedSize, cropTransform, editedLength, sourceTime, type ClipEdit } from '../lib/clipedit';
+  import { croppedSize, cropTransform, editedLength, sourceTime, speedOf, type ClipEdit } from '../lib/clipedit';
   import { backwards, paint, taken, type Backwards } from '../lib/backwards';
 
   // The one player (CR-8): every video or sound a screen plays from a file goes through here. Three ways to use it:
@@ -252,7 +252,7 @@
   function run(v: HTMLVideoElement, whole: number, go: boolean, e: ClipEdit | null, r: number) {
     stop();
     const total = editedLength(e, whole);
-    const into = () => (e?.reversed ? at0 + ((performance.now() - began) / 1000) * r : (v.currentTime - sourceTime(e, whole, 0)) / (e?.speed ?? 1));
+    const into = () => (e?.reversed ? at0 + ((performance.now() - began) / 1000) * r : (v.currentTime - sourceTime(e, whole, 0)) / speedOf(e, whole));
     if (!go) return v.pause();
     if (e?.reversed) {
       v.pause();
@@ -277,7 +277,7 @@
       return;
     }
     if (into() >= total - 0.02) v.currentTime = sourceTime(e, whole, 0);
-    v.playbackRate = mediaRate((e?.speed ?? 1) * r);
+    v.playbackRate = mediaRate(speedOf(e, whole) * r);
     void untrack(() => sense('video: start', () => v.play())).catch(() => {});
     const tick = () => {
       if (into() >= total - 0.01) return (v.pause(), onEnded());
