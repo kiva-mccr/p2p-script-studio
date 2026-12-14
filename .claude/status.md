@@ -13,6 +13,7 @@ history is in git (`git log -- .claude/status.md`).
   a source no longer writes over a teammate's of the same title).
   The Welcome back button's missing space ("OpenVideo Scripts") is fixed (the user's ask, 2026-12-14).
   KP-32 is done (a script left while it still opens no longer says you are editing it).
+  HI-8 is done (History's timeline labels only the dots with room, the rest on hover; the user's pick B, 2026-12-14).
   KP-33 is done (the timeline stays on the bottom edge of a short script with a side panel open).
   Each in ROADMAP.md "Known problems"; at most two building at once.
 - AS-16 (the asset browser up to modern editors, the user's go 2026-12-13): four steps, one PR each. AS-16a (kind

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Version } from '../../src/lib/history';
-import { fold, glides, layout, MAIN, newest, preview, rowsLabel, sideLane, tree } from '../../src/lib/tree';
+import { fold, glides, layout, MAIN, newest, preview, roomFor, rowsLabel, sideLane, tree } from '../../src/lib/tree';
 
 // A version by its id and parents; `series` makes it official.
 function v(id: string, parents: string[], more: Partial<Version> = {}): Version {
@@ -124,6 +124,22 @@ describe('rowsLabel', () => {
   });
 });
 
+describe('roomFor', () => {
+  const at = (...xs: number[]) => xs.map((x) => ({ x, y: 10 }));
+  it('keeps a label only where it clears the ones kept, newest first', () => {
+    // 40 wide with 10 clear each side: labels 60 apart fit, 30 apart don't
+    expect([...roomFor(at(0, 30, 60, 90), [40, 40, 40, 40], [], 10)].sort()).toEqual([1, 3]);
+    expect([...roomFor(at(0, 60, 120), [40, 40, 40], [], 10)].sort()).toEqual([0, 1, 2]);
+  });
+  it('lets the dots in first claim their room before the newest', () => {
+    expect([...roomFor(at(0, 30, 60, 90), [40, 40, 40, 40], [2], 10)].sort()).toEqual([0, 2]);
+  });
+  it('judges each line apart, and skips dots with no label', () => {
+    const dots = [{ x: 0, y: 10 }, { x: 5, y: 80 }, { x: 200, y: 10 }];
+    expect([...roomFor(dots, [40, 40, 0], [], 10)].sort()).toEqual([0, 1]);
+  });
+});
+
 describe('layout', () => {
   it('runs time left to right with the working line above the main line', () => {
     const l = layout(tree([v('a', []), v('b', ['a']), official('r', ['b'])]), 1040);
@@ -145,8 +161,8 @@ describe('layout', () => {
     expect(Math.max(...gaps.slice(0, 27))).toBeLessThan(16);
     expect(new Set(gaps.slice(28))).toEqual(new Set([36]));
     expect(l.dots.at(-1)!.x).toBeLessThanOrEqual(1040 - 22);
-    expect(l.dots[0]).toMatchObject({ tiny: true, quiet: true });
-    expect(l.dots.at(-1)).toMatchObject({ tiny: false, quiet: false, half: 22 });
+    expect(l.dots[0]).toMatchObject({ tiny: true });
+    expect(l.dots.at(-1)).toMatchObject({ tiny: false, half: 22 });
   });
 
   it('hops the lines a join crosses, with a white edge under the hop', () => {

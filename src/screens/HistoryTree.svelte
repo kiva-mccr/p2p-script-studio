@@ -2,7 +2,7 @@
   import { click, double } from '../lib/clicks';
   import { at as clock } from '../lib/when';
   import { seriesOf, touched, type Version } from '../lib/history';
-  import { fold, glides, layout, MAIN, newest, preview, rowsLabel, tree } from '../lib/tree';
+  import { fold, glides, layout, MAIN, newest, preview, roomFor, rowsLabel, tree } from '../lib/tree';
   import type { Snippet } from 'svelte';
   import { helpers } from '../lib/helpers.svelte';
   import { grows, PanZoom, ZOOM_MOST } from '../lib/panzoom.svelte';
@@ -112,6 +112,38 @@
     return k === base && k !== current && others.length ? (rowsOf ? `${rowsOf} · base` : 'base') : rowsOf;
   }));
   const older = $derived(recent.start + cut.start > 0);
+  // Where it comes from, under an official version (HI-4d), once the script has named branches.
+  const fromOf = (k: number) => {
+    const of = versions[at(k)].branch;
+    return cut.tree.nodes[k].kind === 'pill' && named.size ? (of ? (named.get(of)?.name ?? 'Branch') : 'Working line') : '';
+  };
+  // Only the labels with room show (HI-8, option B of the mock-up, Kiva 2026-12-14: "every single point have a piece of
+  // text below it feels crowded"): each keeps clear of its neighbours on its line, the lit, official and newest dots
+  // first; the rest show while the pointer or the keyboard is on their dot (`peek`). Measured as drawn, then put in the
+  // drawing's units by `s`, as the labels are drawn at `s`.
+  const pen = document.createElement('canvas').getContext('2d');
+  const tokens = getComputedStyle(document.documentElement);
+  function wide(text: string, size: string, bold = false) {
+    if (!text) return 0;
+    if (!pen) return text.length * 8;
+    pen.font = `${bold ? 600 : 400} ${tokens.getPropertyValue(size)} ${tokens.getPropertyValue('--font')}`;
+    return pen.measureText(text).width + 8; // the span's padding
+  }
+  const GAP = 14; // px clear on each side of a label
+  const ghostAt = $derived(cut.tree.nodes.length); // the preview's dot, after the drawn ones
+  const shown = $derived.by(() => {
+    const widths = labels.map((text, k) => Math.max(wide(text, '--text-s', k === base), wide(fromOf(k) && `from ${fromOf(k)}`, '--text-xs')) * s);
+    if (ghost) widths[ghostAt] = wide(landing ? 'joined' : 'new', '--text-s', true) * s;
+    const pills = cut.tree.nodes.flatMap((x, k) => (x.kind === 'pill' ? [k] : []));
+    return roomFor(drawn.dots, widths, [base, ...(ghost ? [ghostAt] : []), ...others, current, ...pills], GAP * s);
+  });
+  let peek = $state(-1);
+  // Under a lit dot its label clears the yellow ring (Kiva, 2026-12-14: "the Row label is occluding the yellow dot
+  // highlight"): the ring reaches 20 px out from a lit dot's middle, 24 from the base pill's.
+  const below = (k: number, on: boolean) => {
+    const pill = cut.tree.nodes[k].kind === 'pill';
+    return k === base ? (pill ? 28 : 24) : on ? (pill ? 22 : 18) : 14;
+  };
 
   // Renaming an open branch in place (agreed 2026-12-10, option A): a double-click on its name (AR-7), or the pencil
   // beside it (a helper, lib/helpers.svelte.md), turns the name into a field. A click still works in the branch, after
@@ -187,6 +219,8 @@
         <button class="dot" class:lit={on} class:base={k === base} class:over={drag?.over === k && k !== base} data-dot={k}
           aria-label="Version: {title(at(k))}{saves[k].length > 1 ? ` · ${saves[k].length} saves` : ''}" aria-pressed={on} aria-current={k === base ? 'true' : undefined}
           style:left="{dot.x - dot.half}px" style:top="{dot.y - 22}px" style:width="{dot.half * 2}px" style:--dot={color}
+          onpointerenter={() => (peek = k)} onpointerleave={() => peek === k && (peek = -1)}
+          onfocus={() => (peek = k)} onblur={() => peek === k && (peek = -1)}
           onpointerdown={(e) => k === base && e.button === 0 && (drag = { x: dot.x, y: dot.y, over: k })}
           onclick={() => onLight(litIn(k) ?? at(k))}>
           {#if node.kind === 'pill'}
@@ -206,13 +240,14 @@
           {@const right = dot.x + 230 <= drawn.width}
           <span class="note join-note" style:left="{right ? dot.x + dot.half + 12 : dot.x - dot.half - 12}px" style:top="{dot.y - 14}px" style:translate={right ? '50%' : '-50%'} style:transform-origin={right ? `calc(-50% - ${dot.half + 12}px) 14px` : `calc(50% + ${dot.half + 12}px) 14px`}>Drag onto a version to join</span>
         {/if}
-        {#if node.kind === 'pill' && named.size && (on || !dot.quiet)}
+        {@const seen = shown.has(k) || peek === k}
+        {@const down = below(k, on)}
+        {#if fromOf(k) && seen}
           <!-- Where an official version came from (HI-4d), once the script has named branches. -->
-          {@const of = versions[at(k)].branch}
-          <span class="label from" style:left="{dot.x - 60}px" style:top="{dot.y + 14}px"><span>from <span data-hide={of ? '' : undefined}>{of ? (named.get(of)?.name ?? 'Branch') : 'Working line'}</span></span></span>
+          <span class="label from" class:peek={!shown.has(k)} style:left="{dot.x - 60}px" style:top="{dot.y + down}px" style:transform-origin="50% -{down}px"><span>from <span data-hide={versions[at(k)].branch ? '' : undefined}>{fromOf(k)}</span></span></span>
         {/if}
-        {#if labels[k] && (on || !dot.quiet)}
-          <span class="label" class:lit={k === base} style:left="{dot.x - 40}px" style:top="{dot.y + (k === base ? 18 : 14)}px" style:transform-origin={k === base ? "50% -18px" : undefined}><span>{labels[k]}</span></span>
+        {#if labels[k] && seen}
+          <span class="label" class:lit={k === base} class:peek={!shown.has(k)} style:left="{dot.x - 40}px" style:top="{dot.y + down}px" style:transform-origin="50% -{down}px"><span>{labels[k]}</span></span>
         {/if}
       {/each}
       {#if ghost}
@@ -322,6 +357,9 @@
   .label.from { width: 120px; font-size: var(--text-xs); line-height: 15px; }
   .label.from span span { padding: 0; }
   .label.lit { font-weight: 600; color: var(--ink); }
+  /* A label without room, shown while its dot is pointed at (HI-8): over its neighbours. */
+  .label.peek { z-index: 1; color: var(--ink); }
+  .label.peek > span { border-radius: var(--radius-s); box-shadow: var(--shadow-1); }
   .label.committed { transform-origin: 50% 32px; font-size: var(--text-xs); line-height: 16px; font-weight: 600; }
   .label.committed span { padding: 1px 6px; border-radius: var(--pill); background: var(--ink); color: var(--white); }
   .help { margin: 8px 0 0; font-size: var(--text-m); color: var(--muted); }
